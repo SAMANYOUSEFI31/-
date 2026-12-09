@@ -93,7 +93,7 @@ export function BattlefieldDayNavigator({
             <span id="battlefield-cutoff-label" className="text-role-secondary">
               کات‌آف شبانه:
             </span>
-            <span id="battlefield-cutoff-value" className="text-role-primary font-mono font-bold">
+            <span id="battlefield-cutoff-value" className="text-role-primary font-mono font-bold text-xs">
               {toPersianDigits(nightOwlCutoffHour)}:۰۰ بامداد
             </span>
           </span>

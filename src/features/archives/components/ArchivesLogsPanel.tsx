@@ -33,22 +33,22 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
       {/* 2. Archives Table & Mobile Card View */}
       <div className="space-y-3 sm:space-y-4">
         {/* Controls: Search & Filter Tabs */}
-        <div className="surface-z1 border-standard radius-card p-3 sm:p-4 flex flex-col md:flex-row items-center justify-between gap-2.5 sm:gap-3 shadow-subtle">
+        <div className="surface-z1 border-standard radius-card p-3 sm:p-4 flex flex-col gap-2.5 sm:gap-3 shadow-subtle">
           {/* Search Box with Clear Button */}
-          <div className="relative w-full md:w-96">
-            <Search className="w-4 h-4 text-role-muted absolute right-3 top-2.5 pointer-events-none" />
+          <div className="relative w-full">
+            <Search className="w-4 h-4 text-role-secondary absolute right-3 top-2.5 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="جستجو در روز، تاریخ، امتیاز، وضعیت، عادات، علت شکست..."
-              className="w-full surface-z0 border-standard radius-component pr-9 pl-9 py-2 text-xs text-role-primary placeholder:text-role-muted focus:outline-none focus:border-[var(--color-input-border-focus)] focus-ring-neutral transition"
+              className="w-full surface-z0 border-standard radius-component pr-9 pl-9 py-2.5 min-h-[44px] text-xs text-role-primary placeholder:text-role-secondary focus:outline-none focus:border-[var(--color-input-border-focus)] focus-ring-neutral transition-colors"
             />
             {search.length > 0 && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                className="absolute inset-y-0 left-0 w-9 flex items-center justify-center text-role-muted hover:text-role-primary transition cursor-pointer touch-manipulation focus-ring-tactical"
+                className="absolute inset-y-0 left-0 w-11 min-w-[44px] flex items-center justify-center text-role-secondary hover:text-role-primary transition-colors cursor-pointer touch-manipulation focus-ring-tactical"
                 title="پاک کردن جستجو"
                 aria-label="پاک کردن جستجو"
               >
@@ -57,8 +57,12 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
             )}
           </div>
 
-          {/* Filter Pills */}
-          <div className="flex items-center gap-1.5 w-full md:w-auto overflow-x-auto overscroll-x-contain pb-1 md:pb-0 pe-2 no-scrollbar touch-pan-x">
+          {/* Filter pills wrap — no clipped horizontal strip */}
+          <div
+            role="toolbar"
+            aria-label="فیلتر وضعیت روز"
+            className="flex flex-wrap items-center gap-1.5 w-full"
+          >
             {[
               { id: 'all', label: 'همه' },
               { id: 'standard', label: 'تعهد کامل' },
@@ -74,7 +78,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                     soundFX.playCheck();
                     setStatusFilter(f.id);
                   }}
-                  className={`shrink-0 min-h-[36px] sm:min-h-[40px] text-xs px-2.5 sm:px-3 py-1.5 radius-component border whitespace-nowrap transition-colors cursor-pointer active:scale-[0.98] leading-none focus-ring-tactical touch-manipulation ${
+                  className={`shrink-0 min-h-[40px] sm:min-h-[44px] text-xs px-3 py-2 radius-component border whitespace-nowrap transition-colors cursor-pointer active:scale-[0.98] leading-none focus-ring-tactical touch-manipulation ${
                     isActive
                       ? 'surface-z2 border-standard text-role-primary font-bold shadow-subtle'
                       : 'surface-z0 border-standard text-role-secondary hover:text-role-primary hover:border-[var(--color-border-hover)]'
@@ -292,9 +296,18 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
         </div>
 
         {/* 2. Desktop Table View (>= md) */}
-        <div className="hidden md:block surface-z1 border-standard radius-modal overflow-hidden shadow-subtle">
-          <div className="overflow-x-auto">
-            <table className="w-full text-right text-xs">
+        <div className="hidden md:block space-y-2">
+          <p className="px-1 text-micro text-role-secondary leading-relaxed text-right">
+            برای دیدن ستون‌های علت، پادزهر و اقدام، جدول را افقی بکشید.
+          </p>
+          <div className="surface-z1 border-standard radius-modal shadow-subtle relative">
+            <div
+              className="overflow-x-auto overscroll-x-contain touch-pan-x"
+              tabIndex={0}
+              role="region"
+              aria-label="جدول سوابق روزانه — قابل اسکرول افقی"
+            >
+            <table className="w-full min-w-[72rem] text-right text-xs">
               <thead className="surface-z0 border-b border-standard text-role-secondary font-semibold select-none">
                 <tr>
                   <th className="p-3.5 whitespace-nowrap min-w-[110px] text-center">تاریخ روز</th>
@@ -302,12 +315,12 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                   <th className="p-3.5 whitespace-nowrap min-w-[90px] text-center">ماموریت ویژه</th>
                   <th className="p-3.5 whitespace-nowrap min-w-[80px] text-center">امتیاز</th>
                   <th className="p-3.5 whitespace-nowrap min-w-[130px] text-center">وضعیت روز</th>
-                  <th className="p-3.5 min-w-[220px] text-right">علت و زمان شکست</th>
-                  <th className="p-3.5 min-w-[220px] text-right">پادزهر و استراتژی فردا</th>
+                  <th className="p-3.5 min-w-[200px] text-right">علت و زمان شکست</th>
+                  <th className="p-3.5 min-w-[200px] text-right">پادزهر و استراتژی فردا</th>
                   <th className="p-3.5 whitespace-nowrap min-w-[90px] text-center">اقدام</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-standard text-role-primary">
+              <tbody className="divide-y divide-[color:var(--color-border-subtle)] text-role-primary">
                 {filteredLogs.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="p-8 text-center text-role-muted">
@@ -458,40 +471,41 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                 )}
               </tbody>
             </table>
+            </div>
+
+            {/* 1-Click Expand Button on Desktop (>= md) */}
+            {!showAllLogs && !search.trim() && statusFilter === 'all' && filteredLogs.length > 14 && (
+              <div className="p-3 surface-z0 border-t border-standard text-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundFX.playCheck();
+                    setShowAllLogs(true);
+                  }}
+                  className="py-2 px-4 radius-component surface-z1 hover:surface-z2 border border-amber-subtle text-amber font-bold text-xs inline-flex items-center gap-2 cursor-pointer active:scale-[0.98] transition-colors focus-ring-tactical"
+                >
+                  <span>نمایش کامل همه سوابق جدول ({toPersianDigits(filteredLogs.length)} روز)</span>
+                  <ChevronDown className="w-3.5 h-3.5 text-amber" />
+                </button>
+              </div>
+            )}
+
+            {showAllLogs && !search.trim() && statusFilter === 'all' && filteredLogs.length > 14 && (
+              <div className="p-2.5 surface-z0 border-t border-standard text-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundFX.playCheck();
+                    setShowAllLogs(false);
+                  }}
+                  className="py-1.5 px-3 radius-component surface-z1 hover:surface-z2 border-standard text-role-secondary text-xs inline-flex items-center gap-1 cursor-pointer active:scale-[0.98] transition-colors focus-ring-tactical"
+                >
+                  <span>محدود کردن به ۱۴ روز اخیر</span>
+                  <ChevronUp className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
           </div>
-
-          {/* 1-Click Expand Button on Desktop (>= md) */}
-          {!showAllLogs && !search.trim() && statusFilter === 'all' && filteredLogs.length > 14 && (
-            <div className="p-3 surface-z0 border-t border-standard text-center">
-              <button
-                type="button"
-                onClick={() => {
-                  soundFX.playCheck();
-                  setShowAllLogs(true);
-                }}
-                className="py-2 px-4 radius-component surface-z1 hover:surface-z2 border border-amber-subtle text-amber font-bold text-xs inline-flex items-center gap-2 cursor-pointer active:scale-[0.98] transition"
-              >
-                <span>نمایش کامل همه سوابق جدول ({toPersianDigits(filteredLogs.length)} روز)</span>
-                <ChevronDown className="w-3.5 h-3.5 text-amber" />
-              </button>
-            </div>
-          )}
-
-          {showAllLogs && !search.trim() && statusFilter === 'all' && filteredLogs.length > 14 && (
-            <div className="p-2.5 surface-z0 border-t border-standard text-center">
-              <button
-                type="button"
-                onClick={() => {
-                  soundFX.playCheck();
-                  setShowAllLogs(false);
-                }}
-                className="py-1.5 px-3 radius-component surface-z1 hover:surface-z2 border-standard text-role-secondary text-xs inline-flex items-center gap-1 cursor-pointer active:scale-[0.98] transition"
-              >
-                <span>محدود کردن به ۱۴ روز اخیر</span>
-                <ChevronUp className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
         </div>
       </div>
     </>

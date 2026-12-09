@@ -634,8 +634,10 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
           className="flex items-center justify-between gap-2 px-3 py-1.5 surface-z1 radius-component text-micro text-role-secondary select-none sm:hidden -my-1 animate-in fade-in slide-in-from-top-1"
         >
           <div id="battlefield-swipe-hint-content" className="flex items-center gap-1.5">
-            <span id="battlefield-swipe-hint-arrows" className="text-role-muted font-mono">‹ ›</span>
-            <span id="battlefield-swipe-hint-text">برای تغییر سریع روزها، صفحه را به چپ یا راست بکشید (Swipe)</span>
+            <span id="battlefield-swipe-hint-arrows" className="text-role-secondary font-mono text-xs">‹ ›</span>
+            <span id="battlefield-swipe-hint-text" className="text-role-secondary leading-relaxed">
+              برای تغییر سریع روزها، صفحه را به چپ یا راست بکشید
+            </span>
           </div>
           <button
             id="battlefield-swipe-hint-dismiss-btn"
