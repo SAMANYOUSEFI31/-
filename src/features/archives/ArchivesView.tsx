@@ -39,6 +39,7 @@ interface ArchivesViewProps {
   currentCycle?: Cycle | null;
   logs: DailyLog[];
   metrics?: CycleMetrics | null;
+  nightOwlCutoffHour?: number;
   onSelectCycle?: (cycle: Cycle) => void;
   onUpdateCycle: (updated: Cycle) => void;
   onDeleteCycle?: (cycleId: string) => void;
@@ -58,13 +59,14 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   currentCycle,
   logs,
   metrics,
+  nightOwlCutoffHour = 4,
   onUpdateCycle,
   onDeleteCycle,
   onSelectDate,
   onOpenAutopsy,
   onCreateNewCycle
 }) => {
-  const logicalToday = getLogicalTodayDate();
+  const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [isGeneratingVerdict, setIsGeneratingVerdict] = useState(false);

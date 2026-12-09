@@ -171,6 +171,7 @@ export function AppTabShell({
                 metrics={cycleMetrics}
                 logs={logs}
                 cycles={cycles}
+                nightOwlCutoffHour={nightOwlCutoffHour}
                 allTimeSettings={dashboardAllTimeSettings}
                 onSelectDate={onDashboardSelectDate}
                 onNavigateTab={onDashboardNavigateTab}
@@ -190,6 +191,7 @@ export function AppTabShell({
                 currentCycle={currentCycle}
                 logs={logs}
                 metrics={cycleMetrics}
+                nightOwlCutoffHour={nightOwlCutoffHour}
                 onSelectCycle={onSelectCycle}
                 onUpdateCycle={onUpdateCycle}
                 onDeleteCycle={onDeleteCycle}

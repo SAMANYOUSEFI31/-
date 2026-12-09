@@ -26,6 +26,7 @@ export const DashboardHeatmapTab: React.FC<DashboardHeatmapTabProps> = (props) =
     logs,
     metrics,
     navDirection,
+    nightOwlCutoffHour = 4,
     onSelectDate
   } = props;
 
@@ -44,6 +45,7 @@ export const DashboardHeatmapTab: React.FC<DashboardHeatmapTabProps> = (props) =
                 currentCycle={currentCycle}
                 metrics={metrics}
                 logs={logs}
+                nightOwlCutoffHour={nightOwlCutoffHour}
                 onSelectDate={onSelectDate}
               />
             </Suspense>

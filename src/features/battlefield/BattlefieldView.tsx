@@ -63,7 +63,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   onNavigateToHabitsGuide,
   onUpdateCycle,
 }) => {
-  const logicalToday = getLogicalTodayDate();
+  const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
   const isToday = selectedDate === logicalToday;
   const isCycleArchived = !!currentCycle?.isArchived;
   const isFuture = selectedDate > logicalToday;

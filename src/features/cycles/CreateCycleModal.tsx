@@ -22,6 +22,7 @@ import {
 interface CreateCycleModalProps {
   isOpen: boolean;
   existingCycles: Cycle[];
+  nightOwlCutoffHour?: number;
   onClose: () => void;
   onCreateCycle: (input: CreateCycleInput) => void;
   onOpenDisciplineRules?: () => void;
@@ -30,13 +31,14 @@ interface CreateCycleModalProps {
 export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   isOpen,
   existingCycles,
+  nightOwlCutoffHour = 4,
   onClose,
   onCreateCycle,
   onOpenDisciplineRules
 }) => {
   const startDateInputRef = useRef<HTMLInputElement>(null);
 
-  const logicalToday = getLogicalTodayDate();
+  const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
   const nonDemoCycles = existingCycles.filter(c => c.id !== 'cycle-1' && !c.title.includes('(نمونه)'));
   const defaultTitle = `چرخه نبرد ۹۰ روزه (دوره ${toPersianDigits(nonDemoCycles.length + 1)})`;
   

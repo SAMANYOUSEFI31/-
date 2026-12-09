@@ -25,6 +25,7 @@ export interface AppModalHostProps {
   activeTab: string;
   isAnyModalOpen: boolean;
   userProfile: UserProfile;
+  nightOwlCutoffHour?: number;
   currentOwnerId: string | null;
   hasSessionFirstValue: boolean;
   onSelectAutopsyLog: (log: DailyLog) => void;
@@ -63,6 +64,7 @@ export function AppModalHost({
   activeTab,
   isAnyModalOpen,
   userProfile,
+  nightOwlCutoffHour = 4,
   currentOwnerId,
   hasSessionFirstValue,
   onSelectAutopsyLog,
@@ -121,6 +123,7 @@ export function AppModalHost({
       <CreateCycleModal
         isOpen={isCreateCycleModalOpen}
         existingCycles={cycles}
+        nightOwlCutoffHour={nightOwlCutoffHour}
         onClose={onCloseCreateCycle}
         onCreateCycle={onCreateCycle}
         onOpenDisciplineRules={onOpenDisciplineRules}
