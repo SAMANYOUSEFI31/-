@@ -29,7 +29,7 @@ enum UserTier {
 
 enum DayStatus {
   STANDARD
-  FROZEN
+  FROZEN // legacy unused; day-freeze product path removed (do not write)
   BURNED
 }
 

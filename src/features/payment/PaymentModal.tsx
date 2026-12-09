@@ -244,7 +244,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                     ارتقا به اشتراک «سامورایی ویژه VIP»
                   </h2>
                   <p id="payment-modal-desc" className="text-micro text-role-secondary mt-0.5">
-                    فعال‌سازی تمامی ابزارهای مهندسی دیسیپلین، آنالیز و صدور گواهینامه
+                    دسترسی کامل به بوت‌کمپ، کالبدشکافی عمیق و ابزارهای بازنگری انضباط
                   </p>
                 </div>
               </div>
@@ -493,13 +493,13 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
             <div className="space-y-2">
               <span className="text-xs bg-amber-subtle text-amber border border-amber-subtle px-3 py-1 radius-badge font-bold font-mono">
-                👑 سامورایی ویژه (VIP Samurai) فعال شد
+                سامورایی ویژه (VIP) فعال شد
               </span>
               <h2 id="payment-success-title" className="text-xl sm:text-2xl font-black text-role-primary">
-                پرداخت با موفقیت انجام شد!
+                پرداخت با موفقیت انجام شد
               </h2>
               <p id="payment-success-desc" className="text-xs sm:text-sm text-role-secondary max-w-md mx-auto leading-relaxed">
-                دیوان عالی بوشیدو ارتقای سطح شما را به رسمیت شناخته و دسترسی نامحدود به تمامی امکانات فعال گردید.
+                دسترسی VIP و بوت‌کمپ برای مدت اعتبار پلن شما فعال شد.
               </p>
             </div>
 

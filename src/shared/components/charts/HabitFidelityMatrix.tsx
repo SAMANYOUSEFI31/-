@@ -215,7 +215,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
               </div>
               <div>
                 <h4 className={`text-sm font-bold leading-tight ${totalLogs === 0 ? 'text-role-primary' : 'text-amber'}`}>
-                  ماموریت شتاب‌دهنده ویژه
+                  ماموریت ویژه چرخه
                 </h4>
                 <p className="text-[11px] text-role-secondary mt-0.5 leading-normal">
                   ارتقای امتیاز روز از ۸ به ۱۰ (Mastery)

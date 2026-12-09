@@ -147,7 +147,7 @@ export const BushidoCourtView: React.FC<BushidoCourtViewProps> = ({
               دیوان داوری و دادگاه پایان چرخه ۹۰ روزه
             </h2>
             <p className="text-xs sm:text-sm text-role-secondary leading-relaxed">
-              ارزیابی پایانی وفاداری به عهدنامه، صدور حکم رسمی سنسی و صدور گواهینامه رزم انضباطی.
+              بازنگری پایان چرخه: الگوهای اجرا، نقاط ضعف، و حکم سنسی برای دوره بعد.
             </p>
           </div>
 

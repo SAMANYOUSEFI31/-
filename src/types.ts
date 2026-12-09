@@ -58,8 +58,8 @@ export interface DailyLog {
   journal: boolean;    // ژورنال‌نویسی
   hardTask: boolean;   // کار سخت روز
   
-  // Bonus Gamification
-  specialMission: boolean; // ماموریت ویژه (+2 pts)
+  // Goal-aligned daily action toward the cycle theme (mastery path to 10/10)
+  specialMission: boolean;
   
   // Failure Layer (کالبدشکافی شکست)
   failureReason?: FailureReason;

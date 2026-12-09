@@ -871,7 +871,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
                               ? 'bg-amber-subtle text-amber border border-amber-subtle shadow-subtle'
                               : 'surface-z2 text-role-muted border-standard'
                           }`}
-                          title={`ماموریت ویژه: ${l.specialMission ? 'انجام شد (+۲ امتیاز)' : 'انجام نشد'}`}
+                          title={`ماموریت ویژه: ${l.specialMission ? 'انجام شد (کمال تعهد)' : 'انجام نشد'}`}
                         >
                           {l.specialMission ? <Check className="w-3 h-3 text-amber stroke-[2.5]" /> : '×'}
                         </div>
@@ -1028,7 +1028,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
                         <td className="p-3.5 whitespace-nowrap align-middle text-center">
                           {l.specialMission ? (
                             <span 
-                              title="ماموریت ویژه: انجام شد (+۲ امتیاز اضافه)"
+                              title="ماموریت ویژه: انجام شد (کمال تعهد)"
                               className="w-5 h-5 radius-control bg-amber-subtle text-amber border border-amber-subtle inline-flex items-center justify-center font-bold text-micro shadow-subtle mx-auto"
                             >
                               ✓

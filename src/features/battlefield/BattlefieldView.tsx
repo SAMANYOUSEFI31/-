@@ -1021,7 +1021,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
               <h4 id="battlefield-special-mission-heading" className="font-bold text-xs sm:text-sm text-role-primary flex items-center gap-2">
                 <Rocket className="w-4 h-4 text-role-secondary shrink-0" />
-                <span>ماموریت شتاب‌دهنده روز</span>
+                <span>ماموریت ویژه روز</span>
               </h4>
               <div id="battlefield-special-mission-reward-badge" className="inline-flex items-center gap-1 text-micro text-role-muted font-medium select-none pointer-events-none">
                 <span>پاداش کمال:</span>
