@@ -31,6 +31,8 @@ import {
   FailureReason,
   FailureTime
 } from '../types';
+import type { BushidoContextType } from './bushidoContextTypes';
+export type { BushidoContextType } from './bushidoContextTypes';
 import { createInitialSystemState, GUEST_USER_PROFILE } from '../data/initialData';
 import { computeCycleMetrics } from '../engine/bushidoCalculations';
 import { getLogicalTodayDate, addDaysToDate } from '../shared/utils/dateUtils';
@@ -93,85 +95,6 @@ const parseApiError = async (res: Response): Promise<string> => {
   }
   return `خطای سرور با کد ${res.status}`;
 };
-
-export interface BushidoContextType {
-  authToken: string | null;
-  systemState: {
-    cycles: Cycle[];
-    logs: DailyLog[];
-    settings: SystemSettings;
-    userProfile: UserProfile;
-  };
-  user: UserProfile;
-  logs: DailyLog[];
-  activeCycleId: string;
-  selectedDate: string;
-  activeTab: string;
-  currentCycle: Cycle | null;
-  cycleMetrics: CycleMetrics | null;
-  impersonatingUser: AdminUserItem | null;
-  autopsyTargetLog: DailyLog | null;
-  isPaymentModalOpen: boolean;
-  isAuthModalOpen: boolean;
-  isResetConfirmOpen: boolean;
-  appToastMessage: string | null;
-
-  // Autopsy Lock & UX Transparency
-  isAutopsyLocked: boolean;
-  unresolvedAutopsyLog: DailyLog | null;
-
-  // Navigation & Date
-  selectDate: (date: string) => void;
-  setActiveTab: (tab: string) => void;
-  setActiveCycleId: (id: string) => void;
-
-  // Actions
-  updateLog: (log: DailyLog) => Promise<void>;
-  updateCycle: (cycle: Cycle) => Promise<void>;
-  deleteCycle: (cycleId: string) => Promise<void>;
-  createNewCycle: (input: {
-    title: string;
-    startDate: string;
-    targetTheme: string;
-    customHabitTitle?: string;
-    customHabitSubtitle?: string;
-  }) => Promise<void>;
-  updateUserProfile: (profile: UserProfile) => Promise<void>;
-  updateSettings: (settings: SystemSettings) => Promise<void>;
-  syncOfflineDataToServer: () => Promise<void>;
-  exportData: () => void;
-  confirmResetData: () => void;
-
-  // Direct Helper Shortcuts
-  toggleHabit: (date: string, habitKey: HabitKey) => Promise<void>;
-  submitAutopsy: (
-    logDate: string, 
-    failureReason: FailureReason, 
-    failureTime: FailureTime, 
-    autopsyNotes: string, 
-    countermeasure: string
-  ) => Promise<void>;
-
-  // Auth & Admin
-  handleAuthSuccess: (token: string, user: UserProfile) => void;
-  handleQuickLogin: (role: 'admin' | 'test_user') => Promise<void>;
-  handleImpersonateUser: (user: AdminUserItem) => Promise<void>;
-  handleExitImpersonation: () => Promise<void>;
-  handleLogout: () => void;
-  refreshUserProfile: () => Promise<void>;
-
-  // Modal & Toast Controls
-  openAutopsy: (log: DailyLog) => void;
-  closeAutopsy: () => void;
-  openPaymentModal: () => void;
-  closePaymentModal: () => void;
-  openAuthModal: () => void;
-  closeAuthModal: () => void;
-  openResetConfirm: () => void;
-  closeResetConfirm: () => void;
-  showAppToast: (message: string) => void;
-  closeAppToast: () => void;
-}
 
 const BushidoContext = createContext<BushidoContextType | null>(null);
 
