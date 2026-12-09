@@ -500,10 +500,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         aria-describedby="auth-description"
         aria-busy={isLoading}
         tabIndex={-1}
-        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 15 }}
+        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
         animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
-        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 15 }}
-        transition={{ duration: shouldReduceMotion ? 0.05 : 0.2, ease: 'easeOut' }}
+        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
+        transition={{ duration: shouldReduceMotion ? 0 : 0.3, ease: shouldReduceMotion ? 'linear' : [0.16, 1, 0.3, 1] }}
         className="surface-z3 border-standard radius-modal w-full max-w-md shadow-subtle overflow-hidden flex flex-col modal-dialog-resilient my-auto focus:outline-none"
         onClick={stopDialogPropagation}
       >

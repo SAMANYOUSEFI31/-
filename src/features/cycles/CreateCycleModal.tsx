@@ -4,8 +4,7 @@ import { getLogicalTodayDate, addDaysToDate, formatPersianDate } from '../../sha
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
-import { useBodyScrollLock } from '../../shared/hooks/useBodyScrollLock';
-import { useModalAccessibility } from '../../shared/hooks/useModalAccessibility';
+import { Dialog } from '../../shared/components/overlay/Dialog';
 import { findOverlappingCycle } from '../../utils/cycleValidation';
 import { DisciplineRulesModal } from '../court/DisciplineRulesModal';
 import { CustomHabitFields } from '../habits/CustomHabitFields';
@@ -35,13 +34,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   onCreateCycle,
   onOpenDisciplineRules
 }) => {
-  useBodyScrollLock(isOpen);
-
-  const { containerRef, handleBackdropClick, stopDialogPropagation } = useModalAccessibility<HTMLDivElement>({
-    isOpen,
-    onClose
-  });
-
   const startDateInputRef = useRef<HTMLInputElement>(null);
 
   const logicalToday = getLogicalTodayDate();
@@ -56,8 +48,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   const [habitError, setHabitError] = useState<string | null>(null);
   const [overlapError, setOverlapError] = useState<string | null>(null);
   const [isRulesModalOpen, setIsRulesModalOpen] = useState(false);
-
-  if (!isOpen) return null;
 
   const endDate = addDaysToDate(startDate, 89);
 
@@ -77,7 +67,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     const proposedStart = startDate;
     const proposedEnd = endDate;
 
-    // Check for overlap against existing non-demo cycles
     const overlappingCycle = findOverlappingCycle(proposedStart, proposedEnd, existingCycles);
 
     if (overlappingCycle) {
@@ -86,7 +75,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
       setOverlapError(
         `تداخل تقویمی: بازه زمانی این چرخه (${formatPersianDate(proposedStart)} تا ${formatPersianDate(proposedEnd)}) با چرخه «${overlappingCycle.title}» (${formatPersianDate(overlappingCycle.startDate)} تا ${formatPersianDate(overlappingCycle.endDate || addDaysToDate(overlappingCycle.startDate, 89))}) تداخل دارد.`
       );
-      // Move focus to start date input so user can immediately correct the date
       setTimeout(() => {
         startDateInputRef.current?.focus();
       }, 50);
@@ -107,25 +95,18 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
 
   return (
     <>
-      <div 
-        className="fixed inset-0 z-50 surface-backdrop-modal backdrop-blur-md flex flex-col items-center justify-center p-3 sm:p-4 pt-safe overscroll-contain overflow-y-auto modal-overlay-resilient"
-        dir="rtl"
-        onClick={handleBackdropClick}
+      <Dialog
+        open={isOpen}
+        onClose={onClose}
+        size="lg"
+        titleId="create-cycle-title"
+        descriptionId="create-cycle-description"
+        panelClassName="overflow-hidden"
       >
-        <div 
-          ref={containerRef}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="create-cycle-title"
-          aria-describedby="create-cycle-description"
-          tabIndex={-1}
-          className="surface-z3 border-standard radius-modal w-full max-w-lg shadow-subtle animate-in zoom-in-95 motion-reduce:animate-none motion-fast relative my-auto focus:outline-none modal-dialog-resilient overflow-hidden flex flex-col"
-          onClick={stopDialogPropagation}
-        >
           {/* Modal Header */}
           <div className="px-5 sm:px-7 py-4 border-b border-standard flex items-center justify-between surface-z3 shrink-0 relative">
             <div className="flex items-center gap-3.5 pr-1 min-w-0">
-              <div className="w-12 h-12 radius-component bg-amber-subtle border border-amber-subtle flex items-center justify-center text-amber shrink-0 shadow-subtle">
+              <div className="w-12 h-12 radius-component bg-crimson-subtle border border-crimson-subtle flex items-center justify-center text-crimson shrink-0 shadow-subtle">
                 <Swords className="w-6 h-6" />
               </div>
               <div className="min-w-0">
@@ -138,7 +119,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
               </div>
             </div>
 
-            {/* Close Button */}
             <button
               type="button"
               onClick={onClose}
@@ -150,17 +130,14 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
             </button>
           </div>
 
-          {/* Cycle Form */}
           <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
-            {/* Scrollable Form Body */}
             <div className="p-5 sm:p-7 space-y-4 sm:space-y-5 overflow-y-auto overscroll-contain flex-1 min-h-0">
-              {/* Overlap Error Alert if any */}
               {overlapError && (
                 <div 
                   id="create-cycle-overlap-error"
                   role="alert" 
                   aria-live="assertive"
-                  className="bg-debt-subtle border border-debt-subtle text-debt radius-card p-3.5 text-xs font-medium flex items-start gap-2.5 animate-in fade-in motion-reduce:animate-none"
+                  className="bg-debt-subtle border border-debt-subtle text-debt radius-card p-3.5 text-xs font-medium flex items-start gap-2.5"
                 >
                   <AlertTriangle className="w-4 h-4 text-debt shrink-0 mt-0.5" />
                   <span className="leading-relaxed">{overlapError}</span>
@@ -220,7 +197,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                     className="w-full surface-z2 border-standard radius-component p-2.5 text-xs sm:text-sm text-role-muted font-mono select-none flex items-center justify-between block"
                   >
                     <span>{endDate}</span>
-                    <span className="text-[10px] text-amber font-sans font-bold">{toPersianDigits(90)} روز</span>
+                    <span className="text-[10px] text-role-secondary font-sans font-bold">{toPersianDigits(90)} روز</span>
                   </output>
                   <span id="create-cycle-end-date-helper" className="text-[10px] text-role-muted mt-1 block">
                     معادل: {formatPersianDate(endDate)}
@@ -231,7 +208,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label htmlFor="create-cycle-theme-input" className="text-xs font-bold text-role-primary flex items-center gap-1.5">
-                    <Target className="w-3.5 h-3.5 text-amber" />
+                    <Target className="w-3.5 h-3.5 text-role-secondary" />
                     <span>هدف اصلی این چرخه</span>
                   </label>
                   <span className="text-[10px] text-amber font-bold bg-amber-subtle border border-amber-subtle px-1.5 py-0.5 radius-capsule whitespace-nowrap">
@@ -288,15 +265,14 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                       setIsRulesModalOpen(true);
                     }
                   }}
-                  className="text-amber hover:underline text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap self-end sm:self-auto focus-ring-tactical py-1 px-1.5 radius-control transition-colors hover:surface-z3"
+                  className="text-role-primary hover:underline text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap self-end sm:self-auto focus-ring-tactical py-1 px-1.5 radius-control transition-colors hover:surface-z3"
                 >
-                  <BookOpen className="w-3.5 h-3.5 text-amber shrink-0" />
+                  <BookOpen className="w-3.5 h-3.5 text-role-secondary shrink-0" />
                   <span>راهنمای کوتاه قوانین</span>
                 </button>
               </div>
             </div>
 
-            {/* Action Buttons Sticky/Pinned Footer */}
             <div className="px-5 sm:px-7 py-3.5 sm:py-4 surface-z3 border-t border-standard flex items-center justify-start gap-2.5 shrink-0">
               <button
                 type="button"
@@ -314,16 +290,12 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
               </button>
             </div>
           </form>
-        </div>
-      </div>
+      </Dialog>
 
-      {/* Internal Discipline Rules Modal */}
-      {isRulesModalOpen && (
-        <DisciplineRulesModal
-          isOpen={isRulesModalOpen}
-          onClose={() => setIsRulesModalOpen(false)}
-        />
-      )}
+      <DisciplineRulesModal
+        isOpen={isRulesModalOpen}
+        onClose={() => setIsRulesModalOpen(false)}
+      />
     </>
   );
 };

@@ -16,8 +16,7 @@ import {
   Target,
   Flame
 } from 'lucide-react';
-import { useBodyScrollLock } from '../../shared/hooks/useBodyScrollLock';
-import { useModalAccessibility } from '../../shared/hooks/useModalAccessibility';
+import { Dialog } from '../../shared/components/overlay/Dialog';
 import { BUSHIDO_HABITS_PHILOSOPHY, BUSHIDO_SYSTEM_RULES, BUSHIDO_SPECIAL_MISSION_GUIDE } from '../../data/moreTabData';
 import { HabitKey } from '../../types';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
@@ -45,33 +44,17 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
   isOpen,
   onClose
 }) => {
-  useBodyScrollLock(isOpen);
-
-  const { containerRef, handleBackdropClick, stopDialogPropagation } = useModalAccessibility<HTMLDivElement>({
-    isOpen,
-    onClose
-  });
-
   const [expandedKey, setExpandedKey] = useState<HabitKey | null>('wakeUp');
 
-  if (!isOpen) return null;
-
   return (
-    <div 
-      className="fixed inset-0 z-50 surface-backdrop-modal backdrop-blur-md flex flex-col items-center justify-center p-3 sm:p-4 pt-safe overscroll-contain overflow-y-auto modal-overlay-resilient"
-      dir="rtl"
-      onClick={handleBackdropClick}
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      size="xl"
+      titleId="discipline-rules-title"
+      descriptionId="discipline-rules-description"
+      panelClassName="overflow-hidden max-h-[90dvh]"
     >
-      <div 
-        ref={containerRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="discipline-rules-title"
-        aria-describedby="discipline-rules-description"
-        tabIndex={-1}
-        className="my-auto modal-dialog-resilient w-full max-w-2xl surface-z3 border-standard radius-modal text-role-primary shadow-subtle flex flex-col overflow-hidden focus:outline-none animate-in zoom-in-95 duration-150"
-        onClick={stopDialogPropagation}
-      >
         {/* Sticky Modal Header */}
         <div className="px-4 sm:px-6 py-3.5 sm:py-4 surface-z3 border-b border-standard flex items-center justify-between shrink-0 sticky top-0 z-20 backdrop-blur-md">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -83,7 +66,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
                 آیین‌نامه و ۵ قانون دیسیپلین بوشیدو
               </h2>
               <p id="discipline-rules-description" className="text-micro text-role-secondary truncate">
-                استانداردهای غیرقابل مذاکره برای تسلط بر اراده و حفظ زنجیره استمرار
+                پنج پایه، امتیاز استاندارد، و قانون زنجیره
               </p>
             </div>
           </div>
@@ -107,7 +90,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
               <span>قانون اساسی: ۵ پایه روزانه برای روز استاندارد ({toPersianDigits(8)} از {toPersianDigits(10)})</span>
             </div>
             <p className="text-xs text-role-secondary leading-relaxed">
-              سامانه دیسیپلین بوشیدو بر مبنای توهم انگیزه کار نمی‌کند؛ بلکه بر ساختار اراده و عادات تکرارشونده استوار است. برای حفظ زنجیره استمرار، باید در هر روز نبرد حداقل ۵ تیک پایه ثبت شوند تا به امتیاز استاندارد ۸۰٪ برسید.
+              پنج تیک پایه در روز = امتیاز استاندارد ({toPersianDigits(8)} از {toPersianDigits(10)}). کمتر از این یعنی روز ناقص؛ زنجیره فقط با استاندارد حفظ می‌شود.
             </p>
           </div>
 
@@ -264,10 +247,9 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
             className="btn-contract-primary w-full sm:w-auto min-h-[44px] text-xs sm:text-sm px-6 py-2.5 radius-component flex items-center justify-center gap-2 whitespace-nowrap shadow-subtle focus-ring-tactical"
           >
             <ShieldCheck className="w-4 h-4 shrink-0 text-white" />
-            <span>متوجه شدم و پایبندم</span>
+            <span>متوجه شدم</span>
           </button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 };
