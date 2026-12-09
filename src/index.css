@@ -2,9 +2,9 @@
 
 /* پیکربندی فونت‌های سیستمی و فارسی برای Tailwind v4 جهت حذف پرش لود اول */
 @theme {
-  --font-sans: 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Segoe UI Arabic', Roboto, 'Tahoma', 'Arial', sans-serif;
-  --font-mono: 'Vazirmatn', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
-  --font-en: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Vazirmatn Variable', 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Segoe UI Arabic', Roboto, 'Tahoma', 'Arial', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Vazirmatn Variable', 'Vazirmatn', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  --font-en: 'Vazirmatn Variable', 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --color-focus-ring: var(--neutral-600);
 }
 
@@ -86,7 +86,7 @@ html {
 
 body {
   color-scheme: dark;
-  font-family: 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Segoe UI Arabic', Roboto, 'Tahoma', 'Arial', sans-serif;
+  font-family: 'Vazirmatn Variable', 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Segoe UI Arabic', Roboto, 'Tahoma', 'Arial', sans-serif;
   font-feature-settings: "ss01" on, "tnum" on;
   background-color: #09090b;
   color: #f4f4f5;
@@ -123,7 +123,7 @@ svg {
 }
 
 .font-mono {
-  font-family: 'Vazirmatn', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  font-family: 'JetBrains Mono', 'Vazirmatn Variable', 'Vazirmatn', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
   font-feature-settings: "ss01" on, "tnum" on;
 }
 
@@ -145,7 +145,9 @@ svg {
 }
 
 .card-hover-ruby {
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition-property: border-color, box-shadow;
+  transition-duration: 0.2s;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .card-hover-ruby:hover {

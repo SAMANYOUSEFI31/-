@@ -28,12 +28,20 @@ describe('Security: CSP and headers hardening', () => {
     assert.match(csp, /frame-ancestors 'self'/);
     assert.match(csp, /upgrade-insecure-requests/);
     assert.match(csp, /worker-src 'self'/);
+    // Self-hosted fonts/styles only — no Google Fonts hosts
+    assert.match(csp, /style-src 'self' 'unsafe-inline'/);
+    assert.match(csp, /font-src 'self' data:/);
+    assert.equal(csp.includes('fonts.googleapis.com'), false);
+    assert.equal(csp.includes('fonts.gstatic.com'), false);
   });
 
   it('development CSP remains permissive for preview tooling', () => {
     const csp = buildContentSecurityPolicy('development');
     assert.match(csp, /script-src 'self' 'unsafe-inline' 'unsafe-eval'/);
     assert.match(csp, /frame-ancestors 'self' \*/);
+    assert.match(csp, /font-src 'self' data:/);
+    assert.equal(csp.includes('fonts.googleapis.com'), false);
+    assert.equal(csp.includes('fonts.gstatic.com'), false);
   });
 
   it('index.html boot helpers are external (no inline script/style blocks)', () => {
@@ -42,6 +50,8 @@ describe('Security: CSP and headers hardening', () => {
     assert.match(html, /src="\/boot-shell\.js"/);
     assert.equal(/<script>(?!\s*<\/script>)/.test(html.replace(/<script type="module"[^>]*>[\s\S]*?<\/script>/g, '')), false);
     assert.equal(html.includes('<style>'), false);
+    assert.equal(html.includes('fonts.googleapis.com'), false);
+    assert.equal(html.includes('fonts.gstatic.com'), false);
     assert.ok(fs.existsSync(path.join(rootDir, 'public/boot-shell.js')));
     assert.ok(fs.existsSync(path.join(rootDir, 'public/boot-shell.css')));
   });
