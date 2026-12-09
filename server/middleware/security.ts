@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { Request, Response, NextFunction } from 'express';
-import { getAppEnvironment, isProduction, isStaging, allowTestShortcuts } from '../security.js';
+import { getAppEnvironment, isProduction, isStaging, allowTestShortcuts } from '../config/security.js';
 
 declare global {
   namespace Express {

@@ -1,9 +1,5 @@
-export {
-  PLANS,
-  PLANS as AUTHORITATIVE_PLANS,
-  getPlanById,
-  isValidPlanId,
-  getAllPlans
-} from '../src/config/plans.js';
-export type { SubscriptionPlan as AuthoritativePlan } from '../src/types.js';
-
+/**
+ * Compatibility barrel — canonical module lives in server/config/plans.ts
+ * Prefer importing from './config/plans.js' in new server code.
+ */
+export * from './config/plans.js';

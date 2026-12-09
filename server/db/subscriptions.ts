@@ -8,7 +8,7 @@ import {
   DBUser
 } from './base.js';
 import { findUserById } from './users.js';
-import { getPlanById } from '../plans.js';
+import { getPlanById } from '../config/plans.js';
 import { calculateRenewalExpiration } from '../payment/renewal.js';
 import { validateStateTransition } from '../payment/transitions.js';
 import { applyPlanEntitlementsToUser } from '../bootcamp/store.js';
