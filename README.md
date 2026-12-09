@@ -1,9 +1,11 @@
 # 🥋 Bushido Discipline OS — سند عملیاتی، توسعه و استقرار
 
 > **نسخه استقرار:** ۳.۱ (MVP: Design System + Bootcamp Monthly)  
-> **پشته فنی:** React 19 + Vite + Tailwind CSS + Express (Node.js) + Prisma / PostgreSQL / In-Memory Fallback  
+> **پشته فنی:** React 19 + Vite + Tailwind CSS + Express (Node.js) + Prisma **۶.۴.۰** / PostgreSQL / In-Memory Fallback · Node **۲۲**  
 > **رویکرد داده‌ها:** آفلاین‌محور (Offline-First) با ذخیره‌سازی فوری در `localStorage` و همگام‌سازی ابری  
 > **سیستم طراحی:** بستهٔ کامل در `/design-system` (توکن‌ها، کامپوننت‌ها، اسناد ۱–۱۸)
+
+**فهرست کامل مستندات:** [`docs/README.md`](./docs/README.md) · **وضعیت ساختار کد:** [`docs/STATUS.md`](./docs/STATUS.md) · **هویت محصول:** [`docs/overview.md`](./docs/overview.md)
 
 ---
 
@@ -135,13 +137,19 @@ npm run db:migrate:deploy
 
 ---
 
-## ۷. اسناد تکمیلی و راهنماهای مرجع معماری و طراحی (Architecture & Design System References)
+## ۷. اسناد تکمیلی و راهنماهای مرجع
 
-- **معماری سیستم و نقشه استقرار پوشه‌ها**: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md)
-- **سیستم طراحی بوشیدو و توکن‌های بصری (Design System SSOT)**: [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md)
-- **منشور اصول مهندسی، بنچ‌مارک‌های تعاملی و ارگونومی لمسی (Benchmarks & A11y Contract)**: [`BENCHMARKS.md`](./BENCHMARKS.md)
-- **موتور محاسبات، فرمول‌ها و تحلیل‌های ادمین**: [`ADMIN_METRICS_AND_LOGIC.md`](./ADMIN_METRICS_AND_LOGIC.md)
-- **مسیریابی API و قوانین سرور**: [`docs/API_ROUTING.md`](./docs/API_ROUTING.md)
-- **قرارداد نگهداری داده‌ها و امنیت حذف حساب (Data Retention & Deletion Contract)**: [`docs/DATA_RETENTION_AND_ACCOUNT_DELETION.md`](./docs/DATA_RETENTION_AND_ACCOUNT_DELETION.md)
+فهرست نگهبانی‌شده: [`docs/README.md`](./docs/README.md)
+
+- **معماری فعلی**: [`docs/architecture.md`](./docs/architecture.md) · تاریخچهٔ مهاجرت: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md)
+- **جریان‌های داخل اپ**: [`docs/flows.md`](./docs/flows.md)
+- **مرجع API**: [`docs/api-reference.md`](./docs/api-reference.md) · قرارداد Vercel: [`docs/API_ROUTING.md`](./docs/API_ROUTING.md)
+- **سیستم طراحی**: [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) · مصرف: [`docs/design-system-usage.md`](./docs/design-system-usage.md)
+- **بنچ‌مارک و قواعد عامل**: [`BENCHMARKS.md`](./BENCHMARKS.md) · [`AGENTS.md`](./AGENTS.md)
+- **موتور و متریک ادمین**: [`BUSINESS_LOGIC_AND_ENGINE.md`](./BUSINESS_LOGIC_AND_ENGINE.md) · [`ADMIN_METRICS_AND_LOGIC.md`](./ADMIN_METRICS_AND_LOGIC.md)
+- **امنیت / Runbook / نگهداری داده**: [`SECURITY.md`](./SECURITY.md) · [`RUNBOOK.md`](./RUNBOOK.md) · [`docs/DATA_RETENTION_AND_ACCOUNT_DELETION.md`](./docs/DATA_RETENTION_AND_ACCOUNT_DELETION.md)
+- **مشارکت و ADR**: [`docs/contributing.md`](./docs/contributing.md) · [`docs/adr/`](./docs/adr/)
+
+بررسی لینک اسناد: `npm run docs:check-links`
 
 

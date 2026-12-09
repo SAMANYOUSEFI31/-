@@ -1,7 +1,7 @@
 # Bushido UX copy guidelines
 
 **Source of truth** for Persian product copy in this repo.  
-Merged from the interim PR #24 notes and the researcher guide (`docs/ux-copy-guide.md` in the project store). Prefer this file over older catalogs when they conflict; treat freeze rows in `COPYWRITING_AND_MICROCOPY_CATALOG.md` as obsolete.
+Merged from the interim PR #24 notes and the researcher guide (`docs/ux-copy-guide.md` in the project store). Prefer this file over older catalogs when they conflict; treat freeze rows in archived `docs/archive/COPYWRITING_AND_MICROCOPY_CATALOG.md` as obsolete.
 
 **Audience:** product, frontend, Sensei strings, landing.  
 **Goal:** human, natural, non-AI Persian — stoic / martial, not motivational theater.

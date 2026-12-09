@@ -1,9 +1,11 @@
 # Bushido Discipline OS — Target Architecture & Staged Folder Map
 
-> **Status:** FOLDER REORGANIZATION ACTIVE (FEATURES, SHARED, SYNC & APP ROUTING MIGRATED)  
-> **Current State:** `src/shared/`, `src/features/`, `src/app/routing/`, and `src/sync/` are relocated and fully active in the production codebase. All tests green.  
+> **Living map (current tree on main):** see [`architecture.md`](./architecture.md) and [`STATUS.md`](./STATUS.md).  
+> This file keeps the **migration narrative**, target tree, and red-zone rules. Some “pain point” line counts below are historical — re-check `STATUS.md` before citing them as current fact.
+>
+> **Status:** FOLDER REORGANIZATION PARTIALLY COMPLETE — features/shared/sync/app routing + `server/routes` + several view splits are on main; App shell / Battlefield / test categorization / stub retirement remain.  
 > **Zero-Regression Invariants:** No unrequested UI redesign. No changes to Vercel API `?path=` serverless routing. No rewrite of sync/offline/tick logic. Pure import path updates per cluster.  
-> **Integration Realities (SMS & Payment):** SMS/OTP and Payment (Zarinpal) are implemented as configurable adapter layers (`server/sms/` and `server/payment/`). By default, in local dev, staging, or environments without live external credentials (`ZARINPAL_MERCHANT_ID` / SMS gateway keys), they run in simulated mock/sandbox mode with debug OTP codes and test transactions. They operate as live gateways only when valid external production credentials are explicitly provisioned.
+> **Integration Realities (SMS & Payment):** SMS/OTP and Payment (Zarinpal) are implemented as configurable adapter layers (`server/sms/` and `server/payment/`). By default, in local/dev, staging, or environments without live external credentials (`ZARINPAL_MERCHANT_ID` / SMS gateway keys), they run in simulated mock/sandbox mode with debug OTP codes and test transactions. They operate as live gateways only when valid external production credentials are explicitly provisioned.
 
 ---
 
@@ -89,9 +91,9 @@ bushido-discipline-os/
 │   ├── ARCHITECTURE.md                    # This master map
 │   ├── API_ROUTING.md                     # Vercel serverless routing & Express normalizer
 │   ├── DATA_RETENTION_AND_ACCOUNT_DELETION.md # Phase 2C.4 Retention & deletion contract
-│   ├── MASTER_TOKENIZATION_AND_STATE_AUDIT.md
-│   ├── TOKEN_INVENTORY_BATTLEFIELD.md
-│   └── TOKEN_RESIDUAL.md
+│   ├── architecture.md                    # Current folder map
+│   ├── STATUS.md                          # Mid-refactor snapshot
+│   └── archive/                           # Historical audits & superseded docs
 ├── public/                                # Static assets & PWA files
 │   ├── icons/                             # Dedicated icon subfolder
 │   │   ├── favicon.svg

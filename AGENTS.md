@@ -1,6 +1,7 @@
 # Bushido Discipline OS - Agent Development Guidelines
 
 ## Project Reference
+- Docs index: See `/docs/README.md` (product overview, architecture snapshot, flows, ADRs). Mid-refactor structure: `/docs/STATUS.md`.
 - Official Design System: See `/DESIGN_SYSTEM.md` for complete color tokens, affordance rules, icon sizing hierarchy, typography, and responsive standards.
 - Universal Benchmarks & AI Decision Protocol: See `/BENCHMARKS.md` for sound ergonomics, motion physics, and RTL balance rules.
 - Calculations, Metrics & Formulas Engine: See `/ADMIN_METRICS_AND_LOGIC.md` for complete mathematical logic, formulas, conversion funnels, cohorts, and discipline scoring algorithms.
