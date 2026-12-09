@@ -363,4 +363,54 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       assert.doesNotMatch(ctx, /inheritedStreak:\s*cycleMetrics\?\.pureStreak/);
     });
   });
+
+  describe('Cycle overlap status ignores archived peers', () => {
+    const active: Cycle = {
+      id: 'cycle-active',
+      title: 'چرخه فعال',
+      startDate: '2026-09-01',
+      endDate: '2026-11-29',
+      targetTheme: 'تمرکز',
+      inheritedStreak: 0,
+      isArchived: false,
+      reportRead: false
+    };
+
+    it('does not mark overlap_error when the only overlapping peer is archived', () => {
+      const archivedPeer: Cycle = {
+        id: 'cycle-archived',
+        title: 'چرخه بایگانی‌شده',
+        startDate: '2026-09-15',
+        endDate: '2026-12-13',
+        targetTheme: 'قدیمی',
+        inheritedStreak: 0,
+        isArchived: true,
+        reportRead: true
+      };
+
+      const metrics = computeCycleMetrics(active, [], [active, archivedPeer], '2026-09-10');
+      assert.equal(metrics.status, 'active');
+      assert.notEqual(metrics.status, 'overlap_error');
+      assert.notEqual(metrics.disciplineLevel, 'خطای ساختار');
+    });
+
+    it('still marks overlap_error when overlapping another non-archived cycle', () => {
+      const otherActive: Cycle = {
+        id: 'cycle-other-active',
+        title: 'چرخه فعال دوم',
+        startDate: '2026-09-15',
+        endDate: '2026-12-13',
+        targetTheme: 'موازی',
+        inheritedStreak: 0,
+        isArchived: false,
+        reportRead: false
+      };
+
+      const metrics = computeCycleMetrics(active, [], [active, otherActive], '2026-09-10');
+      assert.equal(metrics.status, 'overlap_error');
+      assert.equal(metrics.statusLabelFa, 'تداخل تقویمی چرخه');
+      assert.equal(metrics.disciplineLevel, 'خطای ساختار');
+    });
+  });
 });
+
