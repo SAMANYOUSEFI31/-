@@ -97,7 +97,8 @@ export const REQUIRED_TABLES = [
   "Cycle",
   "DailyLog",
   "OtpCode",
-  "Subscription"
+  "Subscription",
+  "BootcampProgress"
 ] as const;
 
 export const REQUIRED_ENUMS = [
@@ -122,7 +123,8 @@ export const REQUIRED_FOREIGN_KEYS: ForeignKeyContract[] = [
   { table: "DailyLog", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
   { table: "DailyLog", column: "cycleId", foreignTable: "Cycle", foreignColumn: "id", deleteRule: "CASCADE" },
   { table: "OtpCode", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
-  { table: "Subscription", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" }
+  { table: "Subscription", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
+  { table: "BootcampProgress", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" }
 ];
 
 export const REQUIRED_UNIQUE_CONTRACTS: UniqueContract[] = [
@@ -130,7 +132,8 @@ export const REQUIRED_UNIQUE_CONTRACTS: UniqueContract[] = [
   { table: "User", columns: ["phoneNumber"] },
   { table: "DailyLog", columns: ["cycleId", "date"] },
   { table: "DailyLog", columns: ["userId", "date"] },
-  { table: "Subscription", columns: ["authority"] }
+  { table: "Subscription", columns: ["authority"] },
+  { table: "BootcampProgress", columns: ["userId", "programId", "dayIndex"] }
 ];
 
 export const BASELINE_MIGRATION = "20260901_initial_baseline";
@@ -138,7 +141,8 @@ export const BASELINE_MIGRATION = "20260901_initial_baseline";
 export const EXPECTED_INCREMENTAL_MIGRATIONS = [
   "20260903_phase2b_otp_persistence",
   "20260905_phase4_concurrency_tokens",
-  "20260905_phase4b_durable_idempotency"
+  "20260905_phase4b_durable_idempotency",
+  "20260906_bootcamp_entitlement_and_progress"
 ];
 
 function arraysEqual(a: string[], b: string[]): boolean {

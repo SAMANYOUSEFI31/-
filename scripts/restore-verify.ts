@@ -157,20 +157,20 @@ export function evaluateRestoreAcceptance(report: RestoreComparisonReport): Acce
   }
   if (
     report.foreignKeyParity.status !== "MATCH" ||
-    report.foreignKeyParity.verifiedCascadeFks !== 5 ||
+    report.foreignKeyParity.verifiedCascadeFks !== 6 ||
     report.foreignKeyParity.missingFks.length > 0
   ) {
     blockers.push(
-      `Foreign key parity mismatch: verified ${report.foreignKeyParity.verifiedCascadeFks}/5, missing ${report.foreignKeyParity.missingFks.join(", ")}`
+      `Foreign key parity mismatch: verified ${report.foreignKeyParity.verifiedCascadeFks}/6, missing ${report.foreignKeyParity.missingFks.join(", ")}`
     );
   }
   if (
     report.uniqueContractParity.status !== "MATCH" ||
-    report.uniqueContractParity.verifiedContracts !== 5 ||
+    report.uniqueContractParity.verifiedContracts !== 6 ||
     report.uniqueContractParity.missingContracts.length > 0
   ) {
     blockers.push(
-      `Unique contract parity mismatch: verified ${report.uniqueContractParity.verifiedContracts}/5, missing ${report.uniqueContractParity.missingContracts.join(", ")}`
+      `Unique contract parity mismatch: verified ${report.uniqueContractParity.verifiedContracts}/6, missing ${report.uniqueContractParity.missingContracts.join(", ")}`
     );
   }
   if (report.migrationParity.status !== "MATCH" || report.migrationParity.discrepancies.length > 0) {
@@ -804,7 +804,7 @@ export async function runRestoreVerification(
         "SELECT migration_name, checksum, finished_at FROM _prisma_migrations ORDER BY started_at ASC;"
       );
 
-    const expectedMigrationCount = manifest?.sourceMetadata.migrationRecords.length || 4;
+    const expectedMigrationCount = manifest?.sourceMetadata.migrationRecords.length || 5;
     const restoredMigrationCount = restoredMigrations.length;
     const migrationDiscrepancies: string[] = [];
 
@@ -1171,8 +1171,8 @@ async function main() {
     console.log("----------------------------------------------------------------");
     console.log(`✓ Table Parity:          ${report.tableParity.status} (${report.tableParity.foundTables.length}/${report.tableParity.expectedTables.length} tables verified)`);
     console.log(`✓ Enum Parity:           ${report.enumParity.status} (${report.enumParity.foundEnums.join(", ")})`);
-    console.log(`✓ Foreign Key Parity:    ${report.foreignKeyParity.status} (${report.foreignKeyParity.verifiedCascadeFks}/5 ON DELETE CASCADE verified)`);
-    console.log(`✓ Unique Contract Parity:${report.uniqueContractParity.status} (${report.uniqueContractParity.verifiedContracts}/5 unique contracts verified)`);
+    console.log(`✓ Foreign Key Parity:    ${report.foreignKeyParity.status} (${report.foreignKeyParity.verifiedCascadeFks}/6 ON DELETE CASCADE verified)`);
+    console.log(`✓ Unique Contract Parity:${report.uniqueContractParity.status} (${report.uniqueContractParity.verifiedContracts}/6 unique contracts verified)`);
     console.log(`✓ Migration Parity:      ${report.migrationParity.status} (${report.migrationParity.restoredCount} migrations applied)`);
     console.log("----------------------------------------------------------------");
     console.log(`✓ Row Count Parity:      ${report.rowCountParity.status}`);

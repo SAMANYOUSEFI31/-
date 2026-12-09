@@ -403,7 +403,8 @@ async function main() {
       { table: "DailyLog", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
       { table: "DailyLog", column: "cycleId", foreignTable: "Cycle", foreignColumn: "id", deleteRule: "CASCADE" },
       { table: "OtpCode", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
-      { table: "Subscription", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" }
+      { table: "Subscription", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
+      { table: "BootcampProgress", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" }
     ];
 
     if (discoveredFks.length !== expectedForeignKeys.length) {
@@ -457,7 +458,8 @@ async function main() {
       { table: "User", columns: ["phoneNumber"] },
       { table: "DailyLog", columns: ["cycleId", "date"] },
       { table: "DailyLog", columns: ["userId", "date"] },
-      { table: "Subscription", columns: ["authority"] }
+      { table: "Subscription", columns: ["authority"] },
+      { table: "BootcampProgress", columns: ["userId", "programId", "dayIndex"] }
     ];
 
     for (const expUq of expectedUniques) {
