@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence, LayoutGroup, useReducedMotion } from 'motion/react';
+import { useReducedMotion } from 'motion/react';
 import { Cycle, CycleMetrics, SystemSettings, UserProfile } from '../../../types';
 import { toPersianDigits } from '../../utils/numberUtils';
 import { haptics } from '../../../utils/haptics';
@@ -23,6 +23,9 @@ import {
 import { NavbarStatusControls } from './navbar/NavbarStatusControls';
 import { NavbarStreakInfoModal } from './navbar/NavbarStreakInfoModal';
 import { NavbarMobileNav } from './navbar/NavbarMobileNav';
+import { NavbarNavRail } from './navbar/NavbarNavRail';
+import { useWindowSizeClass } from '../../hooks/useWindowSizeClass';
+import { prefersBottomNavigation, prefersNavigationRail } from '../../layout/windowSizeClass';
 
 interface NavbarProps {
   activeTab: string;
@@ -59,6 +62,9 @@ const NavbarComponent: React.FC<NavbarProps> = ({
 }) => {
   const displayedDebtCount = unresolvedDebtCount !== undefined ? unresolvedDebtCount : metrics.unresolvedDebtCount;
   const shouldReduceMotion = useReducedMotion();
+  const sizeClass = useWindowSizeClass();
+  const showBottomNav = prefersBottomNavigation(sizeClass);
+  const showNavRail = prefersNavigationRail(sizeClass);
   const [isCycleDropdownOpen, setIsCycleDropdownOpen] = useState(false);
   const [confirmDeleteCycleId, setConfirmDeleteCycleId] = useState<string | null>(null);
   const [showStreakInfo, setShowStreakInfo] = useState(false);
@@ -182,9 +188,9 @@ const NavbarComponent: React.FC<NavbarProps> = ({
 
   // 3 Primary Canonical Tabs for Maximum Touch Ergonomics & Clean Hierarchy
   const mainTabs = [
-    { id: 'battlefield', label: 'میدان نبرد', icon: Swords },
-    { id: 'dashboard', label: 'اتاق فرماندهی', icon: LayoutDashboard },
-    { id: 'profile', label: 'بیشتر', icon: Menu },
+    { id: 'battlefield', label: 'میدان نبرد', shortLabel: 'نبرد', icon: Swords },
+    { id: 'dashboard', label: 'اتاق فرماندهی', shortLabel: 'فرمان', icon: LayoutDashboard },
+    { id: 'profile', label: 'بیشتر', shortLabel: 'بیشتر', icon: Menu },
   ];
 
   const handleTabClick = (tabId: string) => {
@@ -444,56 +450,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
               </div>
             </div>
 
-            {/* Desktop Navigation Tabs - Calm Elevated Indicator with Brand Crimson Accent */}
-            <LayoutGroup id="desktopNavGroup">
-              <nav className="hidden lg:flex items-center gap-1 xl:gap-2 h-10" aria-label="ناوبری اصلی">
-                {mainTabs.map(tab => {
-                  const Icon = tab.icon;
-                  const isActive = activeTab === tab.id;
-                  const hasDebtAlert = tab.id === 'battlefield' && displayedDebtCount > 0;
-
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => handleTabClick(tab.id)}
-                      aria-current={isActive ? 'page' : undefined}
-                      className={`h-9 px-3.5 radius-component text-xs xl:text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer relative z-10 select-none touch-manipulation focus-ring-tactical ${
-                        isActive
-                          ? 'text-crimson font-bold'
-                          : 'text-role-secondary hover:text-role-primary'
-                      }`}
-                    >
-                      {isActive && (
-                        <motion.div
-                          layoutId={shouldReduceMotion ? undefined : "desktopActiveTabIndicator"}
-                          layout={shouldReduceMotion ? false : "position"}
-                          className="absolute inset-0 radius-component -z-10 surface-z2 border-none shadow-xs pointer-events-none"
-                          transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 450, damping: 35 }}
-                        />
-                      )}
-                      <Icon 
-                        className={`w-4 h-4 transition-colors shrink-0 ${isActive ? 'text-crimson' : 'text-role-secondary'}`}
-                      />
-                      <span className="whitespace-nowrap leading-none">{tab.label}</span>
-
-                      {hasDebtAlert && !isActive && (
-                        <>
-                          <span 
-                            className="w-2 h-2 radius-capsule bg-debt animate-ping motion-reduce:animate-none absolute top-1.5 left-1.5" 
-                            aria-hidden="true" 
-                          />
-                          <span className="sr-only">
-                            ({toPersianDigits(displayedDebtCount)} بدهی باز — مرور اختیاری)
-                          </span>
-                        </>
-                      )}
-                    </button>
-                  );
-                })}
-              </nav>
-            </LayoutGroup>
-
+            {/* Primary destinations live in Bottom Nav (compact) or Nav Rail (medium+) — hub stays status-only */}
             <NavbarStatusControls
               activeTab={activeTab}
               displayedDebtCount={displayedDebtCount}
@@ -514,17 +471,31 @@ const NavbarComponent: React.FC<NavbarProps> = ({
         <NavbarStreakInfoModal setShowStreakInfo={setShowStreakInfo} />
       )}
 
-      <NavbarMobileNav
-        activeTab={activeTab}
-        displayedDebtCount={displayedDebtCount}
-        handleBottomNavTouchEnd={handleBottomNavTouchEnd}
-        handleBottomNavTouchStart={handleBottomNavTouchStart}
-        handleTabClick={handleTabClick}
-        mainTabs={mainTabs}
-        metrics={metrics}
-        shouldReduceMotion={shouldReduceMotion}
-        userProfile={userProfile}
-      />
+      {showBottomNav && (
+        <NavbarMobileNav
+          activeTab={activeTab}
+          displayedDebtCount={displayedDebtCount}
+          handleBottomNavTouchEnd={handleBottomNavTouchEnd}
+          handleBottomNavTouchStart={handleBottomNavTouchStart}
+          handleTabClick={handleTabClick}
+          mainTabs={mainTabs}
+          metrics={metrics}
+          shouldReduceMotion={shouldReduceMotion}
+          userProfile={userProfile}
+        />
+      )}
+
+      {showNavRail && (sizeClass === 'medium' || sizeClass === 'expanded') && (
+        <NavbarNavRail
+          activeTab={activeTab}
+          displayedDebtCount={displayedDebtCount}
+          handleTabClick={handleTabClick}
+          mainTabs={mainTabs}
+          metrics={metrics}
+          sizeClass={sizeClass}
+          userProfile={userProfile}
+        />
+      )}
 
     </>
   );
