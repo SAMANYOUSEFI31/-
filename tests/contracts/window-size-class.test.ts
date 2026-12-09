@@ -14,9 +14,9 @@ import {
   prefersNavigationRail,
   prefersOverlaySheet,
   resolveWindowSizeClass,
-} from '../src/shared/layout/windowSizeClass.ts';
+} from '../../src/shared/layout/windowSizeClass.ts';
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 
 describe('Window size class resolver', () => {
   it('maps widths to compact / medium / expanded at md and lg token thresholds', () => {
