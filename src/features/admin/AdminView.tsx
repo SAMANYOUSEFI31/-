@@ -9,7 +9,7 @@ import {
 import { toPersianDigits, formatPersianToman } from '../../shared/utils/numberUtils';
 import { formatPersianDate } from '../../shared/utils/dateUtils';
 import { soundFX } from '../../utils/audioEffects';
-import { safeGetLocalStorage } from '../../sync/storageUtils';
+import { readSessionToken } from '../../shared/auth/sessionTokenStore';
 import { ResponsiveSubTabBar, SubTabItem } from '../../shared/components/layout/ResponsiveSubTabBar';
 import {
   ShieldCheck,
@@ -135,7 +135,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
 
   const getHeaders = () => {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    const token = authToken || safeGetLocalStorage('bushido_auth_token');
+    const token = authToken || readSessionToken();
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
     }

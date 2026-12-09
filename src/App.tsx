@@ -17,7 +17,6 @@ import {
   saveSystemStateDebounced, 
   flushPendingStorageSave, 
   cancelPendingStorageSave,
-  TOKEN_KEY,
   getScopedStorageKey,
   getScopedDemoConsumedKey,
   getActiveAccountId,
@@ -105,11 +104,16 @@ import { AppTabShell } from './app/AppTabShell';
 import { AppModalHost } from './app/AppModalHost';
 import { useDocumentTitle } from './shared/hooks/useDocumentTitle';
 import { useAppKeyboardShortcuts } from './shared/hooks/useAppKeyboardShortcuts';
+import {
+  readSessionToken,
+  writeSessionToken,
+  clearSessionToken
+} from './shared/auth/sessionTokenStore';
 import './styles/tokens.css';
 
 export default function App() {
   const [authToken, setAuthToken] = useState<string | null>(() => {
-    return safeGetLocalStorage(TOKEN_KEY);
+    return readSessionToken();
   });
 
   const [impersonatingUser, setImpersonatingUser] = useState<AdminUserItem | null>(() => {
@@ -130,7 +134,7 @@ export default function App() {
     settings: SystemSettings;
     userProfile: UserProfile;
   }>(() => {
-    const token = safeGetLocalStorage(TOKEN_KEY);
+    const token = readSessionToken();
     const activeAcc = getActiveAccountId();
     return loadStoredSystemState(token ? activeAcc : null);
   });
@@ -216,7 +220,7 @@ export default function App() {
 
   // First-run coach-mark tour state: show on battlefield for new users/demo sessions
   const [isTourOpen, setIsTourOpen] = useState<boolean>(() => {
-    const ownerId = safeGetLocalStorage(TOKEN_KEY) ? getActiveAccountId() : null;
+    const ownerId = readSessionToken() ? getActiveAccountId() : null;
     return !isTourSeen(ownerId) && systemState.cycles.length > 0;
   });
 
@@ -465,7 +469,7 @@ export default function App() {
     force = false
   ) => {
     const ownerId = targetOwnerId !== undefined ? targetOwnerId : activeAccountRef.current;
-    const token = targetToken !== undefined ? targetToken : (authTokenRef.current || safeGetLocalStorage(TOKEN_KEY));
+    const token = targetToken !== undefined ? targetToken : (authTokenRef.current || readSessionToken());
 
     return syncOrchestrator.requestSync({
       trigger,
@@ -522,7 +526,7 @@ export default function App() {
               const data = await res.json();
               if (data.token && data.user) {
                 currentToken = data.token;
-                safeSetLocalStorage(TOKEN_KEY, data.token);
+                writeSessionToken(data.token);
                 setActiveAccountId(data.user.id);
                 activeAccountRef.current = data.user.id;
                 authTokenRef.current = data.token;
@@ -565,7 +569,7 @@ export default function App() {
               };
             }
           } else if (userRes.status === 401) {
-            safeRemoveLocalStorage(TOKEN_KEY);
+            clearSessionToken();
             setActiveAccountId(null);
             activeAccountRef.current = null;
             authTokenRef.current = null;
@@ -691,7 +695,7 @@ export default function App() {
     const handleVisibilityRefetch = () => {
       performVisibilityRefetch({
         getCurrentActiveOwnerId: () => activeAccountRef.current,
-        getCurrentAuthToken: () => authTokenRef.current || safeGetLocalStorage(TOKEN_KEY),
+        getCurrentAuthToken: () => authTokenRef.current || readSessionToken(),
         getCurrentLocalState: () => ({
           cycles: systemStateRef.current.cycles,
           logs: systemStateRef.current.logs,
@@ -1525,7 +1529,7 @@ export default function App() {
 
   const handleAuthSuccess = (token: string, user: UserProfile) => {
     safeRemoveSessionStorage('bushido_explicit_logout');
-    safeSetLocalStorage(TOKEN_KEY, token);
+    writeSessionToken(token);
     setAuthToken(token);
 
     const transition = transitionAccountState({
@@ -1554,7 +1558,7 @@ export default function App() {
       });
       const data = await res.json();
       if (res.ok && data.token && data.user) {
-        safeSetLocalStorage(TOKEN_KEY, data.token);
+        writeSessionToken(data.token);
         setAuthToken(data.token);
         const transition = transitionAccountState({
           currentSystemState: systemState,
@@ -1585,7 +1589,7 @@ export default function App() {
 
   const handleImpersonateUser = async (targetUser: AdminUserItem) => {
     try {
-      const currentToken = authToken || safeGetLocalStorage(TOKEN_KEY);
+      const currentToken = authToken || readSessionToken();
       if (!currentToken) return;
 
       const res = await fetch('/api/admin/impersonate', {
@@ -1603,7 +1607,7 @@ export default function App() {
         setImpersonatingUser(targetUser);
         safeSetSessionStorage('bushido_impersonator_token', currentToken);
         safeSetSessionStorage('bushido_impersonating_user', JSON.stringify(targetUser));
-        safeSetLocalStorage(TOKEN_KEY, data.token);
+        writeSessionToken(data.token);
         setAuthToken(data.token);
         const transition = transitionAccountState({
           currentSystemState: systemState,
@@ -1718,6 +1722,8 @@ export default function App() {
     authTokenRef.current = null;
     lastRemotePullTimestampRef.current = 0;
     syncOrchestrator.cancelPendingSync();
+    clearSessionToken();
+    void fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
     const transition = executeLogoutDuringImpersonation(systemState);
     setAuthToken(null);
     setImpersonatingUser(null);

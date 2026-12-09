@@ -4,6 +4,7 @@ import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { getDeterministicCourtVerdict } from '../../engine/deterministicSensei';
+import { readSessionToken } from '../../shared/auth/sessionTokenStore';
 import { 
   Gavel, 
   Award, 
@@ -85,7 +86,7 @@ export const BushidoCourtView: React.FC<BushidoCourtViewProps> = ({
       });
 
       // Background sync if online
-      const token = localStorage.getItem('bushido_auth_token');
+      const token = readSessionToken();
       fetch('/api/ai/verdict', {
         method: 'POST',
         headers: {

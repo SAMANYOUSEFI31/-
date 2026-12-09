@@ -9,6 +9,7 @@ import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
 import { useBodyScrollLock } from '../../shared/hooks/useBodyScrollLock';
 import { useModalAccessibility } from '../../shared/hooks/useModalAccessibility';
+import { readSessionToken } from '../../shared/auth/sessionTokenStore';
 import { 
   X, 
   Sparkles, 
@@ -118,7 +119,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
         }
       }
 
-      const token = localStorage.getItem('bushido_auth_token');
+      const token = readSessionToken();
       fetch('/api/ai/autopsy', {
         method: 'POST',
         headers: {

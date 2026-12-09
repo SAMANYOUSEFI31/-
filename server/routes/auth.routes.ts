@@ -38,6 +38,7 @@ import {
 } from '../utils/validation.js';
 import { normalizePhoneNumber } from '../utils/phone.js';
 import { toPublicUser } from '../utils/publicUser.js';
+import { setAuthCookie, clearAuthCookie } from '../utils/authCookie.js';
 import { createOtpChallenge, verifyOtpChallenge, consumeOtpChallenge } from '../otp/index.js';
 
 export function registerAuthRoutes(app: express.Express): void {
@@ -201,6 +202,7 @@ export function registerAuthRoutes(app: express.Express): void {
         console.log(`[Bushido Auth] User registered successfully with phone: ${canonicalPhone}`);
       }
 
+      setAuthCookie(res, token);
       res.json({
         success: true,
         message: 'ثبت‌نام شما در مرام‌نامه بوشیدو با موفقیت انجام شد.',
@@ -264,6 +266,7 @@ export function registerAuthRoutes(app: express.Express): void {
           tokenVersion: masterAdmin.tokenVersion ?? 0
         });
 
+        setAuthCookie(res, token);
         return res.json({
           success: true,
           message: 'فرمانده ارشد سامورایی، ورود به سامانه تایید شد.',
@@ -310,6 +313,7 @@ export function registerAuthRoutes(app: express.Express): void {
         tokenVersion: user.tokenVersion ?? 0
       });
 
+      setAuthCookie(res, token);
       res.json({ success: true, token, user: toPublicUser(user) });
     } catch (error) {
       next(error);
@@ -433,6 +437,7 @@ export function registerAuthRoutes(app: express.Express): void {
         tokenVersion: nextTokenVersion
       });
 
+      setAuthCookie(res, token);
       res.json({
         success: true,
         messageFa: 'رمز عبور با موفقیت به‌روزرسانی شد و تمام نشست‌های قبلی باطل گردیدند.',
@@ -561,10 +566,20 @@ export function registerAuthRoutes(app: express.Express): void {
         isAdmin: Boolean(user.isAdmin)
       });
 
+      setAuthCookie(res, token);
       res.json({ success: true, token, user: toPublicUser(user) });
     } catch (error) {
       next(error);
     }
+  });
+
+  // Explicit logout — clears HttpOnly session cookie (client also clears JS-accessible token store)
+  app.post('/api/auth/logout', (req, res) => {
+    clearAuthCookie(res);
+    res.json({
+      success: true,
+      messageFa: 'خروج از حساب با موفقیت انجام شد.'
+    });
   });
 
   // Get profile
