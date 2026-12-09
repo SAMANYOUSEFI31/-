@@ -925,7 +925,7 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
 
     await updateLog(updatedLog);
     setAutopsyTargetLog(null);
-    showAppToast('کالبدشکافی با موفقیت ثبت شد و قفل سامانه برطرف گردید.');
+    showAppToast('کالبدشکافی ثبت شد و پرونده بسته شد.');
   }, [systemState.logs, activeCycleId, updateLog, showAppToast]);
 
   const exportData = useCallback(() => {

@@ -78,7 +78,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
       <div className="space-y-6 max-w-lg mx-auto py-12 px-4 animate-in fade-in duration-200" dir="rtl">
         <CompactEmptyCycleState
           title="هنوز چرخه‌ای نیست"
-          description="چهار عادت اصلی + عادت پنجم شخصی. امتیاز کمتر از ۸ یعنی فردا تا کالبدشکافی قفل است. عادت پنجم را هنگام بستن عهدنامه نام بگذار."
+          description="چهار عادت اصلی + عادت پنجم شخصی. امتیاز کمتر از ۸ یعنی روز سوخته و پیشنهاد مرور اختیاری. عادت پنجم را هنگام بستن عهدنامه نام بگذار."
           buttonText="بستن عهدنامه و آغاز نبرد"
           onOpenCreateCycle={onOpenCreateCycle || (() => onNavigateTab('archives'))}
           secondaryAction={{

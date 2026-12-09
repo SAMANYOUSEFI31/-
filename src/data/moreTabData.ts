@@ -140,7 +140,7 @@ export const BUSHIDO_SYSTEM_RULES: SystemDisciplineRule[] = [
     id: 'debt-autopsy',
     title: 'قانون کالبدشکافی بدهی (Debt)',
     badge: 'مواجهه',
-    description: 'هر روزی که به حد نصاب نرسد، بدهی انضباطی ایجاد می‌کند. بستن پرونده با کالبدشکافی الزامی است؛ ثبت علت افت اختیاری و بدون فشار است.',
+    description: 'هر روزی که به حد نصاب نرسد، بدهی انضباطی ایجاد می‌کند. کالبدشکافی اختیاری است؛ ثبت علت افت بدون فشار و رد کردن هم مجاز است.',
     iconName: 'AlertOctagon',
     colorToken: 'debt'
   }

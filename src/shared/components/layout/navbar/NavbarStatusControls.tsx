@@ -35,8 +35,8 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
                       onSelectTab('battlefield');
                     }
                   }}
-                  className="h-8 sm:h-9 min-w-[44px] bg-debt-subtle border border-debt hover:bg-debt-subtle text-debt px-2 sm:px-2.5 radius-component text-[10px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer animate-pulse motion-reduce:animate-none shrink-0 shadow-subtle transition touch-manipulation focus-ring-tactical"
-                  title="کلیک برای کالبدشکافی و تسویه فوری بدهی"
+                  className="h-8 sm:h-9 min-w-[44px] bg-debt-subtle border border-debt-subtle hover:bg-debt-subtle text-debt px-2 sm:px-2.5 radius-component text-[10px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 shadow-subtle transition touch-manipulation focus-ring-tactical"
+                  title="مرور اختیاری روز سوخته"
                 >
                   <AlertTriangle className="w-3.5 h-3.5 text-debt shrink-0" />
                   <span className="hidden xs:inline">{toPersianDigits(displayedDebtCount)} بدهی باز</span>
