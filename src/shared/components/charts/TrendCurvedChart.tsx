@@ -320,14 +320,14 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
             <path
               d={signupAreaPath}
               fill="url(#gradient-signups)"
-              className="transition-opacity duration-300 pointer-events-none"
+              className="transition-opacity duration-[var(--duration-slow)] motion-reduce:transition-none pointer-events-none"
             />
           )}
           {vipAreaPath && (
             <path
               d={vipAreaPath}
               fill="url(#gradient-vip)"
-              className="transition-opacity duration-300 pointer-events-none"
+              className="transition-opacity duration-[var(--duration-slow)] motion-reduce:transition-none pointer-events-none"
             />
           )}
 
@@ -340,7 +340,7 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="transition-all duration-300"
+              className="transition-opacity duration-[var(--duration-slow)] motion-reduce:transition-none"
             />
           )}
           {vipLinePath && (
@@ -352,13 +352,13 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
               strokeLinecap="round"
               strokeLinejoin="round"
               filter="url(#glow-amber)"
-              className="transition-all duration-300"
+              className="transition-opacity duration-[var(--duration-slow)] motion-reduce:transition-none"
             />
           )}
 
           {/* Interactive Guide Line and Floating Point Rings on Hover */}
           {hoveredIndex !== null && xCoords[hoveredIndex] !== undefined && (
-            <g className="transition-all duration-150">
+            <g>
               {/* Vertical Crosshair Line */}
               <line
                 x1={xCoords[hoveredIndex]}
@@ -378,7 +378,6 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
                 fill="#ffffff"
                 stroke="#18181b"
                 strokeWidth="2"
-                className="transition-all duration-150"
               />
 
               {/* VIP Conversions Indicator Dot */}
@@ -390,7 +389,6 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
                 stroke="#18181b"
                 strokeWidth="2.5"
                 filter="url(#glow-amber)"
-                className="transition-all duration-150"
               />
             </g>
           )}
@@ -436,7 +434,7 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
               transform: 'translateX(-50%)',
               top: '8px'
             }}
-            className="absolute z-20 pointer-events-none surface-z2 border-standard radius-card px-3.5 py-2.5 shadow-tactical text-xs backdrop-blur-md animate-in fade-in zoom-in-95 duration-150 min-w-[190px]"
+            className="absolute z-20 pointer-events-none surface-z2 border-standard radius-card px-3.5 py-2.5 shadow-tactical text-xs backdrop-blur-md animate-in fade-in motion-reduce:animate-none duration-[var(--duration-fast)] min-w-[190px]"
           >
             <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-zinc-800/60 font-bold text-role-primary">
               <span>{activeBucket.label}</span>

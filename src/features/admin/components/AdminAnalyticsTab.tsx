@@ -232,10 +232,14 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                       </span>
                     </div>
                     <div className="w-full h-2 surface-z2 radius-component overflow-hidden">
-                      <div 
-                        className="h-full bg-orange transition-all duration-500" 
+                      <div
+                        className="h-full w-full origin-right bg-orange transition-transform duration-[var(--duration-slow)] motion-reduce:transition-none"
                         style={{
-                          width: `${users.length > 0 ? (users.filter(u => (u.logsCount || 0) > 0).length / users.length) * 100 : 0}%`
+                          transform: `scaleX(${
+                            users.length > 0
+                              ? Math.max(0, Math.min(1, users.filter(u => (u.logsCount || 0) > 0).length / users.length))
+                              : 0
+                          })`,
                         }}
                       />
                     </div>
@@ -255,10 +259,14 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                       </span>
                     </div>
                     <div className="w-full h-2 surface-z2 radius-component overflow-hidden">
-                      <div 
-                        className="h-full bg-amber transition-all duration-500" 
+                      <div
+                        className="h-full w-full origin-right bg-amber transition-transform duration-[var(--duration-slow)] motion-reduce:transition-none"
                         style={{
-                          width: `${users.length > 0 ? (users.filter(u => u.isVip).length / users.length) * 100 : 0}%`
+                          transform: `scaleX(${
+                            users.length > 0
+                              ? Math.max(0, Math.min(1, users.filter(u => u.isVip).length / users.length))
+                              : 0
+                          })`,
                         }}
                       />
                     </div>

@@ -16,6 +16,8 @@ import {
   pageMotion,
   directionalSlideMotion,
   tabIndicatorTransition,
+  chartDrawTransition,
+  chartTooltipTransition,
 } from '../../src/shared/motion/presets.ts';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
@@ -73,6 +75,18 @@ describe('Motion tokens + restrained-functional presets', () => {
     assert.deepStrictEqual([...tab.ease], [0.2, 0, 0, 1]);
     assert.strictEqual(tabIndicatorTransition(true).duration, 0);
   });
+
+  it('chart helpers use ease-move / ease-enter without spring and collapse when reduced', () => {
+    const draw = chartDrawTransition(false);
+    assert.deepStrictEqual([...draw.ease], [0.2, 0, 0, 1]);
+    assert.strictEqual(draw.duration, MOTION_DURATION.slow);
+    assert.strictEqual(chartDrawTransition(true).duration, 0);
+
+    const tip = chartTooltipTransition(false);
+    assert.deepStrictEqual([...tip.ease], [0.16, 1, 0.3, 1]);
+    assert.strictEqual(tip.duration, MOTION_DURATION.fast);
+    assert.strictEqual(chartTooltipTransition(true).duration, 0);
+  });
 });
 
 describe('Overlay primitives source contracts', () => {
@@ -125,5 +139,44 @@ describe('Overlay primitives source contracts', () => {
     assert.match(tokens, /--ease-exit:\s*cubic-bezier\(0\.7,\s*0,\s*0\.84,\s*0\)/);
     assert.match(tokens, /--ease-spring:\s*var\(--ease-enter\)/);
     assert.match(tokens, /--ease-tactical:\s*var\(--ease-move\)/);
+  });
+
+  it('chart visuals avoid spring, width tween, zoom tooltip, and hover scale bounce', () => {
+    const chartFiles = [
+      'src/shared/components/charts/TrendCurvedChart.tsx',
+      'src/shared/components/charts/TacticalHeatmap90.tsx',
+      'src/shared/components/charts/HabitFidelityMatrix.tsx',
+      'src/shared/components/charts/ChartLoadingFallback.tsx',
+      'src/features/admin/components/AdminAnalyticsTab.tsx',
+    ];
+    for (const rel of chartFiles) {
+      const src = fs.readFileSync(path.join(root, rel), 'utf8');
+      assert.doesNotMatch(src, /type:\s*['"]spring['"]/, `${rel} must not use spring`);
+      assert.doesNotMatch(src, /hover:scale-/, `${rel} must not bounce on hover`);
+      assert.doesNotMatch(src, /active:scale-/, `${rel} must not bounce on press`);
+      assert.doesNotMatch(src, /zoom-in-/, `${rel} must not zoom tooltips`);
+      assert.doesNotMatch(src, /transition-\[width\]/, `${rel} must not animate width`);
+      assert.doesNotMatch(src, /transition-all/, `${rel} must not use transition-all`);
+    }
+
+    const fidelity = fs.readFileSync(
+      path.join(root, 'src/shared/components/charts/HabitFidelityMatrix.tsx'),
+      'utf8'
+    );
+    assert.match(fidelity, /scaleX\(/);
+    assert.match(fidelity, /motion-reduce:transition-none/);
+
+    const trend = fs.readFileSync(
+      path.join(root, 'src/shared/components/charts/TrendCurvedChart.tsx'),
+      'utf8'
+    );
+    assert.match(trend, /fade-in/);
+    assert.match(trend, /motion-reduce:animate-none/);
+
+    const heatmap = fs.readFileSync(
+      path.join(root, 'src/shared/components/charts/TacticalHeatmap90.tsx'),
+      'utf8'
+    );
+    assert.doesNotMatch(heatmap, /scale-105/);
   });
 });

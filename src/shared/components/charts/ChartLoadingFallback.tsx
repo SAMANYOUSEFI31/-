@@ -14,7 +14,7 @@ export const ChartLoadingFallback: React.FC<ChartLoadingFallbackProps> = ({
 }) => {
   return (
     <div 
-      className="surface-z1 border-standard radius-card p-5 sm:p-7 space-y-4 animate-pulse select-none"
+      className="surface-z1 border-standard radius-card p-5 sm:p-7 space-y-4 animate-pulse motion-reduce:animate-none select-none"
       dir="rtl"
       role="status"
       aria-live="polite"
@@ -38,8 +38,9 @@ export const ChartLoadingFallback: React.FC<ChartLoadingFallbackProps> = ({
         </div>
 
         <div className="flex items-center gap-1.5 text-xs text-role-muted font-bold">
-          <Loader2 className="w-4 h-4 animate-spin text-amber" />
+          <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none text-amber" aria-hidden />
           <span className="hidden sm:inline font-mono text-[11px]">{title}</span>
+          <span className="sr-only">{subtitle}</span>
         </div>
       </div>
 
