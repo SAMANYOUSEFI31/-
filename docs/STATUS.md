@@ -1,39 +1,53 @@
 # وضعیت ساختار کد (اسنپ‌شات مستندات)
 
 > **تاریخ اسنپ‌شات:** ۹ دسامبر ۲۰۲۶ (Asia/Tehran)  
-> **مرجع `main`:** `2cbb3fb` (پس از merge PRهای #33–#37)  
-> **هدف این فایل:** جلوی توصیف ساختار «هدف» به‌جای «واقعی» را بگیرد. قبل از باز کردن PR مستندات، `main` دوباره چک شد.
+> **مرجع `main`:** `641e9ca` (پس از merge #60 — بازنشستگی stubها)  
+> **هدف این فایل:** جلوی توصیف ساختار «هدف» به‌جای «واقعی» را بگیرد. ادعاها با درخت فایل روی همین commit چک شده‌اند.
 
-## میان‌بازآرایی (mid-refactor)
+## موج بازآرایی معماری (PR1–PR15)
 
 | حوزه | وضعیت روی `main` | یادداشت |
 |---|---|---|
-| `server/routes/*` | **انجام‌شده** | health، auth، cycles، logs، ai، bootcamp، payment، admin استخراج شده؛ `server.ts` ≈ ۲۲۰ خط bootstrap |
+| بامپ امن deps + قفل Prisma ۶.۴.۰ | **انجام‌شده** | ADR-001؛ Dependabot prisma قفل |
+| هم‌ترازی Node 22 LTS | **انجام‌شده** | ADR-002؛ Node ۲۴ معوق |
+| `server/routes/*` | **انجام‌شده** | health، auth، cycles، logs، ai، bootcamp، payment، admin؛ `server.ts` ≈ ۲۲۰ خط bootstrap |
 | Admin سه تب | **انجام‌شده** | `AdminAnalyticsTab` / `AdminUsersTab` / `AdminSubscriptionsTab` |
 | Auth / Archives / Profile | **انجام‌شده** | پنل‌ها و سکشن‌ها زیر `features/*/components` |
 | Dashboard + Navbar | **انجام‌شده** | تب‌های Overview/Heatmap/Analytics؛ قطعات hub در `navbar/` |
-| دسته‌بندی `tests/` | **در صف** | هنوز ~۶۶ فایل flat در ریشهٔ `tests/`؛ runner از قبل recursive است |
-| Slim کردن `App.tsx` | **در صف** | هنوز ≈ ۲۰۷۴ خط (shell + sync + modal host) |
-| تجزیهٔ `BattlefieldView` | **در صف** | هنوز یک view یکپارچه |
-| شکستن `BushidoContext` | **در صف** | facade دامنه‌ای بعدی |
-| ماژول‌بندی داخلی `src/sync` | **در صف** | مسیر پوشه منتقل شده؛ فایل‌های بزرگ باقی است |
-| بازنشستگی stubهای `src/components` و `src/utils` | **در صف** | re-export برای سازگاری |
-| یکپارچه‌سازی `server/security` vs middleware | **در صف** | |
-| Prisma 7 | **عمداً معوق** | قفل روی ۶.۴.۰ — ADR-001 |
+| دسته‌بندی `tests/` | **انجام‌شده** | ۶ پوشه: `contracts` / `engine` / `features` / `security` / `server` / `sync` (~۸۰ تست؛ ریشه flat خالی) |
+| security/config barrels | **انجام‌شده** | canonical در `server/config/*`؛ `server/security.ts` و `server/plans.ts` فقط barrel سازگاری |
+| Slim کردن shell از `App.tsx` | **انجام‌شده** | `AppTabShell` / `AppModalHost` / `AppImpersonationBanner` در `src/app/`؛ `App.tsx` هنوز ≈ ۱۸۹۰ خط orchestration |
+| تجزیهٔ `BattlefieldView` | **انجام‌شده** | `BattlefieldDayNavigator` / `HabitCard` / `CoachBanner` / `ScoreHeader`؛ view هماهنگ‌کننده ≈ ۱۰۳۹ خط |
+| facadesی `BushidoContext` | **انجام‌شده** | `useBushidoSession` / `Cycle` / `SyncStatus` / `Ui`؛ `useBushido` پایدار؛ context ≈ ۱۲۰۸ خط |
+| ماژول‌بندی داخلی `src/sync` | **انجام‌شده** | `offlineQueue/{replayLock,queueState,replay}` و `directMutation/{helpers,dailyLogMutation,cycleMutations}` پشت barrel عمومی |
+| بازنشستگی stubهای سازگاری | **انجام‌شده** | `src/components/` حذف؛ stubهای re-export در `src/utils/` حذف؛ باقی‌ماندهٔ واقعی: `audioEffects` / `haptics` / `cycleValidation` |
+
+## عمداً معوق (تصمیم کاربر / موج جدا)
+
+| حوزه | وضعیت | یادداشت |
+|---|---|---|
+| Prisma ۷ | **عمداً معوق** | قفل روی ۶.۴.۰ — [`adr/001-prisma-hold-at-6.4.0.md`](./adr/001-prisma-hold-at-6.4.0.md) |
+| Express ۵ / Vite major | **عمداً معوق** | خارج از مسیر سبز فعلی |
+| Node ۲۴ | **عمداً معوق** | engines: `>=22 <23` |
+| seamهای cycle-journey | **عمداً باز** | کامنت‌های extension در `server/routes/*`؛ بدون پیاده‌سازی رویداد محصول |
 
 ## ساختار فعلی تأییدشده (خلاصه)
 
 ```
-server.ts                 # Express bootstrap + Vite + catch-all
+server.ts                 # Express bootstrap + Vite + catch-all (~220 خط)
 server/routes/            # خوشه‌های API
+server/config/            # security + plans (canonical)
+server/middleware/        # HTTP security middleware
 server/db/                # Prisma + fallback حافظه
-src/app/routing/          # روتر کلاینت
-src/features/             # برش‌های دامنه (battlefield, admin, bootcamp, …)
+src/app/                  # TabShell, ModalHost, ImpersonationBanner, routing/
+src/features/             # برش‌های دامنه (+ components داخلی)
 src/shared/               # layout، charts، PWA، hooks، utils
-src/sync/                 # offline queue، write-ahead، reconciliation
+src/sync/                 # barrelها + offlineQueue/ + directMutation/
+src/context/              # BushidoContext + facades/
 src/engine/               # امتیاز و Sensei قطعی
-tests/                    # هنوز flat
+src/utils/                # فقط audioEffects, haptics, cycleValidation (واقعی، نه stub)
+tests/{contracts,engine,features,security,server,sync}/
 ```
 
 جزئیات نقشه: [`architecture.md`](./architecture.md)  
-طرح فازها (خارج از ریپو، منبع هماهنگی): store `plans/architecture-refactor.plan.md`
+طرح فازها: [`plans/architecture-refactor.md`](./plans/architecture-refactor.md)
