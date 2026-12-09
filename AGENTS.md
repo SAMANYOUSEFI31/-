@@ -36,8 +36,8 @@
    - Emerald (`emerald-400` / `#34d399`): Standard Day 8/10 (5/5 checks), streak vitality (`CheckCircle2`).
    - Tactical Orange / Flame (`orange-400` / `#fb923c` & `#f97316`): Pure continuous streak, historical streak peak (`Flame`). (Immutable semantic token across all themes, backed by full 50-950 primitive scale).
    - Crimson / Alert Red (`red-400` / `red-500`): Open debts, behavior locks, critical autopsy alerts (`AlertOctagon`).
-   - Blue (`blue-400` / `#60a5fa`): Personal freeze, excused pauses (`Snowflake`).
    - Violet (`purple-400` / `#c084fc`): Resolved autopsy cases (`ShieldCheck`).
+   - Blue may remain as a primitive accent but is **not** a day-freeze / excused-pause product state (day freeze removed).
 8. **Discipline Holy Trinity & Universal Streak Invariance**:
    - All-time Hall of Records, current cycle metrics, and Top Hub Bar must share identical icon & color tokens: Streak (`Flame` with `text-orange bg-orange-subtle border-orange-subtle`), Standard Days (`CheckCircle2` with `text-emerald`), and Total Score (`Award` with `text-amber`).
    - User accent theme selection NEVER recolors the semantic Pure Streak flame.
@@ -63,7 +63,7 @@
 15. **Radio & Switch Indicator Geometric Stability**:
    - Selection indicators and radio pills must maintain 100% identical outer dimensions (e.g. `w-4 h-4`) in both active and inactive states to eliminate layout shifts. State transitions must strictly use `transition-colors`.
 16. **Semantic Token Exclusivity in Autopsy & State Overlays**:
-   - Failure reasons and time-of-failure options must NEVER use Amber (reserved for 10/10 Mastery, Coach, & Score) or Emerald (reserved for 8/10 Standard Day). Standard failure reasons use Debt red (`bg-debt-subtle border-debt text-debt`), and excused pauses use Freeze blue (`bg-blue-subtle border-blue text-blue`).
+   - Failure reasons and time-of-failure options must NEVER use Amber (reserved for 10/10 Mastery, Coach, & Score) or Emerald (reserved for 8/10 Standard Day). Standard failure reasons use Debt red (`bg-debt-subtle border-debt text-debt`). Failure reason input is optional and must not block autopsy close.
 17. **Danger Zone & Destructive Action Restraint**:
    - Destructive actions must avoid harsh, loud white borders. Use restrained crimson accents (`border-debt-subtle/40`) with safe initial focus on cancellation.
 18. **Modal Scroll Containment & Keyboard Accessibility**:

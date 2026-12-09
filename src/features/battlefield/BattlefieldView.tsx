@@ -8,6 +8,7 @@ import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
 import { safeGetLocalStorage, safeSetLocalStorage } from '../../sync/storageUtils';
 import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
+import { NextMoveCard } from '../return-path/NextMoveCard';
 import { 
   Sun, 
   Dumbbell, 
@@ -19,7 +20,6 @@ import {
   AlertTriangle, 
   Lock, 
   Flame, 
-  Snowflake, 
   Sparkles, 
   Calendar, 
   ChevronRight, 
@@ -819,8 +819,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                         ? 'surface-z2 border-standard text-role-secondary font-medium'
                         : computed.isStandard
                         ? 'bg-orange-subtle border-orange-subtle text-orange font-bold'
-                        : computed.statusType === 'personal_frozen'
-                        ? 'bg-blue-subtle border-blue-subtle text-blue font-bold'
                         : isToday
                         ? 'surface-z2 border-standard text-role-secondary'
                         : 'bg-debt-subtle border-debt-subtle text-debt font-bold'
@@ -836,8 +834,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                         ? 'آماده ثبت زنجیره'
                         : computed.isStandard
                         ? 'زنجیره حفظ شد'
-                        : computed.statusType === 'personal_frozen'
-                        ? 'زنجیره در امان (فریز)'
                         : isToday
                         ? 'حفظ زنجیره با ۵ پایه'
                         : 'شکست زنجیره'}
@@ -899,13 +895,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                       </span>
                       <span id="battlefield-score-status-label" className="whitespace-nowrap leading-none">روز استاندارد</span>
                     </div>
-                  ) : computed.statusType === 'personal_frozen' ? (
-                    <div id="battlefield-score-status-badge" className="entity-status-badge bg-blue-subtle text-blue border border-blue-subtle inline-flex items-center gap-1.5">
-                      <span id="battlefield-score-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
-                        <Snowflake className="w-3.5 h-3.5 text-blue" />
-                      </span>
-                      <span id="battlefield-score-status-label" className="whitespace-nowrap leading-none">توقف اضطراری</span>
-                    </div>
                   ) : computed.statusType === 'burned_resolved' ? (
                     <div id="battlefield-score-status-badge" className="entity-status-badge bg-purple-subtle text-purple border border-purple-subtle inline-flex items-center gap-1.5">
                       <span id="battlefield-score-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
@@ -955,9 +944,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                               ? 'bg-amber border-amber'
                               : computed.isStandard
                               ? 'bg-emerald border-emerald'
-                              : computed.statusType === 'personal_frozen'
-                              ? 'bg-blue border-blue'
-                              : 'bg-role-secondary border-standard'
+                                                            : 'bg-role-secondary border-standard'
                             : 'surface-z0 border-subtle'
                         }`}
                         title={`قطعه ${toPersianDigits(segmentIndex)} از ۱۰`}
@@ -1034,7 +1021,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
               <h4 id="battlefield-special-mission-heading" className="font-bold text-xs sm:text-sm text-role-primary flex items-center gap-2">
                 <Rocket className="w-4 h-4 text-role-secondary shrink-0" />
-                <span>ماموریت شتاب‌دهنده روز</span>
+                <span>ماموریت ویژه روز</span>
               </h4>
               <div id="battlefield-special-mission-reward-badge" className="inline-flex items-center gap-1 text-micro text-role-muted font-medium select-none pointer-events-none">
                 <span>پاداش کمال:</span>
@@ -1092,6 +1079,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
           {!computed.isStandard && !isFuture && (() => {
             const hasFailureReason = !!(currentActiveLog.failureReason && currentActiveLog.failureReason.trim() !== '');
             const hasCountermeasure = !!(currentActiveLog.countermeasure && currentActiveLog.countermeasure.trim() !== '');
+            const hasAutopsy = computed.statusType === 'burned_resolved';
             const cleanFailureReason = hasFailureReason ? currentActiveLog.failureReason.trim() : '';
             const cleanCountermeasure = hasCountermeasure ? currentActiveLog.countermeasure.trim() : '';
 
@@ -1099,24 +1087,18 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               <div 
                 id="battlefield-autopsy-section"
                 className={`border radius-card p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 transition-all shadow-subtle ${
-                  cleanFailureReason === 'دلایل شخصی'
-                    ? 'bg-blue-subtle border-blue-subtle'
-                    : hasFailureReason
+                  hasAutopsy
                     ? 'bg-purple-subtle border-purple-subtle'
                     : (isToday ? 'surface-z1 border-standard' : 'bg-debt-subtle border-debt-subtle')
                 }`}
               >
                 <div className="flex items-start sm:items-center gap-3 min-w-0">
                   <div className={`w-9 h-9 radius-component flex items-center justify-center shrink-0 ${
-                    cleanFailureReason === 'دلایل شخصی' 
-                      ? 'surface-z2 text-blue border border-blue-subtle' 
-                      : hasFailureReason 
+                    hasAutopsy 
                       ? 'surface-z2 text-purple border border-purple-subtle' 
                       : (isToday ? 'surface-z2 text-role-muted border-standard' : 'surface-z2 text-debt border border-debt-subtle')
                   }`}>
-                    {cleanFailureReason === 'دلایل شخصی' ? (
-                      <Snowflake className="w-4 h-4 text-blue" />
-                    ) : hasFailureReason ? (
+                    {hasAutopsy ? (
                       <ShieldCheck className="w-4 h-4 text-purple" />
                     ) : (
                       <AlertTriangle className={`w-4 h-4 ${isToday ? 'text-role-muted' : 'text-debt'}`} />
@@ -1124,20 +1106,16 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   </div>
                   <div className="min-w-0 space-y-0.5">
                     <h4 className="font-bold text-xs sm:text-sm text-role-primary">
-                      {cleanFailureReason === 'دلایل شخصی'
-                        ? 'توقف اضطراری موجه (فریز شخصی)'
-                        : hasFailureReason 
-                        ? `پرونده کالبدشکافی مختومه: ${cleanFailureReason}` 
-                        : (isToday ? 'ثبت کالبدشکافی یا توقف شخصی (اختیاری)' : 'کالبدشکافی و تسویه بدهی رفتاری')}
+                      {hasAutopsy 
+                        ? (hasFailureReason ? `پرونده کالبدشکافی مختومه: ${cleanFailureReason}` : 'پرونده کالبدشکافی مختومه')
+                        : (isToday ? 'کالبدشکافی امروز (اختیاری تا پایان روز)' : 'کالبدشکافی و تسویه بدهی رفتاری')}
                     </h4>
                     <p className="text-micro text-role-secondary leading-relaxed text-right">
-                      {cleanFailureReason === 'دلایل شخصی'
-                        ? 'این روز به دلیل موجه متوقف شده و زنجیره شما بدون جریمه حفظ گردیده است.'
-                        : hasFailureReason
-                        ? (hasCountermeasure ? `اقدام مقابله: ${cleanCountermeasure}` : 'پرونده این روز تحلیل و علت شکست ممهور شده است.')
+                      {hasAutopsy
+                        ? (hasCountermeasure ? `اقدام مقابله: ${cleanCountermeasure}` : 'پرونده این روز بسته شده است؛ علت افت اختیاری بود.')
                         : (isToday 
-                            ? 'در صورت بروز مانع غیرمنتظره یا نیاز به فریز اضطراری، می‌توانید پرونده امروز را ثبت کنید.' 
-                            : 'برای ثبت علت افت و رفع قفل دیسیپلین، کالبدشکافی این روز الزامی است.')}
+                            ? 'اگر روز کامل نشد، می‌توانید علت را ثبت کنید یا فقط پرونده را ببندید.' 
+                            : 'برای رفع قفل دیسیپلین، پرونده این روز را ببندید؛ ثبت علت اختیاری است.')}
                     </p>
                   </div>
                 </div>
@@ -1147,7 +1125,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   type="button"
                   onClick={() => onOpenAutopsy(currentActiveLog)}
                   className={`w-full sm:w-auto min-h-[38px] font-bold text-xs px-3.5 py-2 radius-component inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap focus-ring-tactical ${
-                    hasFailureReason || isToday
+                    hasAutopsy || isToday
                       ? 'btn-contract-secondary'
                       : 'btn-contract-danger-subtle'
                   }`}
@@ -1220,6 +1198,25 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               className="entity-input-well w-full p-3 sm:p-3.5 text-xs sm:text-sm placeholder:text-role-muted leading-relaxed font-sans resize-none overflow-hidden"
             />
           </div>
+
+          {!computed.isStandard && isToday && !isFuture && !isCycleArchived ? (
+            <NextMoveCard
+              onAccept={(move, contextId) => {
+                safeSetLocalStorage(
+                  `bushido_next_move_${selectedDate}`,
+                  JSON.stringify({ move, contextId, at: new Date().toISOString() })
+                );
+                if (activeLog) {
+                  onUpdateLog({
+                    ...activeLog,
+                    notes: activeLog.notes
+                      ? `${activeLog.notes}\n\nحرکت بعدی: ${move}`
+                      : `حرکت بعدی: ${move}`,
+                  });
+                }
+              }}
+            />
+          ) : null}
         </motion.div>
       </AnimatePresence>
       </div>

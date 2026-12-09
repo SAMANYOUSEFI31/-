@@ -23,10 +23,9 @@ export type FailureTime =
   | '';
 
 export type DayStatusType = 
-  | 'standard'          // تعهد کامل | پایه‌ها اجرا شد 🟢
-  | 'personal_frozen'   // توقف اضطراری | ریتم فریز شد ❄️
-  | 'burned_unresolved' // کالبدشکافی نشده | بدهی باز ⚠️
-  | 'burned_resolved';  // پرونده این شکست بسته شد 🔴
+  | 'standard'          // تعهد کامل | پایه‌ها اجرا شد
+  | 'burned_unresolved' // کالبدشکافی نشده | بدهی باز
+  | 'burned_resolved';  // پرونده این شکست بسته شد
 
 export type CycleStatusType = 
   | 'active'            // ⚡ چرخه فعال
@@ -59,8 +58,8 @@ export interface DailyLog {
   journal: boolean;    // ژورنال‌نویسی
   hardTask: boolean;   // کار سخت روز
   
-  // Bonus Gamification
-  specialMission: boolean; // ماموریت ویژه (+2 pts)
+  // Goal-aligned daily action toward the cycle theme (mastery path to 10/10)
+  specialMission: boolean;
   
   // Failure Layer (کالبدشکافی شکست)
   failureReason?: FailureReason;
@@ -129,7 +128,6 @@ export interface CycleMetrics {
   burnedDaysCount: number;
   unresolvedDebtCount: number;
   resolvedDebtCount: number;
-  frozenDaysCount: number;
   inactiveDaysCount: number;
   incompleteDaysCount: number;
   totalScore: number;
@@ -171,7 +169,7 @@ export interface DailyComputed {
 }
 
 // User and Subscription Types
-export type UserSubscriptionTier = 'free' | 'vip_samurai';
+export type UserSubscriptionTier = 'free' | 'bootcamp' | 'vip_samurai';
 
 export type AccentTheme = 'amber' | 'emerald' | 'crimson' | 'cyan';
 
@@ -186,6 +184,8 @@ export interface UserProfile {
   isSuperAdmin?: boolean;
   vipSince?: string;
   vipExpiresAt?: string;
+  /** Prepaid Bootcamp monthly entitlement expiry (ISO). VIP also unlocks Bootcamp while active. */
+  bootcampExpiresAt?: string;
   paymentRefId?: string;
   activeCycleLimit: number;
   nightOwlCutoffHour?: number;

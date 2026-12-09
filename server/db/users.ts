@@ -34,6 +34,7 @@ function mapPrismaUser(user: any): DBUser {
     tokenVersion: user.tokenVersion !== undefined && user.tokenVersion !== null ? user.tokenVersion : 0,
     vipSince: user.vipSince instanceof Date ? user.vipSince.toISOString() : user.vipSince,
     vipExpiresAt: user.vipExpiresAt instanceof Date ? user.vipExpiresAt.toISOString() : user.vipExpiresAt,
+    bootcampExpiresAt: user.bootcampExpiresAt instanceof Date ? user.bootcampExpiresAt.toISOString() : (user.bootcampExpiresAt ?? null),
     createdAt: user.createdAt instanceof Date ? user.createdAt.toISOString() : user.createdAt,
     updatedAt: user.updatedAt instanceof Date ? user.updatedAt.toISOString() : user.updatedAt
   };

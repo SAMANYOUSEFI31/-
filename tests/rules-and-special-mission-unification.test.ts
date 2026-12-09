@@ -9,8 +9,8 @@ import {
 } from '../src/data/moreTabData';
 
 describe('Discipline Rules and Special Mission Unification', () => {
-  it('1. BUSHIDO_SYSTEM_RULES defines all 4 discipline laws with correct tokens', () => {
-    assert.strictEqual(BUSHIDO_SYSTEM_RULES.length, 4);
+  it('1. BUSHIDO_SYSTEM_RULES defines the 3 discipline laws without day-freeze', () => {
+    assert.strictEqual(BUSHIDO_SYSTEM_RULES.length, 3);
 
     const standardDay = BUSHIDO_SYSTEM_RULES.find(r => r.id === 'standard-day');
     assert.ok(standardDay, 'standard-day rule should exist');
@@ -24,13 +24,11 @@ describe('Discipline Rules and Special Mission Unification', () => {
 
     const debt = BUSHIDO_SYSTEM_RULES.find(r => r.id === 'debt-autopsy');
     assert.ok(debt, 'debt-autopsy rule should exist');
-    assert.strictEqual(debt?.badge, 'کسر امتیاز');
+    assert.strictEqual(debt?.badge, 'مواجهه');
     assert.strictEqual(debt?.colorToken, 'debt');
 
     const freeze = BUSHIDO_SYSTEM_RULES.find(r => r.id === 'emergency-freeze');
-    assert.ok(freeze, 'emergency-freeze rule should exist');
-    assert.strictEqual(freeze?.badge, 'حفظ زنجیره');
-    assert.strictEqual(freeze?.colorToken, 'blue');
+    assert.equal(freeze, undefined, 'emergency-freeze day-freeze rule must be removed');
   });
 
   it('2. BUSHIDO_SPECIAL_MISSION_GUIDE defines the 90-day goal alignment and criteria', () => {
@@ -40,7 +38,7 @@ describe('Discipline Rules and Special Mission Unification', () => {
     assert.ok(BUSHIDO_SPECIAL_MISSION_GUIDE.tacticalTip.length > 20);
   });
 
-  it('3. ProfileSettingsView contains both the 4 discipline rules and the special mission card', () => {
+  it('3. ProfileSettingsView contains discipline rules and the special mission card', () => {
     const filePath = path.resolve(process.cwd(), 'src/features/profile/ProfileSettingsView.tsx');
     const content = fs.readFileSync(filePath, 'utf-8');
 

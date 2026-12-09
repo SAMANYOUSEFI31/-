@@ -1,0 +1,19 @@
+<!-- @dsCard group="Forms" height=400 width=720 subtitle="ورود کد یک‌بارمصرف؛ چپ‌به‌راست، با چسباندن خودکار." -->
+<div id="root"></div>
+<script>
+(()=>{
+const h=React.createElement, B=window.Bushido;
+const Sec=(t,...c)=>h('section',{className:'bsh-spec__sec'},h('h3',{className:'bsh-spec__title label-sm'},t),...c);
+const Row=(...c)=>h('div',{className:'bsh-spec__row'},...c);
+const Grid=(col,...c)=>h('div',{className:'bsh-spec__grid',style:{'--spec-col':col}},...c);
+const Cell=(cap,el)=>h('div',{className:'bsh-spec__cell'},el,h('span',{className:'bsh-spec__cap caption'},cap));
+const Stack=(...c)=>h('div',{className:'bsh-spec__stack'},...c);
+const {useState}=React;
+
+function App(){const [c,setC]=useState('');return h('div',{className:'bsh-spec',dir:'rtl'},
+ Sec('زنده (تایپ، چسباندن، ارقام فارسی هم پذیرفته می‌شود)',h(B.OTPInput,{hint:'کد ۶ رقمی پیامک‌شده را وارد کن.',onComplete:setC}),h('span',{className:'bsh-spec__cap caption'},c?'کد کامل شد: '+c:'هنوز کامل نشده')),
+ Sec('خطا',h(B.OTPInput,{length:4,error:'کد اشتباه است. دوباره تلاش کن.'})));}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+})();
+</script>

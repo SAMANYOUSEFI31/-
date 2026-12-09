@@ -5,21 +5,21 @@
   --font-sans: 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Segoe UI Arabic', Roboto, 'Tahoma', 'Arial', sans-serif;
   --font-mono: 'Vazirmatn', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
   --font-en: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --color-focus-ring: #52525b;
+  --color-focus-ring: var(--neutral-600);
 }
 
 /* استفاده از گرادیان یکدست به جای رنگ تک‌بُعدی برای خنثی‌سازی موتور تشخیص پس‌زمینه سامسونگ */
 html, body, #root {
-  background-image: linear-gradient(to bottom, #09090b, #09090b);
-  background-color: #09090b;
+  background-image: linear-gradient(to bottom, var(--surface-page), var(--surface-page));
+  background-color: var(--surface-page);
 }
 
 @media (prefers-color-scheme: dark) {
   :root, html, body, #root {
     color-scheme: dark;
     supported-color-schemes: dark;
-    background-color: #09090b;
-    color: #f4f4f5;
+    background-color: var(--surface-page);
+    color: var(--text-default);
   }
 }
 
@@ -67,10 +67,10 @@ html, body, #root {
 }
 
 :root {
-  --accent-primary: #E11D48;
-  --accent-glow: rgba(225, 29, 72, 0.3);
-  --accent-subtle: rgba(225, 29, 72, 0.12);
-  --accent-border: rgba(225, 29, 72, 0.4);
+  --accent-primary: var(--bg-brand-bold);
+  --accent-glow: var(--shadow-brand-glow);
+  --accent-subtle: var(--bg-brand-subtle);
+  --accent-border: var(--border-brand-subtle);
 }
 
 html {

@@ -17,7 +17,6 @@ import {
   Sparkles, 
   CheckCircle2, 
   AlertTriangle, 
-  Snowflake, 
   Calendar, 
   Plus, 
   Layers, 
@@ -369,11 +368,6 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
     if (
       (qNorm.includes('استاندارد') || qNorm.includes('کامل') || qNorm.includes('تعهد') || qNorm.includes('پیروزی') || qNorm.includes('standard')) && 
       (computed.isStandard || computed.statusType === 'standard')
-    ) return true;
-
-    if (
-      (qNorm.includes('فریز') || qNorm.includes('توقف') || qNorm.includes('freeze') || qNorm.includes('frozen')) && 
-      computed.statusType === 'personal_frozen'
     ) return true;
 
     if (
@@ -732,7 +726,6 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
             {[
               { id: 'all', label: 'همه' },
               { id: 'standard', label: 'تعهد کامل' },
-              { id: 'personal_frozen', label: 'فریز' },
               { id: 'burned_unresolved', label: 'بدهی باز' },
               { id: 'burned_resolved', label: 'کالبدشکافی' }
             ].map(f => {
@@ -822,8 +815,6 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
                             ? 'text-amber font-black'
                             : computed.isStandard
                             ? 'text-emerald font-bold'
-                            : computed.statusType === 'personal_frozen'
-                            ? 'text-blue'
                             : 'text-role-secondary'
                         }`}>
                           {toPersianDigits(computed.score)} / ۱۰
@@ -832,19 +823,15 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
                         <span className={`h-6 px-2 radius-control text-micro font-bold border inline-flex items-center gap-1 shadow-subtle select-none pointer-events-none cursor-default shrink-0 whitespace-nowrap ${
                           computed.statusType === 'standard'
                             ? 'bg-emerald-subtle border-emerald-subtle text-emerald'
-                            : computed.statusType === 'personal_frozen'
-                            ? 'bg-blue-subtle border-blue-subtle text-blue'
                             : computed.statusType === 'burned_resolved'
                             ? 'surface-z2 border-standard text-role-secondary'
                             : 'bg-debt-subtle border-debt-subtle text-debt animate-pulse'
                         }`}>
                           {computed.statusType === 'standard' && <CheckCircle2 className="w-3 h-3" />}
-                          {computed.statusType === 'personal_frozen' && <Snowflake className="w-3 h-3" />}
                           {computed.statusType === 'burned_resolved' && <FileBadge className="w-3 h-3 text-role-muted" />}
                           {computed.statusType === 'burned_unresolved' && <AlertTriangle className="w-3 h-3" />}
                           <span>
                             {computed.statusType === 'standard' && 'تعهد کامل'}
-                            {computed.statusType === 'personal_frozen' && 'فریز'}
                             {computed.statusType === 'burned_resolved' && 'حل‌شده'}
                             {computed.statusType === 'burned_unresolved' && 'بدهی باز'}
                           </span>
@@ -884,7 +871,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
                               ? 'bg-amber-subtle text-amber border border-amber-subtle shadow-subtle'
                               : 'surface-z2 text-role-muted border-standard'
                           }`}
-                          title={`ماموریت ویژه: ${l.specialMission ? 'انجام شد (+۲ امتیاز)' : 'انجام نشد'}`}
+                          title={`ماموریت ویژه: ${l.specialMission ? 'انجام شد (کمال تعهد)' : 'انجام نشد'}`}
                         >
                           {l.specialMission ? <Check className="w-3 h-3 text-amber stroke-[2.5]" /> : '×'}
                         </div>
@@ -1041,7 +1028,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
                         <td className="p-3.5 whitespace-nowrap align-middle text-center">
                           {l.specialMission ? (
                             <span 
-                              title="ماموریت ویژه: انجام شد (+۲ امتیاز اضافه)"
+                              title="ماموریت ویژه: انجام شد (کمال تعهد)"
                               className="w-5 h-5 radius-control bg-amber-subtle text-amber border border-amber-subtle inline-flex items-center justify-center font-bold text-micro shadow-subtle mx-auto"
                             >
                               ✓
@@ -1062,8 +1049,6 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
                             ? 'text-amber font-black'
                             : computed.isStandard
                             ? 'text-emerald font-bold'
-                            : computed.statusType === 'personal_frozen'
-                            ? 'text-blue font-medium'
                             : 'text-role-secondary font-medium'
                         }`}>
                           {toPersianDigits(computed.score)} / ۱۰
@@ -1075,19 +1060,15 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
                             <span className={`w-28 h-7 justify-center px-2 py-0.5 radius-control text-micro font-bold border inline-flex items-center gap-1.5 shadow-subtle text-center select-none pointer-events-none cursor-default ${
                               computed.statusType === 'standard'
                                 ? 'bg-emerald-subtle border-emerald-subtle text-emerald'
-                                : computed.statusType === 'personal_frozen'
-                                ? 'bg-blue-subtle border-blue-subtle text-blue'
                                 : computed.statusType === 'burned_resolved'
                                 ? 'surface-z2 border-standard text-role-secondary'
                                 : 'bg-debt-subtle border-debt-subtle text-debt animate-pulse'
                             }`}>
                               {computed.statusType === 'standard' && <CheckCircle2 className="w-3.5 h-3.5" />}
-                              {computed.statusType === 'personal_frozen' && <Snowflake className="w-3.5 h-3.5" />}
                               {computed.statusType === 'burned_resolved' && <FileBadge className="w-3.5 h-3.5 text-role-muted" />}
                               {computed.statusType === 'burned_unresolved' && <AlertTriangle className="w-3.5 h-3.5" />}
                               <span>
                                 {computed.statusType === 'standard' && 'تعهد کامل'}
-                                {computed.statusType === 'personal_frozen' && 'توقف فریز'}
                                 {computed.statusType === 'burned_resolved' && 'حل‌شده'}
                                 {computed.statusType === 'burned_unresolved' && 'بدهی باز'}
                               </span>

@@ -11,7 +11,6 @@ import {
   CheckCircle2, 
   Award, 
   AlertOctagon, 
-  Snowflake,
   ChevronDown,
   ChevronUp,
   Target,
@@ -39,8 +38,7 @@ const HABIT_ICONS_MAP: Record<HabitKey, React.ComponentType<{ className?: string
 const RULE_ICONS_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   CheckCircle2,
   Award,
-  AlertOctagon,
-  Snowflake
+  AlertOctagon
 };
 
 export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({

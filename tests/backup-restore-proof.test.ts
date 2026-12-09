@@ -91,12 +91,12 @@ function createMockValidReport(): RestoreComparisonReport {
       status: "MATCH"
     },
     foreignKeyParity: {
-      verifiedCascadeFks: 5,
+      verifiedCascadeFks: 6,
       missingFks: [],
       status: "MATCH"
     },
     uniqueContractParity: {
-      verifiedContracts: 5,
+      verifiedContracts: 6,
       missingContracts: [],
       status: "MATCH"
     },
@@ -480,9 +480,9 @@ describe("Phase 2C.2: Pure Final Acceptance Gate Invariants", () => {
     assert.throws(() => assertRestoreAcceptance(report), /RESTORE_ACCEPTANCE_FAILED/);
   });
 
-  it("should block acceptance if foreign key parity is MISMATCH or less than 5 CASCADE FKs", () => {
+  it("should block acceptance if foreign key parity is MISMATCH or less than 6 CASCADE FKs", () => {
     const report = createMockValidReport();
-    report.foreignKeyParity.verifiedCascadeFks = 4;
+    report.foreignKeyParity.verifiedCascadeFks = 5;
     report.foreignKeyParity.missingFks = ["Cycle.userId -> User.id [CASCADE]"];
 
     const evalResult = evaluateRestoreAcceptance(report);
@@ -491,9 +491,9 @@ describe("Phase 2C.2: Pure Final Acceptance Gate Invariants", () => {
     assert.throws(() => assertRestoreAcceptance(report), /RESTORE_ACCEPTANCE_FAILED/);
   });
 
-  it("should block acceptance if unique contract parity is MISMATCH or less than 5 contracts", () => {
+  it("should block acceptance if unique contract parity is MISMATCH or less than 6 contracts", () => {
     const report = createMockValidReport();
-    report.uniqueContractParity.verifiedContracts = 4;
+    report.uniqueContractParity.verifiedContracts = 5;
     report.uniqueContractParity.missingContracts = ["DailyLog(cycleId, date)"];
 
     const evalResult = evaluateRestoreAcceptance(report);
@@ -604,17 +604,17 @@ describe("Phase 2C.2: Live Local PostgreSQL Backup & Restore Proof", () => {
     });
 
     // 1. Schema objects parity
-    assert.equal(report.tableParity.status, "MATCH", "All 6 tables must exist in restored DB");
-    assert.equal(report.tableParity.foundTables.length, 6);
+    assert.equal(report.tableParity.status, "MATCH", "All 7 application tables must exist in restored DB");
+    assert.equal(report.tableParity.foundTables.length, 7);
     assert.equal(report.enumParity.status, "MATCH", "All 4 enums must exist in restored DB");
-    assert.equal(report.foreignKeyParity.status, "MATCH", "All 5 ON DELETE CASCADE FKs must be verified");
-    assert.equal(report.foreignKeyParity.verifiedCascadeFks, 5);
-    assert.equal(report.uniqueContractParity.status, "MATCH", "All 5 unique contracts must be verified");
-    assert.equal(report.uniqueContractParity.verifiedContracts, 5);
+    assert.equal(report.foreignKeyParity.status, "MATCH", "All 6 ON DELETE CASCADE FKs must be verified");
+    assert.equal(report.foreignKeyParity.verifiedCascadeFks, 6);
+    assert.equal(report.uniqueContractParity.status, "MATCH", "All 6 unique contracts must be verified");
+    assert.equal(report.uniqueContractParity.verifiedContracts, 6);
 
     // 2. Migration history parity
-    assert.equal(report.migrationParity.status, "MATCH", "All 4 migrations must be present and finished");
-    assert.equal(report.migrationParity.restoredCount, 4);
+    assert.equal(report.migrationParity.status, "MATCH", "All 5 migrations must be present and finished");
+    assert.equal(report.migrationParity.restoredCount, 5);
     assert.equal(report.migrationParity.discrepancies.length, 0);
 
     // 3. Row count parity

@@ -103,7 +103,22 @@ export interface DBUser {
   accentTheme?: string;
   vipSince?: string | null;
   vipExpiresAt?: string | null;
+  bootcampExpiresAt?: string | null;
   paymentRefId?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DBBootcampProgress {
+  id: string;
+  userId: string;
+  programId: string;
+  dayIndex: number;
+  completed: boolean;
+  completedAt?: string | null;
+  note?: string | null;
+  revision: number;
+  lastClientOperationId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -229,6 +244,7 @@ export interface LocalStore {
   dailyLogs: DBDailyLog[];
   otpCodes: DBOtpCode[];
   subscriptions: DBSubscription[];
+  bootcampProgress: DBBootcampProgress[];
 }
 
 export function getStorageFilePath(): string {
@@ -258,6 +274,7 @@ export function loadLocalStore(): LocalStore {
           });
         }
       }
+      if (!Array.isArray(parsed.bootcampProgress)) parsed.bootcampProgress = [];
       return parsed;
     }
     // Also check cwd fallback if /tmp doesn't have it yet
@@ -276,6 +293,7 @@ export function loadLocalStore(): LocalStore {
             if (typeof l.revision !== 'number' || l.revision < 1) l.revision = 1;
           });
         }
+        if (!Array.isArray(parsed.bootcampProgress)) parsed.bootcampProgress = [];
       }
       return parsed;
     }
@@ -287,7 +305,8 @@ export function loadLocalStore(): LocalStore {
     cycles: [],
     dailyLogs: [],
     otpCodes: [],
-    subscriptions: []
+    subscriptions: [],
+    bootcampProgress: [],
   };
 }
 
@@ -392,7 +411,7 @@ export function seedUserData(userId: string): { cycle: DBCycle; logs: DBDailyLog
         specialMission: false,
         failureReason: 'دلایل شخصی',
         failureTime: 'وسط روز',
-        autopsyNotes: 'سفر کاری اضطراری و عدم دسترسی به امکانات عادی. ریتم فریز شد.',
+        autopsyNotes: 'سفر کاری اضطراری و عدم دسترسی به امکانات عادی.',
         countermeasure: 'حفظ استانداردهای ذهنی و ژورنال‌نویسی شبانه در شرایط بحران.',
         revision: 1,
         createdAt: new Date(Date.now() - (24 - i) * 86400000).toISOString(),

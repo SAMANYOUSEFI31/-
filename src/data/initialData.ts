@@ -95,7 +95,7 @@ export function createInitialSystemState(customProfile?: UserProfile): {
         specialMission: false,
         failureReason: 'دلایل شخصی',
         failureTime: 'وسط روز',
-        autopsyNotes: 'سفر کاری اضطراری و عدم دسترسی به امکانات عادی. ریتم فریز شد.',
+        autopsyNotes: 'سفر کاری اضطراری و عدم دسترسی به امکانات عادی.',
         countermeasure: 'حفظ استانداردهای ذهنی و ژورنال‌نویسی شبانه در شرایط بحران.'
       });
     } else if (i === 11) {

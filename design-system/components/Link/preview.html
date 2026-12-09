@@ -1,0 +1,20 @@
+<!-- @dsCard group="Actions" height=400 width=720 subtitle="لینک خنثی با زیرخط؛ برند برای لینک خرج نمی‌شود." -->
+<div id="root"></div>
+<script>
+(()=>{
+const h=React.createElement, B=window.Bushido;
+const Sec=(t,...c)=>h('section',{className:'bsh-spec__sec'},h('h3',{className:'bsh-spec__title label-sm'},t),...c);
+const Row=(...c)=>h('div',{className:'bsh-spec__row'},...c);
+const Grid=(col,...c)=>h('div',{className:'bsh-spec__grid',style:{'--spec-col':col}},...c);
+const Cell=(cap,el)=>h('div',{className:'bsh-spec__cell'},el,h('span',{className:'bsh-spec__cap caption'},cap));
+const Stack=(...c)=>h('div',{className:'bsh-spec__stack'},...c);
+const {useState}=React;
+
+function App(){return h('div',{className:'bsh-spec',dir:'rtl'},
+ Sec('درون متن',h('p',{className:'body-md',style:{margin:0,color:'var(--text-subtle)'}},'برای جزئیات بیشتر ',h(B.Link,{href:'#'},'راهنمای استفاده'),' را بخوان.')),
+ Sec('حالت‌ها',Row(Cell('پیش‌فرض',h(B.Link,null,'راهنما')),Cell('هاور',h(B.Link,{forceState:'hover'},'راهنما')),Cell('فشرده',h(B.Link,{forceState:'active'},'راهنما')),Cell('فوکوس',h(B.Link,{forceState:'focus'},'راهنما')))),
+ Sec('بیرونی',Row(h(B.Link,{href:'https://example.com',external:true},'سند بیرونی'))));}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+})();
+</script>

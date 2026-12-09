@@ -115,8 +115,8 @@ export interface SystemDisciplineRule {
   title: string;
   badge: string;
   description: string;
-  iconName: 'CheckCircle2' | 'Award' | 'AlertOctagon' | 'Snowflake';
-  colorToken: 'emerald' | 'amber' | 'debt' | 'blue';
+  iconName: 'CheckCircle2' | 'Award' | 'AlertOctagon';
+  colorToken: 'emerald' | 'amber' | 'debt';
 }
 
 export const BUSHIDO_SYSTEM_RULES: SystemDisciplineRule[] = [
@@ -132,25 +132,17 @@ export const BUSHIDO_SYSTEM_RULES: SystemDisciplineRule[] = [
     id: 'mastery-day',
     title: 'قانون کمال و تسلط',
     badge: '۱۰ از ۱۰',
-    description: 'رسیدن به امتیاز کامل نیازمند تکمیل ۵ پایه به علاوه انجام ماموریت ویژه در راستای هدف ۹۰ روزه چرخه است؛ این نشان، برترین رکورد افتخار در تالار سوابق است.',
+    description: 'رسیدن به کمال تعهد نیازمند تکمیل ۵ پایه به علاوه انجام ماموریت ویژه هم‌راستا با هدف ۹۰ روزه چرخه است؛ این بالاترین سطح اجرای روزانه در تالار سوابق است.',
     iconName: 'Award',
     colorToken: 'amber'
   },
   {
     id: 'debt-autopsy',
     title: 'قانون کالبدشکافی بدهی (Debt)',
-    badge: 'کسر امتیاز',
-    description: 'هر روزی که به حد نصاب نرسد، بدهی انضباطی ایجاد می‌کند. تا زمان کالبدشکافی، ثبت ریشه ناکامی و پادزهر عملی، وضعیت هشدار باقی می‌ماند.',
+    badge: 'مواجهه',
+    description: 'هر روزی که به حد نصاب نرسد، بدهی انضباطی ایجاد می‌کند. بستن پرونده با کالبدشکافی الزامی است؛ ثبت علت افت اختیاری و بدون فشار است.',
     iconName: 'AlertOctagon',
     colorToken: 'debt'
-  },
-  {
-    id: 'emergency-freeze',
-    title: 'قانون توقف موجه (فریز اضطراری)',
-    badge: 'حفظ زنجیره',
-    description: 'در صورت بیماری شدید یا شرایط فورس‌ماژور، ثبت «دلایل شخصی» مانع از سوختن زنجیره می‌شود؛ اما امتیازی به آن روز اختصاص نمی‌یابد.',
-    iconName: 'Snowflake',
-    colorToken: 'blue'
   }
 ];
 
@@ -165,7 +157,7 @@ export interface SpecialMissionPhilosophy {
 export const BUSHIDO_SPECIAL_MISSION_GUIDE: SpecialMissionPhilosophy = {
   title: 'ماموریت ویژه روزانه (جهش هدف ۹۰ روزه)',
   subtitle: 'پیوند عمیق بین عادات روزانه و دستاورد نهایی چرخه ۹۰ روزه',
-  howItWorks: 'در شروع هر چرخه، شما یک هدف کلیدی ۹۰ روزه برای خود تعیین می‌کنید. هر روزی که علاوه بر ۵ پایه، دست‌کم یک اقدام مشخص در جهت این هدف انجام دهید، تیک «ماموریت ویژه روز» (+۲ امتیاز) را می‌زنید تا به امتیاز کامل ۱۰ از ۱۰ برسید.',
+  howItWorks: 'در شروع هر چرخه، شما یک هدف کلیدی ۹۰ روزه برای خود تعیین می‌کنید. هر روزی که علاوه بر ۵ پایه، دست‌کم یک اقدام مشخص در جهت این هدف انجام دهید، تیک «ماموریت ویژه روز» را می‌زنید تا به کمال تعهد ۱۰ از ۱۰ برسید.',
   criteria: 'معیار ثبت: هر اقدامی که مستقیماً خروجی، پیشرفت ملموس یا گامی عملی به سوی هدف چرخه باشد (مانند نگارش یک بخش، کدنویسی یک ویژگی، یا تمرین تخصصی).',
   tacticalTip: 'ماموریت ویژه را با کارهای روتین اشتباه نگیرید؛ این اقدام، تعیین‌کننده‌ترین گام شما در طول روز برای فتح چرخه ۹۰ روزه است.'
 };

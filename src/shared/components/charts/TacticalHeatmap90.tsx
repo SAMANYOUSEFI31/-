@@ -55,9 +55,6 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
             bgClass = 'bg-emerald-subtle text-emerald border-2 border-emerald ring-1 ring-emerald/30 font-bold shadow-subtle scale-105 z-10';
             title = `روز ${toPersianDigits(dayNumber)} (امروز): روز استاندارد ۸ از ۱۰ (۵ پایه کامل)`;
           }
-        } else if (computed && computed.statusType === 'personal_frozen') {
-          bgClass = 'bg-blue-subtle text-blue border-2 border-blue ring-1 ring-blue/30 font-bold scale-105 z-10';
-          title = `روز ${toPersianDigits(dayNumber)} (امروز): توقف اضطراری (فریز)`;
         } else {
           // Today in progress (high contrast surface with clean crisp 2px amber border, no black offset gap)
           const habitsDone = computed ? computed.habitsCount : 0;
@@ -75,9 +72,6 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
             bgClass = 'bg-emerald-subtle text-emerald border-emerald/40 font-bold shadow-subtle';
             title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): روز استاندارد ۸ از ۱۰ (۵ پایه کامل)`;
           }
-        } else if (computed.statusType === 'personal_frozen') {
-          bgClass = 'bg-blue-subtle text-blue border-blue/40 font-medium';
-          title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): توقف اضطراری (فریز)`;
         } else if (computed.statusType === 'burned_unresolved') {
           bgClass = 'bg-debt-subtle text-debt border-debt/40 font-bold shadow-subtle';
           title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): نیازمند کالبدشکافی (بدهی باز)`;
@@ -136,10 +130,6 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
           <div className="inline-flex items-center gap-1.5 surface-z2 px-2.5 py-1 radius-capsule text-role-primary select-none pointer-events-none whitespace-nowrap">
             <span className="w-2.5 h-2.5 radius-capsule surface-z3 border border-amber ring-1 ring-amber/40 shrink-0"></span>
             <span className="whitespace-nowrap leading-none">امروز جاری</span>
-          </div>
-          <div className="inline-flex items-center gap-1.5 surface-z2 px-2.5 py-1 radius-capsule text-role-secondary select-none pointer-events-none whitespace-nowrap">
-            <span className="w-2.5 h-2.5 radius-capsule bg-blue-subtle border border-blue/60 shrink-0"></span>
-            <span className="whitespace-nowrap leading-none">فریز اضطراری</span>
           </div>
           <div className="inline-flex items-center gap-1.5 surface-z2 px-2.5 py-1 radius-capsule text-role-secondary select-none pointer-events-none whitespace-nowrap">
             <span className="w-2.5 h-2.5 radius-capsule bg-debt-subtle border border-debt/60 shrink-0"></span>

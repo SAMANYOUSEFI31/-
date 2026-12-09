@@ -17,6 +17,7 @@
     "start": "node dist/server.cjs",
     "preview": "vite preview",
     "lint": "tsc --noEmit",
+    "lint:design-tokens": "node scripts/lint-design-tokens.mjs",
     "vercel-build": "npm run build",
     "test": "node scripts/run-tests.mjs"
   },
@@ -31,7 +32,7 @@
     "prisma": "6.4.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
-    "zod": "^3.24.2"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",

@@ -1,0 +1,119 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-10-19T14:30:00Z"
+ },
+ "title": "Bushido",
+ "namespace": "Bushido",
+ "libraries": [
+  {
+   "name": "react",
+   "version": "18.3.1",
+   "global": "React",
+   "file": "components/lib/react.production.min.js"
+  },
+  {
+   "name": "react-dom",
+   "version": "18.3.1",
+   "global": "ReactDOM",
+   "file": "components/lib/react-dom.production.min.js"
+  }
+ ],
+ "sections": {},
+ "groups": [
+  "Logos"
+ ],
+ "assetGroups": {
+  "Logos": {
+   "name": "Logos",
+   "tile": "m",
+   "order": [
+    "bushido-mark-white.svg",
+    "bushido-lockup-white.svg",
+    "bushido-wordmark-white.svg",
+    "bushido-app-icon.svg",
+    "bushido-mark-black.svg",
+    "bushido-lockup-black.svg",
+    "logo.png",
+    "bushido-app-icon-1024.png",
+    "bushido-app-icon-512.png",
+    "bushido-app-icon-192.png"
+   ],
+   "files": {
+    "logo.png": {
+     "name": "logo.png",
+     "blob": "e17db4ab405f10e4bc242b89e9ef54ae",
+     "size": 185622,
+     "type": "image/png"
+    },
+    "bushido-mark-white.svg": {
+     "name": "bushido-mark-white.svg",
+     "blob": "38737e42e8281a80c93fa93626f9f2b8",
+     "size": 26081,
+     "type": "image/svg+xml"
+    },
+    "bushido-mark-black.svg": {
+     "name": "bushido-mark-black.svg",
+     "blob": "4058cbeccecace9cb6f6e130c116452b",
+     "size": 26081,
+     "type": "image/svg+xml"
+    },
+    "bushido-lockup-white.svg": {
+     "name": "bushido-lockup-white.svg",
+     "blob": "74a902db6a7fda8f10441b82ed544687",
+     "size": 29435,
+     "type": "image/svg+xml"
+    },
+    "bushido-lockup-black.svg": {
+     "name": "bushido-lockup-black.svg",
+     "blob": "dd79c1eec9843ec77e8fcd4d203fbf78",
+     "size": 29435,
+     "type": "image/svg+xml"
+    },
+    "bushido-wordmark-white.svg": {
+     "name": "bushido-wordmark-white.svg",
+     "blob": "8ba4a4893a3996b02f3d5e1e4ddfd352",
+     "size": 3378,
+     "type": "image/svg+xml"
+    },
+    "bushido-app-icon.svg": {
+     "name": "bushido-app-icon.svg",
+     "blob": "cc29bb4764eb4d28760c91553045fb51",
+     "size": 26188,
+     "type": "image/svg+xml"
+    },
+    "bushido-app-icon-1024.png": {
+     "name": "bushido-app-icon-1024.png",
+     "blob": "31713ddc93d619252f8d796b7f80b915",
+     "size": 93499,
+     "type": "image/png"
+    },
+    "bushido-app-icon-512.png": {
+     "name": "bushido-app-icon-512.png",
+     "blob": "088e6728371ece520a0aaef86ff802d0",
+     "size": 41917,
+     "type": "image/png"
+    },
+    "bushido-app-icon-192.png": {
+     "name": "bushido-app-icon-192.png",
+     "blob": "7859c917b00dc8ecf4e3132eb9831443",
+     "size": 12872,
+     "type": "image/png"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Claude",
+  "at": "2026-10-20T05:20:11Z",
+  "via": "Claude Code",
+  "note": "v11: component audit — hover/pressed contract, API unification, 5 new components (List, SegmentedControl, Slider, Breadcrumb, Pagination), neutral previews"
+ }
+}

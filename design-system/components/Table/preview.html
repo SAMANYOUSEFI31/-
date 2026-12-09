@@ -1,0 +1,22 @@
+<!-- @dsCard group="Data" height=400 width=720 subtitle="جدول داده با ستون عددی، ردیف قابل‌کلیک و حالت خالی." -->
+<div id="root"></div>
+<script>
+(()=>{
+const h=React.createElement, B=window.Bushido;
+const Sec=(t,...c)=>h('section',{className:'bsh-spec__sec'},h('h3',{className:'bsh-spec__title label-sm'},t),...c);
+const Row=(...c)=>h('div',{className:'bsh-spec__row'},...c);
+const Grid=(col,...c)=>h('div',{className:'bsh-spec__grid',style:{'--spec-col':col}},...c);
+const Cell=(cap,el)=>h('div',{className:'bsh-spec__cell'},el,h('span',{className:'bsh-spec__cap caption'},cap));
+const Stack=(...c)=>h('div',{className:'bsh-spec__stack'},...c);
+const {useState}=React;
+
+const cols=[{key:'d',label:'روز'},{key:'t',label:'کار'},{key:'m',label:'دقیقه',numeric:true},{key:'s',label:'وضعیت',render:r=>h(B.Badge,{intent:r.s==='done'?'success':'warning'},r.s==='done'?'انجام شد':'ناقص')}];
+const rows=[{d:'شنبه',t:'مطالعه',m:'۴۵',s:'done'},{d:'یک‌شنبه',t:'ورزش',m:'۳۰',s:'done'},{d:'دوشنبه',t:'مطالعه',m:'۱۵',s:'part'}];
+function App(){const [last,setLast]=useState('—');return h('div',{className:'bsh-spec',dir:'rtl'},
+ Sec('ایستا (ردیف هاور ندارد، چون کلیک نمی‌شود)',h(B.Table,{caption:'عنوان جدول',columns:cols,rows})),
+ Sec('ردیف‌های قابل‌کلیک (زنده: هاور، Tab، Enter) · آخرین: '+last,h(B.Table,{caption:'عنوان جدول',columns:cols,rows,onRowClick:r=>setLast(r.d)})),
+ Sec('خالی',h(B.Table,{caption:'عنوان جدول',columns:cols,rows:[],empty:'موردی برای نمایش نیست.'})));}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+})();
+</script>

@@ -1,0 +1,19 @@
+<!-- @dsCard group="Navigation" height=400 width=720 subtitle="ناوبری اصلی اپ؛ ۳ تا ۵ مقصد، با ناحیهٔ امن پایین." -->
+<div id="root"></div>
+<script>
+(()=>{
+const h=React.createElement, B=window.Bushido;
+const Sec=(t,...c)=>h('section',{className:'bsh-spec__sec'},h('h3',{className:'bsh-spec__title label-sm'},t),...c);
+const Row=(...c)=>h('div',{className:'bsh-spec__row'},...c);
+const Grid=(col,...c)=>h('div',{className:'bsh-spec__grid',style:{'--spec-col':col}},...c);
+const Cell=(cap,el)=>h('div',{className:'bsh-spec__cell'},el,h('span',{className:'bsh-spec__cap caption'},cap));
+const Stack=(...c)=>h('div',{className:'bsh-spec__stack'},...c);
+const {useState}=React;
+
+function App(){return h('div',{className:'bsh-spec',dir:'rtl'},
+ Sec('زنده',h('div',{style:{maxWidth:'420px',borderRadius:'var(--radius-container)',overflow:'hidden',border:'1px solid var(--border-subtle)'}},h(B.BottomNav,{items:[{id:'h',label:'خانه',icon:'House'},{id:'c',label:'تقویم',icon:'CalendarDays'},{id:'s',label:'آمار',icon:'ChartColumn',badge:3},{id:'p',label:'من',icon:'User'}]}))),
+ Sec('هاور (اجباری)',h('div',{style:{maxWidth:'420px',borderRadius:'var(--radius-container)',overflow:'hidden'}},h(B.BottomNav,{items:[{id:'h',label:'خانه',icon:'House'},{id:'c',label:'تقویم',icon:'CalendarDays',forceState:'hover'},{id:'s',label:'آمار',icon:'ChartColumn'}]}))));}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+})();
+</script>

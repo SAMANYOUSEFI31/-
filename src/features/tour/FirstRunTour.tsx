@@ -42,8 +42,8 @@ export const TOUR_STEPS: TourStep[] = [
     id: 'step-special-mission',
     targetId: 'battlefield-special-mission-card',
     title: 'ماموریت ویژه چرخه ۹۰ روزه',
-    badge: '+۲ امتیاز تسلط',
-    description: 'اقدام روزانه در راستای هدف کلیدی چرخه. ثبت این اقدام، امتیاز روز را به ۱۰ از ۱۰ (کمال تعهد) می‌رساند.',
+    badge: 'کمال تعهد ۱۰/۱۰',
+    description: 'اقدام روزانه در راستای هدف کلیدی چرخه. ثبت این اقدام، روز را به کمال تعهد ۱۰ از ۱۰ می‌رساند.',
     icon: Target
   },
   {

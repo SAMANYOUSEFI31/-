@@ -1,0 +1,19 @@
+<!-- @dsCard group="Navigation" height=400 width=720 subtitle="مسیر صفحه با آخرین مورد به‌عنوان صفحهٔ جاری." -->
+<div id="root"></div>
+<script>
+(()=>{
+const h=React.createElement, B=window.Bushido;
+const Sec=(t,...c)=>h('section',{className:'bsh-spec__sec'},h('h3',{className:'bsh-spec__title label-sm'},t),...c);
+const Row=(...c)=>h('div',{className:'bsh-spec__row'},...c);
+const Grid=(col,...c)=>h('div',{className:'bsh-spec__grid',style:{'--spec-col':col}},...c);
+const Cell=(cap,el)=>h('div',{className:'bsh-spec__cell'},el,h('span',{className:'bsh-spec__cap caption'},cap));
+const Stack=(...c)=>h('div',{className:'bsh-spec__stack'},...c);
+const {useState}=React;
+
+function App(){return h('div',{className:'bsh-spec',dir:'rtl'},
+ Sec('مسیر',h(B.Breadcrumb,{items:[{label:'خانه',href:'#'},{label:'بخش',href:'#'},{label:'صفحهٔ فعلی'}]})),
+ Sec('طولانی (می‌شکند)',h('div',{style:{maxWidth:'260px'}},h(B.Breadcrumb,{items:[{label:'خانه',href:'#'},{label:'بخش اول',href:'#'},{label:'بخش دوم',href:'#'},{label:'بخش سوم',href:'#'},{label:'صفحهٔ فعلی'}]}))));}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+})();
+</script>

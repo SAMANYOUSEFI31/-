@@ -331,7 +331,7 @@ describe('Phase 2C.5: Operational-Failure Invariant Audit Suite', () => {
         data: {
           status: 100,
           subscription: { status: 'SUCCESS', userId: 'usr_ambiguous', authority: 'AUTH_TEST', amount: 199000 },
-          user: { id: 'usr_ambiguous', isVip: true, tier: 'vip_samurai', vipSince: '2026-09-01T00:00:00Z', vipExpiresAt: '2026-12-01T00:00:00Z' }
+          user: { id: 'usr_ambiguous', isVip: true, tier: 'vip_samurai', vipSince: '2026-09-01T00:00:00Z', vipExpiresAt: '2027-06-01T00:00:00Z' }
           // refId missing
         },
         currentUserId: 'usr_ambiguous',
@@ -341,6 +341,7 @@ describe('Phase 2C.5: Operational-Failure Invariant Audit Suite', () => {
     );
 
     assert.equal(valRes.valid, false);
+    // Prefer missing refId; expiry must stay in the future so this invariant stays about ambiguous evidence.
     assert.equal(valRes.errorCode, 'MISSING_PAYMENT_REF_ID');
   });
 
