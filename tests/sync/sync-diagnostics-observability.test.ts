@@ -1060,9 +1060,10 @@ describe('Phase 4: Production-Safe Sync Observability and Diagnostics', () => {
   });
 
   describe('7. Truthful Terminal Replay Outcomes and Diagnostic Consistency', () => {
-    it('(a) stoppedDueToAuth=true and syncedCount=0 produces status FAILED, RUN_FAILED, outcomeStatus FAILED, errorCategory AUTH, safeReason AUTH_REQUIRED, no RUN_COMPLETED, and no onResult callback', async () => {
+    it('(a) stoppedDueToAuth=true and syncedCount=0 produces status FAILED, RUN_FAILED, AUTH diagnostics, and still invokes onResult for re-auth surfacing', async () => {
       const sink = new InMemoryDiagnosticSink(50);
       let resultCallbackInvoked = false;
+      let receivedOutcome: SyncRunOutcome | null = null;
 
       const orch = createSyncOrchestrator({
         currentActiveAccountResolver: () => 'user-alpha',
@@ -1080,8 +1081,9 @@ describe('Phase 4: Production-Safe Sync Observability and Diagnostics', () => {
         trigger: 'NETWORK_ONLINE',
         targetOwnerId: 'user-alpha',
         targetToken: 'token-alpha',
-        onResult: () => {
+        onResult: (out) => {
           resultCallbackInvoked = true;
+          receivedOutcome = out;
         }
       });
 
@@ -1090,7 +1092,10 @@ describe('Phase 4: Production-Safe Sync Observability and Diagnostics', () => {
       assert.equal(outcome.stoppedDueToAuth, true);
       assert.equal(outcome.syncedCount, 0);
       assert.equal(outcome.remainingQueueCount, 3);
-      assert.equal(resultCallbackInvoked, false, 'No success callback should be invoked on auth stop');
+      // Auth stop must notify App so it can toast + open re-auth (not a success path).
+      assert.equal(resultCallbackInvoked, true, 'onResult must fire on auth stop for session-expired surfacing');
+      assert.equal(receivedOutcome?.stoppedDueToAuth, true);
+      assert.equal(receivedOutcome?.status, 'FAILED');
 
       // 2. Diagnostic events must be truthful and consistent
       const records = sink.getRecords();
@@ -1104,7 +1109,7 @@ describe('Phase 4: Production-Safe Sync Observability and Diagnostics', () => {
       assert.equal(completedRecord, undefined, 'Must NEVER emit RUN_COMPLETED on auth stop');
     });
 
-    it('(b) stoppedDueToAuth=true after partial success preserves actual aggregate counts and item commits but reports status FAILED without success notification', async () => {
+    it('(b) stoppedDueToAuth=true after partial success preserves aggregates/item commits, status FAILED, and still notifies onResult for re-auth', async () => {
       const sink = new InMemoryDiagnosticSink(50);
       let resultCallbackInvoked = false;
       const committedItems: OfflineQueueItem[] = [];
@@ -1171,7 +1176,7 @@ describe('Phase 4: Production-Safe Sync Observability and Diagnostics', () => {
       assert.equal(outcome.syncedCount, 2);
       assert.equal(outcome.failedCount, 1);
       assert.equal(outcome.remainingQueueCount, 3);
-      assert.equal(resultCallbackInvoked, false, 'No overall success onResult callback when stopped by auth');
+      assert.equal(resultCallbackInvoked, true, 'onResult must fire on auth stop even after partial sync');
 
       // 2. Diagnostic record check
       const records = sink.getRecords();
