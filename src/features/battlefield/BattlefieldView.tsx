@@ -658,7 +658,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             initial={{ opacity: 0, x: navDirection !== 0 ? (navDirection > 0 ? -12 : 12) : 0 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: navDirection !== 0 ? (navDirection > 0 ? 12 : -12) : 0 }}
-            transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.15, ease: [0.2, 0, 0, 1] }}
             className="space-y-4 sm:space-y-6 w-full max-w-full"
           >
           {/* 2. Lock & Information Banners with Contextual Jump Action */}

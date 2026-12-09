@@ -11,6 +11,7 @@ import {
 } from '../types';
 import { BattlefieldView } from '../features/battlefield/BattlefieldView';
 import { ViewLoadingSkeleton } from '../shared/components/feedback/ViewLoadingSkeleton';
+import type { MotionTransition } from '../shared/motion/presets';
 
 const CycleDashboardView = React.lazy(() =>
   import('../features/dashboard/CycleDashboardView').then(m => ({ default: m.CycleDashboardView }))
@@ -32,7 +33,7 @@ export interface AppTabShellPageMotion {
   initial: { opacity: number; y?: number };
   animate: { opacity: number; y?: number };
   exit: { opacity: number; y?: number };
-  transition: { duration: number; ease?: 'easeOut' };
+  transition: MotionTransition;
 }
 
 export interface AppTabShellProps {

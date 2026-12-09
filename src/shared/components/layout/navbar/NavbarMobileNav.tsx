@@ -61,7 +61,7 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
                         layoutId={shouldReduceMotion ? undefined : "activeTabIndicator"}
                         layout={shouldReduceMotion ? false : "position"}
                         className="absolute inset-0 radius-capsule surface-z2 border-none pointer-events-none shadow-xs"
-                        transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 450, damping: 35, mass: 0.7 }}
+                        transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: shouldReduceMotion ? 'linear' : [0.2, 0, 0, 1] }}
                       />
                     )}
 

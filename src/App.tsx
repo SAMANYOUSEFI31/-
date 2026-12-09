@@ -6,6 +6,7 @@ import React, {
   useRef
 } from 'react';
 import { useReducedMotion } from 'motion/react';
+import { pageMotion } from './shared/motion/presets';
 import { Cycle, DailyLog, SystemSettings, UserProfile, AdminUserItem, OfflineQueueItem } from './types';
 import { createInitialSystemState, GUEST_USER_PROFILE } from './data/initialData';
 import { computeCycleMetrics, createEmptyCycleMetrics, computeDailyProperties } from './engine/bushidoCalculations';
@@ -1731,22 +1732,10 @@ export default function App() {
     };
   }, [sizeClass]);
 
-  const pageMotion = useMemo(() => {
-    if (shouldReduceMotion) {
-      return {
-        initial: { opacity: 1 },
-        animate: { opacity: 1 },
-        exit: { opacity: 1 },
-        transition: { duration: 0 }
-      };
-    }
-    return {
-      initial: { opacity: 0, y: 6 },
-      animate: { opacity: 1, y: 0 },
-      exit: { opacity: 0, y: -6 },
-      transition: { duration: 0.18, ease: 'easeOut' as const }
-    };
-  }, [shouldReduceMotion]);
+  const pageMotionProps = useMemo(
+    () => pageMotion(Boolean(shouldReduceMotion)),
+    [shouldReduceMotion]
+  );
 
   return (
     <ErrorBoundary>
@@ -1794,7 +1783,7 @@ export default function App() {
 
         <AppTabShell
           activeTab={activeTab}
-          pageMotion={pageMotion}
+          pageMotion={pageMotionProps}
           compactChrome={compactChrome}
           currentCycle={currentCycle}
           cycleMetrics={cycleMetrics}

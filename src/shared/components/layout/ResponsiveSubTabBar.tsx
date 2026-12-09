@@ -72,7 +72,7 @@ export function ResponsiveSubTabBar<T extends string = string>({
                     layoutId={shouldReduceMotion ? undefined : layoutId}
                     layout={shouldReduceMotion ? false : "position"}
                     className="absolute inset-0 radius-component surface-z2 border-none shadow-xs -z-10 pointer-events-none"
-                    transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 450, damping: 35, mass: 0.7 }}
+                    transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: shouldReduceMotion ? 'linear' : [0.2, 0, 0, 1] }}
                   />
                 )}
 

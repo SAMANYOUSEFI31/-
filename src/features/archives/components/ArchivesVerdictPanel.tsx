@@ -192,7 +192,7 @@ export const ArchivesVerdictPanel: React.FC<ArchivesVerdictPanelProps> = (props)
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
                   className="overflow-hidden space-y-3 pt-1"
                 >
                   <div className="surface-z0 border-standard radius-card p-3.5 space-y-2">

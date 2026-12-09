@@ -10,5 +10,8 @@ export {
   sheetMotion,
   toastMotion,
   backdropMotion,
+  pageMotion,
+  directionalSlideMotion,
+  tabIndicatorTransition,
 } from './presets';
 export type { MotionTransition } from './presets';
