@@ -601,7 +601,7 @@ Extracted from `server/auth.ts` and `server/security.ts` [Verified from code]:
 - **Runner Image**: Pinned to `ubuntu-24.04` to avoid unreviewed automated operating system shifts from `ubuntu-latest` to Ubuntu 26.04.
 - **Action Pinning**: Pinned to full 40-character commit SHAs with human-readable version comments (`actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2`, `actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2`, `actions/upload-artifact@5d5d22a31266ced268874388b861e4b58bb5c2f3 # v4.3.1`, `actions/dependency-review-action@3b139cfc5fae8b618d3eae3675e383bb1769c019 # v4.5.0`).
 - **Permissions**: Explicit least-privilege workflow permissions configured (`permissions: contents: read`).
-- **Project Runtime**: Explicitly pinned to Node.js 20 (`node-version: 20`) backed by `engines` in `package.json`.
+- **Project Runtime**: Explicitly pinned to Node.js 22 LTS (`node-version: 22`) backed by `engines` in `package.json` (`>=22.0.0 <23.0.0`). Node.js 24 remains a deferred hardening item until CI is proven green with no extra risk.
 - **Mandatory Acceptance Gates** (Fail-Closed, zero `continue-on-error`, exact exit code preservation):
   1. `npm ci`
   2. `npm audit --audit-level=high` (High & Critical vulnerability block)
@@ -622,7 +622,7 @@ Extracted from `server/auth.ts` and `server/security.ts` [Verified from code]:
 - **Phase 2C.1 (Migration Integrity & Fresh Database Bootstrap)**: `CLOSED` (Preflight assessment and disposable database migration verification with isolated tests).
 - **Phase 2C.2 (Backup, Restore & Recovery Proof)**: `CLOSED` (Fail-closed backup and restore verification with deterministic digests and VERIFIED_ZERO_DATA_LOSS).
 - **Phase 2C.3 (CI Quality Gates & Protected Main)**: `CLOSED`
-  - *Completed & Verified*: Authoritative CI is green; full test suite passes with zero failures and zero skipped tests; lint and build pass; migration and backup/restore verification pass; zero schema drift; disposable database parity proven; `ci-diagnostics` artifact uploaded with safe secret redaction; temporary audit workflow removed; authoritative CI retained; runner pinned to `ubuntu-24.04`; actions pinned to immutable commit SHAs in `ci.yml`; project runtime preserved on Node.js 20.
+  - *Completed & Verified*: Authoritative CI is green; full test suite passes with zero failures and zero skipped tests; lint and build pass; migration and backup/restore verification pass; zero schema drift; disposable database parity proven; `ci-diagnostics` artifact uploaded with safe secret redaction; temporary audit workflow removed; authoritative CI retained; runner pinned to `ubuntu-24.04`; actions pinned to immutable commit SHAs in `ci.yml`; project runtime was initially preserved on Node.js 20 and later aligned to Node.js 22 LTS (see engines/CI contract).
   - *Protected Main*: `DEFERRED` for direct-push compatibility.
 - **Phase 2C.4 (Data Retention, Account Deletion & Cascade Safety)**: `CLOSED FOR CURRENT SCOPE`
   - *Completed & Verified (Phase 2C.4A)*: Comprehensive Data Retention, Account Deletion & Cascade Safety Specification locked (`docs/DATA_RETENTION_AND_ACCOUNT_DELETION.md`). Baseline verified: no public deletion endpoint exists, cascade verification is structural only, local reset is distinct from server deletion, full data inventory classified (DELETE, ANONYMIZE, RETAIN, NEEDS LEGAL DECISION), and 11 non-negotiable security/concurrency contracts locked.
@@ -630,7 +630,7 @@ Extracted from `server/auth.ts` and `server/security.ts` [Verified from code]:
   - *Account-deletion implementation*: `DEFERRED` (Phases 2C.4B server deletion transaction and 2C.4D E2E cascade proof scheduled upon resolution of open financial decision).
 - **Phase 2C.5 (Operational-Failure Invariant Audit)**: `CLOSED` (15 core failure invariants audited, verified, and locked with isolated tests).
 - **Phase 2C.6 (Dependency and Supply-Chain Hardening)**: `CLOSED`
-  - *Completed & Verified*: Authoritative `npm ci` lockfile enforcement; `engines` contract in `package.json` for Node.js 20; full 40-character commit SHA pinning on GitHub Actions in `ci.yml`; least-privilege workflow permissions; Dependabot for `npm` and `github-actions`; `npm audit --audit-level=high` gate; pull-request `dependency-review-action` gate; Android APK automation deferred and invalid workflow removed; supply-chain contract tests added and verified.
+  - *Completed & Verified*: Authoritative `npm ci` lockfile enforcement; `engines` contract in `package.json` (now Node.js 22 LTS: `>=22.0.0 <23.0.0`); full 40-character commit SHA pinning on GitHub Actions in `ci.yml`; least-privilege workflow permissions; Dependabot for `npm` and `github-actions`; `npm audit --audit-level=high` gate; pull-request `dependency-review-action` gate; Android APK automation deferred and invalid workflow removed; supply-chain contract tests added and verified.
   - *Non-Blocking Deferred Hardening Items* (Recorded as technical backlog; not claimed as implemented):
     - SBOM (Software Bill of Materials)
     - Artifact Attestation
