@@ -27,24 +27,24 @@ export function hasAutopsyRecord(log: DailyLog): boolean {
 export const FOUNDATION_HABITS: HabitDef[] = [
   {
     key: 'wakeUp',
-    title: 'Early Rise',
-    titleFa: 'سحرخیزی',
-    subtitleFa: 'بیدارباش سر ساعتی که خودت گذاشتی',
+    title: 'Sleep Schedule',
+    titleFa: 'تنظیم خواب',
+    subtitleFa: 'پایبندی به ساعت خواب و بیداری خودت',
     iconName: 'Sun',
     color: 'amber'
   },
   {
     key: 'workout',
-    title: 'Workout',
-    titleFa: 'ورزش و تحرک',
+    title: 'Daily Workout',
+    titleFa: 'ورزش روزانه',
     subtitleFa: 'فعالیت بدنی هدفمند و منظم',
     iconName: 'Dumbbell',
     color: 'emerald'
   },
   {
     key: 'study',
-    title: 'Study & Reading',
-    titleFa: 'مطالعه تخصصی',
+    title: 'Study',
+    titleFa: 'مطالعه',
     subtitleFa: 'یادگیری با خروجی کوتاه و قابل بیان',
     iconName: 'BookOpen',
     color: 'blue'
@@ -58,10 +58,12 @@ export const FOUNDATION_HABITS: HabitDef[] = [
     color: 'violet'
   },
   {
+    // DB / log key stays `hardTask` for migration safety.
+    // User-facing name is «عادت پنجم» (guide10). Telegram «کار سخت روز» is a separate bonus track.
     key: 'hardTask',
-    title: 'Deep Hard Task',
-    titleFa: 'کار سخت روز',
-    subtitleFa: 'مهم‌ترین کار سخت همان روز',
+    title: 'Fifth Habit',
+    titleFa: 'عادت پنجم',
+    subtitleFa: 'یک تعهد شخصی محدود — معیارش را خودت روشن نگه دار',
     iconName: 'Briefcase',
     color: 'rose'
   }
@@ -69,7 +71,7 @@ export const FOUNDATION_HABITS: HabitDef[] = [
 
 /**
  * Resolve foundation habit labels for a cycle.
- * The 5th slot (hardTask) can carry a user-defined title/subtitle.
+ * The 5th slot (hardTask) can carry a user-defined title/subtitle («عادت پنجم»).
  */
 export function resolveFoundationHabits(
   cycle?: Pick<Cycle, 'customHabitTitle' | 'customHabitSubtitle'> | null
@@ -81,11 +83,11 @@ export function resolveFoundationHabits(
     if (habit.key !== 'hardTask') return habit;
     return {
       ...habit,
-      title: 'Custom Habit',
+      title: 'Fifth Habit',
       titleFa: customTitle,
       subtitleFa:
         cycle?.customHabitSubtitle?.trim() ||
-        'عادت شخصی این چرخه — معیارش را خودت روشن نگه دار',
+        'عادت پنجم این چرخه — معیارش را خودت روشن نگه دار',
     };
   });
 }

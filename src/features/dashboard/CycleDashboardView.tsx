@@ -75,7 +75,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
       <div className="space-y-6 max-w-lg mx-auto py-12 px-4 animate-in fade-in duration-200" dir="rtl">
         <CompactEmptyCycleState
           title="هنوز چرخه‌ای نیست"
-          description="پنج پایهٔ روزانه. امتیاز کمتر از ۸ یعنی فردا تا کالبدشکافی قفل است. اگر آماده‌ای، عهدنامهٔ چرخهٔ ۹۰ روزه را ببند."
+          description="چهار عادت اصلی + عادت پنجم شخصی. امتیاز کمتر از ۸ یعنی فردا تا کالبدشکافی قفل است. عادت پنجم را هنگام بستن عهدنامه نام بگذار."
           buttonText="بستن عهدنامه و آغاز نبرد"
           onOpenCreateCycle={onOpenCreateCycle || (() => onNavigateTab('archives'))}
           secondaryAction={{
@@ -242,7 +242,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
               </p>
               {currentCycle.customHabitTitle?.trim() ? (
                 <p className="text-xs text-role-secondary leading-relaxed max-w-3xl">
-                  <span className="font-bold text-role-primary">عادت شخصی: </span>
+                  <span className="font-bold text-role-primary">عادت پنجم: </span>
                   {currentCycle.customHabitTitle.trim()}
                   {currentCycle.customHabitSubtitle?.trim()
                     ? ` — ${currentCycle.customHabitSubtitle.trim()}`

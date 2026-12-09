@@ -70,6 +70,6 @@ describe('Discipline Rules and Special Mission Unification', () => {
 
     assert.ok(content.includes('هدف اصلی این چرخه'), 'CreateCycleModal should label the cycle goal');
     assert.ok(content.includes('ماموریت ویژه'), 'CreateCycleModal helper text should explain the daily special mission connection');
-    assert.ok(content.includes('CustomHabitFields') || content.includes('عادت شخصی'), 'CreateCycleModal should allow defining the personal 5th habit');
+    assert.ok(content.includes('CustomHabitFields') || content.includes('عادت پنجم'), 'CreateCycleModal should allow defining the personal 5th habit');
   });
 });

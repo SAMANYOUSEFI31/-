@@ -244,6 +244,30 @@ export default function App() {
     }
   }, [currentOwnerId, systemState.cycles.length]);
 
+  // First entry without a real cycle: open create-cycle (includes عادت پنجم) once per owner.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (isCreateCycleModalOpen || isAuthModalOpen || isPaymentModalOpen) return;
+    const nonDemo = systemState.cycles.filter(
+      (c) => c.id !== 'cycle-1' && !c.title.includes('(نمونه)')
+    );
+    if (nonDemo.length > 0) return;
+    const ownerKey = currentOwnerId || 'guest';
+    const storageKey = `bushido_onboarding_create_cycle_seen:${ownerKey}`;
+    if (safeGetLocalStorage(storageKey) === 'true') return;
+    const timer = window.setTimeout(() => {
+      setIsCreateCycleModalOpen(true);
+      safeSetLocalStorage(storageKey, 'true');
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [
+    currentOwnerId,
+    systemState.cycles,
+    isCreateCycleModalOpen,
+    isAuthModalOpen,
+    isPaymentModalOpen,
+  ]);
+
   const handleTourComplete = useCallback(() => {
     setIsTourOpen(false);
     markTourSeen(currentOwnerId);
@@ -1818,6 +1842,7 @@ export default function App() {
                     onNavigateToArchives={() => navigateTab('archives')}
                     onOpenCreateCycle={() => setIsCreateCycleModalOpen(true)}
                     onNavigateToHabitsGuide={() => navigateTab('profile')}
+                    onUpdateCycle={handleUpdateCycle}
                   />
                 </motion.div>
               )}

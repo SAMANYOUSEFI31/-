@@ -8,8 +8,13 @@ describe('Custom habit (5th foundation slot)', () => {
   it('keeps default hardTask labels when cycle has no custom habit', () => {
     const habits = resolveFoundationHabits(null);
     const hard = habits.find((h) => h.key === 'hardTask');
-    assert.equal(hard?.titleFa, 'کار سخت روز');
+    assert.equal(hard?.titleFa, 'عادت پنجم');
     assert.equal(habits.length, FOUNDATION_HABITS.length);
+  });
+
+  it('uses guide10-aligned names for the four shared habits', () => {
+    const titles = FOUNDATION_HABITS.map((h) => h.titleFa);
+    assert.deepEqual(titles.slice(0, 4), ['تنظیم خواب', 'ورزش روزانه', 'مطالعه', 'ژورنال‌نویسی']);
   });
 
   it('overrides hardTask labels from cycle custom habit fields', () => {
