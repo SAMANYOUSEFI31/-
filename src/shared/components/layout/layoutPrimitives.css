@@ -28,6 +28,32 @@
   margin-inline: auto;
 }
 
+/* Per-view width shells (BA-24 PR3) */
+.layout-view {
+  width: 100%;
+  max-width: var(--layout-content-max);
+  margin-inline: auto;
+}
+
+.layout-view-wide {
+  width: 100%;
+  max-width: var(--layout-wide-max);
+  margin-inline: auto;
+}
+
+/* Sticky side metric column under hub + optional rail */
+.layout-sticky-aside {
+  position: sticky;
+  top: calc(var(--header-offset-mobile) + 0.75rem);
+  z-index: 1;
+}
+
+@media (min-width: 640px) {
+  .layout-sticky-aside {
+    top: calc(var(--header-offset-desktop) + 0.75rem);
+  }
+}
+
 .layout-shell-body {
   display: flex;
   flex-direction: row;

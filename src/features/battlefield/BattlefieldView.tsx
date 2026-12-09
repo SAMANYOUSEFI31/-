@@ -514,7 +514,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   return (
     <div 
       id="battlefield-view-root"
-      className="space-y-4 sm:space-y-6 max-w-5xl mx-auto touch-pan-y w-full select-none" 
+      className="space-y-4 sm:space-y-6 layout-view-wide touch-pan-y w-full select-none"
       dir="rtl"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
@@ -757,24 +757,41 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             />
           ) : null}
 
-          <div 
+          {/* Expanded: coach + habits column with sticky score aside; keep #52 extracted components */}
+          <div
+            id="battlefield-day-adaptive-layout"
+            className="flex flex-col gap-4 sm:gap-6 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start"
+          >
+          <div id="battlefield-day-main-column" className="order-1 lg:col-span-8 lg:order-1 min-w-0 space-y-4 sm:space-y-6">
+          <div
             id="battlefield-hero-panel"
             className="entity-hero-panel w-full max-w-full p-4 sm:p-5 relative overflow-hidden"
           >
-            <div id="battlefield-hero-main-layout" className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
+            <div id="battlefield-hero-main-layout" className="flex flex-col gap-4 sm:gap-6">
               <BattlefieldCoachBanner
-                computed={computed}
-                isFuture={isFuture}
-                isToday={isToday}
-              />
-              <BattlefieldScoreHeader
                 computed={computed}
                 isFuture={isFuture}
                 isToday={isToday}
               />
             </div>
           </div>
+          </div>
 
+          <aside
+            id="battlefield-day-score-aside"
+            className="order-2 lg:col-span-4 lg:row-span-2 lg:order-2 min-w-0"
+          >
+            <div className="lg:layout-sticky-aside">
+              <BattlefieldScoreHeader
+                computed={computed}
+                isFuture={isFuture}
+                isToday={isToday}
+                className="lg:max-w-none lg:w-full md:w-full"
+              />
+            </div>
+          </aside>
+
+          <div id="battlefield-day-habits-column" className="order-3 lg:col-span-8 lg:order-3 min-w-0 space-y-4 sm:space-y-6">
           {/* 4. Section A: The 5 Foundation Habits (Single Column Stack - Aligned to Content Width) */}
           <div id="battlefield-foundation-section" className="space-y-2.5 sm:space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
@@ -1010,6 +1027,8 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               }}
             />
           ) : null}
+          </div>
+          </div>
         </motion.div>
       </AnimatePresence>
       </div>

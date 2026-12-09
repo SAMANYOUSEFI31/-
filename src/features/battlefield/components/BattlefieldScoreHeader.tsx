@@ -7,18 +7,21 @@ export interface BattlefieldScoreHeaderProps {
   computed: DailyComputed;
   isFuture: boolean;
   isToday: boolean;
+  /** Optional width overrides for Adaptive Shell aside (lg+) */
+  className?: string;
 }
 
 /** Daily score card: value, status ribbon, and 10-segment gauge. */
 export function BattlefieldScoreHeader({
   computed,
   isFuture,
-  isToday
+  isToday,
+  className = '',
 }: BattlefieldScoreHeaderProps) {
   return (
     <div
       id="battlefield-score-card"
-      className="entity-metric-card-nested w-full max-w-[260px] mx-auto md:max-w-none md:w-[220px] aspect-[1.618/1] sm:aspect-auto shrink-0 p-3.5 sm:p-4 flex flex-col items-center justify-center gap-2.5 text-center shadow-subtle"
+      className={`entity-metric-card-nested w-full max-w-[260px] mx-auto md:max-w-none md:w-[220px] aspect-[1.618/1] sm:aspect-auto shrink-0 p-3.5 sm:p-4 flex flex-col items-center justify-center gap-2.5 text-center shadow-subtle ${className}`.trim()}
     >
       <div
         id="battlefield-score-header"
