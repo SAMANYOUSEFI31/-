@@ -40,7 +40,11 @@ describe('Discipline Rules and Special Mission Unification', () => {
 
   it('3. ProfileSettingsView contains discipline rules and the special mission card', () => {
     const filePath = path.resolve(process.cwd(), 'src/features/profile/ProfileSettingsView.tsx');
-    const content = fs.readFileSync(filePath, 'utf-8');
+    const habitsPath = path.resolve(process.cwd(), 'src/features/profile/components/ProfileHabitsSection.tsx');
+    const content = [
+      fs.readFileSync(filePath, 'utf-8'),
+      fs.readFileSync(habitsPath, 'utf-8'),
+    ].join('\n');
 
     assert.ok(content.includes('guide-special-mission-card'), 'ProfileSettingsView should have guide-special-mission-card');
     assert.ok(content.includes('guide-discipline-laws-card'), 'ProfileSettingsView should have guide-discipline-laws-card');

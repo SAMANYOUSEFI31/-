@@ -153,7 +153,11 @@ describe('Phase 1B: First-Run Coach Marks on Battlefield', () => {
 
   it('6. ProfileSettingsView exposes onReplayTour button in Guide section', () => {
     const profilePath = path.resolve(process.cwd(), 'src/features/profile/ProfileSettingsView.tsx');
-    const profileContent = fs.readFileSync(profilePath, 'utf-8');
+    const habitsPath = path.resolve(process.cwd(), 'src/features/profile/components/ProfileHabitsSection.tsx');
+    const profileContent = [
+      fs.readFileSync(profilePath, 'utf-8'),
+      fs.readFileSync(habitsPath, 'utf-8'),
+    ].join('\n');
 
     assert.ok(profileContent.includes('onReplayTour'), 'ProfileSettingsView must accept onReplayTour prop');
     assert.ok(profileContent.includes('guide-replay-tour-btn'), 'ProfileSettingsView must have guide-replay-tour-btn');

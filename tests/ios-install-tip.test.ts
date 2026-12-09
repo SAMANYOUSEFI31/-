@@ -178,7 +178,11 @@ test('Bushido OS — Phase 3B: Honest iOS Add-to-Home-Screen Tip & Guide Backup'
 
   await t.test('7. Source code inspection: One-line backup under More / Guide in ProfileSettingsView', () => {
     const profileViewPath = path.join(process.cwd(), 'src', 'features', 'profile', 'ProfileSettingsView.tsx');
-    const viewContent = fs.readFileSync(profileViewPath, 'utf8');
+    const habitsPath = path.join(process.cwd(), 'src', 'features', 'profile', 'components', 'ProfileHabitsSection.tsx');
+    const viewContent = [
+      fs.readFileSync(profileViewPath, 'utf8'),
+      fs.readFileSync(habitsPath, 'utf8'),
+    ].join('\n');
 
     assert.ok(
       viewContent.includes('guide-ios-install-backup-card'),
