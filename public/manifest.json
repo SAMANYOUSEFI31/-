@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "بوشیدو - سامانه انضباط شخصی",
   "short_name": "بوشیدو",
   "description": "سامانه جامع ارزیابی، رصد روزانه و تسلط ۹۰ روزه بر انضباط فردی و تاب‌آوری ذهنی بوشیدو",
@@ -6,7 +7,7 @@
   "scope": "/",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui", "window-controls-overlay"],
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "background_color": "#09090b",
   "theme_color": "#09090b",
   "lang": "fa-IR",

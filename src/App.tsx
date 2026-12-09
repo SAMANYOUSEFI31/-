@@ -103,6 +103,7 @@ import { resolveTabFromPath, getPathForTab, shouldPushTab } from './app/routing/
 import { AppImpersonationBanner } from './app/AppImpersonationBanner';
 import { AppTabShell } from './app/AppTabShell';
 import { AppModalHost } from './app/AppModalHost';
+import { useDocumentTitle } from './shared/hooks/useDocumentTitle';
 import './styles/tokens.css';
 
 export default function App() {
@@ -268,6 +269,9 @@ export default function App() {
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [activeTab]);
+
+  // PWA / desktop chrome: keep OS title bar aligned with the active destination
+  useDocumentTitle(activeTab);
 
   const showAppToast = useCallback((
     msg: string,
