@@ -1,7 +1,8 @@
-// Bushido Discipline OS - Service Worker (Offline PWA Cache v5 - Hardened against stale normal-browser tab profile)
-const SW_VERSION = 'v5';
-const STATIC_CACHE_NAME = 'bushido-static-v5';
-const RUNTIME_CACHE_NAME = 'bushido-runtime-v5';
+// Bushido Discipline OS - Service Worker
+// Build id token below is stamped by the Vite bushido-sw-build plugin on every deploy.
+const SW_VERSION = '__BUSHIDO_BUILD_ID__';
+const STATIC_CACHE_NAME = 'bushido-static-' + SW_VERSION;
+const RUNTIME_CACHE_NAME = 'bushido-runtime-' + SW_VERSION;
 
 const PRECACHE_ASSETS = [
   '/',
@@ -13,7 +14,8 @@ const PRECACHE_ASSETS = [
   '/icon-maskable.svg'
 ];
 
-// Install: Precache App Shell with error-resilient allSettled
+// Install: Precache App Shell. Do NOT skipWaiting here —
+// the page applies the update only at a safe moment (or first install).
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(STATIC_CACHE_NAME).then(async (cache) => {
@@ -29,11 +31,11 @@ self.addEventListener('install', (event) => {
           }
         })
       );
-    }).then(() => self.skipWaiting())
+    })
   );
 });
 
-// Activate: Clean up old caches from previous versions
+// Activate: Clean up old caches from previous builds, then claim clients.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
@@ -49,7 +51,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Listen for messages from the page (e.g. SKIP_WAITING, CLEAR_CACHE, or CHECK_VERSION)
+// Listen for messages from the page (SKIP_WAITING, CLEAR_CACHE, CHECK_VERSION)
 self.addEventListener('message', (event) => {
   if (!event.data) return;
 
@@ -81,6 +83,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Never cache the service worker script itself
+  if (url.pathname === '/sw.js') {
+    event.respondWith(fetch(request, { cache: 'no-store' }));
+    return;
+  }
+
   // Bypass Vite dev server internal assets, dev modules, and HMR requests
   if (
     url.pathname.startsWith('/@') ||
@@ -94,14 +102,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 1. API Requests: Network Only with Graceful Offline JSON Fallback (Never cached as authority)
+  // 1. API Requests: Network Only with Graceful Offline JSON Fallback
   if (url.pathname.startsWith('/api/')) {
     event.respondWith(
       fetch(request).catch(() => {
         return new Response(
-          JSON.stringify({ 
-            offline: true, 
-            error: 'اینترنت قطع است. داده‌ها در حافظه محلی دستگاه محفوظ هستند.' 
+          JSON.stringify({
+            offline: true,
+            error: 'اینترنت قطع است. داده‌ها در حافظه محلی دستگاه محفوظ هستند.'
           }),
           {
             status: 503,
@@ -116,7 +124,7 @@ self.addEventListener('fetch', (event) => {
   // 2. Navigation Requests (HTML entry points): Network-First with Cache Fallback
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then((response) => {
           if (response && response.status === 200) {
             const copy = response.clone();
@@ -138,16 +146,37 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. Same-Origin Scripts & Styles (Vite hashed bundles, JS, CSS): Network-First with Cache Fallback
-  // Prevents stale UI after Vercel deployments by always attempting network for scripts and stylesheets
-  const isScriptOrStyle = 
+  // 3. Same-Origin Scripts & Styles (Vite hashed bundles): Cache-First for hashed /assets/, Network-First otherwise
+  const isHashedAsset =
+    url.origin === self.location.origin && url.pathname.startsWith('/assets/');
+
+  const isScriptOrStyle =
     url.origin === self.location.origin && (
       request.destination === 'script' ||
       request.destination === 'style' ||
-      url.pathname.startsWith('/assets/') ||
       url.pathname.endsWith('.js') ||
       url.pathname.endsWith('.css')
     );
+
+  if (isHashedAsset) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        if (cached) return cached;
+        return fetch(request).then((networkResponse) => {
+          if (
+            networkResponse &&
+            networkResponse.status === 200 &&
+            !networkResponse.headers.get('content-type')?.includes('text/html')
+          ) {
+            const copy = networkResponse.clone();
+            caches.open(RUNTIME_CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return networkResponse;
+        }).catch(() => new Response('Asset offline unavailable', { status: 503 }));
+      })
+    );
+    return;
+  }
 
   if (isScriptOrStyle) {
     event.respondWith(
@@ -172,8 +201,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 4. External Fonts & CDN Styles (Google Fonts, etc.): Stale-While-Revalidate
-  const isExternalFontOrStyle = 
+  // 4. External Fonts & CDN Styles: Stale-While-Revalidate
+  const isExternalFontOrStyle =
     url.hostname.includes('googleapis.com') ||
     url.hostname.includes('gstatic.com') ||
     request.destination === 'font';
@@ -197,8 +226,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 5. Other Static Assets (Images, Icons, Favicons, SVGs, Manifest): Stale-While-Revalidate with Runtime Cache
-  const isStaticMedia = 
+  // 5. Other Static Assets (Images, Icons, Manifest): Stale-While-Revalidate
+  // Manifest uses network-first preference via no-cache fetch when uncached.
+  const isStaticMedia =
     url.origin === self.location.origin && (
       request.destination === 'image' ||
       url.pathname.endsWith('.svg') ||
@@ -208,10 +238,28 @@ self.addEventListener('fetch', (event) => {
     );
 
   if (isStaticMedia) {
+    const isManifest = url.pathname.endsWith('manifest.json');
+    if (isManifest) {
+      event.respondWith(
+        fetch(request, { cache: 'no-cache' })
+          .then((networkResponse) => {
+            if (networkResponse && networkResponse.status === 200) {
+              const copy = networkResponse.clone();
+              caches.open(STATIC_CACHE_NAME).then((cache) => cache.put(request, copy));
+            }
+            return networkResponse;
+          })
+          .catch(async () => {
+            const cached = await caches.match(request);
+            return cached || new Response('{}', { status: 503, headers: { 'Content-Type': 'application/json' } });
+          })
+      );
+      return;
+    }
+
     event.respondWith(
       caches.match(request).then((cachedResponse) => {
         if (cachedResponse) {
-          // Revalidate in background
           fetch(request)
             .then((networkResponse) => {
               if (networkResponse && networkResponse.status === 200) {
@@ -237,4 +285,3 @@ self.addEventListener('fetch', (event) => {
   // Default: Network fetch
   event.respondWith(fetch(request));
 });
-

@@ -1,12 +1,80 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath, URL } from 'node:url';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { execSync } from 'node:child_process';
+
+const BUILD_ID_PLACEHOLDER = '__BUSHIDO_BUILD_ID__';
+
+function resolveBushidoBuildId(): string {
+  const fromEnv =
+    process.env.VERCEL_GIT_COMMIT_SHA ||
+    process.env.CF_PAGES_COMMIT_SHA ||
+    process.env.GITHUB_SHA ||
+    process.env.BUSHIDO_BUILD_ID;
+  if (fromEnv && fromEnv.trim().length >= 7) {
+    return fromEnv.trim().slice(0, 12);
+  }
+  try {
+    return execSync('git rev-parse --short=12 HEAD', { encoding: 'utf8' }).trim();
+  } catch {
+    return createHash('sha1').update(`bushido-${Date.now()}`).digest('hex').slice(0, 12);
+  }
+}
+
+function bushidoSwBuildPlugin(buildId: string): Plugin {
+  return {
+    name: 'bushido-sw-build',
+    apply: 'build',
+    transformIndexHtml(html) {
+      const stamped = html.includes('name="bushido-build"')
+        ? html.replace(
+            /<meta\s+name="bushido-build"[^>]*>/i,
+            `<meta name="bushido-build" content="${buildId}" />`
+          )
+        : html.replace(
+            '</head>',
+            `    <meta name="bushido-build" content="${buildId}" />\n  </head>`
+          );
+      return stamped.replace('<html', `<html data-bushido-build="${buildId}"`);
+    },
+    writeBundle(outputOptions) {
+      const outDir = outputOptions.dir || path.resolve('dist');
+      const swPath = path.join(outDir, 'sw.js');
+      if (!fs.existsSync(swPath)) {
+        console.warn('[bushido-sw-build] dist/sw.js missing — skip stamp');
+        return;
+      }
+      const raw = fs.readFileSync(swPath, 'utf8');
+      if (!raw.includes(BUILD_ID_PLACEHOLDER)) {
+        console.warn('[bushido-sw-build] placeholder not found in sw.js');
+      }
+      const stamped = raw.split(BUILD_ID_PLACEHOLDER).join(buildId);
+      fs.writeFileSync(swPath, stamped, 'utf8');
+
+      const stampPath = path.join(outDir, 'bushido-build.json');
+      fs.writeFileSync(
+        stampPath,
+        JSON.stringify({ buildId, stampedAt: new Date().toISOString() }, null, 2),
+        'utf8'
+      );
+    }
+  };
+}
+
+const bushidoBuildId = resolveBushidoBuildId();
 
 export default defineConfig({
+  define: {
+    __BUSHIDO_BUILD_ID__: JSON.stringify(bushidoBuildId)
+  },
   plugins: [
     tailwindcss(),
-    react()
+    react(),
+    bushidoSwBuildPlugin(bushidoBuildId)
   ],
   resolve: {
     alias: {

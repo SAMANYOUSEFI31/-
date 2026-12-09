@@ -34,25 +34,35 @@ test('Rapid Habit Toggles & PWA Deployment Caching Test Suite', async (t) => {
 
   cleanup();
 
-  await t.test('1. Service Worker defines v5 cache versions and Network-First for scripts and styles', () => {
+  await t.test('1. Service Worker uses per-deploy cache versions and script/style strategies', () => {
     const swPath = path.join(process.cwd(), 'public', 'sw.js');
     const swContent = fs.readFileSync(swPath, 'utf8');
 
     assert.ok(
-      swContent.includes("'bushido-static-v5'"),
-      'SW must define bushido-static-v5 as static cache name'
+      swContent.includes('__BUSHIDO_BUILD_ID__'),
+      'SW must embed per-deploy build id placeholder'
     );
     assert.ok(
-      swContent.includes("'bushido-runtime-v5'"),
-      'SW must define bushido-runtime-v5 as runtime cache name'
+      swContent.includes("bushido-static-' + SW_VERSION") ||
+        swContent.includes("'bushido-static-' + SW_VERSION"),
+      'SW must derive static cache name from build id'
     );
     assert.ok(
-      swContent.includes('isScriptOrStyle'),
-      'SW must include specific handling for scripts and stylesheets'
+      swContent.includes("bushido-runtime-' + SW_VERSION") ||
+        swContent.includes("'bushido-runtime-' + SW_VERSION"),
+      'SW must derive runtime cache name from build id'
+    );
+    assert.ok(
+      swContent.includes('isScriptOrStyle') || swContent.includes('isHashedAsset'),
+      'SW must include specific handling for scripts/styles/hashed assets'
     );
     assert.ok(
       swContent.includes('self.skipWaiting()'),
-      'SW must call skipWaiting on install'
+      'SW must support skipWaiting via client message'
+    );
+    assert.ok(
+      !swContent.includes('}).then(() => self.skipWaiting())'),
+      'SW must not auto skipWaiting during install'
     );
     assert.ok(
       swContent.includes('self.clients.claim()'),
