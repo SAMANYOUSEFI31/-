@@ -1,8 +1,9 @@
 # 🥋 Bushido Discipline OS — سند عملیاتی، توسعه و استقرار
 
-> **نسخه استقرار:** ۳.۰ (Production & Vercel Native)  
-> **پشته فنی:** React 18 + Vite + Tailwind CSS + Express (Node.js) + Prisma / PostgreSQL / In-Memory Fallback  
-> **رویکرد داده‌ها:** آفلاین‌محور (Offline-First) با ذخیره‌سازی فوری در `localStorage` و همگام‌سازی ابری
+> **نسخه استقرار:** ۳.۱ (MVP: Design System + Bootcamp Monthly)  
+> **پشته فنی:** React 19 + Vite + Tailwind CSS + Express (Node.js) + Prisma / PostgreSQL / In-Memory Fallback  
+> **رویکرد داده‌ها:** آفلاین‌محور (Offline-First) با ذخیره‌سازی فوری در `localStorage` و همگام‌سازی ابری  
+> **سیستم طراحی:** بستهٔ کامل در `/design-system` (توکن‌ها، کامپوننت‌ها، اسناد ۱–۱۸)
 
 ---
 
@@ -13,14 +14,22 @@
 npm install
 ```
 
-### اجرای تست‌های خودکار (سبک و سریع)
-تست‌های خودکار شامل محاسبات ریاضی دیسیپلین، فرمول Pure Streak، مخرج شبح، هش کلمه عبور و قفل‌های امنیتی در کمتر از ۲ ثانیه بدون وابستگی خارجی اجرا می‌شوند:
+Node.js `>=20 <23` لازم است.
+
+### اجرای تست‌های خودکار
 ```bash
 npm test
 ```
 
+### بررسی سخت‌گیرانهٔ توکن‌های بصری (سطح MVP)
+```bash
+npm run lint:design-tokens
+npm run lint
+```
+
 ### اجرای سرور توسعه (Development)
 ```bash
+cp .env.example .env   # در صورت نیاز
 npm run dev
 ```
 برنامه روی پورت ۳۰۰۰ اجرا شده و همزمان رابط کاربری (Vite) و API سرور را بالا می‌آورد.
@@ -30,6 +39,19 @@ npm run dev
 npm run build
 npm start
 ```
+
+### مایگریشن دیتابیس (اگر PostgreSQL دارید)
+```bash
+npm run db:migrate:deploy
+```
+بدون `DATABASE_URL`، سرور روی حافظه/فایل محلی کار می‌کند.
+
+### مسیرهای مهم MVP
+- `/battlefield` — میدان نبرد (هستهٔ محصول)
+- `/bootcamp` — بوت‌کمپ ۲۱ روزه با اشتراک ماهانه
+- `/dashboard` — اتاق فرماندهی
+- `/more` — تنظیمات + ورود به بوت‌کمپ
+- سند محدوده: [`docs/mvp-scope.md`](./docs/mvp-scope.md)
 
 ---
 

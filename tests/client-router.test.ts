@@ -73,6 +73,18 @@ describe('Client Router: Phase R1A Route Resolution & History Invariants', () =>
       assert.equal(settingsRes.isKnown, true);
     });
 
+    it('resolves /bootcamp and /more/bootcamp to bootcamp offer shell', () => {
+      const bootcampRes = resolveTabFromPath('/bootcamp');
+      assert.equal(bootcampRes.tab, 'bootcamp');
+      assert.equal(bootcampRes.canonicalPath, '/bootcamp');
+      assert.equal(bootcampRes.isKnown, true);
+
+      const nested = resolveTabFromPath('/more/bootcamp');
+      assert.equal(nested.tab, 'bootcamp');
+      assert.equal(nested.canonicalPath, '/bootcamp');
+      assert.equal(getPathForTab('bootcamp'), '/bootcamp');
+    });
+
     it('resolves /archives, /more/archives, and legacy ledger paths to archives shell', () => {
       const archivesRes = resolveTabFromPath('/archives');
       assert.equal(archivesRes.tab, 'archives');
