@@ -454,7 +454,12 @@ describe('Phase 6.5A: Modal Accessibility & Cycle Overlap Invariant Verification
 
     it('verifies AuthModal has dialog semantics, tabs semantics, roving tabIndex, keydown handling, field-specific aria-invalid, and password toggle', () => {
       const filePath = path.resolve('src/features/auth/AuthModal.tsx');
-      const content = fs.readFileSync(filePath, 'utf-8');
+      const componentsDir = path.resolve('src/features/auth/components');
+      const content = [
+        fs.readFileSync(filePath, 'utf-8'),
+        ...fs.readdirSync(componentsDir).filter((f) => f.endsWith('.tsx')).sort()
+          .map((f) => fs.readFileSync(path.join(componentsDir, f), 'utf-8')),
+      ].join('\n');
 
       assert.ok(content.includes('role="dialog"'), 'AuthModal must have role="dialog"');
       assert.ok(content.includes('aria-modal="true"'), 'AuthModal must have aria-modal="true"');

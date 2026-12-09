@@ -198,7 +198,11 @@ test('Bushido OS — Phase 3C: PWA Install UX Closure & Mutual Exclusion Invaria
 
   await t.test('7. Cross-Platform Install Guide in More (ProfileSettingsView) is unified with zero fake buttons', () => {
     const profileViewPath = path.join(process.cwd(), 'src', 'features', 'profile', 'ProfileSettingsView.tsx');
-    const content = fs.readFileSync(profileViewPath, 'utf8');
+    const habitsPath = path.join(process.cwd(), 'src', 'features', 'profile', 'components', 'ProfileHabitsSection.tsx');
+    const content = [
+      fs.readFileSync(profileViewPath, 'utf8'),
+      fs.readFileSync(habitsPath, 'utf8'),
+    ].join('\n');
 
     // Root card identifier
     assert.ok(content.includes('guide-install-device-card'), 'Must contain guide-install-device-card');
@@ -222,7 +226,11 @@ test('Bushido OS — Phase 3C: PWA Install UX Closure & Mutual Exclusion Invaria
     assert.ok(content.includes('Edge'), 'Must mention Edge');
 
     // Zero fake install buttons inside the guide card
-    const guideCardSlice = content.slice(content.indexOf('id="guide-install-device-card"'), content.indexOf('activeSection === \'support\''));
+    const start = content.indexOf('id="guide-install-device-card"');
+    const endSupport = content.indexOf("activeSection === 'support'");
+    const endFallback = content.indexOf('/* Section 4: Support', start);
+    const end = endSupport > start ? endSupport : (endFallback > start ? endFallback : content.indexOf('</div>', start + 200) + 6);
+    const guideCardSlice = content.slice(start, end > start ? end : start + 2500);
     assert.ok(!guideCardSlice.includes('<button'), 'Guide card must NOT contain any fake install buttons');
   });
 
