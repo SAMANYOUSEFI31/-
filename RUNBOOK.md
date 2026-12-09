@@ -357,7 +357,7 @@ npm run db:restore:verify -- \
    - راستی‌آزمایی سازگاری با Ubuntu 26.04 به عنوان یک تسک معوق ثبت گردیده است.
 2. **پین‌کردن تغییرناپذیر اکشن‌ها (Full Immutable Commit SHA Pinning):**
    - تمامی اکشن‌های گیت‌هاب با هش کامل ۴۰ کاراکتری کامیت و کامنت خوانای نسخه پین شده‌اند (`actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2`، `actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2`، `actions/upload-artifact@5d5d22a31266ced268874388b861e4b58bb5c2f3 # v4.3.1`، `actions/dependency-review-action@3b139cfc5fae8b618d3eae3675e383bb1769c019 # v4.5.0`).
-   - ران‌تایم اجرایی پروژه و تست‌ها به صورت صریح بر روی Node.js 20 با قرارداد `engines` در `package.json` قفل گردیده است.
+   - ران‌تایم اجرایی پروژه و تست‌ها به صورت صریح بر روی Node.js 22 LTS با قرارداد `engines` در `package.json` (`>=22.0.0 <23.0.0`) و `node-version: 22` در CI قفل گردیده است. مهاجرت به Node.js 24 همچنان معوق است تا وقتی که روی CI بدون ریسک اضافه سبز باشد.
 3. **حداقل دسترسی‌های امنیتی (Least-Privilege Permissions):**
    - تمامی ورک‌فلوها دارای `permissions: contents: read` هستند و دسترسی `pull-requests: write` منحصراً به گیت بررسی وابستگی‌ها در PRها تخصیص یافته است.
 4. **گیت‌های هفت‌گانه اجباری پذیرش (Authoritative Acceptance Gates):**

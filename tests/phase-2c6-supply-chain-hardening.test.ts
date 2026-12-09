@@ -35,8 +35,8 @@ describe('Phase 2C.6: Supply-Chain & Dependency Hardening Suite', () => {
       assert.ok(pkg.engines, 'package.json must contain engines contract');
       assert.ok(pkg.engines.node, 'engines.node must be declared');
       assert.ok(
-        pkg.engines.node.includes('20') || pkg.engines.node.includes('>=20'),
-        'engines.node must specify Node.js 20 compatibility'
+        pkg.engines.node.includes('22') || pkg.engines.node.includes('>=22'),
+        'engines.node must specify Node.js 22 LTS compatibility'
       );
     });
 
