@@ -26,7 +26,6 @@ import {
   Activity, 
   ShieldAlert, 
   Trophy, 
-  TrendingUp,
   LayoutDashboard,
   Gauge,
   Grid3X3,
@@ -238,9 +237,18 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
               </h1>
 
               <p className="text-xs sm:text-sm text-role-secondary leading-relaxed max-w-3xl">
-                <span className="font-bold text-role-primary">تمرکز استراتژیک چرخه: </span>
-                {currentCycle.targetTheme || 'دستیابی به بالاترین سطح تعهد و دیسیپلین پایدار در طول ۹۰ روز نبرد پیوسته.'}
+                <span className="font-bold text-role-primary">هدف این چرخه: </span>
+                {currentCycle.targetTheme || 'یک هدف روشن برای این ۹۰ روز انتخاب کن و هر روز یک قدم کوچک برایش بردار.'}
               </p>
+              {currentCycle.customHabitTitle?.trim() ? (
+                <p className="text-xs text-role-secondary leading-relaxed max-w-3xl">
+                  <span className="font-bold text-role-primary">عادت شخصی: </span>
+                  {currentCycle.customHabitTitle.trim()}
+                  {currentCycle.customHabitSubtitle?.trim()
+                    ? ` — ${currentCycle.customHabitSubtitle.trim()}`
+                    : ''}
+                </p>
+              ) : null}
 
               {/* Progress Bar for 90 Days */}
               <div className="space-y-1.5 pt-1">
@@ -263,7 +271,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                 <Compass className="w-4.5 h-4.5 text-role-secondary" />
               </div>
               <div className="flex-1 min-w-0">
-                <span className="text-micro font-bold text-role-secondary block">پیام رفتاری مربی دیسیپلین:</span>
+                <span className="text-micro font-bold text-role-secondary block">یادداشت کوتاه مربی:</span>
                 <p className="text-xs sm:text-sm text-role-primary font-medium mt-0.5 leading-relaxed">
                   {metrics.coachMessage}
                 </p>
@@ -271,55 +279,48 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
             </div>
           </div>
 
-          {/* Discipline Score Badge Column (Harmonized Twin with Battlefield Daily Score Box) */}
+          {/* Live streak summary — discipline index UI shelved (see docs/shelved-ideas.md) */}
           <div 
-            id="cycle-discipline-score-card"
+            id="cycle-live-streak-card"
             className="lg:col-span-4 entity-metric-card-nested p-3.5 sm:p-4 text-center flex flex-col items-center justify-center gap-2.5 shadow-subtle w-full max-w-[260px] mx-auto lg:max-w-none lg:w-full aspect-[1.618/1] sm:aspect-auto select-none pointer-events-none"
           >
-            {/* Score Header Label */}
-            <div id="cycle-discipline-score-header" className="text-micro text-role-secondary font-medium flex items-center justify-center gap-1.5 whitespace-nowrap">
-              <span id="cycle-discipline-score-header-label">شاخص انضباط دوره</span>
-              <span id="cycle-discipline-score-header-icon-wrap" className="inline-flex items-center justify-center shrink-0">
-                <TrendingUp className="w-3.5 h-3.5 text-role-muted" />
+            <div id="cycle-live-streak-header" className="text-micro text-role-secondary font-medium flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <span id="cycle-live-streak-header-label">زنجیره خالص زنده</span>
+              <span id="cycle-live-streak-header-icon-wrap" className="inline-flex items-center justify-center shrink-0">
+                <Flame className="w-3.5 h-3.5 text-orange" />
               </span>
             </div>
 
-            {/* Big Score Number */}
-            <div id="cycle-discipline-score-value" className="text-3xl sm:text-4xl font-black font-mono flex items-baseline justify-center gap-1 text-role-primary">
-              <span id="cycle-discipline-score-number" className="leading-none">{toPersianDigits(metrics.disciplinePercentage)}</span>
-              <span id="cycle-discipline-score-unit" className="text-xs font-semibold text-role-muted inline-flex items-center gap-0.5">٪</span>
+            <div id="cycle-live-streak-value" className="text-3xl sm:text-4xl font-black font-mono flex items-baseline justify-center gap-1 text-orange">
+              <span id="cycle-live-streak-number" className="leading-none">{toPersianDigits(metrics.globalLiveStreak)}</span>
+              <span id="cycle-live-streak-unit" className="text-xs font-semibold text-role-muted inline-flex items-center gap-0.5">روز</span>
             </div>
             
-            {/* Single Source of Truth: Status Ribbon with Fixed Height */}
-            <div id="cycle-discipline-score-ribbon" className="flex items-center justify-center h-6 w-full">
-              <div id="cycle-discipline-score-status-badge" className={`entity-status-badge inline-flex items-center gap-1.5 ${
+            <div id="cycle-live-streak-ribbon" className="flex items-center justify-center h-6 w-full">
+              <div id="cycle-live-streak-status-badge" className={`entity-status-badge inline-flex items-center gap-1.5 ${
                 metrics.logsCount === 0
                   ? 'surface-z3 text-role-secondary'
-                  : metrics.disciplinePercentage >= 80
+                  : metrics.standardDaysCount > 0
                   ? 'bg-emerald-subtle border border-emerald-subtle text-emerald'
-                  : metrics.disciplinePercentage < 70
-                  ? 'bg-debt-subtle border border-debt-subtle text-debt'
                   : 'bg-amber-subtle border border-amber-subtle text-amber'
               }`}>
-                <span id="cycle-discipline-score-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
+                <span id="cycle-live-streak-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
                   {metrics.logsCount === 0 ? (
                     <Clock className="w-3.5 h-3.5 text-role-muted" />
-                  ) : metrics.disciplinePercentage >= 80 ? (
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald" />
-                  ) : metrics.disciplinePercentage < 70 ? (
-                    <AlertTriangle className="w-3.5 h-3.5 text-debt" />
                   ) : (
-                    <Award className="w-3.5 h-3.5 text-amber" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald" />
                   )}
                 </span>
-                <span id="cycle-discipline-score-status-label" className="whitespace-nowrap leading-none">
-                  {metrics.logsCount === 0 ? 'در انتظار ثبت نخستین روز' : metrics.disciplineLevel}
+                <span id="cycle-live-streak-status-label" className="whitespace-nowrap leading-none">
+                  {metrics.logsCount === 0
+                    ? 'هنوز روزی ثبت نشده'
+                    : `${toPersianDigits(metrics.standardDaysCount)} روز استاندارد`}
                 </span>
               </div>
             </div>
 
-            <p id="cycle-discipline-score-caption" className="text-micro text-role-muted text-center leading-normal">
-              محاسبه پیوسته با مخرج شبح طبق متدولوژی بوشیدو
+            <p id="cycle-live-streak-caption" className="text-micro text-role-muted text-center leading-normal">
+              فقط اجرای واقعی و پیوسته؛ بدون میان‌بر
             </p>
           </div>
         </div>
@@ -577,7 +578,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                     </div>
                     <div>
                       <h3 className="font-bold text-sm sm:text-base text-role-primary">
-                        آسیب‌پذیری‌های بحرانی
+                        عادت‌هایی که بیشتر می‌لغزند
                       </h3>
                       <p className="text-xs text-role-secondary mt-0.5">
                         پایه‌های تعهد با نرخ اجرای کمتر از ۷۰٪
@@ -660,7 +661,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                     </div>
 
                     <div className="surface-z2 border-standard radius-card p-4">
-                      <div className="text-xs text-role-secondary">بحرانی‌ترین زمان افت دیسیپلین:</div>
+                      <div className="text-xs text-role-secondary">زمانی که بیشتر می‌لغزی:</div>
                       <div className="text-base font-semibold text-role-primary mt-1 flex items-center gap-2">
                         <Clock className="w-4 h-4 text-role-muted shrink-0" />
                         <span>{metrics.logsCount === 0 ? 'در انتظار ثبت در میدان نبرد' : metrics.dominantFailureTime}</span>

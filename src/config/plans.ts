@@ -2,27 +2,27 @@ import { SubscriptionPlan } from '../types';
 
 /**
  * Authoritative plan definitions for Bushido.
- * Bootcamp monthly is the primary Offer tied to guide10.
- * VIP Samurai plans remain for deeper OS extras; VIP also unlocks Bootcamp (union).
+ * Monthly guided program is the primary Offer (`bootcamp_monthly` id kept for billing continuity).
+ * VIP Samurai plans remain for deeper OS extras; VIP also unlocks the monthly guide (union).
  */
 export const PLANS: readonly SubscriptionPlan[] = [
   {
     id: 'bootcamp_monthly',
-    title: 'اشتراک ماهانه بوت‌کمپ بوشیدو',
-    titleFa: 'دسترسی کامل بوت‌کمپ ۲۱ روزه (۳۰ روز)',
+    title: 'اشتراک ماهانه راهنمای بوشیدو',
+    titleFa: 'دسترسی کامل راهنمای انضباط (۳۰ روز)',
     priceToman: 249000,
     formattedPrice: '۲۴۹,۰۰۰',
     durationMonths: 1,
     durationDays: 30,
-    badgeFa: 'پیشنهاد اصلی دوره',
+    badgeFa: 'پیشنهاد اصلی',
     isPopular: true,
     tier: 'bootcamp',
     features: [
-      'دسترسی کامل به برنامه ۲۱ روزه بوت‌کمپ',
-      'ثبت پیشرفت روزانه و همگام‌سازی ابری',
-      'کش آفلاین محتوای دوره پس از فعال‌سازی',
-      'مرجع قوانین، امتیاز و استاندارد اجرا',
-      '۳ روز مهلت ارفاقی پس از پایان اشتراک برای مطالعه',
+      'دسترسی کامل به راهنمای اجرایی ماهانه',
+      'ثبت پیشرفت و همگام‌سازی ابری',
+      'کش آفلاین محتوا پس از فعال‌سازی',
+      'مرجع قوانین و استاندارد اجرا',
+      '۳ روز مهلت مطالعه پس از پایان اشتراک',
     ],
   },
   {
@@ -37,16 +37,16 @@ export const PLANS: readonly SubscriptionPlan[] = [
     isPopular: false,
     tier: 'vip_samurai',
     features: [
-      'شامل دسترسی بوت‌کمپ در مدت اعتبار VIP',
+      'شامل دسترسی راهنمای ماهانه در مدت اعتبار VIP',
       'دسترسی کامل به کالبدشکافی و بازنگری پایان چرخه',
-      'مشاوره راهبردی با سنسی بوشیدو',
-      'امکان تعریف و بایگانی نامحدود چرخه‌های ۹۰ روزه',
-      'پشتیبان‌گیری ابری و خروجی داده بدون محدودیت',
+      'راهنمایی کوتاه مربی در نقاط کلیدی',
+      'تعریف و بایگانی نامحدود چرخه‌های ۹۰ روزه',
+      'پشتیبان‌گیری ابری و خروجی داده',
     ],
   },
   {
     id: 'samurai_annual',
-    title: 'عضویت سالانه دلاوران بوشیدو',
+    title: 'عضویت سالانه بوشیدو',
     titleFa: 'اشتراک سالانه (۴ چرخه ۹۰ روزه)',
     priceToman: 590000,
     formattedPrice: '۵۹۰,۰۰۰',
@@ -56,9 +56,9 @@ export const PLANS: readonly SubscriptionPlan[] = [
     isPopular: false,
     tier: 'vip_samurai',
     features: [
-      'شامل تمام امکانات پلن ۹۰ روزه و دسترسی بوت‌کمپ',
-      'دسترسی پیوسته به آرشیو تحلیل‌های شکست در مدت اعتبار',
-      'اولویت در دریافت امکانات و ابزارهای جدید',
+      'شامل امکانات پلن ۹۰ روزه و راهنمای ماهانه',
+      'دسترسی پیوسته به آرشیو در مدت اعتبار',
+      'اولویت در امکانات جدید',
     ],
   },
 ] as const;

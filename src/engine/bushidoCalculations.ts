@@ -29,7 +29,7 @@ export const FOUNDATION_HABITS: HabitDef[] = [
     key: 'wakeUp',
     title: 'Early Rise',
     titleFa: 'سحرخیزی',
-    subtitleFa: 'بیدارباش سر ساعت بدون بهانه',
+    subtitleFa: 'بیدارباش سر ساعتی که خودت گذاشتی',
     iconName: 'Sun',
     color: 'amber'
   },
@@ -45,7 +45,7 @@ export const FOUNDATION_HABITS: HabitDef[] = [
     key: 'study',
     title: 'Study & Reading',
     titleFa: 'مطالعه تخصصی',
-    subtitleFa: 'تغذیه ذهن و یادگیری عمیق',
+    subtitleFa: 'یادگیری با خروجی کوتاه و قابل بیان',
     iconName: 'BookOpen',
     color: 'blue'
   },
@@ -53,7 +53,7 @@ export const FOUNDATION_HABITS: HabitDef[] = [
     key: 'journal',
     title: 'Journaling',
     titleFa: 'ژورنال‌نویسی',
-    subtitleFa: 'ثبت روزانه، تحلیل ذهن و شفافیت',
+    subtitleFa: 'ثبت کوتاه روز برای دیدن واقعیت',
     iconName: 'PenTool',
     color: 'violet'
   },
@@ -61,11 +61,34 @@ export const FOUNDATION_HABITS: HabitDef[] = [
     key: 'hardTask',
     title: 'Deep Hard Task',
     titleFa: 'کار سخت روز',
-    subtitleFa: 'سنگین‌ترین قورباغه روزکاری',
+    subtitleFa: 'مهم‌ترین کار سخت همان روز',
     iconName: 'Briefcase',
     color: 'rose'
   }
 ];
+
+/**
+ * Resolve foundation habit labels for a cycle.
+ * The 5th slot (hardTask) can carry a user-defined title/subtitle.
+ */
+export function resolveFoundationHabits(
+  cycle?: Pick<Cycle, 'customHabitTitle' | 'customHabitSubtitle'> | null
+): HabitDef[] {
+  const customTitle = cycle?.customHabitTitle?.trim();
+  if (!customTitle) return FOUNDATION_HABITS;
+
+  return FOUNDATION_HABITS.map((habit) => {
+    if (habit.key !== 'hardTask') return habit;
+    return {
+      ...habit,
+      title: 'Custom Habit',
+      titleFa: customTitle,
+      subtitleFa:
+        cycle?.customHabitSubtitle?.trim() ||
+        'عادت شخصی این چرخه — معیارش را خودت روشن نگه دار',
+    };
+  });
+}
 
 export function createEmptyCycleMetrics(): CycleMetrics {
   return {
@@ -108,7 +131,7 @@ export function createEmptyCycleMetrics(): CycleMetrics {
     vulnerableHabits: [],
     needsIntervention: false,
     isCourtReady: false,
-    coachMessage: 'برای شروع، نخستین چرخه ۹۰ روزه خود را ایجاد و ثبت روزانه را آغاز کنید'
+    coachMessage: 'برای شروع، یک چرخه ۹۰ روزه بساز و ثبت روزانه را آغاز کن.'
   };
 }
 

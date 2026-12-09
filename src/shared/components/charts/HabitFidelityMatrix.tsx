@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { DailyLog, Cycle, CycleMetrics } from '../../../types';
-import { FOUNDATION_HABITS } from '../../../engine/bushidoCalculations';
+import { resolveFoundationHabits } from '../../../engine/bushidoCalculations';
 import { toPersianDigits } from '../../utils/numberUtils';
 import { 
   Sun, 
@@ -51,25 +51,26 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
     const totalLogs = cycleLogs.length;
     const base = Math.max(1, totalLogs);
 
-    // Calculate statistics for all 5 foundation habits
-    const stats = FOUNDATION_HABITS.map(h => {
+    // Calculate statistics for all 5 foundation habits (5th may be user-labeled)
+    const foundationHabits = resolveFoundationHabits(currentCycle);
+    const stats = foundationHabits.map(h => {
       const successCount = cycleLogs.filter(l => l[h.key]).length;
       const ratePct = totalLogs > 0 ? Math.round((successCount / base) * 100) : 0;
       
-      let tierLabel = 'آهنین و پایدار';
+      let tierLabel = 'پایدار';
       let tierColor = 'text-emerald bg-emerald-subtle border-emerald-subtle';
       let barColor = 'bg-emerald';
 
       if (totalLogs === 0) {
-        tierLabel = 'داده ناکافی (در انتظار ثبت)';
+        tierLabel = 'هنوز داده‌ای نیست';
         tierColor = 'text-role-secondary surface-z1 border-standard';
         barColor = 'surface-z1';
       } else if (ratePct < 70) {
-        tierLabel = 'آسیب‌پذیر (اصطکاک)';
+        tierLabel = 'نیاز به توجه';
         tierColor = 'text-debt bg-debt-subtle border-debt-subtle';
         barColor = 'bg-debt';
       } else if (ratePct < 85) {
-        tierLabel = 'استاندارد و مطلوب';
+        tierLabel = 'قابل قبول';
         tierColor = 'text-amber bg-amber-subtle border-amber-subtle';
         barColor = 'bg-amber';
       }
@@ -96,7 +97,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
       averageFidelity: avgFidelity,
       totalLogs
     };
-  }, [logs, currentCycle.id, currentCycle.startDate, currentCycle.endDate]);
+  }, [logs, currentCycle.id, currentCycle.startDate, currentCycle.endDate, currentCycle.customHabitTitle, currentCycle.customHabitSubtitle]);
 
   // Icon mapping for each habit key
   const getIcon = (iconName: string, colorClass: string) => {
