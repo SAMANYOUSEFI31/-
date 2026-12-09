@@ -1300,7 +1300,14 @@ export default function App() {
     }
   }, [authToken, systemState.userProfile, showAppToast, requestSync]);
 
-  const handleCreateNewCycle = useCallback(async (title: string, startDate: string, targetTheme: string) => {
+  const handleCreateNewCycle = useCallback(async (input: {
+    title: string;
+    startDate: string;
+    targetTheme: string;
+    customHabitTitle?: string;
+    customHabitSubtitle?: string;
+  }) => {
+    const { title, startDate, targetTheme, customHabitTitle, customHabitSubtitle } = input;
     const ownerId = systemState.userProfile?.id;
     const initialOwner = ownerId;
     const scopedDemoKey = getScopedDemoConsumedKey(initialOwner);
@@ -1321,6 +1328,8 @@ export default function App() {
       startDate,
       endDate: addDaysToDate(startDate, 89),
       targetTheme,
+      customHabitTitle: customHabitTitle?.trim() || undefined,
+      customHabitSubtitle: customHabitSubtitle?.trim() || undefined,
       inheritedStreak: cycleMetrics?.pureStreak || 0,
       isArchived: false,
       reportRead: false
@@ -1870,6 +1879,8 @@ export default function App() {
                     <ProfileSettingsView
                       userProfile={systemState.userProfile}
                       settings={systemState.settings}
+                      currentCycle={currentCycle}
+                      onUpdateCycle={handleUpdateCycle}
                       onUpdateUserProfile={handleUpdateUserProfile}
                       onUpdateSettings={handleUpdateSettings}
                       onOpenPaymentModal={() => setIsPaymentModalOpen(true)}
@@ -1892,7 +1903,7 @@ export default function App() {
                   {...pageMotion}
                   className="w-full"
                 >
-                  <Suspense fallback={<ViewLoadingSkeleton title="در حال بارگذاری بوت‌کمپ بوشیدو..." />}>
+                  <Suspense fallback={<ViewLoadingSkeleton title="در حال بارگذاری راهنمای ماهانه..." />}>
                     <BootcampView
                       authToken={authToken}
                       isVip={Boolean(systemState.userProfile?.isVip)}

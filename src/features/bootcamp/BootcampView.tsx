@@ -169,7 +169,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
   if (loading) {
     return (
       <div style={{ display: 'grid', placeItems: 'center', paddingBlock: 'var(--stack-3xl)' }}>
-        <Spinner label="بارگذاری بوت‌کمپ" />
+        <Spinner label="بارگذاری راهنما" />
       </div>
     );
   }
@@ -204,11 +204,11 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
       </Card>
 
       {!entitlement.entitled ? (
-        <Alert intent="info" title="دسترسی کامل با اشتراک ماهانه بوت‌کمپ">
-          روز ۱ و خلاصه قوانین رایگان است. برای ۲۱ روز کامل، پیشرفت همگام و کش آفلاین، اشتراک ماهانه را فعال کن.
+        <Alert intent="info" title="اشتراک ماهانه راهنما">
+          هستهٔ ثبت عادت آزاد است. اشتراک ماهانه راهنما درس‌ها، پیشرفت و کش آفلاین را باز می‌کند. تمدید دستی است.
           <div style={{ marginBlockStart: 'var(--stack-md)' }}>
             <Button variant="primary" glow onClick={() => onOpenPayment?.(BOOTCAMP_MONTHLY_PLAN_ID)}>
-              فعال‌سازی اشتراک ماهانه بوت‌کمپ
+              فعال‌سازی اشتراک ماهانه
             </Button>
           </div>
         </Alert>
@@ -284,8 +284,8 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
         </Card>
       ) : (
         <EmptyState
-          title="این روز قفل است"
-          description="با اشتراک ماهانه بوت‌کمپ یا عضویت سامورایی VIP تمام روزهای دوره باز می‌شود."
+          title="این درس فعلاً قفل است"
+          description="با اشتراک ماهانه یا عضویت سامورایی VIP همهٔ درس‌های راهنما باز می‌شود."
           action={
             <Button variant="primary" onClick={() => onOpenPayment?.(BOOTCAMP_MONTHLY_PLAN_ID)}>
               مشاهده اشتراک ماهانه
@@ -295,20 +295,20 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
       )}
 
       <Card padding="lg" className="space-y-3">
-        <h3 className="heading-xs">قوانین دوره (مرجع)</h3>
+        <h3 className="heading-xs">قوانین راهنما</h3>
         <ul className="body-sm space-y-2" style={{ color: 'var(--text-subtle)', paddingInlineStart: 'var(--inset-lg)' }}>
           {program.rulesOverview.map((rule) => (
             <li key={rule}>{rule}</li>
           ))}
         </ul>
-        <h3 className="heading-xs">امتیاز — خلاصه</h3>
+        <h3 className="heading-xs">استاندارد اجرا</h3>
         <ul className="body-sm space-y-2" style={{ color: 'var(--text-subtle)', paddingInlineStart: 'var(--inset-lg)' }}>
           {program.scoringSummary.map((rule) => (
             <li key={rule}>{rule}</li>
           ))}
         </ul>
         <p className="body-sm" style={{ color: 'var(--text-subtle)' }}>
-          اقتصاد جون / دونیت گروهی راهنمای تلگرام بخشی از محصول اپ نیست و در اپ اجرا یا اجبار نمی‌شود.
+          مکانیک‌های گروهی تلگرام (مثل جون یا دونیت) بخشی از این محصول دیجیتال نیستند.
         </p>
       </Card>
 

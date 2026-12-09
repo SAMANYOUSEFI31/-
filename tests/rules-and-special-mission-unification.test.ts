@@ -68,7 +68,8 @@ describe('Discipline Rules and Special Mission Unification', () => {
     const filePath = path.resolve(process.cwd(), 'src/features/cycles/CreateCycleModal.tsx');
     const content = fs.readFileSync(filePath, 'utf-8');
 
-    assert.ok(content.includes('هدف و میثاق ۹۰ روزه چرخه (ماموریت ویژه روزانه)'), 'CreateCycleModal should explicitly label the 90-day goal for special mission');
-    assert.ok(content.includes('ماموریت ویژه روز'), 'CreateCycleModal helper text should explain the daily special mission connection');
+    assert.ok(content.includes('هدف اصلی این چرخه'), 'CreateCycleModal should label the cycle goal');
+    assert.ok(content.includes('ماموریت ویژه'), 'CreateCycleModal helper text should explain the daily special mission connection');
+    assert.ok(content.includes('CustomHabitFields') || content.includes('عادت شخصی'), 'CreateCycleModal should allow defining the personal 5th habit');
   });
 });

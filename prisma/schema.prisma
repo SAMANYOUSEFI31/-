@@ -85,6 +85,9 @@ model Cycle {
   startDate       String     // YYYY-MM-DD
   endDate         String     // YYYY-MM-DD
   targetTheme     String?
+  /// User-defined label for the 5th foundation habit (hardTask slot). Optional.
+  customHabitTitle    String?
+  customHabitSubtitle String?
   inheritedStreak Int        @default(0)
   rules           String[]   @default([])
   isArchived      Boolean    @default(false)

@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Cycle } from '../../types';
+import { CreateCycleInput, Cycle } from '../../types';
 import { getLogicalTodayDate, addDaysToDate, formatPersianDate } from '../../shared/utils/dateUtils';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
@@ -8,15 +8,13 @@ import { useBodyScrollLock } from '../../shared/hooks/useBodyScrollLock';
 import { useModalAccessibility } from '../../shared/hooks/useModalAccessibility';
 import { findOverlappingCycle } from '../../utils/cycleValidation';
 import { DisciplineRulesModal } from '../court/DisciplineRulesModal';
+import { CustomHabitFields } from '../habits/CustomHabitFields';
 import { 
   Sparkles, 
-  Calendar, 
   Target, 
   AlertTriangle, 
-  Layers, 
   X, 
   ShieldCheck,
-  Flame,
   Swords,
   BookOpen
 } from 'lucide-react';
@@ -25,7 +23,7 @@ interface CreateCycleModalProps {
   isOpen: boolean;
   existingCycles: Cycle[];
   onClose: () => void;
-  onCreateCycle: (title: string, startDate: string, targetTheme: string) => void;
+  onCreateCycle: (input: CreateCycleInput) => void;
   onOpenDisciplineRules?: () => void;
 }
 
@@ -52,6 +50,8 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   const [title, setTitle] = useState(defaultTitle);
   const [startDate, setStartDate] = useState(logicalToday);
   const [targetTheme, setTargetTheme] = useState('');
+  const [customHabitTitle, setCustomHabitTitle] = useState('');
+  const [customHabitSubtitle, setCustomHabitSubtitle] = useState('');
   const [overlapError, setOverlapError] = useState<string | null>(null);
   const [isRulesModalOpen, setIsRulesModalOpen] = useState(false);
 
@@ -84,7 +84,13 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
 
     soundFX.playStandardDay();
     haptics.masterySuccess();
-    onCreateCycle(title.trim(), startDate, targetTheme.trim() || 'انضباط و تمرکز بی‌رحمانه');
+    onCreateCycle({
+      title: title.trim(),
+      startDate,
+      targetTheme: targetTheme.trim() || 'انضباط پایدار و تمرکز روی یک هدف واقعی',
+      customHabitTitle: customHabitTitle.trim() || undefined,
+      customHabitSubtitle: customHabitSubtitle.trim() || undefined,
+    });
     onClose();
   };
 
@@ -113,10 +119,10 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
               </div>
               <div className="min-w-0">
                 <h3 id="create-cycle-title" className="text-base sm:text-lg font-black text-role-primary flex items-center gap-2 truncate">
-                  <span>تعریف چرخه ۹۰ روزه نبرد</span>
+                  <span>شروع چرخه ۹۰ روزه</span>
                 </h3>
                 <p id="create-cycle-description" className="text-xs text-role-secondary mt-0.5 truncate">
-                  پایه‌ریزی دوره تمرکز و دیسیپلین سامورایی
+                  هدف، عادت شخصی و ریتم روزانه را روشن کن
                 </p>
               </div>
             </div>
@@ -215,10 +221,10 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                 <div className="flex items-center justify-between mb-1.5">
                   <label htmlFor="create-cycle-theme-input" className="text-xs font-bold text-role-primary flex items-center gap-1.5">
                     <Target className="w-3.5 h-3.5 text-amber" />
-                    <span>هدف و میثاق ۹۰ روزه چرخه (ماموریت ویژه روزانه):</span>
+                    <span>هدف اصلی این چرخه</span>
                   </label>
                   <span className="text-[10px] text-amber font-bold bg-amber-subtle border border-amber-subtle px-1.5 py-0.5 radius-capsule whitespace-nowrap">
-                    +{toPersianDigits(2)} امتیاز تسلط
+                    ماموریت ویژه
                   </span>
                 </div>
                 <textarea
@@ -226,19 +232,28 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   value={targetTheme}
                   onChange={e => setTargetTheme(e.target.value)}
                   rows={2}
-                  placeholder="مثال: تسلط بر سحرخیزی، ۱۰۰ ساعت کار عمیق تخصصی و اتمام پروژه اصلی"
+                  placeholder="مثال: ثبات سحرخیزی و اتمام یک پروژه اصلی"
                   className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component p-3 text-xs sm:text-sm text-role-primary focus:outline-none transition-colors resize-none leading-relaxed"
                 />
                 <span className="text-[11px] text-role-muted mt-1 block leading-relaxed">
-                  یک هدف کلیدی برای این ۹۰ روز تعیین کنید؛ هر روزی که اقدامی در جهت تحقق این هدف انجام دهید، تیک «ماموریت ویژه روز» را ثبت می‌کنید.
+                  هر روز که یک قدم واقعی برای این هدف برداری، ماموریت ویژه را تیک بزن.
                 </span>
               </div>
 
-              {/* Informative Bushido Discipline Notice & Rules Trigger */}
+              <div className="surface-z2 border-standard radius-card p-3.5">
+                <CustomHabitFields
+                  idPrefix="create-cycle-habit"
+                  title={customHabitTitle}
+                  subtitle={customHabitSubtitle}
+                  onTitleChange={setCustomHabitTitle}
+                  onSubtitleChange={setCustomHabitSubtitle}
+                />
+              </div>
+
               <div className="surface-z2 border-standard radius-card p-3 text-[11px] text-role-secondary flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2 select-none pointer-events-none min-w-0">
                   <ShieldCheck className="w-4 h-4 text-emerald shrink-0" />
-                  <span className="truncate">چرخه با ۵ رکن استاندارد بوشیدو و زنجیره استمرار آغاز می‌شود.</span>
+                  <span className="truncate">چهار پایه ثابت + عادت شخصی تو + ماموریت ویژه.</span>
                 </div>
                 <button
                   type="button"
@@ -252,7 +267,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   className="text-amber hover:underline text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap self-end sm:self-auto focus-ring-tactical py-1 px-1.5 radius-control transition-colors hover:surface-z3"
                 >
                   <BookOpen className="w-3.5 h-3.5 text-amber shrink-0" />
-                  <span>مشاهده آیین‌نامه و قوانین</span>
+                  <span>راهنمای کوتاه قوانین</span>
                 </button>
               </div>
             </div>
@@ -271,7 +286,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                 className="btn-contract-primary px-6 py-2.5 min-h-[44px] radius-component text-xs font-bold shadow-subtle flex items-center gap-1.5 touch-manipulation focus-ring-tactical"
               >
                 <Sparkles className="w-4 h-4" />
-                <span>آغاز چرخه نبرد</span>
+                <span>شروع چرخه</span>
               </button>
             </div>
           </form>

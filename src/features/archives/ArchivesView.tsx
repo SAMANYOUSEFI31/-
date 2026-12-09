@@ -9,6 +9,7 @@ import { haptics } from '../../utils/haptics';
 import { useBodyScrollLock } from '../../shared/hooks/useBodyScrollLock';
 import { getDeterministicCourtVerdict } from '../../engine/deterministicSensei';
 import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
+import { CustomHabitFields } from '../habits/CustomHabitFields';
 import { 
   Archive, 
   Search, 
@@ -45,7 +46,13 @@ interface ArchivesViewProps {
   onDeleteCycle?: (cycleId: string) => void;
   onSelectDate: (date: string) => void;
   onOpenAutopsy: (log: DailyLog) => void;
-  onCreateNewCycle: (title: string, startDate: string, targetTheme: string) => void;
+  onCreateNewCycle: (input: {
+    title: string;
+    startDate: string;
+    targetTheme: string;
+    customHabitTitle?: string;
+    customHabitSubtitle?: string;
+  }) => void;
 }
 
 export const ArchivesView: React.FC<ArchivesViewProps> = ({
@@ -74,6 +81,8 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   const [newTitle, setNewTitle] = useState('');
   const [newStartDate, setNewStartDate] = useState(logicalToday);
   const [newTheme, setNewTheme] = useState('');
+  const [newCustomHabitTitle, setNewCustomHabitTitle] = useState('');
+  const [newCustomHabitSubtitle, setNewCustomHabitSubtitle] = useState('');
   const [modalOverlapError, setModalOverlapError] = useState<string | null>(null);
   const [archiveNotice, setArchiveNotice] = useState<string | null>(null);
 
@@ -81,9 +90,11 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
 
   const handleOpenNewCycleModal = () => {
     soundFX.playCheck();
-    setNewTitle(`چرخه نبرد ۹۰ روزه (دوره ${toPersianDigits(cycles.length + 1)})`);
+    setNewTitle(`چرخه ۹۰ روزه (دوره ${toPersianDigits(cycles.length + 1)})`);
     setNewStartDate(logicalToday);
     setNewTheme('');
+    setNewCustomHabitTitle('');
+    setNewCustomHabitSubtitle('');
     setModalOverlapError(null);
     setShowNewCycleModal(true);
   };
@@ -109,7 +120,13 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
       return;
     }
 
-    onCreateNewCycle(newTitle.trim(), proposedStart, newTheme.trim());
+    onCreateNewCycle({
+      title: newTitle.trim(),
+      startDate: proposedStart,
+      targetTheme: newTheme.trim() || 'انضباط پایدار و تمرکز روی یک هدف واقعی',
+      customHabitTitle: newCustomHabitTitle.trim() || undefined,
+      customHabitSubtitle: newCustomHabitSubtitle.trim() || undefined,
+    });
     setShowNewCycleModal(false);
     setModalOverlapError(null);
   };
@@ -119,9 +136,9 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
     return (
       <div className="space-y-6 animate-in fade-in duration-200" dir="rtl">
         <CompactEmptyCycleState
-          title="هیچ چرخه نبردی در سیستم تعریف نشده است"
-          description="جهت ورود به کارزار، ردیابی ۹۰ روزه ارکان دیسیپلین و صدور احکام دادگاه بوشیدو، نخستین چرخه نبرد خود را آغاز کنید."
-          buttonText="تعریف چرخه نبرد ۹۰ روزه"
+          title="هنوز چرخه‌ای نیست"
+          description="پنج پایهٔ روزانه. امتیاز کمتر از ۸ یعنی فردا تا کالبدشکافی قفل است. اگر آماده‌ای، عهدنامهٔ چرخهٔ ۹۰ روزه را ببند."
+          buttonText="بستن عهدنامه و آغاز نبرد"
           onOpenCreateCycle={handleOpenNewCycleModal}
         />
 
@@ -165,12 +182,22 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
                 </div>
 
                 <div>
-                  <label className="text-xs text-role-secondary block mb-1">میثاق و تم اصلی چرخه:</label>
+                  <label className="text-xs text-role-secondary block mb-1">هدف اصلی چرخه:</label>
                   <textarea
                     value={newTheme}
                     onChange={e => setNewTheme(e.target.value)}
                     rows={2}
                     className="w-full surface-z0 border-standard radius-component p-2.5 text-xs text-role-primary focus:outline-none focus:border-focus-ring focus-ring-neutral transition resize-none"
+                  />
+                </div>
+
+                <div className="surface-z2 border-standard radius-card p-3">
+                  <CustomHabitFields
+                    idPrefix="archives-empty-habit"
+                    title={newCustomHabitTitle}
+                    subtitle={newCustomHabitSubtitle}
+                    onTitleChange={setNewCustomHabitTitle}
+                    onSubtitleChange={setNewCustomHabitSubtitle}
                   />
                 </div>
 
@@ -1198,12 +1225,22 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
               </div>
 
               <div>
-                <label className="text-xs text-role-secondary block mb-1">میثاق و تم اصلی چرخه:</label>
+                <label className="text-xs text-role-secondary block mb-1">هدف اصلی چرخه:</label>
                 <textarea
                   value={newTheme}
                   onChange={e => setNewTheme(e.target.value)}
                   rows={2}
                   className="w-full surface-z0 border-standard radius-component p-2.5 text-xs text-role-primary focus:outline-none focus:border-focus-ring focus-ring-neutral transition resize-none"
+                />
+              </div>
+
+              <div className="surface-z2 border-standard radius-card p-3">
+                <CustomHabitFields
+                  idPrefix="archives-habit"
+                  title={newCustomHabitTitle}
+                  subtitle={newCustomHabitSubtitle}
+                  onTitleChange={setNewCustomHabitTitle}
+                  onSubtitleChange={setNewCustomHabitSubtitle}
                 />
               </div>
 

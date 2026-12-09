@@ -129,7 +129,13 @@ export interface BushidoContextType {
   updateLog: (log: DailyLog) => Promise<void>;
   updateCycle: (cycle: Cycle) => Promise<void>;
   deleteCycle: (cycleId: string) => Promise<void>;
-  createNewCycle: (title: string, startDate: string, targetTheme: string) => Promise<void>;
+  createNewCycle: (input: {
+    title: string;
+    startDate: string;
+    targetTheme: string;
+    customHabitTitle?: string;
+    customHabitSubtitle?: string;
+  }) => Promise<void>;
   updateUserProfile: (profile: UserProfile) => Promise<void>;
   updateSettings: (settings: SystemSettings) => Promise<void>;
   syncOfflineDataToServer: () => Promise<void>;
@@ -694,7 +700,14 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
     }
   }, [authToken, activeCycleId, systemState.cycles, systemState.logs, systemState.userProfile?.id]);
 
-  const createNewCycle = useCallback(async (title: string, startDate: string, targetTheme: string) => {
+  const createNewCycle = useCallback(async (input: {
+    title: string;
+    startDate: string;
+    targetTheme: string;
+    customHabitTitle?: string;
+    customHabitSubtitle?: string;
+  }) => {
+    const { title, startDate, targetTheme, customHabitTitle, customHabitSubtitle } = input;
     const ownerId = systemState.userProfile?.id;
     const scopedDemoKey = getScopedDemoConsumedKey(ownerId);
     safeSetLocalStorage(scopedDemoKey, 'true');
@@ -704,6 +717,8 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
       startDate,
       endDate: addDaysToDate(startDate, 89),
       targetTheme,
+      customHabitTitle: customHabitTitle?.trim() || undefined,
+      customHabitSubtitle: customHabitSubtitle?.trim() || undefined,
       inheritedStreak: cycleMetrics?.pureStreak || 0,
       isArchived: false,
       reportRead: false,

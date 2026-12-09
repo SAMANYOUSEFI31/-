@@ -88,6 +88,10 @@ export interface Cycle {
   startDate: string;      // YYYY-MM-DD
   endDate: string;        // YYYY-MM-DD (calculated startDate + 89 days)
   targetTheme: string;    // تم اصلی چرخه‌ (مثلا سحرخیزی بی‌چون‌وچرا و ۱۰۰ ساعت کار عمیق)
+  /** User-defined title for the 5th foundation habit (hardTask logging slot). */
+  customHabitTitle?: string;
+  /** Optional short standard for the custom habit. */
+  customHabitSubtitle?: string;
   rules?: string[];       // میثاق‌نامه اختصاصی
   inheritedStreak?: number; // استریک به ارث رسیده از چرخه‌های قبل
   isArchived?: boolean;
@@ -95,6 +99,15 @@ export interface Cycle {
   verdict?: CycleVerdict;
   isSynced?: boolean;     // نشانگر همگام‌سازی ابری آفلاین به آنلاین
   revision?: number;
+}
+
+/** Payload for creating a cycle (keeps call sites typed). */
+export interface CreateCycleInput {
+  title: string;
+  startDate: string;
+  targetTheme: string;
+  customHabitTitle?: string;
+  customHabitSubtitle?: string;
 }
 
 export interface SystemSettings {

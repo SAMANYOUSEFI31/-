@@ -183,6 +183,8 @@ export const createCycleSchema = z.object({
   startDate: dateStringSchema,
   endDate: dateStringSchema,
   targetTheme: z.string().max(200).optional().nullable(),
+  customHabitTitle: z.string().max(80).optional().nullable(),
+  customHabitSubtitle: z.string().max(160).optional().nullable(),
   inheritedStreak: z.number().int().min(0).optional().default(0),
   rules: z.array(z.string().max(200)).max(20).optional().default([]),
 });
@@ -194,6 +196,8 @@ export const updateCycleSchema = z.object({
   clientOperationId: z.string().max(120).optional(),
   title: z.string().min(1).max(120).optional(),
   targetTheme: z.string().max(200).optional().nullable(),
+  customHabitTitle: z.string().max(80).optional().nullable(),
+  customHabitSubtitle: z.string().max(160).optional().nullable(),
   rules: z.array(z.string().max(200)).max(20).optional(),
   isArchived: z.boolean().optional(),
   reportRead: z.boolean().optional(),

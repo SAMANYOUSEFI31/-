@@ -54,6 +54,8 @@ export async function createCycle(
     startDate: string;
     endDate: string;
     targetTheme?: string | null;
+    customHabitTitle?: string | null;
+    customHabitSubtitle?: string | null;
     inheritedStreak?: number;
     rules?: string[];
   }
@@ -97,6 +99,8 @@ export async function createCycle(
     startDate: data.startDate,
     endDate: data.endDate,
     targetTheme: data.targetTheme || null,
+    customHabitTitle: data.customHabitTitle?.trim() || null,
+    customHabitSubtitle: data.customHabitSubtitle?.trim() || null,
     inheritedStreak: data.inheritedStreak || 0,
     rules: data.rules || [],
     isArchived: false,
@@ -116,6 +120,8 @@ export async function createCycle(
           startDate: newCycle.startDate,
           endDate: newCycle.endDate,
           targetTheme: newCycle.targetTheme,
+          customHabitTitle: newCycle.customHabitTitle,
+          customHabitSubtitle: newCycle.customHabitSubtitle,
           inheritedStreak: newCycle.inheritedStreak,
           rules: newCycle.rules,
           isArchived: newCycle.isArchived,
@@ -182,6 +188,18 @@ export async function updateCycle(
   if (typeof data.startDate === 'string') safeData.startDate = data.startDate;
   if (typeof data.endDate === 'string') safeData.endDate = data.endDate;
   if (data.targetTheme !== undefined) safeData.targetTheme = data.targetTheme;
+  if (data.customHabitTitle !== undefined) {
+    safeData.customHabitTitle =
+      typeof data.customHabitTitle === 'string' && data.customHabitTitle.trim()
+        ? data.customHabitTitle.trim()
+        : null;
+  }
+  if (data.customHabitSubtitle !== undefined) {
+    safeData.customHabitSubtitle =
+      typeof data.customHabitSubtitle === 'string' && data.customHabitSubtitle.trim()
+        ? data.customHabitSubtitle.trim()
+        : null;
+  }
   if (typeof data.inheritedStreak === 'number') safeData.inheritedStreak = data.inheritedStreak;
   if (Array.isArray(data.rules)) safeData.rules = data.rules;
   if (typeof data.isArchived === 'boolean') safeData.isArchived = data.isArchived;

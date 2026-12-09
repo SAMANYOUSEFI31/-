@@ -84,11 +84,11 @@ describe('Phase 1A: Demo-First TTV & Compact Empty State Contracts', () => {
       const fs = await import('node:fs');
       const fileContent = fs.readFileSync('src/features/tour/OnboardingWelcomeView.tsx', 'utf-8');
 
-      // Must have single sentence and primary CTA
-      assert.ok(fileContent.includes('هیچ چرخه فعالی وجود ندارد'), 'Must display compact heading');
-      assert.ok(fileContent.includes('برای آغاز مسیر انضباط و ثبت روزانه ارکان بوشیدو، اولین چرخه ۹۰ روزه نبرد خود را بسازید.'), 'Must display single dignified sentence');
+      // Must have single sentence and primary CTA (aligned with docs/copy-guidelines.md)
+      assert.ok(fileContent.includes('هنوز چرخه‌ای نیست'), 'Must display compact heading');
+      assert.ok(fileContent.includes('عهدنامهٔ چرخهٔ ۹۰ روزه'), 'Must display single dignified sentence');
       assert.ok(fileContent.includes('btn-contract-primary'), 'Must use btn-contract-primary token');
-      assert.ok(fileContent.includes('تعریف اولین چرخه نبرد'), 'Must have single primary CTA');
+      assert.ok(fileContent.includes('بستن عهدنامه و آغاز نبرد'), 'Must have single primary CTA');
 
       // Must NOT contain old multi-section manifesto wall
       assert.ok(!fileContent.includes('مسیر گام‌به‌گام پیروزی در سامانه بوشیدو'), 'Must not contain 3 pillars manifesto');

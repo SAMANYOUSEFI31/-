@@ -1,11 +1,12 @@
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { UserProfile, SystemSettings, HabitKey } from '../../types';
+import { UserProfile, SystemSettings, HabitKey, Cycle } from '../../types';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { formatPersianDate, daysBetween } from '../../shared/utils/dateUtils';
 import { BUSHIDO_CRIMSON_THEME } from '../../shared/utils/themeUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { ResponsiveSubTabBar, SubTabItem } from '../../shared/components/layout/ResponsiveSubTabBar';
+import { CustomHabitFields } from '../habits/CustomHabitFields';
 import { 
   BUSHIDO_HABITS_PHILOSOPHY, 
   SUPPORT_CONTACT_CHANNELS, 
@@ -55,6 +56,8 @@ import {
 interface ProfileSettingsViewProps {
   userProfile: UserProfile;
   settings: SystemSettings;
+  currentCycle?: Cycle | null;
+  onUpdateCycle?: (updated: Cycle) => void;
   onUpdateUserProfile: (updated: UserProfile) => void;
   onUpdateSettings: (updated: SystemSettings) => void;
   onOpenPaymentModal: () => void;
@@ -87,6 +90,8 @@ const RULE_ICONS_MAP: Record<string, React.ComponentType<{ className?: string }>
 export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
   userProfile,
   settings,
+  currentCycle = null,
+  onUpdateCycle,
   onUpdateUserProfile,
   onUpdateSettings,
   onOpenPaymentModal,
@@ -103,6 +108,13 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
   const [navDirection, setNavDirection] = useState<number>(0);
   const [saveSuccessMsg, setSaveSuccessMsg] = useState<string | null>(null);
   const [expandedHabitKey, setExpandedHabitKey] = useState<HabitKey | null>('wakeUp');
+  const [customHabitTitle, setCustomHabitTitle] = useState(currentCycle?.customHabitTitle ?? '');
+  const [customHabitSubtitle, setCustomHabitSubtitle] = useState(currentCycle?.customHabitSubtitle ?? '');
+
+  React.useEffect(() => {
+    setCustomHabitTitle(currentCycle?.customHabitTitle ?? '');
+    setCustomHabitSubtitle(currentCycle?.customHabitSubtitle ?? '');
+  }, [currentCycle?.id, currentCycle?.customHabitTitle, currentCycle?.customHabitSubtitle]);
 
   const themeConfig = BUSHIDO_CRIMSON_THEME;
   const currentCutoff = userProfile.nightOwlCutoffHour ?? settings.nightOwlCutoffHour ?? 4;
@@ -253,13 +265,13 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
         >
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="text-sm sm:text-base font-black text-role-primary">بوت‌کمپ ۲۱ روزه بوشیدو</h2>
+              <h2 className="text-sm sm:text-base font-black text-role-primary">راهنمای انضباط ماهانه</h2>
               <p className="text-micro text-role-secondary mt-0.5 leading-relaxed">
-                دورهٔ دیجیتال راهنمای اجرا با اشتراک ماهانه — پیش‌نمایش روز ۱ رایگان است
+                برنامهٔ اجرایی دیجیتال با اشتراک ماهانه — روز اول برای همه باز است
               </p>
             </div>
             <span className="bg-crimson-subtle border border-crimson-subtle text-crimson px-2.5 py-1 radius-capsule text-micro font-black whitespace-nowrap shrink-0">
-              بوت‌کمپ
+              ماهانه
             </span>
           </div>
         </button>
@@ -570,6 +582,48 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
           {/* Section 3: Habit Philosophies & Guidelines */}
           {activeSection === 'habits' && (
             <div className="space-y-4">
+              {currentCycle && onUpdateCycle ? (
+                <div className="surface-z1 border-standard radius-modal p-5 sm:p-6 shadow-subtle space-y-4">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 radius-card surface-z2 flex items-center justify-center text-role-secondary shrink-0">
+                      <Briefcase className="w-5 h-5 text-role-secondary" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-sm sm:text-base font-bold text-role-primary">
+                        عادت شخصی این چرخه
+                      </h3>
+                      <p className="text-micro text-role-secondary mt-0.5 leading-relaxed">
+                        رکن پنجم را خودت تعریف کن؛ در میدان نبرد با همین نام دیده می‌شود.
+                      </p>
+                    </div>
+                  </div>
+                  <CustomHabitFields
+                    idPrefix="settings-habit"
+                    title={customHabitTitle}
+                    subtitle={customHabitSubtitle}
+                    onTitleChange={setCustomHabitTitle}
+                    onSubtitleChange={setCustomHabitSubtitle}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onUpdateCycle({
+                        ...currentCycle,
+                        customHabitTitle: customHabitTitle.trim() || undefined,
+                        customHabitSubtitle: customHabitSubtitle.trim() || undefined,
+                      });
+                      soundFX.playCheck();
+                      setSaveSuccessMsg('عادت شخصی ذخیره شد.');
+                      setTimeout(() => setSaveSuccessMsg(null), 2200);
+                    }}
+                    className="btn-contract-primary font-bold px-4 py-2.5 radius-card text-xs inline-flex items-center gap-2 whitespace-nowrap min-h-[44px] focus-ring-tactical"
+                  >
+                    <Check className="w-4 h-4" />
+                    <span>ذخیره عادت شخصی</span>
+                  </button>
+                </div>
+              ) : null}
+
               <div className="surface-z1 border-standard radius-modal p-5 sm:p-6 shadow-subtle space-y-4">
                 <div className="flex items-center gap-3.5">
                   <div className="w-10 h-10 radius-card surface-z2 flex items-center justify-center text-role-secondary shrink-0">
@@ -577,16 +631,16 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="text-sm sm:text-base font-bold text-role-primary">
-                      فلسفه و استانداردهای ۵ پایه انضباطی
+                      راهنمای پایه‌های روزانه
                     </h3>
                     <p className="text-micro text-role-secondary mt-0.5 leading-relaxed">
-                      راهنمای دقیق منظور سیستم از هر عادت، دام‌های رایج و تاکتیک‌های پیروزی
+                      معنی هر عادت، حداقل معتبر اجرا، و چند نکتهٔ کاربردی
                     </p>
                   </div>
                 </div>
 
                 <div className="surface-z2 p-3.5 radius-card text-xs text-role-secondary leading-relaxed text-right">
-                  ۵ پایه بوشیدو بر اساس روانشناسی رفتار و ایجاد مقاومت ذهنی طراحی شده‌اند. برای مشاهده جزئیات هر عادت، روی آن ضربه بزنید:
+                  چهار پایه ثابت می‌مانند؛ رکن پنجم را در همین صفحه برای چرخهٔ فعال شخصی‌سازی کن. برای جزئیات هر عادت، روی آن بزن:
                 </div>
 
                 {/* Habit Cards Accordion */}

@@ -613,8 +613,8 @@ describe("Phase 2C.2: Live Local PostgreSQL Backup & Restore Proof", () => {
     assert.equal(report.uniqueContractParity.verifiedContracts, 6);
 
     // 2. Migration history parity
-    assert.equal(report.migrationParity.status, "MATCH", "All 5 migrations must be present and finished");
-    assert.equal(report.migrationParity.restoredCount, 5);
+    assert.equal(report.migrationParity.status, "MATCH", "All 6 migrations must be present and finished");
+    assert.equal(report.migrationParity.restoredCount, 6);
     assert.equal(report.migrationParity.discrepancies.length, 0);
 
     // 3. Row count parity

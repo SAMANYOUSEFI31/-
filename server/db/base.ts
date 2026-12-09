@@ -130,6 +130,8 @@ export interface DBCycle {
   startDate: string;
   endDate: string;
   targetTheme?: string | null;
+  customHabitTitle?: string | null;
+  customHabitSubtitle?: string | null;
   inheritedStreak: number;
   rules: string[];
   isArchived: boolean;

@@ -976,6 +976,12 @@ export function recoverSystemState(
         startDate: rawCycle.startDate,
         endDate: rawCycle.endDate,
         targetTheme: typeof rawCycle.targetTheme === 'string' ? rawCycle.targetTheme : '',
+        customHabitTitle: typeof rawCycle.customHabitTitle === 'string' && rawCycle.customHabitTitle.trim()
+          ? rawCycle.customHabitTitle.trim()
+          : undefined,
+        customHabitSubtitle: typeof rawCycle.customHabitSubtitle === 'string' && rawCycle.customHabitSubtitle.trim()
+          ? rawCycle.customHabitSubtitle.trim()
+          : undefined,
         inheritedStreak: typeof rawCycle.inheritedStreak === 'number' && Number.isFinite(rawCycle.inheritedStreak) && rawCycle.inheritedStreak >= 0 ? Math.floor(rawCycle.inheritedStreak) : 0,
         rules: Array.isArray(rawCycle.rules) ? rawCycle.rules.filter((r: any) => typeof r === 'string') : [],
         isArchived: Boolean(rawCycle.isArchived),

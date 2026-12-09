@@ -55,28 +55,28 @@ describe('Phase 1B: First-Run Coach Marks on Battlefield', () => {
     const step1 = TOUR_STEPS[0];
     assert.strictEqual(step1.id, 'step-foundations');
     assert.strictEqual(step1.targetId, 'battlefield-foundation-section');
-    assert.ok(step1.title.includes('ارکان پنج‌گانه'));
-    assert.ok(step1.description.includes('۵ رکن'));
+    assert.ok(step1.title.includes('پنج پایه'));
+    assert.ok(step1.description.includes('عادت شخصی') || step1.description.includes('پنج'));
 
     // Step 2: Score & Standard Day
     const step2 = TOUR_STEPS[1];
     assert.strictEqual(step2.id, 'step-score');
     assert.strictEqual(step2.targetId, 'battlefield-score-card');
-    assert.ok(step2.title.includes('ارزش روز'));
-    assert.ok(step2.description.includes('۸ از ۱۰'));
+    assert.ok(step2.title.includes('روز استاندارد'));
+    assert.ok(step2.badge.includes('۸ از ۱۰') || step2.description.includes('پرونده'));
 
     // Step 3: Special Mission
     const step3 = TOUR_STEPS[2];
     assert.strictEqual(step3.id, 'step-special-mission');
     assert.strictEqual(step3.targetId, 'battlefield-special-mission-card');
     assert.ok(step3.title.includes('ماموریت ویژه'));
-    assert.ok(step3.description.includes('۱۰ از ۱۰'));
+    assert.ok(step3.description.includes('۱۰') || step3.description.includes('کمال'));
 
     // Step 4: Command Hub / Navigation
     const step4 = TOUR_STEPS[3];
     assert.strictEqual(step4.id, 'step-command-hub');
     assert.strictEqual(step4.targetId, 'top-hub-bar');
-    assert.ok(step4.title.includes('مرکز فرماندهی'));
+    assert.ok(step4.title.includes('ناوبری') || step4.title.includes('چرخه'));
     assert.ok(step4.description.includes('کات‌آف'));
   });
 

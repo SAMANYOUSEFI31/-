@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { DailyLog, Cycle, CycleMetrics, HabitKey } from '../../types';
-import { FOUNDATION_HABITS, computeDailyProperties } from '../../engine/bushidoCalculations';
+import { resolveFoundationHabits, computeDailyProperties } from '../../engine/bushidoCalculations';
 import { formatPersianDate, getLogicalTodayDate, addDaysToDate, getRelativeDateLabel } from '../../shared/utils/dateUtils';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
@@ -77,6 +77,10 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   const isCycleArchived = !!currentCycle?.isArchived;
   const isFuture = selectedDate > logicalToday;
   const isPast = selectedDate < logicalToday;
+  const foundationHabits = useMemo(
+    () => resolveFoundationHabits(currentCycle),
+    [currentCycle?.customHabitTitle, currentCycle?.customHabitSubtitle, currentCycle?.id]
+  );
 
   // Single-time swipe hint state persisted in localStorage
   const [hasSeenSwipeHint, setHasSeenSwipeHint] = useState<boolean>(() => {
@@ -157,7 +161,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   useEffect(() => {
     const currentInLogs = logs.find(l => l.date === selectedDate);
     if (optimisticLog && optimisticLog.date === selectedDate && currentInLogs) {
-      const allMatch = FOUNDATION_HABITS.every(h => Boolean(currentInLogs[h.key]) === Boolean(optimisticLog[h.key])) &&
+      const allMatch = foundationHabits.every(h => Boolean(currentInLogs[h.key]) === Boolean(optimisticLog[h.key])) &&
         Boolean(currentInLogs.specialMission) === Boolean(optimisticLog.specialMission);
       if (allMatch) {
         setOptimisticLog(null);
@@ -765,14 +769,14 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <h3 className="text-xs sm:text-sm font-bold text-debt">
-                      قفل دیسیپلین و رفتار (Behavior Lock)
+                      میدان نبرد قفل است
                     </h3>
                     <span className="text-micro bg-debt-subtle text-debt px-2 py-0.5 radius-control font-bold">
-                      {toPersianDigits(unresolvedPastLogs.length)} روز بدهی باز
+                      {toPersianDigits(unresolvedPastLogs.length)} روز سوختهٔ باز
                     </span>
                   </div>
                   <p className="text-xs text-role-secondary mt-1 leading-relaxed">
-                    پیش از ورود به نبرد امروز، پرونده روزهای سوخته گذشته باید کالبدشکافی و ممهور شود.
+                    {toPersianDigits(unresolvedPastLogs.length)} روز سوختهٔ بررسی‌نشده داری. تا کالبدشکافی، ثبت امروز مجاز نیست.
                   </p>
                   
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -970,7 +974,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             </div>
 
             <div id="battlefield-habits-list" className="flex flex-col gap-2.5 sm:gap-3 w-full">
-              {FOUNDATION_HABITS.map(h => {
+              {foundationHabits.map(h => {
                 const isChecked = Boolean(currentActiveLog[h.key]);
                 return (
                   <button
@@ -1024,8 +1028,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                 <span>ماموریت ویژه روز</span>
               </h4>
               <div id="battlefield-special-mission-reward-badge" className="inline-flex items-center gap-1 text-micro text-role-muted font-medium select-none pointer-events-none">
-                <span>پاداش کمال:</span>
-                <span className="text-amber font-mono font-bold">+{toPersianDigits(2)} امتیاز</span>
+                <span>مسیر کمال تعهد</span>
               </div>
             </div>
 
@@ -1052,15 +1055,15 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   <div className="flex items-center gap-1.5 font-bold text-xs sm:text-sm text-role-primary leading-snug">
                     <span>ماموریت ویژه روز</span>
                     <span className="text-micro text-amber font-mono font-bold bg-amber-subtle border border-amber-subtle px-1.5 py-0.5 radius-capsule whitespace-nowrap">
-                      +{toPersianDigits(2)} امتیاز تسلط
+                      کمال ۱۰/۱۰
                     </span>
                   </div>
                   <p className="text-micro text-role-secondary leading-relaxed text-right">
                     {currentCycle?.targetTheme
                       ? (currentActiveLog.specialMission
-                          ? `اقدام روزانه در راستای هدف چرخه «${currentCycle.targetTheme}» ثبت شد.`
-                          : `اقدام روزانه در راستای هدف ۹۰ روزه: «${currentCycle.targetTheme}»`)
-                      : 'ثبت اقدام روزانه در راستای هدف ۹۰ روزه چرخه برای کسب امتیاز کامل ۱۰ از ۱۰.'}
+                          ? `یک قدم هم‌راستا با «${currentCycle.targetTheme}» ثبت شد.`
+                          : `یک قدم واقعی در راستای «${currentCycle.targetTheme}»`)
+                      : 'یک قدم کوچک و واقعی در راستای هدف همین چرخه.'}
                   </p>
                 </div>
               </div>
@@ -1107,15 +1110,15 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   <div className="min-w-0 space-y-0.5">
                     <h4 className="font-bold text-xs sm:text-sm text-role-primary">
                       {hasAutopsy 
-                        ? (hasFailureReason ? `پرونده کالبدشکافی مختومه: ${cleanFailureReason}` : 'پرونده کالبدشکافی مختومه')
-                        : (isToday ? 'کالبدشکافی امروز (اختیاری تا پایان روز)' : 'کالبدشکافی و تسویه بدهی رفتاری')}
+                        ? (hasFailureReason ? `پرونده بسته شد: ${cleanFailureReason}` : 'پرونده این روز بسته شد')
+                        : (isToday ? 'کالبدشکافی امروز (اختیاری)' : 'کالبدشکافی بدهی باز')}
                     </h4>
                     <p className="text-micro text-role-secondary leading-relaxed text-right">
                       {hasAutopsy
-                        ? (hasCountermeasure ? `اقدام مقابله: ${cleanCountermeasure}` : 'پرونده این روز بسته شده است؛ علت افت اختیاری بود.')
+                        ? (hasCountermeasure ? `حرکت بعدی: ${cleanCountermeasure}` : 'پرونده بسته است؛ علت افت اختیاری بود.')
                         : (isToday 
-                            ? 'اگر روز کامل نشد، می‌توانید علت را ثبت کنید یا فقط پرونده را ببندید.' 
-                            : 'برای رفع قفل دیسیپلین، پرونده این روز را ببندید؛ ثبت علت اختیاری است.')}
+                            ? 'اگر می‌خواهی یک مانع را علامت بزن؛ رد کردن هم مجاز است. بستن پرونده مهم‌تر از برچسب است.' 
+                            : 'برای ادامه، پرونده این روز را ببند. ثبت علت اختیاری است.')}
                     </p>
                   </div>
                 </div>
@@ -1135,7 +1138,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   ) : (
                     <AlertTriangle className={`w-3.5 h-3.5 ${hasFailureReason || isToday ? 'text-role-primary' : 'text-debt'}`} />
                   )}
-                  <span>{hasFailureReason ? 'مشاهده و ویرایش کالبدشکافی' : (isToday ? 'ثبت کالبدشکافی امروز' : 'ثبت کالبدشکافی و بستن پرونده شکست')}</span>
+                  <span>{hasFailureReason ? 'مشاهده و ویرایش کالبدشکافی' : (isToday ? 'ثبت کالبدشکافی امروز' : 'انجام کالبدشکافی و رفع قفل')}</span>
                 </button>
               </div>
             );

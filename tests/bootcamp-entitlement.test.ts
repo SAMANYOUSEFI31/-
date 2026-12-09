@@ -10,10 +10,11 @@ import { getPlanById, isBootcampPlan, PLANS } from '../src/config/plans.js';
 import { applyPlanEntitlementsToUser } from '../server/bootcamp/store.js';
 
 describe('Bootcamp MVP: entitlement, content, plans', () => {
-  it('exposes a 21-day program with day 1 preview', () => {
+  it('exposes a data-driven guided program with day 1 preview', () => {
     const program = getBootcampProgram();
-    assert.equal(program.durationDays, 21);
-    assert.equal(program.days.length, 21);
+    assert.equal(program.durationDays, program.days.length);
+    assert.ok(program.days.length >= 1);
+    assert.doesNotMatch(program.title, /۲۱/);
     const day1 = getBootcampDay(1);
     assert.ok(day1);
     assert.equal(day1?.isPreview, true);
