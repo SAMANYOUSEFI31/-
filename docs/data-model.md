@@ -20,10 +20,14 @@
 | `Subscription` | `planId`، `authority` یکتا، وضعیت PENDING/SUCCESS/FAILED |
 | `BootcampProgress` | پیشرفت درس‌ها با `revision` و idempotency |
 | `ProductEvent` | رویداد محصولی (S1): `name`، `props` JSON تخت، `clientTs`/`serverTs`، `sessionId?`، `appVersion?`؛ FK اختیاری به User با Cascade |
+| `Review` | مرور تصمیم‌دار (S2): `scope` weekly/goal_end/cycle_end؛ `decision`؛ `note` ≤۲۸۰؛ `revision` |
+| `Goal` | هدف سلسله‌مراتبی (S3): `parentId?`؛ `startDate`/`endDate`؛ `status` active/completed/stopped/archived؛ بدون hard-delete از API (D7) |
+| `GoalHabit` | عادت هدف: `daysOfWeek` به‌صورت JS getDay 0-6؛ کپی از بانک (`bankItemId`/`bankVersion`) |
+| `GoalCheckin` | وضعیت روز: `done`/`missed`؛ نبود ردیف = unlogged؛ unique `(goalHabitId, date)` |
 
 `DayStatus.FROZEN` در enum مانده ولی مسیر محصول فریز حذف شده — نباید نوشته شود.
 
-Memory-store: مجموعهٔ `productEvents` در `server/db/base.ts` + CRUD در `server/db/events.ts` هم‌تراز Prisma.
+Memory-store: مجموعه‌های `productEvents`، `reviews`، `goals`، `goalHabits`، `goalCheckins` در `server/db/base.ts` + CRUD در `server/db/{events,reviews,goals}.ts` هم‌تراز Prisma.
 
 ## مایگریشن‌های موجود
 
@@ -35,6 +39,8 @@ Memory-store: مجموعهٔ `productEvents` در `server/db/base.ts` + CRUD د�
 20260906_bootcamp_entitlement_and_progress
 20260907_cycle_custom_habit
 20261210_s1_product_events_analytics_opt_out
+20261210_s2_cycle_length_meaning_review
+20261210_s3_goals_habits_checkins
 ```
 
 ## قوانین ایمنی
@@ -54,3 +60,11 @@ Memory-store: مجموعهٔ `productEvents` در `server/db/base.ts` + CRUD د�
 - `Cycle.meaningSource` (`user` | `legacy_default`)
 - `Cycle.customHabitBankId` (optional)
 - `Review` model: scope/decision/period/note/revision (dual backend)
+
+## S3 additive: Goals + GoalHabit + GoalCheckin
+
+- `Goal` / `GoalHabit` / `GoalCheckin` با FK Cascade به User؛ `Goal.parentId` → `Goal.id` با `ON DELETE SET NULL`
+- سقف تعداد در `src/config/limits.ts` پیش‌فرض `null` (نامحدود؛ تأیید Saman)
+- بانک عادت استاتیک: `src/data/habitBank.ts` (`HABIT_BANK_VERSION = 1`)
+- موتور خالص: `src/engine/goalsEngine.ts` (فقط شمارش؛ بدون امتیاز/استریک)
+- API پشت فلگ `goals` (در پروداکشن پیش‌فرض OFF)

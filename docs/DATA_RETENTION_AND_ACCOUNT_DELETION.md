@@ -22,7 +22,8 @@ This specification establishes the authoritative, immutable contract for data re
      - `OtpCode` (`OtpCode.userId -> User.id`, `onDelete: Cascade`)
      - `Subscription` (`Subscription.userId -> User.id`, `onDelete: Cascade`)
      - `BootcampProgress` (`BootcampProgress.userId -> User.id`, `onDelete: Cascade`)
-     - `ProductEvent, Review` (`ProductEvent.userId -> User.id`, `onDelete: Cascade`) — **S1 additive**
+     - `ProductEvent, Review` (`ProductEvent.userId -> User.id`, `onDelete: Cascade`) — **S1/S2 additive**
+     - `Goal, GoalHabit, GoalCheckin` (`*.userId -> User.id`, `onDelete: Cascade`; `GoalHabit.goalId -> Goal.id` Cascade; `GoalCheckin.goalHabitId -> GoalHabit.id` Cascade; `Goal.parentId -> Goal.id` SetNull) — **S3 additive**. Goals are never hard-deleted via product API (archive only; D7); account deletion is the hard-delete path.
 3. **Existing Cascade Verification Is Only Structural Evidence:**
    - The cascade deletion logic tested in `scripts/restore-verify.ts` (and asserted in `tests/backup-restore-proof.test.ts`) serves strictly as **structural integrity evidence** during disposable database backup-and-restore verification.
    - It proves that PostgreSQL engine foreign-key constraints execute without constraint violations during an automated script run; it does **not** represent an end-to-end user-facing account deletion contract, reauthentication flow, session invalidation mechanism, or client storage wipe protocol.
@@ -49,6 +50,9 @@ Bushido Discipline OS processes and stores data across three primary tiers: acti
 │ • OtpCodes & Challenges │ • Quarantine Buckets    │   Free Structured) │
 │ • Subscriptions & Pay   │ • In-Memory Auth Tokens │ • Serverless Logs  │
 │ • ProductEvent (S1)     │ • Analytics event buffer│                    │
+│ • Review (S2)           │ • Goal/habit offline Q  │                    │
+│ • Goal / GoalHabit /    │                         │                    │
+│   GoalCheckin (S3)      │                         │                    │
 └─────────────────────────┴─────────────────────────┴────────────────────┘
 ```
 
@@ -85,6 +89,12 @@ Bushido Discipline OS processes and stores data across three primary tiers: acti
    - Payload: `name` (snake_case allowlisted prefix), `props` (flat JSON of booleans/numbers/short strings ≤64 — **no free text**), `clientTs`, `serverTs`, optional `sessionId` / `appVersion`.
    - Purpose: decision-point instrumentation only (see `docs/analytics-kpi.md`).
    - **HUMAN LEGAL REVIEW FLAG:** add to privacy notice / retention schedule before marketing claims; technical cascade on account delete is already wired.
+7. **Reviews (`model Review`) — S2:**
+   - Decision rows (`weekly` / `goal_end` / `cycle_end`) with optional `note` ≤280; Cascade on `userId`.
+8. **Goals tree (`model Goal`, `GoalHabit`, `GoalCheckin`) — S3:**
+   - Hierarchical goals (max depth 2), habits with weekday schedules (JS `getDay` 0–6), and explicit day states (`done`/`missed`).
+   - Product API archives only (`status='archived'`); hard deletion occurs solely through account-deletion cascade (D7).
+   - Memory-store purge mirrors Prisma cascade in `server/db/users.ts` (`purgeUserOwnedCollections`).
 
 ### 2.2. Tier 2: Client-Side Runtime Storage (Browser / PWA / Device)
 1. **Local Storage Keys (`localStorage`):**

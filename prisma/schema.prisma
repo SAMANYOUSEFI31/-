@@ -70,6 +70,9 @@ model User {
   bootcampProgress   BootcampProgress[]
   productEvents      ProductEvent[]
   reviews            Review[]
+  goals              Goal[]
+  goalHabits         GoalHabit[]
+  goalCheckins       GoalCheckin[]
   
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
@@ -252,5 +255,77 @@ model Review {
 
   @@index([userId, scope, createdAt])
   @@index([userId, cycleId])
+  @@index([userId, goalId])
+  @@index([id, userId, revision])
+}
+
+/// Hierarchical goal (root or child). Max depth 2; period max 90 days (end <= start+89).
+/// Hard-delete only via account cascade (D7); API archives with status='archived'.
+model Goal {
+  id                    String       @id @default(cuid())
+  userId                String
+  user                  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parentId              String?
+  parent                Goal?        @relation("GoalTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children              Goal[]       @relation("GoalTree")
+  title                 String
+  meaning               String?
+  dimension             String?
+  startDate             String       // YYYY-MM-DD
+  endDate               String       // YYYY-MM-DD, <= start+89
+  status                String       @default("active") // active | completed | stopped | archived
+  endedAt               DateTime?
+  revision              Int          @default(1)
+  lastClientOperationId String?
+  habits                GoalHabit[]
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  @@index([userId, status])
+  @@index([parentId])
+  @@index([id, userId, revision])
+}
+
+/// Habit attached to a goal. Weekdays are JS getDay() 0-6 (D3).
+model GoalHabit {
+  id                    String        @id @default(cuid())
+  userId                String
+  user                  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goalId                String
+  goal                  Goal          @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  title                 String
+  doneDefinition        String?
+  minimumVersion        String?
+  bankItemId            String?
+  bankVersion           Int?
+  dimension             String?
+  daysOfWeek            Int[]         @default([0, 1, 2, 3, 4, 5, 6])
+  archivedAt            DateTime?
+  revision              Int           @default(1)
+  lastClientOperationId String?
+  checkins              GoalCheckin[]
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  @@index([userId, goalId])
+  @@index([id, userId, revision])
+}
+
+/// Explicit day state for a goal habit. No row = unlogged (not failure).
+model GoalCheckin {
+  id                    String    @id @default(cuid())
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goalHabitId           String
+  goalHabit             GoalHabit @relation(fields: [goalHabitId], references: [id], onDelete: Cascade)
+  date                  String    // YYYY-MM-DD
+  state                 String    // done | missed
+  revision              Int       @default(1)
+  lastClientOperationId String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@unique([goalHabitId, date])
+  @@index([userId, date])
   @@index([id, userId, revision])
 }

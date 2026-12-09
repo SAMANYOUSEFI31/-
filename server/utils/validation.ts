@@ -317,6 +317,224 @@ export const createReviewSchema = z
         path: ['cycleId'],
       });
     }
+    if (data.scope === 'goal_end' && !data.goalId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'مرور پایان هدف به شناسهٔ هدف نیاز دارد.',
+        path: ['goalId'],
+      });
+    }
+  });
+
+/* =========================================================================
+ * GOALS (S3) — placement rules enforced in db + zod duration guard
+ * Max period: endDate - startDate <= 89 days (prompt §4). source: decided
+ * Weekdays: JS getDay 0-6 (D3).
+ * ========================================================================= */
+
+const weekdaySchema = z
+  .number({ invalid_type_error: 'روز هفته باید عدد باشد.' })
+  .int()
+  .min(0, { message: 'روز هفته باید بین ۰ تا ۶ باشد.' })
+  .max(6, { message: 'روز هفته باید بین ۰ تا ۶ باشد.' });
+
+const goalDimensionSchema = z
+  .enum(['body', 'mind', 'work', 'money', 'relations', 'meaning', 'order'], {
+    errorMap: () => ({ message: 'بُعد هدف نامعتبر است.' }),
+  })
+  .optional()
+  .nullable();
+
+const goalStatusSchema = z.enum(['active', 'completed', 'stopped', 'archived'], {
+  errorMap: () => ({ message: 'وضعیت هدف نامعتبر است.' }),
+});
+
+function refineGoalDuration(
+  startDate: string,
+  endDate: string,
+  ctx: z.RefinementCtx,
+  endPath: (string | number)[] = ['endDate']
+) {
+  if (endDate < startDate) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'پایان هدف نمی‌تواند قبل از شروع باشد.',
+      path: endPath,
+    });
+    return;
+  }
+  const [y1, m1, d1] = startDate.split('-').map(Number);
+  const [y2, m2, d2] = endDate.split('-').map(Number);
+  const diff = Math.round(
+    (Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000
+  );
+  // source: decided (prompt §4 — reject duration > 89 days between start and end)
+  if (diff > 89) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'بازهٔ هدف حداکثر ۹۰ روز است (اختلاف شروع و پایان ≤ ۸۹ روز).',
+      path: endPath,
+    });
+  }
+}
+
+export const createGoalSchema = z
+  .object({
+    id: z.string().max(120).optional(),
+    clientOperationId: z.string().max(120).optional(),
+    parentId: z.string().max(120).optional().nullable(),
+    title: z
+      .string({ required_error: 'عنوان هدف الزامی است.' })
+      .min(1, { message: 'عنوان هدف الزامی است.' })
+      .max(120, { message: 'عنوان هدف حداکثر ۱۲۰ کاراکتر است.' }),
+    meaning: z.string().max(500).optional().nullable(),
+    dimension: goalDimensionSchema,
+    startDate: dateStringSchema,
+    endDate: dateStringSchema,
+    status: goalStatusSchema.optional(),
+  })
+  .strict({ message: 'فیلدهای اضافی در بدنهٔ هدف مجاز نیست.' })
+  .superRefine((data, ctx) => {
+    refineGoalDuration(data.startDate, data.endDate, ctx);
+    if (data.parentId && data.id && data.parentId === data.id) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'هدف نمی‌تواند والد خودش باشد.',
+        path: ['parentId'],
+      });
+    }
+  });
+
+export const updateGoalSchema = z
+  .object({
+    clientOperationId: z.string().max(120).optional(),
+    parentId: z.string().max(120).optional().nullable(),
+    title: z.string().min(1).max(120).optional(),
+    meaning: z.string().max(500).optional().nullable(),
+    dimension: goalDimensionSchema,
+    startDate: dateStringSchema.optional(),
+    endDate: dateStringSchema.optional(),
+    status: goalStatusSchema.optional(),
+    expectedRevision: z.number().int().positive().optional(),
+    revision: z.number().int().positive().optional(),
+  })
+  .strict({ message: 'فیلدهای اضافی در به‌روزرسانی هدف مجاز نیست.' })
+  .superRefine((data, ctx) => {
+    if (
+      data.expectedRevision !== undefined &&
+      data.revision !== undefined &&
+      data.expectedRevision !== data.revision
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'ارسال همزمان revision و expectedRevision با مقادیر متفاوت نامعتبر است.',
+        path: ['expectedRevision'],
+      });
+    }
+    if (data.startDate && data.endDate) {
+      refineGoalDuration(data.startDate, data.endDate, ctx);
+    }
+  })
+  .transform((data) => {
+    const expectedRevision = data.expectedRevision ?? data.revision;
+    const { revision, ...rest } = data;
+    return {
+      ...rest,
+      ...(expectedRevision !== undefined ? { expectedRevision } : {}),
+    };
+  });
+
+export const createGoalHabitSchema = z
+  .object({
+    id: z.string().max(120).optional(),
+    clientOperationId: z.string().max(120).optional(),
+    title: z.string().min(1).max(120).optional(),
+    doneDefinition: z.string().max(500).optional().nullable(),
+    minimumVersion: z.string().max(500).optional().nullable(),
+    bankItemId: z.string().max(120).optional().nullable(),
+    bankVersion: z.number().int().positive().optional().nullable(),
+    dimension: goalDimensionSchema,
+    daysOfWeek: z.array(weekdaySchema).min(1).max(7).optional(),
+  })
+  .strict({ message: 'فیلدهای اضافی در عادت هدف مجاز نیست.' })
+  .superRefine((data, ctx) => {
+    if (!data.title && !data.bankItemId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'عنوان عادت یا شناسهٔ آیتم بانک الزامی است.',
+        path: ['title'],
+      });
+    }
+  });
+
+export const updateGoalHabitSchema = z
+  .object({
+    clientOperationId: z.string().max(120).optional(),
+    title: z.string().min(1).max(120).optional(),
+    doneDefinition: z.string().max(500).optional().nullable(),
+    minimumVersion: z.string().max(500).optional().nullable(),
+    dimension: goalDimensionSchema,
+    daysOfWeek: z.array(weekdaySchema).min(1).max(7).optional(),
+    archivedAt: z.string().datetime().optional().nullable(),
+    expectedRevision: z.number().int().positive().optional(),
+    revision: z.number().int().positive().optional(),
+  })
+  .strict({ message: 'فیلدهای اضافی در به‌روزرسانی عادت هدف مجاز نیست.' })
+  .superRefine((data, ctx) => {
+    if (
+      data.expectedRevision !== undefined &&
+      data.revision !== undefined &&
+      data.expectedRevision !== data.revision
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'ارسال همزمان revision و expectedRevision با مقادیر متفاوت نامعتبر است.',
+        path: ['expectedRevision'],
+      });
+    }
+  })
+  .transform((data) => {
+    const expectedRevision = data.expectedRevision ?? data.revision;
+    const { revision, ...rest } = data;
+    return {
+      ...rest,
+      ...(expectedRevision !== undefined ? { expectedRevision } : {}),
+    };
+  });
+
+export const upsertGoalCheckinSchema = z
+  .object({
+    id: z.string().max(120).optional(),
+    clientOperationId: z.string().max(120).optional(),
+    goalHabitId: z.string().min(1, { message: 'شناسهٔ عادت هدف الزامی است.' }),
+    date: dateStringSchema,
+    state: z.enum(['done', 'missed'], {
+      errorMap: () => ({ message: 'وضعیت چک‌این باید done یا missed باشد.' }),
+    }),
+    expectedRevision: z.number().int().positive().optional(),
+    revision: z.number().int().positive().optional(),
+  })
+  .strict({ message: 'فیلدهای اضافی در چک‌این هدف مجاز نیست.' })
+  .superRefine((data, ctx) => {
+    if (
+      data.expectedRevision !== undefined &&
+      data.revision !== undefined &&
+      data.expectedRevision !== data.revision
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'ارسال همزمان revision و expectedRevision با مقادیر متفاوت نامعتبر است.',
+        path: ['expectedRevision'],
+      });
+    }
+  })
+  .transform((data) => {
+    const expectedRevision = data.expectedRevision ?? data.revision;
+    const { revision, ...rest } = data;
+    return {
+      ...rest,
+      ...(expectedRevision !== undefined ? { expectedRevision } : {}),
+    };
   });
 
 /**

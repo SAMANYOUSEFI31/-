@@ -413,6 +413,148 @@ async function executeReplayLoop(
           };
           break;
         }
+        case 'CREATE_GOAL': {
+          endpoint = '/api/goals';
+          method = 'POST';
+          const goalId = item.payload?.id || item.id;
+          body = {
+            ...item.payload,
+            id: goalId,
+            clientOperationId: item.id,
+          };
+          break;
+        }
+        case 'UPDATE_GOAL': {
+          const goalId = item.payload?.id;
+          if (!goalId) {
+            quarantineQueueItems([item], 'Missing goal id in UPDATE_GOAL payload', initialOwner);
+            removeReplayedQueueItems(initialOwner, [item.id]);
+            failedCount++;
+            continue;
+          }
+          endpoint = `/api/goals/${goalId}`;
+          method = 'PATCH';
+          {
+            const goalKey = `GOAL:${goalId}`;
+            let expectedRev =
+              item.expectedRevision ?? item.payload?.expectedRevision ?? item.payload?.revision;
+            if (confirmedRevisions.has(goalKey)) {
+              expectedRev = confirmedRevisions.get(goalKey);
+            }
+            body = {
+              ...item.payload,
+              clientOperationId: item.id,
+              ...(typeof expectedRev === 'number' && Number.isInteger(expectedRev) && expectedRev > 0
+                ? { expectedRevision: expectedRev }
+                : {}),
+            };
+          }
+          break;
+        }
+        case 'ARCHIVE_GOAL': {
+          const goalId =
+            typeof item.payload === 'string' ? item.payload : item.payload?.id;
+          if (!goalId) {
+            quarantineQueueItems([item], 'Missing goal id in ARCHIVE_GOAL payload', initialOwner);
+            removeReplayedQueueItems(initialOwner, [item.id]);
+            failedCount++;
+            continue;
+          }
+          endpoint = `/api/goals/${goalId}/archive`;
+          method = 'POST';
+          {
+            const goalKey = `GOAL:${goalId}`;
+            let expectedRev =
+              item.expectedRevision ??
+              (typeof item.payload === 'object'
+                ? item.payload?.expectedRevision ?? item.payload?.revision
+                : undefined);
+            if (confirmedRevisions.has(goalKey)) {
+              expectedRev = confirmedRevisions.get(goalKey);
+            }
+            body = {
+              ...(typeof item.payload === 'object' ? item.payload : { id: goalId }),
+              clientOperationId: item.id,
+              ...(typeof expectedRev === 'number' && Number.isInteger(expectedRev) && expectedRev > 0
+                ? { expectedRevision: expectedRev }
+                : {}),
+            };
+          }
+          break;
+        }
+        case 'CREATE_GOAL_HABIT': {
+          const goalId = item.payload?.goalId;
+          if (!goalId) {
+            quarantineQueueItems(
+              [item],
+              'Missing goalId in CREATE_GOAL_HABIT payload',
+              initialOwner
+            );
+            removeReplayedQueueItems(initialOwner, [item.id]);
+            failedCount++;
+            continue;
+          }
+          endpoint = `/api/goals/${goalId}/habits`;
+          method = 'POST';
+          body = {
+            ...item.payload,
+            id: item.payload?.id || item.id,
+            clientOperationId: item.id,
+          };
+          break;
+        }
+        case 'UPDATE_GOAL_HABIT': {
+          const goalId = item.payload?.goalId;
+          const habitId = item.payload?.id;
+          if (!goalId || !habitId) {
+            quarantineQueueItems(
+              [item],
+              'Missing goalId/id in UPDATE_GOAL_HABIT payload',
+              initialOwner
+            );
+            removeReplayedQueueItems(initialOwner, [item.id]);
+            failedCount++;
+            continue;
+          }
+          endpoint = `/api/goals/${goalId}/habits/${habitId}`;
+          method = 'PATCH';
+          {
+            const habitKey = `GOAL_HABIT:${habitId}`;
+            let expectedRev =
+              item.expectedRevision ?? item.payload?.expectedRevision ?? item.payload?.revision;
+            if (confirmedRevisions.has(habitKey)) {
+              expectedRev = confirmedRevisions.get(habitKey);
+            }
+            body = {
+              ...item.payload,
+              clientOperationId: item.id,
+              ...(typeof expectedRev === 'number' && Number.isInteger(expectedRev) && expectedRev > 0
+                ? { expectedRevision: expectedRev }
+                : {}),
+            };
+          }
+          break;
+        }
+        case 'UPSERT_GOAL_CHECKIN': {
+          endpoint = '/api/goal-checkins';
+          method = 'PUT';
+          {
+            const checkinKey = `GOAL_CHECKIN:${item.payload?.goalHabitId}:${item.payload?.date}`;
+            let expectedRev =
+              item.expectedRevision ?? item.payload?.expectedRevision ?? item.payload?.revision;
+            if (confirmedRevisions.has(checkinKey)) {
+              expectedRev = confirmedRevisions.get(checkinKey);
+            }
+            body = {
+              ...item.payload,
+              clientOperationId: item.id,
+              ...(typeof expectedRev === 'number' && Number.isInteger(expectedRev) && expectedRev > 0
+                ? { expectedRevision: expectedRev }
+                : {}),
+            };
+          }
+          break;
+        }
         case 'DELETE_CYCLE': {
           const cycleId = typeof item.payload === 'string' ? item.payload : item.payload?.id;
           if (!cycleId) {

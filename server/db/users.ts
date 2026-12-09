@@ -268,14 +268,36 @@ export async function updateUser(
   return memoryStore.users[idx];
 }
 
+function purgeUserOwnedCollections(id: string) {
+  if (Array.isArray(memoryStore.productEvents)) {
+    memoryStore.productEvents = memoryStore.productEvents.filter((e) => e.userId !== id);
+  }
+  if (Array.isArray(memoryStore.reviews)) {
+    memoryStore.reviews = memoryStore.reviews.filter((r) => r.userId !== id);
+  }
+  if (Array.isArray(memoryStore.goalCheckins)) {
+    memoryStore.goalCheckins = memoryStore.goalCheckins.filter((c) => c.userId !== id);
+  }
+  if (Array.isArray(memoryStore.goalHabits)) {
+    memoryStore.goalHabits = memoryStore.goalHabits.filter((h) => h.userId !== id);
+  }
+  if (Array.isArray(memoryStore.goals)) {
+    memoryStore.goals = memoryStore.goals.filter((g) => g.userId !== id);
+  }
+  if (Array.isArray(memoryStore.dailyLogs)) {
+    memoryStore.dailyLogs = memoryStore.dailyLogs.filter((l) => l.userId !== id);
+  }
+  if (Array.isArray(memoryStore.cycles)) {
+    memoryStore.cycles = memoryStore.cycles.filter((c) => c.userId !== id);
+  }
+}
+
 export async function deleteUser(id: string): Promise<boolean> {
   if (isPrismaAvailable && prisma) {
     try {
       await prisma.user.delete({ where: { id } });
       memoryStore.users = memoryStore.users.filter(u => u.id !== id);
-      if (Array.isArray(memoryStore.productEvents)) {
-        memoryStore.productEvents = memoryStore.productEvents.filter(e => e.userId !== id);
-      }
+      purgeUserOwnedCollections(id);
       saveLocalStore();
       return true;
     } catch (e) {
@@ -285,9 +307,7 @@ export async function deleteUser(id: string): Promise<boolean> {
 
   const prevLen = memoryStore.users.length;
   memoryStore.users = memoryStore.users.filter(u => u.id !== id);
-  if (Array.isArray(memoryStore.productEvents)) {
-    memoryStore.productEvents = memoryStore.productEvents.filter(e => e.userId !== id);
-  }
+  purgeUserOwnedCollections(id);
   saveLocalStore();
   return memoryStore.users.length < prevLen;
 }

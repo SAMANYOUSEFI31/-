@@ -173,6 +173,53 @@ export interface DBReview {
   updatedAt: string;
 }
 
+export interface DBGoal {
+  id: string;
+  userId: string;
+  parentId?: string | null;
+  title: string;
+  meaning?: string | null;
+  dimension?: string | null;
+  startDate: string;
+  endDate: string;
+  status: string;
+  endedAt?: string | null;
+  revision: number;
+  lastClientOperationId?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DBGoalHabit {
+  id: string;
+  userId: string;
+  goalId: string;
+  title: string;
+  doneDefinition?: string | null;
+  minimumVersion?: string | null;
+  bankItemId?: string | null;
+  bankVersion?: number | null;
+  dimension?: string | null;
+  daysOfWeek: number[];
+  archivedAt?: string | null;
+  revision: number;
+  lastClientOperationId?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DBGoalCheckin {
+  id: string;
+  userId: string;
+  goalHabitId: string;
+  date: string;
+  state: string;
+  revision: number;
+  lastClientOperationId?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface DBDailyLog {
   id: string;
   userId: string;
@@ -198,13 +245,13 @@ export interface DBDailyLog {
 
 export class ConcurrencyConflictError extends Error {
   code = 'CONFLICT' as const;
-  entityType: 'CYCLE' | 'DAILY_LOG';
+  entityType: 'CYCLE' | 'DAILY_LOG' | 'GOAL' | 'GOAL_HABIT' | 'GOAL_CHECKIN';
   entityId: string;
   currentRevision: number;
   expectedRevision?: number;
 
   constructor(options: {
-    entityType: 'CYCLE' | 'DAILY_LOG';
+    entityType: 'CYCLE' | 'DAILY_LOG' | 'GOAL' | 'GOAL_HABIT' | 'GOAL_CHECKIN';
     entityId: string;
     currentRevision: number;
     expectedRevision?: number;
@@ -222,11 +269,11 @@ export class ConcurrencyConflictError extends Error {
 
 export class PreconditionRequiredError extends Error {
   code = 'PRECONDITION_REQUIRED' as const;
-  entityType: 'CYCLE' | 'DAILY_LOG';
+  entityType: 'CYCLE' | 'DAILY_LOG' | 'GOAL' | 'GOAL_HABIT' | 'GOAL_CHECKIN';
   entityId?: string;
 
   constructor(options: {
-    entityType: 'CYCLE' | 'DAILY_LOG';
+    entityType: 'CYCLE' | 'DAILY_LOG' | 'GOAL' | 'GOAL_HABIT' | 'GOAL_CHECKIN';
     entityId?: string;
     message?: string;
   }) {
@@ -280,6 +327,9 @@ export interface LocalStore {
   bootcampProgress: DBBootcampProgress[];
   productEvents: DBProductEvent[];
   reviews: DBReview[];
+  goals: DBGoal[];
+  goalHabits: DBGoalHabit[];
+  goalCheckins: DBGoalCheckin[];
 }
 
 export function getStorageFilePath(): string {
@@ -312,6 +362,9 @@ export function loadLocalStore(): LocalStore {
       if (!Array.isArray(parsed.bootcampProgress)) parsed.bootcampProgress = [];
       if (!Array.isArray(parsed.productEvents)) parsed.productEvents = [];
       if (!Array.isArray(parsed.reviews)) parsed.reviews = [];
+      if (!Array.isArray(parsed.goals)) parsed.goals = [];
+      if (!Array.isArray(parsed.goalHabits)) parsed.goalHabits = [];
+      if (!Array.isArray(parsed.goalCheckins)) parsed.goalCheckins = [];
       if (Array.isArray(parsed.cycles)) {
         parsed.cycles.forEach((c: any) => {
           if (typeof c.lengthDays !== 'number') c.lengthDays = 90;
@@ -341,6 +394,9 @@ export function loadLocalStore(): LocalStore {
         if (!Array.isArray(parsed.bootcampProgress)) parsed.bootcampProgress = [];
         if (!Array.isArray(parsed.productEvents)) parsed.productEvents = [];
         if (!Array.isArray(parsed.reviews)) parsed.reviews = [];
+        if (!Array.isArray(parsed.goals)) parsed.goals = [];
+        if (!Array.isArray(parsed.goalHabits)) parsed.goalHabits = [];
+        if (!Array.isArray(parsed.goalCheckins)) parsed.goalCheckins = [];
       }
       return parsed;
     }
@@ -356,6 +412,9 @@ export function loadLocalStore(): LocalStore {
     bootcampProgress: [],
     productEvents: [],
     reviews: [],
+    goals: [],
+    goalHabits: [],
+    goalCheckins: [],
   };
 }
 

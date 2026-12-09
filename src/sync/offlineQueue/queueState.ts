@@ -79,6 +79,32 @@ export function buildDedupKey(ownerId: string, mutation: EnqueueMutationInput): 
       const periodEnd = mutation.payload?.periodEnd || '';
       return `review:create:${scope}:${periodStart}:${periodEnd}:${id}`;
     }
+    case 'CREATE_GOAL': {
+      const id = mutation.payload?.id || 'unknown';
+      return `goal:create:${id}`;
+    }
+    case 'UPDATE_GOAL': {
+      const id = mutation.payload?.id || 'unknown';
+      return `goal:update:${id}`;
+    }
+    case 'ARCHIVE_GOAL': {
+      const id = typeof mutation.payload === 'string' ? mutation.payload : mutation.payload?.id || 'unknown';
+      return `goal:archive:${id}`;
+    }
+    case 'CREATE_GOAL_HABIT': {
+      const id = mutation.payload?.id || 'unknown';
+      const goalId = mutation.payload?.goalId || 'unknown';
+      return `goal-habit:create:${goalId}:${id}`;
+    }
+    case 'UPDATE_GOAL_HABIT': {
+      const id = mutation.payload?.id || 'unknown';
+      return `goal-habit:update:${id}`;
+    }
+    case 'UPSERT_GOAL_CHECKIN': {
+      const habitId = mutation.payload?.goalHabitId || 'unknown';
+      const date = mutation.payload?.date || 'unknown';
+      return `goal-checkin:${habitId}:${date}`;
+    }
     case 'UPDATE_PROFILE': {
       return `profile:${ownerId}`;
     }
@@ -198,7 +224,22 @@ export function enqueueOfflineMutation(
 
   const newItemId = `queue_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
   let initialPayload = mutation.payload;
-  if ((mutation.type === 'UPDATE_LOG' || mutation.type === 'CREATE_CYCLE' || mutation.type === 'UPDATE_CYCLE') && initialPayload && typeof initialPayload === 'object') {
+  if (
+    (
+      mutation.type === 'UPDATE_LOG' ||
+      mutation.type === 'CREATE_CYCLE' ||
+      mutation.type === 'UPDATE_CYCLE' ||
+      mutation.type === 'CREATE_GOAL' ||
+      mutation.type === 'UPDATE_GOAL' ||
+      mutation.type === 'ARCHIVE_GOAL' ||
+      mutation.type === 'CREATE_GOAL_HABIT' ||
+      mutation.type === 'UPDATE_GOAL_HABIT' ||
+      mutation.type === 'UPSERT_GOAL_CHECKIN' ||
+      mutation.type === 'CREATE_REVIEW'
+    ) &&
+    initialPayload &&
+    typeof initialPayload === 'object'
+  ) {
     initialPayload = {
       ...initialPayload,
       clientOperationId: initialPayload.clientOperationId || newItemId
@@ -440,6 +481,304 @@ export function enqueueOfflineMutation(
       currentQueue[existingIdx] = updatedItem;
       const persisted = saveOfflineQueue(normOwner, currentQueue);
       return { ...updatedItem, persisted };
+    }
+  }
+
+  // Rule 5a: CREATE_GOAL compaction (protect in-flight)
+  if (mutation.type === 'CREATE_GOAL') {
+    const goalId = mutation.payload?.id;
+    let existingIdx = -1;
+    for (let i = currentQueue.length - 1; i >= 0; i--) {
+      const item = currentQueue[i];
+      if (
+        item.type === 'CREATE_GOAL' &&
+        (item.dedupKey === dedupKey || (goalId && item.payload?.id === goalId)) &&
+        !isQueueItemInFlight(normOwner, item.id) &&
+        !item.inFlight
+      ) {
+        existingIdx = i;
+        break;
+      }
+    }
+    if (existingIdx >= 0) {
+      const updatedItem: OfflineQueueItem = {
+        ...currentQueue[existingIdx],
+        payload: {
+          ...currentQueue[existingIdx].payload,
+          ...mutation.payload,
+          clientOperationId: currentQueue[existingIdx].id,
+        },
+        timestamp: Date.now(),
+        retryCount: 0,
+        inFlight: false,
+      };
+      currentQueue[existingIdx] = updatedItem;
+      const persisted = saveOfflineQueue(normOwner, currentQueue);
+      return { ...updatedItem, persisted };
+    }
+  }
+
+  // Rule 5b: UPDATE_GOAL compaction + drop if archive pending
+  if (mutation.type === 'UPDATE_GOAL') {
+    const goalId = mutation.payload?.id;
+    const hasPendingArchive = currentQueue.some(
+      (item) =>
+        item.type === 'ARCHIVE_GOAL' &&
+        (typeof item.payload === 'string' ? item.payload : item.payload?.id) === goalId
+    );
+    if (hasPendingArchive) {
+      return newItem;
+    }
+    let existingIdx = -1;
+    for (let i = currentQueue.length - 1; i >= 0; i--) {
+      const item = currentQueue[i];
+      if (
+        item.type === 'UPDATE_GOAL' &&
+        item.dedupKey === dedupKey &&
+        !isQueueItemInFlight(normOwner, item.id) &&
+        !item.inFlight
+      ) {
+        existingIdx = i;
+        break;
+      }
+    }
+    if (existingIdx >= 0) {
+      const existingItem = currentQueue[existingIdx];
+      const mergedRev = expectedRev ?? existingItem.expectedRevision;
+      const updatedItem: OfflineQueueItem = {
+        ...existingItem,
+        payload: {
+          ...mutation.payload,
+          clientOperationId: existingItem.id,
+        },
+        timestamp: Date.now(),
+        retryCount: 0,
+        inFlight: false,
+        ...(typeof mergedRev === 'number' && Number.isInteger(mergedRev) && mergedRev > 0
+          ? { expectedRevision: mergedRev }
+          : {}),
+      };
+      currentQueue[existingIdx] = updatedItem;
+      const persisted = saveOfflineQueue(normOwner, currentQueue);
+      return { ...updatedItem, persisted };
+    }
+    // Dependency: keep UPDATE after CREATE_GOAL for same id (append order)
+    const pendingCreate = currentQueue.find(
+      (item) => item.type === 'CREATE_GOAL' && item.payload?.id === goalId
+    );
+    if (pendingCreate) {
+      newItem.parentOperationId = pendingCreate.id;
+    }
+  }
+
+  // Rule 5c: ARCHIVE_GOAL prunes pending children (habits/checkins/updates) for that goal
+  if (mutation.type === 'ARCHIVE_GOAL') {
+    const targetGoalId =
+      typeof mutation.payload === 'string' ? mutation.payload : mutation.payload?.id;
+    const pendingCreate = currentQueue.find(
+      (item) => item.type === 'CREATE_GOAL' && item.payload?.id === targetGoalId
+    );
+    const isCreateInFlight = pendingCreate
+      ? isQueueItemInFlight(normOwner, pendingCreate.id) || pendingCreate.inFlight
+      : false;
+
+    const habitIdsPending = new Set<string>();
+    for (const item of currentQueue) {
+      if (
+        (item.type === 'CREATE_GOAL_HABIT' || item.type === 'UPDATE_GOAL_HABIT') &&
+        item.payload?.goalId === targetGoalId &&
+        item.payload?.id
+      ) {
+        habitIdsPending.add(item.payload.id);
+      }
+    }
+
+    const shouldPrune = (item: OfflineQueueItem): boolean => {
+      if (isQueueItemInFlight(normOwner, item.id) || item.inFlight) return false;
+      if (item.type === 'CREATE_GOAL' && item.payload?.id === targetGoalId) return true;
+      if (item.type === 'UPDATE_GOAL' && item.payload?.id === targetGoalId) return true;
+      if (item.type === 'ARCHIVE_GOAL') {
+        const id = typeof item.payload === 'string' ? item.payload : item.payload?.id;
+        return id === targetGoalId;
+      }
+      if (
+        (item.type === 'CREATE_GOAL_HABIT' || item.type === 'UPDATE_GOAL_HABIT') &&
+        item.payload?.goalId === targetGoalId
+      ) {
+        return true;
+      }
+      if (
+        item.type === 'UPSERT_GOAL_CHECKIN' &&
+        (item.payload?.goalId === targetGoalId ||
+          habitIdsPending.has(item.payload?.goalHabitId))
+      ) {
+        return true;
+      }
+      if (
+        item.type === 'CREATE_REVIEW' &&
+        item.payload?.scope === 'goal_end' &&
+        item.payload?.goalId === targetGoalId
+      ) {
+        return true;
+      }
+      return false;
+    };
+
+    if (pendingCreate && !isCreateInFlight) {
+      // Never reached server: drop create + children; do not enqueue archive.
+      const prunedQueue = currentQueue.filter((item) => !shouldPrune(item));
+      const persisted = saveOfflineQueue(normOwner, prunedQueue);
+      return { ...newItem, persisted };
+    }
+
+    const filteredQueue = currentQueue.filter((item) => !shouldPrune(item));
+    if (isCreateInFlight && pendingCreate) {
+      newItem.parentOperationId = pendingCreate.id;
+    }
+    filteredQueue.push(newItem);
+    const persisted = saveOfflineQueue(normOwner, filteredQueue);
+    return { ...newItem, persisted };
+  }
+
+  // Rule 5d: CREATE_GOAL_HABIT compaction; depend on CREATE_GOAL
+  if (mutation.type === 'CREATE_GOAL_HABIT') {
+    const habitId = mutation.payload?.id;
+    const goalId = mutation.payload?.goalId;
+    const hasPendingArchive = currentQueue.some(
+      (item) =>
+        item.type === 'ARCHIVE_GOAL' &&
+        (typeof item.payload === 'string' ? item.payload : item.payload?.id) === goalId
+    );
+    if (hasPendingArchive) {
+      return newItem;
+    }
+    let existingIdx = -1;
+    for (let i = currentQueue.length - 1; i >= 0; i--) {
+      const item = currentQueue[i];
+      if (
+        item.type === 'CREATE_GOAL_HABIT' &&
+        (item.dedupKey === dedupKey || (habitId && item.payload?.id === habitId)) &&
+        !isQueueItemInFlight(normOwner, item.id) &&
+        !item.inFlight
+      ) {
+        existingIdx = i;
+        break;
+      }
+    }
+    if (existingIdx >= 0) {
+      const updatedItem: OfflineQueueItem = {
+        ...currentQueue[existingIdx],
+        payload: {
+          ...currentQueue[existingIdx].payload,
+          ...mutation.payload,
+          clientOperationId: currentQueue[existingIdx].id,
+        },
+        timestamp: Date.now(),
+        retryCount: 0,
+        inFlight: false,
+      };
+      currentQueue[existingIdx] = updatedItem;
+      const persisted = saveOfflineQueue(normOwner, currentQueue);
+      return { ...updatedItem, persisted };
+    }
+    const pendingGoal = currentQueue.find(
+      (item) => item.type === 'CREATE_GOAL' && item.payload?.id === goalId
+    );
+    if (pendingGoal) {
+      newItem.parentOperationId = pendingGoal.id;
+    }
+  }
+
+  // Rule 5e: UPDATE_GOAL_HABIT compaction
+  if (mutation.type === 'UPDATE_GOAL_HABIT') {
+    let existingIdx = -1;
+    for (let i = currentQueue.length - 1; i >= 0; i--) {
+      const item = currentQueue[i];
+      if (
+        item.type === 'UPDATE_GOAL_HABIT' &&
+        item.dedupKey === dedupKey &&
+        !isQueueItemInFlight(normOwner, item.id) &&
+        !item.inFlight
+      ) {
+        existingIdx = i;
+        break;
+      }
+    }
+    if (existingIdx >= 0) {
+      const existingItem = currentQueue[existingIdx];
+      const mergedRev = expectedRev ?? existingItem.expectedRevision;
+      const updatedItem: OfflineQueueItem = {
+        ...existingItem,
+        payload: {
+          ...mutation.payload,
+          clientOperationId: existingItem.id,
+        },
+        timestamp: Date.now(),
+        retryCount: 0,
+        inFlight: false,
+        ...(typeof mergedRev === 'number' && Number.isInteger(mergedRev) && mergedRev > 0
+          ? { expectedRevision: mergedRev }
+          : {}),
+      };
+      currentQueue[existingIdx] = updatedItem;
+      const persisted = saveOfflineQueue(normOwner, currentQueue);
+      return { ...updatedItem, persisted };
+    }
+    const pendingCreate = currentQueue.find(
+      (item) =>
+        item.type === 'CREATE_GOAL_HABIT' && item.payload?.id === mutation.payload?.id
+    );
+    if (pendingCreate) {
+      newItem.parentOperationId = pendingCreate.id;
+    }
+  }
+
+  // Rule 5f: UPSERT_GOAL_CHECKIN compaction; order after habit (and goal)
+  if (mutation.type === 'UPSERT_GOAL_CHECKIN') {
+    const habitId = mutation.payload?.goalHabitId;
+    let existingIdx = -1;
+    for (let i = currentQueue.length - 1; i >= 0; i--) {
+      const item = currentQueue[i];
+      if (
+        item.type === 'UPSERT_GOAL_CHECKIN' &&
+        item.dedupKey === dedupKey &&
+        !isQueueItemInFlight(normOwner, item.id) &&
+        !item.inFlight
+      ) {
+        existingIdx = i;
+        break;
+      }
+    }
+    if (existingIdx >= 0) {
+      const existingItem = currentQueue[existingIdx];
+      const mergedRev = expectedRev ?? existingItem.expectedRevision;
+      const updatedItem: OfflineQueueItem = {
+        ...existingItem,
+        payload: {
+          ...mutation.payload,
+          clientOperationId: existingItem.id,
+        },
+        timestamp: Date.now(),
+        retryCount: 0,
+        inFlight: false,
+        ...(typeof mergedRev === 'number' && Number.isInteger(mergedRev) && mergedRev > 0
+          ? { expectedRevision: mergedRev }
+          : {}),
+      };
+      currentQueue[existingIdx] = updatedItem;
+      const persisted = saveOfflineQueue(normOwner, currentQueue);
+      return { ...updatedItem, persisted };
+    }
+    const pendingHabit = currentQueue.find(
+      (item) => item.type === 'CREATE_GOAL_HABIT' && item.payload?.id === habitId
+    );
+    if (pendingHabit) {
+      newItem.parentOperationId = pendingHabit.id;
+    } else if (mutation.payload?.goalId) {
+      const pendingGoal = currentQueue.find(
+        (item) => item.type === 'CREATE_GOAL' && item.payload?.id === mutation.payload.goalId
+      );
+      if (pendingGoal) newItem.parentOperationId = pendingGoal.id;
     }
   }
 

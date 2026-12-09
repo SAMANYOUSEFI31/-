@@ -336,6 +336,9 @@ async function main() {
       "BootcampProgress",
       "ProductEvent",
       "Review",
+      "Goal",
+      "GoalHabit",
+      "GoalCheckin",
       "_prisma_migrations"
     ];
     for (const reqTable of requiredTables) {
@@ -385,7 +388,15 @@ async function main() {
     if (!hasColumn("Review", "scope")) throw new Error("Missing Review.scope");
     if (!hasColumn("Review", "decision")) throw new Error("Missing Review.decision");
     if (!hasColumn("Review", "revision")) throw new Error("Missing Review.revision");
-    console.log(`  ✓ Critical fields verified (tokenVersion, analyticsOptOut, revision, ProductEvent, Review, etc.)`);
+    if (!hasColumn("Goal", "startDate")) throw new Error("Missing Goal.startDate");
+    if (!hasColumn("Goal", "endDate")) throw new Error("Missing Goal.endDate");
+    if (!hasColumn("Goal", "status")) throw new Error("Missing Goal.status");
+    if (!hasColumn("Goal", "revision")) throw new Error("Missing Goal.revision");
+    if (!hasColumn("GoalHabit", "goalId")) throw new Error("Missing GoalHabit.goalId");
+    if (!hasColumn("GoalHabit", "daysOfWeek")) throw new Error("Missing GoalHabit.daysOfWeek");
+    if (!hasColumn("GoalCheckin", "goalHabitId")) throw new Error("Missing GoalCheckin.goalHabitId");
+    if (!hasColumn("GoalCheckin", "state")) throw new Error("Missing GoalCheckin.state");
+    console.log(`  ✓ Critical fields verified (tokenVersion, analyticsOptOut, revision, ProductEvent, Review, Goal*, etc.)`);
 
     // 6d. Strengthened Foreign Key Verification: Check all exact CASCADE relationships
     interface ForeignKeyRow {
@@ -425,7 +436,13 @@ async function main() {
       { table: "Subscription", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
       { table: "BootcampProgress", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
       { table: "ProductEvent", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
-      { table: "Review", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" }
+      { table: "Review", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
+      { table: "Goal", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
+      { table: "Goal", column: "parentId", foreignTable: "Goal", foreignColumn: "id", deleteRule: "SET NULL" },
+      { table: "GoalHabit", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
+      { table: "GoalHabit", column: "goalId", foreignTable: "Goal", foreignColumn: "id", deleteRule: "CASCADE" },
+      { table: "GoalCheckin", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
+      { table: "GoalCheckin", column: "goalHabitId", foreignTable: "GoalHabit", foreignColumn: "id", deleteRule: "CASCADE" }
     ];
 
     if (discoveredFks.length !== expectedForeignKeys.length) {
@@ -480,7 +497,8 @@ async function main() {
       { table: "DailyLog", columns: ["cycleId", "date"] },
       { table: "DailyLog", columns: ["userId", "date"] },
       { table: "Subscription", columns: ["authority"] },
-      { table: "BootcampProgress", columns: ["userId", "programId", "dayIndex"] }
+      { table: "BootcampProgress", columns: ["userId", "programId", "dayIndex"] },
+      { table: "GoalCheckin", columns: ["goalHabitId", "date"] }
     ];
 
     for (const expUq of expectedUniques) {
