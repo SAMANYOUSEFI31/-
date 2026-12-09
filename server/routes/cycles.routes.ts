@@ -1,0 +1,214 @@
+import express from 'express';
+import {
+  getUserCycles,
+  getCycleById,
+  createCycle,
+  updateCycle,
+  archiveCycle,
+  restoreCycle,
+  deleteCycle,
+  ConcurrencyConflictError,
+  PreconditionRequiredError
+} from '../db/index.js';
+import {
+  authMiddleware,
+  AuthenticatedRequest
+} from '../auth.js';
+import {
+  validateBody,
+  createCycleSchema,
+  updateCycleSchema
+} from '../utils/validation.js';
+import { parseExpectedRevision } from './revision.js';
+
+/**
+ * Cycle CRUD routes.
+ * Extension seam (cycle-journey): emit product events (cycle_created / cycle_archived / …)
+ * at successful handler exits without changing response payloads.
+ */
+export function registerCyclesRoutes(app: express.Express): void {
+  /* =========================================================================
+   * CYCLES ENDPOINTS
+   * ========================================================================= */
+  
+  app.get('/api/cycles', authMiddleware, async (req: AuthenticatedRequest, res, next) => {
+    try {
+      const userId = req.user!.userId;
+      const cycles = await getUserCycles(userId);
+      res.json({ cycles });
+    } catch (error) {
+      next(error);
+    }
+  });
+  
+  app.get('/api/cycles/:id', authMiddleware, async (req: AuthenticatedRequest, res, next) => {
+    try {
+      const userId = req.user!.userId;
+      const cycleId = req.params.id;
+      const cycle = await getCycleById(userId, cycleId);
+      if (!cycle) {
+        return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'چرخه مورد نظر یافت نشد.' });
+      }
+      res.json({ cycle });
+    } catch (error) {
+      next(error);
+    }
+  });
+  
+  app.post('/api/cycles', authMiddleware, validateBody(createCycleSchema), async (req: AuthenticatedRequest, res, next) => {
+    try {
+      const userId = req.user!.userId;
+      const targetId = req.body.id || (req.body.clientOperationId ? `cyc_${userId}_${req.body.clientOperationId}` : undefined);
+      if (targetId) {
+        const existing = await getCycleById(userId, targetId);
+        if (existing) {
+          return res.status(200).json({ cycle: existing, deduplicated: true });
+        }
+      }
+      const newCycle = await createCycle(userId, req.body);
+      res.json({ cycle: newCycle });
+    } catch (error: any) {
+      if (error?.code === 'CYCLE_ID_COLLISION') {
+        return res.status(409).json({
+          code: 'CYCLE_ID_COLLISION',
+          messageFa: 'شناسه چرخه قبلاً توسط کاربر دیگری ثبت شده است.'
+        });
+      }
+      next(error);
+    }
+  });
+  
+  app.put('/api/cycles/:id', authMiddleware, validateBody(updateCycleSchema), async (req: AuthenticatedRequest, res, next) => {
+    try {
+      const userId = req.user!.userId;
+      const cycleId = req.params.id;
+      const expectedRevision = parseExpectedRevision(req);
+      const updated = await updateCycle(userId, cycleId, req.body, expectedRevision);
+  
+      if (!updated) {
+        return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'چرخه مورد نظر یافت نشد.' });
+      }
+      res.json({ cycle: updated });
+    } catch (error: any) {
+      if (error instanceof PreconditionRequiredError || error?.code === 'PRECONDITION_REQUIRED') {
+        return res.status(428).json({
+          code: 'PRECONDITION_REQUIRED',
+          messageFa: error.messageFa || 'ارسال expectedRevision برای این عملیات الزامی است.',
+          entityType: error.entityType,
+          entityId: error.entityId
+        });
+      }
+      if (error instanceof ConcurrencyConflictError || error?.code === 'CONFLICT') {
+        return res.status(409).json({
+          code: 'CONFLICT',
+          messageFa: 'این چرخه در دستگاه دیگری به‌روزرسانی شده است.',
+          entityType: error.entityType,
+          entityId: error.entityId,
+          currentRevision: error.currentRevision,
+          expectedRevision: error.expectedRevision
+        });
+      }
+      next(error);
+    }
+  });
+  
+  app.put('/api/cycles/:id/archive', authMiddleware, async (req: AuthenticatedRequest, res, next) => {
+    try {
+      const userId = req.user!.userId;
+      const cycleId = req.params.id;
+      const expectedRevision = parseExpectedRevision(req);
+      const updated = await archiveCycle(userId, cycleId, expectedRevision);
+      if (!updated) {
+        return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'چرخه مورد نظر یافت نشد.' });
+      }
+      res.json({ cycle: updated, success: true });
+    } catch (error: any) {
+      if (error instanceof PreconditionRequiredError || error?.code === 'PRECONDITION_REQUIRED') {
+        return res.status(428).json({
+          code: 'PRECONDITION_REQUIRED',
+          messageFa: error.messageFa || 'ارسال expectedRevision برای این عملیات الزامی است.',
+          entityType: error.entityType,
+          entityId: error.entityId
+        });
+      }
+      if (error instanceof ConcurrencyConflictError || error?.code === 'CONFLICT') {
+        return res.status(409).json({
+          code: 'CONFLICT',
+          messageFa: 'این چرخه در دستگاه دیگری به‌روزرسانی شده است.',
+          entityType: error.entityType,
+          entityId: error.entityId,
+          currentRevision: error.currentRevision,
+          expectedRevision: error.expectedRevision
+        });
+      }
+      next(error);
+    }
+  });
+  
+  app.put('/api/cycles/:id/restore', authMiddleware, async (req: AuthenticatedRequest, res, next) => {
+    try {
+      const userId = req.user!.userId;
+      const cycleId = req.params.id;
+      const expectedRevision = parseExpectedRevision(req);
+      const updated = await restoreCycle(userId, cycleId, expectedRevision);
+      if (!updated) {
+        return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'چرخه مورد نظر یافت نشد.' });
+      }
+      res.json({ cycle: updated, success: true });
+    } catch (error: any) {
+      if (error instanceof PreconditionRequiredError || error?.code === 'PRECONDITION_REQUIRED') {
+        return res.status(428).json({
+          code: 'PRECONDITION_REQUIRED',
+          messageFa: error.messageFa || 'ارسال expectedRevision برای این عملیات الزامی است.',
+          entityType: error.entityType,
+          entityId: error.entityId
+        });
+      }
+      if (error instanceof ConcurrencyConflictError || error?.code === 'CONFLICT') {
+        return res.status(409).json({
+          code: 'CONFLICT',
+          messageFa: 'این چرخه در دستگاه دیگری به‌روزرسانی شده است.',
+          entityType: error.entityType,
+          entityId: error.entityId,
+          currentRevision: error.currentRevision,
+          expectedRevision: error.expectedRevision
+        });
+      }
+      next(error);
+    }
+  });
+  
+  app.delete('/api/cycles/:id', authMiddleware, async (req: AuthenticatedRequest, res, next) => {
+    try {
+      const userId = req.user!.userId;
+      const cycleId = req.params.id;
+      const expectedRevision = parseExpectedRevision(req);
+      const success = await deleteCycle(userId, cycleId, expectedRevision);
+  
+      if (!success) {
+        return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'چرخه مورد نظر برای حذف یافت نشد.' });
+      }
+      res.json({ success: true, messageFa: 'چرخه و گزارش‌های مرتبط حذف شدند.' });
+    } catch (error: any) {
+      if (error instanceof PreconditionRequiredError || error?.code === 'PRECONDITION_REQUIRED') {
+        return res.status(428).json({
+          code: 'PRECONDITION_REQUIRED',
+          messageFa: error.messageFa || 'ارسال expectedRevision برای این عملیات الزامی است.',
+          entityType: error.entityType,
+          entityId: error.entityId
+        });
+      }
+      if (error instanceof ConcurrencyConflictError || error?.code === 'CONFLICT') {
+        return res.status(409).json({
+          code: 'CONFLICT',
+          messageFa: 'این چرخه در دستگاه دیگری تغییر یافته است.',
+          entityType: error.entityType,
+          entityId: error.entityId,
+          currentRevision: error.currentRevision,
+          expectedRevision: error.expectedRevision
+        });
+      }
+      next(error);
+    }
+  });
+}

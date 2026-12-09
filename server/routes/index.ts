@@ -1,6 +1,8 @@
 import type { Express } from 'express';
 import { registerHealthRoutes } from './health.routes.js';
 import { registerAuthRoutes } from './auth.routes.js';
+import { registerCyclesRoutes } from './cycles.routes.js';
+import { registerLogsRoutes } from './logs.routes.js';
 
 /**
  * Mount modular API route clusters onto the root Express app.
@@ -16,4 +18,6 @@ import { registerAuthRoutes } from './auth.routes.js';
 export function mountApiRoutes(app: Express): void {
   registerHealthRoutes(app);
   registerAuthRoutes(app);
+  registerCyclesRoutes(app);
+  registerLogsRoutes(app);
 }
