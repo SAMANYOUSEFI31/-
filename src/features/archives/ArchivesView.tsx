@@ -487,39 +487,48 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
     .sort((a, b) => b.date.localeCompare(a.date));
 
   return (
-    <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-200 touch-pan-y w-full max-w-5xl mx-auto select-none" dir="rtl">
+    <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-200 touch-pan-y w-full layout-view-wide select-none" dir="rtl">
       
-      <ArchivesVerdictPanel
-        archiveNotice={archiveNotice}
-        canArchive={canArchive}
-        currentCycle={currentCycle}
-        handleDeleteCurrentCycle={handleDeleteCurrentCycle}
-        handleGenerateVerdict={handleGenerateVerdict}
-        handleOpenArchiveModal={handleOpenArchiveModal}
-        handleOpenNewCycleModal={handleOpenNewCycleModal}
-        handleOpenUnarchiveModal={handleOpenUnarchiveModal}
-        is90DaysFinished={is90DaysFinished}
-        isCourtDetailsOpen={isCourtDetailsOpen}
-        isGeneratingVerdict={isGeneratingVerdict}
-        metrics={metrics}
-        onDeleteCycle={onDeleteCycle}
-        setIsCourtDetailsOpen={setIsCourtDetailsOpen}
-        verdict={verdict}
-      />
+      <div
+        id="archives-adaptive-layout"
+        className="grid grid-cols-1 xl:grid-cols-12 xl:gap-6 xl:items-start space-y-4 sm:space-y-6 xl:space-y-0"
+      >
+        <div id="archives-verdict-column" className="xl:col-span-5 min-w-0">
+          <ArchivesVerdictPanel
+            archiveNotice={archiveNotice}
+            canArchive={canArchive}
+            currentCycle={currentCycle}
+            handleDeleteCurrentCycle={handleDeleteCurrentCycle}
+            handleGenerateVerdict={handleGenerateVerdict}
+            handleOpenArchiveModal={handleOpenArchiveModal}
+            handleOpenNewCycleModal={handleOpenNewCycleModal}
+            handleOpenUnarchiveModal={handleOpenUnarchiveModal}
+            is90DaysFinished={is90DaysFinished}
+            isCourtDetailsOpen={isCourtDetailsOpen}
+            isGeneratingVerdict={isGeneratingVerdict}
+            metrics={metrics}
+            onDeleteCycle={onDeleteCycle}
+            setIsCourtDetailsOpen={setIsCourtDetailsOpen}
+            verdict={verdict}
+          />
+        </div>
 
-      <ArchivesLogsPanel
-        filteredLogs={filteredLogs}
-        logicalToday={logicalToday}
-        logs={logs}
-        onOpenAutopsy={onOpenAutopsy}
-        onSelectDate={onSelectDate}
-        search={search}
-        setSearch={setSearch}
-        setShowAllLogs={setShowAllLogs}
-        setStatusFilter={setStatusFilter}
-        showAllLogs={showAllLogs}
-        statusFilter={statusFilter}
-      />
+        <div id="archives-logs-column" className="xl:col-span-7 min-w-0">
+          <ArchivesLogsPanel
+            filteredLogs={filteredLogs}
+            logicalToday={logicalToday}
+            logs={logs}
+            onOpenAutopsy={onOpenAutopsy}
+            onSelectDate={onSelectDate}
+            search={search}
+            setSearch={setSearch}
+            setShowAllLogs={setShowAllLogs}
+            setStatusFilter={setStatusFilter}
+            showAllLogs={showAllLogs}
+            statusFilter={statusFilter}
+          />
+        </div>
+      </div>
 
       <ArchivesCycleModals
         currentCycle={currentCycle}
