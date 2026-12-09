@@ -1,0 +1,28 @@
+<!-- @dsCard group="Forms" height=400 width=720 subtitle="فیلد متنی با همهٔ حالت‌ها، آیکون و سه اندازه؛ تایپ کنید." -->
+<div id="root"></div>
+<script>
+(()=>{
+const h=React.createElement, B=window.Bushido;
+const Sec=(t,...c)=>h('section',{className:'bsh-spec__sec'},h('h3',{className:'bsh-spec__title label-sm'},t),...c);
+const Row=(...c)=>h('div',{className:'bsh-spec__row'},...c);
+const Grid=(col,...c)=>h('div',{className:'bsh-spec__grid',style:{'--spec-col':col}},...c);
+const Cell=(cap,el)=>h('div',{className:'bsh-spec__cell'},el,h('span',{className:'bsh-spec__cap caption'},cap));
+const Stack=(...c)=>h('div',{className:'bsh-spec__stack'},...c);
+const {useState}=React;
+
+function App(){return h('div',{className:'bsh-spec',dir:'rtl'},
+ Grid('240px',
+  Cell('پیش‌فرض',h(B.TextField,{label:'نام',placeholder:'نام کامل'})),
+  Cell('هاور',h(B.TextField,{label:'نام',placeholder:'نام کامل',forceState:'hover'})),
+  Cell('فوکوس',h(B.TextField,{label:'نام',defaultValue:'سامان',forceState:'focus'})),
+  Cell('با راهنما',h(B.TextField,{label:'شمارهٔ همراه',hint:'۱۱ رقم، با ۰۹',dir:'ltr',placeholder:'09xx xxx xxxx'})),
+  Cell('خطا',h(B.TextField,{label:'شمارهٔ همراه',error:'شماره باید ۱۱ رقم باشد.',defaultValue:'0912',dir:'ltr',required:true})),
+  Cell('فقط‌خواندنی',h(B.TextField,{label:'کد',defaultValue:'BSH-2405',readOnly:true,dir:'ltr'})),
+  Cell('غیرفعال',h(B.TextField,{label:'کد',defaultValue:'BSH-2405',disabled:true,dir:'ltr'})),
+  Cell('آیکون ابتدا (جست‌وجو)',h(B.TextField,{label:'جست‌وجو',iconStart:'Search',placeholder:'عبارت را بنویس'})),
+  Cell('آیکون انتها',h(B.TextField,{label:'یادداشت',iconEnd:'Pencil',placeholder:'بنویس'}))),
+ Sec('اندازه‌ها (۳۶ / ۴۴ / ۵۲)',Grid('200px',h(B.TextField,{label:'کوچک',size:'sm',placeholder:'…'}),h(B.TextField,{label:'متوسط',size:'md',placeholder:'…'}),h(B.TextField,{label:'بزرگ',size:'lg',placeholder:'…'}))));}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+})();
+</script>

@@ -1,0 +1,23 @@
+<!-- @dsCard group="Actions" height=400 width=720 subtitle="دکمهٔ فقط‌آیکون با برچسب دسترس‌پذیر و حالت دوحالتی." -->
+<div id="root"></div>
+<script>
+(()=>{
+const h=React.createElement, B=window.Bushido;
+const Sec=(t,...c)=>h('section',{className:'bsh-spec__sec'},h('h3',{className:'bsh-spec__title label-sm'},t),...c);
+const Row=(...c)=>h('div',{className:'bsh-spec__row'},...c);
+const Grid=(col,...c)=>h('div',{className:'bsh-spec__grid',style:{'--spec-col':col}},...c);
+const Cell=(cap,el)=>h('div',{className:'bsh-spec__cell'},el,h('span',{className:'bsh-spec__cap caption'},cap));
+const Stack=(...c)=>h('div',{className:'bsh-spec__stack'},...c);
+const {useState}=React;
+
+const ST=[['پیش‌فرض',null],['هاور','hover'],['فشرده','active'],['فوکوس','focus']];
+function App(){const [fav,setFav]=useState(false);return h('div',{className:'bsh-spec',dir:'rtl'},
+ Sec('ghost · حالت‌ها',Row(...ST.map(([c,f])=>Cell(c,h(B.IconButton,{icon:'Bell',label:'اعلان‌ها',forceState:f}))),Cell('انتخاب‌شده',h(B.IconButton,{icon:'Bell',label:'اعلان‌ها',selected:true})),Cell('غیرفعال',h(B.IconButton,{icon:'Bell',label:'اعلان‌ها',disabled:true})))),
+ Sec('secondary · حالت‌ها',Row(...ST.map(([c,f])=>Cell(c,h(B.IconButton,{icon:'Search',label:'جست‌وجو',variant:'secondary',forceState:f}))),Cell('غیرفعال',h(B.IconButton,{icon:'Search',label:'جست‌وجو',variant:'secondary',disabled:true})))),
+ Sec('گونه‌های دیگر',Row(h(B.IconButton,{icon:'Plus',label:'افزودن',variant:'primary'}),h(B.IconButton,{icon:'Trash2',label:'حذف',variant:'danger'}))),
+ Sec('دوحالتی (زنده: کلیک)',Row(h(B.IconButton,{icon:'Flame',label:'علاقه‌مندی',selected:fav,onClick:()=>setFav(!fav)}))),
+ Sec('اندازه‌ها (۳۶ / ۴۴ / ۵۲)',Row(h(B.IconButton,{icon:'X',label:'بستن',size:'sm',variant:'secondary'}),h(B.IconButton,{icon:'X',label:'بستن',size:'md',variant:'secondary'}),h(B.IconButton,{icon:'X',label:'بستن',size:'lg',variant:'secondary'}))));}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+})();
+</script>

@@ -1,0 +1,21 @@
+<!-- @dsCard group="Overlays" height=400 width=720 subtitle="دیالوگ مودال؛ زیر ۶۴۰ شیت پایین." -->
+<div id="root"></div>
+<script>
+(()=>{
+const h=React.createElement, B=window.Bushido;
+const Sec=(t,...c)=>h('section',{className:'bsh-spec__sec'},h('h3',{className:'bsh-spec__title label-sm'},t),...c);
+const Row=(...c)=>h('div',{className:'bsh-spec__row'},...c);
+const Grid=(col,...c)=>h('div',{className:'bsh-spec__grid',style:{'--spec-col':col}},...c);
+const Cell=(cap,el)=>h('div',{className:'bsh-spec__cell'},el,h('span',{className:'bsh-spec__cap caption'},cap));
+const Stack=(...c)=>h('div',{className:'bsh-spec__stack'},...c);
+const {useState}=React;
+
+function App(){const [o,setO]=useState(false);return h('div',{className:'bsh-spec',dir:'rtl'},
+ Sec('زنده (Esc، کلیک روی پرده، Tab در دام فوکوس)',Row(h(B.Button,{variant:'secondary',onClick:()=>setO(true)},'باز کردن دیالوگ'))),
+ Sec('ایستا: تأیید عمل مخرب',h('div',{style:{position:'relative',minHeight:'300px',borderRadius:'var(--radius-container)',overflow:'hidden'}},
+  h(B.Dialog,{open:true,inline:true,title:'مورد پاک شود؟',description:'این مورد برای همیشه حذف می‌شود.',onClose:()=>{},footer:[h(B.Button,{key:1,variant:'ghost'},'انصراف'),h(B.Button,{key:2,variant:'danger-bold'},'پاک کن')]}))),
+ h(B.Dialog,{open:o,onClose:()=>setO(false),title:'یادآوری شبانه',description:'هر شب ساعت ۲۲ یادآوری می‌گیری.',footer:[h(B.Button,{key:1,variant:'ghost',onClick:()=>setO(false)},'بعداً'),h(B.Button,{key:2,onClick:()=>setO(false)},'فعال کن')]},h(B.Switch,{label:'صدا هم پخش شود'})));}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+})();
+</script>

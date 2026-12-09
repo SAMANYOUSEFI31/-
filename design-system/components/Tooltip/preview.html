@@ -1,0 +1,20 @@
+<!-- @dsCard group="Overlays" height=400 width=720 subtitle="توضیح کوتاه روی هاور و فوکوس، بالا یا پایین." -->
+<div id="root"></div>
+<script>
+(()=>{
+const h=React.createElement, B=window.Bushido;
+const Sec=(t,...c)=>h('section',{className:'bsh-spec__sec'},h('h3',{className:'bsh-spec__title label-sm'},t),...c);
+const Row=(...c)=>h('div',{className:'bsh-spec__row'},...c);
+const Grid=(col,...c)=>h('div',{className:'bsh-spec__grid',style:{'--spec-col':col}},...c);
+const Cell=(cap,el)=>h('div',{className:'bsh-spec__cell'},el,h('span',{className:'bsh-spec__cap caption'},cap));
+const Stack=(...c)=>h('div',{className:'bsh-spec__stack'},...c);
+const {useState}=React;
+
+function App(){return h('div',{className:'bsh-spec',dir:'rtl',style:{padding:'72px 24px'}},
+ h('div',{className:'bsh-spec__row',style:{justifyContent:'center',gap:'96px'}},Cell('بالا (اجباری)',h(B.Tooltip,{content:'آخرین ثبت: دیشب',forceOpen:true},h(B.IconButton,{icon:'Info',label:'جزئیات',variant:'secondary'}))),
+  Cell('پایین (اجباری)',h(B.Tooltip,{content:'جست‌وجو در فهرست',side:'bottom',forceOpen:true},h(B.IconButton,{icon:'Search',label:'جست‌وجو',variant:'secondary'}))),
+  Cell('زنده: هاور یا Tab',h(B.Tooltip,{content:'اشتراک‌گذاری'},h(B.IconButton,{icon:'Share2',label:'اشتراک‌گذاری',variant:'secondary'})))));}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+})();
+</script>

@@ -1,0 +1,21 @@
+<!-- @dsCard group="Feedback" height=400 width=720 subtitle="چهار نیت وضعیت، هر کدام با آیکون جدا." -->
+<div id="root"></div>
+<script>
+(()=>{
+const h=React.createElement, B=window.Bushido;
+const Sec=(t,...c)=>h('section',{className:'bsh-spec__sec'},h('h3',{className:'bsh-spec__title label-sm'},t),...c);
+const Row=(...c)=>h('div',{className:'bsh-spec__row'},...c);
+const Grid=(col,...c)=>h('div',{className:'bsh-spec__grid',style:{'--spec-col':col}},...c);
+const Cell=(cap,el)=>h('div',{className:'bsh-spec__cell'},el,h('span',{className:'bsh-spec__cap caption'},cap));
+const Stack=(...c)=>h('div',{className:'bsh-spec__stack'},...c);
+const {useState}=React;
+
+function App(){const [open,setOpen]=useState(true);return h('div',{className:'bsh-spec',dir:'rtl'},
+ Stack(h(B.Alert,{intent:'info',title:'به‌روزرسانی'},'نسخهٔ تازه در دسترس است.'),
+  h(B.Alert,{intent:'success',title:'ذخیره شد'},'تغییرات ثبت شد.'),
+  h(B.Alert,{intent:'warning',title:'مهلت نزدیک است',action:h(B.Button,{size:'sm',variant:'secondary'},'ذخیره')},'تا پایان مهلت ۲ ساعت مانده.'),
+  open?h(B.Alert,{intent:'danger',title:'خطا در ذخیره',onClose:()=>setOpen(false)},'اتصال برقرار نشد. دوباره تلاش کن.'):h(B.Button,{size:'sm',variant:'ghost',onClick:()=>setOpen(true)},'نمایش دوبارهٔ هشدار خطا')));}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+})();
+</script>

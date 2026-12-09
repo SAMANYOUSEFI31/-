@@ -1,0 +1,23 @@
+<!-- @dsCard group="Display" height=400 width=720 subtitle="ردیف‌های فهرست با آیکون، توضیح و کنترل انتهایی؛ ایستا، قابل‌کلیک یا انتخابی." -->
+<div id="root"></div>
+<script>
+(()=>{
+const h=React.createElement, B=window.Bushido;
+const Sec=(t,...c)=>h('section',{className:'bsh-spec__sec'},h('h3',{className:'bsh-spec__title label-sm'},t),...c);
+const Row=(...c)=>h('div',{className:'bsh-spec__row'},...c);
+const Grid=(col,...c)=>h('div',{className:'bsh-spec__grid',style:{'--spec-col':col}},...c);
+const Cell=(cap,el)=>h('div',{className:'bsh-spec__cell'},el,h('span',{className:'bsh-spec__cap caption'},cap));
+const Stack=(...c)=>h('div',{className:'bsh-spec__stack'},...c);
+const {useState}=React;
+
+function App(){const [sel,setSel]=useState('b');return h('div',{className:'bsh-spec',dir:'rtl'},
+ Grid('340px',
+  Cell('ایستا',h(B.List,{label:'نمونه'},h(B.ListItem,{title:'عنوان ردیف',description:'توضیح کوتاه'}),h(B.ListItem,{leading:h(B.Icon,{name:'Bell',size:'lg'}),title:'با آیکون',trailing:'۳'}))),
+  Cell('با کنترل انتهایی',h(B.List,null,h(B.ListItem,{title:'اعلان‌ها',description:'یادآوری روزانه',trailing:h(B.Switch,{defaultChecked:true,'aria-label':'اعلان‌ها'})}),h(B.ListItem,{title:'صدا',trailing:h(B.Switch,{'aria-label':'صدا'})}))),
+  Cell('قابل‌کلیک · حالت‌ها',h(B.List,null,h(B.ListItem,{title:'پیش‌فرض',chevron:true,onClick:()=>{}}),h(B.ListItem,{title:'هاور',chevron:true,onClick:()=>{},forceState:'hover'}),h(B.ListItem,{title:'فشرده',chevron:true,onClick:()=>{},forceState:'active'}),h(B.ListItem,{title:'فوکوس',chevron:true,onClick:()=>{},forceState:'focus'}),h(B.ListItem,{title:'غیرفعال',chevron:true,onClick:()=>{},disabled:true}))),
+  Cell('انتخاب (زنده)',h(B.List,null,...[['a','اول'],['b','دوم'],['c','سوم']].map(([k,l])=>h(B.ListItem,{key:k,title:l,selected:sel===k,onClick:()=>setSel(k)})))),
+  Cell('پیوند',h(B.List,null,h(B.ListItem,{title:'تنظیمات',href:'#',leading:h(B.Icon,{name:'Settings',size:'lg'}),chevron:true}),h(B.ListItem,{title:'خروج',href:'#',leading:h(B.Icon,{name:'LogOut',size:'lg'})})))));}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+})();
+</script>

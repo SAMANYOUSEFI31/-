@@ -1,0 +1,19 @@
+<!-- @dsCard group="Overlays" height=400 width=720 subtitle="لایهٔ غیرمودال کنار یک کنترل." -->
+<div id="root"></div>
+<script>
+(()=>{
+const h=React.createElement, B=window.Bushido;
+const Sec=(t,...c)=>h('section',{className:'bsh-spec__sec'},h('h3',{className:'bsh-spec__title label-sm'},t),...c);
+const Row=(...c)=>h('div',{className:'bsh-spec__row'},...c);
+const Grid=(col,...c)=>h('div',{className:'bsh-spec__grid',style:{'--spec-col':col}},...c);
+const Cell=(cap,el)=>h('div',{className:'bsh-spec__cell'},el,h('span',{className:'bsh-spec__cap caption'},cap));
+const Stack=(...c)=>h('div',{className:'bsh-spec__stack'},...c);
+const {useState}=React;
+
+function App(){return h('div',{className:'bsh-spec',dir:'rtl',style:{minHeight:'260px'}},
+ Sec('زنده (کلیک برای باز و بسته، Esc یا کلیک بیرون)',Row(h(B.Popover,{label:'جزئیات',trigger:h(B.Button,{variant:'secondary',iconStart:'Info'},'جزئیات')},
+  h('p',{className:'title',style:{margin:0}},'عنوان'),h('p',{className:'body-sm',style:{margin:'4px 0 12px',color:'var(--text-subtle)'}},'توضیح کوتاه درون پاپ‌اور.'),h(B.Button,{size:'sm'},'دیدن جزئیات')))));}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+})();
+</script>

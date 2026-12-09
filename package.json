@@ -17,6 +17,7 @@
     "start": "node dist/server.cjs",
     "preview": "vite preview",
     "lint": "tsc --noEmit",
+    "lint:design-tokens": "node scripts/lint-design-tokens.mjs",
     "vercel-build": "npm run build",
     "test": "node scripts/run-tests.mjs"
   },

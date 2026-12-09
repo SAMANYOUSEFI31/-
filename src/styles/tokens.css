@@ -1,10 +1,57 @@
 /**
- * Bushido Discipline OS - Design System Master Tokens & Governance SSOT
- * Conforms to APCA Luminance Benchmarks, Obsidian Dark Theme & Strict Semantic Hierarchy
- * Single Source of Truth for Primitives, Semantics, Spacing, Radius, Motion, and Component Contracts
+ * Bushido Discipline OS — Design tokens bridge
+ * SSOT primitives + semantics: /design-system/tokens.css
+ * Product semantic aliases below map legacy app contracts onto the design system.
+ * Feature UI must prefer semantic tokens / design-system components; do not hard-code hex.
  */
 
+@import "../../design-system/tokens.css";
+@import "../../design-system/components/bundle.css";
+
 :root {
+
+  /* ===== Design-system bridge aliases (product semantics → DS) ===== */
+  --color-canvas-root: var(--surface-page);
+  --color-card-elevated: var(--surface-raised);
+  --color-card-inner: var(--surface-overlay);
+  --color-card-floating: var(--surface-overlay);
+  --color-shell-chrome: var(--neutral-950-a88);
+  --color-border-subtle: var(--neutral-800);
+  --color-border-hover: var(--neutral-700);
+  --color-border-active: var(--neutral-600);
+  --color-accent-primary: var(--crimson-600);
+  --color-accent-primary-rgb: 225, 29, 72;
+  --color-accent-primary-hover: var(--crimson-700);
+  --color-accent-primary-light: var(--crimson-400);
+  --color-accent-primary-subtle: var(--crimson-a12);
+  --color-accent-primary-border: var(--crimson-a40);
+  --color-accent-amber: var(--amber-400);
+  --color-accent-amber-rgb: 251, 191, 36;
+  --color-accent-amber-bg: var(--amber-a12);
+  --color-accent-amber-border: var(--amber-a24);
+  --color-accent-emerald: var(--emerald-400);
+  --color-accent-emerald-rgb: 52, 211, 153;
+  --color-accent-emerald-bg: var(--emerald-a12);
+  --color-accent-emerald-border: var(--emerald-a24);
+  /* Pure Streak flame: product-invariant semantic (not DS vermilion/danger) */
+  --color-accent-red: var(--vermilion-400);
+  --color-accent-red-deep: var(--vermilion-500);
+  --color-accent-red-bg: var(--vermilion-a24);
+  --color-accent-red-border: var(--vermilion-a40);
+  --color-accent-blue: var(--sky-400);
+  --color-accent-blue-bg: var(--sky-a12);
+  --color-accent-blue-border: var(--sky-a24);
+  --color-accent-purple: #c084fc;
+  --color-accent-purple-bg: rgba(192, 132, 252, 0.1);
+  --color-accent-purple-border: rgba(192, 132, 252, 0.25);
+  --color-text-primary: var(--text-default);
+  --color-text-secondary: var(--text-subtle);
+  --color-text-muted: var(--neutral-500);
+  --color-text-disabled: var(--text-disabled);
+  --color-focus-ring: var(--neutral-600);
+  --font-family-sans: var(--font-sans);
+
+
   /* =========================================================================
    * 1. OBSIDIAN NEUTRAL SURFACE PALETTE (Z-Axis Dark/Stoic Canvas)
    * Staging by luminance deltas (1% - 3%)

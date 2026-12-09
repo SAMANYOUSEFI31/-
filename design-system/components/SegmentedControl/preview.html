@@ -1,0 +1,20 @@
+<!-- @dsCard group="Navigation" height=400 width=720 subtitle="انتخاب یک مقدار از چند گزینهٔ کوتاه؛ برخلاف Tabs محتوا را عوض نمی‌کند." -->
+<div id="root"></div>
+<script>
+(()=>{
+const h=React.createElement, B=window.Bushido;
+const Sec=(t,...c)=>h('section',{className:'bsh-spec__sec'},h('h3',{className:'bsh-spec__title label-sm'},t),...c);
+const Row=(...c)=>h('div',{className:'bsh-spec__row'},...c);
+const Grid=(col,...c)=>h('div',{className:'bsh-spec__grid',style:{'--spec-col':col}},...c);
+const Cell=(cap,el)=>h('div',{className:'bsh-spec__cell'},el,h('span',{className:'bsh-spec__cap caption'},cap));
+const Stack=(...c)=>h('div',{className:'bsh-spec__stack'},...c);
+const {useState}=React;
+
+function App(){const [v,setV]=useState('w');return h('div',{className:'bsh-spec',dir:'rtl'},
+ Sec('زنده (کلیک یا کلیدهای جهت) · مقدار: '+v,h(B.SegmentedControl,{label:'بازه',value:v,onChange:setV,items:[{id:'d',label:'روز'},{id:'w',label:'هفته'},{id:'m',label:'ماه'}]})),
+ Sec('حالت‌ها',h(B.SegmentedControl,{label:'حالت‌ها',items:[{id:'a',label:'انتخاب‌شده'},{id:'b',label:'هاور',forceState:'hover'},{id:'p',label:'فشرده',forceState:'active'},{id:'c',label:'فوکوس',forceState:'focus'},{id:'e',label:'غیرفعال',disabled:true}]})),
+ Sec('با آیکون و تمام‌عرض',h(B.SegmentedControl,{label:'نما',fullWidth:true,defaultValue:'l',items:[{id:'l',label:'فهرست',icon:'Inbox'},{id:'g',label:'جدول',icon:'ChartColumn'}]})));}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+})();
+</script>

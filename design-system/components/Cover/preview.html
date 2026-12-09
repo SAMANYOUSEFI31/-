@@ -1,0 +1,58 @@
+<!-- @dsCard height=288 -->
+<style>
+html,body{margin:0;background:var(--surface-page)}
+.cv{display:block;width:960px;max-width:none;height:288px;font-family:var(--font-sans)}
+.ground{fill:var(--surface-page)}
+.brand{fill:var(--bg-brand-bold);rx:var(--radius-container)}
+.raised{fill:var(--surface-overlay);rx:var(--radius-container)}
+.relief{fill:var(--bg-neutral-bold);rx:var(--radius-container)}
+.s0{fill:var(--chart-sequential-0);rx:var(--radius-indicator)}
+.s1{fill:var(--chart-sequential-1);rx:var(--radius-indicator)}
+.s2{fill:var(--chart-sequential-2);rx:var(--radius-indicator)}
+.s3{fill:var(--chart-sequential-3);rx:var(--radius-indicator)}
+.s4{fill:var(--chart-sequential-4);rx:var(--radius-indicator)}
+.name{fill:var(--text-default);font-weight:700;font-size:120px}
+.tag{fill:var(--text-subtle);font-weight:400;font-size:14px}
+</style>
+<svg class="cv" viewBox="0 0 960 288" role="img" aria-label="بوشیدو">
+<!--
+ blocks: brand=bg-brand-bold slab 192x224 (radius-container), raised=surface-overlay 152x72, relief=bg-neutral-bold 48x72 (one tint for relief)
+ arrangement: RTL mirror of the left-name skeleton: blocks and pattern fill x<480, name at right on surface-page; the crimson slab leads, the chain grid beside it, two small slabs beneath
+ pattern: geometric modular tiles: 28 tiles 7x4 coloured by chart-sequential-0..4
+ steps/radii: tile 24 + gap space-2 (8), slab gaps space-4 (16), radius-indicator tiles, radius-container slabs
+-->
+<rect class="ground" width="960" height="288"/>
+<rect class="brand" x="32" y="32" width="192" height="224"/>
+<rect class="s4" x="240" y="32" width="24" height="24"/>
+<rect class="s4" x="272" y="32" width="24" height="24"/>
+<rect class="s3" x="304" y="32" width="24" height="24"/>
+<rect class="s4" x="336" y="32" width="24" height="24"/>
+<rect class="s2" x="368" y="32" width="24" height="24"/>
+<rect class="s4" x="400" y="32" width="24" height="24"/>
+<rect class="s4" x="432" y="32" width="24" height="24"/>
+<rect class="s3" x="240" y="64" width="24" height="24"/>
+<rect class="s4" x="272" y="64" width="24" height="24"/>
+<rect class="s4" x="304" y="64" width="24" height="24"/>
+<rect class="s0" x="336" y="64" width="24" height="24"/>
+<rect class="s1" x="368" y="64" width="24" height="24"/>
+<rect class="s3" x="400" y="64" width="24" height="24"/>
+<rect class="s4" x="432" y="64" width="24" height="24"/>
+<rect class="s4" x="240" y="96" width="24" height="24"/>
+<rect class="s4" x="272" y="96" width="24" height="24"/>
+<rect class="s2" x="304" y="96" width="24" height="24"/>
+<rect class="s3" x="336" y="96" width="24" height="24"/>
+<rect class="s4" x="368" y="96" width="24" height="24"/>
+<rect class="s4" x="400" y="96" width="24" height="24"/>
+<rect class="s3" x="432" y="96" width="24" height="24"/>
+<rect class="s4" x="240" y="128" width="24" height="24"/>
+<rect class="s1" x="272" y="128" width="24" height="24"/>
+<rect class="s0" x="304" y="128" width="24" height="24"/>
+<rect class="s0" x="336" y="128" width="24" height="24"/>
+<rect class="s0" x="368" y="128" width="24" height="24"/>
+<rect class="s0" x="400" y="128" width="24" height="24"/>
+<rect class="s0" x="432" y="128" width="24" height="24"/>
+<rect class="raised" x="240" y="184" width="152" height="72"/>
+<rect class="relief" x="408" y="184" width="48" height="72"/>
+<text class="name" x="928" y="186" text-anchor="start" direction="rtl">بوشیدو</text>
+<text class="tag" x="928" y="244" text-anchor="start" direction="rtl">انضباط، هر روز</text>
+</svg>

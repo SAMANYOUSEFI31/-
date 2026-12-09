@@ -1,0 +1,21 @@
+<!-- @dsCard group="Display" height=400 width=720 subtitle="آیکون‌ها، اندازه‌ها و آیکون هر نیت." -->
+<div id="root"></div>
+<script>
+(()=>{
+const h=React.createElement, B=window.Bushido;
+const Sec=(t,...c)=>h('section',{className:'bsh-spec__sec'},h('h3',{className:'bsh-spec__title label-sm'},t),...c);
+const Row=(...c)=>h('div',{className:'bsh-spec__row'},...c);
+const Grid=(col,...c)=>h('div',{className:'bsh-spec__grid',style:{'--spec-col':col}},...c);
+const Cell=(cap,el)=>h('div',{className:'bsh-spec__cell'},el,h('span',{className:'bsh-spec__cap caption'},cap));
+const Stack=(...c)=>h('div',{className:'bsh-spec__stack'},...c);
+const {useState}=React;
+
+const N=['Check','X','Plus','Search','Bell','ChevronDown','ArrowLeft','Trash2','Flame','Info','CircleCheck','TriangleAlert','OctagonAlert'];
+function App(){return h('div',{className:'bsh-spec',dir:'rtl'},
+ Sec('مجموعه (lucide، ضخامت ۲)',Row(...N.map(n=>Cell(n,h('span',{style:{color:'var(--icon-default)'}},h(B.Icon,{name:n,size:'xl'})))))),
+ Sec('اندازه‌ها',Row(...['xs','sm','md','lg','xl','2xl','3xl'].map(s=>Cell(s,h('span',{style:{color:'var(--icon-subtle)'}},h(B.Icon,{name:'Flame',size:s})))))),
+ Sec('آیکون نیت‌ها (شکل متفاوت برای هر وضعیت)',Row(Cell('info',h('span',{style:{color:'var(--icon-info)'}},h(B.Icon,{name:'Info',size:'xl'}))),Cell('success',h('span',{style:{color:'var(--icon-success)'}},h(B.Icon,{name:'CircleCheck',size:'xl'}))),Cell('warning',h('span',{style:{color:'var(--icon-warning)'}},h(B.Icon,{name:'TriangleAlert',size:'xl'}))),Cell('danger',h('span',{style:{color:'var(--icon-danger)'}},h(B.Icon,{name:'OctagonAlert',size:'xl'}))))));}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+})();
+</script>

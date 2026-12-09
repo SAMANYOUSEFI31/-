@@ -1,0 +1,17 @@
+/**
+ * Bushido design-system React bridge.
+ * Styles come from /design-system (tokens.css + bundle.css).
+ * Prefer these components for new surfaces; avoid hard-coded visual values.
+ */
+
+export { Button } from './components/Button';
+export { Card } from './components/Card';
+export { Badge } from './components/Badge';
+export { Progress } from './components/Progress';
+export { Alert } from './components/Alert';
+export { EmptyState } from './components/EmptyState';
+export { Spinner } from './components/Spinner';
+export { Tag } from './components/Tag';
+export type { ButtonProps } from './components/Button';
+export type { CardProps } from './components/Card';
+export type { BadgeProps } from './components/Badge';

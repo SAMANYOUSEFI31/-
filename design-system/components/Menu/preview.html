@@ -1,0 +1,20 @@
+<!-- @dsCard group="Overlays" height=400 width=720 subtitle="فهرست عمل‌ها روی یک دکمه؛ عمل مخرب آخر و با رنگ خطا." -->
+<div id="root"></div>
+<script>
+(()=>{
+const h=React.createElement, B=window.Bushido;
+const Sec=(t,...c)=>h('section',{className:'bsh-spec__sec'},h('h3',{className:'bsh-spec__title label-sm'},t),...c);
+const Row=(...c)=>h('div',{className:'bsh-spec__row'},...c);
+const Grid=(col,...c)=>h('div',{className:'bsh-spec__grid',style:{'--spec-col':col}},...c);
+const Cell=(cap,el)=>h('div',{className:'bsh-spec__cell'},el,h('span',{className:'bsh-spec__cap caption'},cap));
+const Stack=(...c)=>h('div',{className:'bsh-spec__stack'},...c);
+const {useState}=React;
+
+const I=(f)=>[{label:'ویرایش',icon:'Pencil',forceState:f==='h'?'hover':f==='p'?'active':undefined},{label:'اشتراک',icon:'Share2'},{label:'کپی',icon:'Copy',disabled:true},{divider:true},{label:'حذف',icon:'Trash2',intent:'danger'}];
+function App(){const [last,setLast]=useState('—');return h('div',{className:'bsh-spec',dir:'rtl',style:{minHeight:'560px'}},
+ Sec('زنده (کلیک یا ↓، کلیدهای بالا/پایین، Esc) · آخرین: '+last,Row(h(B.Menu,{label:'گزینه‌ها',trigger:h(B.IconButton,{icon:'Ellipsis',label:'گزینه‌ها',variant:'secondary'}),items:[{label:'ویرایش',icon:'Pencil',onSelect:()=>setLast('ویرایش')},{label:'اشتراک',icon:'Share2',onSelect:()=>setLast('اشتراک')},{label:'کپی',icon:'Copy',disabled:true},{divider:true},{label:'حذف',icon:'Trash2',intent:'danger',onSelect:()=>setLast('حذف')}]}))),
+ Sec('حالت‌های آیتم (باز، اجباری): هاور · فشرده',h('div',{style:{display:'flex',gap:'200px',minHeight:'200px',alignItems:'flex-start'}},h(B.Menu,{defaultOpen:true,trigger:h(B.IconButton,{icon:'Ellipsis',label:'گزینه‌ها',variant:'secondary'}),items:I('h')}),h(B.Menu,{defaultOpen:true,trigger:h(B.IconButton,{icon:'Ellipsis',label:'گزینه‌ها',variant:'secondary'}),items:I('p')}))));}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+})();
+</script>

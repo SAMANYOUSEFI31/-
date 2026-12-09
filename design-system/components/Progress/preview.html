@@ -1,0 +1,19 @@
+<!-- @dsCard group="Data" height=400 width=720 subtitle="نوار پیشرفت معین و نامعین؛ دکمه‌ها مقدار را زنده تغییر می‌دهند." -->
+<div id="root"></div>
+<script>
+(()=>{
+const h=React.createElement, B=window.Bushido;
+const Sec=(t,...c)=>h('section',{className:'bsh-spec__sec'},h('h3',{className:'bsh-spec__title label-sm'},t),...c);
+const Row=(...c)=>h('div',{className:'bsh-spec__row'},...c);
+const Grid=(col,...c)=>h('div',{className:'bsh-spec__grid',style:{'--spec-col':col}},...c);
+const Cell=(cap,el)=>h('div',{className:'bsh-spec__cell'},el,h('span',{className:'bsh-spec__cap caption'},cap));
+const Stack=(...c)=>h('div',{className:'bsh-spec__stack'},...c);
+const {useState}=React;
+
+function App(){const [v,setV]=useState(40);return h('div',{className:'bsh-spec',dir:'rtl'},
+ Stack(h(B.Progress,{label:'پیشرفت',value:v}),h(B.Progress,{label:'تکمیل‌شده',value:100,intent:'success'}),h(B.Progress,{label:'زمان باقی‌مانده',value:85,intent:'warning'}),h(B.Progress,{label:'نامشخص (در حال انجام)',indeterminate:true,intent:'neutral'}),
+  Row(h(B.Button,{size:'sm',variant:'secondary',onClick:()=>setV(Math.max(0,v-10))},'−۱۰'),h(B.Button,{size:'sm',variant:'secondary',onClick:()=>setV(Math.min(100,v+10))},'+۱۰'))));}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+})();
+</script>
