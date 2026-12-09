@@ -15,3 +15,4 @@ export type { AnalyticsBucket, TrendCurvedChartProps } from './charts/TrendCurve
 
 export { PwaInstallBanner } from './pwa/PwaInstallBanner';
 export { IosInstallTip } from './pwa/IosInstallTip';
+export { AppUpdateBanner } from './pwa/AppUpdateBanner';

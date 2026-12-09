@@ -103,6 +103,7 @@ import { ResetConfirmationModal } from './features/cycles/ResetConfirmationModal
 import { FirstRunTour } from './features/tour/FirstRunTour';
 import { PwaInstallBanner } from './shared/components/pwa/PwaInstallBanner';
 import { IosInstallTip } from './shared/components/pwa/IosInstallTip';
+import { AppUpdateBanner } from './shared/components/pwa/AppUpdateBanner';
 import { isTourSeen, markTourSeen, resetTourSeen, markFirstValueAchieved } from './sync/storageUtils';
 import { ErrorBoundary } from './shared/components/feedback/ErrorBoundary';
 import { useBodyScrollLock } from './shared/hooks/useBodyScrollLock';
@@ -2050,6 +2051,9 @@ export default function App() {
           onComplete={handleTourComplete}
           onSkip={handleTourSkip}
         />
+
+        {/* Safe deploy update prompt — never competes with install tips for first paint */}
+        <AppUpdateBanner />
 
         {/* Phase 3A: PWA Add-to-Home-Screen Mild Banner (beforeinstallprompt only) */}
         <PwaInstallBanner

@@ -13,6 +13,7 @@ import {
   BUSHIDO_SYSTEM_RULES, 
   BUSHIDO_SPECIAL_MISSION_GUIDE 
 } from '../../data/moreTabData';
+import { APP_BUILD_ID } from '../../shared/pwa/appBuildInfo';
 import { 
   User, 
   Crown, 
@@ -993,6 +994,15 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
           )}
         </motion.div>
       </AnimatePresence>
+
+      <p
+        className="mt-6 mb-2 text-center text-micro font-mono text-role-muted select-none pointer-events-none cursor-default"
+        dir="ltr"
+        data-testid="bushido-build-stamp"
+        title="شناسهٔ ساخت فعلی کلاینت"
+      >
+        build {APP_BUILD_ID}
+      </p>
     </div>
   );
 };
