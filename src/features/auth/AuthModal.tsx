@@ -8,7 +8,6 @@ import { useModalAccessibility } from '../../shared/hooks/useModalAccessibility'
 import { handleTabListKeyDown, AuthTab } from '../../app/routing/authTabNavigation';
 import { 
   ShieldCheck, 
-  Smartphone, 
   Mail, 
   KeyRound, 
   User, 
@@ -26,6 +25,7 @@ import {
   LogIn,
   RotateCcw
 } from 'lucide-react';
+import { BushidoLogo } from '../../shared/components/brand/BushidoLogo';
 import { AuthLoginPanel } from './components/AuthLoginPanel';
 import { AuthRegisterPanel } from './components/AuthRegisterPanel';
 import { AuthForgotPanel } from './components/AuthForgotPanel';
@@ -514,10 +514,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="button"
               onClick={handleSecretIconClick}
-              className="w-10 h-10 radius-component surface-z2 border-standard flex items-center justify-center text-role-primary font-black shadow-subtle active:scale-90 motion-reduce:transform-none transition-colors cursor-pointer focus-ring-tactical shrink-0"
+              className="w-10 h-10 radius-component surface-z2 border-standard inline-flex items-center justify-center gap-0 leading-none shadow-subtle active:scale-90 motion-reduce:transform-none transition-colors cursor-pointer focus-ring-tactical shrink-0"
               title="ورود سامورایی"
+              aria-label="نشان بوشیدو"
             >
-              <Smartphone className="w-5 h-5 text-role-primary" />
+              <BushidoLogo variant="mark-white" size={22} decorative />
             </button>
             <div className="min-w-0">
               <h2 id="auth-title" className="text-sm sm:text-base font-black text-role-primary truncate">

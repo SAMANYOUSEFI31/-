@@ -11,7 +11,10 @@ const PRECACHE_ASSETS = [
   '/favicon.svg',
   '/icon-192.svg',
   '/icon-512.svg',
-  '/icon-maskable.svg'
+  '/icon-maskable.svg',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/brand/bushido-mark-white.svg'
 ];
 
 // Install: Precache App Shell. Do NOT skipWaiting here —

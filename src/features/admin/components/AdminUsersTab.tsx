@@ -245,8 +245,20 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                           {/* User Name & ID */}
                           <td className="py-3.5 px-4">
                             <div className="flex items-center gap-2.5">
-                              <div className="w-8 h-8 radius-control surface-z2 border-standard flex items-center justify-center font-bold text-role-secondary">
-                                {user.name ? user.name.slice(0, 1) : '武'}
+                              <div className="w-8 h-8 radius-control surface-z2 border-standard inline-flex items-center justify-center font-bold text-role-secondary leading-none">
+                                {user.name ? (
+                                  user.name.slice(0, 1)
+                                ) : (
+                                  <img
+                                    src="/brand/bushido-mark-white.svg"
+                                    alt=""
+                                    width={16}
+                                    height={16}
+                                    className="block w-4 h-4 select-none"
+                                    draggable={false}
+                                    aria-hidden="true"
+                                  />
+                                )}
                               </div>
                               <div>
                                 <div className="font-bold text-role-primary flex items-center gap-1.5 flex-wrap">
