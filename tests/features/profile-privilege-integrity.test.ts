@@ -309,7 +309,7 @@ describe('Phase 3A.3: Profile & Privilege Boundary Integrity Suite', () => {
       assert.equal(data.user.vipExpiresAt, null);
       assert.equal(data.user.phoneNumber, '09123333333');
       assert.equal(data.user.email, null);
-      assert.equal(data.user.passwordHash, null);
+      assert.equal(Object.prototype.hasOwnProperty.call(data.user, 'passwordHash'), false);
       assert.equal(data.user.createdAt, '2026-09-01T00:00:00.000Z');
 
       // Check DB directly

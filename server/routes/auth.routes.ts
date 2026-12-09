@@ -37,6 +37,7 @@ import {
   updateProfileSchema
 } from '../utils/validation.js';
 import { normalizePhoneNumber } from '../utils/phone.js';
+import { toPublicUser } from '../utils/publicUser.js';
 import { createOtpChallenge, verifyOtpChallenge, consumeOtpChallenge } from '../otp/index.js';
 
 export function registerAuthRoutes(app: express.Express): void {
@@ -204,7 +205,7 @@ export function registerAuthRoutes(app: express.Express): void {
         success: true,
         message: 'ثبت‌نام شما در مرام‌نامه بوشیدو با موفقیت انجام شد.',
         token,
-        user
+        user: toPublicUser(user)
       });
     } catch (error) {
       next(error);
@@ -267,7 +268,7 @@ export function registerAuthRoutes(app: express.Express): void {
           success: true,
           message: 'فرمانده ارشد سامورایی، ورود به سامانه تایید شد.',
           token,
-          user: masterAdmin
+          user: toPublicUser(masterAdmin)
         });
       }
 
@@ -309,7 +310,7 @@ export function registerAuthRoutes(app: express.Express): void {
         tokenVersion: user.tokenVersion ?? 0
       });
 
-      res.json({ success: true, token, user });
+      res.json({ success: true, token, user: toPublicUser(user) });
     } catch (error) {
       next(error);
     }
@@ -436,7 +437,7 @@ export function registerAuthRoutes(app: express.Express): void {
         success: true,
         messageFa: 'رمز عبور با موفقیت به‌روزرسانی شد و تمام نشست‌های قبلی باطل گردیدند.',
         token,
-        user: updated || user
+        user: toPublicUser(updated || user)
       });
     } catch (error) {
       next(error);
@@ -560,7 +561,7 @@ export function registerAuthRoutes(app: express.Express): void {
         isAdmin: Boolean(user.isAdmin)
       });
 
-      res.json({ success: true, token, user });
+      res.json({ success: true, token, user: toPublicUser(user) });
     } catch (error) {
       next(error);
     }
@@ -574,11 +575,12 @@ export function registerAuthRoutes(app: express.Express): void {
         return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'کاربر یافت نشد.' });
       }
       const isMaster = isSuperAdminIdentifier(user.phoneNumber) || isSuperAdminIdentifier(user.email);
-      const sanitizedUser = {
-        ...user,
-        isAdmin: Boolean(user.isAdmin) || isMaster
-      };
-      res.json({ user: sanitizedUser });
+      res.json({
+        user: toPublicUser({
+          ...user,
+          isAdmin: Boolean(user.isAdmin) || isMaster
+        })
+      });
     } catch (error) {
       next(error);
     }
@@ -602,7 +604,7 @@ export function registerAuthRoutes(app: express.Express): void {
       }
 
       const updated = await updateUser(userId, updatePayload);
-      res.json({ user: updated });
+      res.json({ user: toPublicUser(updated) });
     } catch (error) {
       next(error);
     }

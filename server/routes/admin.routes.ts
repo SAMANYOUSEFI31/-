@@ -17,8 +17,10 @@ import { logImpersonationAudit } from '../audit.js';
 import {
   SUPER_ADMIN_PHONE,
   SUPER_ADMIN_EMAIL,
-  isSuperAdminIdentifier
+  isSuperAdminIdentifier,
+  allowTestShortcuts
 } from '../security.js';
+import { toPublicUser, toPublicUsers } from '../utils/publicUser.js';
 /**
  * Admin telemetry, RBAC mutations, and impersonation controls.
  */
@@ -54,8 +56,7 @@ export function registerAdminRoutes(app: express.Express): void {
       const isCallerSuperAdmin = checkIsSuperAdminUser(callerUser);
       const rawUsers = await adminGetAllUsers();
 
-      const users = rawUsers.map(u => ({
-        ...u,
+      const users = toPublicUsers(rawUsers, (u) => ({
         isSuperAdmin: checkIsSuperAdminUser(u)
       }));
 
@@ -143,10 +144,9 @@ export function registerAdminRoutes(app: express.Express): void {
       });
 
       res.json({ 
-        user: {
-          ...updated,
+        user: toPublicUser(updated, {
           isSuperAdmin: checkIsSuperAdminUser(updated)
-        }, 
+        }), 
         messageFa: 'اطلاعات کاربر با موفقیت به‌روزرسانی شد.' 
       });
     } catch (error) {
@@ -156,6 +156,14 @@ export function registerAdminRoutes(app: express.Express): void {
 
   app.post('/api/admin/users/create-test', adminMiddleware, async (req: AuthenticatedRequest, res, next) => {
     try {
+      // Production / locked environments must never mint disposable accounts + tokens
+      if (!allowTestShortcuts()) {
+        return res.status(403).json({
+          code: 'TEST_SHORTCUTS_DISABLED',
+          messageFa: 'ایجاد کاربر آزمایشی در این محیط غیرفعال است.'
+        });
+      }
+
       const { name, email, phoneNumber, tier, isVip, isAdmin } = req.body;
 
       const callerUser = await findUserById(req.user!.userId);
@@ -189,10 +197,9 @@ export function registerAdminRoutes(app: express.Express): void {
 
       res.json({ 
         success: true, 
-        user: {
-          ...user,
+        user: toPublicUser(user, {
           isSuperAdmin: checkIsSuperAdminUser(user)
-        }, 
+        }), 
         token, 
         messageFa: `حساب جدید «${user.name}» ایجاد گردید.` 
       });
