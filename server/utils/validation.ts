@@ -1,4 +1,6 @@
-import { z, ZodSchema } from 'zod';
+// Zod 4.6.7+ clears the high-severity advisory; keep Zod 3 APIs via the
+// compatibility entry so Persian required_error / flatten contracts stay intact.
+import { z, ZodSchema } from 'zod/v3';
 import { Request, Response, NextFunction } from 'express';
 import { toEnglishDigits } from '../security';
 import { normalizePhoneNumber } from './phone';
