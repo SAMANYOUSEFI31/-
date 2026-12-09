@@ -248,13 +248,17 @@ export function verifyPassword(password: string, storedHash?: string | null): bo
 
 export function generateToken(payload: Record<string, any>, expiresIn: string | number = '7d'): string {
   const secret = getJwtSecret();
-  return jwt.sign(payload, secret, { expiresIn: expiresIn as jwt.SignOptions['expiresIn'] });
+  return jwt.sign(payload, secret, {
+    algorithm: 'HS256',
+    expiresIn: expiresIn as jwt.SignOptions['expiresIn']
+  });
 }
 
 export function verifyToken<T = any>(token: string): T | null {
   if (!token || typeof token !== 'string') return null;
   try {
-    return jwt.verify(token, getJwtSecret()) as T;
+    // Explicit algorithm lock — reject alg=none / unexpected algorithms
+    return jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] }) as T;
   } catch {
     return null;
   }

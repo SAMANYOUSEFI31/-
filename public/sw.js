@@ -8,6 +8,8 @@ const PRECACHE_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
+  '/boot-shell.css',
+  '/boot-shell.js',
   '/favicon.svg',
   '/icon-192.svg',
   '/icon-512.svg',
