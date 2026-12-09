@@ -166,11 +166,11 @@ export function evaluateRestoreAcceptance(report: RestoreComparisonReport): Acce
   }
   if (
     report.uniqueContractParity.status !== "MATCH" ||
-    report.uniqueContractParity.verifiedContracts !== 6 ||
+    report.uniqueContractParity.verifiedContracts !== REQUIRED_UNIQUE_CONTRACTS.length ||
     report.uniqueContractParity.missingContracts.length > 0
   ) {
     blockers.push(
-      `Unique contract parity mismatch: verified ${report.uniqueContractParity.verifiedContracts}/6, missing ${report.uniqueContractParity.missingContracts.join(", ")}`
+      `Unique contract parity mismatch: verified ${report.uniqueContractParity.verifiedContracts}/${REQUIRED_UNIQUE_CONTRACTS.length}, missing ${report.uniqueContractParity.missingContracts.join(", ")}`
     );
   }
   if (report.migrationParity.status !== "MATCH" || report.migrationParity.discrepancies.length > 0) {

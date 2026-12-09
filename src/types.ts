@@ -139,6 +139,58 @@ export interface Review {
   isSynced?: boolean;
 }
 
+/** Hierarchical goal (S3). Max depth 2; Home scoring unaffected. */
+export interface Goal {
+  id: string;
+  userId?: string;
+  parentId?: string | null;
+  title: string;
+  meaning?: string | null;
+  dimension?: string | null;
+  startDate: string;
+  endDate: string;
+  status: 'active' | 'completed' | 'stopped' | 'archived' | string;
+  endedAt?: string | null;
+  revision?: number;
+  lastClientOperationId?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+  isSynced?: boolean;
+}
+
+export interface GoalHabit {
+  id: string;
+  userId?: string;
+  goalId: string;
+  title: string;
+  doneDefinition?: string | null;
+  minimumVersion?: string | null;
+  bankItemId?: string | null;
+  bankVersion?: number | null;
+  dimension?: string | null;
+  /** JS getDay() 0-6 (D3). */
+  daysOfWeek: number[];
+  archivedAt?: string | null;
+  revision?: number;
+  lastClientOperationId?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+  isSynced?: boolean;
+}
+
+export interface GoalCheckin {
+  id: string;
+  userId?: string;
+  goalHabitId: string;
+  date: string;
+  state: 'done' | 'missed' | string;
+  revision?: number;
+  lastClientOperationId?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+  isSynced?: boolean;
+}
+
 export interface SystemSettings {
   id: string;
   platformName: string;
@@ -337,6 +389,12 @@ export type OfflineMutationType =
   | 'CREATE_CYCLE' 
   | 'DELETE_CYCLE'
   | 'CREATE_REVIEW'
+  | 'CREATE_GOAL'
+  | 'UPDATE_GOAL'
+  | 'ARCHIVE_GOAL'
+  | 'CREATE_GOAL_HABIT'
+  | 'UPDATE_GOAL_HABIT'
+  | 'UPSERT_GOAL_CHECKIN'
   | 'UPDATE_PROFILE'
   | 'UPDATE_SETTINGS';
 

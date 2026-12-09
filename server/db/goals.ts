@@ -1,0 +1,828 @@
+import {
+  prisma,
+  isPrismaAvailable,
+  memoryStore,
+  saveLocalStore,
+  DBGoal,
+  DBGoalHabit,
+  DBGoalCheckin,
+  ConcurrencyConflictError,
+  PreconditionRequiredError,
+} from './base.js';
+import { validateGoalPlacement } from '../../src/engine/goalsEngine.js';
+import {
+  PRODUCT_LIMITS,
+  ProductLimits,
+  assertWithinLimit,
+} from '../../src/config/limits.js';
+import { HABIT_BANK_VERSION, getHabitBankItem, resolveHabitDaysOfWeek } from '../../src/data/habitBank.js';
+
+function isoNow(): string {
+  return new Date().toISOString();
+}
+
+function mapGoal(row: any): DBGoal {
+  return {
+    id: row.id,
+    userId: row.userId,
+    parentId: row.parentId ?? null,
+    title: row.title,
+    meaning: row.meaning ?? null,
+    dimension: row.dimension ?? null,
+    startDate: row.startDate,
+    endDate: row.endDate,
+    status: row.status || 'active',
+    endedAt:
+      row.endedAt == null
+        ? null
+        : row.endedAt instanceof Date
+          ? row.endedAt.toISOString()
+          : row.endedAt,
+    revision: row.revision ?? 1,
+    lastClientOperationId: row.lastClientOperationId ?? null,
+    createdAt:
+      row.createdAt instanceof Date ? row.createdAt.toISOString() : row.createdAt,
+    updatedAt:
+      row.updatedAt instanceof Date ? row.updatedAt.toISOString() : row.updatedAt,
+  };
+}
+
+function mapHabit(row: any): DBGoalHabit {
+  return {
+    id: row.id,
+    userId: row.userId,
+    goalId: row.goalId,
+    title: row.title,
+    doneDefinition: row.doneDefinition ?? null,
+    minimumVersion: row.minimumVersion ?? null,
+    bankItemId: row.bankItemId ?? null,
+    bankVersion: row.bankVersion ?? null,
+    dimension: row.dimension ?? null,
+    daysOfWeek: Array.isArray(row.daysOfWeek) ? row.daysOfWeek.map(Number) : [0, 1, 2, 3, 4, 5, 6],
+    archivedAt:
+      row.archivedAt == null
+        ? null
+        : row.archivedAt instanceof Date
+          ? row.archivedAt.toISOString()
+          : row.archivedAt,
+    revision: row.revision ?? 1,
+    lastClientOperationId: row.lastClientOperationId ?? null,
+    createdAt:
+      row.createdAt instanceof Date ? row.createdAt.toISOString() : row.createdAt,
+    updatedAt:
+      row.updatedAt instanceof Date ? row.updatedAt.toISOString() : row.updatedAt,
+  };
+}
+
+function mapCheckin(row: any): DBGoalCheckin {
+  return {
+    id: row.id,
+    userId: row.userId,
+    goalHabitId: row.goalHabitId,
+    date: row.date,
+    state: row.state,
+    revision: row.revision ?? 1,
+    lastClientOperationId: row.lastClientOperationId ?? null,
+    createdAt:
+      row.createdAt instanceof Date ? row.createdAt.toISOString() : row.createdAt,
+    updatedAt:
+      row.updatedAt instanceof Date ? row.updatedAt.toISOString() : row.updatedAt,
+  };
+}
+
+function ensureMemoryCollections() {
+  if (!Array.isArray(memoryStore.goals)) memoryStore.goals = [];
+  if (!Array.isArray(memoryStore.goalHabits)) memoryStore.goalHabits = [];
+  if (!Array.isArray(memoryStore.goalCheckins)) memoryStore.goalCheckins = [];
+}
+
+function placementError(issues: { code: string; message: string }[]) {
+  const first = issues[0];
+  const err: any = new Error(first?.message || 'Goal placement invalid');
+  err.code = 'GOAL_PLACEMENT_INVALID';
+  err.issues = issues;
+  err.status = 400;
+  return err;
+}
+
+export async function getUserGoals(userId: string): Promise<DBGoal[]> {
+  ensureMemoryCollections();
+  if (isPrismaAvailable && prisma) {
+    const rows = await prisma.goal.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'asc' },
+    });
+    return rows.map(mapGoal);
+  }
+  return memoryStore.goals
+    .filter((g) => g.userId === userId)
+    .map((g) => ({ ...g, revision: g.revision ?? 1 }))
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+export async function getGoalById(userId: string, goalId: string): Promise<DBGoal | null> {
+  ensureMemoryCollections();
+  if (isPrismaAvailable && prisma) {
+    const row = await prisma.goal.findFirst({ where: { id: goalId, userId } });
+    return row ? mapGoal(row) : null;
+  }
+  const row = memoryStore.goals.find((g) => g.id === goalId && g.userId === userId);
+  return row ? { ...row, revision: row.revision ?? 1 } : null;
+}
+
+export interface CreateGoalInput {
+  id?: string;
+  clientOperationId?: string;
+  parentId?: string | null;
+  title: string;
+  meaning?: string | null;
+  dimension?: string | null;
+  startDate: string;
+  endDate: string;
+  status?: string;
+  limits?: ProductLimits;
+}
+
+export async function createGoal(userId: string, data: CreateGoalInput): Promise<DBGoal> {
+  ensureMemoryCollections();
+  const existing = await getUserGoals(userId);
+  const limits = data.limits ?? PRODUCT_LIMITS;
+
+  assertWithinLimit('maxGoals', existing.length + 1, limits);
+  if (!data.parentId) {
+    const activeRoots = existing.filter(
+      (g) => !g.parentId && g.status === 'active'
+    ).length;
+    assertWithinLimit('maxActiveRootGoals', activeRoots + 1, limits);
+  }
+
+  const targetId =
+    data.id ||
+    (data.clientOperationId ? `goal_${userId}_${data.clientOperationId}` : undefined);
+
+  if (targetId) {
+    const prior = await getGoalById(userId, targetId);
+    if (prior) return prior;
+
+    if (isPrismaAvailable && prisma) {
+      const global = await prisma.goal.findUnique({ where: { id: targetId } });
+      if (global && global.userId !== userId) {
+        const err: any = new Error('Goal ID collision');
+        err.code = 'GOAL_ID_COLLISION';
+        throw err;
+      }
+    } else {
+      const global = memoryStore.goals.find((g) => g.id === targetId);
+      if (global && global.userId !== userId) {
+        const err: any = new Error('Goal ID collision');
+        err.code = 'GOAL_ID_COLLISION';
+        throw err;
+      }
+    }
+  }
+
+  const provisionalId = targetId || `goal-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+  const issues = validateGoalPlacement({
+    goal: {
+      id: provisionalId,
+      parentId: data.parentId ?? null,
+      startDate: data.startDate,
+      endDate: data.endDate,
+    },
+    existingGoals: existing,
+  });
+  if (issues.length) throw placementError(issues);
+
+  if (data.parentId) {
+    const parent = existing.find((g) => g.id === data.parentId);
+    if (!parent || parent.userId !== userId) {
+      throw placementError([{ code: 'PARENT_MISSING', message: 'هدف والد یافت نشد.' }]);
+    }
+  }
+
+  const now = isoNow();
+  const newGoal: DBGoal = {
+    id: provisionalId,
+    userId,
+    parentId: data.parentId ?? null,
+    title: data.title.trim(),
+    meaning: data.meaning?.trim() ? data.meaning.trim() : null,
+    dimension: data.dimension ?? null,
+    startDate: data.startDate,
+    endDate: data.endDate,
+    status: data.status || 'active',
+    endedAt: null,
+    revision: 1,
+    lastClientOperationId: data.clientOperationId ?? null,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  if (isPrismaAvailable && prisma) {
+    try {
+      const created = await prisma.goal.create({
+        data: {
+          id: newGoal.id,
+          userId: newGoal.userId,
+          parentId: newGoal.parentId,
+          title: newGoal.title,
+          meaning: newGoal.meaning,
+          dimension: newGoal.dimension,
+          startDate: newGoal.startDate,
+          endDate: newGoal.endDate,
+          status: newGoal.status,
+          revision: 1,
+          lastClientOperationId: newGoal.lastClientOperationId,
+        },
+      });
+      return mapGoal(created);
+    } catch (e: any) {
+      if (e?.code === 'P2002' && targetId) {
+        const authoritative = await prisma.goal.findUnique({ where: { id: targetId } });
+        if (authoritative && authoritative.userId === userId) return mapGoal(authoritative);
+      }
+      console.warn('[Database] Prisma createGoal failed, falling back to local store:', e);
+    }
+  }
+
+  memoryStore.goals.push(newGoal);
+  saveLocalStore();
+  return { ...newGoal };
+}
+
+export interface UpdateGoalInput {
+  clientOperationId?: string;
+  title?: string;
+  meaning?: string | null;
+  dimension?: string | null;
+  startDate?: string;
+  endDate?: string;
+  parentId?: string | null;
+  status?: string;
+  expectedRevision?: number;
+  limits?: ProductLimits;
+}
+
+export async function updateGoal(
+  userId: string,
+  goalId: string,
+  data: UpdateGoalInput
+): Promise<DBGoal> {
+  ensureMemoryCollections();
+  const current = await getGoalById(userId, goalId);
+  if (!current) {
+    const err: any = new Error('Goal not found');
+    err.code = 'NOT_FOUND';
+    err.status = 404;
+    throw err;
+  }
+
+  if (data.expectedRevision === undefined) {
+    throw new PreconditionRequiredError({ entityType: 'GOAL', entityId: goalId });
+  }
+  if (data.expectedRevision !== current.revision) {
+    throw new ConcurrencyConflictError({
+      entityType: 'GOAL',
+      entityId: goalId,
+      currentRevision: current.revision,
+      expectedRevision: data.expectedRevision,
+    });
+  }
+
+  // D7: API never hard-deletes; status transitions only.
+  const nextStatus = data.status ?? current.status;
+  if (data.status === 'deleted') {
+    const err: any = new Error('Hard delete via API is not allowed');
+    err.code = 'HARD_DELETE_FORBIDDEN';
+    err.status = 400;
+    throw err;
+  }
+
+  const nextStart = data.startDate ?? current.startDate;
+  const nextEnd = data.endDate ?? current.endDate;
+  const nextParent =
+    data.parentId !== undefined ? data.parentId : current.parentId ?? null;
+
+  const allGoals = await getUserGoals(userId);
+  const issues = validateGoalPlacement({
+    goal: {
+      id: goalId,
+      parentId: nextParent,
+      startDate: nextStart,
+      endDate: nextEnd,
+    },
+    existingGoals: allGoals,
+    isUpdate: true,
+  });
+  if (issues.length) throw placementError(issues);
+
+  const now = isoNow();
+  const endedAt =
+    nextStatus === 'completed' || nextStatus === 'stopped' || nextStatus === 'archived'
+      ? current.endedAt || now
+      : null;
+
+  const updated: DBGoal = {
+    ...current,
+    title: data.title !== undefined ? data.title.trim() : current.title,
+    meaning:
+      data.meaning !== undefined
+        ? data.meaning?.trim()
+          ? data.meaning.trim()
+          : null
+        : current.meaning ?? null,
+    dimension: data.dimension !== undefined ? data.dimension : current.dimension ?? null,
+    startDate: nextStart,
+    endDate: nextEnd,
+    parentId: nextParent,
+    status: nextStatus,
+    endedAt,
+    revision: current.revision + 1,
+    lastClientOperationId: data.clientOperationId ?? current.lastClientOperationId ?? null,
+    updatedAt: now,
+  };
+
+  if (isPrismaAvailable && prisma) {
+    try {
+      const row = await prisma.goal.update({
+        where: { id: goalId },
+        data: {
+          title: updated.title,
+          meaning: updated.meaning,
+          dimension: updated.dimension,
+          startDate: updated.startDate,
+          endDate: updated.endDate,
+          parentId: updated.parentId,
+          status: updated.status,
+          endedAt: updated.endedAt ? new Date(updated.endedAt) : null,
+          revision: updated.revision,
+          lastClientOperationId: updated.lastClientOperationId,
+        },
+      });
+      return mapGoal(row);
+    } catch (e) {
+      console.warn('[Database] Prisma updateGoal failed, falling back to local store:', e);
+    }
+  }
+
+  const idx = memoryStore.goals.findIndex((g) => g.id === goalId && g.userId === userId);
+  if (idx < 0) {
+    const err: any = new Error('Goal not found');
+    err.code = 'NOT_FOUND';
+    throw err;
+  }
+  memoryStore.goals[idx] = updated;
+  saveLocalStore();
+  return { ...updated };
+}
+
+/** Archive only (D7). Never hard-deletes. */
+export async function archiveGoal(
+  userId: string,
+  goalId: string,
+  expectedRevision: number,
+  clientOperationId?: string
+): Promise<DBGoal> {
+  return updateGoal(userId, goalId, {
+    status: 'archived',
+    expectedRevision,
+    clientOperationId,
+  });
+}
+
+export async function getGoalHabits(userId: string, goalId: string): Promise<DBGoalHabit[]> {
+  ensureMemoryCollections();
+  if (isPrismaAvailable && prisma) {
+    const rows = await prisma.goalHabit.findMany({
+      where: { userId, goalId },
+      orderBy: { createdAt: 'asc' },
+    });
+    return rows.map(mapHabit);
+  }
+  return memoryStore.goalHabits
+    .filter((h) => h.userId === userId && h.goalId === goalId)
+    .map((h) => ({ ...h, revision: h.revision ?? 1 }))
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+export async function getGoalHabitById(
+  userId: string,
+  habitId: string
+): Promise<DBGoalHabit | null> {
+  ensureMemoryCollections();
+  if (isPrismaAvailable && prisma) {
+    const row = await prisma.goalHabit.findFirst({ where: { id: habitId, userId } });
+    return row ? mapHabit(row) : null;
+  }
+  const row = memoryStore.goalHabits.find((h) => h.id === habitId && h.userId === userId);
+  return row ? { ...row, revision: row.revision ?? 1 } : null;
+}
+
+export interface CreateGoalHabitInput {
+  id?: string;
+  clientOperationId?: string;
+  title?: string;
+  doneDefinition?: string | null;
+  minimumVersion?: string | null;
+  bankItemId?: string | null;
+  bankVersion?: number | null;
+  dimension?: string | null;
+  daysOfWeek?: number[];
+  limits?: ProductLimits;
+}
+
+export async function createGoalHabit(
+  userId: string,
+  goalId: string,
+  data: CreateGoalHabitInput
+): Promise<DBGoalHabit> {
+  ensureMemoryCollections();
+  const goal = await getGoalById(userId, goalId);
+  if (!goal) {
+    const err: any = new Error('Goal not found');
+    err.code = 'NOT_FOUND';
+    err.status = 404;
+    throw err;
+  }
+
+  const existing = await getGoalHabits(userId, goalId);
+  assertWithinLimit('maxHabitsPerGoal', existing.length + 1, data.limits ?? PRODUCT_LIMITS);
+
+  let title = data.title?.trim() || '';
+  let doneDefinition = data.doneDefinition ?? null;
+  let minimumVersion = data.minimumVersion ?? null;
+  let dimension = data.dimension ?? null;
+  let bankItemId = data.bankItemId ?? null;
+  let bankVersion = data.bankVersion ?? null;
+  let daysOfWeek =
+    Array.isArray(data.daysOfWeek) && data.daysOfWeek.length > 0
+      ? data.daysOfWeek.map(Number)
+      : [0, 1, 2, 3, 4, 5, 6];
+
+  if (bankItemId) {
+    const bankItem = getHabitBankItem(bankItemId);
+    if (!bankItem) {
+      const err: any = new Error('Bank item not found');
+      err.code = 'BANK_ITEM_NOT_FOUND';
+      err.status = 400;
+      throw err;
+    }
+    title = title || bankItem.titleFa;
+    doneDefinition = doneDefinition ?? bankItem.doneFa;
+    minimumVersion = minimumVersion ?? bankItem.minimumFa;
+    dimension = dimension ?? bankItem.dimension;
+    bankVersion = bankVersion ?? HABIT_BANK_VERSION;
+    if (!data.daysOfWeek) daysOfWeek = resolveHabitDaysOfWeek(bankItem);
+  }
+
+  if (!title) {
+    const err: any = new Error('Habit title required');
+    err.code = 'VALIDATION_ERROR';
+    err.status = 400;
+    throw err;
+  }
+
+  const targetId =
+    data.id ||
+    (data.clientOperationId ? `ghabit_${userId}_${data.clientOperationId}` : undefined);
+
+  if (targetId) {
+    const prior = await getGoalHabitById(userId, targetId);
+    if (prior) return prior;
+  }
+
+  const now = isoNow();
+  const newHabit: DBGoalHabit = {
+    id: targetId || `ghabit-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    userId,
+    goalId,
+    title,
+    doneDefinition,
+    minimumVersion,
+    bankItemId,
+    bankVersion,
+    dimension,
+    daysOfWeek,
+    archivedAt: null,
+    revision: 1,
+    lastClientOperationId: data.clientOperationId ?? null,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  if (isPrismaAvailable && prisma) {
+    try {
+      const created = await prisma.goalHabit.create({
+        data: {
+          id: newHabit.id,
+          userId,
+          goalId,
+          title: newHabit.title,
+          doneDefinition: newHabit.doneDefinition,
+          minimumVersion: newHabit.minimumVersion,
+          bankItemId: newHabit.bankItemId,
+          bankVersion: newHabit.bankVersion,
+          dimension: newHabit.dimension,
+          daysOfWeek: newHabit.daysOfWeek,
+          revision: 1,
+          lastClientOperationId: newHabit.lastClientOperationId,
+        },
+      });
+      return mapHabit(created);
+    } catch (e: any) {
+      if (e?.code === 'P2002' && targetId) {
+        const authoritative = await prisma.goalHabit.findUnique({ where: { id: targetId } });
+        if (authoritative && authoritative.userId === userId) return mapHabit(authoritative);
+      }
+      console.warn('[Database] Prisma createGoalHabit failed, falling back:', e);
+    }
+  }
+
+  memoryStore.goalHabits.push(newHabit);
+  saveLocalStore();
+  return { ...newHabit };
+}
+
+export interface UpdateGoalHabitInput {
+  clientOperationId?: string;
+  title?: string;
+  doneDefinition?: string | null;
+  minimumVersion?: string | null;
+  dimension?: string | null;
+  daysOfWeek?: number[];
+  archivedAt?: string | null;
+  expectedRevision?: number;
+}
+
+export async function updateGoalHabit(
+  userId: string,
+  habitId: string,
+  data: UpdateGoalHabitInput
+): Promise<DBGoalHabit> {
+  ensureMemoryCollections();
+  const current = await getGoalHabitById(userId, habitId);
+  if (!current) {
+    const err: any = new Error('Goal habit not found');
+    err.code = 'NOT_FOUND';
+    err.status = 404;
+    throw err;
+  }
+  if (data.expectedRevision === undefined) {
+    throw new PreconditionRequiredError({ entityType: 'GOAL_HABIT', entityId: habitId });
+  }
+  if (data.expectedRevision !== current.revision) {
+    throw new ConcurrencyConflictError({
+      entityType: 'GOAL_HABIT',
+      entityId: habitId,
+      currentRevision: current.revision,
+      expectedRevision: data.expectedRevision,
+    });
+  }
+
+  const now = isoNow();
+  const updated: DBGoalHabit = {
+    ...current,
+    title: data.title !== undefined ? data.title.trim() : current.title,
+    doneDefinition:
+      data.doneDefinition !== undefined ? data.doneDefinition : current.doneDefinition ?? null,
+    minimumVersion:
+      data.minimumVersion !== undefined ? data.minimumVersion : current.minimumVersion ?? null,
+    dimension: data.dimension !== undefined ? data.dimension : current.dimension ?? null,
+    daysOfWeek:
+      data.daysOfWeek !== undefined ? data.daysOfWeek.map(Number) : current.daysOfWeek,
+    archivedAt:
+      data.archivedAt !== undefined ? data.archivedAt : current.archivedAt ?? null,
+    revision: current.revision + 1,
+    lastClientOperationId: data.clientOperationId ?? current.lastClientOperationId ?? null,
+    updatedAt: now,
+  };
+
+  if (isPrismaAvailable && prisma) {
+    try {
+      const row = await prisma.goalHabit.update({
+        where: { id: habitId },
+        data: {
+          title: updated.title,
+          doneDefinition: updated.doneDefinition,
+          minimumVersion: updated.minimumVersion,
+          dimension: updated.dimension,
+          daysOfWeek: updated.daysOfWeek,
+          archivedAt: updated.archivedAt ? new Date(updated.archivedAt) : null,
+          revision: updated.revision,
+          lastClientOperationId: updated.lastClientOperationId,
+        },
+      });
+      return mapHabit(row);
+    } catch (e) {
+      console.warn('[Database] Prisma updateGoalHabit failed, falling back:', e);
+    }
+  }
+
+  const idx = memoryStore.goalHabits.findIndex((h) => h.id === habitId && h.userId === userId);
+  if (idx < 0) {
+    const err: any = new Error('Goal habit not found');
+    err.code = 'NOT_FOUND';
+    throw err;
+  }
+  memoryStore.goalHabits[idx] = updated;
+  saveLocalStore();
+  return { ...updated };
+}
+
+export async function getUserGoalCheckins(
+  userId: string,
+  filters?: { goalHabitId?: string; date?: string; from?: string; to?: string }
+): Promise<DBGoalCheckin[]> {
+  ensureMemoryCollections();
+  if (isPrismaAvailable && prisma) {
+    const rows = await prisma.goalCheckin.findMany({
+      where: {
+        userId,
+        ...(filters?.goalHabitId ? { goalHabitId: filters.goalHabitId } : {}),
+        ...(filters?.date ? { date: filters.date } : {}),
+        ...(filters?.from || filters?.to
+          ? {
+              date: {
+                ...(filters.from ? { gte: filters.from } : {}),
+                ...(filters.to ? { lte: filters.to } : {}),
+              },
+            }
+          : {}),
+      },
+      orderBy: { date: 'asc' },
+    });
+    return rows.map(mapCheckin);
+  }
+
+  return memoryStore.goalCheckins
+    .filter((c) => {
+      if (c.userId !== userId) return false;
+      if (filters?.goalHabitId && c.goalHabitId !== filters.goalHabitId) return false;
+      if (filters?.date && c.date !== filters.date) return false;
+      if (filters?.from && c.date < filters.from) return false;
+      if (filters?.to && c.date > filters.to) return false;
+      return true;
+    })
+    .map((c) => ({ ...c, revision: c.revision ?? 1 }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+export interface UpsertGoalCheckinInput {
+  id?: string;
+  clientOperationId?: string;
+  goalHabitId: string;
+  date: string;
+  state: 'done' | 'missed' | string;
+  expectedRevision?: number;
+}
+
+export async function upsertGoalCheckin(
+  userId: string,
+  data: UpsertGoalCheckinInput
+): Promise<DBGoalCheckin> {
+  ensureMemoryCollections();
+  const habit = await getGoalHabitById(userId, data.goalHabitId);
+  if (!habit) {
+    const err: any = new Error('Goal habit not found');
+    err.code = 'NOT_FOUND';
+    err.status = 404;
+    throw err;
+  }
+
+  const existingList = await getUserGoalCheckins(userId, {
+    goalHabitId: data.goalHabitId,
+    date: data.date,
+  });
+  const existing = existingList[0] || null;
+
+  if (existing) {
+    if (data.expectedRevision === undefined) {
+      throw new PreconditionRequiredError({
+        entityType: 'GOAL_CHECKIN',
+        entityId: existing.id,
+      });
+    }
+    if (data.expectedRevision !== existing.revision) {
+      throw new ConcurrencyConflictError({
+        entityType: 'GOAL_CHECKIN',
+        entityId: existing.id,
+        currentRevision: existing.revision,
+        expectedRevision: data.expectedRevision,
+      });
+    }
+    // Idempotent replay via lastClientOperationId
+    if (
+      data.clientOperationId &&
+      existing.lastClientOperationId &&
+      existing.lastClientOperationId === data.clientOperationId
+    ) {
+      return existing;
+    }
+
+    const now = isoNow();
+    const updated: DBGoalCheckin = {
+      ...existing,
+      state: data.state,
+      revision: existing.revision + 1,
+      lastClientOperationId: data.clientOperationId ?? existing.lastClientOperationId ?? null,
+      updatedAt: now,
+    };
+
+    if (isPrismaAvailable && prisma) {
+      try {
+        const row = await prisma.goalCheckin.update({
+          where: { id: existing.id },
+          data: {
+            state: updated.state,
+            revision: updated.revision,
+            lastClientOperationId: updated.lastClientOperationId,
+          },
+        });
+        return mapCheckin(row);
+      } catch (e) {
+        console.warn('[Database] Prisma upsertGoalCheckin update failed:', e);
+      }
+    }
+
+    const idx = memoryStore.goalCheckins.findIndex((c) => c.id === existing.id);
+    if (idx >= 0) memoryStore.goalCheckins[idx] = updated;
+    saveLocalStore();
+    return { ...updated };
+  }
+
+  const now = isoNow();
+  const targetId =
+    data.id ||
+    (data.clientOperationId ? `gcheck_${userId}_${data.clientOperationId}` : undefined);
+  const created: DBGoalCheckin = {
+    id: targetId || `gcheck-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    userId,
+    goalHabitId: data.goalHabitId,
+    date: data.date,
+    state: data.state,
+    revision: 1,
+    lastClientOperationId: data.clientOperationId ?? null,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  if (isPrismaAvailable && prisma) {
+    try {
+      const row = await prisma.goalCheckin.create({
+        data: {
+          id: created.id,
+          userId,
+          goalHabitId: created.goalHabitId,
+          date: created.date,
+          state: created.state,
+          revision: 1,
+          lastClientOperationId: created.lastClientOperationId,
+        },
+      });
+      return mapCheckin(row);
+    } catch (e: any) {
+      if (e?.code === 'P2002') {
+        const authoritative = await prisma.goalCheckin.findFirst({
+          where: { goalHabitId: data.goalHabitId, date: data.date, userId },
+        });
+        if (authoritative) return mapCheckin(authoritative);
+      }
+      console.warn('[Database] Prisma upsertGoalCheckin create failed:', e);
+    }
+  }
+
+  memoryStore.goalCheckins.push(created);
+  saveLocalStore();
+  return { ...created };
+}
+
+/** Memory-store cascade helper used by deleteUser fallback. */
+export async function deleteGoalsForUser(userId: string): Promise<{
+  goals: number;
+  habits: number;
+  checkins: number;
+}> {
+  ensureMemoryCollections();
+  if (isPrismaAvailable && prisma) {
+    // Prisma FK cascade from User handles this; counts for inventory reporting.
+    const [checkins, habits, goals] = await Promise.all([
+      prisma.goalCheckin.deleteMany({ where: { userId } }),
+      prisma.goalHabit.deleteMany({ where: { userId } }),
+      prisma.goal.deleteMany({ where: { userId } }),
+    ]);
+    return { goals: goals.count, habits: habits.count, checkins: checkins.count };
+  }
+
+  const beforeG = memoryStore.goals.length;
+  const beforeH = memoryStore.goalHabits.length;
+  const beforeC = memoryStore.goalCheckins.length;
+  memoryStore.goalCheckins = memoryStore.goalCheckins.filter((c) => c.userId !== userId);
+  memoryStore.goalHabits = memoryStore.goalHabits.filter((h) => h.userId !== userId);
+  memoryStore.goals = memoryStore.goals.filter((g) => g.userId !== userId);
+  saveLocalStore();
+  return {
+    goals: beforeG - memoryStore.goals.length,
+    habits: beforeH - memoryStore.goalHabits.length,
+    checkins: beforeC - memoryStore.goalCheckins.length,
+  };
+}

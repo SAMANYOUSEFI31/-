@@ -1,0 +1,320 @@
+import type { Express, Response, NextFunction } from 'express';
+import { authMiddleware, AuthenticatedRequest } from '../auth.js';
+import {
+  getUserGoals,
+  getGoalById,
+  createGoal,
+  updateGoal,
+  getGoalHabits,
+  getGoalHabitById,
+  createGoalHabit,
+  updateGoalHabit,
+  getUserGoalCheckins,
+  upsertGoalCheckin,
+  ConcurrencyConflictError,
+  PreconditionRequiredError,
+} from '../db/index.js';
+import {
+  validateBody,
+  createGoalSchema,
+  updateGoalSchema,
+  createGoalHabitSchema,
+  updateGoalHabitSchema,
+  upsertGoalCheckinSchema,
+} from '../utils/validation.js';
+import { resolveFeatureFlags } from '../../src/config/featureFlags.js';
+
+function requireGoalsFlag(res: Response): boolean {
+  const flags = resolveFeatureFlags(process.env);
+  if (!flags.goals) {
+    res.status(403).json({
+      code: 'FEATURE_DISABLED',
+      messageFa: 'اهداف در این محیط غیرفعال است.',
+    });
+    return false;
+  }
+  return true;
+}
+
+function requireHabitBankFlag(res: Response, usesBank: boolean): boolean {
+  if (!usesBank) return true;
+  const flags = resolveFeatureFlags(process.env);
+  if (!flags.habitBank) {
+    res.status(403).json({
+      code: 'FEATURE_DISABLED',
+      messageFa: 'بانک عادت در این محیط غیرفعال است.',
+    });
+    return false;
+  }
+  return true;
+}
+
+function requireHierarchyFlag(res: Response, parentId: string | null | undefined): boolean {
+  if (!parentId) return true;
+  const flags = resolveFeatureFlags(process.env);
+  if (!flags.goalHierarchy) {
+    res.status(403).json({
+      code: 'FEATURE_DISABLED',
+      messageFa: 'سلسله‌مراتب اهداف در این محیط غیرفعال است.',
+    });
+    return false;
+  }
+  return true;
+}
+
+function sendGoalError(res: Response, error: any, next: NextFunction) {
+  if (error instanceof ConcurrencyConflictError || error?.code === 'CONFLICT') {
+    return res.status(409).json({
+      code: 'CONFLICT',
+      messageFa: 'نسخهٔ رکورد تغییر کرده است.',
+      entityType: error.entityType,
+      entityId: error.entityId,
+      currentRevision: error.currentRevision,
+      expectedRevision: error.expectedRevision,
+    });
+  }
+  if (error instanceof PreconditionRequiredError || error?.code === 'PRECONDITION_REQUIRED') {
+    return res.status(428).json({
+      code: 'PRECONDITION_REQUIRED',
+      messageFa: 'ارسال expectedRevision الزامی است.',
+      entityType: error.entityType,
+      entityId: error.entityId,
+    });
+  }
+  if (error?.code === 'GOAL_PLACEMENT_INVALID') {
+    return res.status(400).json({
+      code: 'GOAL_PLACEMENT_INVALID',
+      messageFa: error.message || 'قرارگیری هدف نامعتبر است.',
+      issues: error.issues || [],
+    });
+  }
+  if (error?.code === 'LIMIT_EXCEEDED') {
+    return res.status(403).json({
+      code: 'LIMIT_EXCEEDED',
+      messageFa: error.messageFa || error.message,
+      key: error.key,
+      limit: error.limit,
+      count: error.count,
+    });
+  }
+  if (error?.code === 'GOAL_ID_COLLISION') {
+    return res.status(409).json({
+      code: 'GOAL_ID_COLLISION',
+      messageFa: 'شناسهٔ هدف با کاربر دیگری تداخل دارد.',
+    });
+  }
+  if (error?.code === 'HARD_DELETE_FORBIDDEN') {
+    return res.status(400).json({
+      code: 'HARD_DELETE_FORBIDDEN',
+      messageFa: 'حذف قطعی هدف از API مجاز نیست؛ فقط بایگانی.',
+    });
+  }
+  if (error?.code === 'NOT_FOUND') {
+    return res.status(404).json({
+      code: 'NOT_FOUND',
+      messageFa: error.message || 'یافت نشد.',
+    });
+  }
+  if (error?.code === 'BANK_ITEM_NOT_FOUND' || error?.code === 'VALIDATION_ERROR') {
+    return res.status(400).json({
+      code: error.code,
+      messageFa: error.message || 'ورودی نامعتبر است.',
+    });
+  }
+  return next(error);
+}
+
+export function registerGoalsRoutes(app: Express): void {
+  app.get(
+    '/api/goals',
+    authMiddleware,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        if (!requireGoalsFlag(res)) return;
+        const goals = await getUserGoals(req.user!.userId);
+        return res.json(goals);
+      } catch (error) {
+        next(error);
+      }
+    }
+  );
+
+  app.get(
+    '/api/goals/:id',
+    authMiddleware,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        if (!requireGoalsFlag(res)) return;
+        const goal = await getGoalById(req.user!.userId, req.params.id);
+        if (!goal) {
+          return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'هدف یافت نشد.' });
+        }
+        return res.json(goal);
+      } catch (error) {
+        next(error);
+      }
+    }
+  );
+
+  app.post(
+    '/api/goals',
+    authMiddleware,
+    validateBody(createGoalSchema),
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        if (!requireGoalsFlag(res)) return;
+        if (!requireHierarchyFlag(res, req.body.parentId)) return;
+        const created = await createGoal(req.user!.userId, req.body);
+        return res.status(201).json(created);
+      } catch (error) {
+        return sendGoalError(res, error, next);
+      }
+    }
+  );
+
+  app.patch(
+    '/api/goals/:id',
+    authMiddleware,
+    validateBody(updateGoalSchema),
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        if (!requireGoalsFlag(res)) return;
+        if (!requireHierarchyFlag(res, req.body.parentId)) return;
+        const updated = await updateGoal(req.user!.userId, req.params.id, req.body);
+        return res.json(updated);
+      } catch (error) {
+        return sendGoalError(res, error, next);
+      }
+    }
+  );
+
+  // Explicit archive endpoint (D7). No DELETE route for goals.
+  app.post(
+    '/api/goals/:id/archive',
+    authMiddleware,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        if (!requireGoalsFlag(res)) return;
+        const expectedRevision = Number(
+          req.body?.expectedRevision ?? req.body?.revision ?? req.query.expectedRevision
+        );
+        if (!Number.isInteger(expectedRevision) || expectedRevision < 1) {
+          return res.status(428).json({
+            code: 'PRECONDITION_REQUIRED',
+            messageFa: 'ارسال expectedRevision الزامی است.',
+          });
+        }
+        const updated = await updateGoal(req.user!.userId, req.params.id, {
+          status: 'archived',
+          expectedRevision,
+          clientOperationId: req.body?.clientOperationId,
+        });
+        return res.json(updated);
+      } catch (error) {
+        return sendGoalError(res, error, next);
+      }
+    }
+  );
+
+  app.get(
+    '/api/goals/:id/habits',
+    authMiddleware,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        if (!requireGoalsFlag(res)) return;
+        const goal = await getGoalById(req.user!.userId, req.params.id);
+        if (!goal) {
+          return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'هدف یافت نشد.' });
+        }
+        const habits = await getGoalHabits(req.user!.userId, req.params.id);
+        return res.json(habits);
+      } catch (error) {
+        next(error);
+      }
+    }
+  );
+
+  app.post(
+    '/api/goals/:id/habits',
+    authMiddleware,
+    validateBody(createGoalHabitSchema),
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        if (!requireGoalsFlag(res)) return;
+        if (!requireHabitBankFlag(res, Boolean(req.body.bankItemId))) return;
+        const created = await createGoalHabit(req.user!.userId, req.params.id, req.body);
+        return res.status(201).json(created);
+      } catch (error) {
+        return sendGoalError(res, error, next);
+      }
+    }
+  );
+
+  app.patch(
+    '/api/goals/:goalId/habits/:habitId',
+    authMiddleware,
+    validateBody(updateGoalHabitSchema),
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        if (!requireGoalsFlag(res)) return;
+        const habit = await getGoalHabitById(req.user!.userId, req.params.habitId);
+        if (!habit || habit.goalId !== req.params.goalId) {
+          return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'عادت هدف یافت نشد.' });
+        }
+        const updated = await updateGoalHabit(req.user!.userId, req.params.habitId, req.body);
+        return res.json(updated);
+      } catch (error) {
+        return sendGoalError(res, error, next);
+      }
+    }
+  );
+
+  app.get(
+    '/api/goal-checkins',
+    authMiddleware,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        if (!requireGoalsFlag(res)) return;
+        const checkins = await getUserGoalCheckins(req.user!.userId, {
+          goalHabitId: typeof req.query.goalHabitId === 'string' ? req.query.goalHabitId : undefined,
+          date: typeof req.query.date === 'string' ? req.query.date : undefined,
+          from: typeof req.query.from === 'string' ? req.query.from : undefined,
+          to: typeof req.query.to === 'string' ? req.query.to : undefined,
+        });
+        return res.json(checkins);
+      } catch (error) {
+        next(error);
+      }
+    }
+  );
+
+  app.post(
+    '/api/goal-checkins',
+    authMiddleware,
+    validateBody(upsertGoalCheckinSchema),
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        if (!requireGoalsFlag(res)) return;
+        const row = await upsertGoalCheckin(req.user!.userId, req.body);
+        return res.status(201).json(row);
+      } catch (error) {
+        return sendGoalError(res, error, next);
+      }
+    }
+  );
+
+  app.put(
+    '/api/goal-checkins',
+    authMiddleware,
+    validateBody(upsertGoalCheckinSchema),
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        if (!requireGoalsFlag(res)) return;
+        const row = await upsertGoalCheckin(req.user!.userId, req.body);
+        return res.json(row);
+      } catch (error) {
+        return sendGoalError(res, error, next);
+      }
+    }
+  );
+}

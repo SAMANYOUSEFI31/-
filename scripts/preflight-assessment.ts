@@ -100,7 +100,10 @@ export const REQUIRED_TABLES = [
   "Subscription",
   "BootcampProgress",
   "ProductEvent",
-  "Review"
+  "Review",
+  "Goal",
+  "GoalHabit",
+  "GoalCheckin"
 ] as const;
 
 export const REQUIRED_ENUMS = [
@@ -128,7 +131,15 @@ export const REQUIRED_CRITICAL_COLUMNS = [
   { table: "Cycle", column: "meaningSource" },
   { table: "Review", column: "scope" },
   { table: "Review", column: "decision" },
-  { table: "Review", column: "revision" }
+  { table: "Review", column: "revision" },
+  { table: "Goal", column: "startDate" },
+  { table: "Goal", column: "endDate" },
+  { table: "Goal", column: "status" },
+  { table: "Goal", column: "revision" },
+  { table: "GoalHabit", column: "goalId" },
+  { table: "GoalHabit", column: "daysOfWeek" },
+  { table: "GoalCheckin", column: "goalHabitId" },
+  { table: "GoalCheckin", column: "state" }
 ] as const;
 
 export const REQUIRED_FOREIGN_KEYS: ForeignKeyContract[] = [
@@ -139,7 +150,13 @@ export const REQUIRED_FOREIGN_KEYS: ForeignKeyContract[] = [
   { table: "Subscription", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
   { table: "BootcampProgress", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
   { table: "ProductEvent", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
-  { table: "Review", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" }
+  { table: "Review", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
+  { table: "Goal", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
+  { table: "Goal", column: "parentId", foreignTable: "Goal", foreignColumn: "id", deleteRule: "SET NULL" },
+  { table: "GoalHabit", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
+  { table: "GoalHabit", column: "goalId", foreignTable: "Goal", foreignColumn: "id", deleteRule: "CASCADE" },
+  { table: "GoalCheckin", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
+  { table: "GoalCheckin", column: "goalHabitId", foreignTable: "GoalHabit", foreignColumn: "id", deleteRule: "CASCADE" }
 ];
 
 export const REQUIRED_UNIQUE_CONTRACTS: UniqueContract[] = [
@@ -148,7 +165,8 @@ export const REQUIRED_UNIQUE_CONTRACTS: UniqueContract[] = [
   { table: "DailyLog", columns: ["cycleId", "date"] },
   { table: "DailyLog", columns: ["userId", "date"] },
   { table: "Subscription", columns: ["authority"] },
-  { table: "BootcampProgress", columns: ["userId", "programId", "dayIndex"] }
+  { table: "BootcampProgress", columns: ["userId", "programId", "dayIndex"] },
+  { table: "GoalCheckin", columns: ["goalHabitId", "date"] }
 ];
 
 export const BASELINE_MIGRATION = "20260901_initial_baseline";
@@ -160,7 +178,8 @@ export const EXPECTED_INCREMENTAL_MIGRATIONS = [
   "20260906_bootcamp_entitlement_and_progress",
   "20260907_cycle_custom_habit",
   "20261210_s1_product_events_analytics_opt_out",
-  "20261210_s2_cycle_length_meaning_review"
+  "20261210_s2_cycle_length_meaning_review",
+  "20261210_s3_goals_habits_checkins"
 ];
 
 function arraysEqual(a: string[], b: string[]): boolean {

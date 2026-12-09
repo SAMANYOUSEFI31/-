@@ -23,6 +23,7 @@ import * as subsModule from './subscriptions.js';
 import * as otpModule from './otp.js';
 import * as eventsModule from './events.js';
 import * as reviewsModule from './reviews.js';
+import * as goalsModule from './goals.js';
 
 export let prisma: any = null;
 export let isPrismaAvailable = false;
@@ -213,6 +214,9 @@ export function loadLocalStore() {
       bootcampProgress: [],
       productEvents: [],
       reviews: [],
+      goals: [],
+      goalHabits: [],
+      goalCheckins: [],
     };
   }
   return baseLoadLocalStore();
@@ -448,5 +452,67 @@ export async function createReview(...args: Parameters<typeof reviewsModule.crea
 }
 
 export const deleteReviewsForUser = reviewsModule.deleteReviewsForUser;
+
+// Goals (S3)
+export async function getUserGoals(...args: Parameters<typeof goalsModule.getUserGoals>) {
+  assertPersistenceAvailable('getUserGoals');
+  return goalsModule.getUserGoals(...args);
+}
+
+export async function getGoalById(...args: Parameters<typeof goalsModule.getGoalById>) {
+  assertPersistenceAvailable('getGoalById');
+  return goalsModule.getGoalById(...args);
+}
+
+export async function createGoal(...args: Parameters<typeof goalsModule.createGoal>) {
+  assertPersistenceAvailable('createGoal');
+  return goalsModule.createGoal(...args);
+}
+
+export async function updateGoal(...args: Parameters<typeof goalsModule.updateGoal>) {
+  assertPersistenceAvailable('updateGoal');
+  return goalsModule.updateGoal(...args);
+}
+
+export async function archiveGoal(...args: Parameters<typeof goalsModule.archiveGoal>) {
+  assertPersistenceAvailable('archiveGoal');
+  return goalsModule.archiveGoal(...args);
+}
+
+export async function getGoalHabits(...args: Parameters<typeof goalsModule.getGoalHabits>) {
+  assertPersistenceAvailable('getGoalHabits');
+  return goalsModule.getGoalHabits(...args);
+}
+
+export async function getGoalHabitById(...args: Parameters<typeof goalsModule.getGoalHabitById>) {
+  assertPersistenceAvailable('getGoalHabitById');
+  return goalsModule.getGoalHabitById(...args);
+}
+
+export async function createGoalHabit(...args: Parameters<typeof goalsModule.createGoalHabit>) {
+  assertPersistenceAvailable('createGoalHabit');
+  return goalsModule.createGoalHabit(...args);
+}
+
+export async function updateGoalHabit(...args: Parameters<typeof goalsModule.updateGoalHabit>) {
+  assertPersistenceAvailable('updateGoalHabit');
+  return goalsModule.updateGoalHabit(...args);
+}
+
+export async function getUserGoalCheckins(
+  ...args: Parameters<typeof goalsModule.getUserGoalCheckins>
+) {
+  assertPersistenceAvailable('getUserGoalCheckins');
+  return goalsModule.getUserGoalCheckins(...args);
+}
+
+export async function upsertGoalCheckin(
+  ...args: Parameters<typeof goalsModule.upsertGoalCheckin>
+) {
+  assertPersistenceAvailable('upsertGoalCheckin');
+  return goalsModule.upsertGoalCheckin(...args);
+}
+
+export const deleteGoalsForUser = goalsModule.deleteGoalsForUser;
 
 export * from '../config/plans.js';

@@ -1,8 +1,32 @@
 import type { Express, Response, NextFunction } from 'express';
 import { authMiddleware, AuthenticatedRequest } from '../auth.js';
-import { createReview, getUserReviews, getReviewById } from '../db/index.js';
+import { createReview, getUserReviews, getReviewById, getGoalById } from '../db/index.js';
 import { validateBody, createReviewSchema } from '../utils/validation.js';
 import { resolveFeatureFlags } from '../../src/config/featureFlags.js';
+
+function reviewsAccessAllowed(scope?: string): { ok: boolean; messageFa: string } {
+  const flags = resolveFeatureFlags(process.env);
+  if (scope === 'goal_end') {
+    if (!flags.goals) {
+      return { ok: false, messageFa: 'اهداف در این محیط غیرفعال است.' };
+    }
+    return { ok: true, messageFa: '' };
+  }
+  // weekly (and unspecified list) gated by weeklyReview; cycle_end uses same surface for now
+  if (!flags.weeklyReview && scope !== 'cycle_end') {
+    return { ok: false, messageFa: 'مرور هفتگی در این محیط غیرفعال است.' };
+  }
+  if (scope === 'cycle_end' && !flags.weeklyReview) {
+    // cycle_end review API still behind weeklyReview flag until a dedicated flag exists
+    return { ok: false, messageFa: 'مرور در این محیط غیرفعال است.' };
+  }
+  if (!flags.weeklyReview && !scope) {
+    // GET list: allow if either weeklyReview or goals is on
+    if (flags.goals) return { ok: true, messageFa: '' };
+    return { ok: false, messageFa: 'مرور در این محیط غیرفعال است.' };
+  }
+  return { ok: true, messageFa: '' };
+}
 
 export function registerReviewsRoutes(app: Express): void {
   app.get(
@@ -11,10 +35,10 @@ export function registerReviewsRoutes(app: Express): void {
     async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
       try {
         const flags = resolveFeatureFlags(process.env);
-        if (!flags.weeklyReview) {
+        if (!flags.weeklyReview && !flags.goals) {
           return res.status(403).json({
             code: 'FEATURE_DISABLED',
-            messageFa: 'مرور هفتگی در این محیط غیرفعال است.',
+            messageFa: 'مرور در این محیط غیرفعال است.',
           });
         }
         const reviews = await getUserReviews(req.user!.userId);
@@ -31,10 +55,10 @@ export function registerReviewsRoutes(app: Express): void {
     async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
       try {
         const flags = resolveFeatureFlags(process.env);
-        if (!flags.weeklyReview) {
+        if (!flags.weeklyReview && !flags.goals) {
           return res.status(403).json({
             code: 'FEATURE_DISABLED',
-            messageFa: 'مرور هفتگی در این محیط غیرفعال است.',
+            messageFa: 'مرور در این محیط غیرفعال است.',
           });
         }
         const review = await getReviewById(req.user!.userId, req.params.id);
@@ -57,12 +81,21 @@ export function registerReviewsRoutes(app: Express): void {
     validateBody(createReviewSchema),
     async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
       try {
-        const flags = resolveFeatureFlags(process.env);
-        if (!flags.weeklyReview) {
+        const access = reviewsAccessAllowed(req.body.scope);
+        if (!access.ok) {
           return res.status(403).json({
             code: 'FEATURE_DISABLED',
-            messageFa: 'مرور هفتگی در این محیط غیرفعال است.',
+            messageFa: access.messageFa,
           });
+        }
+        if (req.body.scope === 'goal_end' && req.body.goalId) {
+          const goal = await getGoalById(req.user!.userId, req.body.goalId);
+          if (!goal) {
+            return res.status(404).json({
+              code: 'NOT_FOUND',
+              messageFa: 'هدف برای مرور یافت نشد.',
+            });
+          }
         }
         const created = await createReview(req.user!.userId, req.body);
         return res.status(201).json(created);
