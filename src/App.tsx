@@ -107,6 +107,8 @@ import { AppUpdateBanner } from './shared/components/pwa/AppUpdateBanner';
 import { isTourSeen, markTourSeen, resetTourSeen, markFirstValueAchieved } from './sync/storageUtils';
 import { ErrorBoundary } from './shared/components/feedback/ErrorBoundary';
 import { useBodyScrollLock } from './shared/hooks/useBodyScrollLock';
+import { useWindowSizeClass } from './shared/hooks/useWindowSizeClass';
+import { prefersBottomNavigation } from './shared/layout/windowSizeClass';
 import { Toast, ToastItem, ToastType } from './shared/components/feedback/Toast';
 import { toPersianDigits } from './shared/utils/numberUtils';
 import { resolveTabFromPath, getPathForTab, normalizePathname, shouldPushTab } from './app/routing/routerUtils';
@@ -1746,6 +1748,17 @@ export default function App() {
   }, [navigateTab]);
 
   const shouldReduceMotion = useReducedMotion();
+  const sizeClass = useWindowSizeClass();
+  const compactChrome = prefersBottomNavigation(sizeClass);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.dataset.sizeClass = sizeClass;
+    return () => {
+      delete document.documentElement.dataset.sizeClass;
+    };
+  }, [sizeClass]);
+
   const pageMotion = useMemo(() => {
     if (shouldReduceMotion) {
       return {
@@ -1765,7 +1778,10 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <div className="min-h-screen surface-z0 text-role-primary flex flex-col w-full max-w-full selection:bg-amber selection:text-canvas-root">
+      <div
+        className="min-h-screen surface-z0 text-role-primary flex flex-col w-full max-w-full selection:bg-amber selection:text-canvas-root"
+        data-size-class={sizeClass}
+      >
         {/* Skip Link for direct keyboard navigation to main content */}
         <a
           href="#main-content"
@@ -1822,8 +1838,15 @@ export default function App() {
           }}
         />
 
-        {/* Main Content Area */}
-        <main id="main-content" tabIndex={-1} className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-6 pb-32 lg:pb-16 min-w-0 outline-none">
+        {/* Main Content Area — rail offset is viewport-edge; inner container keeps max width */}
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className={`flex-1 w-full min-w-0 outline-none layout-shell-main ${
+            compactChrome ? 'pb-32' : 'pb-16 layout-main-offset-rail'
+          }`}
+        >
+          <div className="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-6">
           <AnimatePresence mode="wait">
               {activeTab === 'battlefield' && (
                 <motion.div
@@ -1983,6 +2006,7 @@ export default function App() {
                 </motion.div>
               )}
             </AnimatePresence>
+          </div>
         </main>
 
         {/* Modals Layer */}

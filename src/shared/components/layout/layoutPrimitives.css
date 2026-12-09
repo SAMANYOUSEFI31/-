@@ -49,10 +49,26 @@
   inset-inline-start: 0;
 }
 
+.bushido-nav-rail {
+  width: var(--layout-rail-width);
+}
+
+/* Main content clears the fixed rail on medium/expanded (viewport edge) */
+.layout-main-offset-rail {
+  padding-inline-start: var(--layout-rail-width);
+}
+
 /* breakpoint-xl = 1280px — expanded labeled rail */
 @media (min-width: 1280px) {
-  .bushido-app-shell--expanded .layout-rail {
+  .bushido-app-shell--expanded .layout-rail,
+  html[data-size-class='expanded'] .bushido-nav-rail,
+  [data-size-class='expanded'] .bushido-nav-rail {
     width: var(--layout-rail-width-expanded);
+  }
+
+  html[data-size-class='expanded'] .layout-main-offset-rail,
+  [data-size-class='expanded'] .layout-main-offset-rail {
+    padding-inline-start: var(--layout-rail-width-expanded);
   }
 }
 
