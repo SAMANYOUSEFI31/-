@@ -194,3 +194,13 @@ export function directionalSlideMotion(direction = 0, reduced = false) {
 export function tabIndicatorTransition(reduced = false): MotionTransition {
   return moveTransition(MOTION_DURATION.normal, reduced);
 }
+
+/** One-shot chart series draw / fill — no bounce; reduced = instant */
+export function chartDrawTransition(reduced = false): MotionTransition {
+  return moveTransition(MOTION_DURATION.slow, reduced);
+}
+
+/** Chart tooltip / crosshair — fade only, never zoom or spring */
+export function chartTooltipTransition(reduced = false): MotionTransition {
+  return enterTransition(MOTION_DURATION.fast, reduced);
+}

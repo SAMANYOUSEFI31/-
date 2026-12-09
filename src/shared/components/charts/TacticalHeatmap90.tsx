@@ -49,16 +49,16 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
       if (isToday) {
         if (computed && computed.statusType === 'standard') {
           if (computed.score === 10) {
-            bgClass = 'bg-amber-subtle text-amber border-2 border-amber ring-1 ring-amber/30 font-black shadow-subtle scale-105 z-10';
+            bgClass = 'bg-amber-subtle text-amber border-2 border-amber ring-1 ring-amber/30 font-black shadow-subtle z-10';
             title = `روز ${toPersianDigits(dayNumber)} (امروز): کمال تعهد ۱۰ از ۱۰ (۵ پایه + ماموریت ویژه)`;
           } else {
-            bgClass = 'bg-emerald-subtle text-emerald border-2 border-emerald ring-1 ring-emerald/30 font-bold shadow-subtle scale-105 z-10';
+            bgClass = 'bg-emerald-subtle text-emerald border-2 border-emerald ring-1 ring-emerald/30 font-bold shadow-subtle z-10';
             title = `روز ${toPersianDigits(dayNumber)} (امروز): روز استاندارد ۸ از ۱۰ (۵ پایه کامل)`;
           }
         } else {
           // Today in progress (high contrast surface with clean crisp 2px amber border, no black offset gap)
           const habitsDone = computed ? computed.habitsCount : 0;
-          bgClass = 'surface-z3 text-role-primary border-2 border-amber ring-1 ring-amber/30 font-black scale-105 z-10 shadow-subtle';
+          bgClass = 'surface-z3 text-role-primary border-2 border-amber ring-1 ring-amber/30 font-black z-10 shadow-subtle';
           title = `روز ${toPersianDigits(dayNumber)} (امروز نبرد جاری): در حال اجرا (${toPersianDigits(habitsDone)} از ۵ پایه)`;
         }
       } else if (computed) {
@@ -156,7 +156,7 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
               type="button"
               onClick={() => onSelectDate(cell.dateStr)}
               title={cell.title}
-              className={`min-h-[44px] h-10 sm:h-11 md:h-12 w-full min-w-0 radius-control border text-xs sm:text-sm font-mono flex flex-col items-center justify-center transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer touch-manipulation select-none focus-ring-tactical ${cell.bgClass}`}
+              className={`min-h-[44px] h-10 sm:h-11 md:h-12 w-full min-w-0 radius-control border text-xs sm:text-sm font-mono flex flex-col items-center justify-center transition-colors duration-[var(--duration-fast)] motion-reduce:transition-none hover:brightness-110 active:brightness-95 cursor-pointer touch-manipulation select-none focus-ring-tactical ${cell.bgClass}`}
             >
               <span className="leading-none">{cell.dayNumberPersian}</span>
             </button>

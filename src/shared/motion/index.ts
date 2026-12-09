@@ -13,5 +13,7 @@ export {
   pageMotion,
   directionalSlideMotion,
   tabIndicatorTransition,
+  chartDrawTransition,
+  chartTooltipTransition,
 } from './presets';
 export type { MotionTransition } from './presets';

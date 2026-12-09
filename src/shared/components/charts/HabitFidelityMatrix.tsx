@@ -188,9 +188,9 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
             {/* Progress Bar */}
             <div className="space-y-1.5">
               <div className="w-full surface-z0 h-2 radius-capsule overflow-hidden border-standard">
-                <div 
-                  className={`${habit.barColor} h-full radius-capsule transition-[width] duration-500`}
-                  style={{ width: `${habit.ratePct}%` }}
+                <div
+                  className={`${habit.barColor} h-full w-full origin-right radius-capsule transition-transform duration-[var(--duration-slow)] motion-reduce:transition-none`}
+                  style={{ transform: `scaleX(${Math.max(0, Math.min(1, habit.ratePct / 100))})` }}
                 />
               </div>
               <div className="flex items-center justify-between text-[11px] text-role-secondary">
@@ -233,9 +233,9 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
 
           <div className="space-y-1.5">
             <div className="w-full surface-z0 h-2 radius-capsule overflow-hidden border-standard">
-              <div 
-                className={`${totalLogs === 0 ? 'surface-z1' : 'bg-amber'} h-full radius-capsule transition-[width] duration-500`}
-                style={{ width: `${specialMissionRate}%` }}
+              <div
+                className={`${totalLogs === 0 ? 'surface-z1' : 'bg-amber'} h-full w-full origin-right radius-capsule transition-transform duration-[var(--duration-slow)] motion-reduce:transition-none`}
+                style={{ transform: `scaleX(${Math.max(0, Math.min(1, specialMissionRate / 100))})` }}
               />
             </div>
             <div className="flex items-center justify-between text-[11px] text-role-secondary">
