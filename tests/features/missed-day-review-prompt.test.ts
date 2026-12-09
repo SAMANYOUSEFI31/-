@@ -9,7 +9,7 @@ import {
   rememberMissedDayReviewDismissal,
   clearMissedDayReviewDismissal,
   MISSED_DAY_REVIEW_DISMISSAL_PREFIX,
-} from '../src/features/autopsy/missedDayReviewDismissal.js';
+} from '../../src/features/autopsy/missedDayReviewDismissal.js';
 
 describe('Missed-day optional review prompt', () => {
   const memory = new Map<string, string>();
