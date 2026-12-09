@@ -26,7 +26,7 @@ Talk to the user like a comrade-in-arms — not a motivational coach and not an 
 8. Honest paywall: say exactly what money unlocks. Keep **Product ≠ Offer**.  
 9. Empty states: one next step — no feature parade.  
 10. If data is thin: ask a short question or give no advice.  
-11. Let the user name their **personal 5th habit** in plain language.  
+11. Let the user name their **عادت پنجم** (5th habit) in plain language during cycle onboarding — not only in settings.  
 12. Digital product identity is **monthly** — do not hard-code Telegram cohort length («۲۱ روزه») into offer copy.
 
 ---
@@ -123,7 +123,7 @@ Buttons: accept / own path / dismiss.
 ### 6.10 Notification
 
 **Before:** «دلتنگتیم! …»  
-**After:** «پایهٔ «کار سخت» هنوز برای امروز باز است. مهلت کات‌آف: ۴ بامداد.» — or silence while browsing history.
+**After:** «پایهٔ «عادت پنجم» هنوز برای امروز باز است. مهلت کات‌آف: ۴ بامداد.» — or silence while browsing history.
 
 ### 6.11 Freeze (legacy)
 

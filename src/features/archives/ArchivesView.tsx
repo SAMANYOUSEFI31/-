@@ -137,7 +137,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
       <div className="space-y-6 animate-in fade-in duration-200" dir="rtl">
         <CompactEmptyCycleState
           title="هنوز چرخه‌ای نیست"
-          description="پنج پایهٔ روزانه. امتیاز کمتر از ۸ یعنی فردا تا کالبدشکافی قفل است. اگر آماده‌ای، عهدنامهٔ چرخهٔ ۹۰ روزه را ببند."
+          description="چهار عادت اصلی + عادت پنجم شخصی. امتیاز کمتر از ۸ یعنی فردا تا کالبدشکافی قفل است. عادت پنجم را هنگام بستن عهدنامه نام بگذار."
           buttonText="بستن عهدنامه و آغاز نبرد"
           onOpenCreateCycle={handleOpenNewCycleModal}
         />
@@ -445,7 +445,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
     ) return true;
 
     if (
-      (qNorm.includes('کار سخت') || qNorm.includes('تسک') || qNorm.includes('عمیق') || qNorm.includes('پروژه') || qNorm.includes('hard')) &&
+      (qNorm.includes('عادت پنجم') || qNorm.includes('کار سخت') || qNorm.includes('تسک') || qNorm.includes('عمیق') || qNorm.includes('پروژه') || qNorm.includes('hard')) &&
       log.hardTask
     ) return true;
 
@@ -871,11 +871,11 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
                       <span className="text-micro text-role-secondary font-bold">۵ پایه و ماموریت:</span>
                       <div className="flex items-center gap-1">
                         {[
-                          { k: 'wakeUp', title: 'سحرخیزی', done: l.wakeUp },
-                          { k: 'workout', title: 'ورزش', done: l.workout },
+                          { k: 'wakeUp', title: 'تنظیم خواب', done: l.wakeUp },
+                          { k: 'workout', title: 'ورزش روزانه', done: l.workout },
                           { k: 'study', title: 'مطالعه', done: l.study },
                           { k: 'journal', title: 'ژورنال', done: l.journal },
-                          { k: 'hardTask', title: 'کار سخت', done: l.hardTask }
+                          { k: 'hardTask', title: 'عادت پنجم', done: l.hardTask }
                         ].map(h => (
                           <div
                             key={h.k}
@@ -1030,11 +1030,11 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
                         <td className="p-3.5 whitespace-nowrap align-middle text-center">
                           <div className="flex items-center justify-center gap-1">
                             {[
-                              { k: 'wakeUp', title: 'سحرخیزی', done: l.wakeUp },
-                              { k: 'workout', title: 'ورزش', done: l.workout },
+                              { k: 'wakeUp', title: 'تنظیم خواب', done: l.wakeUp },
+                              { k: 'workout', title: 'ورزش روزانه', done: l.workout },
                               { k: 'study', title: 'مطالعه', done: l.study },
                               { k: 'journal', title: 'ژورنال', done: l.journal },
-                              { k: 'hardTask', title: 'کار سخت', done: l.hardTask }
+                              { k: 'hardTask', title: 'عادت پنجم', done: l.hardTask }
                             ].map(h => (
                               <span
                                 key={h.k}

@@ -56,7 +56,7 @@ describe('Phase 1B: First-Run Coach Marks on Battlefield', () => {
     assert.strictEqual(step1.id, 'step-foundations');
     assert.strictEqual(step1.targetId, 'battlefield-foundation-section');
     assert.ok(step1.title.includes('پنج پایه'));
-    assert.ok(step1.description.includes('عادت شخصی') || step1.description.includes('پنج'));
+    assert.ok(step1.description.includes('عادت پنجم') || step1.description.includes('پنج'));
 
     // Step 2: Score & Standard Day
     const step2 = TOUR_STEPS[1];

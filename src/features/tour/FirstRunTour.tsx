@@ -27,7 +27,7 @@ export const TOUR_STEPS: TourStep[] = [
     targetId: 'battlefield-foundation-section',
     title: 'پنج پایهٔ روزانه',
     badge: '۸ از ۱۰',
-    description: 'چهار عادت مشترک به‌علاوهٔ عادت شخصی تو. وقتی هر پنج‌تا انجام شود، روز استاندارد ثبت می‌شود.',
+    description: 'چهار عادت اصلی به‌علاوهٔ عادت پنجم تو. وقتی هر پنج‌تا انجام شود، روز استاندارد ثبت می‌شود.',
     icon: Swords
   },
   {

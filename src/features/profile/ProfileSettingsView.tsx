@@ -590,10 +590,10 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
                     </div>
                     <div className="flex-1 min-w-0">
                       <h3 className="text-sm sm:text-base font-bold text-role-primary">
-                        عادت شخصی این چرخه
+                        عادت پنجم این چرخه
                       </h3>
                       <p className="text-micro text-role-secondary mt-0.5 leading-relaxed">
-                        رکن پنجم را خودت تعریف کن؛ در میدان نبرد با همین نام دیده می‌شود.
+                        عادت پنجم را خودت تعریف کن؛ در میدان نبرد با همین نام دیده می‌شود. بهتر است هنگام ساخت چرخه هم نامش را بگذاری.
                       </p>
                     </div>
                   </div>
@@ -603,6 +603,10 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
                     subtitle={customHabitSubtitle}
                     onTitleChange={setCustomHabitTitle}
                     onSubtitleChange={setCustomHabitSubtitle}
+                    onUseDefault={() => {
+                      setCustomHabitTitle('');
+                      setCustomHabitSubtitle('');
+                    }}
                   />
                   <button
                     type="button"
@@ -613,13 +617,13 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
                         customHabitSubtitle: customHabitSubtitle.trim() || undefined,
                       });
                       soundFX.playCheck();
-                      setSaveSuccessMsg('عادت شخصی ذخیره شد.');
+                      setSaveSuccessMsg('عادت پنجم ذخیره شد.');
                       setTimeout(() => setSaveSuccessMsg(null), 2200);
                     }}
                     className="btn-contract-primary font-bold px-4 py-2.5 radius-card text-xs inline-flex items-center gap-2 whitespace-nowrap min-h-[44px] focus-ring-tactical"
                   >
                     <Check className="w-4 h-4" />
-                    <span>ذخیره عادت شخصی</span>
+                    <span>ذخیره عادت پنجم</span>
                   </button>
                 </div>
               ) : null}
@@ -640,7 +644,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
                 </div>
 
                 <div className="surface-z2 p-3.5 radius-card text-xs text-role-secondary leading-relaxed text-right">
-                  چهار پایه ثابت می‌مانند؛ رکن پنجم را در همین صفحه برای چرخهٔ فعال شخصی‌سازی کن. برای جزئیات هر عادت، روی آن بزن:
+                  چهار عادت اصلی ثابت می‌مانند؛ عادت پنجم را در همین صفحه برای چرخهٔ فعال شخصی‌سازی کن. برای جزئیات هر عادت، روی آن بزن:
                 </div>
 
                 {/* Habit Cards Accordion */}

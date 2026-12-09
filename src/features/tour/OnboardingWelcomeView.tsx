@@ -17,7 +17,7 @@ export type OnboardingWelcomeViewProps = CompactEmptyCycleStateProps;
 
 export const CompactEmptyCycleState: React.FC<CompactEmptyCycleStateProps> = ({
   title = 'هنوز چرخه‌ای نیست',
-  description = 'پنج پایهٔ روزانه. امتیاز کمتر از ۸ یعنی فردا تا کالبدشکافی قفل است. اگر آماده‌ای، عهدنامهٔ چرخهٔ ۹۰ روزه را ببند.',
+  description = 'چهار عادت اصلی + عادت پنجم. امتیاز کمتر از ۸ یعنی فردا تا کالبدشکافی قفل است. عادت پنجم را هنگام بستن عهدنامهٔ چرخهٔ ۹۰ روزه نام بگذار — لازم نیست به تنظیمات بروی.',
   buttonText = 'بستن عهدنامه و آغاز نبرد',
   onOpenCreateCycle,
   secondaryAction

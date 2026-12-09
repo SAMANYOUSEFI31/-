@@ -9,6 +9,7 @@ import { useModalAccessibility } from '../../shared/hooks/useModalAccessibility'
 import { findOverlappingCycle } from '../../utils/cycleValidation';
 import { DisciplineRulesModal } from '../court/DisciplineRulesModal';
 import { CustomHabitFields } from '../habits/CustomHabitFields';
+import { validateCustomHabitTitle } from '../habits/customHabitDefaults';
 import { 
   Sparkles, 
   Target, 
@@ -52,6 +53,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   const [targetTheme, setTargetTheme] = useState('');
   const [customHabitTitle, setCustomHabitTitle] = useState('');
   const [customHabitSubtitle, setCustomHabitSubtitle] = useState('');
+  const [habitError, setHabitError] = useState<string | null>(null);
   const [overlapError, setOverlapError] = useState<string | null>(null);
   const [isRulesModalOpen, setIsRulesModalOpen] = useState(false);
 
@@ -62,6 +64,15 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !startDate) return;
+
+    const habitValidation = validateCustomHabitTitle(customHabitTitle);
+    if (habitValidation) {
+      soundFX.playWarning();
+      haptics.warningAlert();
+      setHabitError(habitValidation);
+      return;
+    }
+    setHabitError(null);
 
     const proposedStart = startDate;
     const proposedEnd = endDate;
@@ -122,7 +133,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   <span>شروع چرخه ۹۰ روزه</span>
                 </h3>
                 <p id="create-cycle-description" className="text-xs text-role-secondary mt-0.5 truncate">
-                  هدف، عادت شخصی و ریتم روزانه را روشن کن
+                  هدف، عادت پنجم و ریتم روزانه را روشن کن
                 </p>
               </div>
             </div>
@@ -240,20 +251,33 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                 </span>
               </div>
 
-              <div className="surface-z2 border-standard radius-card p-3.5">
+              <div className="surface-z2 border-standard radius-card p-3.5 space-y-2">
                 <CustomHabitFields
                   idPrefix="create-cycle-habit"
                   title={customHabitTitle}
                   subtitle={customHabitSubtitle}
-                  onTitleChange={setCustomHabitTitle}
+                  onTitleChange={(value) => {
+                    setCustomHabitTitle(value);
+                    if (habitError) setHabitError(null);
+                  }}
                   onSubtitleChange={setCustomHabitSubtitle}
+                  onUseDefault={() => {
+                    setCustomHabitTitle('');
+                    setCustomHabitSubtitle('');
+                    setHabitError(null);
+                  }}
                 />
+                {habitError && (
+                  <p role="alert" className="text-[11px] text-debt leading-relaxed text-right">
+                    {habitError}
+                  </p>
+                )}
               </div>
 
               <div className="surface-z2 border-standard radius-card p-3 text-[11px] text-role-secondary flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2 select-none pointer-events-none min-w-0">
                   <ShieldCheck className="w-4 h-4 text-emerald shrink-0" />
-                  <span className="truncate">چهار پایه ثابت + عادت شخصی تو + ماموریت ویژه.</span>
+                  <span className="truncate">چهار عادت اصلی + عادت پنجم + ماموریت ویژه.</span>
                 </div>
                 <button
                   type="button"

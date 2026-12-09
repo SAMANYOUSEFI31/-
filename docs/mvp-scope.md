@@ -105,7 +105,7 @@ From the brief, MVP is a learning instrument. It must show whether users can:
 | Heritage concept | Digital product |
 |---|---|
 | Shared foundation habits + accountability culture | Same Battlefield loop |
-| Optional personal 5th habit | **Implemented** as cycle `customHabitTitle` / `customHabitSubtitle` on the `hardTask` slot |
+| Optional personal 5th habit («عادت پنجم»; not Telegram «کار سخت روز») | **Implemented** as cycle `customHabitTitle` / `customHabitSubtitle` on the stable `hardTask` log slot; collectible in create-cycle onboarding + first-entry prompt |
 | Cohort “21-day window” | **Not product identity.** Curriculum lesson count is `program.days.length`; access is **monthly** |
 | Score table, lives, donate, prize | Historical notes only; never enforced |
 | Support review after cohort end | Optional review prompt later |

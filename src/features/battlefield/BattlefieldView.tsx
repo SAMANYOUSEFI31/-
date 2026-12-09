@@ -8,6 +8,7 @@ import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
 import { safeGetLocalStorage, safeSetLocalStorage } from '../../sync/storageUtils';
 import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
+import { CustomHabitPrompt } from '../habits/CustomHabitPrompt';
 import { NextMoveCard } from '../return-path/NextMoveCard';
 import { 
   Sun, 
@@ -49,6 +50,7 @@ interface BattlefieldViewProps {
   onNavigateToArchives?: () => void;
   onOpenCreateCycle?: () => void;
   onNavigateToHabitsGuide?: () => void;
+  onUpdateCycle?: (cycle: Cycle) => void;
 }
 
 const HABIT_ICONS: Record<HabitKey, React.ReactNode> = {
@@ -70,7 +72,8 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   onOpenAutopsy,
   onNavigateToArchives,
   onOpenCreateCycle,
-  onNavigateToHabitsGuide
+  onNavigateToHabitsGuide,
+  onUpdateCycle,
 }) => {
   const logicalToday = getLogicalTodayDate();
   const isToday = selectedDate === logicalToday;
@@ -107,6 +110,35 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     setHasDismissedDemoBanner(true);
     safeSetLocalStorage('bushido_demo_banner_dismissed', 'true');
   };
+
+  const isDemoCyclePreview = !!currentCycle && (
+    currentCycle.id === 'cycle-1' ||
+    currentCycle.title.includes('چرخه ۱') ||
+    currentCycle.title.includes('فونداسیون') ||
+    currentCycle.title.includes('(نمونه)')
+  );
+  const habitPromptStorageKey = currentCycle
+    ? `bushido_custom_habit_prompt_dismissed:${currentCycle.id}`
+    : 'bushido_custom_habit_prompt_dismissed:none';
+  const [showHabitPrompt, setShowHabitPrompt] = useState(false);
+
+  useEffect(() => {
+    if (!currentCycle || isDemoCyclePreview || currentCycle.customHabitTitle?.trim()) {
+      setShowHabitPrompt(false);
+      return;
+    }
+    setShowHabitPrompt(safeGetLocalStorage(habitPromptStorageKey) !== 'true');
+  }, [
+    currentCycle?.id,
+    currentCycle?.customHabitTitle,
+    isDemoCyclePreview,
+    habitPromptStorageKey,
+  ]);
+
+  const dismissHabitPrompt = useCallback(() => {
+    safeSetLocalStorage(habitPromptStorageKey, 'true');
+    setShowHabitPrompt(false);
+  }, [habitPromptStorageKey]);
 
   // Find or construct memoized stable log for selected date
   const activeLog: DailyLog = useMemo(() => {
@@ -463,7 +495,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     }
   };
 
-  const isDemoCycle = currentCycle.id === 'cycle-1' || currentCycle.title.includes('چرخه ۱') || currentCycle.title.includes('فونداسیون');
+  const isDemoCycle = isDemoCyclePreview;
 
   return (
     <div 
@@ -519,7 +551,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               {/* Narrative Text Container */}
               <div id="battlefield-demo-narrative-container">
                 <p id="battlefield-demo-narrative-text" className="text-micro text-role-secondary leading-relaxed">
-                  شما در حال بررسی سناریوی نمایشی بوشیدو هستید. جهت شروع پیشرفت واقعی، می‌توانید چرخه اختصاصی جدیدی آغاز کنید.
+                  این داده‌های نمونه است. برای شروع واقعی، عهدنامهٔ چرخه را ببند و عادت پنجم را همان‌جا نام بگذار — لازم نیست به تنظیمات بروی.
                 </p>
               </div>
             </div>
@@ -556,6 +588,21 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             </button>
           </div>
         </div>
+      )}
+
+      {showHabitPrompt && onUpdateCycle && currentCycle && (
+        <CustomHabitPrompt
+          isOpen={showHabitPrompt}
+          onDismiss={dismissHabitPrompt}
+          onSave={({ customHabitTitle, customHabitSubtitle }) => {
+            onUpdateCycle({
+              ...currentCycle,
+              customHabitTitle,
+              customHabitSubtitle,
+            });
+            dismissHabitPrompt();
+          }}
+        />
       )}
 
       {/* 1. Fully Responsive Ergonomic Date Navigator & Cutoff Hub Bar */}

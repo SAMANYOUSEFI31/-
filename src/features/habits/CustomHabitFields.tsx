@@ -1,5 +1,10 @@
-import React from 'react';
+import React, { useId, useMemo } from 'react';
 import { Briefcase } from 'lucide-react';
+import {
+  FIFTH_HABIT_DEFAULT_TITLE_FA,
+  FIFTH_HABIT_EXAMPLES,
+  validateCustomHabitTitle,
+} from './customHabitDefaults';
 
 export interface CustomHabitFieldsProps {
   title: string;
@@ -8,57 +13,146 @@ export interface CustomHabitFieldsProps {
   onSubtitleChange: (value: string) => void;
   idPrefix?: string;
   required?: boolean;
+  /** Compact layout for banners / first-entry prompts */
+  compact?: boolean;
+  showSkipHint?: boolean;
+  onUseDefault?: () => void;
 }
 
 /**
  * Shared inputs for the user-defined 5th foundation habit (hardTask slot).
+ * Skippable: empty title keeps the default «عادت پنجم» label in the battlefield.
  */
 export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
   title,
   subtitle,
   onTitleChange,
   onSubtitleChange,
-  idPrefix = 'custom-habit',
+  idPrefix,
   required = false,
+  compact = false,
+  showSkipHint = true,
+  onUseDefault,
 }) => {
+  const reactId = useId();
+  const prefix = idPrefix || `custom-habit-${reactId}`;
+  const titleError = useMemo(() => validateCustomHabitTitle(title), [title]);
+  const showRequiredError = required && !title.trim();
+  const errorMessage = showRequiredError
+    ? 'برای ادامه، یک نام کوتاه بنویس یا از پیش‌فرض استفاده کن.'
+    : titleError;
+
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-1.5">
-        <Briefcase className="w-3.5 h-3.5 text-role-secondary shrink-0" />
-        <span className="text-xs font-bold text-role-primary">عادت شخصی (رکن پنجم)</span>
+    <div className="space-y-3" dir="rtl">
+      <div className="flex items-center gap-1.5 leading-none">
+        <Briefcase className="w-3.5 h-3.5 text-role-secondary shrink-0" aria-hidden="true" />
+        <span className="text-xs font-bold text-role-primary whitespace-nowrap">
+          عادت پنجم (تعهد شخصی)
+        </span>
       </div>
-      <p className="text-[11px] text-role-muted leading-relaxed text-right">
-        چهار عادت پایه ثابت می‌مانند. رکن پنجم را خودت نام‌گذاری کن تا با زندگی و هدفت جور باشد.
-      </p>
+      {!compact && (
+        <p className="text-[11px] text-role-muted leading-relaxed text-right">
+          چهار عادت اصلی ثابت می‌مانند. عادت پنجم را خودت نام بگذار تا با زندگی و هدفت جور باشد.
+        </p>
+      )}
+
+      <div
+        className="flex flex-wrap gap-1.5"
+        role="group"
+        aria-label="نمونه‌های عادت پنجم"
+      >
+        {FIFTH_HABIT_EXAMPLES.map((example) => {
+          const selected = title.trim() === example.title;
+          return (
+            <button
+              key={example.title}
+              type="button"
+              onClick={() => {
+                onTitleChange(example.title);
+                onSubtitleChange(example.subtitle);
+              }}
+              className={`btn-contract-secondary px-2.5 py-1.5 min-h-[36px] radius-component text-[11px] font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer transition-colors ${
+                selected ? 'border-amber text-amber bg-amber-subtle' : ''
+              }`}
+              aria-pressed={selected}
+            >
+              {example.title}
+            </button>
+          );
+        })}
+      </div>
+
       <div>
-        <label htmlFor={`${idPrefix}-title`} className="text-xs font-bold text-role-secondary block mb-1.5">
-          نام عادت شخصی
+        <label htmlFor={`${prefix}-title`} className="text-xs font-bold text-role-secondary block mb-1.5">
+          نام عادت پنجم
+          {!required && (
+            <span className="text-role-muted font-medium mr-1">(اختیاری)</span>
+          )}
         </label>
         <input
-          id={`${idPrefix}-title`}
+          id={`${prefix}-title`}
           type="text"
           value={title}
           onChange={(e) => onTitleChange(e.target.value)}
           required={required}
           maxLength={80}
-          placeholder="مثال: مدیتیشن ۱۰ دقیقه‌ای، تمرین زبان، تماس با مشتری"
-          className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component p-3 text-xs sm:text-sm text-role-primary focus:outline-none transition-colors"
+          aria-invalid={Boolean(errorMessage)}
+          aria-describedby={`${prefix}-title-help ${errorMessage ? `${prefix}-title-error` : ''}`.trim()}
+          placeholder={`مثال: ${FIFTH_HABIT_EXAMPLES[0].title}`}
+          className={`w-full surface-z2 border ${
+            errorMessage ? 'border-debt' : 'border-standard'
+          } focus:border-standard focus-ring-neutral radius-component p-3 text-xs sm:text-sm text-role-primary focus:outline-none transition-colors`}
         />
+        <span id={`${prefix}-title-help`} className="text-[10px] text-role-muted mt-1 block leading-relaxed">
+          حداکثر ۸۰ نویسه. خالی بماند → در میدان با نام «{FIFTH_HABIT_DEFAULT_TITLE_FA}» دیده می‌شود.
+        </span>
+        {errorMessage && (
+          <p
+            id={`${prefix}-title-error`}
+            role="alert"
+            className="text-[11px] text-debt mt-1.5 leading-relaxed text-right"
+          >
+            {errorMessage}
+          </p>
+        )}
       </div>
+
       <div>
-        <label htmlFor={`${idPrefix}-subtitle`} className="text-xs font-bold text-role-secondary block mb-1.5">
-          معیار کوتاه اجرا (اختیاری)
+        <label htmlFor={`${prefix}-subtitle`} className="text-xs font-bold text-role-secondary block mb-1.5">
+          معیار کوتاه اجرا
+          <span className="text-role-muted font-medium mr-1">(اختیاری)</span>
         </label>
         <input
-          id={`${idPrefix}-subtitle`}
+          id={`${prefix}-subtitle`}
           type="text"
           value={subtitle}
           onChange={(e) => onSubtitleChange(e.target.value)}
           maxLength={160}
+          aria-describedby={`${prefix}-subtitle-help`}
           placeholder="مثال: هر روز قبل از ظهر، بدون بهانهٔ شب"
           className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component p-3 text-xs sm:text-sm text-role-primary focus:outline-none transition-colors"
         />
+        <span id={`${prefix}-subtitle-help`} className="text-[10px] text-role-muted mt-1 block leading-relaxed">
+          یک خط که «انجام‌شدن» را روشن کند — نه سخنرانی.
+        </span>
       </div>
+
+      {showSkipHint && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-0.5">
+          <p className="text-[11px] text-role-muted leading-relaxed text-right">
+            بعداً هم از تنظیمات چرخه می‌توانی عوضش کنی.
+          </p>
+          {onUseDefault && (
+            <button
+              type="button"
+              onClick={onUseDefault}
+              className="btn-contract-ghost text-[11px] font-bold px-2.5 py-1.5 min-h-[36px] radius-component whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer self-end sm:self-auto"
+            >
+              استفاده از پیش‌فرض
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 };

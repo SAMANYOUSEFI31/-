@@ -51,12 +51,12 @@ export interface DailyLog {
   revision?: number;
   isVirtual?: boolean; // نشانگر موقت برای روزهای مفقود بدهی در رابط کاربری
   
-  // Foundation 5 Core Habits
-  wakeUp: boolean;     // سحرخیزی
-  workout: boolean;    // ورزش
+  // Foundation 5 Core Habits (DB keys stable; UI labels from FOUNDATION_HABITS / resolveFoundationHabits)
+  wakeUp: boolean;     // تنظیم خواب
+  workout: boolean;    // ورزش روزانه
   study: boolean;      // مطالعه
   journal: boolean;    // ژورنال‌نویسی
-  hardTask: boolean;   // کار سخت روز
+  hardTask: boolean;   // عادت پنجم (slot id kept as hardTask)
   
   // Goal-aligned daily action toward the cycle theme (mastery path to 10/10)
   specialMission: boolean;
