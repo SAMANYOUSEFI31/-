@@ -91,7 +91,7 @@ function createMockValidReport(): RestoreComparisonReport {
       status: "MATCH"
     },
     foreignKeyParity: {
-      verifiedCascadeFks: 7,
+      verifiedCascadeFks: 8,
       missingFks: [],
       status: "MATCH"
     },
@@ -603,18 +603,18 @@ describe("Phase 2C.2: Live Local PostgreSQL Backup & Restore Proof", () => {
       e2eMode: true
     });
 
-    // 1. Schema objects parity (7 app tables + _prisma_migrations = 8)
+    // 1. Schema objects parity (8 app tables + _prisma_migrations = 9)
     assert.equal(report.tableParity.status, "MATCH", "All application tables must exist in restored DB");
-    assert.equal(report.tableParity.foundTables.length, 8);
+    assert.equal(report.tableParity.foundTables.length, 9);
     assert.equal(report.enumParity.status, "MATCH", "All 4 enums must exist in restored DB");
     assert.equal(report.foreignKeyParity.status, "MATCH", "All ON DELETE CASCADE FKs must be verified");
-    assert.equal(report.foreignKeyParity.verifiedCascadeFks, 7);
+    assert.equal(report.foreignKeyParity.verifiedCascadeFks, 8);
     assert.equal(report.uniqueContractParity.status, "MATCH", "All 6 unique contracts must be verified");
     assert.equal(report.uniqueContractParity.verifiedContracts, 6);
 
     // 2. Migration history parity
-    assert.equal(report.migrationParity.status, "MATCH", "All 7 migrations must be present and finished");
-    assert.equal(report.migrationParity.restoredCount, 7);
+    assert.equal(report.migrationParity.status, "MATCH", "All 8 migrations must be present and finished");
+    assert.equal(report.migrationParity.restoredCount, 8);
     assert.equal(report.migrationParity.discrepancies.length, 0);
 
     // 3. Row count parity

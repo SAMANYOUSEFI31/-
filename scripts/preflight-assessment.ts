@@ -99,7 +99,8 @@ export const REQUIRED_TABLES = [
   "OtpCode",
   "Subscription",
   "BootcampProgress",
-  "ProductEvent"
+  "ProductEvent",
+  "Review"
 ] as const;
 
 export const REQUIRED_ENUMS = [
@@ -122,7 +123,12 @@ export const REQUIRED_CRITICAL_COLUMNS = [
   { table: "Subscription", column: "authority" },
   { table: "ProductEvent", column: "name" },
   { table: "ProductEvent", column: "props" },
-  { table: "ProductEvent", column: "clientTs" }
+  { table: "ProductEvent", column: "clientTs" },
+  { table: "Cycle", column: "lengthDays" },
+  { table: "Cycle", column: "meaningSource" },
+  { table: "Review", column: "scope" },
+  { table: "Review", column: "decision" },
+  { table: "Review", column: "revision" }
 ] as const;
 
 export const REQUIRED_FOREIGN_KEYS: ForeignKeyContract[] = [
@@ -132,7 +138,8 @@ export const REQUIRED_FOREIGN_KEYS: ForeignKeyContract[] = [
   { table: "OtpCode", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
   { table: "Subscription", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
   { table: "BootcampProgress", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
-  { table: "ProductEvent", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" }
+  { table: "ProductEvent", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
+  { table: "Review", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" }
 ];
 
 export const REQUIRED_UNIQUE_CONTRACTS: UniqueContract[] = [
@@ -152,7 +159,8 @@ export const EXPECTED_INCREMENTAL_MIGRATIONS = [
   "20260905_phase4b_durable_idempotency",
   "20260906_bootcamp_entitlement_and_progress",
   "20260907_cycle_custom_habit",
-  "20261210_s1_product_events_analytics_opt_out"
+  "20261210_s1_product_events_analytics_opt_out",
+  "20261210_s2_cycle_length_meaning_review"
 ];
 
 function arraysEqual(a: string[], b: string[]): boolean {
