@@ -24,8 +24,8 @@ export type FailureTime =
 
 export type DayStatusType = 
   | 'standard'          // تعهد کامل | پایه‌ها اجرا شد
-  | 'burned_unresolved' // کالبدشکافی نشده | بدهی باز
-  | 'burned_resolved';  // پرونده این شکست بسته شد
+  | 'burned_unresolved' // روز ناقص بدون مرور (legacy key; S2b: not debt)
+  | 'burned_resolved';  // روز ناقص مرور‌شده (کالبدشکافی؛ بنفش)
 
 export type CycleStatusType = 
   | 'active'            // ⚡ چرخه فعال
@@ -168,11 +168,14 @@ export interface CycleMetrics {
   logsCount: number;
   standardDaysCount: number;
   burnedDaysCount: number;
+  /** @deprecated S2b: incomplete past days without optional autopsy (not a debt counter). */
   unresolvedDebtCount: number;
+  /** Reviewed incomplete days (optional autopsy closed; violet). */
   resolvedDebtCount: number;
   inactiveDaysCount: number;
   /** Past days with no real log row (unlogged). Subset of inactive when H=0 virtual. */
   unloggedDaysCount: number;
+  /** Past real non-standard days (honest incomplete; reviewed or not). */
   incompleteDaysCount: number;
   totalScore: number;
   disciplineScore: number;       // 0 to 1

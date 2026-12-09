@@ -17,15 +17,15 @@ Six pillars already encoded in the product: Discipline, Accountability, Ownershi
 
 | Signal | Meaning for MVP |
 |---|---|
-| Lexicon | میدان نبرد، اتاق فرماندهی، کالبدشکافی، بدهی باز، روز استاندارد ۸/۱۰، کمال تعهد ۱۰/۱۰، زنجیره خالص، راهنمای ماهانه |
+| Lexicon | میدان نبرد، اتاق فرماندهی، کالبدشکافی، روز ناقص، روز استاندارد ۸/۱۰، کمال تعهد ۱۰/۱۰، زنجیره خالص، راهنمای ماهانه |
 | Tone | Direct «تو», calm and adult, numbers over adjectives; canonical rules in `docs/copy-guidelines.md` (Radical Truth without melodrama or AI padding) |
-| Visual | Obsidian Z-axis surfaces, Discipline Crimson for *commitment* only, Amber locked to mastery/VIP/Sensei/total score, Emerald for standard execution, Flame Orange immutable for Pure Streak, Debt red for open failure, Violet for resolved autopsy |
+| Visual | Obsidian Z-axis surfaces, Discipline Crimson for *commitment* only, Amber locked to mastery/VIP/Sensei/total score, Emerald for standard execution, Flame Orange immutable for Pure Streak, Alert red for incomplete day, Violet for reviewed autopsy |
 | Interaction | Sound/haptics only on intentional commitments; date browse & nav stay silent; offline-first truthfulness |
 | Metaphor | 90-day cycles as campaigns; daily battle; autopsy instead of guilt sermons — no streak freezes or arcade get-out-of-jail cards |
 
 ### What the built product already is
 
-- **Core loop in code:** 4 shared foundation habits + **user-defined 5th habit** + optional special mission → standard/mastery scoring → optional autopsy invitation on open debt (no tick lock) → Pure Streak → cycle dashboard → court/archives.
+- **Core loop in code:** 4 shared foundation habits + **user-defined 5th habit** + optional special mission → standard/mastery scoring → optional autopsy on incomplete days (no debt, no tick lock) → Pure Streak → cycle dashboard → court when `remainingDays === 0` (honest completed/incomplete/unlogged).
 - **Access tiers:** Guest → Free Ronin → Monthly guide (`bootcamp_monthly` id) → VIP Samurai → Admin; phone OTP; provider-neutral IRR billing.
 - **Differentiator already present (keep):** radical truth + autopsy return path (without tick lock) + stoic telemetry — not streaks alone.
 - **Telegram Bootcamp (guide10):** shared *core* habits/accountability culture only. Digital product does **not** inherit non-core cohort details (hard 21-day identity, group lives, donate pots).

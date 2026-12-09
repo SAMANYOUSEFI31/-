@@ -39,9 +39,9 @@
 
 | گزینه | شرح | وضعیت |
 |---|---|---|
-| **B (پیش‌فرض)** | حذف state بدهی و شمارنده؛ incomplete ساده؛ کالبدشکافی دعوت اختیاری؛ حکم بدون gate لاگ/بدهی | `[decided: D9]` |
-| A | نگه‌داشتن بدهی (بدون قفل — وضع فعلی موتور پس از حذف قفل) | رد موقت؛ قابل برگشت با revert S2b |
-| C | حذف بدهی **و** کالبدشکافی | رد موقت |
+| **B (پیش‌فرض — shipped S2b)** | حذف state بدهی و شمارنده؛ incomplete ساده؛ کالبدشکافی دعوت اختیاری؛ حکم بدون gate لاگ/بدهی | `[decided: D9]` · applied |
+| A | نگه‌داشتن بدهی (بدون قفل) | رد موقت؛ **برگشت = `git revert` PR S2b** |
+| C | حذف بدهی **و** کالبدشکافی | رد موقت؛ برگشت به B با revert جزئی یا cherry-pick معکوس UI کالبدشکافی |
 
 قفل رفتاری بدهی از قبل در کد نیست و باز نمی‌گردد. `[verified in code]` + تأیید محصول.
 
@@ -68,7 +68,7 @@
 |---|---|
 | flags + ProductEvent + emitter | S1 |
 | lengthDays / unlogged / weekly review / naming | S2 |
-| debt removal B | S2b |
+| debt removal B | **S2b done** |
 | Goal/Bank/Review data | S3 |
 | Goals UI | S4 |
 | Admin KPI | S5 |

@@ -138,9 +138,9 @@ export const BUSHIDO_SYSTEM_RULES: SystemDisciplineRule[] = [
   },
   {
     id: 'debt-autopsy',
-    title: 'قانون کالبدشکافی بدهی (Debt)',
+    title: 'قانون کالبدشکافی روز ناقص',
     badge: 'مواجهه',
-    description: 'هر روزی که به حد نصاب نرسد، بدهی انضباطی ایجاد می‌کند. کالبدشکافی اختیاری است؛ ثبت علت افت بدون فشار و رد کردن هم مجاز است.',
+    description: 'هر روزی که به حد نصاب نرسد، روز ناقص است. کالبدشکافی دعوت اختیاری است؛ ثبت علت افت بدون فشار و رد کردن هم مجاز است.',
     iconName: 'AlertOctagon',
     colorToken: 'debt'
   }

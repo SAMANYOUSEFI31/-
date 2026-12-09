@@ -81,7 +81,7 @@ describe('S2 unlogged ≠ debt', () => {
     assert.equal(metrics.inactiveDaysCount, 2);
   });
 
-  it('keeps real incomplete rows as debt until S2b', () => {
+  it('maps real incomplete rows to incomplete (not debt) after S2b', () => {
     const logs: DailyLog[] = [
       {
         id: 'real-incomplete',
@@ -97,18 +97,60 @@ describe('S2 unlogged ≠ debt', () => {
     ];
     const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-09-02');
     assert.equal(metrics.incompleteDaysCount, 1);
+    // Field retained for API compat — means incomplete-without-review, not a debt gate.
     assert.equal(metrics.unresolvedDebtCount, 1);
     assert.equal(metrics.unloggedDaysCount, 0);
+    assert.equal(metrics.isCourtReady, false);
 
-    const debts = deriveUnresolvedDebtLogs(cycle, logs, '2026-09-02');
-    assert.equal(debts.length, 1);
-    assert.equal(debts[0].id, 'real-incomplete');
+    const incomplete = deriveUnresolvedDebtLogs(cycle, logs, '2026-09-02');
+    assert.equal(incomplete.length, 1);
+    assert.equal(incomplete[0].id, 'real-incomplete');
 
     const unlogged = deriveUnloggedDays(cycle, logs, '2026-09-03');
     assert.deepEqual(
       unlogged.map((d) => d.date),
       ['2026-09-02']
     );
+  });
+
+  it('S2b: isCourtReady when remainingDays===0 with many unlogged and no min-log gate (30 and 90)', () => {
+    const c30: Cycle = {
+      ...cycle,
+      id: 'c30-end',
+      startDate: '2026-09-01',
+      endDate: '2026-09-30',
+      lengthDays: 30,
+    };
+    const m30 = computeCycleMetrics(c30, [], [c30], '2026-10-01');
+    assert.equal(m30.remainingDays, 0);
+    assert.equal(m30.isCourtReady, true);
+    assert.ok(m30.unloggedDaysCount >= 1);
+
+    const c90: Cycle = {
+      ...cycle,
+      id: 'c90-end',
+      startDate: '2026-09-01',
+      endDate: '2026-11-29',
+      lengthDays: 90,
+    };
+    const sparseLogs: DailyLog[] = [
+      {
+        id: 'one-incomplete',
+        cycleId: c90.id,
+        date: '2026-09-01',
+        wakeUp: true,
+        workout: false,
+        study: false,
+        journal: false,
+        hardTask: false,
+        specialMission: false,
+      },
+    ];
+    const m90 = computeCycleMetrics(c90, sparseLogs, [c90], '2026-11-30');
+    assert.equal(m90.remainingDays, 0);
+    assert.equal(m90.isCourtReady, true);
+    assert.equal(m90.incompleteDaysCount, 1);
+    assert.ok(m90.unloggedDaysCount > 80);
   });
 
   it('pending offline dates are excluded from unlogged derivation', () => {

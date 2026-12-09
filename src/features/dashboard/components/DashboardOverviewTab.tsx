@@ -89,43 +89,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                 </p>
               </div>
 
-              {/* Unresolved Debt (Conditional Alert Accent) */}
-              <div className="entity-metric-card p-4 min-h-[112px] flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-role-secondary">بدهی کالبدشکافی</span>
-                  <div className={`w-7 h-7 radius-component flex items-center justify-center shrink-0 ${
-                    metrics.unresolvedDebtCount > 0 ? 'bg-debt-subtle border border-debt-subtle text-debt' : 'surface-z2 border-standard text-role-muted'
-                  }`}>
-                    <AlertOctagon className="w-4 h-4" />
-                  </div>
-                </div>
-                <div className={`text-2xl font-bold font-mono leading-none my-1 ${
-                  metrics.unresolvedDebtCount > 0 ? 'text-debt' : 'text-role-primary'
-                }`}>
-                  {toPersianDigits(metrics.unresolvedDebtCount)} <span className="text-xs text-role-muted font-normal">روز</span>
-                </div>
-                <p className="text-micro text-role-secondary leading-tight text-right">
-                  {metrics.unresolvedDebtCount > 0 ? 'نیازمند کالبدشکافی' : 'بدون بدهی باز'}
-                </p>
-              </div>
-
-              {/* Resolved Debt (Violet Semantic Accent) */}
-              <div className="entity-metric-card p-4 min-h-[112px] flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-role-secondary">کالبدشکافی شده</span>
-                  <div className="w-7 h-7 radius-component bg-purple-subtle border border-purple-subtle flex items-center justify-center shrink-0 text-purple">
-                    <ShieldCheck className="w-4 h-4 text-purple" />
-                  </div>
-                </div>
-                <div className="text-2xl font-bold font-mono text-purple leading-none my-1">
-                  {toPersianDigits(metrics.resolvedDebtCount)} <span className="text-xs text-role-muted font-normal">روز</span>
-                </div>
-                <p className="text-micro text-role-secondary leading-tight text-right">
-                  پرونده‌های تحلیل‌شده
-                </p>
-              </div>
-
-              {/* Incomplete Days */}
+              {/* Incomplete days (S2b: replaces debt counter) */}
               <div className="entity-metric-card p-4 min-h-[112px] flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-role-secondary">روزهای ناقص</span>
@@ -137,7 +101,39 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                   {toPersianDigits(metrics.incompleteDaysCount)} <span className="text-xs text-role-muted font-normal">روز</span>
                 </div>
                 <p className="text-micro text-role-secondary leading-tight text-right">
-                  اجرا شده اما زیر استاندارد
+                  ثبت واقعی زیر استاندارد
+                </p>
+              </div>
+
+              {/* Reviewed incomplete (violet) */}
+              <div className="entity-metric-card p-4 min-h-[112px] flex flex-col justify-between">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-role-secondary">مرور‌شده</span>
+                  <div className="w-7 h-7 radius-component bg-purple-subtle border border-purple-subtle flex items-center justify-center shrink-0 text-purple">
+                    <ShieldCheck className="w-4 h-4 text-purple" />
+                  </div>
+                </div>
+                <div className="text-2xl font-bold font-mono text-purple leading-none my-1">
+                  {toPersianDigits(metrics.resolvedDebtCount)} <span className="text-xs text-role-muted font-normal">روز</span>
+                </div>
+                <p className="text-micro text-role-secondary leading-tight text-right">
+                  کالبدشکافی اختیاری بسته‌شده
+                </p>
+              </div>
+
+              {/* Unlogged */}
+              <div className="entity-metric-card p-4 min-h-[112px] flex flex-col justify-between">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-role-secondary">ثبت‌نشده</span>
+                  <div className="w-7 h-7 radius-component surface-z2 border-standard flex items-center justify-center shrink-0 text-role-muted">
+                    <AlertOctagon className="w-4 h-4 text-role-muted" />
+                  </div>
+                </div>
+                <div className="text-2xl font-bold font-mono text-role-primary leading-none my-1">
+                  {toPersianDigits(metrics.unloggedDaysCount)} <span className="text-xs text-role-muted font-normal">روز</span>
+                </div>
+                <p className="text-micro text-role-secondary leading-tight text-right">
+                  بدون ردیف ثبت
                 </p>
               </div>
             </div>

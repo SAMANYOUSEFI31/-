@@ -225,7 +225,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
         </div>
 
         {hasMultipleDebts && (
-          <div className="surface-z2 border-b border-standard px-4 py-2 flex items-center justify-between gap-2 text-xs" role="region" aria-label="انتخاب روزهای بدهی">
+          <div className="surface-z2 border-b border-standard px-4 py-2 flex items-center justify-between gap-2 text-xs" role="region" aria-label="انتخاب روزهای ناقص">
             <div className="flex items-center gap-1.5 text-role-secondary font-bold">
               <ListOrdered className="w-4 h-4 text-zinc-300" />
               <span>پرونده {toPersianDigits(currentIndex + 1)} از {toPersianDigits(totalDebts)}:</span>

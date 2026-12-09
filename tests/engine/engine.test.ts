@@ -459,13 +459,13 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       ];
 
       const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-09-03');
-      // Past: 09-01 resolved (H=0) + virtual 09-02 unlogged (not debt). Today excluded.
+      // Past: 09-01 reviewed incomplete (H=0) + virtual 09-02 unlogged. Today excluded from ledgers.
       assert.equal(metrics.resolvedDebtCount, 1);
       assert.equal(metrics.unresolvedDebtCount, 0);
       assert.equal(metrics.unloggedDaysCount, 1);
       assert.equal(metrics.inactiveDaysCount, 2);
-      // Today has habits>0 burned_resolved in statusType but must not enter resolved/incomplete ledgers yet
-      assert.equal(metrics.incompleteDaysCount, 0);
+      // S2b: honest incomplete includes past real H=0; today still excluded
+      assert.equal(metrics.incompleteDaysCount, 1);
       assert.ok(metrics.resolvedDebtCount < 2);
     });
 

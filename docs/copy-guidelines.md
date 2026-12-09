@@ -17,7 +17,7 @@ Talk to the user like a comrade-in-arms — not a motivational coach and not an 
 ## 2) Do
 
 1. Address with **تو**; short verb-led sentences.  
-2. Keep Bushido lexicon stable: میدان نبرد، روز استاندارد، کمال تعهد، کالبدشکافی، بدهی باز، زنجیره خالص، روز سوخته، اتاق فرماندهی، دیوان، سنسی، ماموریت ویژه، راهنمای ماهانه.  
+2. Keep Bushido lexicon stable: میدان نبرد، روز استاندارد، کمال تعهد، کالبدشکافی، روز ناقص، زنجیره خالص، اتاق فرماندهی، دیوان، سنسی، ماموریت ویژه، راهنمای ماهانه. (S2b: «بدهی باز» از UI حذف شد؛ فقط در docs/archive تاریخی بماند.)  
 3. Persian digits via `toPersianDigits`.  
 4. One message = one job. Button label repeats the same verb.  
 5. Truth distinction: don’t conflate «ثبت نشد» with «انجام نشد».  
@@ -56,7 +56,7 @@ Talk to the user like a comrade-in-arms — not a motivational coach and not an 
 | کالبدشکافی | چرا این کار را با خودت کردی؟ |
 | حرکت بعدی | تو می‌تونی، بلند شو قهرمان |
 | استاندارد روز | هدف رویایی زندگی |
-| بدهی باز | جریمه، تنبیه |
+| روز ناقص | جریمه، تنبیه، بدهی |
 | زنجیره خالص | رکورد را نجات دادیم! |
 | ثبت نشد | احتمالاً انجام ندادی (حدس) |
 | اشتراک ماهانه راهنما | جادوی هوش مصنوعی / بوت‌کمپ ۲۱ روزه به‌عنوان هویت محصول |
@@ -88,9 +88,9 @@ Talk to the user like a comrade-in-arms — not a motivational coach and not an 
 **Before:** «آفرین قهرمان!! 🔥…»  
 **After:** «روز استاندارد با ۵ پایه تثبیت شد.» — no confetti/emoji.
 
-### 6.4 Debt lock / burned day
+### 6.4 Incomplete day / optional autopsy (S2b: no debt)
 
-**Before:** «اوه نه! … با یک فریز زنجیره‌ات را نگه می‌داریم.» / English “Behavior Lock” theater.  
+**Before:** «اوه نه! … با یک فریز زنجیره‌ات را نگه می‌داریم.» / English “Behavior Lock” theater. / «بدهی باز»  
 **After:** «میدان نبرد قفل است. {n} روز سوختهٔ بررسی‌نشده داری. تا کالبدشکافی، ثبت امروز مجاز نیست.»  
 **Button:** `انجام کالبدشکافی و رفع قفل`
 
@@ -132,7 +132,7 @@ Do not show a freeze path. External conditions belong in autopsy notes — witho
 ### 6.12 Court / cycle end
 
 **Before:** «تبریک!! تو یک افسانه شدی 🏆»  
-**After:** «چرخه تمام شد. حکم بر اساس اجرای ثبت‌شده صادر می‌شود. بدهی باز مانع حکم است.»
+**After:** «چرخه تمام شد. حکم بر اساس اجرای ثبت‌شده صادر می‌شود — تکمیل‌شده، ناقص و ثبت‌نشده صادق گزارش می‌شوند.»
 
 ---
 

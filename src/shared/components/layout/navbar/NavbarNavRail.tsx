@@ -61,7 +61,6 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
           {mainTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = isCanonicalActive(activeTab, tab.id);
-            const hasDebtAlert = tab.id === 'battlefield' && displayedDebtCount > 0;
             const hasMilestoneAlert =
               tab.id === 'profile' &&
               !userProfile.isVip &&
@@ -101,17 +100,6 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
                       isActive ? 'text-crimson' : 'text-role-secondary'
                     }`}
                   />
-                  {hasDebtAlert && !isActive && (
-                    <>
-                      <span
-                        className="w-2 h-2 radius-capsule bg-debt animate-ping motion-reduce:animate-none absolute -top-0.5 -right-1 z-20"
-                        aria-hidden="true"
-                      />
-                      <span className="sr-only">
-                        ({toPersianDigits(displayedDebtCount)} بدهی باز)
-                      </span>
-                    </>
-                  )}
                   {hasMilestoneAlert && !isActive && (
                     <>
                       <span

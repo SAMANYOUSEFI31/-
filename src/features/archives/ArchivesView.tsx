@@ -179,19 +179,13 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
 
   // Bushido Archiving Check:
   const is90DaysFinished = logicalToday > currentCycle.endDate || metrics.elapsedDays >= resolveCycleLengthDays(currentCycle);
-  const hasUnresolvedDebts = metrics.unresolvedDebtCount > 0;
-  const canArchive = is90DaysFinished && !hasUnresolvedDebts && !!verdict && !currentCycle.isArchived;
+  // S2b D9: archive after cycle end + verdict — no debt settlement gate.
+  const canArchive = is90DaysFinished && !!verdict && !currentCycle.isArchived;
 
   const handleOpenArchiveModal = () => {
     if (!is90DaysFinished) {
       soundFX.playWarning();
       setArchiveNotice(`بایگانی فقط پس از اتمام دوره کامل ${toPersianDigits(resolveCycleLengthDays(currentCycle))} روزه امکان‌پذیر است.`);
-      setTimeout(() => setArchiveNotice(null), 5000);
-      return;
-    }
-    if (hasUnresolvedDebts) {
-      soundFX.playWarning();
-      setArchiveNotice(`شما ${toPersianDigits(metrics.unresolvedDebtCount)} روز بدهی باز دارید. ابتدا تمام روزهای سوخته را کالبدشکافی کنید.`);
       setTimeout(() => setArchiveNotice(null), 5000);
       return;
     }

@@ -66,8 +66,8 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
             {[
               { id: 'all', label: 'همه' },
               { id: 'standard', label: 'تعهد کامل' },
-              { id: 'burned_unresolved', label: 'بدهی باز' },
-              { id: 'burned_resolved', label: 'کالبدشکافی' }
+              { id: 'burned_unresolved', label: 'روز ناقص' },
+              { id: 'burned_resolved', label: 'مرور‌شده' }
             ].map(f => {
               const isActive = statusFilter === f.id;
               return (
@@ -174,7 +174,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                           <span>
                             {computed.statusType === 'standard' && 'تعهد کامل'}
                             {computed.statusType === 'burned_resolved' && 'حل‌شده'}
-                            {computed.statusType === 'burned_unresolved' && 'بدهی باز'}
+                            {computed.statusType === 'burned_unresolved' && 'روز ناقص'}
                           </span>
                         </span>
                       </div>
@@ -420,7 +420,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                               <span>
                                 {computed.statusType === 'standard' && 'تعهد کامل'}
                                 {computed.statusType === 'burned_resolved' && 'حل‌شده'}
-                                {computed.statusType === 'burned_unresolved' && 'بدهی باز'}
+                                {computed.statusType === 'burned_unresolved' && 'روز ناقص'}
                               </span>
                             </span>
                           </div>

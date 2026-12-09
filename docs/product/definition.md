@@ -52,7 +52,7 @@
 | Habit bank | بانک عادت‌ها | **بانک عادت‌ها** | — | `[decided: §2.3]` |
 | Dimension | بُعد، tag | **بُعد** (فقط برچسب) | — | `[decided: D5]` نام‌های پیش‌نویس |
 | Coach / Sensei | مربی، Sensei، coachVerdict | **مربی** | `deterministicSensei`, CoachBanner | `[undecided]` Sensei در برند بماند؟ |
-| Debt | بدهی باز، روز سوخته، burned_unresolved | تا S2b: **بدهی** در UI؛ بعد: **روز ناقص** | Navbar، موتور | `[decided: D9]` مسیر حذف |
+| Incomplete | روز ناقص، burned_unresolved (legacy key) | **روز ناقص** (بدون بدهی user-facing) | موتور، هیتمپ، داشبورد | `[decided: D9]` S2b shipped |
 | Unlogged | ثبت‌نشده، غیبت تقویمی، isVirtual | **ثبت‌نشده** | هیتمپ tooltip؛ موتور هنوز جدا نیست | `[decided: §5.2]` |
 | تنظیم خواب vs سحرخیزی | wakeUp، Early Rise | **تنظیم خواب** | `FOUNDATION_HABITS` درست؛ Sensei/seed کهنه | `[verified in code]` + جاروی S2 |
 
@@ -162,20 +162,19 @@ flowchart TB
 | تصمیم | **change** در S2 `[decided: §5.2]` |
 | سنجش | قرارداد debt-autopsy + phase1 پس از به‌روزرسانی عمدی |
 
-### بدهی و حذف آن (D9)
+### بدهی و حذف آن (D9) — S2b shipped (گزینه B)
 | | |
 |---|---|
-| هدف قدیم | پاسخگویی پس از لغزش |
-| فعلی | شمارندهٔ بدهی، رنگ قرمز، دعوت کالبدشکافی؛ **بدون قفل تیک** |
-| تعارض | docs قفل در S2 اصلاح شد؛ واژهٔ بدهی تا S2b می‌ماند `[decided: Saman ت#۱]` |
-| تصمیم | S2b گزینهٔ B حذف state بدهی؛ کالبدشکافی اختیاری می‌ماند `[decided: D9]` |
-| سنجش | هیچ «بدهی» user-visible نماند (جز archive docs)؛ revert path در PR S2b |
+| هدف قدیم | پاسخگویی پس از لغزش با شمارندهٔ بدهی |
+| فعلی | بدون state/شمارندهٔ بدهی؛ روز ناقص؛ کالبدشکافی اختیاری؛ بنفش برای مرور‌شده؛ **بدون قفل تیک**؛ کلیدهای legacy `burned_*` در موتور |
+| تصمیم | گزینهٔ B اعمال شد؛ A/C در ADR برای برگشت `[decided: D9]` |
+| سنجش | هیچ «بدهی» user-visible نماند (جز docs/archive)؛ revert = `git revert` PR S2b |
 
 ### شرایط دیوان / حکم
 | | |
 |---|---|
-| فعلی | `remainingDays===0 && unresolvedDebtCount===0 && logsCount>=85` |
-| تعارض | ۸۵ برای چرخهٔ ۳۰ بی‌معنا؛ پرامپت: بدون gate لاگ/بدهی پس از S2b |
+| فعلی | `remainingDays===0` فقط (بدون gate بدهی / حداقل‌لاگ) `[decided: D9]` |
+| گزارش | completed / incomplete / unlogged صادق برای ۳۰ و ۹۰ |
 | تصمیم | **change** S2b `[decided: D9]` |
 | سنجش | engine ۳۰ و ۹۰ |
 
@@ -265,13 +264,13 @@ Battlefield: خانه اول؛ زیر آن «اهداف امروز» (S4). تی�
 ناوبری تاریخ بی‌صدا؛ تیک self-attested؛ رویداد `daysFromToday`. `[decided: D2]`
 
 ### روز ازدست‌رفته / ثبت‌نشده و بازگشت
-امروز: MissedDayReviewCard؛ پس از S2 واریانت unlogged با سه عمل. NextMove اختیاری. بدهی تا S2b؛ بعد incomplete بدون شمارنده.
+امروز: MissedDayReviewCard (incomplete + unlogged). NextMove اختیاری. S2b: بدون شمارندهٔ بدهی.
 
 ### مرور هفتگی
 ورود: ۷ روز داده از شروع چرخه یا آخرین مرور. خروج: continue / adjust / later. لبه: یک مرور در هر پنجره؛ note≤۲۸۰. `[decided: §5.3]`
 
 ### پایان چرخه و چرخهٔ بعد
-دیوان وقتی آماده؛ S2b بدون gate بدهی/۸۵. چرخهٔ بعد معنا را دوباره می‌پرسد؛ نمایش معنای قبلی فقط با دکمهٔ صریح «همین را ادامه می‌دهم». `[decided]`
+دیوان وقتی `remainingDays===0`. چرخهٔ بعد معنا را دوباره می‌پرسد؛ «همین را ادامه می‌دهم». `[decided]`
 
 ### ساخت / پایان / ادامهٔ هدف
 S4: دو مرحله ساخت؛ پایان با complete/continue/adjust/stop؛ continue دورهٔ جدید با پرسش دوبارهٔ معنا/عنوان.
@@ -306,13 +305,13 @@ cascade موجود + جداول جدید در inventory retention (S1 flag بر�
 | | |
 |---|---|
 | چیست | توابع قطعی در `src/engine/deterministicSensei.ts`: کالبدشکافی، پاسخ سؤال، حکم دیوان؛ پیام‌های وضعیت در `computeDailyProperties` / `computeCycleMetrics.coachMessage`؛ UI `BattlefieldCoachBanner` |
-| ورودی | عادات ازدست‌رفته، سؤال کاربر، درصد انضباط، بدهی، … |
+| ورودی | عادات ازدست‌رفته، سؤال کاربر، درصد انضباط، روز ناقص، … |
 | خروجی | رشته‌های فارسی ثابت (قالب‌دار) |
 | نقش | بازتاب استاندارد محصول، نه چت AI زنده |
 | نباید | احساس گناه اضافی، آمار جعلی، نصیحت خارج از استاندارد محصول، معنای پنهان |
 | کپی | `docs/copy-guidelines.md`؛ AGENTS رنگ معنایی |
-| ارزیابی `[proposal]` | پیام «N پایه مانده» احتمالاً مفید است؛ پیام‌های بحران/بدهی پس از D9 باید بازنویسی یا حذف شوند؛ پرسش‌های سحرخیزی در Sensei کهنه است (S2 naming). ارزش ماندن مربی: متوسط — تا وقتی رویداد/سنجش نشان ندهد پیام‌ها رفتار را عوض می‌کنند، گسترش ندهید. |
-| تصمیم رفتار | فقط audit + naming + حذف واژگان بدهی در S2b `[decided: D11]` |
+| ارزیابی `[proposal]` | پیام «N پایه مانده» مفید؛ پیام‌های بدهی در S2b حذف شدند. ارزش مربی متوسط. |
+| تصمیم رفتار | audit + naming + حذف واژگان بدهی انجام شد `[decided: D11]` |
 
 ---
 
