@@ -54,7 +54,7 @@ export interface ProfileHabitsSectionProps {
   setCustomHabitTitle: (v: string) => void;
   customHabitSubtitle: string;
   setCustomHabitSubtitle: (v: string) => void;
-  setSaveSuccessMsg: (v: string | null) => void;
+  showNotice: (msg: string) => void;
 }
 
 export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
@@ -67,7 +67,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
   setCustomHabitTitle,
   customHabitSubtitle,
   setCustomHabitSubtitle,
-  setSaveSuccessMsg,
+  showNotice,
 }) => (
             <div className="space-y-4">
               {currentCycle && onUpdateCycle ? (
@@ -105,8 +105,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                         customHabitSubtitle: customHabitSubtitle.trim() || undefined,
                       });
                       soundFX.playCheck();
-                      setSaveSuccessMsg('عادت پنجم ذخیره شد.');
-                      setTimeout(() => setSaveSuccessMsg(null), 2200);
+                      showNotice('عادت پنجم ذخیره شد.');
                     }}
                     className="btn-contract-primary font-bold px-4 py-2.5 radius-card text-xs inline-flex items-center gap-2 whitespace-nowrap min-h-[44px] focus-ring-tactical"
                   >

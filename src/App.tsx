@@ -1832,6 +1832,7 @@ export default function App() {
           onNavigateToAdmin={() => navigateTab('admin')}
           onNavigateToBootcamp={() => navigateTab('bootcamp')}
           onReplayTour={handleReplayTour}
+          onShowToast={showAppToast}
           onNavigateBackFromAdmin={() => navigateTab('profile')}
           onImpersonateUser={handleImpersonateUser}
           onRefreshUserProfile={() => {

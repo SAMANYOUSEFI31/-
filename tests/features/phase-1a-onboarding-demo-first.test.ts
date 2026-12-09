@@ -86,7 +86,7 @@ describe('Phase 1A: Demo-First TTV & Compact Empty State Contracts', () => {
 
       // Must have single sentence and primary CTA (aligned with docs/copy-guidelines.md)
       assert.ok(fileContent.includes('هنوز چرخه‌ای نیست'), 'Must display compact heading');
-      assert.ok(fileContent.includes('عهدنامهٔ چرخهٔ ۹۰ روزه'), 'Must display single dignified sentence');
+      assert.ok(fileContent.includes('عهدنامه را ببند و نبرد را آغاز کن'), 'Must display single dignified sentence');
       assert.ok(fileContent.includes('btn-contract-primary'), 'Must use btn-contract-primary token');
       assert.ok(fileContent.includes('بستن عهدنامه و آغاز نبرد'), 'Must have single primary CTA');
 

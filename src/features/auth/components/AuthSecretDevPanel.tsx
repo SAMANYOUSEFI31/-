@@ -12,7 +12,7 @@ export const AuthSecretDevPanel: React.FC<AuthSecretDevPanelProps> = ({
   handleQuickLogin,
   setShowSecretDev,
 }) => (
-                <div className="pt-4 border-t border-amber-subtle space-y-3 animate-in fade-in zoom-in-95 duration-200">
+                <div className="pt-4 border-t border-amber-subtle space-y-3 animate-in fade-in motion-reduce:animate-none duration-[var(--duration-normal)]">
                   <div className="text-micro text-amber font-bold flex items-center justify-between">
                     <span className="flex items-center gap-1.5">
                       <Lock className="w-3.5 h-3.5 text-amber" />

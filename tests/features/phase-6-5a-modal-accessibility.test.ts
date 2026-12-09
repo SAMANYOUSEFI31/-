@@ -490,6 +490,7 @@ describe('Phase 6.5A: Modal Accessibility & Cycle Overlap Invariant Verification
         'src/features/cycles/ResetConfirmationModal.tsx',
         'src/shared/components/layout/navbar/NavbarStreakInfoModal.tsx',
         'src/features/archives/components/ArchivesCycleModals.tsx',
+        'src/features/payment/PaymentModal.tsx',
       ]) {
         const content = fs.readFileSync(path.resolve(rel), 'utf-8');
         assert.ok(content.includes('Dialog'), `${rel} must use Dialog primitive`);
@@ -503,10 +504,6 @@ describe('Phase 6.5A: Modal Accessibility & Cycle Overlap Invariant Verification
       const authContent = fs.readFileSync(path.resolve('src/features/auth/AuthModal.tsx'), 'utf-8');
       assert.ok(authContent.includes('onClick={handleBackdropClick}'), 'AuthModal must have onClick={handleBackdropClick} on backdrop');
       assert.ok(authContent.includes('onClick={stopDialogPropagation}'), 'AuthModal must stop propagation on dialog');
-
-      const paymentContent = fs.readFileSync(path.resolve('src/features/payment/PaymentModal.tsx'), 'utf-8');
-      assert.ok(paymentContent.includes('onClick={handleBackdropClick}'), 'PaymentModal must have onClick={handleBackdropClick} on backdrop');
-      assert.ok(paymentContent.includes('e.stopPropagation()'), 'PaymentModal must stop propagation on dialog');
 
       const resetContent = fs.readFileSync(path.resolve('src/features/cycles/ResetConfirmationModal.tsx'), 'utf-8');
       assert.ok(resetContent.includes('alert'), 'ResetConfirmationModal must use alert Dialog mode');

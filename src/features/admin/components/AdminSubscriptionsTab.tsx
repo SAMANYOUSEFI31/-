@@ -124,7 +124,7 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                   {subscriptions.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-8 text-center text-role-muted font-sans">
-                        هنوز تراکنشی در سیستم ثبت نشده است. با خرید اشتراک در سامانه، گزارش تراکنش در اینجا درج می‌شود.
+                        هنوز تراکنشی نیست. پس از خرید اشتراک اینجا ظاهر می‌شود.
                       </td>
                     </tr>
                   ) : (

@@ -10,37 +10,34 @@ describe('Phase 6.5C: Payment Modal Accessibility Verification', () => {
   const paymentModalContent = fs.readFileSync(paymentModalPath, 'utf8');
 
   describe('1. Dialog Semantics & Modal Accessibility Hook Contract', () => {
-    it('uses useModalAccessibility with isOpen, onClose, isBusy (isLoading), and focusKey (step)', () => {
+    it('uses shared Dialog with isBusy (isLoading) and focusKey (step)', () => {
       assert.ok(
-        paymentModalContent.includes('useModalAccessibility'),
-        'PaymentModal must use useModalAccessibility'
+        paymentModalContent.includes('Dialog'),
+        'PaymentModal must use Dialog primitive'
       );
       assert.ok(
-        paymentModalContent.includes('isBusy: isLoading'),
-        'Must pass isBusy: isLoading to prevent closing during in-flight payments'
+        paymentModalContent.includes('isBusy={isLoading}'),
+        'Must pass isBusy={isLoading} to prevent closing during in-flight payments'
       );
       assert.ok(
-        paymentModalContent.includes('focusKey: step'),
-        'Must pass focusKey: step to update focus across steps'
+        paymentModalContent.includes('focusKey={step}'),
+        'Must pass focusKey={step} to update focus across steps'
       );
-    });
 
-    it('exposes semantic role="dialog", aria-modal="true", and aria-busy={isLoading}', () => {
-      assert.ok(
-        paymentModalContent.includes('role="dialog"'),
-        'Must declare role="dialog"'
+      const dialogPrimitive = fs.readFileSync(
+        path.join(process.cwd(), 'src/shared/components/overlay/Dialog.tsx'),
+        'utf8'
       );
-      assert.ok(
-        paymentModalContent.includes('aria-modal="true"'),
-        'Must declare aria-modal="true"'
-      );
-      assert.ok(
-        paymentModalContent.includes('aria-busy={isLoading}'),
-        'Must declare aria-busy={isLoading}'
-      );
+      assert.ok(dialogPrimitive.includes('useModalAccessibility'), 'Dialog must use useModalAccessibility');
+      assert.ok(dialogPrimitive.includes('aria-busy={isBusy'), 'Dialog must expose aria-busy when busy');
+      assert.ok(dialogPrimitive.includes('role={alert ? \'alertdialog\' : \'dialog\'}'), 'Dialog must expose dialog role');
+      assert.ok(dialogPrimitive.includes('aria-modal="true"'), 'Dialog must declare aria-modal');
     });
 
     it('connects aria-labelledby and aria-describedby dynamically for each step', () => {
+      assert.ok(paymentModalContent.includes('titleId={titleId}'), 'Must pass dynamic titleId');
+      assert.ok(paymentModalContent.includes('descriptionId={descriptionId}'), 'Must pass dynamic descriptionId');
+
       // Step 1: plans
       assert.ok(paymentModalContent.includes("'payment-modal-title'"), 'Must link plan title ID');
       assert.ok(paymentModalContent.includes("'payment-modal-desc'"), 'Must link plan desc ID');
@@ -195,13 +192,21 @@ describe('Phase 6.5C: Payment Modal Accessibility Verification', () => {
     });
 
     it('respects useReducedMotion for transitions and spinner animations', () => {
-      assert.ok(
-        paymentModalContent.includes('useReducedMotion()'),
-        'Must import and call useReducedMotion()'
+      const dialogPrimitive = fs.readFileSync(
+        path.join(process.cwd(), 'src/shared/components/overlay/Dialog.tsx'),
+        'utf8'
       );
       assert.ok(
-        paymentModalContent.includes('shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }'),
-        'Must suppress scale and translation when shouldReduceMotion is active'
+        dialogPrimitive.includes('useReducedMotion'),
+        'Dialog must respect useReducedMotion for enter/exit'
+      );
+      assert.ok(
+        dialogPrimitive.includes('dialogMotion(reduced)'),
+        'Dialog must use restrained dialogMotion preset'
+      );
+      assert.ok(
+        paymentModalContent.includes('useReducedMotion()'),
+        'PaymentModal must call useReducedMotion for spinner gating'
       );
       assert.ok(
         paymentModalContent.includes("shouldReduceMotion ? '' : 'animate-spin'"),
