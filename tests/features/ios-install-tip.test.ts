@@ -168,12 +168,17 @@ test('Bushido OS — Phase 3B: Honest iOS Add-to-Home-Screen Tip & Guide Backup'
   });
 
   await t.test('6. Source code inspection: App.tsx mounts IosInstallTip alongside PwaInstallBanner', () => {
-    const appPath = path.join(process.cwd(), 'src', 'App.tsx');
-    const appContent = fs.readFileSync(appPath, 'utf8');
+    const appContent = fs.readFileSync(path.join(process.cwd(), 'src', 'App.tsx'), 'utf8');
+    const modalHost = fs.readFileSync(path.join(process.cwd(), 'src', 'app', 'AppModalHost.tsx'), 'utf8');
+    const shell = `${appContent}\n${modalHost}`;
 
-    assert.ok(appContent.includes("import { IosInstallTip } from './shared/components/pwa/IosInstallTip'"), 'App.tsx must import IosInstallTip');
-    assert.ok(appContent.includes('<IosInstallTip'), 'App.tsx must render IosInstallTip');
-    assert.ok(appContent.includes('hasSessionFirstValue'), 'Must wire first-value gate');
+    assert.ok(
+      modalHost.includes("from '../shared/components/pwa/IosInstallTip'") ||
+        appContent.includes("from './shared/components/pwa/IosInstallTip'"),
+      'App shell must import IosInstallTip'
+    );
+    assert.ok(shell.includes('<IosInstallTip'), 'App shell must render IosInstallTip');
+    assert.ok(shell.includes('hasSessionFirstValue'), 'Must wire first-value gate');
   });
 
   await t.test('7. Source code inspection: One-line backup under More / Guide in ProfileSettingsView', () => {

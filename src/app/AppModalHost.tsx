@@ -1,0 +1,157 @@
+import React from 'react';
+import { CreateCycleInput, Cycle, DailyLog, UserProfile } from '../types';
+import { AutopsyModal } from '../features/autopsy/AutopsyModal';
+import { PaymentModal } from '../features/payment/PaymentModal';
+import { AuthModal } from '../features/auth/AuthModal';
+import { CreateCycleModal } from '../features/cycles/CreateCycleModal';
+import { DisciplineRulesModal } from '../features/court/DisciplineRulesModal';
+import { ResetConfirmationModal } from '../features/cycles/ResetConfirmationModal';
+import { FirstRunTour } from '../features/tour/FirstRunTour';
+import { PwaInstallBanner } from '../shared/components/pwa/PwaInstallBanner';
+import { IosInstallTip } from '../shared/components/pwa/IosInstallTip';
+import { AppUpdateBanner } from '../shared/components/pwa/AppUpdateBanner';
+
+export interface AppModalHostProps {
+  autopsyTargetLog: DailyLog | null;
+  unresolvedDebtLogs: DailyLog[];
+  currentCycle: Cycle | null;
+  cycles: Cycle[];
+  isPaymentModalOpen: boolean;
+  isAuthModalOpen: boolean;
+  isCreateCycleModalOpen: boolean;
+  isDisciplineRulesOpen: boolean;
+  isResetConfirmOpen: boolean;
+  isTourOpen: boolean;
+  activeTab: string;
+  isAnyModalOpen: boolean;
+  userProfile: UserProfile;
+  currentOwnerId: string | null;
+  hasSessionFirstValue: boolean;
+  onSelectAutopsyLog: (log: DailyLog) => void;
+  onSaveAutopsyLog: (log: DailyLog) => void;
+  onCloseAutopsy: () => void;
+  onClosePayment: () => void;
+  onUpgradeSuccess: (profile: UserProfile) => void;
+  onCloseAuth: () => void;
+  onAuthSuccess: (token: string, user: UserProfile) => void;
+  onLogout: () => void;
+  onCloseCreateCycle: () => void;
+  onCreateCycle: (input: CreateCycleInput) => void | Promise<void>;
+  onOpenDisciplineRules: () => void;
+  onCloseDisciplineRules: () => void;
+  onCloseResetConfirm: () => void;
+  onConfirmReset: () => void;
+  onTourComplete: () => void;
+  onTourSkip: () => void;
+}
+
+/**
+ * Overlay / modal host for App shell.
+ * Keeps modal mounting decisions presentational; handlers stay in App orchestration.
+ */
+export function AppModalHost({
+  autopsyTargetLog,
+  unresolvedDebtLogs,
+  currentCycle,
+  cycles,
+  isPaymentModalOpen,
+  isAuthModalOpen,
+  isCreateCycleModalOpen,
+  isDisciplineRulesOpen,
+  isResetConfirmOpen,
+  isTourOpen,
+  activeTab,
+  isAnyModalOpen,
+  userProfile,
+  currentOwnerId,
+  hasSessionFirstValue,
+  onSelectAutopsyLog,
+  onSaveAutopsyLog,
+  onCloseAutopsy,
+  onClosePayment,
+  onUpgradeSuccess,
+  onCloseAuth,
+  onAuthSuccess,
+  onLogout,
+  onCloseCreateCycle,
+  onCreateCycle,
+  onOpenDisciplineRules,
+  onCloseDisciplineRules,
+  onCloseResetConfirm,
+  onConfirmReset,
+  onTourComplete,
+  onTourSkip
+}: AppModalHostProps) {
+  const tourVisible =
+    isTourOpen && activeTab === 'battlefield' && !isAnyModalOpen && cycles.length > 0;
+
+  return (
+    <>
+      {autopsyTargetLog && (
+        <AutopsyModal
+          log={autopsyTargetLog}
+          cycleTheme={currentCycle?.targetTheme ?? 'amber'}
+          allUnresolvedLogs={unresolvedDebtLogs}
+          onSelectLog={onSelectAutopsyLog}
+          onSave={onSaveAutopsyLog}
+          onClose={onCloseAutopsy}
+        />
+      )}
+
+      {isPaymentModalOpen && (
+        <PaymentModal
+          userProfile={userProfile}
+          isOpen={isPaymentModalOpen}
+          onClose={onClosePayment}
+          onUpgradeSuccess={onUpgradeSuccess}
+        />
+      )}
+
+      {isAuthModalOpen && (
+        <AuthModal
+          isOpen={isAuthModalOpen}
+          onClose={onCloseAuth}
+          currentUser={userProfile?.id ? userProfile : null}
+          onAuthSuccess={onAuthSuccess}
+          onLogout={onLogout}
+        />
+      )}
+
+      {isCreateCycleModalOpen && (
+        <CreateCycleModal
+          isOpen={isCreateCycleModalOpen}
+          existingCycles={cycles}
+          onClose={onCloseCreateCycle}
+          onCreateCycle={onCreateCycle}
+          onOpenDisciplineRules={onOpenDisciplineRules}
+        />
+      )}
+
+      {isDisciplineRulesOpen && (
+        <DisciplineRulesModal isOpen={isDisciplineRulesOpen} onClose={onCloseDisciplineRules} />
+      )}
+
+      <ResetConfirmationModal
+        isOpen={isResetConfirmOpen}
+        onClose={onCloseResetConfirm}
+        onConfirm={onConfirmReset}
+      />
+
+      <FirstRunTour isOpen={tourVisible} onComplete={onTourComplete} onSkip={onTourSkip} />
+
+      <AppUpdateBanner />
+
+      <PwaInstallBanner
+        ownerId={currentOwnerId}
+        hasSessionFirstValue={hasSessionFirstValue}
+        isTourOpen={tourVisible}
+      />
+
+      <IosInstallTip
+        ownerId={currentOwnerId}
+        hasSessionFirstValue={hasSessionFirstValue}
+        isTourOpen={tourVisible}
+      />
+    </>
+  );
+}

@@ -187,13 +187,16 @@ test('Bushido OS — Phase 3C: PWA Install UX Closure & Mutual Exclusion Invaria
       'Must contain only IosInstallTip.tsx and PwaInstallBanner.tsx'
     );
 
-    // App.tsx must mount both cleanly without duplicates
-    const appTsx = fs.readFileSync(path.join(process.cwd(), 'src', 'App.tsx'), 'utf8');
-    const pwaBannerMatches = appTsx.match(/<PwaInstallBanner/g);
-    const iosTipMatches = appTsx.match(/<IosInstallTip/g);
+    // App modal host must mount both cleanly without duplicates
+    const appShell = [
+      fs.readFileSync(path.join(process.cwd(), 'src', 'App.tsx'), 'utf8'),
+      fs.readFileSync(path.join(process.cwd(), 'src', 'app', 'AppModalHost.tsx'), 'utf8'),
+    ].join('\n');
+    const pwaBannerMatches = appShell.match(/<PwaInstallBanner/g);
+    const iosTipMatches = appShell.match(/<IosInstallTip/g);
 
-    assert.equal(pwaBannerMatches?.length, 1, 'App.tsx must render exactly 1 PwaInstallBanner');
-    assert.equal(iosTipMatches?.length, 1, 'App.tsx must render exactly 1 IosInstallTip');
+    assert.equal(pwaBannerMatches?.length, 1, 'App shell must render exactly 1 PwaInstallBanner');
+    assert.equal(iosTipMatches?.length, 1, 'App shell must render exactly 1 IosInstallTip');
   });
 
   await t.test('7. Cross-Platform Install Guide in More (ProfileSettingsView) is unified with zero fake buttons', () => {

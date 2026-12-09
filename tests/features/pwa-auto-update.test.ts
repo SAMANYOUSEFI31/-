@@ -149,7 +149,10 @@ test('Bushido OS — PWA auto-update after deploy', async (t) => {
       path.join(process.cwd(), 'src', 'shared', 'components', 'pwa', 'AppUpdateBanner.tsx'),
       'utf8'
     );
-    const app = fs.readFileSync(path.join(process.cwd(), 'src', 'App.tsx'), 'utf8');
+    const app = [
+      fs.readFileSync(path.join(process.cwd(), 'src', 'App.tsx'), 'utf8'),
+      fs.readFileSync(path.join(process.cwd(), 'src', 'app', 'AppModalHost.tsx'), 'utf8'),
+    ].join('\n');
     const profile = fs.readFileSync(
       path.join(process.cwd(), 'src', 'features', 'profile', 'ProfileSettingsView.tsx'),
       'utf8'

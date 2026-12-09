@@ -19,6 +19,8 @@ describe('Adaptive shell navigation (BA-24 PR2)', () => {
     'utf8'
   );
   const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+  const appTabShell = fs.readFileSync(path.join(root, 'src/app/AppTabShell.tsx'), 'utf8');
+  const appShell = `${app}\n${appTabShell}`;
   const primitives = fs.readFileSync(
     path.join(root, 'src/shared/components/layout/layoutPrimitives.css'),
     'utf8'
@@ -43,7 +45,8 @@ describe('Adaptive shell navigation (BA-24 PR2)', () => {
   it('App exposes size-class and rail offset on main landmark', () => {
     assert.match(app, /useWindowSizeClass/);
     assert.match(app, /data-size-class=\{sizeClass\}/);
-    assert.match(app, /layout-main-offset-rail/);
+    assert.match(app, /compactChrome=\{compactChrome\}/);
+    assert.match(appShell, /layout-main-offset-rail/);
     assert.match(app, /dataset\.sizeClass/);
     assert.match(primitives, /\.layout-main-offset-rail/);
     assert.match(primitives, /\.bushido-nav-rail/);

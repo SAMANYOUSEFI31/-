@@ -1,0 +1,262 @@
+import React, { Suspense } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import {
+  AdminUserItem,
+  CreateCycleInput,
+  Cycle,
+  CycleMetrics,
+  DailyLog,
+  SystemSettings,
+  UserProfile
+} from '../types';
+import { BattlefieldView } from '../features/battlefield/BattlefieldView';
+import { ViewLoadingSkeleton } from '../shared/components/feedback/ViewLoadingSkeleton';
+
+const CycleDashboardView = React.lazy(() =>
+  import('../features/dashboard/CycleDashboardView').then(m => ({ default: m.CycleDashboardView }))
+);
+const ArchivesView = React.lazy(() =>
+  import('../features/archives/ArchivesView').then(m => ({ default: m.ArchivesView }))
+);
+const ProfileSettingsView = React.lazy(() =>
+  import('../features/profile/ProfileSettingsView').then(m => ({ default: m.ProfileSettingsView }))
+);
+const AdminView = React.lazy(() =>
+  import('../features/admin/AdminView').then(m => ({ default: m.AdminView }))
+);
+const BootcampView = React.lazy(() =>
+  import('../features/bootcamp/BootcampView').then(m => ({ default: m.BootcampView }))
+);
+
+export interface AppTabShellPageMotion {
+  initial: { opacity: number; y?: number };
+  animate: { opacity: number; y?: number };
+  exit: { opacity: number; y?: number };
+  transition: { duration: number; ease?: 'easeOut' };
+}
+
+export interface AppTabShellProps {
+  activeTab: string;
+  pageMotion: AppTabShellPageMotion;
+  /** When true (compact window), keep bottom-nav clearance; else offset for side rail. */
+  compactChrome: boolean;
+  currentCycle: Cycle | null;
+  cycleMetrics: CycleMetrics;
+  logs: DailyLog[];
+  cycles: Cycle[];
+  selectedDate: string;
+  nightOwlCutoffHour: number;
+  dashboardAllTimeSettings: {
+    allTimeMaxStreak: number;
+    allTimeMaxScore: number;
+    allTimeMaxStandardDays: number;
+  };
+  userProfile: UserProfile;
+  settings: SystemSettings;
+  authToken: string | null;
+  onSelectDate: (date: string) => void;
+  onUpdateLog: (log: DailyLog) => void;
+  onOpenAutopsy: (log: DailyLog) => void;
+  onNavigateToArchives: () => void;
+  onOpenCreateCycle: () => void;
+  onNavigateToHabitsGuide: () => void;
+  onUpdateCycle: (cycle: Cycle) => void;
+  onDashboardSelectDate: (date: string) => void;
+  onDashboardNavigateTab: (tab: string) => void;
+  onSelectCycle: (cycle: Cycle) => void;
+  onDeleteCycle: (cycleId: string) => void;
+  onCreateNewCycle: (input: CreateCycleInput) => void | Promise<void>;
+  onUpdateUserProfile: (profile: UserProfile) => void;
+  onUpdateSettings: (settings: SystemSettings) => void;
+  onOpenPaymentModal: () => void;
+  onOpenAuthModal: () => void;
+  onQuickLogin: (role: 'admin' | 'test_user') => void;
+  onLogout: () => void;
+  onResetData: () => void;
+  onExportData: () => void;
+  onNavigateToAdmin: () => void;
+  onNavigateToBootcamp: () => void;
+  onReplayTour: () => void;
+  onNavigateBackFromAdmin: () => void;
+  onImpersonateUser: (user: AdminUserItem) => void;
+  onRefreshUserProfile: () => void;
+}
+
+/**
+ * Main tab outlet — lazy secondary views + battlefield.
+ * Sync/auth/mutation orchestration stays in App.tsx; this is presentational routing UI.
+ */
+export function AppTabShell({
+  activeTab,
+  pageMotion,
+  compactChrome,
+  currentCycle,
+  cycleMetrics,
+  logs,
+  cycles,
+  selectedDate,
+  nightOwlCutoffHour,
+  dashboardAllTimeSettings,
+  userProfile,
+  settings,
+  authToken,
+  onSelectDate,
+  onUpdateLog,
+  onOpenAutopsy,
+  onNavigateToArchives,
+  onOpenCreateCycle,
+  onNavigateToHabitsGuide,
+  onUpdateCycle,
+  onDashboardSelectDate,
+  onDashboardNavigateTab,
+  onSelectCycle,
+  onDeleteCycle,
+  onCreateNewCycle,
+  onUpdateUserProfile,
+  onUpdateSettings,
+  onOpenPaymentModal,
+  onOpenAuthModal,
+  onQuickLogin,
+  onLogout,
+  onResetData,
+  onExportData,
+  onNavigateToAdmin,
+  onNavigateToBootcamp,
+  onReplayTour,
+  onNavigateBackFromAdmin,
+  onImpersonateUser,
+  onRefreshUserProfile
+}: AppTabShellProps) {
+  return (
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className={`flex-1 w-full min-w-0 outline-none layout-shell-main ${
+        compactChrome ? 'pb-32' : 'pb-16 layout-main-offset-rail'
+      }`}
+    >
+      <div className="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-6">
+      <AnimatePresence mode="wait">
+        {activeTab === 'battlefield' && (
+          <motion.div key="battlefield" {...pageMotion} className="w-full">
+            <BattlefieldView
+              currentCycle={currentCycle}
+              metrics={cycleMetrics}
+              logs={logs}
+              selectedDate={selectedDate}
+              nightOwlCutoffHour={nightOwlCutoffHour}
+              onSelectDate={onSelectDate}
+              onUpdateLog={onUpdateLog}
+              onOpenAutopsy={onOpenAutopsy}
+              onNavigateToArchives={onNavigateToArchives}
+              onOpenCreateCycle={onOpenCreateCycle}
+              onNavigateToHabitsGuide={onNavigateToHabitsGuide}
+              onUpdateCycle={onUpdateCycle}
+            />
+          </motion.div>
+        )}
+
+        {(activeTab === 'dashboard' || activeTab === 'cycle') && (
+          <motion.div key="dashboard" {...pageMotion} className="w-full">
+            <Suspense
+              fallback={
+                <ViewLoadingSkeleton title="در حال بارگذاری اتاق فرماندهی و نمودارهای چرخه..." />
+              }
+            >
+              <CycleDashboardView
+                currentCycle={currentCycle}
+                metrics={cycleMetrics}
+                logs={logs}
+                cycles={cycles}
+                allTimeSettings={dashboardAllTimeSettings}
+                onSelectDate={onDashboardSelectDate}
+                onNavigateTab={onDashboardNavigateTab}
+                onOpenCreateCycle={onOpenCreateCycle}
+              />
+            </Suspense>
+          </motion.div>
+        )}
+
+        {(activeTab === 'archives' || activeTab === 'database' || activeTab === 'court') && (
+          <motion.div key="archives" {...pageMotion} className="w-full">
+            <Suspense
+              fallback={<ViewLoadingSkeleton title="در حال فراخوانی تاریخچه و بایگانی چرخه‌ها..." />}
+            >
+              <ArchivesView
+                cycles={cycles}
+                currentCycle={currentCycle}
+                logs={logs}
+                metrics={cycleMetrics}
+                onSelectCycle={onSelectCycle}
+                onUpdateCycle={onUpdateCycle}
+                onDeleteCycle={onDeleteCycle}
+                onSelectDate={onDashboardSelectDate}
+                onOpenAutopsy={onOpenAutopsy}
+                onCreateNewCycle={onCreateNewCycle}
+              />
+            </Suspense>
+          </motion.div>
+        )}
+
+        {(activeTab === 'profile' || activeTab === 'settings') && (
+          <motion.div key="profile" {...pageMotion} className="w-full">
+            <Suspense
+              fallback={
+                <ViewLoadingSkeleton title="در حال بارگذاری تنظیمات سامانه و نمایه کاربری..." />
+              }
+            >
+              <ProfileSettingsView
+                userProfile={userProfile}
+                settings={settings}
+                currentCycle={currentCycle}
+                onUpdateCycle={onUpdateCycle}
+                onUpdateUserProfile={onUpdateUserProfile}
+                onUpdateSettings={onUpdateSettings}
+                onOpenPaymentModal={onOpenPaymentModal}
+                onOpenAuthModal={onOpenAuthModal}
+                onQuickLogin={onQuickLogin}
+                onLogout={onLogout}
+                onResetData={onResetData}
+                onExportData={onExportData}
+                onNavigateToAdmin={onNavigateToAdmin}
+                onNavigateToBootcamp={onNavigateToBootcamp}
+                onReplayTour={onReplayTour}
+              />
+            </Suspense>
+          </motion.div>
+        )}
+
+        {activeTab === 'bootcamp' && (
+          <motion.div key="bootcamp" {...pageMotion} className="w-full">
+            <Suspense fallback={<ViewLoadingSkeleton title="در حال بارگذاری راهنمای ماهانه..." />}>
+              <BootcampView
+                authToken={authToken}
+                isVip={Boolean(userProfile?.isVip)}
+                vipExpiresAt={userProfile?.vipExpiresAt ?? null}
+                bootcampExpiresAt={userProfile?.bootcampExpiresAt ?? null}
+                onOpenPayment={onOpenPaymentModal}
+              />
+            </Suspense>
+          </motion.div>
+        )}
+
+        {activeTab === 'admin' && (
+          <motion.div key="admin" {...pageMotion} className="w-full">
+            <Suspense
+              fallback={<ViewLoadingSkeleton title="در حال ورود به پنل مدیریت ارشد سامانه..." />}
+            >
+              <AdminView
+                currentUser={userProfile}
+                authToken={authToken}
+                onBack={onNavigateBackFromAdmin}
+                onImpersonateUser={onImpersonateUser}
+                onRefreshUserProfile={onRefreshUserProfile}
+              />
+            </Suspense>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      </div>
+    </main>
+  );
+}
