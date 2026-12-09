@@ -115,8 +115,8 @@ export interface SystemDisciplineRule {
   title: string;
   badge: string;
   description: string;
-  iconName: 'CheckCircle2' | 'Award' | 'AlertOctagon' | 'Snowflake';
-  colorToken: 'emerald' | 'amber' | 'debt' | 'blue';
+  iconName: 'CheckCircle2' | 'Award' | 'AlertOctagon';
+  colorToken: 'emerald' | 'amber' | 'debt';
 }
 
 export const BUSHIDO_SYSTEM_RULES: SystemDisciplineRule[] = [
@@ -139,18 +139,10 @@ export const BUSHIDO_SYSTEM_RULES: SystemDisciplineRule[] = [
   {
     id: 'debt-autopsy',
     title: 'قانون کالبدشکافی بدهی (Debt)',
-    badge: 'کسر امتیاز',
-    description: 'هر روزی که به حد نصاب نرسد، بدهی انضباطی ایجاد می‌کند. تا زمان کالبدشکافی، ثبت ریشه ناکامی و پادزهر عملی، وضعیت هشدار باقی می‌ماند.',
+    badge: 'مواجهه',
+    description: 'هر روزی که به حد نصاب نرسد، بدهی انضباطی ایجاد می‌کند. بستن پرونده با کالبدشکافی الزامی است؛ ثبت علت افت اختیاری و بدون فشار است.',
     iconName: 'AlertOctagon',
     colorToken: 'debt'
-  },
-  {
-    id: 'emergency-freeze',
-    title: 'قانون توقف موجه (فریز اضطراری)',
-    badge: 'حفظ زنجیره',
-    description: 'در صورت بیماری شدید یا شرایط فورس‌ماژور، ثبت «دلایل شخصی» مانع از سوختن زنجیره می‌شود؛ اما امتیازی به آن روز اختصاص نمی‌یابد.',
-    iconName: 'Snowflake',
-    colorToken: 'blue'
   }
 ];
 

@@ -12,6 +12,18 @@ import {
 import { addDaysToDate, daysBetween, getLogicalTodayDate } from '../shared/utils/dateUtils';
 import { toPersianDigits } from '../shared/utils/numberUtils';
 
+/** Optional autopsy fields — any engagement closes the open-debt state. */
+export function hasAutopsyRecord(log: DailyLog): boolean {
+  const filled = (value?: string | null) => !!(value && value.trim());
+  return (
+    filled(log.failureReason) ||
+    filled(log.failureTime) ||
+    filled(log.countermeasure) ||
+    filled(log.autopsyNotes) ||
+    filled(log.aiFeedback)
+  );
+}
+
 export const FOUNDATION_HABITS: HabitDef[] = [
   {
     key: 'wakeUp',
@@ -77,7 +89,6 @@ export function createEmptyCycleMetrics(): CycleMetrics {
     burnedDaysCount: 0,
     unresolvedDebtCount: 0,
     resolvedDebtCount: 0,
-    frozenDaysCount: 0,
     inactiveDaysCount: 0,
     incompleteDaysCount: 0,
     totalScore: 0,
@@ -126,15 +137,13 @@ export function computeDailyProperties(
   let statusType: DayStatusType;
   if (isStandard) {
     statusType = 'standard';
-  } else if (log.failureReason === 'دلایل شخصی') {
-    statusType = 'personal_frozen';
-  } else if (log.failureReason && log.failureTime) {
+  } else if (hasAutopsyRecord(log)) {
     statusType = 'burned_resolved';
   } else {
     statusType = 'burned_unresolved';
   }
 
-  // A day only strictly requires autopsy if it is in the past (< logicalToday) and not standard/frozen
+  // Past incomplete days without any autopsy engagement remain open debt
   const needsAutopsy = log.date < logicalToday && !isStandard && statusType === 'burned_unresolved';
 
   // Check if previous days strictly before this date (within the cycle) have unresolved debts
@@ -152,10 +161,8 @@ export function computeDailyProperties(
       } else {
         const lCount = [existing.wakeUp, existing.workout, existing.study, existing.journal, existing.hardTask].filter(Boolean).length;
         const lStandard = lCount === 5;
-        if (!lStandard && existing.failureReason !== 'دلایل شخصی') {
-          if (!existing.failureReason || !existing.failureTime) {
-            pastUnresolvedCount += 1;
-          }
+        if (!lStandard && !hasAutopsyRecord(existing)) {
+          pastUnresolvedCount += 1;
         }
       }
       checkDate = addDaysToDate(checkDate, 1);
@@ -166,8 +173,8 @@ export function computeDailyProperties(
       if (l.date >= log.date || l.date >= logicalToday) return false;
       const lCount = [l.wakeUp, l.workout, l.study, l.journal, l.hardTask].filter(Boolean).length;
       const lStandard = lCount === 5;
-      if (lStandard || l.failureReason === 'دلایل شخصی') return false;
-      return !l.failureReason || !l.failureTime;
+      if (lStandard || hasAutopsyRecord(l)) return false;
+      return true;
     }).length;
   }
 
@@ -185,12 +192,10 @@ export function computeDailyProperties(
       coachStatusLabel = `${toPersianDigits(diff)} روز تا این تاریخ باقی است. تمرکز بر روز جاری است.`;
     }
   } else if (log.date < logicalToday) {
-    if (statusType === 'personal_frozen') {
-      coachStatusLabel = 'توقف اضطراری؛ زنجیره بدون آسیب حفظ شد.';
-    } else if (isStandard) {
+    if (isStandard) {
       coachStatusLabel = 'روز استاندارد تثبیت شد' + smTag;
     } else if (statusType === 'burned_unresolved') {
-      coachStatusLabel = 'نیازمند کالبدشکافی؛ ثبت علت افت الزامی است.';
+      coachStatusLabel = 'نیازمند کالبدشکافی؛ پرونده روز را ببندید.';
     } else {
       coachStatusLabel = 'پرونده شکست با ثبت کالبدشکافی بسته شد.';
     }
@@ -200,8 +205,6 @@ export function computeDailyProperties(
       coachStatusLabel = log.specialMission
         ? 'کمال تعهد با ۵ پایه و ماموریت ویژه ثبت شد.'
         : 'روز استاندارد با ۵ پایه فونداسیون تثبیت شد.';
-    } else if (statusType === 'personal_frozen') {
-      coachStatusLabel = 'توقف اضطراری؛ زنجیره در امان است.';
     } else if (habitsCount === 4) {
       coachStatusLabel = 'فقط ۱ پایه تا استانداردسازی روز فاصله دارید.' + smTag;
     } else if (habitsCount >= 1 && habitsCount <= 3) {
@@ -345,32 +348,29 @@ export function computeCycleMetrics(
   ).length;
 
   const burnedDaysCount = unresolvedDebtCount + resolvedDebtCount;
-  
-  const frozenDaysCount = computedList.filter(
-    c => c.computed.statusType === 'personal_frozen'
-  ).length;
 
   const inactiveDaysCount = computedList.filter(
-    c => c.computed.statusType !== 'personal_frozen' && c.computed.habitsCount === 0 && !c.computed.isStandard
+    c => c.computed.habitsCount === 0 && !c.computed.isStandard
   ).length;
 
   const incompleteDaysCount = computedList.filter(
-    c => c.computed.statusType !== 'personal_frozen' && c.computed.habitsCount > 0 && !c.computed.isStandard
+    c => c.computed.habitsCount > 0 && !c.computed.isStandard
   ).length;
 
   const totalScore = computedList.reduce((acc, curr) => acc + curr.computed.score, 0);
 
   // Discipline Score & Phantom Denominator (Pages 46-47)
   const todayLog = computedList.find(c => c.log.date === logicalToday);
-  const isTodayCompleted = todayLog ? (todayLog.computed.isStandard || !!todayLog.log.failureReason) : false;
+  const isTodayCompleted = todayLog
+    ? (todayLog.computed.isStandard || hasAutopsyRecord(todayLog.log))
+    : false;
 
   const validLogs = computedList.filter(c => 
     c.log.date <= logicalToday && (c.log.date < logicalToday || isTodayCompleted)
   );
 
-  const n_frozen = validLogs.filter(c => c.computed.statusType === 'personal_frozen').length;
   const raw_elapsed = (status === 'active') ? (elapsedDays - 1 + (isTodayCompleted ? 1 : 0)) : elapsedDays;
-  const evaluated_days = Math.max(0, raw_elapsed - n_frozen);
+  const evaluated_days = Math.max(0, raw_elapsed);
 
   const n1 = validLogs.filter(c => c.computed.statusType === 'standard').length;
   const n2 = validLogs.filter(c => c.computed.statusType === 'burned_resolved' && c.computed.habitsCount > 0).length;
@@ -378,7 +378,7 @@ export function computeCycleMetrics(
   const n4 = validLogs.filter(c => c.computed.statusType === 'burned_unresolved' && c.computed.habitsCount > 0).length;
   const n5 = validLogs.filter(c => c.computed.statusType === 'burned_unresolved' && c.computed.habitsCount === 0).length;
 
-  const active_valid_count = validLogs.filter(c => c.computed.statusType !== 'personal_frozen').length;
+  const active_valid_count = validLogs.length;
   const missing_days = Math.max(0, evaluated_days - active_valid_count);
 
   const phantom_denominator = evaluated_days + (0.2 * n3) + (1.5 * n4) + (3.0 * (n5 + missing_days));
@@ -432,14 +432,10 @@ export function computeCycleMetrics(
     if (item.computed.isStandard) {
       runningStreak += 1;
       if (runningStreak > maxPureStreak) maxPureStreak = runningStreak;
-    } else if (item.computed.statusType === 'personal_frozen') {
-      // Frozen day passes through without resetting the streak, but doesn't add to count
-      // streak continues
-    } else if (isToday && !item.log.failureReason) {
-      // Today is in progress! Day has not failed and is still open.
-      // Retain continuous streak accumulated up to yesterday.
+    } else if (isToday && !hasAutopsyRecord(item.log)) {
+      // Today is in progress — retain streak accumulated up to yesterday.
     } else {
-      // Burned past day or explicitly failed day resets streak
+      // Incomplete past day (with or without autopsy) resets Pure Streak
       runningStreak = 0;
     }
   }
@@ -465,14 +461,14 @@ export function computeCycleMetrics(
       currFailureRun = 0;
     }
 
-    if (item.computed.statusType !== 'personal_frozen' && item.computed.habitsCount === 0 && !item.computed.isStandard) {
+    if (item.computed.habitsCount === 0 && !item.computed.isStandard) {
       currInactiveRun += 1;
       if (currInactiveRun > maxInactiveRun) maxInactiveRun = currInactiveRun;
     } else {
       currInactiveRun = 0;
     }
 
-    if (item.computed.statusType !== 'personal_frozen' && item.computed.habitsCount > 0 && !item.computed.isStandard) {
+    if (item.computed.habitsCount > 0 && !item.computed.isStandard) {
       currIncompleteRun += 1;
       if (currIncompleteRun > maxIncompleteRun) maxIncompleteRun = currIncompleteRun;
     } else {
@@ -485,7 +481,7 @@ export function computeCycleMetrics(
   const timeCounts: Record<string, number> = {};
 
   cycleLogs.forEach(l => {
-    if (l.failureReason && l.failureReason !== 'دلایل شخصی') {
+    if (l.failureReason && l.failureReason.trim()) {
       reasonCounts[l.failureReason] = (reasonCounts[l.failureReason] || 0) + 1;
     }
     if (l.failureTime) {
@@ -512,7 +508,7 @@ export function computeCycleMetrics(
   });
 
   // Vulnerability Analysis (< 70% success threshold per OCR page 44-45)
-  const activeBase = Math.max(1, logsCount - frozenDaysCount);
+  const activeBase = Math.max(1, logsCount);
   const vulnerableHabits: VulnerableHabit[] = [];
 
   FOUNDATION_HABITS.forEach(h => {
@@ -569,7 +565,6 @@ export function computeCycleMetrics(
     burnedDaysCount,
     unresolvedDebtCount,
     resolvedDebtCount,
-    frozenDaysCount,
     inactiveDaysCount,
     incompleteDaysCount,
     totalScore,

@@ -23,10 +23,9 @@ export type FailureTime =
   | '';
 
 export type DayStatusType = 
-  | 'standard'          // تعهد کامل | پایه‌ها اجرا شد 🟢
-  | 'personal_frozen'   // توقف اضطراری | ریتم فریز شد ❄️
-  | 'burned_unresolved' // کالبدشکافی نشده | بدهی باز ⚠️
-  | 'burned_resolved';  // پرونده این شکست بسته شد 🔴
+  | 'standard'          // تعهد کامل | پایه‌ها اجرا شد
+  | 'burned_unresolved' // کالبدشکافی نشده | بدهی باز
+  | 'burned_resolved';  // پرونده این شکست بسته شد
 
 export type CycleStatusType = 
   | 'active'            // ⚡ چرخه فعال
@@ -129,7 +128,6 @@ export interface CycleMetrics {
   burnedDaysCount: number;
   unresolvedDebtCount: number;
   resolvedDebtCount: number;
-  frozenDaysCount: number;
   inactiveDaysCount: number;
   incompleteDaysCount: number;
   totalScore: number;

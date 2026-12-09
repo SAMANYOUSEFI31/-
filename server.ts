@@ -1200,9 +1200,9 @@ app.post('/api/ai/autopsy', authMiddleware, validateBody(autopsySchema), (req: A
     
     if (failureReason === 'دلایل شخصی') {
       return res.json({
-        analysis: 'توقف اضطراری به دلایل غیرقابل پیش‌بینی شخصی رخ داده است.',
+        analysis: 'شرایط بیرونی یا رویداد غیرمنتظره مسیر روز را قطع کرده است.',
         psychologicalTrap: 'تله سرزنش بیهوده',
-        countermeasure: 'قانون مقابله: ثبت فریز و بازگشت پرقدرت به ریتم اصلی.',
+        countermeasure: 'قانون مقابله: بازگشت پرقدرت به ریتم اصلی از فردا صبح.',
         tacticalActionTomorrow: 'اجرای بدون درنگ اولین فونداسیون روز در ثانیه اول بیداری.'
       });
     }

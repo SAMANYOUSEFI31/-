@@ -307,12 +307,9 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
             <li key={rule}>{rule}</li>
           ))}
         </ul>
-        <h3 className="heading-xs">جون‌ها — فعلاً فقط مستند</h3>
-        <ul className="body-sm space-y-2" style={{ color: 'var(--text-subtle)', paddingInlineStart: 'var(--inset-lg)' }}>
-          {program.livesSummary.map((rule) => (
-            <li key={rule}>{rule}</li>
-          ))}
-        </ul>
+        <p className="body-sm" style={{ color: 'var(--text-subtle)' }}>
+          اقتصاد جون / دونیت گروهی راهنمای تلگرام بخشی از محصول اپ نیست و در اپ اجرا یا اجبار نمی‌شود.
+        </p>
       </Card>
 
       {statusMessage ? <Alert intent="success" title={statusMessage} onClose={() => setStatusMessage(null)} /> : null}

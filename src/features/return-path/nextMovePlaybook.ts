@@ -25,7 +25,7 @@ export const NEXT_MOVE_PLAYBOOK: readonly NextMoveOption[] = [
   {
     id: 'external',
     labelFa: 'شرایط بیرونی',
-    nextMoveFa: 'اگر موجه است فریز اضطراری را ثبت کن؛ وگرنه یک عادت اصلی غیرقابل‌حذف را انتخاب و اجرا کن.',
+    nextMoveFa: 'یک عادت اصلی غیرقابل‌حذف را انتخاب کن و کوچک‌ترین نسخهٔ معتبرش را همین امروز اجرا کن.',
   },
   {
     id: 'unknown',

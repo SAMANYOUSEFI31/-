@@ -145,7 +145,6 @@ export interface BushidoContextType {
     autopsyNotes: string, 
     countermeasure: string
   ) => Promise<void>;
-  freezeDay: (date: string) => Promise<void>;
 
   // Auth & Admin
   handleAuthSuccess: (token: string, user: UserProfile) => void;
@@ -914,30 +913,6 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
     showAppToast('کالبدشکافی با موفقیت ثبت شد و قفل سامانه برطرف گردید.');
   }, [systemState.logs, activeCycleId, updateLog, showAppToast]);
 
-  const freezeDay = useCallback(async (date: string) => {
-    const existingLog = systemState.logs.find(l => l.date === date) || {
-      id: `log-${date}`,
-      cycleId: activeCycleId,
-      date,
-      createdAt: new Date().toISOString(),
-      wakeUp: false,
-      workout: false,
-      study: false,
-      journal: false,
-      hardTask: false,
-      specialMission: false
-    };
-
-    const updatedLog: DailyLog = {
-      ...existingLog,
-      notes: (existingLog.notes ? existingLog.notes + ' ' : '') + '[فریز اضطراری روز]',
-      isSynced: false
-    };
-
-    await updateLog(updatedLog);
-    showAppToast('ریتم روز با موفقیت فریز شد.');
-  }, [systemState.logs, activeCycleId, updateLog, showAppToast]);
-
   const exportData = useCallback(() => {
     const data = buildExportPayload(systemState);
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -1263,7 +1238,6 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
 
     toggleHabit,
     submitAutopsy,
-    freezeDay,
 
     handleAuthSuccess,
     handleQuickLogin,

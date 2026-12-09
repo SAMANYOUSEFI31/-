@@ -14,15 +14,9 @@ import {
   Sparkles, 
   AlertTriangle, 
   Clock, 
-  CheckCircle2, 
   Brain, 
-  ShieldAlert, 
   Target, 
-  Flame, 
-  Snowflake,
   Loader2,
-  ChevronRight,
-  ChevronLeft,
   ListOrdered,
   Check,
   ShieldCheck
@@ -41,7 +35,7 @@ const FAILURE_REASONS: { key: FailureReason; label: string; desc: string }[] = [
   { key: 'وقتم رو به خوبی مدیریت نکردم', label: 'وقتم رو به خوبی مدیریت نکردم', desc: 'اتلاف وقت در شبکه‌های اجتماعی یا کارهای فرعی' },
   { key: 'بی‌برنامه بودم', label: 'بی‌برنامه بودم', desc: 'ندانستن اولویت‌ها و تسک بعدی' },
   { key: 'نیمه‌کاره رها کردم', label: 'نیمه‌کاره رها کردم', desc: 'خستگی یا کمال‌گرایی منفی در میانه کار' },
-  { key: 'دلایل شخصی', label: 'دلایل شخصی', desc: 'رویداد اضطراری غیرقابل پیش‌بینی / فریز موجه' }
+  { key: 'دلایل شخصی', label: 'دلایل شخصی', desc: 'شرایط بیرونی یا رویداد غیرمنتظره' }
 ];
 
 const FAILURE_TIMES: { key: FailureTime; label: string; desc: string }[] = [
@@ -77,7 +71,6 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
     focusKey: log.id
   });
 
-  // Sync state when log changes (e.g. when user clicks next/prev debt day or saves current debt)
   useEffect(() => {
     setReason(log.failureReason || '');
     setTime(log.failureTime || '');
@@ -87,7 +80,6 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
     setIsLoadingAi(false);
   }, [log.id, log.date, log.failureReason, log.failureTime, log.autopsyNotes, log.countermeasure, log.aiFeedback]);
 
-  // Clean up loading state on unmount
   useEffect(() => {
     return () => {
       setIsLoadingAi(false);
@@ -98,7 +90,6 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
     .filter(h => !log[h.key])
     .map(h => h.titleFa);
 
-  // Calculate current index among unresolved debt days
   const currentIndex = allUnresolvedLogs.findIndex(l => l.date === log.date);
   const totalDebts = allUnresolvedLogs.length;
   const hasMultipleDebts = totalDebts > 1 && onSelectLog;
@@ -107,12 +98,11 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
     const targetLogId = log.id;
     setIsLoadingAi(true);
     try {
-      // Direct local deterministic engine call with backend sync
       const localResult = getDeterministicAutopsy({
         date: log.date,
         missedHabits,
-        failureReason: reason || 'بی‌برنامه بودم',
-        failureTime: time || 'وسط روز',
+        failureReason: reason || '',
+        failureTime: time || '',
         userNotes: notes,
         cycleTheme
       });
@@ -129,7 +119,6 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
         }
       }
 
-      // Sync with server if online
       const token = localStorage.getItem('bushido_auth_token');
       fetch('/api/ai/autopsy', {
         method: 'POST',
@@ -140,8 +129,8 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
         body: JSON.stringify({
           date: log.date,
           missedHabits,
-          failureReason: reason || 'بی‌برنامه بودم',
-          failureTime: time || 'وسط روز',
+          failureReason: reason || '',
+          failureTime: time || '',
           userNotes: notes,
           cycleTheme
         })
@@ -159,23 +148,26 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmedNotes = notes.trim();
+    const trimmedCountermeasure = countermeasure.trim();
+    const hasDetail = !!(reason || time || trimmedNotes || trimmedCountermeasure || aiFeedback.trim());
+
     const updated: DailyLog = {
       ...log,
       failureReason: reason,
       failureTime: time,
-      autopsyNotes: notes,
-      countermeasure,
+      // Empty submit still closes debt with a minimal honest acknowledgment — reason stays optional.
+      autopsyNotes: trimmedNotes || (hasDetail ? trimmedNotes : 'مواجهه ثبت شد'),
+      countermeasure: trimmedCountermeasure,
       aiFeedback
     };
     soundFX.playAutopsySave();
     haptics.debtResolved();
     onSave(updated);
 
-    // If there are other unresolved debts in the batch, seamlessly advance to next unresolved debt
     if (onSelectLog && allUnresolvedLogs.length > 1) {
       const remainingDebts = allUnresolvedLogs.filter(l => l.date !== log.date);
       if (remainingDebts.length > 0) {
-        // Pick next debt relative to current position, or wrap around
         const nextIdx = currentIndex >= 0 && currentIndex < allUnresolvedLogs.length - 1 ? currentIndex : 0;
         const nextTarget = remainingDebts[nextIdx] || remainingDebts[0];
         onSelectLog(nextTarget);
@@ -185,8 +177,6 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
 
     onClose();
   };
-
-  const isPersonalFrozen = reason === 'دلایل شخصی';
 
   return (
     <div 
@@ -209,18 +199,17 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
         dir="rtl"
         onClick={stopDialogPropagation}
       >
-        {/* Sticky Modal Header */}
         <div className="px-4 sm:px-6 py-3.5 sm:py-4 surface-z3 border-b border-standard flex items-center justify-between shrink-0 sticky top-0 z-20 backdrop-blur-md">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className={`w-10 h-10 radius-component flex items-center justify-center shrink-0 ${isPersonalFrozen ? 'bg-blue-subtle text-blue border border-blue-subtle' : 'bg-debt-subtle text-debt border border-debt-subtle'}`}>
-              {isPersonalFrozen ? <Snowflake className="w-5 h-5" /> : <AlertTriangle className="w-5 h-5" />}
+            <div className="w-10 h-10 radius-component flex items-center justify-center shrink-0 bg-debt-subtle text-debt border border-debt-subtle">
+              <AlertTriangle className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <h2 id="autopsy-title" className="font-bold text-sm sm:text-base md:text-lg text-role-primary flex items-center gap-1.5 truncate">
                 کالبدشکافی ریشه‌ای شکست و افت روزانه — {formatPersianDate(log.date, { withWeekday: true })}
               </h2>
               <p id="autopsy-description" className="text-[11px] sm:text-xs text-role-secondary truncate">
-                روزی که گذشت به حد نصاب ۵ پایه نرسید. با حقیقت عریان روبرو شوید و علت را ثبت کنید.
+                روز به حد نصاب نرسید. علت افت اختیاری است؛ بستن پرونده برای رفع قفل کافی است.
               </p>
             </div>
           </div>
@@ -235,7 +224,6 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
           </button>
         </div>
 
-        {/* Debt Day Switcher Carousel (If user has multiple unresolved debts) */}
         {hasMultipleDebts && (
           <div className="bg-debt-subtle border-b border-debt-subtle px-4 py-2 flex items-center justify-between gap-2 text-xs" role="region" aria-label="انتخاب روزهای بدهی">
             <div className="flex items-center gap-1.5 text-debt font-bold">
@@ -266,10 +254,8 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
           </div>
         )}
 
-        {/* Scrollable Form Body */}
         <form onSubmit={handleSave} className="flex flex-col flex-1 overflow-hidden min-h-0">
           <div className="overflow-y-auto p-4 sm:p-6 space-y-4 sm:space-y-5 flex-1 overscroll-contain">
-            {/* Missed Habits Summary */}
             {missedHabits.length > 0 && (
               <div className="surface-z2 border border-debt-subtle radius-component p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <span className="text-xs text-role-muted font-medium shrink-0">عادت‌های بر زمین مانده:</span>
@@ -283,35 +269,31 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
               </div>
             )}
 
-            {/* 1. Failure Reason Selection */}
             <div role="group" aria-labelledby="autopsy-reason-group-label">
               <span id="autopsy-reason-group-label" className="block text-xs sm:text-sm font-semibold text-role-primary mb-2">
-                {toPersianDigits(1)}. علت اصلی عدم اجرای تعهد چه بود؟
+                {toPersianDigits(1)}. علت اصلی (اختیاری)
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {FAILURE_REASONS.map(r => {
                   const selected = reason === r.key;
-                  const isFrozenOpt = r.key === 'دلایل شخصی';
                   return (
                     <button
                       type="button"
                       key={r.key}
-                      onClick={() => setReason(r.key)}
+                      onClick={() => setReason(selected ? '' : r.key)}
                       aria-pressed={selected}
                       className={`min-h-[52px] p-3 radius-component text-right text-xs sm:text-sm font-medium border transition-colors flex items-start justify-between gap-2.5 cursor-pointer active:scale-[0.98] motion-reduce:transform-none focus-ring-tactical ${
                         selected
-                          ? (isFrozenOpt 
-                              ? 'bg-blue-subtle border-blue text-blue shadow-subtle' 
-                              : 'bg-debt-subtle border-debt text-debt shadow-subtle')
+                          ? 'bg-debt-subtle border-debt text-debt shadow-subtle'
                           : 'surface-z2 border-standard hover:surface-z1 text-role-secondary hover:text-role-primary'
                       }`}
                     >
                       <div className="flex flex-col gap-0.5 text-right min-w-0 flex-1">
-                        <span className={`font-semibold leading-tight ${selected ? (isFrozenOpt ? 'text-blue' : 'text-debt') : 'text-role-primary'}`}>{r.label}</span>
+                        <span className={`font-semibold leading-tight ${selected ? 'text-debt' : 'text-role-primary'}`}>{r.label}</span>
                         <span className="text-[11px] text-role-muted leading-tight">{r.desc}</span>
                       </div>
                       {selected ? (
-                        <span className={`w-4 h-4 radius-capsule flex items-center justify-center shrink-0 mt-0.5 ${isFrozenOpt ? 'bg-blue text-white' : 'bg-debt text-white'}`}>
+                        <span className="w-4 h-4 radius-capsule flex items-center justify-center shrink-0 mt-0.5 bg-debt text-white">
                           <Check className="w-2.5 h-2.5 stroke-[3]" />
                         </span>
                       ) : (
@@ -321,46 +303,36 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                   );
                 })}
               </div>
-              {isPersonalFrozen && (
-                <p className="mt-2 text-xs text-blue bg-blue-subtle p-2.5 radius-control border border-blue-subtle flex items-center gap-2 leading-relaxed select-none pointer-events-none">
-                  <Snowflake className="w-4 h-4 shrink-0 text-blue" />
-                  <span>با انتخاب «دلایل شخصی»، روز به عنوان توقف اضطراری (فریز) ثبت شده و زنجیره بدون جریمه حفظ می‌شود.</span>
-                </p>
-              )}
             </div>
 
-            {/* 2. Failure Time Selection */}
-            {!isPersonalFrozen && (
-              <div role="group" aria-labelledby="autopsy-time-group-label">
-                <span id="autopsy-time-group-label" className="block text-xs sm:text-sm font-semibold text-role-primary mb-2">
-                  {toPersianDigits(2)}. این افت در چه بازه‌ای از روز کلید خورد؟
-                </span>
-                <div className="grid grid-cols-3 gap-2">
-                  {FAILURE_TIMES.map(t => {
-                    const selected = time === t.key;
-                    return (
-                      <button
-                        type="button"
-                        key={t.key}
-                        onClick={() => setTime(t.key)}
-                        aria-pressed={selected}
-                        className={`min-h-[56px] p-2.5 radius-component text-center text-xs font-medium border transition-colors cursor-pointer active:scale-[0.98] motion-reduce:transform-none flex flex-col items-center justify-center gap-1 focus-ring-tactical ${
-                          selected
-                            ? 'bg-debt-subtle border-debt text-debt shadow-subtle'
-                            : 'surface-z2 border-standard hover:surface-z1 text-role-secondary hover:text-role-primary'
-                        }`}
-                      >
-                        <Clock className="w-3.5 h-3.5 mx-auto opacity-70 shrink-0" />
-                        <span className="whitespace-nowrap font-semibold leading-none">{t.label}</span>
-                        <span className="text-[10px] text-role-muted leading-none hidden sm:inline">{t.desc}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+            <div role="group" aria-labelledby="autopsy-time-group-label">
+              <span id="autopsy-time-group-label" className="block text-xs sm:text-sm font-semibold text-role-primary mb-2">
+                {toPersianDigits(2)}. بازهٔ زمانی افت (اختیاری)
+              </span>
+              <div className="grid grid-cols-3 gap-2">
+                {FAILURE_TIMES.map(t => {
+                  const selected = time === t.key;
+                  return (
+                    <button
+                      type="button"
+                      key={t.key}
+                      onClick={() => setTime(selected ? '' : t.key)}
+                      aria-pressed={selected}
+                      className={`min-h-[56px] p-2.5 radius-component text-center text-xs font-medium border transition-colors cursor-pointer active:scale-[0.98] motion-reduce:transform-none flex flex-col items-center justify-center gap-1 focus-ring-tactical ${
+                        selected
+                          ? 'bg-debt-subtle border-debt text-debt shadow-subtle'
+                          : 'surface-z2 border-standard hover:surface-z1 text-role-secondary hover:text-role-primary'
+                      }`}
+                    >
+                      <Clock className="w-3.5 h-3.5 mx-auto opacity-70 shrink-0" />
+                      <span className="whitespace-nowrap font-semibold leading-none">{t.label}</span>
+                      <span className="text-[10px] text-role-muted leading-none hidden sm:inline">{t.desc}</span>
+                    </button>
+                  );
+                })}
               </div>
-            )}
+            </div>
 
-            {/* AI Autopsy Trigger */}
             <div className="bg-amber-subtle border border-amber-subtle radius-card p-3.5 sm:p-4 space-y-2">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2">
@@ -370,7 +342,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                 <button
                   type="button"
                   onClick={handleAiAutopsy}
-                  disabled={isLoadingAi || !reason}
+                  disabled={isLoadingAi}
                   aria-busy={isLoadingAi}
                   className="btn-contract-mastery min-h-[44px] w-full sm:w-auto font-bold text-xs px-3.5 py-2.5 radius-component flex items-center justify-center gap-1.5 shadow-subtle whitespace-nowrap focus-ring-tactical"
                 >
@@ -388,7 +360,6 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                 </button>
               </div>
 
-              {/* Polite Live Status for AI */}
               <div role="status" aria-live="polite" className="sr-only">
                 {isLoadingAi ? 'در حال کالبدشکافی هوشمند و تحلیل وضعیت روز...' : (aiFeedback ? 'تحلیل هوشمند سنسی ثبت شد.' : '')}
               </div>
@@ -400,44 +371,41 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                 </div>
               ) : (
                 <p className="text-[11px] sm:text-xs text-role-muted leading-relaxed">
-                  برای کشف تله‌های رفتاری پنهان و تدوین خودکار قانون مقابله، دکمه بالا را بزنید.
+                  در صورت تمایل، برای پیشنهاد پادزهر عملی دکمه بالا را بزنید — اجباری نیست.
                 </p>
               )}
             </div>
 
-            {/* 3. Notes / Psychological Root Cause */}
             <div>
               <label htmlFor="autopsy-notes-input" className="block text-xs sm:text-sm font-semibold text-role-primary mb-1">
-                {toPersianDigits(3)}. یادداشت و مشاهدات شما از ریشه این لغزش:
+                {toPersianDigits(3)}. یادداشت (اختیاری)
               </label>
               <textarea
                 id="autopsy-notes-input"
                 value={notes}
                 onChange={e => setNotes(e.target.value)}
-                placeholder="دقیقاً چه حسی یا چه محرکی باعث شد فرمان از دست خارج شود؟ بدون توجیه بنویسید..."
+                placeholder="اگر می‌خواهید ریشه را بنویسید؛ می‌توانید خالی بگذارید."
                 rows={2}
                 className="w-full surface-z2 border-standard radius-component p-3 text-xs sm:text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-[var(--color-input-border-focus)] focus-ring-neutral transition-colors leading-relaxed"
               />
             </div>
 
-            {/* 4. Countermeasure / Rule for Tomorrow */}
             <div>
               <label htmlFor="autopsy-countermeasure-input" className="block text-xs sm:text-sm font-semibold text-role-primary mb-1 flex items-center gap-1.5">
                 <Target className="w-4 h-4 text-emerald shrink-0" />
-                <span>{toPersianDigits(4)}. اقدام مشخص و عملیاتی برای فردا صبح (Countermeasure):</span>
+                <span>{toPersianDigits(4)}. اقدام فردا (اختیاری)</span>
               </label>
               <input
                 id="autopsy-countermeasure-input"
                 type="text"
                 value={countermeasure}
                 onChange={e => setCountermeasure(e.target.value)}
-                placeholder="برای اینکه این شکست فردا تکرار نشود، چه مانعی را امشب حذف می‌کنید؟"
+                placeholder="یک مانع مشخص برای حذف امشب — اختیاری"
                 className="w-full min-h-[44px] surface-z2 border-standard radius-component px-3 py-2.5 text-xs sm:text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-[var(--color-input-border-focus)] focus-ring-neutral transition-colors"
               />
             </div>
           </div>
 
-          {/* Sticky Modal Footer Actions */}
           <div className="px-4 sm:px-6 py-3.5 sm:py-4 surface-z3 border-t border-standard flex items-center justify-start gap-2 sm:gap-3 shrink-0 sticky bottom-0 z-20 backdrop-blur-md">
             <button
               type="button"
@@ -446,25 +414,13 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
             >
               انصراف
             </button>
-            {isPersonalFrozen ? (
-              <button
-                type="submit"
-                disabled={!reason}
-                className="btn-contract-secondary min-h-[44px] text-blue font-bold text-xs sm:text-sm px-5 sm:px-6 py-2.5 radius-component flex items-center justify-center gap-2 shadow-subtle whitespace-nowrap focus-ring-tactical"
-              >
-                <Snowflake className="w-4 h-4 shrink-0 text-blue" />
-                <span className="whitespace-nowrap">تأیید توقف اضطراری و حفظ زنجیره</span>
-              </button>
-            ) : (
-              <button
-                type="submit"
-                disabled={!reason || !time}
-                className="btn-contract-primary min-h-[44px] font-bold text-xs sm:text-sm px-5 sm:px-6 py-2.5 radius-component flex items-center justify-center gap-2 shadow-subtle whitespace-nowrap focus-ring-tactical"
-              >
-                <ShieldCheck className="w-4 h-4 shrink-0 text-white" />
-                <span className="whitespace-nowrap">ممهور کردن کالبدشکافی و رفع قفل نبرد</span>
-              </button>
-            )}
+            <button
+              type="submit"
+              className="btn-contract-primary min-h-[44px] font-bold text-xs sm:text-sm px-5 sm:px-6 py-2.5 radius-component flex items-center justify-center gap-2 shadow-subtle whitespace-nowrap focus-ring-tactical"
+            >
+              <ShieldCheck className="w-4 h-4 shrink-0 text-white" />
+              <span className="whitespace-nowrap">بستن پرونده و رفع قفل نبرد</span>
+            </button>
           </div>
         </form>
       </motion.div>

@@ -49,7 +49,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
     );
 
     const totalLogs = cycleLogs.length;
-    const base = Math.max(1, totalLogs - (metrics.frozenDaysCount || 0));
+    const base = Math.max(1, totalLogs);
 
     // Calculate statistics for all 5 foundation habits
     const stats = FOUNDATION_HABITS.map(h => {
@@ -96,7 +96,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
       averageFidelity: avgFidelity,
       totalLogs
     };
-  }, [logs, currentCycle.id, currentCycle.startDate, currentCycle.endDate, metrics.frozenDaysCount]);
+  }, [logs, currentCycle.id, currentCycle.startDate, currentCycle.endDate]);
 
   // Icon mapping for each habit key
   const getIcon = (iconName: string, colorClass: string) => {

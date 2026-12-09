@@ -411,7 +411,7 @@ export function seedUserData(userId: string): { cycle: DBCycle; logs: DBDailyLog
         specialMission: false,
         failureReason: 'دلایل شخصی',
         failureTime: 'وسط روز',
-        autopsyNotes: 'سفر کاری اضطراری و عدم دسترسی به امکانات عادی. ریتم فریز شد.',
+        autopsyNotes: 'سفر کاری اضطراری و عدم دسترسی به امکانات عادی.',
         countermeasure: 'حفظ استانداردهای ذهنی و ژورنال‌نویسی شبانه در شرایط بحران.',
         revision: 1,
         createdAt: new Date(Date.now() - (24 - i) * 86400000).toISOString(),

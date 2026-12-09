@@ -17,27 +17,30 @@ Six pillars already encoded in the product: Discipline, Accountability, Ownershi
 
 | Signal | Meaning for MVP |
 |---|---|
-| Lexicon | میدان نبرد، اتاق فرماندهی، کالبدشکافی، بدهی باز، روز استاندارد ۸/۱۰، کمال تعهد ۱۰/۱۰، زنجیره خالص، فریز، دیوان، سنسی، رونین/سامورایی |
+| Lexicon | میدان نبرد، اتاق فرماندهی، کالبدشکافی، بدهی باز، روز استاندارد ۸/۱۰، کمال تعهد ۱۰/۱۰، زنجیره خالص، دیوان، سنسی، رونین/سامورایی |
 | Tone | Direct «تو», verb-led, numbers over adjectives, zero emoji fluff, silent success / visible failure |
-| Visual | Obsidian Z-axis surfaces, Discipline Crimson for *commitment* only, Amber locked to mastery/VIP/Sensei/total score, Emerald for standard execution, Flame Orange immutable for Pure Streak, Debt red for open failure, Freeze blue for excused pause |
+| Visual | Obsidian Z-axis surfaces, Discipline Crimson for *commitment* only, Amber locked to mastery/VIP/Sensei/total score, Emerald for standard execution, Flame Orange immutable for Pure Streak, Debt red for open failure, Violet for resolved autopsy |
 | Interaction | Sound/haptics only on intentional commitments; date browse & nav stay silent; offline-first truthfulness |
-| Metaphor | 90-day cycles as campaigns; daily battle; autopsy instead of guilt sermons |
+| Metaphor | 90-day cycles as campaigns; daily battle; autopsy instead of guilt sermons — no streak freezes or arcade get-out-of-jail cards |
 
 ### What the built product already is
 
 - **Core loop in code:** 5 foundation habits + optional special mission → standard/mastery scoring → debt lock until autopsy → Pure Streak + phantom-denominator discipline index → cycle dashboard → court/archives.
 - **Access tiers:** Guest → Free Ronin → VIP Samurai → Admin; phone OTP; provider-neutral IRR billing (Zarinpal-ready).
 - **Differentiator already present (keep):** radical truth + autopsy debt lock + stoic telemetry — not streaks alone.
-- **Telegram Bootcamp (guide10):** same foundation habits, reporting culture, 21-day intensity, lives/scores/donate as *group offer mechanics* — to be digitized as a **subscription content program**, without turning the OS into a Telegram clone.
+- **Telegram Bootcamp (guide10):** same foundation habits and reporting culture as a **subscription content program** — without importing Telegram group arcade economies (جون / دونیت / صندوق جایزه) into the OS.
 
 ### How identity shaped MVP decisions
 
 1. Bootcamp is an **Offer** layered on the Discipline OS, not a replacement identity — Product ≠ Offer (brief + existing VIP architecture).
 2. Next-move-after-miss is short, optional, and stoic (help that is actionable) — never guilt, never chatty AI branding.
 3. Monthly prepaid Toman billing fits Iranian market and existing payment adapter; no IAP theater.
-4. Self-attested check-ins keep friction low; video-proof / lives economy stay as **documented Bootcamp rules**, not enforced arcade mechanics in v1.
+4. Self-attested check-ins keep friction low; video-proof stays out of v1; **جون / lives economy is not part of the product** (historical Telegram note only — never enforced).
 5. Design system vendoring must preserve semantic exclusivity (Crimson ≠ danger; Amber ≠ routine success; Flame never rethemed).
 6. Copy for new surfaces reuses the Bushido lexicon (بوت‌کمپ، دوره ۲۱ روزه، اشتراک ماهانه بوت‌کمپ) — no SaaS-marketing tone.
+7. **Day freeze removed:** incomplete days always interrupt Pure Streak; no excused-pause pass-through that softens truth.
+8. **Failure reason is optional** and unobtrusive: facing the miss (closing autopsy debt) matters; taxonomy of why is helpful when offered, never blocking.
+9. Keep only growth-meaningful metrics (standard/mastery scores, Pure Streak as consecutive execution truth, autopsy debt as accountability). Strip artificial urgency, vanity rewards, and group elimination games.
 
 ## 1. Product thesis (kept from the brief)
 
@@ -66,6 +69,7 @@ From the brief, MVP is a learning instrument. It must show whether users can:
 | Auth | Phone OTP + session (already present) | Iranian market; keep existing path |
 | Discipline loop | Daily check of 4 core habits + optional 5th + special mission + hard task | Directly maps guide10 + existing Battlefield |
 | Miss → next move | Short optional context + one suggested next action (accept / dismiss / own path) | Brief’s recovery hypothesis; **detachable differentiator** |
+| Autopsy | Close open debt after a miss; **failure reason/time/notes optional** (no blocking validation client/server/offline) | Accountability without arcade pressure |
 | Review | Lightweight period review (patterns that helped / blocked; continue / raise / reset) | Brief Review Point — no goal tree |
 | Bootcamp product | Digitized guide10 curriculum as **Bootcamp** with day structure, rules, scoring summary, progress | Explicit ask: turn Telegram guide into digital product |
 | Subscription | **Monthly** access plan for Bootcamp (+ soft VIP gates already in app) | Monetization path for Iranian audience |
@@ -80,7 +84,7 @@ From the brief, MVP is a learning instrument. It must show whether users can:
 - Live AI coach as identity (deterministic Sensei copy may remain; not the differentiator)  
 - Public leaderboards, donate prize pools, group cohort chat parity with Telegram  
 - Video-message proof upload as scoring authority (Telegram-era reporting) — MVP uses **self-attested check-ins**; proof uploads later  
-- Lives/جون elimination economy as paid mechanic (keep as **documented Bootcamp rule content**, not enforced payment loop in v1)  
+- Lives/جون elimination economy, donate pots, streak freezes, and other artificial gamification — **removed / never enforced**  
 - Multi-device conflict perfection beyond current sync contracts  
 - Deep personalization / JITAI risk prediction  
 - Native Capacitor store release polish  
@@ -100,7 +104,7 @@ From the brief, MVP is a learning instrument. It must show whether users can:
 | 21-day group execution window | `BootcampProgram` with 21 `BootcampDay` lessons + rules reference |
 | 4 core habits + optional 5th + special mission + hard task | Same habit model already in Battlefield; Bootcamp days **link** to that standard |
 | Topics / report formats | Content cards per day (how to report / standard definition) — text first |
-| Score table, lives, donate, prize | **Reference content** inside Rules tab (transparent); scoring engine for group prize **deferred** |
+| Score table, lives, donate, prize | **Not product mechanics.** Historical Telegram group notes only; no in-app enforcement or reward loops |
 | Support review after day 21 | In-app review prompt + archive marker |
 
 ### Access gating
@@ -172,6 +176,8 @@ See Project store summary. Short list:
 
 1. VIP ∪ Bootcamp entitlement vs separate SKUs — **default: union**.  
 2. Exact monthly price — **default: 249,000 تومان**.  
-3. Enforce lives/جون economy in-app now? — **default: no (content only)**.  
+3. Lives/جون economy — **settled: do not enforce; not part of the app product**.  
 4. Self-attested vs proof upload — **default: self-attested**.  
-5. Auto-renew UX copy — **default: manual prepaid renewal**.
+5. Auto-renew UX copy — **default: manual prepaid renewal**.  
+6. Day freeze — **settled: removed everywhere**.  
+7. Failure reason — **settled: optional / unobtrusive; no blocking validation**.

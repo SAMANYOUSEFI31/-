@@ -74,7 +74,7 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       assert.equal(result.statusType, 'burned_unresolved');
     });
 
-    it('classifies personal emergency freeze as personal_frozen without punishing streak', () => {
+    it('treats personal reasons as normal autopsy-resolved days (no freeze pass-through)', () => {
       const log: DailyLog = {
         id: 'log-3',
         cycleId: 'cycle-1',
@@ -91,7 +91,27 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       };
 
       const result = computeDailyProperties(log, [log], logicalToday);
-      assert.equal(result.statusType, 'personal_frozen');
+      assert.equal(result.statusType, 'burned_resolved');
+      assert.equal(result.needsAutopsy, false);
+    });
+
+    it('allows optional failure reason — countermeasure alone can close autopsy debt', () => {
+      const log: DailyLog = {
+        id: 'log-3b',
+        cycleId: 'cycle-1',
+        date: '2026-08-30',
+        createdAt: new Date().toISOString(),
+        wakeUp: true,
+        workout: false,
+        study: false,
+        journal: false,
+        hardTask: false,
+        specialMission: false,
+        countermeasure: 'فردا فقط یک پایه غیرقابل‌حذف را اول صبح ببند'
+      };
+
+      const result = computeDailyProperties(log, [log], logicalToday);
+      assert.equal(result.statusType, 'burned_resolved');
       assert.equal(result.needsAutopsy, false);
     });
 
@@ -188,7 +208,7 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       assert.equal(metrics.globalLiveStreak, 8); // 5 inherited + 3 current
     });
 
-    it('preserves Pure Streak across personal emergency freeze days without incrementing count', () => {
+    it('resets Pure Streak when a non-standard day interrupts (including personal reasons)', () => {
       const logs: DailyLog[] = [
         {
           id: 'l-1',
@@ -215,8 +235,8 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       ];
 
       const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-08-30');
-      assert.equal(metrics.pureStreak, 2); // 2 standard days, freeze did NOT reset streak
-      assert.equal(metrics.frozenDaysCount, 1);
+      assert.equal(metrics.pureStreak, 1); // miss on 08-29 resets; only today counts
+      assert.equal(metrics.maxPureStreak, 1);
     });
 
     it('resets Pure Streak to 0 on burned past day', () => {

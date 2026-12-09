@@ -570,15 +570,15 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
     };
     const logicalToday = '2026-09-01';
 
-    // Seed 10 standard days, 5 resolved burned days, 2 personal frozen days, 1 real unresolved day
+    // Seed standard days, resolved autopsy days (reason optional), 1 real unresolved day
     const mixedLogs: DailyLog[] = [
       // Standard days (5/5 habits)
       { id: 'std-1', cycleId: 'cycle-full-90', date: '2026-06-01', wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false },
       { id: 'std-2', cycleId: 'cycle-full-90', date: '2026-06-02', wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false },
       // Resolved burned days
       { id: 'res-1', cycleId: 'cycle-full-90', date: '2026-06-03', wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false, failureReason: 'fatigue', failureTime: 'morning' },
-      // Personal frozen day
-      { id: 'frz-1', cycleId: 'cycle-full-90', date: '2026-06-04', wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false, failureReason: 'دلایل شخصی' },
+      // Resolved with optional personal reason (no day-freeze semantics)
+      { id: 'pers-1', cycleId: 'cycle-full-90', date: '2026-06-04', wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false, failureReason: 'دلایل شخصی' },
       // Real unresolved debt
       { id: 'real-unres-1', cycleId: 'cycle-full-90', date: '2026-06-05', wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false }
     ];
@@ -586,13 +586,13 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
     const debts = deriveUnresolvedDebtLogs(fullCycle, mixedLogs, logicalToday);
 
     // Total candidate days in cycle: 90 (2026-06-01 to 2026-08-29)
-    // Excluded: 2 standard days, 1 resolved day, 1 frozen day = 4 days
+    // Excluded: 2 standard days + 2 resolved autopsy days = 4 days
     // Included: 1 real unresolved + 85 missing past days = 86 debts
     assert.equal(debts.length, 86);
     assert.equal(debts.find(d => d.date === '2026-06-01'), undefined); // standard excluded
     assert.equal(debts.find(d => d.date === '2026-06-02'), undefined); // standard excluded
     assert.equal(debts.find(d => d.date === '2026-06-03'), undefined); // resolved excluded
-    assert.equal(debts.find(d => d.date === '2026-06-04'), undefined); // frozen excluded
+    assert.equal(debts.find(d => d.date === '2026-06-04'), undefined); // resolved (optional reason) excluded
 
     const unresLog = debts.find(d => d.date === '2026-06-05');
     assert.ok(unresLog);

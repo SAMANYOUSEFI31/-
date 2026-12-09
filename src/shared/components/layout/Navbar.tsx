@@ -609,7 +609,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                 زنجیره خالص (Pure Streak)
               </h3>
               <p id="streak-info-modal-desc" className="text-xs text-role-secondary leading-relaxed text-right md:text-center px-1">
-                این شاخص نمایانگر روزهای متوالیِ موفق بدون هیچ‌گونه شکست است. تنها با کسب حداقل امتیاز استاندارد ({toPersianDigits(8)} از {toPersianDigits(10)}) در هر روز، این زنجیره حفظ می‌شود. توجه داشته باشید فریز شخصی صرفاً مانع از شکست زنجیره می‌شود، اما به تعداد آن نمی‌افزاید.
+                این شاخص نمایانگر روزهای متوالیِ موفق بدون شکست است. تنها با کسب حداقل امتیاز استاندارد ({toPersianDigits(8)} از {toPersianDigits(10)}) در هر روز، این زنجیره حفظ می‌شود.
               </p>
             </div>
             <button 
