@@ -175,7 +175,6 @@ export interface DailyComputed {
   score: number;
   statusType: DayStatusType;
   needsAutopsy: boolean;
-  isLockedDueToPastDebt: boolean;
   coachStatusLabel: string;
   displayScore: string;
   displayProgressBlocks: string;
