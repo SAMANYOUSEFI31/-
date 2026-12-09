@@ -412,5 +412,77 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       assert.equal(metrics.disciplineLevel, 'خطای ساختار');
     });
   });
+
+  describe('Closed-day metrics exclude in-progress today', () => {
+    const cycle: Cycle = {
+      id: 'cycle-today-metrics',
+      title: 'چرخه متریک روز جاری',
+      startDate: '2026-09-01',
+      endDate: '2026-11-29',
+      targetTheme: 'تمرکز',
+      inheritedStreak: 0,
+      isArchived: false,
+      reportRead: false
+    };
+
+    it('does not count empty logical-today as inactive or unresolved debt', () => {
+      // No logs: synthesis creates empty virtual days through today (2026-09-03).
+      const metrics = computeCycleMetrics(cycle, [], [cycle], '2026-09-03');
+      // Past: 09-01, 09-02 → inactive + unresolved
+      assert.equal(metrics.unresolvedDebtCount, 2);
+      assert.equal(metrics.inactiveDaysCount, 2);
+      assert.equal(metrics.resolvedDebtCount, 0);
+      assert.equal(metrics.incompleteDaysCount, 0);
+      // Today (09-03) must not bump inactive/resolved/incomplete ledgers
+      assert.ok(metrics.inactiveDaysCount < 3);
+    });
+
+    it('does not count same-day autopsy as resolved debt while the day is still open', () => {
+      const logs: DailyLog[] = [
+        {
+          id: 'past-burn',
+          cycleId: cycle.id,
+          date: '2026-09-01',
+          createdAt: '',
+          wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+          failureReason: 'بی‌برنامه بودم'
+        },
+        {
+          id: 'today-partial-with-autopsy',
+          cycleId: cycle.id,
+          date: '2026-09-03',
+          createdAt: '',
+          wakeUp: true, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+          failureReason: 'وقتم رو مدیریت نکردم'
+        }
+      ];
+
+      const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-09-03');
+      // Past: 09-01 resolved (H=0) + virtual 09-02 unresolved (H=0). Today excluded.
+      assert.equal(metrics.resolvedDebtCount, 1);
+      assert.equal(metrics.unresolvedDebtCount, 1);
+      assert.equal(metrics.inactiveDaysCount, 2);
+      // Today has habits>0 burned_resolved in statusType but must not enter resolved/incomplete ledgers yet
+      assert.equal(metrics.incompleteDaysCount, 0);
+      assert.ok(metrics.resolvedDebtCount < 2);
+    });
+
+    it('counts past incomplete days once they are behind logical today', () => {
+      const logs: DailyLog[] = [
+        {
+          id: 'past-incomplete',
+          cycleId: cycle.id,
+          date: '2026-09-01',
+          createdAt: '',
+          wakeUp: true, workout: true, study: false, journal: false, hardTask: false, specialMission: false
+        }
+      ];
+
+      const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-09-02');
+      assert.equal(metrics.incompleteDaysCount, 1);
+      assert.equal(metrics.unresolvedDebtCount, 1);
+    });
+  });
 });
+
 
