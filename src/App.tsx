@@ -9,7 +9,7 @@ import { useReducedMotion } from 'motion/react';
 import { pageMotion } from './shared/motion/presets';
 import { Cycle, DailyLog, SystemSettings, UserProfile, AdminUserItem, OfflineQueueItem } from './types';
 import { createInitialSystemState, GUEST_USER_PROFILE } from './data/initialData';
-import { computeCycleMetrics, createEmptyCycleMetrics, computeDailyProperties } from './engine/bushidoCalculations';
+import { computeCycleMetrics, createEmptyCycleMetrics, computeDailyProperties, resolveInheritedStreakForNewCycle } from './engine/bushidoCalculations';
 import { getLogicalTodayDate, addDaysToDate } from './shared/utils/dateUtils';
 import { applyAccentTheme } from './shared/utils/themeUtils';
 import { 
@@ -1344,7 +1344,7 @@ export default function App() {
       targetTheme,
       customHabitTitle: customHabitTitle?.trim() || undefined,
       customHabitSubtitle: customHabitSubtitle?.trim() || undefined,
-      inheritedStreak: cycleMetrics?.pureStreak || 0,
+      inheritedStreak: resolveInheritedStreakForNewCycle(cycleMetrics),
       isArchived: false,
       reportRead: false
     };

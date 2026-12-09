@@ -1,9 +1,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { 
   computeDailyProperties, 
   computeCycleMetrics, 
-  createEmptyCycleMetrics 
+  createEmptyCycleMetrics,
+  resolveInheritedStreakForNewCycle
 } from '../../src/engine/bushidoCalculations.js';
 import { DailyLog, Cycle } from '../../src/types.js';
 
@@ -284,6 +287,80 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-08-01');
       assert.ok(metrics.disciplineScore > 0);
       assert.ok(metrics.disciplinePercentage >= 0 && metrics.disciplinePercentage <= 100);
+    });
+
+    it('hands off globalLiveStreak to the next cycle, not cycle-local pureStreak alone', () => {
+      const logs: DailyLog[] = [
+        {
+          id: 'l-1',
+          cycleId: cycle.id,
+          date: '2026-08-28',
+          createdAt: '',
+          wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false
+        },
+        {
+          id: 'l-2',
+          cycleId: cycle.id,
+          date: '2026-08-29',
+          createdAt: '',
+          wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false
+        },
+        {
+          id: 'l-3',
+          cycleId: cycle.id,
+          date: '2026-08-30',
+          createdAt: '',
+          wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false
+        }
+      ];
+
+      const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-08-30');
+      assert.equal(metrics.pureStreak, 3);
+      assert.equal(metrics.inheritedStreak, 5);
+      assert.equal(metrics.globalLiveStreak, 8);
+      // Bug regression: create-cycle used to pass pureStreak (3) and drop prior inheritance (5).
+      assert.equal(resolveInheritedStreakForNewCycle(metrics), 8);
+    });
+
+    it('hands off 0 when pure streak is broken even if prior inheritance remains in globalLiveStreak math', () => {
+      const logs: DailyLog[] = [
+        {
+          id: 'l-1',
+          cycleId: cycle.id,
+          date: '2026-08-28',
+          createdAt: '',
+          wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false
+        },
+        {
+          id: 'l-2',
+          cycleId: cycle.id,
+          date: '2026-08-29',
+          createdAt: '',
+          wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+          failureReason: 'بی‌برنامه بودم'
+        }
+      ];
+
+      const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-08-29');
+      assert.equal(metrics.pureStreak, 0);
+      // inherited + 0 pure still yields a positive globalLiveStreak display floor;
+      // handoff must NOT re-inflate a broken streak into the next cycle.
+      assert.equal(metrics.globalLiveStreak, 5);
+      assert.equal(resolveInheritedStreakForNewCycle(metrics), 0);
+      assert.equal(resolveInheritedStreakForNewCycle(null), 0);
+      assert.equal(resolveInheritedStreakForNewCycle(undefined), 0);
+    });
+  });
+
+  describe('New-cycle streak handoff wiring', () => {
+    it('App.tsx and BushidoContext use resolveInheritedStreakForNewCycle', () => {
+      const root = process.cwd();
+      const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+      const ctx = fs.readFileSync(path.join(root, 'src/context/BushidoContext.tsx'), 'utf8');
+      assert.match(app, /resolveInheritedStreakForNewCycle\(cycleMetrics\)/);
+      assert.match(ctx, /resolveInheritedStreakForNewCycle\(cycleMetrics\)/);
+      assert.doesNotMatch(app, /inheritedStreak:\s*cycleMetrics\?\.pureStreak/);
+      assert.doesNotMatch(ctx, /inheritedStreak:\s*cycleMetrics\?\.pureStreak/);
     });
   });
 });

@@ -138,6 +138,24 @@ export function createEmptyCycleMetrics(): CycleMetrics {
 }
 
 /**
+ * Streak handoff when starting a new cycle.
+ * Continuity uses globalLiveStreak (= prior inherited + current pure).
+ * If the pure streak is already broken, handoff is 0 — do not re-inflate
+ * from a frozen prior-cycle inheritance after a miss.
+ */
+export function resolveInheritedStreakForNewCycle(
+  metrics?: Pick<CycleMetrics, 'pureStreak' | 'globalLiveStreak'> | null
+): number {
+  if (!metrics) return 0;
+  if (metrics.pureStreak <= 0) return 0;
+  const live = metrics.globalLiveStreak;
+  if (typeof live === 'number' && Number.isFinite(live) && live > 0) {
+    return Math.floor(live);
+  }
+  return Math.floor(metrics.pureStreak);
+}
+
+/**
  * Computes individual daily log properties strictly per Notion Formula 2.0 specs
  */
 export function computeDailyProperties(

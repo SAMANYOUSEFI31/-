@@ -34,7 +34,7 @@ import {
 import type { BushidoContextType } from './bushidoContextTypes';
 export type { BushidoContextType } from './bushidoContextTypes';
 import { createInitialSystemState, GUEST_USER_PROFILE } from '../data/initialData';
-import { computeCycleMetrics } from '../engine/bushidoCalculations';
+import { computeCycleMetrics, resolveInheritedStreakForNewCycle } from '../engine/bushidoCalculations';
 import { getLogicalTodayDate, addDaysToDate } from '../shared/utils/dateUtils';
 import { applyAccentTheme } from '../shared/utils/themeUtils';
 import { toPersianDigits } from '../shared/utils/numberUtils';
@@ -642,7 +642,7 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
       targetTheme,
       customHabitTitle: customHabitTitle?.trim() || undefined,
       customHabitSubtitle: customHabitSubtitle?.trim() || undefined,
-      inheritedStreak: cycleMetrics?.pureStreak || 0,
+      inheritedStreak: resolveInheritedStreakForNewCycle(cycleMetrics),
       isArchived: false,
       reportRead: false,
       isSynced: false
