@@ -382,23 +382,28 @@ export function computeCycleMetrics(
 
   const logsCount = cycleLogs.length;
   const standardDaysCount = computedList.filter(c => c.computed.isStandard).length;
+
+  // Closed-day ledger metrics: only past days (date < logicalToday).
+  // Today stays open for logging — mirror unresolvedDebtCount's date guard so a
+  // morning empty day / same-day autopsy does not inflate inactive/resolved counts.
+  const isPastBattleDay = (date: string) => date < logicalToday;
   
   const unresolvedDebtCount = computedList.filter(
-    c => c.log.date < logicalToday && c.computed.statusType === 'burned_unresolved'
+    c => isPastBattleDay(c.log.date) && c.computed.statusType === 'burned_unresolved'
   ).length;
 
   const resolvedDebtCount = computedList.filter(
-    c => c.computed.statusType === 'burned_resolved'
+    c => isPastBattleDay(c.log.date) && c.computed.statusType === 'burned_resolved'
   ).length;
 
   const burnedDaysCount = unresolvedDebtCount + resolvedDebtCount;
 
   const inactiveDaysCount = computedList.filter(
-    c => c.computed.habitsCount === 0 && !c.computed.isStandard
+    c => isPastBattleDay(c.log.date) && c.computed.habitsCount === 0 && !c.computed.isStandard
   ).length;
 
   const incompleteDaysCount = computedList.filter(
-    c => c.computed.habitsCount > 0 && !c.computed.isStandard
+    c => isPastBattleDay(c.log.date) && c.computed.habitsCount > 0 && !c.computed.isStandard
   ).length;
 
   const totalScore = computedList.reduce((acc, curr) => acc + curr.computed.score, 0);
