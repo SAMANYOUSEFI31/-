@@ -44,6 +44,21 @@ interface RateLimitEntry {
   resetTime: number;
 }
 
+export type RateLimitScope = 'ip' | 'compound';
+
+export interface RateLimiterOptions {
+  windowMs: number;
+  max: number;
+  messageFa?: string;
+  /**
+   * `ip` — bucket by route prefix + client IP only (blocks credential stuffing / spray).
+   * `compound` — also includes body/user identifier (blocks single-account brute force).
+   */
+  scope?: RateLimitScope;
+  /** Stable bucket namespace so mount path changes do not split counters. */
+  bucket?: string;
+}
+
 // In-memory storage for rate limiting tracking
 const rateLimitStore = new Map<string, RateLimitEntry>();
 
@@ -60,21 +75,62 @@ if (typeof rateLimitInterval === 'object' && rateLimitInterval && 'unref' in rat
   rateLimitInterval.unref();
 }
 
+/** Test/ops helper: wipe all in-memory rate-limit buckets. */
+export function clearRateLimitStore(): void {
+  rateLimitStore.clear();
+}
+
+/** Test helper: current number of live rate-limit buckets. */
+export function getRateLimitStoreSize(): number {
+  return rateLimitStore.size;
+}
+
+function resolveClientIp(req: Request): string {
+  return req.ip || req.socket.remoteAddress || 'unknown-ip';
+}
+
+function resolveClientIdentifier(req: Request): string {
+  const body = req.body && typeof req.body === 'object' ? req.body : null;
+  if (body) {
+    const fromBody =
+      body.phoneNumber || body.identifier || body.username || body.phone || body.email;
+    if (fromBody !== undefined && fromBody !== null && String(fromBody).trim()) {
+      return String(fromBody).trim().toLowerCase();
+    }
+  }
+  const user = (req as Request & { user?: { userId?: string; id?: string } }).user;
+  if (user?.userId) return String(user.userId);
+  if (user?.id) return String(user.id);
+  return '';
+}
+
+function buildRateLimitKey(
+  req: Request,
+  options: { scope: RateLimitScope; bucket: string }
+): string {
+  const ip = resolveClientIp(req);
+  if (options.scope === 'ip') {
+    return `${options.bucket}:ip:${ip}`;
+  }
+  const identifier = resolveClientIdentifier(req);
+  return `${options.bucket}:compound:${ip}:${identifier}`;
+}
+
 /**
  * Smart Rate Limiter Middleware
- * Tracks request counts based on client IP and user identifier.
+ * Tracks request counts by IP and optionally by user identifier.
  */
-export function createRateLimiter(options: { windowMs: number; max: number; messageFa?: string }) {
-  const { windowMs, max, messageFa = 'تعداد درخواست‌های شما بیش از حد مجاز است. لطفاً کمی صبر کنید.' } = options;
+export function createRateLimiter(options: RateLimiterOptions) {
+  const {
+    windowMs,
+    max,
+    messageFa = 'تعداد درخواست‌های شما بیش از حد مجاز است. لطفاً کمی صبر کنید.',
+    scope = 'compound',
+    bucket = 'api'
+  } = options;
 
   return (req: Request, res: Response, next: NextFunction): void => {
-    const ip = req.ip || req.socket.remoteAddress || 'unknown-ip';
-        const identifier =
-      (req.body && (req.body.phoneNumber || req.body.identifier || req.body.username || req.body.phone || req.body.email)) ||
-      (req.user && ((req.user as any).userId || (req.user as any).id)) ||
-      '';
-
-    const key = `${req.path}:${ip}:${identifier}`;
+    const key = buildRateLimitKey(req, { scope, bucket });
     const now = Date.now();
     const record = rateLimitStore.get(key);
 
@@ -87,7 +143,7 @@ export function createRateLimiter(options: { windowMs: number; max: number; mess
 
     if (record.count > max) {
       const retryAfterSeconds = Math.ceil((record.resetTime - now) / 1000);
-      res.setHeader('Retry-After', retryAfterSeconds);
+      res.setHeader('Retry-After', String(Math.max(retryAfterSeconds, 1)));
       res.status(429).json({
         code: 'RATE_LIMIT_EXCEEDED',
         messageFa,
@@ -100,23 +156,85 @@ export function createRateLimiter(options: { windowMs: number; max: number; mess
   };
 }
 
+/** Run several rate limiters in series; stop if one already answered. */
+export function composeRateLimiters(
+  ...limiters: Array<(req: Request, res: Response, next: NextFunction) => void>
+) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const run = (index: number): void => {
+      if (index >= limiters.length) {
+        next();
+        return;
+      }
+      limiters[index](req, res, (err?: unknown) => {
+        if (err) {
+          next(err as any);
+          return;
+        }
+        if (res.headersSent || res.writableEnded) {
+          return;
+        }
+        run(index + 1);
+      });
+    };
+    run(0);
+  };
+}
+
+const AUTH_WINDOW_MS = 15 * 60 * 1000;
+const AUTH_IP_MAX = 40;
+const AUTH_IDENTIFIER_MAX = 10;
+const AUTH_RATE_LIMIT_MESSAGE_FA =
+  'تلاش‌های ناموفق ورود بیش از حد مجاز است. لطفاً ۱۵ دقیقه دیگر دوباره تلاش کنید.';
+
 /**
- * Strict Rate Limiter for Authentication routes (/api/auth, /api/login)
- * Item A8: Prevents Brute-force attacks
+ * IP-scoped auth ceiling — stops password spraying across many phone numbers
+ * from the same client IP even when the attacker rotates identifiers.
  */
-export const authRateLimiter = createRateLimiter({
-  windowMs: 15 * 60 * 1000, // 15 minutes window
-  max: 10, // Max 10 attempts
-  messageFa: 'تلاش‌های ناموفق ورود بیش از حد مجاز است. لطفاً ۱۵ دقیقه دیگر دوباره تلاش کنید.',
+export const authIpRateLimiter = createRateLimiter({
+  windowMs: AUTH_WINDOW_MS,
+  max: AUTH_IP_MAX,
+  scope: 'ip',
+  bucket: 'auth-ip',
+  messageFa: AUTH_RATE_LIMIT_MESSAGE_FA,
 });
 
 /**
- * General Rate Limiter for standard API endpoints
+ * Compound auth ceiling — IP + identifier, for single-account brute force.
+ */
+export const authIdentifierRateLimiter = createRateLimiter({
+  windowMs: AUTH_WINDOW_MS,
+  max: AUTH_IDENTIFIER_MAX,
+  scope: 'compound',
+  bucket: 'auth-id',
+  messageFa: AUTH_RATE_LIMIT_MESSAGE_FA,
+});
+
+/**
+ * Strict dual Rate Limiter for Authentication routes (/api/auth)
+ * Item A8: Prevents Brute-force and credential-stuffing attacks
+ */
+export const authRateLimiter = composeRateLimiters(
+  authIpRateLimiter,
+  authIdentifierRateLimiter
+);
+
+/**
+ * General Rate Limiter for standard API endpoints (IP-scoped; no identifier spray gap)
  */
 export const apiRateLimiter = createRateLimiter({
   windowMs: 1 * 60 * 1000, // 1 minute window
   max: 100, // Max 100 requests per minute
+  scope: 'ip',
+  bucket: 'api',
 });
+
+/** Exported constants for contract tests */
+export const AUTH_RATE_LIMIT_POLICY = {
+  windowMs: AUTH_WINDOW_MS,
+  ipMax: AUTH_IP_MAX,
+  identifierMax: AUTH_IDENTIFIER_MAX,
+} as const;
 
 /**
  * Security Headers Middleware
