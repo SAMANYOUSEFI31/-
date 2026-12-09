@@ -94,6 +94,8 @@ import { Navbar } from './shared/components/layout/Navbar';
 import { isTourSeen, markTourSeen, resetTourSeen, markFirstValueAchieved } from './sync/storageUtils';
 import { ErrorBoundary } from './shared/components/feedback/ErrorBoundary';
 import { useBodyScrollLock } from './shared/hooks/useBodyScrollLock';
+import { useWindowSizeClass } from './shared/hooks/useWindowSizeClass';
+import { prefersBottomNavigation } from './shared/layout/windowSizeClass';
 import { ToastItem, ToastType } from './shared/components/feedback/Toast';
 import { toPersianDigits } from './shared/utils/numberUtils';
 import { resolveTabFromPath, getPathForTab, shouldPushTab } from './app/routing/routerUtils';
@@ -1718,6 +1720,17 @@ export default function App() {
   }, [navigateTab]);
 
   const shouldReduceMotion = useReducedMotion();
+  const sizeClass = useWindowSizeClass();
+  const compactChrome = prefersBottomNavigation(sizeClass);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.dataset.sizeClass = sizeClass;
+    return () => {
+      delete document.documentElement.dataset.sizeClass;
+    };
+  }, [sizeClass]);
+
   const pageMotion = useMemo(() => {
     if (shouldReduceMotion) {
       return {
@@ -1737,7 +1750,10 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <div className="min-h-screen surface-z0 text-role-primary flex flex-col w-full max-w-full selection:bg-amber selection:text-canvas-root">
+      <div
+        className="min-h-screen surface-z0 text-role-primary flex flex-col w-full max-w-full selection:bg-amber selection:text-canvas-root"
+        data-size-class={sizeClass}
+      >
         {/* Skip Link for direct keyboard navigation to main content */}
         <a
           href="#main-content"
@@ -1779,6 +1795,7 @@ export default function App() {
         <AppTabShell
           activeTab={activeTab}
           pageMotion={pageMotion}
+          compactChrome={compactChrome}
           currentCycle={currentCycle}
           cycleMetrics={cycleMetrics}
           logs={systemState.logs}

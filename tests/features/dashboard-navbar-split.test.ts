@@ -19,12 +19,17 @@ describe('Dashboard / Navbar presentational splits (PR8)', () => {
     assert.ok(!shell.includes('زنجیره فعال'));
   });
 
-  it('Navbar composes status controls, streak modal, and mobile nav', () => {
+  it('Navbar composes status controls, streak modal, mobile nav, and nav rail', () => {
     const shell = fs.readFileSync(
       path.resolve(process.cwd(), 'src/shared/components/layout/Navbar.tsx'),
       'utf8'
     );
-    for (const name of ['NavbarStatusControls', 'NavbarStreakInfoModal', 'NavbarMobileNav']) {
+    for (const name of [
+      'NavbarStatusControls',
+      'NavbarStreakInfoModal',
+      'NavbarMobileNav',
+      'NavbarNavRail',
+    ]) {
       assert.match(shell, new RegExp(`from '\\./navbar/${name}'`));
       assert.ok(
         fs.existsSync(
@@ -35,6 +40,9 @@ describe('Dashboard / Navbar presentational splits (PR8)', () => {
     assert.ok(shell.includes('<NavbarStatusControls'));
     assert.ok(shell.includes('<NavbarStreakInfoModal'));
     assert.ok(shell.includes('<NavbarMobileNav'));
+    assert.ok(shell.includes('<NavbarNavRail'));
+    assert.ok(shell.includes('useWindowSizeClass'));
     assert.ok(!shell.includes('mobileBottomNavGroup'));
+    assert.ok(!shell.includes('desktopNavGroup'));
   });
 });

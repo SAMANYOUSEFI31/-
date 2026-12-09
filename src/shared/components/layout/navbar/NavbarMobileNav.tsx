@@ -12,6 +12,7 @@ export interface NavbarMobileNavProps {
   [key: string]: any;
 }
 
+/** Compact-only floating bottom capsule. Hidden for medium/expanded (Navigation Rail). */
 export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
   activeTab,
   displayedDebtCount,
@@ -26,7 +27,8 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
   <>
       <LayoutGroup id="mobileBottomNavGroup">
         <div 
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center px-3 sm:px-4 pb-safe mb-2.5 sm:mb-3 select-none"
+          className="bushido-bottom-nav fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center px-3 sm:px-4 pb-safe mb-2.5 sm:mb-3 select-none"
+          data-layout-region="bottom-nav"
           dir="rtl"
         >
           <nav 

@@ -311,8 +311,14 @@ describe('Client Router: Phase R1A Route Resolution & History Invariants', () =>
     });
 
     it('Navbar component adheres to router navigation without full page reloads', () => {
-      const navbarFile = path.resolve(process.cwd(), 'src/shared/components/layout/Navbar.tsx');
-      const navbarContent = fs.readFileSync(navbarFile, 'utf8');
+      const navbarDir = path.resolve(process.cwd(), 'src/shared/components/layout');
+      const navbarContent = [
+        fs.readFileSync(path.join(navbarDir, 'Navbar.tsx'), 'utf8'),
+        ...fs
+          .readdirSync(path.join(navbarDir, 'navbar'))
+          .filter((f) => f.endsWith('.tsx'))
+          .map((f) => fs.readFileSync(path.join(navbarDir, 'navbar', f), 'utf8')),
+      ].join('\n');
 
       // Brand mark is an interactive button that triggers handleTabClick('battlefield')
       assert.ok(
@@ -320,7 +326,7 @@ describe('Client Router: Phase R1A Route Resolution & History Invariants', () =>
         'Brand button must navigate to battlefield via handleTabClick'
       );
 
-      // Desktop and mobile navigation tabs trigger handleTabClick
+      // Compact bottom nav + medium/expanded rail tabs trigger handleTabClick
       assert.ok(
         navbarContent.includes('onClick={() => handleTabClick(tab.id)}'),
         'Tab buttons must trigger handleTabClick without page reload'
