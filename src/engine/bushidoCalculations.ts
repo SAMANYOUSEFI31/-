@@ -186,42 +186,14 @@ export function computeDailyProperties(
     statusType = 'burned_unresolved';
   }
 
-  // Past incomplete days without any autopsy engagement remain open debt
+  // Past incomplete days without any autopsy engagement remain open debt.
+  // Logging today stays open even with past unresolved debt (no behavior lock).
   const needsAutopsy = log.date < logicalToday && !isStandard && statusType === 'burned_unresolved';
 
-  // Check if previous days strictly before this date (within the cycle) have unresolved debts
-  // Evaluates every calendar day between cycle start and this date/today to ensure absent/missing days are counted
-  let pastUnresolvedCount = 0;
-  if (cycleStartDate && log.date > cycleStartDate) {
-    let checkDate = cycleStartDate;
-    while (checkDate < log.date && checkDate < logicalToday) {
-      const existing = allCycleLogs.find(
-        l => l.date === checkDate && (!log.cycleId || !l.cycleId || l.cycleId === log.cycleId)
-      );
-      if (!existing) {
-        // Missing past calendar day in cycle is automatically an open unresolved debt
-        pastUnresolvedCount += 1;
-      } else {
-        const lCount = [existing.wakeUp, existing.workout, existing.study, existing.journal, existing.hardTask].filter(Boolean).length;
-        const lStandard = lCount === 5;
-        if (!lStandard && !hasAutopsyRecord(existing)) {
-          pastUnresolvedCount += 1;
-        }
-      }
-      checkDate = addDaysToDate(checkDate, 1);
-    }
-  } else {
-    pastUnresolvedCount = allCycleLogs.filter(l => {
-      if (log.cycleId && l.cycleId && l.cycleId !== log.cycleId) return false;
-      if (l.date >= log.date || l.date >= logicalToday) return false;
-      const lCount = [l.wakeUp, l.workout, l.study, l.journal, l.hardTask].filter(Boolean).length;
-      const lStandard = lCount === 5;
-      if (lStandard || hasAutopsyRecord(l)) return false;
-      return true;
-    }).length;
-  }
-
-  const isLockedDueToPastDebt = log.date === logicalToday && pastUnresolvedCount > 0;
+  // allCycleLogs / cycleStartDate remain in the signature for call-site compatibility;
+  // past-debt lock computation was removed (product: today is never locked for ticks).
+  void allCycleLogs;
+  void cycleStartDate;
 
   // Rich coach status label (Disciplined, Stoic & Professional)
   let coachStatusLabel = '';
@@ -268,7 +240,6 @@ export function computeDailyProperties(
     score,
     statusType,
     needsAutopsy,
-    isLockedDueToPastDebt,
     coachStatusLabel,
     displayScore,
     displayProgressBlocks

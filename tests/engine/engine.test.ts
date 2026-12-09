@@ -483,6 +483,46 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       assert.equal(metrics.unresolvedDebtCount, 1);
     });
   });
+
+  describe('Debt behavior lock relic removed', () => {
+    it('does not expose isLockedDueToPastDebt on DailyComputed even with past open debt', () => {
+      const todayLog: DailyLog = {
+        id: 'today',
+        cycleId: 'c1',
+        date: '2026-09-05',
+        createdAt: '',
+        wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false
+      };
+      const pastOpen: DailyLog = {
+        id: 'past',
+        cycleId: 'c1',
+        date: '2026-09-03',
+        createdAt: '',
+        wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false
+      };
+
+      const computed = computeDailyProperties(
+        todayLog,
+        [pastOpen, todayLog],
+        '2026-09-05',
+        '2026-09-01'
+      );
+
+      assert.equal(computed.needsAutopsy, false);
+      assert.equal('isLockedDueToPastDebt' in computed, false);
+      // Today remains a normal in-progress burned_unresolved day — not locked.
+      assert.equal(computed.statusType, 'burned_unresolved');
+    });
+
+    it('engine and types no longer declare isLockedDueToPastDebt', () => {
+      const root = process.cwd();
+      const engine = fs.readFileSync(path.join(root, 'src/engine/bushidoCalculations.ts'), 'utf8');
+      const types = fs.readFileSync(path.join(root, 'src/types.ts'), 'utf8');
+      assert.doesNotMatch(engine, /isLockedDueToPastDebt/);
+      assert.doesNotMatch(types, /isLockedDueToPastDebt/);
+    });
+  });
 });
+
 
 
