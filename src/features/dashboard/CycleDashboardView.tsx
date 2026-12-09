@@ -227,6 +227,18 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                   <span className="whitespace-nowrap leading-none">{metrics.statusLabelFa}</span>
                 </div>
 
+                {metrics.status === 'ready_for_court' && (
+                  <button
+                    id="dashboard-go-to-court-btn"
+                    type="button"
+                    onClick={() => onNavigateTab('archives')}
+                    className="btn-contract-secondary min-h-[32px] text-micro font-bold px-2.5 py-1 radius-control inline-flex items-center justify-center gap-1.5 shadow-subtle focus-ring-tactical whitespace-nowrap cursor-pointer"
+                  >
+                    <Scale className="w-3.5 h-3.5 text-amber shrink-0" aria-hidden="true" />
+                    <span className="leading-none">رفتن به دیوان</span>
+                  </button>
+                )}
+
                 {isDemoCycle && (
                   <div className="entity-status-badge bg-amber-subtle border border-amber-subtle text-amber font-bold inline-flex items-center gap-1 shadow-subtle">
                     <Sparkles className="w-3.5 h-3.5 text-amber shrink-0" />
