@@ -706,7 +706,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
   });
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200 w-full max-w-5xl mx-auto" dir="rtl">
+    <div className="space-y-6 animate-in fade-in duration-200 w-full layout-view-wide" dir="rtl">
       
       {/* Top Header Card */}
       <div className="surface-z1 border-standard radius-modal p-5 sm:p-7 shadow-subtle">

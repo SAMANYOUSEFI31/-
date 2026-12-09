@@ -104,6 +104,7 @@ import { AppImpersonationBanner } from './app/AppImpersonationBanner';
 import { AppTabShell } from './app/AppTabShell';
 import { AppModalHost } from './app/AppModalHost';
 import { useDocumentTitle } from './shared/hooks/useDocumentTitle';
+import { useAppKeyboardShortcuts } from './shared/hooks/useAppKeyboardShortcuts';
 import './styles/tokens.css';
 
 export default function App() {
@@ -272,6 +273,15 @@ export default function App() {
 
   // PWA / desktop chrome: keep OS title bar aligned with the active destination
   useDocumentTitle(activeTab);
+
+  // Adaptive Shell §4.3: Alt+1…4 / Alt+0 main destinations (skip while modals/inputs)
+  useAppKeyboardShortcuts({
+    onNavigate: navigateTab,
+    enabled: !isAnyModalOpen,
+    allowAdmin: Boolean(
+      systemState.userProfile?.isAdmin || systemState.userProfile?.isSuperAdmin
+    ),
+  });
 
   const showAppToast = useCallback((
     msg: string,
