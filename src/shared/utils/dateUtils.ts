@@ -14,16 +14,40 @@ export function formatDateISO(date: Date): string {
 }
 
 /**
+ * Clamp a night-owl cutoff hour to a valid 0–23 integer (default 4).
+ */
+export function clampNightOwlCutoffHour(hour: unknown, fallback = 4): number {
+  if (typeof hour === 'number' && Number.isInteger(hour) && hour >= 0 && hour <= 23) {
+    return hour;
+  }
+  return fallback;
+}
+
+/**
+ * Resolve the effective night-owl cutoff from profile, then settings.
+ * Profile preference wins; settings is the shared fallback; else 4.
+ */
+export function resolveNightOwlCutoffHour(
+  profile?: { nightOwlCutoffHour?: number } | null,
+  settings?: { nightOwlCutoffHour?: number } | null,
+  fallback = 4
+): number {
+  const candidate = profile?.nightOwlCutoffHour ?? settings?.nightOwlCutoffHour;
+  return clampNightOwlCutoffHour(candidate, fallback);
+}
+
+/**
  * Returns the logical battle date string (YYYY-MM-DD).
  * For night owls: before cutoffHour (e.g. 04:00 AM), it counts as the previous calendar day.
  * Implemented deterministically using local calendar date arithmetic.
+ * Pass `now` in tests to pin the wall-clock boundary.
  */
-export function getLogicalTodayDate(cutoffHour = 4): string {
-  const now = new Date();
+export function getLogicalTodayDate(cutoffHour = 4, now: Date = new Date()): string {
+  const hour = clampNightOwlCutoffHour(cutoffHour, 4);
   const currentHour = now.getHours();
-  
+
   const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  if (currentHour < cutoffHour) {
+  if (currentHour < hour) {
     targetDate.setDate(targetDate.getDate() - 1);
   }
   return formatDateISO(targetDate);

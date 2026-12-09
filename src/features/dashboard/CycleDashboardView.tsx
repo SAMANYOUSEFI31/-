@@ -46,6 +46,7 @@ interface CycleDashboardViewProps {
   metrics?: CycleMetrics | null;
   logs: DailyLog[];
   cycles?: Cycle[];
+  nightOwlCutoffHour?: number;
   allTimeSettings?: {
     allTimeMaxStreak?: number;
     allTimeMaxScore?: number;
@@ -63,6 +64,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
   metrics,
   logs,
   cycles = [],
+  nightOwlCutoffHour = 4,
   allTimeSettings,
   onSelectDate,
   onNavigateTab,
@@ -71,7 +73,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
   const [activeSubTab, setActiveSubTab] = useState<DashboardSubTab>('overview');
   const [navDirection, setNavDirection] = useState<number>(0);
   const touchStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
-  const logicalToday = getLogicalTodayDate();
+  const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
 
   if (!currentCycle || !metrics) {
     return (
@@ -367,6 +369,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
             logs={logs}
             metrics={metrics}
             navDirection={navDirection}
+            nightOwlCutoffHour={nightOwlCutoffHour}
             onSelectDate={onSelectDate}
           />
         )}

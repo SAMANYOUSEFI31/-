@@ -10,7 +10,7 @@ import { pageMotion } from './shared/motion/presets';
 import { Cycle, DailyLog, SystemSettings, UserProfile, AdminUserItem, OfflineQueueItem } from './types';
 import { createInitialSystemState, GUEST_USER_PROFILE } from './data/initialData';
 import { computeCycleMetrics, createEmptyCycleMetrics, computeDailyProperties, resolveInheritedStreakForNewCycle } from './engine/bushidoCalculations';
-import { getLogicalTodayDate, addDaysToDate } from './shared/utils/dateUtils';
+import { getLogicalTodayDate, addDaysToDate, resolveNightOwlCutoffHour } from './shared/utils/dateUtils';
 import { applyAccentTheme } from './shared/utils/themeUtils';
 import { 
   loadStoredSystemState, 
@@ -139,7 +139,11 @@ export default function App() {
     return systemState.cycles[0]?.id || '';
   });
 
-  const [selectedDate, setSelectedDate] = useState<string>(() => getLogicalTodayDate());
+  const [selectedDate, setSelectedDate] = useState<string>(() =>
+    getLogicalTodayDate(
+      resolveNightOwlCutoffHour(systemState.userProfile, systemState.settings)
+    )
+  );
   const [activeTab, setActiveTab] = useState<string>(() => {
     if (typeof window !== 'undefined') {
       return resolveTabFromPath(window.location.pathname).tab;
@@ -754,7 +758,12 @@ export default function App() {
     return systemState.cycles.find(c => c.id === activeCycleId) || systemState.cycles[0] || null;
   }, [systemState.cycles, activeCycleId]);
 
-  const logicalToday = getLogicalTodayDate();
+  const nightOwlCutoffHour = useMemo(
+    () => resolveNightOwlCutoffHour(systemState.userProfile, systemState.settings),
+    [systemState.userProfile?.nightOwlCutoffHour, systemState.settings?.nightOwlCutoffHour]
+  );
+
+  const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
 
   const emptyMetrics = useMemo(() => createEmptyCycleMetrics(), []);
 
@@ -1505,7 +1514,11 @@ export default function App() {
     const { freshState, activeCycleId } = resetAccountState(systemState.userProfile);
     setSystemState(freshState);
     setActiveCycleId(activeCycleId);
-    setSelectedDate(getLogicalTodayDate());
+    setSelectedDate(
+      getLogicalTodayDate(
+        resolveNightOwlCutoffHour(freshState.userProfile, freshState.settings)
+      )
+    );
     setIsResetConfirmOpen(false);
     showAppToast('داده‌های سامانه با موفقیت به مقادیر اولیه بوشیدو بازنشانی شد.');
   };
@@ -1804,7 +1817,7 @@ export default function App() {
           logs={systemState.logs}
           cycles={systemState.cycles}
           selectedDate={selectedDate}
-          nightOwlCutoffHour={systemState.userProfile?.nightOwlCutoffHour ?? systemState.settings?.nightOwlCutoffHour ?? 4}
+          nightOwlCutoffHour={nightOwlCutoffHour}
           dashboardAllTimeSettings={dashboardAllTimeSettings}
           userProfile={systemState.userProfile}
           settings={systemState.settings}
@@ -1876,6 +1889,7 @@ export default function App() {
           activeTab={activeTab}
           isAnyModalOpen={isAnyModalOpen}
           userProfile={systemState.userProfile}
+          nightOwlCutoffHour={nightOwlCutoffHour}
           currentOwnerId={currentOwnerId}
           hasSessionFirstValue={hasSessionFirstValue}
           onSelectAutopsyLog={nextLog => setAutopsyTargetLog(nextLog)}

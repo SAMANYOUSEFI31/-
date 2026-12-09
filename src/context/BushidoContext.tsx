@@ -35,7 +35,7 @@ import type { BushidoContextType } from './bushidoContextTypes';
 export type { BushidoContextType } from './bushidoContextTypes';
 import { createInitialSystemState, GUEST_USER_PROFILE } from '../data/initialData';
 import { computeCycleMetrics, resolveInheritedStreakForNewCycle } from '../engine/bushidoCalculations';
-import { getLogicalTodayDate, addDaysToDate } from '../shared/utils/dateUtils';
+import { getLogicalTodayDate, addDaysToDate, resolveNightOwlCutoffHour } from '../shared/utils/dateUtils';
 import { applyAccentTheme } from '../shared/utils/themeUtils';
 import { toPersianDigits } from '../shared/utils/numberUtils';
 import { 
@@ -134,7 +134,11 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
     return systemState.cycles[0]?.id || '';
   });
 
-  const [selectedDate, setSelectedDate] = useState<string>(() => getLogicalTodayDate());
+  const [selectedDate, setSelectedDate] = useState<string>(() =>
+    getLogicalTodayDate(
+      resolveNightOwlCutoffHour(systemState.userProfile, systemState.settings)
+    )
+  );
   const [activeTab, setActiveTab] = useState<string>('battlefield');
   const [autopsyTargetLog, setAutopsyTargetLog] = useState<DailyLog | null>(null);
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
@@ -379,7 +383,12 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
     return systemState.cycles.find(c => c.id === activeCycleId) || systemState.cycles[0] || null;
   }, [systemState.cycles, activeCycleId]);
 
-  const logicalToday = getLogicalTodayDate();
+  const nightOwlCutoffHour = useMemo(
+    () => resolveNightOwlCutoffHour(systemState.userProfile, systemState.settings),
+    [systemState.userProfile?.nightOwlCutoffHour, systemState.settings?.nightOwlCutoffHour]
+  );
+
+  const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
 
   const cycleMetrics = useMemo(() => {
     if (!currentCycle) return null;
@@ -866,7 +875,11 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
     const { freshState, activeCycleId } = resetAccountState(systemState.userProfile);
     setSystemState(freshState);
     setActiveCycleId(activeCycleId);
-    setSelectedDate(getLogicalTodayDate());
+    setSelectedDate(
+      getLogicalTodayDate(
+        resolveNightOwlCutoffHour(freshState.userProfile, freshState.settings)
+      )
+    );
     setIsResetConfirmOpen(false);
     showAppToast('داده‌های سامانه با موفقیت به مقادیر اولیه بوشیدو بازنشانی شد.');
   }, [showAppToast, systemState.userProfile]);

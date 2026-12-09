@@ -11,6 +11,7 @@ interface TacticalHeatmap90Props {
   currentCycle?: Cycle | null;
   metrics?: CycleMetrics | null;
   logs: DailyLog[];
+  nightOwlCutoffHour?: number;
   onSelectDate: (date: string) => void;
 }
 
@@ -18,9 +19,10 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
   currentCycle,
   metrics,
   logs,
+  nightOwlCutoffHour = 4,
   onSelectDate
 }) => {
-  const logicalToday = getLogicalTodayDate();
+  const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
 
   // Create O(1) date-indexed lookup map for fast lookups across 90 days
   const logsByDate = useMemo(() => {
