@@ -18,7 +18,7 @@ Six pillars already encoded in the product: Discipline, Accountability, Ownershi
 | Signal | Meaning for MVP |
 |---|---|
 | Lexicon | میدان نبرد، اتاق فرماندهی، کالبدشکافی، بدهی باز، روز استاندارد ۸/۱۰، کمال تعهد ۱۰/۱۰، زنجیره خالص، راهنمای ماهانه |
-| Tone | Direct «تو», calm and adult, numbers over adjectives; see `docs/copy-guidelines.md` — stoic without melodrama |
+| Tone | Direct «تو», calm and adult, numbers over adjectives; canonical rules in `docs/copy-guidelines.md` (Radical Truth without melodrama or AI padding) |
 | Visual | Obsidian Z-axis surfaces, Discipline Crimson for *commitment* only, Amber locked to mastery/VIP/Sensei/total score, Emerald for standard execution, Flame Orange immutable for Pure Streak, Debt red for open failure, Violet for resolved autopsy |
 | Interaction | Sound/haptics only on intentional commitments; date browse & nav stay silent; offline-first truthfulness |
 | Metaphor | 90-day cycles as campaigns; daily battle; autopsy instead of guilt sermons — no streak freezes or arcade get-out-of-jail cards |

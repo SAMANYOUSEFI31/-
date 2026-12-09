@@ -241,10 +241,10 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 </div>
                 <div>
                   <h2 id="payment-modal-title" className="text-sm sm:text-lg md:text-xl font-black text-role-primary flex items-center gap-2">
-                    ارتقا به اشتراک «سامورایی ویژه VIP»
+                    انتخاب اشتراک
                   </h2>
                   <p id="payment-modal-desc" className="text-micro text-role-secondary mt-0.5">
-                    دسترسی کامل به بوت‌کمپ، کالبدشکافی عمیق و ابزارهای بازنگری انضباط
+                    هستهٔ ثبت آزاد است. پلن‌ها راهنمای ماهانه یا امکانات VIP را باز می‌کنند.
                   </p>
                 </div>
               </div>

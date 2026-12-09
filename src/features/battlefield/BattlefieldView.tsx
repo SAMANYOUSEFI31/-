@@ -769,14 +769,14 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <h3 className="text-xs sm:text-sm font-bold text-debt">
-                      ثبت امروز موقتاً قفل است
+                      میدان نبرد قفل است
                     </h3>
                     <span className="text-micro bg-debt-subtle text-debt px-2 py-0.5 radius-control font-bold">
-                      {toPersianDigits(unresolvedPastLogs.length)} روز بدهی باز
+                      {toPersianDigits(unresolvedPastLogs.length)} روز سوختهٔ باز
                     </span>
                   </div>
                   <p className="text-xs text-role-secondary mt-1 leading-relaxed">
-                    قبل از ثبت امروز، یک نگاه کوتاه به روزهای باز بینداز و پرونده‌شان را ببند.
+                    {toPersianDigits(unresolvedPastLogs.length)} روز سوختهٔ بررسی‌نشده داری. تا کالبدشکافی، ثبت امروز مجاز نیست.
                   </p>
                   
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -1110,15 +1110,15 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   <div className="min-w-0 space-y-0.5">
                     <h4 className="font-bold text-xs sm:text-sm text-role-primary">
                       {hasAutopsy 
-                        ? (hasFailureReason ? `پرونده کالبدشکافی مختومه: ${cleanFailureReason}` : 'پرونده کالبدشکافی مختومه')
-                        : (isToday ? 'کالبدشکافی امروز (اختیاری تا پایان روز)' : 'کالبدشکافی و تسویه بدهی رفتاری')}
+                        ? (hasFailureReason ? `پرونده بسته شد: ${cleanFailureReason}` : 'پرونده این روز بسته شد')
+                        : (isToday ? 'کالبدشکافی امروز (اختیاری)' : 'کالبدشکافی بدهی باز')}
                     </h4>
                     <p className="text-micro text-role-secondary leading-relaxed text-right">
                       {hasAutopsy
-                        ? (hasCountermeasure ? `اقدام مقابله: ${cleanCountermeasure}` : 'پرونده این روز بسته شده است؛ علت افت اختیاری بود.')
+                        ? (hasCountermeasure ? `حرکت بعدی: ${cleanCountermeasure}` : 'پرونده بسته است؛ علت افت اختیاری بود.')
                         : (isToday 
-                            ? 'اگر روز کامل نشد، می‌توانید علت را ثبت کنید یا فقط پرونده را ببندید.' 
-                            : 'برای رفع قفل دیسیپلین، پرونده این روز را ببندید؛ ثبت علت اختیاری است.')}
+                            ? 'اگر می‌خواهی یک مانع را علامت بزن؛ رد کردن هم مجاز است. بستن پرونده مهم‌تر از برچسب است.' 
+                            : 'برای ادامه، پرونده این روز را ببند. ثبت علت اختیاری است.')}
                     </p>
                   </div>
                 </div>
@@ -1138,7 +1138,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   ) : (
                     <AlertTriangle className={`w-3.5 h-3.5 ${hasFailureReason || isToday ? 'text-role-primary' : 'text-debt'}`} />
                   )}
-                  <span>{hasFailureReason ? 'مشاهده و ویرایش کالبدشکافی' : (isToday ? 'ثبت کالبدشکافی امروز' : 'ثبت کالبدشکافی و بستن پرونده شکست')}</span>
+                  <span>{hasFailureReason ? 'مشاهده و ویرایش کالبدشکافی' : (isToday ? 'ثبت کالبدشکافی امروز' : 'انجام کالبدشکافی و رفع قفل')}</span>
                 </button>
               </div>
             );

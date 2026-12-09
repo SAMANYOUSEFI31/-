@@ -48,10 +48,11 @@ npm run db:migrate:deploy
 
 ### مسیرهای مهم MVP
 - `/battlefield` — میدان نبرد (هستهٔ محصول)
-- `/bootcamp` — بوت‌کمپ ۲۱ روزه با اشتراک ماهانه
+- `/bootcamp` — راهنمای انضباط ماهانه (اشتراک ماهانه)
 - `/dashboard` — اتاق فرماندهی
-- `/more` — تنظیمات + ورود به بوت‌کمپ
+- `/more` — تنظیمات + ورود به راهنمای ماهانه
 - سند محدوده: [`docs/mvp-scope.md`](./docs/mvp-scope.md)
+- لحن UX: [`docs/copy-guidelines.md`](./docs/copy-guidelines.md)
 
 ---
 

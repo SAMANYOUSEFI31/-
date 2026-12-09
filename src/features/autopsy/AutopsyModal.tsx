@@ -206,10 +206,10 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
             </div>
             <div className="min-w-0">
               <h2 id="autopsy-title" className="font-bold text-sm sm:text-base md:text-lg text-role-primary flex items-center gap-1.5 truncate">
-                کالبدشکافی ریشه‌ای شکست و افت روزانه — {formatPersianDate(log.date, { withWeekday: true })}
+                کالبدشکافی — {formatPersianDate(log.date, { withWeekday: true })}
               </h2>
               <p id="autopsy-description" className="text-[11px] sm:text-xs text-role-secondary truncate">
-                روز به حد نصاب نرسید. علت افت اختیاری است؛ بستن پرونده برای رفع قفل کافی است.
+                اگر می‌خواهی یک مانع اصلی را علامت بزن. رد کردن هم مجاز است؛ بستن پرونده مهم‌تر از برچسب است.
               </p>
             </div>
           </div>
@@ -419,7 +419,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
               className="btn-contract-primary min-h-[44px] font-bold text-xs sm:text-sm px-5 sm:px-6 py-2.5 radius-component flex items-center justify-center gap-2 shadow-subtle whitespace-nowrap focus-ring-tactical"
             >
               <ShieldCheck className="w-4 h-4 shrink-0 text-white" />
-              <span className="whitespace-nowrap">بستن پرونده و رفع قفل نبرد</span>
+              <span className="whitespace-nowrap">بستن پرونده و رفع قفل</span>
             </button>
           </div>
         </form>

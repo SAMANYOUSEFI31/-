@@ -16,9 +16,9 @@ export interface CompactEmptyCycleStateProps {
 export type OnboardingWelcomeViewProps = CompactEmptyCycleStateProps;
 
 export const CompactEmptyCycleState: React.FC<CompactEmptyCycleStateProps> = ({
-  title = 'هیچ چرخه فعالی وجود ندارد',
-  description = 'برای آغاز مسیر انضباط و ثبت روزانه ارکان بوشیدو، اولین چرخه ۹۰ روزه نبرد خود را بسازید.',
-  buttonText = 'تعریف اولین چرخه نبرد',
+  title = 'هنوز چرخه‌ای نیست',
+  description = 'پنج پایهٔ روزانه. امتیاز کمتر از ۸ یعنی فردا تا کالبدشکافی قفل است. اگر آماده‌ای، عهدنامهٔ چرخهٔ ۹۰ روزه را ببند.',
+  buttonText = 'بستن عهدنامه و آغاز نبرد',
   onOpenCreateCycle,
   secondaryAction
 }) => {

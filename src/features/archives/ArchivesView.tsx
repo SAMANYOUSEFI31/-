@@ -136,9 +136,9 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
     return (
       <div className="space-y-6 animate-in fade-in duration-200" dir="rtl">
         <CompactEmptyCycleState
-          title="هیچ چرخه نبردی در سیستم تعریف نشده است"
-          description="جهت ورود به کارزار، ردیابی ۹۰ روزه ارکان دیسیپلین و صدور احکام دادگاه بوشیدو، نخستین چرخه نبرد خود را آغاز کنید."
-          buttonText="تعریف چرخه نبرد ۹۰ روزه"
+          title="هنوز چرخه‌ای نیست"
+          description="پنج پایهٔ روزانه. امتیاز کمتر از ۸ یعنی فردا تا کالبدشکافی قفل است. اگر آماده‌ای، عهدنامهٔ چرخهٔ ۹۰ روزه را ببند."
+          buttonText="بستن عهدنامه و آغاز نبرد"
           onOpenCreateCycle={handleOpenNewCycleModal}
         />
 

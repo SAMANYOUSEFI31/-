@@ -74,9 +74,9 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
     return (
       <div className="space-y-6 max-w-lg mx-auto py-12 px-4 animate-in fade-in duration-200" dir="rtl">
         <CompactEmptyCycleState
-          title="اتاق فرماندهی در انتظار چرخه فعال"
-          description="جهت مشاهده نقشه‌های تاکتیکی ۹۰ روزه، ماتریس وفاداری به ارکان و رکوردهای دیسیپلین، ابتدا یک چرخه نبرد تعریف کنید."
-          buttonText="تعریف چرخه ۹۰ روزه"
+          title="هنوز چرخه‌ای نیست"
+          description="پنج پایهٔ روزانه. امتیاز کمتر از ۸ یعنی فردا تا کالبدشکافی قفل است. اگر آماده‌ای، عهدنامهٔ چرخهٔ ۹۰ روزه را ببند."
+          buttonText="بستن عهدنامه و آغاز نبرد"
           onOpenCreateCycle={onOpenCreateCycle || (() => onNavigateTab('archives'))}
           secondaryAction={{
             label: "مشاهده بایگانی",
@@ -411,7 +411,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                   {toPersianDigits(metrics.unresolvedDebtCount)} <span className="text-xs text-role-muted font-normal">روز</span>
                 </div>
                 <p className="text-micro text-role-secondary leading-tight text-right">
-                  {metrics.unresolvedDebtCount > 0 ? 'نیازمند کالبدشکافی فوری' : 'بدون بدهی معوق'}
+                  {metrics.unresolvedDebtCount > 0 ? 'نیازمند کالبدشکافی' : 'بدون بدهی باز'}
                 </p>
               </div>
 
@@ -653,7 +653,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
 
                   <div className="space-y-3 flex-1 flex flex-col justify-center">
                     <div className="surface-z2 border-standard radius-card p-4">
-                      <div className="text-xs text-role-secondary">غالب‌ترین دلیل شکست در این چرخه:</div>
+                      <div className="text-xs text-role-secondary">غالب‌ترین دلیل افت در این چرخه:</div>
                       <div className="text-base font-semibold text-role-primary mt-1 flex items-center gap-2">
                         <AlertOctagon className="w-4 h-4 text-role-muted shrink-0" />
                         <span>{metrics.logsCount === 0 ? 'در انتظار ثبت در میدان نبرد' : metrics.dominantFailureReason}</span>

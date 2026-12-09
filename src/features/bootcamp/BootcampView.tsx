@@ -204,8 +204,8 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
       </Card>
 
       {!entitlement.entitled ? (
-        <Alert intent="info" title="دسترسی کامل با اشتراک ماهانه">
-          روز اول و خلاصه قوانین برای همه باز است. برای بقیهٔ درس‌ها، همگام‌سازی پیشرفت و کش آفلاین، اشتراک ماهانه را فعال کن.
+        <Alert intent="info" title="اشتراک ماهانه راهنما">
+          هستهٔ ثبت عادت آزاد است. اشتراک ماهانه راهنما درس‌ها، پیشرفت و کش آفلاین را باز می‌کند. تمدید دستی است.
           <div style={{ marginBlockStart: 'var(--stack-md)' }}>
             <Button variant="primary" glow onClick={() => onOpenPayment?.(BOOTCAMP_MONTHLY_PLAN_ID)}>
               فعال‌سازی اشتراک ماهانه
