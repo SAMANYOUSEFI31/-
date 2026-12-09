@@ -20,6 +20,9 @@ import {
   User,
   X
 } from 'lucide-react';
+import { NavbarStatusControls } from './navbar/NavbarStatusControls';
+import { NavbarStreakInfoModal } from './navbar/NavbarStreakInfoModal';
+import { NavbarMobileNav } from './navbar/NavbarMobileNav';
 
 interface NavbarProps {
   activeTab: string;
@@ -491,220 +494,38 @@ const NavbarComponent: React.FC<NavbarProps> = ({
               </nav>
             </LayoutGroup>
 
-            {/* User Tier, Auth & Streak Controls */}
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              {/* Debt Alert Badge */}
-              {displayedDebtCount > 0 && (
-                <button 
-                  type="button"
-                  onClick={() => {
-                    if (onOpenDebtAutopsy) {
-                      onOpenDebtAutopsy();
-                    } else {
-                      onSelectTab('battlefield');
-                    }
-                  }}
-                  className="h-8 sm:h-9 min-w-[44px] bg-debt-subtle border border-debt hover:bg-debt-subtle text-debt px-2 sm:px-2.5 radius-component text-[10px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer animate-pulse motion-reduce:animate-none shrink-0 shadow-subtle transition touch-manipulation focus-ring-tactical"
-                  title="کلیک برای کالبدشکافی و تسویه فوری بدهی"
-                >
-                  <AlertTriangle className="w-3.5 h-3.5 text-debt shrink-0" />
-                  <span className="hidden xs:inline">{toPersianDigits(displayedDebtCount)} بدهی باز</span>
-                  <span className="xs:hidden">{toPersianDigits(displayedDebtCount)}!</span>
-                </button>
-              )}
-
-              {/* Pure Streak Flame */}
-              <button 
-                type="button"
-                onClick={() => setShowStreakInfo(true)}
-                className="h-8 sm:h-9 bg-orange-subtle border border-orange-subtle hover:bg-orange-subtle/80 text-orange px-2.5 sm:px-3 radius-capsule inline-flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-bold shrink-0 cursor-pointer shadow-xs transition active:scale-95 touch-manipulation focus-ring-tactical"
-                title="تعداد روزهای زنجیره خالص متوالی بدون شکست - کلیک برای جزئیات"
-              >
-                <Flame className="w-3.5 h-3.5 shrink-0 fill-current text-orange animate-flame-flicker" />
-                <span className="whitespace-nowrap font-mono">{toPersianDigits(metrics.pureStreak)} <span className="hidden xs:inline">روز</span></span>
-              </button>
-
-              {/* VIP Upgrade CTA (Only shown to non-VIPs as per rules) */}
-              {!userProfile.isVip && (
-                <button
-                  type="button"
-                  onClick={onOpenPaymentModal}
-                  className="btn-contract-mastery h-8 sm:h-9 min-w-[44px] px-2.5 sm:px-3 radius-component text-[11px] sm:text-xs font-black inline-flex items-center justify-center gap-1 sm:gap-1.5 shadow-subtle shrink-0 touch-manipulation focus-ring-tactical"
-                  title="ارتقا به حساب سامورایی ویژه"
-                >
-                  <Crown className="w-3.5 h-3.5 text-canvas-root shrink-0" />
-                  <span className="font-black">VIP</span>
-                </button>
-              )}
-
-              {/* User Profile / Auth Action */}
-              <button
-                type="button"
-                onClick={onOpenAuthModal}
-                className={`h-8 sm:h-9 min-w-[32px] sm:min-w-[36px] radius-component px-2 sm:px-2.5 inline-flex items-center justify-center relative cursor-pointer transition shadow-subtle shrink-0 active:scale-95 touch-manipulation focus-ring-tactical ${
-                  userProfile.isVip 
-                    ? 'surface-z1 hover:bg-amber-subtle text-amber border-amber-subtle' 
-                    : 'surface-z1 hover:surface-z2 text-role-secondary hover:text-role-primary border-subtle'
-                }`}
-                title={userProfile.isVip ? "حساب سامورایی ویژه - ورود به حساب کاربری یا ویرایش" : "ورود به حساب کاربری یا ویرایش اطلاعات"}
-                aria-label="پروفایل و ورود به حساب کاربری"
-              >
-                <User className={`w-3.5 h-3.5 shrink-0 ${userProfile.isVip ? 'fill-current' : ''}`} />
-              </button>
-
-              {/* Admin Panel Quick Access Button */}
-              {userProfile.isAdmin && (
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('admin')}
-                  className={`h-8 sm:h-9 min-w-[44px] bg-debt-subtle border border-debt hover:bg-debt-subtle text-debt px-2 sm:px-2.5 radius-component text-[10px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition shrink-0 touch-manipulation focus-ring-tactical ${
-                    activeTab === 'admin' ? 'bg-debt text-role-primary border-debt shadow-subtle' : ''
-                  }`}
-                  title="ورود به پنل مدیریت"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5 text-debt shrink-0" />
-                  <span className="hidden sm:inline">پنل مدیریت</span>
-                  <span className="sm:hidden">مدیر</span>
-                </button>
-              )}
-            </div>
+            <NavbarStatusControls
+              activeTab={activeTab}
+              displayedDebtCount={displayedDebtCount}
+              metrics={metrics}
+              onOpenAuthModal={onOpenAuthModal}
+              onOpenDebtAutopsy={onOpenDebtAutopsy}
+              onOpenPaymentModal={onOpenPaymentModal}
+              onSelectTab={onSelectTab}
+              setShowStreakInfo={setShowStreakInfo}
+              userProfile={userProfile}
+            />
           </div>
         </div>
       </header>
 
       {/* Streak Info Modal */}
       {showStreakInfo && (
-        <div 
-          className="fixed inset-0 z-50 surface-backdrop-modal backdrop-blur-md flex items-center justify-center p-3 sm:p-4 pt-safe overscroll-contain overflow-y-auto modal-overlay-resilient"
-          dir="rtl"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setShowStreakInfo(false);
-            }
-          }}
-        >
-          <div 
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="streak-info-modal-title"
-            aria-describedby="streak-info-modal-desc"
-            tabIndex={-1}
-            className="surface-z3 border-standard radius-modal w-full max-w-sm p-5 sm:p-6 space-y-4 shadow-subtle animate-in zoom-in-95 motion-reduce:animate-none motion-fast relative my-auto focus:outline-none modal-dialog-resilient flex flex-col overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button 
-              type="button"
-              onClick={() => setShowStreakInfo(false)}
-              className="btn-contract-ghost absolute top-3 left-3 w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center radius-component shrink-0 touch-manipulation focus-ring-tactical"
-              title="بستن"
-              aria-label="بستن"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <div className="flex flex-col items-center justify-center text-center space-y-3 pb-1 overflow-y-auto overscroll-contain flex-1 min-h-0">
-              <div className="w-12 h-12 radius-component bg-orange-subtle flex items-center justify-center border border-orange-subtle shadow-subtle shrink-0">
-                <Flame className="w-6 h-6 text-orange fill-current animate-flame-flicker" />
-              </div>
-              <h3 id="streak-info-modal-title" className="font-bold text-base text-role-primary">
-                زنجیره خالص (Pure Streak)
-              </h3>
-              <p id="streak-info-modal-desc" className="text-xs text-role-secondary leading-relaxed text-right md:text-center px-1">
-                این شاخص نمایانگر روزهای متوالیِ موفق بدون شکست است. تنها با کسب حداقل امتیاز استاندارد ({toPersianDigits(8)} از {toPersianDigits(10)}) در هر روز، این زنجیره حفظ می‌شود.
-              </p>
-            </div>
-            <button 
-              type="button"
-              onClick={() => setShowStreakInfo(false)}
-              className="btn-contract-primary w-full min-h-[44px] radius-component font-bold text-xs sm:text-sm shadow-subtle focus-ring-tactical touch-manipulation shrink-0"
-            >
-              متوجه شدم
-            </button>
-          </div>
-        </div>
+        <NavbarStreakInfoModal setShowStreakInfo={setShowStreakInfo} />
       )}
 
-      {/* Mobile Floating Frosted Glass Capsule Navigation Bar */}
-      <LayoutGroup id="mobileBottomNavGroup">
-        <div 
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center px-3 sm:px-4 pb-safe mb-2.5 sm:mb-3 select-none"
-          dir="rtl"
-        >
-          <nav 
-            className="pointer-events-auto w-full max-w-sm sm:max-w-md surface-shell border-subtle shadow-dropdown radius-capsule p-1.5 touch-pan-x"
-            aria-label="ناوبری اصلی همراه"
-            onTouchStart={handleBottomNavTouchStart}
-            onTouchEnd={handleBottomNavTouchEnd}
-          >
-            <div className="grid grid-cols-3 relative h-12 items-center gap-1">
-              {mainTabs.map(tab => {
-                const Icon = tab.icon;
-                const isActive = activeTab === tab.id;
-                const hasDebtAlert = tab.id === 'battlefield' && displayedDebtCount > 0;
-                const hasMilestoneAlert = tab.id === 'profile' && !userProfile.isVip && (metrics.elapsedDays >= 30 || metrics.pureStreak >= 7);
+      <NavbarMobileNav
+        activeTab={activeTab}
+        displayedDebtCount={displayedDebtCount}
+        handleBottomNavTouchEnd={handleBottomNavTouchEnd}
+        handleBottomNavTouchStart={handleBottomNavTouchStart}
+        handleTabClick={handleTabClick}
+        mainTabs={mainTabs}
+        metrics={metrics}
+        shouldReduceMotion={shouldReduceMotion}
+        userProfile={userProfile}
+      />
 
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => handleTabClick(tab.id)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`h-full min-h-[44px] min-w-[44px] w-full flex flex-col items-center justify-center relative cursor-pointer z-10 transition-colors touch-manipulation radius-capsule focus-ring-tactical ${
-                      isActive
-                        ? 'font-bold text-crimson'
-                        : 'text-role-secondary hover:text-role-primary active:scale-95'
-                    }`}
-                  >
-                    {isActive && (
-                      <motion.div
-                        layoutId={shouldReduceMotion ? undefined : "activeTabIndicator"}
-                        layout={shouldReduceMotion ? false : "position"}
-                        className="absolute inset-0 radius-capsule surface-z2 border-none pointer-events-none shadow-xs"
-                        transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 450, damping: 35, mass: 0.7 }}
-                      />
-                    )}
-
-                    <div className="relative flex items-center justify-center">
-                      <Icon 
-                        className={`w-5 h-5 relative z-10 transition-colors motion-fast ${isActive ? 'text-crimson' : 'text-role-secondary'}`} 
-                      />
-
-                      {hasDebtAlert && !isActive && (
-                        <>
-                          <span 
-                            className="w-2 h-2 radius-capsule bg-debt animate-ping motion-reduce:animate-none absolute -top-0.5 -right-1 z-20" 
-                            aria-hidden="true" 
-                          />
-                          <span className="sr-only">
-                            ({toPersianDigits(displayedDebtCount)} بدهی باز)
-                          </span>
-                        </>
-                      )}
-
-                      {hasMilestoneAlert && !isActive && (
-                        <>
-                          <span 
-                            className="w-2 h-2 radius-capsule bg-amber animate-pulse motion-reduce:animate-none absolute -top-0.5 -right-1 z-20 shadow-subtle" 
-                            aria-hidden="true" 
-                          />
-                          <span className="sr-only">
-                            (نقطه عطف جدید در دسترس است)
-                          </span>
-                        </>
-                      )}
-                    </div>
-
-                    <span 
-                      className={`h-3.5 text-[10px] sm:text-[10.5px] tracking-tight mt-0.5 leading-none whitespace-nowrap relative z-10 transition-colors motion-fast flex items-center justify-center ${isActive ? 'text-crimson font-black' : 'text-role-secondary'}`}
-                    >
-                      {tab.label}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </nav>
-        </div>
-      </LayoutGroup>
     </>
   );
 };

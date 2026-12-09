@@ -503,7 +503,11 @@ describe('Phase 6.5A: Modal Accessibility & Cycle Overlap Invariant Verification
       assert.ok(resetContent.includes('e.stopPropagation()'), 'ResetConfirmationModal must stop propagation on dialog panel');
 
       // 7. Navbar Streak Info Modal
-      const navbarContent = fs.readFileSync(path.resolve('src/shared/components/layout/Navbar.tsx'), 'utf-8');
+      const navbarDir = path.resolve('src/shared/components/layout');
+      const navbarContent = [
+        fs.readFileSync(path.join(navbarDir, 'Navbar.tsx'), 'utf-8'),
+        fs.readFileSync(path.join(navbarDir, 'navbar/NavbarStreakInfoModal.tsx'), 'utf-8'),
+      ].join('\n');
       assert.ok(navbarContent.includes('setShowStreakInfo(false)'), 'Navbar must close streak info modal on backdrop click');
       assert.ok(navbarContent.includes('onClick={(e) => e.stopPropagation()}'), 'Navbar streak info must stop propagation on dialog');
     });

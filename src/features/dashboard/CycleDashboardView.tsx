@@ -37,6 +37,9 @@ import {
   Archive,
   Scale
 } from 'lucide-react';
+import { DashboardOverviewTab } from './components/DashboardOverviewTab';
+import { DashboardHeatmapTab } from './components/DashboardHeatmapTab';
+import { DashboardAnalyticsTab } from './components/DashboardAnalyticsTab';
 
 interface CycleDashboardViewProps {
   currentCycle?: Cycle | null;
@@ -337,342 +340,34 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
       {/* 3. Dynamic Animated Content Area with Directional Slide Transitions */}
       <AnimatePresence mode="wait" initial={false}>
         {activeSubTab === 'overview' && (
-          <motion.div
-            key="overview"
-            initial={{ opacity: 0, x: navDirection !== 0 ? (navDirection > 0 ? -16 : 16) : 0 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: navDirection !== 0 ? (navDirection > 0 ? 16 : -16) : 0 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="space-y-6 sm:space-y-8"
-          >
-            {/* Key Metrics Bento Grid (معیارهای پویای چرخه فعلی با نسبت طلایی و ارتفاع هماهنگ) */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-              {/* Streak Card (Tactical Orange) */}
-              <div className="entity-metric-card p-4 min-h-[112px] flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-role-secondary">زنجیره فعال</span>
-                  <div className="w-7 h-7 radius-component bg-orange-subtle border border-orange-subtle flex items-center justify-center shrink-0">
-                    <Flame className="w-4 h-4 text-orange" />
-                  </div>
-                </div>
-                <div className="text-2xl font-bold font-mono text-orange leading-none my-1">
-                  {toPersianDigits(metrics.pureStreak)} <span className="text-xs text-role-muted font-normal">روز</span>
-                </div>
-                <p className="text-micro text-role-secondary leading-tight text-right">
-                  سقف دوره: {toPersianDigits(metrics.maxPureStreak)} روز
-                </p>
-              </div>
-
-              {/* Standard Days (Emerald) */}
-              <div className="entity-metric-card p-4 min-h-[112px] flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-role-secondary">روزهای استاندارد</span>
-                  <div className="w-7 h-7 radius-component bg-emerald-subtle flex items-center justify-center shrink-0">
-                    <CheckCircle2 className="w-4 h-4 text-emerald" />
-                  </div>
-                </div>
-                <div className="text-2xl font-bold font-mono text-emerald leading-none my-1">
-                  {toPersianDigits(metrics.standardDaysCount)} <span className="text-xs text-role-muted font-normal">/ {toPersianDigits(metrics.logsCount)}</span>
-                </div>
-                <p className="text-micro text-role-secondary leading-tight text-right">
-                  نرخ موفقیت: {toPersianDigits(metrics.logsCount > 0 ? Math.round((metrics.standardDaysCount / metrics.logsCount) * 100) : 0)}٪
-                </p>
-              </div>
-
-              {/* Total Score (Amber) */}
-              <div className="entity-metric-card p-4 min-h-[112px] flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-role-secondary">مجموع امتیاز</span>
-                  <div className="w-7 h-7 radius-component bg-amber-subtle flex items-center justify-center shrink-0">
-                    <Award className="w-4 h-4 text-amber" />
-                  </div>
-                </div>
-                <div className="text-2xl font-bold font-mono text-amber leading-none my-1">
-                  {toPersianDigits(metrics.totalScore)}
-                </div>
-                <p className="text-micro text-role-secondary leading-tight text-right">
-                  سقف دوره‌ای: {toPersianDigits(metrics.elapsedDays * 10)}
-                </p>
-              </div>
-
-              {/* Unresolved Debt (Conditional Alert Accent) */}
-              <div className="entity-metric-card p-4 min-h-[112px] flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-role-secondary">بدهی کالبدشکافی</span>
-                  <div className={`w-7 h-7 radius-component flex items-center justify-center shrink-0 ${
-                    metrics.unresolvedDebtCount > 0 ? 'bg-debt-subtle border border-debt-subtle text-debt' : 'surface-z2 border-standard text-role-muted'
-                  }`}>
-                    <AlertOctagon className="w-4 h-4" />
-                  </div>
-                </div>
-                <div className={`text-2xl font-bold font-mono leading-none my-1 ${
-                  metrics.unresolvedDebtCount > 0 ? 'text-debt' : 'text-role-primary'
-                }`}>
-                  {toPersianDigits(metrics.unresolvedDebtCount)} <span className="text-xs text-role-muted font-normal">روز</span>
-                </div>
-                <p className="text-micro text-role-secondary leading-tight text-right">
-                  {metrics.unresolvedDebtCount > 0 ? 'نیازمند کالبدشکافی' : 'بدون بدهی باز'}
-                </p>
-              </div>
-
-              {/* Resolved Debt (Violet Semantic Accent) */}
-              <div className="entity-metric-card p-4 min-h-[112px] flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-role-secondary">کالبدشکافی شده</span>
-                  <div className="w-7 h-7 radius-component bg-purple-subtle border border-purple-subtle flex items-center justify-center shrink-0 text-purple">
-                    <ShieldCheck className="w-4 h-4 text-purple" />
-                  </div>
-                </div>
-                <div className="text-2xl font-bold font-mono text-purple leading-none my-1">
-                  {toPersianDigits(metrics.resolvedDebtCount)} <span className="text-xs text-role-muted font-normal">روز</span>
-                </div>
-                <p className="text-micro text-role-secondary leading-tight text-right">
-                  پرونده‌های تحلیل‌شده
-                </p>
-              </div>
-
-              {/* Incomplete Days */}
-              <div className="entity-metric-card p-4 min-h-[112px] flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-role-secondary">روزهای ناقص</span>
-                  <div className="w-7 h-7 radius-component surface-z2 border-standard flex items-center justify-center shrink-0 text-role-secondary">
-                    <AlertTriangle className="w-4 h-4 text-role-secondary" />
-                  </div>
-                </div>
-                <div className="text-2xl font-bold font-mono text-role-primary leading-none my-1">
-                  {toPersianDigits(metrics.incompleteDaysCount)} <span className="text-xs text-role-muted font-normal">روز</span>
-                </div>
-                <p className="text-micro text-role-secondary leading-tight text-right">
-                  اجرا شده اما زیر استاندارد
-                </p>
-              </div>
-            </div>
-
-            {/* Hall of Records & Benchmark Comparison (تالار رکوردها و معیارهای کلان) */}
-            <div className="entity-hero-panel p-5 sm:p-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 radius-card surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
-                    <Trophy className="w-5 h-5 text-role-secondary" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm sm:text-base font-bold text-role-primary">
-                      تالار رکوردها و قله‌های دیسیپلین
-                    </h3>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-1">
-                {/* Record 1: All-Time Longest Streak (Tactical Orange/Flame) */}
-                <div className="entity-metric-card-nested p-4 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-role-secondary font-medium">طولانی‌ترین زنجیره تاریخ</span>
-                    <div className="w-8 h-8 radius-component bg-orange-subtle border border-orange-subtle flex items-center justify-center shrink-0">
-                      <Flame className="w-4 h-4 text-orange" />
-                    </div>
-                  </div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-2xl sm:text-3xl font-black font-mono text-orange">
-                      {toPersianDigits(allTimeMaxStreak)}
-                    </span>
-                    <span className="text-xs text-role-secondary font-mono">روز متوالی</span>
-                  </div>
-                  <div className="text-micro text-role-secondary flex items-center justify-between">
-                    <span>در چرخه فعلی:</span>
-                    <span className="font-bold text-orange font-mono">{toPersianDigits(metrics.maxPureStreak)} روز</span>
-                  </div>
-                </div>
-
-                {/* Record 2: Max Standard Days (Vitality Emerald) */}
-                <div className="entity-metric-card-nested p-4 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-role-secondary font-medium">بیشترین روزهای استاندارد</span>
-                    <div className="w-8 h-8 radius-component bg-emerald-subtle border border-emerald-subtle flex items-center justify-center shrink-0">
-                      <CheckCircle2 className="w-4 h-4 text-emerald" />
-                    </div>
-                  </div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-2xl sm:text-3xl font-black font-mono text-emerald">
-                      {toPersianDigits(allTimeMaxStandardDays)}
-                    </span>
-                    <span className="text-xs text-role-secondary font-mono">روز (۵/۵ کامل)</span>
-                  </div>
-                  <div className="text-micro text-role-secondary flex items-center justify-between">
-                    <span>در چرخه فعلی:</span>
-                    <span className="font-bold text-emerald font-mono">{toPersianDigits(metrics.standardDaysCount)} روز</span>
-                  </div>
-                </div>
-
-                {/* Record 3: Highest Score Accumulated (Imperial Amber) */}
-                <div className="entity-metric-card-nested p-4 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-role-secondary font-medium">بالاترین امتیاز کسب‌شده</span>
-                    <div className="w-8 h-8 radius-component bg-amber-subtle border border-amber-subtle flex items-center justify-center shrink-0">
-                      <Award className="w-4 h-4 text-amber" />
-                    </div>
-                  </div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-2xl sm:text-3xl font-black font-mono text-amber">
-                      {toPersianDigits(allTimeMaxScore)}
-                    </span>
-                    <span className="text-xs text-role-secondary font-mono">امتیاز کل</span>
-                  </div>
-                  <div className="text-micro text-role-secondary flex items-center justify-between">
-                    <span>در چرخه فعلی:</span>
-                    <span className="font-bold text-amber font-mono">{toPersianDigits(metrics.totalScore)}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
+          <DashboardOverviewTab
+            allTimeMaxScore={allTimeMaxScore}
+            allTimeMaxStandardDays={allTimeMaxStandardDays}
+            allTimeMaxStreak={allTimeMaxStreak}
+            metrics={metrics}
+            navDirection={navDirection}
+          />
         )}
 
         {activeSubTab === 'heatmap' && (
-          <motion.div
-            key="heatmap"
-            initial={{ opacity: 0, x: navDirection !== 0 ? (navDirection > 0 ? -16 : 16) : 0 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: navDirection !== 0 ? (navDirection > 0 ? 16 : -16) : 0 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="space-y-6"
-          >
-            {/* 90-Day Tactical Heatmap (نقشه حرارتی و ماتریس ۹۰ روزه در ۳ فاز) */}
-            <Suspense fallback={<ChartLoadingFallback type="heatmap" title="در حال بارگذاری نقشه حرارتی ۹۰ روزه..." subtitle="محاسبه وضعیت سلول‌های نبرد در ۳ فاز" />}>
-              <TacticalHeatmap90
-                currentCycle={currentCycle}
-                metrics={metrics}
-                logs={logs}
-                onSelectDate={onSelectDate}
-              />
-            </Suspense>
-          </motion.div>
+          <DashboardHeatmapTab
+            currentCycle={currentCycle}
+            logs={logs}
+            metrics={metrics}
+            navDirection={navDirection}
+            onSelectDate={onSelectDate}
+          />
         )}
 
         {activeSubTab === 'analytics' && (
-          <motion.div
-            key="analytics"
-            initial={{ opacity: 0, x: navDirection !== 0 ? (navDirection > 0 ? -16 : 16) : 0 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: navDirection !== 0 ? (navDirection > 0 ? 16 : -16) : 0 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="space-y-6 sm:space-y-8"
-          >
-            {/* Habit Fidelity Matrix (ماتریس وفاداری به ارکان دیسیپلین) */}
-            <Suspense fallback={<ChartLoadingFallback type="matrix" title="در حال بارگذاری ماتریس وفاداری..." subtitle="محاسبه نرخ اجرای ۵ رکن فونداسیون بوشیدو" />}>
-              <HabitFidelityMatrix
-                currentCycle={currentCycle}
-                metrics={metrics}
-                logs={logs}
-              />
-            </Suspense>
-
-            {/* Friction Analysis & Critical Vulnerabilities (تحلیل اصطکاک و ریشه‌یابی کلان) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-              {/* Vulnerability Radar */}
-              <div className="surface-z1 border-standard radius-modal p-5 sm:p-6 flex flex-col justify-between space-y-4">
-                <div className="flex-1 flex flex-col">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-10 h-10 radius-card surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
-                      <ShieldAlert className="w-5 h-5 text-role-secondary" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-sm sm:text-base text-role-primary">
-                        عادت‌هایی که بیشتر می‌لغزند
-                      </h3>
-                      <p className="text-xs text-role-secondary mt-0.5">
-                        پایه‌های تعهد با نرخ اجرای کمتر از ۷۰٪
-                      </p>
-                    </div>
-                  </div>
-
-                  {metrics.logsCount === 0 ? (
-                    <div className="surface-z2 border-standard radius-card p-6 text-center flex-1 flex flex-col items-center justify-center my-auto min-h-[140px]">
-                      <div className="w-10 h-10 radius-component surface-z3 flex items-center justify-center mx-auto text-role-secondary mb-2.5">
-                        <BarChart3 className="w-5 h-5 text-role-secondary" />
-                      </div>
-                      <p className="text-sm font-bold text-role-primary">
-                        داده ناکافی جهت ارزیابی آسیب‌پذیری
-                      </p>
-                      <p className="text-xs text-role-secondary mt-1 max-w-sm text-center leading-relaxed">
-                        هنوز روزی در این چرخه ثبت نشده است. با ثبت مداوم عادات در میدان نبرد، نقاط اصطکاک و آسیب‌پذیری شناسایی می‌شوند.
-                      </p>
-                    </div>
-                  ) : metrics.vulnerableHabits.length === 0 ? (
-                    <div className="surface-z2 border-standard radius-card p-6 text-center flex-1 flex flex-col items-center justify-center my-auto min-h-[140px]">
-                      <CheckCircle2 className="w-8 h-8 text-emerald mb-2" />
-                      <p className="text-sm font-bold text-role-primary">
-                        پایداری کامل ارکان فونداسیون
-                      </p>
-                      <p className="text-xs text-role-secondary mt-1 max-w-sm text-center">
-                        تمام ۵ پایه تعهد در این چرخه با نرخ بالای ۷۰٪ در وضعیت کاملاً پایدار قرار دارند.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="space-y-2.5">
-                      {metrics.vulnerableHabits.map(v => (
-                        <div key={v.key} className="surface-z2 border-standard radius-card p-3.5 flex items-center justify-between gap-3">
-                          <div className="min-w-0 flex-1">
-                            <div className="font-bold text-sm text-role-primary flex items-center gap-2 flex-wrap">
-                              <span>{v.titleFa}</span>
-                              <span className="text-xs bg-debt-subtle text-debt border border-debt-subtle px-2 py-0.5 radius-capsule font-mono">
-                                {toPersianDigits(v.ratePct)}٪ موفقیت
-                              </span>
-                            </div>
-                            <p className="text-xs text-role-secondary mt-0.5">
-                              {toPersianDigits(v.successCount)} روز اجرا از {toPersianDigits(v.totalEvaluated)} روز ارزیابی شده
-                            </p>
-                          </div>
-
-                          <div className="w-24 surface-z0 h-2.5 radius-capsule overflow-hidden shrink-0 border-standard">
-                            <div 
-                              className="bg-debt h-full radius-capsule" 
-                              style={{ width: `${v.ratePct}%` }}
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Dominant Failure Patterns */}
-              <div className="surface-z1 border-standard radius-modal p-5 sm:p-6 flex flex-col justify-between space-y-4">
-                <div className="flex-1 flex flex-col">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-10 h-10 radius-card surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
-                      <Activity className="w-5 h-5 text-role-secondary" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-sm sm:text-base text-role-primary">
-                        الگوهای اصطکاک و ریشه‌یابی
-                      </h3>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3 flex-1 flex flex-col justify-center">
-                    <div className="surface-z2 border-standard radius-card p-4">
-                      <div className="text-xs text-role-secondary">غالب‌ترین دلیل افت در این چرخه:</div>
-                      <div className="text-base font-semibold text-role-primary mt-1 flex items-center gap-2">
-                        <AlertOctagon className="w-4 h-4 text-role-muted shrink-0" />
-                        <span>{metrics.logsCount === 0 ? 'در انتظار ثبت در میدان نبرد' : metrics.dominantFailureReason}</span>
-                      </div>
-                    </div>
-
-                    <div className="surface-z2 border-standard radius-card p-4">
-                      <div className="text-xs text-role-secondary">زمانی که بیشتر می‌لغزی:</div>
-                      <div className="text-base font-semibold text-role-primary mt-1 flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-role-muted shrink-0" />
-                        <span>{metrics.logsCount === 0 ? 'در انتظار ثبت در میدان نبرد' : metrics.dominantFailureTime}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
+          <DashboardAnalyticsTab
+            currentCycle={currentCycle}
+            logs={logs}
+            metrics={metrics}
+            navDirection={navDirection}
+          />
         )}
+
       </AnimatePresence>
     </div>
   );
