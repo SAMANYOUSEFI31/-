@@ -111,6 +111,8 @@ export const REQUIRED_ENUMS = [
 export const REQUIRED_CRITICAL_COLUMNS = [
   { table: "User", column: "tokenVersion" },
   { table: "Cycle", column: "revision" },
+  { table: "Cycle", column: "customHabitTitle" },
+  { table: "Cycle", column: "customHabitSubtitle" },
   { table: "DailyLog", column: "revision" },
   { table: "DailyLog", column: "lastClientOperationId" },
   { table: "OtpCode", column: "purpose" },
@@ -142,7 +144,8 @@ export const EXPECTED_INCREMENTAL_MIGRATIONS = [
   "20260903_phase2b_otp_persistence",
   "20260905_phase4_concurrency_tokens",
   "20260905_phase4b_durable_idempotency",
-  "20260906_bootcamp_entitlement_and_progress"
+  "20260906_bootcamp_entitlement_and_progress",
+  "20260907_cycle_custom_habit"
 ];
 
 function arraysEqual(a: string[], b: string[]): boolean {

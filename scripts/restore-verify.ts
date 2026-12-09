@@ -804,7 +804,7 @@ export async function runRestoreVerification(
         "SELECT migration_name, checksum, finished_at FROM _prisma_migrations ORDER BY started_at ASC;"
       );
 
-    const expectedMigrationCount = manifest?.sourceMetadata.migrationRecords.length || 5;
+    const expectedMigrationCount = manifest?.sourceMetadata.migrationRecords.length || 6;
     const restoredMigrationCount = restoredMigrations.length;
     const migrationDiscrepancies: string[] = [];
 
