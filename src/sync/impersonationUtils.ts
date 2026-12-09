@@ -15,6 +15,11 @@ import {
   safeRemoveSessionStorage,
   transitionAccountState
 } from './storageUtils';
+import {
+  readSessionToken,
+  writeSessionToken,
+  clearSessionToken
+} from '../shared/auth/sessionTokenStore';
 import { toPersianDigits } from '../shared/utils/numberUtils';
 import type { SystemState, UserSubscriptionTier } from '../types';
 
@@ -260,11 +265,15 @@ export function executeLogoutDuringImpersonation(
     setSession: (key: string, val: string) => void;
   }
 ) {
-  const removeLocal = storageDriver?.removeLocal ?? safeRemoveLocalStorage;
+  const removeLocal = storageDriver?.removeLocal ?? ((key: string) => {
+    if (key === TOKEN_KEY) clearSessionToken();
+    else safeRemoveLocalStorage(key);
+  });
   const removeSession = storageDriver?.removeSession ?? safeRemoveSessionStorage;
   const setSession = storageDriver?.setSession ?? safeSetSessionStorage;
 
   removeLocal(TOKEN_KEY);
+  removeSession(TOKEN_KEY);
   removeSession(IMPERSONATOR_TOKEN_KEY);
   removeSession(IMPERSONATING_USER_KEY);
   setSession('bushido_explicit_logout', 'true');
@@ -289,10 +298,13 @@ export function resolveImpersonationStateOnBoot(
   impersonatorAdminToken: string | null;
   impersonatingUser: any | null;
 } {
-  const getLocal = storageDriver?.getLocal ?? safeGetLocalStorage;
+  const getLocal = storageDriver?.getLocal ?? ((key: string) => {
+    if (key === TOKEN_KEY) return readSessionToken();
+    return safeGetLocalStorage(key);
+  });
   const getSession = storageDriver?.getSession ?? safeGetSessionStorage;
 
-  const activeToken = getLocal(TOKEN_KEY);
+  const activeToken = getLocal(TOKEN_KEY) || getSession(TOKEN_KEY);
   const impersonatorAdminToken = getSession(IMPERSONATOR_TOKEN_KEY);
   const rawUser = getSession(IMPERSONATING_USER_KEY);
 
@@ -344,13 +356,20 @@ export function processExitImpersonationOutcome(
   currentSystemState: SystemState,
   storageDriver?: ImpersonationStorageDriver
 ): ProcessExitOutcomeResult {
-  const setLocal = storageDriver?.setLocal ?? safeSetLocalStorage;
-  const removeLocal = storageDriver?.removeLocal ?? safeRemoveLocalStorage;
+  const setLocal = storageDriver?.setLocal ?? ((key: string, val: string) => {
+    if (key === TOKEN_KEY) writeSessionToken(val);
+    else safeSetLocalStorage(key, val);
+  });
+  const removeLocal = storageDriver?.removeLocal ?? ((key: string) => {
+    if (key === TOKEN_KEY) clearSessionToken();
+    else safeRemoveLocalStorage(key);
+  });
   const setSession = storageDriver?.setSession ?? safeSetSessionStorage;
   const removeSession = storageDriver?.removeSession ?? safeRemoveSessionStorage;
 
   if (outcome.status === 'SUCCESS') {
     setLocal(TOKEN_KEY, outcome.adminToken);
+    writeSessionToken(outcome.adminToken);
     removeSession(IMPERSONATOR_TOKEN_KEY);
     removeSession(IMPERSONATING_USER_KEY);
 
@@ -368,6 +387,8 @@ export function processExitImpersonationOutcome(
 
   if (outcome.status === 'AUTH_REVOKED' || outcome.status === 'INVALID_ADMIN_IDENTITY') {
     removeLocal(TOKEN_KEY);
+    removeSession(TOKEN_KEY);
+    clearSessionToken();
     removeSession(IMPERSONATOR_TOKEN_KEY);
     removeSession(IMPERSONATING_USER_KEY);
     setSession('bushido_explicit_logout', 'true');

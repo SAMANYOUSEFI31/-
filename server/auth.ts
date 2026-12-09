@@ -27,6 +27,10 @@ import {
   type SecurityCapabilities,
   type AppEnvironment
 } from './security';
+import {
+  extractAuthToken,
+  isCookieMutationOriginAllowed
+} from './utils/authCookie.js';
 
 export {
   generateToken,
@@ -76,21 +80,35 @@ export interface AuthenticatedRequest extends Request {
   user?: AuthUserPayload;
 }
 
+function rejectUnsafeCookieOrigin(req: Request, res: Response, source: string | null): boolean {
+  if (source !== 'cookie') return false;
+  if (isCookieMutationOriginAllowed(req)) return false;
+  res.status(403).json({
+    code: 'CSRF_ORIGIN_REJECTED',
+    messageFa: 'مبدا درخواست برای نشست مبتنی بر کوکی مجاز نیست.'
+  });
+  return true;
+}
+
 export async function authMiddleware(
   req: AuthenticatedRequest,
   res: Response,
   next: NextFunction
 ) {
   try {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    const extracted = extractAuthToken(req);
+    if (!extracted.token) {
       return res.status(401).json({
         code: 'UNAUTHORIZED',
         messageFa: 'نشست کاربری نامعتبر است. لطفاً مجدداً وارد شوید.'
       });
     }
 
-    const token = authHeader.split(' ')[1];
+    if (rejectUnsafeCookieOrigin(req, res, extracted.source)) {
+      return;
+    }
+
+    const token = extracted.token;
     const decoded = verifyToken<AuthUserPayload & { exp?: number }>(token);
     if (!decoded || !decoded.userId) {
       return res.status(401).json({
@@ -149,15 +167,19 @@ export async function adminMiddleware(
   next: NextFunction
 ) {
   try {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    const extracted = extractAuthToken(req);
+    if (!extracted.token) {
       return res.status(401).json({
         code: 'UNAUTHORIZED',
         messageFa: 'دسترسی غیرمجاز: ابتدا وارد شوید.'
       });
     }
 
-    const token = authHeader.split(' ')[1];
+    if (rejectUnsafeCookieOrigin(req, res, extracted.source)) {
+      return;
+    }
+
+    const token = extracted.token;
     const decoded = verifyToken<AuthUserPayload>(token);
     if (!decoded || !decoded.userId) {
       return res.status(401).json({
@@ -241,15 +263,19 @@ export async function superAdminMiddleware(
   next: NextFunction
 ) {
   try {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    const extracted = extractAuthToken(req);
+    if (!extracted.token) {
       return res.status(401).json({
         code: 'UNAUTHORIZED',
         messageFa: 'دسترسی غیرمجاز: ابتدا وارد شوید.'
       });
     }
 
-    const token = authHeader.split(' ')[1];
+    if (rejectUnsafeCookieOrigin(req, res, extracted.source)) {
+      return;
+    }
+
+    const token = extracted.token;
     const decoded = verifyToken<AuthUserPayload>(token);
     if (!decoded || !decoded.userId) {
       return res.status(401).json({
@@ -321,10 +347,12 @@ export async function optionalAuthMiddleware(
   next: NextFunction
 ) {
   try {
-    const authHeader = req.headers.authorization;
-    if (authHeader && authHeader.startsWith('Bearer ')) {
-      const token = authHeader.split(' ')[1];
-      const decoded = verifyToken<AuthUserPayload>(token);
+    const extracted = extractAuthToken(req);
+    if (extracted.token) {
+      if (extracted.source === 'cookie' && !isCookieMutationOriginAllowed(req)) {
+        return next();
+      }
+      const decoded = verifyToken<AuthUserPayload>(extracted.token);
       if (decoded?.userId) {
         const user = await findUserById(decoded.userId);
         if (user) {

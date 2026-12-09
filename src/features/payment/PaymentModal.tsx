@@ -9,6 +9,7 @@ import {
   validateAuthoritativePaymentResponse,
   AuthoritativePaymentReceipt
 } from './paymentValidation';
+import { readSessionToken } from '../../shared/auth/sessionTokenStore';
 import { 
   Crown, 
   Check, 
@@ -72,7 +73,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     setIsLoading(true);
     setPaymentError('');
     try {
-      const token = localStorage.getItem('bushido_auth_token');
+      const token = readSessionToken();
       if (!token) {
         setPaymentError('برای ارتقا به VIP، ابتدا باید وارد حساب کاربری خود شوید.');
         setIsLoading(false);
@@ -137,7 +138,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     setPaymentError('');
 
     try {
-      const token = localStorage.getItem('bushido_auth_token');
+      const token = readSessionToken();
       if (!token) {
         setPaymentError('نشست کاربری نامعتبر است. لطفاً مجدداً وارد شوید.');
         setIsLoading(false);

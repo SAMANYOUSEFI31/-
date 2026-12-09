@@ -1,6 +1,7 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { ShieldAlert, RotateCcw, RefreshCw, AlertTriangle, Home } from 'lucide-react';
 import { clearUserLocalState, getActiveAccountId, safeRemoveLocalStorage } from '../../../sync/storageUtils';
+import { clearSessionToken } from '../../auth/sessionTokenStore';
 
 interface Props {
   children: ReactNode;
@@ -40,7 +41,7 @@ export class ErrorBoundary extends Component<Props, State> {
       safeRemoveLocalStorage('bushido_discipline_os_v1');
       safeRemoveLocalStorage('bushido_system_state_v1');
       safeRemoveLocalStorage('bushido_active_account_id');
-      safeRemoveLocalStorage('bushido_auth_token');
+      clearSessionToken();
       sessionStorage.clear();
     } catch (e) {
       console.warn('Failed to clear storage:', e);

@@ -43,7 +43,6 @@ import {
   saveSystemStateDebounced, 
   flushPendingStorageSave, 
   cancelPendingStorageSave,
-  TOKEN_KEY,
   getScopedStorageKey,
   getScopedDemoConsumedKey,
   getActiveAccountId,
@@ -70,6 +69,11 @@ import {
   buildExitImpersonationRevokedState,
   executeLogoutDuringImpersonation
 } from '../sync/impersonationUtils';
+import {
+  readSessionToken,
+  writeSessionToken,
+  clearSessionToken
+} from '../shared/auth/sessionTokenStore';
 import {
   enqueueOfflineMutation,
   getOfflineQueue,
@@ -101,7 +105,7 @@ const BushidoContext = createContext<BushidoContextType | null>(null);
 export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [authToken, setAuthToken] = useState<string | null>(() => {
     try {
-      return localStorage.getItem(TOKEN_KEY);
+      return readSessionToken();
     } catch {
       return null;
     }
@@ -125,7 +129,7 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
     settings: SystemSettings;
     userProfile: UserProfile;
   }>(() => {
-    const token = safeGetLocalStorage(TOKEN_KEY);
+    const token = readSessionToken();
     const activeAcc = getActiveAccountId();
     return loadStoredSystemState(token ? activeAcc : null);
   });
@@ -203,7 +207,7 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
 
   useEffect(() => {
     const initDefaultAdminIfNeeded = async () => {
-      const currentToken = safeGetLocalStorage(TOKEN_KEY);
+      const currentToken = readSessionToken();
       const isExplicitLogout = sessionStorage.getItem('bushido_explicit_logout') === 'true';
       if (!currentToken && !isExplicitLogout) {
         try {
@@ -219,7 +223,7 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
           if (res.ok) {
             const data = await res.json();
             if (data.token && data.user) {
-              safeSetLocalStorage(TOKEN_KEY, data.token);
+              writeSessionToken(data.token);
               setActiveAccountId(data.user.id);
               setAuthToken(data.token);
               const userLocalState = loadStoredSystemState(data.user.id);
@@ -299,7 +303,7 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
                 };
               }
             } else if (userRes.status === 401) {
-              safeRemoveLocalStorage(TOKEN_KEY);
+              clearSessionToken();
               setActiveAccountId(null);
               setAuthToken(null);
             }
@@ -698,7 +702,7 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
     }
 
     const ownerId = targetOwnerId !== undefined ? targetOwnerId : systemState.userProfile?.id;
-    const currentToken = targetToken !== undefined ? targetToken : (authToken || safeGetLocalStorage(TOKEN_KEY));
+    const currentToken = targetToken !== undefined ? targetToken : (authToken || readSessionToken());
 
     // Strengthen replay identity binding:
     // Replay strictly allowed for authenticated accounts with non-empty tokens
@@ -873,7 +877,7 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
 
   const handleAuthSuccess = useCallback((token: string, user: UserProfile) => {
     safeRemoveSessionStorage('bushido_explicit_logout');
-    safeSetLocalStorage(TOKEN_KEY, token);
+    writeSessionToken(token);
     setAuthToken(token);
 
     const transition = transitionAccountState({
@@ -920,7 +924,7 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
       if (isExplicitlyRejected) return;
 
       if (data && data.token && data.user) {
-        safeSetLocalStorage(TOKEN_KEY, data.token);
+        writeSessionToken(data.token);
         setAuthToken(data.token);
         const transition = transitionAccountState({
           currentSystemState: systemState,
@@ -973,7 +977,7 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
         activeCycleLimit: 1
       };
 
-      safeSetLocalStorage(TOKEN_KEY, fallbackToken);
+      writeSessionToken(fallbackToken);
       setAuthToken(fallbackToken);
       const transition = transitionAccountState({
         currentSystemState: systemState,
@@ -994,7 +998,7 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
 
   const handleImpersonateUser = useCallback(async (targetUser: AdminUserItem) => {
     try {
-      const currentToken = authToken || safeGetLocalStorage(TOKEN_KEY);
+      const currentToken = authToken || readSessionToken();
       if (!currentToken) return;
 
       const res = await fetch('/api/admin/impersonate', {
@@ -1013,7 +1017,7 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
           setImpersonatingUser(targetUser);
           safeSetSessionStorage('bushido_impersonator_token', currentToken);
           safeSetSessionStorage('bushido_impersonating_user', JSON.stringify(targetUser));
-          safeSetLocalStorage(TOKEN_KEY, data.token);
+          writeSessionToken(data.token);
           setAuthToken(data.token);
           const transition = transitionAccountState({
             currentSystemState: systemState,
@@ -1121,6 +1125,8 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
   }, [impersonatorAdminToken, impersonatingUser, systemState, showAppToast, syncOfflineDataToServer]);
 
   const handleLogout = useCallback(() => {
+    clearSessionToken();
+    void fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
     const transition = executeLogoutDuringImpersonation(systemState);
     setAuthToken(null);
     setImpersonatingUser(null);

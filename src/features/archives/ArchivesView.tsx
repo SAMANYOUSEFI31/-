@@ -33,6 +33,7 @@ import {
 import { ArchivesVerdictPanel } from './components/ArchivesVerdictPanel';
 import { ArchivesLogsPanel } from './components/ArchivesLogsPanel';
 import { ArchivesCycleModals } from './components/ArchivesCycleModals';
+import { readSessionToken } from '../../shared/auth/sessionTokenStore';
 
 interface ArchivesViewProps {
   cycles: Cycle[];
@@ -269,7 +270,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
       setIsCourtDetailsOpen(true);
 
       // Background AI analysis attempt
-      const token = localStorage.getItem('bushido_auth_token');
+      const token = readSessionToken();
       fetch('/api/ai/verdict', {
         method: 'POST',
         headers: {

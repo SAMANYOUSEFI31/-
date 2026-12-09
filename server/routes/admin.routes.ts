@@ -21,6 +21,7 @@ import {
   allowTestShortcuts
 } from '../security.js';
 import { toPublicUser, toPublicUsers } from '../utils/publicUser.js';
+import { clearAuthCookie, setAuthCookie } from '../utils/authCookie.js';
 /**
  * Admin telemetry, RBAC mutations, and impersonation controls.
  */
@@ -274,6 +275,9 @@ export function registerAdminRoutes(app: express.Express): void {
         result: 'success'
       });
 
+      // Impersonation must not leave an admin HttpOnly cookie active (Bearer-only for target).
+      clearAuthCookie(res);
+
       res.json({
         success: true,
         token,
@@ -372,6 +376,13 @@ export function registerAdminRoutes(app: express.Express): void {
         targetUserId: clientReportedTargetUserId,
         result: 'success'
       });
+
+      // Restore admin session cookie from the validated admin Bearer presented on exit.
+      const adminTokenHeader = req.headers.authorization;
+      if (typeof adminTokenHeader === 'string' && adminTokenHeader.startsWith('Bearer ')) {
+        const adminToken = adminTokenHeader.slice('Bearer '.length).trim();
+        if (adminToken) setAuthCookie(res, adminToken);
+      }
 
       res.json({
         success: true,
