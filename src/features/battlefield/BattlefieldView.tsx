@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { motion, AnimatePresence } from 'motion/react';
 import { DailyLog, Cycle, CycleMetrics, HabitKey } from '../../types';
 import { resolveFoundationHabits, computeDailyProperties } from '../../engine/bushidoCalculations';
-import { formatPersianDate, getLogicalTodayDate, addDaysToDate, getRelativeDateLabel } from '../../shared/utils/dateUtils';
+import { getLogicalTodayDate, addDaysToDate, getRelativeDateLabel } from '../../shared/utils/dateUtils';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
@@ -16,31 +16,23 @@ import {
   rememberMissedDayReviewDismissal,
 } from '../autopsy/missedDayReviewDismissal';
 import { 
-  Sun, 
-  Dumbbell, 
-  BookOpen, 
-  PenTool, 
-  Briefcase, 
   Target, 
-  CheckCircle2, 
-  AlertTriangle, 
   Lock, 
-  Flame, 
   Sparkles, 
   Calendar, 
-  ChevronRight, 
-  ChevronLeft, 
   Zap, 
   FileText, 
-  Clock,
   Swords,
   ShieldCheck,
   X,
   Compass,
   Rocket,
-  Check,
-  RotateCcw
+  Check
 } from 'lucide-react';
+import { BattlefieldDayNavigator } from './components/BattlefieldDayNavigator';
+import { BattlefieldHabitCard } from './components/BattlefieldHabitCard';
+import { BattlefieldCoachBanner } from './components/BattlefieldCoachBanner';
+import { BattlefieldScoreHeader } from './components/BattlefieldScoreHeader';
 
 interface BattlefieldViewProps {
   currentCycle: Cycle | null;
@@ -56,14 +48,6 @@ interface BattlefieldViewProps {
   onNavigateToHabitsGuide?: () => void;
   onUpdateCycle?: (cycle: Cycle) => void;
 }
-
-const HABIT_ICONS: Record<HabitKey, React.ReactNode> = {
-  wakeUp: <Sun className="w-5 h-5" />,
-  workout: <Dumbbell className="w-5 h-5" />,
-  study: <BookOpen className="w-5 h-5" />,
-  journal: <PenTool className="w-5 h-5" />,
-  hardTask: <Briefcase className="w-5 h-5" />
-};
 
 const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   currentCycle,
@@ -635,82 +619,13 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
         />
       )}
 
-      {/* 1. Fully Responsive Ergonomic Date Navigator & Cutoff Hub Bar */}
-      <div 
-        id="battlefield-date-navigator"
-        className="w-full surface-z1 border-standard radius-card p-3 sm:p-4 shadow-subtle select-none space-y-2.5 sm:space-y-3"
-      >
-        {/* Main Navigation Row: Prev Day + Center Date Display + Next Day */}
-        <div id="battlefield-date-nav-main-row" className="flex items-center justify-between gap-2 sm:gap-4 w-full">
-          {/* Previous Day Button */}
-          <button
-            id="battlefield-prev-day-btn"
-            type="button"
-            onClick={() => navigateDate(addDaysToDate(selectedDate, -1), -1)}
-            className="btn-contract-secondary h-9 sm:h-10 px-2.5 sm:px-3.5 radius-component inline-flex items-center justify-center gap-1.5 text-xs font-bold whitespace-nowrap shrink-0 shadow-subtle focus-ring-tactical"
-            title="رفتن به روز قبل"
-            aria-label="روز قبل"
-          >
-            <span id="battlefield-prev-day-icon-wrap" className="inline-flex items-center justify-center shrink-0">
-              <ChevronRight className="w-4 h-4 text-role-muted" />
-            </span>
-            <span id="battlefield-prev-day-label" className="hidden sm:inline whitespace-nowrap leading-none">
-              روز قبل
-            </span>
-          </button>
-
-          {/* Center Date Text Container (Clean Minimalist Typography, Neutral APCA-Compliant) */}
-          <div id="battlefield-date-center-col" className="flex-1 min-w-0 text-center px-1 flex flex-col items-center justify-center space-y-0.5">
-            {/* Relative day indicator pill */}
-            <div id="battlefield-relative-date-badge" className="text-micro text-role-secondary font-semibold inline-flex items-center justify-center">
-              <span id="battlefield-relative-date-label" className="whitespace-nowrap">
-                {getRelativeDateLabel(selectedDate, logicalToday)}
-              </span>
-            </div>
-
-            {/* Main Persian Date Heading */}
-            <div id="battlefield-date-heading-container" className="inline-flex items-center justify-center">
-              <h2 id="battlefield-date-heading" className="text-xs sm:text-sm md:text-base font-black text-role-primary tracking-tight font-mono whitespace-nowrap leading-none">
-                {formatPersianDate(selectedDate, { withWeekday: true })}
-              </h2>
-            </div>
-          </div>
-
-          {/* Next Day Button */}
-          <button
-            id="battlefield-next-day-btn"
-            type="button"
-            onClick={() => navigateDate(addDaysToDate(selectedDate, 1), 1)}
-            className="btn-contract-secondary h-9 sm:h-10 px-2.5 sm:px-3.5 radius-component inline-flex items-center justify-center gap-1.5 text-xs font-bold whitespace-nowrap shrink-0 shadow-subtle focus-ring-tactical"
-            title="رفتن به روز بعد"
-            aria-label="روز بعد"
-          >
-            <span id="battlefield-next-day-label" className="hidden sm:inline whitespace-nowrap leading-none">
-              روز بعد
-            </span>
-            <span id="battlefield-next-day-icon-wrap" className="inline-flex items-center justify-center shrink-0">
-              <ChevronLeft className="w-4 h-4 text-role-muted" />
-            </span>
-          </button>
-        </div>
-
-        {/* Dedicated Cutoff Sub-Bar (Centered with seamless layout & telemetry entity badge) */}
-        <div id="battlefield-cutoff-sub-bar" className="pt-1 sm:pt-1.5 flex items-center justify-center text-micro">
-          {/* Centered Nightly Cutoff Box with Standard Telemetry Badge Entity */}
-          <div 
-            id="battlefield-cutoff-badge"
-            className="entity-telemetry-badge inline-flex items-center gap-1.5 font-medium shadow-subtle leading-none"
-          >
-            <span id="battlefield-cutoff-icon-wrap" className="inline-flex items-center justify-center shrink-0">
-              <Clock className="w-3.5 h-3.5 text-role-muted" />
-            </span>
-            <span id="battlefield-cutoff-text-group" className="inline-flex items-center gap-1">
-              <span id="battlefield-cutoff-label" className="text-role-secondary">کات‌آف شبانه:</span>
-              <span id="battlefield-cutoff-value" className="text-role-primary font-mono font-bold">{toPersianDigits(nightOwlCutoffHour)}:۰۰ بامداد</span>
-            </span>
-          </div>
-        </div>
-      </div>
+      <BattlefieldDayNavigator
+        selectedDate={selectedDate}
+        logicalToday={logicalToday}
+        nightOwlCutoffHour={nightOwlCutoffHour}
+        onPrevDay={() => navigateDate(addDaysToDate(selectedDate, -1), -1)}
+        onNextDay={() => navigateDate(addDaysToDate(selectedDate, 1), 1)}
+      />
 
       {/* Swipe navigation hint on mobile (Shown ONLY once for new users) */}
       {!hasSeenSwipeHint && (
@@ -842,166 +757,21 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             />
           ) : null}
 
-          {/* 3. Daily Status & Score Header Card (Ergonomic, Non-Redundant & Cohesive Layout) */}
           <div 
             id="battlefield-hero-panel"
             className="entity-hero-panel w-full max-w-full p-4 sm:p-5 relative overflow-hidden"
           >
             <div id="battlefield-hero-main-layout" className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
-              {/* Telemetry & Narrative Status Column */}
-              <div id="battlefield-hero-narrative-col" className="space-y-3 flex-1 min-w-0">
-                {/* Telemetry Cluster (Quantitative Counter + Streak Vitality) */}
-                <div id="battlefield-telemetry-cluster" className="flex items-center gap-2 flex-wrap">
-                  {/* Quantitative Metric Badge */}
-                  <div id="battlefield-habits-count-badge" className="entity-telemetry-badge font-mono shrink-0 inline-flex items-center gap-1">
-                    <span id="battlefield-habits-count-current" className="font-bold text-role-primary">{toPersianDigits(computed.habitsCount)}</span>
-                    <span id="battlefield-habits-count-separator" className="text-role-muted">از</span>
-                    <span id="battlefield-habits-count-total" className="font-bold text-role-secondary">{toPersianDigits(5)}</span>
-                    <span id="battlefield-habits-count-unit" className="text-role-muted text-micro">پایه</span>
-                  </div>
-
-                  {/* Streak Vitality Badge */}
-                  <div 
-                    id="battlefield-streak-vitality-badge"
-                    className={`entity-status-badge border inline-flex items-center gap-1.5 ${
-                      isFuture
-                        ? 'surface-z2 border-standard text-role-secondary font-medium'
-                        : computed.isStandard
-                        ? 'bg-orange-subtle border-orange-subtle text-orange font-bold'
-                        : isToday
-                        ? 'surface-z2 border-standard text-role-secondary'
-                        : 'bg-debt-subtle border-debt-subtle text-debt font-bold'
-                    }`}
-                  >
-                    <span id="battlefield-streak-vitality-icon-wrap" className="inline-flex items-center justify-center shrink-0">
-                      <Flame className={`w-3.5 h-3.5 shrink-0 ${
-                        isFuture ? 'text-role-muted' : computed.isStandard ? 'text-orange fill-orange-500/20' : isToday ? 'text-role-muted' : 'text-debt'
-                      }`} />
-                    </span>
-                    <span id="battlefield-streak-vitality-label" className="whitespace-nowrap leading-none">
-                      {isFuture
-                        ? 'آماده ثبت زنجیره'
-                        : computed.isStandard
-                        ? 'زنجیره حفظ شد'
-                        : isToday
-                        ? 'حفظ زنجیره با ۵ پایه'
-                        : 'شکست زنجیره'}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Coach Commentary narrative container */}
-                <div id="battlefield-coach-commentary-container" className="min-h-[1.5rem] pt-0.5">
-                  <p id="battlefield-coach-commentary" className="text-xs sm:text-sm text-role-secondary font-medium leading-relaxed">
-                    {computed.coachStatusLabel}
-                  </p>
-                </div>
-              </div>
-
-              {/* Score & Gauge Block (Single Source of Truth for Daily Verdict) */}
-              <div 
-                id="battlefield-score-card"
-                className="entity-metric-card-nested w-full max-w-[260px] mx-auto md:max-w-none md:w-[220px] aspect-[1.618/1] sm:aspect-auto shrink-0 p-3.5 sm:p-4 flex flex-col items-center justify-center gap-2.5 text-center shadow-subtle"
-              >
-                {/* Score Header Label */}
-                <div id="battlefield-score-header" className="text-micro text-role-secondary font-medium flex items-center justify-center gap-1.5 whitespace-nowrap select-none pointer-events-none">
-                  <span id="battlefield-score-header-label">امتیاز ارزش روز</span>
-                </div>
-                
-                {/* Big Score Number */}
-                <div 
-                  id="battlefield-score-value"
-                  className={`text-3xl sm:text-4xl font-black font-mono flex items-baseline justify-center gap-1.5 ${
-                    isFuture
-                      ? 'text-role-muted'
-                      : computed.score === 10 
-                      ? 'text-amber' 
-                      : computed.isStandard 
-                      ? 'text-emerald' 
-                      : 'text-role-primary'
-                  }`}
-                >
-                  <span id="battlefield-score-number" className="leading-none">{toPersianDigits(computed.score)}</span>
-                  <span id="battlefield-score-max" className="text-xs font-semibold text-role-muted inline-flex items-center gap-0.5">
-                    <span id="battlefield-score-max-sep">از</span>
-                    <span id="battlefield-score-max-num">{toPersianDigits(10)}</span>
-                  </span>
-                </div>
-
-                {/* Single Source of Truth: Definitive Status Ribbon with Fixed Height */}
-                <div id="battlefield-score-ribbon" className="flex items-center justify-center h-6 select-none pointer-events-none w-full">
-                  {computed.score === 10 ? (
-                    <div id="battlefield-score-status-badge" className="entity-status-badge bg-amber-subtle text-amber border border-amber-subtle inline-flex items-center gap-1.5">
-                      <span id="battlefield-score-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
-                        <Swords className="w-3.5 h-3.5 text-amber" />
-                      </span>
-                      <span id="battlefield-score-status-label" className="whitespace-nowrap leading-none">کمال تعهد</span>
-                    </div>
-                  ) : computed.isStandard ? (
-                    <div id="battlefield-score-status-badge" className="entity-status-badge bg-emerald-subtle text-emerald border border-emerald-subtle inline-flex items-center gap-1.5">
-                      <span id="battlefield-score-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
-                        <ShieldCheck className="w-3.5 h-3.5 text-emerald" />
-                      </span>
-                      <span id="battlefield-score-status-label" className="whitespace-nowrap leading-none">روز استاندارد</span>
-                    </div>
-                  ) : computed.statusType === 'burned_resolved' ? (
-                    <div id="battlefield-score-status-badge" className="entity-status-badge bg-purple-subtle text-purple border border-purple-subtle inline-flex items-center gap-1.5">
-                      <span id="battlefield-score-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
-                        <ShieldCheck className="w-3.5 h-3.5 text-purple" />
-                      </span>
-                      <span id="battlefield-score-status-label" className="whitespace-nowrap leading-none">پرونده مختومه</span>
-                    </div>
-                  ) : isFuture ? (
-                    <div id="battlefield-score-status-badge" className="entity-status-badge surface-z3 text-role-secondary inline-flex items-center gap-1.5">
-                      <span id="battlefield-score-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
-                        <Compass className="w-3.5 h-3.5 text-role-muted" />
-                      </span>
-                      <span id="battlefield-score-status-label" className="whitespace-nowrap leading-none">روز آینده</span>
-                    </div>
-                  ) : isToday ? (
-                    <div id="battlefield-score-status-badge" className="entity-status-badge surface-z2 border-standard text-role-secondary inline-flex items-center gap-1.5">
-                      <span id="battlefield-score-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
-                        <Clock className="w-3.5 h-3.5 text-role-muted" />
-                      </span>
-                      <span id="battlefield-score-status-label" className="whitespace-nowrap leading-none">در جریان اجرای نبرد</span>
-                    </div>
-                  ) : (
-                    <div id="battlefield-score-status-badge" className="entity-status-badge bg-debt-subtle text-debt border border-debt-subtle inline-flex items-center gap-1.5">
-                      <span id="battlefield-score-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
-                        <AlertTriangle className="w-3.5 h-3.5 text-debt" />
-                      </span>
-                      <span id="battlefield-score-status-label" className="whitespace-nowrap leading-none">بدهی دیسیپلین</span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Precision 10-Segment Discipline Gauge (Discrete Perforated Slots) */}
-                <div 
-                  id="battlefield-score-gauge"
-                  className="entity-gauge-track select-none pointer-events-none"
-                >
-                  {Array.from({ length: 10 }).map((_, idx) => {
-                    const segmentIndex = idx + 1;
-                    const isFilled = computed.score >= segmentIndex;
-                    return (
-                      <div
-                        id={`battlefield-gauge-segment-${segmentIndex}`}
-                        key={idx}
-                        className={`h-2 flex-1 radius-capsule border transition-colors duration-150 ${
-                          isFilled
-                            ? computed.score === 10
-                              ? 'bg-amber border-amber'
-                              : computed.isStandard
-                              ? 'bg-emerald border-emerald'
-                                                            : 'bg-role-secondary border-standard'
-                            : 'surface-z0 border-subtle'
-                        }`}
-                        title={`قطعه ${toPersianDigits(segmentIndex)} از ۱۰`}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
+              <BattlefieldCoachBanner
+                computed={computed}
+                isFuture={isFuture}
+                isToday={isToday}
+              />
+              <BattlefieldScoreHeader
+                computed={computed}
+                isFuture={isFuture}
+                isToday={isToday}
+              />
             </div>
           </div>
 
@@ -1025,49 +795,15 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             </p>
 
             <div id="battlefield-habits-list" className="flex flex-col gap-2.5 sm:gap-3 w-full">
-              {foundationHabits.map(h => {
-                const isChecked = Boolean(currentActiveLog[h.key]);
-                return (
-                  <button
-                    id={`battlefield-habit-card-${h.key}`}
-                    type="button"
-                    key={h.key}
-                    disabled={isLocked}
-                    onClick={() => toggleHabit(h.key)}
-                    className={`entity-card-habit w-full min-h-[44px] p-3 sm:p-3.5 text-right flex items-center justify-between gap-3 group focus-ring-tactical ${
-                      isChecked
-                        ? 'is-checked-standard text-role-primary'
-                        : 'text-role-secondary'
-                    } ${isLocked ? 'is-locked' : ''}`}
-                  >
-                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                      <div className={`w-9 h-9 sm:w-10 sm:h-10 radius-component flex items-center justify-center shrink-0 transition-colors ${
-                        isChecked
-                          ? 'surface-z2 text-emerald border border-emerald-subtle'
-                          : 'surface-z2 text-role-muted group-hover:text-role-primary border-standard'
-                      }`}>
-                        {HABIT_ICONS[h.key]}
-                      </div>
-                      <div className="min-w-0 flex-1 space-y-0.5">
-                        <div className="font-bold text-xs sm:text-sm text-role-primary flex items-center gap-1.5 leading-snug">
-                          <span className="truncate">{h.titleFa}</span>
-                        </div>
-                        <p className="text-micro text-role-secondary leading-relaxed text-right">
-                          {h.subtitleFa}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className={`entity-stamp-target w-6 h-6 sm:w-7 sm:h-7 ${
-                      isChecked
-                        ? 'is-checked-standard'
-                        : 'text-transparent group-hover:border-hover'
-                    }`}>
-                      <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
-                    </div>
-                  </button>
-                );
-              })}
+              {foundationHabits.map(h => (
+                <BattlefieldHabitCard
+                  key={h.key}
+                  habit={h}
+                  isChecked={Boolean(currentActiveLog[h.key])}
+                  isLocked={isLocked}
+                  onToggle={() => toggleHabit(h.key)}
+                />
+              ))}
             </div>
           </div>
 

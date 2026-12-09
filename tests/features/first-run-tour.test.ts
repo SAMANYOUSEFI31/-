@@ -81,8 +81,15 @@ describe('Phase 1B: First-Run Coach Marks on Battlefield', () => {
   });
 
   it('2. Target elements actually exist in BattlefieldView and Navbar DOM markup', () => {
-    const bfPath = path.resolve(process.cwd(), 'src/features/battlefield/BattlefieldView.tsx');
-    const bfContent = fs.readFileSync(bfPath, 'utf-8');
+    const bfDir = path.resolve(process.cwd(), 'src/features/battlefield');
+    const bfContent = [
+      fs.readFileSync(path.join(bfDir, 'BattlefieldView.tsx'), 'utf-8'),
+      ...fs
+        .readdirSync(path.join(bfDir, 'components'))
+        .filter((f) => f.endsWith('.tsx'))
+        .sort()
+        .map((f) => fs.readFileSync(path.join(bfDir, 'components', f), 'utf-8')),
+    ].join('\n');
 
     assert.ok(bfContent.includes('id="battlefield-foundation-section"'), 'BattlefieldView must have battlefield-foundation-section');
     assert.ok(bfContent.includes('id="battlefield-score-card"'), 'BattlefieldView must have battlefield-score-card');
