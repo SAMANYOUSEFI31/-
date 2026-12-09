@@ -484,7 +484,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                             aria-hidden="true" 
                           />
                           <span className="sr-only">
-                            ({toPersianDigits(displayedDebtCount)} بدهی باز نیازمند رسیدگی)
+                            ({toPersianDigits(displayedDebtCount)} بدهی باز — مرور اختیاری)
                           </span>
                         </>
                       )}

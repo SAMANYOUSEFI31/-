@@ -570,9 +570,9 @@ export function computeCycleMetrics(
   } else if (disciplineLevel === 'بحران تعهد') {
     coachMessage = 'بحران دیسیپلین │ امتیاز انضباط به پایین‌ترین سطح رسیده است. سریعاً به میدان نبرد برگردید!';
   } else if (unresolvedDebtCount >= 2) {
-    coachMessage = `نیازمند مداخله فوری │ ${toPersianDigits(unresolvedDebtCount)} روز بدهی کالبدشکافی نشده وجود دارد. سیستم قفل شده است!`;
+    coachMessage = `چند پرونده باز │ ${toPersianDigits(unresolvedDebtCount)} روز سوخته هنوز مرور نشده. ثبت امروز باز است؛ مرور اختیاری است.`;
   } else if (unresolvedDebtCount === 1) {
-    coachMessage = 'روز بررسی نشده │ ۱ روز بررسی نشده از قبل دارید. قبل از بحرانی شدن پرونده‌اش را ببندید.';
+    coachMessage = 'یک پرونده باز │ یک روز سوخته منتظر مرور است. ثبت امروز باز است.';
   } else if (burnedDaysCount > 0 && unresolvedDebtCount === 0 && disciplineLevel !== 'انضباط آهنین') {
     coachMessage = 'دارای پتانسیل جهش │ با تمرکز بیشتر می‌توانید به انضباط آهنین برسید.';
   } else {

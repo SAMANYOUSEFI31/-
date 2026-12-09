@@ -12,7 +12,6 @@ import { useModalAccessibility } from '../../shared/hooks/useModalAccessibility'
 import { 
   X, 
   Sparkles, 
-  AlertTriangle, 
   Clock, 
   Brain, 
   Target, 
@@ -201,15 +200,15 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
       >
         <div className="px-4 sm:px-6 py-3.5 sm:py-4 surface-z3 border-b border-standard flex items-center justify-between shrink-0 sticky top-0 z-20 backdrop-blur-md">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="w-10 h-10 radius-component flex items-center justify-center shrink-0 bg-debt-subtle text-debt border border-debt-subtle">
-              <AlertTriangle className="w-5 h-5" />
+            <div className="w-10 h-10 radius-component flex items-center justify-center shrink-0 surface-z2 text-zinc-300 border-standard">
+              <ShieldCheck className="w-5 h-5 text-zinc-300" />
             </div>
             <div className="min-w-0">
               <h2 id="autopsy-title" className="font-bold text-sm sm:text-base md:text-lg text-role-primary flex items-center gap-1.5 truncate">
                 کالبدشکافی — {formatPersianDate(log.date, { withWeekday: true })}
               </h2>
-              <p id="autopsy-description" className="text-[11px] sm:text-xs text-role-secondary truncate">
-                اگر می‌خواهی یک مانع اصلی را علامت بزن. رد کردن هم مجاز است؛ بستن پرونده مهم‌تر از برچسب است.
+              <p id="autopsy-description" className="text-[11px] sm:text-xs text-zinc-300 truncate">
+                اختیاری است. اگر می‌خواهی یک مانع را علامت بزن؛ بستن پرونده مهم‌تر از برچسب است.
               </p>
             </div>
           </div>
@@ -225,10 +224,10 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
         </div>
 
         {hasMultipleDebts && (
-          <div className="bg-debt-subtle border-b border-debt-subtle px-4 py-2 flex items-center justify-between gap-2 text-xs" role="region" aria-label="انتخاب روزهای بدهی">
-            <div className="flex items-center gap-1.5 text-debt font-bold">
-              <ListOrdered className="w-4 h-4 text-debt" />
-              <span>بدهی {toPersianDigits(currentIndex + 1)} از {toPersianDigits(totalDebts)}:</span>
+          <div className="surface-z2 border-b border-standard px-4 py-2 flex items-center justify-between gap-2 text-xs" role="region" aria-label="انتخاب روزهای بدهی">
+            <div className="flex items-center gap-1.5 text-role-secondary font-bold">
+              <ListOrdered className="w-4 h-4 text-zinc-300" />
+              <span>پرونده {toPersianDigits(currentIndex + 1)} از {toPersianDigits(totalDebts)}:</span>
             </div>
 
             <div className="flex items-center gap-1.5 overflow-x-auto py-0.5 max-w-[60%]">
@@ -242,7 +241,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                     aria-current={isSelected ? 'true' : undefined}
                     className={`min-h-[36px] px-3 py-1.5 radius-control text-[11px] font-bold transition-colors whitespace-nowrap cursor-pointer inline-flex items-center justify-center focus-ring-tactical ${
                       isSelected
-                        ? 'bg-debt text-role-primary shadow-subtle'
+                        ? 'surface-z1 text-role-primary border-standard shadow-subtle'
                         : 'surface-z1 text-role-secondary hover:text-role-primary border-standard'
                     }`}
                   >
@@ -412,14 +411,14 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
               onClick={onClose}
               className="btn-contract-ghost min-h-[44px] px-4 py-2.5 radius-component text-xs sm:text-sm font-medium whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical"
             >
-              انصراف
+              فعلاً نه
             </button>
             <button
               type="submit"
               className="btn-contract-primary min-h-[44px] font-bold text-xs sm:text-sm px-5 sm:px-6 py-2.5 radius-component flex items-center justify-center gap-2 shadow-subtle whitespace-nowrap focus-ring-tactical"
             >
               <ShieldCheck className="w-4 h-4 shrink-0 text-white" />
-              <span className="whitespace-nowrap">بستن پرونده و رفع قفل</span>
+              <span className="whitespace-nowrap">بستن پرونده</span>
             </button>
           </div>
         </form>

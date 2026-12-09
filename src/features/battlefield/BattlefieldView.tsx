@@ -10,6 +10,11 @@ import { safeGetLocalStorage, safeSetLocalStorage } from '../../sync/storageUtil
 import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
 import { CustomHabitPrompt } from '../habits/CustomHabitPrompt';
 import { NextMoveCard } from '../return-path/NextMoveCard';
+import { MissedDayReviewCard } from '../autopsy/MissedDayReviewCard';
+import {
+  isMissedDayReviewDismissed,
+  rememberMissedDayReviewDismissal,
+} from '../autopsy/missedDayReviewDismissal';
 import { 
   Sun, 
   Dumbbell, 
@@ -25,7 +30,6 @@ import {
   Calendar, 
   ChevronRight, 
   ChevronLeft, 
-  ShieldAlert, 
   Zap, 
   FileText, 
   Clock,
@@ -292,7 +296,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     return computeDailyProperties(currentActiveLog, logs, logicalToday, cycleStartDate);
   }, [currentActiveLog, logs, logicalToday, cycleStartDate]);
 
-  // Find all unresolved past days that cause system lock (strictly before today) across the full timeline from cycle start
+  // Unresolved past days (strictly before today) — optional Confront/Return review, not a habit lock
   const unresolvedPastLogs: DailyLog[] = useMemo(() => {
     const list: DailyLog[] = [];
     if (!currentCycle) return list;
@@ -324,6 +328,29 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     return list;
   }, [currentCycle, cycleStartDate, logs, logicalToday]);
 
+  const unresolvedDebtDates = useMemo(
+    () => unresolvedPastLogs.map((log) => log.date),
+    [unresolvedPastLogs]
+  );
+
+  const [isMissedDayReviewHidden, setIsMissedDayReviewHidden] = useState(false);
+
+  useEffect(() => {
+    if (!currentCycle?.id) {
+      setIsMissedDayReviewHidden(false);
+      return;
+    }
+    setIsMissedDayReviewHidden(
+      isMissedDayReviewDismissed(currentCycle.id, logicalToday, unresolvedDebtDates)
+    );
+  }, [currentCycle?.id, logicalToday, unresolvedDebtDates]);
+
+  const dismissMissedDayReview = useCallback(() => {
+    if (!currentCycle?.id) return;
+    rememberMissedDayReviewDismissal(currentCycle.id, logicalToday, unresolvedDebtDates);
+    setIsMissedDayReviewHidden(true);
+  }, [currentCycle?.id, logicalToday, unresolvedDebtDates]);
+
   // 1. Guard against No Active Cycle / Compact Empty State (Phase 1A)
   // (Placed AFTER all hooks to strictly adhere to React Rules of Hooks)
   if (!currentCycle || !metrics) {
@@ -335,7 +362,10 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     );
   }
 
-  const isLocked = (unresolvedPastLogs.length > 0 && isToday) || isCycleArchived || isFuture;
+  // Open debt no longer blocks today's toggles; only archive/future stay non-interactive.
+  const isLocked = isCycleArchived || isFuture;
+  const showMissedDayReview =
+    unresolvedPastLogs.length > 0 && isToday && !isMissedDayReviewHidden;
 
   const toggleHabit = (key: HabitKey) => {
     if (isCycleArchived) {
@@ -804,44 +834,12 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                 </div>
               </div>
             </div>
-          ) : (unresolvedPastLogs.length > 0 && isToday) ? (
-            <div 
-              id="battlefield-behavior-lock-banner"
-              className="bg-debt-subtle border border-debt-subtle radius-card p-3.5 sm:p-4 text-role-primary shadow-subtle"
-            >
-              <div className="flex items-start gap-3">
-                <div className="w-9 h-9 radius-component bg-debt-subtle text-debt flex items-center justify-center shrink-0">
-                  <Lock className="w-4 h-4" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between flex-wrap gap-2">
-                    <h3 className="text-xs sm:text-sm font-bold text-debt">
-                      میدان نبرد قفل است
-                    </h3>
-                    <span className="text-micro bg-debt-subtle text-debt px-2 py-0.5 radius-control font-bold">
-                      {toPersianDigits(unresolvedPastLogs.length)} روز سوختهٔ باز
-                    </span>
-                  </div>
-                  <p className="text-xs text-role-secondary mt-1 leading-relaxed">
-                    {toPersianDigits(unresolvedPastLogs.length)} روز سوختهٔ بررسی‌نشده داری. تا کالبدشکافی، ثبت امروز مجاز نیست.
-                  </p>
-                  
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
-                    {unresolvedPastLogs.map(ul => (
-                      <button
-                        id={`battlefield-autopsy-open-btn-${ul.id}`}
-                        key={ul.id}
-                        onClick={() => onOpenAutopsy(ul)}
-                        className="btn-contract-danger-subtle min-h-[36px] text-xs font-bold px-3 py-1.5 radius-control flex items-center gap-1.5 shadow-subtle focus-ring-tactical"
-                      >
-                        <AlertTriangle className="w-3.5 h-3.5 text-debt" />
-                        <span>کالبدشکافی {formatPersianDate(ul.date, { short: true })}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
+          ) : showMissedDayReview ? (
+            <MissedDayReviewCard
+              unresolvedLogs={unresolvedPastLogs}
+              onReview={onOpenAutopsy}
+              onDismiss={dismissMissedDayReview}
+            />
           ) : null}
 
           {/* 3. Daily Status & Score Header Card (Ergonomic, Non-Redundant & Cohesive Layout) */}
@@ -1136,36 +1134,34 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             return (
               <div 
                 id="battlefield-autopsy-section"
-                className={`border radius-card p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 transition-all shadow-subtle ${
+                className={`border radius-card p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 transition-colors shadow-subtle ${
                   hasAutopsy
                     ? 'bg-purple-subtle border-purple-subtle'
-                    : (isToday ? 'surface-z1 border-standard' : 'bg-debt-subtle border-debt-subtle')
+                    : 'surface-z1 border-standard'
                 }`}
               >
                 <div className="flex items-start sm:items-center gap-3 min-w-0">
                   <div className={`w-9 h-9 radius-component flex items-center justify-center shrink-0 ${
                     hasAutopsy 
                       ? 'surface-z2 text-purple border border-purple-subtle' 
-                      : (isToday ? 'surface-z2 text-role-muted border-standard' : 'surface-z2 text-debt border border-debt-subtle')
+                      : 'surface-z2 text-role-muted border-standard'
                   }`}>
                     {hasAutopsy ? (
                       <ShieldCheck className="w-4 h-4 text-purple" />
                     ) : (
-                      <AlertTriangle className={`w-4 h-4 ${isToday ? 'text-role-muted' : 'text-debt'}`} />
+                      <Compass className="w-4 h-4 text-zinc-300" />
                     )}
                   </div>
                   <div className="min-w-0 space-y-0.5">
                     <h4 className="font-bold text-xs sm:text-sm text-role-primary">
                       {hasAutopsy 
                         ? (hasFailureReason ? `پرونده بسته شد: ${cleanFailureReason}` : 'پرونده این روز بسته شد')
-                        : (isToday ? 'کالبدشکافی امروز (اختیاری)' : 'کالبدشکافی بدهی باز')}
+                        : (isToday ? 'کالبدشکافی امروز (اختیاری)' : 'مرور این روز (اختیاری)')}
                     </h4>
-                    <p className="text-micro text-role-secondary leading-relaxed text-right">
+                    <p className="text-micro text-zinc-300 leading-relaxed text-right">
                       {hasAutopsy
                         ? (hasCountermeasure ? `حرکت بعدی: ${cleanCountermeasure}` : 'پرونده بسته است؛ علت افت اختیاری بود.')
-                        : (isToday 
-                            ? 'اگر می‌خواهی یک مانع را علامت بزن؛ رد کردن هم مجاز است. بستن پرونده مهم‌تر از برچسب است.' 
-                            : 'برای ادامه، پرونده این روز را ببند. ثبت علت اختیاری است.')}
+                        : 'اگر می‌خواهی یک مانع را علامت بزن؛ رد کردن هم مجاز است. بستن پرونده مهم‌تر از برچسب است.'}
                     </p>
                   </div>
                 </div>
@@ -1174,18 +1170,14 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   id="battlefield-autopsy-action-btn"
                   type="button"
                   onClick={() => onOpenAutopsy(currentActiveLog)}
-                  className={`w-full sm:w-auto min-h-[38px] font-bold text-xs px-3.5 py-2 radius-component inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap focus-ring-tactical ${
-                    hasAutopsy || isToday
-                      ? 'btn-contract-secondary'
-                      : 'btn-contract-danger-subtle'
-                  }`}
+                  className="w-full sm:w-auto min-h-[38px] font-bold text-xs px-3.5 py-2 radius-component inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap focus-ring-tactical btn-contract-secondary"
                 >
                   {hasFailureReason ? (
                     <ShieldCheck className="w-3.5 h-3.5 text-purple" />
                   ) : (
-                    <AlertTriangle className={`w-3.5 h-3.5 ${hasFailureReason || isToday ? 'text-role-primary' : 'text-debt'}`} />
+                    <Compass className="w-3.5 h-3.5 text-role-primary" />
                   )}
-                  <span>{hasFailureReason ? 'مشاهده و ویرایش کالبدشکافی' : (isToday ? 'ثبت کالبدشکافی امروز' : 'انجام کالبدشکافی و رفع قفل')}</span>
+                  <span>{hasFailureReason ? 'مشاهده و ویرایش کالبدشکافی' : (isToday ? 'ثبت کالبدشکافی امروز' : 'مرور و بستن پرونده')}</span>
                 </button>
               </div>
             );
