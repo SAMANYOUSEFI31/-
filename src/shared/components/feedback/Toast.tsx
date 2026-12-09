@@ -1,6 +1,11 @@
-import React, { useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { CheckCircle2, AlertTriangle, AlertOctagon, Info, X } from 'lucide-react';
+import {
+  MOTION_DURATION,
+  MOTION_DISTANCE,
+  enterTransition,
+} from '../../motion/presets';
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
 
@@ -20,23 +25,47 @@ interface ToastProps {
   onDismiss: (id: string) => void;
 }
 
+const TYPE_ROLE: Record<ToastType, string> = {
+  error: 'alert',
+  warning: 'status',
+  info: 'status',
+  success: 'status',
+};
+
+/**
+ * Stacked toasts with restrained enter/exit (no spring).
+ * Duration / queue ownership stays with the caller (App) for this PR.
+ */
 export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss }) => {
+  const shouldReduceMotion = useReducedMotion();
+  const reduced = Boolean(shouldReduceMotion);
+
   return (
-    <div 
+    <div
       className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4 select-none"
       dir="rtl"
     >
       <AnimatePresence mode="sync">
-        {toasts.map(toast => {
+        {toasts.map((toast) => {
           const type = toast.type || 'success';
-          
+
           return (
             <motion.div
               key={toast.id}
-              initial={{ opacity: 0, y: 16, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.95 }}
-              transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+              layout={!reduced}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, y: MOTION_DISTANCE.md }}
+              animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, y: MOTION_DISTANCE.sm }}
+              transition={
+                reduced
+                  ? enterTransition(MOTION_DURATION.instant, true)
+                  : {
+                      duration: MOTION_DURATION.normal,
+                      ease: [0.16, 1, 0.3, 1],
+                    }
+              }
+              role={TYPE_ROLE[type]}
+              aria-live={type === 'error' ? 'assertive' : 'polite'}
               className={`pointer-events-auto w-full p-3.5 radius-card border backdrop-blur-xl shadow-subtle flex items-center justify-between gap-3 text-xs sm:text-sm font-bold ${
                 type === 'error'
                   ? 'bg-debt-subtle border-debt-subtle text-role-primary'
@@ -68,7 +97,7 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss }) => {
                     <CheckCircle2 className="w-4 h-4" />
                   </div>
                 )}
-                
+
                 <span className="leading-snug break-words text-role-primary">
                   {toast.message}
                 </span>
@@ -91,7 +120,7 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss }) => {
                 <button
                   type="button"
                   onClick={() => onDismiss(toast.id)}
-                  className="w-11 h-11 min-w-[44px] min-h-[44px] radius-control surface-z2 hover:surface-z3 text-role-secondary hover:text-role-primary flex items-center justify-center shrink-0 transition cursor-pointer touch-manipulation focus-ring-tactical"
+                  className="w-11 h-11 min-w-[44px] min-h-[44px] radius-control surface-z2 hover:surface-z3 text-role-secondary hover:text-role-primary flex items-center justify-center shrink-0 transition-colors cursor-pointer touch-manipulation focus-ring-tactical"
                   title="بستن اعلان"
                   aria-label="بستن اعلان"
                 >

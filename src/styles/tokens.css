@@ -223,20 +223,36 @@
   --layout-compact-landscape-max-height: 500px;    /* coarse + landscape → stay compact */
 
   /* =========================================================================
-   * 8. MOTION PHYSICS & ANIMATION TIMINGS
-   * Instant (100ms), Fast (150ms), Regular (200ms), Deliberate (300ms)
+   * 8. MOTION — Restrained Functional (canonical: design-system/tokens.json)
+   * Sword-strike: decisive enter, clean exit. No spring overshoot / bounce.
    * ========================================================================= */
-  --duration-instant: 100ms;           /* 100ms - Micro-toggles, tactile clicks */
-  --duration-fast: 150ms;              /* 150ms - Buttons, cards, input interactions */
-  --duration-regular: 200ms;           /* 200ms - Heatmap filtering, tab switching */
-  --duration-deliberate: 300ms;         /* 300ms - Modals, drawer sheets, large views */
+  /* Re-assert pack tokens so product bridge stays the single runtime source */
+  --duration-none: 0ms;
+  --duration-instant: 100ms;
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+  --duration-slower: 500ms;
+  --duration-stagger: 50ms;
+  --duration-spin: 800ms;
+  --duration-pulse: 1600ms;
 
-  /* Aliases for backwards compatibility */
-  --duration-normal: var(--duration-regular);
-  --duration-slow: var(--duration-deliberate);
-  
-  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-tactical: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Legacy aliases (do not use in new code) */
+  --duration-regular: var(--duration-normal);
+  --duration-deliberate: var(--duration-slow);
+
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-move: cubic-bezier(0.2, 0, 0, 1);
+  --ease-linear: linear;
+
+  --distance-sm: 8px;
+  --distance-md: 16px;
+  --scale-press: 0.97;
+
+  /* Legacy ease aliases → canonical (migrate call sites off these names) */
+  --ease-spring: var(--ease-enter);
+  --ease-tactical: var(--ease-move);
 
   /* =========================================================================
    * 9. ELEVATION & SHADOW EFFECTS (Luminance-First Stoic Lighting)
@@ -665,12 +681,26 @@
   transition-duration: var(--duration-fast) !important;
 }
 
+.motion-normal,
 .motion-regular {
-  transition-duration: var(--duration-regular) !important;
+  transition-duration: var(--duration-normal) !important;
 }
 
+.motion-slow,
 .motion-deliberate {
-  transition-duration: var(--duration-deliberate) !important;
+  transition-duration: var(--duration-slow) !important;
+}
+
+.motion-enter {
+  transition-timing-function: var(--ease-enter) !important;
+}
+
+.motion-exit {
+  transition-timing-function: var(--ease-exit) !important;
+}
+
+.motion-move {
+  transition-timing-function: var(--ease-move) !important;
 }
 
 /* Backward-Compatible Obsidian Surface Classes (Preserved for Active Components) */
