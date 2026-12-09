@@ -200,7 +200,7 @@ describe('Phase 6.5C: Payment Modal Accessibility Verification', () => {
         'Must import and call useReducedMotion()'
       );
       assert.ok(
-        paymentModalContent.includes('shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 15 }'),
+        paymentModalContent.includes('shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }'),
         'Must suppress scale and translation when shouldReduceMotion is active'
       );
       assert.ok(

@@ -117,19 +117,16 @@ export function AppModalHost({
         />
       )}
 
-      {isCreateCycleModalOpen && (
-        <CreateCycleModal
-          isOpen={isCreateCycleModalOpen}
-          existingCycles={cycles}
-          onClose={onCloseCreateCycle}
-          onCreateCycle={onCreateCycle}
-          onOpenDisciplineRules={onOpenDisciplineRules}
-        />
-      )}
+      {/* Create Cycle + Rules: always mounted so Dialog exit motion can finish */}
+      <CreateCycleModal
+        isOpen={isCreateCycleModalOpen}
+        existingCycles={cycles}
+        onClose={onCloseCreateCycle}
+        onCreateCycle={onCreateCycle}
+        onOpenDisciplineRules={onOpenDisciplineRules}
+      />
 
-      {isDisciplineRulesOpen && (
-        <DisciplineRulesModal isOpen={isDisciplineRulesOpen} onClose={onCloseDisciplineRules} />
-      )}
+      <DisciplineRulesModal isOpen={isDisciplineRulesOpen} onClose={onCloseDisciplineRules} />
 
       <ResetConfirmationModal
         isOpen={isResetConfirmOpen}

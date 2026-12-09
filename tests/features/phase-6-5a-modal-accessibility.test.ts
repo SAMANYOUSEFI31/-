@@ -426,14 +426,15 @@ describe('Phase 6.5A: Modal Accessibility & Cycle Overlap Invariant Verification
   });
 
   describe('Modal Accessibility Implementation Audit in Codebase', () => {
-    it('verifies CreateCycleModal has dialog semantics, aria-modal, aria-describedby, and focus management', () => {
+    it('verifies CreateCycleModal uses Dialog primitive with labelled content and alerts', () => {
       const filePath = path.resolve('src/features/cycles/CreateCycleModal.tsx');
       const content = fs.readFileSync(filePath, 'utf-8');
+      const dialogPrimitive = fs.readFileSync(path.resolve('src/shared/components/overlay/Dialog.tsx'), 'utf-8');
 
-      assert.ok(content.includes('role="dialog"'), 'CreateCycleModal must have role="dialog"');
-      assert.ok(content.includes('aria-modal="true"'), 'CreateCycleModal must have aria-modal="true"');
-      assert.ok(content.includes('aria-labelledby="create-cycle-title"'), 'CreateCycleModal must have aria-labelledby');
-      assert.ok(content.includes('useModalAccessibility'), 'CreateCycleModal must use useModalAccessibility hook');
+      assert.ok(content.includes('Dialog'), 'CreateCycleModal must use Dialog primitive');
+      assert.ok(content.includes('titleId="create-cycle-title"'), 'CreateCycleModal must pass titleId');
+      assert.ok(dialogPrimitive.includes('useModalAccessibility'), 'Dialog primitive must use useModalAccessibility');
+      assert.ok(dialogPrimitive.includes('aria-modal="true"'), 'Dialog primitive must set aria-modal');
       assert.ok(content.includes('role="alert"'), 'CreateCycleModal must announce error with role="alert"');
       assert.ok(content.includes('htmlFor="create-cycle-start-date-input"'), 'CreateCycleModal must associate label with start date');
       assert.ok(content.includes('htmlFor="create-cycle-end-date-output"'), 'CreateCycleModal must associate label with end date output');
@@ -477,44 +478,44 @@ describe('Phase 6.5A: Modal Accessibility & Cycle Overlap Invariant Verification
       assert.ok(content.includes('role="alert"'), 'AuthModal must announce errors with role="alert"');
     });
 
-    it('verifies all full-screen modals enforce backdrop click dismiss and stopDialogPropagation', () => {
-      // 1. CreateCycleModal
-      const createCycleContent = fs.readFileSync(path.resolve('src/features/cycles/CreateCycleModal.tsx'), 'utf-8');
-      assert.ok(createCycleContent.includes('onClick={handleBackdropClick}'), 'CreateCycleModal must have onClick={handleBackdropClick} on backdrop');
-      assert.ok(createCycleContent.includes('onClick={stopDialogPropagation}'), 'CreateCycleModal must stop propagation on dialog');
+    it('verifies modals use Dialog primitive or keep backdrop dismiss contracts', () => {
+      const dialogPrimitive = fs.readFileSync(path.resolve('src/shared/components/overlay/Dialog.tsx'), 'utf-8');
+      assert.ok(dialogPrimitive.includes('handleBackdropClick'), 'Dialog primitive must wire backdrop dismiss');
+      assert.ok(dialogPrimitive.includes('stopDialogPropagation'), 'Dialog primitive must stop panel propagation');
 
-      // 2. AutopsyModal
+      // Migrated to Dialog primitive
+      for (const rel of [
+        'src/features/cycles/CreateCycleModal.tsx',
+        'src/features/court/DisciplineRulesModal.tsx',
+        'src/features/cycles/ResetConfirmationModal.tsx',
+        'src/shared/components/layout/navbar/NavbarStreakInfoModal.tsx',
+        'src/features/archives/components/ArchivesCycleModals.tsx',
+      ]) {
+        const content = fs.readFileSync(path.resolve(rel), 'utf-8');
+        assert.ok(content.includes('Dialog'), `${rel} must use Dialog primitive`);
+      }
+
+      // Still on bespoke shells until a later wave — keep a11y contracts
       const autopsyContent = fs.readFileSync(path.resolve('src/features/autopsy/AutopsyModal.tsx'), 'utf-8');
       assert.ok(autopsyContent.includes('onClick={handleBackdropClick}'), 'AutopsyModal must have onClick={handleBackdropClick} on backdrop');
       assert.ok(autopsyContent.includes('onClick={stopDialogPropagation}'), 'AutopsyModal must stop propagation on dialog');
 
-      // 3. AuthModal
       const authContent = fs.readFileSync(path.resolve('src/features/auth/AuthModal.tsx'), 'utf-8');
       assert.ok(authContent.includes('onClick={handleBackdropClick}'), 'AuthModal must have onClick={handleBackdropClick} on backdrop');
       assert.ok(authContent.includes('onClick={stopDialogPropagation}'), 'AuthModal must stop propagation on dialog');
 
-      // 4. DisciplineRulesModal
-      const rulesContent = fs.readFileSync(path.resolve('src/features/court/DisciplineRulesModal.tsx'), 'utf-8');
-      assert.ok(rulesContent.includes('onClick={handleBackdropClick}'), 'DisciplineRulesModal must have onClick={handleBackdropClick} on backdrop');
-      assert.ok(rulesContent.includes('onClick={stopDialogPropagation}'), 'DisciplineRulesModal must stop propagation on dialog');
-
-      // 5. PaymentModal
       const paymentContent = fs.readFileSync(path.resolve('src/features/payment/PaymentModal.tsx'), 'utf-8');
       assert.ok(paymentContent.includes('onClick={handleBackdropClick}'), 'PaymentModal must have onClick={handleBackdropClick} on backdrop');
       assert.ok(paymentContent.includes('e.stopPropagation()'), 'PaymentModal must stop propagation on dialog');
 
-      // 6. ResetConfirmationModal (destructive confirmation protects outer backdrop, stops propagation on dialog)
       const resetContent = fs.readFileSync(path.resolve('src/features/cycles/ResetConfirmationModal.tsx'), 'utf-8');
-      assert.ok(resetContent.includes('e.stopPropagation()'), 'ResetConfirmationModal must stop propagation on dialog panel');
+      assert.ok(resetContent.includes('alert'), 'ResetConfirmationModal must use alert Dialog mode');
 
-      // 7. Navbar Streak Info Modal
-      const navbarDir = path.resolve('src/shared/components/layout');
-      const navbarContent = [
-        fs.readFileSync(path.join(navbarDir, 'Navbar.tsx'), 'utf-8'),
-        fs.readFileSync(path.join(navbarDir, 'navbar/NavbarStreakInfoModal.tsx'), 'utf-8'),
-      ].join('\n');
-      assert.ok(navbarContent.includes('setShowStreakInfo(false)'), 'Navbar must close streak info modal on backdrop click');
-      assert.ok(navbarContent.includes('onClick={(e) => e.stopPropagation()}'), 'Navbar streak info must stop propagation on dialog');
+      const navbarContent = fs.readFileSync(
+        path.resolve('src/shared/components/layout/navbar/NavbarStreakInfoModal.tsx'),
+        'utf-8'
+      );
+      assert.ok(navbarContent.includes('setShowStreakInfo(false)'), 'Navbar streak info must close via onClose');
     });
   });
 });

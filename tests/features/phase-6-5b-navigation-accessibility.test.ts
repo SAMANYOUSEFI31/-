@@ -28,41 +28,58 @@ describe('Phase 6.5B: Application Navigation & Accessibility Verification', () =
   const indexCssContent = fs.readFileSync(indexCssPath, 'utf8');
 
   describe('Defect 1: Reset Confirmation Modal Accessibility & Backdrop Invariant Contract', () => {
-    it('uses useModalAccessibility with initialFocusRef bound to the safe cancel action', () => {
-      assert.ok(
-        resetModalContent.includes('useModalAccessibility'),
-        'ResetConfirmationModal must use useModalAccessibility hook'
+    it('uses Dialog alert mode with initialFocusRef bound to the safe cancel action', () => {
+      const dialogPrimitive = fs.readFileSync(
+        path.join(process.cwd(), 'src/shared/components/overlay/Dialog.tsx'),
+        'utf8'
       );
       assert.ok(
-        resetModalContent.includes('initialFocusRef: cancelButtonRef'),
+        resetModalContent.includes('Dialog'),
+        'ResetConfirmationModal must use Dialog primitive'
+      );
+      assert.ok(
+        dialogPrimitive.includes('useModalAccessibility'),
+        'Dialog primitive must use useModalAccessibility hook'
+      );
+      assert.ok(
+        resetModalContent.includes('initialFocusRef={cancelButtonRef}'),
         'Initial focus must be directed to safe cancel button'
       );
       assert.ok(
-        resetModalContent.includes('autoFocusFirst: false'),
+        resetModalContent.includes('autoFocusFirst={false}'),
         'autoFocusFirst must be false to avoid accidental focus on destructive reset action'
+      );
+      assert.ok(
+        /\balert\b/.test(resetModalContent),
+        'Reset confirmation must enable Dialog alert mode (no backdrop dismiss)'
       );
     });
 
     it('enforces semantic dialog attributes, labelledby, describedby, and backdrop containment', () => {
-      assert.ok(
-        resetModalContent.includes('role="dialog"'),
-        'Must declare role="dialog"'
+      const dialogPrimitive = fs.readFileSync(
+        path.join(process.cwd(), 'src/shared/components/overlay/Dialog.tsx'),
+        'utf8'
       );
       assert.ok(
-        resetModalContent.includes('aria-modal="true"'),
-        'Must declare aria-modal="true"'
+        dialogPrimitive.includes('role={alert ? \'alertdialog\' : \'dialog\'}') ||
+          dialogPrimitive.includes('role={alert ? "alertdialog" : "dialog"}'),
+        'Dialog primitive must declare dialog/alertdialog role'
       );
       assert.ok(
-        resetModalContent.includes('aria-labelledby="reset-confirmation-title"'),
-        'Must reference title via aria-labelledby'
+        dialogPrimitive.includes('aria-modal="true"'),
+        'Dialog primitive must declare aria-modal="true"'
+      );
+      assert.ok(
+        resetModalContent.includes('titleId="reset-confirmation-title"'),
+        'Must reference title via titleId'
       );
       assert.ok(
         resetModalContent.includes('id="reset-confirmation-title"'),
         'Title element must have id="reset-confirmation-title"'
       );
       assert.ok(
-        resetModalContent.includes('aria-describedby="reset-confirmation-description"'),
-        'Must reference warning description via aria-describedby'
+        resetModalContent.includes('descriptionId="reset-confirmation-description"'),
+        'Must reference warning description via descriptionId'
       );
       assert.ok(
         resetModalContent.includes('id="reset-confirmation-description"'),
@@ -70,16 +87,18 @@ describe('Phase 6.5B: Application Navigation & Accessibility Verification', () =
       );
     });
 
-    it('ensures backdrop interaction NEVER invokes onClose or onConfirm (accidental dismissal/reset protection)', () => {
-      // Find the outer backdrop div container
-      const outerBackdropRegex = /<div\s+className="fixed inset-0[^"]*"[^>]*>/i;
-      const match = resetModalContent.match(outerBackdropRegex);
-      assert.ok(match, 'Outer backdrop container must exist');
-      const outerTag = match[0];
-      assert.strictEqual(
-        outerTag.includes('onClick'),
-        false,
-        'Backdrop must NOT have an onClick handler'
+    it('ensures alert Dialog mode blocks backdrop dismiss for destructive reset', () => {
+      const dialogPrimitive = fs.readFileSync(
+        path.join(process.cwd(), 'src/shared/components/overlay/Dialog.tsx'),
+        'utf8'
+      );
+      assert.ok(
+        dialogPrimitive.includes('if (alert || isBusy) return'),
+        'Dialog alert mode must ignore backdrop clicks'
+      );
+      assert.ok(
+        /\balert\b/.test(resetModalContent),
+        'Reset modal must opt into alert mode'
       );
     });
 
