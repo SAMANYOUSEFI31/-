@@ -719,7 +719,7 @@
 
 /* Interactive Ruby Hover Effect */
 .card-hover-ruby {
-  transition: all var(--duration-fast) var(--ease-tactical);
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter; transition-duration: var(--duration-fast); transition-timing-function: var(--ease-tactical);
 }
 
 .card-hover-ruby:hover {
@@ -779,7 +779,7 @@
   background-color: var(--color-accent-primary) !important;
   color: #ffffff !important;
   border-radius: var(--radius-component) !important;
-  transition: all var(--duration-fast) var(--ease-tactical) !important;
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter !important; transition-duration: var(--duration-fast) !important; transition-timing-function: var(--ease-tactical) !important;
   cursor: pointer;
 }
 
@@ -803,7 +803,7 @@
   background-color: var(--color-accent-amber) !important;
   color: #09090b !important;
   border-radius: var(--radius-component) !important;
-  transition: all var(--duration-fast) var(--ease-tactical) !important;
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter !important; transition-duration: var(--duration-fast) !important; transition-timing-function: var(--ease-tactical) !important;
   cursor: pointer;
 }
 
@@ -828,7 +828,7 @@
   border: 1px solid var(--color-border-subtle) !important;
   color: var(--color-text-primary) !important;
   border-radius: var(--radius-component) !important;
-  transition: all var(--duration-fast) var(--ease-tactical) !important;
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter !important; transition-duration: var(--duration-fast) !important; transition-timing-function: var(--ease-tactical) !important;
   cursor: pointer;
 }
 
@@ -853,7 +853,7 @@
   background-color: transparent !important;
   color: var(--color-text-secondary) !important;
   border-radius: var(--radius-component) !important;
-  transition: all var(--duration-fast) var(--ease-tactical) !important;
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter !important; transition-duration: var(--duration-fast) !important; transition-timing-function: var(--ease-tactical) !important;
   cursor: pointer;
 }
 
@@ -880,7 +880,7 @@
   color: #ffffff !important;
   border: 1px solid var(--color-accent-red-deep) !important;
   border-radius: var(--radius-component) !important;
-  transition: all var(--duration-fast) var(--ease-tactical) !important;
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter !important; transition-duration: var(--duration-fast) !important; transition-timing-function: var(--ease-tactical) !important;
   cursor: pointer;
 }
 
@@ -908,7 +908,7 @@
   border: 1px solid var(--color-border-subtle) !important;
   color: var(--color-text-secondary) !important;
   border-radius: var(--radius-component) !important;
-  transition: all var(--duration-fast) var(--ease-tactical) !important;
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter !important; transition-duration: var(--duration-fast) !important; transition-timing-function: var(--ease-tactical) !important;
   cursor: pointer;
 }
 
@@ -936,7 +936,7 @@
   background-color: transparent !important;
   color: var(--color-text-muted) !important;
   border-radius: var(--radius-component) !important;
-  transition: all var(--duration-fast) var(--ease-tactical) !important;
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter !important; transition-duration: var(--duration-fast) !important; transition-timing-function: var(--ease-tactical) !important;
   cursor: pointer;
 }
 
@@ -1087,7 +1087,7 @@
   border: 1px solid var(--color-border-subtle) !important;
   border-radius: var(--radius-card) !important;
   min-height: 44px !important;
-  transition: all var(--duration-fast) var(--ease-tactical) !important;
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter !important; transition-duration: var(--duration-fast) !important; transition-timing-function: var(--ease-tactical) !important;
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -1125,7 +1125,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all var(--duration-fast) var(--ease-tactical) !important;
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter !important; transition-duration: var(--duration-fast) !important; transition-timing-function: var(--ease-tactical) !important;
   flex-shrink: 0;
 }
 
@@ -1240,7 +1240,7 @@
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
-  transition: all var(--duration-fast) var(--ease-tactical) !important;
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter !important; transition-duration: var(--duration-fast) !important; transition-timing-function: var(--ease-tactical) !important;
 }
 
 .entity-action-btn:active {

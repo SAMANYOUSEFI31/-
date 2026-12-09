@@ -448,7 +448,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                         {/* Countermeasure / Strategy */}
                         <td className="p-3.5 text-xs text-role-secondary align-middle text-right max-w-[240px]">
                           {(l.countermeasure && l.countermeasure.trim() !== '') || (l.autopsyNotes && l.autopsyNotes.trim() !== '') ? (
-                            <p className="leading-snug text-role-secondary break-words line-clamp-3 hover:line-clamp-none transition-all">
+                            <p className="leading-snug text-role-secondary break-words line-clamp-3 hover:line-clamp-none transition-[max-height] duration-[var(--duration-normal)]">
                               {(l.countermeasure && l.countermeasure.trim() !== '') ? l.countermeasure.trim() : l.autopsyNotes?.trim()}
                             </p>
                           ) : (

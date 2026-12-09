@@ -195,32 +195,38 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
     }
   };
 
-  // Card Positioning logic
+  // Card positioning: never overlap the spotlight target; clear bottom nav on compact
   let cardPositionStyle: React.CSSProperties = {};
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+  const edge = 16;
+  const gap = 16;
+  const cardHeightEst = 220;
+  const cardWidthEst = Math.min(400, typeof window !== 'undefined' ? window.innerWidth - edge * 2 : 400);
+  const bottomNavReserve = isMobile ? 96 : 24;
 
   if (targetRect && !isMobile) {
-    const spaceBelow = window.innerHeight - (targetRect.top + targetRect.height);
-    const spaceAbove = targetRect.top;
-    const cardHeightEst = 220;
-    const cardWidthEst = 400;
+    const spaceBelow = window.innerHeight - (targetRect.top + targetRect.height) - bottomNavReserve;
+    const spaceAbove = targetRect.top - edge;
 
     let calculatedTop: number | undefined;
     let calculatedBottom: number | undefined;
 
-    if (spaceBelow >= cardHeightEst + 20) {
-      calculatedTop = Math.max(16, targetRect.top + targetRect.height + 12);
-    } else if (spaceAbove >= cardHeightEst + 20) {
-      calculatedBottom = Math.max(16, window.innerHeight - targetRect.top + 12);
+    if (spaceBelow >= cardHeightEst + gap) {
+      calculatedTop = targetRect.top + targetRect.height + gap;
+    } else if (spaceAbove >= cardHeightEst + gap) {
+      calculatedBottom = window.innerHeight - targetRect.top + gap;
     } else {
-      calculatedBottom = 24;
+      // Prefer above when both are tight so the highlighted target stays visible
+      calculatedBottom = Math.max(bottomNavReserve, window.innerHeight - targetRect.top + gap);
     }
 
-    // Horizontal centering over target
-    const targetCenterX = targetRect.left + targetRect.width / 2;
+    // RTL: align card end with target end so it sits beside the spotlight, not viewport-center
     const calculatedLeft = Math.max(
-      16,
-      Math.min(window.innerWidth - cardWidthEst - 16, targetCenterX - cardWidthEst / 2)
+      edge,
+      Math.min(
+        window.innerWidth - cardWidthEst - edge,
+        targetRect.left + targetRect.width - cardWidthEst
+      )
     );
 
     cardPositionStyle = {
@@ -230,15 +236,44 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
       ...(calculatedTop !== undefined ? { top: `${calculatedTop}px` } : {}),
       ...(calculatedBottom !== undefined ? { bottom: `${calculatedBottom}px` } : {})
     };
+  } else if (targetRect && isMobile) {
+    const headerReserve = 72;
+    const bottomDockTop =
+      window.innerHeight - bottomNavReserve - cardHeightEst;
+    const bottomDockWouldCoverTarget =
+      targetRect.top < bottomDockTop + cardHeightEst &&
+      targetRect.top + targetRect.height > bottomDockTop;
+
+    // Tall battlefield sections: dock under the hub so the spotlight stays readable.
+    // Short targets with clear space below can keep the bottom-nav dock.
+    if (bottomDockWouldCoverTarget || targetRect.height > 180) {
+      cardPositionStyle = {
+        position: 'fixed',
+        top: `${headerReserve}px`,
+        left: '0.75rem',
+        right: '0.75rem',
+        maxWidth: '28rem',
+        marginInline: 'auto'
+      };
+    } else {
+      cardPositionStyle = {
+        position: 'fixed',
+        bottom: 'calc(5.75rem + env(safe-area-inset-bottom, 0px))',
+        left: '0.75rem',
+        right: '0.75rem',
+        maxWidth: '28rem',
+        marginInline: 'auto'
+      };
+    }
   } else {
-    // Mobile or no rect: dock cleanly above bottom bar
+    // No rect: dock above bottom capsule + safe area
     cardPositionStyle = {
       position: 'fixed',
-      bottom: '5.5rem',
+      bottom: 'calc(5.75rem + env(safe-area-inset-bottom, 0px))',
       left: '0.75rem',
       right: '0.75rem',
       maxWidth: '28rem',
-      margin: '0 auto'
+      marginInline: 'auto'
     };
   }
 
@@ -372,7 +407,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
               {TOUR_STEPS.map((_, idx) => (
                 <div
                   key={idx}
-                  className={`radius-capsule transition-all duration-300 ${
+                  className={`radius-capsule transition-colors duration-300 ${
                     idx === currentStepIndex 
                       ? 'w-4 h-1.5 bg-crimson' 
                       : 'w-1.5 h-1.5 surface-z3 border-standard'

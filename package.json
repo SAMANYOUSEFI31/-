@@ -23,6 +23,8 @@
     "test": "node scripts/run-tests.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/vazirmatn": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "@prisma/client": "6.4.0",
     "dotenv": "^17.2.3",
     "esbuild": "^0.28.2",

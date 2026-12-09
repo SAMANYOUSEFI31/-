@@ -4,6 +4,10 @@ import App from './App';
 import { ErrorBoundary } from './shared/components/feedback/ErrorBoundary';
 import { applyBuildStampToDocument, APP_BUILD_ID } from './shared/pwa/appBuildInfo';
 import { initServiceWorkerUpdates } from './shared/pwa/swUpdateManager';
+import '@fontsource-variable/vazirmatn/wght.css';
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '@fontsource/jetbrains-mono/latin-600.css';
+import '@fontsource/jetbrains-mono/latin-700.css';
 import './styles/tokens.css';
 import './index.css';
 
