@@ -72,21 +72,21 @@ export const AdminView: React.FC<AdminViewProps> = ({
     {
       id: 'analytics',
       label: 'دیدگاه کلان رشد و سلامت',
-      shortLabel: 'رشد و تحلیل',
+      shortLabel: 'رشد',
       icon: TrendingUp,
       activeColor: 'text-amber'
     },
     {
       id: 'users',
       label: `مدیریت کاربران (${toPersianDigits(users.length)})`,
-      shortLabel: `کاربران (${toPersianDigits(users.length)})`,
+      shortLabel: 'کاربران',
       icon: Users,
       activeColor: 'text-amber'
     },
     {
       id: 'subscriptions',
       label: `تراکنش‌های مالی (${toPersianDigits(subscriptions.length)})`,
-      shortLabel: `تراکنش‌ها (${toPersianDigits(subscriptions.length)})`,
+      shortLabel: 'تراکنش‌ها',
       icon: CreditCard,
       activeColor: 'text-amber'
     }

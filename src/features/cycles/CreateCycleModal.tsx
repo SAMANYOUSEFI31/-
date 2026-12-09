@@ -113,7 +113,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                 <h3 id="create-cycle-title" className="text-base sm:text-lg font-black text-role-primary flex items-center gap-2 truncate">
                   <span>شروع چرخه ۹۰ روزه</span>
                 </h3>
-                <p id="create-cycle-description" className="text-xs text-role-secondary mt-0.5 truncate">
+                <p id="create-cycle-description" className="text-xs text-role-secondary mt-0.5 leading-relaxed text-right">
                   هدف، عادت پنجم و ریتم روزانه را روشن کن
                 </p>
               </div>

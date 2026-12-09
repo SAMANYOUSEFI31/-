@@ -29,7 +29,7 @@ export function BattlefieldDayNavigator({
           id="battlefield-prev-day-btn"
           type="button"
           onClick={onPrevDay}
-          className="btn-contract-secondary h-9 sm:h-10 px-2.5 sm:px-3.5 radius-component inline-flex items-center justify-center gap-1.5 text-xs font-bold whitespace-nowrap shrink-0 shadow-subtle focus-ring-tactical"
+          className="btn-contract-secondary min-h-[44px] min-w-[44px] h-11 sm:h-10 px-2.5 sm:px-3.5 radius-component inline-flex items-center justify-center gap-1.5 text-xs font-bold whitespace-nowrap shrink-0 shadow-subtle focus-ring-tactical touch-manipulation"
           title="رفتن به روز قبل"
           aria-label="روز قبل"
         >
@@ -68,7 +68,7 @@ export function BattlefieldDayNavigator({
           id="battlefield-next-day-btn"
           type="button"
           onClick={onNextDay}
-          className="btn-contract-secondary h-9 sm:h-10 px-2.5 sm:px-3.5 radius-component inline-flex items-center justify-center gap-1.5 text-xs font-bold whitespace-nowrap shrink-0 shadow-subtle focus-ring-tactical"
+          className="btn-contract-secondary min-h-[44px] min-w-[44px] h-11 sm:h-10 px-2.5 sm:px-3.5 radius-component inline-flex items-center justify-center gap-1.5 text-xs font-bold whitespace-nowrap shrink-0 shadow-subtle focus-ring-tactical touch-manipulation"
           title="رفتن به روز بعد"
           aria-label="روز بعد"
         >
