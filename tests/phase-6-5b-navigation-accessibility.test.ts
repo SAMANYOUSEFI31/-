@@ -7,11 +7,16 @@ import { handleEscapeKey } from '../src/shared/hooks/useModalAccessibility';
 describe('Phase 6.5B: Application Navigation & Accessibility Verification', () => {
   const resetModalPath = path.join(process.cwd(), 'src/features/cycles/ResetConfirmationModal.tsx');
   const navbarPath = path.join(process.cwd(), 'src/shared/components/layout/Navbar.tsx');
+  const navbarComponentsDir = path.join(process.cwd(), 'src/shared/components/layout/navbar');
   const appPath = path.join(process.cwd(), 'src/App.tsx');
   const indexCssPath = path.join(process.cwd(), 'src/index.css');
 
   const resetModalContent = fs.readFileSync(resetModalPath, 'utf8');
-  const navbarContent = fs.readFileSync(navbarPath, 'utf8');
+  const navbarContent = [
+    fs.readFileSync(navbarPath, 'utf8'),
+    ...fs.readdirSync(navbarComponentsDir).filter((f) => f.endsWith('.tsx')).sort()
+      .map((f) => fs.readFileSync(path.join(navbarComponentsDir, f), 'utf8')),
+  ].join('\n');
   const appContent = fs.readFileSync(appPath, 'utf8');
   const indexCssContent = fs.readFileSync(indexCssPath, 'utf8');
 
