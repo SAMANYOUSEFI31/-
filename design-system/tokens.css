@@ -340,6 +340,9 @@
 --grid-margin-sm:16px;
 --grid-margin-md:24px;
 --grid-margin-lg:32px;
+--layout-rail-width:4.5rem;
+--layout-rail-width-expanded:12rem;
+--layout-shell-max:1536px;
 --ratio-square:1 / 1;
 --ratio-portrait:4 / 5;
 --ratio-video:16 / 9;

@@ -1,6 +1,8 @@
 export { Navbar } from './layout/Navbar';
 export { ResponsiveSubTabBar } from './layout/ResponsiveSubTabBar';
 export type { SubTabItem } from './layout/ResponsiveSubTabBar';
+export { AppShell } from './layout/AppShell';
+export type { AppShellProps } from './layout/AppShell';
 
 export { Toast } from './feedback/Toast';
 export type { ToastItem, ToastType } from './feedback/Toast';

@@ -1,0 +1,76 @@
+/**
+ * Layout primitives for Adaptive Shell (BA-24 / PR1).
+ * Token sources: design-system --container-*, --layout-rail-*, --layout-shell-max
+ * and app bridge --layout-content-max / --layout-wide-max.
+ */
+
+.layout-page {
+  width: 100%;
+  max-width: var(--layout-shell-max);
+  margin-inline: auto;
+}
+
+.layout-content {
+  width: 100%;
+  max-width: var(--layout-content-max);
+  margin-inline: auto;
+}
+
+.layout-content-wide {
+  width: 100%;
+  max-width: var(--layout-wide-max);
+  margin-inline: auto;
+}
+
+.layout-content-prose {
+  width: 100%;
+  max-width: var(--container-prose);
+  margin-inline: auto;
+}
+
+.layout-shell-body {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+}
+
+.layout-shell-main {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+}
+
+.layout-rail {
+  flex-shrink: 0;
+  width: var(--layout-rail-width);
+  inset-inline-start: 0;
+}
+
+/* breakpoint-xl = 1280px — expanded labeled rail */
+@media (min-width: 1280px) {
+  .bushido-app-shell--expanded .layout-rail {
+    width: var(--layout-rail-width-expanded);
+  }
+}
+
+.layout-bottom-nav {
+  flex-shrink: 0;
+  width: 100%;
+}
+
+.bushido-app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  min-height: 100svh;
+  width: 100%;
+  max-width: 100%;
+}
+
+.bushido-app-shell__header {
+  flex-shrink: 0;
+  width: 100%;
+}
