@@ -652,12 +652,13 @@ export class SyncOrchestrator {
       }
 
       // Safe result notification:
-      // Only invoke when account still matches and run was not invalidated or stopped prematurely
+      // Invoke when account still matches and run was not invalidated by account switch / lock loss.
+      // Auth stops (401) MUST still notify so the App can toast + open re-auth — they are not
+      // treated as success; callers check outcome.stoppedDueToAuth / status === 'FAILED'.
       if (
         isStillActiveOwner &&
         !outcome.stoppedDueToAccountChange &&
-        !outcome.stoppedDueToLockLoss &&
-        !outcome.stoppedDueToAuth
+        !outcome.stoppedDueToLockLoss
       ) {
         for (const cb of runSpec.resultCallbacks) {
           try {

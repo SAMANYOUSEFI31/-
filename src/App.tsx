@@ -79,6 +79,11 @@ import {
   bindBootAuthAndRequestSync
 } from './sync/syncOrchestrator';
 import {
+  AUTH_SESSION_EXPIRED_MESSAGE_FA,
+  shouldSurfaceAuthFailure,
+  isAuthRequiredMutationStatus
+} from './sync/authFailureSurfacing';
+import {
   performVisibilityRefetch,
   setupVisibilityRefetchListeners
 } from './sync/visibilitySyncUtils';
@@ -360,6 +365,35 @@ export default function App() {
     showAppToastRef.current = showAppToast;
   }, [showAppToast]);
 
+  /** Dedupe rapid AUTH_REQUIRED / sync-auth-stop surfaces (toast spam). */
+  const lastAuthSurfaceAtRef = useRef(0);
+
+  const surfaceSessionExpired = useCallback((options?: { clearToken?: boolean }) => {
+    const clearToken = options?.clearToken !== false;
+    const now = Date.now();
+    const recentlySurfaced = now - lastAuthSurfaceAtRef.current < 5000;
+
+    if (clearToken) {
+      safeRemoveLocalStorage(TOKEN_KEY);
+      authTokenRef.current = null;
+      setAuthToken(null);
+    }
+
+    setIsAuthModalOpen(true);
+
+    if (recentlySurfaced) return;
+    lastAuthSurfaceAtRef.current = now;
+    showAppToastRef.current(AUTH_SESSION_EXPIRED_MESSAGE_FA, 'warning', 7000, {
+      label: 'ورود',
+      onClick: () => setIsAuthModalOpen(true)
+    });
+  }, []);
+
+  const surfaceSessionExpiredRef = useRef(surfaceSessionExpired);
+  useEffect(() => {
+    surfaceSessionExpiredRef.current = surfaceSessionExpired;
+  }, [surfaceSessionExpired]);
+
   const systemStateRef = useRef(systemState);
   useEffect(() => {
     systemStateRef.current = systemState;
@@ -416,6 +450,12 @@ export default function App() {
   }, []);
 
   const handleAppSyncResult = useCallback((outcome: SyncRunOutcome) => {
+    // 401 mid-replay: prompt re-auth; queue items stay durable for post-login replay.
+    if (shouldSurfaceAuthFailure(outcome)) {
+      surfaceSessionExpiredRef.current();
+      return;
+    }
+
     // Successful background sync/replay and routine visibility refetch stay silent
     if (outcome.failedCount > 0) {
       checkAndOfferQueueRepair(activeAccountRef.current);
@@ -570,6 +610,12 @@ export default function App() {
             activeAccountRef.current = null;
             authTokenRef.current = null;
             setAuthToken(null);
+            // Local cycles/logs stay until re-auth reconciles; surface expired session.
+            setIsAuthModalOpen(true);
+            showAppToastRef.current(AUTH_SESSION_EXPIRED_MESSAGE_FA, 'warning', 7000, {
+              label: 'ورود',
+              onClick: () => setIsAuthModalOpen(true)
+            });
           }
         }
 
@@ -949,8 +995,9 @@ export default function App() {
         return;
       }
 
-      if (result.status === 'AUTH_REQUIRED') {
+      if (isAuthRequiredMutationStatus(result.status)) {
         console.warn('[DailyLog Mutation] Auth required, mutation preserved in queue for re-auth:', result);
+        surfaceSessionExpired();
         return;
       }
 
@@ -964,7 +1011,7 @@ export default function App() {
         logMutationGenerationsRef.current.clear();
       }
     }
-  }, [authToken, activeCycleId, systemState.logs, systemState.userProfile?.id, showAppToast, requestSync]);
+  }, [authToken, activeCycleId, systemState.logs, systemState.userProfile?.id, showAppToast, requestSync, surfaceSessionExpired]);
 
   const handleUpdateCycle = useCallback(async (updatedCycle: Cycle) => {
     // 1. Capture confirmed baseline before mutation for truthful rollback
@@ -1071,8 +1118,9 @@ export default function App() {
       return;
     }
 
-    if (result.status === 'AUTH_REQUIRED') {
+    if (isAuthRequiredMutationStatus(result.status)) {
       console.warn('[Cycle Mutation] Auth required, mutation preserved in queue for re-auth:', result);
+      surfaceSessionExpired();
       return;
     }
 
@@ -1080,7 +1128,7 @@ export default function App() {
       console.warn('[Cycle Mutation] Preserved in durable write-ahead queue for retry:', result);
       return;
     }
-  }, [authToken, systemState.cycles, systemState.userProfile?.id, showAppToast, requestSync]);
+  }, [authToken, systemState.cycles, systemState.userProfile?.id, showAppToast, requestSync, surfaceSessionExpired]);
 
   const handleDeleteCycle = useCallback(async (cycleId: string) => {
     // Explicit deletion permanently marks starter demo as consumed to prevent re-seeding
@@ -1240,8 +1288,9 @@ export default function App() {
       return;
     }
 
-    if (result.status === 'AUTH_REQUIRED') {
+    if (isAuthRequiredMutationStatus(result.status)) {
       console.warn('[Delete Cycle Mutation] Auth required, mutation preserved in queue for re-auth:', result);
+      surfaceSessionExpired();
       return;
     }
 
@@ -1249,7 +1298,7 @@ export default function App() {
       showAppToast('ارسال به سرور انجام نشد؛ حذف چرخه روی دستگاه ذخیره مانده است.', 'info');
       return;
     }
-  }, [authToken, activeCycleId, systemState.cycles, systemState.logs, systemState.userProfile?.id, showAppToast, requestSync]);
+  }, [authToken, activeCycleId, systemState.cycles, systemState.logs, systemState.userProfile?.id, showAppToast, requestSync, surfaceSessionExpired]);
 
   const handleUpdateUserProfile = useCallback(async (updatedProfile: UserProfile) => {
     const previousProfile = systemState.userProfile ? { ...systemState.userProfile } : null;
@@ -1471,8 +1520,9 @@ export default function App() {
       return;
     }
 
-    if (result.status === 'AUTH_REQUIRED') {
+    if (isAuthRequiredMutationStatus(result.status)) {
       console.warn('[Create Cycle Mutation] Auth required, mutation preserved in queue for re-auth:', result);
+      surfaceSessionExpired();
       return;
     }
 
@@ -1480,7 +1530,7 @@ export default function App() {
       showAppToast('ارسال به سرور انجام نشد؛ چرخه جدید روی دستگاه ذخیره مانده است.', 'info');
       return;
     }
-  }, [authToken, cycleMetrics?.pureStreak, systemState.userProfile?.id, systemState.cycles, systemState.logs, activeCycleId, selectedDate, activeTab, showAppToast, requestSync]);
+  }, [authToken, cycleMetrics?.pureStreak, systemState.userProfile?.id, systemState.cycles, systemState.logs, activeCycleId, selectedDate, activeTab, showAppToast, requestSync, surfaceSessionExpired]);
 
   const handleUpdateSettings = useCallback(async (updatedSettings: SystemSettings) => {
     setSystemState(prev => ({
