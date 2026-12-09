@@ -20,6 +20,7 @@ import {
   paymentRequestSchema,
   paymentVerifySchema
 } from '../utils/validation.js';
+import { toPublicUser } from '../utils/publicUser.js';
 /**
  * Plans, payment gateway handshake, and user subscription listings.
  * Extension seam (cycle-journey CJ10): emit offer_* / renewal events after successful verify.
@@ -144,7 +145,7 @@ export function registerPaymentRoutes(app: express.Express): void {
           messageFa: 'این تراکنش قبلاً با موفقیت ثبت و تایید شده است.',
           tier: user?.tier || 'vip_samurai',
           subscription: existingSub,
-          user: user || undefined
+          user: user ? toPublicUser(user) : undefined
         });
       }
 
@@ -251,8 +252,11 @@ export function registerPaymentRoutes(app: express.Express): void {
         amount: completed.amount,
         messageFa: 'تراکنش با موفقیت تایید شد و حساب شما ارتقا یافت.',
         tier: completed.user?.tier || 'vip_samurai',
-        subscription: completed,
-        user: completed.user
+        subscription: {
+          ...completed,
+          user: completed.user ? toPublicUser(completed.user) : completed.user
+        },
+        user: completed.user ? toPublicUser(completed.user) : completed.user
       });
     } catch (error) {
       next(error);
