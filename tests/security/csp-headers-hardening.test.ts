@@ -49,35 +49,42 @@ describe('Security: CSP and headers hardening', () => {
   it('setSecurityHeaders applies Permissions-Policy and COOP in production mode', () => {
     const originalAppEnv = process.env.APP_ENV;
     const originalAllow = process.env.ALLOW_TEST_SHORTCUTS;
-    process.env.APP_ENV = 'production';
-    process.env.ALLOW_TEST_SHORTCUTS = 'false';
-    process.env.JWT_SECRET = process.env.JWT_SECRET || 'valid-production-jwt-secret-with-minimum-32-characters!';
+    const originalJwt = process.env.JWT_SECRET;
+    try {
+      process.env.APP_ENV = 'production';
+      process.env.ALLOW_TEST_SHORTCUTS = 'false';
+      process.env.JWT_SECRET =
+        process.env.JWT_SECRET || 'valid-production-jwt-secret-with-minimum-32-characters!';
 
-    const headers: Record<string, string> = {};
-    const req = {} as Request;
-    const res = {
-      setHeader(name: string, value: string) {
-        headers[name.toLowerCase()] = value;
-      },
-      removeHeader() {}
-    } as unknown as Response;
+      const headers: Record<string, string> = {};
+      const req = {} as Request;
+      const res = {
+        setHeader(name: string, value: string) {
+          headers[name.toLowerCase()] = value;
+        },
+        removeHeader() {}
+      } as unknown as Response;
 
-    let nextCalled = false;
-    setSecurityHeaders(req, res, (() => {
-      nextCalled = true;
-    }) as NextFunction);
+      let nextCalled = false;
+      setSecurityHeaders(req, res, (() => {
+        nextCalled = true;
+      }) as NextFunction);
 
-    assert.equal(nextCalled, true);
-    assert.equal(headers['permissions-policy'], PRODUCTION_PERMISSIONS_POLICY);
-    assert.equal(headers['cross-origin-opener-policy'], 'same-origin');
-    assert.equal(headers['cross-origin-resource-policy'], 'same-origin');
-    assert.equal(headers['x-frame-options'], 'SAMEORIGIN');
-    assert.match(headers['content-security-policy'], /script-src 'self'/);
-    assert.equal(/script-src[^;]*'unsafe-inline'/.test(headers['content-security-policy']), false);
-
-    process.env.APP_ENV = originalAppEnv;
-    if (originalAllow === undefined) delete process.env.ALLOW_TEST_SHORTCUTS;
-    else process.env.ALLOW_TEST_SHORTCUTS = originalAllow;
+      assert.equal(nextCalled, true);
+      assert.equal(headers['permissions-policy'], PRODUCTION_PERMISSIONS_POLICY);
+      assert.equal(headers['cross-origin-opener-policy'], 'same-origin');
+      assert.equal(headers['cross-origin-resource-policy'], 'same-origin');
+      assert.equal(headers['x-frame-options'], 'SAMEORIGIN');
+      assert.match(headers['content-security-policy'], /script-src 'self'/);
+      assert.equal(/script-src[^;]*'unsafe-inline'/.test(headers['content-security-policy']), false);
+    } finally {
+      if (originalAppEnv === undefined) delete process.env.APP_ENV;
+      else process.env.APP_ENV = originalAppEnv;
+      if (originalAllow === undefined) delete process.env.ALLOW_TEST_SHORTCUTS;
+      else process.env.ALLOW_TEST_SHORTCUTS = originalAllow;
+      if (originalJwt === undefined) delete process.env.JWT_SECRET;
+      else process.env.JWT_SECRET = originalJwt;
+    }
   });
 
   it('exports a bounded JSON body limit', () => {
@@ -88,20 +95,26 @@ describe('Security: CSP and headers hardening', () => {
 
   it('JWT verify rejects tokens that are not HS256', () => {
     const originalAppEnv = process.env.APP_ENV;
-    process.env.APP_ENV = 'test';
-    process.env.JWT_SECRET = 'test-secret-for-hs256-lock';
+    const originalJwt = process.env.JWT_SECRET;
+    try {
+      process.env.APP_ENV = 'test';
+      process.env.JWT_SECRET = 'test-secret-for-hs256-lock';
 
-    const token = generateToken({ userId: 'u1', isVip: false, tier: 'free' }, '1h');
-    const ok = verifyToken<{ userId: string }>(token);
-    assert.ok(ok);
-    assert.equal(ok!.userId, 'u1');
+      const token = generateToken({ userId: 'u1', isVip: false, tier: 'free' }, '1h');
+      const ok = verifyToken<{ userId: string }>(token);
+      assert.ok(ok);
+      assert.equal(ok!.userId, 'u1');
 
-    // Craft a none-alg style payload — verifyToken must return null
-    const header = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString('base64url');
-    const payload = Buffer.from(JSON.stringify({ userId: 'attacker' })).toString('base64url');
-    const forged = `${header}.${payload}.`;
-    assert.equal(verifyToken(forged), null);
-
-    process.env.APP_ENV = originalAppEnv;
+      // Craft a none-alg style payload — verifyToken must return null
+      const header = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString('base64url');
+      const payload = Buffer.from(JSON.stringify({ userId: 'attacker' })).toString('base64url');
+      const forged = `${header}.${payload}.`;
+      assert.equal(verifyToken(forged), null);
+    } finally {
+      if (originalAppEnv === undefined) delete process.env.APP_ENV;
+      else process.env.APP_ENV = originalAppEnv;
+      if (originalJwt === undefined) delete process.env.JWT_SECRET;
+      else process.env.JWT_SECRET = originalJwt;
+    }
   });
 });
