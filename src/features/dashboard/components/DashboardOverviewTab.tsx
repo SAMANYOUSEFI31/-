@@ -157,64 +157,77 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-1">
+              {/* 1→2→3 columns: avoid crushing Persian labels at tablet (768) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 pt-1">
                 {/* Record 1: All-Time Longest Streak (Tactical Orange/Flame) */}
-                <div className="entity-metric-card-nested p-4 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-role-secondary font-medium">طولانی‌ترین زنجیره تاریخ</span>
+                <div className="entity-metric-card-nested p-4 space-y-2.5 min-w-0">
+                  <div className="flex items-start justify-between gap-2 min-w-0">
+                    <span className="text-xs text-role-secondary font-medium leading-snug min-w-0 flex-1">
+                      طولانی‌ترین زنجیره تاریخ
+                    </span>
                     <div className="w-8 h-8 radius-component bg-orange-subtle border border-orange-subtle flex items-center justify-center shrink-0">
                       <Flame className="w-4 h-4 text-orange" />
                     </div>
                   </div>
-                  <div className="flex items-baseline gap-2">
+                  <div className="flex items-baseline gap-2 flex-wrap">
                     <span className="text-2xl sm:text-3xl font-black font-mono text-orange">
                       {toPersianDigits(allTimeMaxStreak)}
                     </span>
                     <span className="text-xs text-role-secondary font-mono">روز متوالی</span>
                   </div>
-                  <div className="text-micro text-role-secondary flex items-center justify-between">
-                    <span>در چرخه فعلی:</span>
-                    <span className="font-bold text-orange font-mono">{toPersianDigits(metrics.maxPureStreak)} روز</span>
+                  <div className="text-micro text-role-secondary flex items-center justify-between gap-2">
+                    <span className="shrink-0">در چرخه فعلی:</span>
+                    <span className="font-bold text-orange font-mono whitespace-nowrap">
+                      {toPersianDigits(metrics.maxPureStreak)} روز
+                    </span>
                   </div>
                 </div>
 
                 {/* Record 2: Max Standard Days (Vitality Emerald) */}
-                <div className="entity-metric-card-nested p-4 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-role-secondary font-medium">بیشترین روزهای استاندارد</span>
+                <div className="entity-metric-card-nested p-4 space-y-2.5 min-w-0">
+                  <div className="flex items-start justify-between gap-2 min-w-0">
+                    <span className="text-xs text-role-secondary font-medium leading-snug min-w-0 flex-1">
+                      بیشترین روزهای استاندارد
+                    </span>
                     <div className="w-8 h-8 radius-component bg-emerald-subtle border border-emerald-subtle flex items-center justify-center shrink-0">
                       <CheckCircle2 className="w-4 h-4 text-emerald" />
                     </div>
                   </div>
-                  <div className="flex items-baseline gap-2">
+                  <div className="flex items-baseline gap-2 flex-wrap">
                     <span className="text-2xl sm:text-3xl font-black font-mono text-emerald">
                       {toPersianDigits(allTimeMaxStandardDays)}
                     </span>
                     <span className="text-xs text-role-secondary font-mono">روز (۵/۵ کامل)</span>
                   </div>
-                  <div className="text-micro text-role-secondary flex items-center justify-between">
-                    <span>در چرخه فعلی:</span>
-                    <span className="font-bold text-emerald font-mono">{toPersianDigits(metrics.standardDaysCount)} روز</span>
+                  <div className="text-micro text-role-secondary flex items-center justify-between gap-2">
+                    <span className="shrink-0">در چرخه فعلی:</span>
+                    <span className="font-bold text-emerald font-mono whitespace-nowrap">
+                      {toPersianDigits(metrics.standardDaysCount)} روز
+                    </span>
                   </div>
                 </div>
 
                 {/* Record 3: Highest Score Accumulated (Imperial Amber) */}
-                <div className="entity-metric-card-nested p-4 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-role-secondary font-medium">بالاترین امتیاز کسب‌شده</span>
+                <div className="entity-metric-card-nested p-4 space-y-2.5 min-w-0 md:col-span-2 xl:col-span-1">
+                  <div className="flex items-start justify-between gap-2 min-w-0">
+                    <span className="text-xs text-role-secondary font-medium leading-snug min-w-0 flex-1">
+                      بالاترین امتیاز کسب‌شده
+                    </span>
                     <div className="w-8 h-8 radius-component bg-amber-subtle border border-amber-subtle flex items-center justify-center shrink-0">
                       <Award className="w-4 h-4 text-amber" />
                     </div>
                   </div>
-                  <div className="flex items-baseline gap-2">
+                  <div className="flex items-baseline gap-2 flex-wrap">
                     <span className="text-2xl sm:text-3xl font-black font-mono text-amber">
                       {toPersianDigits(allTimeMaxScore)}
                     </span>
                     <span className="text-xs text-role-secondary font-mono">امتیاز کل</span>
                   </div>
-                  <div className="text-micro text-role-secondary flex items-center justify-between">
-                    <span>در چرخه فعلی:</span>
-                    <span className="font-bold text-amber font-mono">{toPersianDigits(metrics.totalScore)}</span>
+                  <div className="text-micro text-role-secondary flex items-center justify-between gap-2">
+                    <span className="shrink-0">در چرخه فعلی:</span>
+                    <span className="font-bold text-amber font-mono whitespace-nowrap">
+                      {toPersianDigits(metrics.totalScore)}
+                    </span>
                   </div>
                 </div>
               </div>
