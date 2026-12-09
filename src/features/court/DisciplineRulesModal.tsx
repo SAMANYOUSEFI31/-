@@ -65,7 +65,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
               <h2 id="discipline-rules-title" className="font-bold text-sm sm:text-base md:text-lg text-role-primary flex items-center gap-1.5 truncate">
                 آیین‌نامه و ۵ قانون دیسیپلین بوشیدو
               </h2>
-              <p id="discipline-rules-description" className="text-micro text-role-secondary truncate">
+              <p id="discipline-rules-description" className="text-micro text-role-secondary leading-relaxed text-right">
                 پنج پایه، امتیاز استاندارد، و قانون زنجیره
               </p>
             </div>
@@ -131,7 +131,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
                             {item.titleFa}
                           </h3>
                         </div>
-                        <p className="text-micro text-role-secondary truncate mt-0.5">
+                        <p className="text-micro text-role-secondary leading-relaxed text-right mt-0.5">
                           {item.subtitleFa}
                         </p>
                       </div>

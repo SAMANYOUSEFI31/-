@@ -524,7 +524,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <h2 id="auth-title" className="text-sm sm:text-base font-black text-role-primary truncate">
                 {currentUser?.id ? 'پروفایل و حساب کاربری' : 'مرام‌نامه رزمندگان بوشیدو'}
               </h2>
-              <p id="auth-description" className="text-micro text-role-secondary truncate">
+              <p id="auth-description" className="text-micro text-role-secondary leading-relaxed text-right">
                 احراز هویت پیامکی امن، ورود با شماره موبایل و رمز عبور
               </p>
             </div>

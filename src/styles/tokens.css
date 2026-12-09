@@ -751,10 +751,18 @@
   background-color: var(--color-accent-primary-subtle) !important;
 }
 
-/* Focus Ring Helper (Tactical 2px visible ring, respects APCA & dark background) */
+/* Focus Ring Helper — rose ring clearly visible on dark Z0–Z2 (APCA) */
 .focus-ring-tactical:focus-visible {
   outline: none !important;
-  box-shadow: 0 0 0 2px var(--color-canvas-root), 0 0 0 4px var(--color-accent-primary-border) !important;
+  box-shadow: 0 0 0 2px var(--color-canvas-root), 0 0 0 4px rgba(var(--color-accent-rose-rgb), 0.85) !important;
+}
+
+/* Habit/entity cards set their own box-shadow !important when checked; keep focus visible */
+.entity-card-habit.focus-ring-tactical:focus-visible,
+.entity-card-habit.is-checked-standard.focus-ring-tactical:focus-visible,
+.entity-card-habit.is-checked-mastery.focus-ring-tactical:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 2px var(--color-canvas-root), 0 0 0 4px rgba(var(--color-accent-rose-rgb), 0.85) !important;
 }
 
 /* Neutral Input Focus Ring Helper (Matte white/zinc focus ring for inputs and textareas - Zero False Error Halo) */

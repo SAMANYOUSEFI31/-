@@ -58,7 +58,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
           </div>
 
           {/* Filter Pills */}
-          <div className="flex items-center gap-1.5 w-full md:w-auto overflow-x-auto pb-1 md:pb-0 no-scrollbar">
+          <div className="flex items-center gap-1.5 w-full md:w-auto overflow-x-auto overscroll-x-contain pb-1 md:pb-0 pe-2 no-scrollbar touch-pan-x">
             {[
               { id: 'all', label: 'همه' },
               { id: 'standard', label: 'تعهد کامل' },
@@ -69,11 +69,12 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
               return (
                 <button
                   key={f.id}
+                  type="button"
                   onClick={() => {
                     soundFX.playCheck();
                     setStatusFilter(f.id);
                   }}
-                  className={`text-xs px-2.5 sm:px-3 py-1.5 radius-component border whitespace-nowrap transition cursor-pointer active:scale-[0.98] leading-none ${
+                  className={`shrink-0 min-h-[36px] sm:min-h-[40px] text-xs px-2.5 sm:px-3 py-1.5 radius-component border whitespace-nowrap transition-colors cursor-pointer active:scale-[0.98] leading-none focus-ring-tactical touch-manipulation ${
                     isActive
                       ? 'surface-z2 border-standard text-role-primary font-bold shadow-subtle'
                       : 'surface-z0 border-standard text-role-secondary hover:text-role-primary hover:border-[var(--color-border-hover)]'

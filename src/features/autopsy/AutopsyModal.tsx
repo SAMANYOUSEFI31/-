@@ -207,7 +207,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
               <h2 id="autopsy-title" className="font-bold text-sm sm:text-base md:text-lg text-role-primary flex items-center gap-1.5 truncate">
                 کالبدشکافی — {formatPersianDate(log.date, { withWeekday: true })}
               </h2>
-              <p id="autopsy-description" className="text-[11px] sm:text-xs text-zinc-300 truncate">
+              <p id="autopsy-description" className="text-[11px] sm:text-xs text-zinc-300 leading-relaxed text-right">
                 اختیاری است. اگر می‌خواهی یک مانع را علامت بزن؛ بستن پرونده مهم‌تر از برچسب است.
               </p>
             </div>

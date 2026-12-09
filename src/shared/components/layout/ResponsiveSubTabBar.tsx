@@ -26,7 +26,7 @@ interface ResponsiveSubTabBarProps<T extends string = string> {
  * - On very small screens (< 640px), ensures no text truncation or collision by showing icons and smart shortLabels with touch targets >= 44px
  * - Fully fluid & responsive on tablet/desktop with full labels and badges
  * - Sticky positioning below the main app header (clearing pt-safe + header height) so users never have to scroll back up to switch tabs
- * - Uses spring-animated layout indicator for seamless tactile feedback
+ * - Uses ease-move layout indicator for restrained tactile feedback
  * - Synchronized color transitions: Icon and Label share identical direct color classes and transition timings (motion-fast)
  * - Touch-manipulation eliminates 300ms tap delay and sticky hover artifacts on mobile devices
  */
@@ -84,15 +84,16 @@ export function ResponsiveSubTabBar<T extends string = string>({
                   />
                 )}
 
-                {/* Unified Canonical Label with direct synchronized color transition */}
+                {/* Mobile uses shortLabel when provided to avoid ellipsis on 3-up admin tabs */}
                 <span
-                  className={`relative z-10 transition-colors motion-fast whitespace-nowrap text-[11px] xs:text-xs sm:text-sm truncate ${
+                  className={`relative z-10 transition-colors motion-fast whitespace-nowrap text-[11px] xs:text-xs sm:text-sm ${
                     isActive
                       ? `${activeColorClass} font-black`
                       : 'text-role-secondary font-bold group-hover:text-role-primary'
                   }`}
                 >
-                  {tab.label}
+                  <span className="sm:hidden">{tab.shortLabel || tab.label}</span>
+                  <span className="hidden sm:inline">{tab.label}</span>
                 </span>
 
                 {/* Optional badge */}

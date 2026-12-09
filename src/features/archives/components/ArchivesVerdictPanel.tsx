@@ -35,16 +35,16 @@ export const ArchivesVerdictPanel: React.FC<ArchivesVerdictPanelProps> = (props)
   return (
     <>
       {/* 1. Top Section: Bushido Court & Verdict with Progressive Disclosure */}
-      <div className="w-full max-w-full surface-z1 border-standard radius-modal p-3.5 sm:p-6 shadow-subtle relative overflow-hidden space-y-3.5 sm:space-y-5">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 border-b border-standard pb-3.5 sm:pb-4">
-          <div className="flex items-center gap-3">
+      <div className="w-full max-w-full surface-z1 border-standard radius-modal p-3.5 sm:p-6 shadow-subtle relative space-y-3.5 sm:space-y-5">
+        {/* Header stacked so dual-pane xl column never crushes the title (AGENTS §14: no border-b) */}
+        <div className="flex flex-col gap-3.5">
+          <div className="flex items-start gap-3 min-w-0">
             <div className="w-10 h-10 sm:w-11 sm:h-11 radius-card surface-z2 border-standard flex items-center justify-center text-role-secondary shadow-subtle shrink-0">
               <Gavel className="w-5 h-5 sm:w-6 sm:h-6 text-role-secondary" />
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-sm sm:text-base font-black text-role-primary truncate">
+                <h2 className="text-sm sm:text-base font-black text-role-primary leading-snug">
                   دادگاه بوشیدو و کارنامه چرخه
                 </h2>
                 {currentCycle.isArchived ? (
@@ -62,18 +62,18 @@ export const ArchivesVerdictPanel: React.FC<ArchivesVerdictPanelProps> = (props)
                   </span>
                 )}
               </div>
-              <p className="text-micro text-role-secondary mt-0.5 leading-relaxed">
+              <p className="text-micro text-role-secondary mt-0.5 leading-relaxed text-right">
                 ارزیابی عملکرد ۹۰ روزه بر مبنای انضباط و ثبات تعهد
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center gap-2 w-full">
             <button
               type="button"
               onClick={handleGenerateVerdict}
               disabled={isGeneratingVerdict || currentCycle.isArchived}
-              className="btn-contract-mastery flex-1 sm:flex-initial text-xs px-3.5 py-2 radius-component flex items-center justify-center gap-1.5 shadow-subtle whitespace-nowrap"
+              className="btn-contract-mastery flex-1 min-w-[10rem] min-h-[44px] text-xs px-3.5 py-2 radius-component flex items-center justify-center gap-1.5 shadow-subtle whitespace-nowrap focus-ring-tactical touch-manipulation"
             >
               <Sparkles className="w-3.5 h-3.5 text-black shrink-0" />
               <span>{verdict ? 'ارزیابی مجدد حکم' : 'صدور حکم دادگاه'}</span>
@@ -82,7 +82,7 @@ export const ArchivesVerdictPanel: React.FC<ArchivesVerdictPanelProps> = (props)
             <button
               type="button"
               onClick={handleOpenNewCycleModal}
-              className="btn-contract-secondary text-xs font-bold px-3 py-2 radius-component flex items-center justify-center gap-1.5 whitespace-nowrap shadow-subtle"
+              className="btn-contract-secondary flex-1 min-w-[10rem] min-h-[44px] text-xs font-bold px-3 py-2 radius-component flex items-center justify-center gap-1.5 whitespace-nowrap shadow-subtle focus-ring-tactical touch-manipulation"
               title="تعریف چرخه ۹۰ روزه جدید"
             >
               <Plus className="w-3.5 h-3.5 text-role-secondary shrink-0" />
@@ -92,11 +92,11 @@ export const ArchivesVerdictPanel: React.FC<ArchivesVerdictPanelProps> = (props)
         </div>
 
         {/* Compact Cycle Management Bar */}
-        <div className="w-full surface-z0 border-standard radius-card p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs shadow-inner">
+        <div className="w-full surface-z2 radius-card p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
           <div className="flex items-center gap-2 text-role-secondary min-w-0">
             <PackageCheck className="w-4 h-4 text-role-muted shrink-0" />
             <div className="space-y-0.5 min-w-0">
-              <p className="text-micro text-role-secondary truncate">
+              <p className="text-micro text-role-secondary leading-relaxed text-right">
                 {currentCycle.isArchived 
                   ? 'این چرخه در بایگانی رسمی قفل شده است.' 
                   : is90DaysFinished 

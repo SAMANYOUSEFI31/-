@@ -296,7 +296,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
             width: `${targetRect.width + 12}px`,
             height: `${targetRect.height + 12}px`,
           }}
-          className="pointer-events-none z-45 border-2 border-crimson/70 radius-modal shadow-[0_0_25px_rgba(225,29,72,0.18)] transition-all duration-300 ease-out"
+          className="pointer-events-none z-45 border border-zinc-400/50 radius-modal shadow-[0_0_0_1px_rgba(39,39,42,0.8)] transition-[opacity,transform] duration-[var(--duration-slow)] ease-[var(--ease-enter)] motion-reduce:transition-none"
           aria-hidden="true"
         />
       )}

@@ -98,7 +98,7 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
 
                   {!userProfile.isVip && (
                     <p className="text-micro text-role-secondary leading-relaxed surface-z3 p-3 radius-component text-right mt-2">
-                      با فعال‌سازی اشتراک VIP، امکان ایجاد چرخه‌های نامحدود و دسترسی به تحلیل‌های سنتسی فعال می‌شود.
+                      با فعال‌سازی اشتراک VIP، امکان ایجاد چرخه‌های نامحدود و دسترسی به تحلیل‌های سنسی فعال می‌شود.
                     </p>
                   )}
                 </div>
@@ -143,7 +143,13 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                           className="btn-contract-secondary w-full text-xs font-bold py-3 radius-card flex items-center justify-center gap-2 whitespace-nowrap shadow-xs focus-ring-tactical"
                         >
                           <ShieldCheck className="w-4 h-4 text-role-secondary" />
-                          <span>پنل مدیریت سامانه (/admin)</span>
+                          <span>
+                            پنل مدیریت سامانه (
+                            <span dir="ltr" className="font-mono">
+                              /admin
+                            </span>
+                            )
+                          </span>
                         </button>
                       )}
 
