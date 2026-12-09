@@ -7,6 +7,7 @@
 
 @import "../../design-system/tokens.css";
 @import "../../design-system/components/bundle.css";
+@import "../shared/components/layout/layoutPrimitives.css";
 
 :root {
 
@@ -210,10 +211,16 @@
   --gap-32: 32px;
 
   /* =========================================================================
-   * 7. LAYOUT BOUNDS
+   * 7. LAYOUT BOUNDS & WINDOW SIZE CLASS BRIDGE
+   * Source breakpoints/containers/rail: design-system/tokens.css (--breakpoint-*,
+   * --container-*, --layout-rail-*, --layout-shell-max).
+   * Size classes: compact < md · medium md–lg · expanded ≥ lg (09-layout.md).
+   * Media queries must use literal px with the token name in a comment —
+   * CSS custom properties are not valid inside @media conditions.
    * ========================================================================= */
-  --layout-content-max: 1024px;        /* Standard content max width (max-w-5xl) */
-  --layout-wide-max: 1152px;           /* Wide dashboard max width (max-w-6xl) */
+  --layout-content-max: var(--container-lg);       /* standard view content (= 1024) */
+  --layout-wide-max: var(--container-xl);          /* dashboard / admin (= 1280) */
+  --layout-compact-landscape-max-height: 500px;    /* coarse + landscape → stay compact */
 
   /* =========================================================================
    * 8. MOTION PHYSICS & ANIMATION TIMINGS
