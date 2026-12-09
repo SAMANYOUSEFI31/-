@@ -1261,8 +1261,11 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   JSON.stringify({ move, contextId, at: new Date().toISOString() })
                 );
                 if (activeLog) {
+                  const existingCountermeasure = (activeLog.countermeasure || '').trim();
                   onUpdateLog({
                     ...activeLog,
+                    // Bridge Return → Confront archive: keep one short next action as countermeasure when empty.
+                    countermeasure: existingCountermeasure || move,
                     notes: activeLog.notes
                       ? `${activeLog.notes}\n\nحرکت بعدی: ${move}`
                       : `حرکت بعدی: ${move}`,
