@@ -13,6 +13,9 @@ import {
   sheetMotion,
   toastMotion,
   backdropMotion,
+  pageMotion,
+  directionalSlideMotion,
+  tabIndicatorTransition,
 } from '../../src/shared/motion/presets.ts';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
@@ -60,6 +63,16 @@ describe('Motion tokens + restrained-functional presets', () => {
     assert.ok(MOTION_SCALE.dialogFrom < 1);
     assert.ok(MOTION_SCALE.dialogFrom >= 0.95);
   });
+
+  it('page and tab helpers use ease-move without spring', () => {
+    const page = pageMotion(false);
+    assert.deepStrictEqual([...(page.transition as { ease: readonly number[] }).ease], [0.2, 0, 0, 1]);
+    const slide = directionalSlideMotion(1, false);
+    assert.ok('x' in (slide.initial as object));
+    const tab = tabIndicatorTransition(false);
+    assert.deepStrictEqual([...tab.ease], [0.2, 0, 0, 1]);
+    assert.strictEqual(tabIndicatorTransition(true).duration, 0);
+  });
 });
 
 describe('Overlay primitives source contracts', () => {
@@ -83,7 +96,7 @@ describe('Overlay primitives source contracts', () => {
     }
   });
 
-  it('Toast no longer uses spring physics', () => {
+  it('Toast and tab chrome no longer use spring physics', () => {
     const toastSrc = fs.readFileSync(
       path.join(root, 'src/shared/components/feedback/Toast.tsx'),
       'utf8'
@@ -91,6 +104,15 @@ describe('Overlay primitives source contracts', () => {
     assert.doesNotMatch(toastSrc, /type:\s*['"]spring['"]/);
     assert.match(toastSrc, /useReducedMotion/);
     assert.match(toastSrc, /AnimatePresence/);
+
+    for (const rel of [
+      'src/shared/components/layout/Navbar.tsx',
+      'src/shared/components/layout/ResponsiveSubTabBar.tsx',
+      'src/shared/components/layout/navbar/NavbarMobileNav.tsx',
+    ]) {
+      const src = fs.readFileSync(path.join(root, rel), 'utf8');
+      assert.doesNotMatch(src, /type:\s*['"]spring['"]/, `${rel} must not use spring`);
+    }
   });
 
   it('token bridge aliases legacy duration names to canonical scale', () => {

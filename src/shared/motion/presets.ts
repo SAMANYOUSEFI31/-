@@ -147,3 +147,50 @@ export function backdropMotion(reduced = false) {
     },
   };
 }
+
+/** Top-level tab / page swap (fade + short vertical move) */
+export function pageMotion(reduced = false) {
+  if (reduced) {
+    return {
+      initial: { opacity: 1 },
+      animate: { opacity: 1 },
+      exit: { opacity: 1 },
+      transition: { duration: MOTION_DURATION.none, ease: MOTION_EASE.linear as 'linear' },
+    };
+  }
+  return {
+    initial: { opacity: 0, y: 6 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -6 },
+    transition: moveTransition(MOTION_DURATION.normal),
+  };
+}
+
+/**
+ * Horizontal day/sub-tab navigation.
+ * `direction > 0` = forward (RTL: enter from inline-start / left),
+ * `direction < 0` = back.
+ */
+export function directionalSlideMotion(direction = 0, reduced = false) {
+  if (reduced || direction === 0) {
+    return {
+      initial: { opacity: reduced ? 1 : 0 },
+      animate: { opacity: 1 },
+      exit: { opacity: reduced ? 1 : 0 },
+      transition: moveTransition(MOTION_DURATION.fast, reduced),
+    };
+  }
+  const enterX = direction > 0 ? -MOTION_DISTANCE.md : MOTION_DISTANCE.md;
+  const exitX = direction > 0 ? MOTION_DISTANCE.md : -MOTION_DISTANCE.md;
+  return {
+    initial: { opacity: 0, x: enterX },
+    animate: { opacity: 1, x: 0 },
+    exit: { opacity: 0, x: exitX },
+    transition: moveTransition(MOTION_DURATION.fast),
+  };
+}
+
+/** Shared layout indicator under tabs — no spring overshoot */
+export function tabIndicatorTransition(reduced = false): MotionTransition {
+  return moveTransition(MOTION_DURATION.normal, reduced);
+}

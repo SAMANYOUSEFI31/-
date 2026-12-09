@@ -297,7 +297,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.16, ease: 'easeOut' }}
+          transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
           className="space-y-4"
         >
           {/* Section 1: Account & VIP Membership */}
