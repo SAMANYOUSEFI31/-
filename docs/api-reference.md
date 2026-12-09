@@ -85,6 +85,11 @@
 
 مسیر ناشناختهٔ `/api/*` → JSON 404 با `NOT_FOUND` (در `server.ts`).
 
-## شکاف شناخته‌شده
+## رویدادهای محصولی (S1)
 
-`POST /api/events/batch` در طرح journey (CJ3) پیش‌بینی شده ولی **هنوز روی main پیاده نیست** — فقط seam نظری در کامنت `server/routes/index.ts`.
+| روش | مسیر | احراز |
+|---|---|---|
+| POST | `/api/events/batch` | auth + rate limit؛ zod؛ فلگ `analyticsEvents`؛ احترام به `analyticsOptOut` |
+| GET | `/api/auth/me` · `/api/me` | auth؛ پاسخ شامل `featureFlags` و `user.analyticsOptOut` |
+
+جزئیات قرارداد نام/props: [`analytics-kpi.md`](./analytics-kpi.md).

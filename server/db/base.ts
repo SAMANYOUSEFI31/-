@@ -101,12 +101,24 @@ export interface DBUser {
   tokenVersion?: number;
   nightOwlCutoffHour?: number;
   accentTheme?: string;
+  analyticsOptOut?: boolean;
   vipSince?: string | null;
   vipExpiresAt?: string | null;
   bootcampExpiresAt?: string | null;
   paymentRefId?: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface DBProductEvent {
+  id: string;
+  userId?: string | null;
+  name: string;
+  props: Record<string, boolean | number | string>;
+  clientTs: string;
+  serverTs: string;
+  sessionId?: string | null;
+  appVersion?: string | null;
 }
 
 export interface DBBootcampProgress {
@@ -247,6 +259,7 @@ export interface LocalStore {
   otpCodes: DBOtpCode[];
   subscriptions: DBSubscription[];
   bootcampProgress: DBBootcampProgress[];
+  productEvents: DBProductEvent[];
 }
 
 export function getStorageFilePath(): string {
@@ -277,6 +290,7 @@ export function loadLocalStore(): LocalStore {
         }
       }
       if (!Array.isArray(parsed.bootcampProgress)) parsed.bootcampProgress = [];
+      if (!Array.isArray(parsed.productEvents)) parsed.productEvents = [];
       return parsed;
     }
     // Also check cwd fallback if /tmp doesn't have it yet
@@ -296,6 +310,7 @@ export function loadLocalStore(): LocalStore {
           });
         }
         if (!Array.isArray(parsed.bootcampProgress)) parsed.bootcampProgress = [];
+        if (!Array.isArray(parsed.productEvents)) parsed.productEvents = [];
       }
       return parsed;
     }
@@ -309,6 +324,7 @@ export function loadLocalStore(): LocalStore {
     otpCodes: [],
     subscriptions: [],
     bootcampProgress: [],
+    productEvents: [],
   };
 }
 

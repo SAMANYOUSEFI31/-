@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Button, Card, Tag } from '../../design-system';
+import { trackProductEvent } from '../../shared/analytics';
 import { NEXT_MOVE_PLAYBOOK, MissContextId, getNextMoveByContext } from './nextMovePlaybook';
 
 export interface NextMoveCardProps {
@@ -9,12 +10,40 @@ export interface NextMoveCardProps {
 
 /**
  * Detachable UX: shown after an incomplete standard day. Not required for core loop.
+ * Emits return_next_move_* decision events (ids/enums only — never custom free text).
  */
 export const NextMoveCard: React.FC<NextMoveCardProps> = ({ onAccept, onDismiss }) => {
   const [contextId, setContextId] = useState<MissContextId>('unknown');
   const [custom, setCustom] = useState('');
+  const shownEmittedRef = useRef(false);
   const suggestion = getNextMoveByContext(contextId);
   const finalMove = custom.trim() || suggestion.nextMoveFa;
+  const usedCustom = Boolean(custom.trim());
+
+  useEffect(() => {
+    if (shownEmittedRef.current) return;
+    shownEmittedRef.current = true;
+    trackProductEvent({
+      name: 'return_next_move_shown',
+      props: { contextId: 'unknown' },
+    });
+  }, []);
+
+  const handleAccept = () => {
+    trackProductEvent({
+      name: usedCustom ? 'return_next_move_custom' : 'return_next_move_accepted',
+      props: { contextId },
+    });
+    onAccept?.(finalMove, contextId);
+  };
+
+  const handleDismiss = () => {
+    trackProductEvent({
+      name: 'return_next_move_dismissed',
+      props: { contextId },
+    });
+    onDismiss?.();
+  };
 
   return (
     <Card padding="lg" className="space-y-4" style={{ marginBlockStart: 'var(--stack-md)' }}>
@@ -60,11 +89,11 @@ export const NextMoveCard: React.FC<NextMoveCardProps> = ({ onAccept, onDismiss 
       <div style={{ display: 'flex', gap: 'var(--inline-sm)', flexWrap: 'wrap' }}>
         <Button
           variant="primary"
-          onClick={() => onAccept?.(finalMove, contextId)}
+          onClick={handleAccept}
         >
           قبول حرکت بعدی
         </Button>
-        <Button variant="ghost" onClick={onDismiss}>
+        <Button variant="ghost" onClick={handleDismiss}>
           رد کردن
         </Button>
       </div>

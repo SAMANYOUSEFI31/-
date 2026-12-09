@@ -10,12 +10,15 @@ import {
   RotateCcw,
   Check,
   Moon,
+  ShieldCheck,
 } from 'lucide-react'
 
 export interface ProfileSystemSectionProps {
   currentCutoff: number;
   cutoffHoursList: Array<{ hour: number; label: string }>;
   handleSelectCutoffHour: (hour: number) => void;
+  analyticsOptOut: boolean;
+  onToggleAnalyticsOptOut: (next: boolean) => void;
   onExportData: () => void;
   onResetData: () => void;
   showNotice: (msg: string) => void;
@@ -25,6 +28,8 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
   currentCutoff,
   cutoffHoursList,
   handleSelectCutoffHour,
+  analyticsOptOut,
+  onToggleAnalyticsOptOut,
   onExportData,
   onResetData,
   showNotice,
@@ -90,7 +95,53 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                   </div>
                 </div>
 
-                {/* Sub-Card 2: Data Export & Backup Vault */}
+                {/* Sub-Card 2: Product analytics privacy */}
+                <div className="surface-z2 border-standard radius-card p-4 sm:p-5 space-y-3.5">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 radius-component surface-z3 flex items-center justify-center text-role-secondary shrink-0">
+                      <ShieldCheck className="w-4 h-4 text-role-secondary" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-xs sm:text-sm font-bold text-role-primary">
+                        رویدادهای محصولی
+                      </h4>
+                      <p className="text-micro text-role-secondary mt-0.5 leading-relaxed text-right">
+                        فقط زمان‌های تصمیم (مثل باز شدن اپ یا حرکت بعدی) بدون متن آزاد تو ثبت می‌شود تا مسیر محصول روشن بماند.
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={!analyticsOptOut}
+                    onClick={() => {
+                      soundFX.playCheck();
+                      onToggleAnalyticsOptOut(!analyticsOptOut);
+                    }}
+                    className={`w-full px-3.5 py-2.5 min-h-[44px] radius-component text-xs font-bold flex items-center justify-between border transition-colors cursor-pointer active:scale-[0.98] ${
+                      !analyticsOptOut
+                        ? 'surface-z3 border-[var(--color-input-border-focus)] text-role-primary shadow-xs'
+                        : 'surface-z1 hover:surface-z2 border-standard text-role-secondary hover:text-role-primary'
+                    }`}
+                  >
+                    <span className="whitespace-nowrap">
+                      {!analyticsOptOut ? 'ارسال رویدادها روشن است' : 'ارسال رویدادها خاموش است'}
+                    </span>
+                    <span
+                      className={`w-4 h-4 radius-capsule shrink-0 transition-colors ${
+                        !analyticsOptOut
+                          ? 'bg-white text-zinc-950 flex items-center justify-center'
+                          : 'border border-standard surface-z3'
+                      }`}
+                      aria-hidden
+                    >
+                      {!analyticsOptOut ? <Check className="w-2.5 h-2.5 stroke-[3]" /> : null}
+                    </span>
+                  </button>
+                </div>
+
+                {/* Sub-Card 3: Data Export & Backup Vault */}
                 <div className="surface-z2 border-standard radius-card p-4 sm:p-5 space-y-3.5">
                   <div className="flex items-center gap-2.5">
                     <div className="w-8 h-8 radius-component surface-z3 flex items-center justify-center text-role-secondary shrink-0">
@@ -135,7 +186,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                   </div>
                 </div>
 
-                {/* Sub-Card 3: Danger Zone */}
+                {/* Sub-Card 4: Danger Zone */}
                 <div className="surface-z2 border border-debt-subtle/40 radius-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-start sm:items-center gap-3">
                     <div className="w-9 h-9 radius-card bg-debt-subtle border border-debt-subtle flex items-center justify-center text-debt shrink-0">

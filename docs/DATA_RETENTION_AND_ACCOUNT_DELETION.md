@@ -16,11 +16,13 @@ This specification establishes the authoritative, immutable contract for data re
    - In the current production server (`server.ts`), there is **no public API route** (e.g., `DELETE /api/users/me`, `POST /api/account/delete`, or similar) available for users to initiate account deletion.
    - The only server-side deletion invocation currently in `server.ts` is an internal registration rollback mechanism (`server.ts` line 399) used exclusively as an unfinalized-user cleanup compensation if OTP consumption fails during initial phone registration.
 2. **Structural Database Cascade Relationships:**
-   - In `prisma/schema.prisma`, the `User` model defines relational `onDelete: Cascade` foreign key actions to four models:
+   - In `prisma/schema.prisma`, the `User` model defines relational `onDelete: Cascade` foreign key actions to these models (S1 updated):
      - `Cycle` (`Cycle.userId -> User.id`, `onDelete: Cascade`)
      - `DailyLog` (`DailyLog.userId -> User.id` and `DailyLog.cycleId -> Cycle.id`, `onDelete: Cascade`)
      - `OtpCode` (`OtpCode.userId -> User.id`, `onDelete: Cascade`)
      - `Subscription` (`Subscription.userId -> User.id`, `onDelete: Cascade`)
+     - `BootcampProgress` (`BootcampProgress.userId -> User.id`, `onDelete: Cascade`)
+     - `ProductEvent` (`ProductEvent.userId -> User.id`, `onDelete: Cascade`) — **S1 additive**
 3. **Existing Cascade Verification Is Only Structural Evidence:**
    - The cascade deletion logic tested in `scripts/restore-verify.ts` (and asserted in `tests/backup-restore-proof.test.ts`) serves strictly as **structural integrity evidence** during disposable database backup-and-restore verification.
    - It proves that PostgreSQL engine foreign-key constraints execute without constraint violations during an automated script run; it does **not** represent an end-to-end user-facing account deletion contract, reauthentication flow, session invalidation mechanism, or client storage wipe protocol.
@@ -46,13 +48,14 @@ Bushido Discipline OS processes and stores data across three primary tiers: acti
 │ • DailyLogs & Autopsies │ • Offline Mutation Q    │ • Audit Logs (PII- │
 │ • OtpCodes & Challenges │ • Quarantine Buckets    │   Free Structured) │
 │ • Subscriptions & Pay   │ • In-Memory Auth Tokens │ • Serverless Logs  │
+│ • ProductEvent (S1)     │ • Analytics event buffer│                    │
 └─────────────────────────┴─────────────────────────┴────────────────────┘
 ```
 
 ### 2.1. Tier 1: Relational Database Records (`prisma/schema.prisma`)
 1. **User Identity & Authentication Data (`model User`):**
    - Unique identifiers: `id` (cuid), `email` (nullable unique string), `phoneNumber` (canonical E.164-style `09XXXXXXXXX` unique string).
-   - Profile metadata: `name` (user-chosen display name, max 80 chars), `accentTheme` (visual preference), `nightOwlCutoffHour` (0..23 cutoff).
+   - Profile metadata: `name` (user-chosen display name, max 80 chars), `accentTheme` (visual preference), `nightOwlCutoffHour` (0..23 cutoff), `analyticsOptOut` (boolean, default false — S1).
    - Security & Credentials: `passwordHash` (PBKDF2-SHA512 with 16-byte cryptographically secure random salt), `tokenVersion` (integer counter for global session revocation).
    - RBAC & Entitlements: `role` (`FREE`, `VIP`, `ADMIN`), `tier` (`ronin_free`, `vip_samurai`, `daimyo_master`), `isVip` (boolean), `vipSince` (timestamp), `vipExpiresAt` (timestamp), `paymentRefId` (string), `isAdmin` (boolean).
    - Timestamps: `createdAt`, `updatedAt`.
@@ -77,6 +80,11 @@ Bushido Discipline OS processes and stores data across three primary tiers: acti
    - Transaction Identifiers: `id` (cuid), `userId` (FK to `User.id`), `planId` (`ronin_free`, `vip_monthly`, `vip_quarterly`, `vip_annual`).
    - Financial Audit Details: `amount` (Toman integer), `authority` (Zarinpal/gateway unique authority string), `refId` (payment gateway reference token), `cardPan` (masked card PAN, e.g., `603799******1234`), `status` (`PENDING`, `SUCCESS`, `FAILED`), `description` (invoice text), `expiresAt` (subscription entitlement expiry timestamp).
    - Timestamps: `createdAt`, `updatedAt`.
+6. **Product Analytics Events (`model ProductEvent`) — S1:**
+   - Identifiers: `id` (cuid), `userId` (nullable FK to `User.id`, Cascade).
+   - Payload: `name` (snake_case allowlisted prefix), `props` (flat JSON of booleans/numbers/short strings ≤64 — **no free text**), `clientTs`, `serverTs`, optional `sessionId` / `appVersion`.
+   - Purpose: decision-point instrumentation only (see `docs/analytics-kpi.md`).
+   - **HUMAN LEGAL REVIEW FLAG:** add to privacy notice / retention schedule before marketing claims; technical cascade on account delete is already wired.
 
 ### 2.2. Tier 2: Client-Side Runtime Storage (Browser / PWA / Device)
 1. **Local Storage Keys (`localStorage`):**
@@ -84,6 +92,7 @@ Bushido Discipline OS processes and stores data across three primary tiers: acti
    - Domain Data: `bushido_cycles` (JSON array of cached cycles), `bushido_daily_logs` (JSON array of daily log entries), `bushido_active_cycle_id` (active cycle pointer).
    - Sync & Replay: `bushido_mutation_queue_${userId}` (serialized pending offline operations), `bushido_sync_state_${userId}` (last sync timestamp and revision digests), `bushido_client_op_history_${userId}` (processed client operation UUIDs).
    - Diagnostic & Tour: `bushido_tour_completed`, `bushido_first_run_acknowledged`, `bushido_sound_enabled`.
+   - Analytics buffer (S1): `bushido_analytics_event_buffer_v1`, `bushido_analytics_last_opened_at_v1`, `bushido_analytics_session_id_v1` — not part of offline mutation queue.
 2. **Offline Mutation Queue:**
    - Queued operations containing optimistic payloads (`cycle:create`, `cycle:update`, `cycle:delete`, `log:upsert`, `log:update`) pending replay upon network reconnection.
 3. **Quarantine Data:**

@@ -114,12 +114,22 @@ import {
   writeSessionToken,
   clearSessionToken
 } from './shared/auth/sessionTokenStore';
+import {
+  configureAnalytics,
+  emitAppOpenedIfNeeded,
+  flushAnalytics,
+} from './shared/analytics';
+import {
+  getClientBootFeatureFlags,
+  type FeatureFlags,
+} from './config/featureFlags';
 import './styles/tokens.css';
 
 export default function App() {
   const [authToken, setAuthToken] = useState<string | null>(() => {
     return readSessionToken();
   });
+  const [featureFlags, setFeatureFlags] = useState<FeatureFlags>(() => getClientBootFeatureFlags());
 
   const [impersonatingUser, setImpersonatingUser] = useState<AdminUserItem | null>(() => {
     try {
@@ -364,6 +374,26 @@ export default function App() {
     authTokenRef.current = authToken;
   }, [authToken]);
 
+  // Product analytics: configure emitter from auth + opt-out + flags; never throws into UI.
+  useEffect(() => {
+    const signedIn = Boolean(authToken && systemState.userProfile?.id);
+    configureAnalytics({
+      isAuthenticated: signedIn,
+      authToken,
+      analyticsOptOut: Boolean(systemState.userProfile?.analyticsOptOut),
+      featureFlags,
+      appVersion: '1.0.1',
+    });
+    if (signedIn && !systemState.userProfile?.analyticsOptOut) {
+      emitAppOpenedIfNeeded();
+    }
+  }, [
+    authToken,
+    systemState.userProfile?.id,
+    systemState.userProfile?.analyticsOptOut,
+    featureFlags,
+  ]);
+
   const showAppToastRef = useRef(showAppToast);
   useEffect(() => {
     showAppToastRef.current = showAppToast;
@@ -602,10 +632,14 @@ export default function App() {
               setActiveAccountId(userData.user.id);
               activeAccountRef.current = userData.user.id;
               authTokenRef.current = currentToken;
+              if (userData.featureFlags && typeof userData.featureFlags === 'object') {
+                setFeatureFlags(userData.featureFlags as FeatureFlags);
+              }
               fetchedUserProfile = {
                 ...userData.user,
                 isVip: Boolean(userData.user.isVip),
-                isAdmin: Boolean(userData.user.isAdmin)
+                isAdmin: Boolean(userData.user.isAdmin),
+                analyticsOptOut: Boolean(userData.user.analyticsOptOut),
               };
             }
           } else if (userRes.status === 401) {
@@ -1768,6 +1802,13 @@ export default function App() {
   };
 
   const handleLogout = () => {
+    void flushAnalytics();
+    configureAnalytics({
+      isAuthenticated: false,
+      authToken: null,
+      analyticsOptOut: false,
+      featureFlags,
+    });
     activeAccountRef.current = null;
     authTokenRef.current = null;
     lastRemotePullTimestampRef.current = 0;

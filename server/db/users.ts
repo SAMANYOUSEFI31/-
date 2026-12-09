@@ -32,6 +32,7 @@ function mapPrismaUser(user: any): DBUser {
   return {
     ...user,
     tokenVersion: user.tokenVersion !== undefined && user.tokenVersion !== null ? user.tokenVersion : 0,
+    analyticsOptOut: Boolean(user.analyticsOptOut),
     vipSince: user.vipSince instanceof Date ? user.vipSince.toISOString() : user.vipSince,
     vipExpiresAt: user.vipExpiresAt instanceof Date ? user.vipExpiresAt.toISOString() : user.vipExpiresAt,
     bootcampExpiresAt: user.bootcampExpiresAt instanceof Date ? user.bootcampExpiresAt.toISOString() : (user.bootcampExpiresAt ?? null),
@@ -163,6 +164,7 @@ export async function createUser(data: {
     tokenVersion: data.tokenVersion !== undefined && data.tokenVersion !== null ? data.tokenVersion : 0,
     nightOwlCutoffHour: 4,
     accentTheme: 'amber',
+    analyticsOptOut: false,
     vipSince: isVip ? now : null,
     vipExpiresAt: isVip ? new Date(Date.now() + 365 * 86400000).toISOString() : null,
     paymentRefId: null,
@@ -271,6 +273,9 @@ export async function deleteUser(id: string): Promise<boolean> {
     try {
       await prisma.user.delete({ where: { id } });
       memoryStore.users = memoryStore.users.filter(u => u.id !== id);
+      if (Array.isArray(memoryStore.productEvents)) {
+        memoryStore.productEvents = memoryStore.productEvents.filter(e => e.userId !== id);
+      }
       saveLocalStore();
       return true;
     } catch (e) {
@@ -280,6 +285,9 @@ export async function deleteUser(id: string): Promise<boolean> {
 
   const prevLen = memoryStore.users.length;
   memoryStore.users = memoryStore.users.filter(u => u.id !== id);
+  if (Array.isArray(memoryStore.productEvents)) {
+    memoryStore.productEvents = memoryStore.productEvents.filter(e => e.userId !== id);
+  }
   saveLocalStore();
   return memoryStore.users.length < prevLen;
 }

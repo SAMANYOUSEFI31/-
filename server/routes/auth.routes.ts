@@ -39,6 +39,7 @@ import { normalizePhoneNumber, maskPhoneNumber } from '../utils/phone.js';
 import { toPublicUser } from '../utils/publicUser.js';
 import { setAuthCookie, clearAuthCookie } from '../utils/authCookie.js';
 import { createOtpChallenge, verifyOtpChallenge, consumeOtpChallenge } from '../otp/index.js';
+import { resolveFeatureFlags } from '../../src/config/featureFlags.js';
 
 export function registerAuthRoutes(app: express.Express): void {
   /* =========================================================================
@@ -594,8 +595,8 @@ export function registerAuthRoutes(app: express.Express): void {
     });
   });
 
-  // Get profile
-  app.get('/api/auth/me', authMiddleware, async (req: AuthenticatedRequest, res, next) => {
+  // Get profile (+ feature flags for client pivot gates)
+  const handleMe = async (req: AuthenticatedRequest, res: express.Response, next: express.NextFunction) => {
     try {
       const user = await findUserById(req.user!.userId);
       if (!user) {
@@ -605,19 +606,25 @@ export function registerAuthRoutes(app: express.Express): void {
       res.json({
         user: toPublicUser({
           ...user,
+          analyticsOptOut: Boolean(user.analyticsOptOut),
           isAdmin: Boolean(user.isAdmin) || isMaster
-        })
+        }),
+        featureFlags: resolveFeatureFlags(process.env),
       });
     } catch (error) {
       next(error);
     }
-  });
+  };
+
+  app.get('/api/auth/me', authMiddleware, handleMe);
+  // Plan/docs alias — same payload as /api/auth/me
+  app.get('/api/me', authMiddleware, handleMe);
 
   // Update profile (Phase 3A.3 Profile Allow-List & Privilege Boundary Integrity)
   const handleProfileUpdate = async (req: AuthenticatedRequest, res: express.Response, next: express.NextFunction) => {
     try {
       const userId = req.user!.userId;
-      const { name, nightOwlCutoffHour, accentTheme } = req.body;
+      const { name, nightOwlCutoffHour, accentTheme, analyticsOptOut } = req.body;
       
       const updatePayload: Record<string, any> = {};
       if (typeof name === 'string' && name.trim()) {
@@ -629,9 +636,15 @@ export function registerAuthRoutes(app: express.Express): void {
       if (typeof accentTheme === 'string' && ['amber', 'emerald', 'crimson', 'cyan'].includes(accentTheme)) {
         updatePayload.accentTheme = accentTheme;
       }
+      if (typeof analyticsOptOut === 'boolean') {
+        updatePayload.analyticsOptOut = analyticsOptOut;
+      }
 
       const updated = await updateUser(userId, updatePayload);
-      res.json({ user: toPublicUser(updated) });
+      res.json({
+        user: toPublicUser(updated),
+        featureFlags: resolveFeatureFlags(process.env),
+      });
     } catch (error) {
       next(error);
     }

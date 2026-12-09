@@ -157,11 +157,11 @@ export function evaluateRestoreAcceptance(report: RestoreComparisonReport): Acce
   }
   if (
     report.foreignKeyParity.status !== "MATCH" ||
-    report.foreignKeyParity.verifiedCascadeFks !== 6 ||
+    report.foreignKeyParity.verifiedCascadeFks !== REQUIRED_FOREIGN_KEYS.length ||
     report.foreignKeyParity.missingFks.length > 0
   ) {
     blockers.push(
-      `Foreign key parity mismatch: verified ${report.foreignKeyParity.verifiedCascadeFks}/6, missing ${report.foreignKeyParity.missingFks.join(", ")}`
+      `Foreign key parity mismatch: verified ${report.foreignKeyParity.verifiedCascadeFks}/${REQUIRED_FOREIGN_KEYS.length}, missing ${report.foreignKeyParity.missingFks.join(", ")}`
     );
   }
   if (
@@ -804,7 +804,9 @@ export async function runRestoreVerification(
         "SELECT migration_name, checksum, finished_at FROM _prisma_migrations ORDER BY started_at ASC;"
       );
 
-    const expectedMigrationCount = manifest?.sourceMetadata.migrationRecords.length || 6;
+    const expectedMigrationCount =
+      manifest?.sourceMetadata.migrationRecords.length ||
+      1 + EXPECTED_INCREMENTAL_MIGRATIONS.length;
     const restoredMigrationCount = restoredMigrations.length;
     const migrationDiscrepancies: string[] = [];
 
@@ -1171,7 +1173,7 @@ async function main() {
     console.log("----------------------------------------------------------------");
     console.log(`✓ Table Parity:          ${report.tableParity.status} (${report.tableParity.foundTables.length}/${report.tableParity.expectedTables.length} tables verified)`);
     console.log(`✓ Enum Parity:           ${report.enumParity.status} (${report.enumParity.foundEnums.join(", ")})`);
-    console.log(`✓ Foreign Key Parity:    ${report.foreignKeyParity.status} (${report.foreignKeyParity.verifiedCascadeFks}/6 ON DELETE CASCADE verified)`);
+    console.log(`✓ Foreign Key Parity:    ${report.foreignKeyParity.status} (${report.foreignKeyParity.verifiedCascadeFks}/${REQUIRED_FOREIGN_KEYS.length} ON DELETE CASCADE verified)`);
     console.log(`✓ Unique Contract Parity:${report.uniqueContractParity.status} (${report.uniqueContractParity.verifiedContracts}/6 unique contracts verified)`);
     console.log(`✓ Migration Parity:      ${report.migrationParity.status} (${report.migrationParity.restoredCount} migrations applied)`);
     console.log("----------------------------------------------------------------");

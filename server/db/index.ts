@@ -21,6 +21,7 @@ import * as cyclesModule from './cycles.js';
 import * as logsModule from './logs.js';
 import * as subsModule from './subscriptions.js';
 import * as otpModule from './otp.js';
+import * as eventsModule from './events.js';
 
 export let prisma: any = null;
 export let isPrismaAvailable = false;
@@ -207,7 +208,9 @@ export function loadLocalStore() {
       cycles: [],
       dailyLogs: [],
       otpCodes: [],
-      subscriptions: []
+      subscriptions: [],
+      bootcampProgress: [],
+      productEvents: [],
     };
   }
   return baseLoadLocalStore();
@@ -412,5 +415,18 @@ export async function removeOtpRecord(...args: Parameters<typeof otpModule.remov
   assertPersistenceAvailable('removeOtpRecord');
   return otpModule.removeOtpRecord(...args);
 }
+
+// Product events (analytics)
+export async function createProductEvents(...args: Parameters<typeof eventsModule.createProductEvents>) {
+  assertPersistenceAvailable('createProductEvents');
+  return eventsModule.createProductEvents(...args);
+}
+
+export async function listProductEventsForUser(...args: Parameters<typeof eventsModule.listProductEventsForUser>) {
+  assertPersistenceAvailable('listProductEventsForUser');
+  return eventsModule.listProductEventsForUser(...args);
+}
+
+export const deleteProductEventsForUser = eventsModule.deleteProductEventsForUser;
 
 export * from '../config/plans.js';
