@@ -11,6 +11,8 @@ import { findUserById } from './users.js';
 import { getPlanById } from '../plans.js';
 import { calculateRenewalExpiration } from '../payment/renewal.js';
 import { validateStateTransition } from '../payment/transitions.js';
+import { applyPlanEntitlementsToUser } from '../bootcamp/store.js';
+import { isBootcampPlan } from '../../src/config/plans.js';
 
 // -------------------------------------------------------------
 // Helper Mappers
@@ -45,6 +47,7 @@ export function mapPrismaUser(u: any): DBUser {
     tokenVersion: u.tokenVersion ?? 0,
     vipSince: u.vipSince instanceof Date ? u.vipSince.toISOString() : (u.vipSince ?? null),
     vipExpiresAt: u.vipExpiresAt instanceof Date ? u.vipExpiresAt.toISOString() : (u.vipExpiresAt ?? null),
+    bootcampExpiresAt: u.bootcampExpiresAt instanceof Date ? u.bootcampExpiresAt.toISOString() : (u.bootcampExpiresAt ?? null),
     paymentRefId: u.paymentRefId ?? null,
     nightOwlCutoffHour: u.nightOwlCutoffHour ?? 4,
     accentTheme: u.accentTheme ?? 'amber',
@@ -188,7 +191,25 @@ export async function completeSubscription(
 
       const targetUser = await tx.user.findUnique({ where: { id: match.userId } });
       const now = new Date();
-      const calculatedExpiresAt = calculateRenewalExpiration(targetUser?.vipExpiresAt, durationDays, now);
+      const mappedUser = targetUser ? mapPrismaUser(targetUser) : null;
+      const entitled = applyPlanEntitlementsToUser(
+        {
+          isVip: Boolean(mappedUser?.isVip),
+          tier: mappedUser?.tier || 'free',
+          vipSince: mappedUser?.vipSince,
+          vipExpiresAt: mappedUser?.vipExpiresAt,
+          bootcampExpiresAt: mappedUser?.bootcampExpiresAt,
+          paymentRefId: mappedUser?.paymentRefId,
+        },
+        match.planId,
+        durationDays,
+        targetTier,
+        refId,
+        now
+      );
+      const calculatedExpiresAt = isBootcampPlan(match.planId)
+        ? new Date(entitled.bootcampExpiresAt || now)
+        : new Date(entitled.vipExpiresAt || now);
 
       // Persist calculated expiration on subscription
       const updatedSub = await tx.subscription.update({
@@ -198,14 +219,15 @@ export async function completeSubscription(
         }
       });
 
-      // Atomically elevate user VIP in the same transaction
+      // Atomically apply plan entitlements (VIP and/or Bootcamp)
       const updatedUser = await tx.user.update({
         where: { id: match.userId },
         data: {
-          isVip: true,
-          tier: targetTier,
-          vipSince: targetUser?.vipSince || now,
-          vipExpiresAt: calculatedExpiresAt,
+          isVip: entitled.isVip,
+          tier: entitled.tier,
+          vipSince: entitled.vipSince ? new Date(entitled.vipSince) : null,
+          vipExpiresAt: entitled.vipExpiresAt ? new Date(entitled.vipExpiresAt) : null,
+          bootcampExpiresAt: entitled.bootcampExpiresAt ? new Date(entitled.bootcampExpiresAt) : null,
           paymentRefId: refId
         }
       });
@@ -255,7 +277,17 @@ export async function completeSubscription(
   const durationDays = plan?.durationDays ?? (plan?.durationMonths ? plan.durationMonths * 30 : 365);
   const targetTier = plan?.tier || 'vip_samurai';
   const now = new Date();
-  const calculatedExpiresAt = calculateRenewalExpiration(targetUser.vipExpiresAt, durationDays, now).toISOString();
+  const entitled = applyPlanEntitlementsToUser(
+    targetUser,
+    existing.planId,
+    durationDays,
+    targetTier,
+    refId,
+    now
+  );
+  const calculatedExpiresAt = isBootcampPlan(existing.planId)
+    ? (entitled.bootcampExpiresAt || now.toISOString())
+    : (entitled.vipExpiresAt || now.toISOString());
   const nowStr = now.toISOString();
 
   // Snapshot for atomic rollback
@@ -274,11 +306,7 @@ export async function completeSubscription(
 
     memoryStore.users[userIdx] = {
       ...targetUser,
-      isVip: true,
-      tier: targetTier,
-      vipSince: targetUser.vipSince || nowStr,
-      vipExpiresAt: calculatedExpiresAt,
-      paymentRefId: refId,
+      ...entitled,
       updatedAt: nowStr
     };
 

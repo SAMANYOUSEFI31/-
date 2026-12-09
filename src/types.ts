@@ -171,7 +171,7 @@ export interface DailyComputed {
 }
 
 // User and Subscription Types
-export type UserSubscriptionTier = 'free' | 'vip_samurai';
+export type UserSubscriptionTier = 'free' | 'bootcamp' | 'vip_samurai';
 
 export type AccentTheme = 'amber' | 'emerald' | 'crimson' | 'cyan';
 
@@ -186,6 +186,8 @@ export interface UserProfile {
   isSuperAdmin?: boolean;
   vipSince?: string;
   vipExpiresAt?: string;
+  /** Prepaid Bootcamp monthly entitlement expiry (ISO). VIP also unlocks Bootcamp while active. */
+  bootcampExpiresAt?: string;
   paymentRefId?: string;
   activeCycleLimit: number;
   nightOwlCutoffHour?: number;

@@ -65,6 +65,7 @@ interface ProfileSettingsViewProps {
   onResetData: () => void;
   onExportData: () => void;
   onNavigateToAdmin: () => void;
+  onNavigateToBootcamp?: () => void;
   onReplayTour?: () => void;
 }
 
@@ -97,6 +98,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
   onResetData,
   onExportData,
   onNavigateToAdmin,
+  onNavigateToBootcamp,
   onReplayTour
 }) => {
   const [activeSection, setActiveSection] = useState<SettingsSection>('account');
@@ -244,6 +246,26 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
           )}
         </div>
       </div>
+
+      {onNavigateToBootcamp && (
+        <button
+          type="button"
+          onClick={onNavigateToBootcamp}
+          className="w-full surface-z1 border-standard radius-modal p-4 sm:p-5 shadow-subtle text-right cursor-pointer transition hover:surface-z2 focus-ring-tactical"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-black text-role-primary">بوت‌کمپ ۲۱ روزه بوشیدو</h2>
+              <p className="text-micro text-role-secondary mt-0.5 leading-relaxed">
+                دورهٔ دیجیتال راهنمای اجرا با اشتراک ماهانه — پیش‌نمایش روز ۱ رایگان است
+              </p>
+            </div>
+            <span className="bg-crimson-subtle border border-crimson-subtle text-crimson px-2.5 py-1 radius-capsule text-micro font-black whitespace-nowrap shrink-0">
+              بوت‌کمپ
+            </span>
+          </div>
+        </button>
+      )}
 
       {/* Progressive Disclosure: Segmented Categorization Bar */}
       <ResponsiveSubTabBar<SettingsSection>

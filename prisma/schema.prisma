@@ -54,6 +54,7 @@ model User {
   isVip              Boolean        @default(false)
   vipSince           DateTime?
   vipExpiresAt       DateTime?
+  bootcampExpiresAt  DateTime?
   paymentRefId       String?
   isAdmin            Boolean        @default(false)
   tokenVersion       Int            @default(0)
@@ -64,6 +65,7 @@ model User {
   dailyLogs          DailyLog[]
   subscriptions      Subscription[]
   otpCodes           OtpCode[]
+  bootcampProgress   BootcampProgress[]
   
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
@@ -72,6 +74,7 @@ model User {
   @@index([phoneNumber])
   @@index([role])
   @@index([isVip])
+  @@index([bootcampExpiresAt])
 }
 
 model Cycle {
@@ -179,4 +182,23 @@ model Subscription {
   @@index([userId])
   @@index([authority])
   @@index([userId, status])
+}
+
+model BootcampProgress {
+  id                    String   @id @default(cuid())
+  userId                String
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  programId             String
+  dayIndex              Int
+  completed             Boolean  @default(false)
+  completedAt           DateTime?
+  note                  String?
+  revision              Int      @default(1)
+  lastClientOperationId String?
+
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@unique([userId, programId, dayIndex])
+  @@index([userId, programId])
 }

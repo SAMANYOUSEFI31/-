@@ -8,6 +8,7 @@ import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
 import { safeGetLocalStorage, safeSetLocalStorage } from '../../sync/storageUtils';
 import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
+import { NextMoveCard } from '../return-path/NextMoveCard';
 import { 
   Sun, 
   Dumbbell, 
@@ -1220,6 +1221,25 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               className="entity-input-well w-full p-3 sm:p-3.5 text-xs sm:text-sm placeholder:text-role-muted leading-relaxed font-sans resize-none overflow-hidden"
             />
           </div>
+
+          {!computed.isStandard && isToday && !isFuture && !isCycleArchived ? (
+            <NextMoveCard
+              onAccept={(move, contextId) => {
+                safeSetLocalStorage(
+                  `bushido_next_move_${selectedDate}`,
+                  JSON.stringify({ move, contextId, at: new Date().toISOString() })
+                );
+                if (activeLog) {
+                  onUpdateLog({
+                    ...activeLog,
+                    notes: activeLog.notes
+                      ? `${activeLog.notes}\n\nحرکت بعدی: ${move}`
+                      : `حرکت بعدی: ${move}`,
+                  });
+                }
+              }}
+            />
+          ) : null}
         </motion.div>
       </AnimatePresence>
       </div>

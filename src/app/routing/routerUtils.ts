@@ -95,6 +95,15 @@ export function resolveTabFromPath(pathname: string): ResolvedRoute {
     };
   }
 
+  // Bootcamp Offer (digitized guide10 curriculum)
+  if (path === '/bootcamp' || path === '/more/bootcamp') {
+    return {
+      tab: 'bootcamp',
+      canonicalPath: '/bootcamp',
+      isKnown: true
+    };
+  }
+
   // Unknown path fallback → redirects to default battlefield
   return {
     tab: 'battlefield',
@@ -123,6 +132,8 @@ export function getPathForTab(tab: string): string {
       return '/archives';
     case 'admin':
       return '/admin';
+    case 'bootcamp':
+      return '/bootcamp';
     default:
       return '/battlefield';
   }

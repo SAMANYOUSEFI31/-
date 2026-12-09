@@ -125,6 +125,9 @@ const ProfileSettingsView = React.lazy(() =>
 const AdminView = React.lazy(() => 
   import('./features/admin/AdminView').then(m => ({ default: m.AdminView }))
 );
+const BootcampView = React.lazy(() =>
+  import('./features/bootcamp/BootcampView').then(m => ({ default: m.BootcampView }))
+);
 
 export default function App() {
   const [authToken, setAuthToken] = useState<string | null>(() => {
@@ -1876,7 +1879,26 @@ export default function App() {
                       onResetData={handleResetData}
                       onExportData={handleExportData}
                       onNavigateToAdmin={() => navigateTab('admin')}
+                      onNavigateToBootcamp={() => navigateTab('bootcamp')}
                       onReplayTour={handleReplayTour}
+                    />
+                  </Suspense>
+                </motion.div>
+              )}
+
+              {activeTab === 'bootcamp' && (
+                <motion.div
+                  key="bootcamp"
+                  {...pageMotion}
+                  className="w-full"
+                >
+                  <Suspense fallback={<ViewLoadingSkeleton title="در حال بارگذاری بوت‌کمپ بوشیدو..." />}>
+                    <BootcampView
+                      authToken={authToken}
+                      isVip={Boolean(systemState.userProfile?.isVip)}
+                      vipExpiresAt={systemState.userProfile?.vipExpiresAt ?? null}
+                      bootcampExpiresAt={systemState.userProfile?.bootcampExpiresAt ?? null}
+                      onOpenPayment={() => setIsPaymentModalOpen(true)}
                     />
                   </Suspense>
                 </motion.div>
