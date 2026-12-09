@@ -9,6 +9,9 @@ export type { ToastItem, ToastType } from './feedback/Toast';
 export { ErrorBoundary } from './feedback/ErrorBoundary';
 export { ViewLoadingSkeleton } from './feedback/ViewLoadingSkeleton';
 
+export { Dialog, Sheet } from './overlay';
+export type { DialogProps, DialogSize, SheetProps } from './overlay';
+
 export { ChartLoadingFallback } from './charts/ChartLoadingFallback';
 export { HabitFidelityMatrix } from './charts/HabitFidelityMatrix';
 export { TacticalHeatmap90 } from './charts/TacticalHeatmap90';

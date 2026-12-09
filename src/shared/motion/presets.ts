@@ -1,0 +1,149 @@
+/**
+ * Bushido restrained-functional motion presets.
+ * Canonical values mirror design-system/tokens.json (08-motion).
+ * No spring overshoot — sword-strike enter, clean exit.
+ */
+
+/** Duration tokens in seconds for the `motion` library */
+export const MOTION_DURATION = {
+  none: 0,
+  instant: 0.1,
+  fast: 0.15,
+  normal: 0.2,
+  slow: 0.3,
+  slower: 0.5,
+  stagger: 0.05,
+} as const;
+
+/** Cubic-bezier tuples matching CSS custom properties */
+export const MOTION_EASE = {
+  enter: [0.16, 1, 0.3, 1] as const,
+  exit: [0.7, 0, 0.84, 0] as const,
+  move: [0.2, 0, 0, 1] as const,
+  linear: 'linear' as const,
+};
+
+/** Pixel distances for enter/exit translate */
+export const MOTION_DISTANCE = {
+  sm: 8,
+  md: 16,
+} as const;
+
+export const MOTION_SCALE = {
+  press: 0.97,
+  dialogFrom: 0.96,
+  menuFrom: 0.98,
+} as const;
+
+export type MotionTransition = {
+  duration: number;
+  ease: readonly [number, number, number, number] | 'linear';
+};
+
+export function enterTransition(
+  duration: number = MOTION_DURATION.slow,
+  reduced = false
+): MotionTransition {
+  if (reduced) return { duration: MOTION_DURATION.none, ease: MOTION_EASE.linear };
+  return { duration, ease: MOTION_EASE.enter };
+}
+
+export function exitTransition(
+  duration: number = MOTION_DURATION.normal,
+  reduced = false
+): MotionTransition {
+  if (reduced) return { duration: MOTION_DURATION.none, ease: MOTION_EASE.linear };
+  return { duration, ease: MOTION_EASE.exit };
+}
+
+export function moveTransition(
+  duration: number = MOTION_DURATION.normal,
+  reduced = false
+): MotionTransition {
+  if (reduced) return { duration: MOTION_DURATION.none, ease: MOTION_EASE.linear };
+  return { duration, ease: MOTION_EASE.move };
+}
+
+/** Centered dialog / modal panel */
+export function dialogMotion(reduced = false) {
+  if (reduced) {
+    return {
+      initial: { opacity: 0 },
+      animate: { opacity: 1 },
+      exit: { opacity: 0 },
+      transition: enterTransition(MOTION_DURATION.instant, true),
+    };
+  }
+  return {
+    initial: { opacity: 0, y: MOTION_DISTANCE.sm, scale: MOTION_SCALE.dialogFrom },
+    animate: { opacity: 1, y: 0, scale: 1 },
+    exit: { opacity: 0, y: MOTION_DISTANCE.sm, scale: MOTION_SCALE.dialogFrom },
+    transition: {
+      enter: enterTransition(MOTION_DURATION.slow),
+      exit: exitTransition(MOTION_DURATION.normal),
+    },
+  };
+}
+
+/** Bottom sheet (mobile-first) */
+export function sheetMotion(reduced = false) {
+  if (reduced) {
+    return {
+      initial: { opacity: 0 },
+      animate: { opacity: 1 },
+      exit: { opacity: 0 },
+      transition: enterTransition(MOTION_DURATION.instant, true),
+    };
+  }
+  return {
+    initial: { y: '100%' },
+    animate: { y: 0 },
+    exit: { y: '100%' },
+    transition: {
+      enter: enterTransition(MOTION_DURATION.slow),
+      exit: exitTransition(MOTION_DURATION.normal),
+    },
+  };
+}
+
+/** Toast stack item */
+export function toastMotion(reduced = false) {
+  if (reduced) {
+    return {
+      initial: { opacity: 0 },
+      animate: { opacity: 1 },
+      exit: { opacity: 0 },
+      transition: enterTransition(MOTION_DURATION.instant, true),
+    };
+  }
+  return {
+    initial: { opacity: 0, y: MOTION_DISTANCE.md },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: MOTION_DISTANCE.sm },
+    transition: {
+      enter: enterTransition(MOTION_DURATION.normal),
+      exit: exitTransition(MOTION_DURATION.fast),
+    },
+  };
+}
+
+/** Backdrop / scrim fade */
+export function backdropMotion(reduced = false) {
+  if (reduced) {
+    return {
+      initial: { opacity: 0 },
+      animate: { opacity: 1 },
+      exit: { opacity: 0 },
+      transition: enterTransition(MOTION_DURATION.instant, true),
+    };
+  }
+  return {
+    initial: { opacity: 0 },
+    animate: { opacity: 1 },
+    exit: { opacity: 0 },
+    transition: {
+      enter: enterTransition(MOTION_DURATION.slow),
+      exit: exitTransition(MOTION_DURATION.fast),
+    },
+  };
+}
