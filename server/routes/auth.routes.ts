@@ -24,7 +24,6 @@ import {
   verifyPassword,
   DUMMY_PASSWORD_HASH,
   allowTestShortcuts,
-  isProduction,
   isQuickLoginEnabled
 } from '../security.js';
 import {
@@ -36,7 +35,7 @@ import {
   loginSchema,
   updateProfileSchema
 } from '../utils/validation.js';
-import { normalizePhoneNumber } from '../utils/phone.js';
+import { normalizePhoneNumber, maskPhoneNumber } from '../utils/phone.js';
 import { toPublicUser } from '../utils/publicUser.js';
 import { setAuthCookie, clearAuthCookie } from '../utils/authCookie.js';
 import { createOtpChallenge, verifyOtpChallenge, consumeOtpChallenge } from '../otp/index.js';
@@ -86,10 +85,11 @@ export function registerAuthRoutes(app: express.Express): void {
         });
       }
 
+      const maskedPhone = maskPhoneNumber(canonicalPhone);
       const payload: Record<string, any> = {
         success: true,
-        phoneNumber: canonicalPhone,
-        messageFa: `کد تایید ۵ رقمی برای شماره ${canonicalPhone} ارسال شد.`,
+        phoneNumber: maskedPhone,
+        messageFa: `کد تایید ۵ رقمی برای شماره ${maskedPhone} ارسال شد.`,
         expiresInSeconds: challengeRes.expiresInSeconds,
         cooldownSeconds: challengeRes.cooldownSeconds
       };
@@ -197,10 +197,6 @@ export function registerAuthRoutes(app: express.Express): void {
         isAdmin: Boolean(user.isAdmin),
         tokenVersion: user.tokenVersion ?? 0
       });
-
-      if (!isProduction()) {
-        console.log(`[Bushido Auth] User registered successfully with phone: ${canonicalPhone}`);
-      }
 
       setAuthCookie(res, token);
       res.json({
@@ -334,12 +330,19 @@ export function registerAuthRoutes(app: express.Express): void {
         });
       }
 
+      const maskedPhone = maskPhoneNumber(canonicalPhone);
+      const genericResetAck = {
+        success: true as const,
+        phoneNumber: maskedPhone,
+        messageFa: 'اگر این شماره در سیستم ثبت شده باشد، کد بازیابی ارسال شد.',
+        expiresInSeconds: 300,
+        cooldownSeconds: 60
+      };
+
       const user = await findUserByPhoneNumber(canonicalPhone);
+      // Anti-enumeration: unknown phones get the same success-shaped ack (no OTP created).
       if (!user) {
-        return res.status(404).json({
-          code: 'USER_NOT_FOUND',
-          messageFa: 'حساب کاربری با این شماره موبایل یافت نشد.'
-        });
+        return res.json(genericResetAck);
       }
 
       const challengeRes = await createOtpChallenge({
@@ -364,8 +367,8 @@ export function registerAuthRoutes(app: express.Express): void {
 
       const payload: Record<string, any> = {
         success: true,
-        phoneNumber: canonicalPhone,
-        messageFa: `کد تایید ۵ رقمی بازیابی رمز عبور برای ${canonicalPhone} ارسال شد.`,
+        phoneNumber: maskedPhone,
+        messageFa: genericResetAck.messageFa,
         expiresInSeconds: challengeRes.expiresInSeconds,
         cooldownSeconds: challengeRes.cooldownSeconds
       };
@@ -471,16 +474,22 @@ export function registerAuthRoutes(app: express.Express): void {
       }
 
       const existing = await findUserByPhoneNumber(canonicalPhone);
+      const maskedPhone = maskPhoneNumber(canonicalPhone);
       if (purpose === 'PHONE_REGISTRATION' && existing) {
         return res.status(400).json({
           code: 'USER_EXISTS',
           messageFa: 'حساب کاربری با این شماره موبایل قبلاً ثبت شده است. لطفاً وارد شوید.'
         });
       }
+      // Anti-enumeration for password reset: unknown phones get a success-shaped ack.
       if (purpose === 'PASSWORD_RESET' && !existing) {
-        return res.status(404).json({
-          code: 'USER_NOT_FOUND',
-          messageFa: 'حساب کاربری با این شماره موبایل یافت نشد.'
+        return res.json({
+          success: true,
+          phoneNumber: maskedPhone,
+          purpose,
+          messageFa: 'اگر این شماره در سیستم ثبت شده باشد، کد بازیابی ارسال شد.',
+          expiresInSeconds: 300,
+          cooldownSeconds: 60
         });
       }
 
@@ -506,9 +515,12 @@ export function registerAuthRoutes(app: express.Express): void {
 
       const responsePayload: Record<string, any> = {
         success: true,
-        phoneNumber: canonicalPhone,
+        phoneNumber: maskedPhone,
         purpose,
-        messageFa: `کد تایید ۵ رقمی برای شماره ${canonicalPhone} ارسال شد.`,
+        messageFa:
+          purpose === 'PASSWORD_RESET'
+            ? 'اگر این شماره در سیستم ثبت شده باشد، کد بازیابی ارسال شد.'
+            : `کد تایید ۵ رقمی برای شماره ${maskedPhone} ارسال شد.`,
         expiresInSeconds: challengeRes.expiresInSeconds,
         cooldownSeconds: challengeRes.cooldownSeconds
       };
