@@ -168,27 +168,24 @@ test('Bushido OS — Phase 3A: PWA A2HS Banner & First-Value Governance', async 
   });
 
   await t.test('6. Source code verification: App.tsx wiring and habit tick first-value trigger', () => {
-    const appPath = path.join(process.cwd(), 'src', 'App.tsx');
-    const appContent = fs.readFileSync(appPath, 'utf8');
+    const appContent = fs.readFileSync(path.join(process.cwd(), 'src', 'App.tsx'), 'utf8');
+    const modalHost = fs.readFileSync(path.join(process.cwd(), 'src', 'app', 'AppModalHost.tsx'), 'utf8');
+    const shell = `${appContent}\n${modalHost}`;
 
-    // Verification: PwaInstallBanner is imported and mounted
     assert.ok(
-      appContent.includes("import { PwaInstallBanner } from './shared/components/pwa/PwaInstallBanner'"),
-      'App.tsx must import PwaInstallBanner'
+      modalHost.includes("from '../shared/components/pwa/PwaInstallBanner'") ||
+        appContent.includes("from './shared/components/pwa/PwaInstallBanner'"),
+      'App shell must import PwaInstallBanner'
     );
-    assert.ok(
-      appContent.includes('<PwaInstallBanner'),
-      'App.tsx must mount PwaInstallBanner'
-    );
+    assert.ok(shell.includes('<PwaInstallBanner'), 'App shell must mount PwaInstallBanner');
 
-    // Verification: first value is detected and marked in handleUpdateLog on habit toggle
     assert.ok(
       appContent.includes('markFirstValueAchieved'),
       'App.tsx must call markFirstValueAchieved'
     );
     assert.ok(
-      appContent.includes('hasSessionFirstValue'),
-      'App.tsx must pass hasSessionFirstValue to PwaInstallBanner'
+      shell.includes('hasSessionFirstValue'),
+      'App shell must pass hasSessionFirstValue to PwaInstallBanner'
     );
   });
 });

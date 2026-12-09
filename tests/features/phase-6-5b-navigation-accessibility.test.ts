@@ -9,6 +9,8 @@ describe('Phase 6.5B: Application Navigation & Accessibility Verification', () =
   const navbarPath = path.join(process.cwd(), 'src/shared/components/layout/Navbar.tsx');
   const navbarComponentsDir = path.join(process.cwd(), 'src/shared/components/layout/navbar');
   const appPath = path.join(process.cwd(), 'src/App.tsx');
+  const appTabShellPath = path.join(process.cwd(), 'src/app/AppTabShell.tsx');
+  const appImpersonationBannerPath = path.join(process.cwd(), 'src/app/AppImpersonationBanner.tsx');
   const indexCssPath = path.join(process.cwd(), 'src/index.css');
 
   const resetModalContent = fs.readFileSync(resetModalPath, 'utf8');
@@ -18,6 +20,11 @@ describe('Phase 6.5B: Application Navigation & Accessibility Verification', () =
       .map((f) => fs.readFileSync(path.join(navbarComponentsDir, f), 'utf8')),
   ].join('\n');
   const appContent = fs.readFileSync(appPath, 'utf8');
+  const appShellContent = [
+    appContent,
+    fs.readFileSync(appTabShellPath, 'utf8'),
+    fs.readFileSync(appImpersonationBannerPath, 'utf8'),
+  ].join('\n');
   const indexCssContent = fs.readFileSync(indexCssPath, 'utf8');
 
   describe('Defect 1: Reset Confirmation Modal Accessibility & Backdrop Invariant Contract', () => {
@@ -256,11 +263,11 @@ describe('Phase 6.5B: Application Navigation & Accessibility Verification', () =
         'Skip link must use Persian label "پرش به محتوای اصلی"'
       );
       assert.ok(
-        appContent.includes('id="main-content"'),
+        appShellContent.includes('id="main-content"'),
         'Main element must have id="main-content"'
       );
       assert.ok(
-        appContent.includes('tabIndex={-1}'),
+        appShellContent.includes('tabIndex={-1}'),
         'Main element must be focusable via tabIndex={-1} for skip navigation'
       );
     });
@@ -296,7 +303,7 @@ describe('Phase 6.5B: Application Navigation & Accessibility Verification', () =
         'Navbar must include motion-reduce:animate-none'
       );
       assert.ok(
-        appContent.includes('motion-reduce:animate-none'),
+        appShellContent.includes('motion-reduce:animate-none'),
         'App shell must include motion-reduce:animate-none'
       );
     });

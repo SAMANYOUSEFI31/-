@@ -3,10 +3,9 @@ import React, {
   useEffect, 
   useMemo, 
   useCallback, 
-  useRef,
-  Suspense
+  useRef
 } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { useReducedMotion } from 'motion/react';
 import { Cycle, DailyLog, SystemSettings, UserProfile, AdminUserItem, OfflineQueueItem } from './types';
 import { createInitialSystemState, GUEST_USER_PROFILE } from './data/initialData';
 import { computeCycleMetrics, createEmptyCycleMetrics, computeDailyProperties } from './engine/bushidoCalculations';
@@ -92,43 +91,16 @@ import {
   executeLogoutDuringImpersonation
 } from './sync/impersonationUtils';
 import { Navbar } from './shared/components/layout/Navbar';
-import { BattlefieldView } from './features/battlefield/BattlefieldView';
-import { ViewLoadingSkeleton } from './shared/components/feedback/ViewLoadingSkeleton';
-import { AutopsyModal } from './features/autopsy/AutopsyModal';
-import { PaymentModal } from './features/payment/PaymentModal';
-import { AuthModal } from './features/auth/AuthModal';
-import { CreateCycleModal } from './features/cycles/CreateCycleModal';
-import { DisciplineRulesModal } from './features/court/DisciplineRulesModal';
-import { ResetConfirmationModal } from './features/cycles/ResetConfirmationModal';
-import { FirstRunTour } from './features/tour/FirstRunTour';
-import { PwaInstallBanner } from './shared/components/pwa/PwaInstallBanner';
-import { IosInstallTip } from './shared/components/pwa/IosInstallTip';
-import { AppUpdateBanner } from './shared/components/pwa/AppUpdateBanner';
 import { isTourSeen, markTourSeen, resetTourSeen, markFirstValueAchieved } from './sync/storageUtils';
 import { ErrorBoundary } from './shared/components/feedback/ErrorBoundary';
 import { useBodyScrollLock } from './shared/hooks/useBodyScrollLock';
-import { Toast, ToastItem, ToastType } from './shared/components/feedback/Toast';
+import { ToastItem, ToastType } from './shared/components/feedback/Toast';
 import { toPersianDigits } from './shared/utils/numberUtils';
-import { resolveTabFromPath, getPathForTab, normalizePathname, shouldPushTab } from './app/routing/routerUtils';
-import { RotateCcw, Eye, ShieldCheck } from 'lucide-react';
+import { resolveTabFromPath, getPathForTab, shouldPushTab } from './app/routing/routerUtils';
+import { AppImpersonationBanner } from './app/AppImpersonationBanner';
+import { AppTabShell } from './app/AppTabShell';
+import { AppModalHost } from './app/AppModalHost';
 import './styles/tokens.css';
-
-// Lazy load secondary heavy views to minimize initial bundle size and optimize startup performance
-const CycleDashboardView = React.lazy(() => 
-  import('./features/dashboard/CycleDashboardView').then(m => ({ default: m.CycleDashboardView }))
-);
-const ArchivesView = React.lazy(() => 
-  import('./features/archives/ArchivesView').then(m => ({ default: m.ArchivesView }))
-);
-const ProfileSettingsView = React.lazy(() => 
-  import('./features/profile/ProfileSettingsView').then(m => ({ default: m.ProfileSettingsView }))
-);
-const AdminView = React.lazy(() => 
-  import('./features/admin/AdminView').then(m => ({ default: m.AdminView }))
-);
-const BootcampView = React.lazy(() =>
-  import('./features/bootcamp/BootcampView').then(m => ({ default: m.BootcampView }))
-);
 
 export default function App() {
   const [authToken, setAuthToken] = useState<string | null>(() => {
@@ -1774,31 +1746,13 @@ export default function App() {
           پرش به محتوای اصلی
         </a>
 
-        {/* Top Banner when Admin is Impersonating a User */}
         {impersonatingUser && (
-          <div className="bg-blue-subtle border-b border-blue py-2.5 px-4 sticky top-0 z-50 shadow-subtle backdrop-blur-md">
-            <div className="max-w-7xl w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs">
-              <div className="flex items-center gap-2 text-blue font-bold">
-                <Eye className="w-4 h-4 text-blue animate-pulse motion-reduce:animate-none shrink-0" />
-                <span>
-                  حالت شبیه‌سازی کاربر: در حال بررسی سامانه از دید «{impersonatingUser.name}»
-                </span>
-                <span className="text-[10px] surface-z1 text-blue border border-blue-subtle px-2 py-0.5 radius-capsule font-mono hidden md:inline-block">
-                  {impersonatingUser.id}
-                </span>
-              </div>
-              <button
-                onClick={handleExitImpersonation}
-                className="bg-blue hover:brightness-110 text-canvas-root font-black text-xs px-3.5 py-1.5 radius-component transition cursor-pointer flex items-center gap-1.5 shadow-subtle shrink-0 active:scale-95 focus-ring-tactical"
-              >
-                <ShieldCheck className="w-4 h-4 text-canvas-root" />
-                <span>بازگشت به حساب مدیریت</span>
-              </button>
-            </div>
-          </div>
+          <AppImpersonationBanner
+            impersonatingUser={impersonatingUser}
+            onExitImpersonation={handleExitImpersonation}
+          />
         )}
 
-        {/* Top Hub Bar */}
         <Navbar
           activeTab={activeTab}
           onSelectTab={navigateTab}
@@ -1822,251 +1776,103 @@ export default function App() {
           }}
         />
 
-        {/* Main Content Area */}
-        <main id="main-content" tabIndex={-1} className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-6 pb-32 lg:pb-16 min-w-0 outline-none">
-          <AnimatePresence mode="wait">
-              {activeTab === 'battlefield' && (
-                <motion.div
-                  key="battlefield"
-                  {...pageMotion}
-                  className="w-full"
-                >
-                  <BattlefieldView
-                    currentCycle={currentCycle}
-                    metrics={cycleMetrics}
-                    logs={systemState.logs}
-                    selectedDate={selectedDate}
-                    nightOwlCutoffHour={systemState.userProfile?.nightOwlCutoffHour ?? systemState.settings?.nightOwlCutoffHour ?? 4}
-                    onSelectDate={handleSelectDate}
-                    onUpdateLog={handleUpdateLog}
-                    onOpenAutopsy={log => setAutopsyTargetLog(log)}
-                    onNavigateToArchives={() => navigateTab('archives')}
-                    onOpenCreateCycle={() => setIsCreateCycleModalOpen(true)}
-                    onNavigateToHabitsGuide={() => navigateTab('profile')}
-                    onUpdateCycle={handleUpdateCycle}
-                  />
-                </motion.div>
-              )}
-
-              {(activeTab === 'dashboard' || activeTab === 'cycle') && (
-                <motion.div
-                  key="dashboard"
-                  {...pageMotion}
-                  className="w-full"
-                >
-                  <Suspense fallback={<ViewLoadingSkeleton title="در حال بارگذاری اتاق فرماندهی و نمودارهای چرخه..." />}>
-                    <CycleDashboardView
-                      currentCycle={currentCycle}
-                      metrics={cycleMetrics}
-                      logs={systemState.logs}
-                      cycles={systemState.cycles}
-                      allTimeSettings={dashboardAllTimeSettings}
-                      onSelectDate={handleDashboardSelectDate}
-                      onNavigateTab={handleDashboardNavigateTab}
-                      onOpenCreateCycle={() => setIsCreateCycleModalOpen(true)}
-                    />
-                  </Suspense>
-                </motion.div>
-              )}
-
-              {(activeTab === 'archives' || activeTab === 'database' || activeTab === 'court') && (
-                <motion.div
-                  key="archives"
-                  {...pageMotion}
-                  className="w-full"
-                >
-                  <Suspense fallback={<ViewLoadingSkeleton title="در حال فراخوانی تاریخچه و بایگانی چرخه‌ها..." />}>
-                    <ArchivesView
-                      cycles={systemState.cycles}
-                      currentCycle={currentCycle}
-                      logs={systemState.logs}
-                      metrics={cycleMetrics}
-                      onSelectCycle={c => setActiveCycleId(c.id)}
-                      onUpdateCycle={handleUpdateCycle}
-                      onDeleteCycle={handleDeleteCycle}
-                      onSelectDate={d => {
-                        handleSelectDate(d);
-                        navigateTab('battlefield');
-                      }}
-                      onOpenAutopsy={log => setAutopsyTargetLog(log)}
-                      onCreateNewCycle={handleCreateNewCycle}
-                    />
-                  </Suspense>
-                </motion.div>
-              )}
-
-              {(activeTab === 'profile' || activeTab === 'settings') && (
-                <motion.div
-                  key="profile"
-                  {...pageMotion}
-                  className="w-full"
-                >
-                  <Suspense fallback={<ViewLoadingSkeleton title="در حال بارگذاری تنظیمات سامانه و نمایه کاربری..." />}>
-                    <ProfileSettingsView
-                      userProfile={systemState.userProfile}
-                      settings={systemState.settings}
-                      currentCycle={currentCycle}
-                      onUpdateCycle={handleUpdateCycle}
-                      onUpdateUserProfile={handleUpdateUserProfile}
-                      onUpdateSettings={handleUpdateSettings}
-                      onOpenPaymentModal={() => setIsPaymentModalOpen(true)}
-                      onOpenAuthModal={() => setIsAuthModalOpen(true)}
-                      onQuickLogin={handleQuickLogin}
-                      onLogout={handleLogout}
-                      onResetData={handleResetData}
-                      onExportData={handleExportData}
-                      onNavigateToAdmin={() => navigateTab('admin')}
-                      onNavigateToBootcamp={() => navigateTab('bootcamp')}
-                      onReplayTour={handleReplayTour}
-                    />
-                  </Suspense>
-                </motion.div>
-              )}
-
-              {activeTab === 'bootcamp' && (
-                <motion.div
-                  key="bootcamp"
-                  {...pageMotion}
-                  className="w-full"
-                >
-                  <Suspense fallback={<ViewLoadingSkeleton title="در حال بارگذاری راهنمای ماهانه..." />}>
-                    <BootcampView
-                      authToken={authToken}
-                      isVip={Boolean(systemState.userProfile?.isVip)}
-                      vipExpiresAt={systemState.userProfile?.vipExpiresAt ?? null}
-                      bootcampExpiresAt={systemState.userProfile?.bootcampExpiresAt ?? null}
-                      onOpenPayment={() => setIsPaymentModalOpen(true)}
-                    />
-                  </Suspense>
-                </motion.div>
-              )}
-
-              {activeTab === 'admin' && (
-                <motion.div
-                  key="admin"
-                  {...pageMotion}
-                  className="w-full"
-                >
-                  <Suspense fallback={<ViewLoadingSkeleton title="در حال ورود به پنل مدیریت ارشد سامانه..." />}>
-                    <AdminView
-                      currentUser={systemState.userProfile}
-                      authToken={authToken}
-                      onBack={() => navigateTab('profile')}
-                      onImpersonateUser={handleImpersonateUser}
-                      onRefreshUserProfile={() => {
-                        if (authToken) {
-                          fetch('/api/auth/me', {
-                            headers: {
-                              'Content-Type': 'application/json',
-                              'Authorization': `Bearer ${authToken}`
-                            }
-                          })
-                            .then(r => r.json())
-                            .then(data => {
-                              if (data?.user) {
-                                setSystemState(prev => ({
-                                  ...prev,
-                                  userProfile: {
-                                    ...prev.userProfile,
-                                    ...data.user,
-                                    isVip: !!data.user.isVip,
-                                    isAdmin: !!data.user.isAdmin
-                                  }
-                                }));
-                              }
-                            })
-                            .catch(console.error);
-                        }
-                      }}
-                    />
-                  </Suspense>
-                </motion.div>
-              )}
-            </AnimatePresence>
-        </main>
-
-        {/* Modals Layer */}
-        {/* Autopsy Drawer/Modal */}
-        {autopsyTargetLog && (
-          <AutopsyModal
-            log={autopsyTargetLog}
-            cycleTheme={currentCycle?.targetTheme ?? 'amber'}
-            allUnresolvedLogs={unresolvedDebtLogs}
-            onSelectLog={nextLog => setAutopsyTargetLog(nextLog)}
-            onSave={handleUpdateLog}
-            onClose={() => setAutopsyTargetLog(null)}
-          />
-        )}
-
-        {/* Mock Payment / Subscription Modal */}
-        {isPaymentModalOpen && (
-          <PaymentModal
-            userProfile={systemState.userProfile}
-            isOpen={isPaymentModalOpen}
-            onClose={() => setIsPaymentModalOpen(false)}
-            onUpgradeSuccess={handleUpdateUserProfile}
-          />
-        )}
-
-        {/* User Auth Modal */}
-        {isAuthModalOpen && (
-          <AuthModal
-            isOpen={isAuthModalOpen}
-            onClose={() => setIsAuthModalOpen(false)}
-            currentUser={systemState.userProfile?.id ? systemState.userProfile : null}
-            onAuthSuccess={handleAuthSuccess}
-            onLogout={handleLogout}
-          />
-        )}
-
-        {/* Create Cycle Modal */}
-        {isCreateCycleModalOpen && (
-          <CreateCycleModal
-            isOpen={isCreateCycleModalOpen}
-            existingCycles={systemState.cycles}
-            onClose={() => setIsCreateCycleModalOpen(false)}
-            onCreateCycle={handleCreateNewCycle}
-            onOpenDisciplineRules={() => setIsDisciplineRulesOpen(true)}
-          />
-        )}
-
-        {/* Discipline Rules Modal */}
-        {isDisciplineRulesOpen && (
-          <DisciplineRulesModal
-            isOpen={isDisciplineRulesOpen}
-            onClose={() => setIsDisciplineRulesOpen(false)}
-          />
-        )}
-
-        {/* Reset Confirmation Modal */}
-        <ResetConfirmationModal
-          isOpen={isResetConfirmOpen}
-          onClose={() => setIsResetConfirmOpen(false)}
-          onConfirm={handleConfirmReset}
+        <AppTabShell
+          activeTab={activeTab}
+          pageMotion={pageMotion}
+          currentCycle={currentCycle}
+          cycleMetrics={cycleMetrics}
+          logs={systemState.logs}
+          cycles={systemState.cycles}
+          selectedDate={selectedDate}
+          nightOwlCutoffHour={systemState.userProfile?.nightOwlCutoffHour ?? systemState.settings?.nightOwlCutoffHour ?? 4}
+          dashboardAllTimeSettings={dashboardAllTimeSettings}
+          userProfile={systemState.userProfile}
+          settings={systemState.settings}
+          authToken={authToken}
+          onSelectDate={handleSelectDate}
+          onUpdateLog={handleUpdateLog}
+          onOpenAutopsy={log => setAutopsyTargetLog(log)}
+          onNavigateToArchives={() => navigateTab('archives')}
+          onOpenCreateCycle={() => setIsCreateCycleModalOpen(true)}
+          onNavigateToHabitsGuide={() => navigateTab('profile')}
+          onUpdateCycle={handleUpdateCycle}
+          onDashboardSelectDate={handleDashboardSelectDate}
+          onDashboardNavigateTab={handleDashboardNavigateTab}
+          onSelectCycle={c => setActiveCycleId(c.id)}
+          onDeleteCycle={handleDeleteCycle}
+          onCreateNewCycle={handleCreateNewCycle}
+          onUpdateUserProfile={handleUpdateUserProfile}
+          onUpdateSettings={handleUpdateSettings}
+          onOpenPaymentModal={() => setIsPaymentModalOpen(true)}
+          onOpenAuthModal={() => setIsAuthModalOpen(true)}
+          onQuickLogin={handleQuickLogin}
+          onLogout={handleLogout}
+          onResetData={handleResetData}
+          onExportData={handleExportData}
+          onNavigateToAdmin={() => navigateTab('admin')}
+          onNavigateToBootcamp={() => navigateTab('bootcamp')}
+          onReplayTour={handleReplayTour}
+          onNavigateBackFromAdmin={() => navigateTab('profile')}
+          onImpersonateUser={handleImpersonateUser}
+          onRefreshUserProfile={() => {
+            if (authToken) {
+              fetch('/api/auth/me', {
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': `Bearer ${authToken}`
+                }
+              })
+                .then(r => r.json())
+                .then(data => {
+                  if (data?.user) {
+                    setSystemState(prev => ({
+                      ...prev,
+                      userProfile: {
+                        ...prev.userProfile,
+                        ...data.user,
+                        isVip: !!data.user.isVip,
+                        isAdmin: !!data.user.isAdmin
+                      }
+                    }));
+                  }
+                })
+                .catch(console.error);
+            }
+          }}
         />
 
-        {/* First Run Coach Marks Tour: Overlays real battlefield, never blocks ticking habits */}
-        <FirstRunTour
-          isOpen={isTourOpen && activeTab === 'battlefield' && !isAnyModalOpen && systemState.cycles.length > 0}
-          onComplete={handleTourComplete}
-          onSkip={handleTourSkip}
-        />
-
-        {/* Safe deploy update prompt — never competes with install tips for first paint */}
-        <AppUpdateBanner />
-
-        {/* Phase 3A: PWA Add-to-Home-Screen Mild Banner (beforeinstallprompt only) */}
-        <PwaInstallBanner
-          ownerId={currentOwnerId}
+        <AppModalHost
+          autopsyTargetLog={autopsyTargetLog}
+          unresolvedDebtLogs={unresolvedDebtLogs}
+          currentCycle={currentCycle}
+          cycles={systemState.cycles}
+          isPaymentModalOpen={isPaymentModalOpen}
+          isAuthModalOpen={isAuthModalOpen}
+          isCreateCycleModalOpen={isCreateCycleModalOpen}
+          isDisciplineRulesOpen={isDisciplineRulesOpen}
+          isResetConfirmOpen={isResetConfirmOpen}
+          isTourOpen={isTourOpen}
+          activeTab={activeTab}
+          isAnyModalOpen={isAnyModalOpen}
+          userProfile={systemState.userProfile}
+          currentOwnerId={currentOwnerId}
           hasSessionFirstValue={hasSessionFirstValue}
-          isTourOpen={isTourOpen && activeTab === 'battlefield' && !isAnyModalOpen && systemState.cycles.length > 0}
-        />
-
-        {/* Phase 3B: Honest iOS Add-to-Home-Screen Tip */}
-        <IosInstallTip
-          ownerId={currentOwnerId}
-          hasSessionFirstValue={hasSessionFirstValue}
-          isTourOpen={isTourOpen && activeTab === 'battlefield' && !isAnyModalOpen && systemState.cycles.length > 0}
+          onSelectAutopsyLog={nextLog => setAutopsyTargetLog(nextLog)}
+          onSaveAutopsyLog={handleUpdateLog}
+          onCloseAutopsy={() => setAutopsyTargetLog(null)}
+          onClosePayment={() => setIsPaymentModalOpen(false)}
+          onUpgradeSuccess={handleUpdateUserProfile}
+          onCloseAuth={() => setIsAuthModalOpen(false)}
+          onAuthSuccess={handleAuthSuccess}
+          onLogout={handleLogout}
+          onCloseCreateCycle={() => setIsCreateCycleModalOpen(false)}
+          onCreateCycle={handleCreateNewCycle}
+          onOpenDisciplineRules={() => setIsDisciplineRulesOpen(true)}
+          onCloseDisciplineRules={() => setIsDisciplineRulesOpen(false)}
+          onCloseResetConfirm={() => setIsResetConfirmOpen(false)}
+          onConfirmReset={handleConfirmReset}
+          onTourComplete={handleTourComplete}
+          onTourSkip={handleTourSkip}
         />
       </div>
     </ErrorBoundary>

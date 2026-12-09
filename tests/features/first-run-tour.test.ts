@@ -140,15 +140,19 @@ describe('Phase 1B: First-Run Coach Marks on Battlefield', () => {
   });
 
   it('5. App.tsx mounts FirstRunTour gated by activeTab, cycles, and modals', () => {
-    const appPath = path.resolve(process.cwd(), 'src/App.tsx');
-    const appContent = fs.readFileSync(appPath, 'utf-8');
+    const appContent = fs.readFileSync(path.resolve(process.cwd(), 'src/App.tsx'), 'utf-8');
+    const modalHost = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/app/AppModalHost.tsx'),
+      'utf-8'
+    );
+    const shell = `${appContent}\n${modalHost}`;
 
-    assert.ok(appContent.includes('<FirstRunTour'), 'App.tsx must render FirstRunTour');
+    assert.ok(shell.includes('<FirstRunTour'), 'App shell must render FirstRunTour');
     assert.ok(appContent.includes('isTourOpen'), 'App.tsx must track isTourOpen');
     assert.ok(appContent.includes('isTourSeen'), 'App.tsx must check isTourSeen');
     assert.ok(appContent.includes('markTourSeen'), 'App.tsx must call markTourSeen');
-    assert.ok(appContent.includes('activeTab === \'battlefield\''), 'Tour must be active on battlefield');
-    assert.ok(appContent.includes('!isAnyModalOpen'), 'Tour must not collide with open modals');
+    assert.ok(shell.includes('activeTab === \'battlefield\''), 'Tour must be active on battlefield');
+    assert.ok(shell.includes('!isAnyModalOpen'), 'Tour must not collide with open modals');
   });
 
   it('6. ProfileSettingsView exposes onReplayTour button in Guide section', () => {
