@@ -7,13 +7,13 @@ import {
   DEFAULT_VISIBILITY_REFETCH_THROTTLE_MS,
   DEFAULT_VISIBILITY_DEBOUNCE_MS,
   defaultVisibilityCoordinator
-} from '../../src/utils/visibilitySyncUtils.js';
+} from '../../src/sync/visibilitySyncUtils.js';
 import {
   enqueueOfflineMutation,
   getOfflineQueue,
   saveOfflineQueue
-} from '../../src/utils/offlineQueueUtils.js';
-import { ReconciledBootState } from '../../src/utils/syncReconciliation.js';
+} from '../../src/sync/offlineQueueUtils.js';
+import { ReconciledBootState } from '../../src/sync/syncReconciliation.js';
 import { Cycle, DailyLog, UserProfile } from '../../src/types.js';
 
 describe('Visibility-Based Remote Refetch for Multi-Device Catch-Up', () => {

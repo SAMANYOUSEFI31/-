@@ -30,7 +30,7 @@ import {
   ALREADY_RECORDED,
   buildConflictIdentity,
   quarantineQueueItems
-} from '../../src/utils/offlineQueueUtils.js';
+} from '../../src/sync/offlineQueueUtils.js';
 import {
   applyOptimisticLogUpdate,
   rollbackOptimisticLogUpdate,
@@ -40,7 +40,7 @@ import {
   prepareDirectLogPayload,
   prepareDirectCyclePayload,
   verifyActiveAccount
-} from '../../src/utils/directMutationUtils.js';
+} from '../../src/sync/directMutationUtils.js';
 import {
   updateCycleSchema,
   upsertDailyLogSchema,

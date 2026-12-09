@@ -7,7 +7,7 @@ import {
   prepareDirectCyclePayload,
   prepareDirectDeleteCyclePayload,
   prepareDirectCreateCyclePayload
-} from '../../src/utils/directMutationUtils.js';
+} from '../../src/sync/directMutationUtils.js';
 import {
   getOfflineQueue,
   enqueueOfflineMutation,
@@ -23,7 +23,7 @@ import {
   replayAccountOfflineQueue,
   getQuarantinedItems,
   clearQuarantine
-} from '../../src/utils/offlineQueueUtils.js';
+} from '../../src/sync/offlineQueueUtils.js';
 import { Cycle } from '../../src/types.js';
 
 test('Phase 6.1B Cycle Mutation Reliability & Lifecycle Contracts', async (t) => {

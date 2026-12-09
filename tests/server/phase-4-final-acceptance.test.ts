@@ -6,7 +6,7 @@ import {
   enqueueOfflineMutation,
   replayAccountOfflineQueue,
   getOfflineQueue
-} from '../../src/utils/offlineQueueUtils.js';
+} from '../../src/sync/offlineQueueUtils.js';
 import { app } from '../../server.js';
 import { generateToken } from '../../server/auth.js';
 import {

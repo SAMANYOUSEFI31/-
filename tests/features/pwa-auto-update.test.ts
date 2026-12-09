@@ -8,7 +8,7 @@ import {
   getUpdateSafetySnapshot,
   isSafeToApplyAppUpdate
 } from '../../src/shared/pwa/updateSafety.js';
-import { resetRuntimeInFlightState } from '../../src/utils/offlineQueueUtils.js';
+import { resetRuntimeInFlightState } from '../../src/sync/offlineQueueUtils.js';
 
 test('Bushido OS — PWA auto-update after deploy', async (t) => {
   await t.test('1. Service worker uses build-id placeholder and deferred skipWaiting', () => {

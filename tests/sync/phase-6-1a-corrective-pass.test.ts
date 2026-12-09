@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   executeDirectDailyLogMutation
-} from '../../src/utils/directMutationUtils.js';
+} from '../../src/sync/directMutationUtils.js';
 import {
   getOfflineQueue,
   enqueueOfflineMutation,
@@ -15,7 +15,7 @@ import {
   clearQuarantine,
   getClientConflicts,
   clearClientConflicts
-} from '../../src/utils/offlineQueueUtils.js';
+} from '../../src/sync/offlineQueueUtils.js';
 import { DailyLog } from '../../src/types.js';
 
 test('Phase 6.1A Corrective Pass: Stale inFlight Recovery and Direct HTTP Classification Matrix', async (suite) => {

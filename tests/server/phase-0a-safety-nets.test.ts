@@ -27,22 +27,22 @@ import {
   safeMergeReconciledLogs,
   safeMergeReconciledCycles,
   prepareExistingEntityRevision
-} from '../../src/utils/directMutationUtils.js';
+} from '../../src/sync/directMutationUtils.js';
 import {
   markQueueItemInFlight,
   isQueueItemInFlight,
   clearOfflineQueue
-} from '../../src/utils/offlineQueueUtils.js';
+} from '../../src/sync/offlineQueueUtils.js';
 import {
   performVisibilityRefetch
-} from '../../src/utils/visibilitySyncUtils.js';
+} from '../../src/sync/visibilitySyncUtils.js';
 import {
   createInitialSystemState
 } from '../../src/data/initialData.js';
 import {
   getScopedDemoConsumedKey,
   resolveBackendSyncDecision
-} from '../../src/utils/storageUtils.js';
+} from '../../src/sync/storageUtils.js';
 import { DailyLog, Cycle } from '../../src/types.js';
 
 describe('Phase 0A: Sync, Habit, Visibility & Seed Safety-Net Suite', () => {

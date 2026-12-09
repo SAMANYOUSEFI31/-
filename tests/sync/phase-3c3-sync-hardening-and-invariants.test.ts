@@ -9,13 +9,13 @@ import {
   SyncRunOutcome,
   bindBootAuthAndRequestSync,
   assertSyncInvariant
-} from '../../src/utils/syncOrchestrator.js';
+} from '../../src/sync/syncOrchestrator.js';
 import {
   reconcileBootState,
   ReconcileBootStateInput,
   assertReconciliationInvariant
-} from '../../src/utils/syncReconciliation.js';
-import { ReplayOptions, ReplayResult } from '../../src/utils/offlineQueueUtils.js';
+} from '../../src/sync/syncReconciliation.js';
+import { ReplayOptions, ReplayResult } from '../../src/sync/offlineQueueUtils.js';
 import { Cycle, DailyLog, UserProfile, OfflineQueueItem } from '../../src/types.js';
 
 function createDeferred<T>() {

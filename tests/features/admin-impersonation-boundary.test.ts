@@ -8,7 +8,7 @@ import {
 } from '../../server/db/index.js';
 import { generateToken, verifyToken } from '../../server/auth.js';
 import { app } from '../../server.js';
-import { transitionAccountState, loadStoredSystemState, saveStoredSystemState, TOKEN_KEY } from '../../src/utils/storageUtils.js';
+import { transitionAccountState, loadStoredSystemState, saveStoredSystemState, TOKEN_KEY } from '../../src/sync/storageUtils.js';
 import { createInitialSystemState } from '../../src/data/initialData.js';
 import {
   IMPERSONATOR_TOKEN_KEY,
@@ -19,7 +19,7 @@ import {
   buildExitImpersonationRevokedState,
   executeLogoutDuringImpersonation,
   resolveImpersonationStateOnBoot
-} from '../../src/utils/impersonationUtils.js';
+} from '../../src/sync/impersonationUtils.js';
 
 describe('Phase 3A.5: Admin & Impersonation Boundary Suite', () => {
   const adminId = 'admin-master-001';

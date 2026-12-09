@@ -4,7 +4,7 @@ import {
   executeDirectDailyLogMutation,
   applyOptimisticLogUpdate,
   rollbackOptimisticLogUpdate
-} from '../../src/utils/directMutationUtils.js';
+} from '../../src/sync/directMutationUtils.js';
 import {
   getOfflineQueue,
   enqueueOfflineMutation,
@@ -13,8 +13,8 @@ import {
   clearOfflineQueue,
   clearAllReplayLocks,
   resetRuntimeInFlightState
-} from '../../src/utils/offlineQueueUtils.js';
-import { getClientConflicts, clearClientConflicts } from '../../src/utils/offlineQueueUtils.js';
+} from '../../src/sync/offlineQueueUtils.js';
+import { getClientConflicts, clearClientConflicts } from '../../src/sync/offlineQueueUtils.js';
 import { DailyLog } from '../../src/types.js';
 
 test('Phase 6.1A DailyLog Write-Ahead Durability & Lifecycle Contracts', async (t) => {

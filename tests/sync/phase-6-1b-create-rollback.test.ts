@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rollbackOptimisticCycleCreate } from '../../src/utils/directMutationUtils.js';
+import { rollbackOptimisticCycleCreate } from '../../src/sync/directMutationUtils.js';
 import { Cycle, DailyLog } from '../../src/types.js';
 
 test('Phase 6.1B Create Cycle Rollback Helper', async (t) => {

@@ -11,7 +11,7 @@ import {
 import {
   prepareDirectLogPayload,
   applyOptimisticLogUpdate
-} from '../../src/utils/directMutationUtils.js';
+} from '../../src/sync/directMutationUtils.js';
 import { addDaysToDate } from '../../src/shared/utils/dateUtils.js';
 
 describe('Debt Autopsy Flow & Invariants Verification', () => {

@@ -33,12 +33,12 @@ import {
   getQuarantinedItems,
   clearQuarantine,
   getScopedOfflineQueueKey
-} from '../../src/utils/offlineQueueUtils.js';
+} from '../../src/sync/offlineQueueUtils.js';
 import {
   applyOptimisticLogUpdate,
   rollbackOptimisticLogUpdate,
   executeDirectDailyLogMutation
-} from '../../src/utils/directMutationUtils.js';
+} from '../../src/sync/directMutationUtils.js';
 import {
   isDatabaseReady,
   assertPersistenceAvailable,
@@ -67,7 +67,7 @@ import {
   setSyncDiagnosticSink,
   classifySafeError,
   classifyReplayFailureToSafeCategory
-} from '../../src/utils/syncDiagnostics.js';
+} from '../../src/sync/syncDiagnostics.js';
 import { DailyLog } from '../../src/types.js';
 
 describe('Phase 2C.5: Operational-Failure Invariant Audit Suite', () => {
