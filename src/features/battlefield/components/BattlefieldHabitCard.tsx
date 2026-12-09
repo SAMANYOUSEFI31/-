@@ -1,0 +1,64 @@
+import React from 'react';
+import { Check, Sun, Dumbbell, BookOpen, PenTool, Briefcase } from 'lucide-react';
+import { HabitDef, HabitKey } from '../../../types';
+
+const HABIT_ICONS: Record<HabitKey, React.ReactNode> = {
+  wakeUp: <Sun className="w-5 h-5" />,
+  workout: <Dumbbell className="w-5 h-5" />,
+  study: <BookOpen className="w-5 h-5" />,
+  journal: <PenTool className="w-5 h-5" />,
+  hardTask: <Briefcase className="w-5 h-5" />
+};
+
+export interface BattlefieldHabitCardProps {
+  habit: HabitDef;
+  isChecked: boolean;
+  isLocked: boolean;
+  onToggle: () => void;
+}
+
+/** Level-3 interactive habit card for one foundation pillar. */
+export function BattlefieldHabitCard({
+  habit,
+  isChecked,
+  isLocked,
+  onToggle
+}: BattlefieldHabitCardProps) {
+  return (
+    <button
+      id={`battlefield-habit-card-${habit.key}`}
+      type="button"
+      disabled={isLocked}
+      onClick={onToggle}
+      className={`entity-card-habit w-full min-h-[44px] p-3 sm:p-3.5 text-right flex items-center justify-between gap-3 group focus-ring-tactical ${
+        isChecked ? 'is-checked-standard text-role-primary' : 'text-role-secondary'
+      } ${isLocked ? 'is-locked' : ''}`}
+    >
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+        <div
+          className={`w-9 h-9 sm:w-10 sm:h-10 radius-component flex items-center justify-center shrink-0 transition-colors ${
+            isChecked
+              ? 'surface-z2 text-emerald border border-emerald-subtle'
+              : 'surface-z2 text-role-muted group-hover:text-role-primary border-standard'
+          }`}
+        >
+          {HABIT_ICONS[habit.key]}
+        </div>
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <div className="font-bold text-xs sm:text-sm text-role-primary flex items-center gap-1.5 leading-snug">
+            <span className="truncate">{habit.titleFa}</span>
+          </div>
+          <p className="text-micro text-role-secondary leading-relaxed text-right">{habit.subtitleFa}</p>
+        </div>
+      </div>
+
+      <div
+        className={`entity-stamp-target w-6 h-6 sm:w-7 sm:h-7 ${
+          isChecked ? 'is-checked-standard' : 'text-transparent group-hover:border-hover'
+        }`}
+      >
+        <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
+      </div>
+    </button>
+  );
+}
