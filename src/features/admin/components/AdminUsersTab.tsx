@@ -238,7 +238,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
             <h3 className="font-bold text-sm text-role-primary flex items-center gap-2">
-              <UserPlus className="w-4 h-4 text-amber" />
+              <UserPlus className="w-4 h-4 text-role-secondary" />
               <span>ایجاد حساب کاربری آزمایشی و تست چندکاربره</span>
             </h3>
             <p className="text-xs text-role-secondary mt-0.5">
@@ -310,7 +310,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                   className="accent-amber rounded"
                 />
                 <span className="text-micro font-bold">
-                  {isCallerSuperAdmin ? 'دسترسی مدیر سامانه (Admin)' : 'دسترسی مدیر (منحصراً توسط سوپر ادمین)'}
+                  {isCallerSuperAdmin ? 'دسترسی مدیر سامانه' : 'دسترسی مدیر (منحصراً توسط سوپر ادمین)'}
                 </span>
               </label>
 
@@ -391,7 +391,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                   <th className="py-3 px-4">کاربر</th>
                   <th className="py-3 px-4">اطلاعات تماس</th>
                   <th className="py-3 px-4">وضعیت اشتراک</th>
-                  <th className="py-3 px-4">عملکرد (چرخه/لاگ)</th>
+                  <th className="py-3 px-4">عملکرد (چرخه / روز)</th>
                   <th className="py-3 px-4">انقضای VIP</th>
                   <th className="py-3 px-4 text-center">اقدام مدیریتی / سوییچ</th>
                 </tr>
@@ -399,8 +399,13 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
               <tbody className="divide-y divide-[var(--color-border-subtle)]">
                 {filteredUsers.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-role-muted">
-                      هیچ کاربری با این مشخصات یافت نشد.
+                    <td colSpan={6} className="py-8 px-4">
+                      <div className="surface-z2 border border-dashed border-standard radius-card p-6 text-center space-y-1.5">
+                        <p className="text-sm font-bold text-role-primary">هیچ کاربری با این مشخصات یافت نشد</p>
+                        <p className="text-xs text-role-muted leading-relaxed">
+                          فیلتر یا جستجو را تغییر دهید؛ یا حساب آزمایشی بسازید.
+                        </p>
+                      </div>
                     </td>
                   </tr>
                 ) : (
@@ -437,7 +442,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                                 )}
                                 {user.isSuperAdmin ? (
                                   <span className="text-micro bg-amber-subtle text-amber border border-amber/50 px-1.5 py-0.5 radius-badge font-black inline-flex items-center gap-0.5 shadow-subtle">
-                                    <span>👑</span>
+                                    <Crown className="w-3 h-3 text-amber" aria-hidden="true" />
                                     <span>سوپر ادمین</span>
                                   </span>
                                 ) : user.isAdmin ? (
@@ -513,7 +518,12 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
           >
             <div className="max-h-[min(70vh,40rem)] overflow-y-auto divide-y divide-[var(--color-border-subtle)]">
               {filteredUsers.length === 0 ? (
-                <p className="py-8 text-center text-role-muted text-xs">هیچ کاربری با این مشخصات یافت نشد.</p>
+                <div className="m-4 surface-z2 border border-dashed border-standard radius-card p-6 text-center space-y-1.5">
+                  <p className="text-sm font-bold text-role-primary">هیچ کاربری با این مشخصات یافت نشد</p>
+                  <p className="text-xs text-role-muted leading-relaxed">
+                    فیلتر یا جستجو را تغییر دهید؛ یا حساب آزمایشی بسازید.
+                  </p>
+                </div>
               ) : (
                 filteredUsers.map((user) => {
                   const isSelected = user.id === selectedUserId;
@@ -526,7 +536,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                       aria-selected={isSelected}
                       onClick={() => setSelectedUserId(user.id)}
                       className={`w-full text-right px-3.5 py-3 flex items-center gap-2.5 cursor-pointer transition-colors focus-ring-tactical ${
-                        isSelected ? 'surface-z2 border-s-2 border-amber' : 'hover:surface-z2'
+                        isSelected ? 'surface-z2 border-s-2 border-standard' : 'hover:surface-z2'
                       }`}
                     >
                       <div className="w-8 h-8 shrink-0 radius-control surface-z2 border-standard inline-flex items-center justify-center font-bold text-role-secondary leading-none">
@@ -574,8 +584,9 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                           <span className="text-micro bg-blue-subtle text-blue px-1.5 radius-badge font-mono">شما</span>
                         )}
                         {selectedUser.isSuperAdmin ? (
-                          <span className="text-micro bg-amber-subtle text-amber border border-amber/50 px-1.5 py-0.5 radius-badge font-black">
-                            سوپر ادمین
+                          <span className="text-micro bg-amber-subtle text-amber border border-amber/50 px-1.5 py-0.5 radius-badge font-black inline-flex items-center gap-0.5">
+                            <Crown className="w-3 h-3 text-amber" aria-hidden="true" />
+                            <span>سوپر ادمین</span>
                           </span>
                         ) : selectedUser.isAdmin ? (
                           <span className="text-micro bg-debt-subtle text-debt border border-debt-subtle px-1.5 radius-badge font-bold">

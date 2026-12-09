@@ -47,7 +47,7 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                 <div className="surface-z1 border-standard radius-card p-4 flex flex-col justify-between shadow-subtle">
                   <div className="flex items-center justify-between text-xs text-role-secondary">
                     <span>تراکنش‌های موفق</span>
-                    <CheckCircle2 className="w-4 h-4 text-amber" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald" />
                   </div>
                   <div className="mt-3">
                     <span className="text-xl sm:text-2xl font-black text-role-primary font-mono">
@@ -111,8 +111,8 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
               <table className="w-full text-right text-xs">
                 <thead>
                   <tr className="surface-z0 text-role-muted border-b border-standard font-bold">
-                    <th className="py-3 px-4">شناسه تراکنش (Authority)</th>
-                    <th className="py-3 px-4">کد پیگیری بانکی (RefId)</th>
+                    <th className="py-3 px-4" title="Authority">شناسه تراکنش</th>
+                    <th className="py-3 px-4" title="RefId">کد پیگیری بانکی</th>
                     <th className="py-3 px-4">مبلغ (تومان)</th>
                     <th className="py-3 px-4">طرح اشتراک</th>
                     <th className="py-3 px-4">شماره کارت</th>
@@ -123,14 +123,19 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                 <tbody className="divide-y divide-[var(--color-border-subtle)] font-mono">
                   {subscriptions.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-8 text-center text-role-muted font-sans">
-                        هنوز تراکنشی نیست. پس از خرید اشتراک اینجا ظاهر می‌شود.
+                      <td colSpan={7} className="py-8 px-4 font-sans">
+                        <div className="surface-z2 border border-dashed border-standard radius-card p-6 text-center space-y-1.5">
+                          <p className="text-sm font-bold text-role-primary">هنوز تراکنشی ثبت نشده</p>
+                          <p className="text-xs text-role-muted leading-relaxed">
+                            پس از خرید اشتراک، تراکنش‌های درگاه اینجا ظاهر می‌شود.
+                          </p>
+                        </div>
                       </td>
                     </tr>
                   ) : (
                     subscriptions.map(sub => (
                       <tr key={sub.id} className="hover:surface-z2 transition-colors">
-                        <td className="py-3.5 px-4 text-amber font-bold text-micro">
+                        <td className="py-3.5 px-4 text-role-primary font-bold text-micro">
                           {sub.authority}
                         </td>
                         <td className="py-3.5 px-4 text-role-secondary text-micro">
@@ -157,8 +162,8 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                               ناموفق
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 bg-amber-subtle text-amber border border-amber-subtle px-2 py-0.5 radius-badge text-micro font-sans font-bold">
-                              <Clock className="w-3 h-3 text-amber" />
+                            <span className="inline-flex items-center gap-1 surface-z2 text-role-secondary border border-standard px-2 py-0.5 radius-badge text-micro font-sans font-bold">
+                              <Clock className="w-3 h-3 text-role-secondary" />
                               در انتظار تایید
                             </span>
                           )}
