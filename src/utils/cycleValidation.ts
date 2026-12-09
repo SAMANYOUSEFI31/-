@@ -2,23 +2,25 @@ import { Cycle } from '../types';
 import { addDaysToDate } from '../shared/utils/dateUtils';
 
 /**
- * Validates whether a proposed cycle date range overlaps with any existing non-demo cycle.
+ * Validates whether a proposed cycle date range overlaps with any existing
+ * non-demo, non-archived cycle.
  * Non-negotiable inclusive overlap contract:
  * proposedStart <= existingEnd && proposedEnd >= existingStart
  *
- * Demo-cycle exclusion contract:
- * Cycle with id === 'cycle-1' or title containing '(نمونه)' are excluded.
+ * Exclusion contracts:
+ * - Demo: id === 'cycle-1' or title containing '(نمونه)'
+ * - Archived: isArchived === true (finished battles do not block a new active range)
  */
 export function findOverlappingCycle(
   proposedStart: string,
   proposedEnd: string,
   existingCycles: Cycle[]
 ): Cycle | undefined {
-  const nonDemoCycles = existingCycles.filter(
-    c => c.id !== 'cycle-1' && !c.title.includes('(نمونه)')
+  const competingCycles = existingCycles.filter(
+    c => c.id !== 'cycle-1' && !c.title.includes('(نمونه)') && !c.isArchived
   );
 
-  return nonDemoCycles.find(c => {
+  return competingCycles.find(c => {
     const cStart = c.startDate;
     const cEnd = c.endDate || addDaysToDate(c.startDate, 89);
     return proposedStart <= cEnd && proposedEnd >= cStart;
