@@ -413,4 +413,4 @@ export async function removeOtpRecord(...args: Parameters<typeof otpModule.remov
   return otpModule.removeOtpRecord(...args);
 }
 
-export * from '../plans.js';
+export * from '../config/plans.js';
