@@ -1,6 +1,10 @@
 import { Cycle, DailyLog } from '../../types.js';
 import { addDaysToDate } from '../../shared/utils/dateUtils.js';
 import { computeDailyProperties } from '../../engine/bushidoCalculations.js';
+import {
+  cycleEndDateFromStart,
+  resolveCycleLengthDays,
+} from '../../config/cycleConfig.js';
 
 export interface DebtCandidateDateRange {
   startDate: string;
@@ -17,7 +21,7 @@ export interface DebtCandidateDateRange {
  * Guaranteed boundaries:
  * - never includes today
  * - never includes dates after Cycle endDate
- * - handles missing or invalid endDate using the product fallback (startDate + 89 days)
+ * - handles missing or invalid endDate using lengthDays (default 90)
  */
 export function getCycleDebtCandidateDateRange(
   cycle: Cycle | null | undefined,
@@ -28,10 +32,11 @@ export function getCycleDebtCandidateDateRange(
   }
 
   const startDate = cycle.startDate;
-  // Product fallback contract: 90 days (startDate + 89) if endDate is missing or invalid
-  const cycleEndDate = cycle.endDate && cycle.endDate >= startDate 
-    ? cycle.endDate 
-    : addDaysToDate(startDate, 89);
+  const lengthDays = resolveCycleLengthDays(cycle);
+  const cycleEndDate =
+    cycle.endDate && cycle.endDate >= startDate
+      ? cycle.endDate
+      : cycleEndDateFromStart(startDate, lengthDays);
 
   const dayAfterEnd = addDaysToDate(cycleEndDate, 1);
   const endDateExclusive = logicalToday < dayAfterEnd ? logicalToday : dayAfterEnd;
@@ -147,6 +152,9 @@ function getValidRevision(rev: unknown): number | null {
 
 /**
  * Derives the authoritative list of unresolved debt logs for the active cycle.
+ * S2 contract: only real DailyLog rows that are burned_unresolved.
+ * Missing/virtual days are unlogged (see deriveUnloggedDays) — never debt.
+ *
  * Used identically for:
  * - Navbar debt badge count
  * - Actionability of debt control
@@ -175,9 +183,11 @@ export function deriveUnresolvedDebtLogs(
   const list: DailyLog[] = [];
 
   // Strictly filter logs belonging to the active cycle
-  const cycleEndDateFallback = currentCycle.endDate && currentCycle.endDate >= currentCycle.startDate
-    ? currentCycle.endDate
-    : addDaysToDate(currentCycle.startDate, 89);
+  const lengthDays = resolveCycleLengthDays(currentCycle);
+  const cycleEndDateFallback =
+    currentCycle.endDate && currentCycle.endDate >= currentCycle.startDate
+      ? currentCycle.endDate
+      : cycleEndDateFromStart(currentCycle.startDate, lengthDays);
 
   // Build a date-indexed Map once for active cycle logs: O(logs)
   const cycleLogsByDate = new Map<string, DailyLog>();
@@ -214,15 +224,15 @@ export function deriveUnresolvedDebtLogs(
   const cycleLogs = Array.from(cycleLogsByDate.values());
 
   // Iterate each candidate date with O(1) Map resolution: O(candidate days)
+  // Missing dates are unlogged — skip (not debt).
   let checkDate = startDate;
   while (checkDate < endDateExclusive) {
-    let l = cycleLogsByDate.get(checkDate);
-    if (!l) {
-      l = createVirtualDebtPlaceholder(currentCycle.id, checkDate);
-    }
-    const c = computeDailyProperties(l, cycleLogs, logicalToday, startDate);
-    if (c.statusType === 'burned_unresolved') {
-      list.push(l);
+    const l = cycleLogsByDate.get(checkDate);
+    if (l && !isVirtualDebtPlaceholder(l)) {
+      const c = computeDailyProperties(l, cycleLogs, logicalToday, startDate);
+      if (c.statusType === 'burned_unresolved') {
+        list.push(l);
+      }
     }
     checkDate = addDaysToDate(checkDate, 1);
   }

@@ -49,7 +49,10 @@ export interface DailyLog {
   createdAt?: string;
   isSynced?: boolean; // نشانگر همگام‌سازی ابری آفلاین به آنلاین
   revision?: number;
-  isVirtual?: boolean; // نشانگر موقت برای روزهای مفقود بدهی در رابط کاربری
+  /** Presentation-only: past day with no real DailyLog row (unlogged ≠ failure/debt). */
+  isVirtual?: boolean;
+  /** Pending offline write for this date — UI shows syncing, never unlogged. */
+  isSyncing?: boolean;
   
   // Foundation 5 Core Habits (DB keys stable; UI labels from FOUNDATION_HABITS / resolveFoundationHabits)
   wakeUp: boolean;     // تنظیم خواب
@@ -86,8 +89,14 @@ export interface Cycle {
   id: string;
   title: string;          // مثلا: چرخه‌ ۱ - احیای اراده و دیسیپلین آهنین
   startDate: string;      // YYYY-MM-DD
-  endDate: string;        // YYYY-MM-DD (calculated startDate + 89 days)
-  targetTheme: string;    // تم اصلی چرخه‌ (مثلا سحرخیزی بی‌چون‌وچرا و ۱۰۰ ساعت کار عمیق)
+  endDate: string;        // YYYY-MM-DD (startDate + lengthDays - 1)
+  /** معنا یا چرایی چرخه (Home). واژه «هدف» برای Goals رزرو است. */
+  targetTheme: string;
+  /** 30 | 90; omit/legacy treated as 90 via resolveCycleLengthDays. */
+  lengthDays?: number;
+  /** user | legacy_default */
+  meaningSource?: string;
+  customHabitBankId?: string | null;
   /** User-defined title for the 5th foundation habit (hardTask logging slot). */
   customHabitTitle?: string;
   /** Optional short standard for the custom habit. */
@@ -106,8 +115,28 @@ export interface CreateCycleInput {
   title: string;
   startDate: string;
   targetTheme: string;
+  lengthDays?: number;
+  meaningSource?: string;
   customHabitTitle?: string;
   customHabitSubtitle?: string;
+}
+
+/** Decision-bearing review row (weekly Home in S2; goal_end/cycle_end later). */
+export interface Review {
+  id: string;
+  userId?: string;
+  scope: 'weekly' | 'goal_end' | 'cycle_end' | string;
+  cycleId?: string | null;
+  goalId?: string | null;
+  periodStart: string;
+  periodEnd: string;
+  decision: string;
+  note?: string | null;
+  revision?: number;
+  lastClientOperationId?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+  isSynced?: boolean;
 }
 
 export interface SystemSettings {
@@ -142,6 +171,8 @@ export interface CycleMetrics {
   unresolvedDebtCount: number;
   resolvedDebtCount: number;
   inactiveDaysCount: number;
+  /** Past days with no real log row (unlogged). Subset of inactive when H=0 virtual. */
+  unloggedDaysCount: number;
   incompleteDaysCount: number;
   totalScore: number;
   disciplineScore: number;       // 0 to 1
@@ -302,6 +333,7 @@ export type OfflineMutationType =
   | 'UPDATE_CYCLE' 
   | 'CREATE_CYCLE' 
   | 'DELETE_CYCLE'
+  | 'CREATE_REVIEW'
   | 'UPDATE_PROFILE'
   | 'UPDATE_SETTINGS';
 

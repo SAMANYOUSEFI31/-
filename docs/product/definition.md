@@ -41,7 +41,7 @@
 | Foundation habits | پایه‌ها، ارکان، فونداسیون ۵گانه | **پایه‌های پنج‌گانه** | `FOUNDATION_HABITS` | `[proposal]` |
 | Personal 5th | عادت پنجم، کار سخت، hardTask | **عادت پنجم** | UI درست؛ docs قدیمی «کار سخت» | `[verified in code]` عنوان UI |
 | Special mission | ماموریت ویژه، specialMission | **ماموریت ویژه** | Battlefield | هم‌راستا |
-| Meaning / theme | معنا، هدف چرخه، `targetTheme` | **معنای چرخه** | CreateCycle؛ فیلد DB هنوز targetTheme | `[undecided]` آیا UI «معنا» بماند یا «هدف چرخه» |
+| Meaning / theme | معنا، هدف چرخه، `targetTheme` | **معنا یا چرایی چرخه** (Home)؛ «هدف» فقط Goals | CreateCycle؛ فیلد DB هنوز targetTheme | `[decided: Saman ت#۳]` |
 | Pure streak | زنجیره خالص، Pure Streak، Flame | **زنجیرهٔ خالص** | Navbar، موتور | `[proposal]` |
 | Verdict / court | دیوان، دادگاه بوشیدو، حکم، Court | **دیوان** | `BushidoCourtView`؛ کپی گاهی «دادگاه» | `[undecided]` |
 | Autopsy | کالبدشکافی، مرور روز سوخته | **کالبدشکافی** | AutopsyModal | هم‌راستا |
@@ -167,7 +167,7 @@ flowchart TB
 |---|---|
 | هدف قدیم | پاسخگویی پس از لغزش |
 | فعلی | شمارندهٔ بدهی، رنگ قرمز، دعوت کالبدشکافی؛ **بدون قفل تیک** |
-| تعارض | docs هنوز قفل |
+| تعارض | docs قفل در S2 اصلاح شد؛ واژهٔ بدهی تا S2b می‌ماند `[decided: Saman ت#۱]` |
 | تصمیم | S2b گزینهٔ B حذف state بدهی؛ کالبدشکافی اختیاری می‌ماند `[decided: D9]` |
 | سنجش | هیچ «بدهی» user-visible نماند (جز archive docs)؛ revert path در PR S2b |
 

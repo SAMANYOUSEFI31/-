@@ -48,7 +48,7 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
       >
         <h3 id="archives-new-cycle-title" className="font-bold text-base sm:text-lg text-role-primary flex items-center gap-2">
           <Layers className="w-5 h-5 text-role-secondary" />
-          <span>تعریف چرخه ۹۰ روزه جدید</span>
+          <span>تعریف چرخه جدید</span>
         </h3>
 
         {modalOverlapError && (
@@ -82,7 +82,7 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
           </div>
 
           <div>
-            <label className="text-xs text-role-secondary block mb-1">هدف اصلی چرخه:</label>
+            <label className="text-xs text-role-secondary block mb-1">معنا یا چرایی چرخه چرخه:</label>
             <textarea
               value={newTheme}
               onChange={e => setNewTheme(e.target.value)}

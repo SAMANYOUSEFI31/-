@@ -43,7 +43,7 @@ export function createInitialSystemState(customProfile?: UserProfile): {
     title: 'چرخه ۱ (نمونه) — فونداسیون اراده و دیسیپلین آهنین',
     startDate: cycle1StartDate,
     endDate: cycle1EndDate,
-    targetTheme: 'تسلط بر سحرخیزی، ۱۰۰ ساعت کار عمیق و ثبات در ورزش روزانه',
+    targetTheme: 'تسلط بر تنظیم خواب، ۱۰۰ ساعت کار عمیق و ثبات در ورزش روزانه',
     inheritedStreak: 0,
     rules: [
       'ساعت بیدارباش ۵:۳۰ صبح بدون استفاده از اسنوز',

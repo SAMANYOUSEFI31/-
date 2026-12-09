@@ -22,7 +22,7 @@ This specification establishes the authoritative, immutable contract for data re
      - `OtpCode` (`OtpCode.userId -> User.id`, `onDelete: Cascade`)
      - `Subscription` (`Subscription.userId -> User.id`, `onDelete: Cascade`)
      - `BootcampProgress` (`BootcampProgress.userId -> User.id`, `onDelete: Cascade`)
-     - `ProductEvent` (`ProductEvent.userId -> User.id`, `onDelete: Cascade`) — **S1 additive**
+     - `ProductEvent, Review` (`ProductEvent.userId -> User.id`, `onDelete: Cascade`) — **S1 additive**
 3. **Existing Cascade Verification Is Only Structural Evidence:**
    - The cascade deletion logic tested in `scripts/restore-verify.ts` (and asserted in `tests/backup-restore-proof.test.ts`) serves strictly as **structural integrity evidence** during disposable database backup-and-restore verification.
    - It proves that PostgreSQL engine foreign-key constraints execute without constraint violations during an automated script run; it does **not** represent an end-to-end user-facing account deletion contract, reauthentication flow, session invalidation mechanism, or client storage wipe protocol.

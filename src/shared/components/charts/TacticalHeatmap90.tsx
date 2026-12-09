@@ -3,6 +3,7 @@ import { DailyLog, Cycle, CycleMetrics } from '../../../types';
 import { addDaysToDate, formatPersianDate, getLogicalTodayDate } from '../../utils/dateUtils';
 import { computeDailyProperties } from '../../../engine/bushidoCalculations';
 import { toPersianDigits } from '../../utils/numberUtils';
+import { resolveCycleLengthDays } from '../../../config/cycleConfig';
 import { 
   Calendar
 } from 'lucide-react';
@@ -23,8 +24,9 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
   onSelectDate
 }) => {
   const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
+  const dayCount = resolveCycleLengthDays(currentCycle);
 
-  // Create O(1) date-indexed lookup map for fast lookups across 90 days
+  // Create O(1) date-indexed lookup map for fast lookups across lengthDays cells
   const logsByDate = useMemo(() => {
     const map = new Map<string, DailyLog>();
     for (let i = 0; i < logs.length; i++) {
@@ -33,10 +35,10 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
     return map;
   }, [logs]);
 
-  // Generate unified and precomputed 90 days array with static classes
+  // Generate unified and precomputed lengthDays array with static classes
   const allDays = useMemo(() => {
     if (!currentCycle) return [];
-    return Array.from({ length: 90 }, (_, idx) => {
+    return Array.from({ length: dayCount }, (_, idx) => {
       const dayNumber = idx + 1;
       const dateStr = addDaysToDate(currentCycle.startDate, idx);
       const dayLog = logsByDate.get(dateStr);
@@ -83,7 +85,7 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
         }
       } else if (isPast) {
         bgClass = 'surface-z0 text-role-muted/60 border-subtle';
-        title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): ثبت نشده (غیبت تقویمی)`;
+        title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): ثبت‌نشده`;
       }
 
       return {
@@ -94,7 +96,7 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
         title
       };
     });
-  }, [currentCycle.startDate, logsByDate, logs, logicalToday]);
+  }, [currentCycle, dayCount, logsByDate, logs, logicalToday]);
 
   return (
     <div id="tactical-heatmap-container" className="entity-hero-panel w-full max-w-full p-3.5 sm:p-5 md:p-7 space-y-4 sm:space-y-5 overflow-hidden" dir="rtl">
@@ -107,14 +109,14 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h2 id="tactical-heatmap-heading" className="text-sm sm:text-base md:text-lg font-black text-role-primary truncate">
-                ماتریس تاکتیکی ۹۰ روزه
+                ماتریس تاکتیکی {toPersianDigits(dayCount)} روزه
               </h2>
               <span id="tactical-heatmap-elapsed-badge" className="surface-z2 text-role-secondary text-[10px] px-2.5 py-1 radius-capsule font-bold select-none pointer-events-none cursor-default font-mono shrink-0">
-                روز {toPersianDigits(metrics?.elapsedDays || 0)} از ۹۰
+                روز {toPersianDigits(metrics?.elapsedDays || 0)} از {toPersianDigits(dayCount)}
               </span>
             </div>
             <p id="tactical-heatmap-description" className="text-[11px] sm:text-xs text-role-secondary mt-0.5 sm:mt-1 leading-relaxed">
-              نمای سراسری و تعاملی کل چرخه ۹۰ روزه در یک کادر یکپارچه؛ انتخاب هر خانه برای پرش به روز نبرد
+              نمای سراسری و تعاملی کل چرخه {toPersianDigits(dayCount)} روزه در یک کادر یکپارچه؛ انتخاب هر خانه برای پرش به روز نبرد
             </p>
           </div>
         </div>

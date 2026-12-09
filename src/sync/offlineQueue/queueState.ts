@@ -72,6 +72,13 @@ export function buildDedupKey(ownerId: string, mutation: EnqueueMutationInput): 
       const id = typeof mutation.payload === 'string' ? mutation.payload : mutation.payload?.id || 'unknown';
       return `cycle:delete:${id}`;
     }
+    case 'CREATE_REVIEW': {
+      const id = mutation.payload?.id || 'unknown';
+      const scope = mutation.payload?.scope || 'weekly';
+      const periodStart = mutation.payload?.periodStart || '';
+      const periodEnd = mutation.payload?.periodEnd || '';
+      return `review:create:${scope}:${periodStart}:${periodEnd}:${id}`;
+    }
     case 'UPDATE_PROFILE': {
       return `profile:${ownerId}`;
     }
@@ -274,6 +281,46 @@ export function enqueueOfflineMutation(
         timestamp: Date.now(),
         retryCount: 0,
         inFlight: false
+      };
+      currentQueue[existingIdx] = updatedItem;
+      const persisted = saveOfflineQueue(normOwner, currentQueue);
+      return { ...updatedItem, persisted };
+    }
+  }
+
+  // Rule 1c: CREATE_REVIEW compaction (one pending create per scope+window; protect in-flight)
+  if (mutation.type === 'CREATE_REVIEW') {
+    const scope = mutation.payload?.scope;
+    const periodStart = mutation.payload?.periodStart;
+    const periodEnd = mutation.payload?.periodEnd;
+    const cycleId = mutation.payload?.cycleId;
+    let existingIdx = -1;
+    for (let i = currentQueue.length - 1; i >= 0; i--) {
+      const item = currentQueue[i];
+      if (
+        item.type === 'CREATE_REVIEW' &&
+        (item.dedupKey === dedupKey ||
+          (item.payload?.scope === scope &&
+            item.payload?.periodStart === periodStart &&
+            item.payload?.periodEnd === periodEnd &&
+            item.payload?.cycleId === cycleId)) &&
+        !isQueueItemInFlight(normOwner, item.id) &&
+        !item.inFlight
+      ) {
+        existingIdx = i;
+        break;
+      }
+    }
+    if (existingIdx >= 0) {
+      const updatedItem: OfflineQueueItem = {
+        ...currentQueue[existingIdx],
+        payload: {
+          ...currentQueue[existingIdx].payload,
+          ...mutation.payload,
+        },
+        timestamp: Date.now(),
+        retryCount: 0,
+        inFlight: false,
       };
       currentQueue[existingIdx] = updatedItem;
       const persisted = saveOfflineQueue(normOwner, currentQueue);

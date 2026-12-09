@@ -142,6 +142,9 @@ export interface DBCycle {
   startDate: string;
   endDate: string;
   targetTheme?: string | null;
+  lengthDays?: number;
+  meaningSource?: string;
+  customHabitBankId?: string | null;
   customHabitTitle?: string | null;
   customHabitSubtitle?: string | null;
   inheritedStreak: number;
@@ -150,6 +153,22 @@ export interface DBCycle {
   reportRead: boolean;
   verdict?: any;
   revision: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DBReview {
+  id: string;
+  userId: string;
+  scope: string;
+  cycleId?: string | null;
+  goalId?: string | null;
+  periodStart: string;
+  periodEnd: string;
+  decision: string;
+  note?: string | null;
+  revision: number;
+  lastClientOperationId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -260,6 +279,7 @@ export interface LocalStore {
   subscriptions: DBSubscription[];
   bootcampProgress: DBBootcampProgress[];
   productEvents: DBProductEvent[];
+  reviews: DBReview[];
 }
 
 export function getStorageFilePath(): string {
@@ -291,6 +311,13 @@ export function loadLocalStore(): LocalStore {
       }
       if (!Array.isArray(parsed.bootcampProgress)) parsed.bootcampProgress = [];
       if (!Array.isArray(parsed.productEvents)) parsed.productEvents = [];
+      if (!Array.isArray(parsed.reviews)) parsed.reviews = [];
+      if (Array.isArray(parsed.cycles)) {
+        parsed.cycles.forEach((c: any) => {
+          if (typeof c.lengthDays !== 'number') c.lengthDays = 90;
+          if (typeof c.meaningSource !== 'string') c.meaningSource = 'user';
+        });
+      }
       return parsed;
     }
     // Also check cwd fallback if /tmp doesn't have it yet
@@ -302,6 +329,8 @@ export function loadLocalStore(): LocalStore {
         if (Array.isArray(parsed.cycles)) {
           parsed.cycles.forEach((c: any) => {
             if (typeof c.revision !== 'number' || c.revision < 1) c.revision = 1;
+            if (typeof c.lengthDays !== 'number') c.lengthDays = 90;
+            if (typeof c.meaningSource !== 'string') c.meaningSource = 'user';
           });
         }
         if (Array.isArray(parsed.dailyLogs)) {
@@ -311,6 +340,7 @@ export function loadLocalStore(): LocalStore {
         }
         if (!Array.isArray(parsed.bootcampProgress)) parsed.bootcampProgress = [];
         if (!Array.isArray(parsed.productEvents)) parsed.productEvents = [];
+        if (!Array.isArray(parsed.reviews)) parsed.reviews = [];
       }
       return parsed;
     }
@@ -325,6 +355,7 @@ export function loadLocalStore(): LocalStore {
     subscriptions: [],
     bootcampProgress: [],
     productEvents: [],
+    reviews: [],
   };
 }
 
@@ -377,7 +408,9 @@ export function seedUserData(userId: string): { cycle: DBCycle; logs: DBDailyLog
     title: 'چرخه ۱ (نمونه) — فونداسیون اراده و دیسیپلین آهنین',
     startDate: cycleStart,
     endDate: cycleEnd,
-    targetTheme: 'تسلط بر سحرخیزی، ۱۰۰ ساعت کار عمیق و ثبات در ورزش روزانه',
+    lengthDays: 90,
+    meaningSource: 'user',
+    targetTheme: 'تسلط بر تنظیم خواب، ۱۰۰ ساعت کار عمیق و ثبات در ورزش روزانه',
     inheritedStreak: 0,
     rules: [
       'ساعت بیدارباش ۵:۳۰ صبح بدون استفاده از اسنوز',

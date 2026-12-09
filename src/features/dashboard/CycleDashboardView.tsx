@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Cycle, CycleMetrics, DailyLog } from '../../types';
 import { addDaysToDate, getLogicalTodayDate, formatPersianDate } from '../../shared/utils/dateUtils';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
+import { resolveCycleLengthDays } from '../../config/cycleConfig';
 import { ResponsiveSubTabBar, SubTabItem } from '../../shared/components/layout/ResponsiveSubTabBar';
 import { ChartLoadingFallback } from '../../shared/components/charts/ChartLoadingFallback';
 import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
@@ -109,7 +110,8 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
     allTimeSettings?.allTimeMaxStandardDays || 0
   );
 
-  const elapsedPercentage = Math.min(100, Math.round((metrics.elapsedDays / 90) * 100));
+  const cycleLengthDays = resolveCycleLengthDays(currentCycle);
+  const elapsedPercentage = Math.min(100, Math.round((metrics.elapsedDays / cycleLengthDays) * 100));
 
   const hasVulnerabilities = metrics.vulnerableHabits.length > 0;
   const hasUnresolvedDebt = metrics.unresolvedDebtCount > 0;
@@ -122,7 +124,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
     },
     { 
       id: 'heatmap', 
-      label: 'نقشه ۹۰ روزه', 
+      label: `نقشه ${toPersianDigits(cycleLengthDays)} روزه`, 
       icon: Grid3X3
     },
     { 
@@ -207,7 +209,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                 <div className="entity-telemetry-badge font-mono shrink-0 inline-flex items-center gap-1.5 shadow-subtle">
                   <span className="font-bold text-role-primary">روز {toPersianDigits(metrics.elapsedDays)}</span>
                   <span className="text-role-muted">از</span>
-                  <span className="font-bold text-role-secondary">{toPersianDigits(90)}</span>
+                  <span className="font-bold text-role-secondary">{toPersianDigits(cycleLengthDays)}</span>
                   <span className="text-role-muted text-micro">|</span>
                   <span className="text-role-secondary text-micro font-sans">{formatPersianDate(currentCycle.startDate, { short: true })} تا {formatPersianDate(currentCycle.endDate, { short: true })}</span>
                 </div>
@@ -255,7 +257,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
 
               <p className="text-xs sm:text-sm text-role-secondary leading-relaxed max-w-3xl">
                 <span className="font-bold text-role-primary">هدف این چرخه: </span>
-                {currentCycle.targetTheme || 'یک هدف روشن برای این ۹۰ روز انتخاب کن و هر روز یک قدم کوچک برایش بردار.'}
+                {currentCycle.targetTheme || `معنا یا چرایی این ${toPersianDigits(cycleLengthDays)} روز را بنویس و هر روز یک قدم کوچک برایش بردار.`}
               </p>
               {currentCycle.customHabitTitle?.trim() ? (
                 <p className="text-xs text-role-secondary leading-relaxed max-w-3xl">

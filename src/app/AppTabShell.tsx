@@ -6,12 +6,14 @@ import {
   Cycle,
   CycleMetrics,
   DailyLog,
+  Review,
   SystemSettings,
   UserProfile
 } from '../types';
 import { BattlefieldView } from '../features/battlefield/BattlefieldView';
 import { ViewLoadingSkeleton } from '../shared/components/feedback/ViewLoadingSkeleton';
 import type { MotionTransition } from '../shared/motion/presets';
+import type { FeatureFlags } from '../config/featureFlags';
 
 const CycleDashboardView = React.lazy(() =>
   import('../features/dashboard/CycleDashboardView').then(m => ({ default: m.CycleDashboardView }))
@@ -45,8 +47,11 @@ export interface AppTabShellProps {
   cycleMetrics: CycleMetrics;
   logs: DailyLog[];
   cycles: Cycle[];
+  reviews?: Review[];
   selectedDate: string;
   nightOwlCutoffHour: number;
+  featureFlags?: FeatureFlags | null;
+  ownerId?: string | null;
   dashboardAllTimeSettings: {
     allTimeMaxStreak: number;
     allTimeMaxScore: number;
@@ -62,6 +67,15 @@ export interface AppTabShellProps {
   onOpenCreateCycle: () => void;
   onNavigateToHabitsGuide: () => void;
   onUpdateCycle: (cycle: Cycle) => void;
+  onCreateReview?: (input: {
+    scope: string;
+    cycleId?: string;
+    periodStart: string;
+    periodEnd: string;
+    decision: string;
+    note?: string;
+  }) => void;
+  onOpenCycleSettings?: () => void;
   onDashboardSelectDate: (date: string) => void;
   onDashboardNavigateTab: (tab: string) => void;
   onSelectCycle: (cycle: Cycle) => void;
@@ -96,8 +110,11 @@ export function AppTabShell({
   cycleMetrics,
   logs,
   cycles,
+  reviews = [],
   selectedDate,
   nightOwlCutoffHour,
+  featureFlags = null,
+  ownerId = null,
   dashboardAllTimeSettings,
   userProfile,
   settings,
@@ -109,6 +126,8 @@ export function AppTabShell({
   onOpenCreateCycle,
   onNavigateToHabitsGuide,
   onUpdateCycle,
+  onCreateReview,
+  onOpenCycleSettings,
   onDashboardSelectDate,
   onDashboardNavigateTab,
   onSelectCycle,
@@ -146,8 +165,11 @@ export function AppTabShell({
               currentCycle={currentCycle}
               metrics={cycleMetrics}
               logs={logs}
+              reviews={reviews}
               selectedDate={selectedDate}
               nightOwlCutoffHour={nightOwlCutoffHour}
+              featureFlags={featureFlags}
+              ownerId={ownerId}
               onSelectDate={onSelectDate}
               onUpdateLog={onUpdateLog}
               onOpenAutopsy={onOpenAutopsy}
@@ -155,6 +177,8 @@ export function AppTabShell({
               onOpenCreateCycle={onOpenCreateCycle}
               onNavigateToHabitsGuide={onNavigateToHabitsGuide}
               onUpdateCycle={onUpdateCycle}
+              onCreateReview={onCreateReview}
+              onOpenCycleSettings={onOpenCycleSettings}
             />
           </motion.div>
         )}

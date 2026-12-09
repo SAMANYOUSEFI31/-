@@ -139,6 +139,8 @@ describe('Phase 3B.2: Replay Idempotency & Retry Safety Suite', () => {
           title: 'User A Idempotent Cycle',
           startDate: '2025-12-01',
           endDate: '2025-12-30'
+        ,
+          targetTheme: 'معنا یا چرایی تست'
         })
       });
       assert.equal(resA1.status, 200);
@@ -158,6 +160,8 @@ describe('Phase 3B.2: Replay Idempotency & Retry Safety Suite', () => {
           title: 'User A Idempotent Cycle',
           startDate: '2025-12-01',
           endDate: '2025-12-30'
+        ,
+          targetTheme: 'معنا یا چرایی تست'
         })
       });
       assert.equal(resA2.status, 200);
@@ -177,6 +181,8 @@ describe('Phase 3B.2: Replay Idempotency & Retry Safety Suite', () => {
           title: 'User B Distinct Cycle',
           startDate: '2025-12-01',
           endDate: '2025-12-30'
+        ,
+          targetTheme: 'معنا یا چرایی تست'
         })
       });
       assert.equal(resB.status, 200, 'User B must not collide with User A despite identical clientOperationId');
@@ -194,12 +200,12 @@ describe('Phase 3B.2: Replay Idempotency & Retry Safety Suite', () => {
         title: 'Cycle for Log Test A',
         startDate: '2025-12-01',
         endDate: '2025-12-30'
-      });
+      , targetTheme: 'معنا یا چرایی تست' });
       const cycleB = await createCycle(userBeta, {
         title: 'Cycle for Log Test B',
         startDate: '2025-12-01',
         endDate: '2025-12-30'
-      });
+      , targetTheme: 'معنا یا چرایی تست' });
 
       const sharedLogOpId = 'op_log_shared_idempotency_99';
       const testDate = '2025-12-15';
@@ -275,7 +281,7 @@ describe('Phase 3B.2: Replay Idempotency & Retry Safety Suite', () => {
         title: 'Original Cycle A',
         startDate: '2025-12-01',
         endDate: '2025-12-30'
-      });
+      , targetTheme: 'معنا یا چرایی تست' });
 
       const updateOpId = 'op_cyc_update_safety_55';
 
@@ -385,7 +391,7 @@ describe('Phase 3B.2: Replay Idempotency & Retry Safety Suite', () => {
 
   describe('Replay contracts & resilient queue execution', () => {
     it('interrupted replay resumption: incomplete queue resumes from next item in subsequent replay run', async () => {
-      const cycle = await createCycle(ambUser, { title: 'Resume Cycle', startDate: '2026-09-01', endDate: '2026-09-30' });
+      const cycle = await createCycle(ambUser, { title: 'Resume Cycle', startDate: '2026-09-01', endDate: '2026-09-30' , targetTheme: 'معنا یا چرایی تست' });
       const item1 = enqueueOfflineMutation(ambUser, {
         type: 'UPDATE_LOG',
         payload: { cycleId: cycle.id, date: '2026-09-01', workout: true, revision: 1 }
@@ -464,7 +470,7 @@ describe('Phase 3B.2: Replay Idempotency & Retry Safety Suite', () => {
     });
 
     it('confirmed-item immunity: confirmed items are immune to replay distortion and not reverted', async () => {
-      const cycle = await createCycle(ambUser, { title: 'Immunity Cycle', startDate: '2026-09-01', endDate: '2026-09-30' });
+      const cycle = await createCycle(ambUser, { title: 'Immunity Cycle', startDate: '2026-09-01', endDate: '2026-09-30' , targetTheme: 'معنا یا چرایی تست' });
       // Enqueue two operations for the same date: item 1 at revision 2, item 2 with stale revision 1
       enqueueOfflineMutation(ambUser, {
         type: 'UPDATE_LOG',
@@ -505,7 +511,7 @@ describe('Phase 3B.2: Replay Idempotency & Retry Safety Suite', () => {
     });
 
     it('queue removal only after validated success: queue item is retained if request fails or response is not validated', async () => {
-      const cycle = await createCycle(ambUser, { title: 'Retention Cycle', startDate: '2026-09-01', endDate: '2026-09-30' });
+      const cycle = await createCycle(ambUser, { title: 'Retention Cycle', startDate: '2026-09-01', endDate: '2026-09-30' , targetTheme: 'معنا یا چرایی تست' });
       const item = enqueueOfflineMutation(ambUser, {
         type: 'UPDATE_LOG',
         payload: { cycleId: cycle.id, date: '2026-09-04', workout: true, revision: 1 }
@@ -532,7 +538,7 @@ describe('Phase 3B.2: Replay Idempotency & Retry Safety Suite', () => {
     });
 
     it('retryable failure queue preservation: 500 error preserves queue item with updated retryCount and backoff', async () => {
-      const cycle = await createCycle(ambUser, { title: 'Retryable Cycle', startDate: '2026-09-01', endDate: '2026-09-30' });
+      const cycle = await createCycle(ambUser, { title: 'Retryable Cycle', startDate: '2026-09-01', endDate: '2026-09-30' , targetTheme: 'معنا یا چرایی تست' });
       const item = enqueueOfflineMutation(ambUser, {
         type: 'UPDATE_LOG',
         payload: { cycleId: cycle.id, date: '2026-09-05', workout: true, revision: 1 }

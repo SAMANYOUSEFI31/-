@@ -130,7 +130,7 @@ Use this checklist during staging/production verification to validate routing in
 
 2. **Habit Tick Mutation & Persistence**:
    - Open the Battlefield view.
-   - Toggle one of the 5 habit checkboxes (e.g. سحرخیزی / Wake Up).
+   - Toggle one of the 5 habit checkboxes (e.g. تنظیم خواب / Sleep Schedule).
    - Verify immediate score gauge update, sound chime, and successful `POST /api/logs` network request with HTTP `200`.
    - Refresh the page and confirm the habit tick state and score persist across reloads.
 

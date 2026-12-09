@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { DailyLog, Cycle, CycleMetrics, CycleVerdict } from '../../types';
+import { DailyLog, Cycle, CycleMetrics, CycleVerdict, CreateCycleInput } from '../../types';
 import { computeDailyProperties } from '../../engine/bushidoCalculations';
 import { formatPersianDate, getLogicalTodayDate, addDaysToDate, daysBetween } from '../../shared/utils/dateUtils';
 import { toPersianDigits, toEnglishDigits, normalizeSearchText } from '../../shared/utils/numberUtils';
@@ -34,6 +34,7 @@ import { ArchivesVerdictPanel } from './components/ArchivesVerdictPanel';
 import { ArchivesLogsPanel } from './components/ArchivesLogsPanel';
 import { ArchivesCycleModals } from './components/ArchivesCycleModals';
 import { readSessionToken } from '../../shared/auth/sessionTokenStore';
+import { cycleEndDateFromStart, resolveCycleLengthDays, isValidCycleMeaning, DEFAULT_CYCLE_LENGTH_DAYS } from '../../config/cycleConfig';
 
 interface ArchivesViewProps {
   cycles: Cycle[];
@@ -46,13 +47,7 @@ interface ArchivesViewProps {
   onDeleteCycle?: (cycleId: string) => void;
   onSelectDate: (date: string) => void;
   onOpenAutopsy: (log: DailyLog) => void;
-  onCreateNewCycle: (input: {
-    title: string;
-    startDate: string;
-    targetTheme: string;
-    customHabitTitle?: string;
-    customHabitSubtitle?: string;
-  }) => void;
+  onCreateNewCycle: (input: CreateCycleInput) => void;
 }
 
 export const ArchivesView: React.FC<ArchivesViewProps> = ({
@@ -89,7 +84,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
 
   const handleOpenNewCycleModal = () => {
     soundFX.playCheck();
-    setNewTitle(`چرخه ۹۰ روزه (دوره ${toPersianDigits(cycles.length + 1)})`);
+    setNewTitle(`چرخه ${toPersianDigits(DEFAULT_CYCLE_LENGTH_DAYS)} روزه (دوره ${toPersianDigits(cycles.length + 1)})`);
     setNewStartDate(logicalToday);
     setNewTheme('');
     setNewCustomHabitTitle('');
@@ -101,21 +96,26 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   const handleCreateCycleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim() || !newStartDate) return;
+    if (!isValidCycleMeaning(newTheme)) {
+      soundFX.playWarning();
+      setModalOverlapError('معنا یا چرایی چرخه باید حداقل ۳ نویسهٔ غیر فاصله باشد.');
+      return;
+    }
 
     const proposedStart = newStartDate;
-    const proposedEnd = addDaysToDate(proposedStart, 89);
+    const proposedEnd = cycleEndDateFromStart(proposedStart, DEFAULT_CYCLE_LENGTH_DAYS);
 
     const overlappingCycle = cycles.find(c => {
       if (c.isArchived) return false;
       const cStart = c.startDate;
-      const cEnd = c.endDate || addDaysToDate(c.startDate, 89);
+      const cEnd = c.endDate || cycleEndDateFromStart(c.startDate, resolveCycleLengthDays(c));
       return proposedStart <= cEnd && proposedEnd >= cStart;
     });
 
     if (overlappingCycle) {
       soundFX.playWarning();
       setModalOverlapError(
-        `تداخل تقویمی: بازه زمانی این چرخه (${formatPersianDate(proposedStart)} تا ${formatPersianDate(proposedEnd)}) با چرخه «${overlappingCycle.title}» (${formatPersianDate(overlappingCycle.startDate)} تا ${formatPersianDate(overlappingCycle.endDate || addDaysToDate(overlappingCycle.startDate, 89))}) تداخل دارد.`
+        `تداخل تقویمی: بازه زمانی این چرخه (${formatPersianDate(proposedStart)} تا ${formatPersianDate(proposedEnd)}) با چرخه «${overlappingCycle.title}» (${formatPersianDate(overlappingCycle.startDate)} تا ${formatPersianDate(overlappingCycle.endDate || cycleEndDateFromStart(overlappingCycle.startDate, resolveCycleLengthDays(overlappingCycle)))}) تداخل دارد.`
       );
       return;
     }
@@ -123,7 +123,9 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
     onCreateNewCycle({
       title: newTitle.trim(),
       startDate: proposedStart,
-      targetTheme: newTheme.trim() || 'انضباط پایدار و تمرکز روی یک هدف واقعی',
+      targetTheme: newTheme.trim(),
+      lengthDays: DEFAULT_CYCLE_LENGTH_DAYS,
+      meaningSource: 'user',
       customHabitTitle: newCustomHabitTitle.trim() || undefined,
       customHabitSubtitle: newCustomHabitSubtitle.trim() || undefined,
     });
@@ -176,14 +178,14 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   const verdict = currentCycle.verdict;
 
   // Bushido Archiving Check:
-  const is90DaysFinished = logicalToday > currentCycle.endDate || metrics.elapsedDays >= 90;
+  const is90DaysFinished = logicalToday > currentCycle.endDate || metrics.elapsedDays >= resolveCycleLengthDays(currentCycle);
   const hasUnresolvedDebts = metrics.unresolvedDebtCount > 0;
   const canArchive = is90DaysFinished && !hasUnresolvedDebts && !!verdict && !currentCycle.isArchived;
 
   const handleOpenArchiveModal = () => {
     if (!is90DaysFinished) {
       soundFX.playWarning();
-      setArchiveNotice('بایگانی فقط پس از اتمام دوره کامل ۹۰ روزه امکان‌پذیر است.');
+      setArchiveNotice(`بایگانی فقط پس از اتمام دوره کامل ${toPersianDigits(resolveCycleLengthDays(currentCycle))} روزه امکان‌پذیر است.`);
       setTimeout(() => setArchiveNotice(null), 5000);
       return;
     }
@@ -248,7 +250,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
       const courtResult = getDeterministicCourtVerdict({
         cycleTitle: currentCycle.title,
         standardDays: metrics.standardDaysCount,
-        totalDays: metrics.logsCount || 90,
+        totalDays: metrics.logsCount || resolveCycleLengthDays(currentCycle),
         maxStreak: metrics.maxPureStreak,
         disciplinePercentage: metrics.disciplinePercentage,
         vulnerableHabits: metrics.vulnerableHabits
@@ -283,7 +285,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
         body: JSON.stringify({
           cycleTitle: currentCycle.title,
           standardDays: metrics.standardDaysCount,
-          totalDays: metrics.logsCount || 90,
+          totalDays: metrics.logsCount || resolveCycleLengthDays(currentCycle),
           maxStreak: metrics.maxPureStreak,
           disciplinePercentage: metrics.disciplinePercentage,
           vulnerableHabits: metrics.vulnerableHabits

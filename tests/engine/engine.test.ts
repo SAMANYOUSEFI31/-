@@ -166,7 +166,7 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       title: 'چرخه آزمایشی ۹۰ روزه',
       startDate: '2026-08-01',
       endDate: '2026-10-29',
-      targetTheme: 'تسلط بر سحرخیزی',
+      targetTheme: 'تسلط بر تنظیم خواب',
       inheritedStreak: 5,
       rules: ['ساعت ۵:۳۰ صبح'],
       isArchived: false,
@@ -428,8 +428,9 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
     it('does not count empty logical-today as inactive or unresolved debt', () => {
       // No logs: synthesis creates empty virtual days through today (2026-09-03).
       const metrics = computeCycleMetrics(cycle, [], [cycle], '2026-09-03');
-      // Past: 09-01, 09-02 → inactive + unresolved
-      assert.equal(metrics.unresolvedDebtCount, 2);
+      // Past: 09-01, 09-02 → unlogged/inactive; S2: not unresolved debt
+      assert.equal(metrics.unresolvedDebtCount, 0);
+      assert.equal(metrics.unloggedDaysCount, 2);
       assert.equal(metrics.inactiveDaysCount, 2);
       assert.equal(metrics.resolvedDebtCount, 0);
       assert.equal(metrics.incompleteDaysCount, 0);
@@ -458,9 +459,10 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       ];
 
       const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-09-03');
-      // Past: 09-01 resolved (H=0) + virtual 09-02 unresolved (H=0). Today excluded.
+      // Past: 09-01 resolved (H=0) + virtual 09-02 unlogged (not debt). Today excluded.
       assert.equal(metrics.resolvedDebtCount, 1);
-      assert.equal(metrics.unresolvedDebtCount, 1);
+      assert.equal(metrics.unresolvedDebtCount, 0);
+      assert.equal(metrics.unloggedDaysCount, 1);
       assert.equal(metrics.inactiveDaysCount, 2);
       // Today has habits>0 burned_resolved in statusType but must not enter resolved/incomplete ledgers yet
       assert.equal(metrics.incompleteDaysCount, 0);

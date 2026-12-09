@@ -1,6 +1,6 @@
-import React, { useState, useRef } from 'react';
+import React, { useMemo, useState, useRef, useEffect } from 'react';
 import { CreateCycleInput, Cycle } from '../../types';
-import { getLogicalTodayDate, addDaysToDate, formatPersianDate } from '../../shared/utils/dateUtils';
+import { getLogicalTodayDate, formatPersianDate } from '../../shared/utils/dateUtils';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
@@ -9,6 +9,14 @@ import { findOverlappingCycle } from '../../utils/cycleValidation';
 import { DisciplineRulesModal } from '../court/DisciplineRulesModal';
 import { CustomHabitFields } from '../habits/CustomHabitFields';
 import { validateCustomHabitTitle } from '../habits/customHabitDefaults';
+import {
+  cycleEndDateFromStart,
+  DEFAULT_CYCLE_LENGTH_DAYS,
+  isValidCycleMeaning,
+  resolveCycleLengthDays,
+  type CycleLengthDays,
+} from '../../config/cycleConfig';
+import { isFeatureEnabled, type FeatureFlags } from '../../config/featureFlags';
 import { 
   Sparkles, 
   Target, 
@@ -23,6 +31,9 @@ interface CreateCycleModalProps {
   isOpen: boolean;
   existingCycles: Cycle[];
   nightOwlCutoffHour?: number;
+  featureFlags?: FeatureFlags | null;
+  /** Previous cycle meaning shown as read-only reference (never silent-copied). */
+  previousMeaning?: string | null;
   onClose: () => void;
   onCreateCycle: (input: CreateCycleInput) => void;
   onOpenDisciplineRules?: () => void;
@@ -32,30 +43,60 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   isOpen,
   existingCycles,
   nightOwlCutoffHour = 4,
+  featureFlags = null,
+  previousMeaning = null,
   onClose,
   onCreateCycle,
   onOpenDisciplineRules
 }) => {
   const startDateInputRef = useRef<HTMLInputElement>(null);
+  const allowThirty = isFeatureEnabled(featureFlags, 'cycleLength30');
 
   const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
   const nonDemoCycles = existingCycles.filter(c => c.id !== 'cycle-1' && !c.title.includes('(نمونه)'));
-  const defaultTitle = `چرخه نبرد ۹۰ روزه (دوره ${toPersianDigits(nonDemoCycles.length + 1)})`;
   
-  const [title, setTitle] = useState(defaultTitle);
+  const [lengthDays, setLengthDays] = useState<CycleLengthDays>(DEFAULT_CYCLE_LENGTH_DAYS);
+  const [title, setTitle] = useState('');
   const [startDate, setStartDate] = useState(logicalToday);
   const [targetTheme, setTargetTheme] = useState('');
   const [customHabitTitle, setCustomHabitTitle] = useState('');
   const [customHabitSubtitle, setCustomHabitSubtitle] = useState('');
   const [habitError, setHabitError] = useState<string | null>(null);
+  const [meaningError, setMeaningError] = useState<string | null>(null);
   const [overlapError, setOverlapError] = useState<string | null>(null);
   const [isRulesModalOpen, setIsRulesModalOpen] = useState(false);
 
-  const endDate = addDaysToDate(startDate, 89);
+  useEffect(() => {
+    if (!isOpen) return;
+    const days = allowThirty ? lengthDays : DEFAULT_CYCLE_LENGTH_DAYS;
+    setTitle(`چرخه نبرد ${toPersianDigits(days)} روزه (دوره ${toPersianDigits(nonDemoCycles.length + 1)})`);
+    setStartDate(getLogicalTodayDate(nightOwlCutoffHour));
+    setTargetTheme('');
+    setMeaningError(null);
+    setOverlapError(null);
+    setHabitError(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset form when modal opens
+  }, [isOpen, allowThirty, nightOwlCutoffHour]);
+
+  const effectiveLength: CycleLengthDays = allowThirty ? lengthDays : DEFAULT_CYCLE_LENGTH_DAYS;
+  const endDate = cycleEndDateFromStart(startDate, effectiveLength);
+
+  const referenceMeaning = useMemo(() => {
+    const trimmed = (previousMeaning || '').trim();
+    return trimmed.length > 0 ? trimmed : null;
+  }, [previousMeaning]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !startDate) return;
+
+    if (!isValidCycleMeaning(targetTheme)) {
+      soundFX.playWarning();
+      haptics.warningAlert();
+      setMeaningError('معنا یا چرایی چرخه باید حداقل ۳ نویسهٔ غیر فاصله باشد.');
+      return;
+    }
+    setMeaningError(null);
 
     const habitValidation = validateCustomHabitTitle(customHabitTitle);
     if (habitValidation) {
@@ -74,8 +115,14 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     if (overlappingCycle) {
       soundFX.playWarning();
       haptics.warningAlert();
+      const peerEnd =
+        overlappingCycle.endDate ||
+        cycleEndDateFromStart(
+          overlappingCycle.startDate,
+          resolveCycleLengthDays(overlappingCycle)
+        );
       setOverlapError(
-        `تداخل تقویمی: بازه زمانی این چرخه (${formatPersianDate(proposedStart)} تا ${formatPersianDate(proposedEnd)}) با چرخه «${overlappingCycle.title}» (${formatPersianDate(overlappingCycle.startDate)} تا ${formatPersianDate(overlappingCycle.endDate || addDaysToDate(overlappingCycle.startDate, 89))}) تداخل دارد.`
+        `تداخل تقویمی: بازه زمانی این چرخه (${formatPersianDate(proposedStart)} تا ${formatPersianDate(proposedEnd)}) با چرخه «${overlappingCycle.title}» (${formatPersianDate(overlappingCycle.startDate)} تا ${formatPersianDate(peerEnd)}) تداخل دارد.`
       );
       setTimeout(() => {
         startDateInputRef.current?.focus();
@@ -88,7 +135,9 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     onCreateCycle({
       title: title.trim(),
       startDate,
-      targetTheme: targetTheme.trim() || 'انضباط پایدار و تمرکز روی یک هدف واقعی',
+      targetTheme: targetTheme.trim(),
+      lengthDays: effectiveLength,
+      meaningSource: 'user',
       customHabitTitle: customHabitTitle.trim() || undefined,
       customHabitSubtitle: customHabitSubtitle.trim() || undefined,
     });
@@ -105,7 +154,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
         descriptionId="create-cycle-description"
         panelClassName="overflow-hidden"
       >
-          {/* Modal Header */}
           <div className="px-5 sm:px-7 py-4 border-b border-standard flex items-center justify-between surface-z3 shrink-0 relative">
             <div className="flex items-center gap-3.5 pr-1 min-w-0">
               <div className="w-12 h-12 radius-component bg-crimson-subtle border border-crimson-subtle flex items-center justify-center text-crimson shrink-0 shadow-subtle">
@@ -113,10 +161,10 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
               </div>
               <div className="min-w-0">
                 <h3 id="create-cycle-title" className="text-base sm:text-lg font-black text-role-primary flex items-center gap-2 truncate">
-                  <span>شروع چرخه ۹۰ روزه</span>
+                  <span>شروع چرخه {toPersianDigits(effectiveLength)} روزه</span>
                 </h3>
                 <p id="create-cycle-description" className="text-xs text-role-secondary mt-0.5 leading-relaxed text-right">
-                  هدف، عادت پنجم و ریتم روزانه را روشن کن
+                  معنا یا چرایی چرخه، عادت پنجم و ریتم روزانه را روشن کن
                 </p>
               </div>
             </div>
@@ -146,6 +194,37 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                 </div>
               )}
 
+              {allowThirty && (
+                <div>
+                  <span className="text-xs font-bold text-role-secondary block mb-1.5">طول چرخه:</span>
+                  <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="طول چرخه">
+                    {([90, 30] as const).map((days) => {
+                      const active = effectiveLength === days;
+                      return (
+                        <button
+                          key={days}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => {
+                            setLengthDays(days);
+                            setTitle(`چرخه نبرد ${toPersianDigits(days)} روزه (دوره ${toPersianDigits(nonDemoCycles.length + 1)})`);
+                            if (overlapError) setOverlapError(null);
+                          }}
+                          className={`min-h-[36px] px-3 py-1.5 radius-control text-xs font-bold whitespace-nowrap inline-flex items-center justify-center border transition-colors focus-ring-tactical ${
+                            active
+                              ? 'bg-amber-subtle border-amber-subtle text-amber'
+                              : 'surface-z2 border-standard text-role-secondary cursor-pointer'
+                          }`}
+                        >
+                          {toPersianDigits(days)} روز
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               <div>
                 <label htmlFor="create-cycle-title-input" className="text-xs font-bold text-role-secondary block mb-1.5">
                   عنوان چرخه نبرد:
@@ -158,7 +237,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                     setTitle(e.target.value);
                     if (overlapError) setOverlapError(null);
                   }}
-                  placeholder="مثال: چرخه اول — تسلط بر سحرخیزی و کار عمیق"
+                  placeholder="مثال: چرخه اول — تنظیم خواب و کار عمیق"
                   required
                   className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component p-3 text-xs sm:text-sm text-role-primary focus:outline-none transition-colors"
                 />
@@ -190,7 +269,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
 
                 <div>
                   <label htmlFor="create-cycle-end-date-output" className="text-xs font-bold text-role-muted block mb-1.5">
-                    پایان دوره ({toPersianDigits(90)} روزه):
+                    پایان دوره ({toPersianDigits(effectiveLength)} روزه):
                   </label>
                   <output 
                     id="create-cycle-end-date-output"
@@ -199,7 +278,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                     className="w-full surface-z2 border-standard radius-component p-2.5 text-xs sm:text-sm text-role-muted font-mono select-none flex items-center justify-between block"
                   >
                     <span>{endDate}</span>
-                    <span className="text-[10px] text-role-secondary font-sans font-bold">{toPersianDigits(90)} روز</span>
+                    <span className="text-[10px] text-role-secondary font-sans font-bold">{toPersianDigits(effectiveLength)} روز</span>
                   </output>
                   <span id="create-cycle-end-date-helper" className="text-[10px] text-role-muted mt-1 block">
                     معادل: {formatPersianDate(endDate)}
@@ -208,26 +287,56 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label htmlFor="create-cycle-theme-input" className="text-xs font-bold text-role-primary flex items-center gap-1.5">
+                <div className="flex items-center justify-between mb-1.5 gap-2 flex-wrap">
+                  <label htmlFor="create-cycle-theme-input" className="text-xs font-bold text-role-primary inline-flex items-center gap-1.5 leading-none">
                     <Target className="w-3.5 h-3.5 text-role-secondary" />
-                    <span>هدف اصلی این چرخه</span>
+                    <span>معنا یا چرایی چرخه</span>
                   </label>
-                  <span className="text-[10px] text-amber font-bold bg-amber-subtle border border-amber-subtle px-1.5 py-0.5 radius-capsule whitespace-nowrap">
+                  <span className="text-[10px] text-amber font-bold bg-amber-subtle border border-amber-subtle px-1.5 py-0.5 radius-capsule whitespace-nowrap cursor-default select-none pointer-events-none">
                     ماموریت ویژه
                   </span>
                 </div>
                 <textarea
                   id="create-cycle-theme-input"
                   value={targetTheme}
-                  onChange={e => setTargetTheme(e.target.value)}
+                  onChange={e => {
+                    setTargetTheme(e.target.value);
+                    if (meaningError) setMeaningError(null);
+                  }}
                   rows={2}
-                  placeholder="مثال: ثبات سحرخیزی و اتمام یک پروژه اصلی"
-                  className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component p-3 text-xs sm:text-sm text-role-primary focus:outline-none transition-colors resize-none leading-relaxed"
+                  required
+                  aria-invalid={Boolean(meaningError)}
+                  aria-describedby={meaningError ? 'create-cycle-meaning-error create-cycle-theme-helper' : 'create-cycle-theme-helper'}
+                  placeholder="مثال: ثبات تنظیم خواب و اتمام یک پروژه اصلی"
+                  className={`w-full surface-z2 border ${meaningError ? 'border-debt' : 'border-standard'} focus:border-standard focus-ring-neutral radius-component p-3 text-xs sm:text-sm text-role-primary focus:outline-none transition-colors resize-none leading-relaxed`}
                 />
-                <span className="text-[11px] text-role-muted mt-1 block leading-relaxed">
-                  هر روز که یک قدم واقعی برای این هدف برداری، ماموریت ویژه را تیک بزن.
+                {meaningError && (
+                  <p id="create-cycle-meaning-error" role="alert" className="text-[11px] text-debt leading-relaxed text-right mt-1">
+                    {meaningError}
+                  </p>
+                )}
+                <span id="create-cycle-theme-helper" className="text-[11px] text-role-muted mt-1 block leading-relaxed">
+                  هر روز که یک قدم واقعی برای این معنا برداری، ماموریت ویژه را تیک بزن.
                 </span>
+
+                {referenceMeaning && (
+                  <div className="mt-2.5 surface-z2 border-standard radius-card p-3 space-y-2">
+                    <p className="text-[11px] text-role-secondary leading-relaxed text-right">
+                      معنای چرخهٔ قبل (فقط مرجع؛ خودکار کپی نمی‌شود):
+                    </p>
+                    <p className="text-xs text-zinc-300 leading-relaxed text-right">{referenceMeaning}</p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTargetTheme(referenceMeaning);
+                        setMeaningError(null);
+                      }}
+                      className="btn-contract-ghost min-h-[36px] text-xs font-bold px-3 py-1.5 radius-control inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
+                    >
+                      همین را ادامه می‌دهم
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div className="surface-z2 border-standard radius-card p-3.5 space-y-2">

@@ -155,7 +155,7 @@ describe('Phase 6.2: Multi-Device Reliability and Convergence Hardening', () => 
       title: 'Battlefield Cycle 1',
       startDate: '2026-09-01',
       endDate: '2026-09-30'
-    });
+    , targetTheme: 'معنا یا چرایی تست' });
 
     // Create log with revision = 1
     const createRes = await fetch(`${baseUrl}/api/logs`, {
@@ -220,7 +220,7 @@ describe('Phase 6.2: Multi-Device Reliability and Convergence Hardening', () => 
       title: 'Initial Cycle Title',
       startDate: '2026-09-01',
       endDate: '2026-09-30'
-    });
+    , targetTheme: 'معنا یا چرایی تست' });
     assert.equal(cycle.revision, 1);
 
     // Device A updates title with expectedRevision = 1
@@ -262,7 +262,7 @@ describe('Phase 6.2: Multi-Device Reliability and Convergence Hardening', () => 
       title: 'Sync Race Cycle',
       startDate: '2026-09-01',
       endDate: '2026-09-30'
-    });
+    , targetTheme: 'معنا یا چرایی تست' });
     const initialLog = await upsertDailyLog(userAlpha, {
       cycleId: cycle.id,
       date: '2026-09-06',
@@ -334,7 +334,9 @@ describe('Phase 6.2: Multi-Device Reliability and Convergence Hardening', () => 
         title: 'Idempotent Cycle',
         startDate: '2026-09-01',
         endDate: '2026-09-30'
-      })
+      ,
+          targetTheme: 'معنا یا چرایی تست'
+        })
     });
     assert.equal(res1.status, 200);
     const body1 = await res1.json() as any;
@@ -350,7 +352,9 @@ describe('Phase 6.2: Multi-Device Reliability and Convergence Hardening', () => 
         title: 'Idempotent Cycle',
         startDate: '2026-09-01',
         endDate: '2026-09-30'
-      })
+      ,
+          targetTheme: 'معنا یا چرایی تست'
+        })
     });
     assert.equal(res2.status, 200);
     const body2 = await res2.json() as any;
@@ -397,7 +401,7 @@ describe('Phase 6.2: Multi-Device Reliability and Convergence Hardening', () => 
       title: 'Reorder Test Cycle',
       startDate: '2026-09-01',
       endDate: '2026-09-30'
-    });
+    , targetTheme: 'معنا یا چرایی تست' });
 
     // Revision advances to 2, then 3
     await updateCycle(userAlpha, cycle.id, { title: 'Revision 2 Title' }, 1);
@@ -551,7 +555,7 @@ describe('Phase 6.2: Multi-Device Reliability and Convergence Hardening', () => 
       title: 'Alpha Private Cycle',
       startDate: '2026-09-01',
       endDate: '2026-09-30'
-    });
+    , targetTheme: 'معنا یا چرایی تست' });
 
     // User Beta attempts to mutate User Alpha cycle
     const crossRes = await fetch(`${baseUrl}/api/cycles/${cycleAlpha.id}`, {

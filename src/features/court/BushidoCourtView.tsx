@@ -5,6 +5,7 @@ import { haptics } from '../../utils/haptics';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { getDeterministicCourtVerdict } from '../../engine/deterministicSensei';
 import { readSessionToken } from '../../shared/auth/sessionTokenStore';
+import { resolveCycleLengthDays } from '../../config/cycleConfig';
 import { 
   Gavel, 
   Award, 
@@ -48,7 +49,7 @@ export const BushidoCourtView: React.FC<BushidoCourtViewProps> = ({
             دیوان قضاوت در انتظار چرخه فعال
           </h3>
           <p className="text-xs text-role-secondary leading-relaxed">
-            جهت بررسی کارنامه ۹۰ روزه، صدور حکم نهایی و پلمپ رسمی چرخه، ابتدا یک چرخه نبرد فعال کنید.
+            جهت بررسی کارنامه چرخه، صدور حکم نهایی و پلمپ رسمی چرخه، ابتدا یک چرخه نبرد فعال کنید.
           </p>
         </div>
       </div>
@@ -63,7 +64,7 @@ export const BushidoCourtView: React.FC<BushidoCourtViewProps> = ({
       const courtResult = getDeterministicCourtVerdict({
         cycleTitle: currentCycle.title,
         standardDays: metrics.standardDaysCount,
-        totalDays: metrics.logsCount || 90,
+        totalDays: metrics.logsCount || resolveCycleLengthDays(currentCycle),
         maxStreak: metrics.maxPureStreak,
         disciplinePercentage: metrics.disciplinePercentage,
         vulnerableHabits: metrics.vulnerableHabits
@@ -96,7 +97,7 @@ export const BushidoCourtView: React.FC<BushidoCourtViewProps> = ({
         body: JSON.stringify({
           cycleTitle: currentCycle.title,
           standardDays: metrics.standardDaysCount,
-          totalDays: metrics.logsCount || 90,
+          totalDays: metrics.logsCount || resolveCycleLengthDays(currentCycle),
           maxStreak: metrics.maxPureStreak,
           disciplinePercentage: metrics.disciplinePercentage,
           vulnerableHabits: metrics.vulnerableHabits
@@ -145,7 +146,7 @@ export const BushidoCourtView: React.FC<BushidoCourtViewProps> = ({
               )}
             </div>
             <h2 className="text-xl sm:text-2xl font-black text-role-primary">
-              دیوان داوری و دادگاه پایان چرخه ۹۰ روزه
+              دیوان داوری و دادگاه پایان چرخه
             </h2>
             <p className="text-xs sm:text-sm text-role-secondary leading-relaxed">
               بازنگری پایان چرخه: الگوهای اجرا، نقاط ضعف، و حکم سنسی برای دوره بعد.
@@ -250,7 +251,7 @@ export const BushidoCourtView: React.FC<BushidoCourtViewProps> = ({
           <div className="surface-z2 radius-card p-5 border border-autopsy-subtle space-y-1">
             <h4 className="font-bold text-xs text-autopsy flex items-center gap-1.5">
               <Flame className="w-4 h-4" />
-              فرمان عملیاتی برای چرخه ۹۰ روزه بعدی:
+              فرمان عملیاتی برای چرخه بعدی:
             </h4>
             <p className="text-xs sm:text-sm text-role-secondary leading-relaxed">
               {verdictData.tacticalPlanForNextCycle}
@@ -274,7 +275,7 @@ export const BushidoCourtView: React.FC<BushidoCourtViewProps> = ({
         <div className="surface-z1 border-standard radius-modal p-12 text-center space-y-3">
           <Award className="w-12 h-12 text-role-muted mx-auto" />
           <h3 className="font-bold text-base text-role-primary">
-            دیوان آماده دریافت و ارزیابی گزارش ۹۰ روزه است
+            دیوان آماده دریافت و ارزیابی گزارش چرخه است
           </h3>
           <p className="text-xs text-role-secondary max-w-md mx-auto">
             با کلیک بر روی دکمه «صدور حکم نهایی دیوان»، سنسی بوشیدو تمام داده‌های ثبت شده در طول دوره را تحلیل و حکم رسمی صادر می‌کند.

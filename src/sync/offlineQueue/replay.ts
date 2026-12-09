@@ -402,6 +402,17 @@ async function executeReplayLoop(
           };
           break;
         }
+        case 'CREATE_REVIEW': {
+          endpoint = '/api/reviews';
+          method = 'POST';
+          const reviewId = item.payload?.id || item.id;
+          body = {
+            ...item.payload,
+            id: reviewId,
+            clientOperationId: item.id,
+          };
+          break;
+        }
         case 'DELETE_CYCLE': {
           const cycleId = typeof item.payload === 'string' ? item.payload : item.payload?.id;
           if (!cycleId) {
