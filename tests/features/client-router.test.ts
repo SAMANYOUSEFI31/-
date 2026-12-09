@@ -8,7 +8,7 @@ import {
   getPathForTab,
   shouldPushTab,
   RouterHistoryState
-} from '../../src/utils/routerUtils.js';
+} from '../../src/app/routing/routerUtils.js';
 
 describe('Client Router: Phase R1A Route Resolution & History Invariants', () => {
   describe('1. Path Normalization', () => {

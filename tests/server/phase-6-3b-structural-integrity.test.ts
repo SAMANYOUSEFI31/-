@@ -16,7 +16,7 @@ import {
   DEMO_CONSUMED_KEY,
   clearUserLocalState,
   resetAccountState
-} from '../../src/utils/storageUtils';
+} from '../../src/sync/storageUtils';
 import { createInitialSystemState, createEmptySystemState, GUEST_USER_PROFILE } from '../../src/data/initialData';
 import { Cycle, DailyLog, SystemState, UserProfile } from '../../src/types';
 

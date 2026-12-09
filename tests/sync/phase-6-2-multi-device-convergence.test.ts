@@ -15,7 +15,7 @@ import {
   ALREADY_RECORDED,
   parseSafeConflictDetails,
   classifyReplayResponse
-} from '../../src/utils/offlineQueueUtils.js';
+} from '../../src/sync/offlineQueueUtils.js';
 import {
   applyOptimisticLogUpdate,
   rollbackOptimisticLogUpdate,
@@ -24,8 +24,8 @@ import {
   prepareDirectLogPayload,
   prepareDirectCyclePayload,
   verifyActiveAccount
-} from '../../src/utils/directMutationUtils.js';
-import { reconcileBootState } from '../../src/utils/syncReconciliation.js';
+} from '../../src/sync/directMutationUtils.js';
+import { reconcileBootState } from '../../src/sync/syncReconciliation.js';
 import { app } from '../../server.js';
 import { generateToken } from '../../server/auth.js';
 import {

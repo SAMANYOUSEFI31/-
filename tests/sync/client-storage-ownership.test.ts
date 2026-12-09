@@ -20,7 +20,7 @@ import {
   LEGACY_DEMO_CONSUMED_KEY,
   TOKEN_KEY,
   ACTIVE_ACCOUNT_KEY
-} from '../../src/utils/storageUtils.js';
+} from '../../src/sync/storageUtils.js';
 import { GUEST_USER_PROFILE, createInitialSystemState, createEmptySystemState } from '../../src/data/initialData.js';
 import { Cycle, DailyLog, SystemState, UserProfile } from '../../src/types.js';
 

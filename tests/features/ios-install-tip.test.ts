@@ -12,7 +12,7 @@ import {
   isPwaStandalone,
   hasFirstValueAchieved,
   markFirstValueAchieved
-} from '../../src/utils/storageUtils.js';
+} from '../../src/sync/storageUtils.js';
 
 test('Bushido OS — Phase 3B: Honest iOS Add-to-Home-Screen Tip & Guide Backup', async (t) => {
   const storageMock: Record<string, string> = {};

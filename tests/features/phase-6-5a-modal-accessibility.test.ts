@@ -18,7 +18,7 @@ import {
   handleTabListKeyDown,
   AUTH_TABS,
   AuthTab
-} from '../../src/utils/authTabNavigation.ts';
+} from '../../src/app/routing/authTabNavigation.ts';
 import { Cycle } from '../../src/types.ts';
 
 describe('Phase 6.5A: Modal Accessibility & Cycle Overlap Invariant Verification', () => {

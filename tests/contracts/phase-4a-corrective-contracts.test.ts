@@ -17,7 +17,7 @@ import {
   verifyActiveAccount,
   rollbackOptimisticLogUpdate,
   rollbackOptimisticCycleUpdate
-} from '../../src/utils/directMutationUtils.js';
+} from '../../src/sync/directMutationUtils.js';
 import {
   recordClientConflict,
   getClientConflicts,
@@ -26,7 +26,7 @@ import {
   replayAccountOfflineQueue,
   saveOfflineQueue,
   enqueueOfflineMutation
-} from '../../src/utils/offlineQueueUtils.js';
+} from '../../src/sync/offlineQueueUtils.js';
 import { Cycle, DailyLog } from '../../src/types.js';
 
 test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revision Integrity', async (t) => {

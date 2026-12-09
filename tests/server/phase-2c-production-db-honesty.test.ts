@@ -16,11 +16,11 @@ import {
   executeDirectDailyLogMutation,
   rollbackOptimisticLogUpdate,
   DailyLog
-} from '../../src/utils/directMutationUtils.js';
+} from '../../src/sync/directMutationUtils.js';
 import {
   getOfflineQueue,
   saveOfflineQueue
-} from '../../src/utils/offlineQueueUtils.js';
+} from '../../src/sync/offlineQueueUtils.js';
 
 describe('Phase 2C: Production DB Honesty and Health Signal Suite', () => {
   const originalEnv = { ...process.env };

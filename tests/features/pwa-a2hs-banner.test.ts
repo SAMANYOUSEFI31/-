@@ -17,7 +17,7 @@ import {
   PWA_DISMISSED_KEY,
   PWA_INSTALLED_KEY,
   FIRST_VALUE_KEY
-} from '../../src/utils/storageUtils.js';
+} from '../../src/sync/storageUtils.js';
 
 test('Bushido OS — Phase 3A: PWA A2HS Banner & First-Value Governance', async (t) => {
   const storageMock: Record<string, string> = {};

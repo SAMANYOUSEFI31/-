@@ -5,7 +5,7 @@ import {
   reconcileBootState,
   ReconcileBootStateInput,
   assertReconciliationInvariant
-} from '../../src/utils/syncReconciliation.js';
+} from '../../src/sync/syncReconciliation.js';
 import { Cycle, DailyLog, UserProfile, OfflineQueueItem } from '../../src/types.js';
 
 function createSampleCycle(overrides: Partial<Cycle> = {}): Cycle {

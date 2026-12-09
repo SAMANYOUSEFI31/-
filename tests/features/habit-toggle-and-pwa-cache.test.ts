@@ -6,13 +6,13 @@ import {
   applyReplayItemToActiveState,
   applyOptimisticLogUpdate,
   rollbackOptimisticLogUpdate
-} from '../../src/utils/directMutationUtils.js';
+} from '../../src/sync/directMutationUtils.js';
 import {
   saveOfflineQueue,
   getOfflineQueue,
   getUnreplayableQueueItems,
   clearFailedQueueItems
-} from '../../src/utils/offlineQueueUtils.js';
+} from '../../src/sync/offlineQueueUtils.js';
 import { DailyLog } from '../../src/types.js';
 
 test('Rapid Habit Toggles & PWA Deployment Caching Test Suite', async (t) => {

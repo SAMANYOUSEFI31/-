@@ -9,7 +9,7 @@ import {
   getScopedTourSeenKey,
   TOUR_SEEN_KEY,
   TOUR_SEEN_PREFIX
-} from '../../src/utils/storageCore';
+} from '../../src/sync/storageCore';
 import {
   isTourSeen,
   markTourSeen,
@@ -17,7 +17,7 @@ import {
   safeSetLocalStorage,
   safeRemoveLocalStorage,
   safeGetLocalStorage
-} from '../../src/utils/storageUtils';
+} from '../../src/sync/storageUtils';
 
 // Mock localStorage and window for Node test environment
 const storageMock: Record<string, string> = {};

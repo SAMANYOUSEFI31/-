@@ -9,8 +9,8 @@ import {
   SyncRunOutcome,
   bindBootAuthAndRequestSync,
   assertSyncInvariant
-} from '../../src/utils/syncOrchestrator.js';
-import { ReplayOptions, ReplayResult } from '../../src/utils/offlineQueueUtils.js';
+} from '../../src/sync/syncOrchestrator.js';
+import { ReplayOptions, ReplayResult } from '../../src/sync/offlineQueueUtils.js';
 import { OfflineQueueItem } from '../../src/types.js';
 
 function createDeferred<T>() {

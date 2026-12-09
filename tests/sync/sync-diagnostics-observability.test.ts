@@ -6,11 +6,11 @@ import {
   SyncTrigger,
   SyncRequest,
   SyncRunOutcome
-} from '../../src/utils/syncOrchestrator.js';
+} from '../../src/sync/syncOrchestrator.js';
 import {
   reconcileBootState,
   ReconcileBootStateInput
-} from '../../src/utils/syncReconciliation.js';
+} from '../../src/sync/syncReconciliation.js';
 import {
   SyncDiagnosticRecord,
   SyncDiagnosticSink,
@@ -23,8 +23,8 @@ import {
   getRecentDiagnosticRecords,
   clearDiagnosticRecords,
   MAX_DIAGNOSTIC_RECORDS
-} from '../../src/utils/syncDiagnostics.js';
-import { ReplayOptions, ReplayResult } from '../../src/utils/offlineQueueUtils.js';
+} from '../../src/sync/syncDiagnostics.js';
+import { ReplayOptions, ReplayResult } from '../../src/sync/offlineQueueUtils.js';
 import { OfflineQueueItem, Cycle, DailyLog, UserProfile } from '../../src/types.js';
 
 function createDeferred<T>() {

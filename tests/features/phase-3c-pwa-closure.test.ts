@@ -17,7 +17,7 @@ import {
   getScopedPwaInstalledKey,
   getScopedIosTipDismissedKey,
   getScopedFirstValueKey
-} from '../../src/utils/storageUtils.js';
+} from '../../src/sync/storageUtils.js';
 
 test('Bushido OS — Phase 3C: PWA Install UX Closure & Mutual Exclusion Invariants', async (t) => {
   const storageMock: Record<string, string> = {};

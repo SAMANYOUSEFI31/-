@@ -8,7 +8,7 @@ import {
   getScopedStorageKey,
   getScopedDemoConsumedKey,
   resolveBackendSyncDecision 
-} from '../../src/utils/storageUtils.js';
+} from '../../src/sync/storageUtils.js';
 
 describe('Bushido Storage & Seed Preservation', () => {
   // Mock localStorage for Node environment tests

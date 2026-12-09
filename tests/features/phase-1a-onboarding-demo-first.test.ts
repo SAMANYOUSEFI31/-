@@ -8,7 +8,7 @@ import {
   safeSetLocalStorage,
   safeRemoveLocalStorage,
   getScopedStorageKey
-} from '../../src/utils/storageUtils.js';
+} from '../../src/sync/storageUtils.js';
 import { createInitialSystemState, GUEST_USER_PROFILE } from '../../src/data/initialData.js';
 
 describe('Phase 1A: Demo-First TTV & Compact Empty State Contracts', () => {

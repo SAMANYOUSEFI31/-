@@ -7,7 +7,7 @@ import {
   getScopedDemoConsumedKey,
   safeSetLocalStorage,
   safeGetLocalStorage
-} from '../../src/utils/storageUtils';
+} from '../../src/sync/storageUtils';
 import { createEmptySystemState } from '../../src/data/initialData';
 
 // Mock localStorage and window for Node test environment

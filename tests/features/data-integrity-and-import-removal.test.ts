@@ -2,7 +2,7 @@ import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import * as storageUtils from '../../src/utils/storageUtils.js';
+import * as storageUtils from '../../src/sync/storageUtils.js';
 import {
   loadStoredSystemState,
   writeStateDirect,
@@ -10,7 +10,7 @@ import {
   buildExportPayload,
   getScopedStorageKey,
   resetAccountState
-} from '../../src/utils/storageUtils.js';
+} from '../../src/sync/storageUtils.js';
 import { GUEST_USER_PROFILE, createInitialSystemState } from '../../src/data/initialData.js';
 import { SystemState, UserProfile } from '../../src/types.js';
 
@@ -53,7 +53,7 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       assert.ok(!appContent.includes('handleImportData'), 'App.tsx should not contain handleImportData');
     });
 
-    it('3. ProfileSettingsView and DatabaseView no longer expose onImportData or import callbacks', () => {
+    it('3. ProfileSettingsView and ArchivesView no longer expose onImportData or import callbacks', () => {
       const profileSettingsContent = fs.readFileSync(
         path.resolve(process.cwd(), 'src/features/profile/ProfileSettingsView.tsx'),
         'utf-8'
@@ -61,26 +61,32 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       assert.ok(!profileSettingsContent.includes('onImportData'), 'ProfileSettingsView should not have onImportData');
       assert.ok(!profileSettingsContent.includes('handleFileChange'), 'ProfileSettingsView should not have file reader');
 
-      const databaseViewContent = fs.readFileSync(
-        path.resolve(process.cwd(), 'src/components/DatabaseView.tsx'),
+      // Legacy DatabaseView stub retired; /database canonicalizes to ArchivesView.
+      assert.equal(
+        fs.existsSync(path.resolve(process.cwd(), 'src/components/DatabaseView.tsx')),
+        false,
+        'DatabaseView compatibility stub should be removed'
+      );
+      const archivesViewContent = fs.readFileSync(
+        path.resolve(process.cwd(), 'src/features/archives/ArchivesView.tsx'),
         'utf-8'
       );
-      assert.ok(!databaseViewContent.includes('onImportData'), 'DatabaseView should not have onImportData');
-      assert.ok(!databaseViewContent.includes('handleFileImport'), 'DatabaseView should not have handleFileImport');
+      assert.ok(!archivesViewContent.includes('onImportData'), 'ArchivesView should not have onImportData');
+      assert.ok(!archivesViewContent.includes('handleFileImport'), 'ArchivesView should not have handleFileImport');
     });
 
-    it('4. No file input for JSON restoration remains in settings or database views', () => {
+    it('4. No file input for JSON restoration remains in settings or archives views', () => {
       const profileSettingsContent = fs.readFileSync(
         path.resolve(process.cwd(), 'src/features/profile/ProfileSettingsView.tsx'),
         'utf-8'
       );
       assert.ok(!profileSettingsContent.includes('accept=".json"'), 'ProfileSettingsView should not have .json file input');
 
-      const databaseViewContent = fs.readFileSync(
-        path.resolve(process.cwd(), 'src/components/DatabaseView.tsx'),
+      const archivesViewContent = fs.readFileSync(
+        path.resolve(process.cwd(), 'src/features/archives/ArchivesView.tsx'),
         'utf-8'
       );
-      assert.ok(!databaseViewContent.includes('accept=".json"'), 'DatabaseView should not have .json file input');
+      assert.ok(!archivesViewContent.includes('accept=".json"'), 'ArchivesView should not have .json file input');
     });
   });
 

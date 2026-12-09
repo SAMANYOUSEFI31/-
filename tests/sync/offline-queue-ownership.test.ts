@@ -19,8 +19,8 @@ import {
   OFFLINE_QUEUE_PREFIX,
   LEGACY_OFFLINE_QUEUE_KEY,
   OFFLINE_QUARANTINE_KEY
-} from '../../src/utils/offlineQueueUtils.js';
-import { shouldQueueOfflineMutation } from '../../src/utils/storageCore.js';
+} from '../../src/sync/offlineQueueUtils.js';
+import { shouldQueueOfflineMutation } from '../../src/sync/storageCore.js';
 import { OfflineQueueItem } from '../../src/types.js';
 
 describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => {

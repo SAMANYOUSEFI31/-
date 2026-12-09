@@ -7,14 +7,14 @@ import {
   executeDirectDailyLogMutation,
   applyReplayItemToActiveState,
   safeMergeReconciledLogs
-} from '../../src/utils/directMutationUtils.js';
+} from '../../src/sync/directMutationUtils.js';
 import {
   saveOfflineQueue,
   getOfflineQueue,
   clearAllReplayLocks,
   enqueueOfflineMutation,
   replayAccountOfflineQueue
-} from '../../src/utils/offlineQueueUtils.js';
+} from '../../src/sync/offlineQueueUtils.js';
 import { app } from '../../server.js';
 import { generateToken } from '../../server/auth.js';
 import {

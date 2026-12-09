@@ -6,16 +6,16 @@ import {
   safeMergeReconciledLogs,
   safeMergeReconciledCycles,
   executeDirectDailyLogMutation
-} from '../../src/utils/directMutationUtils.js';
+} from '../../src/sync/directMutationUtils.js';
 import {
   saveOfflineQueue,
   getOfflineQueue,
   enqueueDurableDailyLogWriteAhead
-} from '../../src/utils/offlineQueueUtils.js';
+} from '../../src/sync/offlineQueueUtils.js';
 import {
   performVisibilityRefetch,
   defaultVisibilityCoordinator
-} from '../../src/utils/visibilitySyncUtils.js';
+} from '../../src/sync/visibilitySyncUtils.js';
 import { DailyLog, Cycle } from '../../src/types.js';
 
 describe('Phase 2A: Habit Tick Stability & Visibility Hardening', () => {
