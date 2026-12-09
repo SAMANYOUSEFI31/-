@@ -78,7 +78,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
       <div className="space-y-6 max-w-lg mx-auto py-12 px-4 animate-in fade-in duration-200" dir="rtl">
         <CompactEmptyCycleState
           title="هنوز چرخه‌ای نیست"
-          description="چهار عادت اصلی + عادت پنجم شخصی. امتیاز کمتر از ۸ یعنی روز سوخته و پیشنهاد مرور اختیاری. عادت پنجم را هنگام بستن عهدنامه نام بگذار."
+          description="چهار عادت اصلی + عادت پنجم. عهدنامه را ببند و نبرد را آغاز کن."
           buttonText="بستن عهدنامه و آغاز نبرد"
           onOpenCreateCycle={onOpenCreateCycle || (() => onNavigateTab('archives'))}
           secondaryAction={{
@@ -272,9 +272,9 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                   <span>{toPersianDigits(elapsedPercentage)}٪ سپری شده</span>
                 </div>
                 <div className="w-full surface-z0 h-2 radius-capsule overflow-hidden border-standard">
-                  <div 
-                    className="bg-rose h-full radius-capsule transition-all duration-500" 
-                    style={{ width: `${elapsedPercentage}%` }}
+                  <div
+                    className="bg-rose h-full w-full origin-right radius-capsule transition-transform duration-[var(--duration-slow)] motion-reduce:transition-none"
+                    style={{ transform: `scaleX(${Math.max(0, Math.min(1, elapsedPercentage / 100))})` }}
                   />
                 </div>
               </div>

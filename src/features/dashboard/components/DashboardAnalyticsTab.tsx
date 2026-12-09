@@ -72,10 +72,10 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                         <BarChart3 className="w-5 h-5 text-role-secondary" />
                       </div>
                       <p className="text-sm font-bold text-role-primary">
-                        داده ناکافی جهت ارزیابی آسیب‌پذیری
+                        هنوز داده‌ای نیست
                       </p>
                       <p className="text-xs text-role-secondary mt-1 max-w-sm text-center leading-relaxed">
-                        هنوز روزی در این چرخه ثبت نشده است. با ثبت مداوم عادات در میدان نبرد، نقاط اصطکاک و آسیب‌پذیری شناسایی می‌شوند.
+                        یک روز در میدان نبرد ثبت کن تا نقاط لغزش دیده شوند.
                       </p>
                     </div>
                   ) : metrics.vulnerableHabits.length === 0 ? (

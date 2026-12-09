@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { useReducedMotion } from 'motion/react';
 import { UserProfile, SubscriptionPlan } from '../../types';
 import { PLANS } from '../../config/plans';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
-import { useBodyScrollLock } from '../../shared/hooks/useBodyScrollLock';
-import { useModalAccessibility } from '../../shared/hooks/useModalAccessibility';
+import { Dialog } from '../../shared/components/overlay/Dialog';
 import {
   validateAuthoritativePaymentResponse,
   AuthoritativePaymentReceipt
@@ -35,8 +34,6 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   onClose,
   onUpgradeSuccess
 }) => {
-  useBodyScrollLock(isOpen);
-
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan>(PLANS[0]);
   const [step, setStep] = useState<'plans' | 'simulator' | 'success'>('plans');
   const [isLoading, setIsLoading] = useState(false);
@@ -45,20 +42,19 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const [receiptData, setReceiptData] = useState<AuthoritativePaymentReceipt | null>(null);
 
   const shouldReduceMotion = useReducedMotion();
-  const { containerRef } = useModalAccessibility<HTMLDivElement>({
-    isOpen,
-    onClose,
-    isBusy: isLoading,
-    focusKey: step
-  });
 
-  if (!isOpen) return null;
-
-  const handleBackdropClick = (e?: React.MouseEvent) => {
-    if (isLoading) return;
-    if (e && e.target !== e.currentTarget) return;
-    onClose();
-  };
+  const titleId =
+    step === 'plans'
+      ? 'payment-modal-title'
+      : step === 'simulator'
+      ? 'payment-simulator-title'
+      : 'payment-success-title';
+  const descriptionId =
+    step === 'plans'
+      ? 'payment-modal-desc'
+      : step === 'simulator'
+      ? 'payment-simulator-desc'
+      : 'payment-success-desc';
 
   const handlePlanKeyDown = (e: React.KeyboardEvent, index: number) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
@@ -193,43 +189,16 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   };
 
   return (
-    <div 
-      className="fixed inset-0 z-50 surface-backdrop-modal backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 pt-safe overscroll-contain overflow-y-auto modal-overlay-resilient" 
-      dir="rtl"
-      onClick={handleBackdropClick}
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      isBusy={isLoading}
+      size="xl"
+      titleId={titleId}
+      descriptionId={descriptionId}
+      focusKey={step}
+      panelClassName="text-role-primary overflow-hidden flex flex-col max-h-[min(100dvh-1.5rem,52rem)]"
     >
-      <div 
-        className="fixed inset-0" 
-        onClick={handleBackdropClick}
-        aria-hidden="true"
-      />
-      <motion.div 
-        ref={containerRef}
-        role="dialog"
-        aria-modal="true"
-        aria-busy={isLoading}
-        aria-labelledby={
-          step === 'plans'
-            ? 'payment-modal-title'
-            : step === 'simulator'
-            ? 'payment-simulator-title'
-            : 'payment-success-title'
-        }
-        aria-describedby={
-          step === 'plans'
-            ? 'payment-modal-desc'
-            : step === 'simulator'
-            ? 'payment-simulator-desc'
-            : 'payment-success-desc'
-        }
-        tabIndex={-1}
-        onClick={(e) => e.stopPropagation()}
-        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
-        animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
-        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
-        transition={{ duration: shouldReduceMotion ? 0 : 0.3, ease: shouldReduceMotion ? 'linear' : [0.16, 1, 0.3, 1] }}
-        className="relative z-10 surface-z3 border-standard radius-modal w-full max-w-2xl text-role-primary shadow-subtle overflow-hidden flex flex-col modal-dialog-resilient my-auto focus:outline-none"
-      >
         {/* STEP 1: PLANS SELECTION */}
         {step === 'plans' && (
           <div className="flex flex-col flex-1 overflow-hidden min-h-0">
@@ -539,8 +508,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           </div>
         )}
 
-      </motion.div>
-    </div>
+    </Dialog>
   );
 };
 

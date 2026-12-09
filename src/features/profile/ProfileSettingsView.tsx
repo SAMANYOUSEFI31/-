@@ -74,6 +74,8 @@ interface ProfileSettingsViewProps {
   onNavigateToAdmin: () => void;
   onNavigateToBootcamp?: () => void;
   onReplayTour?: () => void;
+  /** Unified app toast — replaces the local floating success banner */
+  onShowToast?: (message: string, type?: 'success' | 'error' | 'warning' | 'info') => void;
 }
 
 type SettingsSection = 'account' | 'settings' | 'habits' | 'support';
@@ -107,11 +109,11 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
   onExportData,
   onNavigateToAdmin,
   onNavigateToBootcamp,
-  onReplayTour
+  onReplayTour,
+  onShowToast
 }) => {
   const [activeSection, setActiveSection] = useState<SettingsSection>('account');
   const [navDirection, setNavDirection] = useState<number>(0);
-  const [saveSuccessMsg, setSaveSuccessMsg] = useState<string | null>(null);
   const [expandedHabitKey, setExpandedHabitKey] = useState<HabitKey | string | null>('wakeUp');
   const [customHabitTitle, setCustomHabitTitle] = useState(currentCycle?.customHabitTitle ?? '');
   const [customHabitSubtitle, setCustomHabitSubtitle] = useState(currentCycle?.customHabitSubtitle ?? '');
@@ -177,8 +179,10 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
   };
 
   const showNotice = (msg: string) => {
-    setSaveSuccessMsg(msg);
-    setTimeout(() => setSaveSuccessMsg(null), 3000);
+    if (onShowToast) {
+      onShowToast(msg, 'success');
+      return;
+    }
   };
 
   const handleSelectCutoffHour = (hour: number) => {
@@ -221,14 +225,6 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
       className="space-y-5 sm:space-y-6 animate-in fade-in duration-200 select-none touch-pan-y w-full max-w-5xl mx-auto" 
       dir="rtl"
     >
-      {/* Toast Notice */}
-      {saveSuccessMsg && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 surface-z1 border border-emerald-subtle text-emerald px-5 py-3 radius-modal shadow-subtle flex items-center gap-2.5 text-xs sm:text-sm font-bold animate-in slide-in-from-top-4">
-          <CheckCircle2 className="w-5 h-5 text-emerald shrink-0" />
-          <span>{saveSuccessMsg}</span>
-        </div>
-      )}
-
       {/* Level 1 Hero Section Header */}
       <div className="w-full max-w-full surface-z1 border-standard radius-modal p-4 sm:p-5 shadow-subtle">
         <div className="flex items-center justify-between gap-3">
@@ -337,7 +333,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
               setCustomHabitTitle={setCustomHabitTitle}
               customHabitSubtitle={customHabitSubtitle}
               setCustomHabitSubtitle={setCustomHabitSubtitle}
-              setSaveSuccessMsg={setSaveSuccessMsg}
+              showNotice={showNotice}
             />
           )}
 

@@ -6,10 +6,8 @@ import { formatPersianDate, getLogicalTodayDate, addDaysToDate, daysBetween } fr
 import { toPersianDigits, toEnglishDigits, normalizeSearchText } from '../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
-import { useBodyScrollLock } from '../../shared/hooks/useBodyScrollLock';
 import { getDeterministicCourtVerdict } from '../../engine/deterministicSensei';
 import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
-import { CustomHabitFields } from '../habits/CustomHabitFields';
 import { 
   Archive, 
   Search, 
@@ -17,10 +15,7 @@ import {
   Award, 
   Sparkles, 
   CheckCircle2, 
-  AlertTriangle, 
   Calendar, 
-  Plus, 
-  Layers, 
   FileBadge, 
   ChevronLeft, 
   ChevronDown,
@@ -89,8 +84,6 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   const [modalOverlapError, setModalOverlapError] = useState<string | null>(null);
   const [archiveNotice, setArchiveNotice] = useState<string | null>(null);
 
-  useBodyScrollLock(showNewCycleModal || showDeleteConfirmModal || showArchiveConfirmModal || showUnarchiveConfirmModal);
-
   const handleOpenNewCycleModal = () => {
     soundFX.playCheck();
     setNewTitle(`چرخه ۹۰ روزه (دوره ${toPersianDigits(cycles.length + 1)})`);
@@ -137,94 +130,42 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   // Guard against No Active Cycle / Empty State
   if (!currentCycle || !metrics) {
     return (
-      <div className="space-y-6 animate-in fade-in duration-200" dir="rtl">
-        <CompactEmptyCycleState
-          title="هنوز چرخه‌ای نیست"
-          description="چهار عادت اصلی + عادت پنجم شخصی. امتیاز کمتر از ۸ یعنی روز سوخته و پیشنهاد مرور اختیاری. عادت پنجم را هنگام بستن عهدنامه نام بگذار."
-          buttonText="بستن عهدنامه و آغاز نبرد"
-          onOpenCreateCycle={handleOpenNewCycleModal}
+      <>
+        <div className="space-y-6 animate-in fade-in motion-reduce:animate-none duration-200" dir="rtl">
+          <CompactEmptyCycleState
+            title="هنوز چرخه‌ای نیست"
+            description="چهار عادت اصلی + عادت پنجم. عهدنامه را ببند و نبرد را آغاز کن."
+            buttonText="بستن عهدنامه و آغاز نبرد"
+            onOpenCreateCycle={handleOpenNewCycleModal}
+          />
+        </div>
+        <ArchivesCycleModals
+          currentCycle={null}
+          handleConfirmArchive={() => {}}
+          handleConfirmDelete={() => {}}
+          handleConfirmUnarchive={() => {}}
+          handleCreateCycleSubmit={handleCreateCycleSubmit}
+          modalOverlapError={modalOverlapError}
+          newCustomHabitSubtitle={newCustomHabitSubtitle}
+          newCustomHabitTitle={newCustomHabitTitle}
+          newStartDate={newStartDate}
+          newTheme={newTheme}
+          newTitle={newTitle}
+          setNewCustomHabitSubtitle={setNewCustomHabitSubtitle}
+          setNewCustomHabitTitle={setNewCustomHabitTitle}
+          setNewStartDate={setNewStartDate}
+          setNewTheme={setNewTheme}
+          setNewTitle={setNewTitle}
+          setShowArchiveConfirmModal={setShowArchiveConfirmModal}
+          setShowDeleteConfirmModal={setShowDeleteConfirmModal}
+          setShowNewCycleModal={setShowNewCycleModal}
+          setShowUnarchiveConfirmModal={setShowUnarchiveConfirmModal}
+          showArchiveConfirmModal={false}
+          showDeleteConfirmModal={false}
+          showNewCycleModal={showNewCycleModal}
+          showUnarchiveConfirmModal={false}
         />
-
-        {/* New Cycle Modal when empty */}
-        {showNewCycleModal && (
-          <div className="fixed inset-0 z-50 surface-backdrop-modal backdrop-blur-md flex flex-col items-start sm:items-center justify-start sm:justify-center p-3 sm:p-4 pt-[max(1.25rem,calc(env(safe-area-inset-top,0px)+0.75rem))] pb-[max(1.25rem,calc(env(safe-area-inset-bottom,0px)+0.75rem))] overscroll-contain overflow-y-auto max-h-[100dvh]">
-            <div className="surface-z2 border-standard radius-modal w-full max-w-lg p-5 sm:p-6 space-y-4 shadow-subtle animate-in zoom-in-95 duration-150 my-auto">
-              <h3 className="font-bold text-base sm:text-lg text-role-primary flex items-center gap-2">
-                <Layers className="w-5 h-5 text-role-secondary" />
-                <span>تعریف چرخه ۹۰ روزه جدید</span>
-              </h3>
-
-              {modalOverlapError && (
-                <div className="bg-debt-subtle border border-debt-subtle text-debt radius-component p-3 text-xs font-medium flex items-start gap-2.5">
-                  <AlertTriangle className="w-4 h-4 text-debt shrink-0 mt-0.5" />
-                  <span className="leading-relaxed">{modalOverlapError}</span>
-                </div>
-              )}
-
-              <form onSubmit={handleCreateCycleSubmit} className="space-y-3.5">
-                <div>
-                  <label className="text-xs text-role-secondary block mb-1">عنوان چرخه:</label>
-                  <input
-                    type="text"
-                    value={newTitle}
-                    onChange={e => setNewTitle(e.target.value)}
-                    required
-                    className="w-full surface-z0 border-standard radius-component p-2.5 text-xs text-role-primary focus:outline-none focus:border-focus-ring focus-ring-neutral transition"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs text-role-secondary block mb-1">تاریخ شروع (YYYY-MM-DD):</label>
-                  <input
-                    type="date"
-                    value={newStartDate}
-                    onChange={e => setNewStartDate(e.target.value)}
-                    required
-                    className="w-full surface-z0 border-standard radius-component p-2.5 text-xs text-role-primary font-mono focus:outline-none focus:border-focus-ring focus-ring-neutral transition"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs text-role-secondary block mb-1">هدف اصلی چرخه:</label>
-                  <textarea
-                    value={newTheme}
-                    onChange={e => setNewTheme(e.target.value)}
-                    rows={2}
-                    className="w-full surface-z0 border-standard radius-component p-2.5 text-xs text-role-primary focus:outline-none focus:border-focus-ring focus-ring-neutral transition resize-none"
-                  />
-                </div>
-
-                <div className="surface-z2 border-standard radius-card p-3">
-                  <CustomHabitFields
-                    idPrefix="archives-empty-habit"
-                    title={newCustomHabitTitle}
-                    subtitle={newCustomHabitSubtitle}
-                    onTitleChange={setNewCustomHabitTitle}
-                    onSubtitleChange={setNewCustomHabitSubtitle}
-                  />
-                </div>
-
-                <div className="flex items-center justify-start gap-2 pt-3 border-t border-standard">
-                  <button
-                    type="button"
-                    onClick={() => setShowNewCycleModal(false)}
-                    className="btn-contract-secondary px-4 py-2 radius-component text-xs font-bold"
-                  >
-                    انصراف
-                  </button>
-                  <button
-                    type="submit"
-                    className="btn-contract-primary font-bold px-5 py-2 radius-component text-xs flex items-center gap-1.5 shadow-subtle"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>ایجاد چرخه نبرد</span>
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )}
-      </div>
+      </>
     );
   }
 

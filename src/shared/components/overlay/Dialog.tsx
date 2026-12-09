@@ -106,6 +106,7 @@ export const Dialog: React.FC<DialogProps> = ({
             ref={containerRef}
             role={alert ? 'alertdialog' : 'dialog'}
             aria-modal="true"
+            aria-busy={isBusy || undefined}
             aria-labelledby={titleId}
             aria-describedby={descriptionId}
             tabIndex={-1}

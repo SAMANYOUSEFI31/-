@@ -179,4 +179,33 @@ describe('Overlay primitives source contracts', () => {
     );
     assert.doesNotMatch(heatmap, /scale-105/);
   });
+
+  it('wave-5 audit surfaces drop zoom bounce and keep payment on Dialog', () => {
+    const navbar = fs.readFileSync(
+      path.join(root, 'src/shared/components/layout/Navbar.tsx'),
+      'utf8'
+    );
+    assert.doesNotMatch(navbar, /zoom-in-/);
+
+    const profile = fs.readFileSync(
+      path.join(root, 'src/features/profile/ProfileSettingsView.tsx'),
+      'utf8'
+    );
+    assert.doesNotMatch(profile, /slide-in-from-top-4/);
+    assert.match(profile, /onShowToast/);
+
+    const payment = fs.readFileSync(
+      path.join(root, 'src/features/payment/PaymentModal.tsx'),
+      'utf8'
+    );
+    assert.match(payment, /from ['"].*overlay\/Dialog['"]/);
+    assert.doesNotMatch(payment, /type:\s*['"]spring['"]/);
+
+    const archives = fs.readFileSync(
+      path.join(root, 'src/features/archives/ArchivesView.tsx'),
+      'utf8'
+    );
+    assert.doesNotMatch(archives, /zoom-in-/);
+    assert.match(archives, /ArchivesCycleModals/);
+  });
 });

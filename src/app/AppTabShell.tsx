@@ -81,6 +81,7 @@ export interface AppTabShellProps {
   onNavigateBackFromAdmin: () => void;
   onImpersonateUser: (user: AdminUserItem) => void;
   onRefreshUserProfile: () => void;
+  onShowToast?: (message: string, type?: 'success' | 'error' | 'warning' | 'info') => void;
 }
 
 /**
@@ -126,7 +127,8 @@ export function AppTabShell({
   onReplayTour,
   onNavigateBackFromAdmin,
   onImpersonateUser,
-  onRefreshUserProfile
+  onRefreshUserProfile,
+  onShowToast
 }: AppTabShellProps) {
   return (
     <main
@@ -222,6 +224,7 @@ export function AppTabShell({
                 onNavigateToAdmin={onNavigateToAdmin}
                 onNavigateToBootcamp={onNavigateToBootcamp}
                 onReplayTour={onReplayTour}
+                onShowToast={onShowToast}
               />
             </Suspense>
           </motion.div>
