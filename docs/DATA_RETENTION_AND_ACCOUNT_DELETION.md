@@ -3,7 +3,7 @@
 > **Document Type:** Authoritative Technical Specification & Retention Architecture  
 > **Lifecycle Phase:** Phase 2C.4A (Retention & Deletion Contract Formulation)  
 > **Status:** SPECIFICATION LOCKED / IMPLEMENTATION BLOCKED ON FINANCIAL DECISION  
-> **Parent Roadmaps:** `RUNBOOK.md` (Section 6), `docs/reports/project-reality-report.md`, `docs/ARCHITECTURE.md`
+> **Parent Roadmaps:** `RUNBOOK.md` (Section 6), `docs/archive/project-reality-report.md` (historical), `docs/architecture.md`, `docs/ARCHITECTURE.md`
 
 ---
 
@@ -257,7 +257,7 @@ A formal human policy decision is required from project leadership and legal/acc
 
 ## 7. Canonical Roadmap Alignment
 
-This specification preserves the canonical engineering roadmap established in `RUNBOOK.md` and `docs/reports/project-reality-report.md`. No later phases are altered or redefined.
+This specification preserves the canonical engineering roadmap established in `RUNBOOK.md` and the historical `docs/archive/project-reality-report.md`. No later phases are altered or redefined.
 
 | Roadmap Phase | Title | Status | Scope / Deliverable |
 | :--- | :--- | :---: | :--- |

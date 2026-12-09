@@ -18,6 +18,7 @@
     "preview": "vite preview",
     "lint": "tsc --noEmit",
     "lint:design-tokens": "node scripts/lint-design-tokens.mjs",
+    "docs:check-links": "node scripts/check-docs-links.mjs",
     "vercel-build": "npm run build",
     "test": "node scripts/run-tests.mjs"
   },
