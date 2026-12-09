@@ -194,6 +194,16 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
     showNotice(`مهلت پایانی شبانه روی ساعت ${toPersianDigits(hour)}:۰۰ بامداد تنظیم شد.`);
   };
 
+  const handleToggleAnalyticsOptOut = (nextOptOut: boolean) => {
+    const updatedProfile = { ...userProfile, analyticsOptOut: nextOptOut };
+    onUpdateUserProfile(updatedProfile);
+    showNotice(
+      nextOptOut
+        ? 'ارسال رویدادهای محصولی خاموش شد.'
+        : 'ارسال رویدادهای محصولی دوباره روشن شد.'
+    );
+  };
+
   const isLoggedIn = !!userProfile.id && userProfile.id !== 'guest' && !!(userProfile.phoneNumber || userProfile.email);
 
   let vipDaysRemaining = 0;
@@ -315,6 +325,8 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
               currentCutoff={currentCutoff}
               cutoffHoursList={cutoffHoursList}
               handleSelectCutoffHour={handleSelectCutoffHour}
+              analyticsOptOut={Boolean(userProfile.analyticsOptOut)}
+              onToggleAnalyticsOptOut={handleToggleAnalyticsOptOut}
               onExportData={onExportData}
               onResetData={onResetData}
               showNotice={showNotice}

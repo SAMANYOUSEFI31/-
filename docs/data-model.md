@@ -13,14 +13,17 @@
 
 | مدل | نکات تأییدشده از schema |
 |---|---|
-| `User` | phone/email؛ `tier`؛ `bootcampExpiresAt`؛ `vipExpiresAt`؛ `nightOwlCutoffHour`؛ `accentTheme`؛ `tokenVersion` |
+| `User` | phone/email؛ `tier`؛ `bootcampExpiresAt`؛ `vipExpiresAt`؛ `nightOwlCutoffHour`؛ `accentTheme`؛ `tokenVersion`؛ `analyticsOptOut` (S1، پیش‌فرض false) |
 | `Cycle` | `startDate`/`endDate` رشتهٔ `YYYY-MM-DD`؛ `customHabitTitle`/`Subtitle`؛ `revision`؛ `rules[]`؛ `verdict` JSON |
 | `DailyLog` | عادت‌ها: `wakeUp` `workout` `study` `journal` `hardTask` `specialMission`؛ `failureReason` اختیاری؛ `revision`؛ `lastClientOperationId`؛ unique روی `(cycleId,date)` و `(userId,date)` |
 | `OtpCode` | چالش OTP با سقف تلاش |
 | `Subscription` | `planId`، `authority` یکتا، وضعیت PENDING/SUCCESS/FAILED |
 | `BootcampProgress` | پیشرفت درس‌ها با `revision` و idempotency |
+| `ProductEvent` | رویداد محصولی (S1): `name`، `props` JSON تخت، `clientTs`/`serverTs`، `sessionId?`، `appVersion?`؛ FK اختیاری به User با Cascade |
 
 `DayStatus.FROZEN` در enum مانده ولی مسیر محصول فریز حذف شده — نباید نوشته شود.
+
+Memory-store: مجموعهٔ `productEvents` در `server/db/base.ts` + CRUD در `server/db/events.ts` هم‌تراز Prisma.
 
 ## مایگریشن‌های موجود
 
@@ -31,6 +34,7 @@
 20260905_phase4_concurrency_tokens
 20260906_bootcamp_entitlement_and_progress
 20260907_cycle_custom_habit
+20261210_s1_product_events_analytics_opt_out
 ```
 
 ## قوانین ایمنی

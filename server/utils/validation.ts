@@ -4,6 +4,7 @@ import { z, ZodSchema } from 'zod/v3';
 import { Request, Response, NextFunction } from 'express';
 import { toEnglishDigits } from '../security';
 import { normalizePhoneNumber } from './phone';
+import { ANALYTICS_CONFIG } from '../../src/config/analyticsConfig.js';
 
 /**
  * تابع کمکی پاک‌سازی و تبدیل اعداد فارسی/عربی به انگلیسی
@@ -329,7 +330,77 @@ export const updateProfileSchema = z.object({
   name: z.string().max(80, { message: 'نام کاربری حداکثر ۸۰ کاراکتر می‌باشد.' }).optional(),
   nightOwlCutoffHour: z.number().int({ message: 'ساعت کات‌آف باید عدد صحیح باشد.' }).min(0).max(23, { message: 'ساعت کات‌آف شبانه باید عددی بین ۰ تا ۲۳ باشد.' }).optional(),
   accentTheme: z.enum(['amber', 'emerald', 'crimson', 'cyan'], { message: 'تم انتخابی نامعتبر است.' }).optional(),
+  analyticsOptOut: z.boolean({ message: 'مقدار خروج از آنالیتیکس باید بولین باشد.' }).optional(),
 });
+
+/* =========================================================================
+ * PRODUCT EVENTS BATCH (S1)
+ * ========================================================================= */
+
+const eventPropValueSchema = z.union([
+  z.boolean(),
+  z.number().finite(),
+  z.string().max(ANALYTICS_CONFIG.maxPropStringLength, {
+    message: `مقدار رشته‌ای props حداکثر ${ANALYTICS_CONFIG.maxPropStringLength} کاراکتر است.`,
+  }),
+]);
+
+const productEventItemSchema = z
+  .object({
+    name: z
+      .string({ required_error: 'نام رویداد الزامی است.' })
+      .regex(ANALYTICS_CONFIG.nameRegex, {
+        message: 'نام رویداد باید snake_case پایدار با حداقل یک زیرخط باشد.',
+      })
+      .refine(
+        (name) =>
+          ANALYTICS_CONFIG.allowedNamePrefixes.some((prefix) => name.startsWith(prefix)),
+        {
+          message: 'پیشوند نام رویداد مجاز نیست.',
+        }
+      ),
+    props: z
+      .record(eventPropValueSchema, {
+        message: 'props باید شیء تخت از boolean/number/string کوتاه باشد.',
+      })
+      .default({})
+      .refine(
+        (props) => !Array.isArray(props) && props !== null && typeof props === 'object',
+        { message: 'props نباید آرایه باشد.' }
+      )
+      .refine(
+        (props) =>
+          Object.values(props).every(
+            (v) =>
+              typeof v === 'boolean' ||
+              typeof v === 'number' ||
+              (typeof v === 'string' && v.length <= ANALYTICS_CONFIG.maxPropStringLength)
+          ),
+        { message: 'متن آزاد یا مقدار تو در تو در props مجاز نیست.' }
+      ),
+    clientTs: z.union([
+      z.string().datetime({ message: 'clientTs باید ISO datetime باشد.' }),
+      z.number().finite(),
+    ]),
+    sessionId: z.string().max(120).optional().nullable(),
+    appVersion: z.string().max(64).optional().nullable(),
+  })
+  .strict({ message: 'فیلدهای اضافی در رویداد مجاز نیست.' });
+
+/**
+ * POST /api/events/batch body.
+ * Rejects free text (props strings > 64), nested objects, disallowed names.
+ */
+export const eventsBatchSchema = z
+  .object({
+    events: z
+      .array(productEventItemSchema)
+      .min(1, { message: 'حداقل یک رویداد لازم است.' })
+      .max(ANALYTICS_CONFIG.maxBatchSize, {
+        message: `حداکثر ${ANALYTICS_CONFIG.maxBatchSize} رویداد در هر دسته مجاز است.`,
+      }),
+  })
+  .strict({ message: 'فیلدهای اضافی در بدنه درخواست مجاز نیست.' });
 
 /**
  * Payment Request Schema

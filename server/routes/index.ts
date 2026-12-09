@@ -7,21 +7,18 @@ import { registerAiRoutes } from './ai.routes.js';
 import { registerBootcampRoutes } from './bootcamp.routes.js';
 import { registerPaymentRoutes } from './payment.routes.js';
 import { registerAdminRoutes } from './admin.routes.js';
+import { registerEventsRoutes } from './events.routes.js';
 
 /**
  * Mount modular API route clusters onto the root Express app.
  *
  * Routes register directly on `app` (not nested Routers) so existing
  * `app._router.stack` contract tests and Vercel path matching stay intact.
- *
- * Extension seam (cycle-journey CJ3+): register product-event batch routes here, e.g.
- *   import { registerEventsRoutes } from './events.routes.js';
- *   registerEventsRoutes(app);
- * Prefer mounting events before the catch-all /api 404 in server.ts.
  */
 export function mountApiRoutes(app: Express): void {
   registerHealthRoutes(app);
   registerAuthRoutes(app);
+  registerEventsRoutes(app);
   registerCyclesRoutes(app);
   registerLogsRoutes(app);
   registerAiRoutes(app);

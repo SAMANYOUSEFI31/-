@@ -202,6 +202,8 @@ export interface UserProfile {
   activeCycleLimit: number;
   nightOwlCutoffHour?: number;
   accentTheme?: AccentTheme;
+  /** When true, product analytics events are not sent (D1). Default false = events on. */
+  analyticsOptOut?: boolean;
 }
 
 export interface AuthState {

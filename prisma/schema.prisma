@@ -60,12 +60,15 @@ model User {
   tokenVersion       Int            @default(0)
   nightOwlCutoffHour Int            @default(4)
   accentTheme        String         @default("amber")
+  /// When true, product analytics events are not accepted or stored for this user (D1).
+  analyticsOptOut    Boolean        @default(false)
   
   cycles             Cycle[]
   dailyLogs          DailyLog[]
   subscriptions      Subscription[]
   otpCodes           OtpCode[]
   bootcampProgress   BootcampProgress[]
+  productEvents      ProductEvent[]
   
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
@@ -204,4 +207,21 @@ model BootcampProgress {
 
   @@unique([userId, programId, dayIndex])
   @@index([userId, programId])
+}
+
+/// Product analytics events (decision points only; no free-text props).
+/// userId nullable for forward-compat; S1 batch route always attaches the auth user.
+model ProductEvent {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  props      Json
+  clientTs   DateTime
+  serverTs   DateTime @default(now())
+  sessionId  String?
+  appVersion String?
+
+  @@index([name, serverTs])
+  @@index([userId, serverTs])
 }
