@@ -116,3 +116,42 @@
   flex-shrink: 0;
   width: 100%;
 }
+
+/*
+ * PWA desktop window-controls-overlay (BA-24 PR4).
+ * When Chromium paints OS caption buttons over the client area, place Top Hub
+ * inside env(titlebar-area-*) and keep interactive chrome draggable-safe.
+ */
+@media (display-mode: window-controls-overlay) {
+  :root {
+    --titlebar-area-x: env(titlebar-area-x, 0px);
+    --titlebar-area-y: env(titlebar-area-y, 0px);
+    --titlebar-area-width: env(titlebar-area-width, 100%);
+    --titlebar-area-height: env(titlebar-area-height, 2.5rem);
+  }
+
+  #top-hub-bar {
+    padding-top: max(env(safe-area-inset-top, 0px), env(titlebar-area-y, 0px));
+    min-height: env(titlebar-area-height, 2.5rem);
+    -webkit-app-region: drag;
+    app-region: drag;
+  }
+
+  #top-hub-bar button,
+  #top-hub-bar a,
+  #top-hub-bar input,
+  #top-hub-bar select,
+  #top-hub-bar textarea,
+  #top-hub-bar [role='button'],
+  #top-hub-bar [role='menuitem'],
+  #top-hub-bar [data-no-drag] {
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
+  }
+
+  #top-hub-bar .top-hub-titlebar-content {
+    margin-inline-start: env(titlebar-area-x, 0px);
+    width: min(100%, env(titlebar-area-width, 100%));
+    max-width: env(titlebar-area-width, 100%);
+  }
+}

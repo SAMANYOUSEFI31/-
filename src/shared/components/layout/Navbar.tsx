@@ -290,7 +290,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
         style={{ borderBottom: '1px solid var(--color-border-muted)' }}
         dir="rtl"
       >
-        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 relative">
+        <div className="top-hub-titlebar-content max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 relative">
           <div className="flex items-center justify-between h-14 sm:h-16 gap-1.5 sm:gap-4">
             
             {/* Brand & Cycle Switcher */}
