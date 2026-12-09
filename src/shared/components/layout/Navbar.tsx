@@ -26,6 +26,7 @@ import { NavbarMobileNav } from './navbar/NavbarMobileNav';
 import { NavbarNavRail } from './navbar/NavbarNavRail';
 import { useWindowSizeClass } from '../../hooks/useWindowSizeClass';
 import { prefersBottomNavigation, prefersNavigationRail } from '../../layout/windowSizeClass';
+import { BushidoLogo } from '../brand/BushidoLogo';
 
 interface NavbarProps {
   activeTab: string;
@@ -301,18 +302,20 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                 type="button"
                 onClick={() => handleTabClick('battlefield')}
                 aria-label="میدان نبرد - بازگشت به صفحه اصلی"
-                className="flex items-center gap-2 shrink-0 cursor-pointer focus-ring-tactical radius-component text-right"
+                className="inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer focus-ring-tactical radius-component text-right leading-none"
               >
-                <div
-                  className="h-8 w-8 sm:h-9 sm:w-9 radius-component flex items-center justify-center bg-crimson text-role-primary font-black shadow-subtle text-sm sm:text-base shrink-0 select-none pointer-events-none"
-                >
-                  武
-                </div>
-                <div className="hidden sm:block select-none pointer-events-none">
-                  <span className="font-black text-xs sm:text-sm text-role-primary tracking-tight block truncate">
+                {/* logo-min = 32px; clear-space handled by fixed hub height */}
+                <BushidoLogo
+                  variant="mark-white"
+                  size={32}
+                  className="h-8 sm:h-9"
+                  decorative
+                />
+                <div className="hidden sm:block select-none pointer-events-none text-right">
+                  <span className="font-black text-xs sm:text-sm text-role-primary tracking-tight block truncate leading-none">
                     بوشیدو
                   </span>
-                  <span className="text-[9px] text-role-muted font-mono hidden md:block">
+                  <span className="text-[9px] text-role-muted font-mono hidden md:block mt-0.5">
                     BUSHIDO OS
                   </span>
                 </div>

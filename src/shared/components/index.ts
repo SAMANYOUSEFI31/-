@@ -4,6 +4,9 @@ export type { SubTabItem } from './layout/ResponsiveSubTabBar';
 export { AppShell } from './layout/AppShell';
 export type { AppShellProps } from './layout/AppShell';
 
+export { BushidoLogo } from './brand/BushidoLogo';
+export type { BushidoLogoProps, BushidoLogoVariant } from './brand/BushidoLogo';
+
 export { Toast } from './feedback/Toast';
 export type { ToastItem, ToastType } from './feedback/Toast';
 export { ErrorBoundary } from './feedback/ErrorBoundary';
