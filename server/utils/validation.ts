@@ -171,6 +171,13 @@ export const resetPasswordSchema = z.object({
   newPassword: z.string().min(8, { message: 'رمز عبور جدید باید حداقل ۸ کاراکتر باشد.' }),
 });
 
+const meaningRequiredSchema = z
+  .string({ required_error: 'معنا یا چرایی چرخه الزامی است.' })
+  .max(200, { message: 'معنا حداکثر ۲۰۰ کاراکتر می‌باشد.' })
+  .refine((val) => val.replace(/\s/g, '').length >= 3, {
+    message: 'معنا یا چرایی چرخه باید حداقل ۳ نویسهٔ غیر فاصله باشد.',
+  });
+
 /**
  * Create Cycle Schema
  */
@@ -183,7 +190,10 @@ export const createCycleSchema = z.object({
     .max(120, { message: 'عنوان چرخه حداکثر ۱۲۰ کاراکتر می‌باشد.' }),
   startDate: dateStringSchema,
   endDate: dateStringSchema,
-  targetTheme: z.string().max(200).optional().nullable(),
+  targetTheme: meaningRequiredSchema,
+  lengthDays: z.union([z.literal(30), z.literal(90)]).optional().default(90),
+  meaningSource: z.enum(['user', 'legacy_default']).optional().default('user'),
+  customHabitBankId: z.string().max(120).optional().nullable(),
   customHabitTitle: z.string().max(80).optional().nullable(),
   customHabitSubtitle: z.string().max(160).optional().nullable(),
   inheritedStreak: z.number().int().min(0).optional().default(0),
@@ -196,7 +206,10 @@ export const createCycleSchema = z.object({
 export const updateCycleSchema = z.object({
   clientOperationId: z.string().max(120).optional(),
   title: z.string().min(1).max(120).optional(),
-  targetTheme: z.string().max(200).optional().nullable(),
+  targetTheme: meaningRequiredSchema.optional().nullable(),
+  lengthDays: z.union([z.literal(30), z.literal(90)]).optional(),
+  meaningSource: z.enum(['user', 'legacy_default']).optional(),
+  customHabitBankId: z.string().max(120).optional().nullable(),
   customHabitTitle: z.string().max(80).optional().nullable(),
   customHabitSubtitle: z.string().max(160).optional().nullable(),
   rules: z.array(z.string().max(200)).max(20).optional(),
@@ -264,6 +277,47 @@ export const upsertDailyLogSchema = z.object({
     ...(expectedRevision !== undefined ? { expectedRevision } : {})
   };
 });
+
+/**
+ * Create Review Schema (weekly / goal_end / cycle_end)
+ */
+export const createReviewSchema = z
+  .object({
+    id: z.string().max(120).optional(),
+    clientOperationId: z.string().max(120).optional(),
+    scope: z.enum(['weekly', 'goal_end', 'cycle_end'], {
+      errorMap: () => ({ message: 'دامنهٔ مرور نامعتبر است.' }),
+    }),
+    cycleId: z.string().max(120).optional().nullable(),
+    goalId: z.string().max(120).optional().nullable(),
+    periodStart: dateStringSchema,
+    periodEnd: dateStringSchema,
+    decision: z.enum(['continue', 'adjust', 'later', 'complete', 'stop', 'reset'], {
+      errorMap: () => ({ message: 'تصمیم مرور نامعتبر است.' }),
+    }),
+    note: z
+      .string()
+      .max(280, { message: 'یادداشت مرور حداکثر ۲۸۰ کاراکتر است.' })
+      .optional()
+      .nullable(),
+  })
+  .strict({ message: 'فیلدهای اضافی در بدنهٔ مرور مجاز نیست.' })
+  .superRefine((data, ctx) => {
+    if (data.periodEnd < data.periodStart) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'پایان بازه نمی‌تواند قبل از شروع باشد.',
+        path: ['periodEnd'],
+      });
+    }
+    if (data.scope === 'weekly' && !data.cycleId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'مرور هفتگی به شناسهٔ چرخه نیاز دارد.',
+        path: ['cycleId'],
+      });
+    }
+  });
 
 /**
  * Daily Log Update Schema

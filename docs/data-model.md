@@ -46,3 +46,11 @@ Memory-store: مجموعهٔ `productEvents` در `server/db/base.ts` + CRUD د�
 5. هم‌زمانی: فیلد `revision` روی Cycle/DailyLog/BootcampProgress؛ کلاینت write-ahead + replay.
 
 جزئیات حذف حساب: [`DATA_RETENTION_AND_ACCOUNT_DELETION.md`](./DATA_RETENTION_AND_ACCOUNT_DELETION.md).
+
+
+## S2 additive: Cycle length/meaning + Review
+
+- `Cycle.lengthDays` (Int, default 90; 30|90)
+- `Cycle.meaningSource` (`user` | `legacy_default`)
+- `Cycle.customHabitBankId` (optional)
+- `Review` model: scope/decision/period/note/revision (dual backend)

@@ -1,5 +1,6 @@
 import React from 'react';
 import { CreateCycleInput, Cycle, DailyLog, UserProfile } from '../types';
+import type { FeatureFlags } from '../config/featureFlags';
 import { AutopsyModal } from '../features/autopsy/AutopsyModal';
 import { PaymentModal } from '../features/payment/PaymentModal';
 import { AuthModal } from '../features/auth/AuthModal';
@@ -26,6 +27,8 @@ export interface AppModalHostProps {
   isAnyModalOpen: boolean;
   userProfile: UserProfile;
   nightOwlCutoffHour?: number;
+  featureFlags?: FeatureFlags | null;
+  previousMeaning?: string | null;
   currentOwnerId: string | null;
   hasSessionFirstValue: boolean;
   onSelectAutopsyLog: (log: DailyLog) => void;
@@ -65,6 +68,8 @@ export function AppModalHost({
   isAnyModalOpen,
   userProfile,
   nightOwlCutoffHour = 4,
+  featureFlags = null,
+  previousMeaning = null,
   currentOwnerId,
   hasSessionFirstValue,
   onSelectAutopsyLog,
@@ -124,6 +129,8 @@ export function AppModalHost({
         isOpen={isCreateCycleModalOpen}
         existingCycles={cycles}
         nightOwlCutoffHour={nightOwlCutoffHour}
+        featureFlags={featureFlags}
+        previousMeaning={previousMeaning}
         onClose={onCloseCreateCycle}
         onCreateCycle={onCreateCycle}
         onOpenDisciplineRules={onOpenDisciplineRules}

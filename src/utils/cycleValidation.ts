@@ -1,5 +1,6 @@
 import { Cycle } from '../types';
 import { addDaysToDate } from '../shared/utils/dateUtils';
+import { cycleEndDateFromStart, resolveCycleLengthDays } from '../config/cycleConfig';
 
 /**
  * Validates whether a proposed cycle date range overlaps with any existing
@@ -22,7 +23,7 @@ export function findOverlappingCycle(
 
   return competingCycles.find(c => {
     const cStart = c.startDate;
-    const cEnd = c.endDate || addDaysToDate(c.startDate, 89);
+    const cEnd = c.endDate || cycleEndDateFromStart(c.startDate, resolveCycleLengthDays(c));
     return proposedStart <= cEnd && proposedEnd >= cStart;
   });
 }

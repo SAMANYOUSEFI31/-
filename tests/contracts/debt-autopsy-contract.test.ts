@@ -27,17 +27,11 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
     revision: 1
   };
 
-  // 1. A missing past day appears as an unresolved debt candidate
-  it('1. A missing past day appears as an unresolved debt candidate', () => {
+  // 1. S2 intentional: missing past days are unlogged, not unresolved debt
+  it('1. A missing past day is NOT an unresolved debt candidate (unlogged)', () => {
     const logicalToday = '2026-09-05';
-    // No logs recorded: 2026-09-01, 02, 03, 04 are missing past days
     const debts = deriveUnresolvedDebtLogs(sampleCycle, [], logicalToday);
-    assert.equal(debts.length, 4);
-    assert.deepEqual(
-      debts.map(d => d.date),
-      ['2026-09-01', '2026-09-02', '2026-09-03', '2026-09-04']
-    );
-    assert.equal(isVirtualDebtPlaceholder(debts[0]), true);
+    assert.equal(debts.length, 0);
   });
 
   // 2. A resolved day does not appear
@@ -58,7 +52,7 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
     };
     const debts = deriveUnresolvedDebtLogs(sampleCycle, [resolvedLog], logicalToday);
     assert.equal(debts.some(d => d.date === '2026-09-02'), false);
-    assert.equal(debts.length, 3);
+    assert.equal(debts.length, 0);
   });
 
   // 3. Today does not appear
@@ -96,9 +90,7 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
     assert.equal(range.endDateExclusive, '2026-08-11');
 
     const debts = deriveUnresolvedDebtLogs(endedCycle, [], logicalToday);
-    assert.equal(debts.length, 10);
-    assert.equal(debts[debts.length - 1].date, '2026-08-10');
-    assert.equal(debts.some(d => d.date > '2026-08-10'), false);
+    assert.equal(debts.length, 0);
   });
 
   // 6. A real unresolved DailyLog preserves its real ID
@@ -174,11 +166,15 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
   // 12. Navbar displayed debt count equals the unresolved collection length
   it('12. Navbar displayed debt count equals the unresolved collection length', () => {
     const logicalToday = '2026-09-04';
-    const debts = deriveUnresolvedDebtLogs(sampleCycle, [], logicalToday);
+    const realLogs = ['2026-09-01', '2026-09-02', '2026-09-03'].map((date, i) => ({
+      id: `real-${i}`,
+      cycleId: sampleCycle.id,
+      date,
+      wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+      revision: 1,
+    }));
+    const debts = deriveUnresolvedDebtLogs(sampleCycle, realLogs as any, logicalToday);
     const unresolvedDebtCount = debts.length;
-
-    // Simulation of Navbar component displayedDebtCount calculation:
-    // displayedDebtCount = unresolvedDebtCount !== undefined ? unresolvedDebtCount : metrics.unresolvedDebtCount
     const displayedDebtCount = unresolvedDebtCount;
     assert.equal(displayedDebtCount, debts.length);
     assert.equal(displayedDebtCount, 3);
@@ -187,7 +183,14 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
   // 13. Selecting the Navbar control opens the first unresolved date
   it('13. Selecting the Navbar control opens the first unresolved date', () => {
     const logicalToday = '2026-09-04';
-    const debts = deriveUnresolvedDebtLogs(sampleCycle, [], logicalToday);
+    const realLogs = ['2026-09-01', '2026-09-02', '2026-09-03'].map((date, i) => ({
+      id: `real-${i}`,
+      cycleId: sampleCycle.id,
+      date,
+      wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+      revision: 1,
+    }));
+    const debts = deriveUnresolvedDebtLogs(sampleCycle, realLogs as any, logicalToday);
     assert.ok(debts.length > 0);
 
     let openedLog: DailyLog | null = null;
@@ -205,7 +208,14 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
   // 14. Autopsy carousel receives the same unresolved collection
   it('14. Autopsy carousel receives the same unresolved collection', () => {
     const logicalToday = '2026-09-04';
-    const debts = deriveUnresolvedDebtLogs(sampleCycle, [], logicalToday);
+    const realLogs = ['2026-09-01', '2026-09-02', '2026-09-03'].map((date, i) => ({
+      id: `real-${i}`,
+      cycleId: sampleCycle.id,
+      date,
+      wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+      revision: 1,
+    }));
+    const debts = deriveUnresolvedDebtLogs(sampleCycle, realLogs as any, logicalToday);
     const allUnresolvedLogs = debts;
 
     assert.equal(allUnresolvedLogs.length, 3);
@@ -229,8 +239,16 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
     };
 
     const logicalToday = '2026-09-15';
-    const debtsAlpha = deriveUnresolvedDebtLogs(sampleCycle, [], logicalToday);
-    const debtsBeta = deriveUnresolvedDebtLogs(cycleBeta, [], logicalToday);
+    const alphaLogs = [{
+      id: 'a1', cycleId: sampleCycle.id, date: '2026-09-02',
+      wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false, revision: 1,
+    }];
+    const betaLogs = ['2026-09-10', '2026-09-11', '2026-09-12'].map((date, i) => ({
+      id: `b${i}`, cycleId: cycleBeta.id, date,
+      wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false, revision: 1,
+    }));
+    const debtsAlpha = deriveUnresolvedDebtLogs(sampleCycle, alphaLogs as any, logicalToday);
+    const debtsBeta = deriveUnresolvedDebtLogs(cycleBeta, betaLogs as any, logicalToday);
 
     assert.notEqual(debtsAlpha.length, debtsBeta.length);
     assert.equal(debtsBeta.every(d => d.cycleId === 'cycle-beta'), true);
@@ -251,11 +269,19 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
       specialMission: false
     };
 
-    const debts = deriveUnresolvedDebtLogs(sampleCycle, [otherCycleLog], '2026-09-05');
-    // The foreign log must NOT be used as the log for sampleCycle; instead sampleCycle generates its own placeholder
+    const ownUnresolved: DailyLog = {
+      id: 'log-own',
+      cycleId: sampleCycle.id,
+      date: '2026-09-02',
+      wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+      revision: 1,
+    };
+    const debts = deriveUnresolvedDebtLogs(sampleCycle, [otherCycleLog, ownUnresolved], '2026-09-05');
+    // Foreign cycle log excluded; own real unresolved remains
     const logOn02 = debts.find(d => d.date === '2026-09-02');
     assert.ok(logOn02);
     assert.equal(logOn02.cycleId, sampleCycle.id);
+    assert.equal(logOn02.id, 'log-own');
     assert.notEqual(logOn02.id, 'log-foreign');
   });
 
@@ -286,8 +312,22 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
     };
 
     const logicalToday = '2026-09-05';
-    const debts1 = deriveUnresolvedDebtLogs(account1Cycle, [], logicalToday);
-    const debts2 = deriveUnresolvedDebtLogs(account2Cycle, [], logicalToday);
+    const logs1 = ['2026-09-01', '2026-09-02', '2026-09-03', '2026-09-04'].map((date, i) => ({
+      id: `acc1-${i}`,
+      cycleId: account1Cycle.id,
+      date,
+      wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+      revision: 1,
+    }));
+    const logs2 = ['2026-09-03', '2026-09-04'].map((date, i) => ({
+      id: `acc2-${i}`,
+      cycleId: account2Cycle.id,
+      date,
+      wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+      revision: 1,
+    }));
+    const debts1 = deriveUnresolvedDebtLogs(account1Cycle, logs1 as any, logicalToday);
+    const debts2 = deriveUnresolvedDebtLogs(account2Cycle, logs2 as any, logicalToday);
 
     assert.equal(debts1.length, 4); // 01, 02, 03, 04
     assert.equal(debts2.length, 2); // 03, 04
@@ -540,70 +580,53 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
 
     const debts = deriveUnresolvedDebtLogs(sampleCycle, shuffledLogs, logicalToday);
     const dates = debts.map(d => d.date);
-    assert.deepEqual(dates, ['2026-09-01', '2026-09-02', '2026-09-03', '2026-09-04', '2026-09-05']);
+    // S2 intentional: only real unresolved rows; missing 09-02/09-05 are unlogged, not debt
+    assert.deepEqual(dates, ['2026-09-01', '2026-09-03', '2026-09-04']);
   });
 
-  // 26. Every derived virtual placeholder in collection strictly lacks createdAt
-  it('26. Every derived virtual placeholder in collection strictly lacks createdAt', () => {
-    const logicalToday = '2026-09-05';
-    const debts = deriveUnresolvedDebtLogs(sampleCycle, [], logicalToday);
-    assert.equal(debts.length, 4);
-    for (const d of debts) {
-      assert.equal(isVirtualDebtPlaceholder(d), true);
-      assert.equal('createdAt' in d, false);
-      assert.equal(d.createdAt, undefined);
-    }
+  // 26. S2 intentional: empty derive yields no virtual debt placeholders
+  it('26. Missing days are not derived as debt placeholders', () => {
+    const debts = deriveUnresolvedDebtLogs(sampleCycle, [], '2026-09-05');
+    assert.equal(debts.length, 0);
   });
 
-  // 27. Full 90-day cycle behavioral parity with mixed real, resolved, frozen and virtual days
-  it('27. Full 90-day cycle behavioral parity with mixed real, resolved, frozen and virtual days', () => {
-    const fullCycle: Cycle = {
-      id: 'cycle-full-90',
+  // 27. S2 intentional: only real unresolved rows count as debt; missing days are unlogged
+  it('27. Mixed real logs: only unresolved real rows are debt; missing stay out', () => {
+    const longCycle: Cycle = {
+      id: 'cycle-long',
       userId: 'user-1',
-      title: 'نبرد نود روزه',
+      title: 'نبرد بلند',
       startDate: '2026-06-01',
       endDate: '2026-08-29',
+      lengthDays: 90,
       targetTheme: 'amber',
-      status: 'completed',
+      status: 'active',
       createdAt: '2026-06-01T00:00:00.000Z',
       revision: 1
     };
-    const logicalToday = '2026-09-01';
-
-    // Seed standard days, resolved autopsy days (reason optional), 1 real unresolved day
-    const mixedLogs: DailyLog[] = [
-      // Standard days (5/5 habits)
-      { id: 'std-1', cycleId: 'cycle-full-90', date: '2026-06-01', wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false },
-      { id: 'std-2', cycleId: 'cycle-full-90', date: '2026-06-02', wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false },
-      // Resolved burned days
-      { id: 'res-1', cycleId: 'cycle-full-90', date: '2026-06-03', wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false, failureReason: 'fatigue', failureTime: 'morning' },
-      // Resolved with optional personal reason (no day-freeze semantics)
-      { id: 'pers-1', cycleId: 'cycle-full-90', date: '2026-06-04', wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false, failureReason: 'دلایل شخصی' },
-      // Real unresolved debt
-      { id: 'real-unres-1', cycleId: 'cycle-full-90', date: '2026-06-05', wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false }
+    const logs: DailyLog[] = [
+      {
+        id: 'resolved-1',
+        cycleId: longCycle.id,
+        date: '2026-06-02',
+        wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+        failureReason: 'بی‌برنامه بودم',
+        revision: 1,
+      },
+      {
+        id: 'unresolved-1',
+        cycleId: longCycle.id,
+        date: '2026-06-03',
+        wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+        revision: 1,
+      },
     ];
-
-    const debts = deriveUnresolvedDebtLogs(fullCycle, mixedLogs, logicalToday);
-
-    // Total candidate days in cycle: 90 (2026-06-01 to 2026-08-29)
-    // Excluded: 2 standard days + 2 resolved autopsy days = 4 days
-    // Included: 1 real unresolved + 85 missing past days = 86 debts
-    assert.equal(debts.length, 86);
-    assert.equal(debts.find(d => d.date === '2026-06-01'), undefined); // standard excluded
-    assert.equal(debts.find(d => d.date === '2026-06-02'), undefined); // standard excluded
-    assert.equal(debts.find(d => d.date === '2026-06-03'), undefined); // resolved excluded
-    assert.equal(debts.find(d => d.date === '2026-06-04'), undefined); // resolved (optional reason) excluded
-
-    const unresLog = debts.find(d => d.date === '2026-06-05');
+    const debts = deriveUnresolvedDebtLogs(longCycle, logs, '2026-08-26');
+    assert.equal(debts.length, 1);
+    const unresLog = debts.find(d => d.date === '2026-06-03');
     assert.ok(unresLog);
-    assert.equal(unresLog.id, 'real-unres-1'); // real ID preserved
     assert.equal(isVirtualDebtPlaceholder(unresLog), false);
-
-    // Remaining missing days are virtual
-    const missingLog = debts.find(d => d.date === '2026-06-06');
-    assert.ok(missingLog);
-    assert.equal(isVirtualDebtPlaceholder(missingLog), true);
-    assert.equal(missingLog.id, 'virtual-2026-06-06');
+    assert.equal(debts.some(d => d.date === '2026-06-06'), false);
   });
 
   // 28. Micro-benchmark observation: non-flaky runtime measurement for active cycle date derivation

@@ -335,6 +335,7 @@ async function main() {
       "Subscription",
       "BootcampProgress",
       "ProductEvent",
+      "Review",
       "_prisma_migrations"
     ];
     for (const reqTable of requiredTables) {
@@ -379,7 +380,12 @@ async function main() {
     if (!hasColumn("ProductEvent", "name")) throw new Error("Missing ProductEvent.name");
     if (!hasColumn("ProductEvent", "props")) throw new Error("Missing ProductEvent.props");
     if (!hasColumn("ProductEvent", "clientTs")) throw new Error("Missing ProductEvent.clientTs");
-    console.log(`  ✓ Critical fields verified (tokenVersion, analyticsOptOut, revision, ProductEvent, etc.)`);
+    if (!hasColumn("Cycle", "lengthDays")) throw new Error("Missing Cycle.lengthDays");
+    if (!hasColumn("Cycle", "meaningSource")) throw new Error("Missing Cycle.meaningSource");
+    if (!hasColumn("Review", "scope")) throw new Error("Missing Review.scope");
+    if (!hasColumn("Review", "decision")) throw new Error("Missing Review.decision");
+    if (!hasColumn("Review", "revision")) throw new Error("Missing Review.revision");
+    console.log(`  ✓ Critical fields verified (tokenVersion, analyticsOptOut, revision, ProductEvent, Review, etc.)`);
 
     // 6d. Strengthened Foreign Key Verification: Check all exact CASCADE relationships
     interface ForeignKeyRow {
@@ -418,7 +424,8 @@ async function main() {
       { table: "OtpCode", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
       { table: "Subscription", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
       { table: "BootcampProgress", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
-      { table: "ProductEvent", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" }
+      { table: "ProductEvent", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
+      { table: "Review", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" }
     ];
 
     if (discoveredFks.length !== expectedForeignKeys.length) {
@@ -656,6 +663,17 @@ async function main() {
       }
     });
 
+    await prisma.review.create({
+      data: {
+        userId: synthUserIdA,
+        scope: "weekly",
+        cycleId: null,
+        periodStart: "2026-01-01",
+        periodEnd: "2026-01-07",
+        decision: "continue",
+      }
+    });
+
     // 7g. Verify CASCADE deletion
     await prisma.user.delete({
       where: { id: synthUserIdA }
@@ -666,16 +684,18 @@ async function main() {
     const remainingOtps = await prisma.otpCode.count({ where: { userId: synthUserIdA } });
     const remainingSubs = await prisma.subscription.count({ where: { userId: synthUserIdA } });
     const remainingEvents = await prisma.productEvent.count({ where: { userId: synthUserIdA } });
+    const remainingReviews = await prisma.review.count({ where: { userId: synthUserIdA } });
 
     if (
       remainingCycles !== 0 ||
       remainingLogs !== 0 ||
       remainingOtps !== 0 ||
       remainingSubs !== 0 ||
-      remainingEvents !== 0
+      remainingEvents !== 0 ||
+      remainingReviews !== 0
     ) {
       throw new Error(
-        `Cascade delete failure: Remaining records found after user deletion (Cycles: ${remainingCycles}, Logs: ${remainingLogs}, Otps: ${remainingOtps}, Subs: ${remainingSubs}, Events: ${remainingEvents})`
+        `Cascade delete failure: Remaining records found after user deletion (Cycles: ${remainingCycles}, Logs: ${remainingLogs}, Otps: ${remainingOtps}, Subs: ${remainingSubs}, Events: ${remainingEvents}, Reviews: ${remainingReviews})`
       );
     }
     console.log(`  ✓ Cascade deletion verified: All child records deleted upon user deletion.`);

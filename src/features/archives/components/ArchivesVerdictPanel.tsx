@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { formatPersianDate } from '../../../shared/utils/dateUtils';
 import { soundFX } from '../../../utils/audioEffects';
+import { resolveCycleLengthDays } from '../../../config/cycleConfig';
 import {
   Scale, ChevronDown, ChevronUp, Archive, ArchiveRestore, Trash2, Layers, Sparkles,
   CheckCircle2, AlertTriangle, Target, Award, Flame, Shield, Calendar, Info,
@@ -63,7 +64,7 @@ export const ArchivesVerdictPanel: React.FC<ArchivesVerdictPanelProps> = (props)
                 )}
               </div>
               <p className="text-micro text-role-secondary mt-0.5 leading-relaxed text-right">
-                ارزیابی عملکرد ۹۰ روزه بر مبنای انضباط و ثبات تعهد
+                ارزیابی عملکرد چرخه بر مبنای انضباط و ثبات تعهد
               </p>
             </div>
           </div>
@@ -83,7 +84,7 @@ export const ArchivesVerdictPanel: React.FC<ArchivesVerdictPanelProps> = (props)
               type="button"
               onClick={handleOpenNewCycleModal}
               className="btn-contract-secondary flex-1 min-w-[10rem] min-h-[44px] text-xs font-bold px-3 py-2 radius-component flex items-center justify-center gap-1.5 whitespace-nowrap shadow-subtle focus-ring-tactical touch-manipulation"
-              title="تعریف چرخه ۹۰ روزه جدید"
+              title="تعریف چرخه جدید"
             >
               <Plus className="w-3.5 h-3.5 text-role-secondary shrink-0" />
               <span>تعریف چرخه جدید</span>
@@ -100,8 +101,8 @@ export const ArchivesVerdictPanel: React.FC<ArchivesVerdictPanelProps> = (props)
                 {currentCycle.isArchived 
                   ? 'این چرخه در بایگانی رسمی قفل شده است.' 
                   : is90DaysFinished 
-                    ? 'دوره ۹۰ روزه تکمیل شده و آماده بایگانی رسمی است.' 
-                    : `روز ${toPersianDigits(metrics.elapsedDays)} از ۹۰ روز (${toPersianDigits(metrics.standardDaysCount)} روز استاندارد).`}
+                    ? `دوره ${toPersianDigits(resolveCycleLengthDays(currentCycle))} روزه تکمیل شده و آماده بایگانی رسمی است.` 
+                    : `روز ${toPersianDigits(metrics.elapsedDays)} از ${toPersianDigits(resolveCycleLengthDays(currentCycle))} روز (${toPersianDigits(metrics.standardDaysCount)} روز استاندارد).`}
               </p>
             </div>
           </div>
@@ -111,7 +112,7 @@ export const ArchivesVerdictPanel: React.FC<ArchivesVerdictPanelProps> = (props)
               <button
                 onClick={handleOpenArchiveModal}
                 disabled={!canArchive}
-                title={!canArchive ? 'شرایط بایگانی: اتمام ۹۰ روز، تسویه بدهی‌ها و صدور حکم دادگاه' : 'بایگانی و قفل رسمی این چرخه'}
+                title={!canArchive ? `شرایط بایگانی: اتمام ${toPersianDigits(resolveCycleLengthDays(currentCycle))} روز، تسویه بدهی‌ها و صدور حکم دادگاه` : 'بایگانی و قفل رسمی این چرخه'}
                 className="btn-contract-secondary px-3 py-1.5 radius-control font-bold flex items-center gap-1.5 text-micro whitespace-nowrap"
               >
                 <Archive className="w-3.5 h-3.5 text-role-muted" />

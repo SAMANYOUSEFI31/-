@@ -178,7 +178,7 @@ describe('Bushido API Routing & Health Invariants Suite (Pre-Launch Lock)', () =
         startDate: '1405-01-01',
         endDate: '1405-03-31',
         targetTheme: 'تمرکز و انضباط',
-        rules: ['سحرخیزی ساعت ۵']
+        rules: ['تنظیم خواب ساعت ۵']
       };
 
       // 1. Create Cycle via /api?path=cycles
@@ -247,7 +247,8 @@ describe('Bushido API Routing & Health Invariants Suite (Pre-Launch Lock)', () =
       const cyclePayload = {
         title: 'چرخه گزارش‌ها',
         startDate: '1405-01-01',
-        endDate: '1405-03-31'
+        endDate: '1405-03-31',
+        targetTheme: 'معنا یا چرایی تست'
       };
       const cycleRes = await fetch(`${baseUrl}/api?path=cycles`, {
         method: 'POST',

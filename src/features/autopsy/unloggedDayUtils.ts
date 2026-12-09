@@ -1,0 +1,75 @@
+/**
+ * Unlogged (no DailyLog row) ≠ incomplete/debt helpers for Home (S2 §5.2).
+ */
+
+import type { Cycle, DailyLog } from '../../types';
+import { addDaysToDate } from '../../shared/utils/dateUtils';
+import {
+  cycleEndDateFromStart,
+  resolveCycleLengthDays,
+} from '../../config/cycleConfig';
+import {
+  createVirtualDebtPlaceholder,
+  getCycleDebtCandidateDateRange,
+  isVirtualDebtPlaceholder,
+} from './debtAutopsyUtils';
+
+export function createUnloggedPlaceholder(cycleId: string, date: string): DailyLog {
+  return createVirtualDebtPlaceholder(cycleId, date);
+}
+
+export function isUnloggedPlaceholder(
+  log: { id?: string; isVirtual?: boolean; isSyncing?: boolean } | null | undefined
+): boolean {
+  if (!log || log.isSyncing) return false;
+  return isVirtualDebtPlaceholder(log);
+}
+
+/**
+ * Past days in the active cycle with no real DailyLog row.
+ * Days pending in the offline queue should be filtered by the caller (syncing).
+ */
+export function deriveUnloggedDays(
+  currentCycle: Cycle | null | undefined,
+  logs: DailyLog[],
+  logicalToday: string,
+  pendingLogDates: ReadonlySet<string> = new Set()
+): DailyLog[] {
+  if (!currentCycle?.startDate) return [];
+
+  const range = getCycleDebtCandidateDateRange(currentCycle, logicalToday);
+  if (!range) return [];
+
+  const lengthDays = resolveCycleLengthDays(currentCycle);
+  const cycleEnd =
+    currentCycle.endDate && currentCycle.endDate >= currentCycle.startDate
+      ? currentCycle.endDate
+      : cycleEndDateFromStart(currentCycle.startDate, lengthDays);
+
+  const realDates = new Set<string>();
+  for (const log of logs) {
+    const matches =
+      log.cycleId === currentCycle.id ||
+      (!log.cycleId &&
+        log.date >= currentCycle.startDate &&
+        log.date <= cycleEnd);
+    if (!matches) continue;
+    if (isVirtualDebtPlaceholder(log)) continue;
+    realDates.add(log.date);
+  }
+
+  const list: DailyLog[] = [];
+  let checkDate = range.startDate;
+  while (checkDate < range.endDateExclusive) {
+    if (pendingLogDates.has(checkDate)) {
+      checkDate = addDaysToDate(checkDate, 1);
+      continue;
+    }
+    if (!realDates.has(checkDate)) {
+      list.push(createUnloggedPlaceholder(currentCycle.id, checkDate));
+    }
+    checkDate = addDaysToDate(checkDate, 1);
+  }
+
+  return list.sort((a, b) => a.date.localeCompare(b.date));
+}

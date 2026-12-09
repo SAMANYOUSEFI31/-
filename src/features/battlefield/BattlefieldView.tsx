@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { DailyLog, Cycle, CycleMetrics, HabitKey } from '../../types';
 import { resolveFoundationHabits, computeDailyProperties } from '../../engine/bushidoCalculations';
 import { getLogicalTodayDate, addDaysToDate, getRelativeDateLabel } from '../../shared/utils/dateUtils';
+import { resolveCycleLengthDays } from '../../config/cycleConfig';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
@@ -11,6 +12,15 @@ import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
 import { CustomHabitPrompt } from '../habits/CustomHabitPrompt';
 import { NextMoveCard } from '../return-path/NextMoveCard';
 import { MissedDayReviewCard } from '../autopsy/MissedDayReviewCard';
+import { deriveUnresolvedDebtLogs } from '../autopsy/debtAutopsyUtils';
+import { deriveUnloggedDays } from '../autopsy/unloggedDayUtils';
+import { WeeklyReviewCard } from '../reviews/WeeklyReviewCard';
+import { LegacyMeaningPrompt } from '../cycles/LegacyMeaningPrompt';
+import { findDueWeeklyWindow } from '../../engine/reviewEngine';
+import { REVIEW_CONFIG } from '../../config/reviewConfig';
+import { getOfflineQueue } from '../../sync/offlineQueue/queueState';
+import { isFeatureEnabled, type FeatureFlags } from '../../config/featureFlags';
+import type { Review } from '../../types';
 import {
   isMissedDayReviewDismissed,
   rememberMissedDayReviewDismissal,
@@ -38,8 +48,11 @@ interface BattlefieldViewProps {
   currentCycle: Cycle | null;
   metrics?: CycleMetrics | null;
   logs: DailyLog[];
+  reviews?: Review[];
   selectedDate: string;
   nightOwlCutoffHour?: number;
+  featureFlags?: FeatureFlags | null;
+  ownerId?: string | null;
   onSelectDate: (date: string) => void;
   onUpdateLog: (log: DailyLog) => void;
   onOpenAutopsy: (log: DailyLog) => void;
@@ -47,14 +60,26 @@ interface BattlefieldViewProps {
   onOpenCreateCycle?: () => void;
   onNavigateToHabitsGuide?: () => void;
   onUpdateCycle?: (cycle: Cycle) => void;
+  onCreateReview?: (input: {
+    scope: string;
+    cycleId?: string;
+    periodStart: string;
+    periodEnd: string;
+    decision: string;
+    note?: string;
+  }) => void;
+  onOpenCycleSettings?: () => void;
 }
 
 const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   currentCycle,
   metrics,
   logs,
+  reviews = [],
   selectedDate,
   nightOwlCutoffHour = 4,
+  featureFlags = null,
+  ownerId = null,
   onSelectDate,
   onUpdateLog,
   onOpenAutopsy,
@@ -62,6 +87,8 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   onOpenCreateCycle,
   onNavigateToHabitsGuide,
   onUpdateCycle,
+  onCreateReview,
+  onOpenCycleSettings,
 }) => {
   const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
   const isToday = selectedDate === logicalToday;
@@ -280,37 +307,29 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     return computeDailyProperties(currentActiveLog, logs, logicalToday, cycleStartDate);
   }, [currentActiveLog, logs, logicalToday, cycleStartDate]);
 
-  // Unresolved past days (strictly before today) — optional Confront/Return review, not a habit lock
-  const unresolvedPastLogs: DailyLog[] = useMemo(() => {
-    const list: DailyLog[] = [];
-    if (!currentCycle) return list;
-    if (cycleStartDate && cycleStartDate < logicalToday) {
-      let checkDate = cycleStartDate;
-      while (checkDate < logicalToday) {
-        let l = logs.find(item => item.date === checkDate);
-        if (!l) {
-          l = {
-            id: `virtual-${checkDate}`,
-            cycleId: currentCycle.id,
-            date: checkDate,
-            createdAt: new Date().toISOString(),
-            wakeUp: false,
-            workout: false,
-            study: false,
-            journal: false,
-            hardTask: false,
-            specialMission: false
-          };
+  const pendingLogDates = useMemo(() => {
+    const dates = new Set<string>();
+    try {
+      const queue = getOfflineQueue(ownerId);
+      for (const item of queue) {
+        if (item.type === 'UPDATE_LOG' && item.payload?.date) {
+          dates.add(String(item.payload.date));
         }
-        const c = computeDailyProperties(l, logs, logicalToday, cycleStartDate);
-        if (c.statusType === 'burned_unresolved') {
-          list.push(l);
-        }
-        checkDate = addDaysToDate(checkDate, 1);
       }
+    } catch {
+      // ignore storage failures
     }
-    return list;
-  }, [currentCycle, cycleStartDate, logs, logicalToday]);
+    return dates;
+  }, [ownerId, logs]);
+
+  // Real incomplete past days (بدهی) — optional Confront/Return review
+  const unresolvedPastLogs: DailyLog[] = useMemo(() => {
+    return deriveUnresolvedDebtLogs(currentCycle, logs, logicalToday);
+  }, [currentCycle, logs, logicalToday]);
+
+  const unloggedPastLogs: DailyLog[] = useMemo(() => {
+    return deriveUnloggedDays(currentCycle, logs, logicalToday, pendingLogDates);
+  }, [currentCycle, logs, logicalToday, pendingLogDates]);
 
   const unresolvedDebtDates = useMemo(
     () => unresolvedPastLogs.map((log) => log.date),
@@ -335,6 +354,53 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     setIsMissedDayReviewHidden(true);
   }, [currentCycle?.id, logicalToday, unresolvedDebtDates]);
 
+  const [isUnloggedHidden, setIsUnloggedHidden] = useState(false);
+  const [isLegacyMeaningHidden, setIsLegacyMeaningHidden] = useState(false);
+  const [weeklySnoozeUntil, setWeeklySnoozeUntil] = useState<string | null>(() => {
+    try {
+      return safeGetLocalStorage(`bushido_weekly_snooze_${currentCycle?.id || 'none'}`);
+    } catch {
+      return null;
+    }
+  });
+
+  useEffect(() => {
+    setIsUnloggedHidden(false);
+    setIsLegacyMeaningHidden(false);
+    try {
+      setWeeklySnoozeUntil(safeGetLocalStorage(`bushido_weekly_snooze_${currentCycle?.id || 'none'}`));
+    } catch {
+      setWeeklySnoozeUntil(null);
+    }
+  }, [currentCycle?.id, logicalToday]);
+
+  const dueWeeklyWindow = useMemo(() => {
+    if (!currentCycle || !isFeatureEnabled(featureFlags, 'weeklyReview')) return null;
+    return findDueWeeklyWindow(currentCycle, reviews, logicalToday, weeklySnoozeUntil);
+  }, [currentCycle, featureFlags, reviews, logicalToday, weeklySnoozeUntil]);
+
+  const weeklyCounts = useMemo(() => {
+    if (!dueWeeklyWindow) {
+      return { standard: 0, incomplete: 0, unlogged: 0 };
+    }
+    let standard = 0;
+    let incomplete = 0;
+    let unlogged = 0;
+    let cursor = dueWeeklyWindow.periodStart;
+    while (cursor <= dueWeeklyWindow.periodEnd && cursor < logicalToday) {
+      const log = logs.find((l) => l.date === cursor && l.cycleId === currentCycle?.id);
+      if (!log) {
+        if (!pendingLogDates.has(cursor)) unlogged += 1;
+      } else {
+        const c = computeDailyProperties(log, logs, logicalToday, cycleStartDate);
+        if (c.isStandard) standard += 1;
+        else incomplete += 1;
+      }
+      cursor = addDaysToDate(cursor, 1);
+    }
+    return { standard, incomplete, unlogged };
+  }, [dueWeeklyWindow, logs, logicalToday, currentCycle?.id, pendingLogDates, cycleStartDate]);
+
   // 1. Guard against No Active Cycle / Compact Empty State (Phase 1A)
   // (Placed AFTER all hooks to strictly adhere to React Rules of Hooks)
   if (!currentCycle || !metrics) {
@@ -350,6 +416,27 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   const isLocked = isCycleArchived || isFuture;
   const showMissedDayReview =
     unresolvedPastLogs.length > 0 && isToday && !isMissedDayReviewHidden;
+
+  const showUnloggedReview =
+    unloggedPastLogs.length > 0 &&
+    unresolvedPastLogs.length === 0 &&
+    isToday &&
+    !isUnloggedHidden &&
+    !showMissedDayReview;
+
+  const showLegacyMeaning =
+    currentCycle?.meaningSource === 'legacy_default' &&
+    isToday &&
+    !isLegacyMeaningHidden &&
+    !showMissedDayReview &&
+    !showUnloggedReview &&
+    !dueWeeklyWindow;
+
+  const showWeeklyReview =
+    Boolean(dueWeeklyWindow) &&
+    isToday &&
+    !showMissedDayReview &&
+    !showUnloggedReview;
 
   const toggleHabit = (key: HabitKey) => {
     if (isCycleArchived) {
@@ -746,7 +833,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                     </span>
                   </div>
                   <p className="text-xs text-role-secondary mt-1 leading-relaxed">
-                    تمام ۹۰ روز این چرخه در دادگاه بوشیدو ارزیابی و بایگانی شده است.
+                    {`تمام ${toPersianDigits(resolveCycleLengthDays(currentCycle))} روز این چرخه در دادگاه بوشیدو ارزیابی و بایگانی شده است.`}
                   </p>
                 </div>
               </div>
@@ -756,6 +843,57 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               unresolvedLogs={unresolvedPastLogs}
               onReview={onOpenAutopsy}
               onDismiss={dismissMissedDayReview}
+              variant="debt"
+            />
+          ) : showUnloggedReview ? (
+            <MissedDayReviewCard
+              unresolvedLogs={unloggedPastLogs}
+              variant="unlogged"
+              onReview={(log) => {
+                onSelectDate(log.date);
+                onOpenAutopsy(log);
+              }}
+              onMarkAbsent={() => setIsUnloggedHidden(true)}
+              onDismiss={() => setIsUnloggedHidden(true)}
+            />
+          ) : showWeeklyReview && dueWeeklyWindow ? (
+            <WeeklyReviewCard
+              cycleId={currentCycle.id}
+              periodStart={dueWeeklyWindow.periodStart}
+              periodEnd={dueWeeklyWindow.periodEnd}
+              meaningLine={currentCycle.targetTheme || ''}
+              counts={weeklyCounts}
+              onContinue={(note) => {
+                onCreateReview?.({
+                  scope: 'weekly',
+                  cycleId: currentCycle.id,
+                  periodStart: dueWeeklyWindow.periodStart,
+                  periodEnd: dueWeeklyWindow.periodEnd,
+                  decision: 'continue',
+                  note,
+                });
+              }}
+              onAdjust={(note) => {
+                onCreateReview?.({
+                  scope: 'weekly',
+                  cycleId: currentCycle.id,
+                  periodStart: dueWeeklyWindow.periodStart,
+                  periodEnd: dueWeeklyWindow.periodEnd,
+                  decision: 'adjust',
+                  note,
+                });
+                onOpenCycleSettings?.();
+              }}
+              onLater={() => {
+                const until = new Date(Date.now() + REVIEW_CONFIG.weeklySnoozeHours * 3600 * 1000).toISOString();
+                safeSetLocalStorage(`bushido_weekly_snooze_${currentCycle.id}`, until);
+                setWeeklySnoozeUntil(until);
+              }}
+            />
+          ) : showLegacyMeaning ? (
+            <LegacyMeaningPrompt
+              onWriteMeaning={() => onOpenCycleSettings?.()}
+              onDismiss={() => setIsLegacyMeaningHidden(true)}
             />
           ) : null}
 

@@ -100,8 +100,8 @@ describe('S1: Product events batch + flags + limits', () => {
     assert.equal(prod.goals, false);
     assert.equal(prod.goalHierarchy, false);
     assert.equal(prod.habitBank, false);
-    assert.equal(prod.weeklyReview, false);
-    assert.equal(prod.cycleLength30, false);
+    assert.equal(prod.weeklyReview, true);
+    assert.equal(prod.cycleLength30, true);
     assert.equal(prod.analyticsEvents, true);
 
     const dev = resolveFeatureFlags({

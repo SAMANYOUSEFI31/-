@@ -22,6 +22,7 @@ import * as logsModule from './logs.js';
 import * as subsModule from './subscriptions.js';
 import * as otpModule from './otp.js';
 import * as eventsModule from './events.js';
+import * as reviewsModule from './reviews.js';
 
 export let prisma: any = null;
 export let isPrismaAvailable = false;
@@ -211,6 +212,7 @@ export function loadLocalStore() {
       subscriptions: [],
       bootcampProgress: [],
       productEvents: [],
+      reviews: [],
     };
   }
   return baseLoadLocalStore();
@@ -428,5 +430,23 @@ export async function listProductEventsForUser(...args: Parameters<typeof events
 }
 
 export const deleteProductEventsForUser = eventsModule.deleteProductEventsForUser;
+
+// Reviews (Home weekly in S2)
+export async function getUserReviews(...args: Parameters<typeof reviewsModule.getUserReviews>) {
+  assertPersistenceAvailable('getUserReviews');
+  return reviewsModule.getUserReviews(...args);
+}
+
+export async function getReviewById(...args: Parameters<typeof reviewsModule.getReviewById>) {
+  assertPersistenceAvailable('getReviewById');
+  return reviewsModule.getReviewById(...args);
+}
+
+export async function createReview(...args: Parameters<typeof reviewsModule.createReview>) {
+  assertPersistenceAvailable('createReview');
+  return reviewsModule.createReview(...args);
+}
+
+export const deleteReviewsForUser = reviewsModule.deleteReviewsForUser;
 
 export * from '../config/plans.js';

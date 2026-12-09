@@ -36,6 +36,7 @@ export type { BushidoContextType } from './bushidoContextTypes';
 import { createInitialSystemState, GUEST_USER_PROFILE } from '../data/initialData';
 import { computeCycleMetrics, resolveInheritedStreakForNewCycle } from '../engine/bushidoCalculations';
 import { getLogicalTodayDate, addDaysToDate, resolveNightOwlCutoffHour } from '../shared/utils/dateUtils';
+import { cycleEndDateFromStart, resolveCycleLengthDays, DEFAULT_CYCLE_LENGTH_DAYS } from '../config/cycleConfig';
 import { applyAccentTheme } from '../shared/utils/themeUtils';
 import { toPersianDigits } from '../shared/utils/numberUtils';
 import { 
@@ -194,7 +195,7 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
     setSelectedDate(newDate);
 
     const matchedCycle = systemState.cycles.find(c => {
-      const end = c.endDate || addDaysToDate(c.startDate, 89);
+      const end = c.endDate || cycleEndDateFromStart(c.startDate, resolveCycleLengthDays(c));
       return newDate >= c.startDate && newDate <= end;
     });
 
@@ -640,10 +641,14 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
     title: string;
     startDate: string;
     targetTheme: string;
+    lengthDays?: number;
+    meaningSource?: string;
     customHabitTitle?: string;
     customHabitSubtitle?: string;
   }) => {
     const { title, startDate, targetTheme, customHabitTitle, customHabitSubtitle } = input;
+    const lengthDays = input.lengthDays === 30 ? 30 : DEFAULT_CYCLE_LENGTH_DAYS;
+    const meaningSource = input.meaningSource === 'legacy_default' ? 'legacy_default' : 'user';
     const ownerId = systemState.userProfile?.id;
     const scopedDemoKey = getScopedDemoConsumedKey(ownerId);
     safeSetLocalStorage(scopedDemoKey, 'true');
@@ -651,8 +656,10 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
       id: `cycle-${Date.now()}`,
       title,
       startDate,
-      endDate: addDaysToDate(startDate, 89),
+      endDate: cycleEndDateFromStart(startDate, lengthDays),
       targetTheme,
+      lengthDays,
+      meaningSource,
       customHabitTitle: customHabitTitle?.trim() || undefined,
       customHabitSubtitle: customHabitSubtitle?.trim() || undefined,
       inheritedStreak: resolveInheritedStreakForNewCycle(cycleMetrics),

@@ -10,6 +10,12 @@ import {
   CycleStatusType 
 } from '../types';
 import { addDaysToDate, daysBetween, getLogicalTodayDate } from '../shared/utils/dateUtils';
+import {
+  cycleEndDateFromStart,
+  courtMinLogsForLength,
+  DEFAULT_CYCLE_LENGTH_DAYS,
+  resolveCycleLengthDays,
+} from '../config/cycleConfig';
 import { toPersianDigits } from '../shared/utils/numberUtils';
 
 /** Optional autopsy fields — any engagement closes the open-debt state. */
@@ -99,7 +105,9 @@ export function createEmptyCycleMetrics(): CycleMetrics {
       title: 'بدون چرخه فعال',
       startDate: '',
       endDate: '',
-      targetTheme: 'تسلط بر سحرخیزی و دیسیپلین آهنین',
+      targetTheme: '',
+      lengthDays: DEFAULT_CYCLE_LENGTH_DAYS,
+      meaningSource: 'user',
       rules: [],
       isArchived: false,
       reportRead: false,
@@ -108,13 +116,14 @@ export function createEmptyCycleMetrics(): CycleMetrics {
     status: 'active',
     statusLabelFa: 'بدون چرخه فعال',
     elapsedDays: 0,
-    remainingDays: 90,
+    remainingDays: DEFAULT_CYCLE_LENGTH_DAYS,
     logsCount: 0,
     standardDaysCount: 0,
     burnedDaysCount: 0,
     unresolvedDebtCount: 0,
     resolvedDebtCount: 0,
     inactiveDaysCount: 0,
+    unloggedDaysCount: 0,
     incompleteDaysCount: 0,
     totalScore: 0,
     disciplineScore: 0,
@@ -133,7 +142,7 @@ export function createEmptyCycleMetrics(): CycleMetrics {
     vulnerableHabits: [],
     needsIntervention: false,
     isCourtReady: false,
-    coachMessage: 'برای شروع، یک چرخه ۹۰ روزه بساز و ثبت روزانه را آغاز کن.'
+    coachMessage: 'برای شروع، یک چرخه بساز و ثبت روزانه را آغاز کن.'
   };
 }
 
@@ -262,7 +271,8 @@ export function computeCycleMetrics(
 
   // Determine cycle status
   const cycleStartDate = cycle.startDate;
-  const cycleEndDate = cycle.endDate || addDaysToDate(cycle.startDate, 89);
+  const lengthDays = resolveCycleLengthDays(cycle);
+  const cycleEndDate = cycle.endDate || cycleEndDateFromStart(cycle.startDate, lengthDays);
   
   let status: CycleStatusType = 'active';
   let statusLabelFa = 'چرخه فعال';
@@ -271,7 +281,8 @@ export function computeCycleMetrics(
   // Archived peers must not poison status into overlap_error / «خطای ساختار».
   const otherCycles = allCycles.filter(c => c.id !== cycle.id && !c.isArchived);
   const hasOverlap = otherCycles.some(oc => {
-    const ocEnd = oc.endDate || addDaysToDate(oc.startDate, 89);
+    const ocLen = resolveCycleLengthDays(oc);
+    const ocEnd = oc.endDate || cycleEndDateFromStart(oc.startDate, ocLen);
     return !(cycleEndDate < oc.startDate || cycleStartDate > ocEnd);
   });
 
@@ -297,19 +308,19 @@ export function computeCycleMetrics(
     statusLabelFa = 'چرخه فعال';
   }
 
-  // Elapsed and remaining days (capped 0 to 90)
+  // Elapsed and remaining days (capped 0 to lengthDays)
   let elapsedDays = 0;
   if (logicalToday < cycleStartDate) {
     elapsedDays = 0;
   } else if (logicalToday > cycleEndDate) {
-    elapsedDays = 90;
+    elapsedDays = lengthDays;
   } else {
-    elapsedDays = Math.min(90, Math.max(1, daysBetween(cycleStartDate, logicalToday) + 1));
+    elapsedDays = Math.min(lengthDays, Math.max(1, daysBetween(cycleStartDate, logicalToday) + 1));
   }
-  const remainingDays = Math.max(0, 90 - elapsedDays);
+  const remainingDays = Math.max(0, lengthDays - elapsedDays);
 
-  // Build full synthesized timeline up to logicalToday or cycleEndDate
-  // This guarantees absent days (where user didn't log) are accurately recognized as open debts / inactive days
+  // Build full synthesized timeline up to logicalToday or cycleEndDate.
+  // Missing past rows are unlogged (virtual) — not failure/debt (S2 §5.2).
   const effectiveEnd = logicalToday > cycleEndDate ? cycleEndDate : logicalToday;
   const synthesizedList: { log: DailyLog; computed: DailyComputed }[] = [];
   
@@ -359,8 +370,15 @@ export function computeCycleMetrics(
   // morning empty day / same-day autopsy does not inflate inactive/resolved counts.
   const isPastBattleDay = (date: string) => date < logicalToday;
   
+  const isUnloggedLog = (log: DailyLog) =>
+    Boolean(log.isVirtual || (typeof log.id === 'string' && log.id.startsWith('virtual-')));
+
+  // Unlogged (no real row) never counts as open debt — honest no-record ≠ failure.
   const unresolvedDebtCount = computedList.filter(
-    c => isPastBattleDay(c.log.date) && c.computed.statusType === 'burned_unresolved'
+    c =>
+      isPastBattleDay(c.log.date) &&
+      c.computed.statusType === 'burned_unresolved' &&
+      !isUnloggedLog(c.log)
   ).length;
 
   const resolvedDebtCount = computedList.filter(
@@ -369,12 +387,21 @@ export function computeCycleMetrics(
 
   const burnedDaysCount = unresolvedDebtCount + resolvedDebtCount;
 
+  const unloggedDaysCount = computedList.filter(
+    c => isPastBattleDay(c.log.date) && isUnloggedLog(c.log)
+  ).length;
+
+  // Keep field; UI label «ثبت‌نشده» for unlogged. Includes H=0 past days (virtual + real empty).
   const inactiveDaysCount = computedList.filter(
     c => isPastBattleDay(c.log.date) && c.computed.habitsCount === 0 && !c.computed.isStandard
   ).length;
 
   const incompleteDaysCount = computedList.filter(
-    c => isPastBattleDay(c.log.date) && c.computed.habitsCount > 0 && !c.computed.isStandard
+    c =>
+      isPastBattleDay(c.log.date) &&
+      !isUnloggedLog(c.log) &&
+      c.computed.habitsCount > 0 &&
+      !c.computed.isStandard
   ).length;
 
   const totalScore = computedList.reduce((acc, curr) => acc + curr.computed.score, 0);
@@ -550,7 +577,10 @@ export function computeCycleMetrics(
     disciplineLevel === 'بحران تعهد' || unresolvedDebtCount >= 2
   );
 
-  const isCourtReady = remainingDays === 0 && unresolvedDebtCount === 0 && logsCount >= 85;
+  const isCourtReady =
+    remainingDays === 0 &&
+    unresolvedDebtCount === 0 &&
+    logsCount >= courtMinLogsForLength(lengthDays);
 
   // Cycle Coach Behavioral Message (OCR Page 50)
   let coachMessage = '';
@@ -571,7 +601,7 @@ export function computeCycleMetrics(
   } else if (burnedDaysCount > 0 && unresolvedDebtCount === 0 && disciplineLevel !== 'انضباط آهنین') {
     coachMessage = 'دارای پتانسیل جهش │ با تمرکز بیشتر می‌توانید به انضباط آهنین برسید.';
   } else {
-    coachMessage = 'انضباط آهنین │ این سطح از تعهد و دیسیپلین را تا پایان چرخه ۹۰ روزه حفظ کن.';
+    coachMessage = `انضباط آهنین │ این سطح از تعهد و دیسیپلین را تا پایان چرخه ${toPersianDigits(lengthDays)} روزه حفظ کن.`;
   }
 
   return {
@@ -586,6 +616,7 @@ export function computeCycleMetrics(
     unresolvedDebtCount,
     resolvedDebtCount,
     inactiveDaysCount,
+    unloggedDaysCount,
     incompleteDaysCount,
     totalScore,
     disciplineScore,

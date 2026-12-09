@@ -7,10 +7,11 @@ import React, {
 } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { pageMotion } from './shared/motion/presets';
-import { Cycle, DailyLog, SystemSettings, UserProfile, AdminUserItem, OfflineQueueItem } from './types';
+import { Cycle, DailyLog, Review, SystemSettings, UserProfile, AdminUserItem, OfflineQueueItem } from './types';
 import { createInitialSystemState, GUEST_USER_PROFILE } from './data/initialData';
 import { computeCycleMetrics, createEmptyCycleMetrics, computeDailyProperties, resolveInheritedStreakForNewCycle } from './engine/bushidoCalculations';
 import { getLogicalTodayDate, addDaysToDate, resolveNightOwlCutoffHour } from './shared/utils/dateUtils';
+import { cycleEndDateFromStart, resolveCycleLengthDays, DEFAULT_CYCLE_LENGTH_DAYS } from './config/cycleConfig';
 import { applyAccentTheme } from './shared/utils/themeUtils';
 import { 
   loadStoredSystemState, 
@@ -130,6 +131,7 @@ export default function App() {
     return readSessionToken();
   });
   const [featureFlags, setFeatureFlags] = useState<FeatureFlags>(() => getClientBootFeatureFlags());
+  const [reviews, setReviews] = useState<Review[]>([]);
 
   const [impersonatingUser, setImpersonatingUser] = useState<AdminUserItem | null>(() => {
     try {
@@ -348,7 +350,7 @@ export default function App() {
 
     // Auto switch active cycle if newDate falls into another cycle
     const matchedCycle = systemState.cycles.find(c => {
-      const end = c.endDate || addDaysToDate(c.startDate, 89);
+      const end = c.endDate || cycleEndDateFromStart(c.startDate, resolveCycleLengthDays(c));
       return newDate >= c.startDate && newDate <= end;
     });
 
@@ -1410,14 +1412,71 @@ export default function App() {
     }
   }, [authToken, systemState.userProfile, showAppToast, requestSync]);
 
+  const handleCreateReview = useCallback(async (input: {
+    scope: string;
+    cycleId?: string;
+    periodStart: string;
+    periodEnd: string;
+    decision: string;
+    note?: string;
+  }) => {
+    const ownerId = systemState.userProfile?.id;
+    const newReview: Review = {
+      id: `review-${Date.now()}`,
+      scope: input.scope,
+      cycleId: input.cycleId,
+      periodStart: input.periodStart,
+      periodEnd: input.periodEnd,
+      decision: input.decision,
+      note: input.note,
+      revision: 1,
+      isSynced: false,
+    };
+    setReviews((prev) => [...prev, newReview]);
+
+    const guard = shouldQueueOfflineMutation({ ownerId, authToken });
+    if (!guard.canSendToServer && !guard.shouldQueue) {
+      return;
+    }
+    if (guard.shouldQueue) {
+      enqueueOfflineMutation(ownerId, { type: 'CREATE_REVIEW', payload: newReview });
+      return;
+    }
+    try {
+      const res = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({
+          ...newReview,
+          clientOperationId: newReview.id,
+        }),
+      });
+      if (!res.ok) {
+        enqueueOfflineMutation(ownerId, { type: 'CREATE_REVIEW', payload: newReview });
+        return;
+      }
+      const saved = await res.json();
+      setReviews((prev) => prev.map((r) => (r.id === newReview.id ? { ...r, ...saved, isSynced: true } : r)));
+    } catch {
+      enqueueOfflineMutation(ownerId, { type: 'CREATE_REVIEW', payload: newReview });
+    }
+  }, [authToken, systemState.userProfile?.id]);
+
   const handleCreateNewCycle = useCallback(async (input: {
     title: string;
     startDate: string;
     targetTheme: string;
+    lengthDays?: number;
+    meaningSource?: string;
     customHabitTitle?: string;
     customHabitSubtitle?: string;
   }) => {
     const { title, startDate, targetTheme, customHabitTitle, customHabitSubtitle } = input;
+    const lengthDays = input.lengthDays === 30 ? 30 : DEFAULT_CYCLE_LENGTH_DAYS;
+    const meaningSource = input.meaningSource === 'legacy_default' ? 'legacy_default' : 'user';
     const ownerId = systemState.userProfile?.id;
     const initialOwner = ownerId;
     const scopedDemoKey = getScopedDemoConsumedKey(initialOwner);
@@ -1436,8 +1495,10 @@ export default function App() {
       id: `cycle-${Date.now()}`,
       title,
       startDate,
-      endDate: addDaysToDate(startDate, 89),
+      endDate: cycleEndDateFromStart(startDate, lengthDays),
       targetTheme,
+      lengthDays,
+      meaningSource,
       customHabitTitle: customHabitTitle?.trim() || undefined,
       customHabitSubtitle: customHabitSubtitle?.trim() || undefined,
       inheritedStreak: resolveInheritedStreakForNewCycle(cycleMetrics),
@@ -1913,8 +1974,11 @@ export default function App() {
           cycleMetrics={cycleMetrics}
           logs={systemState.logs}
           cycles={systemState.cycles}
+          reviews={reviews}
           selectedDate={selectedDate}
           nightOwlCutoffHour={nightOwlCutoffHour}
+          featureFlags={featureFlags}
+          ownerId={systemState.userProfile?.id || null}
           dashboardAllTimeSettings={dashboardAllTimeSettings}
           userProfile={systemState.userProfile}
           settings={systemState.settings}
@@ -1926,6 +1990,8 @@ export default function App() {
           onOpenCreateCycle={() => setIsCreateCycleModalOpen(true)}
           onNavigateToHabitsGuide={() => navigateTab('profile')}
           onUpdateCycle={handleUpdateCycle}
+          onCreateReview={handleCreateReview}
+          onOpenCycleSettings={() => navigateTab('archives')}
           onDashboardSelectDate={handleDashboardSelectDate}
           onDashboardNavigateTab={handleDashboardNavigateTab}
           onSelectCycle={c => setActiveCycleId(c.id)}
@@ -1987,6 +2053,13 @@ export default function App() {
           isAnyModalOpen={isAnyModalOpen}
           userProfile={systemState.userProfile}
           nightOwlCutoffHour={nightOwlCutoffHour}
+          featureFlags={featureFlags}
+          previousMeaning={
+            systemState.cycles
+              .filter((c) => c.id !== 'cycle-1' && !(c.title || '').includes('(نمونه)'))
+              .slice()
+              .sort((a, b) => b.startDate.localeCompare(a.startDate))[0]?.targetTheme || null
+          }
           currentOwnerId={currentOwnerId}
           hasSessionFirstValue={hasSessionFirstValue}
           onSelectAutopsyLog={nextLog => setAutopsyTargetLog(nextLog)}

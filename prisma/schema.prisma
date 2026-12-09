@@ -69,6 +69,7 @@ model User {
   otpCodes           OtpCode[]
   bootcampProgress   BootcampProgress[]
   productEvents      ProductEvent[]
+  reviews            Review[]
   
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
@@ -88,6 +89,12 @@ model Cycle {
   startDate       String     // YYYY-MM-DD
   endDate         String     // YYYY-MM-DD
   targetTheme     String?
+  /// Campaign length in days (30 | 90). Default 90 for legacy cycles.
+  lengthDays      Int        @default(90)
+  /// user = authored meaning; legacy_default = migrated hidden default string.
+  meaningSource   String     @default("user")
+  /// Optional Habit Bank item id copied into the 5th habit slot (S3 bank).
+  customHabitBankId String?
   /// User-defined label for the 5th foundation habit (hardTask slot). Optional.
   customHabitTitle    String?
   customHabitSubtitle String?
@@ -224,4 +231,26 @@ model ProductEvent {
 
   @@index([name, serverTs])
   @@index([userId, serverTs])
+}
+
+/// Decision-bearing review (weekly Home / goal_end / cycle_end). Additive S2.
+model Review {
+  id                    String   @id @default(cuid())
+  userId                String
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scope                 String   // weekly | goal_end | cycle_end
+  cycleId               String?
+  goalId                String?
+  periodStart           String   // YYYY-MM-DD
+  periodEnd             String   // YYYY-MM-DD
+  decision              String   // continue | adjust | later | complete | stop | reset
+  note                  String?  // optional, <= 280; never sent in events
+  revision              Int      @default(1)
+  lastClientOperationId String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([userId, scope, createdAt])
+  @@index([userId, cycleId])
+  @@index([id, userId, revision])
 }

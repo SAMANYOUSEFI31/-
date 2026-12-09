@@ -25,9 +25,9 @@ Six pillars already encoded in the product: Discipline, Accountability, Ownershi
 
 ### What the built product already is
 
-- **Core loop in code:** 4 shared foundation habits + **user-defined 5th habit** + optional special mission → standard/mastery scoring → debt lock until autopsy → Pure Streak → cycle dashboard → court/archives.
+- **Core loop in code:** 4 shared foundation habits + **user-defined 5th habit** + optional special mission → standard/mastery scoring → optional autopsy invitation on open debt (no tick lock) → Pure Streak → cycle dashboard → court/archives.
 - **Access tiers:** Guest → Free Ronin → Monthly guide (`bootcamp_monthly` id) → VIP Samurai → Admin; phone OTP; provider-neutral IRR billing.
-- **Differentiator already present (keep):** radical truth + autopsy debt lock + stoic telemetry — not streaks alone.
+- **Differentiator already present (keep):** radical truth + autopsy return path (without tick lock) + stoic telemetry — not streaks alone.
 - **Telegram Bootcamp (guide10):** shared *core* habits/accountability culture only. Digital product does **not** inherit non-core cohort details (hard 21-day identity, group lives, donate pots).
 
 ### How identity shaped MVP decisions
