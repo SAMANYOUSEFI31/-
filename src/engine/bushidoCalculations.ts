@@ -12,13 +12,12 @@ import {
 import { addDaysToDate, daysBetween, getLogicalTodayDate } from '../shared/utils/dateUtils';
 import {
   cycleEndDateFromStart,
-  courtMinLogsForLength,
   DEFAULT_CYCLE_LENGTH_DAYS,
   resolveCycleLengthDays,
 } from '../config/cycleConfig';
 import { toPersianDigits } from '../shared/utils/numberUtils';
 
-/** Optional autopsy fields — any engagement closes the open-debt state. */
+/** Optional autopsy fields — any engagement marks the incomplete day as reviewed (violet). */
 export function hasAutopsyRecord(log: DailyLog): boolean {
   const filled = (value?: string | null) => !!(value && value.trim());
   return (
@@ -186,6 +185,9 @@ export function computeDailyProperties(
   const bonusScore = isStandard ? 3 : 0;
   const score = Math.min(10, habitsCount + missionScore + bonusScore);
 
+  // Legacy status keys kept for DB/API compatibility (S2b D9):
+  // burned_unresolved → incomplete (no debt product state)
+  // burned_resolved → incomplete + reviewed (violet)
   let statusType: DayStatusType;
   if (isStandard) {
     statusType = 'standard';
@@ -195,12 +197,10 @@ export function computeDailyProperties(
     statusType = 'burned_unresolved';
   }
 
-  // Past incomplete days without any autopsy engagement remain open debt.
-  // Logging today stays open even with past unresolved debt (no behavior lock).
+  // Optional autopsy invitation on past incomplete days (no count, no pressure).
   const needsAutopsy = log.date < logicalToday && !isStandard && statusType === 'burned_unresolved';
 
-  // allCycleLogs / cycleStartDate remain in the signature for call-site compatibility;
-  // past-debt lock computation was removed (product: today is never locked for ticks).
+  // allCycleLogs / cycleStartDate remain in the signature for call-site compatibility.
   void allCycleLogs;
   void cycleStartDate;
 
@@ -219,9 +219,9 @@ export function computeDailyProperties(
     if (isStandard) {
       coachStatusLabel = 'روز استاندارد تثبیت شد' + smTag;
     } else if (statusType === 'burned_unresolved') {
-      coachStatusLabel = 'نیازمند کالبدشکافی؛ پرونده روز را ببندید.';
+      coachStatusLabel = 'روز ناقص؛ کالبدشکافی اختیاری است.';
     } else {
-      coachStatusLabel = 'پرونده شکست با ثبت کالبدشکافی بسته شد.';
+      coachStatusLabel = 'روز ناقص مرور شد؛ پرونده با کالبدشکافی بسته است.';
     }
   } else {
     // Is today
@@ -366,14 +366,13 @@ export function computeCycleMetrics(
   const standardDaysCount = computedList.filter(c => c.computed.isStandard).length;
 
   // Closed-day ledger metrics: only past days (date < logicalToday).
-  // Today stays open for logging — mirror unresolvedDebtCount's date guard so a
-  // morning empty day / same-day autopsy does not inflate inactive/resolved counts.
   const isPastBattleDay = (date: string) => date < logicalToday;
   
   const isUnloggedLog = (log: DailyLog) =>
     Boolean(log.isVirtual || (typeof log.id === 'string' && log.id.startsWith('virtual-')));
 
-  // Unlogged (no real row) never counts as open debt — honest no-record ≠ failure.
+  // S2b D9: burned_unresolved maps to incomplete (field name kept for API compat).
+  // Counts incomplete past days without optional autopsy review — never a debt gate.
   const unresolvedDebtCount = computedList.filter(
     c =>
       isPastBattleDay(c.log.date) &&
@@ -381,8 +380,12 @@ export function computeCycleMetrics(
       !isUnloggedLog(c.log)
   ).length;
 
+  // Reviewed incomplete days (optional autopsy closed) — violet in heatmap/archive.
   const resolvedDebtCount = computedList.filter(
-    c => isPastBattleDay(c.log.date) && c.computed.statusType === 'burned_resolved'
+    c =>
+      isPastBattleDay(c.log.date) &&
+      c.computed.statusType === 'burned_resolved' &&
+      !isUnloggedLog(c.log)
   ).length;
 
   const burnedDaysCount = unresolvedDebtCount + resolvedDebtCount;
@@ -391,16 +394,16 @@ export function computeCycleMetrics(
     c => isPastBattleDay(c.log.date) && isUnloggedLog(c.log)
   ).length;
 
-  // Keep field; UI label «ثبت‌نشده» for unlogged. Includes H=0 past days (virtual + real empty).
+  // UI label «ثبت‌نشده» — H=0 past days (virtual + real empty).
   const inactiveDaysCount = computedList.filter(
     c => isPastBattleDay(c.log.date) && c.computed.habitsCount === 0 && !c.computed.isStandard
   ).length;
 
+  // Honest incomplete = all past real non-standard days (H 0–4), reviewed or not.
   const incompleteDaysCount = computedList.filter(
     c =>
       isPastBattleDay(c.log.date) &&
       !isUnloggedLog(c.log) &&
-      c.computed.habitsCount > 0 &&
       !c.computed.isStandard
   ).length;
 
@@ -573,16 +576,13 @@ export function computeCycleMetrics(
     }
   });
 
-  const needsIntervention = status === 'active' && (
-    disciplineLevel === 'بحران تعهد' || unresolvedDebtCount >= 2
-  );
+  // S2b D9: no debt-count intervention; crisis level alone may nudge return-to-field.
+  const needsIntervention = status === 'active' && disciplineLevel === 'بحران تعهد';
 
-  const isCourtReady =
-    remainingDays === 0 &&
-    unresolvedDebtCount === 0 &&
-    logsCount >= courtMinLogsForLength(lengthDays);
+  // S2b D9: verdict when the cycle has ended — no debt gate, no min-log gate.
+  const isCourtReady = remainingDays === 0;
 
-  // Cycle Coach Behavioral Message (OCR Page 50)
+  // Cycle Coach Behavioral Message — debt wording removed (D9 / D11).
   let coachMessage = '';
   if (status === 'overlap_error') {
     coachMessage = 'تداخل تقویمی │ این چرخه با یکی از چرخه‌های دیگر تداخل زمانی دارد.';
@@ -590,15 +590,9 @@ export function computeCycleMetrics(
     coachMessage = 'در انتظار آغاز │ این دوره هنوز فعال نشده است.';
   } else if (isCourtReady) {
     coachMessage = 'گزارش میدان نبرد آماده است │ برای دریافت حکم نهایی به دادگاه بوشیدو مراجعه کنید.';
-  } else if (remainingDays === 0) {
-    coachMessage = 'چرخه منقضی شده │ برای دریافت گزارش نهایی، بررسی‌های باقیمانده را انجام دهید.';
   } else if (disciplineLevel === 'بحران تعهد') {
     coachMessage = 'بحران دیسیپلین │ امتیاز انضباط به پایین‌ترین سطح رسیده است. سریعاً به میدان نبرد برگردید!';
-  } else if (unresolvedDebtCount >= 2) {
-    coachMessage = `چند پرونده باز │ ${toPersianDigits(unresolvedDebtCount)} روز سوخته هنوز مرور نشده. ثبت امروز باز است؛ مرور اختیاری است.`;
-  } else if (unresolvedDebtCount === 1) {
-    coachMessage = 'یک پرونده باز │ یک روز سوخته منتظر مرور است. ثبت امروز باز است.';
-  } else if (burnedDaysCount > 0 && unresolvedDebtCount === 0 && disciplineLevel !== 'انضباط آهنین') {
+  } else if (burnedDaysCount > 0 && disciplineLevel !== 'انضباط آهنین') {
     coachMessage = 'دارای پتانسیل جهش │ با تمرکز بیشتر می‌توانید به انضباط آهنین برسید.';
   } else {
     coachMessage = `انضباط آهنین │ این سطح از تعهد و دیسیپلین را تا پایان چرخه ${toPersianDigits(lengthDays)} روزه حفظ کن.`;

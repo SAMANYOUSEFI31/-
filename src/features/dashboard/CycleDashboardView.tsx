@@ -114,7 +114,6 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
   const elapsedPercentage = Math.min(100, Math.round((metrics.elapsedDays / cycleLengthDays) * 100));
 
   const hasVulnerabilities = metrics.vulnerableHabits.length > 0;
-  const hasUnresolvedDebt = metrics.unresolvedDebtCount > 0;
 
   const SUB_TABS: SubTabItem<DashboardSubTab>[] = [
     { 
@@ -131,7 +130,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
       id: 'analytics', 
       label: 'ماتریس عادات', 
       icon: BarChart3, 
-      hasAlert: metrics.logsCount > 0 && (hasVulnerabilities || hasUnresolvedDebt)
+      hasAlert: metrics.logsCount > 0 && hasVulnerabilities
     },
   ];
 

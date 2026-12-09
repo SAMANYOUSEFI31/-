@@ -74,7 +74,7 @@ export function registerAiRoutes(app: express.Express): void {
       res.json({
         coachVerdict,
         keyAdvice: 'روی ساعت طلایی شروع روز تمرکز کن.',
-        strategicWarning: 'بدهی‌های حل‌نشده انرژی روانی را می‌بلعند.',
+        strategicWarning: 'روزهای ناقص مرورنشده را کوتاه ببین؛ فشار لازم نیست.',
         bushidoQuote: 'راه سامورایی در پایبندی بی‌چون‌وچرا به عهد خویش است.'
       });
     } catch (error) {

@@ -78,10 +78,10 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
           }
         } else if (computed.statusType === 'burned_unresolved') {
           bgClass = 'bg-debt-subtle text-debt border-debt/40 font-bold shadow-subtle';
-          title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): نیازمند کالبدشکافی (بدهی باز)`;
+          title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): روز ناقص (کالبدشکافی اختیاری)`;
         } else {
           bgClass = 'bg-purple-subtle text-purple border-purple/40 font-medium';
-          title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): پرونده کالبدشکافی بسته شد`;
+          title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): روز ناقص مرور‌شده (کالبدشکافی)`;
         }
       } else if (isPast) {
         bgClass = 'surface-z0 text-role-muted/60 border-subtle';
@@ -137,11 +137,11 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
           </div>
           <div className="inline-flex items-center gap-1.5 surface-z2 px-2.5 py-1 radius-capsule text-role-secondary select-none pointer-events-none whitespace-nowrap">
             <span className="w-2.5 h-2.5 radius-capsule bg-debt-subtle border border-debt/60 shrink-0"></span>
-            <span className="whitespace-nowrap leading-none">بدهی باز</span>
+            <span className="whitespace-nowrap leading-none">روز ناقص</span>
           </div>
           <div className="inline-flex items-center gap-1.5 surface-z2 px-2.5 py-1 radius-capsule text-role-secondary select-none pointer-events-none whitespace-nowrap">
             <span className="w-2.5 h-2.5 radius-capsule bg-purple-subtle border border-purple/60 shrink-0"></span>
-            <span className="whitespace-nowrap leading-none">کالبدشکافی شده</span>
+            <span className="whitespace-nowrap leading-none">مرور‌شده</span>
           </div>
           <div className="inline-flex items-center gap-1.5 surface-z2 px-2.5 py-1 radius-capsule text-role-muted select-none pointer-events-none whitespace-nowrap">
             <span className="w-2.5 h-2.5 radius-capsule surface-z1 border border-subtle shrink-0"></span>

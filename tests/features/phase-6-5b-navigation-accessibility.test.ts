@@ -259,10 +259,11 @@ describe('Phase 6.5B: Application Navigation & Accessibility Verification', () =
       );
     });
 
-    it('provides screen-reader text for debt and milestone indicator badges', () => {
-      assert.ok(
+    it('provides screen-reader text for milestone indicator badges (S2b: debt hub badge removed)', () => {
+      assert.equal(
         navbarContent.includes('بدهی باز'),
-        'Debt alert badge must include accessible text for screen readers'
+        false,
+        'S2b D9: open-debt hub badge / sr-only بدهی must not remain in Navbar'
       );
       assert.ok(
         navbarContent.includes('نقطه عطف جدید در دسترس است'),

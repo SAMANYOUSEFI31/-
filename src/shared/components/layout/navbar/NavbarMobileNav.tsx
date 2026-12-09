@@ -41,7 +41,6 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
               {mainTabs.map(tab => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
-                const hasDebtAlert = tab.id === 'battlefield' && displayedDebtCount > 0;
                 const hasMilestoneAlert = tab.id === 'profile' && !userProfile.isVip && (metrics.elapsedDays >= 30 || metrics.pureStreak >= 7);
 
                 return (
@@ -69,18 +68,6 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
                       <Icon 
                         className={`w-5 h-5 relative z-10 transition-colors motion-fast ${isActive ? 'text-crimson' : 'text-role-secondary'}`} 
                       />
-
-                      {hasDebtAlert && !isActive && (
-                        <>
-                          <span 
-                            className="w-2 h-2 radius-capsule bg-debt animate-ping motion-reduce:animate-none absolute -top-0.5 -right-1 z-20" 
-                            aria-hidden="true" 
-                          />
-                          <span className="sr-only">
-                            ({toPersianDigits(displayedDebtCount)} بدهی باز)
-                          </span>
-                        </>
-                      )}
 
                       {hasMilestoneAlert && !isActive && (
                         <>

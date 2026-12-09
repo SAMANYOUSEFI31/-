@@ -70,8 +70,8 @@ export function isValidCycleMeaning(value: string | null | undefined): boolean {
 }
 
 /**
- * Court log-count gate scaled by lengthDays (keeps 85/90 ratio until S2b removes the gate).
- * source: working default — proportional scale of hard-coded 85
+ * @deprecated S2b D9 — court/verdict no longer uses a minimum-log gate.
+ * Kept as a pure helper for historical tests/docs that reference the old 85/90 ratio.
  */
 export function courtMinLogsForLength(lengthDays: number): number {
   const days = isAllowedCycleLengthDays(lengthDays) ? lengthDays : DEFAULT_CYCLE_LENGTH_DAYS;

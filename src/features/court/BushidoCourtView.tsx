@@ -123,8 +123,6 @@ export const BushidoCourtView: React.FC<BushidoCourtViewProps> = ({
     soundFX.playStandardDay();
   };
 
-  const hasDebt = metrics.unresolvedDebtCount > 0;
-
   return (
     <div className="space-y-8 max-w-4xl mx-auto" dir="rtl">
       {/* Court Header */}
@@ -155,7 +153,7 @@ export const BushidoCourtView: React.FC<BushidoCourtViewProps> = ({
 
           <button
             onClick={handleGenerateVerdict}
-            disabled={isGenerating || hasDebt}
+            disabled={isGenerating || !metrics.isCourtReady}
             className="btn-contract-mastery w-full sm:w-auto font-black text-xs sm:text-sm px-6 py-3.5 radius-card flex items-center justify-center gap-2 shadow-subtle shrink-0 focus-ring-tactical"
           >
             {isGenerating ? (
@@ -172,14 +170,21 @@ export const BushidoCourtView: React.FC<BushidoCourtViewProps> = ({
           </button>
         </div>
 
-        {hasDebt && (
-          <div className="mt-4 bg-debt-subtle border border-debt-subtle radius-card p-3.5 flex items-center gap-3 text-debt text-xs">
-            <AlertTriangle className="w-5 h-5 text-debt shrink-0" />
-            <span>
-              طبق قوانین بوشیدو، دیوان تا زمان تسویه تمامی {toPersianDigits(metrics.unresolvedDebtCount)} بدهی کالبدشکافی معوقه، حکم صادر نخواهد کرد.
-            </span>
+        {/* S2b D9: honest counts — no debt gate */}
+        <div className="mt-4 surface-z2 border-standard radius-card p-3.5 grid grid-cols-3 gap-3 text-xs text-role-secondary">
+          <div className="text-center space-y-1">
+            <div className="text-lg font-bold font-mono text-emerald">{toPersianDigits(metrics.standardDaysCount)}</div>
+            <div>تکمیل‌شده</div>
           </div>
-        )}
+          <div className="text-center space-y-1">
+            <div className="text-lg font-bold font-mono text-role-primary">{toPersianDigits(metrics.incompleteDaysCount)}</div>
+            <div>ناقص</div>
+          </div>
+          <div className="text-center space-y-1">
+            <div className="text-lg font-bold font-mono text-role-muted">{toPersianDigits(metrics.unloggedDaysCount)}</div>
+            <div>ثبت‌نشده</div>
+          </div>
+        </div>
       </div>
 
       {/* Official Sealed Certificate / Verdict Card */}

@@ -112,7 +112,7 @@ export const ArchivesVerdictPanel: React.FC<ArchivesVerdictPanelProps> = (props)
               <button
                 onClick={handleOpenArchiveModal}
                 disabled={!canArchive}
-                title={!canArchive ? `شرایط بایگانی: اتمام ${toPersianDigits(resolveCycleLengthDays(currentCycle))} روز، تسویه بدهی‌ها و صدور حکم دادگاه` : 'بایگانی و قفل رسمی این چرخه'}
+                title={!canArchive ? `شرایط بایگانی: اتمام ${toPersianDigits(resolveCycleLengthDays(currentCycle))} روز و صدور حکم دادگاه` : 'بایگانی و قفل رسمی این چرخه'}
                 className="btn-contract-secondary px-3 py-1.5 radius-control font-bold flex items-center gap-1.5 text-micro whitespace-nowrap"
               >
                 <Archive className="w-3.5 h-3.5 text-role-muted" />

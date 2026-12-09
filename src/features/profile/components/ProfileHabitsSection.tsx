@@ -258,7 +258,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                       قوانین چهارگانه حاکم بر ثبت، امتیاز و زنجیره
                     </h3>
                     <p className="text-micro text-role-secondary mt-0.5 leading-relaxed">
-                      اصول قطعی و غیرقابل تغییر سامانه برای ارزیابی روزانه، زنجیره استمرار و حل بدهی
+                      اصول قطعی و غیرقابل تغییر سامانه برای ارزیابی روزانه، زنجیره استمرار و مرور اختیاری
                     </p>
                   </div>
                 </div>

@@ -127,7 +127,7 @@ export function BattlefieldScoreHeader({
               <AlertTriangle className="w-3.5 h-3.5 text-debt" />
             </span>
             <span id="battlefield-score-status-label" className="whitespace-nowrap leading-none">
-              بدهی دیسیپلین
+              روز ناقص
             </span>
           </div>
         )}

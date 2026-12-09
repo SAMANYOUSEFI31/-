@@ -322,7 +322,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     return dates;
   }, [ownerId, logs]);
 
-  // Real incomplete past days (بدهی) — optional Confront/Return review
+  // Real incomplete past days — optional Confront/Return review (S2b: no debt)
   const unresolvedPastLogs: DailyLog[] = useMemo(() => {
     return deriveUnresolvedDebtLogs(currentCycle, logs, logicalToday);
   }, [currentCycle, logs, logicalToday]);
@@ -843,7 +843,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               unresolvedLogs={unresolvedPastLogs}
               onReview={onOpenAutopsy}
               onDismiss={dismissMissedDayReview}
-              variant="debt"
+              variant="incomplete"
             />
           ) : showUnloggedReview ? (
             <MissedDayReviewCard

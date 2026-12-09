@@ -1,11 +1,8 @@
 import React from 'react';
 import { motion, AnimatePresence, LayoutGroup, useReducedMotion } from 'motion/react';
 import { toPersianDigits } from '../../../utils/numberUtils';
-import { haptics } from '../../../../utils/haptics';
-import { soundFX } from '../../../../utils/audioEffects';
 import {
-  Swords, LayoutDashboard, Archive, Menu, Flame, AlertTriangle, ChevronDown,
-  Crown, ShieldCheck, Plus, Trash2, User, X
+  Flame, Crown, ShieldCheck, User
 } from 'lucide-react';
 
 export interface NavbarStatusControlsProps {
@@ -14,35 +11,15 @@ export interface NavbarStatusControlsProps {
 
 export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
   activeTab,
-  displayedDebtCount,
   metrics,
   onOpenAuthModal,
-  onOpenDebtAutopsy,
   onOpenPaymentModal,
   onSelectTab,
   setShowStreakInfo,
   userProfile
 }) => (
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              {/* Debt Alert Badge */}
-              {displayedDebtCount > 0 && (
-                <button 
-                  type="button"
-                  onClick={() => {
-                    if (onOpenDebtAutopsy) {
-                      onOpenDebtAutopsy();
-                    } else {
-                      onSelectTab('battlefield');
-                    }
-                  }}
-                  className="h-8 sm:h-9 min-w-[44px] bg-debt-subtle border border-debt-subtle hover:bg-debt-subtle text-debt px-2 sm:px-2.5 radius-component text-[10px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 shadow-subtle transition touch-manipulation focus-ring-tactical"
-                  title="مرور اختیاری روز سوخته"
-                >
-                  <AlertTriangle className="w-3.5 h-3.5 text-debt shrink-0" />
-                  <span className="hidden xs:inline">{toPersianDigits(displayedDebtCount)} بدهی باز</span>
-                  <span className="xs:hidden">{toPersianDigits(displayedDebtCount)}!</span>
-                </button>
-              )}
+              {/* S2b D9: open-debt hub counter removed; optional autopsy lives on Battlefield. */}
 
               {/* Pure Streak Flame */}
               <button 
