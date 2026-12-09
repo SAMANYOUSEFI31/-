@@ -1013,10 +1013,16 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                 <span>۵ رکن تعهد فونداسیون</span>
               </h3>
               <div id="battlefield-foundation-requirement-badge" className="inline-flex items-center gap-1 text-micro text-role-muted font-medium select-none pointer-events-none">
-                <span>شرط روز استاندارد:</span>
+                <span>روز استاندارد:</span>
                 <span className="text-role-secondary font-mono font-bold">{toPersianDigits(8)} از {toPersianDigits(10)}</span>
               </div>
             </div>
+            <p
+              id="battlefield-foundation-standard-helper"
+              className="text-micro text-role-secondary leading-relaxed text-right px-1"
+            >
+              هر پنج پایه انجام شود = روز استاندارد ({toPersianDigits(8)} از {toPersianDigits(10)}). مذاکره با استاندارد در لحظهٔ فشار نیست.
+            </p>
 
             <div id="battlefield-habits-list" className="flex flex-col gap-2.5 sm:gap-3 w-full">
               {foundationHabits.map(h => {
@@ -1073,9 +1079,15 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                 <span>ماموریت ویژه روز</span>
               </h4>
               <div id="battlefield-special-mission-reward-badge" className="inline-flex items-center gap-1 text-micro text-role-muted font-medium select-none pointer-events-none">
-                <span>مسیر کمال تعهد</span>
+                <span>کمال تعهد {toPersianDigits(10)} از {toPersianDigits(10)}</span>
               </div>
             </div>
+            <p
+              id="battlefield-special-mission-helper"
+              className="text-micro text-role-secondary leading-relaxed text-right px-1"
+            >
+              پایه‌ها به‌علاوهٔ یک قدم واقعی هم‌راستا با معنای چرخه = کمال تعهد. مأموریت اجباری نیست.
+            </p>
 
             <button
               id="battlefield-special-mission-card"
