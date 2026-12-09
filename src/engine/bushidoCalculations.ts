@@ -296,8 +296,9 @@ export function computeCycleMetrics(
   let status: CycleStatusType = 'active';
   let statusLabelFa = 'چرخه فعال';
 
-  // Check overlap with other active cycles
-  const otherCycles = allCycles.filter(c => c.id !== cycle.id);
+  // Check overlap with other *active* (non-archived) cycles only.
+  // Archived peers must not poison status into overlap_error / «خطای ساختار».
+  const otherCycles = allCycles.filter(c => c.id !== cycle.id && !c.isArchived);
   const hasOverlap = otherCycles.some(oc => {
     const ocEnd = oc.endDate || addDaysToDate(oc.startDate, 89);
     return !(cycleEndDate < oc.startDate || cycleStartDate > ocEnd);

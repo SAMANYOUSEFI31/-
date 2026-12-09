@@ -106,6 +106,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
     const proposedEnd = addDaysToDate(proposedStart, 89);
 
     const overlappingCycle = cycles.find(c => {
+      if (c.isArchived) return false;
       const cStart = c.startDate;
       const cEnd = c.endDate || addDaysToDate(c.startDate, 89);
       return proposedStart <= cEnd && proposedEnd >= cStart;

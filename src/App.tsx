@@ -378,7 +378,7 @@ export default function App() {
     const recentlySurfaced = now - lastAuthSurfaceAtRef.current < 5000;
 
     if (clearToken) {
-      safeRemoveLocalStorage(TOKEN_KEY);
+      clearSessionToken();
       authTokenRef.current = null;
       setAuthToken(null);
     }
