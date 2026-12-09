@@ -346,11 +346,17 @@ test('Bushido OS — Phase 3C: PWA Install UX Closure & Mutual Exclusion Invaria
       'Must NEVER show on iOS without beforeinstallprompt event'
     );
 
-    // Source code verification in index.html and PwaInstallBanner.tsx
+    // Source code verification: early capture lives in external boot-shell.js (CSP-safe)
     const indexHtml = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
+    const bootShellJs = fs.readFileSync(path.join(process.cwd(), 'public', 'boot-shell.js'), 'utf8');
     assert.ok(
-      indexHtml.includes('window.__bushido_deferred_prompt'),
-      'index.html must capture early beforeinstallprompt event for desktop Chromium'
+      indexHtml.includes('/boot-shell.js'),
+      'index.html must load external boot-shell.js for early prompt capture'
+    );
+    assert.ok(
+      bootShellJs.includes('window.__bushido_deferred_prompt') &&
+        bootShellJs.includes('beforeinstallprompt'),
+      'boot-shell.js must capture early beforeinstallprompt event for desktop Chromium'
     );
 
     const bannerCode = fs.readFileSync(path.join(process.cwd(), 'src', 'shared', 'components', 'pwa', 'PwaInstallBanner.tsx'), 'utf8');

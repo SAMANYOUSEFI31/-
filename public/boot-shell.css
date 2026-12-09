@@ -1,0 +1,71 @@
+/* Early boot splash — kept external so production CSP can avoid inline <style>. */
+@keyframes bushidoPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.97); opacity: 0.82; }
+}
+@keyframes bushidoFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.bushido-boot-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #09090b;
+  color: #f4f4f5;
+  text-align: center;
+  padding: 1.5rem;
+  user-select: none;
+  font-family: 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Segoe UI Arabic', Roboto, 'Tahoma', 'Arial', sans-serif;
+  animation: bushidoFadeIn 0.3s ease-out;
+}
+
+.bushido-boot-mark {
+  width: 54px;
+  height: 58px;
+  margin-bottom: 1.25rem;
+  animation: bushidoPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.bushido-boot-title {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.35rem;
+  color: #f4f4f5;
+}
+
+.bushido-boot-subtitle {
+  font-size: 10px;
+  color: #71717a;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  letter-spacing: 0.12em;
+}
+
+.bushido-boot-slow {
+  display: none;
+  margin-top: 1.5rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bushido-boot-slow-text {
+  font-size: 11px;
+  color: #a1a1aa;
+  margin: 0;
+}
+
+.bushido-boot-reload {
+  padding: 0.4rem 0.8rem;
+  background: #27272a;
+  border: 1px solid #3f3f46;
+  color: #f4f4f5;
+  border-radius: 8px;
+  font-size: 11px;
+  cursor: pointer;
+  font-family: inherit;
+}

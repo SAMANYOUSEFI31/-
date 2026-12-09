@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { Request, Response, NextFunction } from 'express';
-import { getAppEnvironment, isProduction, isStaging, allowTestShortcuts } from '../config/security.js';
+import { getAppEnvironment, isProduction, isStaging, allowTestShortcuts, isPublicProduction } from '../config/security.js';
 
 declare global {
   namespace Express {
@@ -236,45 +236,81 @@ export const AUTH_RATE_LIMIT_POLICY = {
   identifierMax: AUTH_IDENTIFIER_MAX,
 } as const;
 
+export type SecurityHeaderProfile = 'production' | 'development';
+
+/**
+ * Build Content-Security-Policy for the given profile.
+ * Production drops script unsafe-inline/unsafe-eval (boot helpers live in /boot-shell.js).
+ * style-src still allows unsafe-inline for React/CSS-in-JS residual attributes.
+ */
+export function buildContentSecurityPolicy(profile: SecurityHeaderProfile): string {
+  if (profile === 'development') {
+    return [
+      "default-src 'self'",
+      "base-uri 'self'",
+      "object-src 'none'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "img-src 'self' data: blob: https:",
+      "font-src 'self' data: https://fonts.gstatic.com",
+      "connect-src 'self' *",
+      "worker-src 'self' blob:",
+      "manifest-src 'self'",
+      "frame-ancestors 'self' *"
+    ].join('; ');
+  }
+
+  return [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    "form-action 'self'",
+    "frame-ancestors 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "img-src 'self' data: blob: https://*.zarinpal.com https://zarinpal.com",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "connect-src 'self' https://api.zarinpal.com https://payment.zarinpal.com https://sandbox.zarinpal.com",
+    "worker-src 'self'",
+    "manifest-src 'self'",
+    'upgrade-insecure-requests'
+  ].join('; ');
+}
+
+export const PRODUCTION_PERMISSIONS_POLICY =
+  'camera=(), microphone=(), geolocation=(), gyroscope=(), magnetometer=(), payment=(self), usb=(), interest-cohort=()';
+
+export const JSON_BODY_LIMIT = '256kb';
+
 /**
  * Security Headers Middleware
  * Implements strict dual-environment policy:
- * - Production: Strict CSP, restricted frame-ancestors / X-Frame-Options, secure connect-src / img-src, HSTS
+ * - Production: Strict CSP (no script unsafe-inline), frame lock, HSTS, Permissions-Policy, COOP
  * - Development / Test Shortcuts: Permissive embed headers for AI Studio live preview iframe
  */
 export function setSecurityHeaders(req: Request, res: Response, next: NextFunction): void {
-  const isProd = isProduction();
   const isDevOrTest = allowTestShortcuts();
+  const profile: SecurityHeaderProfile = isDevOrTest ? 'development' : 'production';
 
-  // HTTP Strict Transport Security (HSTS)
-  if (isProd) {
+  // HTTP Strict Transport Security (HSTS) on public production and staging HTTPS surfaces
+  if (isProduction() || isPublicProduction() || isStaging()) {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
   }
 
-  // Dual-Environment Content Security Policy (CSP) & Frame-Protection
-  if (isDevOrTest) {
-    // Development / AI Studio Preview Mode: allow iframe embed while preserving asset integrity
-    res.setHeader(
-      'Content-Security-Policy',
-      "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' *; frame-ancestors 'self' *;"
-    );
-  } else {
-    // Strict Production Hardened Mode:
-    // 1. frame-ancestors 'self' and X-Frame-Options: SAMEORIGIN (Eliminates clickjacking)
-    // 2. connect-src strictly restricted to 'self' and verified external gateways (Zarinpal/API)
-    // 3. img-src restricted to 'self' data: blob: https://*.zarinpal.com
-    // 4. font-src and style-src preserved for Google Fonts (Vazirmatn/JetBrains/Plus Jakarta Sans)
-    res.setHeader(
-      'Content-Security-Policy',
-      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://*.zarinpal.com https://zarinpal.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://api.zarinpal.com https://payment.zarinpal.com https://sandbox.zarinpal.com; frame-ancestors 'self';"
-    );
+  res.setHeader('Content-Security-Policy', buildContentSecurityPolicy(profile));
+
+  if (profile === 'production') {
     res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Permissions-Policy', PRODUCTION_PERMISSIONS_POLICY);
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+    res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
   }
 
   // Prevent MIME-type sniffing
   res.setHeader('X-Content-Type-Options', 'nosniff');
 
-  // Enable Browser XSS filtering
+  // Legacy XSS filter hint (defense-in-depth; CSP is authoritative)
   res.setHeader('X-XSS-Protection', '1; mode=block');
 
   // Strict Referrer Policy

@@ -13,7 +13,8 @@ import {
   authRateLimiter,
   setSecurityHeaders,
   requestIdMiddleware,
-  errorHandler
+  errorHandler,
+  JSON_BODY_LIMIT
 } from './server/middleware/security.js';
 import { mountApiRoutes } from './server/routes/index.js';
 
@@ -53,8 +54,8 @@ app.use((req, res, next) => {
 // Apply Security Headers (CSP, HSTS, No-Sniff, etc.)
 app.use(setSecurityHeaders);
 
-// JSON Body Parser
-app.use(express.json());
+// JSON Body Parser — capped to reduce JSON bomb / oversized payload risk
+app.use(express.json({ limit: JSON_BODY_LIMIT }));
 
 // Lazy Database Initialization
 let isDbInitialized = false;
