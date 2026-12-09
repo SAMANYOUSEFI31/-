@@ -13,9 +13,9 @@ import {
   sheetMotion,
   toastMotion,
   backdropMotion,
-} from '../src/shared/motion/presets.ts';
+} from '../../src/shared/motion/presets.ts';
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 
 describe('Motion tokens + restrained-functional presets', () => {
   it('exposes the canonical duration scale', () => {
