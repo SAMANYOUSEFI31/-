@@ -2,6 +2,7 @@ import { describe, it, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { normalizeVercelUrl } from '../../api/index.js';
+import { maskPhoneNumber } from '../../server/utils/phone.js';
 
 describe('Bushido API Routing & Health Invariants Suite (Pre-Launch Lock)', () => {
   let server: http.Server;
@@ -340,7 +341,9 @@ describe('Bushido API Routing & Health Invariants Suite (Pre-Launch Lock)', () =
       assert.strictEqual(res.status, 200);
       const body = await res.json();
       assert.strictEqual(body.success, true);
-      assert.strictEqual(body.phoneNumber, freshPhone);
+      // Responses must mask phone digits (PII hygiene); full number stays request-side only.
+      assert.strictEqual(body.phoneNumber, maskPhoneNumber(freshPhone));
+      assert.notStrictEqual(body.phoneNumber, freshPhone);
     });
   });
 });
