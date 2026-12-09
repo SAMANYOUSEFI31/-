@@ -19,13 +19,13 @@ import {
   Database,
   RefreshCw,
   CheckCircle2,
+  AlertOctagon,
   Lock,
   Shield,
   Server,
-  User,
   TrendingUp,
-  Copy
 } from 'lucide-react';
+import { ViewLoadingSkeleton } from '../../shared/components/feedback/ViewLoadingSkeleton';
 import { AdminAnalyticsTab } from './components/AdminAnalyticsTab';
 import { AdminUsersTab } from './components/AdminUsersTab';
 import { AdminSubscriptionsTab } from './components/AdminSubscriptionsTab';
@@ -55,6 +55,8 @@ export const AdminView: React.FC<AdminViewProps> = ({
   const [filterTier, setFilterTier] = useState<'all' | 'vip' | 'free'>('all');
   const [isUpdatingUser, setIsUpdatingUser] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+  const [actionTone, setActionTone] = useState<'success' | 'error'>('success');
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Touch Swipe Gesture State
   const touchStartXRef = useRef<number | null>(null);
@@ -74,21 +76,21 @@ export const AdminView: React.FC<AdminViewProps> = ({
       label: 'دیدگاه کلان رشد و سلامت',
       shortLabel: 'رشد',
       icon: TrendingUp,
-      activeColor: 'text-amber'
+      activeColor: 'text-role-primary'
     },
     {
       id: 'users',
       label: `مدیریت کاربران (${toPersianDigits(users.length)})`,
       shortLabel: 'کاربران',
       icon: Users,
-      activeColor: 'text-amber'
+      activeColor: 'text-role-primary'
     },
     {
       id: 'subscriptions',
       label: `تراکنش‌های مالی (${toPersianDigits(subscriptions.length)})`,
       shortLabel: 'تراکنش‌ها',
       icon: CreditCard,
-      activeColor: 'text-amber'
+      activeColor: 'text-role-primary'
     }
   ];
 
@@ -144,6 +146,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
 
   const fetchAdminData = async () => {
     setIsLoading(true);
+    setLoadError(null);
     try {
       const headers = getHeaders();
       const [statsRes, usersRes, subsRes] = await Promise.all([
@@ -152,7 +155,9 @@ export const AdminView: React.FC<AdminViewProps> = ({
         fetch('/api/admin/subscriptions', { headers })
       ]);
 
+      let anyOk = false;
       if (statsRes.ok) {
+        anyOk = true;
         const statsData = await statsRes.json();
         setStats(statsData.stats);
         if (typeof statsData.isCallerSuperAdmin === 'boolean') {
@@ -160,6 +165,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
         }
       }
       if (usersRes.ok) {
+        anyOk = true;
         const usersData = await usersRes.json();
         setUsers(usersData.users || []);
         if (typeof usersData.isCallerSuperAdmin === 'boolean') {
@@ -167,11 +173,16 @@ export const AdminView: React.FC<AdminViewProps> = ({
         }
       }
       if (subsRes.ok) {
+        anyOk = true;
         const subsData = await subsRes.json();
         setSubscriptions(subsData.subscriptions || []);
       }
+      if (!anyOk) {
+        setLoadError('بارگذاری دادهٔ ادمین ناموفق بود. اتصال را بررسی کنید.');
+      }
     } catch (err) {
       console.error('Failed to fetch admin data:', err);
+      setLoadError('ارتباط با سرور برقرار نشد؛ لطفاً مجدداً تلاش نمایید.');
     } finally {
       setIsLoading(false);
     }
@@ -204,16 +215,19 @@ export const AdminView: React.FC<AdminViewProps> = ({
       const data = await res.json();
       if (res.ok) {
         soundFX.playCheck();
+        setActionTone('success');
         setActionMessage(data.message || 'حساب کاربری آزمایشی با موفقیت ایجاد شد.');
         setNewUserName('');
         setNewUserContact('');
         setIsCreateUserOpen(false);
         await fetchAdminData();
       } else {
+        setActionTone('error');
         setActionMessage(data.error || 'خطا در ساخت حساب تستی.');
       }
     } catch (err) {
       console.error('Create test user error:', err);
+      setActionTone('error');
       setActionMessage('ارتباط با سرور برقرار نشد؛ لطفاً اتصال شبکه را بررسی کرده و مجدداً تلاش نمایید.');
     } finally {
       setIsCreatingUser(false);
@@ -238,16 +252,19 @@ export const AdminView: React.FC<AdminViewProps> = ({
       const data = await res.json().catch(() => null);
       if (res.ok) {
         soundFX.playCheck();
+        setActionTone('success');
         setActionMessage(`وضعیت کاربر با موفقیت به ${isVip ? 'سامورایی ویژه VIP' : 'کاربر عادی'} تغییر یافت.`);
         await fetchAdminData();
         if (onRefreshUserProfile) {
           onRefreshUserProfile();
         }
       } else {
+        setActionTone('error');
         setActionMessage(data?.messageFa || data?.error || 'خطا در به‌روزرسانی وضعیت کاربر.');
       }
     } catch (err) {
       console.error('Admin update user error:', err);
+      setActionTone('error');
       setActionMessage('ارتباط با سرور برقرار نشد؛ لطفاً اتصال شبکه را بررسی کرده و مجدداً تلاش نمایید.');
     } finally {
       setIsUpdatingUser(null);
@@ -270,16 +287,19 @@ export const AdminView: React.FC<AdminViewProps> = ({
       const data = await res.json().catch(() => null);
       if (res.ok) {
         soundFX.playCheck();
-        setActionMessage(`نقش کاربری با موفقیت به ${newAdminStatus ? 'مدیر سامانه (Admin)' : 'کاربر عادی'} تغییر یافت.`);
+        setActionTone('success');
+        setActionMessage(`نقش کاربری با موفقیت به ${newAdminStatus ? 'مدیر سامانه' : 'کاربر عادی'} تغییر یافت.`);
         await fetchAdminData();
         if (onRefreshUserProfile) {
           onRefreshUserProfile();
         }
       } else {
+        setActionTone('error');
         setActionMessage(data?.messageFa || data?.error || 'خطا در تغییر سطح دسترسی کاربر.');
       }
     } catch (err) {
       console.error('Admin toggle status error:', err);
+      setActionTone('error');
       setActionMessage('ارتباط با سرور برقرار نشد؛ لطفاً اتصال شبکه را بررسی کرده و مجدداً تلاش نمایید.');
     } finally {
       setIsUpdatingUser(null);
@@ -665,21 +685,21 @@ export const AdminView: React.FC<AdminViewProps> = ({
     const activeUsersCount = users.filter(u => (u.logsCount || 0) > 0).length;
     const activeRate = users.length > 0 ? ((activeUsersCount / users.length) * 100).toFixed(0) : '۰';
 
-    const report = `📊 گزارش تحلیلی و عملکرد سیستم دیسیپلین بوشیدو (PO Report)
+    const report = `گزارش تحلیلی و عملکرد سیستم دیسیپلین بوشیدو
 بازه زمانی گزارش: ${analyticsTimeRange === '7d' ? '۷ روز اخیر' : analyticsTimeRange === '30d' ? '۳۰ روز اخیر' : analyticsTimeRange === '90d' ? '۹۰ روز اخیر (فصل)' : analyticsTimeRange === '1y' ? '۱ سال اخیر' : 'کل تاریخچه'}
 تاریخ صدور: ${new Date().toLocaleDateString('fa-IR')}
 ------------------------------------------------
-👥 کل جنگجویان ثبت‌نامی در بازه: ${toPersianDigits(macroAnalytics.windowSignups)} نفر
-👑 خریداران اشتراک سامورایی VIP در بازه: ${toPersianDigits(macroAnalytics.windowVips)} نفر
-🎯 نرخ تبدیل به VIP (Conversion): ${toPersianDigits(macroAnalytics.windowConversionRate)}٪
-💰 کل درآمد محقق‌شده در بازه: ${formatPersianToman(macroAnalytics.windowRevenue)}
-⚡ میانگین ارزش هر مشترک (AOV): ${formatPersianToman(macroAnalytics.windowAOV)}
-💳 تراکنش‌های موفق بانکی کل: ${toPersianDigits(successfulSubs)} فقره
-🔥 کاربران فعال کل: ${toPersianDigits(activeUsersCount)} نفر (${toPersianDigits(activeRate)}٪)
+کل جنگجویان ثبت‌نامی در بازه: ${toPersianDigits(macroAnalytics.windowSignups)} نفر
+خریداران اشتراک سامورایی VIP در بازه: ${toPersianDigits(macroAnalytics.windowVips)} نفر
+نرخ تبدیل به VIP: ${toPersianDigits(macroAnalytics.windowConversionRate)}٪
+کل درآمد محقق‌شده در بازه: ${formatPersianToman(macroAnalytics.windowRevenue)}
+میانگین ارزش هر مشترک: ${formatPersianToman(macroAnalytics.windowAOV)}
+تراکنش‌های موفق بانکی کل: ${toPersianDigits(successfulSubs)} فقره
+کاربران فعال کل: ${toPersianDigits(activeUsersCount)} نفر (${toPersianDigits(activeRate)}٪)
 ------------------------------------------------
-🌱 کوهورت تازه پیوسته (<۷ روز): ${toPersianDigits(cohortData.newbies.count)} نفر (فعالیت: ${toPersianDigits(cohortData.newbies.activeRate)}٪)
-🛡️ کوهورت مستقر (۷ تا ۳۰ روز): ${toPersianDigits(cohortData.settled.count)} نفر (فعالیت: ${toPersianDigits(cohortData.settled.activeRate)}٪)
-⚔️ کوهورت کهنه‌سرباز (>۳۰ روز): ${toPersianDigits(cohortData.veterans.count)} نفر (فعالیت: ${toPersianDigits(cohortData.veterans.activeRate)}٪)
+کوهورت تازه پیوسته (<۷ روز): ${toPersianDigits(cohortData.newbies.count)} نفر (فعالیت: ${toPersianDigits(cohortData.newbies.activeRate)}٪)
+کوهورت مستقر (۷ تا ۳۰ روز): ${toPersianDigits(cohortData.settled.count)} نفر (فعالیت: ${toPersianDigits(cohortData.settled.activeRate)}٪)
+کوهورت کهنه‌سرباز (>۳۰ روز): ${toPersianDigits(cohortData.veterans.count)} نفر (فعالیت: ${toPersianDigits(cohortData.veterans.activeRate)}٪)
 `;
 
     navigator.clipboard.writeText(report).then(() => {
@@ -770,22 +790,63 @@ export const AdminView: React.FC<AdminViewProps> = ({
         </div>
       </div>
 
+      {/* Load Error Banner */}
+      {loadError && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          className="bg-debt-subtle border border-debt-subtle text-debt px-4 py-3 radius-card text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in"
+        >
+          <div className="flex items-center gap-2">
+            <AlertOctagon className="w-4 h-4 text-debt shrink-0" aria-hidden="true" />
+            <span>{loadError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={fetchAdminData}
+            disabled={isLoading}
+            className="btn-contract-secondary px-3 py-1.5 radius-component text-xs font-bold whitespace-nowrap focus-ring-tactical"
+          >
+            تلاش مجدد
+          </button>
+        </div>
+      )}
+
       {/* Action Notification Message */}
       {actionMessage && (
-        <div className="bg-amber-subtle border border-amber-subtle text-amber px-4 py-3 radius-card text-xs flex items-center justify-between animate-in fade-in">
+        <div
+          role="status"
+          aria-live="polite"
+          className={`px-4 py-3 radius-card text-xs flex items-center justify-between animate-in fade-in ${
+            actionTone === 'error'
+              ? 'bg-debt-subtle border border-debt-subtle text-debt'
+              : 'bg-emerald-subtle border border-emerald-subtle text-emerald'
+          }`}
+        >
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-amber shrink-0" />
+            {actionTone === 'error' ? (
+              <AlertOctagon className="w-4 h-4 text-debt shrink-0" aria-hidden="true" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 text-emerald shrink-0" aria-hidden="true" />
+            )}
             <span>{actionMessage}</span>
           </div>
           <button 
+            type="button"
             onClick={() => setActionMessage(null)}
-            className="btn-contract-ghost p-1 radius-control text-amber font-bold text-xs"
+            className={`btn-contract-ghost p-1 radius-control font-bold text-xs ${
+              actionTone === 'error' ? 'text-debt' : 'text-emerald'
+            }`}
           >
             ✕
           </button>
         </div>
       )}
 
+      {isLoading && !stats && users.length === 0 && !loadError ? (
+        <ViewLoadingSkeleton title="در حال بارگذاری پنل مدیریت…" />
+      ) : (
+      <>
       {/* Overview Metric Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Total Users */}
@@ -796,7 +857,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
           </div>
           <div className="mt-3">
             <span className="text-2xl sm:text-3xl font-black text-role-primary font-mono">
-              {toPersianDigits(stats?.totalUsers || users.length || 1)}
+              {toPersianDigits(stats?.totalUsers ?? users.length ?? 0)}
             </span>
             <span className="text-xs text-role-muted mr-1.5">کاربر</span>
           </div>
@@ -837,11 +898,11 @@ export const AdminView: React.FC<AdminViewProps> = ({
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-xl sm:text-2xl font-black text-role-primary font-mono">
-              {toPersianDigits(stats?.totalCycles || 1)}
+              {toPersianDigits(stats?.totalCycles ?? 0)}
             </span>
             <span className="text-xs text-role-muted">چرخه /</span>
             <span className="text-lg font-bold text-role-secondary font-mono">
-              {toPersianDigits(stats?.totalDailyLogs || 25)}
+              {toPersianDigits(stats?.totalDailyLogs ?? 0)}
             </span>
             <span className="text-micro text-role-muted">روز نبرد</span>
           </div>
@@ -927,7 +988,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
           </div>
           <span className="text-role-muted">•</span>
           <div className="flex items-center gap-1.5">
-            <Lock className="w-3.5 h-3.5 text-amber" />
+            <Lock className="w-3.5 h-3.5 text-role-muted" />
             <span>احراز هویت:</span>
             <span className="font-mono text-role-primary">JWT + OTP</span>
           </div>
@@ -937,6 +998,8 @@ export const AdminView: React.FC<AdminViewProps> = ({
           سیستم مدیریت هوشمند دیسیپلین بوشیدو • نگارش ۱.۰.۱
         </div>
       </div>
+      </>
+      )}
 
     </div>
   );
