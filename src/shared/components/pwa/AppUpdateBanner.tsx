@@ -9,8 +9,8 @@ import {
 
 /**
  * In-app prompt when a waiting service worker / deferred reload is ready.
- * Does not auto-reload while offline queue / form input / in-flight sync is active.
- * When safe, silent apply may happen on idle/navigation; banner stays for blocked or forced cases.
+ * Hard-blocks only for in-flight mutations and focused form fields.
+ * Durable offline-queue rows in localStorage are advisory — Apply stays enabled.
  */
 export const AppUpdateBanner: React.FC = () => {
   const [state, setState] = useState<SwUpdateState>({
@@ -18,6 +18,8 @@ export const AppUpdateBanner: React.FC = () => {
     applying: false,
     buildId: '',
     blockedReason: null,
+    pendingQueue: false,
+    diagnosticLine: '',
     forced: false
   });
 
@@ -31,13 +33,15 @@ export const AppUpdateBanner: React.FC = () => {
   }, []);
 
   const blockedCopy =
-    state.blockedReason === 'pending-queue'
-      ? 'اول همگام‌سازی صف آفلاین تمام شود؛ بعد به‌روزرسانی را بزن.'
-      : state.blockedReason === 'in-flight'
-        ? 'یک ثبت در حال ارسال است. چند لحظه صبر کن.'
-        : state.blockedReason === 'form-input'
-          ? 'اول ورودی باز را تمام یا خارج شو؛ بعد به‌روزرسانی را بزن.'
-          : null;
+    state.blockedReason === 'in-flight'
+      ? 'یک ثبت در حال ارسال است. چند لحظه صبر کن.'
+      : state.blockedReason === 'form-input'
+        ? 'اول ورودی باز را تمام یا خارج شو؛ بعد به‌روزرسانی را بزن.'
+        : null;
+
+  const queueAdvisoryCopy = state.pendingQueue
+    ? 'صف آفلاین روی همین دستگاه ذخیره است و بعد از به‌روزرسانی همگام می‌شود؛ می‌توانی الآن اعمال کنی.'
+    : null;
 
   const isBlocked = Boolean(state.blockedReason);
   const isReady = !isBlocked;
@@ -46,6 +50,7 @@ export const AppUpdateBanner: React.FC = () => {
   const title = state.forced ? 'به‌روزرسانی الزامی است' : 'نسخهٔ جدید آماده است';
   const body =
     blockedCopy ??
+    queueAdvisoryCopy ??
     (state.forced
       ? 'برای ادامه، نسخهٔ تازه را اعمال کن. داده‌های دستگاه حفظ می‌شوند.'
       : 'به‌زودی به‌صورت امن اعمال می‌شود؛ یا الآن به‌روزرسانی را بزن.');
@@ -60,6 +65,8 @@ export const AppUpdateBanner: React.FC = () => {
           aria-label="نسخه جدید بوشیدو"
           data-update-ready={isReady ? 'true' : 'false'}
           data-update-forced={state.forced ? 'true' : 'false'}
+          data-update-pending-queue={state.pendingQueue ? 'true' : 'false'}
+          data-update-diagnostic={state.diagnosticLine || undefined}
           initial={{ opacity: 0, y: 16, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 16, scale: 0.98 }}
@@ -98,7 +105,13 @@ export const AppUpdateBanner: React.FC = () => {
                   onClick={handleUpdate}
                   disabled={isBlocked}
                   aria-disabled={isBlocked}
-                  aria-describedby={isBlocked ? 'app-update-blocked-reason' : undefined}
+                  aria-describedby={
+                    isBlocked
+                      ? 'app-update-blocked-reason'
+                      : state.pendingQueue
+                        ? 'app-update-queue-advisory'
+                        : undefined
+                  }
                   data-testid="app-update-apply"
                   className={`font-bold text-xs min-h-[44px] min-w-[44px] px-3.5 py-2 whitespace-nowrap inline-flex items-center justify-center gap-1.5 focus-ring-tactical touch-manipulation ${
                     isBlocked
@@ -117,7 +130,27 @@ export const AppUpdateBanner: React.FC = () => {
                     {blockedCopy}
                   </span>
                 )}
+                {!isBlocked && state.pendingQueue && (
+                  <span
+                    id="app-update-queue-advisory"
+                    className="text-[11px] text-role-secondary leading-relaxed text-right"
+                  >
+                    دادهٔ صف روی دستگاه می‌ماند
+                  </span>
+                )}
               </div>
+
+              {state.diagnosticLine ? (
+                <p
+                  id="app-update-diagnostic"
+                  data-testid="app-update-diagnostic"
+                  className="mt-2 text-[10px] font-mono text-role-secondary/70 leading-relaxed break-all"
+                  dir="ltr"
+                  title={state.diagnosticLine}
+                >
+                  {state.diagnosticLine}
+                </p>
+              ) : null}
             </div>
           </div>
         </motion.aside>

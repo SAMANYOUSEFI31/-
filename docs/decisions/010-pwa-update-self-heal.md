@@ -10,10 +10,12 @@
 
 ## تصمیم
 
-1. فقط پارتیشن‌های واقعی صف آپدیت را قفل کنند.
-2. SW مسیر self-heal (`skipWaiting` در install) داشته باشد؛ **reload** فقط وقتی ایمنی صف/فرم اجازه دهد.
+1. فقط پارتیشن‌های واقعی صف را در تشخیص بیاورند (lookalike بوت‌کمپ نه).
+2. SW مسیر self-heal (`skipWaiting` در install) داشته باشد؛ **reload** فقط وقتی hard-safety اجازه دهد.
 3. تشخیص نسخه روی open/resume و poll build id.
+
+> **اصلاح بعدی:** خالی بودن صف دیگر hard-gate نیست — نگاه کنید به [`016-pwa-update-persist-safe-queue.md`](./016-pwa-update-persist-safe-queue.md).
 
 ## پیامدها
 
-بنر آپدیت باید دلیل disable را نشان دهد. تست: `pwa-auto-update` + `scripts/pwa-two-build-repro.mjs`.
+بنر آپدیت باید دلیل disable / advisory را نشان دهد. تست: `pwa-auto-update` + `scripts/pwa-two-build-repro.mjs`.

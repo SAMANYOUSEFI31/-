@@ -1,14 +1,25 @@
 import { APP_BUILD_ID } from './appBuildInfo';
-import { getUpdateSafetySnapshot, isSafeToApplyAppUpdate } from './updateSafety';
+import {
+  getUpdateSafetySnapshot,
+  hasPendingOfflineQueueItems,
+  isSafeToApplyAppUpdate
+} from './updateSafety';
 import { subscribeOfflineQueueSafetySignal } from './updateSafetySignals';
 
 export type SwUpdateListener = (state: SwUpdateState) => void;
+
+/** Hard blockers only — pending localStorage queue is advisory, never disables Apply. */
+export type SwUpdateBlockedReason = 'in-flight' | 'form-input' | null;
 
 export interface SwUpdateState {
   updateReady: boolean;
   applying: boolean;
   buildId: string;
-  blockedReason: 'pending-queue' | 'in-flight' | 'form-input' | null;
+  blockedReason: SwUpdateBlockedReason;
+  /** Durable queue still has rows; reload is still allowed (data survives). */
+  pendingQueue: boolean;
+  /** Machine-readable blocking / advisory reason for banner + console. */
+  diagnosticLine: string;
   /** Remote stamp declared a mandatory upgrade (forceUpdate / minClientBuild). */
   forced: boolean;
 }
@@ -23,8 +34,14 @@ export interface RemoteBuildStamp {
 const UPDATE_CHECK_INTERVAL_MS = 5 * 60 * 1000;
 const FOCUS_THROTTLE_MS = 20 * 1000;
 const HIDDEN_AUTO_APPLY_MS = 8 * 1000;
-/** Visible-tab idle before silent apply when safe (no form / empty queue). */
+/** Visible-tab idle before silent apply when hard-safe. */
 const VISIBLE_IDLE_AUTO_APPLY_MS = 12 * 1000;
+/**
+ * Prefer draining the durable offline queue before silent auto-apply.
+ * After this bound, silent apply proceeds anyway (queue survives reload).
+ * Manual Apply is never held for this window.
+ */
+const QUEUE_SOFT_WAIT_MS = 20 * 1000;
 const SAFETY_POLL_MS = 2 * 1000;
 const BUILD_STAMP_POLL_MS = 60 * 1000;
 const MAX_RELOAD_ATTEMPTS_PER_BUILD = 2;
@@ -38,9 +55,12 @@ let applying = false;
 let forceUpdateRequired = false;
 let lastCheckTime = 0;
 let lastInteractionAt = Date.now();
+/** When a pending update was first observed — starts the queue soft-wait clock. */
+let updateReadySince = 0;
 let hiddenTimer: ReturnType<typeof setTimeout> | null = null;
 let idleTimer: ReturnType<typeof setTimeout> | null = null;
 let safetyPollTimer: ReturnType<typeof setInterval> | null = null;
+let lastLoggedDiagnostic: string | null = null;
 const listeners = new Set<SwUpdateListener>();
 
 function reloadAttemptKey(): string {
@@ -75,7 +95,6 @@ function resolveBlockedReason(
   safety: ReturnType<typeof getUpdateSafetySnapshot>
 ): SwUpdateState['blockedReason'] {
   if (safety.safe) return null;
-  if (safety.pendingQueue) return 'pending-queue';
   if (safety.inFlightMutations) return 'in-flight';
   if (safety.activeFormInput) return 'form-input';
   return null;
@@ -85,16 +104,50 @@ function hasPendingUpdate(): boolean {
   return Boolean(waitingWorker) || pendingControllerReload;
 }
 
+function markUpdateReadyClock(): void {
+  if (hasPendingUpdate()) {
+    if (!updateReadySince) updateReadySince = Date.now();
+  } else {
+    updateReadySince = 0;
+  }
+}
+
+function queueSoftWaitActive(): boolean {
+  if (!hasPendingOfflineQueueItems()) return false;
+  if (!updateReadySince) return true;
+  return Date.now() - updateReadySince < QUEUE_SOFT_WAIT_MS;
+}
+
 function emit(): void {
+  markUpdateReadyClock();
   const safety = getUpdateSafetySnapshot();
   const updateReady = hasPendingUpdate();
+  const blockedReason =
+    updateReady && !safety.safe ? resolveBlockedReason(safety) : null;
   const state: SwUpdateState = {
     updateReady,
     applying,
     buildId: APP_BUILD_ID,
-    blockedReason: updateReady && !safety.safe ? resolveBlockedReason(safety) : null,
+    blockedReason,
+    pendingQueue: safety.pendingQueue,
+    diagnosticLine: safety.diagnosticLine,
     forced: updateReady && forceUpdateRequired
   };
+
+  if (
+    updateReady &&
+    safety.diagnosticLine &&
+    safety.diagnosticLine !== lastLoggedDiagnostic
+  ) {
+    lastLoggedDiagnostic = safety.diagnosticLine;
+    console.info('[PWA] update-safety', safety.diagnosticLine, {
+      blockedReason,
+      pendingQueue: safety.pendingQueue,
+      foreignPending: safety.foreignPending,
+      safe: safety.safe
+    });
+  }
+
   listeners.forEach((listener) => {
     try {
       listener(state);
@@ -160,12 +213,19 @@ function noteUserInteraction(): void {
 }
 
 /**
- * Silent apply only at safe moments — never while queue/form/in-flight block.
- * Used for hidden tab, visible idle, SPA navigation, and queue-drain nudges.
+ * Silent apply only at hard-safe moments (no form / no in-flight).
+ * Prefers an empty durable queue for a bounded window, then proceeds anyway —
+ * localStorage queue rows survive reload, so emptiness must never block forever.
  */
-function trySafeAutoApply(_reason: 'hidden' | 'idle' | 'navigation' | 'queue-drain' | 'force'): void {
+function trySafeAutoApply(reason: 'hidden' | 'idle' | 'navigation' | 'queue-drain' | 'force'): void {
   if (!hasPendingUpdate() || applying) return;
   if (!isSafeToApplyAppUpdate()) {
+    emit();
+    return;
+  }
+  // Soft preference: wait briefly for drain (force upgrades skip the wait).
+  // When the queue empties, queueSoftWaitActive() is false and we proceed immediately.
+  if (reason !== 'force' && queueSoftWaitActive()) {
     emit();
     return;
   }
@@ -372,6 +432,8 @@ export function subscribeSwUpdate(listener: SwUpdateListener): () => void {
     applying,
     buildId: APP_BUILD_ID,
     blockedReason: null,
+    pendingQueue: false,
+    diagnosticLine: 'queue:none|hard:none|safe:true',
     forced: forceUpdateRequired
   });
   // Immediate safety pass so a waiting update shows the correct disabled reason.
@@ -382,6 +444,7 @@ export function subscribeSwUpdate(listener: SwUpdateListener): () => void {
 }
 
 export function getSwUpdateState(): SwUpdateState {
+  markUpdateReadyClock();
   const safety = getUpdateSafetySnapshot();
   const updateReady = hasPendingUpdate();
   return {
@@ -389,6 +452,8 @@ export function getSwUpdateState(): SwUpdateState {
     applying,
     buildId: APP_BUILD_ID,
     blockedReason: updateReady && !safety.safe ? resolveBlockedReason(safety) : null,
+    pendingQueue: safety.pendingQueue,
+    diagnosticLine: safety.diagnosticLine,
     forced: updateReady && forceUpdateRequired
   };
 }
@@ -403,6 +468,8 @@ export function __resetSwUpdateManagerForTests(): void {
   forceUpdateRequired = false;
   lastCheckTime = 0;
   lastInteractionAt = Date.now();
+  updateReadySince = 0;
+  lastLoggedDiagnostic = null;
   clearHiddenTimer();
   clearIdleTimer();
   if (safetyPollTimer) {
@@ -410,6 +477,16 @@ export function __resetSwUpdateManagerForTests(): void {
     safetyPollTimer = null;
   }
   listeners.clear();
+}
+
+/** Test helper — set when the pending-update soft-wait clock started. */
+export function __setUpdateReadySinceForTests(ts: number): void {
+  updateReadySince = ts;
+}
+
+/** Test helper — expose soft-wait constant for assertions. */
+export function __getQueueSoftWaitMsForTests(): number {
+  return QUEUE_SOFT_WAIT_MS;
 }
 
 /** Test helper — simulate a waiting worker without a real Service Worker API. */
