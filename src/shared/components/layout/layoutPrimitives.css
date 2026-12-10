@@ -93,41 +93,16 @@
   width: var(--layout-rail-width);
 }
 
-/* Main content clears the fixed rail (compact offset; float mode overrides below) */
+/* Main content clears the docked rail (ADR-018 docked/flat desktop) */
 .layout-main-offset-rail {
   padding-inline-start: var(--layout-rail-width);
 }
 
 /*
- * ADR-018 — Floating shell chrome on medium/expanded.
- * html[data-shell-chrome="float"] + html[data-rail-expanded="true"|"false"]
+ * ADR-018 (revised) — docked/flat chrome on medium+.
+ * html[data-shell-chrome="docked"] + html[data-rail-expanded="true"|"false"]
+ * Floating capsule chrome on desktop was rejected after evidence review.
  */
-html[data-shell-chrome='float'] #top-hub-bar.bushido-top-hub--float {
-  /* Flow inset creates the float; sticky top stays 0 so margin is not doubled */
-  margin-block-start: var(--layout-shell-inset);
-  margin-inline: var(--layout-shell-inset);
-  width: auto;
-  max-width: calc(100% - (2 * var(--layout-shell-inset)));
-  border-radius: var(--radius-capsule);
-  border: 1px solid var(--color-border-subtle);
-  box-shadow: var(--shadow-shell-float);
-  border-bottom-color: var(--color-border-subtle);
-}
-
-html[data-shell-chrome='float'] .bushido-nav-rail.bushido-nav-rail--float {
-  top: calc(var(--header-offset-desktop) + var(--layout-shell-inset) + var(--layout-shell-gap));
-  bottom: var(--layout-shell-inset);
-  inset-inline-start: var(--layout-shell-inset);
-  height: auto;
-  max-height: none;
-  border-radius: var(--radius-modal);
-  border: 1px solid var(--color-border-subtle);
-  border-inline-end-width: 1px;
-  box-shadow: var(--shadow-shell-float);
-  background: var(--color-shell-chrome);
-  backdrop-filter: blur(20px) saturate(180%);
-}
-
 html[data-rail-expanded='false'] .bushido-nav-rail,
 html[data-rail-expanded='false'] .layout-rail {
   width: var(--layout-rail-width);
@@ -138,28 +113,24 @@ html[data-rail-expanded='true'] .layout-rail {
   width: var(--layout-rail-width-expanded);
 }
 
-html[data-shell-chrome='float'][data-rail-expanded='false'] .layout-main-offset-rail {
-  padding-inline-start: calc(
-    var(--layout-shell-inset) + var(--layout-rail-width) + var(--layout-shell-gap)
-  );
+html[data-rail-expanded='false'] .layout-main-offset-rail {
+  padding-inline-start: var(--layout-rail-width);
 }
 
-html[data-shell-chrome='float'][data-rail-expanded='true'] .layout-main-offset-rail {
-  padding-inline-start: calc(
-    var(--layout-shell-inset) + var(--layout-rail-width-expanded) + var(--layout-shell-gap)
-  );
+html[data-rail-expanded='true'] .layout-main-offset-rail {
+  padding-inline-start: var(--layout-rail-width-expanded);
 }
 
-/* Legacy xl labeled-rail fallback when float dataset not yet set */
+/* Fallback when railExpanded dataset not yet hydrated: xl → expanded width */
 @media (min-width: 1280px) {
-  html:not([data-shell-chrome='float']) .bushido-app-shell--expanded .layout-rail,
-  html:not([data-shell-chrome='float'])[data-size-class='expanded'] .bushido-nav-rail,
-  html:not([data-shell-chrome='float']) [data-size-class='expanded'] .bushido-nav-rail {
+  html:not([data-rail-expanded]) .bushido-app-shell--expanded .layout-rail,
+  html:not([data-rail-expanded])[data-size-class='expanded'] .bushido-nav-rail,
+  html:not([data-rail-expanded]) [data-size-class='expanded'] .bushido-nav-rail {
     width: var(--layout-rail-width-expanded);
   }
 
-  html:not([data-shell-chrome='float'])[data-size-class='expanded'] .layout-main-offset-rail,
-  html:not([data-shell-chrome='float']) [data-size-class='expanded'] .layout-main-offset-rail {
+  html:not([data-rail-expanded])[data-size-class='expanded'] .layout-main-offset-rail,
+  html:not([data-rail-expanded]) [data-size-class='expanded'] .layout-main-offset-rail {
     padding-inline-start: var(--layout-rail-width-expanded);
   }
 }

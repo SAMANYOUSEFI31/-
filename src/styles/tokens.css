@@ -222,7 +222,7 @@
   --layout-content-max: var(--container-lg);       /* standard view content (= 1024) */
   --layout-wide-max: var(--container-xl);          /* dashboard / admin (= 1280) */
   --layout-compact-landscape-max-height: 500px;    /* coarse + landscape → stay compact */
-  /* ADR-018 floating chrome — mirrored from design-system/tokens.css */
+  /* ADR-018 shell tokens (inset/gap kept for overlays; desktop chrome is docked) */
   --layout-shell-inset: 12px;
   --layout-shell-gap: 12px;
   --layout-side-panel-width: 17.5rem;

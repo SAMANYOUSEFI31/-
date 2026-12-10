@@ -47,7 +47,7 @@ function isCanonicalActive(activeTab: string, tabId: string): boolean {
 }
 
 /**
- * Medium/Expanded Navigation Rail — floating card chrome (ADR-018).
+ * Medium/Expanded Navigation Rail — docked/flat full-height (ADR-018 revised).
  * Collapsed = icon-only; expanded = labels. Active: soft fill + logical start edge.
  */
 export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
@@ -67,7 +67,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
     <LayoutGroup id="navRailGroup">
       <aside
         id="bushido-nav-rail"
-        className="bushido-nav-rail bushido-nav-rail--float layout-rail fixed z-[var(--z-sticky-subtab)] top-[var(--header-offset-mobile)] sm:top-[var(--header-offset-desktop)] bottom-0 inset-inline-start-0 surface-shell border-e border-subtle pt-3 pb-safe px-1.5 flex flex-col gap-1 select-none"
+        className="bushido-nav-rail bushido-nav-rail--docked layout-rail fixed z-[var(--z-sticky-subtab)] top-[var(--header-offset-mobile)] sm:top-[var(--header-offset-desktop)] bottom-0 inset-inline-start-0 surface-shell border-e border-subtle pt-3 pb-safe px-1.5 flex flex-col gap-1 select-none"
         data-size-class={sizeClass}
         data-rail-expanded={railExpanded ? 'true' : 'false'}
         dir="rtl"

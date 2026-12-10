@@ -78,12 +78,12 @@ const NavbarComponent: React.FC<NavbarProps> = ({
   const [confirmDeleteCycleId, setConfirmDeleteCycleId] = useState<string | null>(null);
   const [showStreakInfo, setShowStreakInfo] = useState(false);
 
-  // ADR-018: drive floating chrome + rail width from documentElement datasets
+  // ADR-018 revised: docked/flat desktop chrome; rail width from dataset only
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const root = document.documentElement;
     if (showNavRail) {
-      root.dataset.shellChrome = 'float';
+      root.dataset.shellChrome = 'docked';
       root.dataset.railExpanded = railExpanded ? 'true' : 'false';
     } else {
       root.dataset.shellChrome = 'compact';
@@ -324,17 +324,11 @@ const NavbarComponent: React.FC<NavbarProps> = ({
         />
       )}
 
-      {/* Top Hub Bar — compact full-bleed; medium+ floating capsule (ADR-018) */}
+      {/* Top Hub Bar — docked/flat sticky (ADR-018 revised); mobile unchanged */}
       <header 
         id="top-hub-bar"
-        className={`sticky top-0 z-40 surface-shell pt-safe select-none ${
-          showNavRail ? 'bushido-top-hub--float' : ''
-        }`}
-        style={
-          showNavRail
-            ? undefined
-            : { borderBottom: '1px solid var(--color-border-muted)' }
-        }
+        className="sticky top-0 z-40 surface-shell pt-safe select-none"
+        style={{ borderBottom: '1px solid var(--color-border-muted)' }}
         dir="rtl"
       >
         {/* Mirror main: rail offset outside, then shared max-width so hub aligns with content at 1920 */}

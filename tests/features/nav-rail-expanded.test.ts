@@ -20,26 +20,26 @@ describe('nav rail expanded (ADR-018)', () => {
     assert.equal(NAV_RAIL_EXPANDED_STORAGE_KEY, 'bushido.navRail.expanded');
   });
 
-  it('rail component exposes toggle + logical active edge + float class', () => {
+  it('rail component exposes toggle + logical active edge + docked class', () => {
     const src = fs.readFileSync(
       path.join(root, 'src/shared/components/layout/navbar/NavbarNavRail.tsx'),
       'utf8'
     );
-    assert.match(src, /bushido-nav-rail--float/);
+    assert.match(src, /bushido-nav-rail--docked/);
+    assert.doesNotMatch(src, /bushido-nav-rail--float/);
     assert.match(src, /bushido-nav-rail__active-edge/);
     assert.match(src, /aria-expanded/);
     assert.match(src, /onToggleRailExpanded/);
     assert.match(src, /inset-inline-start/);
   });
 
-  it('layout primitives define float chrome offsets from tokens', () => {
+  it('layout primitives use docked rail width datasets (not float chrome)', () => {
     const css = fs.readFileSync(
       path.join(root, 'src/shared/components/layout/layoutPrimitives.css'),
       'utf8'
     );
-    assert.match(css, /data-shell-chrome='float'/);
-    assert.match(css, /--layout-shell-inset/);
-    assert.match(css, /--shadow-shell-float/);
+    assert.doesNotMatch(css, /data-shell-chrome='float'/);
+    assert.match(css, /data-rail-expanded/);
     assert.match(css, /--layout-side-panel-width/);
     assert.match(css, /bushido-nav-rail__active-edge/);
   });
