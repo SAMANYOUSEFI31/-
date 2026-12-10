@@ -1,5 +1,6 @@
 import { APP_BUILD_ID } from './appBuildInfo';
 import { getUpdateSafetySnapshot, isSafeToApplyAppUpdate } from './updateSafety';
+import { subscribeOfflineQueueSafetySignal } from './updateSafetySignals';
 
 export type SwUpdateListener = (state: SwUpdateState) => void;
 
@@ -8,13 +9,25 @@ export interface SwUpdateState {
   applying: boolean;
   buildId: string;
   blockedReason: 'pending-queue' | 'in-flight' | 'form-input' | null;
+  /** Remote stamp declared a mandatory upgrade (forceUpdate / minClientBuild). */
+  forced: boolean;
+}
+
+export interface RemoteBuildStamp {
+  buildId?: string;
+  stampedAt?: string;
+  forceUpdate?: boolean;
+  minClientBuild?: string | null;
 }
 
 const UPDATE_CHECK_INTERVAL_MS = 5 * 60 * 1000;
 const FOCUS_THROTTLE_MS = 20 * 1000;
 const HIDDEN_AUTO_APPLY_MS = 8 * 1000;
+/** Visible-tab idle before silent apply when safe (no form / empty queue). */
+const VISIBLE_IDLE_AUTO_APPLY_MS = 12 * 1000;
 const SAFETY_POLL_MS = 2 * 1000;
 const BUILD_STAMP_POLL_MS = 60 * 1000;
+const MAX_RELOAD_ATTEMPTS_PER_BUILD = 2;
 
 let registration: ServiceWorkerRegistration | null = null;
 let waitingWorker: ServiceWorker | null = null;
@@ -22,10 +35,41 @@ let waitingWorker: ServiceWorker | null = null;
 let pendingControllerReload = false;
 let applyRequested = false;
 let applying = false;
+let forceUpdateRequired = false;
 let lastCheckTime = 0;
+let lastInteractionAt = Date.now();
 let hiddenTimer: ReturnType<typeof setTimeout> | null = null;
+let idleTimer: ReturnType<typeof setTimeout> | null = null;
 let safetyPollTimer: ReturnType<typeof setInterval> | null = null;
 const listeners = new Set<SwUpdateListener>();
+
+function reloadAttemptKey(): string {
+  return `bushido_sw_reload_attempts_${APP_BUILD_ID}`;
+}
+
+function reloadGuardKey(): string {
+  return `bushido_sw_reloaded_${APP_BUILD_ID}`;
+}
+
+function readReloadAttempts(): number {
+  try {
+    const raw = sessionStorage.getItem(reloadAttemptKey());
+    const n = raw ? Number.parseInt(raw, 10) : 0;
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function bumpReloadAttempts(): number {
+  const next = readReloadAttempts() + 1;
+  try {
+    sessionStorage.setItem(reloadAttemptKey(), String(next));
+  } catch {
+    // ignore quota / private mode
+  }
+  return next;
+}
 
 function resolveBlockedReason(
   safety: ReturnType<typeof getUpdateSafetySnapshot>
@@ -48,7 +92,8 @@ function emit(): void {
     updateReady,
     applying,
     buildId: APP_BUILD_ID,
-    blockedReason: updateReady && !safety.safe ? resolveBlockedReason(safety) : null
+    blockedReason: updateReady && !safety.safe ? resolveBlockedReason(safety) : null,
+    forced: updateReady && forceUpdateRequired
   };
   listeners.forEach((listener) => {
     try {
@@ -64,7 +109,7 @@ function emit(): void {
 export function refreshUpdateSafety(): void {
   emit();
   if (hasPendingUpdate() && isSafeToApplyAppUpdate()) {
-    scheduleHiddenAutoApply();
+    scheduleSafeAutoApply();
   }
 }
 
@@ -84,13 +129,13 @@ function trackWaiting(worker: ServiceWorker | null | undefined): void {
   if (!worker) return;
   waitingWorker = worker;
   emit();
-  scheduleHiddenAutoApply();
+  scheduleSafeAutoApply();
 }
 
 function markPendingControllerReload(): void {
   pendingControllerReload = true;
   emit();
-  scheduleHiddenAutoApply();
+  scheduleSafeAutoApply();
 }
 
 function clearHiddenTimer(): void {
@@ -100,20 +145,66 @@ function clearHiddenTimer(): void {
   }
 }
 
-function scheduleHiddenAutoApply(): void {
+function clearIdleTimer(): void {
+  if (idleTimer) {
+    clearTimeout(idleTimer);
+    idleTimer = null;
+  }
+}
+
+function noteUserInteraction(): void {
+  lastInteractionAt = Date.now();
+  if (hasPendingUpdate() && !applying) {
+    scheduleSafeAutoApply();
+  }
+}
+
+/**
+ * Silent apply only at safe moments — never while queue/form/in-flight block.
+ * Used for hidden tab, visible idle, SPA navigation, and queue-drain nudges.
+ */
+function trySafeAutoApply(_reason: 'hidden' | 'idle' | 'navigation' | 'queue-drain' | 'force'): void {
+  if (!hasPendingUpdate() || applying) return;
+  if (!isSafeToApplyAppUpdate()) {
+    emit();
+    return;
+  }
+  if (readReloadAttempts() >= MAX_RELOAD_ATTEMPTS_PER_BUILD) {
+    emit();
+    return;
+  }
+  void applyWaitingUpdate({ silent: true });
+}
+
+function scheduleSafeAutoApply(): void {
   clearHiddenTimer();
+  clearIdleTimer();
   if (typeof document === 'undefined') return;
-  if (document.visibilityState !== 'hidden') return;
-  if (!hasPendingUpdate()) return;
-  hiddenTimer = setTimeout(() => {
-    if (document.visibilityState !== 'hidden') return;
-    if (!hasPendingUpdate()) return;
-    if (!isSafeToApplyAppUpdate()) {
-      emit();
+  if (!hasPendingUpdate() || applying) return;
+  if (readReloadAttempts() >= MAX_RELOAD_ATTEMPTS_PER_BUILD) return;
+
+  if (document.visibilityState === 'hidden') {
+    hiddenTimer = setTimeout(() => {
+      if (document.visibilityState !== 'hidden') return;
+      trySafeAutoApply('hidden');
+    }, HIDDEN_AUTO_APPLY_MS);
+    return;
+  }
+
+  // Visible tab: only after a quiet idle window (or sooner when forced — still gated on safety).
+  const idleMs = forceUpdateRequired
+    ? Math.min(VISIBLE_IDLE_AUTO_APPLY_MS, 5 * 1000)
+    : VISIBLE_IDLE_AUTO_APPLY_MS;
+  const elapsed = Date.now() - lastInteractionAt;
+  const wait = Math.max(0, idleMs - elapsed);
+  idleTimer = setTimeout(() => {
+    if (document.visibilityState !== 'visible') return;
+    if (Date.now() - lastInteractionAt < idleMs) {
+      scheduleSafeAutoApply();
       return;
     }
-    void applyWaitingUpdate({ silent: true });
-  }, HIDDEN_AUTO_APPLY_MS);
+    trySafeAutoApply(forceUpdateRequired ? 'force' : 'idle');
+  }, wait);
 }
 
 function postSkipWaiting(worker: ServiceWorker): void {
@@ -186,6 +277,24 @@ function handshakeControllerVersion(): void {
   controller.postMessage({ type: 'CHECK_VERSION' }, [channel.port2]);
 }
 
+function interpretRemoteStamp(body: RemoteBuildStamp): void {
+  if (!body.buildId || body.buildId === APP_BUILD_ID) return;
+
+  markPendingControllerReload();
+
+  const min = typeof body.minClientBuild === 'string' ? body.minClientBuild.trim() : '';
+  const forced =
+    body.forceUpdate === true ||
+    (min.length > 0 && APP_BUILD_ID !== min);
+
+  if (forced) {
+    forceUpdateRequired = true;
+  }
+  emit();
+  scheduleSafeAutoApply();
+  void registration?.update().catch(() => {});
+}
+
 async function pollRemoteBuildStamp(): Promise<void> {
   try {
     const res = await fetch(`/bushido-build.json?t=${Date.now()}`, {
@@ -193,20 +302,25 @@ async function pollRemoteBuildStamp(): Promise<void> {
       credentials: 'same-origin'
     });
     if (!res.ok) return;
-    const body = (await res.json()) as { buildId?: string };
-    if (body.buildId && body.buildId !== APP_BUILD_ID) {
-      markPendingControllerReload();
-      await registration?.update().catch(() => {});
-    }
+    const body = (await res.json()) as RemoteBuildStamp;
+    interpretRemoteStamp(body);
   } catch {
     // Offline or stamp missing — ignore.
   }
 }
 
 function reloadForUpdate(): void {
-  const reloadKey = `bushido_sw_reloaded_${APP_BUILD_ID}`;
-  if (sessionStorage.getItem(reloadKey) === 'true') {
-    sessionStorage.removeItem(reloadKey);
+  if (readReloadAttempts() >= MAX_RELOAD_ATTEMPTS_PER_BUILD) {
+    applyRequested = false;
+    applying = false;
+    emit();
+    console.warn('[PWA] Reload attempt cap reached for build', APP_BUILD_ID);
+    return;
+  }
+
+  const guard = reloadGuardKey();
+  if (sessionStorage.getItem(guard) === 'true') {
+    sessionStorage.removeItem(guard);
     applyRequested = false;
     waitingWorker = null;
     pendingControllerReload = false;
@@ -214,13 +328,19 @@ function reloadForUpdate(): void {
     emit();
     return;
   }
-  sessionStorage.setItem(reloadKey, 'true');
+
+  bumpReloadAttempts();
+  sessionStorage.setItem(guard, 'true');
   window.location.reload();
 }
 
 export async function applyWaitingUpdate(options?: { silent?: boolean; force?: boolean }): Promise<boolean> {
   if (!hasPendingUpdate()) return false;
   if (!options?.force && !isSafeToApplyAppUpdate()) {
+    emit();
+    return false;
+  }
+  if (readReloadAttempts() >= MAX_RELOAD_ATTEMPTS_PER_BUILD) {
     emit();
     return false;
   }
@@ -251,7 +371,8 @@ export function subscribeSwUpdate(listener: SwUpdateListener): () => void {
     updateReady: hasPendingUpdate(),
     applying,
     buildId: APP_BUILD_ID,
-    blockedReason: null
+    blockedReason: null,
+    forced: forceUpdateRequired
   });
   // Immediate safety pass so a waiting update shows the correct disabled reason.
   queueMicrotask(() => emit());
@@ -267,7 +388,8 @@ export function getSwUpdateState(): SwUpdateState {
     updateReady,
     applying,
     buildId: APP_BUILD_ID,
-    blockedReason: updateReady && !safety.safe ? resolveBlockedReason(safety) : null
+    blockedReason: updateReady && !safety.safe ? resolveBlockedReason(safety) : null,
+    forced: updateReady && forceUpdateRequired
   };
 }
 
@@ -278,8 +400,11 @@ export function __resetSwUpdateManagerForTests(): void {
   pendingControllerReload = false;
   applyRequested = false;
   applying = false;
+  forceUpdateRequired = false;
   lastCheckTime = 0;
+  lastInteractionAt = Date.now();
   clearHiddenTimer();
+  clearIdleTimer();
   if (safetyPollTimer) {
     clearInterval(safetyPollTimer);
     safetyPollTimer = null;
@@ -297,6 +422,29 @@ export function __setWaitingWorkerForTests(worker: ServiceWorker | null): void {
 export function __setPendingControllerReloadForTests(value: boolean): void {
   pendingControllerReload = value;
   emit();
+}
+
+/** Test helper — mark forced upgrade path. */
+export function __setForceUpdateRequiredForTests(value: boolean): void {
+  forceUpdateRequired = value;
+  emit();
+}
+
+/** Test helper — drive remote stamp interpretation without fetch. */
+export function __interpretRemoteStampForTests(body: RemoteBuildStamp): void {
+  interpretRemoteStamp(body);
+}
+
+/** Test helper — invoke silent safe apply (idle/navigation path). */
+export function __trySafeAutoApplyForTests(
+  reason: 'hidden' | 'idle' | 'navigation' | 'queue-drain' | 'force' = 'idle'
+): void {
+  trySafeAutoApply(reason);
+}
+
+/** Test helper — set last interaction timestamp. */
+export function __setLastInteractionAtForTests(ts: number): void {
+  lastInteractionAt = ts;
 }
 
 /**
@@ -352,7 +500,7 @@ export function initServiceWorkerUpdates(): void {
 
         const onResume = () => {
           void checkForUpdates(false);
-          scheduleHiddenAutoApply();
+          scheduleSafeAutoApply();
         };
 
         document.addEventListener('visibilitychange', () => {
@@ -360,27 +508,46 @@ export function initServiceWorkerUpdates(): void {
             clearHiddenTimer();
             onResume();
           } else {
-            scheduleHiddenAutoApply();
+            scheduleSafeAutoApply();
           }
         });
         window.addEventListener('focus', onResume);
         window.addEventListener('pageshow', onResume);
         window.addEventListener('popstate', () => {
           void checkForUpdates(false);
+          trySafeAutoApply('navigation');
         });
 
-        // localStorage queue drains in this tab or another — re-evaluate gating.
+        // localStorage queue drains in another tab — re-evaluate gating.
         window.addEventListener('storage', (event) => {
           if (!event.key || event.key.includes('offline_queue')) {
             refreshUpdateSafety();
           }
         });
 
+        // Same-tab queue persist/clear from sync layer.
+        subscribeOfflineQueueSafetySignal(() => {
+          refreshUpdateSafety();
+          trySafeAutoApply('queue-drain');
+        });
+
+        // Visible-idle tracking
+        const interactionEvents: Array<keyof WindowEventMap> = [
+          'pointerdown',
+          'keydown',
+          'touchstart',
+          'scroll'
+        ];
+        for (const evt of interactionEvents) {
+          window.addEventListener(evt, noteUserInteraction, { passive: true });
+        }
+
         // Soft navigation signal for SPA route changes
         const originalPush = history.pushState.bind(history);
         history.pushState = function pushStatePatched(...args: Parameters<History['pushState']>) {
           originalPush(...args);
           void checkForUpdates(false);
+          trySafeAutoApply('navigation');
         };
       })
       .catch((error) => {

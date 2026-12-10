@@ -214,7 +214,7 @@ async function main() {
       return { v1, v2 };
     });
 
-    log(`after update: SW=${result.v2.version} stamp=${result.v2.stamp?.buildId}`);
+    log(`after update: SW=${result.v2.version} stamp=${JSON.stringify(result.v2.stamp)}`);
     if (result.v2.stamp?.buildId !== 'repro-v2') {
       throw new Error('Remote stamp did not become repro-v2');
     }
@@ -223,7 +223,32 @@ async function main() {
         `Controlling SW did not self-heal to repro-v2 (got ${result.v2.version}). Update detection/activation broken.`
       );
     }
-    log('PASS: two-build update detected and controlling SW advanced to v2');
+
+    // Optional force stamp path (D): rebuild with BUSHIDO_FORCE_UPDATE and assert JSON fields.
+    log('building repro-v2-force with BUSHIDO_FORCE_UPDATE=1…');
+    execSync('npx vite build', {
+      cwd: root,
+      env: {
+        ...process.env,
+        BUSHIDO_BUILD_ID: 'repro-v2-force',
+        BUSHIDO_FORCE_UPDATE: '1',
+        BUSHIDO_MIN_CLIENT_BUILD: 'repro-v2-force'
+      },
+      stdio: 'pipe'
+    });
+    const forceStamp = JSON.parse(
+      fs.readFileSync(path.join(dist, 'bushido-build.json'), 'utf8')
+    );
+    if (forceStamp.buildId !== 'repro-v2-force') {
+      throw new Error(`force stamp buildId mismatch: ${forceStamp.buildId}`);
+    }
+    if (forceStamp.forceUpdate !== true) {
+      throw new Error('force stamp missing forceUpdate:true');
+    }
+    if (forceStamp.minClientBuild !== 'repro-v2-force') {
+      throw new Error(`force stamp minClientBuild mismatch: ${forceStamp.minClientBuild}`);
+    }
+    log('PASS: two-build update + force/min stamp fields');
   } finally {
     server.close();
   }
