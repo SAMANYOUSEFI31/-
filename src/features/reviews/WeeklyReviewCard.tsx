@@ -20,15 +20,13 @@ export interface WeeklyReviewCardProps {
   counts: WeeklyReviewCounts;
   onContinue: (note?: string) => void;
   onAdjust: (note?: string) => void;
-  /** Strategic end — records decision=stop; does not change scoring engine. */
-  onEnd: (note?: string) => void;
   /** Snooze only (X). Not a course decision. */
   onLater: () => void;
 }
 
 /**
  * Non-blocking weekly review card on Battlefield (rolling 7-day window).
- * Copy: strategic turn — ادامه / تنظیم مسیر / پایان. Engine/events untouched.
+ * Copy: strategic turn — ادامه / تنظیم مسیر. «پایان» hidden until M3 (ADR-023 §4).
  */
 export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
   cycleId,
@@ -38,7 +36,6 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
   counts,
   onContinue,
   onAdjust,
-  onEnd,
   onLater,
 }) => {
   const [note, setNote] = useState('');
@@ -136,16 +133,6 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
               <span className="text-xs font-medium whitespace-nowrap">{copy.adjust.labelFa}</span>
               <span className="text-micro font-medium text-zinc-300 leading-relaxed">
                 {copy.adjust.explanationFa}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onEnd(trimmedNote || undefined)}
-              className="btn-contract-ghost min-h-[44px] w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
-            >
-              <span className="text-xs font-medium whitespace-nowrap">{copy.end.labelFa}</span>
-              <span className="text-micro font-medium text-zinc-300 leading-relaxed">
-                {copy.end.explanationFa}
               </span>
             </button>
           </div>

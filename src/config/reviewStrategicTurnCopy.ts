@@ -45,14 +45,17 @@ export const STRATEGIC_TURN_OPTIONS_ORDERED: readonly StrategicTurnOptionCopy[] 
   STRATEGIC_TURN_OPTIONS.end,
 ];
 
-/** Weekly review surface titles / helpers (scope=weekly). */
+/**
+ * Weekly review surface titles / helpers (scope=weekly).
+ * No «پایان» here: it only stored decision=stop while promising to close the cycle.
+ * Owner decision 2026-12-10: hidden until the cycle-end review (ADR-025, M3)
+ * ships a real early end with confirmation (ADR-023 §4). Then re-add `end`.
+ */
 export const WEEKLY_REVIEW_COPY = {
   titleFa: 'مرور هفتگی چرخه',
-  framingFa: STRATEGIC_TURN_FRAMING_FA,
+  framingFa: 'این یک تصمیم مسیر است: ادامه یا تنظیم. مسیر را آگاهانه انتخاب می‌کنی.',
   continue: STRATEGIC_TURN_OPTIONS.continue,
   adjust: STRATEGIC_TURN_OPTIONS.adjust,
-  /** Maps to stored decision `stop` — copy only; scoring engine unchanged. */
-  end: STRATEGIC_TURN_OPTIONS.end,
   /** Deferral only via X — not a course decision; snooze keeps engine behavior. */
   later: {
     dismissAriaFa: 'بعداً این مرور را پنهان کن',
