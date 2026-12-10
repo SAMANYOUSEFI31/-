@@ -100,7 +100,8 @@ export function buildDedupKey(ownerId: string, mutation: EnqueueMutationInput): 
       const id = mutation.payload?.id || 'unknown';
       return `goal-habit:update:${id}`;
     }
-    case 'UPSERT_GOAL_CHECKIN': {
+    case 'UPSERT_GOAL_CHECKIN':
+    case 'DELETE_GOAL_CHECKIN': {
       const habitId = mutation.payload?.goalHabitId || 'unknown';
       const date = mutation.payload?.date || 'unknown';
       return `goal-checkin:${habitId}:${date}`;
@@ -235,6 +236,7 @@ export function enqueueOfflineMutation(
       mutation.type === 'CREATE_GOAL_HABIT' ||
       mutation.type === 'UPDATE_GOAL_HABIT' ||
       mutation.type === 'UPSERT_GOAL_CHECKIN' ||
+      mutation.type === 'DELETE_GOAL_CHECKIN' ||
       mutation.type === 'CREATE_REVIEW'
     ) &&
     initialPayload &&
@@ -608,7 +610,7 @@ export function enqueueOfflineMutation(
         return true;
       }
       if (
-        item.type === 'UPSERT_GOAL_CHECKIN' &&
+        (item.type === 'UPSERT_GOAL_CHECKIN' || item.type === 'DELETE_GOAL_CHECKIN') &&
         (item.payload?.goalId === targetGoalId ||
           habitIdsPending.has(item.payload?.goalHabitId))
       ) {
@@ -736,6 +738,18 @@ export function enqueueOfflineMutation(
   // Rule 5f: UPSERT_GOAL_CHECKIN compaction; order after habit (and goal)
   if (mutation.type === 'UPSERT_GOAL_CHECKIN') {
     const habitId = mutation.payload?.goalHabitId;
+    // Drop pending non-in-flight DELETE for same day — upsert wins as latest intent.
+    for (let i = currentQueue.length - 1; i >= 0; i--) {
+      const item = currentQueue[i];
+      if (
+        item.type === 'DELETE_GOAL_CHECKIN' &&
+        item.dedupKey === dedupKey &&
+        !isQueueItemInFlight(normOwner, item.id) &&
+        !item.inFlight
+      ) {
+        currentQueue.splice(i, 1);
+      }
+    }
     let existingIdx = -1;
     for (let i = currentQueue.length - 1; i >= 0; i--) {
       const item = currentQueue[i];
@@ -780,6 +794,81 @@ export function enqueueOfflineMutation(
       );
       if (pendingGoal) newItem.parentOperationId = pendingGoal.id;
     }
+  }
+
+  // Rule 5g: DELETE_GOAL_CHECKIN — undo to unlogged; prune pending upsert or cancel create
+  if (mutation.type === 'DELETE_GOAL_CHECKIN') {
+    const habitId = mutation.payload?.goalHabitId;
+    const pendingUpsert = currentQueue.find(
+      (item) =>
+        item.type === 'UPSERT_GOAL_CHECKIN' &&
+        item.dedupKey === dedupKey &&
+        !isQueueItemInFlight(normOwner, item.id) &&
+        !item.inFlight
+    );
+    const isUpsertInFlight = currentQueue.some(
+      (item) =>
+        item.type === 'UPSERT_GOAL_CHECKIN' &&
+        item.dedupKey === dedupKey &&
+        (isQueueItemInFlight(normOwner, item.id) || item.inFlight)
+    );
+
+    if (pendingUpsert && !isUpsertInFlight) {
+      const wasCreateOnly = pendingUpsert.expectedRevision === undefined
+        && pendingUpsert.payload?.expectedRevision === undefined;
+      const pruned = currentQueue.filter((item) => item.id !== pendingUpsert.id);
+      // Create never reached server → local undo only; do not enqueue DELETE.
+      if (wasCreateOnly) {
+        const persisted = saveOfflineQueue(normOwner, pruned);
+        return { ...newItem, persisted };
+      }
+      // Replace update-on-server with DELETE of the *current* server revision
+      // (the upsert's expectedRevision), not the post-upsert client guess.
+      const deleteRev =
+        pendingUpsert.expectedRevision ??
+        pendingUpsert.payload?.expectedRevision ??
+        expectedRev;
+      newItem.payload = {
+        ...newItem.payload,
+        ...(typeof deleteRev === 'number' ? { expectedRevision: deleteRev } : {}),
+      };
+      if (typeof deleteRev === 'number') newItem.expectedRevision = deleteRev;
+      pruned.push(newItem);
+      const persisted = saveOfflineQueue(normOwner, pruned);
+      return { ...newItem, persisted };
+    }
+
+    // Compact prior DELETE for same key
+    const filtered = currentQueue.filter((item) => {
+      if (
+        item.type === 'DELETE_GOAL_CHECKIN' &&
+        item.dedupKey === dedupKey &&
+        !isQueueItemInFlight(normOwner, item.id) &&
+        !item.inFlight
+      ) {
+        return false;
+      }
+      return true;
+    });
+
+    if (isUpsertInFlight) {
+      const inflight = currentQueue.find(
+        (item) =>
+          item.type === 'UPSERT_GOAL_CHECKIN' &&
+          item.dedupKey === dedupKey &&
+          (isQueueItemInFlight(normOwner, item.id) || item.inFlight)
+      );
+      if (inflight) newItem.parentOperationId = inflight.id;
+    } else if (habitId) {
+      const pendingHabit = currentQueue.find(
+        (item) => item.type === 'CREATE_GOAL_HABIT' && item.payload?.id === habitId
+      );
+      if (pendingHabit) newItem.parentOperationId = pendingHabit.id;
+    }
+
+    filtered.push(newItem);
+    const persisted = saveOfflineQueue(normOwner, filtered);
+    return { ...newItem, persisted };
   }
 
   // Default: Append new item

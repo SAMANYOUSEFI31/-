@@ -588,6 +588,29 @@ async function executeReplayLoop(
           }
           break;
         }
+        case 'DELETE_GOAL_CHECKIN': {
+          endpoint = '/api/goal-checkins';
+          method = 'DELETE';
+          {
+            const p = item.payload || {};
+            const checkinKey = `GOAL_CHECKIN:${p.goalHabitId}:${p.date}`;
+            let expectedRev =
+              item.expectedRevision ?? p.expectedRevision ?? p.revision;
+            if (confirmedRevisions.has(checkinKey)) {
+              expectedRev = confirmedRevisions.get(checkinKey);
+            }
+            body = {
+              ...(p.id ? { id: p.id } : {}),
+              clientOperationId: item.id,
+              goalHabitId: p.goalHabitId,
+              date: p.date,
+              ...(typeof expectedRev === 'number' && Number.isInteger(expectedRev) && expectedRev > 0
+                ? { expectedRevision: expectedRev }
+                : {}),
+            };
+          }
+          break;
+        }
         case 'DELETE_CYCLE': {
           const cycleId = typeof item.payload === 'string' ? item.payload : item.payload?.id;
           if (!cycleId) {
@@ -769,6 +792,12 @@ async function executeReplayLoop(
           const cycleId = typeof item.payload === 'string' ? item.payload : item.payload?.id;
           if (cycleId) {
             confirmedEntities.set(`CYCLE_DELETED:${cycleId}`, true);
+          }
+        } else if (item.type === 'DELETE_GOAL_CHECKIN') {
+          const p = item.payload || {};
+          if (p.goalHabitId && p.date) {
+            confirmedEntities.set(`GOAL_CHECKIN_DELETED:${p.goalHabitId}:${p.date}`, true);
+            confirmedRevisions.delete(`GOAL_CHECKIN:${p.goalHabitId}:${p.date}`);
           }
         }
 

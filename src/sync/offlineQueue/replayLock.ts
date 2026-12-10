@@ -394,7 +394,10 @@ export function classifyReplayResponse(
     return 'SUCCESS';
   }
   if (status === 404) {
-    return mutationType === 'DELETE_CYCLE' ? 'SUCCESS' : 'ENTITY_MISSING';
+    // Idempotent deletes: already gone on server is success for undo/delete paths.
+    return mutationType === 'DELETE_CYCLE' || mutationType === 'DELETE_GOAL_CHECKIN'
+      ? 'SUCCESS'
+      : 'ENTITY_MISSING';
   }
   if (status === 401) {
     return 'AUTH_REQUIRED';

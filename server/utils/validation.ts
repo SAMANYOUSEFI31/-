@@ -537,6 +537,39 @@ export const upsertGoalCheckinSchema = z
     };
   });
 
+/** Undo → unlogged: delete GoalCheckin with revision check (S5). */
+export const deleteGoalCheckinSchema = z
+  .object({
+    id: z.string().max(120).optional(),
+    clientOperationId: z.string().max(120).optional(),
+    goalHabitId: z.string().min(1, { message: 'شناسهٔ عادت هدف الزامی است.' }),
+    date: dateStringSchema,
+    expectedRevision: z.number().int().positive().optional(),
+    revision: z.number().int().positive().optional(),
+  })
+  .strict({ message: 'فیلدهای اضافی در حذف چک‌این هدف مجاز نیست.' })
+  .superRefine((data, ctx) => {
+    if (
+      data.expectedRevision !== undefined &&
+      data.revision !== undefined &&
+      data.expectedRevision !== data.revision
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'ارسال همزمان revision و expectedRevision با مقادیر متفاوت نامعتبر است.',
+        path: ['expectedRevision'],
+      });
+    }
+  })
+  .transform((data) => {
+    const expectedRevision = data.expectedRevision ?? data.revision;
+    const { revision, ...rest } = data;
+    return {
+      ...rest,
+      ...(expectedRevision !== undefined ? { expectedRevision } : {}),
+    };
+  });
+
 /**
  * Daily Log Update Schema
  */

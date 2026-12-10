@@ -534,6 +534,13 @@ export async function upsertGoalCheckin(
   return goalsModule.upsertGoalCheckin(...args);
 }
 
+export async function deleteGoalCheckin(
+  ...args: Parameters<typeof goalsModule.deleteGoalCheckin>
+) {
+  assertPersistenceAvailable('deleteGoalCheckin');
+  return goalsModule.deleteGoalCheckin(...args);
+}
+
 export const deleteGoalsForUser = goalsModule.deleteGoalsForUser;
 
 export * from '../config/plans.js';

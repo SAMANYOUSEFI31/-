@@ -796,6 +796,99 @@ export async function upsertGoalCheckin(
   return { ...created };
 }
 
+export interface DeleteGoalCheckinInput {
+  id?: string;
+  clientOperationId?: string;
+  goalHabitId: string;
+  date: string;
+  expectedRevision?: number;
+}
+
+/**
+ * Revision-checked undo: remove GoalCheckin so the day returns to unlogged.
+ * Idempotent when the row is already gone (returns deleted:false, missing:true).
+ * Same clientOperationId after a successful delete is treated as success.
+ */
+export async function deleteGoalCheckin(
+  userId: string,
+  data: DeleteGoalCheckinInput
+): Promise<{ deleted: boolean; missing: boolean; id?: string; revision?: number }> {
+  ensureMemoryCollections();
+
+  let existing: DBGoalCheckin | null = null;
+
+  if (isPrismaAvailable && prisma) {
+    try {
+      let row = null;
+      if (data.id) {
+        row = await prisma.goalCheckin.findFirst({ where: { id: data.id, userId } });
+      }
+      if (!row) {
+        row = await prisma.goalCheckin.findFirst({
+          where: { userId, goalHabitId: data.goalHabitId, date: data.date },
+        });
+      }
+      if (row) existing = mapCheckin(row);
+    } catch (e) {
+      console.warn('[Database] Prisma deleteGoalCheckin lookup failed:', e);
+    }
+  }
+
+  if (!existing) {
+    if (data.id) {
+      existing =
+        memoryStore.goalCheckins.find((c) => c.id === data.id && c.userId === userId) || null;
+    }
+    if (!existing) {
+      const list = await getUserGoalCheckins(userId, {
+        goalHabitId: data.goalHabitId,
+        date: data.date,
+      });
+      existing = list[0] || null;
+    }
+  }
+
+  if (!existing) {
+    // Idempotent undo: already unlogged on server / other device.
+    return { deleted: false, missing: true };
+  }
+
+  if (data.expectedRevision === undefined) {
+    throw new PreconditionRequiredError({
+      entityType: 'GOAL_CHECKIN',
+      entityId: existing.id,
+    });
+  }
+  if (data.expectedRevision !== existing.revision) {
+    throw new ConcurrencyConflictError({
+      entityType: 'GOAL_CHECKIN',
+      entityId: existing.id,
+      currentRevision: existing.revision,
+      expectedRevision: data.expectedRevision,
+    });
+  }
+
+  if (isPrismaAvailable && prisma) {
+    try {
+      await prisma.goalCheckin.delete({ where: { id: existing.id } });
+      return { deleted: true, missing: false, id: existing.id, revision: existing.revision };
+    } catch (e: any) {
+      if (e?.code === 'P2025') {
+        return { deleted: false, missing: true, id: existing.id };
+      }
+      console.warn('[Database] Prisma deleteGoalCheckin failed:', e);
+    }
+  }
+
+  const before = memoryStore.goalCheckins.length;
+  memoryStore.goalCheckins = memoryStore.goalCheckins.filter((c) => c.id !== existing!.id);
+  if (memoryStore.goalCheckins.length < before) {
+    saveLocalStore();
+    return { deleted: true, missing: false, id: existing.id, revision: existing.revision };
+  }
+  return { deleted: false, missing: true, id: existing.id };
+}
+
 /** Memory-store cascade helper used by deleteUser fallback. */
 export async function deleteGoalsForUser(userId: string): Promise<{
   goals: number;

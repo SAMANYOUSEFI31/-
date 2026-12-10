@@ -122,6 +122,59 @@ describe('S3 offline Goals queue: order, compaction, archive prune', () => {
     assert.equal(queue.length, 0);
   });
 
+  it('DELETE_GOAL_CHECKIN cancels pending create-only UPSERT without enqueueing delete', () => {
+    enqueueOfflineMutation(ownerId, {
+      type: 'UPSERT_GOAL_CHECKIN',
+      payload: { goalHabitId: 'h1', date: '2026-01-05', state: 'done' },
+    });
+    enqueueOfflineMutation(ownerId, {
+      type: 'DELETE_GOAL_CHECKIN',
+      payload: { goalHabitId: 'h1', date: '2026-01-05', expectedRevision: 1 },
+      expectedRevision: 1,
+    });
+    const queue = getOfflineQueue(ownerId);
+    assert.equal(queue.length, 0);
+  });
+
+  it('DELETE_GOAL_CHECKIN after revisioned UPSERT becomes delete with prior expectedRevision', () => {
+    enqueueOfflineMutation(ownerId, {
+      type: 'UPSERT_GOAL_CHECKIN',
+      payload: {
+        goalHabitId: 'h1',
+        date: '2026-01-05',
+        state: 'done',
+        expectedRevision: 2,
+      },
+      expectedRevision: 2,
+    });
+    enqueueOfflineMutation(ownerId, {
+      type: 'DELETE_GOAL_CHECKIN',
+      payload: { goalHabitId: 'h1', date: '2026-01-05', expectedRevision: 3 },
+      expectedRevision: 3,
+    });
+    const queue = getOfflineQueue(ownerId);
+    assert.equal(queue.length, 1);
+    assert.equal(queue[0].type, 'DELETE_GOAL_CHECKIN');
+    // Compaction uses the pre-upsert revision so server delete matches current row.
+    assert.equal(queue[0].expectedRevision, 2);
+  });
+
+  it('UPSERT after DELETE for same day drops delete and keeps upsert', () => {
+    enqueueOfflineMutation(ownerId, {
+      type: 'DELETE_GOAL_CHECKIN',
+      payload: { goalHabitId: 'h1', date: '2026-01-05', expectedRevision: 1 },
+      expectedRevision: 1,
+    });
+    enqueueOfflineMutation(ownerId, {
+      type: 'UPSERT_GOAL_CHECKIN',
+      payload: { goalHabitId: 'h1', date: '2026-01-05', state: 'done' },
+    });
+    const queue = getOfflineQueue(ownerId);
+    assert.equal(queue.length, 1);
+    assert.equal(queue[0].type, 'UPSERT_GOAL_CHECKIN');
+    assert.equal(queue[0].payload.state, 'done');
+  });
+
   it('UPDATE_GOAL compaction keeps latest payload and expectedRevision', () => {
     enqueueOfflineMutation(ownerId, {
       type: 'UPDATE_GOAL',

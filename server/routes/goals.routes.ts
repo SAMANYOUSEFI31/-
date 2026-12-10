@@ -11,6 +11,7 @@ import {
   updateGoalHabit,
   getUserGoalCheckins,
   upsertGoalCheckin,
+  deleteGoalCheckin,
   ConcurrencyConflictError,
   PreconditionRequiredError,
 } from '../db/index.js';
@@ -21,6 +22,7 @@ import {
   createGoalHabitSchema,
   updateGoalHabitSchema,
   upsertGoalCheckinSchema,
+  deleteGoalCheckinSchema,
 } from '../utils/validation.js';
 import { resolveFeatureFlags } from '../../src/config/featureFlags.js';
 
@@ -312,6 +314,38 @@ export function registerGoalsRoutes(app: Express): void {
         if (!requireGoalsFlag(res)) return;
         const row = await upsertGoalCheckin(req.user!.userId, req.body);
         return res.json(row);
+      } catch (error) {
+        return sendGoalError(res, error, next);
+      }
+    }
+  );
+
+  /**
+   * S5: revision-checked undo → unlogged (delete GoalCheckin).
+   * Missing row returns 404; offline replay treats 404 as success (idempotent).
+   */
+  app.delete(
+    '/api/goal-checkins',
+    authMiddleware,
+    validateBody(deleteGoalCheckinSchema),
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        if (!requireGoalsFlag(res)) return;
+        const result = await deleteGoalCheckin(req.user!.userId, req.body);
+        if (result.missing) {
+          return res.status(404).json({
+            code: 'NOT_FOUND',
+            messageFa: 'چک‌این هدف یافت نشد.',
+            deleted: false,
+            missing: true,
+          });
+        }
+        return res.json({
+          deleted: true,
+          missing: false,
+          id: result.id,
+          revision: result.revision,
+        });
       } catch (error) {
         return sendGoalError(res, error, next);
       }

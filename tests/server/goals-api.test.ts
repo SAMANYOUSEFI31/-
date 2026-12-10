@@ -8,8 +8,10 @@ import {
   createGoal,
   createGoalHabit,
   upsertGoalCheckin,
+  deleteGoalCheckin,
   updateGoal,
   getUserGoals,
+  getUserGoalCheckins,
   deleteGoalsForUser,
 } from '../../server/db/index.js';
 import { generateToken, hashPassword } from '../../server/auth.js';
@@ -296,6 +298,114 @@ describe('S3 Goals API + memory db + flag gating', () => {
     });
     assert.equal(archived.res.status, 200);
     assert.equal(archived.body.status, 'archived');
+  });
+
+  it('revision-checked DELETE goal-checkin undoes to unlogged (memory)', async () => {
+    await seedUser();
+    const g = await createGoal(userId, {
+      title: 'Undo goal',
+      startDate: '2026-01-01',
+      endDate: '2026-01-14',
+    });
+    const h = await createGoalHabit(userId, g.id, { title: 'عادت undo' });
+    const created = await upsertGoalCheckin(userId, {
+      goalHabitId: h.id,
+      date: '2026-01-05',
+      state: 'done',
+    });
+    assert.equal(created.revision, 1);
+
+    await assert.rejects(
+      () =>
+        deleteGoalCheckin(userId, {
+          goalHabitId: h.id,
+          date: '2026-01-05',
+          expectedRevision: 99,
+        }),
+      (err: any) => err.name === 'ConcurrencyConflictError' || err.code === 'CONFLICT'
+    );
+
+    const deleted = await deleteGoalCheckin(userId, {
+      id: created.id,
+      goalHabitId: h.id,
+      date: '2026-01-05',
+      expectedRevision: 1,
+      clientOperationId: 'op-del-1',
+    });
+    assert.equal(deleted.deleted, true);
+    assert.equal(deleted.missing, false);
+    const remaining = await getUserGoalCheckins(userId, {
+      goalHabitId: h.id,
+      date: '2026-01-05',
+    });
+    assert.equal(remaining.length, 0);
+
+    const again = await deleteGoalCheckin(userId, {
+      goalHabitId: h.id,
+      date: '2026-01-05',
+      expectedRevision: 1,
+    });
+    assert.equal(again.missing, true);
+  });
+
+  it('HTTP DELETE /api/goal-checkins undoes with revision and 404 when missing', async () => {
+    await seedUser();
+    const created = await api('/api/goals', {
+      method: 'POST',
+      body: JSON.stringify({
+        title: 'هدف undo API',
+        startDate: '2026-01-01',
+        endDate: '2026-01-14',
+      }),
+    });
+    assert.equal(created.res.status, 201);
+    const habit = await api(`/api/goals/${created.body.id}/habits`, {
+      method: 'POST',
+      body: JSON.stringify({ title: 'عادت' }),
+    });
+    assert.equal(habit.res.status, 201);
+    const checkin = await api('/api/goal-checkins', {
+      method: 'PUT',
+      body: JSON.stringify({
+        goalHabitId: habit.body.id,
+        date: '2026-01-06',
+        state: 'done',
+      }),
+    });
+    assert.ok(checkin.res.status === 200 || checkin.res.status === 201);
+
+    const conflict = await api('/api/goal-checkins', {
+      method: 'DELETE',
+      body: JSON.stringify({
+        goalHabitId: habit.body.id,
+        date: '2026-01-06',
+        expectedRevision: 999,
+      }),
+    });
+    assert.equal(conflict.res.status, 409);
+
+    const del = await api('/api/goal-checkins', {
+      method: 'DELETE',
+      body: JSON.stringify({
+        id: checkin.body.id,
+        goalHabitId: habit.body.id,
+        date: '2026-01-06',
+        expectedRevision: checkin.body.revision || 1,
+      }),
+    });
+    assert.equal(del.res.status, 200);
+    assert.equal(del.body.deleted, true);
+
+    const missing = await api('/api/goal-checkins', {
+      method: 'DELETE',
+      body: JSON.stringify({
+        goalHabitId: habit.body.id,
+        date: '2026-01-06',
+        expectedRevision: 1,
+      }),
+    });
+    assert.equal(missing.res.status, 404);
+    assert.equal(missing.body.missing, true);
   });
 
   it('deleteGoalsForUser cascades memory collections', async () => {

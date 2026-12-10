@@ -434,6 +434,7 @@ export type OfflineMutationType =
   | 'CREATE_GOAL_HABIT'
   | 'UPDATE_GOAL_HABIT'
   | 'UPSERT_GOAL_CHECKIN'
+  | 'DELETE_GOAL_CHECKIN'
   | 'UPDATE_PROFILE'
   | 'UPDATE_SETTINGS';
 
