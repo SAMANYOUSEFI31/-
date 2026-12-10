@@ -16,6 +16,7 @@ import {
   resolveCycleLengthDays,
 } from '../config/cycleConfig';
 import { toPersianDigits } from '../shared/utils/numberUtils';
+import { isSampleCycle } from './sampleData';
 
 /** Optional autopsy fields — any engagement marks the incomplete day as reviewed (violet). */
 export function hasAutopsyRecord(log: DailyLog): boolean {
@@ -127,6 +128,7 @@ export function createEmptyCycleMetrics(): CycleMetrics {
     disciplineScore: 0,
     disciplinePercentage: 0,
     disciplineLevel: 'انضباط آهنین',
+    evaluatedDays: 0,
     pureStreak: 0,
     maxPureStreak: 0,
     inheritedStreak: 0,
@@ -149,11 +151,15 @@ export function createEmptyCycleMetrics(): CycleMetrics {
  * Continuity uses globalLiveStreak (= prior inherited + current pure).
  * If the pure streak is already broken, handoff is 0 — do not re-inflate
  * from a frozen prior-cycle inheritance after a miss.
+ * Sample cycles hand off nothing.
  */
 export function resolveInheritedStreakForNewCycle(
-  metrics?: Pick<CycleMetrics, 'pureStreak' | 'globalLiveStreak'> | null
+  metrics?: (Pick<CycleMetrics, 'pureStreak' | 'globalLiveStreak'> & { cycle?: Pick<Cycle, 'id' | 'title'> }) | null,
+  sourceCycle?: Pick<Cycle, 'id' | 'title'> | null
 ): number {
   if (!metrics) return 0;
+  // ADR-023 §3: a sample (demo) streak never becomes a real user's inheritance.
+  if (isSampleCycle(sourceCycle ?? metrics.cycle)) return 0;
   if (metrics.pureStreak <= 0) return 0;
   const live = metrics.globalLiveStreak;
   if (typeof live === 'number' && Number.isFinite(live) && live > 0) {
@@ -584,6 +590,9 @@ export function computeCycleMetrics(
     coachMessage = 'تداخل تقویمی │ این چرخه با یکی از چرخه‌های دیگر تداخل زمانی دارد.';
   } else if (status === 'upcoming') {
     coachMessage = 'در انتظار آغاز │ این دوره هنوز فعال نشده است.';
+  } else if (status === 'active' && evaluated_days === 0) {
+    // ADR-023 §5: no closed day yet → no verdict, no praise.
+    coachMessage = 'آغاز چرخه │ هنوز روز کاملی ثبت نشده؛ ارزیابی از اولین روز بسته شروع می‌شود.';
   } else if (isCourtReady) {
     coachMessage = 'گزارش میدان نبرد آماده است │ برای دریافت حکم نهایی به دادگاه بوشیدو مراجعه کنید.';
   } else if (disciplineLevel === 'بحران تعهد') {
@@ -598,6 +607,7 @@ export function computeCycleMetrics(
     cycle,
     status,
     statusLabelFa,
+    evaluatedDays: evaluated_days,
     elapsedDays,
     remainingDays,
     logsCount,

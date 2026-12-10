@@ -238,6 +238,8 @@ export interface CycleMetrics {
   disciplineScore: number;       // 0 to 1
   disciplinePercentage: number;  // 0 to 100
   disciplineLevel: DisciplineLevel;
+  /** Closed days the discipline score is based on; 0 = no verdict may be shown (ADR-023 §5). */
+  evaluatedDays: number;
   
   // Streaks
   pureStreak: number;            // خالص این چرخه

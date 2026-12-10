@@ -69,7 +69,9 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                   {toPersianDigits(metrics.standardDaysCount)} <span className="text-xs text-role-muted font-normal">/ {toPersianDigits(metrics.logsCount)}</span>
                 </div>
                 <p className="text-micro text-role-secondary leading-tight text-right">
-                  نرخ موفقیت: {toPersianDigits(metrics.logsCount > 0 ? Math.round((metrics.standardDaysCount / metrics.logsCount) * 100) : 0)}٪
+                  {metrics.logsCount > 0
+                    ? `نرخ موفقیت: ${toPersianDigits(Math.round((metrics.standardDaysCount / metrics.logsCount) * 100))}٪`
+                    : 'هنوز روزی ثبت نشده'}
                 </p>
               </div>
 
