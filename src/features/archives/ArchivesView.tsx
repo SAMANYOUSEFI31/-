@@ -47,7 +47,8 @@ interface ArchivesViewProps {
   onDeleteCycle?: (cycleId: string) => void;
   onSelectDate: (date: string) => void;
   onOpenAutopsy: (log: DailyLog) => void;
-  onCreateNewCycle: (input: CreateCycleInput) => void;
+  /** Opens the shared CreateCycleModal (ADR-026 §3: one create-cycle form). */
+  onOpenCreateCycle: () => void;
 }
 
 export const ArchivesView: React.FC<ArchivesViewProps> = ({
@@ -60,7 +61,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   onDeleteCycle,
   onSelectDate,
   onOpenAutopsy,
-  onCreateNewCycle
+  onOpenCreateCycle
 }) => {
   const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
   const [search, setSearch] = useState('');
@@ -70,67 +71,14 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   const [showAllLogs, setShowAllLogs] = useState(false);
   
   // Modals state
-  const [showNewCycleModal, setShowNewCycleModal] = useState(false);
   const [showDeleteConfirmModal, setShowDeleteConfirmModal] = useState(false);
   const [showArchiveConfirmModal, setShowArchiveConfirmModal] = useState(false);
   const [showUnarchiveConfirmModal, setShowUnarchiveConfirmModal] = useState(false);
-  const [newTitle, setNewTitle] = useState('');
-  const [newStartDate, setNewStartDate] = useState(logicalToday);
-  const [newTheme, setNewTheme] = useState('');
-  const [newCustomHabitTitle, setNewCustomHabitTitle] = useState('');
-  const [newCustomHabitSubtitle, setNewCustomHabitSubtitle] = useState('');
-  const [modalOverlapError, setModalOverlapError] = useState<string | null>(null);
   const [archiveNotice, setArchiveNotice] = useState<string | null>(null);
 
   const handleOpenNewCycleModal = () => {
     soundFX.playCheck();
-    setNewTitle(`چرخه ${toPersianDigits(DEFAULT_CYCLE_LENGTH_DAYS)} روزه (دوره ${toPersianDigits(cycles.length + 1)})`);
-    setNewStartDate(logicalToday);
-    setNewTheme('');
-    setNewCustomHabitTitle('');
-    setNewCustomHabitSubtitle('');
-    setModalOverlapError(null);
-    setShowNewCycleModal(true);
-  };
-
-  const handleCreateCycleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newTitle.trim() || !newStartDate) return;
-    if (!isValidCycleMeaning(newTheme)) {
-      soundFX.playWarning();
-      setModalOverlapError('معنا یا چرایی چرخه باید حداقل ۳ نویسهٔ غیر فاصله باشد.');
-      return;
-    }
-
-    const proposedStart = newStartDate;
-    const proposedEnd = cycleEndDateFromStart(proposedStart, DEFAULT_CYCLE_LENGTH_DAYS);
-
-    const overlappingCycle = cycles.find(c => {
-      if (c.isArchived) return false;
-      const cStart = c.startDate;
-      const cEnd = c.endDate || cycleEndDateFromStart(c.startDate, resolveCycleLengthDays(c));
-      return proposedStart <= cEnd && proposedEnd >= cStart;
-    });
-
-    if (overlappingCycle) {
-      soundFX.playWarning();
-      setModalOverlapError(
-        `تداخل تقویمی: بازه زمانی این چرخه (${formatPersianDate(proposedStart)} تا ${formatPersianDate(proposedEnd)}) با چرخه «${overlappingCycle.title}» (${formatPersianDate(overlappingCycle.startDate)} تا ${formatPersianDate(overlappingCycle.endDate || cycleEndDateFromStart(overlappingCycle.startDate, resolveCycleLengthDays(overlappingCycle)))}) تداخل دارد.`
-      );
-      return;
-    }
-
-    onCreateNewCycle({
-      title: newTitle.trim(),
-      startDate: proposedStart,
-      targetTheme: newTheme.trim(),
-      lengthDays: DEFAULT_CYCLE_LENGTH_DAYS,
-      meaningSource: 'user',
-      customHabitTitle: newCustomHabitTitle.trim() || undefined,
-      customHabitSubtitle: newCustomHabitSubtitle.trim() || undefined,
-    });
-    setShowNewCycleModal(false);
-    setModalOverlapError(null);
+    onOpenCreateCycle();
   };
 
   // Guard against No Active Cycle / Empty State
@@ -150,25 +98,11 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
           handleConfirmArchive={() => {}}
           handleConfirmDelete={() => {}}
           handleConfirmUnarchive={() => {}}
-          handleCreateCycleSubmit={handleCreateCycleSubmit}
-          modalOverlapError={modalOverlapError}
-          newCustomHabitSubtitle={newCustomHabitSubtitle}
-          newCustomHabitTitle={newCustomHabitTitle}
-          newStartDate={newStartDate}
-          newTheme={newTheme}
-          newTitle={newTitle}
-          setNewCustomHabitSubtitle={setNewCustomHabitSubtitle}
-          setNewCustomHabitTitle={setNewCustomHabitTitle}
-          setNewStartDate={setNewStartDate}
-          setNewTheme={setNewTheme}
-          setNewTitle={setNewTitle}
           setShowArchiveConfirmModal={setShowArchiveConfirmModal}
           setShowDeleteConfirmModal={setShowDeleteConfirmModal}
-          setShowNewCycleModal={setShowNewCycleModal}
           setShowUnarchiveConfirmModal={setShowUnarchiveConfirmModal}
           showArchiveConfirmModal={false}
           showDeleteConfirmModal={false}
-          showNewCycleModal={showNewCycleModal}
           showUnarchiveConfirmModal={false}
         />
       </>
@@ -481,25 +415,11 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
         handleConfirmArchive={handleConfirmArchive}
         handleConfirmDelete={handleConfirmDelete}
         handleConfirmUnarchive={handleConfirmUnarchive}
-        handleCreateCycleSubmit={handleCreateCycleSubmit}
-        modalOverlapError={modalOverlapError}
-        newCustomHabitSubtitle={newCustomHabitSubtitle}
-        newCustomHabitTitle={newCustomHabitTitle}
-        newStartDate={newStartDate}
-        newTheme={newTheme}
-        newTitle={newTitle}
-        setNewCustomHabitSubtitle={setNewCustomHabitSubtitle}
-        setNewCustomHabitTitle={setNewCustomHabitTitle}
-        setNewStartDate={setNewStartDate}
-        setNewTheme={setNewTheme}
-        setNewTitle={setNewTitle}
         setShowArchiveConfirmModal={setShowArchiveConfirmModal}
         setShowDeleteConfirmModal={setShowDeleteConfirmModal}
-        setShowNewCycleModal={setShowNewCycleModal}
         setShowUnarchiveConfirmModal={setShowUnarchiveConfirmModal}
         showArchiveConfirmModal={showArchiveConfirmModal}
         showDeleteConfirmModal={showDeleteConfirmModal}
-        showNewCycleModal={showNewCycleModal}
         showUnarchiveConfirmModal={showUnarchiveConfirmModal}
       />
 

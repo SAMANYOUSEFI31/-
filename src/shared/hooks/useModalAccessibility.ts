@@ -1,4 +1,5 @@
 import { useEffect, useRef, useCallback } from 'react';
+import { isModalTopmost, pushModal, removeModal } from './modalStack';
 
 /**
  * Standard CSS selector for focusable DOM elements
@@ -302,11 +303,16 @@ export function useModalAccessibility<T extends HTMLElement = HTMLDivElement>({
     }
   }, [isOpen, focusKey, applyInitialFocus]);
 
-  // 3. Focus containment (Tab trap) and Escape key listener
+  // 3. Focus containment (Tab trap) and Escape key listener — topmost layer only
+  const stackTokenRef = useRef<symbol>(Symbol('modal'));
   useEffect(() => {
     if (!isOpen) return;
+    const token = stackTokenRef.current;
+    pushModal(token);
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Nested layers: only the most recently opened modal reacts.
+      if (!isModalTopmost(token)) return;
       // Check if another nested element stopped propagation
       if (e.defaultPrevented) return;
 
@@ -323,6 +329,7 @@ export function useModalAccessibility<T extends HTMLElement = HTMLDivElement>({
     window.addEventListener('keydown', handleKeyDown, true);
     return () => {
       window.removeEventListener('keydown', handleKeyDown, true);
+      removeModal(token);
     };
   }, [isOpen]);
 

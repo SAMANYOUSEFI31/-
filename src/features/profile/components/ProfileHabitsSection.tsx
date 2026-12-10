@@ -1,15 +1,11 @@
 import React from 'react';
 import { HabitKey, Cycle } from '../../../types';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
-import { CustomHabitFields } from '../../habits/CustomHabitFields';
-import { HomeFifthHabitBankPicker } from '../../goals/HomeFifthHabitBankPicker';
 import {
   BUSHIDO_HABITS_PHILOSOPHY,
   BUSHIDO_SYSTEM_RULES,
   BUSHIDO_SPECIAL_MISSION_GUIDE,
 } from '../../../data/moreTabData';
-import { soundFX } from '../../../utils/audioEffects';
-import type { FeatureFlags } from '../../../config/featureFlags';
 import {
   Briefcase,
   Sun,
@@ -29,7 +25,6 @@ import {
   BookMarked,
   ShieldCheck,
   Download,
-  Check,
 } from 'lucide-react';
 
 const HABIT_ICONS_MAP: Record<HabitKey, React.ComponentType<{ className?: string }>> = {
@@ -48,96 +43,39 @@ const RULE_ICONS_MAP: Record<string, React.ComponentType<{ className?: string }>
 
 export interface ProfileHabitsSectionProps {
   currentCycle?: Cycle | null;
-  onUpdateCycle?: (updated: Cycle) => void;
+  /** Fifth-habit editing lives in cycle settings (ADR-026 §2). */
+  onOpenCycleSettings?: () => void;
   expandedHabitKey: HabitKey | string | null;
   setExpandedHabitKey: React.Dispatch<React.SetStateAction<HabitKey | string | null>>;
   onReplayTour?: () => void;
-  customHabitTitle: string;
-  setCustomHabitTitle: (v: string) => void;
-  customHabitSubtitle: string;
-  setCustomHabitSubtitle: (v: string) => void;
-  featureFlags?: FeatureFlags | null;
-  showNotice: (msg: string) => void;
 }
 
 export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
   currentCycle,
-  onUpdateCycle,
+  onOpenCycleSettings,
   expandedHabitKey,
   setExpandedHabitKey,
   onReplayTour,
-  customHabitTitle,
-  setCustomHabitTitle,
-  customHabitSubtitle,
-  setCustomHabitSubtitle,
-  featureFlags = null,
-  showNotice,
 }) => (
             <div className="space-y-4">
-              {currentCycle && onUpdateCycle ? (
-                <div className="surface-z1 border-standard radius-modal p-5 sm:p-6 shadow-subtle space-y-4">
-                  <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 radius-card surface-z2 flex items-center justify-center text-role-secondary shrink-0">
+              {currentCycle && onOpenCycleSettings ? (
+                <button
+                  type="button"
+                  onClick={onOpenCycleSettings}
+                  className="w-full min-h-[44px] surface-z1 border-standard radius-card px-3.5 py-3 shadow-subtle text-start cursor-pointer transition-colors hover:surface-z2 focus-ring-tactical"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
                       <Briefcase className="w-5 h-5 text-role-secondary" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-sm sm:text-base font-bold text-role-primary">
-                        عادت پنجم این چرخه
-                      </h3>
-                      <p className="text-micro text-role-secondary mt-0.5 leading-relaxed">
-                        عادت پنجم را خودت تعریف کن؛ در میدان نبرد با همین نام دیده می‌شود. بهتر است هنگام ساخت چرخه هم نامش را بگذاری.
-                      </p>
+                    </span>
+                    <div className="min-w-0">
+                      <span className="block text-sm font-bold text-role-primary">
+                        عادت پنجم: {currentCycle.customHabitTitle || 'عادت پنجم'}
+                      </span>
+                      <span className="block text-micro text-role-secondary mt-0.5">ویرایش در تنظیمات چرخه</span>
                     </div>
                   </div>
-                  <CustomHabitFields
-                    idPrefix="settings-habit"
-                    title={customHabitTitle}
-                    subtitle={customHabitSubtitle}
-                    onTitleChange={setCustomHabitTitle}
-                    onSubtitleChange={setCustomHabitSubtitle}
-                    onUseDefault={() => {
-                      setCustomHabitTitle('');
-                      setCustomHabitSubtitle('');
-                    }}
-                  />
-                  <HomeFifthHabitBankPicker
-                    featureFlags={featureFlags}
-                    selectedBankItemId={currentCycle.customHabitBankId || null}
-                    onPick={(item) => {
-                      setCustomHabitTitle(item.titleFa);
-                      setCustomHabitSubtitle(item.doneFa);
-                      onUpdateCycle({
-                        ...currentCycle,
-                        customHabitTitle: item.titleFa,
-                        customHabitSubtitle: item.doneFa,
-                        customHabitBankId: item.id,
-                      });
-                      soundFX.playCheck();
-                      showNotice('عادت پنجم از بانک انتخاب شد.');
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const titleChanged =
-                        (customHabitTitle.trim() || undefined) !==
-                        (currentCycle.customHabitTitle || undefined);
-                      onUpdateCycle({
-                        ...currentCycle,
-                        customHabitTitle: customHabitTitle.trim() || undefined,
-                        customHabitSubtitle: customHabitSubtitle.trim() || undefined,
-                        // Manual rename clears bank provenance.
-                        customHabitBankId: titleChanged ? null : currentCycle.customHabitBankId,
-                      });
-                      soundFX.playCheck();
-                      showNotice('عادت پنجم ذخیره شد.');
-                    }}
-                    className="btn-contract-primary font-bold px-4 py-2.5 radius-card text-xs inline-flex items-center gap-2 whitespace-nowrap min-h-[44px] focus-ring-tactical"
-                  >
-                    <Check className="w-4 h-4" />
-                    <span>ذخیره عادت پنجم</span>
-                  </button>
-                </div>
+                </button>
               ) : null}
 
               <div className="surface-z1 border-standard radius-modal p-5 sm:p-6 shadow-subtle space-y-4">
@@ -156,7 +94,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                 </div>
 
                 <div className="surface-z2 p-3.5 radius-card text-xs text-role-secondary leading-relaxed text-right">
-                  چهار عادت اصلی ثابت می‌مانند؛ عادت پنجم را در همین صفحه برای چرخهٔ فعال شخصی‌سازی کن. برای جزئیات هر عادت، روی آن بزن:
+                  چهار عادت اصلی ثابت می‌مانند. برای جزئیات هر عادت، روی آن بزن:
                 </div>
 
                 {/* Habit Cards Accordion */}
@@ -339,7 +277,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                       راهنمای تصویری میدان نبرد (Coach Marks)
                     </h4>
                     <p className="text-xs text-role-secondary">
-                      مرور ۴ بخش کلیدی میدان نبرد: ارکان بنیادین، روز استاندارد، ماموریت ویژه و ناوبری
+                      مرور ۴ بخش کلیدی میدان نبرد: پایه‌ها، روز استاندارد، ماموریت ویژه و ناوبری
                     </p>
                   </div>
                   <button

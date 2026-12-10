@@ -18,6 +18,7 @@ describe('Battlefield standard microcopy clarity', () => {
   it('explains mastery as foundations plus special mission without making mission mandatory', () => {
     assert.match(source, /battlefield-special-mission-helper/);
     assert.match(source, /کمال تعهد/);
-    assert.match(source, /مأموریت اجباری نیست/);
+    // P1 glossary: one spelling «ماموریت» across the product.
+    assert.match(source, /ماموریت اجباری نیست/);
   });
 });

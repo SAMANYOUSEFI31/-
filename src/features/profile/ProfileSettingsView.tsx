@@ -48,6 +48,7 @@ import {
   Award,
   AlertOctagon,
   Target,
+  Archive,
   Sparkles,
   Compass,
   Smartphone,
@@ -75,6 +76,10 @@ interface ProfileSettingsViewProps {
   onNavigateToAdmin: () => void;
   onNavigateToBootcamp?: () => void;
   onNavigateToGoals?: () => void;
+  /** Cycle history (archives). */
+  onNavigateToArchives?: () => void;
+  /** Opens the current-cycle settings sheet (ADR-026 §2). */
+  onOpenCycleSettings?: () => void;
   featureFlags?: import('../../config/featureFlags').FeatureFlags | null;
   onReplayTour?: () => void;
   /** Unified app toast — replaces the local floating success banner */
@@ -113,6 +118,8 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
   onNavigateToAdmin,
   onNavigateToBootcamp,
   onNavigateToGoals,
+  onNavigateToArchives,
+  onOpenCycleSettings,
   featureFlags = null,
   onReplayTour,
   onShowToast
@@ -120,13 +127,6 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
   const [activeSection, setActiveSection] = useState<SettingsSection>('account');
   const [navDirection, setNavDirection] = useState<number>(0);
   const [expandedHabitKey, setExpandedHabitKey] = useState<HabitKey | string | null>('wakeUp');
-  const [customHabitTitle, setCustomHabitTitle] = useState(currentCycle?.customHabitTitle ?? '');
-  const [customHabitSubtitle, setCustomHabitSubtitle] = useState(currentCycle?.customHabitSubtitle ?? '');
-
-  React.useEffect(() => {
-    setCustomHabitTitle(currentCycle?.customHabitTitle ?? '');
-    setCustomHabitSubtitle(currentCycle?.customHabitSubtitle ?? '');
-  }, [currentCycle?.id, currentCycle?.customHabitTitle, currentCycle?.customHabitSubtitle]);
 
   const themeConfig = BUSHIDO_CRIMSON_THEME;
   const currentCutoff = userProfile.nightOwlCutoffHour ?? settings.nightOwlCutoffHour ?? 4;
@@ -277,25 +277,30 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
         <button
           type="button"
           onClick={onNavigateToGoals}
-          className="w-full min-h-[44px] surface-z1 border-standard radius-card px-3.5 py-3 shadow-subtle text-right cursor-pointer transition-colors hover:surface-z2 focus-ring-tactical"
+          className="w-full min-h-[44px] surface-z1 border-standard radius-card px-3.5 py-3 shadow-subtle text-start cursor-pointer transition-colors hover:surface-z2 focus-ring-tactical"
           id="more-tab-goals-entry"
-          aria-label="رفتن به اهداف"
         >
-          <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0 flex items-center gap-3">
-              <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
-                <Target className="w-5 h-5 text-zinc-300" />
-              </span>
-              <div className="min-w-0 text-start">
-                <h2 className="text-sm font-bold text-role-primary leading-none">اهداف</h2>
-                <p className="text-micro text-role-secondary mt-1 leading-relaxed">
-                  میانبر؛ مقصد اصلی در نوار پایین است
-                </p>
-              </div>
-            </div>
-            <span className="text-micro text-role-muted whitespace-nowrap shrink-0 cursor-default select-none pointer-events-none">
-              ناوبری
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
+              <Target className="w-5 h-5 text-zinc-300" />
             </span>
+            <h2 className="text-sm font-bold text-role-primary leading-none">اهداف</h2>
+          </div>
+        </button>
+      )}
+
+      {onNavigateToArchives && (
+        <button
+          type="button"
+          onClick={onNavigateToArchives}
+          className="w-full min-h-[44px] surface-z1 border-standard radius-card px-3.5 py-3 shadow-subtle text-start cursor-pointer transition-colors hover:surface-z2 focus-ring-tactical"
+          id="more-tab-archives-entry"
+        >
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
+              <Archive className="w-5 h-5 text-zinc-300" />
+            </span>
+            <h2 className="text-sm font-bold text-role-primary leading-none">سوابق چرخه‌ها</h2>
           </div>
         </button>
       )}
@@ -369,16 +374,10 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
           {activeSection === 'habits' && (
             <ProfileHabitsSection
               currentCycle={currentCycle}
-              onUpdateCycle={onUpdateCycle}
+              onOpenCycleSettings={onOpenCycleSettings}
               expandedHabitKey={expandedHabitKey}
               setExpandedHabitKey={setExpandedHabitKey}
               onReplayTour={onReplayTour}
-              customHabitTitle={customHabitTitle}
-              setCustomHabitTitle={setCustomHabitTitle}
-              customHabitSubtitle={customHabitSubtitle}
-              setCustomHabitSubtitle={setCustomHabitSubtitle}
-              featureFlags={featureFlags}
-              showNotice={showNotice}
             />
           )}
 

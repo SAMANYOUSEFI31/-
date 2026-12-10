@@ -1,6 +1,7 @@
 import { Cycle } from '../types';
 import { addDaysToDate } from '../shared/utils/dateUtils';
 import { cycleEndDateFromStart, resolveCycleLengthDays } from '../config/cycleConfig';
+import { isSampleCycle } from '../engine/sampleData';
 
 /**
  * Validates whether a proposed cycle date range overlaps with any existing
@@ -9,7 +10,7 @@ import { cycleEndDateFromStart, resolveCycleLengthDays } from '../config/cycleCo
  * proposedStart <= existingEnd && proposedEnd >= existingStart
  *
  * Exclusion contracts:
- * - Demo: id === 'cycle-1' or title containing '(نمونه)'
+ * - Demo: isSampleCycle (src/engine/sampleData.ts — One Base)
  * - Archived: isArchived === true (finished battles do not block a new active range)
  */
 export function findOverlappingCycle(
@@ -18,7 +19,7 @@ export function findOverlappingCycle(
   existingCycles: Cycle[]
 ): Cycle | undefined {
   const competingCycles = existingCycles.filter(
-    c => c.id !== 'cycle-1' && !c.title.includes('(نمونه)') && !c.isArchived
+    c => !isSampleCycle(c) && !c.isArchived
   );
 
   return competingCycles.find(c => {
@@ -26,6 +27,27 @@ export function findOverlappingCycle(
     const cEnd = c.endDate || cycleEndDateFromStart(c.startDate, resolveCycleLengthDays(c));
     return proposedStart <= cEnd && proposedEnd >= cStart;
   });
+}
+
+/**
+ * Default start date for a new cycle (ADR-026 §3): logical today, unless that range
+ * collides with a non-archived real cycle — then the day after it ends (chained).
+ * A pre-fill is an action (gate 3), so it must never produce an overlap error by itself.
+ */
+export function defaultCycleStartDate(
+  existingCycles: Cycle[],
+  logicalToday: string,
+  lengthDays: number
+): string {
+  let start = logicalToday;
+  for (let guard = 0; guard < existingCycles.length + 1; guard++) {
+    const blocking = findOverlappingCycle(start, cycleEndDateFromStart(start, lengthDays), existingCycles);
+    if (!blocking) return start;
+    const blockingEnd =
+      blocking.endDate || cycleEndDateFromStart(blocking.startDate, resolveCycleLengthDays(blocking));
+    start = addDaysToDate(blockingEnd, 1);
+  }
+  return start;
 }
 
 export interface CycleValidationResult {

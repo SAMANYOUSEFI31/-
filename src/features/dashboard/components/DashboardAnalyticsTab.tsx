@@ -39,7 +39,7 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
             className="space-y-6 sm:space-y-8"
           >
             {/* Habit Fidelity Matrix (ماتریس وفاداری به ارکان دیسیپلین) */}
-            <Suspense fallback={<ChartLoadingFallback type="matrix" title="در حال بارگذاری ماتریس وفاداری..." subtitle="محاسبه نرخ اجرای ۵ رکن فونداسیون بوشیدو" />}>
+            <Suspense fallback={<ChartLoadingFallback type="matrix" title="در حال بارگذاری ماتریس وفاداری..." subtitle="محاسبه نرخ اجرای ۵ پایه" />}>
               <HabitFidelityMatrix
                 currentCycle={currentCycle}
                 metrics={metrics}
@@ -82,7 +82,7 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                     <div className="surface-z2 border-standard radius-card p-6 text-center flex-1 flex flex-col items-center justify-center my-auto min-h-[140px]">
                       <CheckCircle2 className="w-8 h-8 text-emerald mb-2" />
                       <p className="text-sm font-bold text-role-primary">
-                        پایداری کامل ارکان فونداسیون
+                        پایداری کامل پایه‌ها
                       </p>
                       <p className="text-xs text-role-secondary mt-1 max-w-sm text-center">
                         تمام ۵ پایه تعهد در این چرخه با نرخ بالای ۷۰٪ در وضعیت کاملاً پایدار قرار دارند.

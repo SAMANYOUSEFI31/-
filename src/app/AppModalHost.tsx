@@ -7,6 +7,7 @@ import { AuthModal } from '../features/auth/AuthModal';
 import { CreateCycleModal } from '../features/cycles/CreateCycleModal';
 import { DisciplineRulesModal } from '../features/court/DisciplineRulesModal';
 import { ResetConfirmationModal } from '../features/cycles/ResetConfirmationModal';
+import { CycleSettingsSheet, type CycleSettingsSheetProps } from '../features/dashboard/CycleSettingsSheet';
 import { FirstRunTour } from '../features/tour/FirstRunTour';
 import { PwaInstallBanner } from '../shared/components/pwa/PwaInstallBanner';
 import { IosInstallTip } from '../shared/components/pwa/IosInstallTip';
@@ -22,6 +23,10 @@ export interface AppModalHostProps {
   isCreateCycleModalOpen: boolean;
   isDisciplineRulesOpen: boolean;
   isResetConfirmOpen: boolean;
+  isCycleSettingsOpen: boolean;
+  onCloseCycleSettings: () => void;
+  onUpdateCycle: (updated: Cycle) => void | Promise<void>;
+  showToast: CycleSettingsSheetProps['showToast'];
   isTourOpen: boolean;
   activeTab: string;
   isAnyModalOpen: boolean;
@@ -85,6 +90,10 @@ export function AppModalHost({
   onOpenDisciplineRules,
   onCloseDisciplineRules,
   onCloseResetConfirm,
+  isCycleSettingsOpen,
+  onCloseCycleSettings,
+  onUpdateCycle,
+  showToast,
   onConfirmReset,
   onTourComplete,
   onTourSkip
@@ -137,6 +146,15 @@ export function AppModalHost({
       />
 
       <DisciplineRulesModal isOpen={isDisciplineRulesOpen} onClose={onCloseDisciplineRules} />
+
+      <CycleSettingsSheet
+        open={isCycleSettingsOpen}
+        cycle={currentCycle}
+        featureFlags={featureFlags}
+        onClose={onCloseCycleSettings}
+        onUpdateCycle={onUpdateCycle}
+        showToast={showToast}
+      />
 
       <ResetConfirmationModal
         isOpen={isResetConfirmOpen}
