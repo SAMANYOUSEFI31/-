@@ -23,7 +23,10 @@ describe('Custom habit onboarding UX contracts', () => {
       path.resolve(process.cwd(), 'src/features/cycles/CreateCycleModal.tsx'),
       'utf-8'
     );
-    const app = fs.readFileSync(path.resolve(process.cwd(), 'src/App.tsx'), 'utf-8');
+    const appShell = [
+      fs.readFileSync(path.resolve(process.cwd(), 'src/App.tsx'), 'utf-8'),
+      fs.readFileSync(path.resolve(process.cwd(), 'src/app/useAppModalWiring.ts'), 'utf-8'),
+    ].join('\n');
     const battlefield = fs.readFileSync(
       path.resolve(process.cwd(), 'src/features/battlefield/BattlefieldView.tsx'),
       'utf-8'
@@ -31,7 +34,8 @@ describe('Custom habit onboarding UX contracts', () => {
 
     assert.ok(createModal.includes('CustomHabitFields'));
     assert.ok(createModal.includes('عادت پنجم'));
-    assert.ok(app.includes('bushido_onboarding_create_cycle_seen'));
+    assert.ok(appShell.includes('bushido_onboarding_create_cycle_seen'));
     assert.ok(battlefield.includes('CustomHabitPrompt'));
   });
 });
+

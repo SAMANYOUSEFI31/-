@@ -38,10 +38,15 @@ describe('S5 hardening: flags off + undo classification', () => {
   });
 
   it('App undo path calls deleteGoalCheckinRemote (not local-only)', () => {
+    const goalsOrchestration = fs.readFileSync(
+      path.join(root, 'src/app/useAppGoalsOrchestration.ts'),
+      'utf8'
+    );
     const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
-    assert.match(app, /deleteGoalCheckinRemote/);
+    const shell = `${app}\n${goalsOrchestration}`;
+    assert.match(shell, /deleteGoalCheckinRemote/);
     assert.doesNotMatch(
-      app,
+      shell,
       /synced server delete is a known gap|no DELETE checkin API/
     );
   });
