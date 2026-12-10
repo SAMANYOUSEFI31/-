@@ -70,7 +70,7 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
 
   return (
     <Dialog open={open} onClose={onClose} size="md" titleId="cycle-end-review-title" descriptionId="cycle-end-review-period">
-      <div className="flex flex-col max-h-[85dvh]" dir="rtl">
+      <div className="flex flex-col min-h-0 flex-1" dir="rtl">
         <div className="px-5 pt-5 pb-3 flex items-start gap-3 border-b border-subtle shrink-0">
           <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
             <Flag className="w-5 h-5 text-role-secondary" aria-hidden="true" />
