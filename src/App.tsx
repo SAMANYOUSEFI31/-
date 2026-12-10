@@ -159,6 +159,7 @@ export default function App() {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [goalHabits, setGoalHabits] = useState<GoalHabit[]>([]);
   const [goalCheckins, setGoalCheckins] = useState<GoalCheckin[]>([]);
+  const [goalsLoadState, setGoalsLoadState] = useState<'loading' | 'ready' | 'error' | 'offline'>('ready');
   const [continueGoalDraft, setContinueGoalDraft] = useState<Partial<CreateGoalFlowResult> | null>(null);
 
   const [impersonatingUser, setImpersonatingUser] = useState<AdminUserItem | null>(() => {
@@ -730,11 +731,28 @@ export default function App() {
               if (Array.isArray(list)) setReviews(list);
             }
             if (isFeatureEnabled(bootFeatureFlags, 'goals')) {
-              const bundle = await fetchGoalsBundle(currentToken);
-              if (!isCancelled) {
-                setGoals(bundle.goals);
-                setGoalHabits(bundle.habits);
-                setGoalCheckins(bundle.checkins);
+              if (!isCancelled) setGoalsLoadState('loading');
+              try {
+                const bundle = await fetchGoalsBundle(currentToken);
+                if (!isCancelled) {
+                  setGoals(bundle.goals);
+                  setGoalHabits(bundle.habits);
+                  setGoalCheckins(bundle.checkins);
+                  setGoalsLoadState(
+                    typeof navigator !== 'undefined' && navigator.onLine === false
+                      ? 'offline'
+                      : 'ready'
+                  );
+                }
+              } catch (goalsErr) {
+                console.warn('Goals boot fetch failed:', goalsErr);
+                if (!isCancelled) {
+                  setGoalsLoadState(
+                    typeof navigator !== 'undefined' && navigator.onLine === false
+                      ? 'offline'
+                      : 'error'
+                  );
+                }
               }
             }
           } catch (err) {
@@ -2228,12 +2246,31 @@ export default function App() {
           goals={goals}
           goalHabits={goalHabits}
           goalCheckins={goalCheckins}
+          goalsLoadState={goalsLoadState}
           selectedDate={selectedDate}
           nightOwlCutoffHour={nightOwlCutoffHour}
           featureFlags={featureFlags}
           ownerId={systemState.userProfile?.id || null}
           continueGoalDraft={continueGoalDraft}
           onContinueGoalDraftConsumed={() => setContinueGoalDraft(null)}
+          onRetryGoalsLoad={async () => {
+            const token = readSessionToken();
+            if (!token) return;
+            setGoalsLoadState('loading');
+            try {
+              const bundle = await fetchGoalsBundle(token);
+              setGoals(bundle.goals);
+              setGoalHabits(bundle.habits);
+              setGoalCheckins(bundle.checkins);
+              setGoalsLoadState(
+                typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'ready'
+              );
+            } catch {
+              setGoalsLoadState(
+                typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'error'
+              );
+            }
+          }}
           dashboardAllTimeSettings={dashboardAllTimeSettings}
           userProfile={systemState.userProfile}
           settings={systemState.settings}

@@ -1,11 +1,9 @@
 /**
  * Shared start-aligned icon+label contract for navigation (principles 1–2).
  *
- * D1 ships the contract + static tests. Applying it to NavbarNavRail
- * (replacing per-item justify-center) is D2 / R-NAV-ALIGN.
- *
- * Icon sits in a one-line-height box, centered inside; the row aligns to
- * the inline-start edge so icons form one vertical line in RTL and LTR.
+ * Applied on NavbarNavRail in D2 (R-NAV-ALIGN). Icon sits in a one-line-height
+ * box, centered inside; the row aligns to the inline-start edge so icons form
+ * one vertical line in RTL and LTR.
  */
 
 /** Outer row: start-aligned, no per-item horizontal centering. */

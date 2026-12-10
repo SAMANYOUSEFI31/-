@@ -310,9 +310,18 @@ describe('Phase 6.5B: Application Navigation & Accessibility Verification', () =
         navbarContent.includes('useReducedMotion()'),
         'Navbar.tsx must invoke useReducedMotion()'
       );
+      const mobileNav = fs.readFileSync(
+        path.join(process.cwd(), 'src/shared/components/layout/navbar/NavbarMobileNav.tsx'),
+        'utf8'
+      );
+      const railNav = fs.readFileSync(
+        path.join(process.cwd(), 'src/shared/components/layout/navbar/NavbarNavRail.tsx'),
+        'utf8'
+      );
       assert.ok(
-        navbarContent.includes('shouldReduceMotion ? undefined : "desktopActiveTabIndicator"') ||
-        navbarContent.includes('shouldReduceMotion ? undefined : "activeTabIndicator"'),
+        navbarContent.includes('shouldReduceMotion') &&
+          (mobileNav.includes('shouldReduceMotion ? undefined') ||
+            railNav.includes('shouldReduceMotion ? undefined')),
         'Navbar must suppress layout animations under reduced motion'
       );
     });

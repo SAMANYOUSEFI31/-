@@ -120,7 +120,8 @@ async function measure(page) {
       }
     }
 
-    // Icon vs first-line center (nav rail / bottom nav)
+    // Icon vs first-line center — only when icon sits *beside* the label (principle 1).
+    // Bottom-nav stacks icon above label by design; skip vertical stack pairs.
     const navIcons = Array.from(
       document.querySelectorAll(
         '[data-rail-item] svg, .bushido-nav-rail svg, .bushido-bottom-nav button svg'
@@ -136,7 +137,9 @@ async function measure(page) {
       const ir = svg.getBoundingClientRect();
       const lr = label.getBoundingClientRect();
       const iconCy = ir.top + ir.height / 2;
-      // First line ≈ top + half of line-height; fall back to label center if single-line
+      const labelCy = lr.top + lr.height / 2;
+      // Stacked (icon above/below label): centers diverge vertically by > half icon height
+      if (Math.abs(iconCy - labelCy) > ir.height * 0.6) continue;
       const cs = getComputedStyle(label);
       const lh = parseFloat(cs.lineHeight) || lr.height;
       const firstLineCy = lr.top + Math.min(lh, lr.height) / 2;
@@ -146,6 +149,24 @@ async function measure(page) {
           delta: Math.round(delta * 10) / 10,
           label: (label.textContent || '').trim().slice(0, 32),
         });
+      }
+    }
+
+    // Bottom nav: icons should share one horizontal baseline (centers within 1px)
+    const bottomIcons = Array.from(
+      document.querySelectorAll('.bushido-bottom-nav button svg')
+    ).map((svg) => svg.getBoundingClientRect());
+    if (bottomIcons.length >= 2) {
+      const baseCy = bottomIcons[0].top + bottomIcons[0].height / 2;
+      for (let i = 1; i < bottomIcons.length; i++) {
+        const cy = bottomIcons[i].top + bottomIcons[i].height / 2;
+        const delta = Math.abs(cy - baseCy);
+        if (delta > 1) {
+          reports.iconMisalign.push({
+            delta: Math.round(delta * 10) / 10,
+            label: `bottom-nav-icon-row#${i}`,
+          });
+        }
       }
     }
 

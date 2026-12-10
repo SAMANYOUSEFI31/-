@@ -277,23 +277,24 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
         <button
           type="button"
           onClick={onNavigateToGoals}
-          className="w-full surface-z1 border-standard radius-modal p-4 sm:p-5 shadow-subtle text-right cursor-pointer transition hover:surface-z2 focus-ring-tactical"
+          className="w-full min-h-[44px] surface-z1 border-standard radius-card px-3.5 py-3 shadow-subtle text-right cursor-pointer transition-colors hover:surface-z2 focus-ring-tactical"
           id="more-tab-goals-entry"
+          aria-label="رفتن به اهداف"
         >
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0 flex items-center gap-3">
-              <div className="w-10 h-10 radius-component surface-z2 border-standard flex items-center justify-center shrink-0">
+              <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
                 <Target className="w-5 h-5 text-zinc-300" />
-              </div>
-              <div className="min-w-0">
-                <h2 className="text-sm sm:text-base font-black text-role-primary">اهداف</h2>
-                <p className="text-micro text-role-secondary mt-0.5 leading-relaxed">
-                  تعهدهای دوره‌ای جدا از خانه — فهرست، ساخت و مرور پایان
+              </span>
+              <div className="min-w-0 text-start">
+                <h2 className="text-sm font-bold text-role-primary leading-none">اهداف</h2>
+                <p className="text-micro text-role-secondary mt-1 leading-relaxed">
+                  میانبر؛ مقصد اصلی در نوار پایین است
                 </p>
               </div>
             </div>
-            <span className="surface-z2 border-standard text-role-secondary px-2.5 py-1 radius-capsule text-micro font-bold whitespace-nowrap shrink-0 cursor-default select-none pointer-events-none">
-              هسته
+            <span className="text-micro text-role-muted whitespace-nowrap shrink-0 cursor-default select-none pointer-events-none">
+              ناوبری
             </span>
           </div>
         </button>

@@ -59,6 +59,8 @@ export interface AppTabShellProps {
   goals?: Goal[];
   goalHabits?: GoalHabit[];
   goalCheckins?: GoalCheckin[];
+  goalsLoadState?: 'loading' | 'ready' | 'error' | 'offline';
+  onRetryGoalsLoad?: () => void;
   selectedDate: string;
   nightOwlCutoffHour: number;
   featureFlags?: FeatureFlags | null;
@@ -152,6 +154,8 @@ export function AppTabShell({
   goals = [],
   goalHabits = [],
   goalCheckins = [],
+  goalsLoadState = 'ready',
+  onRetryGoalsLoad,
   selectedDate,
   nightOwlCutoffHour,
   featureFlags = null,
@@ -253,6 +257,8 @@ export function AppTabShell({
                 reviews={reviews}
                 featureFlags={featureFlags}
                 nightOwlCutoffHour={nightOwlCutoffHour}
+                loadState={goalsLoadState}
+                onRetryLoad={onRetryGoalsLoad}
                 onCreateGoal={onCreateGoal || (() => {})}
                 onUpdateGoal={onUpdateGoal || (() => {})}
                 onArchiveGoal={onArchiveGoal || (() => {})}

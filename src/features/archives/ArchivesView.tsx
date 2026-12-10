@@ -342,9 +342,14 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
     ) return true;
 
     if (
-      (qNorm.includes('بدهی') || qNorm.includes('سوخته') || qNorm.includes('شکست') || qNorm.includes('debt') || qNorm.includes('unresolved')) && 
+      (qNorm.includes('سوخته') ||
+        qNorm.includes('شکست') ||
+        qNorm.includes('ناقص') ||
+        qNorm.includes('unresolved') ||
+        qNorm.includes('incomplete')) &&
       computed.statusType === 'burned_unresolved'
-    ) return true;
+    )
+      return true;
 
     if (
       (qNorm.includes('کالبدشکافی') || qNorm.includes('حل شده') || qNorm.includes('حل‌') || qNorm.includes('تحلیل') || qNorm.includes('resolved') || qNorm.includes('autopsy')) && 

@@ -1,7 +1,12 @@
 import React from 'react';
 import { motion, LayoutGroup, useReducedMotion } from 'motion/react';
-import { toPersianDigits } from '../../../utils/numberUtils';
 import type { WindowSizeClass } from '../../../layout/windowSizeClass';
+import {
+  NAV_ITEM_ICON_BOX_CLASS,
+  NAV_ITEM_LABEL_CLASS,
+  NAV_ITEM_ROW_CLASS,
+} from '../navAlignmentContract';
+
 export interface NavRailTab {
   id: string;
   label: string;
@@ -40,10 +45,10 @@ function isCanonicalActive(activeTab: string, tabId: string): boolean {
 /**
  * Medium/Expanded Navigation Rail — calm vertical destinations (RTL inline-start).
  * Compact keeps the floating bottom capsule; this rail replaces header tab strips.
+ * Icons start-align on one vertical line (R-NAV-ALIGN / principle 2).
  */
 export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
   activeTab,
-  displayedDebtCount,
   handleTabClick,
   mainTabs,
   metrics,
@@ -56,7 +61,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
   return (
     <LayoutGroup id="navRailGroup">
       <aside
-        className="bushido-nav-rail layout-rail fixed z-30 top-[var(--header-offset-mobile)] sm:top-[var(--header-offset-desktop)] bottom-0 inset-inline-start-0 surface-shell border-e border-subtle pt-3 pb-safe px-1.5 flex flex-col gap-1 select-none"
+        className="bushido-nav-rail layout-rail fixed z-[var(--z-sticky-subtab)] top-[var(--header-offset-mobile)] sm:top-[var(--header-offset-desktop)] bottom-0 inset-inline-start-0 surface-shell border-e border-subtle pt-3 pb-safe px-1.5 flex flex-col gap-1 select-none"
         data-size-class={sizeClass}
         dir="rtl"
       >
@@ -78,7 +83,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
                 onClick={() => handleTabClick(tab.id)}
                 aria-current={isActive ? 'page' : undefined}
                 title={tab.label}
-                className={`relative w-full min-h-[44px] px-1.5 py-2 radius-component flex flex-col xl:flex-row items-center justify-center gap-1 xl:gap-2 cursor-pointer z-10 transition-colors touch-manipulation focus-ring-tactical ${
+                className={`relative w-full min-h-[44px] px-1.5 py-2 radius-component ${NAV_ITEM_ROW_CLASS} gap-1 xl:gap-2 cursor-pointer z-[var(--z-card)] transition-colors touch-manipulation focus-ring-tactical ${
                   isActive
                     ? 'text-crimson font-bold'
                     : 'text-role-secondary hover:text-role-primary'
@@ -88,7 +93,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
                   <motion.div
                     layoutId={shouldReduceMotion ? undefined : 'railActiveTabIndicator'}
                     layout={shouldReduceMotion ? false : 'position'}
-                    className="absolute inset-0 radius-component surface-z2 border-none shadow-xs -z-10 pointer-events-none"
+                    className="absolute inset-0 radius-component surface-z2 border-none shadow-xs z-[-1] pointer-events-none"
                     transition={
                       shouldReduceMotion
                         ? { duration: 0 }
@@ -97,7 +102,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
                   />
                 )}
 
-                <span className="relative inline-flex items-center justify-center">
+                <span className={`relative ${NAV_ITEM_ICON_BOX_CLASS}`}>
                   <Icon
                     className={`w-5 h-5 shrink-0 transition-colors motion-fast ${
                       isActive ? 'text-crimson' : 'text-role-secondary'
@@ -106,7 +111,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
                   {hasMilestoneAlert && !isActive && (
                     <>
                       <span
-                        className="w-2 h-2 radius-capsule bg-amber animate-pulse motion-reduce:animate-none absolute -top-0.5 -right-1 z-20 shadow-subtle"
+                        className="w-2 h-2 radius-capsule bg-amber animate-pulse motion-reduce:animate-none absolute -top-0.5 -inset-inline-end-1 z-[var(--z-card-inner)] shadow-subtle"
                         aria-hidden="true"
                       />
                       <span className="sr-only">(نقطه عطف جدید در دسترس است)</span>
@@ -115,7 +120,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
                 </span>
 
                 <span
-                  className={`text-[10px] xl:text-xs leading-none whitespace-nowrap transition-colors motion-fast ${
+                  className={`${NAV_ITEM_LABEL_CLASS} text-[10px] xl:text-xs whitespace-nowrap transition-colors motion-fast ${
                     isActive ? 'text-crimson font-black' : 'text-role-secondary font-semibold'
                   }`}
                 >

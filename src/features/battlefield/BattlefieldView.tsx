@@ -706,7 +706,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   id="battlefield-demo-dismiss-mobile"
                   type="button"
                   onClick={dismissDemoBanner}
-                  className="sm:hidden text-role-secondary hover:text-role-primary hover:surface-z2 w-11 h-11 min-w-[44px] min-h-[44px] -mt-2.5 -ml-2.5 radius-control transition cursor-pointer shrink-0 focus-ring-tactical touch-manipulation inline-flex items-center justify-center"
+                  className="sm:hidden text-role-secondary hover:text-role-primary hover:surface-z2 w-11 h-11 min-w-[44px] min-h-[44px] -mt-2.5 -ms-2.5 radius-control transition-colors cursor-pointer shrink-0 focus-ring-tactical touch-manipulation inline-flex items-center justify-center"
                   title="بستن اعلان"
                   aria-label="بستن اعلان"
                 >
@@ -797,7 +797,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             id="battlefield-swipe-hint-dismiss-btn"
             type="button"
             onClick={dismissSwipeHint}
-            className="text-role-secondary hover:text-role-primary hover:surface-z2 w-11 h-11 min-w-[44px] min-h-[44px] -my-2.5 -ml-2.5 radius-control cursor-pointer shrink-0 focus-ring-tactical touch-manipulation inline-flex items-center justify-center"
+            className="text-role-secondary hover:text-role-primary hover:surface-z2 w-11 h-11 min-w-[44px] min-h-[44px] -my-2.5 -ms-2.5 radius-control cursor-pointer shrink-0 focus-ring-tactical touch-manipulation inline-flex items-center justify-center"
             title="بستن راهنما"
             aria-label="بستن راهنما"
           >
@@ -985,12 +985,22 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             />
           ) : null}
 
-          {/* Expanded: coach + habits column with sticky score aside; keep #52 extracted components */}
+          {/* D2 option B: one start-aligned reading column (≈680px), compact score strip — no hollow aside */}
           <div
             id="battlefield-day-adaptive-layout"
-            className="flex flex-col gap-4 sm:gap-6 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start"
+            className="flex flex-col gap-4 sm:gap-6 w-full max-w-2xl ms-0 me-auto"
+            data-layout="reading-column"
           >
-          <div id="battlefield-day-main-column" className="order-1 lg:col-span-8 lg:order-1 min-w-0 space-y-4 sm:space-y-6">
+          <div id="battlefield-day-score-strip" className="min-w-0">
+            <BattlefieldScoreHeader
+              computed={computed}
+              isFuture={isFuture}
+              isToday={isToday}
+              variant="strip"
+            />
+          </div>
+
+          <div id="battlefield-day-main-column" className="min-w-0 space-y-4 sm:space-y-6">
           <div
             id="battlefield-hero-panel"
             className="entity-hero-panel w-full max-w-full p-4 sm:p-5 relative overflow-hidden"
@@ -1005,21 +1015,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
           </div>
           </div>
 
-          <aside
-            id="battlefield-day-score-aside"
-            className="order-2 lg:col-span-4 lg:row-span-2 lg:order-2 min-w-0"
-          >
-            <div className="lg:layout-sticky-aside">
-              <BattlefieldScoreHeader
-                computed={computed}
-                isFuture={isFuture}
-                isToday={isToday}
-                className="lg:max-w-none lg:w-full md:w-full"
-              />
-            </div>
-          </aside>
-
-          <div id="battlefield-day-habits-column" className="order-3 lg:col-span-8 lg:order-3 min-w-0 space-y-4 sm:space-y-6">
+          <div id="battlefield-day-habits-column" className="min-w-0 space-y-4 sm:space-y-6">
           {/* 4. Section A: The 5 Foundation Habits (Single Column Stack - Aligned to Content Width) */}
           <div id="battlefield-foundation-section" className="space-y-2.5 sm:space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
@@ -1075,7 +1071,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               type="button"
               disabled={isLocked}
               onClick={toggleSpecialMission}
-              className={`entity-card-habit w-full min-h-[44px] p-3 sm:p-3.5 text-right flex items-center justify-between gap-3 group focus-ring-tactical ${
+              className={`entity-card-habit w-full min-h-[44px] p-3 sm:p-3.5 text-start flex items-center justify-between gap-3 group focus-ring-tactical ${
                 currentActiveLog.specialMission
                   ? 'is-checked-mastery text-role-primary'
                   : 'text-role-secondary'
@@ -1111,7 +1107,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   ? 'is-checked-mastery'
                   : 'text-transparent group-hover:border-hover'
               }`}>
-                <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
+                <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-2" />
               </div>
             </button>
           </div>
@@ -1177,7 +1173,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   id="battlefield-autopsy-action-btn"
                   type="button"
                   onClick={() => onOpenAutopsy(currentActiveLog)}
-                  className="w-full sm:w-auto min-h-[38px] font-bold text-xs px-3.5 py-2 radius-component inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap focus-ring-tactical btn-contract-secondary"
+                  className="w-full sm:w-auto min-h-[44px] font-bold text-xs px-3.5 py-2 radius-component inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap focus-ring-tactical btn-contract-secondary"
                 >
                   {hasFailureReason ? (
                     <ShieldCheck className="w-3.5 h-3.5 text-purple" />

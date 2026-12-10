@@ -189,22 +189,24 @@ const NavbarComponent: React.FC<NavbarProps> = ({
     };
   }, [isCycleDropdownOpen]);
 
-  // Compact bottom nav stays 3 tabs (D4 / Saman #9). Goals via «بیشتر» + Battlefield block.
-  const mainTabs = [
-    { id: 'battlefield', label: 'میدان نبرد', shortLabel: 'نبرد', icon: Swords },
-    { id: 'dashboard', label: 'اتاق فرماندهی', shortLabel: 'فرمان', icon: LayoutDashboard },
-    { id: 'profile', label: 'بیشتر', shortLabel: 'بیشتر', icon: Menu },
-  ];
-
-  // Desktop/medium rail may add Goals after dashboard when flag is on (D4 proposal → S4).
-  const railTabs = goalsEnabled
+  // Compact bottom nav: Goals is a 4th tab when flag is on (Saman D2 decision خ.۲).
+  // «بیشتر» still hosts secondary shortcuts (including a Goals shortcut for coexistence).
+  const goalsTab = { id: 'goals', label: 'اهداف', shortLabel: 'اهداف', icon: Target };
+  const mainTabs = goalsEnabled
     ? [
-        mainTabs[0],
-        mainTabs[1],
-        { id: 'goals', label: 'اهداف', shortLabel: 'اهداف', icon: Target },
-        mainTabs[2],
+        { id: 'battlefield', label: 'میدان نبرد', shortLabel: 'نبرد', icon: Swords },
+        { id: 'dashboard', label: 'اتاق فرماندهی', shortLabel: 'فرمان', icon: LayoutDashboard },
+        goalsTab,
+        { id: 'profile', label: 'بیشتر', shortLabel: 'بیشتر', icon: Menu },
       ]
-    : mainTabs;
+    : [
+        { id: 'battlefield', label: 'میدان نبرد', shortLabel: 'نبرد', icon: Swords },
+        { id: 'dashboard', label: 'اتاق فرماندهی', shortLabel: 'فرمان', icon: LayoutDashboard },
+        { id: 'profile', label: 'بیشتر', shortLabel: 'بیشتر', icon: Menu },
+      ];
+
+  // Medium/expanded rail uses the same destinations (Goals when flag is on).
+  const railTabs = mainTabs;
 
   const handleTabClick = (tabId: string) => {
     if (tabId !== activeTab) {
@@ -242,11 +244,14 @@ const NavbarComponent: React.FC<NavbarProps> = ({
     const isStandardSwipe = Math.abs(deltaX) >= 35;
 
     if ((isStandardSwipe || isQuickFlick) && Math.abs(deltaX) > Math.abs(deltaY) * 1.25) {
-      const tabOrder = ['battlefield', 'dashboard', 'profile'];
-      const currentCanonicalTab = 
+      const tabOrder = goalsEnabled
+        ? ['battlefield', 'dashboard', 'goals', 'profile']
+        : ['battlefield', 'dashboard', 'profile'];
+      const currentCanonicalTab =
         activeTab === 'cycle' ? 'dashboard' :
         (activeTab === 'settings' || activeTab === 'habits' || activeTab === 'support') ? 'profile' :
         (activeTab === 'court' || activeTab === 'database') ? 'dashboard' :
+        activeTab === 'goals' ? 'goals' :
         activeTab;
 
       const currentIndex = tabOrder.indexOf(currentCanonicalTab);

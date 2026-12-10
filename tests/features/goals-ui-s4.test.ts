@@ -61,7 +61,7 @@ describe('S4 Goals UI + reviews + bank pickers', () => {
       'utf8'
     );
 
-    assert.match(goalsView, /هدف تازه/);
+    assert.match(goalsView, /افزودن هدف/);
     assert.match(createFlow, /goal_create_started/);
     assert.match(createFlow, /goal_create_abandoned/);
     assert.match(bank, /bank_opened/);
