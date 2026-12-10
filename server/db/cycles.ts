@@ -8,6 +8,20 @@ import {
   ConcurrencyConflictError,
   PreconditionRequiredError
 } from './base.js';
+import { ValidationError } from './errors.js';
+import { isAllowedCycleEndDate } from '../../src/engine/cycleEnd.js';
+
+/** ADR-023 §4: an end date may only shorten the cycle or restore its planned end. */
+function assertCycleEndDateAllowed(existing: DBCycle, safeData: any): void {
+  if (typeof safeData.endDate !== 'string' || safeData.endDate === existing.endDate) return;
+  const ok = isAllowedCycleEndDate(
+    { startDate: existing.startDate, endDate: existing.endDate, plannedEndDate: existing.plannedEndDate ?? null },
+    safeData.endDate
+  );
+  if (!ok) {
+    throw new ValidationError('تاریخ پایان چرخه فقط می‌تواند زودتر شود یا به پایان برنامه‌ریزی‌شده برگردد.');
+  }
+}
 
 export async function getUserCycles(userId: string): Promise<DBCycle[]> {
   if (isPrismaAvailable && prisma) {
@@ -222,12 +236,19 @@ export async function updateCycle(
   if (typeof data.isArchived === 'boolean') safeData.isArchived = data.isArchived;
   if (typeof data.reportRead === 'boolean') safeData.reportRead = data.reportRead;
   if (data.verdict !== undefined) safeData.verdict = data.verdict;
+  if (data.plannedEndDate !== undefined) {
+    safeData.plannedEndDate = typeof data.plannedEndDate === 'string' ? data.plannedEndDate : null;
+  }
+  if (data.endedEarlyAt !== undefined) {
+    safeData.endedEarlyAt = data.endedEarlyAt ? new Date(data.endedEarlyAt as any) : null;
+  }
 
   if (isPrismaAvailable && prisma) {
     const existing = await prisma.cycle.findFirst({
       where: { id: cycleId, userId }
     });
     if (!existing) return null;
+    assertCycleEndDateAllowed(existing as any, safeData);
 
     const result = await prisma.cycle.updateMany({
       where: {
@@ -280,10 +301,16 @@ export async function updateCycle(
     });
   }
 
+  assertCycleEndDateAllowed(existing, safeData);
+  const memoryData = {
+    ...safeData,
+    ...(safeData.endedEarlyAt instanceof Date ? { endedEarlyAt: safeData.endedEarlyAt.toISOString() } : {}),
+  };
+
   const nextRev = currentRev + 1;
   memoryStore.cycles[idx] = {
     ...existing,
-    ...safeData,
+    ...memoryData,
     revision: nextRev,
     id: existing.id,
     userId: existing.userId,
@@ -339,6 +366,8 @@ export async function deleteCycle(userId: string, cycleId: string, expectedRevis
       }
 
       await tx.dailyLog.deleteMany({ where: { cycleId, userId } });
+      // Permanent delete leaves no trace: the cycle's reviews (and their notes) go too.
+      await tx.review.deleteMany({ where: { cycleId, userId } });
       return true;
     });
   }
@@ -360,6 +389,7 @@ export async function deleteCycle(userId: string, cycleId: string, expectedRevis
 
   memoryStore.cycles.splice(existingIdx, 1);
   memoryStore.dailyLogs = memoryStore.dailyLogs.filter(l => !(l.cycleId === cycleId && l.userId === userId));
+  memoryStore.reviews = memoryStore.reviews.filter(r => !(r.cycleId === cycleId && r.userId === userId));
   saveLocalStore();
   return true;
 }

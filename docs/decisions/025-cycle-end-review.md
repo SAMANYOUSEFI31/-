@@ -2,7 +2,7 @@
 
 | فیلد | مقدار |
 |---|---|
-| وضعیت | **پذیرفته** (تصمیم سامان، ۱۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۰) · پاسخ دفترچه الف۱ · اجرا: PR M3 |
+| وضعیت | **پذیرفته** (تصمیم سامان، ۱۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۰) · پاسخ دفترچه الف۱ · اجرا: M3 (`src/engine/cycleEnd.ts`، `src/features/reviews/CycleEndReview.tsx`، `src/app/useAppCycleEnd.ts`) |
 | سند پشتیبان | [`../design/macro-architecture.md`](../design/macro-architecture.md) §۲، F7 |
 
 ## تصمیم

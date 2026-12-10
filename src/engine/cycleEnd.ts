@@ -1,0 +1,157 @@
+/**
+ * Cycle end (ADR-025) and early end (ADR-023 §4) — one base for client and server.
+ *
+ * Rules:
+ * - The cycle-end review opens only when the period is over (logicalToday > endDate)
+ *   or the user confirmed an early end. Never mid-cycle, never on sample or archived cycles.
+ * - Early end: today becomes the last day (today's logs stay inside the range; the user
+ *   closes knowingly). The planned end is kept so unarchive can restore it.
+ * - Early end alone does not archive; saving the cycle-end review does.
+ * - Unarchive restores the planned end only when no active cycle overlaps the restored range.
+ */
+import type { Cycle, DailyLog, Review } from '../types';
+import { addDaysToDate } from '../shared/utils/dateUtils';
+import { computeDailyProperties } from './bushidoCalculations';
+import { isSampleCycle } from './sampleData';
+import { isVirtualIncompletePlaceholder } from '../features/autopsy/incompleteAutopsyUtils';
+import { findOverlappingCycle } from '../utils/cycleValidation';
+import { resolveCycleLengthDays } from '../config/cycleConfig';
+
+type CycleRange = Pick<Cycle, 'startDate' | 'endDate'> & { plannedEndDate?: string | null };
+
+export function isCyclePeriodOver(cycle: Pick<Cycle, 'endDate'>, logicalToday: string): boolean {
+  return logicalToday > cycle.endDate;
+}
+
+export function canEndCycleEarly(cycle: Cycle, logicalToday: string): boolean {
+  if (isSampleCycle(cycle) || cycle.isArchived || cycle.endedEarlyAt) return false;
+  return cycle.startDate <= logicalToday && logicalToday <= cycle.endDate;
+}
+
+/** Pure: returns the ended cycle; the input is untouched (cancel changes nothing). */
+export function applyEarlyEnd(cycle: Cycle, logicalToday: string, nowIso: string): Cycle {
+  const plannedEndDate = cycle.plannedEndDate || cycle.endDate;
+  const endDate = logicalToday < cycle.endDate ? logicalToday : cycle.endDate;
+  return { ...cycle, endDate, plannedEndDate, endedEarlyAt: nowIso };
+}
+
+export function isCycleEndReviewAvailable(cycle: Cycle | null | undefined, logicalToday: string): boolean {
+  if (!cycle || isSampleCycle(cycle) || cycle.isArchived) return false;
+  return isCyclePeriodOver(cycle, logicalToday) || Boolean(cycle.endedEarlyAt);
+}
+
+/** The cycle-end review that covers the cycle's current end date (latest wins). */
+export function findCycleEndReview(cycle: Pick<Cycle, 'id' | 'endDate'>, reviews: Review[]): Review | undefined {
+  return reviews
+    .filter((r) => r.scope === 'cycle_end' && r.cycleId === cycle.id && r.periodEnd >= cycle.endDate)
+    .sort((a, b) => (b.createdAt || b.id).localeCompare(a.createdAt || a.id))[0];
+}
+
+export function isCycleEndReviewDue(cycle: Cycle | null | undefined, reviews: Review[], logicalToday: string): boolean {
+  if (!cycle || !isCycleEndReviewAvailable(cycle, logicalToday)) return false;
+  return !findCycleEndReview(cycle, reviews);
+}
+
+export interface CycleEndSummary {
+  /** Days from start to the last day of the cycle (or today, if earlier). */
+  totalDays: number;
+  /** All five pillars done. */
+  standard: number;
+  /** Subset of `standard` that also had the special mission. */
+  perfect: number;
+  /** Logged but not all five pillars. */
+  incomplete: number;
+  /** Subset of `incomplete` with an autopsy. */
+  reviewed: number;
+  /** No real log row. */
+  unlogged: number;
+  loggedDays: number;
+}
+
+export function summarizeCycleEnd(cycle: Cycle, logs: DailyLog[], logicalToday: string): CycleEndSummary {
+  const last = logicalToday < cycle.endDate ? logicalToday : cycle.endDate;
+  const byDate = new Map<string, DailyLog>();
+  for (const log of logs) {
+    if (log.cycleId !== cycle.id) continue;
+    if (isVirtualIncompletePlaceholder(log)) continue;
+    byDate.set(log.date, log);
+  }
+  const s: CycleEndSummary = { totalDays: 0, standard: 0, perfect: 0, incomplete: 0, reviewed: 0, unlogged: 0, loggedDays: 0 };
+  for (let d = cycle.startDate; d <= last; d = addDaysToDate(d, 1)) {
+    s.totalDays += 1;
+    const log = byDate.get(d);
+    if (!log) {
+      s.unlogged += 1;
+      continue;
+    }
+    s.loggedDays += 1;
+    const c = computeDailyProperties(log, logs, logicalToday);
+    if (c.isStandard) {
+      s.standard += 1;
+      if (log.specialMission) s.perfect += 1;
+    } else {
+      s.incomplete += 1;
+      if (c.statusType === 'reviewed') s.reviewed += 1;
+    }
+  }
+  return s;
+}
+
+export type UnarchiveResult = { ok: true; next: Cycle } | { ok: false; conflict: Cycle };
+
+/** Restores the planned end of an early-ended cycle; refuses when an active cycle overlaps. */
+export function resolveUnarchive(cycle: Cycle, allCycles: Cycle[]): UnarchiveResult {
+  const restoredEnd = cycle.endedEarlyAt && cycle.plannedEndDate ? cycle.plannedEndDate : cycle.endDate;
+  const others = allCycles.filter((c) => c.id !== cycle.id);
+  const conflict = findOverlappingCycle(cycle.startDate, restoredEnd, others);
+  if (conflict) return { ok: false, conflict };
+  const next: Cycle = { ...cycle, isArchived: false, reportRead: false };
+  if (cycle.endedEarlyAt && cycle.plannedEndDate) {
+    next.endDate = cycle.plannedEndDate;
+    next.plannedEndDate = null;
+    next.endedEarlyAt = null;
+  }
+  return { ok: true, next };
+}
+
+/** Server guard: an end date may only shorten the cycle or restore its planned end. */
+export function isAllowedCycleEndDate(current: CycleRange, nextEnd: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(nextEnd)) return false;
+  if (nextEnd < current.startDate) return false;
+  const ceiling = current.plannedEndDate && current.plannedEndDate > current.endDate ? current.plannedEndDate : current.endDate;
+  return nextEnd <= ceiling;
+}
+
+export type CycleEndDecision = 'continue' | 'adjust' | 'stop';
+export type CycleEndDestination = 'create_prefilled' | 'create_with_reference' | 'battlefield';
+
+export function cycleEndDestination(decision: CycleEndDecision): CycleEndDestination {
+  if (decision === 'continue') return 'create_prefilled';
+  if (decision === 'adjust') return 'create_with_reference';
+  return 'battlefield';
+}
+
+export interface CreateCyclePrefill {
+  targetTheme: string;
+  customHabitTitle: string;
+  customHabitSubtitle: string;
+  customHabitBankId: string | null;
+  lengthDays: number;
+}
+
+/** «ادامه»: same meaning and 5th habit. Dates and title stay the form's own defaults. */
+export function continuePrefillFromCycle(cycle: Cycle): CreateCyclePrefill {
+  return {
+    targetTheme: cycle.targetTheme || '',
+    customHabitTitle: cycle.customHabitTitle || '',
+    customHabitSubtitle: cycle.customHabitSubtitle || '',
+    customHabitBankId: cycle.customHabitBankId ?? null,
+    lengthDays: resolveCycleLengthDays(cycle),
+  };
+}
+
+/** A request to confirm an early end; `weekly` is set when it came from the weekly «پایان». */
+export interface EarlyEndRequest {
+  cycleId: string;
+  weekly?: { periodStart: string; periodEnd: string; note?: string };
+}

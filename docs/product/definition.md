@@ -44,7 +44,7 @@
 | Special mission | ماموریت ویژه، specialMission | **ماموریت ویژه** | Battlefield | هم‌راستا |
 | Meaning / theme | معنا، هدف چرخه، `targetTheme` | **معنا یا چرایی چرخه** (Home)؛ «هدف» فقط Goals | CreateCycle؛ فیلد DB هنوز targetTheme | `[decided: Saman ت#۳]` |
 | Pure streak | زنجیره خالص، Pure Streak، Flame | **زنجیرهٔ خالص** | Navbar، موتور | `[proposal]` |
-| Verdict / court | دیوان، دادگاه بوشیدو، حکم، Court | **دیوان** | `BushidoCourtView`؛ کپی گاهی «دادگاه» | `[undecided]` |
+| Verdict / court | دیوان، دادگاه بوشیدو، حکم، Court | **مرور پایان چرخه** | `CycleEndReview`؛ واژه‌های دادگاه از UI حذف شد (M3) | `[decided: ADR-025]` |
 | Autopsy | کالبدشکافی، مرور روز سوخته | **کالبدشکافی** | AutopsyModal | هم‌راستا |
 | Return path / NextMove | حرکت بعدی، return-path | **حرکت بعدی** | `features/return-path` | `[proposal]` |
 | Goal | هدف (جدید)؛ قبلاً با معنای چرخه قاطی | **هدف** (Goals) در برابر **معنای چرخه** | هنوز UI ندارد | `[decided: §2.2]` تفکیک |

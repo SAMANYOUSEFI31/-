@@ -83,7 +83,7 @@ export const MissedDayReviewCard: React.FC<MissedDayReviewCardProps> = ({
                   id="missed-day-review-title"
                   className="text-xs sm:text-sm font-bold text-role-primary"
                 >
-                  {isUnlogged ? 'روز ثبت‌نشده' : 'مرور دیروز (اختیاری)'}
+                  {isUnlogged ? 'روز ثبت‌نشده' : 'مرور روز ناقص (اختیاری)'}
                 </h3>
                 <span className="text-micro surface-z2 border-standard text-role-secondary px-2 py-0.5 radius-control font-medium cursor-default select-none pointer-events-none whitespace-nowrap">
                   {countLabel}

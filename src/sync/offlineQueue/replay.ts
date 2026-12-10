@@ -1,3 +1,4 @@
+import { toReviewRequestBody } from '../reviewRequestBody';
 import {
   OfflineMutationType,
   OfflineQueueItem,
@@ -406,11 +407,7 @@ async function executeReplayLoop(
           endpoint = '/api/reviews';
           method = 'POST';
           const reviewId = item.payload?.id || item.id;
-          body = {
-            ...item.payload,
-            id: reviewId,
-            clientOperationId: item.id,
-          };
+          body = toReviewRequestBody({ ...item.payload, id: reviewId }, item.id);
           break;
         }
         case 'CREATE_GOAL': {

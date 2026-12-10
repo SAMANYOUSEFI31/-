@@ -1,46 +1,21 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { DailyLog, Cycle, CycleMetrics, CycleVerdict, CreateCycleInput } from '../../types';
+import { DailyLog, Cycle, CycleMetrics, Review } from '../../types';
 import { computeDailyProperties } from '../../engine/bushidoCalculations';
-import { formatPersianDate, getLogicalTodayDate, addDaysToDate, daysBetween } from '../../shared/utils/dateUtils';
+import { formatPersianDate, getLogicalTodayDate, daysBetween } from '../../shared/utils/dateUtils';
 import { toPersianDigits, toEnglishDigits, normalizeSearchText } from '../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
-import { haptics } from '../../utils/haptics';
-import { getDeterministicCourtVerdict } from '../../engine/deterministicSensei';
 import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
-import { 
-  Archive, 
-  Search, 
-  Gavel, 
-  Award, 
-  Sparkles, 
-  CheckCircle2, 
-  Calendar, 
-  FileBadge, 
-  ChevronLeft, 
-  ChevronDown,
-  ChevronUp,
-  Scroll, 
-  ShieldCheck, 
-  Check, 
-  Clock, 
-  Trash2, 
-  Lock, 
-  Unlock, 
-  PackageCheck,
-  X
-} from 'lucide-react';
-import { ArchivesVerdictPanel } from './components/ArchivesVerdictPanel';
+import { ArchivesCycleEndPanel } from './components/ArchivesCycleEndPanel';
 import { ArchivesLogsPanel } from './components/ArchivesLogsPanel';
 import { ArchivesCycleModals } from './components/ArchivesCycleModals';
-import { readSessionToken } from '../../shared/auth/sessionTokenStore';
-import { cycleEndDateFromStart, resolveCycleLengthDays, isValidCycleMeaning, DEFAULT_CYCLE_LENGTH_DAYS } from '../../config/cycleConfig';
+import { findCycleEndReview, isCycleEndReviewAvailable, resolveUnarchive } from '../../engine/cycleEnd';
 
 interface ArchivesViewProps {
   cycles: Cycle[];
   currentCycle?: Cycle | null;
   logs: DailyLog[];
   metrics?: CycleMetrics | null;
+  reviews?: Review[];
   nightOwlCutoffHour?: number;
   onSelectCycle?: (cycle: Cycle) => void;
   onUpdateCycle: (updated: Cycle) => void;
@@ -49,6 +24,8 @@ interface ArchivesViewProps {
   onOpenAutopsy: (log: DailyLog) => void;
   /** Opens the shared CreateCycleModal (ADR-026 §3: one create-cycle form). */
   onOpenCreateCycle: () => void;
+  /** ADR-025: the cycle-end review (editable when due, read-only after). */
+  onOpenCycleEndReview?: (cycleId: string) => void;
 }
 
 export const ArchivesView: React.FC<ArchivesViewProps> = ({
@@ -56,23 +33,22 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   currentCycle,
   logs,
   metrics,
+  reviews = [],
   nightOwlCutoffHour = 4,
   onUpdateCycle,
   onDeleteCycle,
   onSelectDate,
   onOpenAutopsy,
-  onOpenCreateCycle
+  onOpenCreateCycle,
+  onOpenCycleEndReview
 }) => {
   const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [isGeneratingVerdict, setIsGeneratingVerdict] = useState(false);
-  const [isCourtDetailsOpen, setIsCourtDetailsOpen] = useState(false);
   const [showAllLogs, setShowAllLogs] = useState(false);
-  
+
   // Modals state
   const [showDeleteConfirmModal, setShowDeleteConfirmModal] = useState(false);
-  const [showArchiveConfirmModal, setShowArchiveConfirmModal] = useState(false);
   const [showUnarchiveConfirmModal, setShowUnarchiveConfirmModal] = useState(false);
   const [archiveNotice, setArchiveNotice] = useState<string | null>(null);
 
@@ -84,85 +60,40 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   // Guard against No Active Cycle / Empty State
   if (!currentCycle || !metrics) {
     return (
-      <>
-        <div className="space-y-6 animate-in fade-in motion-reduce:animate-none duration-200" dir="rtl">
-          <CompactEmptyCycleState
-            title="هنوز چرخه‌ای نیست"
-            description="چهار عادت اصلی + عادت پنجم. عهدنامه را ببند و نبرد را آغاز کن."
-            buttonText="بستن عهدنامه و آغاز نبرد"
-            onOpenCreateCycle={handleOpenNewCycleModal}
-          />
-        </div>
-        <ArchivesCycleModals
-          currentCycle={null}
-          handleConfirmArchive={() => {}}
-          handleConfirmDelete={() => {}}
-          handleConfirmUnarchive={() => {}}
-          setShowArchiveConfirmModal={setShowArchiveConfirmModal}
-          setShowDeleteConfirmModal={setShowDeleteConfirmModal}
-          setShowUnarchiveConfirmModal={setShowUnarchiveConfirmModal}
-          showArchiveConfirmModal={false}
-          showDeleteConfirmModal={false}
-          showUnarchiveConfirmModal={false}
+      <div className="space-y-6 animate-in fade-in motion-reduce:animate-none duration-200" dir="rtl">
+        <CompactEmptyCycleState
+          title="هنوز چرخه‌ای نیست"
+          description="چهار عادت اصلی + عادت پنجم. عهدنامه را ببند و نبرد را آغاز کن."
+          buttonText="بستن عهدنامه و آغاز نبرد"
+          onOpenCreateCycle={handleOpenNewCycleModal}
         />
-      </>
+      </div>
     );
   }
 
-  const verdict = currentCycle.verdict;
+  const savedReview = findCycleEndReview(currentCycle, reviews);
+  const isReviewDue = isCycleEndReviewAvailable(currentCycle, logicalToday) && !savedReview;
+  const canViewReview = Boolean(savedReview) || Boolean(currentCycle.isArchived);
 
-  // Bushido Archiving Check:
-  const is90DaysFinished = logicalToday > currentCycle.endDate || metrics.elapsedDays >= resolveCycleLengthDays(currentCycle);
-  // S2b D9: archive after cycle end + verdict — no debt settlement gate.
-  const canArchive = is90DaysFinished && !!verdict && !currentCycle.isArchived;
+  // Unarchive is a state rule (ADR-023 §4): restore the planned end unless it would overlap.
+  const unarchive = currentCycle.isArchived ? resolveUnarchive(currentCycle, cycles) : null;
+  const unarchiveConflict = unarchive && 'conflict' in unarchive ? unarchive.conflict : null;
+  const restoredCycle = unarchive && 'next' in unarchive ? unarchive.next : null;
+  const unarchiveBlockedReason = unarchiveConflict
+    ? `خروج ممکن نیست: بازهٔ این چرخه با «${unarchiveConflict.title}» (${formatPersianDate(unarchiveConflict.startDate, { short: true })} تا ${formatPersianDate(unarchiveConflict.endDate, { short: true })}) تداخل پیدا می‌کند.`
+    : null;
 
-  const handleOpenArchiveModal = () => {
-    if (!is90DaysFinished) {
-      soundFX.playWarning();
-      setArchiveNotice(`بایگانی فقط پس از اتمام دوره کامل ${toPersianDigits(resolveCycleLengthDays(currentCycle))} روزه امکان‌پذیر است.`);
-      setTimeout(() => setArchiveNotice(null), 5000);
-      return;
-    }
-    if (!verdict) {
-      soundFX.playWarning();
-      setArchiveNotice('پیش از بایگانی نهایی، باید حکم رسمی دادگاه بوشیدو صادر شده باشد.');
-      setTimeout(() => setArchiveNotice(null), 5000);
-      return;
-    }
-
-    setShowArchiveConfirmModal(true);
-  };
-
-  const handleConfirmArchive = () => {
-    onUpdateCycle({
-      ...currentCycle,
-      isArchived: true,
-      reportRead: true
-    });
-    soundFX.playStandardDay();
-    setShowArchiveConfirmModal(false);
-    setArchiveNotice('چرخه با موفقیت به بایگانی رسمی منتقل و قفل شد.');
+  const showNotice = (msg: string) => {
+    setArchiveNotice(msg);
     setTimeout(() => setArchiveNotice(null), 5000);
-  };
-
-  const handleOpenUnarchiveModal = () => {
-    setShowUnarchiveConfirmModal(true);
   };
 
   const handleConfirmUnarchive = () => {
-    onUpdateCycle({
-      ...currentCycle,
-      isArchived: false
-    });
+    if (!restoredCycle) return;
+    onUpdateCycle(restoredCycle);
     soundFX.playCheck();
     setShowUnarchiveConfirmModal(false);
-    setArchiveNotice('چرخه از بایگانی خارج شد و به حالت فعال بازگشت.');
-    setTimeout(() => setArchiveNotice(null), 5000);
-  };
-
-  const handleDeleteCurrentCycle = () => {
-    if (!onDeleteCycle) return;
-    setShowDeleteConfirmModal(true);
+    showNotice('چرخه از بایگانی خارج شد.');
   };
 
   const handleConfirmDelete = () => {
@@ -170,63 +101,6 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
     soundFX.playSlash();
     onDeleteCycle(currentCycle.id);
     setShowDeleteConfirmModal(false);
-  };
-
-  const handleGenerateVerdict = async () => {
-    setIsGeneratingVerdict(true);
-    try {
-      const courtResult = getDeterministicCourtVerdict({
-        cycleTitle: currentCycle.title,
-        standardDays: metrics.standardDaysCount,
-        totalDays: metrics.logsCount || resolveCycleLengthDays(currentCycle),
-        maxStreak: metrics.maxPureStreak,
-        disciplinePercentage: metrics.disciplinePercentage,
-        vulnerableHabits: metrics.vulnerableHabits
-      });
-
-      const newVerdict: CycleVerdict = {
-        verdict: courtResult.verdict,
-        grade: courtResult.grade,
-        senseiNotes: courtResult.senseiNotes,
-        strengths: courtResult.strengths,
-        weaknesses: courtResult.weaknesses,
-        bushidoSealDate: new Date().toISOString(),
-        tacticalPlanForNextCycle: courtResult.tacticalPlanForNextCycle
-      };
-
-      onUpdateCycle({
-        ...currentCycle,
-        verdict: newVerdict
-      });
-
-      // Automatically reveal the newly generated detailed report
-      setIsCourtDetailsOpen(true);
-
-      // Background AI analysis attempt
-      const token = readSessionToken();
-      fetch('/api/ai/verdict', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        },
-        body: JSON.stringify({
-          cycleTitle: currentCycle.title,
-          standardDays: metrics.standardDaysCount,
-          totalDays: metrics.logsCount || resolveCycleLengthDays(currentCycle),
-          maxStreak: metrics.maxPureStreak,
-          disciplinePercentage: metrics.disciplinePercentage,
-          vulnerableHabits: metrics.vulnerableHabits
-        })
-      }).catch(() => {});
-
-      soundFX.playStandardDay();
-      haptics.masterySuccess();
-    } catch (e) {
-      console.error('Court verdict generation error:', e);
-    } finally {
-      setIsGeneratingVerdict(false);
-    }
   };
 
   // High-Precision Comprehensive Search Engine for Bushido Daily Logs
@@ -373,23 +247,18 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
         id="archives-adaptive-layout"
         className="grid grid-cols-1 xl:grid-cols-12 xl:gap-6 xl:items-start space-y-4 sm:space-y-6 xl:space-y-0"
       >
-        <div id="archives-verdict-column" className="xl:col-span-5 min-w-0">
-          <ArchivesVerdictPanel
-            archiveNotice={archiveNotice}
-            canArchive={canArchive}
+        <div id="archives-cycle-column" className="xl:col-span-5 min-w-0">
+          <ArchivesCycleEndPanel
             currentCycle={currentCycle}
-            handleDeleteCurrentCycle={handleDeleteCurrentCycle}
-            handleGenerateVerdict={handleGenerateVerdict}
-            handleOpenArchiveModal={handleOpenArchiveModal}
-            handleOpenNewCycleModal={handleOpenNewCycleModal}
-            handleOpenUnarchiveModal={handleOpenUnarchiveModal}
-            is90DaysFinished={is90DaysFinished}
-            isCourtDetailsOpen={isCourtDetailsOpen}
-            isGeneratingVerdict={isGeneratingVerdict}
             metrics={metrics}
-            onDeleteCycle={onDeleteCycle}
-            setIsCourtDetailsOpen={setIsCourtDetailsOpen}
-            verdict={verdict}
+            isReviewDue={isReviewDue && Boolean(onOpenCycleEndReview)}
+            canViewReview={canViewReview && Boolean(onOpenCycleEndReview)}
+            unarchiveBlockedReason={unarchiveBlockedReason}
+            notice={archiveNotice}
+            onOpenReview={() => onOpenCycleEndReview?.(currentCycle.id)}
+            onOpenNewCycle={handleOpenNewCycleModal}
+            onOpenUnarchive={() => setShowUnarchiveConfirmModal(true)}
+            onDelete={onDeleteCycle ? () => setShowDeleteConfirmModal(true) : undefined}
           />
         </div>
 
@@ -412,13 +281,11 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
 
       <ArchivesCycleModals
         currentCycle={currentCycle}
-        handleConfirmArchive={handleConfirmArchive}
+        restoredEndDate={restoredCycle ? restoredCycle.endDate : null}
         handleConfirmDelete={handleConfirmDelete}
         handleConfirmUnarchive={handleConfirmUnarchive}
-        setShowArchiveConfirmModal={setShowArchiveConfirmModal}
         setShowDeleteConfirmModal={setShowDeleteConfirmModal}
         setShowUnarchiveConfirmModal={setShowUnarchiveConfirmModal}
-        showArchiveConfirmModal={showArchiveConfirmModal}
         showDeleteConfirmModal={showDeleteConfirmModal}
         showUnarchiveConfirmModal={showUnarchiveConfirmModal}
       />

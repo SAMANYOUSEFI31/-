@@ -177,7 +177,7 @@ export function getDeterministicSenseiAdvice(params: {
       : 'از رها کردن نیمه‌کاره کارها در ساعات پس از ظهر بپرهیزید.';
     bushidoQuote = 'پیروزی واقعی نه در شکست‌ناپذیری، بلکه در ایستادن دوباره پس از هر لغزش است.';
   } else {
-    coachVerdict = `هشدار دیوان بوشیدو: سطح انضباط جاری (${disciplinePercentage}٪) حاکی از اختلال در ساختار تعهدات است. در ${remainingDays} روز باقیمانده، فرصت بازسازی تمام‌عیار وجود دارد.`;
+    coachVerdict = `هشدار: سطح انضباط جاری (${disciplinePercentage}٪) حاکی از اختلال در ساختار تعهدات است. در ${remainingDays} روز باقیمانده، فرصت بازسازی تمام‌عیار وجود دارد.`;
     keyAdvice = 'ساده‌سازی روتین: فردا فقط و فقط روی ۲ پایه حیاتی تمرکز کن تا حس پیشروی دوباره زنده شود.';
     strategicWarning = `بیشترین تلفات شما در بازه «${dominantFailureTime}» با انگیزه «${dominantFailureReason}» رخ داده است. این نقطه کور را مسدود کنید.`;
     bushidoQuote = 'جنگجو وقتی می‌افتد، به زمین نگاه نمی‌کند؛ برمی‌خیزد و شمشیرش را محکم‌تر می‌گیرد.';
@@ -188,77 +188,5 @@ export function getDeterministicSenseiAdvice(params: {
     keyAdvice,
     strategicWarning,
     bushidoQuote
-  };
-}
-
-/**
- * Deterministic Bushido Court Final Judgment
- * Generates official sealed verdicts based on 90-day data
- */
-export function getDeterministicCourtVerdict(params: {
-  cycleTitle: string;
-  standardDays: number;
-  totalDays: number;
-  maxStreak: number;
-  disciplinePercentage: number;
-  vulnerableHabits: VulnerableHabit[];
-}): DeterministicCourtResult {
-  const {
-    cycleTitle,
-    standardDays,
-    totalDays,
-    maxStreak,
-    disciplinePercentage,
-    vulnerableHabits
-  } = params;
-
-  let grade: 'A+' | 'A' | 'B' | 'C' | 'F' = 'B';
-  let verdict = '';
-  let senseiNotes = '';
-  const strengths: string[] = [];
-  const weaknesses: string[] = [];
-  let tacticalPlanForNextCycle = '';
-
-  if (disciplinePercentage >= 85) {
-    grade = 'A+';
-    verdict = `دیوان عالی بوشیدو با افتخار و احترام، پایبندی استثنایی شما را در چرخه «${cycleTitle}» به رسمیت می‌شناسد. دستیابی به ${standardDays} روز استاندارد کامل از مجموع ${totalDays} روز و ثبت زنجیره متوالی ${maxStreak} روز، گواه تسلط کامل بر نفس و پی‌ریزی شاکله دیسیپلین آهنین است.`;
-    senseiNotes = 'شما ثابت کردید که مرزهای توانایی انسان نه توسط احساسات، بلکه توسط تعهد به ساختار تعیین می‌شود. این دستاورد شایسته ستایش است.';
-    strengths.push('تداوم بی‌نقص در زنجیره روزهای استاندارد', 'مهار کامل وسوسه‌های اهمال‌کاری', 'ایجاد پایداری حداکثری در ۵ پایه');
-    weaknesses.push('لزوم مراقبت از فرسودگی در دوره‌های با شدت بالا');
-    tacticalPlanForNextCycle = 'ارتقای سطح چالش: افزایش بار کاری در تسک‌های سخت و ورود به قلمرو چرخه‌های تخصصی مهارتی.';
-  } else if (disciplinePercentage >= 70) {
-    grade = 'A';
-    verdict = `دیوان بوشیدو عملکرد شما را در چرخه «${cycleTitle}» با احراز رتبه پایدار و شاخص انضباط ${disciplinePercentage}٪ مورد تایید قرار می‌دهد. ثبت ${standardDays} روز موفق و رکورد استریک ${maxStreak} روز نشان‌دهنده اراده استوار در میدان نبرد روزانه است.`;
-    senseiNotes = 'رشد محسوسی در مقایسه با شروع دوره دیده می‌شود. ساختار روزانه شما تثبیت شده و اکنون آماده جهش به سطوح بالاتر هستید.';
-    strengths.push('پایداری عالی در شروع روز', 'بازیابی موثر پس از روزهای افت', 'کاهش نرخ روزهای سوخته بدون کالبدشکافی');
-    if (vulnerableHabits.length > 0) {
-      weaknesses.push(`افت مقطعی در پایهٔ «${vulnerableHabits[0].titleFa}»`);
-    } else {
-      weaknesses.push('نوسان در کار سخت در روزهای آخر هفته');
-    }
-    tacticalPlanForNextCycle = 'تثبیت حداقل ۲۵ روز استاندارد در هر ماه و پوشش کامل نقاط ضعف شناسایی‌شده در کالبدشکافی‌ها.';
-  } else if (disciplinePercentage >= 50) {
-    grade = 'B';
-    verdict = `دیوان بوشیدو پایان چرخه «${cycleTitle}» را با رتبه متوسط (${disciplinePercentage}٪) ثبت می‌نماید. تلاش‌های شما برای بازگشت به ریتم شایسته تقدیر است، اما نوسانات رفتاری مانع از آزادسازی تمام ظرفیت سیستم شد.`;
-    senseiNotes = 'اصلی‌ترین دشمن شما در این دوره، توهم وقت داشتن در ساعات میانی روز بوده است. ساختار نیاز به سفت‌تر شدن دارد.';
-    strengths.push('ثبت رکوردهای انفرادی در روزهای با انگیزه بالا', 'تمایل به مرور اختیاری روزهای ناقص');
-    weaknesses.push('افت مکرر در پایه‌های اصلی به ویژه در اواخر هفته', 'پیوستگی ناکافی در زنجیره متوالی');
-    tacticalPlanForNextCycle = 'کاهش اهداف فانتزی و تمرکز تمام‌عیار روی ۳ پایهٔ اصلی تا دستیابی به ۲۰ روز استاندارد پیوسته.';
-  } else {
-    grade = 'C';
-    verdict = `دیوان بوشیدو چرخه «${cycleTitle}» را با شاخص ${disciplinePercentage}٪ بایگانی می‌کند. این دوره حامل درس‌های ارزشمندی از نقاط آسیب‌پذیری روانی و رفتاری شماست که نباید نادیده گرفته شوند.`;
-    senseiNotes = 'شکست در این چرخه پایان راه نیست، بلکه نقشه راه شفافی از مواضع نیازمند بازسازی است.';
-    strengths.push('شجاعت در مواجهه با واقعیت داده‌ها و عدم انکار شکست');
-    weaknesses.push('تسلیم شدن زودهنگام در برابر اصطکاک‌های خرد', 'توقف‌های طولانی‌مدت پس از افت');
-    tacticalPlanForNextCycle = 'آغاز فوری چرخه ترمیمی جدید با تمرکز صرف بر تنظیم خواب و کار سخت به مدت ۳۰ روز.';
-  }
-
-  return {
-    verdict,
-    grade,
-    senseiNotes,
-    strengths,
-    weaknesses,
-    tacticalPlanForNextCycle
   };
 }

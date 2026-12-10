@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { isSampleCycle } from '../engine/sampleData';
 import type { Cycle, DailyLog } from '../types';
+import type { CreateCyclePrefill, EarlyEndRequest } from '../engine/cycleEnd';
 import {
   getActiveAccountId,
   isTourSeen,
@@ -29,6 +30,12 @@ export function useAppModalWiring(options: {
   const [isDisciplineRulesOpen, setIsDisciplineRulesOpen] = useState(false);
   const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
   const [isCycleSettingsOpen, setIsCycleSettingsOpen] = useState(false);
+  /** ADR-023 §4 early-end confirmation (null = closed). */
+  const [earlyEndRequest, setEarlyEndRequest] = useState<EarlyEndRequest | null>(null);
+  /** ADR-025 cycle-end review target (null = closed). */
+  const [cycleEndReviewCycleId, setCycleEndReviewCycleId] = useState<string | null>(null);
+  /** Create-cycle prefill from the cycle-end review «ادامه»; cleared when the form closes. */
+  const [createCyclePrefill, setCreateCyclePrefill] = useState<CreateCyclePrefill | null>(null);
 
   const [isTourOpen, setIsTourOpen] = useState<boolean>(() => {
     const ownerId = readSessionToken() ? getActiveAccountId() : null;
@@ -86,6 +93,8 @@ export function useAppModalWiring(options: {
     setIsDisciplineRulesOpen(false);
     setIsResetConfirmOpen(false);
     setIsCycleSettingsOpen(false);
+    setEarlyEndRequest(null);
+    setCycleEndReviewCycleId(null);
     setAutopsyTargetLog(null);
   }, []);
 
@@ -96,6 +105,8 @@ export function useAppModalWiring(options: {
     isDisciplineRulesOpen ||
     isResetConfirmOpen ||
     isCycleSettingsOpen ||
+    earlyEndRequest !== null ||
+    cycleEndReviewCycleId !== null ||
     autopsyTargetLog !== null;
 
   return {
@@ -113,6 +124,12 @@ export function useAppModalWiring(options: {
     setIsResetConfirmOpen,
     isCycleSettingsOpen,
     setIsCycleSettingsOpen,
+    earlyEndRequest,
+    setEarlyEndRequest,
+    cycleEndReviewCycleId,
+    setCycleEndReviewCycleId,
+    createCyclePrefill,
+    setCreateCyclePrefill,
     isTourOpen,
     setIsTourOpen,
     isAnyModalOpen,

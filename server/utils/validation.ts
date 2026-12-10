@@ -213,6 +213,10 @@ export const updateCycleSchema = z.object({
   customHabitTitle: z.string().max(80).optional().nullable(),
   customHabitSubtitle: z.string().max(160).optional().nullable(),
   rules: z.array(z.string().max(200)).max(20).optional(),
+  /** Early end / restore (ADR-023 §4). Range guard in db updateCycle (isAllowedCycleEndDate). */
+  endDate: dateStringSchema.optional(),
+  plannedEndDate: dateStringSchema.optional().nullable(),
+  endedEarlyAt: z.string().datetime({ offset: true }).optional().nullable(),
   isArchived: z.boolean().optional(),
   reportRead: z.boolean().optional(),
   verdict: z.any().optional(),

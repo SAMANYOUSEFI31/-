@@ -297,9 +297,6 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                   <Lock className="w-4 h-4 text-emerald shrink-0" aria-hidden="true" />
                   <span className="text-micro">پرداخت امن از طریق درگاه رسمی بانکی</span>
                 </div>
-                <span className="text-micro text-role-muted shrink-0">
-                  تضمین اصالت دیوان
-                </span>
               </div>
 
               {paymentError && (
@@ -394,7 +391,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                   <span className="font-bold font-mono text-emerald text-sm">{selectedPlan.formattedPrice} تومان</span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-role-secondary">شناسه تراکنش دیوان:</span>
+                  <span className="text-role-secondary">شناسه تراکنش:</span>
                   <span dir="ltr" className="font-mono text-amber text-micro break-all">{authority}</span>
                 </div>
               </div>

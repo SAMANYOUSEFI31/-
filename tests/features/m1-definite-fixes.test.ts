@@ -13,7 +13,6 @@ import {
   clearSampleRecords,
 } from '../../src/engine/sampleData.js';
 import { resolveDueLayer } from '../../src/features/battlefield/dueQueue.js';
-import { WEEKLY_REVIEW_COPY } from '../../src/config/reviewStrategicTurnCopy.js';
 import type { Cycle, SystemSettings } from '../../src/types.js';
 
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
@@ -181,31 +180,5 @@ describe('M1-5 buttons and labels keep their promise', () => {
   it('notes badge says «ذخیره شد» only when there is a note', () => {
     const src = read('src/features/battlefield/BattlefieldView.tsx');
     assert.match(src, /notesValue && isSaved \?/);
-  });
-});
-
-/**
- * Owner decision (2026-12-10, card 3): weekly «پایان» stored decision=stop but
- * the copy promised the cycle closes. Hidden until the cycle-end review (ADR-025, M3)
- * ships a real early-end with confirmation. Remove this block when M3 lands.
- */
-describe('M1-7 weekly review offers no «پایان» until a real end exists', () => {
-  it('weekly copy has no end option and its framing does not name «پایان»', () => {
-    assert.equal('end' in WEEKLY_REVIEW_COPY, false);
-    assert.doesNotMatch(WEEKLY_REVIEW_COPY.framingFa, /پایان/);
-  });
-
-  it('WeeklyReviewCard and Battlefield do not wire a weekly stop', () => {
-    const card = read('src/features/reviews/WeeklyReviewCard.tsx');
-    assert.doesNotMatch(card, /onEnd/);
-    assert.doesNotMatch(card, /copy\.end\./);
-    const battlefield = read('src/features/battlefield/BattlefieldView.tsx');
-    const weeklyBlock = battlefield.slice(
-      battlefield.indexOf('<WeeklyReviewCard'),
-      battlefield.indexOf('<GoalEndReviewCard')
-    );
-    assert.ok(weeklyBlock.length > 0);
-    assert.doesNotMatch(weeklyBlock, /onEnd=/);
-    assert.doesNotMatch(weeklyBlock, /decision: 'stop'/);
   });
 });

@@ -149,6 +149,8 @@ export interface DBCycle {
   customHabitSubtitle?: string | null;
   inheritedStreak: number;
   rules: string[];
+  plannedEndDate?: string | null;
+  endedEarlyAt?: string | Date | null;
   isArchived: boolean;
   reportRead: boolean;
   verdict?: any;

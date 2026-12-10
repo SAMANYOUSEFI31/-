@@ -22,7 +22,8 @@
 | Autopsy | **کالبدشکافی** | `AutopsyModal` | اختیاری؛ دلیل شکست اختیاری |
 | Reviewed autopsy | **پرونده مختومه** | `statusType: reviewed` | بنفش؛ پس از بستن کالبدشکافی |
 | Pure streak | **زنجیره خالص** | Flame / orange | توکن معنایی تغییرناپذیر با تم |
-| Court | **دیوان** | `BushidoCourtView` | پایان چرخه وقتی `remainingDays===0` |
+| Cycle-end review | **مرور پایان چرخه** | `Review` scope=cycle_end؛ `CycleEndReview.tsx` | جایگزین «دیوان/دادگاه/حکم» (ADR-025، M3). پس از پایان بازه یا پایان زودهنگام؛ ثبتش چرخه را بایگانی می‌کند. واژه‌های دادگاه در UI ممنوع (Guard: `tests/features/m3-cycle-end-review.test.ts`) |
+| Early end | **پایان زودهنگام** | `applyEarlyEnd` در `src/engine/cycleEnd.ts` | امروز آخرین روز؛ `plannedEndDate` برای خروج از بایگانی نگه داشته می‌شود (ADR-023 §۴) |
 | Weekly review | **مرور هفتگی** | `Review` scope=weekly | پنجرهٔ غلتان از شروع چرخه |
 | Goal-end review | **مرور پایان هدف** | scope=goal_end | |
 | Strategic turn | **دوربرگردان راهبردی** | `reviewStrategicTurnCopy.ts` | تصمیم مسیر: **ادامه** / **تنظیم مسیر** / **پایان** — بدون گناه (PR-W2) |

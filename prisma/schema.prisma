@@ -104,6 +104,10 @@ model Cycle {
   customHabitSubtitle String?
   inheritedStreak Int        @default(0)
   rules           String[]   @default([])
+  /// Planned last day kept when the cycle ends early (ADR-023 §4); restored on unarchive.
+  plannedEndDate  String?
+  /// Moment the user confirmed an early end; null for a full-period cycle.
+  endedEarlyAt    DateTime?
   isArchived      Boolean    @default(false)
   reportRead      Boolean    @default(false)
   verdict         Json?

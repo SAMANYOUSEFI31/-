@@ -1,5 +1,6 @@
 import type { GoalLinksModel } from '../features/goals/goalLinksModel';
 import React, { Suspense } from 'react';
+import type { EarlyEndRequest } from '../engine/cycleEnd';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   AdminUserItem,
@@ -96,6 +97,10 @@ export interface AppTabShellProps {
     note?: string;
   }) => void;
   onOpenCycleSettings?: () => void;
+  /** ADR-025: opens the cycle-end review for a cycle (editable when due, read-only after). */
+  onOpenCycleEndReview?: (cycleId: string) => void;
+  /** ADR-023 §4: opens the early-end confirmation. */
+  onRequestEarlyEnd?: (request: EarlyEndRequest) => void;
   onCreateGoal?: (result: CreateGoalFlowResult) => void;
   onUpdateGoal?: (goal: Goal, patch: Partial<Goal>) => void;
   onArchiveGoal?: (goal: Goal) => void;
@@ -180,6 +185,8 @@ export function AppTabShell({
   onUpdateCycle,
   onCreateReview,
   onOpenCycleSettings,
+  onOpenCycleEndReview,
+  onRequestEarlyEnd,
   onCreateGoal,
   onUpdateGoal,
   onArchiveGoal,
@@ -245,6 +252,14 @@ export function AppTabShell({
               onUpdateCycle={onUpdateCycle}
               onCreateReview={onCreateReview}
               onOpenCycleSettings={onOpenCycleSettings}
+              onOpenCycleEndReview={
+                onOpenCycleEndReview && currentCycle ? () => onOpenCycleEndReview(currentCycle.id) : undefined
+              }
+              onRequestEarlyEnd={
+                onRequestEarlyEnd && currentCycle
+                  ? (weekly) => onRequestEarlyEnd({ cycleId: currentCycle.id, weekly })
+                  : undefined
+              }
               onNavigateToGoals={onNavigateToGoals}
               onToggleGoalHabitDone={onToggleGoalHabitDone}
               onMarkGoalHabitMissed={onMarkGoalHabitMissed}
@@ -296,6 +311,8 @@ export function AppTabShell({
                 onNavigateTab={onDashboardNavigateTab}
                 onOpenCreateCycle={onOpenCreateCycle}
                 onOpenCycleSettings={onOpenCycleSettings}
+                reviews={reviews}
+                onOpenCycleEndReview={onOpenCycleEndReview}
               />
             </Suspense>
           </motion.div>
@@ -318,6 +335,8 @@ export function AppTabShell({
                 onSelectDate={onDashboardSelectDate}
                 onOpenAutopsy={onOpenAutopsy}
                 onOpenCreateCycle={onOpenCreateCycle}
+                reviews={reviews}
+                onOpenCycleEndReview={onOpenCycleEndReview}
               />
             </Suspense>
           </motion.div>
