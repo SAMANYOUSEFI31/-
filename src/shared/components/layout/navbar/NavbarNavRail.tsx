@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion, LayoutGroup, useReducedMotion } from 'motion/react';
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import type { WindowSizeClass } from '../../../layout/windowSizeClass';
 import {
   NAV_ITEM_ICON_BOX_CLASS,
@@ -22,6 +23,9 @@ export interface NavbarNavRailProps {
   metrics: { elapsedDays: number; pureStreak: number };
   sizeClass: Extract<WindowSizeClass, 'medium' | 'expanded'>;
   userProfile: { isVip: boolean; isAdmin?: boolean };
+  /** ADR-018: user-controlled label visibility */
+  railExpanded: boolean;
+  onToggleRailExpanded: () => void;
 }
 
 function isCanonicalActive(activeTab: string, tabId: string): boolean {
@@ -43,9 +47,8 @@ function isCanonicalActive(activeTab: string, tabId: string): boolean {
 }
 
 /**
- * Medium/Expanded Navigation Rail — calm vertical destinations (RTL inline-start).
- * Compact keeps the floating bottom capsule; this rail replaces header tab strips.
- * Icons start-align on one vertical line (R-NAV-ALIGN / principle 2).
+ * Medium/Expanded Navigation Rail — floating card chrome (ADR-018).
+ * Collapsed = icon-only; expanded = labels. Active: soft fill + logical start edge.
  */
 export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
   activeTab,
@@ -54,18 +57,22 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
   metrics,
   sizeClass,
   userProfile,
+  railExpanded,
+  onToggleRailExpanded,
 }) => {
   const shouldReduceMotion = useReducedMotion();
-  const showFullLabel = sizeClass === 'expanded';
+  const showFullLabel = railExpanded;
 
   return (
     <LayoutGroup id="navRailGroup">
       <aside
-        className="bushido-nav-rail layout-rail fixed z-[var(--z-sticky-subtab)] top-[var(--header-offset-mobile)] sm:top-[var(--header-offset-desktop)] bottom-0 inset-inline-start-0 surface-shell border-e border-subtle pt-3 pb-safe px-1.5 flex flex-col gap-1 select-none"
+        id="bushido-nav-rail"
+        className="bushido-nav-rail bushido-nav-rail--float layout-rail fixed z-[var(--z-sticky-subtab)] top-[var(--header-offset-mobile)] sm:top-[var(--header-offset-desktop)] bottom-0 inset-inline-start-0 surface-shell border-e border-subtle pt-3 pb-safe px-1.5 flex flex-col gap-1 select-none"
         data-size-class={sizeClass}
+        data-rail-expanded={railExpanded ? 'true' : 'false'}
         dir="rtl"
       >
-        <nav className="flex flex-col gap-1 w-full" aria-label="ناوبری اصلی">
+        <nav className="flex flex-col gap-1 w-full flex-1 min-h-0" aria-label="ناوبری اصلی">
           {mainTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = isCanonicalActive(activeTab, tab.id);
@@ -83,23 +90,27 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
                 onClick={() => handleTabClick(tab.id)}
                 aria-current={isActive ? 'page' : undefined}
                 title={tab.label}
-                className={`relative w-full min-h-[44px] px-1.5 py-2 radius-component ${NAV_ITEM_ROW_CLASS} gap-1 xl:gap-2 cursor-pointer z-[var(--z-card)] transition-colors touch-manipulation focus-ring-tactical ${
+                aria-label={tab.label}
+                className={`relative w-full min-h-[44px] px-1.5 py-2 radius-component ${NAV_ITEM_ROW_CLASS} gap-1 cursor-pointer z-[var(--z-card)] transition-colors touch-manipulation focus-ring-tactical ${
                   isActive
                     ? 'text-crimson font-bold'
                     : 'text-role-secondary hover:text-role-primary'
                 }`}
               >
                 {isActive && (
-                  <motion.div
-                    layoutId={shouldReduceMotion ? undefined : 'railActiveTabIndicator'}
-                    layout={shouldReduceMotion ? false : 'position'}
-                    className="absolute inset-0 radius-component surface-z2 border-none shadow-xs z-[-1] pointer-events-none"
-                    transition={
-                      shouldReduceMotion
-                        ? { duration: 0 }
-                        : { duration: 0.2, ease: [0.2, 0, 0, 1] }
-                    }
-                  />
+                  <>
+                    <motion.div
+                      layoutId={shouldReduceMotion ? undefined : 'railActiveTabIndicator'}
+                      layout={shouldReduceMotion ? false : 'position'}
+                      className="absolute inset-0 radius-component surface-z2 border-none shadow-xs z-[-1] pointer-events-none"
+                      transition={
+                        shouldReduceMotion
+                          ? { duration: 0 }
+                          : { duration: 0.2, ease: [0.2, 0, 0, 1] }
+                      }
+                    />
+                    <span className="bushido-nav-rail__active-edge" aria-hidden="true" />
+                  </>
                 )}
 
                 <span className={`relative ${NAV_ITEM_ICON_BOX_CLASS}`}>
@@ -119,17 +130,42 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
                   )}
                 </span>
 
-                <span
-                  className={`${NAV_ITEM_LABEL_CLASS} text-[10px] xl:text-xs whitespace-nowrap transition-colors motion-fast ${
-                    isActive ? 'text-crimson font-black' : 'text-role-secondary font-semibold'
-                  }`}
-                >
-                  {label}
-                </span>
+                {showFullLabel ? (
+                  <span
+                    className={`${NAV_ITEM_LABEL_CLASS} text-xs whitespace-nowrap transition-colors motion-fast ${
+                      isActive ? 'text-crimson font-black' : 'text-role-secondary font-semibold'
+                    }`}
+                  >
+                    {label}
+                  </span>
+                ) : (
+                  <span className="sr-only">{tab.label}</span>
+                )}
               </button>
             );
           })}
         </nav>
+
+        <button
+          type="button"
+          className="mt-auto mb-1 w-full min-h-[44px] px-1.5 radius-component inline-flex items-center justify-center gap-2 text-role-secondary hover:text-role-primary hover:surface-z2 cursor-pointer touch-manipulation focus-ring-tactical transition-colors"
+          aria-expanded={railExpanded}
+          aria-controls="bushido-nav-rail"
+          aria-label={railExpanded ? 'جمع کردن نوار ناوبری' : 'باز کردن نوار ناوبری'}
+          title={railExpanded ? 'جمع کردن' : 'باز کردن'}
+          onClick={onToggleRailExpanded}
+        >
+          {railExpanded ? (
+            <PanelLeftClose className="w-5 h-5 shrink-0" aria-hidden="true" />
+          ) : (
+            <PanelLeftOpen className="w-5 h-5 shrink-0" aria-hidden="true" />
+          )}
+          {showFullLabel ? (
+            <span className="text-xs font-semibold whitespace-nowrap">
+              {railExpanded ? 'جمع کردن' : 'باز کردن'}
+            </span>
+          ) : null}
+        </button>
       </aside>
     </LayoutGroup>
   );

@@ -13,6 +13,8 @@ export interface AppShellProps {
   header?: React.ReactNode;
   /** Compact bottom nav or medium+ rail — caller supplies the actual nav UI */
   navigation?: React.ReactNode;
+  /** Optional side panel (ADR-018 slot; pages opt in — empty by default) */
+  sidePanel?: React.ReactNode;
   /** Main landmark content */
   mainProps?: React.HTMLAttributes<HTMLElement>;
 }
@@ -20,7 +22,7 @@ export interface AppShellProps {
 /**
  * Structural Adaptive Shell primitive.
  * Applies `data-size-class` and layout region classes; does not own tab routing.
- * PR2 wires Navbar rail/bottom variants into the navigation slot.
+ * ADR-018: optional `sidePanel` slot for future page content without breaking chrome.
  */
 export function AppShell({
   sizeClass,
@@ -28,6 +30,7 @@ export function AppShell({
   className = '',
   header,
   navigation,
+  sidePanel,
   mainProps,
 }: AppShellProps) {
   const showBottomNav = prefersBottomNavigation(sizeClass);
@@ -40,6 +43,7 @@ export function AppShell({
       data-size-class={sizeClass}
       data-nav-bottom={showBottomNav ? 'true' : 'false'}
       data-nav-rail={showRail ? 'true' : 'false'}
+      data-side-panel={sidePanel ? 'true' : 'false'}
     >
       {header ? (
         <div className="bushido-app-shell__header layout-shell-header">{header}</div>
@@ -63,6 +67,15 @@ export function AppShell({
         >
           {children}
         </main>
+
+        {sidePanel ? (
+          <aside
+            className="bushido-app-shell__side-panel layout-side-panel"
+            data-layout-region="side-panel"
+          >
+            {sidePanel}
+          </aside>
+        ) : null}
       </div>
 
       {showBottomNav && navigation ? (

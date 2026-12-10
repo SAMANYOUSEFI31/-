@@ -92,7 +92,8 @@
 - **Compact** (عرض منطقی < ۷۶۸px، یا ارتفاع افقی کوتاه با `pointer: coarse`): Bottom Navigation کپسولی آرام + Top Hub فشرده؛ Sheet برای روکش‌های بلند؛ اهداف لمسی ≥ ۴۴px؛ `safe-area` و `dvh`/`svh`.  
 - **Medium** (۷۶۸–۱۰۲۳): Navigation Rail باریک (آیکون + برچسب کوتاه) در `inline-start` (راست در RTL)؛ بدون کپسول پایین؛ Dialog برای تأییدهای کوتاه؛ شروع شبکه‌های ۲ ستونه.  
 - **Expanded** (≥ ۱۰۲۴): همان Rail (از `xl` برچسب کامل‌تر)؛ محتوای چندستونه؛ عرض محتوا با `container-*` و سقف `2xl`؛ hover/focus کامل؛ میانبر کیبورد.  
-- **رد صریح:** کپسول پایین روی دسکتاپ عریض؛ sidebar پهن همیشه-باز؛ همبرگر سراسری؛ قفل زوم؛ قفل orientation پرتره برای PWA دسکتاپ.  
+- **رد صریح:** کپسول *پایین* روی دسکتاپ عریض؛ sidebar پهن همیشه-باز بدون حالت جمع؛ همبرگر سراسری؛ قفل زوم؛ قفل orientation پرتره برای PWA دسکتاپ.  
+- **اصلاح ADR-018:** هاب کپسولی شناور و ریل کارتی شناور روی Medium/Expanded *مجاز و الزامی* است (هم‌منطق پیل موبایل). ریل دوحالته جمع/باز با حافظه. اسلات sidePanel خالی در پوسته تا صفحات opt-in کنند.  
 - **PWA-first:** مسیر نصب دسکتاپ = Web App Manifest + Service Worker موجود؛ Electron/Tauri فقط پیوست آینده.  
 - **هم‌ترازی motion:** Compact → ترجیح Sheet؛ Medium/Expanded → ترجیح Dialog (طبق `ui-ux-motion-spec.md`).
 

@@ -26,6 +26,7 @@ import { NavbarMobileNav } from './navbar/NavbarMobileNav';
 import { NavbarNavRail } from './navbar/NavbarNavRail';
 import { PageContainer } from './PageContainer';
 import { useWindowSizeClass } from '../../hooks/useWindowSizeClass';
+import { useNavRailExpanded } from '../../hooks/useNavRailExpanded';
 import { prefersBottomNavigation, prefersNavigationRail } from '../../layout/windowSizeClass';
 import { BushidoLogo } from '../brand/BushidoLogo';
 import { isFeatureEnabled, type FeatureFlags } from '../../../config/featureFlags';
@@ -70,10 +71,29 @@ const NavbarComponent: React.FC<NavbarProps> = ({
   const sizeClass = useWindowSizeClass();
   const showBottomNav = prefersBottomNavigation(sizeClass);
   const showNavRail = prefersNavigationRail(sizeClass);
+  const railSizeClass = sizeClass === 'medium' || sizeClass === 'expanded' ? sizeClass : 'expanded';
+  const [railExpanded, , toggleRailExpanded] = useNavRailExpanded(railSizeClass);
   const goalsEnabled = isFeatureEnabled(featureFlags, 'goals');
   const [isCycleDropdownOpen, setIsCycleDropdownOpen] = useState(false);
   const [confirmDeleteCycleId, setConfirmDeleteCycleId] = useState<string | null>(null);
   const [showStreakInfo, setShowStreakInfo] = useState(false);
+
+  // ADR-018: drive floating chrome + rail width from documentElement datasets
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    if (showNavRail) {
+      root.dataset.shellChrome = 'float';
+      root.dataset.railExpanded = railExpanded ? 'true' : 'false';
+    } else {
+      root.dataset.shellChrome = 'compact';
+      delete root.dataset.railExpanded;
+    }
+    return () => {
+      delete root.dataset.shellChrome;
+      delete root.dataset.railExpanded;
+    };
+  }, [showNavRail, railExpanded]);
 
   const cycleDropdownButtonRef = useRef<HTMLButtonElement>(null);
   const cycleDropdownPanelRef = useRef<HTMLDivElement>(null);
@@ -304,11 +324,17 @@ const NavbarComponent: React.FC<NavbarProps> = ({
         />
       )}
 
-      {/* Top Hub Bar Header with Frosted Glass Chrome & Universal Status-Bar Flow */}
+      {/* Top Hub Bar — compact full-bleed; medium+ floating capsule (ADR-018) */}
       <header 
         id="top-hub-bar"
-        className="sticky top-0 z-40 surface-shell pt-safe select-none"
-        style={{ borderBottom: '1px solid var(--color-border-muted)' }}
+        className={`sticky top-0 z-40 surface-shell pt-safe select-none ${
+          showNavRail ? 'bushido-top-hub--float' : ''
+        }`}
+        style={
+          showNavRail
+            ? undefined
+            : { borderBottom: '1px solid var(--color-border-muted)' }
+        }
         dir="rtl"
       >
         {/* Mirror main: rail offset outside, then shared max-width so hub aligns with content at 1920 */}
@@ -515,6 +541,8 @@ const NavbarComponent: React.FC<NavbarProps> = ({
           metrics={metrics}
           sizeClass={sizeClass}
           userProfile={userProfile}
+          railExpanded={railExpanded}
+          onToggleRailExpanded={toggleRailExpanded}
         />
       )}
 

@@ -222,6 +222,11 @@
   --layout-content-max: var(--container-lg);       /* standard view content (= 1024) */
   --layout-wide-max: var(--container-xl);          /* dashboard / admin (= 1280) */
   --layout-compact-landscape-max-height: 500px;    /* coarse + landscape → stay compact */
+  /* ADR-018 floating chrome — mirrored from design-system/tokens.css */
+  --layout-shell-inset: 12px;
+  --layout-shell-gap: 12px;
+  --layout-side-panel-width: 17.5rem;
+  --shadow-shell-float: 0 4px 16px rgba(0, 0, 0, 0.28);
 
   /* =========================================================================
    * 8. MOTION — Restrained Functional (canonical: design-system/tokens.json)
@@ -264,6 +269,7 @@
   --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.8);
   --shadow-dropdown: 0 20px 40px -15px rgba(0, 0, 0, 0.9);
   --shadow-ruby-hover: 0 10px 30px -10px rgba(225, 29, 72, 0.15);
+  /* --shadow-shell-float defined in layout bridge above (ADR-018) */
 
   /* Legacy ambient glow variables (document as legacy debt) */
   --glow-crimson: rgba(225, 29, 72, 0.16);
