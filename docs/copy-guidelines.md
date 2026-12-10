@@ -136,6 +136,14 @@ Buttons: accept / own path / dismiss.
 **Example (one line):** `مثال: اگر پشت میز نشستی آنگاه تایمر را بزن؛ و اگر حواس‌پرت شدی آنگاه یک دقیقه فقط فایل کار را باز کن.`  
 **Tone:** calm plan, no guilt, no lecture. Do not paraphrase workbook exercises.
 
+### 6.11b Goal create — soft checks (PR-W3)
+
+**Source of truth:** `src/config/goalSoftChecksCopy.ts`  
+**Surface:** `CreateGoalFlow` step 2 only — never Battlefield.  
+**Framing:** «قبل از ثبت، سه پرسش کوتاه از خودت بپرس. پاسخ اجباری نیست.»  
+**Questions:** ورودی‌محور بودن عادت‌ها · پیوند با معنای چرخه/چرایی · روشن بودن بازه.  
+**Tone:** calm self-questions, not an exam; never block submit beyond existing title/placement minimums. No SMARTER wizard, no SWOT.
+
 ### 6.12 Freeze (legacy)
 
 Do not show a freeze path. External conditions belong in autopsy notes — without promising Pure Streak repair.

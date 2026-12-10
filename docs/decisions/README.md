@@ -39,6 +39,7 @@
 | [019](./019-habit-implementation-intention.md) | قالب اختیاری قصد اجرا روی عادت هدف (PR-W1) | پذیرفته |
 | [020](./020-no-legacy-compat-without-users.md) | بدون کاربر فعال، بدون سازگاری legacy | پذیرفته |
 | [021](./021-strategic-turn-review-copy.md) | کپی دوربرگردان راهبردی در مرور (PR-W2) | پذیرفته |
+| [022](./022-goal-soft-checks.md) | سه چک نرم اختیاری فرم هدف (PR-W3) | پذیرفته |
 
 ## اسناد پشتیبان تصمیم
 

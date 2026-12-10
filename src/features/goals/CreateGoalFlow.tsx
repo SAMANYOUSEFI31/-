@@ -21,6 +21,11 @@ import {
   normalizeIntentionSlots,
   type ImplementationIntentionSlots,
 } from './implementationIntention';
+import { GoalSoftChecks } from './GoalSoftChecks';
+import {
+  createEmptyGoalSoftChecksState,
+  type GoalSoftChecksState,
+} from '../../config/goalSoftChecksCopy';
 import { GOAL_PERIOD_PRESETS, type GoalPeriodPreset } from './goalsLabels';
 import { isFeatureEnabled, type FeatureFlags } from '../../config/featureFlags';
 
@@ -105,6 +110,9 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
     useState<ImplementationIntentionSlots>(EMPTY_INTENTION);
   const [customDays, setCustomDays] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
   const [showBank, setShowBank] = useState(true);
+  const [softChecks, setSoftChecks] = useState<GoalSoftChecksState>(() =>
+    createEmptyGoalSoftChecksState()
+  );
   const [error, setError] = useState<string | null>(null);
   const startedRef = useRef(false);
   const stepRef = useRef<1 | 2>(1);
@@ -132,6 +140,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
     setCustomIntention(EMPTY_INTENTION);
     setCustomDays([0, 1, 2, 3, 4, 5, 6]);
     setShowBank(bankOn);
+    setSoftChecks(createEmptyGoalSoftChecksState());
     setError(null);
     if (!startedRef.current) {
       startedRef.current = true;
@@ -530,6 +539,12 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                   })
                 )}
               </ul>
+
+              <GoalSoftChecks
+                value={softChecks}
+                onChange={setSoftChecks}
+                idPrefix="create-goal-soft-check"
+              />
             </>
           )}
         </div>
