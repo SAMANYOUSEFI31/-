@@ -96,3 +96,8 @@ tests/{contracts,engine,features,security,server,sync}/
 
 جزئیات نقشه: [`architecture.md`](./architecture.md)  
 طرح فازها: [`plans/architecture-refactor.md`](./plans/architecture-refactor.md)
+
+
+## بستن شکاف اسناد (docs-only)
+
+روی شاخهٔ docs gap-closure: فهرست `docs/README`، واژه‌نامه، `docs/decisions/` (۰۰۹–۰۱۵ + اسنپ‌شات دفترچه)، هم‌ترازی architecture/api/testing/DESIGN_SYSTEM با S3–D4، پورت مشخصات store (رقبا-شکاف / motion / responsive). بخش‌های PWA در این فایل و `deployment-pwa`/`RUNBOOK` توسط این کار دست نخورده‌اند.

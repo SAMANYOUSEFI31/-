@@ -34,7 +34,7 @@
 4. **Goal Tree deferred:** `mvp-scope` معوق؛ پرامپت Goals را قفل کرده. S3–S4. `[decided]`
 5. **نام عادت اول:** UI/`FOUNDATION_HABITS` = «تنظیم خواب»؛ docs ریشه (`BUSINESS_LOGIC…`, `BENCHMARKS`, `ADMIN_METRICS…`) و Sensei/seed هنوز «سحرخیزی». S2 sweep. `[verified in code]`
 6. **آستانه‌های KPI بدون منبع:** `analytics-kpi.md` (≥۴۰٪ day-3 و …) بدون baseline. S5 برچسب working default. `[decided: §7.3]`
-7. **شماره ADR:** فایل جدید طبق پرامپت `003-goals-hierarchy-and-events.md` است در حالی که `003-no-day-freeze.md` موجود است. `[proposal]` بعداً به `008` تغییر نام داده شود اگر Saman بخواهد یک‌دست شود؛ فعلاً مسیر پرامپت حفظ شد.
+7. **شماره ADR:** فایل جدید طبق پرامپت `008-goals-hierarchy-and-events.md` است در حالی که `003-no-day-freeze.md` موجود است. `[proposal]` بعداً به `008` تغییر نام داده شود اگر Saman بخواهد یک‌دست شود؛ فعلاً مسیر پرامپت حفظ شد.
 
 ---
 
@@ -177,7 +177,7 @@ Grep پایه برای S2: `سحرخیز|Wake Up` (به‌علاوه مرور hi
 ## 9. Acceptance S0
 
 - [x] `docs/plans/goals-and-loop-closure.md`
-- [x] `docs/adr/003-goals-hierarchy-and-events.md`
+- [x] `docs/adr/008-goals-hierarchy-and-events.md`
 - [x] `docs/product/definition.md` (A–H)
 - [x] `docs/product/code-structure-audit.md` (I)
 - [x] `docs/plans/arbitrary-values-register.md`

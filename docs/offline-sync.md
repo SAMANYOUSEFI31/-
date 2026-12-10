@@ -1,6 +1,6 @@
 # صف آفلاین و همگام‌سازی
 
-منبع کد: `src/sync/` (به‌ویژه `offlineQueueUtils.ts`, `directMutationUtils.ts`, `syncOrchestrator.ts`, `syncReconciliation.ts`, `visibilitySyncUtils.ts`).
+منبع کد: `src/sync/` — `offlineQueue/{replayLock,queueState,replay}`، `directMutation/{helpers,dailyLogMutation,cycleMutations}`، به‌علاوه `syncOrchestrator.ts` / reconciliation / visibility.
 
 ## اصول
 

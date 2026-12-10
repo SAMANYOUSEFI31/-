@@ -9,7 +9,7 @@
 `(Context internal) competitors-iran.md`  
 `(Context internal) competitors-international.md`  
 (با بازبینی منابع رسمی و تکمیل زاویه‌های UX/کپی/پرداخت)  
-**ریپو:** تغییر داده نشد؛ وضعیت محصول از `origin/main` پس از ادغام PR #22 خوانده شد.
+**ریپو:** نسخهٔ اولیه پس از PR #22؛ بخش پایانی «به‌روزرسانی Goals/S2b» با `main` پس از S5/D4 هم‌تراز شد.
 
 ---
 
@@ -197,3 +197,22 @@
 ایران: targetive.ir ، rahemoon.com ، habitick.ir ، upturn.ir ، sahandthegoat.com ، ziresefr.org ، salehsaberii.com ، soheilamani.com ، developers.cafebazaar.ir  
 بین‌الملل: streaks.app ، crafterapps.com/apps/done ، help.thefabulous.co ، help.finchcare.com ، atoms.jamesclear.com ، andyfrisella.com/75hard ، stickk / beeminder / focusmate / getstoic / dailystoic / opal / headspace  
 محصول خود: Product Brief PDF ، guide10.pdf ، docs/mvp-scope.md روی origin/main ، docs/bushido-mvp-summary.md
+
+
+---
+
+## به‌روزرسانی پس از Goals / S2b (۲۰ آذر ۱۴۰۵)
+
+اسنپ‌شات اولیهٔ این سند پیش از shipping کامل حلقه روی `main` نوشته شد. تمایز فعلی بوشیدو در کد:
+
+| محور | وضعیت روی `main` | اثر رقابتی |
+|---|---|---|
+| Goals سلسله‌مراتبی + بانک عادت | S3–S5 shipped؛ تب چهارم ناوبری (D2) | لایهٔ «هدف→عادت» جدا از Home؛ بدون امتیازدهی آرگید روی استریک خانه |
+| ثبت‌نشده ≠ شکست | S2 | نزدیک به Done/Skipped صادق؛ دور از «miss = صفر بی‌چون‌وچرا» بعضی trackerها |
+| بدون بدهی / بدون قفل تیک | S2b | تمایز stoic حفظ می‌شود بدون زندان UI |
+| بدون فریز روز | ADR-003 | ضد Fabulous/Finch freeze و تعمیر مصنوعی زنجیره |
+| مرور هفتگی + KPI انضباط | S2 / S5 | داده برای تصمیم محصول؛ نه لیدربورد عمومی |
+| اعلان/ویجت | فقط طرح S6 | هنوز فاصله با عادت‌شکن‌های یادآور‌محور |
+
+شکاف جریان↔رقبا: [`competitor-gap-and-flow-integration.md`](./competitor-gap-and-flow-integration.md).  
+هویت و محدوده: [`../overview.md`](../overview.md) · [`../mvp-scope.md`](../mvp-scope.md).

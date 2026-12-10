@@ -3,7 +3,7 @@
 > برای سامان (بدون پیش‌زمینهٔ برنامه‌نویسی) و عامل‌های بعدی: نقشهٔ کامل و خوانا.  
 > زبان: فارسی روان؛ شناسه‌ها/مسیرها انگلیسی.  
 > برچسب‌ها: `[verified in code]` · `[claimed in docs only]` · `[decided: D#]` · `[proposal]` · `[undecided]`  
-> **S5 (۲۰ آذر ۱۴۰۵):** Goals/بانک/مرور/KPI روی کد هستند؛ قفل تیک و «Goal Tree deferred» دیگر ادعا نیست. تصمیم‌های قطعی سامان در `docs/product-decisions.md` بخش ت (store).
+> **S5 (۲۰ آذر ۱۴۰۵):** Goals/بانک/مرور/KPI روی کد هستند؛ قفل تیک و «Goal Tree deferred» دیگر ادعا نیست. تصمیم‌های قطعی سامان در store `docs/product-decisions.md` (منبع زنده) و اسنپ‌شات ریپو [`../decisions/product-decisions.store-snapshot-2026-12-10.md`](../decisions/product-decisions.store-snapshot-2026-12-10.md).
 
 فرمت کارت: **نام** | هدف | وضعیت فعلی | تعارض‌ها | تصمیم | سنجش
 
@@ -357,7 +357,7 @@ cascade موجود + جداول جدید در inventory retention (S1 flag بر�
 
 1. نام و نقش نهایی مربی در جلسهٔ تعریف محصول چیست؟ `[undecided]` (فعلاً بماند؛ بدون آمار جعلی)
 2. نام‌های دقیق user-facing «معنا/چرایی چرخه» در برابر «هدف» چیست؟ `[undecided]` (جدا ماندن واژگان قطعی است؛ برچسب دقیق نه)
-3. آیا پس از داده، ورود Goals باید از «بیشتر» به سطح ناوی بالاتر برود؟ `[undecided]` (تا وقتی `goal_create_started` پایین است)
+3. ورود Goals: **تب چهارم** ناوبری (تصمیم سامان خ.۲ / D2) — `[decided]`؛ میانبر «بیشتر» و بلوک میدان باقی است.
 4. آستانه‌های tripwire پس از خط پایهٔ اولین کوهورت چه عددی می‌شوند؟ `[undecided]`
 5. آیا reminder/push اصلاً ساخته شود و با چه حداقل نسخه‌ای؟ `[undecided]` — طرح امکان‌سنجی: [`../plans/notifications.md`](../plans/notifications.md) (S6؛ اجرا نشده)
 6. آیا `nightOwlCutoffHour=4` پس از `ticks_by_hour_bucket` عوض شود؟ `[undecided]`

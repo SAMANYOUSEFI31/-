@@ -14,7 +14,7 @@
 | مدل | نکات تأییدشده از schema |
 |---|---|
 | `User` | phone/email؛ `tier`؛ `bootcampExpiresAt`؛ `vipExpiresAt`؛ `nightOwlCutoffHour`؛ `accentTheme`؛ `tokenVersion`؛ `analyticsOptOut` (S1، پیش‌فرض false) |
-| `Cycle` | `startDate`/`endDate` رشتهٔ `YYYY-MM-DD`؛ `customHabitTitle`/`Subtitle`؛ `revision`؛ `rules[]`؛ `verdict` JSON |
+| `Cycle` | `startDate`/`endDate`؛ `lengthDays` (۳۰\|۹۰)؛ `meaningSource`؛ `customHabitTitle`/`Subtitle`؛ `customHabitBankId?`؛ `revision`؛ `rules[]`؛ `verdict` JSON |
 | `DailyLog` | عادت‌ها: `wakeUp` `workout` `study` `journal` `hardTask` `specialMission`؛ `failureReason` اختیاری؛ `revision`؛ `lastClientOperationId`؛ unique روی `(cycleId,date)` و `(userId,date)` |
 | `OtpCode` | چالش OTP با سقف تلاش |
 | `Subscription` | `planId`، `authority` یکتا، وضعیت PENDING/SUCCESS/FAILED |
@@ -70,3 +70,8 @@ Memory-store: مجموعه‌های `productEvents`، `reviews`، `goals`، `goa
 - API پشت فلگ `goals` (از S4 در پروداکشن پیش‌فرض ON؛ با `FEATURE_FLAG_GOALS=false` خاموش می‌شود)
 - S5: `DELETE /api/goal-checkins` با `expectedRevision` — undo تیک به unlogged؛ صف آفلاین `DELETE_GOAL_CHECKIN`
 - S5 KPI: `GET /api/admin/discipline-kpis?range=` از جداول + رویدادها (بدون مدل جدید)
+
+
+## لایهٔ خطا (D3)
+
+`server/db/errors.ts` — `RepoError` و زیرکلاس‌ها برای goals/reviews/events. طرح یکسان‌سازی کامل دو پشتیبان: [`plans/db-dual-backend-options.md`](./plans/db-dual-backend-options.md).
