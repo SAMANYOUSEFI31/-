@@ -1,9 +1,10 @@
-# Code structure audit (S0 — Part I)
+# Code structure audit (S0 — Part I; re-updated after S5)
 
 > English by brief §11. Marks: `[verified in code]` · `[claimed in docs only]` · `[decided: D#]` · `[proposal]` · `[undecided]`  
 > Companion: [`definition.md`](./definition.md) (A–H), [`../plans/goals-and-loop-closure.md`](../plans/goals-and-loop-closure.md).
 
-**Mass moves are not executed in S0–S5 unless a later stage explicitly says so.** `[decided: D12]`
+**Mass moves are not executed in S0–S5 unless a later stage explicitly says so.** `[decided: D12]`  
+**S5 note:** Goals UI, events, reviews, KPIs, and `DELETE_GOAL_CHECKIN` landed in the planned folders below — no mass rename.
 
 ---
 
@@ -15,26 +16,27 @@
 | `src/app/` | `AppTabShell`, `AppModalHost`, `AppImpersonationBanner`, `routing/` | Partial extract from App |
 | `src/features/battlefield/` | Home daily execution, score, coach banner, missed-day card | Core loop UI |
 | `src/features/cycles/` | Create/edit cycle modal | Meaning + 5th habit entry |
-| `src/features/autopsy/` | Debt autopsy modal + utils | D9 target |
+| `src/features/autopsy/` | Optional incomplete-day autopsy | D9 applied (no debt) `[verified in code]` |
 | `src/features/return-path/` | Next Move after miss | Non-core differentiator |
-| `src/features/dashboard/` | Command center / heatmap / personal analytics | Review today = light |
-| `src/features/court/` | Verdict / rules | End-of-cycle |
+| `src/features/dashboard/` | Command center / heatmap / personal analytics | |
+| `src/features/court/` | Verdict / rules | End-of-cycle; no debt/log gate |
 | `src/features/archives/` | History, new cycle from archive | |
 | `src/features/habits/` | Custom 5th habit fields/prompt | |
+| `src/features/goals/` | Goals list/create/detail, امروز block, bank pickers | S4 `[verified in code]` |
 | `src/features/bootcamp/` | Offer curriculum | Do not conflate with Goals |
-| `src/features/admin/` | 3 tabs only | KPIs land in analytics tab (S5) |
+| `src/features/admin/` | 3 tabs only | `AdminDisciplineKpisPanel` in analytics (S5) |
 | `src/features/auth/`, `payment/`, `profile/`, `tour/` | Access & settings | D1 opt-out → profile |
-| `src/engine/` | Scoring, streak, metrics, `deterministicSensei` | Pure-ish domain |
+| `src/engine/` | Scoring, streak, metrics, `goalsEngine`, Sensei | |
 | `src/context/` + `facades/` | App state | Still large |
-| `src/sync/` | Offline queue, mutations, storage | Pattern for Goals writes |
-| `src/shared/` | Navbar, charts, PWA, hooks, utils | Heatmap still 90-fixed |
-| `src/config/` | Plans (Offer) | New: `featureFlags.ts`, `limits.ts`, review/analytics configs |
-| `src/data/` | initialData, moreTabData | Seed meaning strings |
-| `server/routes/` | HTTP clusters | Events seam; Goals routes later |
-| `server/db/` | Prisma + memory parity | Must mirror every new entity |
-| `server/middleware/` | Rate limits, headers | Reuse for events |
-| `prisma/` | Schema + migrations | Additive only; Prisma 6.4.0 |
-| `tests/{contracts,engine,features,security,server,sync}/` | Gates | Naming style keep |
+| `src/sync/` | Offline queue (+ Goals mutations / DELETE_GOAL_CHECKIN) | |
+| `src/shared/` | Navbar, charts, PWA, hooks, utils, analytics emitter | Heatmap lengthDays-aware (S2) |
+| `src/config/` | `featureFlags`, `limits`, review/analytics configs | |
+| `src/data/` | initialData, moreTabData, `habitBank.ts` | |
+| `server/routes/` | + `events`, `goals`, `reviews`; admin `discipline-kpis` | |
+| `server/db/` | + `events`, `reviews`, `goals`, `analyticsKpis` | Dual backend |
+| `server/middleware/` | Rate limits, headers | |
+| `prisma/` | + S1/S2/S3 additive migrations | Prisma 6.4.0 |
+| `tests/{contracts,engine,features,security,server,sync}/` | Gates | + discipline-kpis, goals undo |
 
 Aligns with [`../STATUS.md`](../STATUS.md) / [`../architecture.md`](../architecture.md) `[verified in code]`.
 
@@ -78,7 +80,8 @@ Aligns with [`../STATUS.md`](../STATUS.md) / [`../architecture.md`](../architect
 | Offline mutation types | `src/sync/directMutation/*`, `queueState` rules | S3 |
 | Goals UI | `src/features/goals/` (new feature folder) | S4 |
 | Nav entry | `routerUtils.ts`, Navbar rail, More list — **not** compact 4th tab `[decided: D4]` | S4 |
-| Admin KPIs | `features/admin/components/AdminAnalyticsTab*` | S5 |
+| Admin KPIs | `server/db/analyticsKpis.ts` + `AdminDisciplineKpisPanel` | S5 **done** |
+| GoalCheckin undo | `DELETE /api/goal-checkins` + `DELETE_GOAL_CHECKIN` queue | S5 **done** |
 | Notifications design only | `docs/plans/notifications.md` | S6 |
 
 ---
@@ -126,4 +129,4 @@ Do **not** merge Home `DailyLog` columns into a generic habit table. Rejected in
 
 ## 6. Conclusion
 
-Ship S1–S5 **into the existing map** with new `features/goals`, `shared/analytics`, and `server/db/{events,goals,reviews}`. Defer mechanical restructure of `App.tsx` / `queueState.ts` until after Goals land and metrics show maintenance pain. Opportunistic extraction while touching Battlefield/App is encouraged; big-bang folder moves are not.
+S1–S5 shipped **into the existing map** (`features/goals`, `shared/analytics`, `server/db/{events,goals,reviews,analyticsKpis}`). `App.tsx` still orchestrates Goals handlers (opportunistic extract still `[proposal]`). Defer mechanical restructure of `App.tsx` / `queueState.ts` until metrics show maintenance pain. Big-bang folder moves remain not recommended.

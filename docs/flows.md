@@ -100,4 +100,9 @@ S2b (D9): state «بدهی» حذف شد؛ حکم وقتی `remainingDays === 0`
 | `/bootcamp` | راهنمای ماهانه (Offer) |
 | `/more` · `/profile` · `/settings` | تنظیمات |
 | `/archives` | کارنامه / بایگانی |
-| `/admin` | کنسول ۳تب |
+| `/goals` | اهداف سلسله‌مراتبی (پشت فلگ `goals`؛ ورود از «بیشتر» + بلوک میدان) |
+| `/admin` | کنسول ۳تب (KPI حلقه داخل analytics) |
+
+## اهداف امروز و undo تیک
+
+روی میدان نبرد، زیر Home، بلوک «اهداف امروز» عادت‌های زمان‌بندی‌شدهٔ اهداف فعال را نشان می‌دهد. یک ضربه = `done`؛ ضربهٔ دوباره = undo به **ثبت‌نشده** از طریق `DELETE /api/goal-checkins` با `expectedRevision` و صف آفلاین `DELETE_GOAL_CHECKIN` (S5). «نشد» از منو = `missed`. Goals روی امتیاز/استریک Home اثر ندارند.

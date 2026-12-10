@@ -18,7 +18,7 @@
 | DailyLog | `enqueueDurableDailyLogWriteAhead` |
 | Cycle (ساخت/به‌روزرسانی/عادت پنجم) | `enqueueDurableCycleWriteAhead` / `UPDATE_CYCLE` |
 | Review | `CREATE_REVIEW` (weekly / goal_end) |
-| Goals (S3) | `CREATE_GOAL` → `CREATE_GOAL_HABIT` → `UPSERT_GOAL_CHECKIN`؛ `UPDATE_GOAL` / `ARCHIVE_GOAL` / `UPDATE_GOAL_HABIT` |
+| Goals (S3–S5) | `CREATE_GOAL` → `CREATE_GOAL_HABIT` → `UPSERT_GOAL_CHECKIN` / `DELETE_GOAL_CHECKIN`؛ `UPDATE_GOAL` / `ARCHIVE_GOAL` / `UPDATE_GOAL_HABIT` |
 | Bootcamp progress | همان الگوی revision + صف (کش برنامه جدا) |
 
 ### قواعد Goals در صف (S3)
@@ -27,6 +27,7 @@
 - فشرده‌سازی: آخرین payload برای همان dedupKey؛ آیتم in-flight بازنویسی نمی‌شود.
 - `ARCHIVE_GOAL`: فرزندان pending (عادت/چک‌این/به‌روزرسانی/مرور goal_end) هرس می‌شوند؛ اگر `CREATE_GOAL` هرگز به سرور نرسیده، کل زیر‌درخت بدون enqueue آرشیو حذف می‌شود.
 - تعارض: `revision` + `lastClientOperationId` (همان قرارداد Cycle/DailyLog).
+- S5 undo: `DELETE_GOAL_CHECKIN`؛ create-only pending را بدون DELETE هرس می‌کند؛ ۴۰۴ سرور = موفقیت ایدمپوتنت.
 
 ## اینواریانت‌های تست‌شده
 

@@ -40,7 +40,7 @@ Six pillars already encoded in the product: Discipline, Accountability, Ownershi
 6. Copy for new surfaces follows `docs/copy-guidelines.md` (human, short, non-AI).
 7. **Day freeze removed.**
 8. **Failure reason is optional** and unobtrusive.
-9. Keep growth-meaningful metrics (standard/mastery, Pure Streak, autopsy debt). **Discipline index (امتیاز انضباط / phantom denominator) is shelved from UI** — see `docs/shelved-ideas.md`.
+9. Keep growth-meaningful metrics (standard/mastery, Pure Streak, incomplete/reviewed days, discipline KPIs). **Discipline index (امتیاز انضباط / phantom denominator) is shelved from UI** — see `docs/shelved-ideas.md`.
 10. Users can **name their personal 5th habit** per cycle (maps to `hardTask` logging slot).
 
 ## 1. Product thesis (kept from the brief)
@@ -70,8 +70,10 @@ From the brief, MVP is a learning instrument. It must show whether users can:
 | Auth | Phone OTP + session (already present) | Iranian market; keep existing path |
 | Discipline loop | Daily check of 4 shared habits + **user-defined 5th** + special mission | Maps core accountability without locking Telegram cohort rules |
 | Miss → next move | Short optional context + one suggested next action | Brief’s recovery hypothesis; detachable |
-| Autopsy | Close open debt after a miss; failure reason optional | Accountability without arcade pressure |
-| Review | Lightweight period review | Brief Review Point |
+| Autopsy | Optional invite after incomplete day; failure reason optional; no debt / no tick lock | Accountability without arcade pressure |
+| Review | Weekly (Home) + goal_end + cycle_end decision cards | Brief Review Point |
+| Goals | Hierarchical goals (depth ≤2) + goal habits + bank/custom; no Home score impact | Closed discipline loop beyond Home |
+| Habit bank | Versioned static library copied on choose | Faster commitment without locking custom |
 | Monthly guide | Digitized curriculum as subscription content; lesson count data-driven | Offer layer; not hard-coded “21-day product” |
 | Subscription | **Monthly** access plan (`bootcamp_monthly` id kept for continuity) | Monetization path |
 | Billing | Provider-neutral adapter + Zarinpal-ready; simulator in non-prod | Existing architecture |
@@ -81,16 +83,17 @@ From the brief, MVP is a learning instrument. It must show whether users can:
 
 ## 4. Explicitly deferred
 
-- Full Goal Manager / KPI trees / project layers  
 - Live AI coach as identity  
 - Public leaderboards, donate prize pools, group cohort chat parity with Telegram  
 - Video-message proof upload as scoring authority — MVP uses **self-attested check-ins**  
 - Lives/جون elimination economy, donate pots, streak freezes, artificial gamification  
 - **Discipline index UI** (shelved; formula retained in engine — `docs/shelved-ideas.md`)  
 - **Telegram Bootcamp bridge during cohort window** (noted only — `docs/ideas-backlog.md`)  
-- Multi-device conflict perfection beyond current sync contracts  
 - Deep personalization / JITAI risk prediction  
 - Native Capacitor store release polish  
+- Push/reminder infrastructure (S6 design-only until Saman approves)  
+
+**Shipped (no longer deferred):** hierarchical Goals + Habit Bank + weekly/goal_end reviews + discipline KPIs inside admin analytics (S3–S5). Goal Tree is **not** deferred.
 
 ## 5. Minimal differentiator (non-core)
 
