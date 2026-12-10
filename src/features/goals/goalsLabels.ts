@@ -1,7 +1,17 @@
 /**
  * Goals UI labels — neutral tokens only (no amber/emerald/orange/red/violet semantics).
  * «هدف» wording for Goals; never «معنا یا چرایی چرخه» (Home-only).
+ *
+ * Glossary (principle 18 / Saman خ.۳):
+ * - Cycle Home field: «معنا یا چرایی چرخه»
+ * - Goal optional reason: «چرایی این بازه (اختیاری)»
  */
+
+/** Optional reason for a goal period — distinct from cycle «معنا». */
+export const GOAL_WHY_LABEL_FA = 'چرایی این بازه (اختیاری)';
+
+/** Home/cycle meaning label (documented here so Goals never reuse it). */
+export const CYCLE_MEANING_LABEL_FA = 'معنا یا چرایی چرخه';
 
 import type { HabitDimensionId } from '../../data/habitBank';
 import { DIMENSIONS } from '../../data/habitBank';

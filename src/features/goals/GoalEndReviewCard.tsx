@@ -89,7 +89,7 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
             <button
               type="button"
               onClick={onDismissLater}
-              className="btn-contract-ghost w-9 h-9 min-w-[36px] min-h-[36px] flex items-center justify-center radius-component shrink-0 touch-manipulation focus-ring-tactical"
+              className="btn-contract-ghost w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center radius-component shrink-0 touch-manipulation focus-ring-tactical"
               title="بعداً"
               aria-label="بعداً این مرور را پنهان کن"
             >
@@ -105,34 +105,34 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
             className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component p-2.5 text-xs text-role-primary focus:outline-none transition-colors resize-none leading-relaxed"
           />
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5" data-action-row="primary-last">
             <button
               type="button"
-              onClick={() => onDecide('complete', trimmedNote || undefined)}
-              className="btn-contract-secondary min-h-[36px] text-xs font-bold px-3 py-1.5 radius-control inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
+              onClick={() => onDecide('stop', trimmedNote || undefined)}
+              className="btn-contract-ghost min-h-[44px] text-xs font-medium px-3 py-1.5 radius-control inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
             >
-              تمام شد
+              توقف هدف
+            </button>
+            <button
+              type="button"
+              onClick={() => onDecide('adjust', trimmedNote || undefined)}
+              className="btn-contract-ghost min-h-[44px] text-xs font-medium px-3 py-1.5 radius-control inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
+            >
+              بازتنظیم هدف
             </button>
             <button
               type="button"
               onClick={() => onDecide('continue', trimmedNote || undefined)}
-              className="btn-contract-ghost min-h-[36px] text-xs font-medium px-3 py-1.5 radius-control inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
+              className="btn-contract-ghost min-h-[44px] text-xs font-medium px-3 py-1.5 radius-control inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
             >
               ادامه با بازهٔ تازه
             </button>
             <button
               type="button"
-              onClick={() => onDecide('adjust', trimmedNote || undefined)}
-              className="btn-contract-ghost min-h-[36px] text-xs font-medium px-3 py-1.5 radius-control inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
+              onClick={() => onDecide('complete', trimmedNote || undefined)}
+              className="btn-contract-secondary min-h-[44px] text-xs font-bold px-3 py-1.5 radius-control inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
             >
-              بازتنظیم
-            </button>
-            <button
-              type="button"
-              onClick={() => onDecide('stop', trimmedNote || undefined)}
-              className="btn-contract-ghost min-h-[36px] text-xs font-medium px-3 py-1.5 radius-control inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
-            >
-              توقف
+              اعلام تمام‌شدن
             </button>
           </div>
         </div>

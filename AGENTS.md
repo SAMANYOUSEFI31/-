@@ -14,12 +14,12 @@
    - Ensure vertical center alignment for all icon-label pairs using `inline-flex items-center justify-center gap-X leading-none`.
 2. **Audio Feedback Ergonomics**:
    - Navigation, date switching, swipe gestures, and passive scrolling MUST remain completely silent (`soundFX` must NEVER play during date changes or passive browsing).
-   - Audio feedback is strictly reserved for deliberate commitments: habit toggles, mastery unlocks, debt settlements, and error alerts.
+   - Audio feedback is strictly reserved for deliberate commitments: habit toggles, mastery unlocks, incomplete-day closures, and error alerts.
 3. **Temporal & RTL Layout Alignment**:
    - Strictly use "روز جاری نبرد" for today, "${n} روز بعد" for future, and "${n} روز قبل" for past.
    - Auxiliary action buttons ("پرش به روز جاری") must sit at the starting (right) edge in RTL layouts, and passive badges ("کات‌آف شبانه") must balance gracefully at the center/left.
 4. **Top Hub Bar Standardization**:
-   - All header controls (Brand mark, Cycle selector, Streak badge, VIP CTA, Debt alert, User button) share unified height: `h-8` on Mobile (< 640px) and `h-9` on Desktop (≥ 640px).
+   - All header controls (Brand mark, Cycle selector, Streak badge, VIP CTA, Incomplete-day alert, User button) share unified height: `h-8` on Mobile (< 640px) and `h-9` on Desktop (≥ 640px).
    - VIP Upgrade CTA must remain accessible on mobile header (`h-8 px-2.5 bg-amber-500`).
 5. **Affordance Matrix**:
    - Interactive buttons must use `cursor-pointer`, distinct solid or bordered background, and active scale animations.
@@ -36,7 +36,7 @@
    - Amber (`amber-400` / `#fbbf24`): Mastery 10/10, AI judgment, VIP actions, cumulative total score (`Award`).
    - Emerald (`emerald-400` / `#34d399`): Standard Day 8/10 (5/5 checks), streak vitality (`CheckCircle2`).
    - Tactical Orange / Flame (`orange-400` / `#fb923c` & `#f97316`): Pure continuous streak, historical streak peak (`Flame`). (Immutable semantic token across all themes, backed by full 50-950 primitive scale).
-   - Crimson / Alert Red (`red-400` / `red-500`): Open debts, behavior locks, critical autopsy alerts (`AlertOctagon`).
+   - Crimson / Alert Red (`red-400` / `red-500`): Incomplete / unresolved days, behavior locks, critical autopsy alerts (`AlertOctagon`). (Token ids may still use `debt` / `burned_unresolved` internally.)
    - Violet (`purple-400` / `#c084fc`): Resolved autopsy cases (`ShieldCheck`).
    - Blue may remain as a primitive accent but is **not** a day-freeze / excused-pause product state (day freeze removed).
 8. **Discipline Holy Trinity & Universal Streak Invariance**:
@@ -64,9 +64,9 @@
 15. **Radio & Switch Indicator Geometric Stability**:
    - Selection indicators and radio pills must maintain 100% identical outer dimensions (e.g. `w-4 h-4`) in both active and inactive states to eliminate layout shifts. State transitions must strictly use `transition-colors`.
 16. **Semantic Token Exclusivity in Autopsy & State Overlays**:
-   - Failure reasons and time-of-failure options must NEVER use Amber (reserved for 10/10 Mastery, Coach, & Score) or Emerald (reserved for 8/10 Standard Day). Standard failure reasons use Debt red (`bg-debt-subtle border-debt text-debt`). Failure reason input is optional and must not block autopsy close.
+   - Failure reasons and time-of-failure options must NEVER use Amber (reserved for 10/10 Mastery, Coach, & Score) or Emerald (reserved for 8/10 Standard Day). Standard failure reasons use alert crimson tokens (`bg-debt-subtle border-debt text-debt` — legacy token names kept). Failure reason input is optional and must not block autopsy close.
 17. **Danger Zone & Destructive Action Restraint**:
-   - Destructive actions must avoid harsh, loud white borders. Use restrained crimson accents (`border-debt-subtle/40`) with safe initial focus on cancellation.
+   - Destructive actions must avoid harsh, loud white borders. Use restrained crimson accents (`border-debt-subtle/40` — legacy token id) with safe initial focus on cancellation.
 18. **Modal Scroll Containment & Keyboard Accessibility**:
    - All modal overlays must employ `useBodyScrollLock` to prevent background body scroll bleed, support `Escape` key dismissal, and preserve tactile focus hygiene.
 19. **Zero Relic & Dead UI Policy**:

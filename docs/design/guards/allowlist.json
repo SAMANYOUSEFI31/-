@@ -28,6 +28,10 @@
         "reason": "Layout tokens via CSS variables"
       },
       {
+        "pattern": "z-\\[var\\(--z-[^\\]]+\\)\\]",
+        "reason": "Stacking via semantic --z-* tokens (avoids raw z-N)"
+      },
+      {
         "pattern": "border-\\[var\\(--[^\\]]+\\)\\]",
         "reason": "Border token via CSS variable"
       },
@@ -87,20 +91,7 @@
       }
     ]
   },
-  "entries": [
-    {
-      "file": "src/shared/components/layout/navbar/NavbarNavRail.tsx",
-      "rule": "physical_position",
-      "lineContains": "-right-1",
-      "reason": "Milestone badge offset on rail icon; migrate to -inset-inline-end in D2 with rail start-align fix"
-    },
-    {
-      "file": "src/shared/components/layout/navbar/NavbarMobileNav.tsx",
-      "rule": "physical_inset",
-      "lineContains": "left-0 right-0",
-      "reason": "Fixed bottom nav full-bleed; prefer inset-inline-0 in a later sweep — not a D1 product fix"
-    }
-  ],
+  "entries": [],
   "strictZeroOnChanged": {
     "enabled": true,
     "baseRef": "origin/main",
@@ -108,7 +99,8 @@
       "src/features/goals/",
       "src/features/reviews/",
       "src/features/battlefield/",
-      "src/shared/components/layout/navAlignmentContract.ts"
+      "src/shared/components/layout/navAlignmentContract.ts",
+      "src/shared/components/layout/navbar/"
     ],
     "note": "Any changed file under these prefixes must have zero net design violations (D1 ratchet / D2 fixes)."
   }

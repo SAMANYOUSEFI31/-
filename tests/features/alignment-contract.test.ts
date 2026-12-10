@@ -41,7 +41,7 @@ function hasIconMarginNudge(source: string): string[] {
   return hits;
 }
 
-describe('Navigation alignment contract (D1)', () => {
+describe('Navigation alignment contract (D1→D2)', () => {
   it('defines a start-aligned shared row + 1lh icon box (principles 1–2)', () => {
     assert.match(NAV_ITEM_ROW_CLASS, /\bjustify-start\b/);
     assert.match(NAV_ITEM_ROW_CLASS, /\bitems-start\b/);
@@ -78,16 +78,21 @@ describe('Navigation alignment contract (D1)', () => {
     }
   });
 
-  it('documents that NavbarNavRail still uses justify-center (D2 / R-NAV-ALIGN)', () => {
+  it('applies NAV_ITEM_* contract on NavbarNavRail (R-NAV-ALIGN fixed in D2)', () => {
     const rail = read('src/shared/components/layout/navbar/NavbarNavRail.tsx');
-    // Known defect until D2 applies NAV_ITEM_* contract classes.
-    assert.match(rail, /justify-center/);
-    assert.doesNotMatch(rail, /NAV_ITEM_ROW_CLASS/);
+    assert.match(rail, /NAV_ITEM_ROW_CLASS/);
+    assert.match(rail, /NAV_ITEM_ICON_BOX_CLASS/);
+    assert.match(rail, /NAV_ITEM_LABEL_CLASS/);
+    // Per-item horizontal centering of the whole row is forbidden.
+    assert.doesNotMatch(rail, /xl:flex-row items-center justify-center/);
   });
 
-  it('exports the contract module for D2 adoption without product behavior change', () => {
-    const contract = read('src/shared/components/layout/navAlignmentContract.ts');
-    assert.match(contract, /NAV_ITEM_ROW_CLASS/);
-    assert.match(contract, /R-NAV-ALIGN|D2/);
+  it('adds Goals as a compact bottom-nav tab when flag is on (Saman خ.۲)', () => {
+    const nav = read('src/shared/components/layout/Navbar.tsx');
+    assert.match(nav, /goalsTab|id: 'goals'/);
+    assert.match(nav, /Saman D2 decision|تب چهارم|4th tab/);
+    const mobile = read('src/shared/components/layout/navbar/NavbarMobileNav.tsx');
+    assert.match(mobile, /grid-cols-4/);
+    assert.match(mobile, /inset-inline-0/);
   });
 });

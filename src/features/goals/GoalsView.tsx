@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronDown, ChevronLeft, Plus, Target } from 'lucide-react';
+import { ChevronDown, ChevronLeft, Plus, Target, WifiOff } from 'lucide-react';
 import type { Goal, GoalCheckin, GoalHabit, Review } from '../../types';
 import { goalReviewDue, goalSummary, rootSummary } from '../../engine/goalsEngine';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
@@ -9,6 +9,8 @@ import { CreateGoalFlow, type CreateGoalFlowResult } from './CreateGoalFlow';
 import { GoalDetailView } from './GoalDetailView';
 import { dimensionLabelFa, goalStatusLabelFa } from './goalsLabels';
 
+export type GoalsLoadState = 'loading' | 'ready' | 'error' | 'offline';
+
 export interface GoalsViewProps {
   goals: Goal[];
   habits: GoalHabit[];
@@ -16,6 +18,9 @@ export interface GoalsViewProps {
   reviews: Review[];
   featureFlags?: FeatureFlags | null;
   nightOwlCutoffHour?: number;
+  /** Five-states load surface (principle 12). Defaults to ready. */
+  loadState?: GoalsLoadState;
+  onRetryLoad?: () => void;
   onCreateGoal: (result: CreateGoalFlowResult) => void;
   onUpdateGoal: (goal: Goal, patch: Partial<Goal>) => void;
   onArchiveGoal: (goal: Goal) => void;
@@ -33,6 +38,8 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   reviews,
   featureFlags = null,
   nightOwlCutoffHour = 4,
+  loadState = 'ready',
+  onRetryLoad,
   onCreateGoal,
   onUpdateGoal,
   onArchiveGoal,
@@ -109,8 +116,10 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
     );
   }
 
+  const openCreate = () => setCreateOpen(true);
+
   return (
-    <div className="space-y-5 sm:space-y-6 w-full max-w-5xl mx-auto" dir="rtl" id="goals-view">
+    <div className="space-y-5 sm:space-y-6 w-full max-w-2xl ms-0 me-auto" dir="rtl" id="goals-view">
       <div className="surface-z1 border-standard radius-modal p-4 sm:p-5 shadow-subtle">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -120,137 +129,207 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             <div className="min-w-0">
               <h1 className="text-base sm:text-lg font-black text-role-primary">اهداف</h1>
               <p className="text-micro text-role-secondary mt-0.5 leading-relaxed">
-                تعهدهای دوره‌ای جدا از خانه‌ٔ چرخه — بدون امتیاز و بدهی
+                تعهدهای دوره‌ای جدا از خانه‌ٔ چرخه — بدون امتیاز خانه
               </p>
             </div>
           </div>
           <button
             type="button"
-            onClick={() => setCreateOpen(true)}
-            className="btn-contract-secondary min-h-[40px] px-3 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap focus-ring-tactical"
+            onClick={openCreate}
+            disabled={loadState === 'loading'}
+            className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap focus-ring-tactical disabled:opacity-60"
           >
             <Plus className="w-4 h-4" />
-            هدف تازه
+            افزودن هدف
           </button>
         </div>
       </div>
 
-      {roots.length === 0 ? (
-        <div className="surface-z1 border-standard radius-card p-4 text-xs text-zinc-300 leading-relaxed text-right">
-          هنوز هدفی نداری. یک هدف با بازهٔ مشخص بساز؛ عادت‌ها را از بانک یا سفارشی اضافه کن.
+      {loadState === 'loading' ? (
+        <div
+          role="status"
+          className="surface-z1 border-standard radius-card p-4 text-xs text-zinc-300 leading-relaxed text-right"
+          id="goals-state-loading"
+        >
+          در حال بارگذاری اهداف…
         </div>
-      ) : (
-        <ul className="space-y-2.5 sm:space-y-3">
-          {roots.map((root) => {
-            const kids = hierarchyOn ? childrenByParent.get(root.id) || [] : [];
-            const isOpen = expanded[root.id] ?? kids.length > 0;
-            const due = goalReviewDue(root, reviews, today);
-            const counts =
-              kids.length > 0
-                ? rootSummary(root, kids, habitsByGoal, checkins, today)
-                : goalSummary(root, habitsByGoal.get(root.id) || [], checkins, today);
+      ) : null}
 
-            return (
-              <li key={root.id} className="surface-z1 border-standard radius-card overflow-hidden">
-                <div className="p-3.5 sm:p-4 flex items-start gap-2">
-                  {kids.length > 0 ? (
+      {loadState === 'offline' ? (
+        <div
+          role="status"
+          className="surface-z1 border-standard radius-card p-4 text-xs text-zinc-300 leading-relaxed text-right flex items-start gap-2"
+          id="goals-state-offline"
+        >
+          <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
+            <WifiOff className="w-4 h-4 text-zinc-300" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 space-y-2">
+            <p>آفلاین هستی؛ فهرست ذخیره‌شده را می‌بینی. تغییرات در صف همگام می‌مانند.</p>
+            {onRetryLoad ? (
+              <button
+                type="button"
+                onClick={onRetryLoad}
+                className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+              >
+                تلاش دوباره
+              </button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {loadState === 'error' ? (
+        <div
+          role="alert"
+          className="surface-z1 border-standard radius-card p-4 text-xs text-zinc-300 leading-relaxed text-right space-y-2"
+          id="goals-state-error"
+        >
+          <p>بارگذاری اهداف ناموفق بود.</p>
+          {onRetryLoad ? (
+            <button
+              type="button"
+              onClick={onRetryLoad}
+              className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+            >
+              تلاش دوباره
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {loadState === 'ready' || loadState === 'offline' ? (
+        roots.length === 0 ? (
+          <div
+            className="surface-z1 border-standard radius-card p-4 text-start space-y-3"
+            id="goals-state-empty"
+          >
+            <h2 className="text-sm font-bold text-role-primary">هنوز هدفی نداری</h2>
+            <p className="text-xs text-zinc-300 leading-relaxed text-right">
+              یک هدف با بازهٔ مشخص بساز؛ عادت‌ها را از بانک یا سفارشی اضافه کن.
+            </p>
+            <button
+              type="button"
+              onClick={openCreate}
+              className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap focus-ring-tactical"
+            >
+              <Plus className="w-4 h-4" />
+              افزودن هدف
+            </button>
+          </div>
+        ) : (
+          <ul className="space-y-2.5 sm:space-y-3" id="goals-state-list">
+            {roots.map((root) => {
+              const kids = hierarchyOn ? childrenByParent.get(root.id) || [] : [];
+              const isOpen = expanded[root.id] ?? kids.length > 0;
+              const due = goalReviewDue(root, reviews, today);
+              const counts =
+                kids.length > 0
+                  ? rootSummary(root, kids, habitsByGoal, checkins, today)
+                  : goalSummary(root, habitsByGoal.get(root.id) || [], checkins, today);
+
+              return (
+                <li key={root.id} className="surface-z1 border-standard radius-card overflow-hidden">
+                  <div className="p-3.5 sm:p-4 flex items-start gap-2">
+                    {kids.length > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpanded((prev) => ({ ...prev, [root.id]: !isOpen }))
+                        }
+                        className="btn-contract-ghost w-11 h-11 min-w-[44px] min-h-[44px] inline-flex items-center justify-center radius-component shrink-0 focus-ring-tactical"
+                        aria-expanded={isOpen}
+                        aria-label={isOpen ? 'بستن فرزندان' : 'باز کردن فرزندان'}
+                      >
+                        {isOpen ? (
+                          <ChevronDown className="w-4 h-4" />
+                        ) : (
+                          <ChevronLeft className="w-4 h-4" />
+                        )}
+                      </button>
+                    ) : (
+                      <span className="w-11 h-11 shrink-0" />
+                    )}
+
                     <button
                       type="button"
-                      onClick={() =>
-                        setExpanded((prev) => ({ ...prev, [root.id]: !isOpen }))
-                      }
-                      className="btn-contract-ghost w-9 h-9 min-w-[36px] min-h-[36px] inline-flex items-center justify-center radius-component shrink-0 focus-ring-tactical"
-                      aria-expanded={isOpen}
-                      aria-label={isOpen ? 'بستن فرزندان' : 'باز کردن فرزندان'}
+                      onClick={() => setDetailId(root.id)}
+                      className="flex-1 min-w-0 text-start cursor-pointer focus-ring-tactical radius-component"
                     >
-                      {isOpen ? (
-                        <ChevronDown className="w-4 h-4" />
-                      ) : (
-                        <ChevronLeft className="w-4 h-4" />
-                      )}
-                    </button>
-                  ) : (
-                    <span className="w-9 h-9 shrink-0" />
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => setDetailId(root.id)}
-                    className="flex-1 min-w-0 text-right cursor-pointer focus-ring-tactical radius-component"
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold text-sm text-role-primary truncate">
-                        {root.title}
-                      </span>
-                      {due ? (
-                        <span className="text-micro font-bold surface-z2 border-standard px-2 py-0.5 radius-capsule whitespace-nowrap cursor-default select-none pointer-events-none">
-                          مرور پایان
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold text-sm text-role-primary truncate">
+                          {root.title}
                         </span>
-                      ) : null}
-                      <span className="text-micro text-role-muted whitespace-nowrap cursor-default select-none pointer-events-none">
-                        {goalStatusLabelFa(root.status)}
-                      </span>
-                    </div>
-                    <p className="text-micro text-zinc-300 leading-relaxed mt-1 text-right">
-                      {formatPersianDate(root.startDate, { short: true })} تا{' '}
-                      {formatPersianDate(root.endDate, { short: true })}
-                      {dimensionLabelFa(root.dimension)
-                        ? ` · ${dimensionLabelFa(root.dimension)}`
-                        : ''}
-                    </p>
-                    <p className="text-micro text-role-muted mt-1">
-                      انجام {toPersianDigits(counts.done)} · نشد {toPersianDigits(counts.missed)} ·
-                      ثبت‌نشده {toPersianDigits(counts.unlogged)}
-                      {kids.length > 0
-                        ? ` · ${toPersianDigits(kids.length)} فرزند`
-                        : ''}
-                    </p>
-                  </button>
-                </div>
+                        {due ? (
+                          <span className="text-micro font-bold surface-z2 border-standard px-2 py-0.5 radius-capsule whitespace-nowrap cursor-default select-none pointer-events-none">
+                            مرور پایان
+                          </span>
+                        ) : null}
+                        <span className="text-micro text-role-muted whitespace-nowrap cursor-default select-none pointer-events-none">
+                          {goalStatusLabelFa(root.status)}
+                        </span>
+                      </div>
+                      <p className="text-micro text-zinc-300 leading-relaxed text-right mt-1">
+                        {formatPersianDate(root.startDate, { short: true })} تا{' '}
+                        {formatPersianDate(root.endDate, { short: true })}
+                        {dimensionLabelFa(root.dimension)
+                          ? ` · ${dimensionLabelFa(root.dimension)}`
+                          : ''}
+                      </p>
+                      <p className="text-micro text-role-muted mt-1">
+                        انجام {toPersianDigits(counts.done)} · نشد {toPersianDigits(counts.missed)} ·
+                        ثبت‌نشده {toPersianDigits(counts.unlogged)}
+                        {kids.length > 0
+                          ? ` · ${toPersianDigits(kids.length)} فرزند`
+                          : ''}
+                      </p>
+                    </button>
+                  </div>
 
-                {hierarchyOn && isOpen && kids.length > 0 ? (
-                  <ul className="px-3.5 pb-3.5 space-y-2">
-                    {kids.map((child) => {
-                      const childCounts = goalSummary(
-                        child,
-                        habitsByGoal.get(child.id) || [],
-                        checkins,
-                        today
-                      );
-                      const childDue = goalReviewDue(child, reviews, today);
-                      return (
-                        <li key={child.id}>
-                          <button
-                            type="button"
-                            onClick={() => setDetailId(child.id)}
-                            className="w-full text-right surface-z2 border-standard radius-component p-3 cursor-pointer focus-ring-tactical"
-                          >
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-xs font-bold text-role-primary truncate">
-                                {child.title}
-                              </span>
-                              {childDue ? (
-                                <span className="text-micro font-bold surface-z1 border-standard px-2 py-0.5 radius-capsule whitespace-nowrap cursor-default select-none pointer-events-none">
-                                  مرور پایان
+                  {hierarchyOn && isOpen && kids.length > 0 ? (
+                    <ul className="px-3.5 pb-3.5 space-y-2">
+                      {kids.map((child) => {
+                        const childCounts = goalSummary(
+                          child,
+                          habitsByGoal.get(child.id) || [],
+                          checkins,
+                          today
+                        );
+                        const childDue = goalReviewDue(child, reviews, today);
+                        return (
+                          <li key={child.id}>
+                            <button
+                              type="button"
+                              onClick={() => setDetailId(child.id)}
+                              className="w-full text-start surface-z2 border-standard radius-component p-3 min-h-[44px] cursor-pointer focus-ring-tactical"
+                            >
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-xs font-bold text-role-primary truncate">
+                                  {child.title}
                                 </span>
-                              ) : null}
-                            </div>
-                            <p className="text-micro text-role-muted mt-1">
-                              انجام {toPersianDigits(childCounts.done)} · نشد{' '}
-                              {toPersianDigits(childCounts.missed)} · ثبت‌نشده{' '}
-                              {toPersianDigits(childCounts.unlogged)}
-                            </p>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                                {childDue ? (
+                                  <span className="text-micro font-bold surface-z1 border-standard px-2 py-0.5 radius-capsule whitespace-nowrap cursor-default select-none pointer-events-none">
+                                    مرور پایان
+                                  </span>
+                                ) : null}
+                              </div>
+                              <p className="text-micro text-role-muted mt-1">
+                                انجام {toPersianDigits(childCounts.done)} · نشد{' '}
+                                {toPersianDigits(childCounts.missed)} · ثبت‌نشده{' '}
+                                {toPersianDigits(childCounts.unlogged)}
+                              </p>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        )
+      ) : null}
 
       <CreateGoalFlow
         open={createOpen}

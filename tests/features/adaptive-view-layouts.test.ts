@@ -29,12 +29,15 @@ describe('Adaptive per-view layouts (BA-24 PR3)', () => {
     assert.match(primitives, /\.layout-sticky-aside\b/);
   });
 
-  it('Battlefield uses wide shell and expanded day grid with sticky score aside', () => {
+  it('Battlefield uses wide shell and a start-aligned reading column with compact score strip (D2 option B)', () => {
     assert.match(battlefield, /layout-view-wide/);
     assert.match(battlefield, /battlefield-day-adaptive-layout/);
-    assert.match(battlefield, /lg:grid-cols-12/);
-    assert.match(battlefield, /battlefield-day-score-aside/);
-    assert.match(battlefield, /layout-sticky-aside/);
+    assert.match(battlefield, /data-layout="reading-column"/);
+    assert.match(battlefield, /max-w-2xl/);
+    assert.match(battlefield, /battlefield-day-score-strip/);
+    assert.match(battlefield, /variant="strip"/);
+    assert.doesNotMatch(battlefield, /lg:grid-cols-12/);
+    assert.doesNotMatch(battlefield, /battlefield-day-score-aside/);
     assert.doesNotMatch(battlefield, /max-w-5xl mx-auto/);
   });
 

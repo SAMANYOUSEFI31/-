@@ -15,7 +15,12 @@ import { DimensionChips } from './DimensionChips';
 import { GoalDayKindCalendar } from './GoalDayKindCalendar';
 import { HabitBankPicker } from './HabitBankPicker';
 import { WeekdayPicker } from './WeekdayPicker';
-import { dimensionLabelFa, goalStatusLabelFa, PERSIAN_WEEKDAY_SHORT } from './goalsLabels';
+import {
+  GOAL_WHY_LABEL_FA,
+  dimensionLabelFa,
+  goalStatusLabelFa,
+  PERSIAN_WEEKDAY_SHORT,
+} from './goalsLabels';
 
 export interface GoalDetailViewProps {
   goal: Goal;
@@ -127,35 +132,35 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
   };
 
   return (
-    <div className="space-y-5 sm:space-y-6 w-full max-w-5xl mx-auto" dir="rtl" id="goal-detail-view">
+    <div className="space-y-5 sm:space-y-6 w-full max-w-2xl ms-0 me-auto" dir="rtl" id="goal-detail-view">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={onBack}
-          className="btn-contract-ghost min-h-[40px] px-3 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap focus-ring-tactical"
+          className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap focus-ring-tactical"
         >
           <ArrowRight className="w-4 h-4" />
           بازگشت به فهرست
         </button>
         <div className="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            className="btn-contract-secondary min-h-[40px] px-3 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap focus-ring-tactical"
-          >
-            <Pencil className="w-3.5 h-3.5" />
-            ویرایش
-          </button>
           {goal.status !== 'archived' ? (
             <button
               type="button"
               onClick={() => onArchiveGoal(goal)}
-              className="btn-contract-ghost min-h-[40px] px-3 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap focus-ring-tactical"
+              className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap focus-ring-tactical"
             >
               <Archive className="w-3.5 h-3.5" />
-              بایگانی
+              بایگانی هدف
             </button>
           ) : null}
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap focus-ring-tactical"
+          >
+            <Pencil className="w-3.5 h-3.5" />
+            ویرایش هدف
+          </button>
         </div>
       </div>
 
@@ -202,7 +207,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           <button
             type="button"
             onClick={() => setShowAddHabit(true)}
-            className="btn-contract-secondary min-h-[36px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+            className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
           >
             افزودن عادت
           </button>
@@ -234,7 +239,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                   onClick={() =>
                     onUpdateHabit(h, { archivedAt: new Date().toISOString() })
                   }
-                  className="btn-contract-ghost min-h-[32px] px-2 text-micro font-bold whitespace-nowrap focus-ring-tactical"
+                  className="btn-contract-ghost min-h-[44px] px-2 text-micro font-bold whitespace-nowrap focus-ring-tactical"
                 >
                   بایگانی عادت
                 </button>
@@ -298,36 +303,50 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           <h3 id="edit-goal-title" className="text-sm font-black text-role-primary">
             ویرایش هدف
           </h3>
-          <p id="edit-goal-desc" className="text-xs text-zinc-300 leading-relaxed">
-            عنوان و هدف (چرایی این بازه) را به‌روز کن.
+          <p id="edit-goal-desc" className="text-xs text-zinc-300 leading-relaxed text-right">
+            عنوان و {GOAL_WHY_LABEL_FA} را به‌روز کن.
           </p>
+          <label htmlFor="edit-goal-title-input" className="text-xs font-bold text-role-secondary block">
+            عنوان هدف
+          </label>
           <input
+            id="edit-goal-title-input"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             className="w-full surface-z2 border-standard radius-component p-2.5 text-sm focus-ring-neutral"
           />
+          <label htmlFor="edit-goal-why-input" className="text-xs font-bold text-role-secondary block">
+            {GOAL_WHY_LABEL_FA}
+          </label>
           <textarea
+            id="edit-goal-why-input"
             value={meaning}
             onChange={(e) => setMeaning(e.target.value)}
             rows={2}
             className="w-full surface-z2 border-standard radius-component p-2.5 text-sm focus-ring-neutral resize-none"
           />
           <DimensionChips value={dimension} onChange={setDimension} />
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <button
               type="button"
               onClick={() => setEditing(false)}
-              className="btn-contract-ghost min-h-[40px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+              className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               انصراف
             </button>
             <button
               type="button"
               onClick={saveEdit}
-              className="btn-contract-secondary min-h-[40px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+              disabled={title.trim().length < 2}
+              className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical disabled:opacity-60"
             >
-              ذخیره
+              ذخیره تغییرات
             </button>
+            {title.trim().length < 2 ? (
+              <p className="w-full text-micro text-role-muted text-right leading-relaxed">
+                عنوان خالی ذخیره نمی‌شود.
+              </p>
+            ) : null}
           </div>
         </div>
       </Dialog>
@@ -370,7 +389,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             <button
               type="button"
               onClick={addCustom}
-              className="btn-contract-secondary min-h-[36px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+              className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               افزودن سفارشی
             </button>

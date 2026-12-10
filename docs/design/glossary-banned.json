@@ -1,39 +1,24 @@
 {
-  "version": 1,
-  "description": "Banned / ambiguous UI strings for principle 18. Allowlisted hits are D2 cleanup targets — new hits outside allow must fail CI.",
+  "version": 2,
+  "description": "Banned / ambiguous UI strings for principle 18. Post-D2: debt product copy and colliding goal-why label are cleared; required phrases lock the glossary.",
   "bannedPhrases": [
     {
       "id": "debt-product-copy",
       "pattern": "بدون امتیاز و بدهی",
-      "message": "User-facing «بدهی» as a live product concept is banned post-S2b; use «روز ناقص» / scoring-neutral copy",
-      "allow": [
-        {
-          "file": "src/features/goals/GoalsView.tsx",
-          "reason": "R-GLOSSARY-DEBT — remove in D2"
-        }
-      ]
+      "message": "User-facing «بدهی» as a live product concept is banned post-S2b; use scoring-neutral copy",
+      "allow": []
     },
     {
       "id": "debt-search-alias",
       "pattern": "includes\\(['\"]بدهی['\"]\\)",
-      "message": "Archives search alias «بدهی» is legacy; confirm keep-or-remove with Saman, then clear or document",
-      "allow": [
-        {
-          "file": "src/features/archives/ArchivesView.tsx",
-          "reason": "Legacy search alias — awaiting Saman confirmation (D0 assumption #5)"
-        }
-      ]
+      "message": "Archives search alias «بدهی» was removed (Saman خ.۵)",
+      "allow": []
     },
     {
       "id": "goal-why-collision-label",
       "pattern": "هدف \\(اختیاری\\) — چرا این بازه مهم است",
-      "message": "Collides «هدف» entity with cycle «معنا/چرایی»; proposed replacement: «چرایی این بازه (اختیاری)»",
-      "allow": [
-        {
-          "file": "src/features/goals/CreateGoalFlow.tsx",
-          "reason": "R-ONE-NAME — relabel in D2 after Saman confirms glossary"
-        }
-      ]
+      "message": "Collides «هدف» entity with cycle «معنا/چرایی»; use «چرایی این بازه (اختیاری)»",
+      "allow": []
     }
   ],
   "requiredPhrases": [
@@ -41,14 +26,40 @@
       "id": "cycle-meaning-label",
       "pattern": "معنا یا چرایی چرخه",
       "mustAppearIn": [
-        "src/features/cycles/CreateCycleModal.tsx"
+        "src/features/cycles/CreateCycleModal.tsx",
+        "src/features/goals/goalsLabels.ts"
       ],
       "message": "Cycle meaning must keep the Home-only label «معنا یا چرایی چرخه»"
+    },
+    {
+      "id": "goal-why-label",
+      "pattern": "چرایی این بازه \\(اختیاری\\)",
+      "mustAppearIn": [
+        "src/features/goals/goalsLabels.ts"
+      ],
+      "message": "Goal optional reason must use «چرایی این بازه (اختیاری)» (Saman خ.۳)"
+    },
+    {
+      "id": "goal-why-label-usage",
+      "pattern": "GOAL_WHY_LABEL_FA",
+      "mustAppearIn": [
+        "src/features/goals/CreateGoalFlow.tsx",
+        "src/features/goals/GoalDetailView.tsx"
+      ],
+      "message": "Create/Edit goal must render via GOAL_WHY_LABEL_FA constant"
+    },
+    {
+      "id": "parent-root-hint",
+      "pattern": "اول یک هدف ریشه بساز",
+      "mustAppearIn": [
+        "src/features/goals/CreateGoalFlow.tsx"
+      ],
+      "message": "Create-goal parent picker must explain when no root exists (Saman خ.۴)"
     }
   ],
   "proposedGoalWhyLabel": "چرایی این بازه (اختیاری)",
   "notes": [
     "guide21 «نمایش بدهی» is Persian verb «بدهی» (you give), not the product debt concept — not banned here.",
-    "Internal identifiers (burned_unresolved, border-debt, bg-debt-subtle) stay until D3 doc sweep."
+    "Internal identifiers (burned_unresolved, border-debt, bg-debt-subtle) stay; user-facing «بدهی» product alias removed from Archives search."
   ]
 }

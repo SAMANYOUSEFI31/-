@@ -34,7 +34,7 @@ function walkSrc(dir = path.join(root, 'src'), out: string[] = []): string[] {
   return out;
 }
 
-describe('Glossary banned / ambiguous UI words (D1, principle 18)', () => {
+describe('Glossary banned / ambiguous UI words (D2, principle 18)', () => {
   const glossary = JSON.parse(fs.readFileSync(glossaryPath, 'utf8')) as Glossary;
   const files = walkSrc();
 
@@ -46,9 +46,12 @@ describe('Glossary banned / ambiguous UI words (D1, principle 18)', () => {
     assert.ok(
       glossary.requiredPhrases.some((r) => r.pattern.includes('معنا یا چرایی چرخه'))
     );
+    assert.ok(
+      glossary.requiredPhrases.some((r) => r.id === 'goal-why-label')
+    );
   });
 
-  it('fails on new banned UI phrases outside the D2 allowlist', () => {
+  it('fails on banned UI phrases (D2 allowlists cleared)', () => {
     const failures: string[] = [];
 
     for (const ban of glossary.bannedPhrases) {
@@ -63,7 +66,6 @@ describe('Glossary banned / ambiguous UI words (D1, principle 18)', () => {
         failures.push(`[${ban.id}] ${rel}: ${ban.message}`);
       }
 
-      // Allowlist entries must still match (otherwise tighten/remove the allow)
       for (const a of ban.allow || []) {
         const abs = path.join(root, a.file);
         assert.ok(fs.existsSync(abs), `allowlist file missing for ${ban.id}: ${a.file}`);
@@ -78,7 +80,7 @@ describe('Glossary banned / ambiguous UI words (D1, principle 18)', () => {
     assert.equal(failures.length, 0, failures.join('\n'));
   });
 
-  it('keeps cycle meaning label distinct from Goals «هدف»', () => {
+  it('keeps cycle meaning and goal why labels distinct and present', () => {
     for (const req of glossary.requiredPhrases) {
       const re = new RegExp(req.pattern);
       for (const rel of req.mustAppearIn) {
@@ -87,11 +89,12 @@ describe('Glossary banned / ambiguous UI words (D1, principle 18)', () => {
       }
     }
 
-    // Goals labels module must not redefine the Home cycle meaning string as a Goal label.
     const goalsLabels = fs.readFileSync(
       path.join(root, 'src/features/goals/goalsLabels.ts'),
       'utf8'
     );
     assert.match(goalsLabels, /never «معنا یا چرایی چرخه»/);
+    assert.match(goalsLabels, /GOAL_WHY_LABEL_FA/);
+    assert.match(goalsLabels, /CYCLE_MEANING_LABEL_FA/);
   });
 });
