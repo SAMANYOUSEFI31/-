@@ -71,7 +71,7 @@ Memory-store: مجموعه‌های `productEvents`، `reviews`، `goals`، `goa
 
 ## W1 additive: optional implementation intention on GoalHabit
 
-- ستون‌های nullable: `intentionCue` · `intentionAction` · `intentionObstacle` · `intentionFallback`
+- ستون‌های nullable: `intentionCue` · `intentionAction` · `intentionObstacle` · `intentionFallback` (اختیاری بودن محصولی؛ بدون shim دادهٔ قدیمی — اپ هنوز کاربر فعال ندارد)
 - فقط در UI اهداف/بانک؛ نه میدان نبرد و نه تیک روزانه
 - بدون تغییر قوانین امتیاز ۱۰نمره‌ای
 - API پشت فلگ `goals` (از S4 در پروداکشن پیش‌فرض ON؛ با `FEATURE_FLAG_GOALS=false` خاموش می‌شود)
