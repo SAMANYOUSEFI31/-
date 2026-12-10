@@ -1,3 +1,4 @@
+import type { GoalLinksModel } from '../features/goals/goalLinksModel';
 import React, { Suspense } from 'react';
 import type { EarlyEndRequest } from '../engine/cycleEnd';
 import { motion, AnimatePresence } from 'motion/react';
@@ -61,6 +62,8 @@ export interface AppTabShellProps {
   goals?: Goal[];
   goalHabits?: GoalHabit[];
   goalCheckins?: GoalCheckin[];
+  /** M2 links (ADR-024): habit ↔ goal + read-only home pillar links. */
+  goalLinks?: GoalLinksModel;
   goalsLoadState?: 'loading' | 'ready' | 'error' | 'offline';
   onRetryGoalsLoad?: () => void;
   selectedDate: string;
@@ -160,6 +163,7 @@ export function AppTabShell({
   goals = [],
   goalHabits = [],
   goalCheckins = [],
+  goalLinks,
   goalsLoadState = 'ready',
   onRetryGoalsLoad,
   selectedDate,
@@ -234,6 +238,7 @@ export function AppTabShell({
               goals={goalsEnabled ? goals : []}
               goalHabits={goalsEnabled ? goalHabits : []}
               goalCheckins={goalsEnabled ? goalCheckins : []}
+              goalLinks={goalsEnabled ? goalLinks : undefined}
               selectedDate={selectedDate}
               nightOwlCutoffHour={nightOwlCutoffHour}
               featureFlags={featureFlags}
@@ -270,6 +275,7 @@ export function AppTabShell({
                 goals={goals}
                 habits={goalHabits}
                 checkins={goalCheckins}
+                goalLinks={goalLinks}
                 reviews={reviews}
                 featureFlags={featureFlags}
                 nightOwlCutoffHour={nightOwlCutoffHour}

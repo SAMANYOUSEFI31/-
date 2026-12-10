@@ -37,3 +37,15 @@
 
 ## راستی‌آزمایی‌نشده
 نحوهٔ نمایش Today و رفتار بایگانی در Griply از منبع عمومی معلوم نشد؛ قواعد ۲–۳ از اصول اولیه آمده‌اند.
+
+## اجرا (M2، ۲۰ آذر ۱۴۰۵)
+- **مدل:** `GoalHabitLink` و `GoalPillarLink` (هر دو با `userId`، Cascade روی User/Goal/GoalHabit؛ unique روی `(goalId, goalHabitId)` و `(goalId, pillarKey)`). فیلدها: `countFrom` (اولین روز شمرده‌شده)، `unlinkedAt`/`unlinkedOn` (وضعیت و پایان انحصاری)، `pastPeriods` (بازه‌های قبلی). `GoalHabit.goalId` nullable و `ON DELETE SET NULL` شد؛ منسوخ است و برای عادت تازه نوشته نمی‌شود.
+- **مهاجرت:** `20261211_m2_habit_goal_links` افزودنی و idempotent؛ برای هر عادت قدیمی یک پیوند با `countFrom = Goal.startDate` (فقط وقتی `userId` عادت و هدف یکی است). تست روی Postgres واقعی: ردیف‌ها بی‌تغییر، خلاصهٔ هر هدف پیش و پس از مهاجرت برابر، اجرای دوباره بی‌اثر.
+- **⚖ قضاوت‌ها (انحراف از متن بریف، با دلیل):**
+  1. شروع شمارش با `countFrom` (روز) نه `createdAt` (زمان): پیوند ساخته‌شده همراه هدف از شروع هدف می‌شمارد؛ پیوند بعدی از `max(شروع هدف، امروز)` (`linkCountFromFor`). روزهای پیش از پیوند هرگز «ثبت‌نشده» نمی‌شوند.
+  2. غیرفعال شدن پیوند با پایان/بایگانی هدف **مشتق** از `Goal.status` است (`isLinkActive`) و در `unlinkedAt` نوشته نمی‌شود: یک منبع حقیقت؛ برگرداندن هدف پیوندها را بی‌کار اضافه برمی‌گرداند.
+  3. پیوند دوباره در روزی بعد از جدا کردن، بازهٔ قبلی را در `pastPeriods` نگه می‌دارد و فاصله شمرده نمی‌شود؛ پیوند دوباره در همان روز = Undo (بازه ادامه می‌یابد).
+  4. عملیات پیوند/جدا کردن idempotent است و `expectedRevision` ندارد.
+  5. روز پایهٔ خانه: `DailyLog[key]===true` ← انجام؛ ردیف هست و false و روز گذشته ← نشد؛ بدون ردیف ← ثبت‌نشده.
+- **شمارش ریشه:** عادتی که هم به ریشه و هم به فرزند وصل است در خلاصهٔ ریشه یک بار شمرده می‌شود (آزمون انتظار).
+- **قرارداد تغییرکرده:** `PATCH /api/goal-habits/:habitId` (بدون نیاز به goalId)؛ `GET /api/goal-habits`؛ `GET/PUT /api/goal-habit-links`، `POST /api/goal-habit-links/unlink`؛ همین سه برای `goal-pillar-links`. مسیر قدیمی `PATCH /api/goals/:goalId/habits/:habitId` برای هر هدفِ پیوندخورده کار می‌کند.

@@ -275,6 +275,12 @@ function purgeUserOwnedCollections(id: string) {
   if (Array.isArray(memoryStore.reviews)) {
     memoryStore.reviews = memoryStore.reviews.filter((r) => r.userId !== id);
   }
+  if (Array.isArray(memoryStore.goalHabitLinks)) {
+    memoryStore.goalHabitLinks = memoryStore.goalHabitLinks.filter((l) => l.userId !== id);
+  }
+  if (Array.isArray(memoryStore.goalPillarLinks)) {
+    memoryStore.goalPillarLinks = memoryStore.goalPillarLinks.filter((l) => l.userId !== id);
+  }
   if (Array.isArray(memoryStore.goalCheckins)) {
     memoryStore.goalCheckins = memoryStore.goalCheckins.filter((c) => c.userId !== id);
   }

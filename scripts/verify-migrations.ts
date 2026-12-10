@@ -339,6 +339,8 @@ async function main() {
       "Goal",
       "GoalHabit",
       "GoalCheckin",
+      "GoalHabitLink",
+      "GoalPillarLink",
       "_prisma_migrations"
     ];
     for (const reqTable of requiredTables) {
@@ -444,9 +446,14 @@ async function main() {
       { table: "Goal", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
       { table: "Goal", column: "parentId", foreignTable: "Goal", foreignColumn: "id", deleteRule: "SET NULL" },
       { table: "GoalHabit", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
-      { table: "GoalHabit", column: "goalId", foreignTable: "Goal", foreignColumn: "id", deleteRule: "CASCADE" },
+      { table: "GoalHabit", column: "goalId", foreignTable: "Goal", foreignColumn: "id", deleteRule: "SET NULL" },
       { table: "GoalCheckin", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
-      { table: "GoalCheckin", column: "goalHabitId", foreignTable: "GoalHabit", foreignColumn: "id", deleteRule: "CASCADE" }
+      { table: "GoalCheckin", column: "goalHabitId", foreignTable: "GoalHabit", foreignColumn: "id", deleteRule: "CASCADE" },
+      { table: "GoalHabitLink", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
+      { table: "GoalHabitLink", column: "goalId", foreignTable: "Goal", foreignColumn: "id", deleteRule: "CASCADE" },
+      { table: "GoalHabitLink", column: "goalHabitId", foreignTable: "GoalHabit", foreignColumn: "id", deleteRule: "CASCADE" },
+      { table: "GoalPillarLink", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
+      { table: "GoalPillarLink", column: "goalId", foreignTable: "Goal", foreignColumn: "id", deleteRule: "CASCADE" }
     ];
 
     if (discoveredFks.length !== expectedForeignKeys.length) {
@@ -502,7 +509,9 @@ async function main() {
       { table: "DailyLog", columns: ["userId", "date"] },
       { table: "Subscription", columns: ["authority"] },
       { table: "BootcampProgress", columns: ["userId", "programId", "dayIndex"] },
-      { table: "GoalCheckin", columns: ["goalHabitId", "date"] }
+      { table: "GoalCheckin", columns: ["goalHabitId", "date"] },
+      { table: "GoalHabitLink", columns: ["goalId", "goalHabitId"] },
+      { table: "GoalPillarLink", columns: ["goalId", "pillarKey"] }
     ];
 
     for (const expUq of expectedUniques) {

@@ -1,7 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronDown, ChevronLeft, Plus, Target, WifiOff } from 'lucide-react';
 import type { Goal, GoalCheckin, GoalHabit, Review } from '../../types';
-import { goalReviewDue, goalSummary, rootSummary } from '../../engine/goalsEngine';
+import { goalLinkedSummary, goalReviewDue, rootLinkedSummary } from '../../engine/goalsEngine';
+import {
+  EMPTY_GOAL_LINKS,
+  goalLinkContext,
+  habitsWithoutActiveGoal,
+  type GoalLinksModel,
+} from './goalLinksModel';
+import { UndoNotice, useUndoNotice } from './UndoNotice';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { formatPersianDate, getLogicalTodayDate } from '../../shared/utils/dateUtils';
 import { isFeatureEnabled, type FeatureFlags } from '../../config/featureFlags';
@@ -16,6 +23,8 @@ export interface GoalsViewProps {
   habits: GoalHabit[];
   checkins: GoalCheckin[];
   reviews: Review[];
+  /** M2 links (ADR-024). */
+  goalLinks?: GoalLinksModel;
   featureFlags?: FeatureFlags | null;
   nightOwlCutoffHour?: number;
   /** Five-states load surface (principle 12). Defaults to ready. */
@@ -36,6 +45,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   habits,
   checkins,
   reviews,
+  goalLinks = EMPTY_GOAL_LINKS,
   featureFlags = null,
   nightOwlCutoffHour = 4,
   loadState = 'ready',
@@ -76,16 +86,22 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
     return map;
   }, [activeOrRecent]);
 
-  const habitsByGoal = useMemo(() => {
-    const map = new Map<string, GoalHabit[]>();
-    for (const h of habits) {
-      if (h.archivedAt) continue;
-      const list = map.get(h.goalId) || [];
-      list.push(h);
-      map.set(h.goalId, list);
-    }
-    return map;
-  }, [habits]);
+  const ctx = useMemo(
+    () => goalLinkContext(habits, checkins, goalLinks, goals),
+    [habits, checkins, goalLinks, goals]
+  );
+
+  /** «بدون هدف فعال» (ADR-024 rule 4): kept, never deleted, one tap to re-link. */
+  const unattached = useMemo(
+    () => habitsWithoutActiveGoal(habits, ctx.links, goals),
+    [habits, ctx.links, goals]
+  );
+  const runningGoals = useMemo(
+    () => goals.filter((g) => (g.status || 'active') === 'active' && g.endDate >= today),
+    [goals, today]
+  );
+  const [linkMenuHabitId, setLinkMenuHabitId] = useState<string | null>(null);
+  const undo = useUndoNotice();
 
   const detailGoal = detailId ? goals.find((g) => g.id === detailId) : null;
 
@@ -102,6 +118,8 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
         habits={habits}
         checkins={checkins}
         reviews={reviews}
+        allGoals={goals}
+        goalLinks={goalLinks}
         featureFlags={featureFlags}
         nightOwlCutoffHour={nightOwlCutoffHour}
         onBack={() => setDetailId(null)}
@@ -225,8 +243,8 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
               const due = goalReviewDue(root, reviews, today);
               const counts =
                 kids.length > 0
-                  ? rootSummary(root, kids, habitsByGoal, checkins, today)
-                  : goalSummary(root, habitsByGoal.get(root.id) || [], checkins, today);
+                  ? rootLinkedSummary(root, kids, ctx, today)
+                  : goalLinkedSummary(root, ctx, today);
 
               return (
                 <li key={root.id} className="surface-z1 border-standard radius-card overflow-hidden">
@@ -289,12 +307,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                   {hierarchyOn && isOpen && kids.length > 0 ? (
                     <ul className="px-3.5 pb-3.5 space-y-2">
                       {kids.map((child) => {
-                        const childCounts = goalSummary(
-                          child,
-                          habitsByGoal.get(child.id) || [],
-                          checkins,
-                          today
-                        );
+                        const childCounts = goalLinkedSummary(child, ctx, today);
                         const childDue = goalReviewDue(child, reviews, today);
                         return (
                           <li key={child.id}>
@@ -331,6 +344,60 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
         )
       ) : null}
 
+      {(loadState === 'ready' || loadState === 'offline') && unattached.length > 0 ? (
+        <section className="space-y-2.5" id="goals-unattached-habits" aria-labelledby="goals-unattached-title">
+          <div className="px-1 space-y-0.5">
+            <h2 id="goals-unattached-title" className="text-sm font-bold text-role-primary">
+              بدون هدف فعال
+            </h2>
+            <p className="text-micro text-zinc-300 leading-relaxed text-start">
+              این عادت‌ها با تاریخچه‌شان مانده‌اند؛ امروز سررسید نیستند تا دوباره به هدفی وصل شوند.
+            </p>
+          </div>
+          <ul className="space-y-2">
+            {unattached.map((h) => (
+              <li key={h.id} className="surface-z1 border-standard radius-card p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-xs sm:text-sm text-role-primary min-w-0">{h.title}</span>
+                  {runningGoals.length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => setLinkMenuHabitId(linkMenuHabitId === h.id ? null : h.id)}
+                      aria-expanded={linkMenuHabitId === h.id}
+                      className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+                    >
+                      وصل به هدف
+                    </button>
+                  ) : null}
+                </div>
+                {linkMenuHabitId === h.id ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {runningGoals.map((g) => (
+                      <button
+                        key={g.id}
+                        type="button"
+                        onClick={() => {
+                          goalLinks.onLinkHabit(g, h.id);
+                          setLinkMenuHabitId(null);
+                          undo.show(`«${h.title}» به «${g.title}» وصل شد.`, () =>
+                            goalLinks.onUnlinkHabit(g, h.id)
+                          );
+                        }}
+                        className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+                      >
+                        {g.title}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <UndoNotice notice={undo.notice} onDone={undo.clear} />
+
       <CreateGoalFlow
         open={createOpen}
         onClose={() => {
@@ -343,6 +410,8 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
           onContinueDraftConsumed?.();
         }}
         existingGoals={goals}
+        existingHabits={habits}
+        habitLinks={ctx.links}
         featureFlags={featureFlags}
         continueFrom={continueDraft}
         nightOwlCutoffHour={nightOwlCutoffHour}

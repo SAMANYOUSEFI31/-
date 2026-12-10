@@ -195,7 +195,8 @@ export interface DBGoal {
 export interface DBGoalHabit {
   id: string;
   userId: string;
-  goalId: string;
+  /** DEPRECATED (M2 / ADR-024): origin goal of pre-M2 rows; read only, never written. */
+  goalId?: string | null;
   title: string;
   doneDefinition?: string | null;
   minimumVersion?: string | null;
@@ -209,6 +210,44 @@ export interface DBGoalHabit {
   intentionFallback?: string | null;
   daysOfWeek: number[];
   archivedAt?: string | null;
+  revision: number;
+  lastClientOperationId?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** A closed counted period [from, untilExclusive) of a link (M2). */
+export interface DBLinkPeriod {
+  from: string;
+  untilExclusive: string;
+}
+
+/** M2 / ADR-024: habit ↔ goal link. Unlink is a state, never a row delete. */
+export interface DBGoalHabitLink {
+  id: string;
+  userId: string;
+  goalId: string;
+  goalHabitId: string;
+  countFrom: string;
+  unlinkedAt: string | null;
+  unlinkedOn: string | null;
+  pastPeriods: DBLinkPeriod[];
+  revision: number;
+  lastClientOperationId?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** M2 / ADR-024: read-only goal → home pillar link (progress read from DailyLog). */
+export interface DBGoalPillarLink {
+  id: string;
+  userId: string;
+  goalId: string;
+  pillarKey: string;
+  countFrom: string;
+  unlinkedAt: string | null;
+  unlinkedOn: string | null;
+  pastPeriods: DBLinkPeriod[];
   revision: number;
   lastClientOperationId?: string | null;
   createdAt: string;
@@ -337,6 +376,47 @@ export interface LocalStore {
   goals: DBGoal[];
   goalHabits: DBGoalHabit[];
   goalCheckins: DBGoalCheckin[];
+  goalHabitLinks: DBGoalHabitLink[];
+  goalPillarLinks: DBGoalPillarLink[];
+}
+
+/**
+ * M2 file-store migration (mirror of prisma/migrations/20261211_m2_habit_goal_links):
+ * one link per pre-M2 habit (same user as its goal), countFrom = goal.startDate.
+ * Idempotent; never removes or rewrites habits, checkins or goals. Returns links added.
+ */
+export function migrateLocalStoreGoalLinks(store: Partial<LocalStore>): number {
+  if (!Array.isArray(store.goalHabitLinks)) store.goalHabitLinks = [];
+  if (!Array.isArray(store.goalPillarLinks)) store.goalPillarLinks = [];
+  const goals = Array.isArray(store.goals) ? store.goals : [];
+  const habits = Array.isArray(store.goalHabits) ? store.goalHabits : [];
+  const goalById = new Map(goals.map((g) => [g.id, g]));
+  const existing = new Set(store.goalHabitLinks.map((l) => `${l.goalId}::${l.goalHabitId}`));
+  let added = 0;
+  for (const h of habits) {
+    if (!h.goalId) continue;
+    const goal = goalById.get(h.goalId);
+    if (!goal || goal.userId !== h.userId) continue;
+    const key = `${h.goalId}::${h.id}`;
+    if (existing.has(key)) continue;
+    existing.add(key);
+    store.goalHabitLinks.push({
+      id: `ghlink_${h.id}`,
+      userId: h.userId,
+      goalId: h.goalId,
+      goalHabitId: h.id,
+      countFrom: goal.startDate,
+      unlinkedAt: null,
+      unlinkedOn: null,
+      pastPeriods: [],
+      revision: 1,
+      lastClientOperationId: null,
+      createdAt: h.createdAt,
+      updatedAt: h.createdAt,
+    });
+    added += 1;
+  }
+  return added;
 }
 
 export function getStorageFilePath(): string {
@@ -372,6 +452,7 @@ export function loadLocalStore(): LocalStore {
       if (!Array.isArray(parsed.goals)) parsed.goals = [];
       if (!Array.isArray(parsed.goalHabits)) parsed.goalHabits = [];
       if (!Array.isArray(parsed.goalCheckins)) parsed.goalCheckins = [];
+      migrateLocalStoreGoalLinks(parsed);
       if (Array.isArray(parsed.cycles)) {
         parsed.cycles.forEach((c: any) => {
           if (typeof c.lengthDays !== 'number') c.lengthDays = 90;
@@ -404,6 +485,7 @@ export function loadLocalStore(): LocalStore {
         if (!Array.isArray(parsed.goals)) parsed.goals = [];
         if (!Array.isArray(parsed.goalHabits)) parsed.goalHabits = [];
         if (!Array.isArray(parsed.goalCheckins)) parsed.goalCheckins = [];
+        migrateLocalStoreGoalLinks(parsed);
       }
       return parsed;
     }
@@ -422,6 +504,8 @@ export function loadLocalStore(): LocalStore {
     goals: [],
     goalHabits: [],
     goalCheckins: [],
+    goalHabitLinks: [],
+    goalPillarLinks: [],
   };
 }
 

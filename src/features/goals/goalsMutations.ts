@@ -4,7 +4,15 @@
  * Bodies must match strict zod schemas (no isSynced / unknown keys).
  */
 
-import type { Goal, GoalCheckin, GoalHabit, OfflineMutationType } from '../../types';
+import type {
+  Goal,
+  GoalCheckin,
+  GoalHabit,
+  GoalHabitLink,
+  GoalPillarLink,
+  HabitKey,
+  OfflineMutationType,
+} from '../../types';
 import { enqueueOfflineMutation } from '../../sync/offlineQueue/queueState';
 import { shouldQueueOfflineMutation } from '../../sync/storageCore';
 
@@ -196,8 +204,14 @@ export interface CreateGoalHabitInput {
   intentionObstacle?: string | null;
   intentionFallback?: string | null;
   daysOfWeek?: number[];
+  /** M2: first counted day of the link this create makes. */
+  countFrom?: string;
 }
 
+/**
+ * Create an independent habit linked to `input.goalId` (M2). The server writes the link;
+ * the caller adds the optimistic link to local state. The local habit has no goalId.
+ */
 export async function createGoalHabitRemote(
   ctx: GoalsAuthContext,
   input: CreateGoalHabitInput
@@ -217,14 +231,16 @@ export async function createGoalHabitRemote(
     intentionObstacle: input.intentionObstacle?.trim() || null,
     intentionFallback: input.intentionFallback?.trim() || null,
     daysOfWeek: input.daysOfWeek?.length ? input.daysOfWeek : [0, 1, 2, 3, 4, 5, 6],
+    ...(input.countFrom ? { countFrom: input.countFrom } : {}),
   };
 
   // Queue needs goalId for dependency/replay routing (URL path); wire omits goalId.
   const queuePayload = { goalId: input.goalId, ...apiBody };
 
+  const { countFrom: _countFrom, ...habitFields } = apiBody as typeof apiBody & { countFrom?: string };
   const local: GoalHabit = {
-    ...apiBody,
-    goalId: input.goalId,
+    ...habitFields,
+    goalId: null,
     revision: 1,
     isSynced: false,
   };
@@ -282,7 +298,7 @@ export async function updateGoalHabitRemote(
   if (patch.daysOfWeek !== undefined) apiBody.daysOfWeek = patch.daysOfWeek;
   if (patch.archivedAt !== undefined) apiBody.archivedAt = patch.archivedAt;
 
-  const queuePayload = { id: habit.id, goalId: habit.goalId, ...apiBody };
+  const queuePayload = { id: habit.id, ...apiBody };
 
   const next: GoalHabit = {
     ...habit,
@@ -303,7 +319,7 @@ export async function updateGoalHabitRemote(
     return next;
   }
   try {
-    const res = await fetch(`/api/goals/${habit.goalId}/habits/${habit.id}`, {
+    const res = await fetch(`/api/goal-habits/${habit.id}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
@@ -484,46 +500,94 @@ export async function upsertGoalCheckinRemote(
   }
 }
 
-/** Fetch goals + habits + checkins for authenticated user (flag must be on server-side). */
-export async function fetchGoalsBundle(
-  authToken: string
-): Promise<{ goals: Goal[]; habits: GoalHabit[]; checkins: GoalCheckin[] }> {
+// ---------------------------------------------------------------------------
+// M2 / ADR-024: link / unlink (reversible; offline-queued; Undo = the opposite op)
+// ---------------------------------------------------------------------------
+
+export async function linkGoalHabitRemote(
+  ctx: GoalsAuthContext,
+  input: { goalId: string; goalHabitId: string; countFrom: string }
+): Promise<{ ok: boolean; queued: boolean; data?: GoalHabitLink }> {
+  return postOrQueue<GoalHabitLink>(
+    ctx,
+    'LINK_GOAL_HABIT',
+    { clientOperationId: makeClientId('ghlink'), ...input },
+    '/api/goal-habit-links',
+    'PUT'
+  );
+}
+
+export async function unlinkGoalHabitRemote(
+  ctx: GoalsAuthContext,
+  input: { goalId: string; goalHabitId: string; unlinkedOn: string }
+): Promise<{ ok: boolean; queued: boolean; data?: GoalHabitLink }> {
+  return postOrQueue<GoalHabitLink>(
+    ctx,
+    'UNLINK_GOAL_HABIT',
+    { clientOperationId: makeClientId('ghunlink'), ...input },
+    '/api/goal-habit-links/unlink',
+    'POST'
+  );
+}
+
+export async function linkGoalPillarRemote(
+  ctx: GoalsAuthContext,
+  input: { goalId: string; pillarKey: HabitKey; countFrom: string }
+): Promise<{ ok: boolean; queued: boolean; data?: GoalPillarLink }> {
+  return postOrQueue<GoalPillarLink>(
+    ctx,
+    'LINK_GOAL_PILLAR',
+    { clientOperationId: makeClientId('gplink'), ...input },
+    '/api/goal-pillar-links',
+    'PUT'
+  );
+}
+
+export async function unlinkGoalPillarRemote(
+  ctx: GoalsAuthContext,
+  input: { goalId: string; pillarKey: HabitKey; unlinkedOn: string }
+): Promise<{ ok: boolean; queued: boolean; data?: GoalPillarLink }> {
+  return postOrQueue<GoalPillarLink>(
+    ctx,
+    'UNLINK_GOAL_PILLAR',
+    { clientOperationId: makeClientId('gpunlink'), ...input },
+    '/api/goal-pillar-links/unlink',
+    'POST'
+  );
+}
+
+export interface GoalsBundle {
+  goals: Goal[];
+  habits: GoalHabit[];
+  checkins: GoalCheckin[];
+  links: GoalHabitLink[];
+  pillarLinks: GoalPillarLink[];
+}
+
+async function fetchList<T>(url: string, headers: Record<string, string>, label: string, key: string): Promise<T[]> {
+  const res = await fetch(url, { headers });
+  // D3 / finding 6: never treat HTTP failure as an empty list (silent empty UI).
+  if (!res.ok) {
+    throw new Error(`${label} fetch failed (${res.status})`);
+  }
+  const raw = await res.json();
+  return (Array.isArray(raw) ? raw : raw?.[key] || []) as T[];
+}
+
+/** Fetch goals, independent habits, checkins and links (M2) for the authenticated user. */
+export async function fetchGoalsBundle(authToken: string): Promise<GoalsBundle> {
   const headers = {
     'Content-Type': 'application/json',
     Authorization: `Bearer ${authToken}`,
   };
 
-  const goalsRes = await fetch('/api/goals', { headers });
-  // D3 / finding 6: never treat HTTP failure as an empty goals list (silent empty UI).
-  if (!goalsRes.ok) {
-    throw new Error(`Goals fetch failed (${goalsRes.status})`);
-  }
-  const goalsRaw = await goalsRes.json();
-  const goals: Goal[] = Array.isArray(goalsRaw) ? goalsRaw : goalsRaw?.goals || [];
-
-  const [habitsNested, checkinsRes] = await Promise.all([
-    Promise.all(
-      goals.map(async (g) => {
-        const res = await fetch(`/api/goals/${g.id}/habits`, { headers });
-        if (!res.ok) {
-          throw new Error(`Goal habits fetch failed (${res.status}) for ${g.id}`);
-        }
-        const raw = await res.json();
-        return (Array.isArray(raw) ? raw : raw?.habits || []) as GoalHabit[];
-      })
-    ),
-    fetch('/api/goal-checkins', { headers }),
+  const goals = await fetchList<Goal>('/api/goals', headers, 'Goals', 'goals');
+  const [habits, checkins, links, pillarLinks] = await Promise.all([
+    fetchList<GoalHabit>('/api/goal-habits', headers, 'Goal habits', 'habits'),
+    fetchList<GoalCheckin>('/api/goal-checkins', headers, 'Goal checkins', 'checkins'),
+    fetchList<GoalHabitLink>('/api/goal-habit-links', headers, 'Goal habit links', 'links'),
+    fetchList<GoalPillarLink>('/api/goal-pillar-links', headers, 'Goal pillar links', 'links'),
   ]);
 
-  if (!checkinsRes.ok) {
-    throw new Error(`Goal checkins fetch failed (${checkinsRes.status})`);
-  }
-
-  const habits = habitsNested.flat();
-  const checkinsRaw = await checkinsRes.json();
-  const checkins: GoalCheckin[] = Array.isArray(checkinsRaw)
-    ? checkinsRaw
-    : checkinsRaw?.checkins || [];
-
-  return { goals, habits, checkins };
+  return { goals, habits, checkins, links, pillarLinks };
 }

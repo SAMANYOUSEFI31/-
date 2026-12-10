@@ -465,6 +465,8 @@ export const createGoalHabitSchema = z
     intentionObstacle: intentionSlotSchema,
     intentionFallback: intentionSlotSchema,
     daysOfWeek: z.array(weekdaySchema).min(1).max(7).optional(),
+    /** M2: first counted day of the link this create makes (default: goal start). */
+    countFrom: dateStringSchema.optional(),
   })
   .strict({ message: 'فیلدهای اضافی در عادت هدف مجاز نیست.' })
   .superRefine((data, ctx) => {
@@ -773,3 +775,54 @@ export function validateBody(schema: ZodSchema) {
     next();
   };
 }
+
+/* =========================================================================
+ * M2 / ADR-024 — habit ↔ goal links and read-only home pillar links
+ * Link / unlink are reversible state changes (Undo = link again the same day).
+ * ========================================================================= */
+
+export const GOAL_PILLAR_KEYS = ['wakeUp', 'workout', 'study', 'journal', 'hardTask'] as const;
+
+const linkIdSchema = z.string().min(1).max(120);
+
+export const linkGoalHabitSchema = z
+  .object({
+    id: z.string().max(120).optional(),
+    clientOperationId: z.string().max(120).optional(),
+    goalId: linkIdSchema,
+    goalHabitId: linkIdSchema,
+    countFrom: dateStringSchema,
+  })
+  .strict({ message: 'فیلدهای اضافی در پیوند عادت مجاز نیست.' });
+
+export const unlinkGoalHabitSchema = z
+  .object({
+    clientOperationId: z.string().max(120).optional(),
+    goalId: linkIdSchema,
+    goalHabitId: linkIdSchema,
+    unlinkedOn: dateStringSchema,
+  })
+  .strict({ message: 'فیلدهای اضافی در جدا کردن عادت مجاز نیست.' });
+
+const pillarKeySchema = z.enum(GOAL_PILLAR_KEYS, {
+  errorMap: () => ({ message: 'پایهٔ خانه نامعتبر است.' }),
+});
+
+export const linkGoalPillarSchema = z
+  .object({
+    id: z.string().max(120).optional(),
+    clientOperationId: z.string().max(120).optional(),
+    goalId: linkIdSchema,
+    pillarKey: pillarKeySchema,
+    countFrom: dateStringSchema,
+  })
+  .strict({ message: 'فیلدهای اضافی در پیوند پایه مجاز نیست.' });
+
+export const unlinkGoalPillarSchema = z
+  .object({
+    clientOperationId: z.string().max(120).optional(),
+    goalId: linkIdSchema,
+    pillarKey: pillarKeySchema,
+    unlinkedOn: dateStringSchema,
+  })
+  .strict({ message: 'فیلدهای اضافی در جدا کردن پایه مجاز نیست.' });

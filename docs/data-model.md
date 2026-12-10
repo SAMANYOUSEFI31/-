@@ -23,11 +23,13 @@
 | `Review` | مرور تصمیم‌دار (S2): `scope` weekly/goal_end/cycle_end؛ `decision`؛ `note` ≤۲۸۰؛ `revision` |
 | `Goal` | هدف سلسله‌مراتبی (S3): `parentId?`؛ `startDate`/`endDate`؛ `status` active/completed/stopped/archived؛ بدون hard-delete از API (D7) |
 | `GoalHabit` | عادت هدف: `daysOfWeek` به‌صورت JS getDay 0-6؛ کپی از بانک (`bankItemId`/`bankVersion`)؛ قصد اجرای اختیاری `intentionCue`/`intentionAction`/`intentionObstacle`/`intentionFallback` (PR-W1) |
+| `GoalHabitLink` | پیوند چند-به-چند عادت↔هدف (M2، ADR-024): `countFrom`، `unlinkedAt`/`unlinkedOn`، `pastPeriods`؛ unique `(goalId, goalHabitId)`؛ `GoalHabit.goalId` منسوخ و nullable |
+| `GoalPillarLink` | پیوند فقط‌خواندنی هدف به پایهٔ خانه (`pillarKey`)؛ ثبت از `DailyLog` خوانده می‌شود و هرگز نوشته نمی‌شود |
 | `GoalCheckin` | وضعیت روز: `done`/`missed`؛ نبود ردیف = unlogged؛ unique `(goalHabitId, date)` |
 
 `DayStatus` فقط `STANDARD` | `INCOMPLETE` است (فریز و `BURNED` حذف شدند — ADR-020).
 
-Memory-store: مجموعه‌های `productEvents`، `reviews`، `goals`، `goalHabits`، `goalCheckins` در `server/db/base.ts` + CRUD در `server/db/{events,reviews,goals}.ts` هم‌تراز Prisma.
+Memory-store: مجموعه‌های `productEvents`، `reviews`، `goals`، `goalHabits`، `goalCheckins`، `goalHabitLinks`، `goalPillarLinks` در `server/db/base.ts` + CRUD در `server/db/{events,reviews,goals}.ts` هم‌تراز Prisma.
 
 ## مایگریشن‌های موجود
 

@@ -1,7 +1,18 @@
 import React, { useMemo, useState } from 'react';
-import { Archive, ArrowRight, Pencil, Target } from 'lucide-react';
-import type { Goal, GoalCheckin, GoalHabit, Review } from '../../types';
-import { goalSummary } from '../../engine/goalsEngine';
+import { Archive, ArrowRight, Home, Pencil, Target, Unlink } from 'lucide-react';
+import type { Goal, GoalCheckin, GoalHabit, HabitKey, Review } from '../../types';
+import { buildGoalTracks, summarizeGoalTracks } from '../../engine/goalsEngine';
+import { FOUNDATION_HABITS } from '../../engine/bushidoCalculations';
+import {
+  EMPTY_GOAL_LINKS,
+  activeGoalsOfHabit,
+  attachedHabitsOfGoal,
+  attachedPillarsOfGoal,
+  goalLinkContext,
+  type GoalLinksModel,
+} from './goalLinksModel';
+import { ExistingHabitsPicker } from './ExistingHabitsPicker';
+import { UndoNotice, useUndoNotice } from './UndoNotice';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { formatPersianDate, getLogicalTodayDate } from '../../shared/utils/dateUtils';
 import { Dialog } from '../../shared/components/overlay/Dialog';
@@ -35,6 +46,10 @@ export interface GoalDetailViewProps {
   habits: GoalHabit[];
   checkins: GoalCheckin[];
   reviews: Review[];
+  /** All goals (for «اهداف دیگر» of a shared habit). */
+  allGoals?: Goal[];
+  /** M2 links (ADR-024). */
+  goalLinks?: GoalLinksModel;
   featureFlags?: FeatureFlags | null;
   nightOwlCutoffHour?: number;
   onBack: () => void;
@@ -73,6 +88,8 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
   habits,
   checkins,
   reviews,
+  allGoals = [],
+  goalLinks = EMPTY_GOAL_LINKS,
   featureFlags = null,
   nightOwlCutoffHour = 4,
   onBack,
@@ -96,15 +113,57 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
     useState<ImplementationIntentionSlots>(EMPTY_INTENTION);
   const [customDays, setCustomDays] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
 
+  const goalsForLinks = useMemo(
+    () => (allGoals.some((g) => g.id === goal.id) ? allGoals : [...allGoals, goal]),
+    [allGoals, goal]
+  );
+  const ctx = useMemo(
+    () => goalLinkContext(habits, checkins, goalLinks, goalsForLinks),
+    [habits, checkins, goalLinks, goalsForLinks]
+  );
   const goalHabits = useMemo(
-    () => habits.filter((h) => h.goalId === goal.id && !h.archivedAt),
-    [habits, goal.id]
+    () => attachedHabitsOfGoal(goal.id, habits, ctx.links),
+    [goal.id, habits, ctx.links]
+  );
+  const goalPillars = useMemo(
+    () => attachedPillarsOfGoal(goal.id, goalLinks.pillarLinks),
+    [goal.id, goalLinks.pillarLinks]
+  );
+  const tracks = useMemo(() => buildGoalTracks(goal, ctx, today), [goal, ctx, today]);
+  const summary = useMemo(() => summarizeGoalTracks(goal, tracks, today), [goal, tracks, today]);
+  const goalIsOpen = (goal.status || 'active') === 'active';
+  const undo = useUndoNotice();
+
+  const linkCandidates = useMemo(
+    () => habits.filter((h) => !h.archivedAt && !goalHabits.some((x) => x.id === h.id)),
+    [habits, goalHabits]
+  );
+  const pillarCandidates = useMemo(
+    () => FOUNDATION_HABITS.map((p) => p.key).filter((k) => !goalPillars.includes(k)),
+    [goalPillars]
   );
 
-  const summary = useMemo(
-    () => goalSummary(goal, goalHabits, checkins, today),
-    [goal, goalHabits, checkins, today]
-  );
+  const linkExisting = (habit: GoalHabit) => {
+    goalLinks.onLinkHabit(goal, habit.id);
+    setShowAddHabit(false);
+    undo.show(`«${habit.title}» به این هدف وصل شد.`, () => goalLinks.onUnlinkHabit(goal, habit.id));
+  };
+  const detachHabit = (habit: GoalHabit) => {
+    goalLinks.onUnlinkHabit(goal, habit.id);
+    undo.show(`«${habit.title}» از این هدف جدا شد؛ با اهداف دیگرش می‌ماند.`, () =>
+      goalLinks.onLinkHabit(goal, habit.id)
+    );
+  };
+  const pillarTitle = (k: HabitKey) => FOUNDATION_HABITS.find((p) => p.key === k)?.titleFa || k;
+  const linkPillar = (k: HabitKey) => {
+    goalLinks.onLinkPillar(goal, k);
+    setShowAddHabit(false);
+    undo.show(`«${pillarTitle(k)}» از خانه به این هدف وصل شد.`, () => goalLinks.onUnlinkPillar(goal, k));
+  };
+  const detachPillar = (k: HabitKey) => {
+    goalLinks.onUnlinkPillar(goal, k);
+    undo.show(`«${pillarTitle(k)}» از این هدف جدا شد.`, () => goalLinks.onLinkPillar(goal, k));
+  };
 
   const goalReviews = useMemo(
     () =>
@@ -239,13 +298,16 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           </button>
         </div>
         <ul className="space-y-2">
-          {goalHabits.length === 0 ? (
+          {goalHabits.length === 0 && goalPillars.length === 0 ? (
             <li className="surface-z1 border-standard radius-card p-3 text-xs text-zinc-300 leading-relaxed">
               هنوز عادتی برای این هدف نیست.
             </li>
           ) : (
             goalHabits.map((h) => {
               const intentionLine = formatImplementationIntention(h);
+              const otherGoals = activeGoalsOfHabit(h.id, ctx.links, goalsForLinks).filter(
+                (g) => g.id !== goal.id
+              );
               return (
                 <li key={h.id} className="surface-z1 border-standard radius-card p-3 space-y-1.5">
                   <div className="font-bold text-xs sm:text-sm text-role-primary">{h.title}</div>
@@ -267,31 +329,64 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                       </span>
                     ))}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onUpdateHabit(h, { archivedAt: new Date().toISOString() })
-                    }
-                    className="btn-contract-ghost min-h-[44px] px-2 text-micro font-bold whitespace-nowrap focus-ring-tactical"
-                  >
-                    بایگانی عادت
-                  </button>
+                  {otherGoals.length > 0 ? (
+                    <p className="text-micro text-role-muted leading-relaxed text-start">
+                      اهداف دیگر: {otherGoals.map((g) => g.title).join('، ')}
+                    </p>
+                  ) : null}
+                  {otherGoals.length > 0 ? (
+                    // Shared habit: detaching keeps it (and its history) for the other goals.
+                    <button
+                      type="button"
+                      onClick={() => detachHabit(h)}
+                      className="btn-contract-ghost min-h-[44px] px-2 text-micro font-bold whitespace-nowrap inline-flex items-center gap-1.5 focus-ring-tactical"
+                    >
+                      <Unlink className="w-3.5 h-3.5" aria-hidden="true" />
+                      جدا کردن از این هدف
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onUpdateHabit(h, { archivedAt: new Date().toISOString() })
+                      }
+                      className="btn-contract-ghost min-h-[44px] px-2 text-micro font-bold whitespace-nowrap focus-ring-tactical"
+                    >
+                      بایگانی عادت
+                    </button>
+                  )}
                 </li>
               );
             })
           )}
+          {goalPillars.map((k) => (
+            <li key={`pillar-${k}`} className="surface-z1 border-standard radius-card p-3 space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 font-bold text-xs sm:text-sm text-role-primary leading-none">
+                <Home className="w-4 h-4 text-zinc-300 shrink-0" aria-hidden="true" />
+                {pillarTitle(k)}
+              </div>
+              <p className="text-micro text-zinc-300 leading-relaxed text-start">
+                پایهٔ خانه: پیشرفت از تیک خانه خوانده می‌شود؛ امتیاز خانه تغییری نمی‌کند.
+              </p>
+              {goalIsOpen ? (
+                <button
+                  type="button"
+                  onClick={() => detachPillar(k)}
+                  className="btn-contract-ghost min-h-[44px] px-2 text-micro font-bold whitespace-nowrap inline-flex items-center gap-1.5 focus-ring-tactical"
+                >
+                  <Unlink className="w-3.5 h-3.5" aria-hidden="true" />
+                  جدا کردن از این هدف
+                </button>
+              ) : null}
+            </li>
+          ))}
         </ul>
       </section>
 
       <section className="space-y-2.5">
         <h2 className="text-sm font-bold text-role-primary px-1">تقویم وضعیت روزها</h2>
         <div className="surface-z1 border-standard radius-card p-3.5">
-          <GoalDayKindCalendar
-            goal={goal}
-            habits={goalHabits}
-            checkins={checkins}
-            today={today}
-          />
+          <GoalDayKindCalendar goal={goal} tracks={tracks} today={today} />
         </div>
       </section>
 
@@ -397,8 +492,20 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             افزودن عادت به هدف
           </h3>
           <p id="add-goal-habit-desc" className="text-xs text-zinc-300 leading-relaxed">
-            از بانک یا به‌صورت سفارشی.
+            یکی از عادت‌های فعلی‌ات را وصل کن، یا از بانک یا به‌صورت سفارشی بساز.
           </p>
+          <ExistingHabitsPicker
+            habits={linkCandidates}
+            pillarKeys={pillarCandidates}
+            goals={goalsForLinks}
+            links={ctx.links}
+            onToggleHabit={(id) => {
+              const h = linkCandidates.find((x) => x.id === id);
+              if (h) linkExisting(h);
+            }}
+            onTogglePillar={linkPillar}
+            idPrefix="goal-detail"
+          />
           {bankOn ? (
             <HabitBankPicker
               context="goal_habit"
@@ -436,6 +543,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           </div>
         </div>
       </Dialog>
+      <UndoNotice notice={undo.notice} onDone={undo.clear} />
     </div>
   );
 };

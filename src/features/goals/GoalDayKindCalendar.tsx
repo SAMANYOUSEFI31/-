@@ -1,14 +1,14 @@
 import React, { useMemo } from 'react';
-import type { Goal, GoalCheckin, GoalHabit } from '../../types';
+import type { Goal } from '../../types';
 import { addDaysToDate } from '../../shared/utils/dateUtils';
-import { goalHabitDayKind, type GoalHabitDayKind } from '../../engine/goalsEngine';
+import type { GoalHabitDayKind, GoalTrack } from '../../engine/goalsEngine';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { dayKindLabelFa } from './goalsLabels';
 
 export interface GoalDayKindCalendarProps {
   goal: Pick<Goal, 'startDate' | 'endDate'>;
-  habits: GoalHabit[];
-  checkins: GoalCheckin[];
+  /** M2: what this goal counts (linked habits + pillars, each inside its link periods). */
+  tracks: GoalTrack[];
   today: string;
 }
 
@@ -22,51 +22,39 @@ function kindTone(kind: GoalHabitDayKind): string {
     case 'unlogged':
       return 'bg-zinc-900 text-zinc-500 border-zinc-800 border-dashed';
     case 'off':
-      return 'bg-transparent text-zinc-600 border-transparent';
+      return 'bg-transparent text-role-muted border-transparent opacity-60';
     case 'future':
-      return 'bg-zinc-950 text-zinc-600 border-zinc-900';
+      return 'bg-transparent text-role-muted border-zinc-800 opacity-60';
     default:
       return 'bg-zinc-900 text-zinc-500 border-zinc-800';
   }
 }
 
 /**
- * Small count-based calendar of day kinds for a goal (aggregate across habits).
+ * Small count-based calendar of day kinds for a goal (aggregate across its tracks).
  */
-export const GoalDayKindCalendar: React.FC<GoalDayKindCalendarProps> = ({
-  goal,
-  habits,
-  checkins,
-  today,
-}) => {
+export const GoalDayKindCalendar: React.FC<GoalDayKindCalendarProps> = ({ goal, tracks, today }) => {
   const days = useMemo(() => {
     const out: Array<{ date: string; kind: GoalHabitDayKind }> = [];
     if (!goal.startDate || !goal.endDate) return out;
     let cursor = goal.startDate;
     const last = goal.endDate;
-    const active = habits.filter((h) => !h.archivedAt);
     while (cursor <= last) {
       let kind: GoalHabitDayKind = 'off';
       if (cursor > today) {
         kind = 'future';
-      } else if (active.length === 0) {
-        kind = 'off';
       } else {
-        const kinds = active.map((h) =>
-          goalHabitDayKind(h, cursor, checkins, today, h.id)
-        );
-        if (kinds.every((k) => k === 'off')) kind = 'off';
+        const kinds = tracks.filter((t) => t.covers(cursor)).map((t) => t.kindOn(cursor));
+        if (kinds.length === 0) kind = 'off';
         else if (kinds.some((k) => k === 'missed')) kind = 'missed';
         else if (kinds.some((k) => k === 'unlogged')) kind = 'unlogged';
-        else if (kinds.filter((k) => k !== 'off' && k !== 'future').every((k) => k === 'done'))
-          kind = 'done';
-        else kind = 'unlogged';
+        else kind = 'done';
       }
       out.push({ date: cursor, kind });
       cursor = addDaysToDate(cursor, 1);
     }
     return out;
-  }, [goal.startDate, goal.endDate, habits, checkins, today]);
+  }, [goal.startDate, goal.endDate, tracks, today]);
 
   return (
     <div className="space-y-2" id="goal-day-kind-calendar">

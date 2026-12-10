@@ -12,6 +12,13 @@ import {
   getUserGoalCheckins,
   upsertGoalCheckin,
   deleteGoalCheckin,
+  getUserGoalHabits,
+  getUserGoalHabitLinks,
+  linkGoalHabit,
+  unlinkGoalHabit,
+  getUserGoalPillarLinks,
+  linkGoalPillar,
+  unlinkGoalPillar,
   ConcurrencyConflictError,
   PreconditionRequiredError,
 } from '../db/index.js';
@@ -23,6 +30,10 @@ import {
   updateGoalHabitSchema,
   upsertGoalCheckinSchema,
   deleteGoalCheckinSchema,
+  linkGoalHabitSchema,
+  unlinkGoalHabitSchema,
+  linkGoalPillarSchema,
+  unlinkGoalPillarSchema,
 } from '../utils/validation.js';
 import { resolveFeatureFlags } from '../../src/config/featureFlags.js';
 
@@ -261,11 +272,128 @@ export function registerGoalsRoutes(app: Express): void {
       try {
         if (!requireGoalsFlag(res)) return;
         const habit = await getGoalHabitById(req.user!.userId, req.params.habitId);
-        if (!habit || habit.goalId !== req.params.goalId) {
+        const links = habit ? await getUserGoalHabitLinks(req.user!.userId) : [];
+        const belongs =
+          !!habit &&
+          (habit.goalId === req.params.goalId ||
+            links.some((l) => l.goalId === req.params.goalId && l.goalHabitId === habit.id));
+        if (!habit || !belongs) {
           return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'عادت هدف یافت نشد.' });
         }
         const updated = await updateGoalHabit(req.user!.userId, req.params.habitId, req.body);
         return res.json(updated);
+      } catch (error) {
+        return sendGoalError(res, error, next);
+      }
+    }
+  );
+
+  // ---- M2 / ADR-024: independent habits + links (every query scoped by req.user) ----
+
+  app.get(
+    '/api/goal-habits',
+    authMiddleware,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        if (!requireGoalsFlag(res)) return;
+        return res.json(await getUserGoalHabits(req.user!.userId));
+      } catch (error) {
+        next(error);
+      }
+    }
+  );
+
+  app.patch(
+    '/api/goal-habits/:habitId',
+    authMiddleware,
+    validateBody(updateGoalHabitSchema),
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        if (!requireGoalsFlag(res)) return;
+        const updated = await updateGoalHabit(req.user!.userId, req.params.habitId, req.body);
+        return res.json(updated);
+      } catch (error) {
+        return sendGoalError(res, error, next);
+      }
+    }
+  );
+
+  app.get(
+    '/api/goal-habit-links',
+    authMiddleware,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        if (!requireGoalsFlag(res)) return;
+        return res.json(await getUserGoalHabitLinks(req.user!.userId));
+      } catch (error) {
+        next(error);
+      }
+    }
+  );
+
+  app.put(
+    '/api/goal-habit-links',
+    authMiddleware,
+    validateBody(linkGoalHabitSchema),
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        if (!requireGoalsFlag(res)) return;
+        return res.json(await linkGoalHabit(req.user!.userId, req.body));
+      } catch (error) {
+        return sendGoalError(res, error, next);
+      }
+    }
+  );
+
+  app.post(
+    '/api/goal-habit-links/unlink',
+    authMiddleware,
+    validateBody(unlinkGoalHabitSchema),
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        if (!requireGoalsFlag(res)) return;
+        return res.json(await unlinkGoalHabit(req.user!.userId, req.body));
+      } catch (error) {
+        return sendGoalError(res, error, next);
+      }
+    }
+  );
+
+  app.get(
+    '/api/goal-pillar-links',
+    authMiddleware,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        if (!requireGoalsFlag(res)) return;
+        return res.json(await getUserGoalPillarLinks(req.user!.userId));
+      } catch (error) {
+        next(error);
+      }
+    }
+  );
+
+  app.put(
+    '/api/goal-pillar-links',
+    authMiddleware,
+    validateBody(linkGoalPillarSchema),
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        if (!requireGoalsFlag(res)) return;
+        return res.json(await linkGoalPillar(req.user!.userId, req.body));
+      } catch (error) {
+        return sendGoalError(res, error, next);
+      }
+    }
+  );
+
+  app.post(
+    '/api/goal-pillar-links/unlink',
+    authMiddleware,
+    validateBody(unlinkGoalPillarSchema),
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        if (!requireGoalsFlag(res)) return;
+        return res.json(await unlinkGoalPillar(req.user!.userId, req.body));
       } catch (error) {
         return sendGoalError(res, error, next);
       }

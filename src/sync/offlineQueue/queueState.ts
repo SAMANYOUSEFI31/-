@@ -107,6 +107,18 @@ export function buildDedupKey(ownerId: string, mutation: EnqueueMutationInput): 
       const date = mutation.payload?.date || 'unknown';
       return `goal-checkin:${habitId}:${date}`;
     }
+    case 'LINK_GOAL_HABIT':
+    case 'UNLINK_GOAL_HABIT': {
+      const goalId = mutation.payload?.goalId || 'unknown';
+      const habitId = mutation.payload?.goalHabitId || 'unknown';
+      return `goal-habit-link:${goalId}:${habitId}`;
+    }
+    case 'LINK_GOAL_PILLAR':
+    case 'UNLINK_GOAL_PILLAR': {
+      const goalId = mutation.payload?.goalId || 'unknown';
+      const pillarKey = mutation.payload?.pillarKey || 'unknown';
+      return `goal-pillar-link:${goalId}:${pillarKey}`;
+    }
     case 'UPDATE_PROFILE': {
       return `profile:${ownerId}`;
     }
@@ -244,6 +256,10 @@ export function enqueueOfflineMutation(
       mutation.type === 'UPDATE_GOAL_HABIT' ||
       mutation.type === 'UPSERT_GOAL_CHECKIN' ||
       mutation.type === 'DELETE_GOAL_CHECKIN' ||
+      mutation.type === 'LINK_GOAL_HABIT' ||
+      mutation.type === 'UNLINK_GOAL_HABIT' ||
+      mutation.type === 'LINK_GOAL_PILLAR' ||
+      mutation.type === 'UNLINK_GOAL_PILLAR' ||
       mutation.type === 'CREATE_REVIEW'
     ) &&
     initialPayload &&
@@ -591,12 +607,24 @@ export function enqueueOfflineMutation(
       ? isQueueItemInFlight(normOwner, pendingCreate.id) || pendingCreate.inFlight
       : false;
 
+    // M2: a habit another goal links to is shared — never prune it with this goal.
+    const habitIdsLinkedElsewhere = new Set<string>();
+    for (const item of currentQueue) {
+      if (
+        item.type === 'LINK_GOAL_HABIT' &&
+        item.payload?.goalId !== targetGoalId &&
+        item.payload?.goalHabitId
+      ) {
+        habitIdsLinkedElsewhere.add(item.payload.goalHabitId);
+      }
+    }
     const habitIdsPending = new Set<string>();
     for (const item of currentQueue) {
       if (
         (item.type === 'CREATE_GOAL_HABIT' || item.type === 'UPDATE_GOAL_HABIT') &&
         item.payload?.goalId === targetGoalId &&
-        item.payload?.id
+        item.payload?.id &&
+        !habitIdsLinkedElsewhere.has(item.payload.id)
       ) {
         habitIdsPending.add(item.payload.id);
       }
@@ -612,6 +640,19 @@ export function enqueueOfflineMutation(
       }
       if (
         (item.type === 'CREATE_GOAL_HABIT' || item.type === 'UPDATE_GOAL_HABIT') &&
+        item.payload?.goalId === targetGoalId &&
+        !habitIdsLinkedElsewhere.has(item.payload?.id)
+      ) {
+        return true;
+      }
+      // Links to the archived goal itself are moot only when the goal never reached the server.
+      if (
+        pendingCreate &&
+        !isCreateInFlight &&
+        (item.type === 'LINK_GOAL_HABIT' ||
+          item.type === 'UNLINK_GOAL_HABIT' ||
+          item.type === 'LINK_GOAL_PILLAR' ||
+          item.type === 'UNLINK_GOAL_PILLAR') &&
         item.payload?.goalId === targetGoalId
       ) {
         return true;
@@ -875,6 +916,59 @@ export function enqueueOfflineMutation(
 
     filtered.push(newItem);
     const persisted = saveOfflineQueue(normOwner, filtered);
+    return { ...newItem, persisted };
+  }
+
+  // Rule 5h (M2): link / unlink of one (goal, habit|pillar) pair.
+  // Opposite pending ops cancel (Undo before sync): link→unlink always; unlink→link only when
+  // the link is on/before the unlink day (a later re-link must reach the server to record the gap).
+  // Same-type repeats compact to the latest. A link waits for a pending goal/habit create.
+  if (
+    mutation.type === 'LINK_GOAL_HABIT' ||
+    mutation.type === 'UNLINK_GOAL_HABIT' ||
+    mutation.type === 'LINK_GOAL_PILLAR' ||
+    mutation.type === 'UNLINK_GOAL_PILLAR'
+  ) {
+    const isLink = mutation.type === 'LINK_GOAL_HABIT' || mutation.type === 'LINK_GOAL_PILLAR';
+    let lastIdx = -1;
+    for (let i = currentQueue.length - 1; i >= 0; i--) {
+      if (currentQueue[i].dedupKey === dedupKey) {
+        lastIdx = i;
+        break;
+      }
+    }
+    const last = lastIdx >= 0 ? currentQueue[lastIdx] : null;
+    const lastIsFree = last && !isQueueItemInFlight(normOwner, last.id) && !last.inFlight;
+    if (last && lastIsFree) {
+      const lastIsLink = last.type === 'LINK_GOAL_HABIT' || last.type === 'LINK_GOAL_PILLAR';
+      const cancels =
+        lastIsLink !== isLink &&
+        (lastIsLink || String(mutation.payload?.countFrom || '') <= String(last.payload?.unlinkedOn || ''));
+      if (cancels) {
+        const pruned = currentQueue.filter((item) => item.id !== last.id);
+        const persisted = saveOfflineQueue(normOwner, pruned);
+        return { ...newItem, persisted };
+      }
+      if (lastIsLink === isLink) {
+        const pruned = currentQueue.filter((item) => item.id !== last.id);
+        pruned.push(newItem);
+        const persisted = saveOfflineQueue(normOwner, pruned);
+        return { ...newItem, persisted };
+      }
+    }
+    const goalId = mutation.payload?.goalId;
+    const habitId = mutation.payload?.goalHabitId;
+    const parent =
+      [...currentQueue].reverse().find(
+        (item) => item.type === 'CREATE_GOAL_HABIT' && habitId && item.payload?.id === habitId
+      ) ||
+      [...currentQueue].reverse().find(
+        (item) => item.type === 'CREATE_GOAL' && goalId && item.payload?.id === goalId
+      ) ||
+      (last && !lastIsFree ? last : undefined);
+    if (parent) newItem.parentOperationId = parent.id;
+    currentQueue.push(newItem);
+    const persisted = saveOfflineQueue(normOwner, currentQueue);
     return { ...newItem, persisted };
   }
 
