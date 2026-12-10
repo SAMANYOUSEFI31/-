@@ -55,7 +55,12 @@ describe('D3 finding 6 — goals hydrate after API create + silent-fail guard', 
         calls.push({ url, status: 200 });
         return new Response(JSON.stringify([goal]), { status: 200 });
       }
-      if (url.includes('/habits')) {
+      // M2 contract: habits and links are user-level lists (no per-goal fan-out).
+      if (
+        url.endsWith('/api/goal-habits') ||
+        url.endsWith('/api/goal-habit-links') ||
+        url.endsWith('/api/goal-pillar-links')
+      ) {
         calls.push({ url, status: 200 });
         return new Response(JSON.stringify([]), { status: 200 });
       }
@@ -73,6 +78,9 @@ describe('D3 finding 6 — goals hydrate after API create + silent-fail guard', 
     assert.equal(bundle.goals[0].title, goal.title);
     assert.deepEqual(bundle.habits, []);
     assert.deepEqual(bundle.checkins, []);
+    assert.deepEqual(bundle.links, []);
+    assert.deepEqual(bundle.pillarLinks, []);
+    assert.equal(calls.every((c) => c.status === 200), true);
   });
 
   it('boot/retry path maps fetch failure to error/offline (never ready+empty)', async () => {

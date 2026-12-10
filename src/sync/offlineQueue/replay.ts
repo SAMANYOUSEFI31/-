@@ -530,24 +530,25 @@ async function executeReplayLoop(
                 ? { intentionFallback: p.intentionFallback }
                 : {}),
               ...(p.daysOfWeek !== undefined ? { daysOfWeek: p.daysOfWeek } : {}),
+              ...(p.countFrom !== undefined ? { countFrom: p.countFrom } : {}),
             };
           }
           break;
         }
         case 'UPDATE_GOAL_HABIT': {
-          const goalId = item.payload?.goalId;
           const habitId = item.payload?.id;
-          if (!goalId || !habitId) {
+          if (!habitId) {
             quarantineQueueItems(
               [item],
-              'Missing goalId/id in UPDATE_GOAL_HABIT payload',
+              'Missing id in UPDATE_GOAL_HABIT payload',
               initialOwner
             );
             removeReplayedQueueItems(initialOwner, [item.id]);
             failedCount++;
             continue;
           }
-          endpoint = `/api/goals/${goalId}/habits/${habitId}`;
+          // M2: habits are independent — edit through the goal-free route.
+          endpoint = `/api/goal-habits/${habitId}`;
           method = 'PATCH';
           {
             const p = item.payload || {};
@@ -602,6 +603,34 @@ async function executeReplayLoop(
                 : {}),
             };
           }
+          break;
+        }
+        case 'LINK_GOAL_HABIT':
+        case 'LINK_GOAL_PILLAR': {
+          const p = item.payload || {};
+          const isHabit = item.type === 'LINK_GOAL_HABIT';
+          endpoint = isHabit ? '/api/goal-habit-links' : '/api/goal-pillar-links';
+          method = 'PUT';
+          body = {
+            clientOperationId: item.id,
+            goalId: p.goalId,
+            ...(isHabit ? { goalHabitId: p.goalHabitId } : { pillarKey: p.pillarKey }),
+            countFrom: p.countFrom,
+          };
+          break;
+        }
+        case 'UNLINK_GOAL_HABIT':
+        case 'UNLINK_GOAL_PILLAR': {
+          const p = item.payload || {};
+          const isHabit = item.type === 'UNLINK_GOAL_HABIT';
+          endpoint = isHabit ? '/api/goal-habit-links/unlink' : '/api/goal-pillar-links/unlink';
+          method = 'POST';
+          body = {
+            clientOperationId: item.id,
+            goalId: p.goalId,
+            ...(isHabit ? { goalHabitId: p.goalHabitId } : { pillarKey: p.pillarKey }),
+            unlinkedOn: p.unlinkedOn,
+          };
           break;
         }
         case 'DELETE_GOAL_CHECKIN': {
