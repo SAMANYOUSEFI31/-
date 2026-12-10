@@ -12,6 +12,7 @@ import { DisciplineRulesModal } from '../features/court/DisciplineRulesModal';
 import { ResetConfirmationModal } from '../features/cycles/ResetConfirmationModal';
 import { CycleSettingsSheet, type CycleSettingsSheetProps } from '../features/dashboard/CycleSettingsSheet';
 import { FirstRunTour } from '../features/tour/FirstRunTour';
+import { OnboardingWelcomeView } from '../features/tour/OnboardingWelcomeView';
 import { PwaInstallBanner } from '../shared/components/pwa/PwaInstallBanner';
 import { IosInstallTip } from '../shared/components/pwa/IosInstallTip';
 import { AppUpdateBanner } from '../shared/components/pwa/AppUpdateBanner';
@@ -53,8 +54,12 @@ export interface AppModalHostProps {
   onCloseDisciplineRules: () => void;
   onCloseResetConfirm: () => void;
   onConfirmReset: () => void;
+  isResetting?: boolean;
+  isSignedIn?: boolean;
   onTourComplete: () => void;
   onTourSkip: () => void;
+  /** ADR-027 §1 promise screen. */
+  promise?: { visible: boolean; canViewSample: boolean; onStart: () => void; onViewSample: () => void };
   /** M3 cycle end (ADR-025, ADR-023 §4). */
   createCyclePrefill?: CreateCyclePrefill | null;
   canEndCurrentCycleEarly?: boolean;
@@ -111,8 +116,11 @@ export function AppModalHost({
   onUpdateCycle,
   showToast,
   onConfirmReset,
+  isResetting = false,
+  isSignedIn = false,
   onTourComplete,
   onTourSkip,
+  promise,
   createCyclePrefill = null,
   canEndCurrentCycleEarly = false,
   onRequestEarlyEnd,
@@ -131,6 +139,13 @@ export function AppModalHost({
 
   return (
     <>
+      {promise?.visible ? (
+        <OnboardingWelcomeView
+          canViewSample={promise.canViewSample}
+          onStart={promise.onStart}
+          onViewSample={promise.onViewSample}
+        />
+      ) : null}
       {autopsyTargetLog && (
         <AutopsyModal
           log={autopsyTargetLog}
@@ -173,6 +188,7 @@ export function AppModalHost({
         onClose={onCloseCreateCycle}
         onCreateCycle={onCreateCycle}
         onOpenDisciplineRules={onOpenDisciplineRules}
+        draftOwnerId={currentOwnerId}
       />
 
       <DisciplineRulesModal isOpen={isDisciplineRulesOpen} onClose={onCloseDisciplineRules} />
@@ -209,6 +225,8 @@ export function AppModalHost({
         isOpen={isResetConfirmOpen}
         onClose={onCloseResetConfirm}
         onConfirm={onConfirmReset}
+        isBusy={isResetting}
+        isSignedIn={isSignedIn}
       />
 
       <FirstRunTour isOpen={tourVisible} onComplete={onTourComplete} onSkip={onTourSkip} />

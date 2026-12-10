@@ -2,7 +2,6 @@ import {
   prisma,
   isPrismaAvailable,
   memoryStore,
-  saveLocalStore,
   DBProductEvent,
 } from './base.js';
 
@@ -107,7 +106,6 @@ export async function createProductEvents(
   }));
 
   memoryStore.productEvents.push(...localRows);
-  saveLocalStore();
   return localRows;
 }
 

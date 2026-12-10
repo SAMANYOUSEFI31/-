@@ -1,3 +1,4 @@
+import { RESET_DATA_CONFIRM_PHRASE } from '../../src/config/resetData.js';
 // Zod 4.6.7+ clears the high-severity advisory; keep Zod 3 APIs via the
 // compatibility entry so Persian required_error / flatten contracts stay intact.
 import { z, ZodSchema } from 'zod/v3';
@@ -826,3 +827,9 @@ export const unlinkGoalPillarSchema = z
     unlinkedOn: dateStringSchema,
   })
   .strict({ message: 'فیلدهای اضافی در جدا کردن پایه مجاز نیست.' });
+
+/** ADR-027 §5: the reset body must carry this exact phrase, so no stray call can wipe data. */
+export { RESET_DATA_CONFIRM_PHRASE };
+export const resetDataSchema = z.object({
+  confirm: z.literal(RESET_DATA_CONFIRM_PHRASE),
+}).strict();

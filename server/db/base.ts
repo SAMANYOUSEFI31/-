@@ -1,5 +1,4 @@
-import fs from 'fs';
-import path from 'path';
+import { SAMPLE_TITLE_MARKER } from '../../src/engine/sampleData.js';
 import {
   SUPER_ADMIN_PHONE,
   SUPER_ADMIN_EMAIL,
@@ -381,117 +380,11 @@ export interface LocalStore {
 }
 
 /**
- * M2 file-store migration (mirror of prisma/migrations/20261211_m2_habit_goal_links):
- * one link per pre-M2 habit (same user as its goal), countFrom = goal.startDate.
- * Idempotent; never removes or rewrites habits, checkins or goals. Returns links added.
+ * Owner decision 8 (ADR-027 §6): no JSON file store. The in-memory store serves tests and
+ * development without a database only; it starts empty on every server start and is never
+ * written to or read from disk. Production requires Prisma (`assertPersistenceAvailable`).
  */
-export function migrateLocalStoreGoalLinks(store: Partial<LocalStore>): number {
-  if (!Array.isArray(store.goalHabitLinks)) store.goalHabitLinks = [];
-  if (!Array.isArray(store.goalPillarLinks)) store.goalPillarLinks = [];
-  const goals = Array.isArray(store.goals) ? store.goals : [];
-  const habits = Array.isArray(store.goalHabits) ? store.goalHabits : [];
-  const goalById = new Map(goals.map((g) => [g.id, g]));
-  const existing = new Set(store.goalHabitLinks.map((l) => `${l.goalId}::${l.goalHabitId}`));
-  let added = 0;
-  for (const h of habits) {
-    if (!h.goalId) continue;
-    const goal = goalById.get(h.goalId);
-    if (!goal || goal.userId !== h.userId) continue;
-    const key = `${h.goalId}::${h.id}`;
-    if (existing.has(key)) continue;
-    existing.add(key);
-    store.goalHabitLinks.push({
-      id: `ghlink_${h.id}`,
-      userId: h.userId,
-      goalId: h.goalId,
-      goalHabitId: h.id,
-      countFrom: goal.startDate,
-      unlinkedAt: null,
-      unlinkedOn: null,
-      pastPeriods: [],
-      revision: 1,
-      lastClientOperationId: null,
-      createdAt: h.createdAt,
-      updatedAt: h.createdAt,
-    });
-    added += 1;
-  }
-  return added;
-}
-
-export function getStorageFilePath(): string {
-  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
-    return path.join('/tmp', 'bushido_local_db.json');
-  }
-  return path.join(process.cwd(), 'bushido_local_db.json');
-}
-
-export const DB_FILE_PATH = getStorageFilePath();
-
-export function loadLocalStore(): LocalStore {
-  try {
-    const primaryPath = getStorageFilePath();
-    if (fs.existsSync(primaryPath)) {
-      const data = fs.readFileSync(primaryPath, 'utf-8');
-      const parsed = JSON.parse(data);
-      if (parsed && typeof parsed === 'object') {
-        if (Array.isArray(parsed.cycles)) {
-          parsed.cycles.forEach((c: any) => {
-            if (typeof c.revision !== 'number' || c.revision < 1) c.revision = 1;
-          });
-        }
-        if (Array.isArray(parsed.dailyLogs)) {
-          parsed.dailyLogs.forEach((l: any) => {
-            if (typeof l.revision !== 'number' || l.revision < 1) l.revision = 1;
-          });
-        }
-      }
-      if (!Array.isArray(parsed.bootcampProgress)) parsed.bootcampProgress = [];
-      if (!Array.isArray(parsed.productEvents)) parsed.productEvents = [];
-      if (!Array.isArray(parsed.reviews)) parsed.reviews = [];
-      if (!Array.isArray(parsed.goals)) parsed.goals = [];
-      if (!Array.isArray(parsed.goalHabits)) parsed.goalHabits = [];
-      if (!Array.isArray(parsed.goalCheckins)) parsed.goalCheckins = [];
-      migrateLocalStoreGoalLinks(parsed);
-      if (Array.isArray(parsed.cycles)) {
-        parsed.cycles.forEach((c: any) => {
-          if (typeof c.lengthDays !== 'number') c.lengthDays = 90;
-          if (typeof c.meaningSource !== 'string') c.meaningSource = 'user';
-        });
-      }
-      return parsed;
-    }
-    // Also check cwd fallback if /tmp doesn't have it yet
-    const cwdPath = path.join(process.cwd(), 'bushido_local_db.json');
-    if (primaryPath !== cwdPath && fs.existsSync(cwdPath)) {
-      const data = fs.readFileSync(cwdPath, 'utf-8');
-      const parsed = JSON.parse(data);
-      if (parsed && typeof parsed === 'object') {
-        if (Array.isArray(parsed.cycles)) {
-          parsed.cycles.forEach((c: any) => {
-            if (typeof c.revision !== 'number' || c.revision < 1) c.revision = 1;
-            if (typeof c.lengthDays !== 'number') c.lengthDays = 90;
-            if (typeof c.meaningSource !== 'string') c.meaningSource = 'user';
-          });
-        }
-        if (Array.isArray(parsed.dailyLogs)) {
-          parsed.dailyLogs.forEach((l: any) => {
-            if (typeof l.revision !== 'number' || l.revision < 1) l.revision = 1;
-          });
-        }
-        if (!Array.isArray(parsed.bootcampProgress)) parsed.bootcampProgress = [];
-        if (!Array.isArray(parsed.productEvents)) parsed.productEvents = [];
-        if (!Array.isArray(parsed.reviews)) parsed.reviews = [];
-        if (!Array.isArray(parsed.goals)) parsed.goals = [];
-        if (!Array.isArray(parsed.goalHabits)) parsed.goalHabits = [];
-        if (!Array.isArray(parsed.goalCheckins)) parsed.goalCheckins = [];
-        migrateLocalStoreGoalLinks(parsed);
-      }
-      return parsed;
-    }
-  } catch (e) {
-    // Silent safe parse fallback
-  }
+export function createEmptyLocalStore(): LocalStore {
   return {
     users: [],
     cycles: [],
@@ -509,31 +402,7 @@ export function loadLocalStore(): LocalStore {
   };
 }
 
-export let memoryStore: LocalStore = loadLocalStore();
-
-let hasWarnedReadOnly = false;
-
-export function saveLocalStore() {
-  // If Prisma is active and running, we do not write to local JSON file
-  if (isPrismaAvailable && prisma) {
-    return;
-  }
-
-  try {
-    const filePath = getStorageFilePath();
-    const dir = path.dirname(filePath);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    fs.writeFileSync(filePath, JSON.stringify(memoryStore, null, 2), 'utf-8');
-  } catch (e: any) {
-    // Avoid spamming serverless logs on EROFS or permissions issues
-    if (!hasWarnedReadOnly) {
-      hasWarnedReadOnly = true;
-      console.warn('[Database] Local file persistence fallback active in RAM (/tmp or read-only filesystem):', e?.message || e);
-    }
-  }
-}
+export let memoryStore: LocalStore = createEmptyLocalStore();
 
 // -------------------------------------------------------------
 // Seed initial starter pack for a new user
@@ -555,7 +424,7 @@ export function seedUserData(userId: string): { cycle: DBCycle; logs: DBDailyLog
   const starterCycle: DBCycle = {
     id: `cycle-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
     userId,
-    title: 'چرخه ۱ (نمونه) — پایه‌گذاری انضباط روزانه',
+    title: `چرخه ۱ ${SAMPLE_TITLE_MARKER} — پایه‌گذاری انضباط روزانه`,
     startDate: cycleStart,
     endDate: cycleEnd,
     lengthDays: 90,
@@ -758,7 +627,6 @@ export function ensureDefaultAdminAndUsers() {
     }
   }
 
-  saveLocalStore();
 }
 
 // Seed فقط از server.ts یا initializeDatabase صدا زده می‌شود — اینجا خودکار اجرا نشود

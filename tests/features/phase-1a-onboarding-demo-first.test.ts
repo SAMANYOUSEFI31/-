@@ -80,15 +80,17 @@ describe('Phase 1A: Demo-First TTV & Compact Empty State Contracts', () => {
   });
 
   describe('3. Clean Architecture & Compact Empty State UI Contract', () => {
-    it('ensures OnboardingWelcomeView is reduced to compact empty state with one sentence and single primary CTA', async () => {
+    it('ensures the compact empty state keeps one heading and a single primary CTA (M4: «شروع چرخه»)', async () => {
       const fs = await import('node:fs');
-      const fileContent = fs.readFileSync('src/features/tour/OnboardingWelcomeView.tsx', 'utf-8');
+      // M4 (ADR-027): OnboardingWelcomeView became the promise screen (its own test in
+      // m4-first-run.test.ts); the compact empty state lives in cycles/CompactEmptyCycleState.
+      // «عهدنامه» was a second name for the cycle (one concept = one name) and the 5-word CTA broke the 3-word rule.
+      const fileContent = fs.readFileSync('src/features/cycles/CompactEmptyCycleState.tsx', 'utf-8');
 
-      // Must have single sentence and primary CTA (aligned with docs/copy-guidelines.md)
       assert.ok(fileContent.includes('هنوز چرخه‌ای نیست'), 'Must display compact heading');
-      assert.ok(fileContent.includes('عهدنامه را ببند و نبرد را آغاز کن'), 'Must display single dignified sentence');
       assert.ok(fileContent.includes('btn-contract-primary'), 'Must use btn-contract-primary token');
-      assert.ok(fileContent.includes('بستن عهدنامه و آغاز نبرد'), 'Must have single primary CTA');
+      assert.ok(fileContent.includes("buttonText = 'شروع چرخه'"), 'Must have single primary CTA');
+      assert.ok(!fileContent.includes('عهدنامه'), 'No second name for the cycle');
 
       // Must NOT contain old multi-section manifesto wall
       assert.ok(!fileContent.includes('مسیر گام‌به‌گام پیروزی در سامانه بوشیدو'), 'Must not contain 3 pillars manifesto');

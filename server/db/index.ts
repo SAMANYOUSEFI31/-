@@ -1,6 +1,4 @@
 import {
-  loadLocalStore as baseLoadLocalStore,
-  saveLocalStore as baseSaveLocalStore,
   memoryStore,
   ensureDefaultAdminAndUsers as baseEnsureDefaultAdminAndUsers,
   setPrismaState as baseSetPrismaState,
@@ -26,6 +24,7 @@ import * as reviewsModule from './reviews.js';
 import * as goalsModule from './goals.js';
 import * as goalLinksModule from './goalLinks.js';
 import * as analyticsKpisModule from './analyticsKpis.js';
+import * as resetDataModule from './resetData.js';
 
 export let prisma: any = null;
 export let isPrismaAvailable = false;
@@ -195,35 +194,6 @@ export async function closeDatabase(): Promise<void> {
     isPrismaAvailable = false;
     setPrismaState(null, false);
   }
-}
-
-// Local store persistence with production protection
-export function saveLocalStore(): void {
-  if (isProduction()) {
-    return;
-  }
-  return baseSaveLocalStore();
-}
-
-export function loadLocalStore() {
-  if (isProduction() && !isPrismaAvailable) {
-    return {
-      users: [],
-      cycles: [],
-      dailyLogs: [],
-      otpCodes: [],
-      subscriptions: [],
-      bootcampProgress: [],
-      productEvents: [],
-      reviews: [],
-      goals: [],
-      goalHabits: [],
-      goalCheckins: [],
-      goalHabitLinks: [],
-      goalPillarLinks: [],
-    };
-  }
-  return baseLoadLocalStore();
 }
 
 export function ensureDefaultAdminAndUsers(): void {
@@ -599,3 +569,11 @@ export {
   isPrismaUniqueConflict,
 } from './errors.js';
 export type { RepoErrorCode } from './errors.js';
+
+// Reset (ADR-027 §5)
+export const RESET_DATA_TABLES = resetDataModule.RESET_DATA_TABLES;
+export const RESET_KEPT_TABLES = resetDataModule.RESET_KEPT_TABLES;
+export async function resetUserTrainingData(...args: Parameters<typeof resetDataModule.resetUserTrainingData>) {
+  assertPersistenceAvailable('resetUserTrainingData');
+  return resetDataModule.resetUserTrainingData(...args);
+}

@@ -1,4 +1,5 @@
 import { Cycle, DailyLog, SystemSettings, UserProfile } from '../types';
+import { SAMPLE_CYCLE_ID, SAMPLE_TITLE_MARKER } from '../engine/sampleData';
 import { addDaysToDate, formatDateISO, getLogicalTodayDate } from '../shared/utils/dateUtils';
 import { SAMPLE_MEANING_EXAMPLES } from '../config/cycleConfig';
 
@@ -40,8 +41,8 @@ export function createInitialSystemState(customProfile?: UserProfile): {
   const cycle1EndDate = addDaysToDate(cycle1StartDate, 89);
 
   const cycle1: Cycle = {
-    id: 'cycle-1',
-    title: 'چرخه ۱ (نمونه) — پایه‌گذاری انضباط روزانه',
+    id: SAMPLE_CYCLE_ID,
+    title: `چرخه ۱ ${SAMPLE_TITLE_MARKER} — پایه‌گذاری انضباط روزانه`,
     startDate: cycle1StartDate,
     endDate: cycle1EndDate,
     targetTheme: SAMPLE_MEANING_EXAMPLES[0],

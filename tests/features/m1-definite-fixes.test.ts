@@ -58,7 +58,8 @@ describe('M1-1 day in progress is not a failure (ADR-023 §1)', () => {
 
   it('today autopsy card only appears for today when a review already exists', () => {
     const src = read('src/features/battlefield/BattlefieldView.tsx');
-    assert.match(src, /!computed\.isStandard && !isFuture && \(!isToday \|\| computed\.statusType === 'reviewed'\)/);
+    // M4 (ADR-027 §2) adds `!isDemoCyclePreview` — the sample shows no failure layer either.
+    assert.match(src, /!computed\.isStandard && !isFuture && !isDemoCyclePreview && \(!isToday \|\| computed\.statusType === 'reviewed'\)/);
   });
 
   it('NextMove is bound to the missed-day queue step, not to any non-standard today', () => {

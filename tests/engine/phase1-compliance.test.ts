@@ -19,8 +19,7 @@ import {
   adminGetAllSubscriptions,
   adminGetOverviewStats,
   ensureDefaultAdminAndUsers,
-  setPrismaState,
-  loadLocalStore
+  setPrismaState
 } from '../../server/db/index.js';
 import {
   generateToken,

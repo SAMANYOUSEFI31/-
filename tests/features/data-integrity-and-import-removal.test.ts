@@ -7,7 +7,6 @@ import {
   loadStoredSystemState,
   writeStateDirect,
   sanitizeSystemState,
-  buildExportPayload,
   getScopedStorageKey,
   resetAccountState
 } from '../../src/sync/storageUtils.js';
@@ -93,103 +92,27 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
   // ===========================================================================
   // 2. EXPORT FUNCTIONALITY & PRIVACY FILTERING
   // ===========================================================================
-  describe('2. Narrowed Export DTO & Privacy Enforcement', () => {
-    const mockFullSystemState: SystemState = {
-      cycles: [
-        {
-          id: 'cycle-1',
-          title: 'چرخه ۱',
-          startDate: '2026-09-01',
-          endDate: '2026-11-29',
-          targetTheme: 'amber',
-          isArchived: false,
-          reportRead: false,
-          inheritedStreak: 10
-        }
-      ],
-      logs: [
-        {
-          id: 'log-1',
-          cycleId: 'cycle-1',
-          date: '2026-09-01',
-          wakeUp: true,
-          workout: true,
-          study: true,
-          journal: true,
-          hardTask: true,
-          specialMission: false
-        }
-      ],
-      settings: {
-        id: 'settings-1',
-        platformName: 'Bushido OS',
-        centralEngineName: 'Bushido Engine',
-        allTimeMaxStreak: 10,
-        allTimeMaxScore: 10,
-        allTimeMaxStandardDays: 1,
-        nightOwlCutoffHour: 4
-      },
-      userProfile: {
-        id: 'user-vip-admin-1',
-        name: 'فرمانده سامورایی',
-        email: 'commander@bushido.io',
-        phoneNumber: '+989123456789',
-        tier: 'vip_samurai',
-        isVip: true,
-        isAdmin: true,
-        activeCycleLimit: 3,
-        paymentRefId: 'PAY-SECRET-998877',
-        vipSince: '2026-01-01',
-        vipExpiresAt: '2027-01-01',
-        accentTheme: 'crimson',
-        nightOwlCutoffHour: 2
+  describe('2. JSON export removed (owner decision 8, ADR-027 §6)', () => {
+    // The narrowed export DTO tests (5–10) were retired with the export itself:
+    // Saman chose «همه حذف شود» — no JSON download, no JSON backup path anywhere.
+    const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
+
+    it('5. storageUtils no longer builds an export payload', () => {
+      assert.equal((storageUtils as Record<string, unknown>).buildExportPayload, undefined);
+    });
+
+    it('6. no JSON download or export prop remains in the app surface', () => {
+      for (const rel of [
+        'src/App.tsx',
+        'src/context/BushidoContext.tsx',
+        'src/app/AppTabShell.tsx',
+        'src/features/profile/ProfileSettingsView.tsx',
+        'src/features/profile/components/ProfileSystemSection.tsx',
+      ]) {
+        const src = read(rel);
+        assert.ok(!src.includes('bushido-discipline-backup'), `${rel} still downloads a JSON backup`);
+        assert.ok(!/onExportData|exportData\b|buildExportPayload/.test(src), `${rel} still wires an export`);
       }
-    };
-
-    it('5. Export behavior remains available via buildExportPayload', () => {
-      assert.equal(typeof buildExportPayload, 'function');
-      const exportDto = buildExportPayload(mockFullSystemState);
-      assert.ok(exportDto);
-      assert.ok(exportDto.exportedAt);
-    });
-
-    it('6. Export output includes Cycles, DailyLogs, and user-owned Settings', () => {
-      const exportDto = buildExportPayload(mockFullSystemState);
-      assert.equal(exportDto.cycles.length, 1);
-      assert.equal(exportDto.cycles[0].id, 'cycle-1');
-      assert.equal(exportDto.logs.length, 1);
-      assert.equal(exportDto.logs[0].id, 'log-1');
-      assert.equal(exportDto.settings.allTimeMaxStreak, 10);
-      assert.equal(exportDto.settings.nightOwlCutoffHour, 4);
-    });
-
-    it('7. Export output does NOT include isAdmin', () => {
-      const exportDto = buildExportPayload(mockFullSystemState);
-      assert.equal((exportDto.userProfile as any).isAdmin, undefined);
-    });
-
-    it('8. Export output does NOT include tokenVersion or internal tokens', () => {
-      const exportDto = buildExportPayload(mockFullSystemState);
-      assert.equal((exportDto.userProfile as any).tokenVersion, undefined);
-      assert.equal((exportDto as any).token, undefined);
-      assert.equal((exportDto as any).authToken, undefined);
-    });
-
-    it('9. Export output does NOT include paymentRefId, vipSince, or vipExpiresAt', () => {
-      const exportDto = buildExportPayload(mockFullSystemState);
-      assert.equal((exportDto.userProfile as any).paymentRefId, undefined);
-      assert.equal((exportDto.userProfile as any).vipSince, undefined);
-      assert.equal((exportDto.userProfile as any).vipExpiresAt, undefined);
-      assert.equal((exportDto.userProfile as any).email, undefined);
-      assert.equal((exportDto.userProfile as any).phoneNumber, undefined);
-    });
-
-    it('10. Export output does NOT include offline queue, quarantine, or impersonation metadata', () => {
-      const exportDto = buildExportPayload(mockFullSystemState);
-      assert.equal((exportDto as any).offlineQueue, undefined);
-      assert.equal((exportDto as any).quarantine, undefined);
-      assert.equal((exportDto as any).impersonatorToken, undefined);
-      assert.equal((exportDto as any).impersonatingUser, undefined);
     });
   });
 
@@ -366,7 +289,7 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       assert.equal(loadedB.userProfile.id, 'user-b');
     });
 
-    it('18. Existing Export and Reset behavior remains functional', () => {
+    it('18. Reset behavior remains functional (export removed: owner decision 8)', () => {
       const sampleUser: UserProfile = {
         id: 'user-test-reset',
         name: 'کاربر تست',
@@ -384,9 +307,6 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       assert.equal(freshState.userProfile.id, 'user-test-reset');
       assert.equal(freshState.cycles.length, 1);
 
-      const exported = buildExportPayload(freshState);
-      assert.equal(exported.cycles.length, 1);
-      assert.equal(exported.userProfile.name, 'کاربر تست');
     });
   });
 });

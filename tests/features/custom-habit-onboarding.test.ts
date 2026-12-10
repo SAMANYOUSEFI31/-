@@ -26,6 +26,8 @@ describe('Custom habit onboarding UX contracts', () => {
     const appShell = [
       fs.readFileSync(path.resolve(process.cwd(), 'src/App.tsx'), 'utf-8'),
       fs.readFileSync(path.resolve(process.cwd(), 'src/app/useAppModalWiring.ts'), 'utf-8'),
+      // M4: the onboarding key moved into the first-run One Base (ADR-027 §1).
+      fs.readFileSync(path.resolve(process.cwd(), 'src/engine/firstRun.ts'), 'utf-8'),
     ].join('\n');
     const battlefield = fs.readFileSync(
       path.resolve(process.cwd(), 'src/features/battlefield/BattlefieldView.tsx'),

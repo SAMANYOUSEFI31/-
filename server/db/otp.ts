@@ -2,7 +2,6 @@ import {
   prisma,
   isPrismaAvailable,
   memoryStore,
-  saveLocalStore,
   DBOtpCode
 } from './base.js';
 
@@ -138,7 +137,6 @@ export async function createOtpRecord(data: DBOtpCode): Promise<DBOtpCode> {
         o => !(o.identifier === data.identifier && o.purpose === data.purpose && !o.verified)
       );
       memoryStore.otpCodes.push(data);
-      saveLocalStore();
 
       return mapPrismaOtpCode(created);
     } catch (e) {
@@ -151,7 +149,6 @@ export async function createOtpRecord(data: DBOtpCode): Promise<DBOtpCode> {
     o => !(o.identifier === data.identifier && o.purpose === data.purpose && !o.verified)
   );
   memoryStore.otpCodes.push(data);
-  saveLocalStore();
   return data;
 }
 
@@ -182,7 +179,6 @@ export async function updateOtpRecord(
       const local = memoryStore.otpCodes.find(o => o.id === id);
       if (local) {
         Object.assign(local, updates, { updatedAt: now.toISOString() });
-        saveLocalStore();
       }
 
       return mapPrismaOtpCode(updated);
@@ -194,7 +190,6 @@ export async function updateOtpRecord(
   const local = memoryStore.otpCodes.find(o => o.id === id);
   if (local) {
     Object.assign(local, updates, { updatedAt: now.toISOString() });
-    saveLocalStore();
     return local;
   }
   return null;
@@ -215,5 +210,4 @@ export async function removeOtpRecord(id: string): Promise<void> {
   }
 
   memoryStore.otpCodes = memoryStore.otpCodes.filter(o => o.id !== id);
-  saveLocalStore();
 }

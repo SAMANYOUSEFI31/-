@@ -32,7 +32,6 @@ import {
 import { 
   Target, 
   Lock, 
-  Sparkles, 
   Calendar, 
   Zap, 
   FileText, 
@@ -147,15 +146,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   };
 
   // Demo data clarification banner state (persisted)
-  const [hasDismissedDemoBanner, setHasDismissedDemoBanner] = useState<boolean>(() => {
-    return safeGetLocalStorage('bushido_demo_banner_dismissed') === 'true';
-  });
-
-  const dismissDemoBanner = () => {
-    setHasDismissedDemoBanner(true);
-    safeSetLocalStorage('bushido_demo_banner_dismissed', 'true');
-  };
-
   const isDemoCyclePreview = isSampleCycle(currentCycle);
   const habitPromptStorageKey = currentCycle
     ? `bushido_custom_habit_prompt_dismissed:${currentCycle.id}`
@@ -482,7 +472,10 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   // Incomplete past days no longer block today's toggles; only archive/future stay non-interactive.
   // After the cycle's last day nothing is logged into it (a log there would be orphaned).
   const isAfterCycleEnd = selectedDate > currentCycle.endDate;
-  const isLocked = isCycleArchived || isFuture || isAfterCycleEnd;
+  const isPeriodLocked = isCycleArchived || isFuture || isAfterCycleEnd;
+  // ADR-027 §2: the sample is a read-only preview (no tick, note or review). Goal habits are the
+  // user's own data, independent of the cycle, so their panel keeps only the period lock.
+  const isLocked = isPeriodLocked || isDemoCyclePreview;
   // ADR-023 §2–3: one due layer at a time, fixed priority, never on sample data.
   const dueLayer = resolveDueLayer({
     isToday,
@@ -600,7 +593,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   };
 
   const handleNotesChange = (val: string) => {
-    if (isCycleArchived || isFuture || isAfterCycleEnd) return;
+    if (isLocked) return;
     setNotesValue(val);
     if (isSaved) {
       setIsSaved(false);
@@ -608,7 +601,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   };
 
   const handleNotesBlur = () => {
-    if (isCycleArchived || isFuture || isAfterCycleEnd) return;
+    if (isLocked) return;
     flushPendingNotes();
   };
 
@@ -660,8 +653,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     }
   };
 
-  const isDemoCycle = isDemoCyclePreview;
-
   return (
     <div 
       id="battlefield-view-root"
@@ -670,91 +661,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {/* 0. Demo Scenario Clarification Notice */}
-      {isDemoCycle && !hasDismissedDemoBanner && (
-        <div 
-          id="battlefield-demo-banner"
-          className="w-full surface-z1 border-standard radius-card p-3.5 sm:p-4 text-xs shadow-subtle flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 animate-in fade-in slide-in-from-top-2 relative"
-        >
-          {/* Content Cluster: Icon + Title/Badge + Description */}
-          <div id="battlefield-demo-content-cluster" className="flex items-start gap-3 min-w-0 flex-1 w-full sm:w-auto">
-            {/* Sparkles Icon Container */}
-            <div id="battlefield-demo-icon-container" className="w-8 h-8 radius-control bg-amber-subtle border border-amber-subtle text-amber flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
-              <span id="battlefield-demo-icon-wrap" className="inline-flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-amber" />
-              </span>
-            </div>
-
-            {/* Text & Meta Column */}
-            <div id="battlefield-demo-text-col" className="min-w-0 flex-1 space-y-1">
-              {/* Header Row: Title + Sample Badge + Mobile Close */}
-              <div id="battlefield-demo-header-row" className="flex items-center justify-between gap-2">
-                <div id="battlefield-demo-title-badge-cluster" className="flex items-center gap-2 flex-wrap">
-                  <span id="battlefield-demo-title" className="font-bold text-role-primary text-xs sm:text-sm">
-                    <span id="battlefield-demo-title-text">پیش‌نمایش داده‌های شبیه‌سازی‌شده (Demo Seed)</span>
-                  </span>
-                  <span id="battlefield-demo-badge" className="text-micro bg-amber-subtle text-amber border border-amber-subtle px-2 py-0.5 radius-micro font-mono font-bold select-none pointer-events-none inline-flex items-center">
-                    <span id="battlefield-demo-badge-text">۲۴ روز نمونه</span>
-                  </span>
-                </div>
-
-                {/* Mobile top-left corner dismiss button */}
-                <button
-                  id="battlefield-demo-dismiss-mobile"
-                  type="button"
-                  onClick={dismissDemoBanner}
-                  className="sm:hidden text-role-secondary hover:text-role-primary hover:surface-z2 w-11 h-11 min-w-[44px] min-h-[44px] -mt-2.5 -ms-2.5 radius-control transition-colors cursor-pointer shrink-0 focus-ring-tactical touch-manipulation inline-flex items-center justify-center"
-                  title="بستن اعلان"
-                  aria-label="بستن اعلان"
-                >
-                  <span id="battlefield-demo-dismiss-mobile-icon-wrap" className="inline-flex items-center justify-center">
-                    <X className="w-4 h-4" />
-                  </span>
-                </button>
-              </div>
-
-              {/* Narrative Text Container */}
-              <div id="battlefield-demo-narrative-container">
-                <p id="battlefield-demo-narrative-text" className="text-micro text-role-secondary leading-relaxed">
-                  این داده‌های نمونه است. برای شروع واقعی، عهدنامهٔ چرخه را ببند و عادت پنجم را همان‌جا نام بگذار — لازم نیست به تنظیمات بروی.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Actions Cluster: Start Real Cycle CTA + Desktop Dismiss Button */}
-          <div id="battlefield-demo-actions-cluster" className="flex items-center gap-2 w-full sm:w-auto shrink-0 justify-end pt-2 sm:pt-0">
-            {onOpenCreateCycle && (
-              <button
-                id="battlefield-demo-create-cycle-btn"
-                type="button"
-                onClick={onOpenCreateCycle}
-                className="btn-contract-primary w-full sm:w-auto font-black text-xs px-4 py-2 radius-component shadow-subtle whitespace-nowrap focus-ring-tactical text-center inline-flex items-center justify-center gap-1.5"
-              >
-                <span id="battlefield-demo-create-cycle-icon-wrap" className="inline-flex items-center justify-center">
-                  <Sparkles className="w-3.5 h-3.5" />
-                </span>
-                <span id="battlefield-demo-create-cycle-text">شروع چرخه واقعی</span>
-              </button>
-            )}
-
-            {/* Desktop dismiss button */}
-            <button
-              id="battlefield-demo-dismiss-desktop"
-              type="button"
-              onClick={dismissDemoBanner}
-              className="hidden sm:inline-flex text-role-secondary hover:text-role-primary hover:surface-z2 w-11 h-11 min-w-[44px] min-h-[44px] radius-control transition cursor-pointer focus-ring-tactical touch-manipulation items-center justify-center"
-              title="بستن اعلان"
-              aria-label="بستن اعلان"
-            >
-              <span id="battlefield-demo-dismiss-desktop-icon-wrap" className="inline-flex items-center justify-center">
-                <X className="w-3.5 h-3.5" />
-              </span>
-            </button>
-          </div>
-        </div>
-      )}
-
       {showHabitPrompt && onUpdateCycle && currentCycle && (
         <CustomHabitPrompt
           isOpen={showHabitPrompt}
@@ -1123,7 +1029,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               links={goalLinks?.links || []}
               selectedDate={selectedDate}
               today={logicalToday}
-              isLocked={isLocked}
+              isLocked={isPeriodLocked}
               onToggleDone={(habit, date) => onToggleGoalHabitDone?.(habit, date)}
               onMarkMissed={(habit, date) => onMarkGoalHabitMissed?.(habit, date)}
               onOpenGoals={onNavigateToGoals}
@@ -1132,7 +1038,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
 
           {/* 5. Failure & Autopsy Action Section (If Not Standard) */}
           {/* ADR-023 §1: today is «in progress» — no failure layer unless the user already recorded one. */}
-          {!computed.isStandard && !isFuture && (!isToday || computed.statusType === 'reviewed') && (() => {
+          {!computed.isStandard && !isFuture && !isDemoCyclePreview && (!isToday || computed.statusType === 'reviewed') && (() => {
             const hasFailureReason = !!(currentActiveLog.failureReason && currentActiveLog.failureReason.trim() !== '');
             const hasCountermeasure = !!(currentActiveLog.countermeasure && currentActiveLog.countermeasure.trim() !== '');
             const hasAutopsy = computed.statusType === 'reviewed';
@@ -1237,7 +1143,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               value={notesValue}
               onChange={e => handleNotesChange(e.target.value)}
               onBlur={handleNotesBlur}
-              disabled={isFuture || isCycleArchived || isAfterCycleEnd}
+              disabled={isLocked}
               placeholder={
                 isFuture
                   ? "ثبت یادداشت‌ها و مشاهدات در روز مقرر فعال خواهد شد..."

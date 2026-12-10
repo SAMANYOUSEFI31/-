@@ -7,7 +7,6 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import {
   memoryStore,
-  saveLocalStore,
   setPrismaState,
   createCycle,
   deleteCycle,
@@ -52,7 +51,6 @@ describe('M3 server: early end, restore, delete', () => {
     memoryStore.dailyLogs = [];
     memoryStore.reviews = [];
     memoryStore.users = [user(userA, '09120000001'), user(userB, '09120000002')] as any;
-    saveLocalStore();
   });
 
   async function put(token: string, id: string, body: object) {

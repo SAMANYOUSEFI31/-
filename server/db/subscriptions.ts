@@ -2,7 +2,6 @@ import {
   prisma,
   isPrismaAvailable,
   memoryStore,
-  saveLocalStore,
   DBSubscription,
   DBSubscriptionStatus,
   DBUser
@@ -109,7 +108,6 @@ export async function createSubscriptionRecord(data: {
 
   // Local fallback mode only
   memoryStore.subscriptions.push(newSub);
-  saveLocalStore();
   return newSub;
 }
 
@@ -310,7 +308,6 @@ export async function completeSubscription(
       updatedAt: nowStr
     };
 
-    saveLocalStore();
 
     return {
       ...memoryStore.subscriptions[idx],
@@ -382,7 +379,6 @@ export async function markSubscriptionFailed(
     description: reason ? `[ناموفق] ${reason}` : existing.description,
     updatedAt: new Date().toISOString()
   };
-  saveLocalStore();
   return memoryStore.subscriptions[idx];
 }
 

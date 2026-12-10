@@ -1,85 +1,70 @@
-import React from 'react';
-import { Sparkles, Swords } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import { Eye, Sparkles } from 'lucide-react';
+import { FIRST_RUN_COPY, PROMISE_SENTENCE_FA } from '../../engine/firstRun';
 
-export interface CompactEmptyCycleStateProps {
-  title?: string;
-  description?: string;
-  buttonText?: string;
-  onOpenCreateCycle: () => void;
-  onNavigateToHabitsGuide?: () => void;
-  secondaryAction?: {
-    label: string;
-    onClick: () => void;
-  };
+export interface OnboardingWelcomeViewProps {
+  /** «اول نمونه را ببین» only when a sample exists to look at. */
+  canViewSample: boolean;
+  onStart: () => void;
+  onViewSample: () => void;
 }
 
-export type OnboardingWelcomeViewProps = CompactEmptyCycleStateProps;
-
-export const CompactEmptyCycleState: React.FC<CompactEmptyCycleStateProps> = ({
-  title = 'هنوز چرخه‌ای نیست',
-  description = 'چهار عادت اصلی + عادت پنجم. عهدنامه را ببند و نبرد را آغاز کن.',
-  buttonText = 'بستن عهدنامه و آغاز نبرد',
-  onOpenCreateCycle,
-  secondaryAction
+/**
+ * First-run promise screen (ADR-027 §1, owner decision T1): one sentence, two actions.
+ * Full-height page, not a dialog: it has no close and Escape does nothing here.
+ */
+export const OnboardingWelcomeView: React.FC<OnboardingWelcomeViewProps> = ({
+  canViewSample,
+  onStart,
+  onViewSample,
 }) => {
+  const startRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    startRef.current?.focus({ preventScroll: true });
+  }, []);
+
   return (
-    <div 
-      id="compact-empty-cycle-state"
-      className="max-w-md mx-auto py-12 sm:py-16 px-4 animate-in fade-in duration-200" 
+    <main
+      id="first-run-promise-screen"
+      aria-labelledby="first-run-promise-sentence"
+      className="fixed inset-0 z-[var(--z-modal-backdrop)] surface-z0 text-role-primary overflow-y-auto overscroll-contain flex items-center justify-center px-5 py-10 pt-safe"
       dir="rtl"
     >
-      <div 
-        id="compact-empty-cycle-card"
-        className="surface-z1 border-standard radius-card p-6 sm:p-8 text-center space-y-4 shadow-subtle"
-      >
-        <div 
-          id="compact-empty-cycle-icon-box"
-          className="w-12 h-12 radius-component surface-z2 border-standard flex items-center justify-center text-crimson mx-auto shadow-subtle"
+      <div className="w-full max-w-md text-center space-y-8 animate-in fade-in motion-reduce:animate-none duration-300">
+        <p className="text-sm font-black tracking-tight text-role-secondary">بوشیدو</p>
+        <h1
+          id="first-run-promise-sentence"
+          className="text-xl sm:text-2xl font-black text-role-primary leading-[1.6] [unicode-bidi:plaintext]"
         >
-          <Swords className="w-6 h-6 text-crimson" />
-        </div>
-
-        <div id="compact-empty-cycle-content" className="space-y-2">
-          <h2 
-            id="compact-empty-cycle-heading"
-            className="text-base sm:text-lg font-black text-role-primary tracking-tight"
-          >
-            {title}
-          </h2>
-          <p 
-            id="compact-empty-cycle-sentence"
-            className="text-xs sm:text-sm text-role-secondary leading-relaxed max-w-sm mx-auto"
-          >
-            {description}
-          </p>
-        </div>
-
-        <div id="compact-empty-cycle-actions" className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2.5">
+          {PROMISE_SENTENCE_FA}
+        </h1>
+        <div className="flex flex-col gap-3">
           <button
-            id="compact-empty-cycle-create-btn"
+            ref={startRef}
+            id="first-run-promise-start-btn"
             type="button"
-            onClick={onOpenCreateCycle}
-            className="btn-contract-primary w-full sm:w-auto font-black text-xs sm:text-sm px-6 py-3 radius-component shadow-subtle whitespace-nowrap focus-ring-tactical inline-flex items-center justify-center gap-2 cursor-pointer"
+            onClick={onStart}
+            className="btn-contract-primary w-full min-h-[48px] px-6 py-3 radius-component text-sm font-black inline-flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical touch-manipulation cursor-pointer"
           >
-            <Sparkles className="w-4 h-4 text-white" />
-            <span>{buttonText}</span>
+            <Sparkles className="w-4 h-4" />
+            <span>{FIRST_RUN_COPY.start}</span>
           </button>
-          {secondaryAction && (
+          {canViewSample ? (
             <button
-              id="compact-empty-cycle-secondary-btn"
+              id="first-run-promise-sample-btn"
               type="button"
-              onClick={secondaryAction.onClick}
-              className="btn-contract-secondary w-full sm:w-auto text-xs font-bold px-4 py-3 radius-component inline-flex items-center justify-center gap-1.5 focus-ring-tactical cursor-pointer"
+              onClick={onViewSample}
+              className="btn-contract-secondary w-full min-h-[48px] px-6 py-3 radius-component text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical touch-manipulation cursor-pointer"
             >
-              <span>{secondaryAction.label}</span>
+              <Eye className="w-4 h-4" />
+              <span>{FIRST_RUN_COPY.viewSample}</span>
             </button>
-          )}
+          ) : null}
         </div>
       </div>
-    </div>
+    </main>
   );
 };
 
-// Alias for the unified empty-state contract (same component, stable import name).
-export const OnboardingWelcomeView = CompactEmptyCycleState;
-export default CompactEmptyCycleState;
+export default OnboardingWelcomeView;

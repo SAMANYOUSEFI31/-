@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
@@ -9,8 +11,6 @@ import {
   createCycle,
   upsertDailyLog,
   createSubscriptionRecord,
-  saveLocalStore,
-  loadLocalStore,
   setPrismaState,
   isPrismaAvailable,
   memoryStore
@@ -145,17 +145,17 @@ describe('Phase 6 Production Persistence Audit & Fail-Closed Invariants', () => 
       );
     });
 
-    it('saveLocalStore is a safe no-op in production (never treats local file or memory as authoritative)', () => {
-      // Should execute without throwing and without writing to disk
-      assert.doesNotThrow(() => {
-        saveLocalStore();
-      });
-    });
-
-    it('loadLocalStore in production returns empty fallback rather than stale unauthoritative data', () => {
-      const store = loadLocalStore();
-      assert.deepStrictEqual(store.users, []);
-      assert.deepStrictEqual(store.cycles, []);
+    it('no JSON file store exists: nothing in server/ reads or writes bushido_local_db.json (owner decision 8)', () => {
+      const dir = path.join(process.cwd(), 'server');
+      const walk = (d: string): string[] =>
+        fs.readdirSync(d, { withFileTypes: true }).flatMap((e) =>
+          e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.ts') ? [path.join(d, e.name)] : []
+        );
+      for (const file of walk(dir)) {
+        const src = fs.readFileSync(file, 'utf8');
+        assert.ok(!src.includes('bushido_local_db'), `${file} still references the JSON file store`);
+        assert.ok(!/writeFileSync\([^)]*memoryStore/.test(src), `${file} still persists memoryStore to disk`);
+      }
     });
   });
 

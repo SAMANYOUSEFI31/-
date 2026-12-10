@@ -72,7 +72,6 @@ interface ProfileSettingsViewProps {
   onQuickLogin?: (role: 'admin' | 'test_user') => void;
   onLogout: () => void;
   onResetData: () => void;
-  onExportData: () => void;
   onNavigateToAdmin: () => void;
   onNavigateToBootcamp?: () => void;
   onNavigateToGoals?: () => void;
@@ -114,7 +113,6 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
   onQuickLogin,
   onLogout,
   onResetData,
-  onExportData,
   onNavigateToAdmin,
   onNavigateToBootcamp,
   onNavigateToGoals,
@@ -364,7 +362,6 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
               handleSelectCutoffHour={handleSelectCutoffHour}
               analyticsOptOut={Boolean(userProfile.analyticsOptOut)}
               onToggleAnalyticsOptOut={handleToggleAnalyticsOptOut}
-              onExportData={onExportData}
               onResetData={onResetData}
               showNotice={showNotice}
             />

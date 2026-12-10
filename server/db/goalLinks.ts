@@ -14,7 +14,6 @@ import {
   prisma,
   isPrismaAvailable,
   memoryStore,
-  saveLocalStore,
   DBGoalHabitLink,
   DBGoalPillarLink,
   DBLinkPeriod,
@@ -180,7 +179,6 @@ async function writeHabitLinkState(
   const idx = memoryStore.goalHabitLinks.findIndex((l) => l.id === existing.id && l.userId === userId);
   if (idx < 0) throw new NotFoundError('Goal habit link not found');
   memoryStore.goalHabitLinks[idx] = updated;
-  saveLocalStore();
   return { ...updated };
 }
 
@@ -238,7 +236,6 @@ export async function linkGoalHabit(userId: string, data: LinkGoalHabitInput): P
     }
   }
   memoryStore.goalHabitLinks.push(row);
-  saveLocalStore();
   return { ...row };
 }
 
@@ -315,7 +312,6 @@ async function writePillarLinkState(
   const idx = memoryStore.goalPillarLinks.findIndex((l) => l.id === existing.id && l.userId === userId);
   if (idx < 0) throw new NotFoundError('Goal pillar link not found');
   memoryStore.goalPillarLinks[idx] = updated;
-  saveLocalStore();
   return { ...updated };
 }
 
@@ -368,7 +364,6 @@ export async function linkGoalPillar(userId: string, data: LinkGoalPillarInput):
     }
   }
   memoryStore.goalPillarLinks.push(row);
-  saveLocalStore();
   return { ...row };
 }
 
@@ -401,6 +396,5 @@ export async function deleteGoalLinksForUser(userId: string): Promise<{ habitLin
   const bp = memoryStore.goalPillarLinks.length;
   memoryStore.goalHabitLinks = memoryStore.goalHabitLinks.filter((l) => l.userId !== userId);
   memoryStore.goalPillarLinks = memoryStore.goalPillarLinks.filter((l) => l.userId !== userId);
-  saveLocalStore();
   return { habitLinks: bh - memoryStore.goalHabitLinks.length, pillarLinks: bp - memoryStore.goalPillarLinks.length };
 }

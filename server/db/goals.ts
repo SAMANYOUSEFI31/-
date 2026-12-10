@@ -2,7 +2,6 @@ import {
   prisma,
   isPrismaAvailable,
   memoryStore,
-  saveLocalStore,
   DBGoal,
   DBGoalHabit,
   DBGoalCheckin,
@@ -297,7 +296,6 @@ export async function createGoal(userId: string, data: CreateGoalInput): Promise
   }
 
   memoryStore.goals.push(newGoal);
-  saveLocalStore();
   return { ...newGoal };
 }
 
@@ -415,7 +413,6 @@ export async function updateGoal(
     throw new NotFoundError('Goal not found');
   }
   memoryStore.goals[idx] = updated;
-  saveLocalStore();
   return { ...updated };
 }
 
@@ -619,7 +616,6 @@ export async function createGoalHabit(
   }
 
   memoryStore.goalHabits.push(newHabit);
-  saveLocalStore();
   await linkGoalHabit(userId, { goalId, goalHabitId: newHabit.id, countFrom, clientOperationId: data.clientOperationId });
   return { ...newHabit };
 }
@@ -730,7 +726,6 @@ export async function updateGoalHabit(
     throw new NotFoundError('Goal habit not found');
   }
   memoryStore.goalHabits[idx] = updated;
-  saveLocalStore();
   return { ...updated };
 }
 
@@ -848,7 +843,6 @@ export async function upsertGoalCheckin(
 
     const idx = memoryStore.goalCheckins.findIndex((c) => c.id === existing.id);
     if (idx >= 0) memoryStore.goalCheckins[idx] = updated;
-    saveLocalStore();
     return { ...updated };
   }
 
@@ -894,7 +888,6 @@ export async function upsertGoalCheckin(
   }
 
   memoryStore.goalCheckins.push(created);
-  saveLocalStore();
   return { ...created };
 }
 
@@ -986,7 +979,6 @@ export async function deleteGoalCheckin(
   const before = memoryStore.goalCheckins.length;
   memoryStore.goalCheckins = memoryStore.goalCheckins.filter((c) => c.id !== existing!.id);
   if (memoryStore.goalCheckins.length < before) {
-    saveLocalStore();
     return { deleted: true, missing: false, id: existing.id, revision: existing.revision };
   }
   return { deleted: false, missing: true, id: existing.id };
@@ -1016,7 +1008,6 @@ export async function deleteGoalsForUser(userId: string): Promise<{
   memoryStore.goalCheckins = memoryStore.goalCheckins.filter((c) => c.userId !== userId);
   memoryStore.goalHabits = memoryStore.goalHabits.filter((h) => h.userId !== userId);
   memoryStore.goals = memoryStore.goals.filter((g) => g.userId !== userId);
-  saveLocalStore();
   return {
     goals: beforeG - memoryStore.goals.length,
     habits: beforeH - memoryStore.goalHabits.length,

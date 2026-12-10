@@ -14,10 +14,14 @@ import {
   UserProfile,
   AdminUserItem,
   OfflineQueueItem,
+  SystemState,
 } from './types';
 import { createInitialSystemState, GUEST_USER_PROFILE } from './data/initialData';
 import { computeCycleMetrics, createEmptyCycleMetrics, computeDailyProperties, resolveInheritedStreakForNewCycle } from './engine/bushidoCalculations';
 import { isSampleCycle, clearSampleRecords } from './engine/sampleData';
+import { isSampleReadOnly } from './engine/firstRun';
+import { useAppReset } from './app/useAppReset';
+import { clearCreateCycleDraft, writeCreateCycleDraft } from './features/cycles/createCycleDraft';
 import { getLogicalTodayDate, addDaysToDate, resolveNightOwlCutoffHour } from './shared/utils/dateUtils';
 import { cycleEndDateFromStart, resolveCycleLengthDays, DEFAULT_CYCLE_LENGTH_DAYS } from './config/cycleConfig';
 import { applyAccentTheme } from './shared/utils/themeUtils';
@@ -33,7 +37,6 @@ import {
   normalizeUserId,
   transitionAccountState,
   resetAccountState,
-  buildExportPayload,
   safeGetLocalStorage,
   safeSetLocalStorage,
   safeRemoveLocalStorage,
@@ -278,6 +281,11 @@ export default function App() {
     handleTourComplete,
     handleTourSkip,
     handleReplayTour,
+    isPromiseVisible,
+    canViewSample,
+    handlePromiseStart,
+    handlePromiseViewSample,
+    reopenPromise,
   } = useAppModalWiring({
     currentOwnerId,
     cycles: systemState.cycles,
@@ -921,6 +929,8 @@ export default function App() {
   }, [currentCycle, systemState.logs, logicalToday]);
 
   const handleUpdateLog = useCallback(async (incomingLog: DailyLog) => {
+    // ADR-027 §2: nothing is ever written into the sample (defense behind the view lock).
+    if (isSampleReadOnly(systemState.cycles.find((c) => c.id === (incomingLog.cycleId || activeCycleId)))) return;
     inFlightLogMutationsRef.current += 1;
     try {
       // Phase 3A: Detect user-driven habit tick for first-value PWA install milestone
@@ -1108,7 +1118,7 @@ export default function App() {
         logMutationGenerationsRef.current.clear();
       }
     }
-  }, [authToken, activeCycleId, systemState.logs, systemState.userProfile?.id, showAppToast, requestSync, surfaceSessionExpired]);
+  }, [authToken, activeCycleId, systemState.cycles, systemState.logs, systemState.userProfile?.id, showAppToast, requestSync, surfaceSessionExpired]);
 
   const handleUpdateCycle = useCallback(async (updatedCycle: Cycle) => {
     // 1. Capture confirmed baseline before mutation for truthful rollback
@@ -1530,6 +1540,9 @@ export default function App() {
     const previousActiveTab = activeTab;
 
     safeSetLocalStorage(scopedDemoKey, 'true');
+    // ADR-027 §4: the draft goes only when the cycle exists; a rollback puts it back.
+    const draftOwner = currentOwnerId;
+    clearCreateCycleDraft(draftOwner);
 
     const newCycle: Cycle = {
       id: `cycle-${Date.now()}`,
@@ -1575,6 +1588,7 @@ export default function App() {
 
     const doRollback = () => {
       if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return;
+      writeCreateCycleDraft(draftOwner, { ...input, title, startDate, customHabitTitle: customHabitTitle || '', customHabitSubtitle: customHabitSubtitle || '', customHabitBankId: customHabitBankId || null });
 
       if (previousDemoConsumed === null) {
         safeRemoveLocalStorage(scopedDemoKey);
@@ -1674,7 +1688,7 @@ export default function App() {
       showAppToast('ارسال به سرور انجام نشد؛ چرخه جدید روی دستگاه ذخیره مانده است.', 'info');
       return;
     }
-  }, [authToken, cycleMetrics?.pureStreak, systemState.userProfile?.id, systemState.cycles, systemState.logs, activeCycleId, selectedDate, activeTab, showAppToast, requestSync, surfaceSessionExpired]);
+  }, [authToken, currentOwnerId, cycleMetrics?.pureStreak, systemState.userProfile?.id, systemState.cycles, systemState.logs, activeCycleId, selectedDate, activeTab, showAppToast, requestSync, surfaceSessionExpired]);
 
   const handleUpdateSettings = useCallback(async (updatedSettings: SystemSettings) => {
     setSystemState(prev => ({
@@ -1683,39 +1697,31 @@ export default function App() {
     }));
   }, []);
 
-  const handleExportData = () => {
-    try {
-      const data = buildExportPayload(systemState);
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `bushido-discipline-backup-${logicalToday}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showAppToast('فایل پشتیبان داده‌ها با موفقیت ایجاد و دانلود شد.', 'success');
-    } catch (err) {
-      console.error('Export error:', err);
-      showAppToast('ایجاد فایل پشتیبان ناموفق بود؛ لطفاً دسترسی مرورگر را بررسی کرده و دوباره تلاش کنید.', 'error');
-    }
-  };
-
   const handleResetData = () => {
     setIsResetConfirmOpen(true);
   };
 
-  const handleConfirmReset = () => {
-    const { freshState, activeCycleId } = resetAccountState(systemState.userProfile);
-    setSystemState(freshState);
-    setActiveCycleId(activeCycleId);
-    setSelectedDate(
-      getLogicalTodayDate(
-        resolveNightOwlCutoffHour(freshState.userProfile, freshState.settings)
-      )
-    );
-    setIsResetConfirmOpen(false);
-    showAppToast('داده‌های سامانه با موفقیت به مقادیر اولیه بوشیدو بازنشانی شد.');
-  };
+  const { isResetting, handleConfirmReset } = useAppReset({
+    authToken,
+    currentOwnerId,
+    userProfile: systemState.userProfile,
+    applyFreshState: useCallback((freshState: SystemState, nextActiveCycleId: string) => {
+      setSystemState(freshState);
+      setActiveCycleId(nextActiveCycleId);
+      setSelectedDate(getLogicalTodayDate(resolveNightOwlCutoffHour(freshState.userProfile, freshState.settings)));
+    }, []),
+    clearInMemoryRecords: useCallback(() => {
+      setReviews([]);
+      goalsSetters.setGoals([]);
+      goalsSetters.setGoalHabits([]);
+      goalsSetters.setGoalCheckins([]);
+      goalsSetters.setGoalHabitLinks([]);
+      goalsSetters.setGoalPillarLinks([]);
+    }, [setReviews, goalsSetters]),
+    reopenPromise,
+    closeConfirm: useCallback(() => setIsResetConfirmOpen(false), [setIsResetConfirmOpen]),
+    showToast: showAppToast,
+  });
 
   const handleAuthSuccess = (token: string, user: UserProfile) => {
     safeRemoveSessionStorage('bushido_explicit_logout');
@@ -2077,7 +2083,6 @@ export default function App() {
           onQuickLogin={handleQuickLogin}
           onLogout={handleLogout}
           onResetData={handleResetData}
-          onExportData={handleExportData}
           onNavigateToAdmin={() => navigateTab('admin')}
           onNavigateToBootcamp={() => navigateTab('bootcamp')}
           onReplayTour={handleReplayTour}
@@ -2158,8 +2163,11 @@ export default function App() {
           onUpdateCycle={handleUpdateCycle}
           showToast={showAppToast}
           onConfirmReset={handleConfirmReset}
+          isResetting={isResetting}
+          isSignedIn={Boolean(authToken)}
           onTourComplete={handleTourComplete}
           onTourSkip={handleTourSkip}
+          promise={{ visible: isPromiseVisible, canViewSample, onStart: handlePromiseStart, onViewSample: handlePromiseViewSample }}
           createCyclePrefill={createCyclePrefill}
           canEndCurrentCycleEarly={Boolean(currentCycle && canEndCycleEarly(currentCycle, logicalToday))}
           onRequestEarlyEnd={(cycleId) => handleRequestEarlyEnd({ cycleId })}

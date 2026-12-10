@@ -51,7 +51,6 @@ import {
   normalizeUserId,
   transitionAccountState,
   resetAccountState,
-  buildExportPayload,
   safeGetLocalStorage,
   safeSetLocalStorage,
   safeRemoveLocalStorage,
@@ -871,17 +870,6 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
     showAppToast('کالبدشکافی ثبت شد و پرونده بسته شد.');
   }, [systemState.logs, activeCycleId, updateLog, showAppToast]);
 
-  const exportData = useCallback(() => {
-    const data = buildExportPayload(systemState);
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `bushido-discipline-backup-${logicalToday}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }, [systemState, logicalToday]);
-
   const confirmResetData = useCallback(() => {
     const { freshState, activeCycleId } = resetAccountState(systemState.userProfile);
     setSystemState(freshState);
@@ -1197,7 +1185,6 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
     updateUserProfile,
     updateSettings,
     syncOfflineDataToServer,
-    exportData,
     confirmResetData,
 
     toggleHabit,

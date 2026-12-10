@@ -11,7 +11,6 @@ export function useBushidoSyncStatus(): BushidoSyncStatusFacade {
   return {
     authToken: ctx.authToken,
     syncOfflineDataToServer: ctx.syncOfflineDataToServer,
-    exportData: ctx.exportData,
     confirmResetData: ctx.confirmResetData,
     updateSettings: ctx.updateSettings
   };

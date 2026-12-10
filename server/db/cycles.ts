@@ -2,7 +2,6 @@ import {
   prisma,
   isPrismaAvailable,
   memoryStore,
-  saveLocalStore,
   DBCycle,
   seedUserData,
   ConcurrencyConflictError,
@@ -188,7 +187,6 @@ export async function createCycle(
   }
 
   memoryStore.cycles.push(newCycle);
-  saveLocalStore();
   return newCycle;
 }
 
@@ -318,7 +316,6 @@ export async function updateCycle(
     updatedAt: now
   };
 
-  saveLocalStore();
   return memoryStore.cycles[idx];
 }
 
@@ -390,6 +387,5 @@ export async function deleteCycle(userId: string, cycleId: string, expectedRevis
   memoryStore.cycles.splice(existingIdx, 1);
   memoryStore.dailyLogs = memoryStore.dailyLogs.filter(l => !(l.cycleId === cycleId && l.userId === userId));
   memoryStore.reviews = memoryStore.reviews.filter(r => !(r.cycleId === cycleId && r.userId === userId));
-  saveLocalStore();
   return true;
 }

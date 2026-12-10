@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { isSampleCycle } from '../engine/sampleData';
+import {
+  hasSampleCycle,
+  promiseSeenStorageKey,
+  shouldAutoOpenTour,
+  shouldShowPromiseScreen,
+} from '../engine/firstRun';
 import type { Cycle, DailyLog } from '../types';
 import type { CreateCyclePrefill, EarlyEndRequest } from '../engine/cycleEnd';
 import {
@@ -13,7 +18,7 @@ import {
 import { readSessionToken } from '../shared/auth/sessionTokenStore';
 
 /**
- * Modal open/close wiring + first-run tour + create-cycle onboarding.
+ * Modal open/close wiring + first-run tour + promise screen (ADR-027).
  * Does not own offline queue or context providers.
  */
 export function useAppModalWiring(options: {
@@ -39,36 +44,45 @@ export function useAppModalWiring(options: {
 
   const [isTourOpen, setIsTourOpen] = useState<boolean>(() => {
     const ownerId = readSessionToken() ? getActiveAccountId() : null;
-    return !isTourSeen(ownerId) && cycles.length > 0;
+    return shouldAutoOpenTour({ cycles, tourSeen: isTourSeen(ownerId) });
   });
 
+  // ADR-027 §3: the automatic tour opens once, after the first real cycle — never on the sample.
   useEffect(() => {
-    if (!isTourSeen(currentOwnerId) && cycles.length > 0) {
+    if (shouldAutoOpenTour({ cycles, tourSeen: isTourSeen(currentOwnerId) })) {
       setIsTourOpen(true);
     }
-  }, [currentOwnerId, cycles.length]);
+  }, [currentOwnerId, cycles]);
 
-  // First entry without a real cycle: open create-cycle once per owner.
+  // ADR-027 §1: promise screen until the owner makes a choice on it (or owns a real cycle).
+  const readPromiseSeen = useCallback(
+    () => safeGetLocalStorage(promiseSeenStorageKey(currentOwnerId)) === 'true',
+    [currentOwnerId]
+  );
+  const [promiseSeen, setPromiseSeen] = useState<boolean>(readPromiseSeen);
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (isCreateCycleModalOpen || isAuthModalOpen || isPaymentModalOpen) return;
-    const nonDemo = cycles.filter((c) => !isSampleCycle(c));
-    if (nonDemo.length > 0) return;
-    const ownerKey = currentOwnerId || 'guest';
-    const storageKey = `bushido_onboarding_create_cycle_seen:${ownerKey}`;
-    if (safeGetLocalStorage(storageKey) === 'true') return;
-    const timer = window.setTimeout(() => {
-      setIsCreateCycleModalOpen(true);
-      safeSetLocalStorage(storageKey, 'true');
-    }, 450);
-    return () => window.clearTimeout(timer);
-  }, [
-    currentOwnerId,
-    cycles,
-    isCreateCycleModalOpen,
-    isAuthModalOpen,
-    isPaymentModalOpen,
-  ]);
+    setPromiseSeen(readPromiseSeen());
+  }, [readPromiseSeen]);
+  const isPromiseVisible = shouldShowPromiseScreen({ cycles, promiseSeen });
+  const canViewSample = hasSampleCycle(cycles);
+
+  const markPromiseSeen = useCallback(() => {
+    safeSetLocalStorage(promiseSeenStorageKey(currentOwnerId), 'true');
+    setPromiseSeen(true);
+  }, [currentOwnerId]);
+
+  /** After a reset the promise screen is due again. */
+  const reopenPromise = useCallback(() => setPromiseSeen(false), []);
+
+  const handlePromiseStart = useCallback(() => {
+    markPromiseSeen();
+    setIsCreateCycleModalOpen(true);
+  }, [markPromiseSeen]);
+
+  const handlePromiseViewSample = useCallback(() => {
+    markPromiseSeen();
+    navigateTab('battlefield', { replace: true });
+  }, [markPromiseSeen, navigateTab]);
 
   const handleTourComplete = useCallback(() => {
     setIsTourOpen(false);
@@ -99,6 +113,7 @@ export function useAppModalWiring(options: {
   }, []);
 
   const isAnyModalOpen =
+    isPromiseVisible ||
     isPaymentModalOpen ||
     isAuthModalOpen ||
     isCreateCycleModalOpen ||
@@ -132,6 +147,11 @@ export function useAppModalWiring(options: {
     setCreateCyclePrefill,
     isTourOpen,
     setIsTourOpen,
+    isPromiseVisible,
+    canViewSample,
+    handlePromiseStart,
+    handlePromiseViewSample,
+    reopenPromise,
     isAnyModalOpen,
     closeAllLayerModals,
     handleTourComplete,

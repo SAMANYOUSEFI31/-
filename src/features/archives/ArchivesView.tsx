@@ -62,9 +62,6 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
     return (
       <div className="space-y-6 animate-in fade-in motion-reduce:animate-none duration-200" dir="rtl">
         <CompactEmptyCycleState
-          title="هنوز چرخه‌ای نیست"
-          description="چهار عادت اصلی + عادت پنجم. عهدنامه را ببند و نبرد را آغاز کن."
-          buttonText="بستن عهدنامه و آغاز نبرد"
           onOpenCreateCycle={handleOpenNewCycleModal}
         />
       </div>
