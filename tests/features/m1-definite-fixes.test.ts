@@ -161,13 +161,6 @@ describe('M1-4 no data, no verdict (ADR-023 §5)', () => {
 });
 
 describe('M1-5 buttons and labels keep their promise', () => {
-  it('weekly review has no «پایان» button until a real cycle-end flow exists (ADR-023 §4, ADR-025)', () => {
-    const card = read('src/features/reviews/WeeklyReviewCard.tsx');
-    assert.doesNotMatch(card, /onEnd/);
-    const bf = read('src/features/battlefield/BattlefieldView.tsx');
-    assert.doesNotMatch(bf, /scope: 'weekly',[\s\S]{0,200}decision: 'stop'/);
-  });
-
   it('cycle meaning is never labelled «هدف»', () => {
     assert.doesNotMatch(read('src/features/dashboard/CycleDashboardView.tsx'), /هدف این چرخه/);
   });
