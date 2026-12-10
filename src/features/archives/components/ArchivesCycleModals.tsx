@@ -1,7 +1,6 @@
 import React, { useRef } from 'react';
 import { Dialog } from '../../../shared/components/overlay/Dialog';
-import { Layers, Archive, Trash2, AlertTriangle, Unlock } from 'lucide-react';
-import { CustomHabitFields } from '../../habits/CustomHabitFields';
+import { Archive, Trash2, AlertTriangle, Unlock } from 'lucide-react';
 
 export interface ArchivesCycleModalsProps {
   [key: string]: any;
@@ -13,25 +12,11 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
     handleConfirmArchive,
     handleConfirmDelete,
     handleConfirmUnarchive,
-    handleCreateCycleSubmit,
-    modalOverlapError,
-    newCustomHabitSubtitle,
-    newCustomHabitTitle,
-    newStartDate,
-    newTheme,
-    newTitle,
-    setNewCustomHabitSubtitle,
-    setNewCustomHabitTitle,
-    setNewStartDate,
-    setNewTheme,
-    setNewTitle,
     setShowArchiveConfirmModal,
     setShowDeleteConfirmModal,
-    setShowNewCycleModal,
     setShowUnarchiveConfirmModal,
     showArchiveConfirmModal,
     showDeleteConfirmModal,
-    showNewCycleModal,
     showUnarchiveConfirmModal
   } = props;
 
@@ -39,86 +24,6 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
 
   return (
     <>
-      <Dialog
-        open={showNewCycleModal}
-        onClose={() => setShowNewCycleModal(false)}
-        size="lg"
-        titleId="archives-new-cycle-title"
-        panelClassName="p-5 sm:p-6 space-y-4 overflow-hidden"
-      >
-        <h3 id="archives-new-cycle-title" className="font-bold text-base sm:text-lg text-role-primary flex items-center gap-2">
-          <Layers className="w-5 h-5 text-role-secondary" />
-          <span>تعریف چرخه جدید</span>
-        </h3>
-
-        {modalOverlapError && (
-          <div className="bg-alert-subtle border border-alert-subtle text-alert radius-component p-3 text-xs font-medium flex items-start gap-2.5" role="alert">
-            <AlertTriangle className="w-4 h-4 text-alert shrink-0 mt-0.5" />
-            <span className="leading-relaxed">{modalOverlapError}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleCreateCycleSubmit} className="space-y-3.5">
-          <div>
-            <label className="text-xs text-role-secondary block mb-1">عنوان چرخه:</label>
-            <input
-              type="text"
-              value={newTitle}
-              onChange={e => setNewTitle(e.target.value)}
-              required
-              className="w-full surface-z0 border-standard radius-component p-2.5 text-xs text-role-primary focus:outline-none focus:border-focus-ring focus-ring-neutral transition-colors"
-            />
-          </div>
-
-          <div>
-            <label className="text-xs text-role-secondary block mb-1">تاریخ شروع (YYYY-MM-DD):</label>
-            <input
-              type="date"
-              value={newStartDate}
-              onChange={e => setNewStartDate(e.target.value)}
-              required
-              className="w-full surface-z0 border-standard radius-component p-2.5 text-xs text-role-primary font-mono focus:outline-none focus:border-focus-ring focus-ring-neutral transition-colors"
-            />
-          </div>
-
-          <div>
-            <label className="text-xs text-role-secondary block mb-1">معنا یا چرایی چرخه:</label>
-            <textarea
-              value={newTheme}
-              onChange={e => setNewTheme(e.target.value)}
-              rows={2}
-              className="w-full surface-z0 border-standard radius-component p-2.5 text-xs text-role-primary focus:outline-none focus:border-focus-ring focus-ring-neutral transition-colors resize-none leading-relaxed"
-            />
-          </div>
-
-          <div className="surface-z2 border-standard radius-card p-3">
-            <CustomHabitFields
-              idPrefix="archives-habit"
-              title={newCustomHabitTitle}
-              subtitle={newCustomHabitSubtitle}
-              onTitleChange={setNewCustomHabitTitle}
-              onSubtitleChange={setNewCustomHabitSubtitle}
-            />
-          </div>
-
-          <div className="flex items-center justify-start gap-2 pt-3 border-t border-standard">
-            <button
-              type="button"
-              onClick={() => setShowNewCycleModal(false)}
-              className="btn-contract-secondary px-4 py-2 min-h-[44px] radius-component text-xs font-bold focus-ring-tactical"
-            >
-              انصراف
-            </button>
-            <button
-              type="submit"
-              className="btn-contract-primary font-bold px-5 py-2 min-h-[44px] radius-component text-xs shadow-subtle focus-ring-tactical"
-            >
-              ایجاد و شروع چرخه
-            </button>
-          </div>
-        </form>
-      </Dialog>
-
       <Dialog
         open={showArchiveConfirmModal}
         onClose={() => setShowArchiveConfirmModal(false)}

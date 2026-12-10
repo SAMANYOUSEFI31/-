@@ -253,6 +253,8 @@ export default function App() {
     setIsDisciplineRulesOpen,
     isResetConfirmOpen,
     setIsResetConfirmOpen,
+    isCycleSettingsOpen,
+    setIsCycleSettingsOpen,
     isTourOpen,
     isAnyModalOpen,
     closeAllLayerModals,
@@ -1961,7 +1963,7 @@ export default function App() {
           onNavigateToHabitsGuide={() => navigateTab('profile')}
           onUpdateCycle={handleUpdateCycle}
           onCreateReview={handleCreateReview}
-          onOpenCycleSettings={() => navigateTab('archives')}
+          onOpenCycleSettings={() => setIsCycleSettingsOpen(true)}
           onCreateGoal={handleCreateGoal}
           onUpdateGoal={handleUpdateGoal}
           onArchiveGoal={handleArchiveGoal}
@@ -2035,7 +2037,7 @@ export default function App() {
           featureFlags={featureFlags}
           previousMeaning={
             systemState.cycles
-              .filter((c) => c.id !== 'cycle-1' && !(c.title || '').includes('(نمونه)'))
+              .filter((c) => !isSampleCycle(c))
               .slice()
               .sort((a, b) => b.startDate.localeCompare(a.startDate))[0]?.targetTheme || null
           }
@@ -2054,6 +2056,10 @@ export default function App() {
           onOpenDisciplineRules={() => setIsDisciplineRulesOpen(true)}
           onCloseDisciplineRules={() => setIsDisciplineRulesOpen(false)}
           onCloseResetConfirm={() => setIsResetConfirmOpen(false)}
+          isCycleSettingsOpen={isCycleSettingsOpen}
+          onCloseCycleSettings={() => setIsCycleSettingsOpen(false)}
+          onUpdateCycle={handleUpdateCycle}
+          showToast={showAppToast}
           onConfirmReset={handleConfirmReset}
           onTourComplete={handleTourComplete}
           onTourSkip={handleTourSkip}

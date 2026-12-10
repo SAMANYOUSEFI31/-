@@ -27,6 +27,7 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
                 onClick={() => setShowStreakInfo(true)}
                 className="h-8 sm:h-9 bg-orange-subtle border border-orange-subtle hover:bg-orange-subtle/80 text-orange px-2.5 sm:px-3 radius-capsule inline-flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-bold shrink-0 cursor-pointer shadow-xs transition active:scale-95 touch-manipulation focus-ring-tactical"
                 title="زنجیرهٔ این چرخه: روزهای استاندارد پیاپی — برای جزئیات بزن"
+                aria-label={`زنجیرهٔ این چرخه: ${toPersianDigits(metrics.pureStreak)} روز`}
               >
                 <Flame className="w-3.5 h-3.5 shrink-0 fill-current text-orange animate-flame-flicker" />
                 <span className="whitespace-nowrap font-mono">{toPersianDigits(metrics.pureStreak)} <span className="hidden xs:inline">روز</span></span>
@@ -49,7 +50,7 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
               <button
                 type="button"
                 onClick={onOpenAuthModal}
-                className={`h-8 sm:h-9 min-w-[32px] sm:min-w-[36px] radius-component px-2 sm:px-2.5 inline-flex items-center justify-center relative cursor-pointer transition shadow-subtle shrink-0 active:scale-95 touch-manipulation focus-ring-tactical ${
+                className={`h-8 sm:h-9 min-w-11 radius-component px-2 sm:px-2.5 inline-flex items-center justify-center relative cursor-pointer transition shadow-subtle shrink-0 active:scale-95 touch-manipulation focus-ring-tactical ${
                   userProfile.isVip 
                     ? 'surface-z1 hover:bg-amber-subtle text-amber border-amber-subtle' 
                     : 'surface-z1 hover:surface-z2 text-role-secondary hover:text-role-primary border-subtle'

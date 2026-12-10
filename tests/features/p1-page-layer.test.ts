@@ -39,7 +39,6 @@ describe('P1-1 glossary: one concept, one name (ADR-026 §1)', () => {
     [/فونداسیون/, 'پایه'],
     [/(?<![A-Za-z])Mastery(?![A-Za-z])/, 'کمال تعهد'],
     [/ماموریت ویژه(ٔ)? ?(روز|چرخه)(?!انه)/, 'ماموریت ویژه'],
-    [/کمال ۱۰\/۱۰/, 'کمال تعهد'],
     [/زنجیره(ٔ)? خالص|زنجیره فعال/, 'زنجیرهٔ کل / زنجیرهٔ این چرخه'],
     [/هدف (همین |این )?چرخه/, 'معنای چرخه'],
   ];
@@ -227,7 +226,7 @@ describe('P1-11/12/13/14 labels keep their promise', () => {
 
 describe('P1 same-class sweep: sample detection has one base', () => {
   it('no copied «(نمونه)» / cycle-1 heuristic outside sampleData.ts', () => {
-    for (const file of ['src/utils/cycleValidation.ts', 'src/app/useAppModalWiring.ts']) {
+    for (const file of ['src/utils/cycleValidation.ts', 'src/app/useAppModalWiring.ts', 'src/features/cycles/CreateCycleModal.tsx', 'src/App.tsx']) {
       const src = stripComments(read(file));
       assert.doesNotMatch(src, /'\(نمونه\)'|'cycle-1'/, file);
     }

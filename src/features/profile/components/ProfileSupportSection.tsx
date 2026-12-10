@@ -100,7 +100,7 @@ export const ProfileSupportSection: React.FC = () => (
                 <div className="surface-z2 p-4 radius-card flex items-start gap-3">
                   <Info className="w-4 h-4 text-role-muted shrink-0 mt-0.5" />
                   <p className="text-xs text-role-secondary leading-relaxed text-right">
-                    زمان پاسخ‌گویی پشتیبانی معمولاً در کمتر از ۲ ساعت کاری است. همچنین می‌توانید با ذخیره خروجی پشتیبان، داده‌های خود را همیشه در امان نگه دارید.
+                    با ذخیرهٔ خروجی پشتیبان (تنظیمات ← خروجی داده‌ها) داده‌هایت همیشه نزد خودت می‌ماند.
                   </p>
                 </div>
               </div>

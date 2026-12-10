@@ -36,7 +36,8 @@ import {
   Sparkles,
   AlertTriangle,
   Archive,
-  Scale
+  Scale,
+  Settings2
 } from 'lucide-react';
 import { DashboardOverviewTab } from './components/DashboardOverviewTab';
 import { DashboardHeatmapTab } from './components/DashboardHeatmapTab';
@@ -57,6 +58,8 @@ interface CycleDashboardViewProps {
   onSelectDate: (date: string) => void;
   onNavigateTab: (tab: string) => void;
   onOpenCreateCycle?: () => void;
+  /** Opens the current-cycle settings sheet (ADR-026 §2). */
+  onOpenCycleSettings?: () => void;
 }
 
 type DashboardSubTab = 'overview' | 'heatmap' | 'analytics';
@@ -70,7 +73,8 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
   allTimeSettings,
   onSelectDate,
   onNavigateTab,
-  onOpenCreateCycle
+  onOpenCreateCycle,
+  onOpenCycleSettings
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<DashboardSubTab>('overview');
   const [navDirection, setNavDirection] = useState<number>(0);
@@ -249,6 +253,29 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                     <span className="whitespace-nowrap leading-none">داده‌های شبیه‌سازی (Demo)</span>
                   </div>
                 )}
+
+                <div className="ms-auto flex items-center gap-1.5">
+                  {onOpenCycleSettings && !isDemoCycle && !currentCycle.isArchived && (
+                    <button
+                      id="dashboard-cycle-settings-btn"
+                      type="button"
+                      onClick={onOpenCycleSettings}
+                      className="btn-contract-ghost min-h-[44px] px-2.5 radius-control inline-flex items-center gap-1.5 text-micro font-bold focus-ring-tactical whitespace-nowrap"
+                    >
+                      <Settings2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>تنظیمات چرخه</span>
+                    </button>
+                  )}
+                  <button
+                    id="dashboard-all-cycles-btn"
+                    type="button"
+                    onClick={() => onNavigateTab('archives')}
+                    className="btn-contract-ghost min-h-[44px] px-2.5 radius-control inline-flex items-center gap-1.5 text-micro font-bold focus-ring-tactical whitespace-nowrap"
+                  >
+                    <Archive className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>همهٔ چرخه‌ها</span>
+                  </button>
+                </div>
               </div>
 
               <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-role-primary tracking-tight">

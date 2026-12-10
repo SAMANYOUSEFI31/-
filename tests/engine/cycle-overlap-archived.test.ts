@@ -55,12 +55,19 @@ describe('Create-cycle overlap validation vs archived peers', () => {
     assert.equal(validation.isValid, false);
   });
 
-  it('ArchivesView create-submit skips archived peers in overlap check', () => {
+  // P1 (ADR-026 §3): Archives no longer has its own create form; it opens the shared
+  // CreateCycleModal, whose overlap check is findOverlappingCycle (archived peers excluded).
+  it('the one create-cycle overlap check skips archived peers', () => {
     const src = fs.readFileSync(
+      path.join(process.cwd(), 'src/utils/cycleValidation.ts'),
+      'utf8'
+    );
+    assert.match(src, /!c\.isArchived/);
+    const archives = fs.readFileSync(
       path.join(process.cwd(), 'src/features/archives/ArchivesView.tsx'),
       'utf8'
     );
-    assert.match(src, /if \(c\.isArchived\) return false;/);
+    assert.doesNotMatch(archives, /findOverlappingCycle|proposedStart <= cEnd/);
   });
 
   it('engine overlap filter excludes isArchived peers', () => {

@@ -5,6 +5,8 @@ export interface CycleSettingsDraft {
   targetTheme: string;
   customHabitTitle: string;
   customHabitSubtitle: string;
+  /** Set only when the fifth habit was picked from the bank in this edit. */
+  customHabitBankId?: string | null;
 }
 
 /**
@@ -26,7 +28,12 @@ export function applyCycleSettings(cycle: Cycle, draft: CycleSettingsDraft): Cyc
     targetTheme: targetTheme || cycle.targetTheme,
     customHabitTitle: habitTitle,
     customHabitSubtitle: habitSubtitle,
-    customHabitBankId: titleChanged ? null : cycle.customHabitBankId,
+    customHabitBankId:
+      draft.customHabitBankId !== undefined
+        ? draft.customHabitBankId
+        : titleChanged
+          ? null
+          : cycle.customHabitBankId,
   };
 }
 
