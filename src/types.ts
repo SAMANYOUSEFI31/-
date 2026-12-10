@@ -162,7 +162,8 @@ export interface Goal {
 export interface GoalHabit {
   id: string;
   userId?: string;
-  goalId: string;
+  /** DEPRECATED (M2 / ADR-024): origin goal of pre-M2 rows. Goals reach habits via links. */
+  goalId?: string | null;
   title: string;
   doneDefinition?: string | null;
   minimumVersion?: string | null;
@@ -179,6 +180,44 @@ export interface GoalHabit {
   archivedAt?: string | null;
   revision?: number;
   lastClientOperationId?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+  isSynced?: boolean;
+}
+
+/** M2 / ADR-024: one counted period [from, untilExclusive). */
+export interface GoalLinkPeriod {
+  from: string;
+  untilExclusive: string;
+}
+
+/** M2 / ADR-024: habit ↔ goal link. Unlink is a state; Undo = link again. */
+export interface GoalHabitLink {
+  id?: string;
+  userId?: string;
+  goalId: string;
+  goalHabitId: string;
+  countFrom: string;
+  unlinkedAt: string | null;
+  unlinkedOn: string | null;
+  pastPeriods: GoalLinkPeriod[];
+  revision?: number;
+  createdAt?: string;
+  updatedAt?: string;
+  isSynced?: boolean;
+}
+
+/** M2 / ADR-024: read-only goal → home pillar link (progress read from DailyLog). */
+export interface GoalPillarLink {
+  id?: string;
+  userId?: string;
+  goalId: string;
+  pillarKey: HabitKey;
+  countFrom: string;
+  unlinkedAt: string | null;
+  unlinkedOn: string | null;
+  pastPeriods: GoalLinkPeriod[];
+  revision?: number;
   createdAt?: string;
   updatedAt?: string;
   isSynced?: boolean;
@@ -441,6 +480,10 @@ export type OfflineMutationType =
   | 'UPDATE_GOAL_HABIT'
   | 'UPSERT_GOAL_CHECKIN'
   | 'DELETE_GOAL_CHECKIN'
+  | 'LINK_GOAL_HABIT'
+  | 'UNLINK_GOAL_HABIT'
+  | 'LINK_GOAL_PILLAR'
+  | 'UNLINK_GOAL_PILLAR'
   | 'UPDATE_PROFILE'
   | 'UPDATE_SETTINGS';
 

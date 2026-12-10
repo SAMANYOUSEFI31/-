@@ -1,4 +1,4 @@
-import type { Goal, GoalCheckin, GoalHabit } from '../types';
+import type { Goal, GoalCheckin, GoalHabit, GoalHabitLink, GoalPillarLink } from '../types';
 import { fetchGoalsBundle } from '../features/goals';
 
 export type GoalsLoadState = 'loading' | 'ready' | 'error' | 'offline';
@@ -15,6 +15,8 @@ export type GoalsBundleSetters = {
   setGoals: (goals: Goal[]) => void;
   setGoalHabits: (habits: GoalHabit[]) => void;
   setGoalCheckins: (checkins: GoalCheckin[]) => void;
+  setGoalHabitLinks: (links: GoalHabitLink[]) => void;
+  setGoalPillarLinks: (links: GoalPillarLink[]) => void;
   setGoalsLoadState: (state: GoalsLoadState) => void;
 };
 
@@ -36,5 +38,7 @@ export async function hydrateGoalsBundle(
   setters.setGoals(bundle.goals);
   setters.setGoalHabits(bundle.habits);
   setters.setGoalCheckins(bundle.checkins);
+  setters.setGoalHabitLinks(bundle.links);
+  setters.setGoalPillarLinks(bundle.pillarLinks);
   setters.setGoalsLoadState(resolveGoalsLoadStateAfterFetch());
 }

@@ -22,7 +22,8 @@ export interface GoalLike {
 
 export interface GoalHabitLike {
   id: string;
-  goalId: string;
+  /** Deprecated origin goal (M2/ADR-024): read for legacy rows only; links are the truth. */
+  goalId?: string | null;
   daysOfWeek?: number[] | null;
   archivedAt?: string | Date | null;
 }
@@ -169,10 +170,70 @@ export function goalHabitDayKind(
   return 'unlogged';
 }
 
+function nextYmd(cursor: string): string {
+  const [y, m, d] = cursor.split('-').map(Number);
+  const next = new Date(y, m - 1, d + 1, 12, 0, 0);
+  const yy = next.getFullYear();
+  const mm = String(next.getMonth() + 1).padStart(2, '0');
+  const dd = String(next.getDate()).padStart(2, '0');
+  return `${yy}-${mm}-${dd}`;
+}
+
 /**
- * Count-based summary for one goal over its period up to today (inclusive).
- * expected = scheduled weekdays in [start, min(end, today)]; no scoring.
+ * One thing a goal counts on a day: a linked habit or a linked home pillar.
+ * `covers` = the day is expected for this goal (schedule + link period).
+ */
+export interface GoalTrack {
+  key: string;
+  covers: (date: string) => boolean;
+  kindOn: (date: string) => 'done' | 'missed' | 'unlogged';
+}
+
+/**
+ * Count-based summary over tracks for [goal.start, min(goal.end, today)].
  * Today counts only once logged (done/missed); an open today is «in progress» (ADR-023 §1).
+ */
+export function summarizeGoalTracks(
+  goal: Pick<GoalLike, 'startDate' | 'endDate'>,
+  tracks: GoalTrack[],
+  today: string
+): GoalSummaryCounts {
+  const counts: GoalSummaryCounts = { expected: 0, done: 0, missed: 0, unlogged: 0 };
+  if (!isValidYmd(goal.startDate) || !isValidYmd(goal.endDate) || !isValidYmd(today)) {
+    return counts;
+  }
+  const last = today < goal.endDate ? today : goal.endDate;
+  if (last < goal.startDate) return counts;
+
+  for (let cursor = goal.startDate; cursor <= last; cursor = nextYmd(cursor)) {
+    for (const track of tracks) {
+      if (!track.covers(cursor)) continue;
+      const kind = track.kindOn(cursor);
+      if (cursor === today && kind === 'unlogged') continue;
+      counts.expected += 1;
+      if (kind === 'done') counts.done += 1;
+      else if (kind === 'missed') counts.missed += 1;
+      else counts.unlogged += 1;
+    }
+  }
+  return counts;
+}
+
+function checkinKind(
+  checkins: Pick<GoalCheckinLike, 'goalHabitId' | 'date' | 'state'>[],
+  habitId: string,
+  date: string
+): 'done' | 'missed' | 'unlogged' {
+  const match = checkins.find((c) => c.goalHabitId === habitId && c.date === date);
+  if (!match) return 'unlogged';
+  if (match.state === 'done') return 'done';
+  if (match.state === 'missed') return 'missed';
+  return 'unlogged';
+}
+
+/**
+ * Legacy summary (one habit belongs to the goal for its whole range).
+ * Kept as the snapshot baseline for the M2 migration; new UI uses goalLinkedSummary.
  */
 export function goalSummary(
   goal: Pick<GoalLike, 'startDate' | 'endDate'>,
@@ -180,37 +241,257 @@ export function goalSummary(
   checkins: GoalCheckinLike[],
   today: string
 ): GoalSummaryCounts {
-  const counts: GoalSummaryCounts = { expected: 0, done: 0, missed: 0, unlogged: 0 };
-  if (!isValidYmd(goal.startDate) || !isValidYmd(goal.endDate) || !isValidYmd(today)) {
-    return counts;
+  const tracks: GoalTrack[] = habits
+    .filter((h) => !h.archivedAt)
+    .map((habit) => ({
+      key: habit.id,
+      covers: (date: string) => isHabitScheduledOn(habit, date),
+      kindOn: (date: string) => checkinKind(checkins, habit.id, date),
+    }));
+  return summarizeGoalTracks(goal, tracks, today);
+}
+
+// ---------------------------------------------------------------------------
+// M2 / ADR-024: habit ↔ goal links (many-to-many) + read-only home pillar links
+// ---------------------------------------------------------------------------
+
+/** A closed counted period [from, untilExclusive). */
+export interface LinkPeriod {
+  from: string;
+  untilExclusive: string;
+}
+
+interface LinkPeriodFields {
+  goalId: string;
+  /** First counted day (YYYY-MM-DD) of the current period. */
+  countFrom: string;
+  /** State: set = the user detached it (reversible; Undo clears it). */
+  unlinkedAt?: string | Date | null;
+  /** Exclusive end (YYYY-MM-DD) of the current period when the user detached it. */
+  unlinkedOn?: string | null;
+  /** Earlier periods kept when a detached link is re-attached on a later day. */
+  pastPeriods?: LinkPeriod[] | null;
+}
+
+export interface GoalHabitLinkLike extends LinkPeriodFields {
+  id?: string;
+  goalHabitId: string;
+}
+
+export interface GoalPillarLinkLike extends LinkPeriodFields {
+  id?: string;
+  pillarKey: string;
+}
+
+export type GoalPillarLogLike = { date: string } & Record<string, unknown>;
+
+export interface GoalLinkContext {
+  habits: Array<GoalHabitLike & { id: string }>;
+  checkins: Pick<GoalCheckinLike, 'goalHabitId' | 'date' | 'state'>[];
+  links: GoalHabitLinkLike[];
+  pillarLinks?: GoalPillarLinkLike[];
+  /** Home DailyLog rows (read only). */
+  pillarLogs?: ReadonlyArray<GoalPillarLogLike>;
+}
+
+/** Day is inside one of the link's counted periods. Goal range is checked by the caller. */
+export function linkCoversDate(link: LinkPeriodFields, date: string): boolean {
+  for (const p of link.pastPeriods || []) {
+    if (date >= p.from && date < p.untilExclusive) return true;
   }
+  if (date < link.countFrom) return false;
+  if (link.unlinkedAt && link.unlinkedOn && date >= link.unlinkedOn) return false;
+  return true;
+}
 
-  const activeHabits = habits.filter((h) => !h.archivedAt);
-  const last = today < goal.endDate ? today : goal.endDate;
-  if (last < goal.startDate) return counts;
+export function isGoalOpen(goal: Pick<GoalLike, 'status'> | null | undefined): boolean {
+  return Boolean(goal) && (goal!.status || 'active') === 'active';
+}
 
-  let cursor = goal.startDate;
-  while (cursor <= last) {
-    for (const habit of activeHabits) {
-      if (!isHabitScheduledOn(habit, cursor)) continue;
-      const kind = goalHabitDayKind(habit, cursor, checkins, today, habit.id);
-      // ADR-023 §1: today is «in progress» until logged — never expected/unlogged yet.
-      if (cursor === today && kind === 'unlogged') continue;
-      counts.expected += 1;
-      if (kind === 'done') counts.done += 1;
-      else if (kind === 'missed') counts.missed += 1;
-      else if (kind === 'unlogged') counts.unlogged += 1;
+/** Active = not detached by the user AND the goal is still running (end/archive deactivates). */
+export function isLinkActive(
+  link: Pick<LinkPeriodFields, 'unlinkedAt'>,
+  goal: Pick<GoalLike, 'status'> | null | undefined
+): boolean {
+  return !link.unlinkedAt && isGoalOpen(goal);
+}
+
+/**
+ * First counted day of a new link. Links made together with the goal start at its start
+ * (the user picked that start deliberately); later links start today — a later link
+ * never turns earlier days into «ثبت‌نشده» (ADR-023 §5).
+ */
+export function linkCountFromFor(
+  goal: Pick<GoalLike, 'startDate'>,
+  today: string,
+  opts?: { withGoalCreation?: boolean }
+): string {
+  if (opts?.withGoalCreation) return goal.startDate;
+  return today > goal.startDate ? today : goal.startDate;
+}
+
+/**
+ * Link rows to use. A legacy habit (goalId set) without any link row for that goal gets a
+ * synthesized link from the goal start — exactly the pre-M2 meaning. Real rows always win.
+ */
+export function resolveHabitLinks(
+  habits: Array<Pick<GoalHabitLike, 'id' | 'goalId'>>,
+  links: GoalHabitLinkLike[],
+  goals: Array<Pick<GoalLike, 'id' | 'startDate'>>
+): GoalHabitLinkLike[] {
+  const known = new Set(links.map((l) => `${l.goalId}::${l.goalHabitId}`));
+  const goalById = new Map(goals.map((g) => [g.id, g]));
+  const synthesized: GoalHabitLinkLike[] = [];
+  for (const h of habits) {
+    if (!h.goalId || known.has(`${h.goalId}::${h.id}`)) continue;
+    const goal = goalById.get(h.goalId);
+    if (!goal) continue;
+    synthesized.push({
+      goalId: h.goalId,
+      goalHabitId: h.id,
+      countFrom: goal.startDate,
+      unlinkedAt: null,
+      unlinkedOn: null,
+      pastPeriods: [],
+    });
+  }
+  return synthesized.length ? [...links, ...synthesized] : links;
+}
+
+/** Goals that make this habit due on `date` (active link, goal range, link period). */
+export function dueGoalsForHabitOn<G extends GoalLike>(
+  habit: Pick<GoalHabitLike, 'id' | 'daysOfWeek' | 'archivedAt'>,
+  links: GoalHabitLinkLike[],
+  goals: G[],
+  date: string
+): G[] {
+  if (habit.archivedAt) return [];
+  if (!isHabitScheduledOn(habit, date)) return [];
+  const goalById = new Map(goals.map((g) => [g.id, g]));
+  const out: G[] = [];
+  for (const l of links) {
+    if (l.goalHabitId !== habit.id) continue;
+    const goal = goalById.get(l.goalId);
+    if (!goal || !isLinkActive(l, goal)) continue;
+    if (date < goal.startDate || date > goal.endDate) continue;
+    if (!linkCoversDate(l, date)) continue;
+    if (!out.includes(goal)) out.push(goal);
+  }
+  return out;
+}
+
+/** ADR-024 rule 3 — the single due rule for goal habits. */
+export function isHabitDueOn(
+  habit: Pick<GoalHabitLike, 'id' | 'daysOfWeek' | 'archivedAt'>,
+  links: GoalHabitLinkLike[],
+  goals: GoalLike[],
+  date: string
+): boolean {
+  return dueGoalsForHabitOn(habit, links, goals, date).length > 0;
+}
+
+/** Habits with at least one active link (any goal). */
+export function habitHasActiveLink(
+  habitId: string,
+  links: GoalHabitLinkLike[],
+  goals: GoalLike[]
+): boolean {
+  const goalById = new Map(goals.map((g) => [g.id, g]));
+  return links.some((l) => l.goalHabitId === habitId && isLinkActive(l, goalById.get(l.goalId)));
+}
+
+/**
+ * Home pillar day kind (read only): true → done; a logged day with the pillar false → missed
+ * (the home day itself says it was not done); no DailyLog row → unlogged.
+ */
+export function pillarDayKind(
+  pillarKey: string,
+  date: string,
+  logsByDate: Map<string, GoalPillarLogLike>,
+  today: string
+): 'done' | 'missed' | 'unlogged' {
+  const row = logsByDate.get(date);
+  if (!row) return 'unlogged';
+  if (row[pillarKey] === true) return 'done';
+  return date < today ? 'missed' : 'unlogged';
+}
+
+/** Tracks a goal counts: every habit / pillar ever linked to it, inside its link periods. */
+export function buildGoalTracks(
+  goal: Pick<GoalLike, 'id'>,
+  ctx: GoalLinkContext,
+  today: string
+): GoalTrack[] {
+  const tracks: GoalTrack[] = [];
+  const habitById = new Map(ctx.habits.map((h) => [h.id, h]));
+  for (const l of ctx.links) {
+    if (l.goalId !== goal.id) continue;
+    const habit = habitById.get(l.goalHabitId);
+    if (!habit || habit.archivedAt) continue;
+    tracks.push({
+      key: `habit:${habit.id}`,
+      covers: (date) => isHabitScheduledOn(habit, date) && linkCoversDate(l, date),
+      kindOn: (date) => checkinKind(ctx.checkins, habit.id, date),
+    });
+  }
+  const pillarLinks = ctx.pillarLinks || [];
+  if (pillarLinks.length) {
+    const logsByDate = new Map((ctx.pillarLogs || []).map((r) => [r.date, r]));
+    for (const p of pillarLinks) {
+      if (p.goalId !== goal.id) continue;
+      tracks.push({
+        key: `pillar:${p.pillarKey}`,
+        covers: (date) => linkCoversDate(p, date),
+        kindOn: (date) => pillarDayKind(p.pillarKey, date, logsByDate, today),
+      });
     }
-    // advance one day
-    const [y, m, d] = cursor.split('-').map(Number);
-    const next = new Date(y, m - 1, d + 1, 12, 0, 0);
-    const yy = next.getFullYear();
-    const mm = String(next.getMonth() + 1).padStart(2, '0');
-    const dd = String(next.getDate()).padStart(2, '0');
-    cursor = `${yy}-${mm}-${dd}`;
   }
+  return tracks;
+}
 
-  return counts;
+/** M2 goal progress: linked habits + linked pillars, each only inside its link periods. */
+export function goalLinkedSummary(
+  goal: Pick<GoalLike, 'id' | 'startDate' | 'endDate'>,
+  ctx: GoalLinkContext,
+  today: string
+): GoalSummaryCounts {
+  return summarizeGoalTracks(goal, buildGoalTracks(goal, ctx, today), today);
+}
+
+/**
+ * Root + direct children, M2 counting. Expectation audit: the root total counts each
+ * behaviour once per day — a habit linked to the root and a child (or two children) is one
+ * track, expected when any of those goals covers the day (children sit inside the root range).
+ */
+export function rootLinkedSummary(
+  root: GoalLike,
+  children: GoalLike[],
+  ctx: GoalLinkContext,
+  today: string
+): GoalSummaryCounts & { childSummaries: Array<{ goalId: string; counts: GoalSummaryCounts }> } {
+  const kids = children.filter((c) => c.parentId === root.id);
+  const childSummaries = kids.map((child) => ({
+    goalId: child.id,
+    counts: goalLinkedSummary(child, ctx, today),
+  }));
+
+  const merged = new Map<string, GoalTrack>();
+  const add = (goal: GoalLike) => {
+    for (const t of buildGoalTracks(goal, ctx, today)) {
+      const inGoal = (date: string) => date >= goal.startDate && date <= goal.endDate && t.covers(date);
+      const prev = merged.get(t.key);
+      merged.set(
+        t.key,
+        prev
+          ? { key: t.key, kindOn: t.kindOn, covers: (d) => prev.covers(d) || inGoal(d) }
+          : { key: t.key, kindOn: t.kindOn, covers: inGoal }
+      );
+    }
+  };
+  add(root);
+  kids.forEach(add);
+  const totals = summarizeGoalTracks(root, [...merged.values()], today);
+  return { ...totals, childSummaries };
 }
 
 export interface ReviewLike {
@@ -273,3 +554,54 @@ export function rootSummary(
 
 /** Re-export weekly helper name expected by prompt §5.5 (implemented in reviewEngine). */
 export { weeklyReviewDue } from './reviewEngine';
+
+// ---------------------------------------------------------------------------
+// M2 link state transitions (One Base: server repo + client optimistic state)
+// ---------------------------------------------------------------------------
+
+export interface LinkStateFields {
+  countFrom: string;
+  unlinkedAt: string | null;
+  unlinkedOn: string | null;
+  pastPeriods: LinkPeriod[];
+}
+
+/**
+ * Link (or re-link) on `countFrom` (the client's day). Returns the next state, or null when
+ * the link is already active (idempotent no-op).
+ *  - no row → new period from countFrom;
+ *  - detached and re-linked on/before its detach day → Undo: the same period simply continues;
+ *  - detached and re-linked on a later day → the old period is kept in pastPeriods and a new
+ *    one starts (the gap is never counted as «ثبت‌نشده»).
+ */
+export function nextLinkStateOnLink(
+  existing: LinkStateFields | null,
+  countFrom: string
+): LinkStateFields | null {
+  if (!existing) {
+    return { countFrom, unlinkedAt: null, unlinkedOn: null, pastPeriods: [] };
+  }
+  if (!existing.unlinkedAt) return null;
+  const past = Array.isArray(existing.pastPeriods) ? [...existing.pastPeriods] : [];
+  const end = existing.unlinkedOn;
+  if (!end || countFrom <= end) {
+    return { countFrom: existing.countFrom, unlinkedAt: null, unlinkedOn: null, pastPeriods: past };
+  }
+  if (existing.countFrom < end) past.push({ from: existing.countFrom, untilExclusive: end });
+  return { countFrom, unlinkedAt: null, unlinkedOn: null, pastPeriods: past };
+}
+
+/** Detach on `unlinkedOn` (exclusive end). Null when already detached (idempotent no-op). */
+export function nextLinkStateOnUnlink(
+  existing: LinkStateFields,
+  unlinkedOn: string,
+  nowIso: string
+): LinkStateFields | null {
+  if (existing.unlinkedAt) return null;
+  return {
+    countFrom: existing.countFrom,
+    unlinkedAt: nowIso,
+    unlinkedOn: unlinkedOn < existing.countFrom ? existing.countFrom : unlinkedOn,
+    pastPeriods: Array.isArray(existing.pastPeriods) ? [...existing.pastPeriods] : [],
+  };
+}

@@ -102,6 +102,8 @@ export interface KpiSnapshot {
     'id' | 'userId' | 'goalHabitId' | 'date' | 'state' | 'createdAt' | 'updatedAt'
   >[];
   reviews: Pick<DBReview, 'id' | 'userId' | 'scope' | 'decision' | 'createdAt'>[];
+  /** M2: habit ↔ goal links. When present, habits_per_goal counts attached links (not goalId). */
+  links?: Array<{ goalId: string; goalHabitId: string; unlinkedAt: string | null }>;
   events: Pick<DBProductEvent, 'id' | 'userId' | 'name' | 'props' | 'clientTs' | 'serverTs'>[];
 }
 
@@ -264,8 +266,18 @@ export function computeDisciplineKpis(
   const logsByUser = groupByUserId(snapshot.logs);
   const checkinsByUser = groupByUserId(snapshot.checkins);
   const habitsCountByGoal = new Map<string, number>();
-  for (const h of habitsInWindow) {
-    habitsCountByGoal.set(h.goalId, (habitsCountByGoal.get(h.goalId) || 0) + 1);
+  if (snapshot.links) {
+    // M2 (ADR-024): a shared habit counts once for every goal it is attached to.
+    const live = new Set(habitsInWindow.map((h) => h.id));
+    for (const l of snapshot.links) {
+      if (l.unlinkedAt || !live.has(l.goalHabitId)) continue;
+      habitsCountByGoal.set(l.goalId, (habitsCountByGoal.get(l.goalId) || 0) + 1);
+    }
+  } else {
+    for (const h of habitsInWindow) {
+      if (!h.goalId) continue;
+      habitsCountByGoal.set(h.goalId, (habitsCountByGoal.get(h.goalId) || 0) + 1);
+    }
   }
 
   // --- time_to_first_tick ---
@@ -530,7 +542,7 @@ async function loadSnapshotPrisma(cutoffMs: number | null = null): Promise<Snaps
   if (!isPrismaAvailable || !prisma) return null;
   try {
     const gte = createdAtGte(cutoffMs);
-    const [users, logs, goals, habits, checkins, reviews, events] = await Promise.all([
+    const [users, logs, goals, habits, checkins, reviews, events, links] = await Promise.all([
       prisma.user.findMany({
         where: gte ? { createdAt: gte } : undefined,
         select: { id: true, createdAt: true },
@@ -603,6 +615,9 @@ async function loadSnapshotPrisma(cutoffMs: number | null = null): Promise<Snaps
           serverTs: true,
         },
       }),
+      prisma.goalHabitLink.findMany({
+        select: { goalId: true, goalHabitId: true, unlinkedAt: true },
+      }),
     ]);
 
     const toIso = (d: Date | string) =>
@@ -655,6 +670,11 @@ async function loadSnapshotPrisma(cutoffMs: number | null = null): Promise<Snaps
         scope: r.scope,
         decision: r.decision,
         createdAt: toIso(r.createdAt),
+      })),
+      links: links.map((l) => ({
+        goalId: l.goalId,
+        goalHabitId: l.goalHabitId,
+        unlinkedAt: l.unlinkedAt ? toIso(l.unlinkedAt) : null,
       })),
       events: events.map((e) => ({
         id: e.id,
@@ -723,6 +743,11 @@ function loadSnapshotMemory(cutoffMs: number | null = null): Snapshot {
       decision: r.decision,
       createdAt: r.createdAt,
     })),
+    links: (memoryStore.goalHabitLinks || []).map((l) => ({
+      goalId: l.goalId,
+      goalHabitId: l.goalHabitId,
+      unlinkedAt: l.unlinkedAt ?? null,
+    })),
     events: (memoryStore.productEvents || []).map((e) => ({
       id: e.id,
       userId: e.userId,
@@ -740,6 +765,7 @@ function loadSnapshotMemory(cutoffMs: number | null = null): Snapshot {
     habits: full.habits.filter((h) => inWindow(h.createdAt, cutoffMs)),
     checkins: full.checkins.filter((c) => inWindow(c.createdAt, cutoffMs)),
     reviews: full.reviews.filter((r) => inWindow(r.createdAt, cutoffMs)),
+    links: full.links,
     events: full.events.filter(
       (e) => inWindow(e.serverTs, cutoffMs) || inWindow(e.clientTs, cutoffMs)
     ),

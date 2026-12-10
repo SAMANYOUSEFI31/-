@@ -72,6 +72,8 @@ model User {
   goals              Goal[]
   goalHabits         GoalHabit[]
   goalCheckins       GoalCheckin[]
+  goalHabitLinks     GoalHabitLink[]
+  goalPillarLinks    GoalPillarLink[]
   
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
@@ -277,6 +279,8 @@ model Goal {
   revision              Int          @default(1)
   lastClientOperationId String?
   habits                GoalHabit[]
+  habitLinks            GoalHabitLink[]
+  pillarLinks           GoalPillarLink[]
   createdAt             DateTime     @default(now())
   updatedAt             DateTime     @updatedAt
 
@@ -285,13 +289,16 @@ model Goal {
   @@index([id, userId, revision])
 }
 
-/// Habit attached to a goal. Weekdays are JS getDay() 0-6 (D3).
+/// Independent habit (M2 / ADR-024). Weekdays are JS getDay() 0-6 (D3).
+/// Goals reach it through GoalHabitLink (many-to-many).
 model GoalHabit {
   id                    String        @id @default(cuid())
   userId                String
   user                  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  goalId                String
-  goal                  Goal          @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  /// DEPRECATED (M2): origin goal of pre-M2 rows. Read only, never written; dropped one release later.
+  /// SetNull: removing a goal must never delete a habit another goal shares.
+  goalId                String?
+  goal                  Goal?         @relation(fields: [goalId], references: [id], onDelete: SetNull)
   title                 String
   doneDefinition        String?
   minimumVersion        String?
@@ -309,6 +316,7 @@ model GoalHabit {
   revision              Int           @default(1)
   lastClientOperationId String?
   checkins              GoalCheckin[]
+  links                 GoalHabitLink[]
   createdAt             DateTime      @default(now())
   updatedAt             DateTime      @updatedAt
 
@@ -333,4 +341,50 @@ model GoalCheckin {
   @@unique([goalHabitId, date])
   @@index([userId, date])
   @@index([id, userId, revision])
+}
+
+/// M2 / ADR-024: habit ↔ goal (many-to-many). Unlink is a state (unlinkedAt), never a row delete.
+/// Counted days for the goal: pastPeriods ∪ [countFrom, unlinkedOn) — each also inside the goal range.
+model GoalHabitLink {
+  id                    String    @id @default(cuid())
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goalId                String
+  goal                  Goal      @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  goalHabitId           String
+  goalHabit             GoalHabit @relation(fields: [goalHabitId], references: [id], onDelete: Cascade)
+  countFrom             String // YYYY-MM-DD, first counted day of the current period
+  unlinkedAt            DateTime?
+  unlinkedOn            String? // YYYY-MM-DD, exclusive end of the current period
+  pastPeriods           Json      @default("[]") // [{ from, untilExclusive }]
+  revision              Int       @default(1)
+  lastClientOperationId String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@unique([goalId, goalHabitId])
+  @@index([userId])
+  @@index([goalHabitId])
+}
+
+/// M2 / ADR-024: read-only link from a goal to a home pillar (HabitKey). Progress is read from
+/// DailyLog[pillarKey]; nothing on the goal side ever writes DailyLog (home score untouched).
+model GoalPillarLink {
+  id                    String    @id @default(cuid())
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goalId                String
+  goal                  Goal      @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  pillarKey             String // wakeUp | workout | study | journal | hardTask
+  countFrom             String
+  unlinkedAt            DateTime?
+  unlinkedOn            String?
+  pastPeriods           Json      @default("[]")
+  revision              Int       @default(1)
+  lastClientOperationId String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@unique([goalId, pillarKey])
+  @@index([userId])
 }

@@ -24,6 +24,7 @@ import * as otpModule from './otp.js';
 import * as eventsModule from './events.js';
 import * as reviewsModule from './reviews.js';
 import * as goalsModule from './goals.js';
+import * as goalLinksModule from './goalLinks.js';
 import * as analyticsKpisModule from './analyticsKpis.js';
 
 export let prisma: any = null;
@@ -218,6 +219,8 @@ export function loadLocalStore() {
       goals: [],
       goalHabits: [],
       goalCheckins: [],
+      goalHabitLinks: [],
+      goalPillarLinks: [],
     };
   }
   return baseLoadLocalStore();
@@ -546,6 +549,43 @@ export async function deleteGoalCheckin(
 }
 
 export const deleteGoalsForUser = goalsModule.deleteGoalsForUser;
+
+// Goals M2 (ADR-024): independent habits + links
+export async function getUserGoalHabits(...args: Parameters<typeof goalsModule.getUserGoalHabits>) {
+  assertPersistenceAvailable('getUserGoalHabits');
+  return goalsModule.getUserGoalHabits(...args);
+}
+
+export async function getUserGoalHabitLinks(...args: Parameters<typeof goalLinksModule.getUserGoalHabitLinks>) {
+  assertPersistenceAvailable('getUserGoalHabitLinks');
+  return goalLinksModule.getUserGoalHabitLinks(...args);
+}
+
+export async function linkGoalHabit(...args: Parameters<typeof goalLinksModule.linkGoalHabit>) {
+  assertPersistenceAvailable('linkGoalHabit');
+  return goalLinksModule.linkGoalHabit(...args);
+}
+
+export async function unlinkGoalHabit(...args: Parameters<typeof goalLinksModule.unlinkGoalHabit>) {
+  assertPersistenceAvailable('unlinkGoalHabit');
+  return goalLinksModule.unlinkGoalHabit(...args);
+}
+
+export async function getUserGoalPillarLinks(...args: Parameters<typeof goalLinksModule.getUserGoalPillarLinks>) {
+  assertPersistenceAvailable('getUserGoalPillarLinks');
+  return goalLinksModule.getUserGoalPillarLinks(...args);
+}
+
+export async function linkGoalPillar(...args: Parameters<typeof goalLinksModule.linkGoalPillar>) {
+  assertPersistenceAvailable('linkGoalPillar');
+  return goalLinksModule.linkGoalPillar(...args);
+}
+
+export async function unlinkGoalPillar(...args: Parameters<typeof goalLinksModule.unlinkGoalPillar>) {
+  assertPersistenceAvailable('unlinkGoalPillar');
+  return goalLinksModule.unlinkGoalPillar(...args);
+}
+
 
 export * from '../config/plans.js';
 

@@ -11,7 +11,10 @@ import {
   type HabitDimensionId,
 } from '../../data/habitBank';
 import { trackProductEvent } from '../../shared/analytics';
-import type { Goal } from '../../types';
+import type { Goal, GoalHabit, HabitKey } from '../../types';
+import type { GoalHabitLinkLike } from '../../engine/goalsEngine';
+import { FOUNDATION_HABITS } from '../../engine/bushidoCalculations';
+import { ExistingHabitsPicker } from './ExistingHabitsPicker';
 import { DimensionChips } from './DimensionChips';
 import { HabitBankPicker } from './HabitBankPicker';
 import { WeekdayPicker } from './WeekdayPicker';
@@ -60,6 +63,10 @@ export interface CreateGoalFlowResult {
   endDate: string;
   parentId: string | null;
   habits: DraftGoalHabit[];
+  /** M2: existing habits picked under «عادت‌های فعلی من» — linked, never copied. */
+  linkHabitIds?: string[];
+  /** M2: home pillars linked read-only (progress read from the home day). */
+  linkPillarKeys?: HabitKey[];
 }
 
 export interface CreateGoalFlowProps {
@@ -67,6 +74,9 @@ export interface CreateGoalFlowProps {
   onClose: () => void;
   onSubmit: (result: CreateGoalFlowResult) => void;
   existingGoals: Goal[];
+  /** M2: the user's habits — offered under «عادت‌های فعلی من» (pick = link, not copy). */
+  existingHabits?: GoalHabit[];
+  habitLinks?: GoalHabitLinkLike[];
   featureFlags?: FeatureFlags | null;
   /** Prefill when continuing a finished goal with a fresh period. */
   continueFrom?: Partial<CreateGoalFlowResult> | null;
@@ -87,6 +97,8 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
   onClose,
   onSubmit,
   existingGoals,
+  existingHabits = [],
+  habitLinks = [],
   featureFlags = null,
   continueFrom = null,
   nightOwlCutoffHour = 4,
@@ -104,6 +116,8 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
   const [customEnd, setCustomEnd] = useState(endForPreset(today, 30));
   const [parentId, setParentId] = useState<string>('');
   const [habits, setHabits] = useState<DraftGoalHabit[]>([]);
+  const [linkHabitIds, setLinkHabitIds] = useState<string[]>([]);
+  const [linkPillarKeys, setLinkPillarKeys] = useState<HabitKey[]>([]);
   const [customTitle, setCustomTitle] = useState('');
   const [customDone, setCustomDone] = useState('');
   const [customIntention, setCustomIntention] =
@@ -135,6 +149,8 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
     setCustomEnd(continueFrom?.endDate || endForPreset(today, 30));
     setParentId(continueFrom?.parentId || '');
     setHabits(continueFrom?.habits || []);
+    setLinkHabitIds(continueFrom?.linkHabitIds || []);
+    setLinkPillarKeys(continueFrom?.linkPillarKeys || []);
     setCustomTitle('');
     setCustomDone('');
     setCustomIntention(EMPTY_INTENTION);
@@ -255,6 +271,8 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
       endDate,
       parentId: hierarchyOn && parentId ? parentId : null,
       habits,
+      linkHabitIds,
+      linkPillarKeys,
     });
     onClose();
   };
@@ -454,6 +472,22 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
             </>
           ) : (
             <>
+              <ExistingHabitsPicker
+                habits={existingHabits.filter((h) => !h.archivedAt)}
+                pillarKeys={FOUNDATION_HABITS.map((p) => p.key)}
+                goals={existingGoals}
+                links={habitLinks}
+                selectedHabitIds={linkHabitIds}
+                selectedPillarKeys={linkPillarKeys}
+                onToggleHabit={(id) =>
+                  setLinkHabitIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
+                }
+                onTogglePillar={(k) =>
+                  setLinkPillarKeys((prev) => (prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]))
+                }
+                idPrefix="create-goal"
+              />
+
               {bankOn && showBank ? (
                 <HabitBankPicker
                   context="goal_habit"
@@ -504,7 +538,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
               </div>
 
               <ul className="space-y-2">
-                {habits.length === 0 ? (
+                {habits.length === 0 && linkHabitIds.length === 0 && linkPillarKeys.length === 0 ? (
                   <li className="text-xs text-zinc-300 leading-relaxed">
                     هنوز عادتی اضافه نشده — می‌توانی بدون عادت هم هدف را بسازی.
                   </li>

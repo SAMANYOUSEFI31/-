@@ -395,7 +395,11 @@ export function classifyReplayResponse(
   }
   if (status === 404) {
     // Idempotent deletes: already gone on server is success for undo/delete paths.
-    return mutationType === 'DELETE_CYCLE' || mutationType === 'DELETE_GOAL_CHECKIN'
+    // M2: unlinking a link the server does not have is already the requested state.
+    return mutationType === 'DELETE_CYCLE' ||
+      mutationType === 'DELETE_GOAL_CHECKIN' ||
+      mutationType === 'UNLINK_GOAL_HABIT' ||
+      mutationType === 'UNLINK_GOAL_PILLAR'
       ? 'SUCCESS'
       : 'ENTITY_MISSING';
   }

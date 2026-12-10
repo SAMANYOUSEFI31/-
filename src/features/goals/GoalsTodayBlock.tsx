@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Check, MoreHorizontal, Target } from 'lucide-react';
-import type { Goal, GoalCheckin, GoalHabit } from '../../types';
-import { goalHabitDayKind, isHabitScheduledOn } from '../../engine/goalsEngine';
+import type { Goal, GoalCheckin, GoalHabit, GoalHabitLink } from '../../types';
+import { dueGoalsForHabitOn, goalHabitDayKind, resolveHabitLinks } from '../../engine/goalsEngine';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
@@ -10,6 +10,8 @@ export interface GoalsTodayBlockProps {
   goals: Goal[];
   habits: GoalHabit[];
   checkins: GoalCheckin[];
+  /** M2: habit ↔ goal links (legacy habits without a link row are resolved here too). */
+  links?: GoalHabitLink[];
   selectedDate: string;
   today: string;
   isLocked?: boolean;
@@ -20,8 +22,8 @@ export interface GoalsTodayBlockProps {
 
 interface TodayItem {
   habit: GoalHabit;
-  goal: Goal;
-  parentTitle?: string;
+  /** Every running goal this one tick counts for (ADR-024: one row, many goals). */
+  goals: Goal[];
   kind: ReturnType<typeof goalHabitDayKind>;
 }
 
@@ -33,6 +35,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
   goals,
   habits,
   checkins,
+  links = [],
   selectedDate,
   today,
   isLocked = false,
@@ -43,33 +46,27 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
   const [menuHabitId, setMenuHabitId] = useState<string | null>(null);
 
   const items = useMemo(() => {
-    const activeGoals = goals.filter((g) => (g.status || 'active') === 'active');
-    const byId = new Map(activeGoals.map((g) => [g.id, g]));
+    const resolved = resolveHabitLinks(habits, links, goals);
     const out: TodayItem[] = [];
-
     for (const habit of habits) {
-      if (habit.archivedAt) continue;
-      const goal = byId.get(habit.goalId);
-      if (!goal) continue;
-      if (selectedDate < goal.startDate || selectedDate > goal.endDate) continue;
-      if (!isHabitScheduledOn(habit, selectedDate)) continue;
-
+      // One Base: the single due rule (active link + goal range + link period + weekday).
+      const dueGoals = dueGoalsForHabitOn(habit, resolved, goals, selectedDate);
+      if (dueGoals.length === 0) continue;
       const kind = goalHabitDayKind(habit, selectedDate, checkins, today, habit.id);
       if (kind === 'off' || kind === 'future') continue;
-
-      const parent = goal.parentId ? byId.get(goal.parentId) : undefined;
       out.push({
         habit,
-        goal,
-        parentTitle: parent?.title,
+        goals: [...dueGoals].sort((a, b) => a.title.localeCompare(b.title, 'fa')),
         kind,
       });
     }
-
-    // Group visually by goal title order
-    out.sort((a, b) => a.goal.title.localeCompare(b.goal.title, 'fa'));
+    out.sort(
+      (a, b) =>
+        a.goals[0].title.localeCompare(b.goals[0].title, 'fa') ||
+        a.habit.title.localeCompare(b.habit.title, 'fa')
+    );
     return out;
-  }, [goals, habits, checkins, selectedDate, today]);
+  }, [goals, habits, links, checkins, selectedDate, today]);
 
   if (items.length === 0) {
     return (
@@ -87,7 +84,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
             <button
               type="button"
               onClick={onOpenGoals}
-              className="btn-contract-ghost min-h-[36px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+              className="btn-contract-ghost min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               مدیریت اهداف
             </button>
@@ -99,8 +96,6 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
       </div>
     );
   }
-
-  let lastGoalId = '';
 
   return (
     <div id="battlefield-goals-today" className="space-y-2.5 sm:space-y-3" dir="rtl">
@@ -115,27 +110,12 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
       </div>
 
       <div className="flex flex-col gap-2.5 sm:gap-3 w-full">
-        {items.map(({ habit, goal, parentTitle, kind }) => {
-          const showGoalHeader = goal.id !== lastGoalId;
-          lastGoalId = goal.id;
+        {items.map(({ habit, goals: habitGoals, kind }) => {
           const isDone = kind === 'done';
           const isMissed = kind === 'missed';
 
           return (
             <div key={habit.id} className="space-y-1.5">
-              {showGoalHeader ? (
-                <div className="px-1 flex flex-wrap items-center gap-2">
-                  <span className="text-micro font-bold text-role-secondary whitespace-nowrap truncate max-w-[70%]">
-                    {goal.title}
-                  </span>
-                  {parentTitle ? (
-                    <span className="text-micro text-role-muted whitespace-nowrap truncate">
-                      زیر {parentTitle}
-                    </span>
-                  ) : null}
-                </div>
-              ) : null}
-
               <div className="relative">
                 <button
                   type="button"
@@ -154,7 +134,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                       haptics.uncheckTap();
                     }
                   }}
-                  className={`entity-card-habit w-full min-h-[44px] p-3 sm:p-3.5 text-right flex items-center justify-between gap-3 group focus-ring-tactical ${
+                  className={`entity-card-habit w-full min-h-[44px] p-3 sm:p-3.5 text-start flex items-center justify-between gap-3 group focus-ring-tactical ${
                     isDone
                       ? 'is-checked-standard text-role-primary'
                       : isMissed
@@ -175,6 +155,16 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                       <div className="font-bold text-xs sm:text-sm text-role-primary truncate">
                         {habit.title}
                       </div>
+                      <div className="flex flex-wrap gap-1" data-testid="goal-today-chips">
+                        {habitGoals.map((g) => (
+                          <span
+                            key={g.id}
+                            className="text-micro text-role-secondary surface-z2 border-standard radius-control px-1.5 py-0.5 whitespace-nowrap cursor-default select-none pointer-events-none"
+                          >
+                            {g.title}
+                          </span>
+                        ))}
+                      </div>
                       {habit.doneDefinition ? (
                         <p className="text-micro text-zinc-300 leading-relaxed text-right">
                           {habit.doneDefinition}
@@ -193,19 +183,19 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                       isDone ? 'is-checked-standard' : 'text-transparent group-hover:border-hover'
                     }`}
                   >
-                    <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
+                    <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={2.5} />
                   </div>
                 </button>
 
                 {!isLocked && kind === 'unlogged' ? (
-                  <div className="absolute top-2 left-2 flex items-center gap-1">
+                  <div className="absolute top-2 end-2 flex items-center gap-1">
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         setMenuHabitId(menuHabitId === habit.id ? null : habit.id);
                       }}
-                      className="btn-contract-ghost w-8 h-8 min-w-[32px] min-h-[32px] inline-flex items-center justify-center radius-control focus-ring-tactical"
+                      className="btn-contract-ghost w-11 h-11 inline-flex items-center justify-center radius-control focus-ring-tactical"
                       aria-label="منوی عادت هدف"
                       aria-expanded={menuHabitId === habit.id}
                     >
@@ -220,7 +210,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                           onMarkMissed(habit, selectedDate);
                           haptics.uncheckTap();
                         }}
-                        className="btn-contract-secondary min-h-[32px] px-2.5 text-micro font-bold whitespace-nowrap focus-ring-tactical"
+                        className="btn-contract-secondary min-h-11 px-2.5 text-micro font-bold whitespace-nowrap focus-ring-tactical"
                       >
                         نشد
                       </button>
