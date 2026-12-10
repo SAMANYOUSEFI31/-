@@ -20,6 +20,7 @@ import {
   updateCycleSchema
 } from '../utils/validation.js';
 import { parseExpectedRevision } from './revision.js';
+import { isRepoError } from '../db/errors.js';
 
 /**
  * Cycle CRUD routes.
@@ -90,6 +91,9 @@ export function registerCyclesRoutes(app: express.Express): void {
       }
       res.json({ cycle: updated });
     } catch (error: any) {
+      if (isRepoError(error) && error.code === 'VALIDATION_ERROR') {
+        return res.status(400).json({ code: 'VALIDATION_ERROR', messageFa: error.message });
+      }
       if (error instanceof PreconditionRequiredError || error?.code === 'PRECONDITION_REQUIRED') {
         return res.status(428).json({
           code: 'PRECONDITION_REQUIRED',

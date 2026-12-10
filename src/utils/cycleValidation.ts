@@ -11,7 +11,9 @@ import { isSampleCycle } from '../engine/sampleData';
  *
  * Exclusion contracts:
  * - Demo: isSampleCycle (src/engine/sampleData.ts — One Base)
- * - Archived: isArchived === true (finished battles do not block a new active range)
+ * - Archived: isArchived === true (finished battles do not block a new active range),
+ *   except a cycle that ended early (endedEarlyAt): its last day is the day it ended,
+ *   whose log belongs to it, so a new cycle starts the day after (ADR-023 §4).
  */
 export function findOverlappingCycle(
   proposedStart: string,
@@ -19,7 +21,7 @@ export function findOverlappingCycle(
   existingCycles: Cycle[]
 ): Cycle | undefined {
   const competingCycles = existingCycles.filter(
-    c => !isSampleCycle(c) && !c.isArchived
+    c => !isSampleCycle(c) && (!c.isArchived || Boolean(c.endedEarlyAt))
   );
 
   return competingCycles.find(c => {

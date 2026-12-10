@@ -7,6 +7,7 @@ import { haptics } from '../../utils/haptics';
 import { Dialog } from '../../shared/components/overlay/Dialog';
 import { findOverlappingCycle, defaultCycleStartDate } from '../../utils/cycleValidation';
 import { isSampleCycle } from '../../engine/sampleData';
+import { canEndCycleEarly, type CreateCyclePrefill } from '../../engine/cycleEnd';
 import { DisciplineRulesModal } from '../court/DisciplineRulesModal';
 import { CustomHabitFields } from '../habits/CustomHabitFields';
 import { validateCustomHabitTitle } from '../habits/customHabitDefaults';
@@ -37,6 +38,10 @@ interface CreateCycleModalProps {
   featureFlags?: FeatureFlags | null;
   /** Previous cycle meaning shown as read-only reference (never silent-copied). */
   previousMeaning?: string | null;
+  /** Cycle-end review «ادامه» (ADR-025): same meaning and 5th habit; dates stay the form's own. */
+  prefill?: CreateCyclePrefill | null;
+  /** Overlap error action (ADR-023 §4): opens the early-end confirmation for the overlapping cycle. */
+  onRequestEarlyEnd?: (cycleId: string) => void;
   onClose: () => void;
   onCreateCycle: (input: CreateCycleInput) => void;
   onOpenDisciplineRules?: () => void;
@@ -48,6 +53,8 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   nightOwlCutoffHour = 4,
   featureFlags = null,
   previousMeaning = null,
+  prefill = null,
+  onRequestEarlyEnd,
   onClose,
   onCreateCycle,
   onOpenDisciplineRules
@@ -68,23 +75,29 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   const [habitError, setHabitError] = useState<string | null>(null);
   const [meaningError, setMeaningError] = useState<string | null>(null);
   const [overlapError, setOverlapError] = useState<string | null>(null);
+  const [overlapCycleId, setOverlapCycleId] = useState<string | null>(null);
   const [isRulesModalOpen, setIsRulesModalOpen] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
-    const days = allowThirty ? lengthDays : DEFAULT_CYCLE_LENGTH_DAYS;
+    const prefillLength = prefill && allowThirty && (prefill.lengthDays === 30 || prefill.lengthDays === 90)
+      ? (prefill.lengthDays as CycleLengthDays)
+      : null;
+    if (prefillLength) setLengthDays(prefillLength);
+    const days = prefillLength ?? (allowThirty ? lengthDays : DEFAULT_CYCLE_LENGTH_DAYS);
     setTitle(`چرخه نبرد ${toPersianDigits(days)} روزه (دوره ${toPersianDigits(nonDemoCycles.length + 1)})`);
     // ADR-026 §3: never pre-fill a date that collides with an active cycle.
     setStartDate(defaultCycleStartDate(existingCycles, getLogicalTodayDate(nightOwlCutoffHour), days));
-    setTargetTheme('');
-    setCustomHabitTitle('');
-    setCustomHabitSubtitle('');
-    setCustomHabitBankId(null);
+    setTargetTheme(prefill?.targetTheme ?? '');
+    setCustomHabitTitle(prefill?.customHabitTitle ?? '');
+    setCustomHabitSubtitle(prefill?.customHabitSubtitle ?? '');
+    setCustomHabitBankId(prefill?.customHabitBankId ?? null);
     setMeaningError(null);
     setOverlapError(null);
+    setOverlapCycleId(null);
     setHabitError(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset form when modal opens
-  }, [isOpen, allowThirty, nightOwlCutoffHour]);
+  }, [isOpen, allowThirty, nightOwlCutoffHour, prefill]);
 
   const effectiveLength: CycleLengthDays = allowThirty ? lengthDays : DEFAULT_CYCLE_LENGTH_DAYS;
   const endDate = cycleEndDateFromStart(startDate, effectiveLength);
@@ -129,6 +142,9 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
           overlappingCycle.startDate,
           resolveCycleLengthDays(overlappingCycle)
         );
+      setOverlapCycleId(
+        canEndCycleEarly(overlappingCycle, getLogicalTodayDate(nightOwlCutoffHour)) ? overlappingCycle.id : null
+      );
       setOverlapError(
         `تداخل تقویمی: بازه زمانی این چرخه (${formatPersianDate(proposedStart)} تا ${formatPersianDate(proposedEnd)}) با چرخه «${overlappingCycle.title}» (${formatPersianDate(overlappingCycle.startDate)} تا ${formatPersianDate(peerEnd)}) تداخل دارد.`
       );
@@ -199,7 +215,19 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   className="bg-alert-subtle border border-alert-subtle text-alert radius-card p-3.5 text-xs font-medium flex items-start gap-2.5"
                 >
                   <AlertTriangle className="w-4 h-4 text-alert shrink-0 mt-0.5" />
-                  <span className="leading-relaxed">{overlapError}</span>
+                  <div className="space-y-2 min-w-0">
+                    <span className="leading-relaxed block">{overlapError}</span>
+                    {onRequestEarlyEnd && overlapCycleId ? (
+                      <button
+                        id="create-cycle-end-active-early-btn"
+                        type="button"
+                        onClick={() => onRequestEarlyEnd(overlapCycleId)}
+                        className="btn-contract-secondary min-h-[44px] px-3 radius-control text-xs font-bold focus-ring-tactical"
+                      >
+                        پایان زودهنگام
+                      </button>
+                    ) : null}
+                  </div>
                 </div>
               )}
 

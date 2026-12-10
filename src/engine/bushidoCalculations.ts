@@ -306,23 +306,25 @@ export function computeCycleMetrics(
       statusLabelFa = 'بایگانی شده';
     } else {
       status = 'ready_for_court';
-      statusLabelFa = 'آماده برای قرارگاه بوشیدو';
+      statusLabelFa = 'آمادهٔ مرور پایان چرخه';
     }
   } else {
     status = 'active';
     statusLabelFa = 'چرخه فعال';
   }
 
-  // Elapsed and remaining days (capped 0 to lengthDays)
+  // Elapsed and remaining days. The span is the cycle's real range: an early-ended
+  // cycle (ADR-023 §4) is shorter than its planned length and has no days remaining.
+  const spanDays = Math.min(lengthDays, Math.max(1, daysBetween(cycleStartDate, cycleEndDate) + 1));
   let elapsedDays = 0;
   if (logicalToday < cycleStartDate) {
     elapsedDays = 0;
   } else if (logicalToday > cycleEndDate) {
-    elapsedDays = lengthDays;
+    elapsedDays = spanDays;
   } else {
-    elapsedDays = Math.min(lengthDays, Math.max(1, daysBetween(cycleStartDate, logicalToday) + 1));
+    elapsedDays = Math.min(spanDays, Math.max(1, daysBetween(cycleStartDate, logicalToday) + 1));
   }
-  const remainingDays = Math.max(0, lengthDays - elapsedDays);
+  const remainingDays = Math.max(0, spanDays - elapsedDays);
 
   // Build full synthesized timeline up to logicalToday or cycleEndDate.
   // Missing past rows are unlogged (virtual) — not failure (S2 §5.2).
@@ -594,7 +596,7 @@ export function computeCycleMetrics(
     // ADR-023 §5: no closed day yet → no verdict, no praise.
     coachMessage = 'آغاز چرخه │ هنوز روز کاملی ثبت نشده؛ ارزیابی از اولین روز بسته شروع می‌شود.';
   } else if (isCourtReady) {
-    coachMessage = 'گزارش میدان نبرد آماده است │ برای دریافت حکم نهایی به دادگاه بوشیدو مراجعه کنید.';
+    coachMessage = 'دورهٔ چرخه تمام شد │ مرور پایان چرخه آماده است.';
   } else if (disciplineLevel === 'بحران تعهد') {
     coachMessage = 'بحران دیسیپلین │ امتیاز انضباط به پایین‌ترین سطح رسیده است. سریعاً به میدان نبرد برگردید!';
   } else if (incompleteDaysCount > 0 && disciplineLevel !== 'انضباط آهنین') {

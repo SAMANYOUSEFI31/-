@@ -780,7 +780,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-xl sm:text-2xl font-black text-role-primary tracking-tight">
-                  قرارگاه فرماندهی و مدیریت سامورایی‌ها
+                  مدیریت کاربران
                 </h1>
                 <span className="surface-z2 text-role-secondary border-standard text-micro font-bold px-2 py-0.5 radius-badge">
                   پنل ادمین

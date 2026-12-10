@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'motion/react';
 import { DailyLog, Cycle, CycleMetrics, HabitKey, Goal, GoalHabit, GoalCheckin } from '../../types';
 import { resolveFoundationHabits, computeDailyProperties } from '../../engine/bushidoCalculations';
 import { getLogicalTodayDate, addDaysToDate, getRelativeDateLabel } from '../../shared/utils/dateUtils';
-import { resolveCycleLengthDays } from '../../config/cycleConfig';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
@@ -15,6 +14,8 @@ import { MissedDayReviewCard } from '../autopsy/MissedDayReviewCard';
 import { deriveIncompleteUnresolvedLogs } from '../autopsy/incompleteAutopsyUtils';
 import { deriveUnloggedDays } from '../autopsy/unloggedDayUtils';
 import { WeeklyReviewCard } from '../reviews/WeeklyReviewCard';
+import { CycleEndDueCard } from '../reviews/CycleEndDueCard';
+import { isCycleEndReviewDue } from '../../engine/cycleEnd';
 import { GoalsTodayBlock } from '../goals/GoalsTodayBlock';
 import { GoalEndReviewCard, type GoalEndDecision } from '../goals/GoalEndReviewCard';
 import { findDueWeeklyWindow } from '../../engine/reviewEngine';
@@ -77,6 +78,10 @@ interface BattlefieldViewProps {
     note?: string;
   }) => void;
   onOpenCycleSettings?: () => void;
+  /** Opens the cycle-end review (ADR-025). */
+  onOpenCycleEndReview?: () => void;
+  /** Weekly «پایان»: opens the early-end confirmation; the weekly stop is stored on confirm. */
+  onRequestEarlyEnd?: (weekly?: { periodStart: string; periodEnd: string; note?: string }) => void;
   onNavigateToGoals?: () => void;
   onToggleGoalHabitDone?: (habit: GoalHabit, date: string) => void;
   onMarkGoalHabitMissed?: (habit: GoalHabit, date: string) => void;
@@ -104,6 +109,8 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   onUpdateCycle,
   onCreateReview,
   onOpenCycleSettings,
+  onOpenCycleEndReview,
+  onRequestEarlyEnd,
   onNavigateToGoals,
   onToggleGoalHabitDone,
   onMarkGoalHabitMissed,
@@ -465,7 +472,9 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   }
 
   // Incomplete past days no longer block today's toggles; only archive/future stay non-interactive.
-  const isLocked = isCycleArchived || isFuture;
+  // After the cycle's last day nothing is logged into it (a log there would be orphaned).
+  const isAfterCycleEnd = selectedDate > currentCycle.endDate;
+  const isLocked = isCycleArchived || isFuture || isAfterCycleEnd;
   // ADR-023 §2–3: one due layer at a time, fixed priority, never on sample data.
   const dueLayer = resolveDueLayer({
     isToday,
@@ -475,11 +484,13 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
       unloggedPastLogs.length > 0 && unresolvedPastLogs.length === 0 && !isUnloggedHidden,
     hasGoalEndDue: Boolean(dueGoalEnd),
     hasWeeklyDue: Boolean(dueWeeklyWindow),
+    hasCycleEndDue: Boolean(onOpenCycleEndReview) && isCycleEndReviewDue(currentCycle, reviews, logicalToday),
   });
   const showMissedDayReview = dueLayer === 'missed_incomplete';
   const showUnloggedReview = dueLayer === 'missed_unlogged';
   const showWeeklyReview = dueLayer === 'weekly';
   const showGoalEndReview = dueLayer === 'goal_end';
+  const showCycleEndReview = dueLayer === 'cycle_end';
 
   const goalsEnabled = isFeatureEnabled(featureFlags, 'goals');
 
@@ -581,7 +592,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   };
 
   const handleNotesChange = (val: string) => {
-    if (isCycleArchived || isFuture) return;
+    if (isCycleArchived || isFuture || isAfterCycleEnd) return;
     setNotesValue(val);
     if (isSaved) {
       setIsSaved(false);
@@ -589,7 +600,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   };
 
   const handleNotesBlur = () => {
-    if (isCycleArchived || isFuture) return;
+    if (isCycleArchived || isFuture || isAfterCycleEnd) return;
     flushPendingNotes();
   };
 
@@ -878,8 +889,18 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                     </span>
                   </div>
                   <p className="text-xs text-role-secondary mt-1 leading-relaxed">
-                    {`تمام ${toPersianDigits(resolveCycleLengthDays(currentCycle))} روز این چرخه در دادگاه بوشیدو ارزیابی و بایگانی شده است.`}
+                    سوابق این چرخه در «سوابق» می‌ماند؛ ثبت روز تازه در چرخهٔ بعد انجام می‌شود.
                   </p>
+                  {onOpenCreateCycle ? (
+                    <button
+                      id="battlefield-archived-start-cycle-btn"
+                      type="button"
+                      onClick={onOpenCreateCycle}
+                      className="btn-contract-primary mt-3 min-h-[44px] px-4 radius-control text-xs font-bold focus-ring-tactical"
+                    >
+                      شروع چرخه
+                    </button>
+                  ) : null}
                 </div>
               </div>
             </div>
@@ -901,6 +922,8 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               onMarkAbsent={() => setIsUnloggedHidden(true)}
               onDismiss={() => setIsUnloggedHidden(true)}
             />
+          ) : showCycleEndReview && onOpenCycleEndReview ? (
+            <CycleEndDueCard cycle={currentCycle} onOpen={onOpenCycleEndReview} />
           ) : showWeeklyReview && dueWeeklyWindow ? (
             <WeeklyReviewCard
               cycleId={currentCycle.id}
@@ -928,6 +951,13 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   note,
                 });
                 onOpenCycleSettings?.();
+              }}
+              onEnd={(note) => {
+                onRequestEarlyEnd?.({
+                  periodStart: dueWeeklyWindow.periodStart,
+                  periodEnd: dueWeeklyWindow.periodEnd,
+                  note,
+                });
               }}
               onLater={() => {
                 const until = new Date(Date.now() + REVIEW_CONFIG.weeklySnoozeHours * 3600 * 1000).toISOString();
@@ -1198,7 +1228,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               value={notesValue}
               onChange={e => handleNotesChange(e.target.value)}
               onBlur={handleNotesBlur}
-              disabled={isFuture || isCycleArchived}
+              disabled={isFuture || isCycleArchived || isAfterCycleEnd}
               placeholder={
                 isFuture
                   ? "ثبت یادداشت‌ها و مشاهدات در روز مقرر فعال خواهد شد..."

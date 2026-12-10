@@ -1,5 +1,8 @@
 import React from 'react';
-import { CreateCycleInput, Cycle, DailyLog, UserProfile } from '../types';
+import { CreateCycleInput, Cycle, DailyLog, Review, UserProfile } from '../types';
+import type { CreateCyclePrefill, CycleEndDecision } from '../engine/cycleEnd';
+import { EarlyEndConfirmDialog } from '../features/reviews/EarlyEndConfirmDialog';
+import { CycleEndReview } from '../features/reviews/CycleEndReview';
 import type { FeatureFlags } from '../config/featureFlags';
 import { AutopsyModal } from '../features/autopsy/AutopsyModal';
 import { PaymentModal } from '../features/payment/PaymentModal';
@@ -52,6 +55,19 @@ export interface AppModalHostProps {
   onConfirmReset: () => void;
   onTourComplete: () => void;
   onTourSkip: () => void;
+  /** M3 cycle end (ADR-025, ADR-023 §4). */
+  createCyclePrefill?: CreateCyclePrefill | null;
+  canEndCurrentCycleEarly?: boolean;
+  onRequestEarlyEnd?: (cycleId: string) => void;
+  earlyEndCycle?: Cycle | null;
+  onCancelEarlyEnd?: () => void;
+  onConfirmEarlyEnd?: () => void;
+  cycleEndReviewCycle?: Cycle | null;
+  cycleEndSavedReview?: Review | null;
+  logs?: DailyLog[];
+  logicalToday?: string;
+  onCloseCycleEndReview?: () => void;
+  onCycleEndDecide?: (cycle: Cycle, decision: CycleEndDecision, note?: string) => void;
 }
 
 /**
@@ -96,7 +112,19 @@ export function AppModalHost({
   showToast,
   onConfirmReset,
   onTourComplete,
-  onTourSkip
+  onTourSkip,
+  createCyclePrefill = null,
+  canEndCurrentCycleEarly = false,
+  onRequestEarlyEnd,
+  earlyEndCycle = null,
+  onCancelEarlyEnd,
+  onConfirmEarlyEnd,
+  cycleEndReviewCycle = null,
+  cycleEndSavedReview = null,
+  logs = [],
+  logicalToday = '',
+  onCloseCycleEndReview,
+  onCycleEndDecide
 }: AppModalHostProps) {
   const tourVisible =
     isTourOpen && activeTab === 'battlefield' && !isAnyModalOpen && cycles.length > 0;
@@ -140,6 +168,8 @@ export function AppModalHost({
         nightOwlCutoffHour={nightOwlCutoffHour}
         featureFlags={featureFlags}
         previousMeaning={previousMeaning}
+        prefill={createCyclePrefill}
+        onRequestEarlyEnd={onRequestEarlyEnd}
         onClose={onCloseCreateCycle}
         onCreateCycle={onCreateCycle}
         onOpenDisciplineRules={onOpenDisciplineRules}
@@ -153,7 +183,26 @@ export function AppModalHost({
         featureFlags={featureFlags}
         onClose={onCloseCycleSettings}
         onUpdateCycle={onUpdateCycle}
+        onRequestEarlyEnd={onRequestEarlyEnd}
+        canEndEarly={canEndCurrentCycleEarly}
         showToast={showToast}
+      />
+
+      <EarlyEndConfirmDialog
+        open={earlyEndCycle !== null}
+        cycle={earlyEndCycle}
+        onCancel={onCancelEarlyEnd || (() => {})}
+        onConfirm={onConfirmEarlyEnd || (() => {})}
+      />
+
+      <CycleEndReview
+        open={cycleEndReviewCycle !== null}
+        cycle={cycleEndReviewCycle}
+        logs={logs}
+        logicalToday={logicalToday}
+        savedReview={cycleEndSavedReview}
+        onClose={onCloseCycleEndReview || (() => {})}
+        onDecide={onCycleEndDecide || (() => {})}
       />
 
       <ResetConfirmationModal

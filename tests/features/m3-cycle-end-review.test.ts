@@ -269,7 +269,8 @@ describe('M3-5 review decision → destination', () => {
     assert.equal(CYCLE_END_REVIEW_COPY.stop.labelFa, 'فعلاً نه');
   });
   it('App saves Review scope cycle_end, archives the cycle and routes by decision', () => {
-    const app = read('src/App.tsx');
+    assert.match(read('src/App.tsx'), /useAppCycleEnd\(/);
+    const app = read('src/app/useAppCycleEnd.ts');
     assert.match(app, /scope: 'cycle_end'/);
     assert.match(app, /cycleEndDestination\(/);
     assert.match(app, /isArchived: true/);
@@ -336,13 +337,14 @@ describe('M3-7 weekly «پایان» is back and opens the early-end confirmatio
     assert.match(src, /انصراف/);
   });
   it('the weekly stop is stored only after the early end is confirmed', () => {
-    const app = read('src/App.tsx');
+    const app = read('src/app/useAppCycleEnd.ts');
     assert.match(app, /decision: 'stop'/);
   });
   it('cycle settings sheet and the create-cycle overlap error offer the early end', () => {
     assert.match(read('src/features/dashboard/CycleSettingsSheet.tsx'), /onRequestEarlyEnd/);
     const create = read('src/features/cycles/CreateCycleModal.tsx');
-    assert.match(create, /پایان زودهنگام چرخهٔ فعال/);
+    assert.match(create, /id="create-cycle-end-active-early-btn"/);
+    assert.match(create, />\s*پایان زودهنگام\s*</);
     assert.match(create, /onRequestEarlyEnd/);
   });
   it('ADR-023 §4 interim status is marked ended', () => {

@@ -15,6 +15,9 @@ export interface CycleSettingsSheetProps {
   featureFlags?: FeatureFlags | null;
   onClose: () => void;
   onUpdateCycle: (updated: Cycle) => void | Promise<void>;
+  /** ADR-023 §4: shown only while the cycle can end early (inside its period). */
+  onRequestEarlyEnd?: (cycleId: string) => void;
+  canEndEarly?: boolean;
   showToast: (
     msg: string,
     type?: 'success' | 'error' | 'warning' | 'info',
@@ -38,6 +41,8 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
   featureFlags = null,
   onClose,
   onUpdateCycle,
+  onRequestEarlyEnd,
+  canEndEarly = false,
   showToast,
 }) => {
   const [draft, setDraft] = useState<CycleSettingsDraft | null>(cycle ? draftFromCycle(cycle) : null);
@@ -154,6 +159,23 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
               style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
             />
           </div>
+
+          {onRequestEarlyEnd && canEndEarly ? (
+            <div className="space-y-1.5 pt-1">
+              <h3 className="text-xs font-bold text-role-primary">پایان زودهنگام</h3>
+              <p className="text-micro text-role-secondary leading-relaxed">
+                چرخه را امروز می‌بندی و به مرور پایان چرخه می‌روی.
+              </p>
+              <button
+                id="cycle-settings-end-early-btn"
+                type="button"
+                onClick={() => onRequestEarlyEnd(cycle.id)}
+                className="btn-contract-secondary min-h-[44px] px-4 radius-control text-xs font-bold focus-ring-tactical"
+              >
+                پایان چرخه
+              </button>
+            </div>
+          ) : null}
         </div>
 
         <div className="px-5 py-3.5 border-t border-standard surface-z3 flex items-center justify-start gap-2.5 shrink-0">

@@ -1,6 +1,7 @@
 import React, { useState, useRef, Suspense } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Cycle, CycleMetrics, DailyLog } from '../../types';
+import { Cycle, CycleMetrics, DailyLog, Review } from '../../types';
+import { isCycleEndReviewDue } from '../../engine/cycleEnd';
 import { addDaysToDate, getLogicalTodayDate, formatPersianDate } from '../../shared/utils/dateUtils';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { resolveCycleLengthDays } from '../../config/cycleConfig';
@@ -36,7 +37,7 @@ import {
   Sparkles,
   AlertTriangle,
   Archive,
-  Scale,
+  Flag,
   Settings2
 } from 'lucide-react';
 import { DashboardOverviewTab } from './components/DashboardOverviewTab';
@@ -60,6 +61,9 @@ interface CycleDashboardViewProps {
   onOpenCreateCycle?: () => void;
   /** Opens the current-cycle settings sheet (ADR-026 §2). */
   onOpenCycleSettings?: () => void;
+  reviews?: Review[];
+  /** ADR-025: opens the cycle-end review (replaces the old court hand-off). */
+  onOpenCycleEndReview?: (cycleId: string) => void;
 }
 
 type DashboardSubTab = 'overview' | 'heatmap' | 'analytics';
@@ -74,7 +78,9 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
   onSelectDate,
   onNavigateTab,
   onOpenCreateCycle,
-  onOpenCycleSettings
+  onOpenCycleSettings,
+  reviews = [],
+  onOpenCycleEndReview
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<DashboardSubTab>('overview');
   const [navDirection, setNavDirection] = useState<number>(0);
@@ -230,20 +236,20 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                   {metrics.status === 'active' && <Flame className="w-3.5 h-3.5 text-orange shrink-0" />}
                   {metrics.status === 'upcoming' && <Clock className="w-3.5 h-3.5 text-role-muted shrink-0" />}
                   {metrics.status === 'archived' && <Archive className="w-3.5 h-3.5 text-role-muted shrink-0" />}
-                  {metrics.status === 'ready_for_court' && <Scale className="w-3.5 h-3.5 text-amber shrink-0" />}
+                  {metrics.status === 'ready_for_court' && <Flag className="w-3.5 h-3.5 text-amber shrink-0" />}
                   {metrics.status === 'overlap_error' && <AlertTriangle className="w-3.5 h-3.5 text-alert shrink-0" />}
                   <span className="whitespace-nowrap leading-none">{metrics.statusLabelFa}</span>
                 </div>
 
-                {metrics.status === 'ready_for_court' && (
+                {onOpenCycleEndReview && isCycleEndReviewDue(currentCycle, reviews, logicalToday) && (
                   <button
-                    id="dashboard-go-to-court-btn"
+                    id="dashboard-cycle-end-review-btn"
                     type="button"
-                    onClick={() => onNavigateTab('archives')}
-                    className="btn-contract-secondary min-h-[32px] text-micro font-bold px-2.5 py-1 radius-control inline-flex items-center justify-center gap-1.5 shadow-subtle focus-ring-tactical whitespace-nowrap cursor-pointer"
+                    onClick={() => onOpenCycleEndReview(currentCycle.id)}
+                    className="btn-contract-primary min-h-[32px] text-micro font-bold px-2.5 py-1 radius-control inline-flex items-center justify-center gap-1.5 shadow-subtle focus-ring-tactical whitespace-nowrap cursor-pointer"
                   >
-                    <Scale className="w-3.5 h-3.5 text-amber shrink-0" aria-hidden="true" />
-                    <span className="leading-none">رفتن به دیوان</span>
+                    <Flag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span className="leading-none">مرور پایان چرخه</span>
                   </button>
                 )}
 

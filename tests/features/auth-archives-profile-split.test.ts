@@ -14,9 +14,10 @@ describe('Auth / Archives / Profile presentational splits (PR7)', () => {
     assert.ok(!shell.includes('حساب کاربری ندارید؟'));
   });
 
-  it('ArchivesView composes verdict/logs/modals panels', () => {
+  // M3 (ADR-025): the verdict panel became the cycle-end panel (no court, no mid-cycle verdict).
+  it('ArchivesView composes cycle-end/logs/modals panels', () => {
     const shell = fs.readFileSync(path.resolve(process.cwd(), 'src/features/archives/ArchivesView.tsx'), 'utf8');
-    for (const name of ['ArchivesVerdictPanel', 'ArchivesLogsPanel', 'ArchivesCycleModals']) {
+    for (const name of ['ArchivesCycleEndPanel', 'ArchivesLogsPanel', 'ArchivesCycleModals']) {
       assert.match(shell, new RegExp(`from '\\./components/${name}'`));
       assert.match(shell, new RegExp(`<${name}[\\s\\S]*?/>`));
       assert.ok(fs.existsSync(path.resolve(process.cwd(), `src/features/archives/components/${name}.tsx`)));

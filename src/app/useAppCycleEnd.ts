@@ -1,0 +1,141 @@
+import { useCallback, useMemo } from 'react';
+import type { Cycle, Review } from '../types';
+import {
+  applyEarlyEnd,
+  canEndCycleEarly,
+  continuePrefillFromCycle,
+  cycleEndDestination,
+  findCycleEndReview,
+  type CreateCyclePrefill,
+  type CycleEndDecision,
+  type EarlyEndRequest,
+} from '../engine/cycleEnd';
+
+type CreateReviewInput = {
+  scope: string;
+  cycleId?: string;
+  periodStart: string;
+  periodEnd: string;
+  decision: string;
+  note?: string;
+};
+
+/**
+ * Cycle end (ADR-025) and early end (ADR-023 §4) orchestration.
+ * Early end: confirm → today is the last day → cycle-end review.
+ * Review: save Review scope cycle_end → archive the cycle → route by decision.
+ */
+export function useAppCycleEnd(options: {
+  cycles: Cycle[];
+  reviews: Review[];
+  logicalToday: string;
+  earlyEndRequest: EarlyEndRequest | null;
+  setEarlyEndRequest: (r: EarlyEndRequest | null) => void;
+  cycleEndReviewCycleId: string | null;
+  setCycleEndReviewCycleId: (id: string | null) => void;
+  setCreateCyclePrefill: (p: CreateCyclePrefill | null) => void;
+  setIsCreateCycleModalOpen: (open: boolean) => void;
+  setIsCycleSettingsOpen: (open: boolean) => void;
+  onUpdateCycle: (cycle: Cycle) => unknown;
+  onCreateReview: (input: CreateReviewInput) => unknown;
+  /** «فعلاً نه»: back to the Battlefield on today. */
+  onStop: () => void;
+}) {
+  const {
+    cycles,
+    reviews,
+    logicalToday,
+    earlyEndRequest,
+    setEarlyEndRequest,
+    cycleEndReviewCycleId,
+    setCycleEndReviewCycleId,
+    setCreateCyclePrefill,
+    setIsCreateCycleModalOpen,
+    setIsCycleSettingsOpen,
+    onUpdateCycle,
+    onCreateReview,
+    onStop,
+  } = options;
+
+  const earlyEndCycle = useMemo(
+    () => (earlyEndRequest ? cycles.find((c) => c.id === earlyEndRequest.cycleId) || null : null),
+    [earlyEndRequest, cycles]
+  );
+  const cycleEndReviewCycle = useMemo(
+    () => (cycleEndReviewCycleId ? cycles.find((c) => c.id === cycleEndReviewCycleId) || null : null),
+    [cycleEndReviewCycleId, cycles]
+  );
+  const cycleEndSavedReview = useMemo(
+    () => (cycleEndReviewCycle ? findCycleEndReview(cycleEndReviewCycle, reviews) || null : null),
+    [cycleEndReviewCycle, reviews]
+  );
+
+  const handleRequestEarlyEnd = useCallback(
+    (request: EarlyEndRequest) => {
+      const target = cycles.find((c) => c.id === request.cycleId);
+      if (!target || !canEndCycleEarly(target, logicalToday)) return;
+      // The confirmation replaces the layer that asked for it (settings / create form).
+      setIsCycleSettingsOpen(false);
+      setIsCreateCycleModalOpen(false);
+      setEarlyEndRequest(request);
+    },
+    [cycles, logicalToday, setIsCycleSettingsOpen, setIsCreateCycleModalOpen, setEarlyEndRequest]
+  );
+
+  const handleConfirmEarlyEnd = useCallback(() => {
+    if (!earlyEndRequest) return;
+    const target = cycles.find((c) => c.id === earlyEndRequest.cycleId);
+    setEarlyEndRequest(null);
+    if (!target || !canEndCycleEarly(target, logicalToday)) return;
+    void onUpdateCycle(applyEarlyEnd(target, logicalToday, new Date().toISOString()));
+    // Weekly «پایان»: the weekly stop is stored only now that the end is real.
+    if (earlyEndRequest.weekly) {
+      void onCreateReview({
+        scope: 'weekly',
+        cycleId: target.id,
+        periodStart: earlyEndRequest.weekly.periodStart,
+        periodEnd: earlyEndRequest.weekly.periodEnd,
+        decision: 'stop',
+        note: earlyEndRequest.weekly.note,
+      });
+    }
+    setCycleEndReviewCycleId(target.id);
+  }, [earlyEndRequest, cycles, logicalToday, onUpdateCycle, onCreateReview, setEarlyEndRequest, setCycleEndReviewCycleId]);
+
+  const handleCycleEndDecide = useCallback(
+    (cycle: Cycle, decision: CycleEndDecision, note?: string) => {
+      void onCreateReview({
+        scope: 'cycle_end',
+        cycleId: cycle.id,
+        periodStart: cycle.startDate,
+        periodEnd: cycle.endDate,
+        decision,
+        note,
+      });
+      // Saving the cycle-end review archives the cycle (ADR-025).
+      void onUpdateCycle({ ...cycle, isArchived: true, reportRead: true });
+      setCycleEndReviewCycleId(null);
+      const destination = cycleEndDestination(decision);
+      if (destination === 'create_prefilled') {
+        setCreateCyclePrefill(continuePrefillFromCycle(cycle));
+        setIsCreateCycleModalOpen(true);
+      } else if (destination === 'create_with_reference') {
+        // The previous meaning shows beside the form as reference only (never copied).
+        setCreateCyclePrefill(null);
+        setIsCreateCycleModalOpen(true);
+      } else {
+        onStop();
+      }
+    },
+    [onCreateReview, onUpdateCycle, setCycleEndReviewCycleId, setCreateCyclePrefill, setIsCreateCycleModalOpen, onStop]
+  );
+
+  return {
+    earlyEndCycle,
+    cycleEndReviewCycle,
+    cycleEndSavedReview,
+    handleRequestEarlyEnd,
+    handleConfirmEarlyEnd,
+    handleCycleEndDecide,
+  };
+}

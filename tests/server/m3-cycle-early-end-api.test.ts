@@ -77,7 +77,7 @@ describe('M3 server: early end, restore, delete', () => {
 
   it('restore to the planned end is allowed; going past it is refused', async () => {
     const c = await createCycle(userA, { title: 't', startDate: '2026-12-01', endDate: '2027-02-28' });
-    await put(tokenA, c.id, { endDate: '2026-12-20', plannedEndDate: '2027-02-28', endedEarlyAt: 'x', expectedRevision: 1 });
+    await put(tokenA, c.id, { endDate: '2026-12-20', plannedEndDate: '2027-02-28', endedEarlyAt: '2026-12-20T10:00:00.000Z', expectedRevision: 1 });
     const tooFar = await put(tokenA, c.id, { endDate: '2027-03-15', expectedRevision: 2 });
     assert.equal(tooFar.status, 400);
     const ok = await put(tokenA, c.id, { endDate: '2027-02-28', plannedEndDate: null, endedEarlyAt: null, expectedRevision: 2 });

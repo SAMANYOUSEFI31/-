@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { toReviewRequestBody } from '../sync/reviewRequestBody';
 import type { Goal, GoalCheckin, GoalHabit, Review } from '../types';
 import {
   archiveGoalRemote,
@@ -105,10 +106,7 @@ export function useAppGoalsOrchestration(options: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${authToken}`,
           },
-          body: JSON.stringify({
-            ...newReview,
-            clientOperationId: newReview.id,
-          }),
+          body: JSON.stringify(toReviewRequestBody(newReview)),
         });
         if (!res.ok) {
           enqueueOfflineMutation(ownerId, { type: 'CREATE_REVIEW', payload: newReview });

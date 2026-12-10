@@ -30,7 +30,7 @@ export type DayStatusType =
 export type CycleStatusType = 
   | 'active'            // ⚡ چرخه فعال
   | 'upcoming'          // ⏳ چرخه آینده
-  | 'ready_for_court'   // ⚖ آماده برای قرارگاه بوشیدو
+  | 'ready_for_court'   // period over, cycle-end review pending (ADR-025)
   | 'archived'          // 📦 بایگانی شده
   | 'overlap_error';    // ⚠️ تداخل تقویمی
 
@@ -103,6 +103,10 @@ export interface Cycle {
   customHabitSubtitle?: string;
   rules?: string[];       // میثاق‌نامه اختصاصی
   inheritedStreak?: number; // استریک به ارث رسیده از چرخه‌های قبل
+  /** Planned last day kept when the cycle ends early (ADR-023 §4); restored on unarchive. */
+  plannedEndDate?: string | null;
+  /** ISO moment the user confirmed an early end; null when the cycle ran its full period. */
+  endedEarlyAt?: string | null;
   isArchived?: boolean;
   reportRead?: boolean;   // چک‌پوینت تأیید گزارش
   verdict?: CycleVerdict;

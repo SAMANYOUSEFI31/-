@@ -136,6 +136,8 @@ import {
 import './styles/tokens.css';
 import { useAppGoalsOrchestration } from './app/useAppGoalsOrchestration';
 import { useAppModalWiring } from './app/useAppModalWiring';
+import { canEndCycleEarly } from './engine/cycleEnd';
+import { useAppCycleEnd } from './app/useAppCycleEnd';
 import { useAppShellRouting } from './app/useAppShellRouting';
 import {
   hydrateGoalsBundle,
@@ -256,6 +258,12 @@ export default function App() {
     setIsResetConfirmOpen,
     isCycleSettingsOpen,
     setIsCycleSettingsOpen,
+    earlyEndRequest,
+    setEarlyEndRequest,
+    cycleEndReviewCycleId,
+    setCycleEndReviewCycleId,
+    createCyclePrefill,
+    setCreateCyclePrefill,
     isTourOpen,
     isAnyModalOpen,
     closeAllLayerModals,
@@ -1218,6 +1226,11 @@ export default function App() {
 
     const targetCycle = systemState.cycles.find(c => c.id === cycleId) || null;
     const targetLogs = systemState.logs.filter(l => l.cycleId === cycleId);
+    // Permanent delete leaves no trace: the cycle's reviews go with it (server deletes them too).
+    const targetReviews = reviews.filter(r => r.cycleId === cycleId);
+    setReviews((prev) => prev.filter((r) => r.cycleId !== cycleId));
+    const restoreDeletedReviews = () =>
+      setReviews((prev) => [...prev, ...targetReviews.filter((t) => !prev.some((p) => p.id === t.id))]);
     const previousActiveCycleId = activeCycleId;
 
     const ownerId = systemState.userProfile?.id;
@@ -1280,6 +1293,7 @@ export default function App() {
       if (previousActiveCycleId === cycleId) {
         setActiveCycleId(cycleId);
       }
+      restoreDeletedReviews();
       showAppToast(result.messageFa, 'error');
       return;
     }
@@ -1303,6 +1317,7 @@ export default function App() {
       if (previousActiveCycleId === cycleId) {
         setActiveCycleId(cycleId);
       }
+      restoreDeletedReviews();
       showAppToast('اطلاعات چرخه تغییر کرده بود؛ در حال دریافت آخرین وضعیت...', 'warning');
       requestSync('MANUAL_FORCE', ownerId, authToken, true);
       return;
@@ -1341,6 +1356,7 @@ export default function App() {
       if (previousActiveCycleId === cycleId) {
         setActiveCycleId(cycleId);
       }
+      restoreDeletedReviews();
       showAppToast(result.conflictDetails.messageFa || 'این چرخه در دستگاه دیگری تغییر کرده بود؛ اطلاعات آن بازگردانده شد.', 'error');
       requestSync('NETWORK_ONLINE', ownerId, authToken, true);
       return;
@@ -1365,6 +1381,7 @@ export default function App() {
       if (previousActiveCycleId === cycleId) {
         setActiveCycleId(cycleId);
       }
+      restoreDeletedReviews();
       console.warn('[Delete Cycle Mutation] Non-retryable error, quarantined and rolled back:', result);
       return;
     }
@@ -1379,7 +1396,7 @@ export default function App() {
       showAppToast('ارسال به سرور انجام نشد؛ حذف چرخه روی دستگاه ذخیره مانده است.', 'info');
       return;
     }
-  }, [authToken, activeCycleId, systemState.cycles, systemState.logs, systemState.userProfile?.id, showAppToast, requestSync, surfaceSessionExpired]);
+  }, [authToken, activeCycleId, systemState.cycles, systemState.logs, reviews, setReviews, systemState.userProfile?.id, showAppToast, requestSync, surfaceSessionExpired]);
 
   const handleUpdateUserProfile = useCallback(async (updatedProfile: UserProfile) => {
     const previousProfile = systemState.userProfile ? { ...systemState.userProfile } : null;
@@ -1452,6 +1469,32 @@ export default function App() {
       showAppToast('ارسال به سرور انجام نشد؛ تغییرات نمایه روی دستگاه ذخیره مانده است.', 'info');
     }
   }, [authToken, systemState.userProfile, showAppToast, requestSync]);
+
+  const {
+    earlyEndCycle,
+    cycleEndReviewCycle,
+    cycleEndSavedReview,
+    handleRequestEarlyEnd,
+    handleConfirmEarlyEnd,
+    handleCycleEndDecide,
+  } = useAppCycleEnd({
+    cycles: systemState.cycles,
+    reviews,
+    logicalToday,
+    earlyEndRequest,
+    setEarlyEndRequest,
+    cycleEndReviewCycleId,
+    setCycleEndReviewCycleId,
+    setCreateCyclePrefill,
+    setIsCreateCycleModalOpen,
+    setIsCycleSettingsOpen,
+    onUpdateCycle: handleUpdateCycle,
+    onCreateReview: handleCreateReview,
+    onStop: () => {
+      navigateTab('battlefield');
+      setSelectedDate(logicalToday);
+    },
+  });
 
   const handleCreateNewCycle = useCallback(async (input: {
     title: string;
@@ -1994,6 +2037,8 @@ export default function App() {
           onUpdateCycle={handleUpdateCycle}
           onCreateReview={handleCreateReview}
           onOpenCycleSettings={() => setIsCycleSettingsOpen(true)}
+          onOpenCycleEndReview={(cycleId) => setCycleEndReviewCycleId(cycleId)}
+          onRequestEarlyEnd={handleRequestEarlyEnd}
           onCreateGoal={handleCreateGoal}
           onUpdateGoal={handleUpdateGoal}
           onArchiveGoal={handleArchiveGoal}
@@ -2083,7 +2128,10 @@ export default function App() {
           onCloseAuth={() => setIsAuthModalOpen(false)}
           onAuthSuccess={handleAuthSuccess}
           onLogout={handleLogout}
-          onCloseCreateCycle={() => setIsCreateCycleModalOpen(false)}
+          onCloseCreateCycle={() => {
+            setIsCreateCycleModalOpen(false);
+            setCreateCyclePrefill(null);
+          }}
           onCreateCycle={handleCreateNewCycle}
           onOpenDisciplineRules={() => setIsDisciplineRulesOpen(true)}
           onCloseDisciplineRules={() => setIsDisciplineRulesOpen(false)}
@@ -2095,6 +2143,18 @@ export default function App() {
           onConfirmReset={handleConfirmReset}
           onTourComplete={handleTourComplete}
           onTourSkip={handleTourSkip}
+          createCyclePrefill={createCyclePrefill}
+          canEndCurrentCycleEarly={Boolean(currentCycle && canEndCycleEarly(currentCycle, logicalToday))}
+          onRequestEarlyEnd={(cycleId) => handleRequestEarlyEnd({ cycleId })}
+          earlyEndCycle={earlyEndCycle}
+          onCancelEarlyEnd={() => setEarlyEndRequest(null)}
+          onConfirmEarlyEnd={handleConfirmEarlyEnd}
+          cycleEndReviewCycle={cycleEndReviewCycle}
+          cycleEndSavedReview={cycleEndSavedReview}
+          logs={systemState.logs}
+          logicalToday={logicalToday}
+          onCloseCycleEndReview={() => setCycleEndReviewCycleId(null)}
+          onCycleEndDecide={handleCycleEndDecide}
         />
       </div>
     </ErrorBoundary>

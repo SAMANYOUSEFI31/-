@@ -47,15 +47,19 @@ export const STRATEGIC_TURN_OPTIONS_ORDERED: readonly StrategicTurnOptionCopy[] 
 
 /**
  * Weekly review surface titles / helpers (scope=weekly).
- * No «پایان» here: it only stored decision=stop while promising to close the cycle.
- * Owner decision 2026-12-10: hidden until the cycle-end review (ADR-025, M3)
- * ships a real early end with confirmation (ADR-023 §4). Then re-add `end`.
+ * «پایان» opens the early-end confirmation (ADR-023 §4, M3); the weekly stop is
+ * stored only after the user confirms the early end.
  */
 export const WEEKLY_REVIEW_COPY = {
   titleFa: 'مرور هفتگی چرخه',
-  framingFa: 'این یک تصمیم مسیر است: ادامه یا تنظیم. مسیر را آگاهانه انتخاب می‌کنی.',
+  framingFa: STRATEGIC_TURN_FRAMING_FA,
   continue: STRATEGIC_TURN_OPTIONS.continue,
   adjust: STRATEGIC_TURN_OPTIONS.adjust,
+  end: {
+    id: 'end' as const,
+    labelFa: STRATEGIC_TURN_OPTIONS.end.labelFa,
+    explanationFa: 'چرخه را زودتر می‌بندی و به مرور پایان چرخه می‌روی.',
+  },
   /** Deferral only via X — not a course decision; snooze keeps engine behavior. */
   later: {
     dismissAriaFa: 'بعداً این مرور را پنهان کن',
@@ -86,6 +90,31 @@ export const GOAL_END_REVIEW_COPY = {
   later: {
     dismissAriaFa: 'بعداً این مرور را پنهان کن',
     dismissTitleFa: 'بعداً',
+  },
+  notePlaceholderFa: 'یادداشت کوتاه (اختیاری)',
+} as const;
+
+/**
+ * Cycle-end review (scope=cycle_end, ADR-025). One name: «مرور پایان چرخه».
+ * Maps: continue → next cycle pre-filled, adjust → next cycle with the old meaning
+ * as reference only, stop («فعلاً نه») → no next cycle now.
+ */
+export const CYCLE_END_REVIEW_COPY = {
+  titleFa: 'مرور پایان چرخه',
+  continue: {
+    id: 'continue' as const,
+    labelFa: STRATEGIC_TURN_OPTIONS.continue.labelFa,
+    explanationFa: 'چرخهٔ بعد با همین معنا و عادت پنجم.',
+  },
+  adjust: {
+    id: 'adjust' as const,
+    labelFa: STRATEGIC_TURN_OPTIONS.adjust.labelFa,
+    explanationFa: 'چرخهٔ بعد با تنظیم؛ معنای قبلی فقط برای مرجع کنار فرم می‌ماند.',
+  },
+  stop: {
+    id: 'stop' as const,
+    labelFa: 'فعلاً نه',
+    explanationFa: 'چرخه بایگانی می‌شود و فعلاً چرخهٔ تازه‌ای نمی‌سازی.',
   },
   notePlaceholderFa: 'یادداشت کوتاه (اختیاری)',
 } as const;
