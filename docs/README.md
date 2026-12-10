@@ -41,7 +41,10 @@
 | [design/screen-map.md](./design/screen-map.md) | نقشهٔ صفحه‌ها، وایرفریم ۳۹۰/۱۴۴۰، پنج حالت (D0) |
 | [design/principles.md](./design/principles.md) | اصول طراحی بوشیدو + نگهبان‌ها (D0) |
 | [design/roots.md](./design/roots.md) | رجیستر ریشهٔ نقص‌های UI (D0) |
-| [design/audit-baseline.md](./design/audit-baseline.md) | خط پایهٔ شمارش نقض‌ها؛ نگهبان رسمی در D1 |
+| [design/audit-baseline.md](./design/audit-baseline.md) | خط پایهٔ رسمی نقض‌ها (`lint:design` + ratchet) |
+| [design/guards/](./design/guards/) | allowlist + baseline.json برای ratchet |
+| [design/glossary-banned.json](./design/glossary-banned.json) | واژگان ممنوع / مبهم UI |
+| [design/screens.md](./design/screens.md) | اسکریپت اسکرین‌شات/هندسهٔ اختیاری |
 | [design-system-usage.md](./design-system-usage.md) | مصرف DS و lint توکن |
 | [../DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) | SSOT بصری |
 | [../BENCHMARKS.md](../BENCHMARKS.md) | بنچ‌مارک تعامل |

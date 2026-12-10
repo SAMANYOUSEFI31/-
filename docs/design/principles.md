@@ -2,7 +2,7 @@
 
 > بازنویسی اصول عمومی هم‌ترازی طراحی به‌زبان بوشیدو.  
 > مرجع هویت: [`AGENTS.md`](../../AGENTS.md) · [`DESIGN_SYSTEM.md`](../../DESIGN_SYSTEM.md) · [`docs/product/definition.md`](../product/definition.md).  
-> هر اصل یک **نگهبان** دارد (تست / اسکریپت / اسکرین‌شات) یا «دستی» با دلیل. نگهبان مکانیکی واقعی در **D1** می‌آید؛ اینجا قرارداد است.
+> هر اصل یک **نگهبان** دارد (تست / اسکریپت / اسکرین‌شات) یا «دستی» با دلیل. نگهبان مکانیکی D1: `npm run lint:design` · [`guards/`](./guards/) · `tests/features/alignment-contract.test.ts` · `tests/features/glossary-banned-words.test.ts` · [`screens.md`](./screens.md).
 
 **ترتیب مرجع:** (۱) پرامپت هم‌ترازی طراحی، (۲) AGENTS/DESIGN_SYSTEM، (۳) کد `main`، (۴) اسناد. اگر اصل عمومی با هویت بوشیدو تعارض داشت، قانون بوشیدو می‌ماند و تعارض گزارش می‌شود.
 

@@ -25,9 +25,10 @@
 
 ```bash
 npm run lint:design-tokens
+npm run lint:design
 ```
 
-اسکریپت: `scripts/lint-design-tokens.mjs`  
+اسکریپت‌ها: `scripts/lint-design-tokens.mjs` (سطح سخت برای bootcamp/return-path) · `scripts/check-design.mjs` (ratchet سراسری `src/`، D1)  
 هدف فعلی: `src/features/bootcamp`, `src/features/return-path`, `src/design-system` — رد کردن hex/rgb و arbitrary Tailwind رنگ در سورس (به‌جز کامنت).
 
 همراه با:
