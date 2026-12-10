@@ -339,7 +339,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                       راهنمای تصویری میدان نبرد (Coach Marks)
                     </h4>
                     <p className="text-xs text-role-secondary">
-                      مرور ۴ بخش کلیدی میدان نبرد: ارکان بنیادین، روز استاندارد، ماموریت ویژه و ناوبری
+                      مرور ۴ بخش کلیدی میدان نبرد: پایه‌ها، روز استاندارد، ماموریت ویژه و ناوبری
                     </p>
                   </div>
                   <button

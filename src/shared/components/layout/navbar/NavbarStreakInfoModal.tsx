@@ -34,7 +34,7 @@ export const NavbarStreakInfoModal: React.FC<NavbarStreakInfoModalProps> = ({
         <Flame className="w-6 h-6 text-orange fill-current animate-flame-flicker" />
       </div>
       <h3 id="streak-info-modal-title" className="font-bold text-base text-role-primary">
-        زنجیره خالص (Pure Streak)
+        زنجیرهٔ این چرخه
       </h3>
       <p id="streak-info-modal-desc" className="text-xs text-role-secondary leading-relaxed text-right md:text-center px-1">
         روزهای متوالی با حداقل امتیاز استاندارد ({toPersianDigits(8)} از {toPersianDigits(10)}). روز ناقص زنجیره را قطع می‌کند — تعمیر مصنوعی وجود ندارد.

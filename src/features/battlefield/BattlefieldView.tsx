@@ -991,7 +991,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
               <h3 id="battlefield-foundation-heading" className="font-bold text-xs sm:text-sm text-role-primary flex items-center gap-2">
                 <Swords className="w-4 h-4 text-role-secondary shrink-0" />
-                <span>۵ رکن تعهد فونداسیون</span>
+                <span>۵ پایهٔ روزانه</span>
               </h3>
               <div id="battlefield-foundation-requirement-badge" className="inline-flex items-center gap-1 text-micro text-role-muted font-medium select-none pointer-events-none">
                 <span>روز استاندارد:</span>
@@ -1002,7 +1002,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               id="battlefield-foundation-standard-helper"
               className="text-micro text-role-secondary leading-relaxed text-right px-1"
             >
-              هر پنج پایه انجام شود = روز استاندارد ({toPersianDigits(8)} از {toPersianDigits(10)}). مذاکره با استاندارد در لحظهٔ فشار نیست.
+              هر پنج پایه انجام شود = روز استاندارد. مذاکره با استاندارد در لحظهٔ فشار نیست.
             </p>
 
             <div id="battlefield-habits-list" className="flex flex-col gap-2.5 sm:gap-3 w-full">
@@ -1023,17 +1023,17 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
               <h4 id="battlefield-special-mission-heading" className="font-bold text-xs sm:text-sm text-role-primary flex items-center gap-2">
                 <Rocket className="w-4 h-4 text-role-secondary shrink-0" />
-                <span>ماموریت ویژه روز</span>
+                <span>ماموریت ویژه</span>
               </h4>
               <div id="battlefield-special-mission-reward-badge" className="inline-flex items-center gap-1 text-micro text-role-muted font-medium select-none pointer-events-none">
-                <span>کمال تعهد {toPersianDigits(10)} از {toPersianDigits(10)}</span>
+                <span>کمال تعهد: {toPersianDigits(10)} از {toPersianDigits(10)}</span>
               </div>
             </div>
             <p
               id="battlefield-special-mission-helper"
               className="text-micro text-role-secondary leading-relaxed text-right px-1"
             >
-              پایه‌ها به‌علاوهٔ یک قدم واقعی هم‌راستا با معنای چرخه = کمال تعهد. مأموریت اجباری نیست.
+              پایه‌ها به‌علاوهٔ یک قدم واقعی هم‌راستا با معنای چرخه = کمال تعهد. ماموریت اجباری نیست.
             </p>
 
             <button
@@ -1056,18 +1056,13 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   <Target className={`w-5 h-5 ${currentActiveLog.specialMission ? 'text-amber' : 'text-role-muted group-hover:text-role-primary'}`} />
                 </div>
                 <div className="min-w-0 flex-1 space-y-0.5">
-                  <div className="flex items-center gap-1.5 font-bold text-xs sm:text-sm text-role-primary leading-snug">
-                    <span>ماموریت ویژه روز</span>
-                    <span className="text-micro text-amber font-mono font-bold bg-amber-subtle border border-amber-subtle px-1.5 py-0.5 radius-capsule whitespace-nowrap">
-                      کمال ۱۰/۱۰
-                    </span>
-                  </div>
+                  <span className="sr-only">ماموریت ویژه: </span>
                   <p className="text-micro text-role-secondary leading-relaxed text-right">
                     {currentCycle?.targetTheme
                       ? (currentActiveLog.specialMission
                           ? `یک قدم هم‌راستا با «${currentCycle.targetTheme}» ثبت شد.`
                           : `یک قدم واقعی در راستای «${currentCycle.targetTheme}»`)
-                      : 'یک قدم کوچک و واقعی در راستای هدف همین چرخه.'}
+                      : 'یک قدم کوچک و واقعی در راستای معنای همین چرخه.'}
                   </p>
                 </div>
               </div>

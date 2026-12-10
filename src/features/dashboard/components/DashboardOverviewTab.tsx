@@ -44,7 +44,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
               {/* Streak Card (Tactical Orange) */}
               <div className="entity-metric-card p-4 min-h-[112px] flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-role-secondary">زنجیره فعال</span>
+                  <span className="text-xs text-role-secondary">زنجیرهٔ این چرخه</span>
                   <div className="w-7 h-7 radius-component bg-orange-subtle border border-orange-subtle flex items-center justify-center shrink-0">
                     <Flame className="w-4 h-4 text-orange" />
                   </div>

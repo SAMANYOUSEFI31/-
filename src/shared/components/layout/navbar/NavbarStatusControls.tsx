@@ -26,7 +26,7 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
                 type="button"
                 onClick={() => setShowStreakInfo(true)}
                 className="h-8 sm:h-9 bg-orange-subtle border border-orange-subtle hover:bg-orange-subtle/80 text-orange px-2.5 sm:px-3 radius-capsule inline-flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-bold shrink-0 cursor-pointer shadow-xs transition active:scale-95 touch-manipulation focus-ring-tactical"
-                title="تعداد روزهای زنجیره خالص متوالی بدون شکست - کلیک برای جزئیات"
+                title="زنجیرهٔ این چرخه: روزهای استاندارد پیاپی — برای جزئیات بزن"
               >
                 <Flame className="w-3.5 h-3.5 shrink-0 fill-current text-orange animate-flame-flicker" />
                 <span className="whitespace-nowrap font-mono">{toPersianDigits(metrics.pureStreak)} <span className="hidden xs:inline">روز</span></span>

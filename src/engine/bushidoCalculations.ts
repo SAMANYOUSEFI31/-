@@ -233,13 +233,13 @@ export function computeDailyProperties(
     if (isStandard) {
       coachStatusLabel = log.specialMission
         ? 'کمال تعهد با ۵ پایه و ماموریت ویژه ثبت شد.'
-        : 'روز استاندارد با ۵ پایه فونداسیون تثبیت شد.';
+        : 'روز استاندارد با ۵ پایه تثبیت شد.';
     } else if (habitsCount === 4) {
       coachStatusLabel = 'فقط ۱ پایه تا استانداردسازی روز فاصله دارید.' + smTag;
     } else if (habitsCount >= 1 && habitsCount <= 3) {
       coachStatusLabel = `${toPersianDigits(5 - habitsCount)} پایه تا استانداردسازی روز باقی مانده است.` + smTag;
     } else {
-      coachStatusLabel = 'روز در جریان است؛ ثبت پایه‌های فونداسیون را آغاز کنید.';
+      coachStatusLabel = 'روز در جریان است؛ ثبت پایه‌ها را آغاز کن.';
     }
   }
 

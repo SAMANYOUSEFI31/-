@@ -304,7 +304,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
             className="md:col-span-4 entity-metric-card-nested p-3.5 sm:p-4 text-center flex flex-col items-center justify-center gap-2.5 shadow-subtle w-full max-w-[260px] mx-auto md:max-w-none md:w-full aspect-[1.618/1] sm:aspect-auto select-none pointer-events-none"
           >
             <div id="cycle-live-streak-header" className="text-micro text-role-secondary font-medium flex items-center justify-center gap-1.5 whitespace-nowrap">
-              <span id="cycle-live-streak-header-label">زنجیره خالص زنده</span>
+              <span id="cycle-live-streak-header-label">زنجیرهٔ کل</span>
               <span id="cycle-live-streak-header-icon-wrap" className="inline-flex items-center justify-center shrink-0">
                 <Flame className="w-3.5 h-3.5 text-orange" />
               </span>
