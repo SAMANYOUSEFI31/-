@@ -2,7 +2,7 @@
 
 - **وضعیت:** پذیرفته
 - **تاریخ:** ۲۰ آذر ۱۴۰۵ (۱۰ دسامبر ۲۰۲۶، Asia/Tehran)
-- **مراجع:** store `docs/workbook-ideas-evaluation.md` ایده ۱ / PR-W3 · `docs/product-decisions.md` ط۳ گزینه الف · `docs/information-architecture.md` (M-Goals؛ میدان تک‌شغله) · ADR-008 · ADR-019 · ADR-020 · ADR-021
+- **مراجع:** [`../product/workbook-ideas-evaluation.md`](../product/workbook-ideas-evaluation.md) ایده ۱ / PR-W3 · [`./product-decisions.store-snapshot-2026-12-10.md`](./product-decisions.store-snapshot-2026-12-10.md) ط۳ گزینه الف · [`../design/information-architecture.md`](../design/information-architecture.md) (M-Goals؛ میدان تک‌شغله) · ADR-008 · ADR-019 · ADR-020 · ADR-021
 
 ## زمینه
 

@@ -104,3 +104,11 @@ tests/{contracts,engine,features,security,server,sync}/
 ## بستن شکاف اسناد (docs-only)
 
 روی شاخهٔ docs gap-closure: فهرست `docs/README`، واژه‌نامه، `docs/decisions/` (۰۰۹–۰۱۵ + اسنپ‌شات دفترچه)، هم‌ترازی architecture/api/testing/DESIGN_SYSTEM با S3–D4، پورت مشخصات store (رقبا-شکاف / motion / responsive). بخش‌های PWA در این فایل و `deployment-pwa`/`RUNBOOK` توسط این کار دست نخورده‌اند.
+
+### همگام‌سازی store → docs (۲۰ آذر ۱۴۰۵ شب / ۱۰ دسامبر ۲۰۲۶)
+
+- اسنپ‌شات دفترچه: بخش‌های **ذ / ض / ط** + جدول تأیید/باز
+- پورت: `design/information-architecture.md` · `research/design-direction-research.md` · `product/workbook-ideas-evaluation.md` · `product/bushido-mvp-summary.md`
+- گزارش‌های موج (هم‌تراز `main`): `archive/security-review-report.md` · `archive/bug-hunt-report.md` · `archive/frontend-qa-report.md`
+- ADR-018: تغییر نام فایل به `018-shell-docked-flat.md` (محتوای docked/flat؛ شناور دسکتاپ باطل)
+- عمداً نیاورده: PDFهای uploads · یادداشت‌های `internal/` · `responsive-pr*` · `discipline-loop-open-questions` (پاسخ‌داده‌شده در ت) · `ux-copy-guide` / `analytics-kpi-plan` (نسخهٔ ریپو جلوتر است) · `documentation-audit` (مقطعی و بخشاً بسته‌شده)

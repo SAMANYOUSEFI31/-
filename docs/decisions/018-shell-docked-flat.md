@@ -2,7 +2,7 @@
 
 - **وضعیت:** پذیرفته (بازبینی ۱۹ آذر ۱۴۰۵ — ابطال توصیهٔ قبلی «کروم شناور دسکتاپ»)
 - **تاریخ اولیه:** ۱۹ آذر ۱۴۰۵ · **بازبینی:** همان روز پس از تذکر سامان دربارهٔ سوگیری تأیید
-- **مراجع:** `docs/design/principles.md` · `docs/design/screen-map.md` · `docs/design/responsive-adaptive-spec.md` · store: `docs/design-direction-research.md` §۸ · `docs/information-architecture.md`
+- **مراجع:** `docs/design/principles.md` · `docs/design/screen-map.md` · `docs/design/responsive-adaptive-spec.md` · [`../research/design-direction-research.md`](../research/design-direction-research.md) §۸ · [`../design/information-architecture.md`](../design/information-architecture.md)
 
 ## زمینه
 
@@ -18,7 +18,7 @@
 | **د** | **docked/flat دسکتاپ:** ریل تمام‌قد جمع‌شو، هاب تخت یکپارچه، جداکنندهٔ ظریف، محتوااول (Linear/Claude/Cursor/Notion) |
 | **مخلوط** | **د روی دسکتاپ** + پیل شناور فقط در compact (شست) — الگوی غالب ابزارهای جدی |
 
-جدول امتیاز وزنی و شواهد در `docs/design-direction-research.md` بخش «بازبینی شکل پوسته».
+جدول امتیاز وزنی و شواهد در [`../research/design-direction-research.md`](../research/design-direction-research.md) بخش «بازبینی شکل پوسته».
 
 ## تصمیم (نهایی)
 
