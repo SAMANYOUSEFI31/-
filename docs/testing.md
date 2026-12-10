@@ -6,6 +6,8 @@
 npm test                 # همهٔ *.test.ts زیر tests/ (recursive)
 npm run lint             # TypeScript
 npm run lint:design-tokens
+npm run lint:design      # ratchet هم‌ترازی طراحی (D1)
+npm run screens          # اختیاری؛ Playwright محلی — نه در npm test
 npm run build
 npm run docs:check-links # لینک نسبی Markdown
 ```
@@ -33,9 +35,12 @@ Runner: `scripts/run-tests.mjs` — Node native test runner با `tsx`، concurr
 1. Node 22 + `npm ci`
 2. `npm audit --audit-level=high`
 3. `npm run lint`
-4. `npm test`
-5. `npm run build`
-6. `npm run db:migrations:verify` روی Postgres یک‌بارمصرف سرویس
+4. `npm run lint:design-tokens`
+5. `npm run lint:design` (ratchet؛ افزایش شمارش = fail)
+6. `npm run docs:check-links`
+7. `npm test`
+8. `npm run build`
+9. `npm run db:migrations:verify` روی Postgres یک‌بارمصرف سرویس
 
 ## قراردادهای حساس
 

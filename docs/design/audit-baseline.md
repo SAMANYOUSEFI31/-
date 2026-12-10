@@ -1,79 +1,78 @@
-# خط پایهٔ ممیزی طراحی (D0)
+# خط پایهٔ ممیزی طراحی (D1 — رسمی)
 
-> **روش اندازه‌گیری الان:** اسکریپت یک‌بارمصرف Python + `rg` روی درخت `src/` (۱۰ دسامبر ۲۰۲۶ / ۲۰ آذر ۱۴۰۵).  
-> **نگهبان واقعی (`scripts/check-design.mjs` + فایل baseline ratchet) در مرحلهٔ D1 می‌آید** — این سند فقط اسنپ‌شات دستی برای شروع ratchet است؛ اعداد را در D1 با همان اسکریپت رسمی دوباره قفل کنید.
+> **منبع حقیقت:** [`guards/baseline.json`](./guards/baseline.json) که با `npm run lint:design` (اسکریپت `scripts/check-design.mjs`) قفل شده است.  
+> Allowlist با دلیل: [`guards/allowlist.json`](./guards/allowlist.json).  
+> اسکرین‌شات/هندسهٔ اختیاری: [`screens.md`](./screens.md).  
+> اسنپ‌شات دستی D0 فقط برای تاریخچه نگه داشته نمی‌شود؛ اعداد زیر از خروجی رسمی D1 است.
 
-محدوده: `src/**/*.{ts,tsx,css,js,jsx}` مگر خلافش گفته شود.  
-`src/styles/tokens.css` و `src/index.css` از شمارش «hex/rgb خارج از توکن» کنار گذاشته شدند (خودِ منبع توکن‌اند).
+محدوده: `src/**/*.{ts,tsx,css,js,jsx}`.  
+فایل‌های منبع توکن (`src/styles/tokens.css`, `src/index.css`) از `raw_hex` / `raw_rgb` مستثنی‌اند.  
+`leading-relaxed text-right` طبق AGENTS از شمارش `text_right` کم می‌شود (تعارض بوشیدو با اصل منطقی عمومی — بوشیدو می‌ماند).
+
+تاریخ قفل: ۱۰ دسامبر ۲۰۲۶ (Asia/Tehran ۲۰ آذر ۱۴۰۵) · ژنراتور: `scripts/check-design.mjs --write-baseline`
 
 ---
 
-## ۱) جمع کل (اسنپ‌شات D0)
+## ۱) جمع کل (رسمی پس از allowlist)
 
-| قاعده | تعداد رخداد | یادداشت |
+| قاعده | تعداد | یادداشت |
 |---|---:|---|
-| مقدار دلخواه Tailwind (`*-\[…\]`) | ۳۲۳ | شامل `min-h-[44px]` مجاز و اندازه‌های تایپ؛ D1 باید allowlist نقش‌دار بسازد |
-| `text-right` | ۹۹ | تعارض با اصل منطقی؛ AGENTS برای بدنهٔ توضیحی الزام می‌کند → allowlist D1 |
-| `text-left` | ۱۳ | عمدتاً LTR جیب‌ها؛ بررسی تک‌تک در D1 |
-| `ml-*` / `mr-*` | ۰ / ۱۴ | فیزیکی؛ هدف مهاجرت به `ms/me` |
-| `pl-*` / `pr-*` | ۴ / ۶ | فیزیکی |
-| `left-*` / `right-*` (موقعیت) | ۱۶ / ۱۲ | شامل badgeهای absolute |
-| `border-l` / `border-r` | ۰ / ۰ | در این اسنپ‌شات |
-| **جمع ابزار فیزیکی L/R (بدون text-right/left)** | ≈۵۲ | ml/mr/pl/pr/left/right |
-| **جمع فیزیکی با text-*** | ≈۱۶۴ | برای ratchet جداگانه پیشنهاد می‌شود |
-| `outline-none` | ۳۳ | فقط اگر جایگزین فوکوس مرئی نباشد نقض است |
-| `z-*` عددی / دلخواه | ۴۱ | خام؛ ترجیح توکن لایه |
-| `min-h-[Npx]` با N<۴۴ | ۵۳ | هدف لمس؛ بعضی کنترل‌های فشردهٔ دسکتاپ |
-| hex خام خارج از tokens/index | ۱۲ | در shared/features |
-| `rgb()/rgba()` خارج از tokens/index | ۵ | |
-| کلاس پالت شماره‌دار (`text-amber-400` و مشابه) | ۰ | مصرف فعلی بیشتر سمانتیک (`text-amber`, `bg-debt-subtle`) است |
-| `text-zinc-*` / `bg-zinc-*` / `border-zinc-*` در ts/tsx | ۷۵ | AGENTS گاهی `border-zinc-800` را مجاز می‌داند؛ D1 تفکیک نقش |
-| واژهٔ فارسی «بدهی» در `src` | ۳ فایل | GoalsView (کپی UI)، Archives (alias جستجو)، guide21 (فعل «نمایش بدهی» ≠ مفهوم محصول) |
-| اشارهٔ debt در AGENTS.md | ۵ | settlements / Debt alert / Open debts / Debt red / border-debt-subtle |
+| `arbitrary_tw` | ۱۱۳ | پس از allow الگوهای ۴۴px / var(--token) / micro-type |
+| `touch_target_under_44` | ۶۳ | `min-h/w-[Npx]` با N&lt;۴۴ |
+| `text_right` | ۴۶ | بدون بدنهٔ AGENTS (`leading-relaxed text-right`) |
+| `z_index` | ۴۰ | `z-N` / `z-[N]` خام |
+| `physical_inset` | ۲۸ | `left-*` / `right-*` |
+| `physical_margin` | ۱۹ | `ml-*` / `mr-*` |
+| `raw_hex` | ۱۲ | خارج از tokens/index |
+| `physical_padding` | ۱۰ | `pl-*` / `pr-*` |
+| `default_palette` | ۷ | پالت شماره‌دار؛ zinc مجاز AGENTS کم شده |
+| `text_left` | ۷ | پس از جیب‌های LTR/mono |
+| `raw_rgb` | ۶ | |
+| `outline_none` | ۵ | بدون `focus-ring*` هم‌خط |
+| `icon_margin_nudge` | ۵ | هل‌دادن margin روی کامپوننت آیکون PascalCase |
+| `non_token_transition` | ۲ | `transition-all` / `transition-[…]` |
+| `physical_border` | ۰ | |
+| **جمع** | **۳۶۳** | ratchet: فقط افزایش fail می‌شود |
 
 ---
 
-## ۲) تفکیک تقریبی بر پوشهٔ سطح‌۱ `src/`
+## ۲) تفکیک بر پوشهٔ سطح‌۱ زیر `src/`
 
-| پوشه | arbitrary | text-right | min-h&lt;44 | outline-none | z-* | mr/pr/pl/left/right (فیزیکی غیر متن) |
+| پوشه | arbitrary_tw | text_right | touch&lt;44 | outline_none | z_index | physical (margin+padding+inset) |
 |---|---:|---:|---:|---:|---:|---:|
-| `features/` | ۲۴۳ | ۹۱ | ۵۱ | ۳۰ | ۱۱ | غالب mr/pr/pl/left |
-| `shared/` | ۷۸ | ۸ | ۲ | ۲ | ۲۸ | left/right badgeها |
-| `app/` + `App.tsx` | ۲ | ۰ | ۰ | ۱ | ۲ | جزئی |
-| سایر | — | — | — | — | — | — |
+| `features/` | ۱۰۱ | ۴۰ | ۵۸ | ۲ | ۱۱ | ۱۷+۱۰+۱۰ |
+| `shared/` | ۱۲ | ۶ | ۵ | ۲ | ۲۸ | ۲+۰+۱۷ |
+| `app-root` (`App.tsx`) | ۰ | ۰ | ۰ | ۰ | ۰ | inset ۱ |
+| `app/` | ۰ | ۰ | ۰ | ۱ | ۱ | — |
 
-اعداد دقیق فایل‌به‌فایل در D1 از خروجی اسکریپت رسمی تولید می‌شود.
-
----
-
-## ۳) بهداشت مخزن (یافتهٔ ۷)
-
-| مورد | وضعیت D0 |
-|---|---|
-| `patch.js` در ریشه | **tracked** — وصلهٔ یک‌بارمصرف CSS؛ حذف یا انتقال به `scripts/` در D3 |
-| `bushido_local_db.json` | در `.gitignore` خط ۱۰ ✓؛ فایل در درخت کاری لوکال ممکن است ظاهر شود ولی commit نمی‌شود |
+اعداد کامل per-rule × per-directory در [`guards/baseline.json`](./guards/baseline.json).
 
 ---
 
-## ۴) نحوهٔ بازتولید این اسنپ‌شات (موقت)
-
-تا آمدن D1، تقریبی با:
+## ۳) رفتار ratchet و صفر سخت
 
 ```bash
-# مثال: text-right
-rg -o --no-filename '(?<![a-zA-Z-])text-right\b' src --glob '*.{tsx,ts}' | wc -l
-
-# مثال: arbitrary utilities
-rg -o --no-filename '(?<![a-zA-Z0-9-])[a-zA-Z][a-zA-Z0-9]*(?:-[a-zA-Z0-9]+)*-\[[^\]]+\]' src --glob '*.{tsx,ts,css}' | wc -l
+npm run lint:design                 # CI: fail اگر شمارش افزایش یابد
+npm run lint:design:write-baseline  # فقط وقتی عمداً baseline را پایین می‌آورید
+node scripts/check-design.mjs --verbose
 ```
 
-**این دستورها نگهبان CI نیستند.** پس از D1 این بخش به «منبع حقیقت = فایل baseline ratchet» ارجاع می‌دهد.
+- کاهش شمارش → پیام راهنما برای `--write-baseline` (fail نیست).
+- فایل تغییرکرده زیر `src/features/goals|reviews|battlefield/` یا `navAlignmentContract.ts` باید **صفر نقض** داشته باشد (پیکربندی در allowlist).
+- نقض‌های موجود عمداً در این PR درست نمی‌شوند (D2/D3).
 
 ---
 
-## ۵) هدف ratchet (پیش‌نمایش D1)
+## ۴) بهداشت مخزن (هنوز D3)
 
-- فایل baseline با شمارش per-rule × per-directory commit می‌شود.
-- CI فقط اگر شمارش **افزایش** یابد fail می‌شود.
-- فایل‌های جدید/تغییریافته در کار Goals/Review/Battlefield این موج باید صفر نقض داشته باشند.
-- کاهش شمارش → پیام راهنما برای پایین‌آوردن baseline.
+| مورد | وضعیت |
+|---|---|
+| `patch.js` در ریشه | tracked — D3 |
+| `bushido_local_db.json` | gitignore ✓ |
+| `.screens/` | gitignore (خروجی `npm run screens`) |
+
+---
+
+## ۵) نگاشت به اصول
+
+نگهبان مکانیکی هر اصل در [`principles.md`](./principles.md). واژگان ممنوع: [`glossary-banned.json`](./glossary-banned.json) + `tests/features/glossary-banned-words.test.ts`.

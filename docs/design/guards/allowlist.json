@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "description": "Explicit exceptions for scripts/check-design.mjs. Prefer role-based pattern allows over one-off lines. Bushido AGENTS/DESIGN_SYSTEM wins over generic logical-property bans when they conflict.",
+  "tokenSourceFiles": [
+    "src/styles/tokens.css",
+    "src/index.css"
+  ],
+  "ruleAllowPatterns": {
+    "arbitrary_tw": [
+      {
+        "pattern": "(?:min-)?[hw]-\\[1lh\\]",
+        "reason": "Principle 1 first-line icon box (navAlignmentContract)"
+      },
+      {
+        "pattern": "min-[wh]-\\[44px\\]",
+        "reason": "Principle 7 touch-target floor (44×44)"
+      },
+      {
+        "pattern": "min-[wh]-\\[1(?:1|0)px\\]",
+        "reason": "Icon/badge micro sizes used with larger invisible hit area"
+      },
+      {
+        "pattern": "(?:duration|ease|transition)-\\[var\\(--[^\\]]+\\)\\]",
+        "reason": "Motion tokens via CSS variables"
+      },
+      {
+        "pattern": "(?:max-h|max-w|w|h|top|bottom|inset)-\\[var\\(--[^\\]]+\\)\\]",
+        "reason": "Layout tokens via CSS variables"
+      },
+      {
+        "pattern": "border-\\[var\\(--[^\\]]+\\)\\]",
+        "reason": "Border token via CSS variable"
+      },
+      {
+        "pattern": "text-\\[(?:11|10\\.5|10)px\\]",
+        "reason": "Documented micro type scale on dense chrome (hub/nav)"
+      },
+      {
+        "pattern": "tracking-\\[[^\\]]+\\]",
+        "reason": "OTP / mono letter-spacing measured for auth panels"
+      },
+      {
+        "pattern": "rounded-t-\\[var\\(--radius-modal\\)\\]",
+        "reason": "Sheet top radius from modal token"
+      },
+      {
+        "pattern": "active:scale-\\[[0-9.]+\\]",
+        "reason": "Documented press scale affordance"
+      },
+      {
+        "pattern": "z-\\[-?\\d+\\]",
+        "reason": "Counted under z_index rule instead"
+      }
+    ],
+    "outline_none": [
+      {
+        "pattern": "focus(?:-visible)?:outline-none",
+        "nearby": "focus-ring",
+        "reason": "Default outline removed only when focus-ring-* (or focus-ring-neutral/tactical) provides visible focus"
+      },
+      {
+        "pattern": "\\boutline-none\\b",
+        "nearby": "focus-ring",
+        "reason": "Same as focus:outline-none with visible focus-ring replacement"
+      }
+    ],
+    "text_right": [
+      {
+        "pattern": "leading-relaxed\\s+text-right",
+        "reason": "AGENTS.md requires leading-relaxed text-right for explanatory card body; Bushido-vs-prompt conflict — keep Bushido"
+      },
+      {
+        "pattern": "text-right\\s+leading-relaxed",
+        "reason": "Same AGENTS explanatory-body rule (class order variant)"
+      }
+    ],
+    "text_left": [
+      {
+        "pattern": "text-left\\s+font-mono|font-mono[^\"'`\\n]*text-left|dir=[\"']ltr[\"'][^\"'`\\n]*text-left|text-left[^\"'`\\n]*dir=[\"']ltr[\"']",
+        "reason": "LTR pockets (codes, phones, URLs) may keep physical text-left"
+      }
+    ],
+    "default_palette": [
+      {
+        "pattern": "(?:text|bg|border)-zinc-(?:100|200|300|400|800)\\b",
+        "reason": "AGENTS.md explicitly names zinc-100/200/300/400/800 as permitted neutrals"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "file": "src/shared/components/layout/navbar/NavbarNavRail.tsx",
+      "rule": "physical_position",
+      "lineContains": "-right-1",
+      "reason": "Milestone badge offset on rail icon; migrate to -inset-inline-end in D2 with rail start-align fix"
+    },
+    {
+      "file": "src/shared/components/layout/navbar/NavbarMobileNav.tsx",
+      "rule": "physical_inset",
+      "lineContains": "left-0 right-0",
+      "reason": "Fixed bottom nav full-bleed; prefer inset-inline-0 in a later sweep — not a D1 product fix"
+    }
+  ],
+  "strictZeroOnChanged": {
+    "enabled": true,
+    "baseRef": "origin/main",
+    "pathPrefixes": [
+      "src/features/goals/",
+      "src/features/reviews/",
+      "src/features/battlefield/",
+      "src/shared/components/layout/navAlignmentContract.ts"
+    ],
+    "note": "Any changed file under these prefixes must have zero net design violations (D1 ratchet / D2 fixes)."
+  }
+}

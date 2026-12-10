@@ -44,7 +44,8 @@
 | S4 Goals UI | انجام‌شده | `/goals` · اهداف امروز · bank pickers · goal_end |
 | S5 KPI + docs + undo | انجام‌شده روی `main` (#85) | `adminGetDisciplineKpis` · docs sync · `DELETE_GOAL_CHECKIN` |
 | S6 اعلان‌ها (طراحی) | طرح روی `main` | [`plans/notifications.md`](./plans/notifications.md) — اجرا فقط پس از تأیید |
-| D0 نقشهٔ صفحه / اصول طراحی | در حال PR docs | [`design/screen-map.md`](./design/screen-map.md) · [`design/principles.md`](./design/principles.md) · [`design/roots.md`](./design/roots.md) · [`design/audit-baseline.md`](./design/audit-baseline.md) — بدون کد محصول؛ نگهبان مکانیکی = D1 |
+| D0 نقشهٔ صفحه / اصول طراحی | انجام‌شده روی `main` | [`design/screen-map.md`](./design/screen-map.md) · [`design/principles.md`](./design/principles.md) · [`design/roots.md`](./design/roots.md) · [`design/audit-baseline.md`](./design/audit-baseline.md) |
+| D1 نگهبان مکانیکی / ratchet | در حال PR | `npm run lint:design` · [`design/guards/baseline.json`](./design/guards/baseline.json) · alignment + glossary tests · [`design/screens.md`](./design/screens.md) اختیاری — بدون اصلاح نقض‌های موجود (D2) |
 
 ## ساختار فعلی تأییدشده (خلاصه)
 

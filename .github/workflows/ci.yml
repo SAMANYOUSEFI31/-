@@ -68,6 +68,15 @@ jobs:
       - name: Run Linter
         run: node scripts/ci-diagnostics.mjs exec lint.log "npm run lint"
 
+      - name: Run Design Token Lint
+        run: node scripts/ci-diagnostics.mjs exec lint-design-tokens.log "npm run lint:design-tokens"
+
+      - name: Run Design Alignment Ratchet
+        run: node scripts/ci-diagnostics.mjs exec lint-design.log "npm run lint:design"
+
+      - name: Check Documentation Links
+        run: node scripts/ci-diagnostics.mjs exec docs-check-links.log "npm run docs:check-links"
+
       - name: Run Unit & Integration Tests
         run: node scripts/ci-diagnostics.mjs exec test-full.log "npm test"
 

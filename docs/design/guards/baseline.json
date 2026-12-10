@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-10T11:32:02.795Z",
+  "generator": "scripts/check-design.mjs",
+  "total": 363,
+  "byRule": {
+    "arbitrary_tw": 113,
+    "default_palette": 7,
+    "icon_margin_nudge": 5,
+    "non_token_transition": 2,
+    "outline_none": 5,
+    "physical_border": 0,
+    "physical_inset": 28,
+    "physical_margin": 19,
+    "physical_padding": 10,
+    "raw_hex": 12,
+    "raw_rgb": 6,
+    "text_left": 7,
+    "text_right": 46,
+    "touch_target_under_44": 63,
+    "z_index": 40
+  },
+  "byDirectory": {
+    "app": {
+      "outline_none": 1,
+      "z_index": 1
+    },
+    "app-root": {
+      "physical_inset": 1
+    },
+    "features": {
+      "arbitrary_tw": 101,
+      "default_palette": 7,
+      "icon_margin_nudge": 5,
+      "non_token_transition": 2,
+      "outline_none": 2,
+      "physical_inset": 10,
+      "physical_margin": 17,
+      "physical_padding": 10,
+      "raw_rgb": 2,
+      "text_left": 4,
+      "text_right": 40,
+      "touch_target_under_44": 58,
+      "z_index": 11
+    },
+    "shared": {
+      "arbitrary_tw": 12,
+      "outline_none": 2,
+      "physical_inset": 17,
+      "physical_margin": 2,
+      "raw_hex": 12,
+      "raw_rgb": 4,
+      "text_left": 3,
+      "text_right": 6,
+      "touch_target_under_44": 5,
+      "z_index": 28
+    }
+  },
+  "notes": "Ratchet: CI fails only when a byRule or byDirectory[dir][rule] count increases. Lower counts print a hint to refresh this file with --write-baseline."
+}
