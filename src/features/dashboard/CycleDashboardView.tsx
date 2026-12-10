@@ -91,9 +91,6 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
     return (
       <div className="space-y-6 max-w-lg mx-auto py-12 px-4 animate-in fade-in duration-200" dir="rtl">
         <CompactEmptyCycleState
-          title="هنوز چرخه‌ای نیست"
-          description="چهار عادت اصلی + عادت پنجم. عهدنامه را ببند و نبرد را آغاز کن."
-          buttonText="بستن عهدنامه و آغاز نبرد"
           onOpenCreateCycle={onOpenCreateCycle || (() => onNavigateTab('archives'))}
           secondaryAction={{
             label: "مشاهده بایگانی",

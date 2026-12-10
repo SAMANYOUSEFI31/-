@@ -2,7 +2,6 @@ import {
   prisma,
   isPrismaAvailable,
   memoryStore,
-  saveLocalStore,
   DBDailyLog,
   ConcurrencyConflictError,
   PreconditionRequiredError
@@ -351,7 +350,6 @@ export async function upsertDailyLog(
       createdAt: existing.createdAt,
       updatedAt: now
     };
-    saveLocalStore();
     return memoryStore.dailyLogs[existingIdx];
   } else {
     // Check if targetId or unique constraint collision exists in memoryStore
@@ -379,7 +377,6 @@ export async function upsertDailyLog(
       updatedAt: now
     };
     memoryStore.dailyLogs.push(newLog);
-    saveLocalStore();
     return newLog;
   }
 }
@@ -534,7 +531,6 @@ export async function updateDailyLog(
     createdAt: existing.createdAt,
     updatedAt: now
   };
-  saveLocalStore();
   return memoryStore.dailyLogs[existingIdx];
 }
 
@@ -590,7 +586,6 @@ export async function deleteDailyLog(userId: string, logId: string, expectedRevi
   }
 
   memoryStore.dailyLogs.splice(existingIdx, 1);
-  saveLocalStore();
   return true;
 }
 
@@ -645,6 +640,5 @@ export async function deleteDailyLogByDate(userId: string, date: string, expecte
   }
 
   memoryStore.dailyLogs.splice(existingIdx, 1);
-  saveLocalStore();
   return true;
 }

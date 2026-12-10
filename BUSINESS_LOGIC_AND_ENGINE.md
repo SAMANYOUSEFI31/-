@@ -177,7 +177,7 @@ $$\text{Grade} = \begin{cases}
 1. **لایه رابط کاربر (Client Storage):** `LocalStorage` + `IndexedDB` با فلگ `isSynced: boolean`.
 2. **لایه سرور (Backend Database):**
    - **موتور اولیه:** PostgreSQL از طریق Prisma ORM.
-   - **موتور پشتیبان خودکار (Fallback Engine):** فایل ماندگار محلی `bushido_local_db.json`.
+   - **حافظهٔ فرار توسعه و تست:** بدون فایل؛ با هر راه‌اندازی خالی (تصمیم مالک ۸، ADR-027 §۶).
 
 ```text
 [عملیات در فرانت‌اند (تیک زدن یا کالبدشکافی)]

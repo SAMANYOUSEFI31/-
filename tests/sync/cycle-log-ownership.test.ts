@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import {
   memoryStore,
-  saveLocalStore,
   setPrismaState,
   getUserCycles,
   getCycleById,
@@ -105,7 +104,6 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
         updatedAt: new Date().toISOString()
       }
     ];
-    saveLocalStore();
   });
 
   /* =========================================================================

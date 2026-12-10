@@ -14,7 +14,6 @@ import {
   createGoal,
   deleteUser,
 } from '../../server/db/index.js';
-import { migrateLocalStoreGoalLinks } from '../../server/db/base.js';
 import { generateToken, hashPassword } from '../../server/auth.js';
 import { clearRateLimitStore } from '../../server/middleware/security.js';
 import { app } from '../../server.js';
@@ -239,34 +238,7 @@ describe('M2 links API (memory backend)', () => {
   });
 });
 
-describe('M2 file-store migration (bushido_local_db.json)', () => {
-  it('adds one link per legacy habit, same user only, idempotent, nothing else changes', () => {
-    const store: any = {
-      goals: [
-        { id: 'g1', userId: 'u1', startDate: '2026-03-01', endDate: '2026-03-31', status: 'active' },
-        { id: 'g2', userId: 'u1', startDate: '2026-02-01', endDate: '2026-02-28', status: 'completed' },
-      ],
-      goalHabits: [
-        { id: 'h1', userId: 'u1', goalId: 'g1', createdAt: '2026-03-02T00:00:00Z' },
-        { id: 'h2', userId: 'u1', goalId: 'g2', createdAt: '2026-02-01T00:00:00Z' },
-        { id: 'hx', userId: 'u2', goalId: 'g1', createdAt: '2026-03-02T00:00:00Z' },
-      ],
-      goalCheckins: [{ id: 'c1', userId: 'u1', goalHabitId: 'h1', date: '2026-03-02', state: 'done' }],
-    };
-    const before = JSON.stringify({ goals: store.goals, goalHabits: store.goalHabits, goalCheckins: store.goalCheckins });
-    assert.equal(migrateLocalStoreGoalLinks(store), 2);
-    assert.equal(migrateLocalStoreGoalLinks(store), 0, 'idempotent');
-    assert.deepEqual(
-      store.goalHabitLinks.map((l: any) => [l.userId, l.goalId, l.goalHabitId, l.countFrom, l.unlinkedAt]),
-      [
-        ['u1', 'g1', 'h1', '2026-03-01', null],
-        ['u1', 'g2', 'h2', '2026-02-01', null],
-      ]
-    );
-    assert.deepEqual(store.goalPillarLinks, []);
-    assert.equal(JSON.stringify({ goals: store.goals, goalHabits: store.goalHabits, goalCheckins: store.goalCheckins }), before);
-  });
-});
+// M2 file-store migration test retired with the JSON file store (owner decision 8, ADR-027 §6).
 
 describe('M2 static guards', () => {
   const read = (p: string) => fs.readFileSync(path.resolve(process.cwd(), p), 'utf-8');

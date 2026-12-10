@@ -10,6 +10,7 @@ import { registerAdminRoutes } from './admin.routes.js';
 import { registerEventsRoutes } from './events.routes.js';
 import { registerReviewsRoutes } from './reviews.routes.js';
 import { registerGoalsRoutes } from './goals.routes.js';
+import { registerAccountRoutes } from './account.routes.js';
 
 /**
  * Mount modular API route clusters onto the root Express app.
@@ -23,6 +24,7 @@ export function mountApiRoutes(app: Express): void {
   registerEventsRoutes(app);
   registerReviewsRoutes(app);
   registerGoalsRoutes(app);
+  registerAccountRoutes(app);
   registerCyclesRoutes(app);
   registerLogsRoutes(app);
   registerAiRoutes(app);

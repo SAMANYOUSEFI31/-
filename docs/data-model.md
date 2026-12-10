@@ -51,7 +51,7 @@ Memory-store: مجموعه‌های `productEvents`، `reviews`، `goals`، `goa
 1. در `build` / `vercel-build` فقط `prisma generate` — **نه** `db push` و **نه** `--accept-data-loss`.
 2. پروداکشن: `npm run db:migrate:deploy` (یا `prisma migrate deploy`).
 3. تأیید مایگریشن روی DB یک‌بارمصرف: `npm run db:migrations:verify` (در CI).
-4. بدون `DATABASE_URL` سرور روی حافظه/فایل محلی (در Vercel: `/tmp/bushido_local_db.json`) کار می‌کند — برای دادهٔ پایدار تجاری کافی نیست.
+4. بدون `DATABASE_URL` (فقط توسعه و تست) سرور روی حافظهٔ فرار کار می‌کند که با هر راه‌اندازی خالی است؛ فایل JSON دیگر وجود ندارد (تصمیم مالک ۸، ADR-027 §۶). تولید بدون پایگاه داده راه نمی‌افتد.
 5. هم‌زمانی: فیلد `revision` روی Cycle/DailyLog/BootcampProgress؛ کلاینت write-ahead + replay.
 
 جزئیات حذف حساب: [`DATA_RETENTION_AND_ACCOUNT_DELETION.md`](./DATA_RETENTION_AND_ACCOUNT_DELETION.md).

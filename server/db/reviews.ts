@@ -2,7 +2,6 @@ import {
   prisma,
   isPrismaAvailable,
   memoryStore,
-  saveLocalStore,
   DBReview,
 } from './base.js';
 import { CollisionError, isPrismaUniqueConflict } from './errors.js';
@@ -161,7 +160,6 @@ export async function createReview(
   }
 
   memoryStore.reviews.push(newReview);
-  saveLocalStore();
   return { ...newReview };
 }
 
@@ -172,6 +170,5 @@ export async function deleteReviewsForUser(userId: string): Promise<number> {
   }
   const before = memoryStore.reviews.length;
   memoryStore.reviews = memoryStore.reviews.filter((r) => r.userId !== userId);
-  saveLocalStore();
   return before - memoryStore.reviews.length;
 }

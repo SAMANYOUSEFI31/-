@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import {
   memoryStore,
-  saveLocalStore,
   setPrismaState,
   findUserById,
   updateUser
@@ -86,7 +85,6 @@ describe('Phase 3A.3: Profile & Privilege Boundary Integrity Suite', () => {
         updatedAt: '2026-09-01T00:00:00.000Z'
       }
     ];
-    saveLocalStore();
   });
 
   // ===========================================================================

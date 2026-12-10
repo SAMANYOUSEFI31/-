@@ -1,0 +1,48 @@
+/**
+ * First run (ADR-027, brief docs/design/briefs/M4.md) — One Base for who sees the
+ * promise screen, when the tour opens automatically, and whether a cycle accepts writes.
+ * Sample detection stays in `sampleData.ts` (`isSampleCycle`).
+ */
+import { isSampleCycle } from './sampleData';
+
+type CycleLike = { id?: string | null; title?: string | null };
+
+/** Owner-approved promise sentence (Saman, 2026-12-10, «متن ۱»). Do not edit without a new owner decision. */
+export const PROMISE_SENTENCE_FA = 'یک معنا انتخاب کن، هر روز پنج عادتش را صادق ثبت کن، و اگر لغزیدی برگرد.';
+
+export const FIRST_RUN_COPY = {
+  start: 'شروع چرخه',
+  viewSample: 'اول نمونه را ببین',
+  sampleBar: 'این نمونه است',
+  sampleBarAction: 'شروع واقعی',
+} as const;
+
+export function hasRealCycle(cycles: readonly CycleLike[] | null | undefined): boolean {
+  return Array.isArray(cycles) && cycles.some((c) => !isSampleCycle(c));
+}
+
+export function hasSampleCycle(cycles: readonly CycleLike[] | null | undefined): boolean {
+  return Array.isArray(cycles) && cycles.some((c) => isSampleCycle(c));
+}
+
+/** Storage key for «the owner made a choice on the promise screen» (existing key, kept for continuity). */
+export function promiseSeenStorageKey(ownerId: string | null | undefined): string {
+  return `bushido_onboarding_create_cycle_seen:${ownerId || 'guest'}`;
+}
+
+export function shouldShowPromiseScreen(input: {
+  cycles: readonly CycleLike[];
+  promiseSeen: boolean;
+}): boolean {
+  return !input.promiseSeen && !hasRealCycle(input.cycles);
+}
+
+/** Automatic tour: once, and only after the first real cycle (never on the sample). */
+export function shouldAutoOpenTour(input: { cycles: readonly CycleLike[]; tourSeen: boolean }): boolean {
+  return !input.tourSeen && hasRealCycle(input.cycles);
+}
+
+/** The sample is a read-only preview: no tick, note or review is written into it. */
+export function isSampleReadOnly(cycle: CycleLike | null | undefined): boolean {
+  return isSampleCycle(cycle);
+}

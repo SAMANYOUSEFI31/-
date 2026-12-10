@@ -56,7 +56,6 @@ export interface BushidoContextType {
   updateUserProfile: (profile: UserProfile) => Promise<void>;
   updateSettings: (settings: SystemSettings) => Promise<void>;
   syncOfflineDataToServer: () => Promise<void>;
-  exportData: () => void;
   confirmResetData: () => void;
 
   toggleHabit: (date: string, habitKey: HabitKey) => Promise<void>;
@@ -129,7 +128,7 @@ export type BushidoCycleFacade = Pick<
 
 export type BushidoSyncStatusFacade = Pick<
   BushidoContextType,
-  'authToken' | 'syncOfflineDataToServer' | 'exportData' | 'confirmResetData' | 'updateSettings'
+  'authToken' | 'syncOfflineDataToServer' | 'confirmResetData' | 'updateSettings'
 >;
 
 export type BushidoUiFacade = Pick<

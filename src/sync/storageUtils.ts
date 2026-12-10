@@ -1,4 +1,5 @@
 import { SystemState, Cycle, DailyLog, UserProfile, SystemSettings, AccentTheme } from '../types';
+import { SAMPLE_CYCLE_ID } from '../engine/sampleData';
 import { createInitialSystemState, createEmptySystemState, GUEST_USER_PROFILE } from '../data/initialData';
 import { clearOfflineQueue } from './offlineQueueUtils';
 import {
@@ -669,58 +670,8 @@ export function resetAccountState(currentUserProfile?: UserProfile | null): { fr
   // 4. Directly persist fresh state under the designated owner
   writeStateDirect(freshState, ownerId);
 
-  const activeCycleId = freshState.cycles[0]?.id || 'cycle-1';
+  const activeCycleId = freshState.cycles[0]?.id || SAMPLE_CYCLE_ID;
   return { freshState, activeCycleId };
-}
-
-export interface ExportProfileDto {
-  name: string;
-  nightOwlCutoffHour?: number;
-  accentTheme?: string;
-}
-
-export interface ExportBackupDto {
-  cycles: Cycle[];
-  logs: DailyLog[];
-  settings: SystemSettings;
-  userProfile: ExportProfileDto;
-  exportedAt: string;
-}
-
-/**
- * Builds a privacy-safe, narrowly scoped JSON export payload.
- * Strictly excludes internal and security-relevant Profile fields such as
- * isAdmin, tokenVersion, paymentRefId, email, phoneNumber, vipSince, etc.
- * Does not export session data, tokens, offline queue, or quarantine items.
- */
-export function buildExportPayload(state: SystemState): ExportBackupDto {
-  const safeProfile: ExportProfileDto = {
-    name: state.userProfile?.name || 'کاربر سامورایی'
-  };
-
-  if (
-    typeof state.userProfile?.nightOwlCutoffHour === 'number' &&
-    Number.isInteger(state.userProfile.nightOwlCutoffHour) &&
-    state.userProfile.nightOwlCutoffHour >= 0 &&
-    state.userProfile.nightOwlCutoffHour <= 23
-  ) {
-    safeProfile.nightOwlCutoffHour = state.userProfile.nightOwlCutoffHour;
-  }
-
-  if (
-    typeof state.userProfile?.accentTheme === 'string' &&
-    ['amber', 'emerald', 'crimson', 'cyan'].includes(state.userProfile.accentTheme)
-  ) {
-    safeProfile.accentTheme = state.userProfile.accentTheme;
-  }
-
-  return {
-    cycles: Array.isArray(state.cycles) ? state.cycles : [],
-    logs: Array.isArray(state.logs) ? state.logs : [],
-    settings: state.settings,
-    userProfile: safeProfile,
-    exportedAt: new Date().toISOString()
-  };
 }
 
 /**

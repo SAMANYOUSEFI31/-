@@ -2,7 +2,6 @@ import {
   prisma,
   isPrismaAvailable,
   memoryStore,
-  saveLocalStore,
   DBBootcampProgress,
 } from '../db/base.js';
 import { findUserById } from '../db/users.js';
@@ -120,7 +119,6 @@ export async function upsertBootcampProgress(input: {
       lastClientOperationId: input.lastClientOperationId ?? null,
       updatedAt: nowIso,
     };
-    saveLocalStore();
     return { ...memoryStore.bootcampProgress[idx] };
   }
 
@@ -138,7 +136,6 @@ export async function upsertBootcampProgress(input: {
     updatedAt: nowIso,
   };
   memoryStore.bootcampProgress.push(created);
-  saveLocalStore();
   return { ...created };
 }
 

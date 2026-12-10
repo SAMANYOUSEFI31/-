@@ -1,4 +1,6 @@
 import type { GoalLinksModel } from '../features/goals/goalLinksModel';
+import { isSampleCycle } from '../engine/sampleData';
+import { SampleModeBar } from '../features/tour/SampleModeBar';
 import React, { Suspense } from 'react';
 import type { EarlyEndRequest } from '../engine/cycleEnd';
 import { motion, AnimatePresence } from 'motion/react';
@@ -137,7 +139,6 @@ export interface AppTabShellProps {
   onQuickLogin: (role: 'admin' | 'test_user') => void;
   onLogout: () => void;
   onResetData: () => void;
-  onExportData: () => void;
   onNavigateToAdmin: () => void;
   onNavigateToBootcamp: () => void;
   onReplayTour: () => void;
@@ -208,7 +209,6 @@ export function AppTabShell({
   onQuickLogin,
   onLogout,
   onResetData,
-  onExportData,
   onNavigateToAdmin,
   onNavigateToBootcamp,
   onReplayTour,
@@ -226,6 +226,9 @@ export function AppTabShell({
         compactChrome ? 'pb-32' : 'pb-16 layout-main-offset-rail'
       }`}
     >
+      {currentCycle && isSampleCycle(currentCycle) && onOpenCreateCycle ? (
+        <SampleModeBar onStartReal={onOpenCreateCycle} />
+      ) : null}
       <PageContainer padding="main" className="pt-3 sm:pt-6">
       <AnimatePresence mode="wait">
         {activeTab === 'battlefield' && (
@@ -361,7 +364,6 @@ export function AppTabShell({
                 onQuickLogin={onQuickLogin}
                 onLogout={onLogout}
                 onResetData={onResetData}
-                onExportData={onExportData}
                 onNavigateToAdmin={onNavigateToAdmin}
                 onNavigateToBootcamp={onNavigateToBootcamp}
                 onNavigateToGoals={onNavigateToGoals}

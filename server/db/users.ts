@@ -2,7 +2,6 @@ import {
   prisma,
   isPrismaAvailable,
   memoryStore,
-  saveLocalStore,
   DBUser,
   seedUserData
 } from './base';
@@ -207,7 +206,6 @@ export async function createUser(data: {
     memoryStore.dailyLogs.push(...seed.logs);
   }
 
-  saveLocalStore();
   return newUser;
 }
 
@@ -264,7 +262,6 @@ export async function updateUser(
     updatedAt: now
   };
 
-  saveLocalStore();
   return memoryStore.users[idx];
 }
 
@@ -304,7 +301,6 @@ export async function deleteUser(id: string): Promise<boolean> {
       await prisma.user.delete({ where: { id } });
       memoryStore.users = memoryStore.users.filter(u => u.id !== id);
       purgeUserOwnedCollections(id);
-      saveLocalStore();
       return true;
     } catch (e) {
       console.warn('[Database] Prisma deleteUser failed, removing from local store:', e);
@@ -314,7 +310,6 @@ export async function deleteUser(id: string): Promise<boolean> {
   const prevLen = memoryStore.users.length;
   memoryStore.users = memoryStore.users.filter(u => u.id !== id);
   purgeUserOwnedCollections(id);
-  saveLocalStore();
   return memoryStore.users.length < prevLen;
 }
 

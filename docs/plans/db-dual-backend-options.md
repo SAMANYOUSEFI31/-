@@ -25,7 +25,7 @@
 1. نرمال‌سازی ورودی + قوانین دامنه  
 2. شاخهٔ Prisma (`create`/`update`/`findMany`) + mapper  
 3. catch روی `P2002` / اتصال → fallback حافظه  
-4. شاخهٔ حافظه + `saveLocalStore()`
+4. شاخهٔ حافظه (بدون فایل از M4؛ `saveLocalStore` حذف شد)
 
 KPI (`analyticsKpis.ts`) تکرار را با `computeDisciplineKpis(snapshot)` کم کرده؛ دو loader (`loadSnapshotPrisma` / `loadSnapshotMemory`) هنوز موازی‌اند ولی خروجی از یک تابع خالص می‌آید — الگوی هدف برای بقیه.
 
