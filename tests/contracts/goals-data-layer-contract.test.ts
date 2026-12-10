@@ -41,6 +41,11 @@ describe('S3 Goals data-layer contracts', () => {
       )
     );
     assert.ok(EXPECTED_INCREMENTAL_MIGRATIONS.includes('20261210_s3_goals_habits_checkins'));
+    assert.ok(
+      EXPECTED_INCREMENTAL_MIGRATIONS.includes('20261210_w1_habit_implementation_intention')
+    );
+    assert.match(schema, /intentionCue\s+String\?/);
+    assert.match(schema, /intentionFallback\s+String\?/);
   });
 
   it('migration SQL and dual-backend modules exist', () => {
@@ -53,6 +58,12 @@ describe('S3 Goals data-layer contracts', () => {
     assert.match(sql, /CREATE TABLE IF NOT EXISTS "Goal"/);
     assert.match(sql, /CREATE TABLE IF NOT EXISTS "GoalHabit"/);
     assert.match(sql, /CREATE TABLE IF NOT EXISTS "GoalCheckin"/);
+    const w1 = path.join(
+      root,
+      'prisma/migrations/20261210_w1_habit_implementation_intention/migration.sql'
+    );
+    assert.equal(fs.existsSync(w1), true);
+    assert.match(fs.readFileSync(w1, 'utf8'), /intentionCue/);
     assert.equal(fs.existsSync(path.join(root, 'server/db/goals.ts')), true);
     assert.equal(fs.existsSync(path.join(root, 'server/routes/goals.routes.ts')), true);
     assert.equal(fs.existsSync(path.join(root, 'src/engine/goalsEngine.ts')), true);
@@ -82,10 +93,11 @@ describe('S3 Goals data-layer contracts', () => {
     assert.equal(forcedOff.goals, false);
   });
 
-  it('habit bank version/dimensions locked for S3', () => {
+  it('habit bank version/dimensions locked for S3 (+ W1 intention template item)', () => {
     assert.equal(HABIT_BANK_VERSION, 1);
     assert.equal(DIMENSIONS.length, 7);
-    assert.equal(HABIT_BANK.length, 35);
+    assert.equal(HABIT_BANK.length, 36);
+    assert.ok(HABIT_BANK.some((i) => i.id === 'focus_if_then' && i.intentionCue));
   });
 
   it('offline mutation types include Goals family', () => {

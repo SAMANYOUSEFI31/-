@@ -15,6 +15,12 @@ import { DimensionChips } from './DimensionChips';
 import { GoalDayKindCalendar } from './GoalDayKindCalendar';
 import { HabitBankPicker } from './HabitBankPicker';
 import { WeekdayPicker } from './WeekdayPicker';
+import { ImplementationIntentionFields } from './ImplementationIntentionFields';
+import {
+  formatImplementationIntention,
+  normalizeIntentionSlots,
+  type ImplementationIntentionSlots,
+} from './implementationIntention';
 import {
   GOAL_WHY_LABEL_FA,
   dimensionLabelFa,
@@ -43,11 +49,22 @@ export interface GoalDetailViewProps {
       bankItemId?: string | null;
       bankVersion?: number | null;
       dimension?: string | null;
+      intentionCue?: string | null;
+      intentionAction?: string | null;
+      intentionObstacle?: string | null;
+      intentionFallback?: string | null;
       daysOfWeek: number[];
     }
   ) => void;
   onUpdateHabit: (habit: GoalHabit, patch: Partial<GoalHabit>) => void;
 }
+
+const EMPTY_INTENTION: ImplementationIntentionSlots = {
+  intentionCue: '',
+  intentionAction: '',
+  intentionObstacle: '',
+  intentionFallback: '',
+};
 
 export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
   goal,
@@ -75,6 +92,8 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
   const [showAddHabit, setShowAddHabit] = useState(false);
   const [customTitle, setCustomTitle] = useState('');
   const [customDone, setCustomDone] = useState('');
+  const [customIntention, setCustomIntention] =
+    useState<ImplementationIntentionSlots>(EMPTY_INTENTION);
   const [customDays, setCustomDays] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
 
   const goalHabits = useMemo(
@@ -113,6 +132,10 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
       bankItemId: item.id,
       bankVersion: HABIT_BANK_VERSION,
       dimension: item.dimension,
+      intentionCue: item.intentionCue ?? null,
+      intentionAction: item.intentionAction ?? null,
+      intentionObstacle: item.intentionObstacle ?? null,
+      intentionFallback: item.intentionFallback ?? null,
       daysOfWeek: item.daysOfWeek ? [...item.daysOfWeek] : [0, 1, 2, 3, 4, 5, 6],
     });
     setShowAddHabit(false);
@@ -120,14 +143,17 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
 
   const addCustom = () => {
     if (customTitle.trim().length < 2) return;
+    const intention = normalizeIntentionSlots(customIntention);
     onAddHabit(goal, {
       title: customTitle.trim(),
       doneDefinition: customDone.trim() || undefined,
       dimension: dimension || goal.dimension || null,
+      ...intention,
       daysOfWeek: customDays,
     });
     setCustomTitle('');
     setCustomDone('');
+    setCustomIntention(EMPTY_INTENTION);
     setShowAddHabit(false);
   };
 
@@ -218,33 +244,41 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
               هنوز عادتی برای این هدف نیست.
             </li>
           ) : (
-            goalHabits.map((h) => (
-              <li key={h.id} className="surface-z1 border-standard radius-card p-3 space-y-1.5">
-                <div className="font-bold text-xs sm:text-sm text-role-primary">{h.title}</div>
-                {h.doneDefinition ? (
-                  <p className="text-micro text-zinc-300 leading-relaxed">{h.doneDefinition}</p>
-                ) : null}
-                <div className="flex flex-wrap gap-1">
-                  {(h.daysOfWeek?.length ? h.daysOfWeek : [0, 1, 2, 3, 4, 5, 6]).map((d) => (
-                    <span
-                      key={d}
-                      className="w-7 h-7 radius-control surface-z2 border-standard text-micro font-bold inline-flex items-center justify-center cursor-default select-none pointer-events-none"
-                    >
-                      {PERSIAN_WEEKDAY_SHORT[d]}
-                    </span>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onUpdateHabit(h, { archivedAt: new Date().toISOString() })
-                  }
-                  className="btn-contract-ghost min-h-[44px] px-2 text-micro font-bold whitespace-nowrap focus-ring-tactical"
-                >
-                  بایگانی عادت
-                </button>
-              </li>
-            ))
+            goalHabits.map((h) => {
+              const intentionLine = formatImplementationIntention(h);
+              return (
+                <li key={h.id} className="surface-z1 border-standard radius-card p-3 space-y-1.5">
+                  <div className="font-bold text-xs sm:text-sm text-role-primary">{h.title}</div>
+                  {h.doneDefinition ? (
+                    <p className="text-micro text-zinc-300 leading-relaxed">{h.doneDefinition}</p>
+                  ) : null}
+                  {intentionLine ? (
+                    <p className="text-micro text-zinc-300 leading-relaxed text-right">
+                      {intentionLine}
+                    </p>
+                  ) : null}
+                  <div className="flex flex-wrap gap-1">
+                    {(h.daysOfWeek?.length ? h.daysOfWeek : [0, 1, 2, 3, 4, 5, 6]).map((d) => (
+                      <span
+                        key={d}
+                        className="w-7 h-7 radius-control surface-z2 border-standard text-micro font-bold inline-flex items-center justify-center cursor-default select-none pointer-events-none"
+                      >
+                        {PERSIAN_WEEKDAY_SHORT[d]}
+                      </span>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onUpdateHabit(h, { archivedAt: new Date().toISOString() })
+                    }
+                    className="btn-contract-ghost min-h-[44px] px-2 text-micro font-bold whitespace-nowrap focus-ring-tactical"
+                  >
+                    بایگانی عادت
+                  </button>
+                </li>
+              );
+            })
           )}
         </ul>
       </section>
@@ -372,7 +406,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
               onPick={pickBank}
             />
           ) : null}
-          <div className="space-y-2 surface-z2 border-standard radius-card p-3">
+          <div className="space-y-3 surface-z2 border-standard radius-card p-3">
             <input
               value={customTitle}
               onChange={(e) => setCustomTitle(e.target.value)}
@@ -384,6 +418,12 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
               onChange={(e) => setCustomDone(e.target.value)}
               placeholder="تعریف انجام‌شدن (اختیاری)"
               className="w-full surface-z1 border-standard radius-component p-2.5 text-sm focus-ring-neutral"
+            />
+            <ImplementationIntentionFields
+              value={customIntention}
+              onChange={setCustomIntention}
+              idPrefix="goal-detail-custom-intention"
+              compact
             />
             <WeekdayPicker value={customDays} onChange={setCustomDays} />
             <button

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   HABIT_BANK_VERSION,
+  INTENTION_TEMPLATE_BANK_ID,
   listEveryDayHabitBankItems,
   listHabitBankByDimension,
   resolveHabitDaysOfWeek,
@@ -9,6 +10,7 @@ import {
 } from '../../data/habitBank';
 import { trackProductEvent } from '../../shared/analytics';
 import { DimensionChips } from './DimensionChips';
+import { formatImplementationIntention } from './implementationIntention';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 
 export type HabitBankPickerContext = 'goal_habit' | 'home_fifth';
@@ -97,6 +99,8 @@ export const HabitBankPicker: React.FC<HabitBankPickerProps> = ({
             const selected = selectedBankItemId === item.id;
             const days = resolveHabitDaysOfWeek(item);
             const everyDay = days.length === 7;
+            const intentionLine = formatImplementationIntention(item);
+            const isIntentionTemplate = item.id === INTENTION_TEMPLATE_BANK_ID;
             return (
               <li key={item.id}>
                 <button
@@ -108,8 +112,14 @@ export const HabitBankPicker: React.FC<HabitBankPickerProps> = ({
                 >
                   <div className="font-bold text-xs sm:text-sm text-role-primary whitespace-nowrap truncate">
                     {item.titleFa}
+                    {isIntentionTemplate ? (
+                      <span className="text-role-muted font-medium mr-1.5">· قالب قصد اجرا</span>
+                    ) : null}
                   </div>
                   <p className="text-micro text-zinc-300 leading-relaxed mt-1">{item.doneFa}</p>
+                  {intentionLine ? (
+                    <p className="text-micro text-zinc-300 leading-relaxed mt-1">{intentionLine}</p>
+                  ) : null}
                   <p className="text-micro text-role-muted mt-1">
                     حداقل: {item.minimumFa}
                     {!everyDay ? ' · چندروز در هفته' : ''}

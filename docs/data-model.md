@@ -22,7 +22,7 @@
 | `ProductEvent` | رویداد محصولی (S1): `name`، `props` JSON تخت، `clientTs`/`serverTs`، `sessionId?`، `appVersion?`؛ FK اختیاری به User با Cascade |
 | `Review` | مرور تصمیم‌دار (S2): `scope` weekly/goal_end/cycle_end؛ `decision`؛ `note` ≤۲۸۰؛ `revision` |
 | `Goal` | هدف سلسله‌مراتبی (S3): `parentId?`؛ `startDate`/`endDate`؛ `status` active/completed/stopped/archived؛ بدون hard-delete از API (D7) |
-| `GoalHabit` | عادت هدف: `daysOfWeek` به‌صورت JS getDay 0-6؛ کپی از بانک (`bankItemId`/`bankVersion`) |
+| `GoalHabit` | عادت هدف: `daysOfWeek` به‌صورت JS getDay 0-6؛ کپی از بانک (`bankItemId`/`bankVersion`)؛ قصد اجرای اختیاری `intentionCue`/`intentionAction`/`intentionObstacle`/`intentionFallback` (PR-W1) |
 | `GoalCheckin` | وضعیت روز: `done`/`missed`؛ نبود ردیف = unlogged؛ unique `(goalHabitId, date)` |
 
 `DayStatus.FROZEN` در enum مانده ولی مسیر محصول فریز حذف شده — نباید نوشته شود.
@@ -41,6 +41,7 @@ Memory-store: مجموعه‌های `productEvents`، `reviews`، `goals`، `goa
 20261210_s1_product_events_analytics_opt_out
 20261210_s2_cycle_length_meaning_review
 20261210_s3_goals_habits_checkins
+20261210_w1_habit_implementation_intention
 ```
 
 ## قوانین ایمنی
@@ -65,8 +66,14 @@ Memory-store: مجموعه‌های `productEvents`، `reviews`، `goals`، `goa
 
 - `Goal` / `GoalHabit` / `GoalCheckin` با FK Cascade به User؛ `Goal.parentId` → `Goal.id` با `ON DELETE SET NULL`
 - سقف تعداد در `src/config/limits.ts` پیش‌فرض `null` (نامحدود؛ تأیید Saman)
-- بانک عادت استاتیک: `src/data/habitBank.ts` (`HABIT_BANK_VERSION = 1`)
-- موتور خالص: `src/engine/goalsEngine.ts` (فقط شمارش؛ بدون امتیاز/استریک)
+- بانک عادت استاتیک: `src/data/habitBank.ts` (`HABIT_BANK_VERSION = 1`؛ قالب قصد اجرا `focus_if_then`)
+- موتور خالص: `src/engine/goalsEngine.ts` (فقط شمارش؛ بدون امتیاز/استریک؛ فیلدهای قصد اجرا در موتور نیستند)
+
+## W1 additive: optional implementation intention on GoalHabit
+
+- ستون‌های nullable: `intentionCue` · `intentionAction` · `intentionObstacle` · `intentionFallback`
+- فقط در UI اهداف/بانک؛ نه میدان نبرد و نه تیک روزانه
+- بدون تغییر قوانین امتیاز ۱۰نمره‌ای
 - API پشت فلگ `goals` (از S4 در پروداکشن پیش‌فرض ON؛ با `FEATURE_FLAG_GOALS=false` خاموش می‌شود)
 - S5: `DELETE /api/goal-checkins` با `expectedRevision` — undo تیک به unlogged؛ صف آفلاین `DELETE_GOAL_CHECKIN`
 - S5 KPI: `GET /api/admin/discipline-kpis?range=` از جداول + رویدادها (بدون مدل جدید)

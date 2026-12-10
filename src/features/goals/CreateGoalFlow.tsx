@@ -15,6 +15,12 @@ import type { Goal } from '../../types';
 import { DimensionChips } from './DimensionChips';
 import { HabitBankPicker } from './HabitBankPicker';
 import { WeekdayPicker } from './WeekdayPicker';
+import { ImplementationIntentionFields } from './ImplementationIntentionFields';
+import {
+  formatImplementationIntention,
+  normalizeIntentionSlots,
+  type ImplementationIntentionSlots,
+} from './implementationIntention';
 import { GOAL_PERIOD_PRESETS, type GoalPeriodPreset } from './goalsLabels';
 import { isFeatureEnabled, type FeatureFlags } from '../../config/featureFlags';
 
@@ -26,9 +32,20 @@ export interface DraftGoalHabit {
   bankItemId?: string | null;
   bankVersion?: number | null;
   dimension?: string | null;
+  intentionCue?: string | null;
+  intentionAction?: string | null;
+  intentionObstacle?: string | null;
+  intentionFallback?: string | null;
   daysOfWeek: number[];
   source: 'bank' | 'custom';
 }
+
+const EMPTY_INTENTION: ImplementationIntentionSlots = {
+  intentionCue: '',
+  intentionAction: '',
+  intentionObstacle: '',
+  intentionFallback: '',
+};
 
 export interface CreateGoalFlowResult {
   title: string;
@@ -84,6 +101,8 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
   const [habits, setHabits] = useState<DraftGoalHabit[]>([]);
   const [customTitle, setCustomTitle] = useState('');
   const [customDone, setCustomDone] = useState('');
+  const [customIntention, setCustomIntention] =
+    useState<ImplementationIntentionSlots>(EMPTY_INTENTION);
   const [customDays, setCustomDays] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
   const [showBank, setShowBank] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -110,6 +129,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
     setHabits(continueFrom?.habits || []);
     setCustomTitle('');
     setCustomDone('');
+    setCustomIntention(EMPTY_INTENTION);
     setCustomDays([0, 1, 2, 3, 4, 5, 6]);
     setShowBank(bankOn);
     setError(null);
@@ -181,6 +201,10 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
         bankItemId: item.id,
         bankVersion: HABIT_BANK_VERSION,
         dimension: item.dimension,
+        intentionCue: item.intentionCue ?? null,
+        intentionAction: item.intentionAction ?? null,
+        intentionObstacle: item.intentionObstacle ?? null,
+        intentionFallback: item.intentionFallback ?? null,
         daysOfWeek: item.daysOfWeek ? [...item.daysOfWeek] : [0, 1, 2, 3, 4, 5, 6],
         source: 'bank',
       },
@@ -193,6 +217,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
       setError('عنوان عادت سفارشی را بنویس.');
       return;
     }
+    const intention = normalizeIntentionSlots(customIntention);
     setHabits((prev) => [
       ...prev,
       {
@@ -200,12 +225,14 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
         title: t,
         doneDefinition: customDone.trim() || undefined,
         dimension: dimension || null,
+        ...intention,
         daysOfWeek: customDays,
         source: 'custom',
       },
     ]);
     setCustomTitle('');
     setCustomDone('');
+    setCustomIntention(EMPTY_INTENTION);
     setCustomDays([0, 1, 2, 3, 4, 5, 6]);
     setError(null);
   };
@@ -435,7 +462,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                 </button>
               ) : null}
 
-              <div className="space-y-2 surface-z2 radius-card p-3 border-standard">
+              <div className="space-y-3 surface-z2 radius-card p-3 border-standard">
                 <span className="text-xs font-bold text-role-primary block">عادت سفارشی</span>
                 <input
                   type="text"
@@ -450,6 +477,12 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                   onChange={(e) => setCustomDone(e.target.value)}
                   placeholder="تعریف انجام‌شدن (اختیاری)"
                   className="w-full surface-z1 border-standard radius-component p-2.5 text-sm text-role-primary focus-ring-neutral"
+                />
+                <ImplementationIntentionFields
+                  value={customIntention}
+                  onChange={setCustomIntention}
+                  idPrefix="create-goal-custom-intention"
+                  compact
                 />
                 <WeekdayPicker value={customDays} onChange={setCustomDays} idPrefix="custom-habit" />
                 <button
@@ -467,26 +500,34 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                     هنوز عادتی اضافه نشده — می‌توانی بدون عادت هم هدف را بسازی.
                   </li>
                 ) : (
-                  habits.map((h) => (
-                    <li
-                      key={h.key}
-                      className="flex items-center justify-between gap-2 surface-z2 border-standard radius-component p-2.5"
-                    >
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-role-primary truncate">{h.title}</div>
-                        <div className="text-micro text-role-muted">
-                          {h.source === 'bank' ? 'از بانک' : 'سفارشی'}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setHabits((prev) => prev.filter((x) => x.key !== h.key))}
-                        className="btn-contract-ghost min-h-[44px] px-2 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+                  habits.map((h) => {
+                    const intentionLine = formatImplementationIntention(h);
+                    return (
+                      <li
+                        key={h.key}
+                        className="flex items-center justify-between gap-2 surface-z2 border-standard radius-component p-2.5"
                       >
-                        حذف
-                      </button>
-                    </li>
-                  ))
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-role-primary truncate">{h.title}</div>
+                          <div className="text-micro text-role-muted">
+                            {h.source === 'bank' ? 'از بانک' : 'سفارشی'}
+                          </div>
+                          {intentionLine ? (
+                            <p className="text-micro text-zinc-300 leading-relaxed text-right mt-1">
+                              {intentionLine}
+                            </p>
+                          ) : null}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setHabits((prev) => prev.filter((x) => x.key !== h.key))}
+                          className="btn-contract-ghost min-h-[44px] px-2 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+                        >
+                          حذف
+                        </button>
+                      </li>
+                    );
+                  })
                 )}
               </ul>
             </>

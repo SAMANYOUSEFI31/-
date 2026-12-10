@@ -6,6 +6,12 @@ export { CreateGoalFlow } from './CreateGoalFlow';
 export type { CreateGoalFlowResult, DraftGoalHabit } from './CreateGoalFlow';
 export { HabitBankPicker } from './HabitBankPicker';
 export { HomeFifthHabitBankPicker } from './HomeFifthHabitBankPicker';
+export { ImplementationIntentionFields } from './ImplementationIntentionFields';
+export {
+  formatImplementationIntention,
+  hasAnyIntention,
+  INTENTION_EXAMPLE_FA,
+} from './implementationIntention';
 export {
   createGoalRemote,
   updateGoalRemote,

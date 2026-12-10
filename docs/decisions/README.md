@@ -36,6 +36,7 @@
 | [016](./016-pwa-update-persist-safe-queue.md) | صف پایدار، hard-block ابدی آپدیت نیست | پذیرفته |
 | [017](./017-desktop-page-column-bugfix.md) | ظرف صفحهٔ مشترک دسکتاپ (BA-64 باگ‌لِول) | پذیرفته |
 | [018](./018-shell-floating-chrome.md) | پوستهٔ docked/flat دسکتاپ + ریل دوحالته؛ پیل شناور فقط compact (BA-65 PR1) | پذیرفته (بازبینی) |
+| [019](./019-habit-implementation-intention.md) | قالب اختیاری قصد اجرا روی عادت هدف (PR-W1) | پذیرفته |
 
 ## اسناد پشتیبان تصمیم
 

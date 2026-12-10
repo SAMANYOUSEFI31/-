@@ -125,7 +125,15 @@ Buttons: accept / own path / dismiss.
 **Before:** «دلتنگتیم! …»  
 **After:** «پایهٔ «عادت پنجم» هنوز برای امروز باز است. مهلت کات‌آف: ۴ بامداد.» — or silence while browsing history.
 
-### 6.11 Freeze (legacy)
+### 6.11 Goal habit — implementation intention (PR-W1)
+
+**Surface:** Goals create/detail + habit bank only — never Battlefield tick / «اهداف امروز».  
+**Label:** `قصد اجرا (اختیاری)`  
+**Hint:** `یک نقشهٔ کوتاه برای لحظهٔ شروع و وقتی مانع پیش آمد. خالی بماند؛ اجباری نیست.`  
+**Example (one line):** `مثال: اگر پشت میز نشستی آنگاه تایمر را بزن؛ و اگر حواس‌پرت شدی آنگاه یک دقیقه فقط فایل کار را باز کن.`  
+**Tone:** calm plan, no guilt, no lecture. Do not paraphrase workbook exercises.
+
+### 6.12 Freeze (legacy)
 
 Do not show a freeze path. External conditions belong in autopsy notes — without promising Pure Streak repair.
 

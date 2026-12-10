@@ -521,6 +521,14 @@ async function executeReplayLoop(
               ...(p.bankItemId !== undefined ? { bankItemId: p.bankItemId } : {}),
               ...(p.bankVersion !== undefined ? { bankVersion: p.bankVersion } : {}),
               ...(p.dimension !== undefined ? { dimension: p.dimension } : {}),
+              ...(p.intentionCue !== undefined ? { intentionCue: p.intentionCue } : {}),
+              ...(p.intentionAction !== undefined ? { intentionAction: p.intentionAction } : {}),
+              ...(p.intentionObstacle !== undefined
+                ? { intentionObstacle: p.intentionObstacle }
+                : {}),
+              ...(p.intentionFallback !== undefined
+                ? { intentionFallback: p.intentionFallback }
+                : {}),
               ...(p.daysOfWeek !== undefined ? { daysOfWeek: p.daysOfWeek } : {}),
             };
           }
@@ -555,6 +563,14 @@ async function executeReplayLoop(
               ...(p.doneDefinition !== undefined ? { doneDefinition: p.doneDefinition } : {}),
               ...(p.minimumVersion !== undefined ? { minimumVersion: p.minimumVersion } : {}),
               ...(p.dimension !== undefined ? { dimension: p.dimension } : {}),
+              ...(p.intentionCue !== undefined ? { intentionCue: p.intentionCue } : {}),
+              ...(p.intentionAction !== undefined ? { intentionAction: p.intentionAction } : {}),
+              ...(p.intentionObstacle !== undefined
+                ? { intentionObstacle: p.intentionObstacle }
+                : {}),
+              ...(p.intentionFallback !== undefined
+                ? { intentionFallback: p.intentionFallback }
+                : {}),
               ...(p.daysOfWeek !== undefined ? { daysOfWeek: p.daysOfWeek } : {}),
               ...(p.archivedAt !== undefined ? { archivedAt: p.archivedAt } : {}),
               ...(typeof expectedRev === 'number' && Number.isInteger(expectedRev) && expectedRev > 0

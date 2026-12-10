@@ -191,6 +191,10 @@ export interface CreateGoalHabitInput {
   bankItemId?: string | null;
   bankVersion?: number | null;
   dimension?: string | null;
+  intentionCue?: string | null;
+  intentionAction?: string | null;
+  intentionObstacle?: string | null;
+  intentionFallback?: string | null;
   daysOfWeek?: number[];
 }
 
@@ -208,6 +212,10 @@ export async function createGoalHabitRemote(
     bankItemId: input.bankItemId || null,
     bankVersion: input.bankVersion ?? null,
     dimension: input.dimension || null,
+    intentionCue: input.intentionCue?.trim() || null,
+    intentionAction: input.intentionAction?.trim() || null,
+    intentionObstacle: input.intentionObstacle?.trim() || null,
+    intentionFallback: input.intentionFallback?.trim() || null,
     daysOfWeek: input.daysOfWeek?.length ? input.daysOfWeek : [0, 1, 2, 3, 4, 5, 6],
   };
 
@@ -267,6 +275,10 @@ export async function updateGoalHabitRemote(
   if (patch.doneDefinition !== undefined) apiBody.doneDefinition = patch.doneDefinition;
   if (patch.minimumVersion !== undefined) apiBody.minimumVersion = patch.minimumVersion;
   if (patch.dimension !== undefined) apiBody.dimension = patch.dimension;
+  if (patch.intentionCue !== undefined) apiBody.intentionCue = patch.intentionCue;
+  if (patch.intentionAction !== undefined) apiBody.intentionAction = patch.intentionAction;
+  if (patch.intentionObstacle !== undefined) apiBody.intentionObstacle = patch.intentionObstacle;
+  if (patch.intentionFallback !== undefined) apiBody.intentionFallback = patch.intentionFallback;
   if (patch.daysOfWeek !== undefined) apiBody.daysOfWeek = patch.daysOfWeek;
   if (patch.archivedAt !== undefined) apiBody.archivedAt = patch.archivedAt;
 
