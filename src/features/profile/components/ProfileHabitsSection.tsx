@@ -2,12 +2,14 @@ import React from 'react';
 import { HabitKey, Cycle } from '../../../types';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { CustomHabitFields } from '../../habits/CustomHabitFields';
+import { HomeFifthHabitBankPicker } from '../../goals/HomeFifthHabitBankPicker';
 import {
   BUSHIDO_HABITS_PHILOSOPHY,
   BUSHIDO_SYSTEM_RULES,
   BUSHIDO_SPECIAL_MISSION_GUIDE,
 } from '../../../data/moreTabData';
 import { soundFX } from '../../../utils/audioEffects';
+import type { FeatureFlags } from '../../../config/featureFlags';
 import {
   Briefcase,
   Sun,
@@ -54,6 +56,7 @@ export interface ProfileHabitsSectionProps {
   setCustomHabitTitle: (v: string) => void;
   customHabitSubtitle: string;
   setCustomHabitSubtitle: (v: string) => void;
+  featureFlags?: FeatureFlags | null;
   showNotice: (msg: string) => void;
 }
 
@@ -67,6 +70,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
   setCustomHabitTitle,
   customHabitSubtitle,
   setCustomHabitSubtitle,
+  featureFlags = null,
   showNotice,
 }) => (
             <div className="space-y-4">
@@ -96,13 +100,34 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                       setCustomHabitSubtitle('');
                     }}
                   />
+                  <HomeFifthHabitBankPicker
+                    featureFlags={featureFlags}
+                    selectedBankItemId={currentCycle.customHabitBankId || null}
+                    onPick={(item) => {
+                      setCustomHabitTitle(item.titleFa);
+                      setCustomHabitSubtitle(item.doneFa);
+                      onUpdateCycle({
+                        ...currentCycle,
+                        customHabitTitle: item.titleFa,
+                        customHabitSubtitle: item.doneFa,
+                        customHabitBankId: item.id,
+                      });
+                      soundFX.playCheck();
+                      showNotice('عادت پنجم از بانک انتخاب شد.');
+                    }}
+                  />
                   <button
                     type="button"
                     onClick={() => {
+                      const titleChanged =
+                        (customHabitTitle.trim() || undefined) !==
+                        (currentCycle.customHabitTitle || undefined);
                       onUpdateCycle({
                         ...currentCycle,
                         customHabitTitle: customHabitTitle.trim() || undefined,
                         customHabitSubtitle: customHabitSubtitle.trim() || undefined,
+                        // Manual rename clears bank provenance.
+                        customHabitBankId: titleChanged ? null : currentCycle.customHabitBankId,
                       });
                       soundFX.playCheck();
                       showNotice('عادت پنجم ذخیره شد.');

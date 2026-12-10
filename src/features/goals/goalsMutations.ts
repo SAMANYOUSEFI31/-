@@ -1,0 +1,432 @@
+/**
+ * Client-side Goals mutations: optimistic local state + offline queue (S4).
+ * Follows write-ahead + queue + revision pattern used by reviews/cycles.
+ * Bodies must match strict zod schemas (no isSynced / unknown keys).
+ */
+
+import type { Goal, GoalCheckin, GoalHabit, OfflineMutationType } from '../../types';
+import { enqueueOfflineMutation } from '../../sync/offlineQueue/queueState';
+import { shouldQueueOfflineMutation } from '../../sync/storageCore';
+
+export interface GoalsAuthContext {
+  ownerId?: string | null;
+  authToken?: string | null;
+}
+
+function makeClientId(prefix: string): string {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+async function postOrQueue<T>(
+  ctx: GoalsAuthContext,
+  type: OfflineMutationType,
+  /** Queue + wire payload — already schema-safe. */
+  payload: Record<string, unknown>,
+  endpoint: string,
+  method: 'POST' | 'PATCH' | 'PUT'
+): Promise<{ ok: boolean; data?: T; queued: boolean }> {
+  const guard = shouldQueueOfflineMutation({
+    ownerId: ctx.ownerId,
+    authToken: ctx.authToken,
+  });
+
+  if (!guard.canSendToServer && !guard.shouldQueue) {
+    return { ok: false, queued: false };
+  }
+
+  if (guard.shouldQueue) {
+    enqueueOfflineMutation(ctx.ownerId!, { type, payload });
+    return { ok: true, queued: true };
+  }
+
+  try {
+    const res = await fetch(endpoint, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${ctx.authToken}`,
+      },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      enqueueOfflineMutation(ctx.ownerId!, { type, payload });
+      return { ok: true, queued: true };
+    }
+    const data = (await res.json()) as T;
+    return { ok: true, data, queued: false };
+  } catch {
+    enqueueOfflineMutation(ctx.ownerId!, { type, payload });
+    return { ok: true, queued: true };
+  }
+}
+
+export interface CreateGoalInput {
+  title: string;
+  meaning?: string | null;
+  dimension?: string | null;
+  startDate: string;
+  endDate: string;
+  parentId?: string | null;
+  status?: string;
+}
+
+export async function createGoalRemote(
+  ctx: GoalsAuthContext,
+  input: CreateGoalInput
+): Promise<Goal> {
+  const id = makeClientId('goal');
+  const apiBody = {
+    id,
+    clientOperationId: id,
+    title: input.title.trim(),
+    meaning: input.meaning?.trim() || null,
+    dimension: input.dimension || null,
+    startDate: input.startDate,
+    endDate: input.endDate,
+    parentId: input.parentId || null,
+    ...(input.status ? { status: input.status } : {}),
+  };
+
+  const local: Goal = {
+    ...apiBody,
+    status: input.status || 'active',
+    revision: 1,
+    isSynced: false,
+  };
+
+  const result = await postOrQueue<Goal>(ctx, 'CREATE_GOAL', apiBody, '/api/goals', 'POST');
+  if (result.data) return { ...local, ...result.data, isSynced: true };
+  return local;
+}
+
+export async function updateGoalRemote(
+  ctx: GoalsAuthContext,
+  goal: Goal,
+  patch: Partial<Goal> & { expectedRevision?: number; endedAt?: string | null }
+): Promise<Goal> {
+  const expectedRevision = patch.expectedRevision ?? goal.revision ?? 1;
+  const apiBody: Record<string, unknown> = {
+    clientOperationId: makeClientId('op'),
+    expectedRevision,
+  };
+  if (patch.title !== undefined) apiBody.title = patch.title;
+  if (patch.meaning !== undefined) apiBody.meaning = patch.meaning;
+  if (patch.dimension !== undefined) apiBody.dimension = patch.dimension;
+  if (patch.startDate !== undefined) apiBody.startDate = patch.startDate;
+  if (patch.endDate !== undefined) apiBody.endDate = patch.endDate;
+  if (patch.status !== undefined) apiBody.status = patch.status;
+  if (patch.parentId !== undefined) apiBody.parentId = patch.parentId;
+
+  // Queue needs id for compaction/replay routing; wire body must omit id (strict schema).
+  const queuePayload = { id: goal.id, ...apiBody };
+
+  const next: Goal = {
+    ...goal,
+    ...patch,
+    revision: (goal.revision ?? 1) + 1,
+    isSynced: false,
+  };
+
+  const guard = shouldQueueOfflineMutation({
+    ownerId: ctx.ownerId,
+    authToken: ctx.authToken,
+  });
+  if (!guard.canSendToServer && !guard.shouldQueue) {
+    return next;
+  }
+  if (guard.shouldQueue) {
+    enqueueOfflineMutation(ctx.ownerId!, { type: 'UPDATE_GOAL', payload: queuePayload });
+    return next;
+  }
+  try {
+    const res = await fetch(`/api/goals/${goal.id}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${ctx.authToken}`,
+      },
+      body: JSON.stringify(apiBody),
+    });
+    if (!res.ok) {
+      enqueueOfflineMutation(ctx.ownerId!, { type: 'UPDATE_GOAL', payload: queuePayload });
+      return next;
+    }
+    const data = (await res.json()) as Goal;
+    return { ...next, ...data, isSynced: true };
+  } catch {
+    enqueueOfflineMutation(ctx.ownerId!, { type: 'UPDATE_GOAL', payload: queuePayload });
+    return next;
+  }
+}
+
+export async function archiveGoalRemote(ctx: GoalsAuthContext, goal: Goal): Promise<Goal> {
+  const expectedRevision = goal.revision ?? 1;
+  const apiBody = {
+    id: goal.id,
+    clientOperationId: makeClientId('op'),
+    expectedRevision,
+  };
+  const next: Goal = {
+    ...goal,
+    status: 'archived',
+    revision: expectedRevision + 1,
+    isSynced: false,
+  };
+  const result = await postOrQueue<Goal>(
+    ctx,
+    'ARCHIVE_GOAL',
+    apiBody,
+    `/api/goals/${goal.id}/archive`,
+    'POST'
+  );
+  if (result.data) return { ...next, ...result.data, isSynced: true };
+  return next;
+}
+
+export interface CreateGoalHabitInput {
+  goalId: string;
+  title: string;
+  doneDefinition?: string | null;
+  minimumVersion?: string | null;
+  bankItemId?: string | null;
+  bankVersion?: number | null;
+  dimension?: string | null;
+  daysOfWeek?: number[];
+}
+
+export async function createGoalHabitRemote(
+  ctx: GoalsAuthContext,
+  input: CreateGoalHabitInput
+): Promise<GoalHabit> {
+  const id = makeClientId('ghabit');
+  const apiBody = {
+    id,
+    clientOperationId: id,
+    title: input.title.trim(),
+    doneDefinition: input.doneDefinition?.trim() || null,
+    minimumVersion: input.minimumVersion?.trim() || null,
+    bankItemId: input.bankItemId || null,
+    bankVersion: input.bankVersion ?? null,
+    dimension: input.dimension || null,
+    daysOfWeek: input.daysOfWeek?.length ? input.daysOfWeek : [0, 1, 2, 3, 4, 5, 6],
+  };
+
+  // Queue needs goalId for dependency/replay routing (URL path); wire omits goalId.
+  const queuePayload = { goalId: input.goalId, ...apiBody };
+
+  const local: GoalHabit = {
+    ...apiBody,
+    goalId: input.goalId,
+    revision: 1,
+    isSynced: false,
+  };
+
+  const guard = shouldQueueOfflineMutation({
+    ownerId: ctx.ownerId,
+    authToken: ctx.authToken,
+  });
+  if (!guard.canSendToServer && !guard.shouldQueue) {
+    return local;
+  }
+  if (guard.shouldQueue) {
+    enqueueOfflineMutation(ctx.ownerId!, { type: 'CREATE_GOAL_HABIT', payload: queuePayload });
+    return local;
+  }
+  try {
+    const res = await fetch(`/api/goals/${input.goalId}/habits`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${ctx.authToken}`,
+      },
+      body: JSON.stringify(apiBody),
+    });
+    if (!res.ok) {
+      enqueueOfflineMutation(ctx.ownerId!, { type: 'CREATE_GOAL_HABIT', payload: queuePayload });
+      return local;
+    }
+    const data = (await res.json()) as GoalHabit;
+    return { ...local, ...data, isSynced: true };
+  } catch {
+    enqueueOfflineMutation(ctx.ownerId!, { type: 'CREATE_GOAL_HABIT', payload: queuePayload });
+    return local;
+  }
+}
+
+export async function updateGoalHabitRemote(
+  ctx: GoalsAuthContext,
+  habit: GoalHabit,
+  patch: Partial<GoalHabit> & { expectedRevision?: number }
+): Promise<GoalHabit> {
+  const expectedRevision = patch.expectedRevision ?? habit.revision ?? 1;
+  const apiBody: Record<string, unknown> = {
+    clientOperationId: makeClientId('op'),
+    expectedRevision,
+  };
+  if (patch.title !== undefined) apiBody.title = patch.title;
+  if (patch.doneDefinition !== undefined) apiBody.doneDefinition = patch.doneDefinition;
+  if (patch.minimumVersion !== undefined) apiBody.minimumVersion = patch.minimumVersion;
+  if (patch.dimension !== undefined) apiBody.dimension = patch.dimension;
+  if (patch.daysOfWeek !== undefined) apiBody.daysOfWeek = patch.daysOfWeek;
+  if (patch.archivedAt !== undefined) apiBody.archivedAt = patch.archivedAt;
+
+  const queuePayload = { id: habit.id, goalId: habit.goalId, ...apiBody };
+
+  const next: GoalHabit = {
+    ...habit,
+    ...patch,
+    revision: (habit.revision ?? 1) + 1,
+    isSynced: false,
+  };
+
+  const guard = shouldQueueOfflineMutation({
+    ownerId: ctx.ownerId,
+    authToken: ctx.authToken,
+  });
+  if (!guard.canSendToServer && !guard.shouldQueue) {
+    return next;
+  }
+  if (guard.shouldQueue) {
+    enqueueOfflineMutation(ctx.ownerId!, { type: 'UPDATE_GOAL_HABIT', payload: queuePayload });
+    return next;
+  }
+  try {
+    const res = await fetch(`/api/goals/${habit.goalId}/habits/${habit.id}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${ctx.authToken}`,
+      },
+      body: JSON.stringify(apiBody),
+    });
+    if (!res.ok) {
+      enqueueOfflineMutation(ctx.ownerId!, { type: 'UPDATE_GOAL_HABIT', payload: queuePayload });
+      return next;
+    }
+    const data = (await res.json()) as GoalHabit;
+    return { ...next, ...data, isSynced: true };
+  } catch {
+    enqueueOfflineMutation(ctx.ownerId!, { type: 'UPDATE_GOAL_HABIT', payload: queuePayload });
+    return next;
+  }
+}
+
+export async function upsertGoalCheckinRemote(
+  ctx: GoalsAuthContext,
+  input: {
+    goalHabitId: string;
+    goalId?: string;
+    date: string;
+    state: 'done' | 'missed';
+    existing?: GoalCheckin | null;
+  }
+): Promise<GoalCheckin> {
+  const existing = input.existing;
+  const id = existing?.id || makeClientId('gcheck');
+  const apiBody: Record<string, unknown> = {
+    id,
+    clientOperationId: id,
+    goalHabitId: input.goalHabitId,
+    date: input.date,
+    state: input.state,
+  };
+  if (existing) {
+    apiBody.expectedRevision = existing.revision ?? 1;
+  }
+
+  // goalId helps offline dependency ordering; strip before wire if schema rejects — keep only in queue.
+  const queuePayload = input.goalId ? { ...apiBody, goalId: input.goalId } : apiBody;
+
+  // Wire body must be schema-strict (no goalId).
+  const wireBody = { ...apiBody };
+
+  const checkin: GoalCheckin = {
+    id,
+    goalHabitId: input.goalHabitId,
+    date: input.date,
+    state: input.state,
+    revision: existing ? (existing.revision ?? 1) + 1 : 1,
+    isSynced: false,
+  };
+
+  const guard = shouldQueueOfflineMutation({
+    ownerId: ctx.ownerId,
+    authToken: ctx.authToken,
+  });
+
+  if (!guard.canSendToServer && !guard.shouldQueue) {
+    return checkin;
+  }
+
+  if (guard.shouldQueue) {
+    enqueueOfflineMutation(ctx.ownerId!, {
+      type: 'UPSERT_GOAL_CHECKIN',
+      payload: queuePayload,
+    });
+    return checkin;
+  }
+
+  try {
+    const res = await fetch('/api/goal-checkins', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${ctx.authToken}`,
+      },
+      body: JSON.stringify(wireBody),
+    });
+    if (!res.ok) {
+      enqueueOfflineMutation(ctx.ownerId!, {
+        type: 'UPSERT_GOAL_CHECKIN',
+        payload: queuePayload,
+      });
+      return checkin;
+    }
+    const data = (await res.json()) as GoalCheckin;
+    return { ...checkin, ...data, isSynced: true };
+  } catch {
+    enqueueOfflineMutation(ctx.ownerId!, {
+      type: 'UPSERT_GOAL_CHECKIN',
+      payload: queuePayload,
+    });
+    return checkin;
+  }
+}
+
+/** Fetch goals + habits + checkins for authenticated user (flag must be on server-side). */
+export async function fetchGoalsBundle(
+  authToken: string
+): Promise<{ goals: Goal[]; habits: GoalHabit[]; checkins: GoalCheckin[] }> {
+  const headers = {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${authToken}`,
+  };
+
+  const goalsRes = await fetch('/api/goals', { headers });
+  if (!goalsRes.ok) {
+    return { goals: [], habits: [], checkins: [] };
+  }
+  const goalsRaw = await goalsRes.json();
+  const goals: Goal[] = Array.isArray(goalsRaw) ? goalsRaw : goalsRaw?.goals || [];
+
+  const [habitsNested, checkinsRes] = await Promise.all([
+    Promise.all(
+      goals.map(async (g) => {
+        const res = await fetch(`/api/goals/${g.id}/habits`, { headers });
+        if (!res.ok) return [] as GoalHabit[];
+        const raw = await res.json();
+        return (Array.isArray(raw) ? raw : raw?.habits || []) as GoalHabit[];
+      })
+    ),
+    fetch('/api/goal-checkins', { headers }),
+  ]);
+
+  const habits = habitsNested.flat();
+  let checkins: GoalCheckin[] = [];
+  if (checkinsRes.ok) {
+    const raw = await checkinsRes.json();
+    checkins = Array.isArray(raw) ? raw : raw?.checkins || [];
+  }
+
+  return { goals, habits, checkins };
+}

@@ -59,20 +59,27 @@ describe('S3 Goals data-layer contracts', () => {
     assert.equal(fs.existsSync(path.join(root, 'src/data/habitBank.ts')), true);
   });
 
-  it('routes are mounted and goals flag defaults OFF in production', () => {
+  it('routes are mounted; S4 ships goals flags ON in production (still env-overridable)', () => {
     const index = fs.readFileSync(path.join(root, 'server/routes/index.ts'), 'utf8');
     assert.match(index, /registerGoalsRoutes/);
     const goalsRoutes = fs.readFileSync(path.join(root, 'server/routes/goals.routes.ts'), 'utf8');
     assert.match(goalsRoutes, /\/api\/goals/);
     assert.match(goalsRoutes, /\/api\/goal-checkins/);
     assert.match(goalsRoutes, /FEATURE_DISABLED/);
-    assert.ok(PRODUCTION_DEFAULT_OFF_FLAGS.includes('goals'));
-    assert.ok(PRODUCTION_DEFAULT_OFF_FLAGS.includes('goalHierarchy'));
-    assert.ok(PRODUCTION_DEFAULT_OFF_FLAGS.includes('habitBank'));
+    // S3 left these OFF; S4 UI stage flips production defaults ON (intentional contract change).
+    assert.equal(PRODUCTION_DEFAULT_OFF_FLAGS.includes('goals'), false);
+    assert.equal(PRODUCTION_DEFAULT_OFF_FLAGS.includes('goalHierarchy'), false);
+    assert.equal(PRODUCTION_DEFAULT_OFF_FLAGS.includes('habitBank'), false);
     const prod = resolveFeatureFlags({ APP_ENV: 'production', NODE_ENV: 'production' });
-    assert.equal(prod.goals, false);
-    assert.equal(prod.goalHierarchy, false);
-    assert.equal(prod.habitBank, false);
+    assert.equal(prod.goals, true);
+    assert.equal(prod.goalHierarchy, true);
+    assert.equal(prod.habitBank, true);
+    const forcedOff = resolveFeatureFlags({
+      APP_ENV: 'production',
+      NODE_ENV: 'production',
+      FEATURE_FLAG_GOALS: 'false',
+    });
+    assert.equal(forcedOff.goals, false);
   });
 
   it('habit bank version/dimensions locked for S3', () => {

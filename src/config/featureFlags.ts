@@ -38,12 +38,9 @@ export const FEATURE_FLAG_ENV_KEYS: Record<FeatureFlagKey, string> = {
  * Flags that must stay OFF in production until a later stage lands,
  * unless explicitly enabled via env.
  * S2 ships weeklyReview + cycleLength30 ON by default.
+ * S4 ships goals + goalHierarchy + habitBank ON by default.
  */
-export const PRODUCTION_DEFAULT_OFF_FLAGS: readonly FeatureFlagKey[] = [
-  'goals',
-  'goalHierarchy',
-  'habitBank',
-] as const;
+export const PRODUCTION_DEFAULT_OFF_FLAGS: readonly FeatureFlagKey[] = [] as const;
 
 function parseStrictBoolean(val?: string | null): boolean {
   if (!val || typeof val !== 'string') return false;

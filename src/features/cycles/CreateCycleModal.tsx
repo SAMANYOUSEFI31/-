@@ -9,6 +9,7 @@ import { findOverlappingCycle } from '../../utils/cycleValidation';
 import { DisciplineRulesModal } from '../court/DisciplineRulesModal';
 import { CustomHabitFields } from '../habits/CustomHabitFields';
 import { validateCustomHabitTitle } from '../habits/customHabitDefaults';
+import { HomeFifthHabitBankPicker } from '../goals/HomeFifthHabitBankPicker';
 import {
   cycleEndDateFromStart,
   DEFAULT_CYCLE_LENGTH_DAYS,
@@ -61,6 +62,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   const [targetTheme, setTargetTheme] = useState('');
   const [customHabitTitle, setCustomHabitTitle] = useState('');
   const [customHabitSubtitle, setCustomHabitSubtitle] = useState('');
+  const [customHabitBankId, setCustomHabitBankId] = useState<string | null>(null);
   const [habitError, setHabitError] = useState<string | null>(null);
   const [meaningError, setMeaningError] = useState<string | null>(null);
   const [overlapError, setOverlapError] = useState<string | null>(null);
@@ -72,6 +74,9 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     setTitle(`چرخه نبرد ${toPersianDigits(days)} روزه (دوره ${toPersianDigits(nonDemoCycles.length + 1)})`);
     setStartDate(getLogicalTodayDate(nightOwlCutoffHour));
     setTargetTheme('');
+    setCustomHabitTitle('');
+    setCustomHabitSubtitle('');
+    setCustomHabitBankId(null);
     setMeaningError(null);
     setOverlapError(null);
     setHabitError(null);
@@ -140,6 +145,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
       meaningSource: 'user',
       customHabitTitle: customHabitTitle.trim() || undefined,
       customHabitSubtitle: customHabitSubtitle.trim() || undefined,
+      customHabitBankId: customHabitBankId || null,
     });
     onClose();
   };
@@ -346,12 +352,24 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   subtitle={customHabitSubtitle}
                   onTitleChange={(value) => {
                     setCustomHabitTitle(value);
+                    setCustomHabitBankId(null);
                     if (habitError) setHabitError(null);
                   }}
                   onSubtitleChange={setCustomHabitSubtitle}
                   onUseDefault={() => {
                     setCustomHabitTitle('');
                     setCustomHabitSubtitle('');
+                    setCustomHabitBankId(null);
+                    setHabitError(null);
+                  }}
+                />
+                <HomeFifthHabitBankPicker
+                  featureFlags={featureFlags}
+                  selectedBankItemId={customHabitBankId}
+                  onPick={(item) => {
+                    setCustomHabitTitle(item.titleFa);
+                    setCustomHabitSubtitle(item.doneFa);
+                    setCustomHabitBankId(item.id);
                     setHabitError(null);
                   }}
                 />

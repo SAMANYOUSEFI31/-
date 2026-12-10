@@ -104,6 +104,15 @@ export function resolveTabFromPath(pathname: string): ResolvedRoute {
     };
   }
 
+  // Goals (hierarchical commitments; flag-gated in UI)
+  if (path === '/goals' || path === '/more/goals') {
+    return {
+      tab: 'goals',
+      canonicalPath: '/goals',
+      isKnown: true
+    };
+  }
+
   // Unknown path fallback → redirects to default battlefield
   return {
     tab: 'battlefield',
@@ -134,6 +143,8 @@ export function getPathForTab(tab: string): string {
       return '/admin';
     case 'bootcamp':
       return '/bootcamp';
+    case 'goals':
+      return '/goals';
     default:
       return '/battlefield';
   }

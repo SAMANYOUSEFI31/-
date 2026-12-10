@@ -16,6 +16,7 @@ const TAB_TITLES: Record<string, string> = {
   support: 'پروفایل',
   admin: 'ادمین',
   bootcamp: 'بوت‌کمپ',
+  goals: 'اهداف',
   court: 'داشبورد',
   database: 'داشبورد',
 };

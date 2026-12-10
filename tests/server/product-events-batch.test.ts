@@ -92,14 +92,15 @@ describe('S1: Product events batch + flags + limits', () => {
     });
   }
 
-  it('feature flags: later-stage OFF in production, analyticsEvents ON', () => {
+  it('feature flags: S4 goals ON in production, analyticsEvents ON', () => {
     const prod = resolveFeatureFlags({
       APP_ENV: 'production',
       NODE_ENV: 'production',
     });
-    assert.equal(prod.goals, false);
-    assert.equal(prod.goalHierarchy, false);
-    assert.equal(prod.habitBank, false);
+    // Intentional S4 contract change: goals UI ships → production defaults ON.
+    assert.equal(prod.goals, true);
+    assert.equal(prod.goalHierarchy, true);
+    assert.equal(prod.habitBank, true);
     assert.equal(prod.weeklyReview, true);
     assert.equal(prod.cycleLength30, true);
     assert.equal(prod.analyticsEvents, true);
@@ -114,10 +115,10 @@ describe('S1: Product events batch + flags + limits', () => {
     const forced = resolveFeatureFlags({
       APP_ENV: 'production',
       NODE_ENV: 'production',
-      FEATURE_FLAG_GOALS: 'true',
+      FEATURE_FLAG_GOALS: 'false',
       FEATURE_FLAG_ANALYTICS_EVENTS: 'false',
     });
-    assert.equal(forced.goals, true);
+    assert.equal(forced.goals, false);
     assert.equal(forced.analyticsEvents, false);
   });
 

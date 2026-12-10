@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { DailyLog, Cycle, CycleMetrics, HabitKey } from '../../types';
+import { DailyLog, Cycle, CycleMetrics, HabitKey, Goal, GoalHabit, GoalCheckin } from '../../types';
 import { resolveFoundationHabits, computeDailyProperties } from '../../engine/bushidoCalculations';
 import { getLogicalTodayDate, addDaysToDate, getRelativeDateLabel } from '../../shared/utils/dateUtils';
 import { resolveCycleLengthDays } from '../../config/cycleConfig';
@@ -16,7 +16,10 @@ import { deriveUnresolvedDebtLogs } from '../autopsy/debtAutopsyUtils';
 import { deriveUnloggedDays } from '../autopsy/unloggedDayUtils';
 import { WeeklyReviewCard } from '../reviews/WeeklyReviewCard';
 import { LegacyMeaningPrompt } from '../cycles/LegacyMeaningPrompt';
+import { GoalsTodayBlock } from '../goals/GoalsTodayBlock';
+import { GoalEndReviewCard, type GoalEndDecision } from '../goals/GoalEndReviewCard';
 import { findDueWeeklyWindow } from '../../engine/reviewEngine';
+import { goalReviewDue, goalSummary } from '../../engine/goalsEngine';
 import { REVIEW_CONFIG } from '../../config/reviewConfig';
 import { getOfflineQueue } from '../../sync/offlineQueue/queueState';
 import { isFeatureEnabled, type FeatureFlags } from '../../config/featureFlags';
@@ -49,6 +52,9 @@ interface BattlefieldViewProps {
   metrics?: CycleMetrics | null;
   logs: DailyLog[];
   reviews?: Review[];
+  goals?: Goal[];
+  goalHabits?: GoalHabit[];
+  goalCheckins?: GoalCheckin[];
   selectedDate: string;
   nightOwlCutoffHour?: number;
   featureFlags?: FeatureFlags | null;
@@ -63,12 +69,17 @@ interface BattlefieldViewProps {
   onCreateReview?: (input: {
     scope: string;
     cycleId?: string;
+    goalId?: string;
     periodStart: string;
     periodEnd: string;
     decision: string;
     note?: string;
   }) => void;
   onOpenCycleSettings?: () => void;
+  onNavigateToGoals?: () => void;
+  onToggleGoalHabitDone?: (habit: GoalHabit, date: string) => void;
+  onMarkGoalHabitMissed?: (habit: GoalHabit, date: string) => void;
+  onGoalEndDecide?: (goal: Goal, decision: GoalEndDecision, note?: string) => void;
 }
 
 const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
@@ -76,6 +87,9 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   metrics,
   logs,
   reviews = [],
+  goals = [],
+  goalHabits = [],
+  goalCheckins = [],
   selectedDate,
   nightOwlCutoffHour = 4,
   featureFlags = null,
@@ -89,6 +103,10 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   onUpdateCycle,
   onCreateReview,
   onOpenCycleSettings,
+  onNavigateToGoals,
+  onToggleGoalHabitDone,
+  onMarkGoalHabitMissed,
+  onGoalEndDecide,
 }) => {
   const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
   const isToday = selectedDate === logicalToday;
@@ -379,6 +397,46 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     return findDueWeeklyWindow(currentCycle, reviews, logicalToday, weeklySnoozeUntil);
   }, [currentCycle, featureFlags, reviews, logicalToday, weeklySnoozeUntil]);
 
+  const [goalEndSnoozeIds, setGoalEndSnoozeIds] = useState<string[]>(() => {
+    try {
+      const raw = safeGetLocalStorage('bushido_goal_end_snooze_ids');
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const dueGoalEnd = useMemo(() => {
+    if (!isFeatureEnabled(featureFlags, 'goals')) return null;
+    const candidate = goals.find(
+      (g) =>
+        goalReviewDue(g, reviews, logicalToday) && !goalEndSnoozeIds.includes(g.id)
+    );
+    return candidate || null;
+  }, [featureFlags, goals, reviews, logicalToday, goalEndSnoozeIds]);
+
+  const dueGoalEndCounts = useMemo(() => {
+    if (!dueGoalEnd) return { expected: 0, done: 0, missed: 0, unlogged: 0 };
+    const ownHabits = goalHabits.filter((h) => h.goalId === dueGoalEnd.id);
+    return goalSummary(dueGoalEnd, ownHabits, goalCheckins, logicalToday);
+  }, [dueGoalEnd, goalHabits, goalCheckins, logicalToday]);
+
+  const dueGoalEndChildren = useMemo(() => {
+    if (!dueGoalEnd || dueGoalEnd.parentId) return [];
+    const kids = goals.filter((g) => g.parentId === dueGoalEnd.id);
+    return kids.map((child) => ({
+      title: child.title,
+      counts: goalSummary(
+        child,
+        goalHabits.filter((h) => h.goalId === child.id),
+        goalCheckins,
+        logicalToday
+      ),
+    }));
+  }, [dueGoalEnd, goals, goalHabits, goalCheckins, logicalToday]);
+
   const weeklyCounts = useMemo(() => {
     if (!dueWeeklyWindow) {
       return { standard: 0, incomplete: 0, unlogged: 0 };
@@ -437,6 +495,15 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     isToday &&
     !showMissedDayReview &&
     !showUnloggedReview;
+
+  const showGoalEndReview =
+    Boolean(dueGoalEnd) &&
+    isToday &&
+    !showMissedDayReview &&
+    !showUnloggedReview &&
+    !showWeeklyReview;
+
+  const goalsEnabled = isFeatureEnabled(featureFlags, 'goals');
 
   const toggleHabit = (key: HabitKey) => {
     if (isCycleArchived) {
@@ -890,6 +957,27 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                 setWeeklySnoozeUntil(until);
               }}
             />
+          ) : showGoalEndReview && dueGoalEnd ? (
+            <GoalEndReviewCard
+              goalId={dueGoalEnd.id}
+              goalTitle={dueGoalEnd.title}
+              periodStart={dueGoalEnd.startDate}
+              periodEnd={dueGoalEnd.endDate}
+              counts={dueGoalEndCounts}
+              childOutcomes={dueGoalEndChildren}
+              onDecide={(decision, note) => {
+                onGoalEndDecide?.(dueGoalEnd, decision, note);
+              }}
+              onDismissLater={() => {
+                const next = [...goalEndSnoozeIds, dueGoalEnd.id];
+                setGoalEndSnoozeIds(next);
+                try {
+                  safeSetLocalStorage('bushido_goal_end_snooze_ids', JSON.stringify(next));
+                } catch {
+                  /* ignore */
+                }
+              }}
+            />
           ) : showLegacyMeaning ? (
             <LegacyMeaningPrompt
               onWriteMeaning={() => onOpenCycleSettings?.()}
@@ -1027,6 +1115,20 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               </div>
             </button>
           </div>
+
+          {goalsEnabled ? (
+            <GoalsTodayBlock
+              goals={goals}
+              habits={goalHabits}
+              checkins={goalCheckins}
+              selectedDate={selectedDate}
+              today={logicalToday}
+              isLocked={isLocked}
+              onToggleDone={(habit, date) => onToggleGoalHabitDone?.(habit, date)}
+              onMarkMissed={(habit, date) => onMarkGoalHabitMissed?.(habit, date)}
+              onOpenGoals={onNavigateToGoals}
+            />
+          ) : null}
 
           {/* 5. Failure & Autopsy Action Section (If Not Standard) */}
           {!computed.isStandard && !isFuture && (() => {

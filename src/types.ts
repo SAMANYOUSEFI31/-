@@ -119,6 +119,7 @@ export interface CreateCycleInput {
   meaningSource?: string;
   customHabitTitle?: string;
   customHabitSubtitle?: string;
+  customHabitBankId?: string | null;
 }
 
 /** Decision-bearing review row (weekly Home in S2; goal_end/cycle_end later). */
