@@ -144,8 +144,10 @@
 ### ۵.۴.۱. به‌روزرسانی PWA پس از دیپلوی (Client Update Path):
 - هر بیلد، `dist/sw.js` و `bushido-build.json` را با build id یکتا مهر می‌زند تا مرورگر بایت‌های SW را عوض‌شده ببیند.
 - کلاینت روی open/resume، focus، و هر ۵ دقیقه `registration.update()` می‌زند و stamp را از `/bushido-build.json` می‌خواند.
-- SW جدید روی `install` با `skipWaiting` فعال می‌شود (self-heal برای نصب‌های گیرکرده)؛ **reload** فقط وقتی صف آفلاین خالی و فرم/mutation در پرواز نباشد.
-- بنر داخل‌اپ: «نسخهٔ جدید آماده است» + دکمهٔ «به‌روزرسانی»؛ اگر غیرفعال است دلیل کنار دکمه می‌آید و با خالی شدن صف فعال می‌شود.
+- SW جدید روی `install` با `skipWaiting` فعال می‌شود (self-heal برای نصب‌های گیرکرده)؛ **reload** فقط وقتی صف آفلاین خالی و فرم/mutation در پرواز نباشد (سقف ۲ تلاش per build).
+- **اعمال خاموش** در لحظهٔ امن: تب مخفی، idle تب مرئی، ناوبری SPA، یا بلافاصله بعد از خالی شدن صف در همان تب (پل sync → PWA).
+- بنر: وقتی مسدود است دلیل کنار دکمه؛ وقتی آماده است دکمهٔ کهربایی «اعمال نسخه». برای دیپلوی اجباری: `BUSHIDO_FORCE_UPDATE=1` و/یا `BUSHIDO_MIN_CLIENT_BUILD=<id>` تا `forceUpdate` / `minClientBuild` در stamp بیاید.
+- `skipWaiting` شرطی (مدل C) عمداً انجام نشد تا self-heal #90 نشکند — توضیح در [`docs/deployment-pwa.md`](./docs/deployment-pwa.md).
 - جزئیات و هدرهای کش: [`docs/deployment-pwa.md`](./docs/deployment-pwa.md).
 
 ### ۵.۵. رفتار در زمان بروز خطا و استراتژی Roll-Forward:

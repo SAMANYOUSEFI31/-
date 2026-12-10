@@ -20,6 +20,7 @@ import {
   shouldQueueOfflineMutation
 } from '../storageCore';
 
+import { notifyOfflineQueuePersisted } from '../../shared/pwa/updateSafetySignals';
 import {
   OFFLINE_QUARANTINE_PREFIX,
   LEGACY_AMBIGUOUS_QUARANTINE_KEY,
@@ -199,16 +200,22 @@ export function saveOfflineQueue(ownerId: string | null | undefined, queue: Offl
     inFlight: false
   }));
 
+  let ok = false;
   if (cleanItems.length === 0) {
-    return safeRemoveLocalStorage(key);
+    ok = safeRemoveLocalStorage(key);
   } else {
     try {
       const serialized = JSON.stringify(cleanItems);
-      return safeSetLocalStorage(key, serialized);
+      ok = safeSetLocalStorage(key, serialized);
     } catch {
-      return false;
+      ok = false;
     }
   }
+  if (ok) {
+    // Same-tab localStorage writes do not fire window "storage" — nudge PWA gating.
+    notifyOfflineQueuePersisted();
+  }
+  return ok;
 }
 
 /**
@@ -1277,6 +1284,7 @@ export function clearOfflineQueue(ownerId?: string | null): void {
       runtimeInFlightOperations.delete(flightKey);
     }
   }
+  notifyOfflineQueuePersisted();
 }
 
 /**
