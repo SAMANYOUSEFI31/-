@@ -86,3 +86,17 @@
 | `plans/architecture-refactor.plan.md` | `docs/plans/architecture-refactor.md` (خلاصه + وضعیت) |
 | `plans/cycle-journey.plan.md` | `docs/plans/cycle-journey.md` |
 | `internal/*` audits | ارجاع در ADR/STATUS؛ کپی کامل لازم نبود |
+
+
+## به‌روزرسانی بستن شکاف اسناد (۲۰ آذر ۱۴۰۵)
+
+| فایل / پوشه | تصمیم |
+|---|---|
+| `docs/glossary.md` | **new** — واژه‌نامهٔ محصول |
+| `docs/decisions/*` | **new** — فهرست واحد + ADR ۰۰۹–۰۱۵ + اسنپ‌شات product-decisions |
+| `docs/adr/008-goals-…` | **rename** از ۰۰۳-goals (رفع برخورد شماره) |
+| `docs/research/competitor-gap-…` | **new** (پورت store) |
+| `docs/design/ui-ux-motion-spec.md` · `responsive-adaptive-spec.md` | **new** (پورت store) |
+| `DESIGN_SYSTEM.md` | **update** — حذف واژگان محصولی بدهی/فریز |
+| `docs/api-reference.md` · `architecture.md` · `testing.md` | **update** — هم‌تراز S3–D4 |
+| `docs/README.md` | **update** — فهرست کامل |

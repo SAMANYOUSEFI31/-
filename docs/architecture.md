@@ -1,6 +1,7 @@
 # معماری فعلی
 
-> اسنپ‌شات هم‌تراز [`STATUS.md`](./STATUS.md). ادعاها با درخت فایل روی `main@641e9ca` (پس از #60) چک شده‌اند.
+> اسنپ‌شات هم‌تراز [`STATUS.md`](./STATUS.md) پس از S0–S5، D0–D4، و PWA #90 روی `main`.  
+> روایت مهاجرت تاریخی: [`ARCHITECTURE.md`](./ARCHITECTURE.md) (اعداد داخل آن ممکن است تاریخی باشند — این فایل را نقل قول کنید).
 
 ## لایه‌ها
 
@@ -8,7 +9,7 @@
 flowchart TB
   UI["features/* + shared UI"] --> CTX["BushidoContext + facades"]
   CTX --> SYNC["src/sync offline queue + write-ahead"]
-  CTX --> ENG["src/engine scoring"]
+  CTX --> ENG["src/engine scoring + goalsEngine"]
   SYNC -->|HTTP /api| API["server/routes/*"]
   API --> DB["server/db Prisma + memory fallback"]
   API --> SMS["server/sms adapter"]
@@ -19,17 +20,17 @@ flowchart TB
 
 | لایه | مسیر | نقش |
 |---|---|---|
-| Shell | `src/App.tsx`, `src/app/*` | orchestration، TabShell، ModalHost، routing |
-| Features | `src/features/*` | برش دامنه (battlefield، admin، bootcamp، …) |
-| Shared | `src/shared/*` | Navbar، charts، PWA، hooks، utils |
-| Context | `src/context/` | `BushidoContext` + facadesی session/cycle/sync/ui |
-| Sync | `src/sync/*` | صف آفلاین، mutation، reconciliation (ماژول‌های داخلی) |
-| Engine | `src/engine/*` | امتیاز، استریک، Sensei قطعی |
+| Shell | `src/App.tsx`, `src/app/*` | orchestration نازک‌شده؛ TabShell، ModalHost، hooks اهداف/مودال/shell |
+| Features | `src/features/*` | برش دامنه شامل `goals/` و `reviews/` |
+| Shared | `src/shared/*` | Navbar، charts، PWA، analytics emitter، hooks |
+| Context | `src/context/` | `BushidoContext` + facades |
+| Sync | `src/sync/*` | صف آفلاین، mutation، reconciliation |
+| Engine | `src/engine/*` | امتیاز Home، استریک، Sensei؛ `goalsEngine` بدون امتیاز Home |
 | API | `server/routes/*` | خوشه‌های Express |
-| Data | `server/db/*`, `prisma/` | persistence |
+| Data | `server/db/*`, `prisma/` | persistence دوگانه Prisma/memory |
 | Edge | `api/index.js`, `vercel.json` | نرمال‌سازی `?path=` |
 
-## نقشهٔ پوشهٔ فرانت (پس از موج PR1–PR15)
+## نقشهٔ پوشهٔ فرانت
 
 ```
 src/
@@ -37,86 +38,100 @@ src/
     AppTabShell.tsx
     AppModalHost.tsx
     AppImpersonationBanner.tsx
-    routing/            # routerUtils, authTabNavigation
+    useAppGoalsOrchestration.ts   # D3
+    useAppModalWiring.ts          # D3
+    useAppShellRouting.ts         # D3
+    goalsLoadHelpers.ts           # D3
+    routing/                      # routerUtils, authTabNavigation
   features/
-    admin/              # AdminView + 3 tab components
-    archives/           # ArchivesView + panels/modals
-    auth/               # AuthModal + login/register/forgot panels
+    admin/              # 3 تب + AdminDisciplineKpisPanel
+    archives/
+    auth/
     autopsy/
-    battlefield/        # View هماهنگ‌کننده + DayNavigator/HabitCard/Coach/Score
-    bootcamp/           # View + entitlement + content + offline cache
+    battlefield/
+    bootcamp/
     court/
     cycles/
-    dashboard/          # CycleDashboardView + overview/heatmap/analytics tabs
-    habits/             # custom habit fields/prompt
+    dashboard/
+    goals/              # S4 UI — GoalsView, Today block, bank pickers, CreateGoal
+    habits/
     payment/
-    profile/            # settings + section components
-    return-path/        # NextMoveCard (تمایز غیر هسته)
+    profile/
+    return-path/
+    reviews/            # WeeklyReviewCard (S2+)
     tour/
   shared/
-    components/layout/navbar/
-    components/pwa/     # install + AppUpdateBanner
-    pwa/                # swUpdateManager, updateSafety
+    components/layout/navbar/   # تب چهارم Goals وقتی فلگ روشن است
+    components/pwa/
+    pwa/                        # swUpdateManager, updateSafety
+    analytics/                  # ProductEvent emitter (S1)
     hooks/ utils/ motion/
   sync/
-    offlineQueue/       # replayLock, queueState, replay
-    directMutation/     # helpers, dailyLogMutation, cycleMutations
-    *Utils.ts           # barrel / orchestrator / storage / diagnostics
+    offlineQueue/               # replayLock, queueState, replay
+    directMutation/             # helpers, dailyLogMutation, cycleMutations
   engine/
   context/
     BushidoContext.tsx
-    facades/            # useBushidoSession/Cycle/SyncStatus/Ui
-  utils/                # audioEffects, haptics, cycleValidation (واقعی)
+    facades/
+  utils/                        # audioEffects, haptics, cycleValidation
 ```
 
-Stubهای `src/components/*` و re-exportهای سازگاری `src/utils/*` **حذف شده‌اند** (#60).
+Stubهای `src/components/*` و re-exportهای سازگاری قدیمی `src/utils/*` حذف شده‌اند.
 
-## بک‌اند
+## بک‌اند و لایهٔ داده
 
 ```
-server.ts                 # security headers, mountApiRoutes, Vite/static (~220 خط)
+server.ts
 server/routes/
   health.routes.ts
   auth.routes.ts
   cycles.routes.ts
   logs.routes.ts
+  goals.routes.ts       # S3–S5
+  reviews.routes.ts     # S2+
+  events.routes.ts      # S1
   ai.routes.ts
   bootcamp.routes.ts
   payment.routes.ts
-  admin.routes.ts
-  revision.ts             # helper revision/concurrency
-server/config/            # security.ts, plans.ts (canonical)
-server/middleware/        # HTTP security middleware
-server/db/                # users, cycles, logs, otp, subscriptions, base
-server/sms/ payment/ otp/ bootcamp/ utils/
-server/security.ts        # barrel → config/security
-server/plans.ts           # barrel → config/plans
+  admin.routes.ts       # شامل GET /api/admin/discipline-kpis
+  revision.ts
+server/db/
+  base.ts               # Prisma client + memory-store collections
+  errors.ts             # RepoError تایپ‌شده (D3) برای goals/reviews/events
+  users.ts · cycles.ts · logs.ts · otp.ts · subscriptions.ts
+  events.ts · reviews.ts · goals.ts
+  analyticsKpis.ts      # KPI حلقه + پنجره/ایندکس (S5/D3)
+  index.ts
+server/config/ · middleware/ · sms/ · payment/ · otp/ · bootcamp/
 ```
 
-مسیرها مستقیماً روی `app` ثبت می‌شوند (نه nested Router) تا قرارداد تست stack و Vercel برقرار بماند — [`API_ROUTING.md`](./API_ROUTING.md).
+- مسیرها مستقیماً روی `app` ثبت می‌شوند — [`API_ROUTING.md`](./API_ROUTING.md).  
+- مرجع مسیرها: [`api-reference.md`](./api-reference.md).  
+- مدل‌ها و مایگریشن: [`data-model.md`](./data-model.md).  
+- طرح آیندهٔ یکسان‌سازی Prisma/memory: [`plans/db-dual-backend-options.md`](./plans/db-dual-backend-options.md) (عمداً اجرا نشده — ADR در [`decisions/`](./decisions/)).
+
+### خطاهای مخزن (D3)
+
+`RepoError` / `NotFoundError` / `CollisionError` / `ValidationError` / `ForbiddenDeleteError` در `server/db/errors.ts`؛ مسیرهای goals/reviews/events با `.code` پایدار نگاشت می‌شوند. بقیهٔ ماژول‌های db هنوز خارج از این قراردادند (عمدی).
 
 ## تست‌ها
 
 ```
-tests/
-  contracts/
-  engine/
-  features/
-  security/
-  server/
-  sync/
+tests/{contracts,engine,features,security,server,sync}/
 ```
 
-ریشهٔ `tests/` دیگر فایل flat ندارد؛ runner از قبل recursive است.
+حدود ۱۰۵ فایل `*.test.ts` — جزئیات: [`testing.md`](./testing.md).
 
 ## اینواریانت‌های معماری
 
 1. بدون بازنویسی منطق sync/tick در PRهای صرفاً جابه‌جایی فایل.
 2. بدون دست زدن به `api/index.js` / قانون `?path=` مگر با تست قرارداد.
-3. Admin دقیقاً ۳ تب — تب چهارم retention ممنوع.
+3. Admin دقیقاً ۳ تب — KPI داخل analytics؛ تب چهارم retention ممنوع.
 4. SMS و Payment آداپتور خنثی؛ بدون credential → sandbox/mock یا Fail-Closed در production.
 5. Prisma در بیلد فقط `generate`؛ هرگز `db push --accept-data-loss` در CI/build.
+6. Goals روی امتیاز/استریک Home اثر ندارند؛ حذف سخت Goal از API ممنوع.
+7. فریز روز و state محصولی «بدهی» حذف شده‌اند (ADR-003 / S2b).
 
 ## کار باقی‌مانده
 
-نگاه کنید به [`STATUS.md`](./STATUS.md) — بخش «عمداً معوق». موج اجباری PR1–PR15 روی `main` کامل است؛ ادامهٔ toolchain (Prisma ۷، Express ۵، Vite major) فقط با تصمیم صریح کاربر.
+نگاه کنید به [`STATUS.md`](./STATUS.md) — بخش «عمداً معوق» (Prisma ۷، Express ۵، Vite major، اجرای اعلان‌ها، dual-backend).

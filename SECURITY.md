@@ -177,3 +177,9 @@
 
 
 
+
+
+## Product analytics & Goals data (S1–S5)
+
+- `ProductEvent` rows cascade with user delete; clients honor `analyticsOptOut`. Inventory + human legal review flag: [`docs/security-notes.md`](./docs/security-notes.md).
+- Goals / GoalHabit / GoalCheckin / Review cascade with account deletion; API hard-delete of goals is forbidden (archive only). See [`docs/DATA_RETENTION_AND_ACCOUNT_DELETION.md`](./docs/DATA_RETENTION_AND_ACCOUNT_DELETION.md) and [`docs/data-model.md`](./docs/data-model.md).

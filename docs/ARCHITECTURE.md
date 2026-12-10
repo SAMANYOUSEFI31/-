@@ -3,8 +3,9 @@
 > **Living map (current tree on main):** see [`architecture.md`](./architecture.md) and [`STATUS.md`](./STATUS.md).  
 > This file keeps the **migration narrative**, target tree, and red-zone rules. Some “pain point” line counts below are historical — re-check `STATUS.md` before citing them as current fact.
 >
-> **Status:** FOLDER REORGANIZATION PARTIALLY COMPLETE — features/shared/sync/app routing + `server/routes` + several view splits are on main; App shell / Battlefield / test categorization / stub retirement remain.  
-> **Zero-Regression Invariants:** No unrequested UI redesign. No changes to Vercel API `?path=` serverless routing. No rewrite of sync/offline/tick logic. Pure import path updates per cluster.  
+> **Status:** موج فولدرسازی PR1–PR15 روی `main` کامل است؛ Goals/Reviews/Events/KPI و استخراج App (D3) نیز روی `main`اند. این فایل **روایت مهاجرت و درخت هدف** است — نقشهٔ زنده: [`architecture.md`](./architecture.md) و [`STATUS.md`](./STATUS.md).
+>
+> **Zero-Regression Invariants:** No unrequested UI redesign. No changes to Vercel API `?path=` serverless routing. No rewrite of sync/offline/tick logic. Pure import path updates per cluster.
 > **Integration Realities (SMS & Payment):** SMS/OTP and Payment (Zarinpal) are implemented as configurable adapter layers (`server/sms/` and `server/payment/`). By default, in local/dev, staging, or environments without live external credentials (`ZARINPAL_MERCHANT_ID` / SMS gateway keys), they run in simulated mock/sandbox mode with debug OTP codes and test transactions. They operate as live gateways only when valid external production credentials are explicitly provisioned.
 
 ---
@@ -30,13 +31,14 @@
    - `src/features/autopsy/`: `AutopsyModal.tsx`, `debtAutopsyUtils.ts`.
    - `src/features/payment/`: `PaymentModal.tsx`, `paymentValidation.ts`.
    - `src/features/auth/`: `AuthModal.tsx`.
-   - `src/features/admin/`: `AdminView.tsx`.
+   - `src/features/admin/`: `AdminView.tsx` (+ discipline KPIs panel).
+   - `src/features/goals/` · `src/features/reviews/`: Goals UI + weekly review (S3–S5) — living detail in [`architecture.md`](./architecture.md).
 3. **Application Routing (`src/app/routing/`)**:
    - `routerUtils.ts`, `authTabNavigation.ts`.
 4. **Sync & Storage Engine (`src/sync/`)**:
-   - `directMutationUtils.ts`, `offlineQueueUtils.ts`, `storageCore.ts`, `storageUtils.ts`, `syncOrchestrator.ts`, `syncReconciliation.ts`, `syncDiagnostics.ts`, `visibilitySyncUtils.ts`, `impersonationUtils.ts`.
-5. **Compatibility Stubs**:
-   - Re-export bridges maintained in `src/components/` and `src/utils/` to ensure full backward compatibility across test harnesses and external consumers.
+   - Living layout: `offlineQueue/{replayLock,queueState,replay}`, `directMutation/{helpers,dailyLogMutation,cycleMutations}`, plus orchestrator/storage/diagnostics barrels — see [`architecture.md`](./architecture.md).
+5. **Compatibility Stubs (historical):**
+   - Re-export bridges in `src/components/` and stub `src/utils/` **removed** on main (#60). Do not restore. Living tree: [`architecture.md`](./architecture.md).
 
 ### B. Current Architecture & Deferred Refactorings
 1. **Server Route Consolidation (`server.ts`)**:

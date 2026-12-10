@@ -1,0 +1,42 @@
+# فهرست تصمیم‌ها (محصول · طراحی · فنی)
+
+این پوشه نقطهٔ ورود واحد برای تصمیم‌هایی است که سامان و عامل‌ها بعداً روی آن‌ها کار می‌کنند.
+
+## دفترچهٔ محصول (منبع زنده در store)
+
+| سند | نقش |
+|---|---|
+| [product-decisions.store-snapshot-2026-12-10.md](./product-decisions.store-snapshot-2026-12-10.md) | اسنپ‌شات فقط‌خواندنی دفترچهٔ تصمیم |
+| **منبع زنده** | Project store: `…/docs/product-decisions.md` (خارج از گیت) |
+
+## ADRهای فنی در `docs/adr/`
+
+| ID | عنوان |
+|---|---|
+| [001](../adr/001-prisma-hold-at-6.4.0.md) | قفل Prisma ۶.۴.۰ |
+| [002](../adr/002-node-22-lts.md) | Node 22 LTS |
+| [003](../adr/003-no-day-freeze.md) | حذف فریز روز |
+| [004](../adr/004-product-vs-offer.md) | Product ≠ Offer |
+| [005](../adr/005-offline-first.md) | Offline-first |
+| [006](../adr/006-optional-failure-reason.md) | دلیل شکست اختیاری |
+| [007](../adr/007-vercel-path-query-routing.md) | Vercel `?path=` |
+| [008](../adr/008-goals-hierarchy-and-events.md) | اهداف سلسله‌مراتبی + رویدادها |
+
+## ADRهای موج حلقه و کیفیت (این پوشه)
+
+| ID | عنوان | وضعیت |
+|---|---|---|
+| [009](./009-remove-debt-product-state.md) | حذف state محصولی «بدهی» (S2b) | پذیرفته |
+| [010](./010-pwa-update-self-heal.md) | به‌روزرسانی PWA و self-heal (#90) | پذیرفته (جزئیات اجرایی در deployment-pwa؛ ممکن است worker دیگر مدل را عوض کند) |
+| [011](./011-typed-repo-errors.md) | خطاهای تایپ‌شدهٔ مخزن (D3) | پذیرفته |
+| [012](./012-dual-backend-deferred.md) | تعویق یکسان‌سازی Prisma/memory | پذیرفته (عمداً معوق) |
+| [013](./013-notifications-plan-deferred.md) | طرح اعلان‌ها بدون اجرا (S6) | طرح پذیرفته؛ اجرا معوق |
+| [014](./014-discipline-loop-s0-s5.md) | بستن حلقهٔ انضباط S0–S5 | پذیرفته / shipped |
+| [015](./015-design-wave-d0-d4.md) | موج طراحی D0–D4 | پذیرفته / تأیید شده |
+
+## اسناد پشتیبان تصمیم
+
+- طرح اعلان: [`../plans/notifications.md`](../plans/notifications.md)
+- dual-backend: [`../plans/db-dual-backend-options.md`](../plans/db-dual-backend-options.md)
+- نقشهٔ صفحه: [`../design/screen-map.md`](../design/screen-map.md)
+- واژه‌نامه: [`../glossary.md`](../glossary.md)

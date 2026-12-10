@@ -12,21 +12,23 @@ npm run build
 npm run docs:check-links # لینک نسبی Markdown
 ```
 
-Runner: `scripts/run-tests.mjs` — Node native test runner با `tsx`، concurrency=1، کشف بازگشتی فایل‌ها. دسته‌بندی پوشه‌ای هنوز انجام نشده ([`STATUS.md`](./STATUS.md)) ولی runner از قبل زیرپوشه را می‌خواند.
+Runner: `scripts/run-tests.mjs` — Node native test runner با `tsx`، concurrency=1، کشف بازگشتی.
 
-## دسته‌بندی مفهومی (فعلی روی دیسک: flat)
+## ساختار واقعی روی دیسک
 
-| دسته | نمونه فایل‌ها |
-|---|---|
-| Engine / دامنه | `engine.test.ts`, `rules-and-special-mission-unification.test.ts`, `debt-autopsy-contract.test.ts` |
-| Sync / offline | `offline-queue-ownership`, `sync-orchestrator`, `sync-reconciliation`, `phase-6-*`, `visibility-refetch` |
-| Auth / security | `phone-auth`, `security`, `profile-privilege-integrity`, `admin-impersonation-boundary` |
-| Payment / bootcamp | `phase-5a-payment-integrity`, `payment-subscription-status`, `bootcamp-entitlement` |
-| Features / UI contracts | `first-run-tour`, `custom-habit-*`, `admin-view-tab-split`, `dashboard-navbar-split`, `pwa-*` |
-| Server / DB / Vercel | `phase-2c-production-db-honesty`, `vercel-export-contract`, `api-routing-contracts`, `backup-restore-proof` |
-| A11y | `phase-6-5a-modal-accessibility`, `phase-6-5b-navigation-accessibility`, `phase-6-5c-payment-accessibility` |
+شش پوشهٔ موضوعی (ریشه flat خالی است):
 
-تعداد تقریبی روی اسنپ‌شات: **۶۶** فایل تست.
+| پوشه | نقش | تعداد تقریبی `*.test.ts` (اسنپ‌شات main پس از D4) |
+|---|---|---:|
+| `tests/contracts/` | قراردادهای دامنه / کالبدشکافی / اینواریانت | ۱۲ |
+| `tests/engine/` | موتور امتیاز، طول چرخه، goalsEngine | ۹ |
+| `tests/features/` | UI/شل، Goals، PWA، ادمین، تور، glossary | ۳۸ |
+| `tests/security/` | auth، impersonation، privilege | ۷ |
+| `tests/server/` | API، KPI، RepoError، Vercel، DB | ۱۸ |
+| `tests/sync/` | صف آفلاین، replay، reconciliation | ۲۱ |
+| **جمع** | | **≈ ۱۰۵** |
+
+شمارش را با `find tests -name '*.test.ts' | wc -l` روی checkout تازه تأیید کنید؛ `STATUS.md` ممکن است pass count را جداگانه گزارش کند.
 
 ## CI (`.github/workflows/ci.yml`)
 
@@ -45,5 +47,10 @@ Runner: `scripts/run-tests.mjs` — Node native test runner با `tsx`، concurr
 ## قراردادهای حساس
 
 - تغییر مسیر Vercel/`server` export → `vercel-export-contract` + `api-routing-contracts`
-- تغییر قفل بدهی/کالبدشکافی → `debt-autopsy-contract`
+- تغییر کالبدشکافی / روز ناقص (پس از S2b بدون بدهی) → `debt-autopsy-contract` (نام فایل legacy)
 - تغییر entitlement → `bootcamp-entitlement`
+- Goals / undo checkin → `goals-api` · `offline-goals-queue` · `goals-fetch-bundle`
+- RepoError → `repo-errors`
+- KPI انضباط → `discipline-kpis`
+- واژگان ممنوع UI → `glossary-banned-words`
+- PWA update gating → `pwa-auto-update` (+ اسکریپت `scripts/pwa-two-build-repro.mjs`)
