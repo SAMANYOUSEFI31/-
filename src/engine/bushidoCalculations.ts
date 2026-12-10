@@ -118,9 +118,8 @@ export function createEmptyCycleMetrics(): CycleMetrics {
     remainingDays: DEFAULT_CYCLE_LENGTH_DAYS,
     logsCount: 0,
     standardDaysCount: 0,
-    burnedDaysCount: 0,
-    unresolvedDebtCount: 0,
-    resolvedDebtCount: 0,
+    incompleteUnresolvedCount: 0,
+    incompleteReviewedCount: 0,
     inactiveDaysCount: 0,
     unloggedDaysCount: 0,
     incompleteDaysCount: 0,
@@ -186,19 +185,19 @@ export function computeDailyProperties(
   const score = Math.min(10, habitsCount + missionScore + bonusScore);
 
   // Legacy status keys kept for DB/API compatibility (S2b D9):
-  // burned_unresolved → incomplete (no debt product state)
-  // burned_resolved → incomplete + reviewed (violet)
+  // incomplete → incomplete (no debt product state)
+  // reviewed → incomplete + reviewed (violet)
   let statusType: DayStatusType;
   if (isStandard) {
     statusType = 'standard';
   } else if (hasAutopsyRecord(log)) {
-    statusType = 'burned_resolved';
+    statusType = 'reviewed';
   } else {
-    statusType = 'burned_unresolved';
+    statusType = 'incomplete';
   }
 
   // Optional autopsy invitation on past incomplete days (no count, no pressure).
-  const needsAutopsy = log.date < logicalToday && !isStandard && statusType === 'burned_unresolved';
+  const needsAutopsy = log.date < logicalToday && !isStandard && statusType === 'incomplete';
 
   // allCycleLogs / cycleStartDate remain in the signature for call-site compatibility.
   void allCycleLogs;
@@ -218,7 +217,7 @@ export function computeDailyProperties(
   } else if (log.date < logicalToday) {
     if (isStandard) {
       coachStatusLabel = 'روز استاندارد تثبیت شد' + smTag;
-    } else if (statusType === 'burned_unresolved') {
+    } else if (statusType === 'incomplete') {
       coachStatusLabel = 'روز ناقص؛ کالبدشکافی اختیاری است.';
     } else {
       coachStatusLabel = 'روز ناقص مرور شد؛ پرونده با کالبدشکافی بسته است.';
@@ -320,7 +319,7 @@ export function computeCycleMetrics(
   const remainingDays = Math.max(0, lengthDays - elapsedDays);
 
   // Build full synthesized timeline up to logicalToday or cycleEndDate.
-  // Missing past rows are unlogged (virtual) — not failure/debt (S2 §5.2).
+  // Missing past rows are unlogged (virtual) — not failure (S2 §5.2).
   const effectiveEnd = logicalToday > cycleEndDate ? cycleEndDate : logicalToday;
   const synthesizedList: { log: DailyLog; computed: DailyComputed }[] = [];
   
@@ -371,24 +370,21 @@ export function computeCycleMetrics(
   const isUnloggedLog = (log: DailyLog) =>
     Boolean(log.isVirtual || (typeof log.id === 'string' && log.id.startsWith('virtual-')));
 
-  // S2b D9: burned_unresolved maps to incomplete (field name kept for API compat).
-  // Counts incomplete past days without optional autopsy review — never a debt gate.
-  const unresolvedDebtCount = computedList.filter(
+  // Incomplete past days without optional autopsy review — never a product-debt gate.
+  const incompleteUnresolvedCount = computedList.filter(
     c =>
       isPastBattleDay(c.log.date) &&
-      c.computed.statusType === 'burned_unresolved' &&
+      c.computed.statusType === 'incomplete' &&
       !isUnloggedLog(c.log)
   ).length;
 
   // Reviewed incomplete days (optional autopsy closed) — violet in heatmap/archive.
-  const resolvedDebtCount = computedList.filter(
+  const incompleteReviewedCount = computedList.filter(
     c =>
       isPastBattleDay(c.log.date) &&
-      c.computed.statusType === 'burned_resolved' &&
+      c.computed.statusType === 'reviewed' &&
       !isUnloggedLog(c.log)
   ).length;
-
-  const burnedDaysCount = unresolvedDebtCount + resolvedDebtCount;
 
   const unloggedDaysCount = computedList.filter(
     c => isPastBattleDay(c.log.date) && isUnloggedLog(c.log)
@@ -423,10 +419,10 @@ export function computeCycleMetrics(
   const evaluated_days = Math.max(0, raw_elapsed);
 
   const n1 = validLogs.filter(c => c.computed.statusType === 'standard').length;
-  const n2 = validLogs.filter(c => c.computed.statusType === 'burned_resolved' && c.computed.habitsCount > 0).length;
-  const n3 = validLogs.filter(c => c.computed.statusType === 'burned_resolved' && c.computed.habitsCount === 0).length;
-  const n4 = validLogs.filter(c => c.computed.statusType === 'burned_unresolved' && c.computed.habitsCount > 0).length;
-  const n5 = validLogs.filter(c => c.computed.statusType === 'burned_unresolved' && c.computed.habitsCount === 0).length;
+  const n2 = validLogs.filter(c => c.computed.statusType === 'reviewed' && c.computed.habitsCount > 0).length;
+  const n3 = validLogs.filter(c => c.computed.statusType === 'reviewed' && c.computed.habitsCount === 0).length;
+  const n4 = validLogs.filter(c => c.computed.statusType === 'incomplete' && c.computed.habitsCount > 0).length;
+  const n5 = validLogs.filter(c => c.computed.statusType === 'incomplete' && c.computed.habitsCount === 0).length;
 
   const active_valid_count = validLogs.length;
   const missing_days = Math.max(0, evaluated_days - active_valid_count);
@@ -504,7 +500,7 @@ export function computeCycleMetrics(
   let currIncompleteRun = 0;
 
   pastAndTodayLogs.forEach(item => {
-    if (item.computed.statusType === 'burned_unresolved' || item.computed.statusType === 'burned_resolved') {
+    if (item.computed.statusType === 'incomplete' || item.computed.statusType === 'reviewed') {
       currFailureRun += 1;
       if (currFailureRun > maxFailureRun) maxFailureRun = currFailureRun;
     } else {
@@ -582,7 +578,7 @@ export function computeCycleMetrics(
   // S2b D9: verdict when the cycle has ended — no debt gate, no min-log gate.
   const isCourtReady = remainingDays === 0;
 
-  // Cycle Coach Behavioral Message — debt wording removed (D9 / D11).
+  // Cycle Coach Behavioral Message — product-debt wording removed (D9 / D11).
   let coachMessage = '';
   if (status === 'overlap_error') {
     coachMessage = 'تداخل تقویمی │ این چرخه با یکی از چرخه‌های دیگر تداخل زمانی دارد.';
@@ -592,7 +588,7 @@ export function computeCycleMetrics(
     coachMessage = 'گزارش میدان نبرد آماده است │ برای دریافت حکم نهایی به دادگاه بوشیدو مراجعه کنید.';
   } else if (disciplineLevel === 'بحران تعهد') {
     coachMessage = 'بحران دیسیپلین │ امتیاز انضباط به پایین‌ترین سطح رسیده است. سریعاً به میدان نبرد برگردید!';
-  } else if (burnedDaysCount > 0 && disciplineLevel !== 'انضباط آهنین') {
+  } else if (incompleteDaysCount > 0 && disciplineLevel !== 'انضباط آهنین') {
     coachMessage = 'دارای پتانسیل جهش │ با تمرکز بیشتر می‌توانید به انضباط آهنین برسید.';
   } else {
     coachMessage = `انضباط آهنین │ این سطح از تعهد و دیسیپلین را تا پایان چرخه ${toPersianDigits(lengthDays)} روزه حفظ کن.`;
@@ -606,9 +602,8 @@ export function computeCycleMetrics(
     remainingDays,
     logsCount,
     standardDaysCount,
-    burnedDaysCount,
-    unresolvedDebtCount,
-    resolvedDebtCount,
+    incompleteUnresolvedCount,
+    incompleteReviewedCount,
     inactiveDaysCount,
     unloggedDaysCount,
     incompleteDaysCount,

@@ -390,8 +390,8 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
   // ===========================================================================
   // 5. LEGACY GLOBAL QUEUE MIGRATION & QUARANTINE
   // ===========================================================================
-  describe('5. Legacy Global Queue Migration & Quarantine Safety', () => {
-    it('migrates verifiable items to owner partition and quarantines unverifiable items', () => {
+  describe('5. Residual Global Queue Purge (no adopt)', () => {
+    it('purges unscoped global queue without migrating or quarantining items', () => {
       const legacyItems = [
         {
           id: 'item-valid-1',
@@ -401,50 +401,26 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
           timestamp: Date.now()
         },
         {
-          id: 'item-valid-2',
-          ownerId: 'user-gamma',
-          type: 'UPDATE_CYCLE',
-          payload: { id: 'cycle-gamma', title: 'Gamma Cycle' },
-          timestamp: Date.now()
-        },
-        {
           id: 'item-ambiguous-no-owner',
-          // missing ownerId
           type: 'UPDATE_LOG',
           payload: { date: '1405-05-02', score: 10 },
           timestamp: Date.now()
-        },
-        {
-          id: 'item-corrupted',
-          ownerId: 12345, // invalid type
-          type: 'UNKNOWN_TYPE'
         }
       ];
 
-      // Store in legacy global key
       storageMock[LEGACY_OFFLINE_QUEUE_KEY] = JSON.stringify(legacyItems);
       clearQuarantine();
 
       const result = migrateLegacyGlobalQueue();
 
-      assert.equal(result.migratedCount, 2, 'Two verifiable items migrated');
-      assert.equal(result.quarantinedCount, 2, 'Two ambiguous items quarantined');
-
-      // Verifiable items must be present in user-gamma's partition
-      const gammaQueue = getOfflineQueue('user-gamma');
-      assert.equal(gammaQueue.length, 2);
-      assert.equal(gammaQueue[0].ownerId, 'user-gamma');
-
-      // Quarantined items must be preserved safely
-      const quarantined = getQuarantinedItems();
-      assert.equal(quarantined.length, 1);
-      assert.equal(quarantined[0].items.length, 2);
-
-      // Legacy global key must be completely removed
+      assert.equal(result.migratedCount, 0);
+      assert.equal(result.quarantinedCount, 0);
+      assert.equal(getOfflineQueue('user-gamma').length, 0);
+      assert.equal(getQuarantinedItems().length, 0);
       assert.equal(storageMock[LEGACY_OFFLINE_QUEUE_KEY], undefined);
     });
 
-    it('safely handles missing or corrupted legacy data without error', () => {
+    it('safely handles missing or corrupted residual data without error', () => {
       storageMock[LEGACY_OFFLINE_QUEUE_KEY] = 'INVALID_JSON_@@##';
       const result = migrateLegacyGlobalQueue();
       assert.equal(result.migratedCount, 0);
@@ -1124,7 +1100,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
       assert.equal(q2[0].ownerId, user2);
     });
 
-    it('Scenario 17: Running legacy migration more than once does not duplicate items (idempotent)', () => {
+    it('Scenario 17: residual global queue purge is idempotent and never adopts into scoped queues', () => {
       const targetUser = 'user-idempotent';
       clearOfflineQueue(targetUser);
 
@@ -1138,14 +1114,14 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
       ]);
 
       const firstRun = migrateLegacyGlobalQueue();
-      assert.equal(firstRun.migratedCount, 1);
-      assert.equal(getOfflineQueue(targetUser).length, 1);
+      assert.equal(firstRun.migratedCount, 0);
+      assert.equal(getOfflineQueue(targetUser).length, 0);
+      assert.equal(storageMock[LEGACY_OFFLINE_QUEUE_KEY], undefined);
 
-      // Second run immediately following
       const secondRun = migrateLegacyGlobalQueue();
       assert.equal(secondRun.migratedCount, 0);
       assert.equal(secondRun.quarantinedCount, 0);
-      assert.equal(getOfflineQueue(targetUser).length, 1, 'Queue must not duplicate items');
+      assert.equal(getOfflineQueue(targetUser).length, 0);
     });
 
     it('Scenario 18: Quarantined data never replays automatically', async () => {

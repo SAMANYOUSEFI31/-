@@ -68,7 +68,7 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss }) => {
               aria-live={type === 'error' ? 'assertive' : 'polite'}
               className={`pointer-events-auto w-full p-3.5 radius-card border backdrop-blur-xl shadow-subtle flex items-center justify-between gap-3 text-xs sm:text-sm font-bold ${
                 type === 'error'
-                  ? 'bg-debt-subtle border-debt-subtle text-role-primary'
+                  ? 'bg-alert-subtle border-alert-subtle text-role-primary'
                   : type === 'warning'
                   ? 'bg-amber-subtle border-amber-subtle text-role-primary'
                   : type === 'info'
@@ -78,7 +78,7 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss }) => {
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 {type === 'error' && (
-                  <div className="w-7 h-7 radius-component bg-debt-subtle border border-debt-subtle flex items-center justify-center shrink-0 text-debt">
+                  <div className="w-7 h-7 radius-component bg-alert-subtle border border-alert-subtle flex items-center justify-center shrink-0 text-alert">
                     <AlertOctagon className="w-4 h-4" />
                   </div>
                 )}

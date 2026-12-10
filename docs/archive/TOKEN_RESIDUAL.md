@@ -34,8 +34,8 @@ All residual P0 (critical defects, inline color/border bindings, invalid classes
 | `src/components/Navbar.tsx` | 364 | `bg-[var(--color-text-muted)]` | **arbitrary var** | `bg-text-muted` | **Done (Closed)** |
 | `src/components/Navbar.tsx` | 411 | `text-[var(--color-canvas-root)]` | **arbitrary var** | `text-canvas-root` | **Done (Closed)** |
 | `src/components/Navbar.tsx` | 424 | `hover:bg-[var(--color-border-subtle)]` | **arbitrary var** | `hover:surface-z2` | **Done (Closed)** |
-| `src/components/Navbar.tsx` | 503 | `hover:bg-[var(--color-accent-red-bg)]` | **arbitrary var** | `hover:bg-debt-subtle` | **Done (Closed)** |
-| `src/components/Navbar.tsx` | 539 | `hover:bg-[var(--color-accent-red-bg)]` | **arbitrary var** | `hover:bg-debt-subtle` | **Done (Closed)** |
+| `src/components/Navbar.tsx` | 503 | `hover:bg-[var(--color-accent-red-bg)]` | **arbitrary var** | `hover:bg-alert-subtle` | **Done (Closed)** |
+| `src/components/Navbar.tsx` | 539 | `hover:bg-[var(--color-accent-red-bg)]` | **arbitrary var** | `hover:bg-alert-subtle` | **Done (Closed)** |
 | `src/components/HabitFidelityMatrix.tsx` | 149 | `hover:border-[var(--color-border-hover)]` | **arbitrary var** | `border-hover` | **Done (Closed)** |
 | `src/components/HabitFidelityMatrix.tsx` | 194 | `hover:border-[var(--color-border-hover)]` | **arbitrary var** | `border-hover` | **Done (Closed)** |
 | `src/components/OnboardingWelcomeView.tsx` | 54 | `text-[var(--color-canvas-root)]` | **arbitrary var** | `text-canvas-root` | **Done (Closed)** |

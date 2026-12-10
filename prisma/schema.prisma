@@ -29,8 +29,7 @@ enum UserTier {
 
 enum DayStatus {
   STANDARD
-  FROZEN // legacy unused; day-freeze product path removed (do not write)
-  BURNED
+  INCOMPLETE
 }
 
 enum SubscriptionStatus {
@@ -94,7 +93,7 @@ model Cycle {
   targetTheme     String?
   /// Campaign length in days (30 | 90). Default 90 for legacy cycles.
   lengthDays      Int        @default(90)
-  /// user = authored meaning; legacy_default = migrated hidden default string.
+  /// Authored cycle meaning source (always `user`; no migrated-default path).
   meaningSource   String     @default("user")
   /// Optional Habit Bank item id copied into the 5th habit slot (S3 bank).
   customHabitBankId String?

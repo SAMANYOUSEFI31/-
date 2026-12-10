@@ -157,8 +157,8 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                               موفق
                             </span>
                           ) : sub.status === 'FAILED' ? (
-                            <span className="inline-flex items-center gap-1 bg-debt-subtle text-debt border border-debt-subtle px-2 py-0.5 radius-badge text-micro font-sans font-bold">
-                              <AlertCircle className="w-3 h-3 text-debt" />
+                            <span className="inline-flex items-center gap-1 bg-alert-subtle text-alert border border-alert-subtle px-2 py-0.5 radius-badge text-micro font-sans font-bold">
+                              <AlertCircle className="w-3 h-3 text-alert" />
                               ناموفق
                             </span>
                           ) : (

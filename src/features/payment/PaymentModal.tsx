@@ -306,9 +306,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 <div 
                   role="alert" 
                   aria-live="assertive"
-                  className="bg-debt-subtle border border-debt-subtle radius-component p-3 text-xs text-debt flex items-center gap-2"
+                  className="bg-alert-subtle border border-alert-subtle radius-component p-3 text-xs text-alert flex items-center gap-2"
                 >
-                  <AlertCircle className="w-4 h-4 text-debt shrink-0" aria-hidden="true" />
+                  <AlertCircle className="w-4 h-4 text-alert shrink-0" aria-hidden="true" />
                   <span>{paymentError}</span>
                 </div>
               )}
@@ -409,9 +409,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 <div 
                   role="alert" 
                   aria-live="assertive"
-                  className="bg-debt-subtle border border-debt-subtle radius-component p-3 text-xs text-debt flex items-center gap-2"
+                  className="bg-alert-subtle border border-alert-subtle radius-component p-3 text-xs text-alert flex items-center gap-2"
                 >
-                  <AlertCircle className="w-4 h-4 text-debt shrink-0" aria-hidden="true" />
+                  <AlertCircle className="w-4 h-4 text-alert shrink-0" aria-hidden="true" />
                   <span>{paymentError}</span>
                 </div>
               )}

@@ -74,7 +74,7 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       assert.equal(result.habitsCount, 3);
       assert.equal(result.isStandard, false);
       assert.equal(result.score, 3);
-      assert.equal(result.statusType, 'burned_unresolved');
+      assert.equal(result.statusType, 'incomplete');
     });
 
     it('treats personal reasons as normal autopsy-resolved days (no freeze pass-through)', () => {
@@ -94,11 +94,11 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       };
 
       const result = computeDailyProperties(log, [log], logicalToday);
-      assert.equal(result.statusType, 'burned_resolved');
+      assert.equal(result.statusType, 'reviewed');
       assert.equal(result.needsAutopsy, false);
     });
 
-    it('allows optional failure reason — countermeasure alone can close autopsy debt', () => {
+    it('allows optional failure reason — countermeasure alone can close autopsy', () => {
       const log: DailyLog = {
         id: 'log-3b',
         cycleId: 'cycle-1',
@@ -114,11 +114,11 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       };
 
       const result = computeDailyProperties(log, [log], logicalToday);
-      assert.equal(result.statusType, 'burned_resolved');
+      assert.equal(result.statusType, 'reviewed');
       assert.equal(result.needsAutopsy, false);
     });
 
-    it('marks past incomplete day with missing autopsy as burned_unresolved and needsAutopsy', () => {
+    it('marks past incomplete day with missing autopsy as incomplete and needsAutopsy', () => {
       const log: DailyLog = {
         id: 'log-4',
         cycleId: 'cycle-1',
@@ -133,11 +133,11 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       };
 
       const result = computeDailyProperties(log, [log], logicalToday);
-      assert.equal(result.statusType, 'burned_unresolved');
+      assert.equal(result.statusType, 'incomplete');
       assert.equal(result.needsAutopsy, true);
     });
 
-    it('marks past incomplete day with completed autopsy as burned_resolved', () => {
+    it('marks past incomplete day with completed autopsy as reviewed', () => {
       const log: DailyLog = {
         id: 'log-5',
         cycleId: 'cycle-1',
@@ -155,7 +155,7 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       };
 
       const result = computeDailyProperties(log, [log], logicalToday);
-      assert.equal(result.statusType, 'burned_resolved');
+      assert.equal(result.statusType, 'reviewed');
       assert.equal(result.needsAutopsy, false);
     });
   });
@@ -429,16 +429,16 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       // No logs: synthesis creates empty virtual days through today (2026-09-03).
       const metrics = computeCycleMetrics(cycle, [], [cycle], '2026-09-03');
       // Past: 09-01, 09-02 → unlogged/inactive; S2: not unresolved debt
-      assert.equal(metrics.unresolvedDebtCount, 0);
+      assert.equal(metrics.incompleteUnresolvedCount, 0);
       assert.equal(metrics.unloggedDaysCount, 2);
       assert.equal(metrics.inactiveDaysCount, 2);
-      assert.equal(metrics.resolvedDebtCount, 0);
+      assert.equal(metrics.incompleteReviewedCount, 0);
       assert.equal(metrics.incompleteDaysCount, 0);
       // Today (09-03) must not bump inactive/resolved/incomplete ledgers
       assert.ok(metrics.inactiveDaysCount < 3);
     });
 
-    it('does not count same-day autopsy as resolved debt while the day is still open', () => {
+    it('does not count same-day autopsy as reviewed while the day is still open', () => {
       const logs: DailyLog[] = [
         {
           id: 'past-burn',
@@ -460,13 +460,13 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
 
       const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-09-03');
       // Past: 09-01 reviewed incomplete (H=0) + virtual 09-02 unlogged. Today excluded from ledgers.
-      assert.equal(metrics.resolvedDebtCount, 1);
-      assert.equal(metrics.unresolvedDebtCount, 0);
+      assert.equal(metrics.incompleteReviewedCount, 1);
+      assert.equal(metrics.incompleteUnresolvedCount, 0);
       assert.equal(metrics.unloggedDaysCount, 1);
       assert.equal(metrics.inactiveDaysCount, 2);
       // S2b: honest incomplete includes past real H=0; today still excluded
       assert.equal(metrics.incompleteDaysCount, 1);
-      assert.ok(metrics.resolvedDebtCount < 2);
+      assert.ok(metrics.incompleteReviewedCount < 2);
     });
 
     it('counts past incomplete days once they are behind logical today', () => {
@@ -482,7 +482,7 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
 
       const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-09-02');
       assert.equal(metrics.incompleteDaysCount, 1);
-      assert.equal(metrics.unresolvedDebtCount, 1);
+      assert.equal(metrics.incompleteUnresolvedCount, 1);
     });
   });
 
@@ -512,8 +512,8 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
 
       assert.equal(computed.needsAutopsy, false);
       assert.equal('isLockedDueToPastDebt' in computed, false);
-      // Today remains a normal in-progress burned_unresolved day — not locked.
-      assert.equal(computed.statusType, 'burned_unresolved');
+      // Today remains a normal in-progress incomplete day — not locked.
+      assert.equal(computed.statusType, 'incomplete');
     });
 
     it('engine and types no longer declare isLockedDueToPastDebt', () => {

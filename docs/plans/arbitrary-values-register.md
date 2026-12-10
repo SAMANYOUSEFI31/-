@@ -30,7 +30,7 @@
 | Heatmap `length: 90` | `TacticalHeatmap90.tsx`, ChartLoadingFallback | tied to 90-day assumption | Visual campaign map | visual + tests | **change** with lengthDays; name legacy |
 | `elapsedDays`/`remainingDays` capped to 90 | `bushidoCalculations` | same | Progress | engine | **change** use lengthDays |
 | `isCourtReady` logsCount ≥ **85** | `bushidoCalculations:553` | `unknown` | Prevent verdict with sparse data | engine; breaks for 30-day | **remove** gate in S2b `[decided: D9]` |
-| `needsIntervention` if unresolvedDebtCount ≥ 2 | engine coachMessage | `unknown` | Nudge review | coach copy | **change/remove** with D9 |
+| `needsIntervention` if incompleteUnresolvedCount ≥ 2 | engine coachMessage | `unknown` | Nudge review | coach copy | **change/remove** with D9 |
 | VIP plan `durationDays: 90` / annual 365 | `src/config/plans.ts` | Offer pricing | Billing period | payment tests | **keep** (not Cycle.lengthDays) |
 | Admin tier extend default 90 days | AdminView / AdminUsersTab | `unknown` | Ops convenience | admin manual | **keep** (ops) |
 | Analytics UI range `90d` | AdminView | `unknown` | Chart window | admin | **keep** |

@@ -482,7 +482,7 @@ describe('Phase 3A: Client Local Ownership & Partition Isolation Contract', () =
   // 4. MIGRATION, CORRUPTION, AND PRESERVATION OF UNRELATED KEYS
   // ===========================================================================
   describe('4. Legacy Migration, Corruption Resiliency, and Key Preservation', () => {
-    it('Scenario 8: legacy guest migration preserves legacy data for guest, but NOT for authenticated user', () => {
+    it('Scenario 8: residual unscoped key is purged without adopting into guest or auth partitions', () => {
       const legacyGuestData = {
         cycles: [{ id: 'legacy-c-guest', title: 'چرخه قدیمی مهمان', startDate: '2026-08-01', endDate: '2026-10-29', targetTheme: 'amber', isArchived: false, reportRead: false, inheritedStreak: 0 }],
         logs: [],
@@ -492,15 +492,17 @@ describe('Phase 3A: Client Local Ownership & Partition Isolation Contract', () =
 
       storageMock[LEGACY_STORAGE_KEY] = JSON.stringify(legacyGuestData);
 
-      // Guest loads -> adopts legacy
+      // Guest loads -> does NOT adopt unscoped residual; key purged
       const guestLoaded = loadStoredSystemState(null);
-      assert.equal(guestLoaded.cycles.length, 1);
-      assert.equal(guestLoaded.cycles[0].id, 'legacy-c-guest');
+      assert.notEqual(guestLoaded.cycles[0]?.id, 'legacy-c-guest');
+      assert.equal(storageMock[LEGACY_STORAGE_KEY], undefined);
 
-      // Authenticated user loads -> clean empty cycles, never adopts guest legacy
+      // Authenticated user loads -> clean empty cycles
+      storageMock[LEGACY_STORAGE_KEY] = JSON.stringify(legacyGuestData);
       const authLoaded = loadStoredSystemState('user-fresh-100');
       assert.equal(authLoaded.cycles.length, 0);
       assert.equal(authLoaded.userProfile.id, 'user-fresh-100');
+      assert.equal(storageMock[LEGACY_STORAGE_KEY], undefined);
     });
 
     it('Scenario 9: corrupted JSON in every partition falls back safely without throwing', () => {

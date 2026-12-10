@@ -80,6 +80,6 @@ export const CompactEmptyCycleState: React.FC<CompactEmptyCycleStateProps> = ({
   );
 };
 
-// Aliased exports for unified empty-state contract and clean backward compatibility
+// Alias for the unified empty-state contract (same component, stable import name).
 export const OnboardingWelcomeView = CompactEmptyCycleState;
 export default CompactEmptyCycleState;

@@ -91,8 +91,8 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
     .map(h => h.titleFa);
 
   const currentIndex = allUnresolvedLogs.findIndex(l => l.date === log.date);
-  const totalDebts = allUnresolvedLogs.length;
-  const hasMultipleDebts = totalDebts > 1 && onSelectLog;
+  const totalIncomplete = allUnresolvedLogs.length;
+  const hasMultipleDebts = totalIncomplete > 1 && onSelectLog;
 
   const handleAiAutopsy = async () => {
     const targetLogId = log.id;
@@ -156,20 +156,20 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
       ...log,
       failureReason: reason,
       failureTime: time,
-      // Empty submit still closes debt with a minimal honest acknowledgment — reason stays optional.
+      // Empty submit still closes incomplete day with a minimal honest acknowledgment — reason stays optional.
       autopsyNotes: trimmedNotes || (hasDetail ? trimmedNotes : 'مواجهه ثبت شد'),
       countermeasure: trimmedCountermeasure,
       aiFeedback
     };
     soundFX.playAutopsySave();
-    haptics.debtResolved();
+    haptics.incompleteResolved();
     onSave(updated);
 
     if (onSelectLog && allUnresolvedLogs.length > 1) {
-      const remainingDebts = allUnresolvedLogs.filter(l => l.date !== log.date);
-      if (remainingDebts.length > 0) {
+      const remainingIncomplete = allUnresolvedLogs.filter(l => l.date !== log.date);
+      if (remainingIncomplete.length > 0) {
         const nextIdx = currentIndex >= 0 && currentIndex < allUnresolvedLogs.length - 1 ? currentIndex : 0;
-        const nextTarget = remainingDebts[nextIdx] || remainingDebts[0];
+        const nextTarget = remainingIncomplete[nextIdx] || remainingIncomplete[0];
         onSelectLog(nextTarget);
         return;
       }
@@ -228,7 +228,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
           <div className="surface-z2 border-b border-standard px-4 py-2 flex items-center justify-between gap-2 text-xs" role="region" aria-label="انتخاب روزهای ناقص">
             <div className="flex items-center gap-1.5 text-role-secondary font-bold">
               <ListOrdered className="w-4 h-4 text-zinc-300" />
-              <span>پرونده {toPersianDigits(currentIndex + 1)} از {toPersianDigits(totalDebts)}:</span>
+              <span>پرونده {toPersianDigits(currentIndex + 1)} از {toPersianDigits(totalIncomplete)}:</span>
             </div>
 
             <div className="flex items-center gap-1.5 overflow-x-auto py-0.5 max-w-[60%]">
@@ -257,11 +257,11 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
         <form onSubmit={handleSave} className="flex flex-col flex-1 overflow-hidden min-h-0">
           <div className="overflow-y-auto p-4 sm:p-6 space-y-4 sm:space-y-5 flex-1 overscroll-contain">
             {missedHabits.length > 0 && (
-              <div className="surface-z2 border border-debt-subtle radius-component p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="surface-z2 border border-alert-subtle radius-component p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <span className="text-xs text-role-muted font-medium shrink-0">عادت‌های بر زمین مانده:</span>
                 <div className="flex flex-wrap gap-1.5">
                   {missedHabits.map(h => (
-                    <span key={h} className="text-xs bg-debt-subtle text-role-primary border border-debt-subtle px-2.5 py-0.5 radius-badge font-medium select-none pointer-events-none">
+                    <span key={h} className="text-xs bg-alert-subtle text-role-primary border border-alert-subtle px-2.5 py-0.5 radius-badge font-medium select-none pointer-events-none">
                       {h}
                     </span>
                   ))}
@@ -284,16 +284,16 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                       aria-pressed={selected}
                       className={`min-h-[52px] p-3 radius-component text-right text-xs sm:text-sm font-medium border transition-colors flex items-start justify-between gap-2.5 cursor-pointer active:scale-[0.98] motion-reduce:transform-none focus-ring-tactical ${
                         selected
-                          ? 'bg-debt-subtle border-debt text-debt shadow-subtle'
+                          ? 'bg-alert-subtle border-alert text-alert shadow-subtle'
                           : 'surface-z2 border-standard hover:surface-z1 text-role-secondary hover:text-role-primary'
                       }`}
                     >
                       <div className="flex flex-col gap-0.5 text-right min-w-0 flex-1">
-                        <span className={`font-semibold leading-tight ${selected ? 'text-debt' : 'text-role-primary'}`}>{r.label}</span>
+                        <span className={`font-semibold leading-tight ${selected ? 'text-alert' : 'text-role-primary'}`}>{r.label}</span>
                         <span className="text-[11px] text-role-muted leading-tight">{r.desc}</span>
                       </div>
                       {selected ? (
-                        <span className="w-4 h-4 radius-capsule flex items-center justify-center shrink-0 mt-0.5 bg-debt text-white">
+                        <span className="w-4 h-4 radius-capsule flex items-center justify-center shrink-0 mt-0.5 bg-alert text-white">
                           <Check className="w-2.5 h-2.5 stroke-[3]" />
                         </span>
                       ) : (
@@ -320,7 +320,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                       aria-pressed={selected}
                       className={`min-h-[56px] p-2.5 radius-component text-center text-xs font-medium border transition-colors cursor-pointer active:scale-[0.98] motion-reduce:transform-none flex flex-col items-center justify-center gap-1 focus-ring-tactical ${
                         selected
-                          ? 'bg-debt-subtle border-debt text-debt shadow-subtle'
+                          ? 'bg-alert-subtle border-alert text-alert shadow-subtle'
                           : 'surface-z2 border-standard hover:surface-z1 text-role-secondary hover:text-role-primary'
                       }`}
                     >

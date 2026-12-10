@@ -38,13 +38,13 @@ interface NavbarProps {
   currentCycle: Cycle;
   onSelectCycle: (cycle: Cycle) => void;
   metrics: CycleMetrics;
-  unresolvedDebtCount?: number;
+  incompleteUnresolvedCount?: number;
   settings: SystemSettings;
   userProfile: UserProfile;
   featureFlags?: FeatureFlags | null;
   onOpenPaymentModal: () => void;
   onOpenAuthModal: () => void;
-  onOpenDebtAutopsy?: () => void;
+  onOpenIncompleteAutopsy?: () => void;
   onOpenNewCycleModal?: () => void;
   onDeleteCycle?: (cycleId: string) => void;
 }
@@ -56,17 +56,17 @@ const NavbarComponent: React.FC<NavbarProps> = ({
   currentCycle,
   onSelectCycle,
   metrics,
-  unresolvedDebtCount,
+  incompleteUnresolvedCount,
   settings,
   userProfile,
   featureFlags = null,
   onOpenPaymentModal,
   onOpenAuthModal,
-  onOpenDebtAutopsy,
+  onOpenIncompleteAutopsy,
   onOpenNewCycleModal,
   onDeleteCycle
 }) => {
-  const displayedDebtCount = unresolvedDebtCount !== undefined ? unresolvedDebtCount : metrics.unresolvedDebtCount;
+  const displayedIncompleteCount = incompleteUnresolvedCount !== undefined ? incompleteUnresolvedCount : metrics.incompleteUnresolvedCount;
   const shouldReduceMotion = useReducedMotion();
   const sizeClass = useWindowSizeClass();
   const showBottomNav = prefersBottomNavigation(sizeClass);
@@ -496,10 +496,10 @@ const NavbarComponent: React.FC<NavbarProps> = ({
             {/* Primary destinations live in Bottom Nav (compact) or Nav Rail (medium+) — hub stays status-only */}
             <NavbarStatusControls
               activeTab={activeTab}
-              displayedDebtCount={displayedDebtCount}
+              displayedIncompleteCount={displayedIncompleteCount}
               metrics={metrics}
               onOpenAuthModal={onOpenAuthModal}
-              onOpenDebtAutopsy={onOpenDebtAutopsy}
+              onOpenIncompleteAutopsy={onOpenIncompleteAutopsy}
               onOpenPaymentModal={onOpenPaymentModal}
               onSelectTab={onSelectTab}
               setShowStreakInfo={setShowStreakInfo}
@@ -515,7 +515,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
       {showBottomNav && (
         <NavbarMobileNav
           activeTab={activeTab}
-          displayedDebtCount={displayedDebtCount}
+          displayedIncompleteCount={displayedIncompleteCount}
           handleBottomNavTouchEnd={handleBottomNavTouchEnd}
           handleBottomNavTouchStart={handleBottomNavTouchStart}
           handleTabClick={handleTabClick}
@@ -529,7 +529,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
       {showNavRail && (sizeClass === 'medium' || sizeClass === 'expanded') && (
         <NavbarNavRail
           activeTab={activeTab}
-          displayedDebtCount={displayedDebtCount}
+          displayedIncompleteCount={displayedIncompleteCount}
           handleTabClick={handleTabClick}
           mainTabs={railTabs}
           metrics={metrics}

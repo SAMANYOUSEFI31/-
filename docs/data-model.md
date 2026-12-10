@@ -25,7 +25,7 @@
 | `GoalHabit` | عادت هدف: `daysOfWeek` به‌صورت JS getDay 0-6؛ کپی از بانک (`bankItemId`/`bankVersion`)؛ قصد اجرای اختیاری `intentionCue`/`intentionAction`/`intentionObstacle`/`intentionFallback` (PR-W1) |
 | `GoalCheckin` | وضعیت روز: `done`/`missed`؛ نبود ردیف = unlogged؛ unique `(goalHabitId, date)` |
 
-`DayStatus.FROZEN` در enum مانده ولی مسیر محصول فریز حذف شده — نباید نوشته شود.
+`DayStatus` فقط `STANDARD` | `INCOMPLETE` است (فریز و `BURNED` حذف شدند — ADR-020).
 
 Memory-store: مجموعه‌های `productEvents`، `reviews`، `goals`، `goalHabits`، `goalCheckins` در `server/db/base.ts` + CRUD در `server/db/{events,reviews,goals}.ts` هم‌تراز Prisma.
 
@@ -58,7 +58,7 @@ Memory-store: مجموعه‌های `productEvents`، `reviews`، `goals`، `goa
 ## S2 additive: Cycle length/meaning + Review
 
 - `Cycle.lengthDays` (Int, default 90; 30|90)
-- `Cycle.meaningSource` (`user` | `legacy_default`)
+- `Cycle.meaningSource` (همیشه `user`؛ مسیر `legacy_default` حذف شد — ADR-020)
 - `Cycle.customHabitBankId` (optional)
 - `Review` model: scope/decision/period/note/revision (dual backend)
 

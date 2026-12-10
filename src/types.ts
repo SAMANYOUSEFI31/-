@@ -24,8 +24,8 @@ export type FailureTime =
 
 export type DayStatusType = 
   | 'standard'          // تعهد کامل | پایه‌ها اجرا شد
-  | 'burned_unresolved' // روز ناقص بدون مرور (legacy key; S2b: not debt)
-  | 'burned_resolved';  // روز ناقص مرور‌شده (کالبدشکافی؛ بنفش)
+  | 'incomplete' // روز ناقص بدون مرور (legacy key; S2b: not debt)
+  | 'reviewed';  // روز ناقص مرور‌شده (کالبدشکافی؛ بنفش)
 
 export type CycleStatusType = 
   | 'active'            // ⚡ چرخه فعال
@@ -49,7 +49,7 @@ export interface DailyLog {
   createdAt?: string;
   isSynced?: boolean; // نشانگر همگام‌سازی ابری آفلاین به آنلاین
   revision?: number;
-  /** Presentation-only: past day with no real DailyLog row (unlogged ≠ failure/debt). */
+  /** Presentation-only: past day with no real DailyLog row (unlogged ≠ failure). */
   isVirtual?: boolean;
   /** Pending offline write for this date — UI shows syncing, never unlogged. */
   isSyncing?: boolean;
@@ -94,7 +94,7 @@ export interface Cycle {
   targetTheme: string;
   /** 30 | 90; omit/legacy treated as 90 via resolveCycleLengthDays. */
   lengthDays?: number;
-  /** user | legacy_default */
+  /** Always authored (`user`); no migrated-default fingerprint path. */
   meaningSource?: string;
   customHabitBankId?: string | null;
   /** User-defined title for the 5th foundation habit (hardTask logging slot). */
@@ -225,11 +225,10 @@ export interface CycleMetrics {
   remainingDays: number;
   logsCount: number;
   standardDaysCount: number;
-  burnedDaysCount: number;
-  /** @deprecated S2b: incomplete past days without optional autopsy (not a debt counter). */
-  unresolvedDebtCount: number;
+  /** Past incomplete days without optional autopsy review. */
+  incompleteUnresolvedCount: number;
   /** Reviewed incomplete days (optional autopsy closed; violet). */
-  resolvedDebtCount: number;
+  incompleteReviewedCount: number;
   inactiveDaysCount: number;
   /** Past days with no real log row (unlogged). Subset of inactive when H=0 virtual. */
   unloggedDaysCount: number;

@@ -53,7 +53,7 @@
 | Habit bank | بانک عادت‌ها | **بانک عادت‌ها** | — | `[decided: §2.3]` |
 | Dimension | بُعد، tag | **بُعد** (فقط برچسب) | — | `[decided: D5]` نام‌های پیش‌نویس |
 | Coach / Sensei | مربی، Sensei، coachVerdict | **مربی** | `deterministicSensei`, CoachBanner | `[undecided]` Sensei در برند بماند؟ |
-| Incomplete | روز ناقص، burned_unresolved (legacy key) | **روز ناقص** (بدون بدهی user-facing) | موتور، هیتمپ، داشبورد | `[decided: D9]` S2b shipped |
+| Incomplete | روز ناقص، incomplete (legacy key) | **روز ناقص** (بدون بدهی user-facing) | موتور، هیتمپ، داشبورد | `[decided: D9]` S2b shipped |
 | Unlogged | ثبت‌نشده، غیبت تقویمی، isVirtual | **ثبت‌نشده** | هیتمپ tooltip؛ موتور هنوز جدا نیست | `[decided: §5.2]` |
 | تنظیم خواب vs سحرخیزی | wakeUp، Early Rise | **تنظیم خواب** | `FOUNDATION_HABITS` درست؛ Sensei/seed کهنه | `[verified in code]` + جاروی S2 |
 
@@ -199,7 +199,7 @@ flowchart TB
 | هدف | بستن پروندهٔ روز ناقص بدون اجبار دلیل |
 | فعلی | AutopsyModal؛ هر فیلد/بستن کافی؛ ۴ دلیل آماده؛ رنگ debt نه amber/emerald |
 | تصمیم | پس از D9: دعوت اختیاری بدون شمارندهٔ فشار `[decided: D9]`؛ دلیل اختیاری **keep** ADR-006 |
-| سنجش | debt-autopsy-contract |
+| سنجش | incomplete-autopsy-contract |
 
 ### مسیر بازگشت (Next Move)
 | | |

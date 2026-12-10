@@ -111,7 +111,7 @@ export function ResponsiveSubTabBar<T extends string = string>({
 
                 {/* Optional alert ping */}
                 {tab.hasAlert && (
-                  <span className="w-2 h-2 radius-capsule bg-debt animate-pulse shrink-0 relative z-10" />
+                  <span className="w-2 h-2 radius-capsule bg-alert animate-pulse shrink-0 relative z-10" />
                 )}
               </button>
             );

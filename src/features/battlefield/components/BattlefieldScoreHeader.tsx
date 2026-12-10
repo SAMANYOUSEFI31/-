@@ -55,7 +55,7 @@ function ScoreStatusBadge({
       </div>
     );
   }
-  if (computed.statusType === 'burned_resolved') {
+  if (computed.statusType === 'reviewed') {
     return (
       <div
         id="battlefield-score-status-badge"
@@ -103,10 +103,10 @@ function ScoreStatusBadge({
   return (
     <div
       id="battlefield-score-status-badge"
-      className="entity-status-badge bg-debt-subtle text-debt border border-debt-subtle inline-flex items-center gap-1.5"
+      className="entity-status-badge bg-alert-subtle text-alert border border-alert-subtle inline-flex items-center gap-1.5"
     >
       <span id="battlefield-score-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
-        <AlertTriangle className="w-3.5 h-3.5 text-debt" />
+        <AlertTriangle className="w-3.5 h-3.5 text-alert" />
       </span>
       <span id="battlefield-score-status-label" className="whitespace-nowrap leading-none">
         روز ناقص

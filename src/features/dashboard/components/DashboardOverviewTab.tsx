@@ -114,7 +114,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                   </div>
                 </div>
                 <div className="text-2xl font-bold font-mono text-purple leading-none my-1">
-                  {toPersianDigits(metrics.resolvedDebtCount)} <span className="text-xs text-role-muted font-normal">روز</span>
+                  {toPersianDigits(metrics.incompleteReviewedCount)} <span className="text-xs text-role-muted font-normal">روز</span>
                 </div>
                 <p className="text-micro text-role-secondary leading-tight text-right">
                   کالبدشکافی اختیاری بسته‌شده

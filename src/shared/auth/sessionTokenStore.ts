@@ -1,11 +1,11 @@
 /**
  * Session token store — Phase 1 of the HttpOnly migration plan.
  *
- * Goals for this phase (no mass logout, offline sync preserved):
+ * Goals for this phase (offline sync preserved):
  * 1. Stop persisting JWTs in localStorage (survives browser restart / shared devices).
  * 2. Keep tokens in sessionStorage + in-memory for the active tab (Bearer still used
  *    by offline replay and impersonation until Phase 2 cookie cutover).
- * 3. One-shot migrate any legacy localStorage token → sessionStorage without signing the user out.
+ * 3. Purge any residual localStorage token without adopting it (no active users / no legacy compat).
  *
  * Phase 2 (later PR): HttpOnly Secure SameSite cookie becomes primary; client stops
  * reading tokens from JS storage; offline fetch uses credentials: 'include'.
@@ -29,23 +29,17 @@ function normalizeToken(raw: string | null | undefined): string | null {
 }
 
 /**
- * One-shot migration: legacy localStorage → sessionStorage, then purge localStorage.
- * Safe for existing users — does not invalidate the JWT or wipe offline queues.
+ * Purge residual localStorage auth token without adopting it into session.
  */
 export function migrateLegacyAuthTokenFromLocalStorage(): string | null {
-  const legacy = normalizeToken(safeGetLocalStorage(TOKEN_KEY));
-  if (!legacy) return null;
-
-  const existingSession = normalizeToken(safeGetSessionStorage(TOKEN_KEY));
-  if (!existingSession) {
-    safeSetSessionStorage(TOKEN_KEY, legacy);
+  if (safeGetLocalStorage(TOKEN_KEY)) {
+    safeRemoveLocalStorage(TOKEN_KEY);
   }
-  safeRemoveLocalStorage(TOKEN_KEY);
-  return existingSession || legacy;
+  return null;
 }
 
 /**
- * Read the active session token (memory → sessionStorage → legacy localStorage migrate).
+ * Read the active session token (memory → sessionStorage). Residual localStorage is purged.
  */
 export function readSessionToken(): string | null {
   if (memoryToken !== undefined) {
@@ -55,16 +49,16 @@ export function readSessionToken(): string | null {
   const fromSession = normalizeToken(safeGetSessionStorage(TOKEN_KEY));
   if (fromSession) {
     memoryToken = fromSession;
-    // Defense-in-depth: never leave a durable copy in localStorage.
     if (safeGetLocalStorage(TOKEN_KEY)) {
       safeRemoveLocalStorage(TOKEN_KEY);
     }
     return fromSession;
   }
 
-  const migrated = migrateLegacyAuthTokenFromLocalStorage();
-  memoryToken = migrated;
-  return migrated;
+  // No adopt: drop any leftover durable token.
+  migrateLegacyAuthTokenFromLocalStorage();
+  memoryToken = null;
+  return null;
 }
 
 /**
@@ -82,7 +76,7 @@ export function writeSessionToken(token: string): void {
 }
 
 /**
- * Clear all known auth-token storage locations (memory, session, legacy local).
+ * Clear all known auth-token storage locations (memory, session, residual local).
  */
 export function clearSessionToken(): void {
   memoryToken = null;
@@ -102,7 +96,7 @@ export function getSessionTokenStorageLocations(): {
 } {
   return {
     memory: memoryToken,
-    sessionStorage: normalizeToken(safeGetSessionStorage(TOKEN_KEY)),
-    localStorage: normalizeToken(safeGetLocalStorage(TOKEN_KEY))
+    sessionStorage: safeGetSessionStorage(TOKEN_KEY),
+    localStorage: safeGetLocalStorage(TOKEN_KEY)
   };
 }

@@ -76,8 +76,8 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
             bgClass = 'bg-emerald-subtle text-emerald border-emerald/40 font-bold shadow-subtle';
             title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): روز استاندارد ۸ از ۱۰ (۵ پایه کامل)`;
           }
-        } else if (computed.statusType === 'burned_unresolved') {
-          bgClass = 'bg-debt-subtle text-debt border-debt/40 font-bold shadow-subtle';
+        } else if (computed.statusType === 'incomplete') {
+          bgClass = 'bg-alert-subtle text-alert border-alert/40 font-bold shadow-subtle';
           title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): روز ناقص (کالبدشکافی اختیاری)`;
         } else {
           bgClass = 'bg-purple-subtle text-purple border-purple/40 font-medium';
@@ -136,7 +136,7 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
             <span className="whitespace-nowrap leading-none">امروز جاری</span>
           </div>
           <div className="inline-flex items-center gap-1.5 surface-z2 px-2.5 py-1 radius-capsule text-role-secondary select-none pointer-events-none whitespace-nowrap">
-            <span className="w-2.5 h-2.5 radius-capsule bg-debt-subtle border border-debt/60 shrink-0"></span>
+            <span className="w-2.5 h-2.5 radius-capsule bg-alert-subtle border border-alert/60 shrink-0"></span>
             <span className="whitespace-nowrap leading-none">روز ناقص</span>
           </div>
           <div className="inline-flex items-center gap-1.5 surface-z2 px-2.5 py-1 radius-capsule text-role-secondary select-none pointer-events-none whitespace-nowrap">

@@ -350,7 +350,7 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       userId: u1.id,
       cycleId: c1.id,
       date: "2026-09-02",
-      status: "BURNED",
+      status: "INCOMPLETE",
       wakeUp: false,
       workout: false,
       study: false,

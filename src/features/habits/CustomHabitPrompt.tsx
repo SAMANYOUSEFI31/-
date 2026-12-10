@@ -89,7 +89,7 @@ export const CustomHabitPrompt: React.FC<CustomHabitPromptProps> = ({
           onUseDefault={handleDefault}
         />
         {attempted && titleError && (
-          <p role="alert" className="text-[11px] text-debt mt-2 leading-relaxed">
+          <p role="alert" className="text-[11px] text-alert mt-2 leading-relaxed">
             {titleError}
           </p>
         )}

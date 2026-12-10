@@ -95,7 +95,7 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                           <div className="min-w-0 flex-1">
                             <div className="font-bold text-sm text-role-primary flex items-center gap-2 flex-wrap">
                               <span>{v.titleFa}</span>
-                              <span className="text-xs bg-debt-subtle text-debt border border-debt-subtle px-2 py-0.5 radius-capsule font-mono">
+                              <span className="text-xs bg-alert-subtle text-alert border border-alert-subtle px-2 py-0.5 radius-capsule font-mono">
                                 {toPersianDigits(v.ratePct)}٪ موفقیت
                               </span>
                             </div>
@@ -106,7 +106,7 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
 
                           <div className="w-24 surface-z0 h-2.5 radius-capsule overflow-hidden shrink-0 border-standard">
                             <div 
-                              className="bg-debt h-full radius-capsule" 
+                              className="bg-alert h-full radius-capsule" 
                               style={{ width: `${v.ratePct}%` }}
                             />
                           </div>

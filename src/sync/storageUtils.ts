@@ -443,22 +443,9 @@ export function loadStoredSystemState(userId?: string | null): SystemState {
 
     try {
       let saved = safeGetLocalStorage(scopedKey);
-      let isFromLegacy = false;
-      // Migration fallback for initial legacy guest key if present
+      // No users / no legacy adopt: purge any residual unscoped key without reading it in.
       if (!saved && safeGetLocalStorage(LEGACY_STORAGE_KEY)) {
-        const legacyRaw = safeGetLocalStorage(LEGACY_STORAGE_KEY);
-        if (legacyRaw) {
-          try {
-            const legacyParsed = JSON.parse(legacyRaw);
-            // Only migrate if legacy data belongs to guest
-            if (!legacyParsed.userProfile?.id || legacyParsed.userProfile?.id === GUEST_USER_PROFILE.id) {
-              saved = legacyRaw;
-              isFromLegacy = true;
-            }
-          } catch {
-            safeRemoveLocalStorage(LEGACY_STORAGE_KEY);
-          }
-        }
+        safeRemoveLocalStorage(LEGACY_STORAGE_KEY);
       }
 
       if (saved) {
@@ -468,9 +455,6 @@ export function loadStoredSystemState(userId?: string | null): SystemState {
         } catch {
           console.warn('[Bushido Storage] Corrupted JSON in guest partition, clearing and falling back safely');
           safeRemoveLocalStorage(scopedKey);
-          if (isFromLegacy) {
-            safeRemoveLocalStorage(LEGACY_STORAGE_KEY);
-          }
           saveRecoveryMetadata(null, {
             recoveredCycleCount: guestFallback.cycles.length,
             discardedCycleCount: 0,
@@ -488,9 +472,6 @@ export function loadStoredSystemState(userId?: string | null): SystemState {
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
           console.warn('[Bushido Storage] Invalid root structure in guest partition, clearing and falling back safely');
           safeRemoveLocalStorage(scopedKey);
-          if (isFromLegacy) {
-            safeRemoveLocalStorage(LEGACY_STORAGE_KEY);
-          }
           saveRecoveryMetadata(null, {
             recoveredCycleCount: guestFallback.cycles.length,
             discardedCycleCount: 0,
@@ -510,9 +491,6 @@ export function loadStoredSystemState(userId?: string | null): SystemState {
         if (recovery.discardedCycleCount > 0 || recovery.discardedLogCount > 0 || recovery.duplicateCount > 0 || recovery.orphanCount > 0) {
           saveRecoveryMetadata(null, recovery);
           safeSetLocalStorage(scopedKey, JSON.stringify(sanitized));
-          if (isFromLegacy) {
-            safeRemoveLocalStorage(LEGACY_STORAGE_KEY);
-          }
         }
         return sanitized;
       }
@@ -532,22 +510,9 @@ export function loadStoredSystemState(userId?: string | null): SystemState {
 
   try {
     let saved = safeGetLocalStorage(scopedKey);
-    let isFromLegacy = false;
-
-    // Backward-compat check for initial admin master profile if stored under legacy key
-    if (!saved && normId === 'admin-master-001') {
-      const legacyRaw = safeGetLocalStorage(LEGACY_STORAGE_KEY);
-      if (legacyRaw) {
-        try {
-          const legacyParsed = JSON.parse(legacyRaw);
-          if (legacyParsed.userProfile?.id === 'admin-master-001') {
-            saved = legacyRaw;
-            isFromLegacy = true;
-          }
-        } catch {
-          safeRemoveLocalStorage(LEGACY_STORAGE_KEY);
-        }
-      }
+    // No legacy adopt for unscoped key (including old admin-master dumps).
+    if (!saved && safeGetLocalStorage(LEGACY_STORAGE_KEY)) {
+      safeRemoveLocalStorage(LEGACY_STORAGE_KEY);
     }
 
     if (saved) {
@@ -557,10 +522,7 @@ export function loadStoredSystemState(userId?: string | null): SystemState {
       } catch {
         console.warn(`[Bushido Storage] Corrupted JSON in user partition (${normId}), clearing and falling back safely`);
         safeRemoveLocalStorage(scopedKey);
-        if (isFromLegacy) {
-          safeRemoveLocalStorage(LEGACY_STORAGE_KEY);
-        }
-        saveRecoveryMetadata(normId, {
+                saveRecoveryMetadata(normId, {
           recoveredCycleCount: authFallback.cycles.length,
           discardedCycleCount: 0,
           recoveredLogCount: authFallback.logs.length,
@@ -577,10 +539,7 @@ export function loadStoredSystemState(userId?: string | null): SystemState {
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
         console.warn(`[Bushido Storage] Invalid root structure in user partition (${normId}), clearing and falling back safely`);
         safeRemoveLocalStorage(scopedKey);
-        if (isFromLegacy) {
-          safeRemoveLocalStorage(LEGACY_STORAGE_KEY);
-        }
-        saveRecoveryMetadata(normId, {
+                saveRecoveryMetadata(normId, {
           recoveredCycleCount: authFallback.cycles.length,
           discardedCycleCount: 0,
           recoveredLogCount: authFallback.logs.length,
@@ -598,10 +557,7 @@ export function loadStoredSystemState(userId?: string | null): SystemState {
       if (parsed.userProfile?.id && parsed.userProfile.id !== normId && parsed.userProfile.id !== GUEST_USER_PROFILE.id) {
         console.warn(`[Bushido Storage] Rejecting and clearing mismatched user state (expected ${normId})`);
         safeRemoveLocalStorage(scopedKey);
-        if (isFromLegacy) {
-          safeRemoveLocalStorage(LEGACY_STORAGE_KEY);
-        }
-        saveRecoveryMetadata(normId, {
+                saveRecoveryMetadata(normId, {
           recoveredCycleCount: authFallback.cycles.length,
           discardedCycleCount: 0,
           recoveredLogCount: authFallback.logs.length,
@@ -619,10 +575,7 @@ export function loadStoredSystemState(userId?: string | null): SystemState {
       if (recovery.discardedCycleCount > 0 || recovery.discardedLogCount > 0 || recovery.duplicateCount > 0 || recovery.orphanCount > 0) {
         saveRecoveryMetadata(normId, recovery);
         safeSetLocalStorage(scopedKey, JSON.stringify(sanitized));
-        if (isFromLegacy) {
-          safeRemoveLocalStorage(LEGACY_STORAGE_KEY);
-        }
-      }
+              }
       return sanitized;
     }
   } catch (e) {

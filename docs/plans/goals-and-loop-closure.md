@@ -15,15 +15,15 @@
 | عادت پنجم = اسلات `hardTask` با `Cycle.customHabitTitle/Subtitle` | `[verified in code]` | schema + `resolveFoundationHabits` |
 | `endDate = start + 89` (۹۰ روز) در چند جا هاردکد | `[verified in code]` | بخش ۲ این سند |
 | `targetTheme` اختیاری؛ پیش‌فرض پنهان وقتی خالی | `[verified in code]` | `CreateCycleModal.tsx`, `ArchivesView.tsx`, `bushidoCalculations` empty-cycle seed |
-| روز بدون ردیف → virtual log، بدهی/غیرفعال | `[verified in code]` | `computeCycleMetrics` + `isVirtual` در `debtAutopsyUtils.ts`؛ tooltip هیتمپ «ثبت نشده» |
-| قفل رفتاری بدهی حذف شده؛ امروز با بدهی باز هم تیک می‌خورد | `[verified in code]` | `bushidoCalculations.ts` «today is never locked»؛ `BattlefieldView` «Open debt no longer blocks» |
+| روز بدون ردیف → virtual log، بدهی/غیرفعال | `[verified in code]` | `computeCycleMetrics` + `isVirtual` در `incompleteAutopsyUtils.ts`؛ tooltip هیتمپ «ثبت نشده» |
+| قفل رفتاری بدهی حذف شده؛ امروز با بدهی باز هم تیک می‌خورد | `[verified in code]` | `bushidoCalculations.ts` «today is never locked»؛ `BattlefieldView` «Incomplete past days no longer block» |
 | docs هنوز قفل بدهی را توصیف می‌کنند | `[claimed in docs only]` vs code | `flows.md`, `cycle-journey-spec.md`, `mvp-scope.md`, `overview.md` |
 | قفل بدهی عمداً حذف شده؛ بازنگردد | `[decided: D9 path]` + تأیید Saman ۲۰۲۶-۱۲-۱۰ | پرامپت §1 |
 | Review Point دوره‌ای در کد نیست | `[verified in code]` | بدون مدل `Review`؛ بدون کارت weekly |
 | `POST /api/events/batch` پیاده نیست | `[verified in code]` + docs | seam در `server/routes/index.ts`؛ `analytics-kpi.md` |
 | persistence دوگانه Prisma + memory/file | `[verified in code]` | `server/db/base.ts` |
 | offline write-ahead + queue + revision | `[verified in code]` | `src/sync/offlineQueue/*`, `directMutation/*` |
-| `isCourtReady = remainingDays===0 && unresolvedDebtCount===0 && logsCount>=85` | `[verified in code]` | `bushidoCalculations.ts:553` |
+| `isCourtReady = remainingDays===0 && incompleteUnresolvedCount===0 && logsCount>=85` | `[verified in code]` | `bushidoCalculations.ts:553` |
 | Goal Manager / درخت هدف deferred در MVP docs | `[claimed in docs only]` | `mvp-scope.md` §4 — با پرامپت تعارض؛ اهداف در S3–S4 می‌آیند `[decided]` |
 
 ### تعارض‌های کد ↔ docs ↔ پرامپت (فهرست کامل برای S0)
@@ -45,7 +45,7 @@
 | `src/engine/bushidoCalculations.ts` | `addDaysToDate(..., 89)`؛ `elapsedDays`/`remainingDays` با سقف ۹۰ | هستهٔ موتور |
 | `src/features/cycles/CreateCycleModal.tsx` | endDate +۸۹؛ UI «۹۰ روز» | ساخت چرخه |
 | `src/features/archives/ArchivesView.tsx` | +۸۹ overlap؛ `elapsedDays >= 90` | بایگانی/چرخه جدید |
-| `src/features/autopsy/debtAutopsyUtils.ts` | fallback end = start+۸۹ | کالبدشکافی |
+| `src/features/autopsy/incompleteAutopsyUtils.ts` | fallback end = start+۸۹ | کالبدشکافی |
 | `src/context/BushidoContext.tsx` | +۸۹ create/resolve | context |
 | `src/App.tsx` | +۸۹ create/resolve | shell |
 | `src/utils/cycleValidation.ts` | +۸۹ overlap | اعتبارسنجی |
@@ -68,7 +68,7 @@
 
 | تست | مرحله | دلیل |
 |---|---|---|
-| `tests/contracts/debt-autopsy-contract.test.ts` | S2 / S2b | unlogged؛ حذف بدهی (S2b) |
+| `tests/contracts/incomplete-autopsy-contract.test.ts` | S2 / S2b | unlogged؛ حذف بدهی (S2b) |
 | `tests/engine/phase1-compliance.test.ts` | S2 / S2b | قرارداد روز/بدهی |
 | `tests/engine/engine.test.ts` | S2 | lengthDays ۳۰/۹۰؛ court gate |
 | `tests/engine/logical-today-cutoff.test.ts` | — | فقط اگر مرز روز عوض شود (نمی‌شود؛ D8) |

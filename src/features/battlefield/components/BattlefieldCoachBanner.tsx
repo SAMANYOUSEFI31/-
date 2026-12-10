@@ -45,7 +45,7 @@ export function BattlefieldCoachBanner({
                 ? 'bg-orange-subtle border-orange-subtle text-orange font-bold'
                 : isToday
                   ? 'surface-z2 border-standard text-role-secondary'
-                  : 'bg-debt-subtle border-debt-subtle text-debt font-bold'
+                  : 'bg-alert-subtle border-alert-subtle text-alert font-bold'
           }`}
         >
           <span
@@ -60,7 +60,7 @@ export function BattlefieldCoachBanner({
                     ? 'text-orange fill-orange-500/20'
                     : isToday
                       ? 'text-role-muted'
-                      : 'text-debt'
+                      : 'text-alert'
               }`}
             />
           </span>

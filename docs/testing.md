@@ -47,7 +47,7 @@ Runner: `scripts/run-tests.mjs` — Node native test runner با `tsx`، concurr
 ## قراردادهای حساس
 
 - تغییر مسیر Vercel/`server` export → `vercel-export-contract` + `api-routing-contracts`
-- تغییر کالبدشکافی / روز ناقص (پس از S2b بدون بدهی) → `debt-autopsy-contract` (نام فایل legacy)
+- تغییر کالبدشکافی / روز ناقص (پس از S2b بدون بدهی) → `incomplete-autopsy-contract` (نام فایل legacy)
 - تغییر entitlement → `bootcamp-entitlement`
 - Goals / undo checkin → `goals-api` · `offline-goals-queue` · `goals-fetch-bundle`
 - RepoError → `repo-errors`

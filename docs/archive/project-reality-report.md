@@ -192,7 +192,7 @@ Extracted from the repository filesystem [Verified from code]:
 │   │   │   └── AuthModal.tsx
 │   │   ├── autopsy/
 │   │   │   ├── AutopsyModal.tsx
-│   │   │   └── debtAutopsyUtils.ts
+│   │   │   └── incompleteAutopsyUtils.ts
 │   │   ├── battlefield/
 │   │   │   └── BattlefieldView.tsx
 │   │   ├── court/
@@ -257,7 +257,7 @@ Extracted from the repository filesystem [Verified from code]:
 │   │   ├── authTabNavigation.ts
 │   │   ├── cycleValidation.ts
 │   │   ├── dateUtils.ts
-│   │   ├── debtAutopsyUtils.ts
+│   │   ├── incompleteAutopsyUtils.ts
 │   │   ├── directMutationUtils.ts
 │   │   ├── haptics.ts
 │   │   ├── impersonationUtils.ts

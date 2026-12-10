@@ -184,7 +184,8 @@ export const EXPECTED_INCREMENTAL_MIGRATIONS = [
   "20261210_s1_product_events_analytics_opt_out",
   "20261210_s2_cycle_length_meaning_review",
   "20261210_s3_goals_habits_checkins",
-  "20261210_w1_habit_implementation_intention"
+  "20261210_w1_habit_implementation_intention",
+  "20261210_legacy_cleanup_terminology"
 ];
 
 function arraysEqual(a: string[], b: string[]): boolean {

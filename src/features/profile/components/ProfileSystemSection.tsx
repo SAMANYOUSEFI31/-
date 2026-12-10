@@ -187,13 +187,13 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                 </div>
 
                 {/* Sub-Card 4: Danger Zone */}
-                <div className="surface-z2 border border-debt-subtle/40 radius-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="surface-z2 border border-alert-subtle/40 radius-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-start sm:items-center gap-3">
-                    <div className="w-9 h-9 radius-card bg-debt-subtle border border-debt-subtle flex items-center justify-center text-debt shrink-0">
+                    <div className="w-9 h-9 radius-card bg-alert-subtle border border-alert-subtle flex items-center justify-center text-alert shrink-0">
                       <AlertTriangle className="w-4.5 h-4.5" />
                     </div>
                     <div className="space-y-0.5 text-right">
-                      <h4 className="font-bold text-xs sm:text-sm text-debt">
+                      <h4 className="font-bold text-xs sm:text-sm text-alert">
                         بازنشانی کل داده‌های سامانه
                       </h4>
                       <p className="text-micro text-role-secondary leading-relaxed">

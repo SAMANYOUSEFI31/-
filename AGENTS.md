@@ -36,7 +36,7 @@
    - Amber (`amber-400` / `#fbbf24`): Mastery 10/10, AI judgment, VIP actions, cumulative total score (`Award`).
    - Emerald (`emerald-400` / `#34d399`): Standard Day 8/10 (5/5 checks), streak vitality (`CheckCircle2`).
    - Tactical Orange / Flame (`orange-400` / `#fb923c` & `#f97316`): Pure continuous streak, historical streak peak (`Flame`). (Immutable semantic token across all themes, backed by full 50-950 primitive scale).
-   - Crimson / Alert Red (`red-400` / `red-500`): Incomplete / unresolved days, behavior locks, critical autopsy alerts (`AlertOctagon`). (Token ids may still use `debt` / `burned_unresolved` internally.)
+   - Crimson / Alert Red (`red-400` / `red-500`): Incomplete / unresolved days, behavior locks, critical autopsy alerts (`AlertOctagon`). (Semantic token: `text-alert` / `bg-alert-subtle` / `border-alert`).
    - Violet (`purple-400` / `#c084fc`): Resolved autopsy cases (`ShieldCheck`).
    - Blue may remain as a primitive accent but is **not** a day-freeze / excused-pause product state (day freeze removed).
 8. **Discipline Holy Trinity & Universal Streak Invariance**:
@@ -64,9 +64,9 @@
 15. **Radio & Switch Indicator Geometric Stability**:
    - Selection indicators and radio pills must maintain 100% identical outer dimensions (e.g. `w-4 h-4`) in both active and inactive states to eliminate layout shifts. State transitions must strictly use `transition-colors`.
 16. **Semantic Token Exclusivity in Autopsy & State Overlays**:
-   - Failure reasons and time-of-failure options must NEVER use Amber (reserved for 10/10 Mastery, Coach, & Score) or Emerald (reserved for 8/10 Standard Day). Standard failure reasons use alert crimson tokens (`bg-debt-subtle border-debt text-debt` — legacy token names kept). Failure reason input is optional and must not block autopsy close.
+   - Failure reasons and time-of-failure options must NEVER use Amber (reserved for 10/10 Mastery, Coach, & Score) or Emerald (reserved for 8/10 Standard Day). Standard failure reasons use alert crimson tokens (`bg-alert-subtle border-alert text-alert` — legacy token names kept). Failure reason input is optional and must not block autopsy close.
 17. **Danger Zone & Destructive Action Restraint**:
-   - Destructive actions must avoid harsh, loud white borders. Use restrained crimson accents (`border-debt-subtle/40` — legacy token id) with safe initial focus on cancellation.
+   - Destructive actions must avoid harsh, loud white borders. Use restrained crimson accents (`border-alert-subtle/40` — legacy token id) with safe initial focus on cancellation.
 18. **Modal Scroll Containment & Keyboard Accessibility**:
    - All modal overlays must employ `useBodyScrollLock` to prevent background body scroll bleed, support `Escape` key dismissal, and preserve tactile focus hygiene.
 19. **Zero Relic & Dead UI Policy**:

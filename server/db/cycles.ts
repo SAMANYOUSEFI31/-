@@ -97,7 +97,7 @@ export async function createCycle(
   const now = new Date().toISOString();
   const lengthDays = data.lengthDays === 30 ? 30 : 90;
   const meaningSource =
-    data.meaningSource === 'legacy_default' ? 'legacy_default' : 'user';
+    'user';
   const newCycle: DBCycle = {
     id: targetId || `cycle-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
     userId,
@@ -202,7 +202,7 @@ export async function updateCycle(
   if (data.targetTheme !== undefined) safeData.targetTheme = data.targetTheme;
   if (data.lengthDays !== undefined) safeData.lengthDays = data.lengthDays === 30 ? 30 : 90;
   if (data.meaningSource !== undefined) {
-    safeData.meaningSource = data.meaningSource === 'legacy_default' ? 'legacy_default' : 'user';
+    safeData.meaningSource = 'user';
   }
   if (data.customHabitBankId !== undefined) safeData.customHabitBankId = data.customHabitBankId;
   if (data.customHabitTitle !== undefined) {

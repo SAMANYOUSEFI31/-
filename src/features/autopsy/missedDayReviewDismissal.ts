@@ -9,9 +9,9 @@ export const MISSED_DAY_REVIEW_DISMISSAL_PREFIX = 'bushido_missed_day_review_dis
 export function buildMissedDayReviewFingerprint(
   cycleId: string,
   logicalToday: string,
-  debtDates: string[]
+  incompleteDates: string[]
 ): string {
-  const sortedDates = [...debtDates].sort((a, b) => a.localeCompare(b));
+  const sortedDates = [...incompleteDates].sort((a, b) => a.localeCompare(b));
   return `${cycleId}|${logicalToday}|${sortedDates.join(',')}`;
 }
 
@@ -22,25 +22,25 @@ export function getMissedDayReviewDismissalStorageKey(cycleId: string): string {
 export function isMissedDayReviewDismissed(
   cycleId: string,
   logicalToday: string,
-  debtDates: string[]
+  incompleteDates: string[]
 ): boolean {
-  if (!cycleId || debtDates.length === 0) return false;
+  if (!cycleId || incompleteDates.length === 0) return false;
   const key = getMissedDayReviewDismissalStorageKey(cycleId);
   const stored = safeGetLocalStorage(key);
   if (!stored) return false;
-  return stored === buildMissedDayReviewFingerprint(cycleId, logicalToday, debtDates);
+  return stored === buildMissedDayReviewFingerprint(cycleId, logicalToday, incompleteDates);
 }
 
 export function rememberMissedDayReviewDismissal(
   cycleId: string,
   logicalToday: string,
-  debtDates: string[]
+  incompleteDates: string[]
 ): void {
-  if (!cycleId || debtDates.length === 0) return;
+  if (!cycleId || incompleteDates.length === 0) return;
   const key = getMissedDayReviewDismissalStorageKey(cycleId);
   safeSetLocalStorage(
     key,
-    buildMissedDayReviewFingerprint(cycleId, logicalToday, debtDates)
+    buildMissedDayReviewFingerprint(cycleId, logicalToday, incompleteDates)
   );
 }
 

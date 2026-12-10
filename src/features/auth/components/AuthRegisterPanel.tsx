@@ -92,8 +92,8 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                       </div>
 
                       {errorMessage && (
-                        <div id="auth-register-error" role="alert" aria-live="assertive" className="bg-debt-subtle border border-debt-subtle radius-component p-3 text-xs text-role-primary flex items-center gap-2">
-                          <AlertCircle className="w-4 h-4 shrink-0 text-debt" />
+                        <div id="auth-register-error" role="alert" aria-live="assertive" className="bg-alert-subtle border border-alert-subtle radius-component p-3 text-xs text-role-primary flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 shrink-0 text-alert" />
                           <span>{errorMessage}</span>
                         </div>
                       )}
@@ -224,8 +224,8 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                       </div>
 
                       {errorMessage && (
-                        <div id="auth-register-verify-error" role="alert" aria-live="assertive" className="bg-debt-subtle border border-debt-subtle radius-component p-3 text-xs text-role-primary flex items-center gap-2">
-                          <AlertCircle className="w-4 h-4 shrink-0 text-debt" />
+                        <div id="auth-register-verify-error" role="alert" aria-live="assertive" className="bg-alert-subtle border border-alert-subtle radius-component p-3 text-xs text-role-primary flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 shrink-0 text-alert" />
                           <span>{errorMessage}</span>
                         </div>
                       )}

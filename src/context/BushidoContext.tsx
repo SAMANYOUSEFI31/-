@@ -648,7 +648,7 @@ export const BushidoProvider: React.FC<{ children: ReactNode }> = ({ children })
   }) => {
     const { title, startDate, targetTheme, customHabitTitle, customHabitSubtitle } = input;
     const lengthDays = input.lengthDays === 30 ? 30 : DEFAULT_CYCLE_LENGTH_DAYS;
-    const meaningSource = input.meaningSource === 'legacy_default' ? 'legacy_default' : 'user';
+    const meaningSource = 'user';
     const ownerId = systemState.userProfile?.id;
     const scopedDemoKey = getScopedDemoConsumedKey(ownerId);
     safeSetLocalStorage(scopedDemoKey, 'true');

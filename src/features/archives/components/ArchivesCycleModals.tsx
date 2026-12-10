@@ -52,8 +52,8 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
         </h3>
 
         {modalOverlapError && (
-          <div className="bg-debt-subtle border border-debt-subtle text-debt radius-component p-3 text-xs font-medium flex items-start gap-2.5" role="alert">
-            <AlertTriangle className="w-4 h-4 text-debt shrink-0 mt-0.5" />
+          <div className="bg-alert-subtle border border-alert-subtle text-alert radius-component p-3 text-xs font-medium flex items-start gap-2.5" role="alert">
+            <AlertTriangle className="w-4 h-4 text-alert shrink-0 mt-0.5" />
             <span className="leading-relaxed">{modalOverlapError}</span>
           </div>
         )}
@@ -218,17 +218,17 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
         descriptionId="archives-delete-desc"
         initialFocusRef={deleteCancelRef}
         autoFocusFirst={false}
-        panelClassName="p-5 sm:p-6 space-y-4 border border-debt-subtle overflow-hidden"
+        panelClassName="p-5 sm:p-6 space-y-4 border border-alert-subtle overflow-hidden"
       >
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 radius-card bg-debt-subtle border border-debt-subtle flex items-center justify-center text-debt shrink-0">
+          <div className="w-11 h-11 radius-card bg-alert-subtle border border-alert-subtle flex items-center justify-center text-alert shrink-0">
             <Trash2 className="w-5 h-5" />
           </div>
           <div>
             <h3 id="archives-delete-title" className="font-bold text-sm sm:text-base text-role-primary">
               حذف دائمی چرخه
             </h3>
-            <p className="text-xs text-debt mt-0.5">
+            <p className="text-xs text-alert mt-0.5">
               غیرقابل بازگشت
             </p>
           </div>

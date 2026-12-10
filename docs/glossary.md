@@ -16,10 +16,10 @@
 | Home habits | **پایه‌های میدان / عادت خانه** | ستون‌های DailyLog | ۵ پایه + مأموریت ویژه |
 | Standard day | **روز استاندارد** | امتیاز ۸/۱۰ (۵/۵ تیک) | Emerald |
 | Mastery day | **کمال تعهد** | ۱۰/۱۰ | Amber |
-| Incomplete day | **روز ناقص** | امتیاز &lt;۸ بدون بستن | Crimson؛ **نه «بدهی»** (S2b) |
+| Incomplete day | **روز ناقص** | `statusType: incomplete` | Crimson / `alert-*`؛ **نه «بدهی»** (S2b + ADR-020) |
 | Unlogged | **ثبت‌نشده** | نبود ردیف DailyLog / GoalCheckin | ≠ شکست قطعی تا تعیین وضعیت |
 | Autopsy | **کالبدشکافی** | `AutopsyModal` | اختیاری؛ دلیل شکست اختیاری |
-| Reviewed autopsy | **پرونده مختومه** | بنفش | پس از بستن کالبدشکافی |
+| Reviewed autopsy | **پرونده مختومه** | `statusType: reviewed` | بنفش؛ پس از بستن کالبدشکافی |
 | Pure streak | **زنجیره خالص** | Flame / orange | توکن معنایی تغییرناپذیر با تم |
 | Court | **دیوان** | `BushidoCourtView` | پایان چرخه وقتی `remainingDays===0` |
 | Weekly review | **مرور هفتگی** | `Review` scope=weekly | پنجرهٔ غلتان از شروع چرخه |
@@ -31,7 +31,7 @@
 | VIP | **سامورایی / VIP** | پلن‌های samurai_* | |
 | Product event | **رویداد محصولی** | `ProductEvent` | opt-out؛ بدون متن آزاد حساس |
 | Discipline KPIs | **KPI انضباط** | `/api/admin/discipline-kpis` | داخل تب analytics ادمین |
-| Day freeze | — | حذف‌شده | آبی فریز دیگر state نیست |
-| Debt (product) | — | حذف‌شده S2b | فقط id توکن legacy `debt-*` |
+| Day freeze | — | حذف‌شده | آبی فریز دیگر state نیست؛ enum `FROZEN` هم حذف شد (ADR-020) |
+| Debt (product) | — | حذف‌شده S2b | شناسه‌های داخلی هم به `incomplete` / `alert` منتقل شدند (ADR-020) |
 
 تصمیم‌های باز نام‌گذاری در [`decisions/product-decisions.store-snapshot-2026-12-10.md`](./decisions/product-decisions.store-snapshot-2026-12-10.md) و منبع زندهٔ store پیگیری می‌شوند.

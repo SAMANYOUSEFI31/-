@@ -10,7 +10,7 @@ export interface MobileNavTab {
 
 export interface NavbarMobileNavProps {
   activeTab: string;
-  displayedDebtCount: number;
+  displayedIncompleteCount: number;
   handleBottomNavTouchEnd: (e: React.TouchEvent) => void;
   handleBottomNavTouchStart: (e: React.TouchEvent) => void;
   handleTabClick: (tabId: string) => void;

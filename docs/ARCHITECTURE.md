@@ -28,7 +28,7 @@
    - `src/features/cycles/`: `CreateCycleModal.tsx`, `ResetConfirmationModal.tsx`, `CompactEmptyCycleState.tsx`.
    - `src/features/battlefield/`: `BattlefieldView.tsx`.
    - `src/features/court/`: `BushidoCourtView.tsx`, `DisciplineRulesModal.tsx`.
-   - `src/features/autopsy/`: `AutopsyModal.tsx`, `debtAutopsyUtils.ts`.
+   - `src/features/autopsy/`: `AutopsyModal.tsx`, `incompleteAutopsyUtils.ts`.
    - `src/features/payment/`: `PaymentModal.tsx`, `paymentValidation.ts`.
    - `src/features/auth/`: `AuthModal.tsx`.
    - `src/features/admin/`: `AdminView.tsx` (+ discipline KPIs panel).
@@ -173,7 +173,7 @@ bushido-discipline-os/
 │   │   │   └── AuthModal.tsx              # Coordinated authentication dialog
 │   │   ├── autopsy/                       # Failure Autopsy & Debt Settlement
 │   │   │   ├── utils/
-│   │   │   │   └── debtAutopsyUtils.ts    # (from src/utils/debtAutopsyUtils.ts)
+│   │   │   │   └── incompleteAutopsyUtils.ts    # (from src/utils/incompleteAutopsyUtils.ts)
 │   │   │   └── AutopsyModal.tsx           # Stoic autopsy examination modal
 │   │   ├── battlefield/                   # Core Daily Habit Battlefield
 │   │   │   ├── components/
@@ -258,7 +258,7 @@ bushido-discipline-os/
 └── tests/                                 # Organized Test Suite
     ├── contracts/                         # External interface & export contracts
     │   ├── vercel-export-contract.test.ts
-    │   └── debt-autopsy-contract.test.ts
+    │   └── incomplete-autopsy-contract.test.ts
     ├── engine/                            # Pure domain unit tests
     │   ├── engine.test.ts
     │   └── rules-and-special-mission-unification.test.ts
