@@ -6,6 +6,9 @@ import {
   Cycle,
   CycleMetrics,
   DailyLog,
+  Goal,
+  GoalCheckin,
+  GoalHabit,
   Review,
   SystemSettings,
   UserProfile
@@ -14,6 +17,8 @@ import { BattlefieldView } from '../features/battlefield/BattlefieldView';
 import { ViewLoadingSkeleton } from '../shared/components/feedback/ViewLoadingSkeleton';
 import type { MotionTransition } from '../shared/motion/presets';
 import type { FeatureFlags } from '../config/featureFlags';
+import { isFeatureEnabled } from '../config/featureFlags';
+import type { CreateGoalFlowResult } from '../features/goals';
 
 const CycleDashboardView = React.lazy(() =>
   import('../features/dashboard/CycleDashboardView').then(m => ({ default: m.CycleDashboardView }))
@@ -29,6 +34,9 @@ const AdminView = React.lazy(() =>
 );
 const BootcampView = React.lazy(() =>
   import('../features/bootcamp/BootcampView').then(m => ({ default: m.BootcampView }))
+);
+const GoalsView = React.lazy(() =>
+  import('../features/goals/GoalsView').then(m => ({ default: m.GoalsView }))
 );
 
 export interface AppTabShellPageMotion {
@@ -48,10 +56,15 @@ export interface AppTabShellProps {
   logs: DailyLog[];
   cycles: Cycle[];
   reviews?: Review[];
+  goals?: Goal[];
+  goalHabits?: GoalHabit[];
+  goalCheckins?: GoalCheckin[];
   selectedDate: string;
   nightOwlCutoffHour: number;
   featureFlags?: FeatureFlags | null;
   ownerId?: string | null;
+  continueGoalDraft?: Partial<CreateGoalFlowResult> | null;
+  onContinueGoalDraftConsumed?: () => void;
   dashboardAllTimeSettings: {
     allTimeMaxStreak: number;
     allTimeMaxScore: number;
@@ -70,12 +83,37 @@ export interface AppTabShellProps {
   onCreateReview?: (input: {
     scope: string;
     cycleId?: string;
+    goalId?: string;
     periodStart: string;
     periodEnd: string;
     decision: string;
     note?: string;
   }) => void;
   onOpenCycleSettings?: () => void;
+  onCreateGoal?: (result: CreateGoalFlowResult) => void;
+  onUpdateGoal?: (goal: Goal, patch: Partial<Goal>) => void;
+  onArchiveGoal?: (goal: Goal) => void;
+  onAddGoalHabit?: (
+    goal: Goal,
+    input: {
+      title: string;
+      doneDefinition?: string;
+      minimumVersion?: string;
+      bankItemId?: string | null;
+      bankVersion?: number | null;
+      dimension?: string | null;
+      daysOfWeek: number[];
+    }
+  ) => void;
+  onUpdateGoalHabit?: (habit: GoalHabit, patch: Partial<GoalHabit>) => void;
+  onToggleGoalHabitDone?: (habit: GoalHabit, date: string) => void;
+  onMarkGoalHabitMissed?: (habit: GoalHabit, date: string) => void;
+  onNavigateToGoals?: () => void;
+  onGoalEndDecide?: (
+    goal: Goal,
+    decision: 'complete' | 'continue' | 'adjust' | 'stop',
+    note?: string
+  ) => void;
   onDashboardSelectDate: (date: string) => void;
   onDashboardNavigateTab: (tab: string) => void;
   onSelectCycle: (cycle: Cycle) => void;
@@ -111,10 +149,15 @@ export function AppTabShell({
   logs,
   cycles,
   reviews = [],
+  goals = [],
+  goalHabits = [],
+  goalCheckins = [],
   selectedDate,
   nightOwlCutoffHour,
   featureFlags = null,
   ownerId = null,
+  continueGoalDraft = null,
+  onContinueGoalDraftConsumed,
   dashboardAllTimeSettings,
   userProfile,
   settings,
@@ -128,6 +171,15 @@ export function AppTabShell({
   onUpdateCycle,
   onCreateReview,
   onOpenCycleSettings,
+  onCreateGoal,
+  onUpdateGoal,
+  onArchiveGoal,
+  onAddGoalHabit,
+  onUpdateGoalHabit,
+  onToggleGoalHabitDone,
+  onMarkGoalHabitMissed,
+  onNavigateToGoals,
+  onGoalEndDecide,
   onDashboardSelectDate,
   onDashboardNavigateTab,
   onSelectCycle,
@@ -149,6 +201,7 @@ export function AppTabShell({
   onRefreshUserProfile,
   onShowToast
 }: AppTabShellProps) {
+  const goalsEnabled = isFeatureEnabled(featureFlags, 'goals');
   return (
     <main
       id="main-content"
@@ -166,6 +219,9 @@ export function AppTabShell({
               metrics={cycleMetrics}
               logs={logs}
               reviews={reviews}
+              goals={goalsEnabled ? goals : []}
+              goalHabits={goalsEnabled ? goalHabits : []}
+              goalCheckins={goalsEnabled ? goalCheckins : []}
               selectedDate={selectedDate}
               nightOwlCutoffHour={nightOwlCutoffHour}
               featureFlags={featureFlags}
@@ -179,7 +235,33 @@ export function AppTabShell({
               onUpdateCycle={onUpdateCycle}
               onCreateReview={onCreateReview}
               onOpenCycleSettings={onOpenCycleSettings}
+              onNavigateToGoals={onNavigateToGoals}
+              onToggleGoalHabitDone={onToggleGoalHabitDone}
+              onMarkGoalHabitMissed={onMarkGoalHabitMissed}
+              onGoalEndDecide={onGoalEndDecide}
             />
+          </motion.div>
+        )}
+
+        {activeTab === 'goals' && goalsEnabled && (
+          <motion.div key="goals" {...pageMotion} className="w-full">
+            <Suspense fallback={<ViewLoadingSkeleton title="در حال بارگذاری اهداف..." />}>
+              <GoalsView
+                goals={goals}
+                habits={goalHabits}
+                checkins={goalCheckins}
+                reviews={reviews}
+                featureFlags={featureFlags}
+                nightOwlCutoffHour={nightOwlCutoffHour}
+                onCreateGoal={onCreateGoal || (() => {})}
+                onUpdateGoal={onUpdateGoal || (() => {})}
+                onArchiveGoal={onArchiveGoal || (() => {})}
+                onAddHabit={onAddGoalHabit || (() => {})}
+                onUpdateHabit={onUpdateGoalHabit || (() => {})}
+                continueDraft={continueGoalDraft}
+                onContinueDraftConsumed={onContinueGoalDraftConsumed}
+              />
+            </Suspense>
           </motion.div>
         )}
 
@@ -249,6 +331,8 @@ export function AppTabShell({
                 onExportData={onExportData}
                 onNavigateToAdmin={onNavigateToAdmin}
                 onNavigateToBootcamp={onNavigateToBootcamp}
+                onNavigateToGoals={onNavigateToGoals}
+                featureFlags={featureFlags}
                 onReplayTour={onReplayTour}
                 onShowToast={onShowToast}
               />

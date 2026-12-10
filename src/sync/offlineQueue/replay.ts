@@ -416,12 +416,21 @@ async function executeReplayLoop(
         case 'CREATE_GOAL': {
           endpoint = '/api/goals';
           method = 'POST';
-          const goalId = item.payload?.id || item.id;
-          body = {
-            ...item.payload,
-            id: goalId,
-            clientOperationId: item.id,
-          };
+          {
+            const p = item.payload || {};
+            const goalId = p.id || item.id;
+            body = {
+              id: goalId,
+              clientOperationId: item.id,
+              title: p.title,
+              meaning: p.meaning ?? null,
+              dimension: p.dimension ?? null,
+              startDate: p.startDate,
+              endDate: p.endDate,
+              parentId: p.parentId ?? null,
+              ...(p.status ? { status: p.status } : {}),
+            };
+          }
           break;
         }
         case 'UPDATE_GOAL': {
@@ -435,15 +444,22 @@ async function executeReplayLoop(
           endpoint = `/api/goals/${goalId}`;
           method = 'PATCH';
           {
+            const p = item.payload || {};
             const goalKey = `GOAL:${goalId}`;
             let expectedRev =
-              item.expectedRevision ?? item.payload?.expectedRevision ?? item.payload?.revision;
+              item.expectedRevision ?? p.expectedRevision ?? p.revision;
             if (confirmedRevisions.has(goalKey)) {
               expectedRev = confirmedRevisions.get(goalKey);
             }
             body = {
-              ...item.payload,
               clientOperationId: item.id,
+              ...(p.parentId !== undefined ? { parentId: p.parentId } : {}),
+              ...(p.title !== undefined ? { title: p.title } : {}),
+              ...(p.meaning !== undefined ? { meaning: p.meaning } : {}),
+              ...(p.dimension !== undefined ? { dimension: p.dimension } : {}),
+              ...(p.startDate !== undefined ? { startDate: p.startDate } : {}),
+              ...(p.endDate !== undefined ? { endDate: p.endDate } : {}),
+              ...(p.status !== undefined ? { status: p.status } : {}),
               ...(typeof expectedRev === 'number' && Number.isInteger(expectedRev) && expectedRev > 0
                 ? { expectedRevision: expectedRev }
                 : {}),
@@ -463,17 +479,15 @@ async function executeReplayLoop(
           endpoint = `/api/goals/${goalId}/archive`;
           method = 'POST';
           {
+            const p = typeof item.payload === 'object' && item.payload ? item.payload : {};
             const goalKey = `GOAL:${goalId}`;
             let expectedRev =
-              item.expectedRevision ??
-              (typeof item.payload === 'object'
-                ? item.payload?.expectedRevision ?? item.payload?.revision
-                : undefined);
+              item.expectedRevision ?? p.expectedRevision ?? p.revision;
             if (confirmedRevisions.has(goalKey)) {
               expectedRev = confirmedRevisions.get(goalKey);
             }
             body = {
-              ...(typeof item.payload === 'object' ? item.payload : { id: goalId }),
+              id: goalId,
               clientOperationId: item.id,
               ...(typeof expectedRev === 'number' && Number.isInteger(expectedRev) && expectedRev > 0
                 ? { expectedRevision: expectedRev }
@@ -496,11 +510,20 @@ async function executeReplayLoop(
           }
           endpoint = `/api/goals/${goalId}/habits`;
           method = 'POST';
-          body = {
-            ...item.payload,
-            id: item.payload?.id || item.id,
-            clientOperationId: item.id,
-          };
+          {
+            const p = item.payload || {};
+            body = {
+              id: p.id || item.id,
+              clientOperationId: item.id,
+              ...(p.title !== undefined ? { title: p.title } : {}),
+              ...(p.doneDefinition !== undefined ? { doneDefinition: p.doneDefinition } : {}),
+              ...(p.minimumVersion !== undefined ? { minimumVersion: p.minimumVersion } : {}),
+              ...(p.bankItemId !== undefined ? { bankItemId: p.bankItemId } : {}),
+              ...(p.bankVersion !== undefined ? { bankVersion: p.bankVersion } : {}),
+              ...(p.dimension !== undefined ? { dimension: p.dimension } : {}),
+              ...(p.daysOfWeek !== undefined ? { daysOfWeek: p.daysOfWeek } : {}),
+            };
+          }
           break;
         }
         case 'UPDATE_GOAL_HABIT': {
@@ -519,15 +542,21 @@ async function executeReplayLoop(
           endpoint = `/api/goals/${goalId}/habits/${habitId}`;
           method = 'PATCH';
           {
+            const p = item.payload || {};
             const habitKey = `GOAL_HABIT:${habitId}`;
             let expectedRev =
-              item.expectedRevision ?? item.payload?.expectedRevision ?? item.payload?.revision;
+              item.expectedRevision ?? p.expectedRevision ?? p.revision;
             if (confirmedRevisions.has(habitKey)) {
               expectedRev = confirmedRevisions.get(habitKey);
             }
             body = {
-              ...item.payload,
               clientOperationId: item.id,
+              ...(p.title !== undefined ? { title: p.title } : {}),
+              ...(p.doneDefinition !== undefined ? { doneDefinition: p.doneDefinition } : {}),
+              ...(p.minimumVersion !== undefined ? { minimumVersion: p.minimumVersion } : {}),
+              ...(p.dimension !== undefined ? { dimension: p.dimension } : {}),
+              ...(p.daysOfWeek !== undefined ? { daysOfWeek: p.daysOfWeek } : {}),
+              ...(p.archivedAt !== undefined ? { archivedAt: p.archivedAt } : {}),
               ...(typeof expectedRev === 'number' && Number.isInteger(expectedRev) && expectedRev > 0
                 ? { expectedRevision: expectedRev }
                 : {}),
@@ -539,15 +568,19 @@ async function executeReplayLoop(
           endpoint = '/api/goal-checkins';
           method = 'PUT';
           {
-            const checkinKey = `GOAL_CHECKIN:${item.payload?.goalHabitId}:${item.payload?.date}`;
+            const p = item.payload || {};
+            const checkinKey = `GOAL_CHECKIN:${p.goalHabitId}:${p.date}`;
             let expectedRev =
-              item.expectedRevision ?? item.payload?.expectedRevision ?? item.payload?.revision;
+              item.expectedRevision ?? p.expectedRevision ?? p.revision;
             if (confirmedRevisions.has(checkinKey)) {
               expectedRev = confirmedRevisions.get(checkinKey);
             }
             body = {
-              ...item.payload,
+              ...(p.id ? { id: p.id } : {}),
               clientOperationId: item.id,
+              goalHabitId: p.goalHabitId,
+              date: p.date,
+              state: p.state,
               ...(typeof expectedRev === 'number' && Number.isInteger(expectedRev) && expectedRev > 0
                 ? { expectedRevision: expectedRev }
                 : {}),

@@ -17,7 +17,8 @@ import {
   Plus,
   Trash2,
   User,
-  X
+  X,
+  Target
 } from 'lucide-react';
 import { NavbarStatusControls } from './navbar/NavbarStatusControls';
 import { NavbarStreakInfoModal } from './navbar/NavbarStreakInfoModal';
@@ -26,6 +27,7 @@ import { NavbarNavRail } from './navbar/NavbarNavRail';
 import { useWindowSizeClass } from '../../hooks/useWindowSizeClass';
 import { prefersBottomNavigation, prefersNavigationRail } from '../../layout/windowSizeClass';
 import { BushidoLogo } from '../brand/BushidoLogo';
+import { isFeatureEnabled, type FeatureFlags } from '../../../config/featureFlags';
 
 interface NavbarProps {
   activeTab: string;
@@ -37,6 +39,7 @@ interface NavbarProps {
   unresolvedDebtCount?: number;
   settings: SystemSettings;
   userProfile: UserProfile;
+  featureFlags?: FeatureFlags | null;
   onOpenPaymentModal: () => void;
   onOpenAuthModal: () => void;
   onOpenDebtAutopsy?: () => void;
@@ -54,6 +57,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
   unresolvedDebtCount,
   settings,
   userProfile,
+  featureFlags = null,
   onOpenPaymentModal,
   onOpenAuthModal,
   onOpenDebtAutopsy,
@@ -65,6 +69,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
   const sizeClass = useWindowSizeClass();
   const showBottomNav = prefersBottomNavigation(sizeClass);
   const showNavRail = prefersNavigationRail(sizeClass);
+  const goalsEnabled = isFeatureEnabled(featureFlags, 'goals');
   const [isCycleDropdownOpen, setIsCycleDropdownOpen] = useState(false);
   const [confirmDeleteCycleId, setConfirmDeleteCycleId] = useState<string | null>(null);
   const [showStreakInfo, setShowStreakInfo] = useState(false);
@@ -184,12 +189,22 @@ const NavbarComponent: React.FC<NavbarProps> = ({
     };
   }, [isCycleDropdownOpen]);
 
-  // 3 Primary Canonical Tabs for Maximum Touch Ergonomics & Clean Hierarchy
+  // Compact bottom nav stays 3 tabs (D4 / Saman #9). Goals via «بیشتر» + Battlefield block.
   const mainTabs = [
     { id: 'battlefield', label: 'میدان نبرد', shortLabel: 'نبرد', icon: Swords },
     { id: 'dashboard', label: 'اتاق فرماندهی', shortLabel: 'فرمان', icon: LayoutDashboard },
     { id: 'profile', label: 'بیشتر', shortLabel: 'بیشتر', icon: Menu },
   ];
+
+  // Desktop/medium rail may add Goals after dashboard when flag is on (D4 proposal → S4).
+  const railTabs = goalsEnabled
+    ? [
+        mainTabs[0],
+        mainTabs[1],
+        { id: 'goals', label: 'اهداف', shortLabel: 'اهداف', icon: Target },
+        mainTabs[2],
+      ]
+    : mainTabs;
 
   const handleTabClick = (tabId: string) => {
     if (tabId !== activeTab) {
@@ -490,7 +505,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
           activeTab={activeTab}
           displayedDebtCount={displayedDebtCount}
           handleTabClick={handleTabClick}
-          mainTabs={mainTabs}
+          mainTabs={railTabs}
           metrics={metrics}
           sizeClass={sizeClass}
           userProfile={userProfile}

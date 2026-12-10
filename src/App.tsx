@@ -7,7 +7,18 @@ import React, {
 } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { pageMotion } from './shared/motion/presets';
-import { Cycle, DailyLog, Review, SystemSettings, UserProfile, AdminUserItem, OfflineQueueItem } from './types';
+import {
+  Cycle,
+  DailyLog,
+  Goal,
+  GoalCheckin,
+  GoalHabit,
+  Review,
+  SystemSettings,
+  UserProfile,
+  AdminUserItem,
+  OfflineQueueItem,
+} from './types';
 import { createInitialSystemState, GUEST_USER_PROFILE } from './data/initialData';
 import { computeCycleMetrics, createEmptyCycleMetrics, computeDailyProperties, resolveInheritedStreakForNewCycle } from './engine/bushidoCalculations';
 import { getLogicalTodayDate, addDaysToDate, resolveNightOwlCutoffHour } from './shared/utils/dateUtils';
@@ -122,8 +133,20 @@ import {
 } from './shared/analytics';
 import {
   getClientBootFeatureFlags,
+  isFeatureEnabled,
   type FeatureFlags,
 } from './config/featureFlags';
+import {
+  archiveGoalRemote,
+  createGoalHabitRemote,
+  createGoalRemote,
+  fetchGoalsBundle,
+  updateGoalHabitRemote,
+  updateGoalRemote,
+  upsertGoalCheckinRemote,
+  type CreateGoalFlowResult,
+} from './features/goals';
+import type { GoalEndDecision } from './features/goals/GoalEndReviewCard';
 import './styles/tokens.css';
 
 export default function App() {
@@ -132,6 +155,10 @@ export default function App() {
   });
   const [featureFlags, setFeatureFlags] = useState<FeatureFlags>(() => getClientBootFeatureFlags());
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [goals, setGoals] = useState<Goal[]>([]);
+  const [goalHabits, setGoalHabits] = useState<GoalHabit[]>([]);
+  const [goalCheckins, setGoalCheckins] = useState<GoalCheckin[]>([]);
+  const [continueGoalDraft, setContinueGoalDraft] = useState<Partial<CreateGoalFlowResult> | null>(null);
 
   const [impersonatingUser, setImpersonatingUser] = useState<AdminUserItem | null>(() => {
     try {
@@ -174,11 +201,13 @@ export default function App() {
 
   const navigateTab = useCallback((nextTab: string, options?: { replace?: boolean }) => {
     const replace = options?.replace ?? false;
-    const targetPath = getPathForTab(nextTab);
+    const safeTab =
+      nextTab === 'goals' && !isFeatureEnabled(featureFlags, 'goals') ? 'battlefield' : nextTab;
+    const targetPath = getPathForTab(safeTab);
     if (typeof window !== 'undefined') {
-      const needsPush = shouldPushTab(window.location.pathname, nextTab);
+      const needsPush = shouldPushTab(window.location.pathname, safeTab);
       if (needsPush || replace) {
-        const historyState = { tab: nextTab, inApp: true };
+        const historyState = { tab: safeTab, inApp: true };
         if (replace) {
           window.history.replaceState(historyState, '', targetPath);
         } else {
@@ -186,8 +215,8 @@ export default function App() {
         }
       }
     }
-    setActiveTab(nextTab);
-  }, []);
+    setActiveTab(safeTab);
+  }, [featureFlags]);
 
   // Phase R1B: Router popstate synchronization for browser back/forward buttons and mobile edge-swipe back
   useEffect(() => {
@@ -298,6 +327,13 @@ export default function App() {
 
   // PWA / desktop chrome: keep OS title bar aligned with the active destination
   useDocumentTitle(activeTab);
+
+  // Flag-off: hide Goals shell with no orphan route.
+  useEffect(() => {
+    if (activeTab === 'goals' && !isFeatureEnabled(featureFlags, 'goals')) {
+      navigateTab('battlefield', { replace: true });
+    }
+  }, [activeTab, featureFlags, navigateTab]);
 
   // Adaptive Shell §4.3: Alt+1…4 / Alt+0 main destinations (skip while modals/inputs)
   useAppKeyboardShortcuts({
@@ -627,6 +663,7 @@ export default function App() {
         if (isCancelled) return;
 
         let fetchedUserProfile: Partial<UserProfile> | null = null;
+        let bootFeatureFlags: FeatureFlags = featureFlags;
         if (userRes) {
           if (userRes.ok) {
             const userData = await userRes.json();
@@ -635,7 +672,8 @@ export default function App() {
               activeAccountRef.current = userData.user.id;
               authTokenRef.current = currentToken;
               if (userData.featureFlags && typeof userData.featureFlags === 'object') {
-                setFeatureFlags(userData.featureFlags as FeatureFlags);
+                bootFeatureFlags = userData.featureFlags as FeatureFlags;
+                setFeatureFlags(bootFeatureFlags);
               }
               fetchedUserProfile = {
                 ...userData.user,
@@ -676,6 +714,33 @@ export default function App() {
             apiLogs = logsList;
           }
         }
+
+        // Reviews + Goals (S2/S4) — best-effort; flags gate server responses.
+        if (currentToken && !isCancelled) {
+          try {
+            const reviewHeaders: Record<string, string> = {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${currentToken}`,
+            };
+            const reviewsRes = await fetch('/api/reviews', { headers: reviewHeaders }).catch(() => null);
+            if (reviewsRes && reviewsRes.ok) {
+              const reviewsData = await reviewsRes.json();
+              const list = Array.isArray(reviewsData) ? reviewsData : reviewsData?.reviews || [];
+              if (Array.isArray(list)) setReviews(list);
+            }
+            if (isFeatureEnabled(bootFeatureFlags, 'goals')) {
+              const bundle = await fetchGoalsBundle(currentToken);
+              if (!isCancelled) {
+                setGoals(bundle.goals);
+                setGoalHabits(bundle.habits);
+                setGoalCheckins(bundle.checkins);
+              }
+            }
+          } catch (err) {
+            console.warn('Goals/reviews boot fetch skipped:', err);
+          }
+        }
+
 
         if (isCancelled) return;
 
@@ -1415,6 +1480,7 @@ export default function App() {
   const handleCreateReview = useCallback(async (input: {
     scope: string;
     cycleId?: string;
+    goalId?: string;
     periodStart: string;
     periodEnd: string;
     decision: string;
@@ -1425,6 +1491,7 @@ export default function App() {
       id: `review-${Date.now()}`,
       scope: input.scope,
       cycleId: input.cycleId,
+      goalId: input.goalId,
       periodStart: input.periodStart,
       periodEnd: input.periodEnd,
       decision: input.decision,
@@ -1465,6 +1532,180 @@ export default function App() {
     }
   }, [authToken, systemState.userProfile?.id]);
 
+  const goalsAuth = useMemo(
+    () => ({
+      ownerId: systemState.userProfile?.id || null,
+      authToken,
+    }),
+    [systemState.userProfile?.id, authToken]
+  );
+
+  const handleCreateGoal = useCallback(
+    async (result: CreateGoalFlowResult) => {
+      const created = await createGoalRemote(goalsAuth, {
+        title: result.title,
+        meaning: result.meaning,
+        dimension: result.dimension,
+        startDate: result.startDate,
+        endDate: result.endDate,
+        parentId: result.parentId,
+      });
+      setGoals((prev) => [...prev, created]);
+      for (const draft of result.habits) {
+        const habit = await createGoalHabitRemote(goalsAuth, {
+          goalId: created.id,
+          title: draft.title,
+          doneDefinition: draft.doneDefinition,
+          minimumVersion: draft.minimumVersion,
+          bankItemId: draft.bankItemId,
+          bankVersion: draft.bankVersion,
+          dimension: draft.dimension,
+          daysOfWeek: draft.daysOfWeek,
+        });
+        setGoalHabits((prev) => [...prev, habit]);
+      }
+    },
+    [goalsAuth]
+  );
+
+  const handleUpdateGoal = useCallback(
+    async (goal: Goal, patch: Partial<Goal>) => {
+      const updated = await updateGoalRemote(goalsAuth, goal, patch);
+      setGoals((prev) => prev.map((g) => (g.id === goal.id ? updated : g)));
+    },
+    [goalsAuth]
+  );
+
+  const handleArchiveGoal = useCallback(
+    async (goal: Goal) => {
+      const updated = await archiveGoalRemote(goalsAuth, goal);
+      setGoals((prev) => prev.map((g) => (g.id === goal.id ? updated : g)));
+    },
+    [goalsAuth]
+  );
+
+  const handleAddGoalHabit = useCallback(
+    async (
+      goal: Goal,
+      input: {
+        title: string;
+        doneDefinition?: string;
+        minimumVersion?: string;
+        bankItemId?: string | null;
+        bankVersion?: number | null;
+        dimension?: string | null;
+        daysOfWeek: number[];
+      }
+    ) => {
+      const habit = await createGoalHabitRemote(goalsAuth, {
+        goalId: goal.id,
+        ...input,
+      });
+      setGoalHabits((prev) => [...prev, habit]);
+    },
+    [goalsAuth]
+  );
+
+  const handleUpdateGoalHabit = useCallback(
+    async (habit: GoalHabit, patch: Partial<GoalHabit>) => {
+      const updated = await updateGoalHabitRemote(goalsAuth, habit, patch);
+      setGoalHabits((prev) => prev.map((h) => (h.id === habit.id ? updated : h)));
+    },
+    [goalsAuth]
+  );
+
+  const handleToggleGoalHabitDone = useCallback(
+    async (habit: GoalHabit, date: string) => {
+      const existing =
+        goalCheckins.find((c) => c.goalHabitId === habit.id && c.date === date) || null;
+
+      if (existing?.state === 'done') {
+        // One-tap undo → unlogged (no row). Local remove; synced server delete is a known gap
+        // (no DELETE checkin API in S3) — listed as assumption needing confirmation.
+        setGoalCheckins((prev) =>
+          prev.filter((c) => !(c.goalHabitId === habit.id && c.date === date))
+        );
+        return;
+      }
+
+      const saved = await upsertGoalCheckinRemote(goalsAuth, {
+        goalHabitId: habit.id,
+        goalId: habit.goalId,
+        date,
+        state: 'done',
+        existing: existing?.state === 'missed' ? existing : null,
+      });
+      setGoalCheckins((prev) => {
+        const without = prev.filter(
+          (c) => !(c.goalHabitId === habit.id && c.date === date)
+        );
+        return [...without, saved];
+      });
+    },
+    [goalsAuth, goalCheckins]
+  );
+
+  const handleMarkGoalHabitMissed = useCallback(
+    async (habit: GoalHabit, date: string) => {
+      const existing =
+        goalCheckins.find((c) => c.goalHabitId === habit.id && c.date === date) || null;
+      const saved = await upsertGoalCheckinRemote(goalsAuth, {
+        goalHabitId: habit.id,
+        goalId: habit.goalId,
+        date,
+        state: 'missed',
+        existing,
+      });
+      setGoalCheckins((prev) => {
+        const without = prev.filter(
+          (c) => !(c.goalHabitId === habit.id && c.date === date)
+        );
+        return [...without, saved];
+      });
+    },
+    [goalsAuth, goalCheckins]
+  );
+
+  const handleGoalEndDecide = useCallback(
+    async (goal: Goal, decision: GoalEndDecision, note?: string) => {
+      const mapped =
+        decision === 'complete'
+          ? 'complete'
+          : decision === 'continue'
+            ? 'continue'
+            : decision === 'adjust'
+              ? 'adjust'
+              : 'stop';
+      await handleCreateReview({
+        scope: 'goal_end',
+        goalId: goal.id,
+        periodStart: goal.startDate,
+        periodEnd: goal.endDate,
+        decision: mapped,
+        note,
+      });
+
+      if (decision === 'complete') {
+        await handleUpdateGoal(goal, { status: 'completed', endedAt: new Date().toISOString() });
+      } else if (decision === 'stop') {
+        await handleUpdateGoal(goal, { status: 'stopped', endedAt: new Date().toISOString() });
+      } else if (decision === 'continue') {
+        await handleUpdateGoal(goal, { status: 'completed', endedAt: new Date().toISOString() });
+        setContinueGoalDraft({
+          title: '',
+          meaning: null,
+          dimension: (goal.dimension as CreateGoalFlowResult['dimension']) || null,
+          parentId: goal.parentId || null,
+          habits: [],
+        });
+        navigateTab('goals');
+      } else if (decision === 'adjust') {
+        navigateTab('goals');
+      }
+    },
+    [handleCreateReview, handleUpdateGoal, navigateTab]
+  );
+
   const handleCreateNewCycle = useCallback(async (input: {
     title: string;
     startDate: string;
@@ -1473,8 +1714,9 @@ export default function App() {
     meaningSource?: string;
     customHabitTitle?: string;
     customHabitSubtitle?: string;
+    customHabitBankId?: string | null;
   }) => {
-    const { title, startDate, targetTheme, customHabitTitle, customHabitSubtitle } = input;
+    const { title, startDate, targetTheme, customHabitTitle, customHabitSubtitle, customHabitBankId } = input;
     const lengthDays = input.lengthDays === 30 ? 30 : DEFAULT_CYCLE_LENGTH_DAYS;
     const meaningSource = input.meaningSource === 'legacy_default' ? 'legacy_default' : 'user';
     const ownerId = systemState.userProfile?.id;
@@ -1501,6 +1743,7 @@ export default function App() {
       meaningSource,
       customHabitTitle: customHabitTitle?.trim() || undefined,
       customHabitSubtitle: customHabitSubtitle?.trim() || undefined,
+      customHabitBankId: customHabitBankId || null,
       inheritedStreak: resolveInheritedStreakForNewCycle(cycleMetrics),
       isArchived: false,
       reportRead: false
@@ -1953,6 +2196,7 @@ export default function App() {
           unresolvedDebtCount={unresolvedDebtLogs.length}
           settings={systemState.settings}
           userProfile={systemState.userProfile}
+          featureFlags={featureFlags}
           onOpenPaymentModal={() => setIsPaymentModalOpen(true)}
           onOpenAuthModal={() => setIsAuthModalOpen(true)}
           onOpenNewCycleModal={() => setIsCreateCycleModalOpen(true)}
@@ -1975,10 +2219,15 @@ export default function App() {
           logs={systemState.logs}
           cycles={systemState.cycles}
           reviews={reviews}
+          goals={goals}
+          goalHabits={goalHabits}
+          goalCheckins={goalCheckins}
           selectedDate={selectedDate}
           nightOwlCutoffHour={nightOwlCutoffHour}
           featureFlags={featureFlags}
           ownerId={systemState.userProfile?.id || null}
+          continueGoalDraft={continueGoalDraft}
+          onContinueGoalDraftConsumed={() => setContinueGoalDraft(null)}
           dashboardAllTimeSettings={dashboardAllTimeSettings}
           userProfile={systemState.userProfile}
           settings={systemState.settings}
@@ -1992,6 +2241,15 @@ export default function App() {
           onUpdateCycle={handleUpdateCycle}
           onCreateReview={handleCreateReview}
           onOpenCycleSettings={() => navigateTab('archives')}
+          onCreateGoal={handleCreateGoal}
+          onUpdateGoal={handleUpdateGoal}
+          onArchiveGoal={handleArchiveGoal}
+          onAddGoalHabit={handleAddGoalHabit}
+          onUpdateGoalHabit={handleUpdateGoalHabit}
+          onToggleGoalHabitDone={handleToggleGoalHabitDone}
+          onMarkGoalHabitMissed={handleMarkGoalHabitMissed}
+          onNavigateToGoals={() => navigateTab('goals')}
+          onGoalEndDecide={handleGoalEndDecide}
           onDashboardSelectDate={handleDashboardSelectDate}
           onDashboardNavigateTab={handleDashboardNavigateTab}
           onSelectCycle={c => setActiveCycleId(c.id)}

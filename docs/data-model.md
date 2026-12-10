@@ -67,4 +67,4 @@ Memory-store: مجموعه‌های `productEvents`، `reviews`، `goals`، `goa
 - سقف تعداد در `src/config/limits.ts` پیش‌فرض `null` (نامحدود؛ تأیید Saman)
 - بانک عادت استاتیک: `src/data/habitBank.ts` (`HABIT_BANK_VERSION = 1`)
 - موتور خالص: `src/engine/goalsEngine.ts` (فقط شمارش؛ بدون امتیاز/استریک)
-- API پشت فلگ `goals` (در پروداکشن پیش‌فرض OFF)
+- API پشت فلگ `goals` (از S4 در پروداکشن پیش‌فرض ON؛ با `FEATURE_FLAG_GOALS=false` خاموش می‌شود)

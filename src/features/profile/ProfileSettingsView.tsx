@@ -57,6 +57,7 @@ import { ProfileAccountSection } from './components/ProfileAccountSection';
 import { ProfileSystemSection } from './components/ProfileSystemSection';
 import { ProfileHabitsSection } from './components/ProfileHabitsSection';
 import { ProfileSupportSection } from './components/ProfileSupportSection';
+import { isFeatureEnabled } from '../../config/featureFlags';
 
 interface ProfileSettingsViewProps {
   userProfile: UserProfile;
@@ -73,6 +74,8 @@ interface ProfileSettingsViewProps {
   onExportData: () => void;
   onNavigateToAdmin: () => void;
   onNavigateToBootcamp?: () => void;
+  onNavigateToGoals?: () => void;
+  featureFlags?: import('../../config/featureFlags').FeatureFlags | null;
   onReplayTour?: () => void;
   /** Unified app toast — replaces the local floating success banner */
   onShowToast?: (message: string, type?: 'success' | 'error' | 'warning' | 'info') => void;
@@ -109,6 +112,8 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
   onExportData,
   onNavigateToAdmin,
   onNavigateToBootcamp,
+  onNavigateToGoals,
+  featureFlags = null,
   onReplayTour,
   onShowToast
 }) => {
@@ -268,6 +273,32 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
         </div>
       </div>
 
+      {onNavigateToGoals && isFeatureEnabled(featureFlags, 'goals') && (
+        <button
+          type="button"
+          onClick={onNavigateToGoals}
+          className="w-full surface-z1 border-standard radius-modal p-4 sm:p-5 shadow-subtle text-right cursor-pointer transition hover:surface-z2 focus-ring-tactical"
+          id="more-tab-goals-entry"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0 flex items-center gap-3">
+              <div className="w-10 h-10 radius-component surface-z2 border-standard flex items-center justify-center shrink-0">
+                <Target className="w-5 h-5 text-zinc-300" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-sm sm:text-base font-black text-role-primary">اهداف</h2>
+                <p className="text-micro text-role-secondary mt-0.5 leading-relaxed">
+                  تعهدهای دوره‌ای جدا از خانه — فهرست، ساخت و مرور پایان
+                </p>
+              </div>
+            </div>
+            <span className="surface-z2 border-standard text-role-secondary px-2.5 py-1 radius-capsule text-micro font-bold whitespace-nowrap shrink-0 cursor-default select-none pointer-events-none">
+              هسته
+            </span>
+          </div>
+        </button>
+      )}
+
       {onNavigateToBootcamp && (
         <button
           type="button"
@@ -345,6 +376,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
               setCustomHabitTitle={setCustomHabitTitle}
               customHabitSubtitle={customHabitSubtitle}
               setCustomHabitSubtitle={setCustomHabitSubtitle}
+              featureFlags={featureFlags}
               showNotice={showNotice}
             />
           )}

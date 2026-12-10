@@ -166,7 +166,8 @@ Grep پایه برای S2: `سحرخیز|Wake Up` (به‌علاوه مرور hi
 | S1 | flags + events + opt-out | `analyticsEvents` |
 | S2 | lengthDays، معنا اجباری، unlogged، weekly review، naming | `cycleLength30`, `weeklyReview` |
 | S2b | حذف بدهی قابل برگشت (D9) | — |
-| S3 | Goals/Bank/Review data layer | `goals`, `goalHierarchy`, `habitBank` OFF در prod |
+| S3 | Goals/Bank/Review data layer | `goals`, `goalHierarchy`, `habitBank` OFF در prod (تا S4) |
+| S4 | Goals UI + reviews + bank pickers | `goals`, `goalHierarchy`, `habitBank` ON در prod (env-overridable) |
 | S4 | UI Goals + bank pickers + goal-end review | همان |
 | S5 | Admin KPI + docs نهایی | — |
 | S6 | فقط طرح اعلان‌ها | — |

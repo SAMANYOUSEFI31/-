@@ -31,6 +31,9 @@ function isCanonicalActive(activeTab: string, tabId: string): boolean {
       activeTab === 'support'
     );
   }
+  if (tabId === 'goals') {
+    return activeTab === 'goals';
+  }
   return activeTab === tabId;
 }
 

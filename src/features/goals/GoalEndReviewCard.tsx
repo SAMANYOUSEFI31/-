@@ -1,0 +1,142 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { ClipboardList, X } from 'lucide-react';
+import { toPersianDigits } from '../../shared/utils/numberUtils';
+import { formatPersianDate } from '../../shared/utils/dateUtils';
+import { trackProductEvent } from '../../shared/analytics';
+import { REVIEW_CONFIG } from '../../config/reviewConfig';
+import type { GoalSummaryCounts } from '../../engine/goalsEngine';
+
+export type GoalEndDecision = 'complete' | 'continue' | 'adjust' | 'stop';
+
+export interface GoalEndReviewCardProps {
+  goalId: string;
+  goalTitle: string;
+  periodStart: string;
+  periodEnd: string;
+  counts: GoalSummaryCounts;
+  childOutcomes?: Array<{ title: string; counts: GoalSummaryCounts }>;
+  onDecide: (decision: GoalEndDecision, note?: string) => void;
+  onDismissLater: () => void;
+}
+
+/**
+ * Non-blocking goal-end review card (Battlefield + Goals badge drives visibility).
+ * Decisions: تمام شد / ادامه با بازهٔ تازه / بازتنظیم / توقف
+ */
+export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
+  goalId,
+  goalTitle,
+  periodStart,
+  periodEnd,
+  counts,
+  childOutcomes = [],
+  onDecide,
+  onDismissLater,
+}) => {
+  const [note, setNote] = useState('');
+  const shownRef = useRef(false);
+
+  useEffect(() => {
+    if (shownRef.current) return;
+    shownRef.current = true;
+    trackProductEvent({
+      name: 'review_shown',
+      props: {
+        scope: 'goal_end',
+        goal_id_present: true,
+      },
+    });
+  }, [goalId]);
+
+  const trimmedNote = note.trim().slice(0, REVIEW_CONFIG.noteMaxChars);
+
+  return (
+    <div
+      id="battlefield-goal-end-review-card"
+      role="region"
+      aria-labelledby="goal-end-review-title"
+      className="surface-z1 border-standard radius-card p-3.5 sm:p-4 text-role-primary shadow-subtle"
+      dir="rtl"
+    >
+      <div className="flex items-start gap-3">
+        <div className="w-9 h-9 radius-component surface-z2 text-zinc-300 border-standard flex items-center justify-center shrink-0">
+          <ClipboardList className="w-4 h-4 text-zinc-300" aria-hidden="true" />
+        </div>
+
+        <div className="flex-1 min-w-0 space-y-2.5">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 space-y-1">
+              <h3 id="goal-end-review-title" className="text-xs sm:text-sm font-bold text-role-primary">
+                مرور پایان هدف
+              </h3>
+              <p className="text-xs text-zinc-300 leading-relaxed text-right">
+                «{goalTitle}» — بازهٔ {formatPersianDate(periodStart, { short: true })} تا{' '}
+                {formatPersianDate(periodEnd, { short: true })}.
+                انجام {toPersianDigits(counts.done)}، نشد {toPersianDigits(counts.missed)}، ثبت‌نشده{' '}
+                {toPersianDigits(counts.unlogged)} از {toPersianDigits(counts.expected)}.
+              </p>
+              {childOutcomes.length > 0 ? (
+                <ul className="text-micro text-zinc-300 leading-relaxed space-y-0.5">
+                  {childOutcomes.map((c) => (
+                    <li key={c.title}>
+                      فرزند «{c.title}»: انجام {toPersianDigits(c.counts.done)} / نشد{' '}
+                      {toPersianDigits(c.counts.missed)} / ثبت‌نشده {toPersianDigits(c.counts.unlogged)}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+            <button
+              type="button"
+              onClick={onDismissLater}
+              className="btn-contract-ghost w-9 h-9 min-w-[36px] min-h-[36px] flex items-center justify-center radius-component shrink-0 touch-manipulation focus-ring-tactical"
+              title="بعداً"
+              aria-label="بعداً این مرور را پنهان کن"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <textarea
+            value={note}
+            onChange={(e) => setNote(e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars))}
+            rows={2}
+            placeholder="یادداشت کوتاه (اختیاری)"
+            className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component p-2.5 text-xs text-role-primary focus:outline-none transition-colors resize-none leading-relaxed"
+          />
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => onDecide('complete', trimmedNote || undefined)}
+              className="btn-contract-secondary min-h-[36px] text-xs font-bold px-3 py-1.5 radius-control inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
+            >
+              تمام شد
+            </button>
+            <button
+              type="button"
+              onClick={() => onDecide('continue', trimmedNote || undefined)}
+              className="btn-contract-ghost min-h-[36px] text-xs font-medium px-3 py-1.5 radius-control inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
+            >
+              ادامه با بازهٔ تازه
+            </button>
+            <button
+              type="button"
+              onClick={() => onDecide('adjust', trimmedNote || undefined)}
+              className="btn-contract-ghost min-h-[36px] text-xs font-medium px-3 py-1.5 radius-control inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
+            >
+              بازتنظیم
+            </button>
+            <button
+              type="button"
+              onClick={() => onDecide('stop', trimmedNote || undefined)}
+              className="btn-contract-ghost min-h-[36px] text-xs font-medium px-3 py-1.5 radius-control inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
+            >
+              توقف
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
