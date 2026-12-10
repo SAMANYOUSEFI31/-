@@ -251,3 +251,28 @@ describe('P1 same-class sweep: Escape closes only the topmost layer', () => {
     assert.match(src, /isModalTopmost\(/);
   });
 });
+
+describe('P1 same-class sweep: app feedback is actually shown (toasts)', () => {
+  it('App renders the toast stack it writes to', () => {
+    const app = read('src/App.tsx');
+    assert.match(app, /<Toast\s/);
+  });
+
+  it('durations respect the floor: ≥5s, ≥10s with an action (Undo)', async () => {
+    const { resolveToastDuration, remainingAfterPause } = await import(
+      '../../src/shared/components/feedback/toastTiming.js'
+    );
+    assert.equal(resolveToastDuration(2500, false), 5000);
+    assert.equal(resolveToastDuration(2500, true), 10000);
+    assert.equal(resolveToastDuration(12000, true), 12000);
+    assert.equal(remainingAfterPause(10000, 1000, 4000), 7000);
+    assert.equal(remainingAfterPause(1000, 0, 5000), 0);
+  });
+
+  it('toast pauses on hover/focus/touch and hidden tab', () => {
+    const src = read('src/shared/components/feedback/Toast.tsx');
+    assert.match(src, /onPointerEnter/);
+    assert.match(src, /onFocus/);
+    assert.match(src, /visibilitychange/);
+  });
+});
