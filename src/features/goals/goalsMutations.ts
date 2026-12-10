@@ -311,6 +311,85 @@ export async function updateGoalHabitRemote(
   }
 }
 
+/**
+ * Undo a goal-habit tick → unlogged (delete GoalCheckin) with revision check.
+ * Goes through the offline queue when offline / request fails.
+ */
+export async function deleteGoalCheckinRemote(
+  ctx: GoalsAuthContext,
+  input: {
+    goalHabitId: string;
+    goalId?: string;
+    date: string;
+    existing: GoalCheckin;
+  }
+): Promise<{ ok: boolean; queued: boolean }> {
+  const expectedRevision = input.existing.revision ?? 1;
+  const apiBody: Record<string, unknown> = {
+    id: input.existing.id,
+    clientOperationId: makeClientId('gcheck-del'),
+    goalHabitId: input.goalHabitId,
+    date: input.date,
+    expectedRevision,
+  };
+  const queuePayload = input.goalId ? { ...apiBody, goalId: input.goalId } : apiBody;
+
+  const guard = shouldQueueOfflineMutation({
+    ownerId: ctx.ownerId,
+    authToken: ctx.authToken,
+  });
+
+  if (!guard.canSendToServer && !guard.shouldQueue) {
+    return { ok: false, queued: false };
+  }
+
+  if (guard.shouldQueue) {
+    enqueueOfflineMutation(ctx.ownerId!, {
+      type: 'DELETE_GOAL_CHECKIN',
+      payload: queuePayload,
+      expectedRevision,
+    });
+    return { ok: true, queued: true };
+  }
+
+  try {
+    const res = await fetch('/api/goal-checkins', {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${ctx.authToken}`,
+      },
+      body: JSON.stringify(apiBody),
+    });
+    // 404 = already unlogged on server (idempotent success)
+    if (res.ok || res.status === 404) {
+      return { ok: true, queued: false };
+    }
+    if (res.status === 409 || res.status === 428) {
+      // Conflict: still queue so a later reconcile/refetch can resolve; do not drop intent.
+      enqueueOfflineMutation(ctx.ownerId!, {
+        type: 'DELETE_GOAL_CHECKIN',
+        payload: queuePayload,
+        expectedRevision,
+      });
+      return { ok: true, queued: true };
+    }
+    enqueueOfflineMutation(ctx.ownerId!, {
+      type: 'DELETE_GOAL_CHECKIN',
+      payload: queuePayload,
+      expectedRevision,
+    });
+    return { ok: true, queued: true };
+  } catch {
+    enqueueOfflineMutation(ctx.ownerId!, {
+      type: 'DELETE_GOAL_CHECKIN',
+      payload: queuePayload,
+      expectedRevision,
+    });
+    return { ok: true, queued: true };
+  }
+}
+
 export async function upsertGoalCheckinRemote(
   ctx: GoalsAuthContext,
   input: {

@@ -404,7 +404,46 @@ npm run db:restore:verify -- \
 
 ---
 
-## ۷. اهداف و بهینه‌سازی‌های آینده [هدف آینده]
+## ۷. فلگ‌های محصول، مایگریشن حلقهٔ انضباط، و rollback (S5)
 
-- [هدف آینده] اضافه کردن لایه Web Push Notifications برای یادآوری زمان کات‌آف شبانه.
+### ۷.۱ فلگ‌ها (`src/config/featureFlags.ts`)
+
+| فلگ | env | پیش‌فرض prod/staging | خاموش کردن |
+|---|---|---|---|
+| `goals` | `FEATURE_FLAG_GOALS` | ON (پس از S4) | `false` → مخفی شدن `/goals` و بلوک امروز؛ داده دست‌نخورده |
+| `goalHierarchy` | `FEATURE_FLAG_GOAL_HIERARCHY` | ON | `false` → UI والد/فرزند محدود |
+| `habitBank` | `FEATURE_FLAG_HABIT_BANK` | ON | `false` → فقط عادت سفارشی |
+| `weeklyReview` | `FEATURE_FLAG_WEEKLY_REVIEW` | ON | `false` → کارت هفتگی مخفی |
+| `cycleLength30` | `FEATURE_FLAG_CYCLE_LENGTH_30` | ON | `false` → فقط ۹۰ در ساخت چرخه |
+| `analyticsEvents` | `FEATURE_FLAG_ANALYTICS_EVENTS` | ON | `false` → ingest رویدادها ۲۰۴/رد |
+
+توسعه/تست: همه ON مگر env صریح `false`. کلاینت فلگ را از `/api/auth/me` می‌گیرد.
+
+### ۷.۲ مایگریشن‌های افزودنی مرتبط
+
+```
+20261210_s1_product_events_analytics_opt_out
+20261210_s2_cycle_length_meaning_review
+20261210_s3_goals_habits_checkins
+```
+
+استقرار: `npm run db:migrate:deploy` (یا `prisma migrate deploy`). تأیید: `npm run db:migrations:verify`.  
+S5 KPI و undo چک‌این **مدل جدید ندارند** (فقط خواندن جداول + DELETE روی `GoalCheckin`).
+
+### ۷.۳ Rollback سریع
+
+| سطح | اقدام |
+|---|---|
+| UI Goals / بانک / مرور | فلگ مربوطه را `false` کن — داده و مایگریشن دست‌نخورده می‌مانند |
+| رویدادها | `FEATURE_FLAG_ANALYTICS_EVENTS=false` یا `analyticsOptOut` کاربر |
+| حذف بدهی (S2b) | فقط با `git revert` PR مربوط (ستون‌های DB عمداً مانده‌اند) |
+| مایگریشن | برگشت schema با migrate down پشتیبانی نمی‌شود؛ rollback محصولی = فلگ OFF + در صورت نیاز revert کد |
+
+KPI ادمین: `GET /api/admin/discipline-kpis?range=7d|30d|90d|1y|all` داخل تب analytics موجود؛ تب چهارم نسازید.
+
+---
+
+## ۸. اهداف و بهینه‌سازی‌های آینده [هدف آینده]
+
+- [هدف آینده] اضافه کردن لایه Web Push Notifications برای یادآوری زمان کات‌آف شبانه (پس از تأیید طراحی S6).
 - [هدف آینده] مهاجرت کامل وب‌سوکت برای همگام‌سازی لحظه‌ای چنددستگاهی در سطح حساب‌های VIP.

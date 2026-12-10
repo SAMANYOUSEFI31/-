@@ -13,5 +13,6 @@ export {
   createGoalHabitRemote,
   updateGoalHabitRemote,
   upsertGoalCheckinRemote,
+  deleteGoalCheckinRemote,
   fetchGoalsBundle,
 } from './goalsMutations';

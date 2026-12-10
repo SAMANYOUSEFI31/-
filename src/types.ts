@@ -346,6 +346,44 @@ export interface AdminOverviewStats {
   databaseMode: string;
 }
 
+/** S5 discipline-loop KPIs from GET /api/admin/discipline-kpis */
+export interface DisciplineKpis {
+  range: '7d' | '30d' | '90d' | '1y' | 'all';
+  rangeDays: number | null;
+  timezone: string;
+  computedAt: string;
+  time_to_first_tick: { n: number; value: number | null; unit: string };
+  ticks_in_first_7_days: { n: number; value: number | null; unit: string };
+  return_48h_after_miss: { n: number; value: number | null; unit: string };
+  review_decided_vs_shown: {
+    weekly: { shown: number; decided: number; rate: number | null };
+    goal_end: { shown: number; decided: number; rate: number | null };
+  };
+  goals_per_active_user: { n: number; value: number | null; unit: string };
+  habits_per_goal: { n: number; value: number | null; unit: string };
+  bank_vs_custom_ratio: {
+    bank: number;
+    custom: number;
+    bankShare: number | null;
+    n: number;
+  };
+  goal_with_parent_rate: { n: number; value: number | null; unit: string };
+  unlogged_resolution_mix: {
+    edited: number;
+    absent: number;
+    later: number;
+    other: number;
+    n: number;
+  };
+  goal_habit_vs_home_habit_tick_counts: {
+    homeTicks: number;
+    goalTicks: number;
+    n: number;
+  };
+  dimension_distribution: { key: string; count: number }[];
+  ticks_by_hour_bucket: { hour: number; home: number; goal: number; n: number }[];
+}
+
 export interface SubscriptionPlan {
   id: string;
   title: string;
@@ -396,6 +434,7 @@ export type OfflineMutationType =
   | 'CREATE_GOAL_HABIT'
   | 'UPDATE_GOAL_HABIT'
   | 'UPSERT_GOAL_CHECKIN'
+  | 'DELETE_GOAL_CHECKIN'
   | 'UPDATE_PROFILE'
   | 'UPDATE_SETTINGS';
 

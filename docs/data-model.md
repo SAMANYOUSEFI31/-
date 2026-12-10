@@ -68,3 +68,5 @@ Memory-store: مجموعه‌های `productEvents`، `reviews`، `goals`، `goa
 - بانک عادت استاتیک: `src/data/habitBank.ts` (`HABIT_BANK_VERSION = 1`)
 - موتور خالص: `src/engine/goalsEngine.ts` (فقط شمارش؛ بدون امتیاز/استریک)
 - API پشت فلگ `goals` (از S4 در پروداکشن پیش‌فرض ON؛ با `FEATURE_FLAG_GOALS=false` خاموش می‌شود)
+- S5: `DELETE /api/goal-checkins` با `expectedRevision` — undo تیک به unlogged؛ صف آفلاین `DELETE_GOAL_CHECKIN`
+- S5 KPI: `GET /api/admin/discipline-kpis?range=` از جداول + رویدادها (بدون مدل جدید)

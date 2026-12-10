@@ -144,6 +144,7 @@ import {
   updateGoalHabitRemote,
   updateGoalRemote,
   upsertGoalCheckinRemote,
+  deleteGoalCheckinRemote,
   type CreateGoalFlowResult,
 } from './features/goals';
 import type { GoalEndDecision } from './features/goals/GoalEndReviewCard';
@@ -1620,11 +1621,16 @@ export default function App() {
         goalCheckins.find((c) => c.goalHabitId === habit.id && c.date === date) || null;
 
       if (existing?.state === 'done') {
-        // One-tap undo → unlogged (no row). Local remove; synced server delete is a known gap
-        // (no DELETE checkin API in S3) — listed as assumption needing confirmation.
+        // One-tap undo → unlogged (no row). Revision-checked DELETE via offline queue (S5).
         setGoalCheckins((prev) =>
           prev.filter((c) => !(c.goalHabitId === habit.id && c.date === date))
         );
+        await deleteGoalCheckinRemote(goalsAuth, {
+          goalHabitId: habit.id,
+          goalId: habit.goalId,
+          date,
+          existing,
+        });
         return;
       }
 

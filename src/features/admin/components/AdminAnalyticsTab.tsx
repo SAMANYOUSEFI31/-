@@ -1,5 +1,5 @@
 import React from 'react';
-import { AdminUserItem, AdminOverviewStats } from '../../../types';
+import { AdminUserItem, AdminOverviewStats, DisciplineKpis } from '../../../types';
 import { toPersianDigits, formatPersianToman } from '../../../shared/utils/numberUtils';
 import { TrendCurvedChart, AnalyticsBucket } from '../../../shared/components/charts/TrendCurvedChart';
 import {
@@ -18,6 +18,7 @@ import {
   CreditCard,
 } from 'lucide-react';
 import { soundFX } from '../../../utils/audioEffects';
+import { AdminDisciplineKpisPanel } from './AdminDisciplineKpisPanel';
 
 export type AnalyticsTimeRange = '7d' | '30d' | '90d' | '1y' | 'all';
 
@@ -54,6 +55,9 @@ export interface AdminAnalyticsTabProps {
   isCopiedReport: boolean;
   handleCopyExecutiveSummary: () => void;
   handleExportComprehensiveCSV: (type: 'users' | 'subscriptions') => void;
+  disciplineKpis?: DisciplineKpis | null;
+  disciplineKpisLoading?: boolean;
+  disciplineKpisError?: string | null;
 }
 
 export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
@@ -66,6 +70,9 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
   isCopiedReport,
   handleCopyExecutiveSummary,
   handleExportComprehensiveCSV,
+  disciplineKpis = null,
+  disciplineKpisLoading = false,
+  disciplineKpisError = null,
 }) => (
           <div className="space-y-4 animate-in fade-in duration-200">
             {/* Executive Growth & Revenue Banner */}
@@ -364,6 +371,12 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                 </div>
               </div>
             </div>
+
+            <AdminDisciplineKpisPanel
+              kpis={disciplineKpis}
+              loading={disciplineKpisLoading}
+              error={disciplineKpisError}
+            />
 
             {/* Retention & Product Health Indicators */}
             <div className="surface-z1 border-standard radius-card p-4 sm:p-5 shadow-subtle space-y-4">

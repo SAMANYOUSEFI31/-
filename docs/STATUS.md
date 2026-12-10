@@ -1,7 +1,7 @@
 # وضعیت ساختار کد (اسنپ‌شات مستندات)
 
-> **تاریخ اسنپ‌شات:** ۹ دسامبر ۲۰۲۶ (Asia/Tehran)  
-> **مرجع `main`:** `641e9ca` (پس از merge #60 — بازنشستگی stubها)  
+> **تاریخ اسنپ‌شات:** ۲۰ آذر ۱۴۰۵ / ۱۰ دسامبر ۲۰۲۶ (Asia/Tehran)  
+> **مرجع شاخهٔ S5:** پس از merge S0–S4 روی `main` + کار S5 (KPI / docs / undo checkin)  
 > **هدف این فایل:** جلوی توصیف ساختار «هدف» به‌جای «واقعی» را بگیرد. ادعاها با درخت فایل روی همین commit چک شده‌اند.
 
 ## موج بازآرایی معماری (PR1–PR15)
@@ -29,8 +29,20 @@
 | Prisma ۷ | **عمداً معوق** | قفل روی ۶.۴.۰ — [`adr/001-prisma-hold-at-6.4.0.md`](./adr/001-prisma-hold-at-6.4.0.md) |
 | Express ۵ / Vite major | **عمداً معوق** | خارج از مسیر سبز فعلی |
 | Node ۲۴ | **عمداً معوق** | engines: `>=22 <23` |
-| seamهای cycle-journey | **عمداً باز** | کامنت‌های extension در `server/routes/*`؛ بدون پیاده‌سازی رویداد محصول |
-| حذف بدهی (S2b / D9) | **انجام‌شده روی شاخه S2b** | بدون شمارنده/gate بدهی؛ حکم با `remainingDays===0`؛ واژگان UI = روز ناقص |
+| اعلان/یادآور (S6) | **عمداً معوق تا تأیید سامان** | فقط طراحی در `docs/plans/notifications.md` (هنوز ننوشته تا S6) |
+| حذف بدهی (S2b / D9) | **انجام‌شده روی `main`** | بدون شمارنده/gate بدهی؛ حکم با `remainingDays===0`؛ واژگان UI = روز ناقص؛ قفل تیک بازنمی‌گردد |
+
+## حلقهٔ انضباط (S0–S5 روی مسیر اصلی)
+
+| مرحله | وضعیت | یادداشت |
+|---|---|---|
+| S0 تعریف/طرح | انجام‌شده | `docs/product/*` · `docs/plans/goals-and-loop-closure.md` · ADR-003 |
+| S1 فلگ + رویداد | انجام‌شده | `ProductEvent` · emitter · opt-out |
+| S2 Home loop | انجام‌شده | `lengthDays` · معنا اجباری · unlogged · weekly review |
+| S2b حذف بدهی | انجام‌شده | D9 گزینه B |
+| S3 Goals data + bank | انجام‌شده | Goal/Habit/Checkin · memory parity · offline mutations |
+| S4 Goals UI | انجام‌شده | `/goals` · اهداف امروز · bank pickers · goal_end |
+| S5 KPI + docs + undo | انجام‌شده روی شاخه S5 | `adminGetDisciplineKpis` · docs sync · `DELETE_GOAL_CHECKIN` |
 
 ## ساختار فعلی تأییدشده (خلاصه)
 

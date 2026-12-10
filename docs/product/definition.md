@@ -1,8 +1,9 @@
-# تعریف محصول بوشیدو (S0 — بخش‌های A تا H)
+# تعریف محصول بوشیدو (S0 — بخش‌های A تا H؛ بازبه‌روزرسانی پس از S5)
 
 > برای سامان (بدون پیش‌زمینهٔ برنامه‌نویسی) و عامل‌های بعدی: نقشهٔ کامل و خوانا.  
 > زبان: فارسی روان؛ شناسه‌ها/مسیرها انگلیسی.  
-> برچسب‌ها: `[verified in code]` · `[claimed in docs only]` · `[decided: D#]` · `[proposal]` · `[undecided]`
+> برچسب‌ها: `[verified in code]` · `[claimed in docs only]` · `[decided: D#]` · `[proposal]` · `[undecided]`  
+> **S5 (۲۰ آذر ۱۴۰۵):** Goals/بانک/مرور/KPI روی کد هستند؛ قفل تیک و «Goal Tree deferred» دیگر ادعا نیست. تصمیم‌های قطعی سامان در `docs/product-decisions.md` بخش ت (store).
 
 فرمت کارت: **نام** | هدف | وضعیت فعلی | تعارض‌ها | تصمیم | سنجش
 
@@ -330,35 +331,37 @@ cascade موجود + جداول جدید در inventory retention (S1 flag بر�
 
 بقیه از جداول مشتق می‌شود.
 
-### KPIهای مشتق (S5؛ آستانهٔ قطعی `[undecided]` نزد سامان)
+### KPIهای مشتق (S5 روی کد) `[verified in code]`
 
-| متریک | تصمیم متبوع | tripwire موقت |
+محاسبه: `server/db/analyticsKpis.ts` · نمایش: تب analytics · جدول tripwire کامل: [`../analytics-kpi.md`](../analytics-kpi.md).
+
+| متریک | تصمیم متبوع | tripwire |
 |---|---|---|
-| time_to_first_tick | فعال‌سازی واقعی چیست؟ | `[undecided]` |
-| ticks_in_first_7_days | همان | `[undecided]` |
-| return_48h_after_miss | بازیابی پس از لغزش | عدد قدیمی ۲۵٪ = `[working default, unverified]` فقط اگر اقدام تعریف شود |
+| time_to_first_tick | فعال‌سازی واقعی چیست؟ | مقایسه (بدون آستانهٔ مطلق) |
+| ticks_in_first_7_days | همان | مقایسه |
+| return_48h_after_miss | بازیابی پس از لغزش | ≥۲۵٪ `[working default — unverified, hypothesis]` + اقدام تعریف‌شده |
 | review_decided_vs_shown | مرور را ساده کنیم یا نگه داریم؟ | اگر عمدتاً dismiss → ساده‌سازی |
 | goals_per_active_user / habits_per_goal / bank_vs_custom_ratio / goal_with_parent_rate | Goals/بانک/سلسله‌مراتب ارزش دارند؟ | مقایسه flag on/off |
-| unlogged_resolution_mix | جریان unlogged | — |
-| goal_habit_vs_home_habit_tick_counts | اهداف با خانه رقابت می‌کنند؟ | — |
-| dimension_distribution | کدام ابعاد؟ | — |
-| ticks_by_hour_bucket | آیا پیش‌فرض cutoff=۴ درست است؟ | — |
+| unlogged_resolution_mix | جریان unlogged | اکتشافی |
+| goal_habit_vs_home_habit_tick_counts | اهداف با خانه رقابت می‌کنند؟ | مقایسه سهم |
+| dimension_distribution | کدام ابعاد؟ | اکتشافی |
+| ticks_by_hour_bucket | آیا پیش‌فرض cutoff=۴ درست است؟ | اکتشافی Asia/Tehran |
 
-اعداد قدیمی day-3≥۴۰٪ و … در `analytics-kpi.md`: بدون منبع — در S5 فقط با برچسب working default و فقط اگر اقدام دارند نگه داشته شوند. `[decided: §7.3]`
-
-جدول tripwire کامل در به‌روزرسانی S5 همان فایل؛ اینجا فقط قرارداد تصمیم.
+بازبینی tripwire: اولین کوهورت ۳۰روزه یا ۱۰۰ کاربر فعال (دیرتر). `[decided: Saman #8]`
 
 ---
 
-## ده سؤال باز برتر (بیشترین اثر روی محصول)
+## ده سؤال باز برتر (پس از تصمیم‌های قطعی ۱۴۰۵/۰۹/۱۹)
 
-1. آیا نام user-facing «بدهی» تا قبل از merge شدن S2b باید نرم‌تر شود یا همان بماند؟ `[undecided]`
-2. آیا مربی (Sensei) باید در برند بماند یا فقط «پیام وضعیت» خنثی کافی است؟ `[undecided]`
-3. آیا معنای چرخه و عنوان هدف باید واژگان کاملاً جدا در تمام UI داشته باشند تا قاطی نشوند؟ `[undecided]`
-4. برای چرخهٔ ۳۰روزه، هیتمپ باید ۳۰ سلول باشد یا ۹۰ با ناحیهٔ غیرفعال؟ `[undecided]`
-5. آیا محدودیت تعداد هدف/عادت فعال لازم است یا null=نامحدود برای همیشه؟ `[undecided]`
-6. آیا مرور هفتگی باید به تقویم شمسی (شنبه–جمعه) هم تراز شود یا فقط پنجرهٔ غلتان از شروع چرخه؟ `[undecided]` (پیش‌فرض پرامپت: غلتان از چرخه `[decided: §5.3]` — تأیید انسانی)
-7. آیا VIP باید Goals یا بانک را گیت کند یا Goals بخشی از هستهٔ رایگان است؟ `[undecided]`
-8. آستانه‌های tripwire کدام‌اند و بعد از چند کاربر بازبینی می‌شوند؟ `[undecided]`
-9. آیا ورود Goals از «بیشتر» + بلوک Battlefield کافی است یا باید به زور در bottom-nav چهارمی بیاید؟ `[undecided]` (D4 پیش‌فرض سه تب؛ قابل برگشت)
-10. آیا پس از حذف بدهی، کالبدشکافی باید از هیتمپ با بنفش مشخص شود یا نشان خنثی؟ `[undecided]` (پرامپت: بنفش نقش موجود `[decided: D9]` — تأیید بصری)
+موارد ۱–۱۰ قبلی با پاسخ سامان در store `product-decisions.md` بخش ت **بسته** شدند. بازهای باقی‌مانده با بیشترین اثر:
+
+1. نام و نقش نهایی مربی در جلسهٔ تعریف محصول چیست؟ `[undecided]` (فعلاً بماند؛ بدون آمار جعلی)
+2. نام‌های دقیق user-facing «معنا/چرایی چرخه» در برابر «هدف» چیست؟ `[undecided]` (جدا ماندن واژگان قطعی است؛ برچسب دقیق نه)
+3. آیا پس از داده، ورود Goals باید از «بیشتر» به سطح ناوی بالاتر برود؟ `[undecided]` (تا وقتی `goal_create_started` پایین است)
+4. آستانه‌های tripwire پس از خط پایهٔ اولین کوهورت چه عددی می‌شوند؟ `[undecided]`
+5. آیا reminder/push (S6) اصلاً ساخته شود و با چه حداقل نسخه‌ای؟ `[undecided]`
+6. آیا `nightOwlCutoffHour=4` پس از `ticks_by_hour_bucket` عوض شود؟ `[undecided]`
+7. آیا محدودیت null اهداف برای همیشه بماند؟ `[decided: Saman #5]` فعلاً null — بازبینی فقط با شواهد
+8. آیا تراز مرور با هفتهٔ شمسی آزمایش A/B شود اگر نرخ تصمیم پایین بود؟ `[undecided]` (پیش‌فرض غلتان قطعی است)
+9. متن حقوقی/حریم برای ProductEvent کی به‌روز شود؟ `[undecided]` (پرچم برای انسان)
+10. آیا رنگ بنفش کالبدشکافی در QA بصری تأیید نهایی شد؟ `[undecided]` (قرارداد AGENTS قطعی است)
