@@ -4,7 +4,8 @@ import {
   AdminSubscriptionItem, 
   AdminOverviewStats, 
   UserProfile,
-  AdminSubTab
+  AdminSubTab,
+  DisciplineKpis,
 } from '../../types';
 import { toPersianDigits, formatPersianToman } from '../../shared/utils/numberUtils';
 import { formatPersianDate } from '../../shared/utils/dateUtils';
@@ -308,6 +309,47 @@ export const AdminView: React.FC<AdminViewProps> = ({
 
   const [isCopiedReport, setIsCopiedReport] = useState(false);
   const [analyticsTimeRange, setAnalyticsTimeRange] = useState<'7d' | '30d' | '90d' | '1y' | 'all'>('30d');
+  const [disciplineKpis, setDisciplineKpis] = useState<DisciplineKpis | null>(null);
+  const [disciplineKpisLoading, setDisciplineKpisLoading] = useState(false);
+  const [disciplineKpisError, setDisciplineKpisError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadKpis = async () => {
+      setDisciplineKpisLoading(true);
+      setDisciplineKpisError(null);
+      try {
+        const headers = getHeaders();
+        const res = await fetch(
+          `/api/admin/discipline-kpis?range=${encodeURIComponent(analyticsTimeRange)}`,
+          { headers }
+        );
+        if (!res.ok) {
+          if (!cancelled) {
+            setDisciplineKpis(null);
+            setDisciplineKpisError('بارگذاری شاخص‌های حلقه ناموفق بود.');
+          }
+          return;
+        }
+        const data = await res.json();
+        if (!cancelled) {
+          setDisciplineKpis(data.kpis || null);
+        }
+      } catch {
+        if (!cancelled) {
+          setDisciplineKpis(null);
+          setDisciplineKpisError('ارتباط با سرور برای شاخص‌های حلقه برقرار نشد.');
+        }
+      } finally {
+        if (!cancelled) setDisciplineKpisLoading(false);
+      }
+    };
+    void loadKpis();
+    return () => {
+      cancelled = true;
+    };
+    // getHeaders closes over authToken; re-fetch when range or token changes
+  }, [analyticsTimeRange, authToken]);
 
   // Macro Timeframe & Comparative Analytics (Signups vs VIP Conversions & Revenue)
   const macroAnalytics = React.useMemo(() => {
@@ -935,6 +977,9 @@ export const AdminView: React.FC<AdminViewProps> = ({
             isCopiedReport={isCopiedReport}
             handleCopyExecutiveSummary={handleCopyExecutiveSummary}
             handleExportComprehensiveCSV={handleExportComprehensiveCSV}
+            disciplineKpis={disciplineKpis}
+            disciplineKpisLoading={disciplineKpisLoading}
+            disciplineKpisError={disciplineKpisError}
           />
         )}
 

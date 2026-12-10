@@ -24,6 +24,7 @@ import * as otpModule from './otp.js';
 import * as eventsModule from './events.js';
 import * as reviewsModule from './reviews.js';
 import * as goalsModule from './goals.js';
+import * as analyticsKpisModule from './analyticsKpis.js';
 
 export let prisma: any = null;
 export let isPrismaAvailable = false;
@@ -395,6 +396,26 @@ export async function adminGetOverviewStats(...args: Parameters<typeof subsModul
   assertPersistenceAvailable('adminGetOverviewStats');
   return subsModule.adminGetOverviewStats(...args);
 }
+
+// Discipline-loop KPIs (S5 — analytics tab)
+export async function adminGetDisciplineKpis(
+  ...args: Parameters<typeof analyticsKpisModule.adminGetDisciplineKpis>
+) {
+  assertPersistenceAvailable('adminGetDisciplineKpis');
+  return analyticsKpisModule.adminGetDisciplineKpis(...args);
+}
+
+export {
+  computeDisciplineKpis,
+  hourInTimezone,
+  rangeToDays,
+  KPI_TIMEZONE,
+} from './analyticsKpis.js';
+export type {
+  DisciplineKpis,
+  DisciplineKpiRange,
+  CountedValue,
+} from './analyticsKpis.js';
 
 // OTP
 export async function findActiveOtpChallenge(...args: Parameters<typeof otpModule.findActiveOtpChallenge>) {

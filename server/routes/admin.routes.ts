@@ -5,8 +5,10 @@ import {
   adminUpdateUser,
   adminCreateTestUser,
   adminGetAllSubscriptions,
-  adminGetOverviewStats
+  adminGetOverviewStats,
+  adminGetDisciplineKpis,
 } from '../db/index.js';
+import type { DisciplineKpiRange } from '../db/analyticsKpis.js';
 import {
   generateToken,
   verifyToken,
@@ -413,6 +415,24 @@ export function registerAdminRoutes(app: express.Express): void {
     try {
       const subscriptions = await adminGetAllSubscriptions();
       res.json({ subscriptions });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  /**
+   * S5 discipline-loop KPIs (tables first, events second).
+   * Stays inside existing analytics surface — no 4th admin tab.
+   */
+  app.get('/api/admin/discipline-kpis', adminMiddleware, async (req: AuthenticatedRequest, res, next) => {
+    try {
+      const raw = typeof req.query.range === 'string' ? req.query.range : '30d';
+      const allowed: DisciplineKpiRange[] = ['7d', '30d', '90d', '1y', 'all'];
+      const range: DisciplineKpiRange = (allowed as string[]).includes(raw)
+        ? (raw as DisciplineKpiRange)
+        : '30d';
+      const kpis = await adminGetDisciplineKpis(range);
+      res.json({ kpis });
     } catch (error) {
       next(error);
     }
