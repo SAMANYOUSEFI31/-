@@ -298,3 +298,33 @@ describe('M2 static guards', () => {
     }
   });
 });
+
+describe('M2 admin KPI — habits_per_goal counts links', () => {
+  it('a habit shared by two goals counts for both goals', async () => {
+    const { computeDisciplineKpis } = await import('../../server/db/analyticsKpis.js');
+    const now = Date.parse('2026-12-10T12:00:00.000Z');
+    const at = '2026-12-05T08:00:00.000Z';
+    const kpis = computeDisciplineKpis(
+      {
+        users: [],
+        logs: [],
+        goals: [
+          { id: 'g1', userId: 'u1', parentId: null, dimension: null, status: 'active', createdAt: at },
+          { id: 'g2', userId: 'u1', parentId: null, dimension: null, status: 'active', createdAt: at },
+        ],
+        habits: [{ id: 'h1', userId: 'u1', goalId: null, bankItemId: null, dimension: null, archivedAt: null, createdAt: at }],
+        checkins: [],
+        reviews: [],
+        links: [
+          { goalId: 'g1', goalHabitId: 'h1', unlinkedAt: null },
+          { goalId: 'g2', goalHabitId: 'h1', unlinkedAt: null },
+        ],
+        events: [],
+      } as any,
+      '30d',
+      now
+    );
+    assert.equal(kpis.habits_per_goal.n, 2);
+    assert.equal(kpis.habits_per_goal.value, 1);
+  });
+});

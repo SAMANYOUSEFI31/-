@@ -198,3 +198,18 @@ describe('M2 engine — link/unlink transitions (Undo)', () => {
     });
   });
 });
+
+describe('M2 engine — expectation audit: root aggregate counts one tick once', () => {
+  it('a habit shared by a root and its child is not double-counted in the root total', async () => {
+    const { rootLinkedSummary } = await import('../../src/engine/goalsEngine.js');
+    const root = { id: 'r', startDate: '2026-03-01', endDate: '2026-03-31', status: 'active', parentId: null };
+    const child = { id: 'c', startDate: '2026-03-01', endDate: '2026-03-10', status: 'active', parentId: 'r' };
+    const links = [link('r', '2026-03-01'), link('c', '2026-03-01')];
+    const checkins = [{ goalHabitId: workout.id, date: '2026-03-02', state: 'done' }];
+    const s = rootLinkedSummary(root, [child], { habits: [workout], checkins, links }, '2026-03-04');
+    // Days 1..3 are past: 3 expected, 1 done — not 6 / 2.
+    assert.equal(s.expected, 3);
+    assert.equal(s.done, 1);
+    assert.equal(s.childSummaries[0].counts.done, 1);
+  });
+});

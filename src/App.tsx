@@ -211,6 +211,8 @@ export default function App() {
     goals,
     goalHabits,
     goalCheckins,
+    goalHabitLinks,
+    goalPillarLinks,
     goalsLoadState,
     setGoalsLoadState,
     continueGoalDraft,
@@ -226,10 +228,16 @@ export default function App() {
     handleToggleGoalHabitDone,
     handleMarkGoalHabitMissed,
     handleGoalEndDecide,
+    handleLinkGoalHabit,
+    handleUnlinkGoalHabit,
+    handleLinkGoalPillar,
+    handleUnlinkGoalPillar,
   } = useAppGoalsOrchestration({
     ownerId: systemState.userProfile?.id,
     authToken,
     navigateTab,
+    getToday: () =>
+      getLogicalTodayDate(resolveNightOwlCutoffHour(systemState.userProfile, systemState.settings)),
   });
 
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -1941,6 +1949,15 @@ export default function App() {
           goals={goals}
           goalHabits={goalHabits}
           goalCheckins={goalCheckins}
+          goalLinks={{
+            links: goalHabitLinks,
+            pillarLinks: goalPillarLinks,
+            pillarLogs: systemState.logs,
+            onLinkHabit: handleLinkGoalHabit,
+            onUnlinkHabit: handleUnlinkGoalHabit,
+            onLinkPillar: handleLinkGoalPillar,
+            onUnlinkPillar: handleUnlinkGoalPillar,
+          }}
           goalsLoadState={goalsLoadState}
           selectedDate={selectedDate}
           nightOwlCutoffHour={nightOwlCutoffHour}

@@ -458,26 +458,39 @@ export function goalLinkedSummary(
   return summarizeGoalTracks(goal, buildGoalTracks(goal, ctx, today), today);
 }
 
-/** Root + direct children, M2 counting (each goal counted on its own tracks). */
+/**
+ * Root + direct children, M2 counting. Expectation audit: the root total counts each
+ * behaviour once per day — a habit linked to the root and a child (or two children) is one
+ * track, expected when any of those goals covers the day (children sit inside the root range).
+ */
 export function rootLinkedSummary(
   root: GoalLike,
   children: GoalLike[],
   ctx: GoalLinkContext,
   today: string
 ): GoalSummaryCounts & { childSummaries: Array<{ goalId: string; counts: GoalSummaryCounts }> } {
-  const childSummaries = children
-    .filter((c) => c.parentId === root.id)
-    .map((child) => ({ goalId: child.id, counts: goalLinkedSummary(child, ctx, today) }));
-  const totals = childSummaries.reduce(
-    (acc, row) => {
-      acc.expected += row.counts.expected;
-      acc.done += row.counts.done;
-      acc.missed += row.counts.missed;
-      acc.unlogged += row.counts.unlogged;
-      return acc;
-    },
-    { ...goalLinkedSummary(root, ctx, today) }
-  );
+  const kids = children.filter((c) => c.parentId === root.id);
+  const childSummaries = kids.map((child) => ({
+    goalId: child.id,
+    counts: goalLinkedSummary(child, ctx, today),
+  }));
+
+  const merged = new Map<string, GoalTrack>();
+  const add = (goal: GoalLike) => {
+    for (const t of buildGoalTracks(goal, ctx, today)) {
+      const inGoal = (date: string) => date >= goal.startDate && date <= goal.endDate && t.covers(date);
+      const prev = merged.get(t.key);
+      merged.set(
+        t.key,
+        prev
+          ? { key: t.key, kindOn: t.kindOn, covers: (d) => prev.covers(d) || inGoal(d) }
+          : { key: t.key, kindOn: t.kindOn, covers: inGoal }
+      );
+    }
+  };
+  add(root);
+  kids.forEach(add);
+  const totals = summarizeGoalTracks(root, [...merged.values()], today);
   return { ...totals, childSummaries };
 }
 

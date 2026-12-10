@@ -18,7 +18,8 @@ import { WeeklyReviewCard } from '../reviews/WeeklyReviewCard';
 import { GoalsTodayBlock } from '../goals/GoalsTodayBlock';
 import { GoalEndReviewCard, type GoalEndDecision } from '../goals/GoalEndReviewCard';
 import { findDueWeeklyWindow } from '../../engine/reviewEngine';
-import { goalReviewDue, goalSummary } from '../../engine/goalsEngine';
+import { goalReviewDue, goalLinkedSummary } from '../../engine/goalsEngine';
+import { goalLinkContext, type GoalLinksModel } from '../goals/goalLinksModel';
 import { REVIEW_CONFIG } from '../../config/reviewConfig';
 import { getOfflineQueue } from '../../sync/offlineQueue/queueState';
 import { isFeatureEnabled, type FeatureFlags } from '../../config/featureFlags';
@@ -56,6 +57,8 @@ interface BattlefieldViewProps {
   goals?: Goal[];
   goalHabits?: GoalHabit[];
   goalCheckins?: GoalCheckin[];
+  /** M2: habit ↔ goal links + read-only pillar links (one tick counts for every linked goal). */
+  goalLinks?: Pick<GoalLinksModel, 'links' | 'pillarLinks'>;
   selectedDate: string;
   nightOwlCutoffHour?: number;
   featureFlags?: FeatureFlags | null;
@@ -91,6 +94,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   goals = [],
   goalHabits = [],
   goalCheckins = [],
+  goalLinks,
   selectedDate,
   nightOwlCutoffHour = 4,
   featureFlags = null,
@@ -411,25 +415,29 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     return candidate || null;
   }, [featureFlags, goals, reviews, logicalToday, goalEndSnoozeIds]);
 
+  const goalCtx = useMemo(
+    () =>
+      goalLinkContext(goalHabits, goalCheckins, {
+        links: goalLinks?.links || [],
+        pillarLinks: goalLinks?.pillarLinks || [],
+        pillarLogs: logs,
+      }, goals),
+    [goalHabits, goalCheckins, goalLinks, logs, goals]
+  );
+
   const dueGoalEndCounts = useMemo(() => {
     if (!dueGoalEnd) return { expected: 0, done: 0, missed: 0, unlogged: 0 };
-    const ownHabits = goalHabits.filter((h) => h.goalId === dueGoalEnd.id);
-    return goalSummary(dueGoalEnd, ownHabits, goalCheckins, logicalToday);
-  }, [dueGoalEnd, goalHabits, goalCheckins, logicalToday]);
+    return goalLinkedSummary(dueGoalEnd, goalCtx, logicalToday);
+  }, [dueGoalEnd, goalCtx, logicalToday]);
 
   const dueGoalEndChildren = useMemo(() => {
     if (!dueGoalEnd || dueGoalEnd.parentId) return [];
     const kids = goals.filter((g) => g.parentId === dueGoalEnd.id);
     return kids.map((child) => ({
       title: child.title,
-      counts: goalSummary(
-        child,
-        goalHabits.filter((h) => h.goalId === child.id),
-        goalCheckins,
-        logicalToday
-      ),
+      counts: goalLinkedSummary(child, goalCtx, logicalToday),
     }));
-  }, [dueGoalEnd, goals, goalHabits, goalCheckins, logicalToday]);
+  }, [dueGoalEnd, goals, goalCtx, logicalToday]);
 
   const weeklyCounts = useMemo(() => {
     if (!dueWeeklyWindow) {
@@ -1087,6 +1095,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               goals={goals}
               habits={goalHabits}
               checkins={goalCheckins}
+              links={goalLinks?.links || []}
               selectedDate={selectedDate}
               today={logicalToday}
               isLocked={isLocked}
