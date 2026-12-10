@@ -16,7 +16,8 @@ import {
   ValidationError,
   isPrismaUniqueConflict,
 } from './errors.js';
-import { validateGoalPlacement } from '../../src/engine/goalsEngine.js';
+import { validateGoalPlacement, isLinkActive } from '../../src/engine/goalsEngine.js';
+import { linkGoalHabit, getUserGoalHabitLinks, deleteGoalLinksForUser } from './goalLinks.js';
 import {
   PRODUCT_LIMITS,
   ProductLimits,
@@ -54,7 +55,7 @@ interface GoalRow {
 interface HabitRow {
   id: string;
   userId: string;
-  goalId: string;
+  goalId?: string | null;
   title: string;
   doneDefinition?: string | null;
   minimumVersion?: string | null;
@@ -108,7 +109,7 @@ function mapHabit(row: HabitRow): DBGoalHabit {
   return {
     id: row.id,
     userId: row.userId,
-    goalId: row.goalId,
+    goalId: row.goalId ?? null,
     title: row.title,
     doneDefinition: row.doneDefinition ?? null,
     minimumVersion: row.minimumVersion ?? null,
@@ -146,6 +147,8 @@ function ensureMemoryCollections() {
   if (!Array.isArray(memoryStore.goals)) memoryStore.goals = [];
   if (!Array.isArray(memoryStore.goalHabits)) memoryStore.goalHabits = [];
   if (!Array.isArray(memoryStore.goalCheckins)) memoryStore.goalCheckins = [];
+  if (!Array.isArray(memoryStore.goalHabitLinks)) memoryStore.goalHabitLinks = [];
+  if (!Array.isArray(memoryStore.goalPillarLinks)) memoryStore.goalPillarLinks = [];
 }
 
 function placementError(issues: { code: string; message: string }[]) {
@@ -430,19 +433,30 @@ export async function archiveGoal(
   });
 }
 
-export async function getGoalHabits(userId: string, goalId: string): Promise<DBGoalHabit[]> {
+/** All habits of the user (M2: habits are independent of goals). */
+export async function getUserGoalHabits(userId: string): Promise<DBGoalHabit[]> {
   ensureMemoryCollections();
   if (isPrismaAvailable && prisma) {
     const rows = await prisma.goalHabit.findMany({
-      where: { userId, goalId },
+      where: { userId },
       orderBy: { createdAt: 'asc' },
     });
     return rows.map(mapHabit);
   }
   return memoryStore.goalHabits
-    .filter((h) => h.userId === userId && h.goalId === goalId)
+    .filter((h) => h.userId === userId)
     .map((h) => ({ ...h, revision: h.revision ?? 1 }))
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+/**
+ * Habits linked to a goal (any link state) plus legacy rows whose origin goalId is this goal.
+ * Legacy route GET /api/goals/:id/habits keeps working for cached clients.
+ */
+export async function getGoalHabits(userId: string, goalId: string): Promise<DBGoalHabit[]> {
+  const [habits, links] = await Promise.all([getUserGoalHabits(userId), getUserGoalHabitLinks(userId)]);
+  const linked = new Set(links.filter((l) => l.goalId === goalId).map((l) => l.goalHabitId));
+  return habits.filter((h) => linked.has(h.id) || h.goalId === goalId);
 }
 
 export async function getGoalHabitById(
@@ -472,9 +486,15 @@ export interface CreateGoalHabitInput {
   intentionObstacle?: string | null;
   intentionFallback?: string | null;
   daysOfWeek?: number[];
+  /** M2: first counted day of the link to this goal (default: goal start = legacy meaning). */
+  countFrom?: string;
   limits?: ProductLimits;
 }
 
+/**
+ * Create an independent habit and link it to `goalId` (M2). goalId on the habit row is
+ * deprecated and never written. Idempotent by id/clientOperationId (habit and link).
+ */
 export async function createGoalHabit(
   userId: string,
   goalId: string,
@@ -486,8 +506,10 @@ export async function createGoalHabit(
     throw new NotFoundError('Goal not found');
   }
 
-  const existing = await getGoalHabits(userId, goalId);
-  assertWithinLimit('maxHabitsPerGoal', existing.length + 1, data.limits ?? PRODUCT_LIMITS);
+  const activeLinks = (await getUserGoalHabitLinks(userId)).filter(
+    (l) => l.goalId === goalId && isLinkActive(l, goal)
+  );
+  assertWithinLimit('maxHabitsPerGoal', activeLinks.length + 1, data.limits ?? PRODUCT_LIMITS);
 
   let title = data.title?.trim() || '';
   let doneDefinition = data.doneDefinition ?? null;
@@ -529,16 +551,20 @@ export async function createGoalHabit(
     data.id ||
     (data.clientOperationId ? `ghabit_${userId}_${data.clientOperationId}` : undefined);
 
+  const countFrom = data.countFrom || goal.startDate;
   if (targetId) {
     const prior = await getGoalHabitById(userId, targetId);
-    if (prior) return prior;
+    if (prior) {
+      await linkGoalHabit(userId, { goalId, goalHabitId: prior.id, countFrom, clientOperationId: data.clientOperationId });
+      return prior;
+    }
   }
 
   const now = isoNow();
   const newHabit: DBGoalHabit = {
     id: targetId || `ghabit-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
     userId,
-    goalId,
+    goalId: null,
     title,
     doneDefinition,
     minimumVersion,
@@ -563,7 +589,6 @@ export async function createGoalHabit(
         data: {
           id: newHabit.id,
           userId,
-          goalId,
           title: newHabit.title,
           doneDefinition: newHabit.doneDefinition,
           minimumVersion: newHabit.minimumVersion,
@@ -579,18 +604,23 @@ export async function createGoalHabit(
           lastClientOperationId: newHabit.lastClientOperationId,
         },
       });
+      await linkGoalHabit(userId, { goalId, goalHabitId: created.id, countFrom, clientOperationId: data.clientOperationId });
       return mapHabit(created);
     } catch (e: unknown) {
       if (isPrismaUniqueConflict(e) && targetId) {
         const authoritative = await prisma.goalHabit.findUnique({ where: { id: targetId } });
-        if (authoritative && authoritative.userId === userId) return mapHabit(authoritative);
+        if (authoritative && authoritative.userId === userId) {
+          await linkGoalHabit(userId, { goalId, goalHabitId: authoritative.id, countFrom });
+          return mapHabit(authoritative);
+        }
       }
-      console.warn('[Database] Prisma createGoalHabit failed, falling back:', e);
+      throw e;
     }
   }
 
   memoryStore.goalHabits.push(newHabit);
   saveLocalStore();
+  await linkGoalHabit(userId, { goalId, goalHabitId: newHabit.id, countFrom, clientOperationId: data.clientOperationId });
   return { ...newHabit };
 }
 
@@ -969,6 +999,7 @@ export async function deleteGoalsForUser(userId: string): Promise<{
   checkins: number;
 }> {
   ensureMemoryCollections();
+  await deleteGoalLinksForUser(userId);
   if (isPrismaAvailable && prisma) {
     // Prisma FK cascade from User handles this; counts for inventory reporting.
     const [checkins, habits, goals] = await Promise.all([

@@ -173,3 +173,28 @@ describe('M2 engine — legacy data equivalence (migration snapshot)', () => {
     assert.deepEqual(resolveHabitLinks([legacyHabit], real, [weight]), real);
   });
 });
+
+describe('M2 engine — link/unlink transitions (Undo)', () => {
+  it('Undo of an unlink on the same day continues the same period', async () => {
+    const { nextLinkStateOnLink, nextLinkStateOnUnlink } = await import('../../src/engine/goalsEngine.js');
+    const base = nextLinkStateOnLink(null, '2026-03-01')!;
+    const off = nextLinkStateOnUnlink(base, '2026-03-10', '2026-03-10T09:00:00Z')!;
+    assert.equal(off.unlinkedOn, '2026-03-10');
+    const undo = nextLinkStateOnLink(off, '2026-03-10')!;
+    assert.deepEqual(undo, { countFrom: '2026-03-01', unlinkedAt: null, unlinkedOn: null, pastPeriods: [] });
+    assert.equal(nextLinkStateOnLink(undo, '2026-03-11'), null, 'linking an active link is a no-op');
+    assert.equal(nextLinkStateOnUnlink(off, '2026-03-12', 'x'), null, 'unlinking twice is a no-op');
+  });
+
+  it('re-link on a later day keeps the earlier period', async () => {
+    const { nextLinkStateOnLink, nextLinkStateOnUnlink } = await import('../../src/engine/goalsEngine.js');
+    const off = nextLinkStateOnUnlink(nextLinkStateOnLink(null, '2026-03-01')!, '2026-03-04', 't')!;
+    const again = nextLinkStateOnLink(off, '2026-03-10')!;
+    assert.deepEqual(again, {
+      countFrom: '2026-03-10',
+      unlinkedAt: null,
+      unlinkedOn: null,
+      pastPeriods: [{ from: '2026-03-01', untilExclusive: '2026-03-04' }],
+    });
+  });
+});

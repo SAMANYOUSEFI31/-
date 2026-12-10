@@ -541,3 +541,54 @@ export function rootSummary(
 
 /** Re-export weekly helper name expected by prompt §5.5 (implemented in reviewEngine). */
 export { weeklyReviewDue } from './reviewEngine';
+
+// ---------------------------------------------------------------------------
+// M2 link state transitions (One Base: server repo + client optimistic state)
+// ---------------------------------------------------------------------------
+
+export interface LinkStateFields {
+  countFrom: string;
+  unlinkedAt: string | null;
+  unlinkedOn: string | null;
+  pastPeriods: LinkPeriod[];
+}
+
+/**
+ * Link (or re-link) on `countFrom` (the client's day). Returns the next state, or null when
+ * the link is already active (idempotent no-op).
+ *  - no row → new period from countFrom;
+ *  - detached and re-linked on/before its detach day → Undo: the same period simply continues;
+ *  - detached and re-linked on a later day → the old period is kept in pastPeriods and a new
+ *    one starts (the gap is never counted as «ثبت‌نشده»).
+ */
+export function nextLinkStateOnLink(
+  existing: LinkStateFields | null,
+  countFrom: string
+): LinkStateFields | null {
+  if (!existing) {
+    return { countFrom, unlinkedAt: null, unlinkedOn: null, pastPeriods: [] };
+  }
+  if (!existing.unlinkedAt) return null;
+  const past = Array.isArray(existing.pastPeriods) ? [...existing.pastPeriods] : [];
+  const end = existing.unlinkedOn;
+  if (!end || countFrom <= end) {
+    return { countFrom: existing.countFrom, unlinkedAt: null, unlinkedOn: null, pastPeriods: past };
+  }
+  if (existing.countFrom < end) past.push({ from: existing.countFrom, untilExclusive: end });
+  return { countFrom, unlinkedAt: null, unlinkedOn: null, pastPeriods: past };
+}
+
+/** Detach on `unlinkedOn` (exclusive end). Null when already detached (idempotent no-op). */
+export function nextLinkStateOnUnlink(
+  existing: LinkStateFields,
+  unlinkedOn: string,
+  nowIso: string
+): LinkStateFields | null {
+  if (existing.unlinkedAt) return null;
+  return {
+    countFrom: existing.countFrom,
+    unlinkedAt: nowIso,
+    unlinkedOn: unlinkedOn < existing.countFrom ? existing.countFrom : unlinkedOn,
+    pastPeriods: Array.isArray(existing.pastPeriods) ? [...existing.pastPeriods] : [],
+  };
+}
