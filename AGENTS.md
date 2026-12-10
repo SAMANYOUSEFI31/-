@@ -6,6 +6,9 @@
 - Universal Benchmarks & AI Decision Protocol: See `/BENCHMARKS.md` for sound ergonomics, motion physics, and RTL balance rules.
 - Calculations, Metrics & Formulas Engine: See `/ADMIN_METRICS_AND_LOGIC.md` for complete mathematical logic, formulas, conversion funnels, cohorts, and discipline scoring algorithms.
 
+## Owner Decisions Log (standing rule)
+- Every choice the owner (Saman) makes, on a decision card or in conversation, is recorded the same day in [`docs/decisions/owner-decisions.md`](./docs/decisions/owner-decisions.md): date, topic, exact option label, decision, reason, rejected options, PR, and the ADR or doc that carries the detail. Update that ADR/doc too, in the same PR or a small docs PR. If no fitting doc exists, create one and link it from `docs/decisions/README.md`. Read the log before reopening any old question.
+
 ## Core Rules for All Future Edits
 1. **Typography & Layout**:
    - Always convert numbers to Persian digits using `toPersianDigits(val)`.
