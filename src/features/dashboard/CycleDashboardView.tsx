@@ -41,6 +41,7 @@ import {
 import { DashboardOverviewTab } from './components/DashboardOverviewTab';
 import { DashboardHeatmapTab } from './components/DashboardHeatmapTab';
 import { DashboardAnalyticsTab } from './components/DashboardAnalyticsTab';
+import { isSampleCycle } from '../../engine/sampleData';
 
 interface CycleDashboardViewProps {
   currentCycle?: Cycle | null;
@@ -188,7 +189,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
     }
   };
 
-  const isDemoCycle = currentCycle.id === 'cycle-1' || currentCycle.title.includes('چرخه ۱') || currentCycle.title.includes('فونداسیون');
+  const isDemoCycle = isSampleCycle(currentCycle);
 
   return (
     <div 
@@ -255,7 +256,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
               </h1>
 
               <p className="text-xs sm:text-sm text-role-secondary leading-relaxed max-w-3xl">
-                <span className="font-bold text-role-primary">هدف این چرخه: </span>
+                <span className="font-bold text-role-primary">معنا یا چرایی چرخه: </span>
                 {currentCycle.targetTheme || `معنا یا چرایی این ${toPersianDigits(cycleLengthDays)} روز را بنویس و هر روز یک قدم کوچک برایش بردار.`}
               </p>
               {currentCycle.customHabitTitle?.trim() ? (

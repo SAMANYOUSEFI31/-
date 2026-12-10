@@ -172,6 +172,7 @@ export function goalHabitDayKind(
 /**
  * Count-based summary for one goal over its period up to today (inclusive).
  * expected = scheduled weekdays in [start, min(end, today)]; no scoring.
+ * Today counts only once logged (done/missed); an open today is «in progress» (ADR-023 §1).
  */
 export function goalSummary(
   goal: Pick<GoalLike, 'startDate' | 'endDate'>,
@@ -192,8 +193,10 @@ export function goalSummary(
   while (cursor <= last) {
     for (const habit of activeHabits) {
       if (!isHabitScheduledOn(habit, cursor)) continue;
-      counts.expected += 1;
       const kind = goalHabitDayKind(habit, cursor, checkins, today, habit.id);
+      // ADR-023 §1: today is «in progress» until logged — never expected/unlogged yet.
+      if (cursor === today && kind === 'unlogged') continue;
+      counts.expected += 1;
       if (kind === 'done') counts.done += 1;
       else if (kind === 'missed') counts.missed += 1;
       else if (kind === 'unlogged') counts.unlogged += 1;

@@ -50,7 +50,7 @@ export const NextMoveCard: React.FC<NextMoveCardProps> = ({ onAccept, onDismiss 
       <div>
         <h3 className="heading-xs" style={{ color: 'var(--text-default)' }}>حرکت بعدی</h3>
         <p className="body-sm" style={{ color: 'var(--text-subtle)', marginBlockStart: 'var(--stack-xs)' }}>
-          اگر امروز استاندارد کامل نشد، یک حرکت کوتاه انتخاب کن — بدون سخنرانی.
+          یک روز گذشته کامل نماند؛ برای امروز یک حرکت کوتاه انتخاب کن — بدون سخنرانی.
         </p>
       </div>
 

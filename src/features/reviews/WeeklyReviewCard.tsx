@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
+import { formatPersianDate } from '../../shared/utils/dateUtils';
 import { REVIEW_CONFIG } from '../../config/reviewConfig';
 import { WEEKLY_REVIEW_COPY } from '../../config/reviewStrategicTurnCopy';
 import { trackProductEvent } from '../../shared/analytics';
@@ -83,7 +84,7 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
                 id="weekly-review-description"
                 className="text-xs text-zinc-300 leading-relaxed"
               >
-                بازهٔ {toPersianDigits(periodStart)} تا {toPersianDigits(periodEnd)}: استاندارد{' '}
+                بازهٔ {formatPersianDate(periodStart, { short: true })} تا {formatPersianDate(periodEnd, { short: true })}: استاندارد{' '}
                 {toPersianDigits(counts.standard)}، ناقص {toPersianDigits(counts.incomplete)}،
                 ثبت‌نشده {toPersianDigits(counts.unlogged)}.
               </p>

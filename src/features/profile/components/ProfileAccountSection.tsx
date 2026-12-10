@@ -98,7 +98,7 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
 
                   {!userProfile.isVip && (
                     <p className="text-micro text-role-secondary leading-relaxed surface-z3 p-3 radius-component text-right mt-2">
-                      با فعال‌سازی اشتراک VIP، امکان ایجاد چرخه‌های نامحدود و دسترسی به تحلیل‌های سنسی فعال می‌شود.
+                      چرخه، اهداف و بانک عادت برای همه رایگان است. اشتراک VIP دسترسی کامل به راهنمای اجرایی ماهانه را باز می‌کند.
                     </p>
                   )}
                 </div>

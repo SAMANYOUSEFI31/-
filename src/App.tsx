@@ -17,6 +17,7 @@ import {
 } from './types';
 import { createInitialSystemState, GUEST_USER_PROFILE } from './data/initialData';
 import { computeCycleMetrics, createEmptyCycleMetrics, computeDailyProperties, resolveInheritedStreakForNewCycle } from './engine/bushidoCalculations';
+import { isSampleCycle, clearSampleRecords } from './engine/sampleData';
 import { getLogicalTodayDate, addDaysToDate, resolveNightOwlCutoffHour } from './shared/utils/dateUtils';
 import { cycleEndDateFromStart, resolveCycleLengthDays, DEFAULT_CYCLE_LENGTH_DAYS } from './config/cycleConfig';
 import { applyAccentTheme } from './shared/utils/themeUtils';
@@ -1464,11 +1465,15 @@ export default function App() {
     };
 
     setSystemState(prev => {
-      // Filter out starter demo cycle & logs so user starts on clean slate
-      const nonDemoCycles = prev.cycles.filter(c => c.id !== 'cycle-1' && !c.title.includes('(نمونه)'));
-      const nonDemoLogs = prev.logs.filter(l => l.cycleId !== 'cycle-1');
+      // Filter out starter demo cycle & logs so user starts on clean slate (ADR-023 §3).
+      const sampleCycleIds = new Set(prev.cycles.filter(isSampleCycle).map(c => c.id));
+      const nonDemoCycles = prev.cycles.filter(c => !sampleCycleIds.has(c.id));
+      const nonDemoLogs = prev.logs.filter(l => !l.cycleId || !sampleCycleIds.has(l.cycleId));
+      // Records seeded with the sample state belong to the sample, not to this user.
+      const hadOnlySample = prev.cycles.length > 0 && nonDemoCycles.length === 0;
       return {
         ...prev,
+        settings: hadOnlySample && prev.settings ? clearSampleRecords(prev.settings) : prev.settings,
         cycles: [...nonDemoCycles, newCycle],
         logs: nonDemoLogs
       };
