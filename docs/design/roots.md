@@ -6,8 +6,9 @@
 
 | ID | کلاس نقص | قاعدهٔ شکسته‌شده | شواهد | نگهبان | وضعیت |
 |---|---|---|---|---|---|
-| R-NAV-ALIGN | آیکون‌های ریل دسکتاپ روی یک خط عمودی نیستند | اصل ۲: تراز به لبهٔ شروع | `NavbarNavRail` قبلاً `justify-center` | `alignment-contract.test.ts` + `NAV_ITEM_*` + `screens.mjs` | **Fixed D2** — قرارداد `NAV_ITEM_ROW_CLASS` اعمال شد |
-| R-READING-WIDTH | ستون دوم عریض توخالی در میدان نبرد | اصول ۴–۵ | aside فقط کارت امتیاز | اسکرین ۱۴۴۰/۱۹۲۰ + screen-map | **Fixed D2** — گزینهٔ ب سامان: تک‌ستون `max-w-2xl` + نوار فشردهٔ امتیاز |
+| R-NAV-ALIGN | آیکون و برچسب ریل دسکتاپ هم‌ارتفاع عمودی نیستند / ستون آیکون شکسته | اصول ۱–۲ | `items-start` + `1lh` از فونت والد ≠ برچسب کوچک‌تر | `alignment-contract.test.ts` + `NAV_ITEM_*` + `screens.mjs` | **Fixed BA-64** — `items-center` روی ردیف ریل؛ لبهٔ شروع حفظ شد |
+| R-READING-WIDTH | ستون دوم عریض توخالی در میدان نبرد | اصول ۴–۵ (نسخهٔ D2) | aside فقط کارت امتیاز | اسکرین ۱۴۴۰/۱۹۲۰ + screen-map | **Superseded** توسط R-PAGE-COLUMN (BA-64) — بدون زبان بصری تازه |
+| R-PAGE-COLUMN | هدر روز تمام‌عرض ظرف، بدنهٔ میدان `max-w-2xl` چسبان به شروع → فضای مرده یک‌طرفه | اصول ۴–۵ (بازنویسی BA-64) | `BattlefieldView` + `max-w-7xl` تکراری در هاب/مین | `PageContainer` + اسکرین ۱۰۲۴…۱۹۲۰ | **Fixed BA-64** — یک `PageContainer` مشترک؛ بدنه هم‌عرض هدر داخل ظرف |
 | R-NAV-ROLE | ورود Goals در موبایل شبیه کارت محتوا | اصل ۲۸ | `#more-tab-goals-entry` کارت | قرارداد ناوبری + اسکرین ۳۹۰ | **Fixed D2** — تب چهارم پایین (خ.۲)؛ میانبر بیشتر هم‌سبک ناوبری |
 | R-JALALI-DATE | تاریخ هدف فقط میلادی | اصل ۲۳ | CreateGoal بدون معادل جلالی | CreateGoal + اسکرین | **Fixed D2** — `معادل: {formatPersianDate(...)}` مانند چرخه |
 | R-ONE-NAME | برچسب چرایی هدف با معنای چرخه قاطی | اصل ۱۸ | برچسب قدیمی | glossary + `GOAL_WHY_LABEL_FA` | **Fixed D2** — «چرایی این بازه (اختیاری)» |

@@ -119,7 +119,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   const openCreate = () => setCreateOpen(true);
 
   return (
-    <div className="space-y-5 sm:space-y-6 w-full max-w-2xl ms-0 me-auto" dir="rtl" id="goals-view">
+    <div className="space-y-5 sm:space-y-6 w-full layout-reading" dir="rtl" id="goals-view">
       <div className="surface-z1 border-standard radius-modal p-4 sm:p-5 shadow-subtle">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">

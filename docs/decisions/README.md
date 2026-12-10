@@ -34,6 +34,7 @@
 | [014](./014-discipline-loop-s0-s5.md) | بستن حلقهٔ انضباط S0–S5 | پذیرفته / shipped |
 | [015](./015-design-wave-d0-d4.md) | موج طراحی D0–D4 | پذیرفته / تأیید شده |
 | [016](./016-pwa-update-persist-safe-queue.md) | صف پایدار، hard-block ابدی آپدیت نیست | پذیرفته |
+| [017](./017-desktop-page-column-bugfix.md) | ظرف صفحهٔ مشترک دسکتاپ (BA-64 باگ‌لِول) | پذیرفته |
 
 ## اسناد پشتیبان تصمیم
 

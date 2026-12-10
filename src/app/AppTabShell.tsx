@@ -15,6 +15,7 @@ import {
 } from '../types';
 import { BattlefieldView } from '../features/battlefield/BattlefieldView';
 import { ViewLoadingSkeleton } from '../shared/components/feedback/ViewLoadingSkeleton';
+import { PageContainer } from '../shared/components/layout/PageContainer';
 import type { MotionTransition } from '../shared/motion/presets';
 import type { FeatureFlags } from '../config/featureFlags';
 import { isFeatureEnabled } from '../config/featureFlags';
@@ -214,7 +215,7 @@ export function AppTabShell({
         compactChrome ? 'pb-32' : 'pb-16 layout-main-offset-rail'
       }`}
     >
-      <div className="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-6">
+      <PageContainer padding="main" className="pt-3 sm:pt-6">
       <AnimatePresence mode="wait">
         {activeTab === 'battlefield' && (
           <motion.div key="battlefield" {...pageMotion} className="w-full">
@@ -376,7 +377,7 @@ export function AppTabShell({
           </motion.div>
         )}
       </AnimatePresence>
-      </div>
+      </PageContainer>
     </main>
   );
 }
