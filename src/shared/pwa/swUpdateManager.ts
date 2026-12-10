@@ -13,28 +13,42 @@ export interface SwUpdateState {
 const UPDATE_CHECK_INTERVAL_MS = 5 * 60 * 1000;
 const FOCUS_THROTTLE_MS = 20 * 1000;
 const HIDDEN_AUTO_APPLY_MS = 8 * 1000;
+const SAFETY_POLL_MS = 2 * 1000;
+const BUILD_STAMP_POLL_MS = 60 * 1000;
 
 let registration: ServiceWorkerRegistration | null = null;
 let waitingWorker: ServiceWorker | null = null;
+/** New SW already claimed this client; reload is deferred until safe. */
+let pendingControllerReload = false;
 let applyRequested = false;
 let applying = false;
 let lastCheckTime = 0;
 let hiddenTimer: ReturnType<typeof setTimeout> | null = null;
+let safetyPollTimer: ReturnType<typeof setInterval> | null = null;
 const listeners = new Set<SwUpdateListener>();
+
+function resolveBlockedReason(
+  safety: ReturnType<typeof getUpdateSafetySnapshot>
+): SwUpdateState['blockedReason'] {
+  if (safety.safe) return null;
+  if (safety.pendingQueue) return 'pending-queue';
+  if (safety.inFlightMutations) return 'in-flight';
+  if (safety.activeFormInput) return 'form-input';
+  return null;
+}
+
+function hasPendingUpdate(): boolean {
+  return Boolean(waitingWorker) || pendingControllerReload;
+}
 
 function emit(): void {
   const safety = getUpdateSafetySnapshot();
-  let blockedReason: SwUpdateState['blockedReason'] = null;
-  if (!safety.safe) {
-    if (safety.pendingQueue) blockedReason = 'pending-queue';
-    else if (safety.inFlightMutations) blockedReason = 'in-flight';
-    else if (safety.activeFormInput) blockedReason = 'form-input';
-  }
+  const updateReady = hasPendingUpdate();
   const state: SwUpdateState = {
-    updateReady: Boolean(waitingWorker),
+    updateReady,
     applying,
     buildId: APP_BUILD_ID,
-    blockedReason: waitingWorker && !safety.safe ? blockedReason : null
+    blockedReason: updateReady && !safety.safe ? resolveBlockedReason(safety) : null
   };
   listeners.forEach((listener) => {
     try {
@@ -43,11 +57,38 @@ function emit(): void {
       console.warn('[PWA] Update listener failed:', err);
     }
   });
+  syncSafetyPolling();
+}
+
+/** Re-read offline-queue / form safety and notify subscribers (no SW fetch). */
+export function refreshUpdateSafety(): void {
+  emit();
+  if (hasPendingUpdate() && isSafeToApplyAppUpdate()) {
+    scheduleHiddenAutoApply();
+  }
+}
+
+function syncSafetyPolling(): void {
+  const needsPoll = hasPendingUpdate() && !applying;
+  if (needsPoll && !safetyPollTimer) {
+    safetyPollTimer = setInterval(() => {
+      refreshUpdateSafety();
+    }, SAFETY_POLL_MS);
+  } else if (!needsPoll && safetyPollTimer) {
+    clearInterval(safetyPollTimer);
+    safetyPollTimer = null;
+  }
 }
 
 function trackWaiting(worker: ServiceWorker | null | undefined): void {
   if (!worker) return;
   waitingWorker = worker;
+  emit();
+  scheduleHiddenAutoApply();
+}
+
+function markPendingControllerReload(): void {
+  pendingControllerReload = true;
   emit();
   scheduleHiddenAutoApply();
 }
@@ -63,10 +104,10 @@ function scheduleHiddenAutoApply(): void {
   clearHiddenTimer();
   if (typeof document === 'undefined') return;
   if (document.visibilityState !== 'hidden') return;
-  if (!waitingWorker) return;
+  if (!hasPendingUpdate()) return;
   hiddenTimer = setTimeout(() => {
     if (document.visibilityState !== 'hidden') return;
-    if (!waitingWorker) return;
+    if (!hasPendingUpdate()) return;
     if (!isSafeToApplyAppUpdate()) {
       emit();
       return;
@@ -110,7 +151,11 @@ function bindRegistration(reg: ServiceWorkerRegistration): void {
 async function checkForUpdates(force = false): Promise<void> {
   if (!registration) return;
   const now = Date.now();
-  if (!force && now - lastCheckTime < FOCUS_THROTTLE_MS) return;
+  if (!force && now - lastCheckTime < FOCUS_THROTTLE_MS) {
+    // Still re-evaluate gating — queue may have drained while throttled.
+    refreshUpdateSafety();
+    return;
+  }
   lastCheckTime = now;
   try {
     await registration.update();
@@ -121,6 +166,7 @@ async function checkForUpdates(force = false): Promise<void> {
     onInstalledWorker(registration.waiting);
   }
   handshakeControllerVersion();
+  void pollRemoteBuildStamp();
   emit();
 }
 
@@ -134,13 +180,46 @@ function handshakeControllerVersion(): void {
       console.warn(`[PWA] Controller build mismatch: ${swVer} vs ${APP_BUILD_ID}`);
       controller.postMessage({ type: 'CLEAR_CACHE' });
       registration?.update().catch(() => {});
+      markPendingControllerReload();
     }
   };
   controller.postMessage({ type: 'CHECK_VERSION' }, [channel.port2]);
 }
 
+async function pollRemoteBuildStamp(): Promise<void> {
+  try {
+    const res = await fetch(`/bushido-build.json?t=${Date.now()}`, {
+      cache: 'no-store',
+      credentials: 'same-origin'
+    });
+    if (!res.ok) return;
+    const body = (await res.json()) as { buildId?: string };
+    if (body.buildId && body.buildId !== APP_BUILD_ID) {
+      markPendingControllerReload();
+      await registration?.update().catch(() => {});
+    }
+  } catch {
+    // Offline or stamp missing — ignore.
+  }
+}
+
+function reloadForUpdate(): void {
+  const reloadKey = `bushido_sw_reloaded_${APP_BUILD_ID}`;
+  if (sessionStorage.getItem(reloadKey) === 'true') {
+    sessionStorage.removeItem(reloadKey);
+    applyRequested = false;
+    waitingWorker = null;
+    pendingControllerReload = false;
+    applying = false;
+    emit();
+    return;
+  }
+  sessionStorage.setItem(reloadKey, 'true');
+  window.location.reload();
+}
+
 export async function applyWaitingUpdate(options?: { silent?: boolean; force?: boolean }): Promise<boolean> {
-  if (!waitingWorker) return false;
+  if (!hasPendingUpdate()) return false;
   if (!options?.force && !isSafeToApplyAppUpdate()) {
     emit();
     return false;
@@ -148,18 +227,34 @@ export async function applyWaitingUpdate(options?: { silent?: boolean; force?: b
   applying = true;
   applyRequested = true;
   emit();
-  postSkipWaiting(waitingWorker);
-  return true;
+
+  if (waitingWorker) {
+    postSkipWaiting(waitingWorker);
+    // If the worker was already past waiting (self-healed activate), still reload.
+    if (pendingControllerReload) {
+      reloadForUpdate();
+    }
+    return true;
+  }
+
+  if (pendingControllerReload) {
+    reloadForUpdate();
+    return true;
+  }
+
+  return false;
 }
 
 export function subscribeSwUpdate(listener: SwUpdateListener): () => void {
   listeners.add(listener);
   listener({
-    updateReady: Boolean(waitingWorker),
+    updateReady: hasPendingUpdate(),
     applying,
     buildId: APP_BUILD_ID,
     blockedReason: null
   });
+  // Immediate safety pass so a waiting update shows the correct disabled reason.
+  queueMicrotask(() => emit());
   return () => {
     listeners.delete(listener);
   };
@@ -167,18 +262,41 @@ export function subscribeSwUpdate(listener: SwUpdateListener): () => void {
 
 export function getSwUpdateState(): SwUpdateState {
   const safety = getUpdateSafetySnapshot();
-  let blockedReason: SwUpdateState['blockedReason'] = null;
-  if (waitingWorker && !safety.safe) {
-    if (safety.pendingQueue) blockedReason = 'pending-queue';
-    else if (safety.inFlightMutations) blockedReason = 'in-flight';
-    else if (safety.activeFormInput) blockedReason = 'form-input';
-  }
+  const updateReady = hasPendingUpdate();
   return {
-    updateReady: Boolean(waitingWorker),
+    updateReady,
     applying,
     buildId: APP_BUILD_ID,
-    blockedReason
+    blockedReason: updateReady && !safety.safe ? resolveBlockedReason(safety) : null
   };
+}
+
+/** Test helper — reset module singletons between cases. */
+export function __resetSwUpdateManagerForTests(): void {
+  registration = null;
+  waitingWorker = null;
+  pendingControllerReload = false;
+  applyRequested = false;
+  applying = false;
+  lastCheckTime = 0;
+  clearHiddenTimer();
+  if (safetyPollTimer) {
+    clearInterval(safetyPollTimer);
+    safetyPollTimer = null;
+  }
+  listeners.clear();
+}
+
+/** Test helper — simulate a waiting worker without a real Service Worker API. */
+export function __setWaitingWorkerForTests(worker: ServiceWorker | null): void {
+  waitingWorker = worker;
+  emit();
+}
+
+/** Test helper — simulate deferred reload after a self-healed controller claim. */
+export function __setPendingControllerReloadForTests(value: boolean): void {
+  pendingControllerReload = value;
+  emit();
 }
 
 /**
@@ -203,18 +321,18 @@ export function initServiceWorkerUpdates(): void {
   }
 
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!applyRequested) return;
-    const reloadKey = `bushido_sw_reloaded_${APP_BUILD_ID}`;
-    if (sessionStorage.getItem(reloadKey) === 'true') {
-      sessionStorage.removeItem(reloadKey);
-      applyRequested = false;
-      waitingWorker = null;
-      applying = false;
-      emit();
+    // Self-healed SW may activate without an explicit SKIP_WAITING click.
+    // Reload only when safe (or when the user already requested apply).
+    if (applyRequested) {
+      reloadForUpdate();
       return;
     }
-    sessionStorage.setItem(reloadKey, 'true');
-    window.location.reload();
+    if (isSafeToApplyAppUpdate()) {
+      applyRequested = true;
+      reloadForUpdate();
+      return;
+    }
+    markPendingControllerReload();
   });
 
   const start = () => {
@@ -227,6 +345,10 @@ export function initServiceWorkerUpdates(): void {
         setInterval(() => {
           void checkForUpdates(true);
         }, UPDATE_CHECK_INTERVAL_MS);
+
+        setInterval(() => {
+          void pollRemoteBuildStamp();
+        }, BUILD_STAMP_POLL_MS);
 
         const onResume = () => {
           void checkForUpdates(false);
@@ -245,6 +367,13 @@ export function initServiceWorkerUpdates(): void {
         window.addEventListener('pageshow', onResume);
         window.addEventListener('popstate', () => {
           void checkForUpdates(false);
+        });
+
+        // localStorage queue drains in this tab or another — re-evaluate gating.
+        window.addEventListener('storage', (event) => {
+          if (!event.key || event.key.includes('offline_queue')) {
+            refreshUpdateSafety();
+          }
         });
 
         // Soft navigation signal for SPA route changes

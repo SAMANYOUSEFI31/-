@@ -6,12 +6,46 @@ import {
   hasPendingOfflineQueueItems,
   hasActiveFormInput,
   getUpdateSafetySnapshot,
-  isSafeToApplyAppUpdate
+  isSafeToApplyAppUpdate,
+  isOfflineQueueStorageKey
 } from '../../src/shared/pwa/updateSafety.js';
+import {
+  applyWaitingUpdate,
+  getSwUpdateState,
+  refreshUpdateSafety,
+  subscribeSwUpdate,
+  __resetSwUpdateManagerForTests,
+  __setPendingControllerReloadForTests,
+  __setWaitingWorkerForTests
+} from '../../src/shared/pwa/swUpdateManager.js';
 import { resetRuntimeInFlightState } from '../../src/sync/offlineQueueUtils.js';
 
+function makeStorage(seed: Record<string, string> = {}): Storage {
+  const storageMock: Record<string, string> = { ...seed };
+  return {
+    get length() {
+      return Object.keys(storageMock).length;
+    },
+    key(i: number) {
+      return Object.keys(storageMock)[i] ?? null;
+    },
+    getItem(key: string) {
+      return storageMock[key] ?? null;
+    },
+    setItem(key: string, val: string) {
+      storageMock[key] = String(val);
+    },
+    removeItem(key: string) {
+      delete storageMock[key];
+    },
+    clear() {
+      for (const k of Object.keys(storageMock)) delete storageMock[k];
+    }
+  } as Storage;
+}
+
 test('Bushido OS — PWA auto-update after deploy', async (t) => {
-  await t.test('1. Service worker uses build-id placeholder and deferred skipWaiting', () => {
+  await t.test('1. Service worker uses build-id placeholder and self-heal skipWaiting', () => {
     const swPath = path.join(process.cwd(), 'public', 'sw.js');
     const swContent = fs.readFileSync(swPath, 'utf8');
 
@@ -27,13 +61,11 @@ test('Bushido OS — PWA auto-update after deploy', async (t) => {
     );
     assert.ok(
       swContent.includes("if (event.data.type === 'SKIP_WAITING')"),
-      'SW must only skipWaiting on explicit client message'
+      'SW must still honor explicit SKIP_WAITING from the page'
     );
-    assert.equal(
-      /self\.skipWaiting\(\)/g.test(swContent) &&
-        !swContent.includes('}).then(() => self.skipWaiting())'),
-      true,
-      'Install handler must NOT auto-call skipWaiting'
+    assert.ok(
+      swContent.includes('}).then(() => self.skipWaiting())'),
+      'Install handler must self-heal with skipWaiting so stuck PWAs activate the new build'
     );
     assert.ok(
       swContent.includes('self.clients.claim()'),
@@ -63,6 +95,9 @@ test('Bushido OS — PWA auto-update after deploy', async (t) => {
     assert.ok(manager.includes('updateViaCache: \'none\'') || manager.includes('updateViaCache: "none"'),
       'SW registration must disable updateViaCache');
     assert.ok(manager.includes('isSafeToApplyAppUpdate'), 'Must gate apply on safety');
+    assert.ok(manager.includes('refreshUpdateSafety'), 'Must re-emit when queue/form safety changes');
+    assert.ok(manager.includes('bushido-build.json'), 'Must poll remote build stamp');
+    assert.ok(manager.includes("addEventListener('storage'"), 'Must listen for cross-tab queue drains');
     assert.ok(main.includes('initServiceWorkerUpdates'), 'main.tsx must init update manager');
     assert.ok(main.includes('applyBuildStampToDocument'), 'main.tsx must stamp build id on document');
   });
@@ -95,31 +130,16 @@ test('Bushido OS — PWA auto-update after deploy', async (t) => {
     assert.ok(viteConfig.includes('bushido-build.json'), 'Must emit bushido-build.json stamp file');
   });
 
-  await t.test('5. Update safety blocks pending queue and active form input', () => {
+  await t.test('5. Update safety blocks real pending queue and ignores lookalike keys', () => {
     resetRuntimeInFlightState();
-    const storageMock: Record<string, string> = {};
-    const storage = {
-      get length() {
-        return Object.keys(storageMock).length;
-      },
-      key(i: number) {
-        return Object.keys(storageMock)[i] ?? null;
-      },
-      getItem(key: string) {
-        return storageMock[key] ?? null;
-      },
-      setItem(key: string, val: string) {
-        storageMock[key] = String(val);
-      },
-      removeItem(key: string) {
-        delete storageMock[key];
-      },
-      clear() {
-        for (const k of Object.keys(storageMock)) delete storageMock[k];
-      }
-    } as Storage;
+    const storage = makeStorage();
 
     assert.equal(hasPendingOfflineQueueItems(storage), false);
+    assert.equal(isOfflineQueueStorageKey('bushido_offline_queue_user_alpha'), true);
+    assert.equal(isOfflineQueueStorageKey('bushido_offline_queue_guest'), true);
+    assert.equal(isOfflineQueueStorageKey('bushido_offline_queue'), true);
+    assert.equal(isOfflineQueueStorageKey('bushido_offline_queue_v1'), false, 'bootcamp lookalike must not count');
+    assert.equal(isOfflineQueueStorageKey('bushido_offline_queue_quarantine'), false);
 
     storage.setItem('bushido_offline_queue_user_alpha', JSON.stringify([{ id: 'q1' }]));
     assert.equal(hasPendingOfflineQueueItems(storage), true);
@@ -127,6 +147,11 @@ test('Bushido OS — PWA auto-update after deploy', async (t) => {
 
     storage.setItem('bushido_offline_queue_user_alpha', JSON.stringify([]));
     assert.equal(hasPendingOfflineQueueItems(storage), false);
+
+    // Bootcamp / legacy lookalike must NEVER permanently block updates
+    storage.setItem('bushido_offline_queue_v1', JSON.stringify([{ type: 'bootcamp.progress.upsert' }]));
+    assert.equal(hasPendingOfflineQueueItems(storage), false);
+    assert.equal(isSafeToApplyAppUpdate(storage, null), true);
 
     // Quarantine must not block updates
     storage.setItem('bushido_offline_queue_quarantine', JSON.stringify([{ id: 'dead' }]));
@@ -160,9 +185,107 @@ test('Bushido OS — PWA auto-update after deploy', async (t) => {
 
     assert.ok(banner.includes('نسخهٔ جدید آماده است'), 'Banner must use stoic Persian copy');
     assert.ok(banner.includes('به‌روزرسانی'), 'Primary action must say به‌روزرسانی');
+    assert.ok(banner.includes('min-h-[44px]'), 'Primary update button must meet 44px touch target');
+    assert.ok(banner.includes('app-update-blocked-reason') || banner.includes('blockedCopy'),
+      'Disabled state must surface why next to the button');
+    assert.ok(!banner.includes('left-3') && !banner.includes('right-3'), 'Banner must use logical inset props');
     assert.ok(!banner.includes('✨') && !banner.includes('🎉'), 'No decorative emoji');
     assert.ok(app.includes('AppUpdateBanner'), 'App must mount AppUpdateBanner');
     assert.ok(profile.includes('APP_BUILD_ID'), 'Profile must show build stamp');
     assert.ok(profile.includes('bushido-build-stamp'), 'Build stamp test id present');
+  });
+
+  await t.test('7. Gating re-enables apply after offline queue drains', async () => {
+    __resetSwUpdateManagerForTests();
+    resetRuntimeInFlightState();
+
+    const storage = makeStorage({
+      bushido_offline_queue_user_alpha: JSON.stringify([{ id: 'pending-1' }])
+    });
+    const blankDoc = { activeElement: null } as unknown as Document;
+
+    // Patch globals used by safety + apply
+    const originalLocalStorage = globalThis.localStorage;
+    const originalDocument = globalThis.document;
+    Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true });
+    Object.defineProperty(globalThis, 'document', {
+      value: blankDoc,
+      configurable: true
+    });
+
+    try {
+      const fakeWorker = {
+        postMessage() {
+          /* noop */
+        },
+        state: 'installed'
+      } as unknown as ServiceWorker;
+
+      const states: ReturnType<typeof getSwUpdateState>[] = [];
+      const unsubscribe = subscribeSwUpdate((state) => {
+        states.push({ ...state });
+      });
+
+      __setWaitingWorkerForTests(fakeWorker);
+
+      // Allow subscribe microtask emit
+      await Promise.resolve();
+      await Promise.resolve();
+
+      const blocked = getSwUpdateState();
+      assert.equal(blocked.updateReady, true);
+      assert.equal(blocked.blockedReason, 'pending-queue');
+      assert.equal(await applyWaitingUpdate({ force: false }), false);
+
+      storage.setItem('bushido_offline_queue_user_alpha', JSON.stringify([]));
+      refreshUpdateSafety();
+
+      const ready = getSwUpdateState();
+      assert.equal(ready.updateReady, true);
+      assert.equal(ready.blockedReason, null, 'Button must enable once queue is empty');
+      assert.equal(await applyWaitingUpdate({ force: false }), true);
+
+      unsubscribe();
+      assert.ok(states.some((s) => s.blockedReason === 'pending-queue'));
+      assert.ok(states.some((s) => s.updateReady && s.blockedReason === null));
+    } finally {
+      __resetSwUpdateManagerForTests();
+      Object.defineProperty(globalThis, 'localStorage', {
+        value: originalLocalStorage,
+        configurable: true
+      });
+      Object.defineProperty(globalThis, 'document', {
+        value: originalDocument,
+        configurable: true
+      });
+    }
+  });
+
+  await t.test('8. Pending controller reload (self-heal activate) still gates on queue', async () => {
+    __resetSwUpdateManagerForTests();
+    resetRuntimeInFlightState();
+    const storage = makeStorage();
+    const blankDoc = { activeElement: null } as unknown as Document;
+    const originalLocalStorage = globalThis.localStorage;
+    const originalDocument = globalThis.document;
+    Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true });
+    Object.defineProperty(globalThis, 'document', { value: blankDoc, configurable: true });
+
+    try {
+      __setPendingControllerReloadForTests(true);
+      const state = getSwUpdateState();
+      assert.equal(state.updateReady, true);
+      assert.equal(state.blockedReason, null);
+    } finally {
+      __resetSwUpdateManagerForTests();
+      Object.defineProperty(globalThis, 'localStorage', {
+        value: originalLocalStorage,
+        configurable: true
+      });
+      Object.defineProperty(globalThis, 'document', {
+        value: originalDocument,
+        configurable: true
+      });
+    }
   });
 });

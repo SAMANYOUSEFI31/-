@@ -19,8 +19,9 @@ const PRECACHE_ASSETS = [
   '/brand/bushido-mark-white.svg'
 ];
 
-// Install: Precache App Shell. Do NOT skipWaiting here —
-// the page applies the update only at a safe moment (or first install).
+// Install: Precache App Shell, then skipWaiting so a new deploy can claim
+// clients stuck on an older waiting worker / broken update prompt.
+// The page still gates location.reload on offline-queue safety (see swUpdateManager).
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(STATIC_CACHE_NAME).then(async (cache) => {
@@ -36,7 +37,7 @@ self.addEventListener('install', (event) => {
           }
         })
       );
-    })
+    }).then(() => self.skipWaiting())
   );
 });
 
