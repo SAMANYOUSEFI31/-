@@ -1,6 +1,6 @@
 /**
  * Bushido Database Layer (Modular Hub)
- * Re-exports all database modules to ensure full backward compatibility.
+ * Barrel re-export of `server/db/*` modules for a stable import path.
  */
 
 export * from './db/base';

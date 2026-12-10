@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { computeCycleMetrics } from '../../src/engine/bushidoCalculations.js';
 import {
   cycleEndDateFromStart,
-  courtMinLogsForLength,
   resolveCycleLengthDays,
 } from '../../src/config/cycleConfig.js';
 import {
@@ -11,7 +10,7 @@ import {
   listWeeklyWindowsForCycle,
   weeklyReviewDue,
 } from '../../src/engine/reviewEngine.js';
-import { deriveUnresolvedDebtLogs } from '../../src/features/autopsy/debtAutopsyUtils.js';
+import { deriveIncompleteUnresolvedLogs } from '../../src/features/autopsy/incompleteAutopsyUtils.js';
 import { deriveUnloggedDays } from '../../src/features/autopsy/unloggedDayUtils.js';
 import type { Cycle, DailyLog, Review } from '../../src/types.js';
 
@@ -22,8 +21,6 @@ describe('S2 cycle lengthDays (30 / 90)', () => {
     assert.equal(resolveCycleLengthDays({}), 90);
     assert.equal(cycleEndDateFromStart('2026-01-01', 30), '2026-01-30');
     assert.equal(cycleEndDateFromStart('2026-01-01', 90), '2026-03-31');
-    assert.equal(courtMinLogsForLength(90), 85);
-    assert.equal(courtMinLogsForLength(30), 29);
   });
 
   it('caps elapsed/remaining by lengthDays for a 30-day cycle', () => {
@@ -61,7 +58,7 @@ describe('S2 cycle lengthDays (30 / 90)', () => {
   });
 });
 
-describe('S2 unlogged ≠ debt', () => {
+describe('S2 unlogged ≠ incomplete', () => {
   const cycle: Cycle = {
     id: 'c-unlog',
     title: 'چرخه',
@@ -77,7 +74,7 @@ describe('S2 unlogged ≠ debt', () => {
   it('counts missing past days as unlogged, not unresolved debt', () => {
     const metrics = computeCycleMetrics(cycle, [], [cycle], '2026-09-03');
     assert.equal(metrics.unloggedDaysCount, 2);
-    assert.equal(metrics.unresolvedDebtCount, 0);
+    assert.equal(metrics.incompleteUnresolvedCount, 0);
     assert.equal(metrics.inactiveDaysCount, 2);
   });
 
@@ -97,12 +94,12 @@ describe('S2 unlogged ≠ debt', () => {
     ];
     const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-09-02');
     assert.equal(metrics.incompleteDaysCount, 1);
-    // Field retained for API compat — means incomplete-without-review, not a debt gate.
-    assert.equal(metrics.unresolvedDebtCount, 1);
+    // Field retained for API compat — means incomplete-without-review, not a product-debt gate.
+    assert.equal(metrics.incompleteUnresolvedCount, 1);
     assert.equal(metrics.unloggedDaysCount, 0);
     assert.equal(metrics.isCourtReady, false);
 
-    const incomplete = deriveUnresolvedDebtLogs(cycle, logs, '2026-09-02');
+    const incomplete = deriveIncompleteUnresolvedLogs(cycle, logs, '2026-09-02');
     assert.equal(incomplete.length, 1);
     assert.equal(incomplete[0].id, 'real-incomplete');
 

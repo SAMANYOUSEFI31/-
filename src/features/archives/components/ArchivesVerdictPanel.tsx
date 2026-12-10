@@ -224,15 +224,15 @@ export const ArchivesVerdictPanel: React.FC<ArchivesVerdictPanelProps> = (props)
                     </div>
 
                     {/* Weaknesses */}
-                    <div className="bg-debt-subtle border border-debt-subtle radius-card p-3.5">
-                      <h5 className="text-xs font-bold text-debt flex items-center gap-1.5 mb-2">
+                    <div className="bg-alert-subtle border border-alert-subtle radius-card p-3.5">
+                      <h5 className="text-xs font-bold text-alert flex items-center gap-1.5 mb-2">
                         <AlertTriangle className="w-3.5 h-3.5" />
                         <span>آسیب‌پذیری‌ها و نقاط شکست</span>
                       </h5>
                       <ul className="space-y-1.5">
                         {verdict.weaknesses.map((w, idx) => (
                           <li key={idx} className="text-micro text-role-secondary flex items-start gap-1.5">
-                            <span className="text-debt font-bold">•</span>
+                            <span className="text-alert font-bold">•</span>
                             <span>{w}</span>
                           </li>
                         ))}

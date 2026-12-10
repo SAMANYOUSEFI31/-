@@ -12,10 +12,9 @@ import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
 import { CustomHabitPrompt } from '../habits/CustomHabitPrompt';
 import { NextMoveCard } from '../return-path/NextMoveCard';
 import { MissedDayReviewCard } from '../autopsy/MissedDayReviewCard';
-import { deriveUnresolvedDebtLogs } from '../autopsy/debtAutopsyUtils';
+import { deriveIncompleteUnresolvedLogs } from '../autopsy/incompleteAutopsyUtils';
 import { deriveUnloggedDays } from '../autopsy/unloggedDayUtils';
 import { WeeklyReviewCard } from '../reviews/WeeklyReviewCard';
-import { LegacyMeaningPrompt } from '../cycles/LegacyMeaningPrompt';
 import { GoalsTodayBlock } from '../goals/GoalsTodayBlock';
 import { GoalEndReviewCard, type GoalEndDecision } from '../goals/GoalEndReviewCard';
 import { findDueWeeklyWindow } from '../../engine/reviewEngine';
@@ -342,14 +341,14 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
 
   // Real incomplete past days — optional Confront/Return review (S2b: no debt)
   const unresolvedPastLogs: DailyLog[] = useMemo(() => {
-    return deriveUnresolvedDebtLogs(currentCycle, logs, logicalToday);
+    return deriveIncompleteUnresolvedLogs(currentCycle, logs, logicalToday);
   }, [currentCycle, logs, logicalToday]);
 
   const unloggedPastLogs: DailyLog[] = useMemo(() => {
     return deriveUnloggedDays(currentCycle, logs, logicalToday, pendingLogDates);
   }, [currentCycle, logs, logicalToday, pendingLogDates]);
 
-  const unresolvedDebtDates = useMemo(
+  const incompleteUnresolvedDates = useMemo(
     () => unresolvedPastLogs.map((log) => log.date),
     [unresolvedPastLogs]
   );
@@ -362,18 +361,17 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
       return;
     }
     setIsMissedDayReviewHidden(
-      isMissedDayReviewDismissed(currentCycle.id, logicalToday, unresolvedDebtDates)
+      isMissedDayReviewDismissed(currentCycle.id, logicalToday, incompleteUnresolvedDates)
     );
-  }, [currentCycle?.id, logicalToday, unresolvedDebtDates]);
+  }, [currentCycle?.id, logicalToday, incompleteUnresolvedDates]);
 
   const dismissMissedDayReview = useCallback(() => {
     if (!currentCycle?.id) return;
-    rememberMissedDayReviewDismissal(currentCycle.id, logicalToday, unresolvedDebtDates);
+    rememberMissedDayReviewDismissal(currentCycle.id, logicalToday, incompleteUnresolvedDates);
     setIsMissedDayReviewHidden(true);
-  }, [currentCycle?.id, logicalToday, unresolvedDebtDates]);
+  }, [currentCycle?.id, logicalToday, incompleteUnresolvedDates]);
 
   const [isUnloggedHidden, setIsUnloggedHidden] = useState(false);
-  const [isLegacyMeaningHidden, setIsLegacyMeaningHidden] = useState(false);
   const [weeklySnoozeUntil, setWeeklySnoozeUntil] = useState<string | null>(() => {
     try {
       return safeGetLocalStorage(`bushido_weekly_snooze_${currentCycle?.id || 'none'}`);
@@ -384,7 +382,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
 
   useEffect(() => {
     setIsUnloggedHidden(false);
-    setIsLegacyMeaningHidden(false);
     try {
       setWeeklySnoozeUntil(safeGetLocalStorage(`bushido_weekly_snooze_${currentCycle?.id || 'none'}`));
     } catch {
@@ -470,7 +467,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     );
   }
 
-  // Open debt no longer blocks today's toggles; only archive/future stay non-interactive.
+  // Incomplete past days no longer block today's toggles; only archive/future stay non-interactive.
   const isLocked = isCycleArchived || isFuture;
   const showMissedDayReview =
     unresolvedPastLogs.length > 0 && isToday && !isMissedDayReviewHidden;
@@ -481,14 +478,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     isToday &&
     !isUnloggedHidden &&
     !showMissedDayReview;
-
-  const showLegacyMeaning =
-    currentCycle?.meaningSource === 'legacy_default' &&
-    isToday &&
-    !isLegacyMeaningHidden &&
-    !showMissedDayReview &&
-    !showUnloggedReview &&
-    !dueWeeklyWindow;
 
   const showWeeklyReview =
     Boolean(dueWeeklyWindow) &&
@@ -978,11 +967,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                 }
               }}
             />
-          ) : showLegacyMeaning ? (
-            <LegacyMeaningPrompt
-              onWriteMeaning={() => onOpenCycleSettings?.()}
-              onDismiss={() => setIsLegacyMeaningHidden(true)}
-            />
           ) : null}
 
           {/* Same column as day navigator / banners above — no nested start-aligned hollow. */}
@@ -1127,7 +1111,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
           {!computed.isStandard && !isFuture && (() => {
             const hasFailureReason = !!(currentActiveLog.failureReason && currentActiveLog.failureReason.trim() !== '');
             const hasCountermeasure = !!(currentActiveLog.countermeasure && currentActiveLog.countermeasure.trim() !== '');
-            const hasAutopsy = computed.statusType === 'burned_resolved';
+            const hasAutopsy = computed.statusType === 'reviewed';
             const cleanFailureReason = hasFailureReason ? currentActiveLog.failureReason.trim() : '';
             const cleanCountermeasure = hasCountermeasure ? currentActiveLog.countermeasure.trim() : '';
 

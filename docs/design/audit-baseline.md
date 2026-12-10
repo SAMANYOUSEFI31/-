@@ -50,5 +50,5 @@
 ## ۳) باقی‌ماندهٔ آگاهانه (خارج از پاک‌سازی D4)
 
 - `text_right` با `leading-relaxed` طبق AGENTS + سؤال ح.۱.
-- توکن‌های داخلی `debt` / `burned_unresolved` (نه کپی کاربر).
+- توکن‌های داخلی `alert-*` / `statusType: incomplete|reviewed` (نه کپی کاربر).
 - `touch_target_under_44` در سطوح قدیمی (هدر/آرشیو) — گزارش نرم در `screens.mjs`؛ سؤال ح.۳.

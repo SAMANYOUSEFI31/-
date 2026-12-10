@@ -74,7 +74,7 @@ export const AdminDisciplineKpisPanel: React.FC<AdminDisciplineKpisPanelProps> =
       ) : null}
 
       {error ? (
-        <p className="text-xs text-debt leading-relaxed text-right">{error}</p>
+        <p className="text-xs text-alert leading-relaxed text-right">{error}</p>
       ) : null}
 
       {!loading && !error && !kpis ? (

@@ -837,10 +837,10 @@ export const AdminView: React.FC<AdminViewProps> = ({
         <div
           role="alert"
           aria-live="assertive"
-          className="bg-debt-subtle border border-debt-subtle text-debt px-4 py-3 radius-card text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in"
+          className="bg-alert-subtle border border-alert-subtle text-alert px-4 py-3 radius-card text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in"
         >
           <div className="flex items-center gap-2">
-            <AlertOctagon className="w-4 h-4 text-debt shrink-0" aria-hidden="true" />
+            <AlertOctagon className="w-4 h-4 text-alert shrink-0" aria-hidden="true" />
             <span>{loadError}</span>
           </div>
           <button
@@ -861,13 +861,13 @@ export const AdminView: React.FC<AdminViewProps> = ({
           aria-live="polite"
           className={`px-4 py-3 radius-card text-xs flex items-center justify-between animate-in fade-in ${
             actionTone === 'error'
-              ? 'bg-debt-subtle border border-debt-subtle text-debt'
+              ? 'bg-alert-subtle border border-alert-subtle text-alert'
               : 'bg-emerald-subtle border border-emerald-subtle text-emerald'
           }`}
         >
           <div className="flex items-center gap-2">
             {actionTone === 'error' ? (
-              <AlertOctagon className="w-4 h-4 text-debt shrink-0" aria-hidden="true" />
+              <AlertOctagon className="w-4 h-4 text-alert shrink-0" aria-hidden="true" />
             ) : (
               <CheckCircle2 className="w-4 h-4 text-emerald shrink-0" aria-hidden="true" />
             )}
@@ -877,7 +877,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
             type="button"
             onClick={() => setActionMessage(null)}
             className={`btn-contract-ghost p-1 radius-control font-bold text-xs ${
-              actionTone === 'error' ? 'text-debt' : 'text-emerald'
+              actionTone === 'error' ? 'text-alert' : 'text-emerald'
             }`}
           >
             ✕

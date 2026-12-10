@@ -67,8 +67,8 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
         barColor = 'surface-z1';
       } else if (ratePct < 70) {
         tierLabel = 'نیاز به توجه';
-        tierColor = 'text-debt bg-debt-subtle border-debt-subtle';
-        barColor = 'bg-debt';
+        tierColor = 'text-alert bg-alert-subtle border-alert-subtle';
+        barColor = 'bg-alert';
       } else if (ratePct < 85) {
         tierLabel = 'قابل قبول';
         tierColor = 'text-amber bg-amber-subtle border-amber-subtle';

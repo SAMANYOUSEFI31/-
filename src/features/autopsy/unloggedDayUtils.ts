@@ -1,5 +1,5 @@
 /**
- * Unlogged (no DailyLog row) ≠ incomplete/debt helpers for Home (S2 §5.2).
+ * Unlogged (no DailyLog row) ≠ incomplete helpers for Home (S2 §5.2).
  */
 
 import type { Cycle, DailyLog } from '../../types';
@@ -9,20 +9,20 @@ import {
   resolveCycleLengthDays,
 } from '../../config/cycleConfig';
 import {
-  createVirtualDebtPlaceholder,
-  getCycleDebtCandidateDateRange,
-  isVirtualDebtPlaceholder,
-} from './debtAutopsyUtils';
+  createVirtualIncompletePlaceholder,
+  getCycleIncompleteCandidateDateRange,
+  isVirtualIncompletePlaceholder,
+} from './incompleteAutopsyUtils';
 
 export function createUnloggedPlaceholder(cycleId: string, date: string): DailyLog {
-  return createVirtualDebtPlaceholder(cycleId, date);
+  return createVirtualIncompletePlaceholder(cycleId, date);
 }
 
 export function isUnloggedPlaceholder(
   log: { id?: string; isVirtual?: boolean; isSyncing?: boolean } | null | undefined
 ): boolean {
   if (!log || log.isSyncing) return false;
-  return isVirtualDebtPlaceholder(log);
+  return isVirtualIncompletePlaceholder(log);
 }
 
 /**
@@ -37,7 +37,7 @@ export function deriveUnloggedDays(
 ): DailyLog[] {
   if (!currentCycle?.startDate) return [];
 
-  const range = getCycleDebtCandidateDateRange(currentCycle, logicalToday);
+  const range = getCycleIncompleteCandidateDateRange(currentCycle, logicalToday);
   if (!range) return [];
 
   const lengthDays = resolveCycleLengthDays(currentCycle);
@@ -54,7 +54,7 @@ export function deriveUnloggedDays(
         log.date >= currentCycle.startDate &&
         log.date <= cycleEnd);
     if (!matches) continue;
-    if (isVirtualDebtPlaceholder(log)) continue;
+    if (isVirtualIncompletePlaceholder(log)) continue;
     realDates.add(log.date);
   }
 

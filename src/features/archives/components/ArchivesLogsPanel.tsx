@@ -66,8 +66,8 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
             {[
               { id: 'all', label: 'همه' },
               { id: 'standard', label: 'تعهد کامل' },
-              { id: 'burned_unresolved', label: 'روز ناقص' },
-              { id: 'burned_resolved', label: 'مرور‌شده' }
+              { id: 'incomplete', label: 'روز ناقص' },
+              { id: 'reviewed', label: 'مرور‌شده' }
             ].map(f => {
               const isActive = statusFilter === f.id;
               return (
@@ -164,17 +164,17 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                         <span className={`h-6 px-2 radius-control text-micro font-bold border inline-flex items-center gap-1 shadow-subtle select-none pointer-events-none cursor-default shrink-0 whitespace-nowrap ${
                           computed.statusType === 'standard'
                             ? 'bg-emerald-subtle border-emerald-subtle text-emerald'
-                            : computed.statusType === 'burned_resolved'
+                            : computed.statusType === 'reviewed'
                             ? 'surface-z2 border-standard text-role-secondary'
-                            : 'bg-debt-subtle border-debt-subtle text-debt animate-pulse'
+                            : 'bg-alert-subtle border-alert-subtle text-alert animate-pulse'
                         }`}>
                           {computed.statusType === 'standard' && <CheckCircle2 className="w-3 h-3" />}
-                          {computed.statusType === 'burned_resolved' && <FileBadge className="w-3 h-3 text-role-muted" />}
-                          {computed.statusType === 'burned_unresolved' && <AlertTriangle className="w-3 h-3" />}
+                          {computed.statusType === 'reviewed' && <FileBadge className="w-3 h-3 text-role-muted" />}
+                          {computed.statusType === 'incomplete' && <AlertTriangle className="w-3 h-3" />}
                           <span>
                             {computed.statusType === 'standard' && 'تعهد کامل'}
-                            {computed.statusType === 'burned_resolved' && 'حل‌شده'}
-                            {computed.statusType === 'burned_unresolved' && 'روز ناقص'}
+                            {computed.statusType === 'reviewed' && 'حل‌شده'}
+                            {computed.statusType === 'incomplete' && 'روز ناقص'}
                           </span>
                         </span>
                       </div>
@@ -223,7 +223,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                     {((l.failureReason && l.failureReason.trim() !== '') || (l.countermeasure && l.countermeasure.trim() !== '') || (l.autopsyNotes && l.autopsyNotes.trim() !== '')) && (
                       <div className="surface-z0 p-2 radius-component border-standard space-y-1 text-micro">
                         {l.failureReason && l.failureReason.trim() !== '' && (
-                          <div className="text-debt">
+                          <div className="text-alert">
                             <span className="font-bold text-role-secondary">ریشه شکست: </span>
                             <span>{l.failureReason.trim()}</span>
                             {l.failureTime && l.failureTime.trim() !== '' && (
@@ -410,17 +410,17 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                             <span className={`w-28 h-7 justify-center px-2 py-0.5 radius-control text-micro font-bold border inline-flex items-center gap-1.5 shadow-subtle text-center select-none pointer-events-none cursor-default ${
                               computed.statusType === 'standard'
                                 ? 'bg-emerald-subtle border-emerald-subtle text-emerald'
-                                : computed.statusType === 'burned_resolved'
+                                : computed.statusType === 'reviewed'
                                 ? 'surface-z2 border-standard text-role-secondary'
-                                : 'bg-debt-subtle border-debt-subtle text-debt animate-pulse'
+                                : 'bg-alert-subtle border-alert-subtle text-alert animate-pulse'
                             }`}>
                               {computed.statusType === 'standard' && <CheckCircle2 className="w-3.5 h-3.5" />}
-                              {computed.statusType === 'burned_resolved' && <FileBadge className="w-3.5 h-3.5 text-role-muted" />}
-                              {computed.statusType === 'burned_unresolved' && <AlertTriangle className="w-3.5 h-3.5" />}
+                              {computed.statusType === 'reviewed' && <FileBadge className="w-3.5 h-3.5 text-role-muted" />}
+                              {computed.statusType === 'incomplete' && <AlertTriangle className="w-3.5 h-3.5" />}
                               <span>
                                 {computed.statusType === 'standard' && 'تعهد کامل'}
-                                {computed.statusType === 'burned_resolved' && 'حل‌شده'}
-                                {computed.statusType === 'burned_unresolved' && 'روز ناقص'}
+                                {computed.statusType === 'reviewed' && 'حل‌شده'}
+                                {computed.statusType === 'incomplete' && 'روز ناقص'}
                               </span>
                             </span>
                           </div>

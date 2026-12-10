@@ -75,8 +75,8 @@ export const AuthForgotPanel: React.FC<AuthForgotPanelProps> = ({
                       </div>
 
                       {errorMessage && (
-                        <div id="auth-forgot-error" role="alert" aria-live="assertive" className="bg-debt-subtle border border-debt-subtle radius-component p-3 text-xs text-role-primary flex items-center gap-2">
-                          <AlertCircle className="w-4 h-4 shrink-0 text-debt" />
+                        <div id="auth-forgot-error" role="alert" aria-live="assertive" className="bg-alert-subtle border border-alert-subtle radius-component p-3 text-xs text-role-primary flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 shrink-0 text-alert" />
                           <span>{errorMessage}</span>
                         </div>
                       )}
@@ -207,8 +207,8 @@ export const AuthForgotPanel: React.FC<AuthForgotPanelProps> = ({
                       </div>
 
                       {errorMessage && (
-                        <div id="auth-forgot-reset-error" role="alert" aria-live="assertive" className="bg-debt-subtle border border-debt-subtle radius-component p-3 text-xs text-role-primary flex items-center gap-2">
-                          <AlertCircle className="w-4 h-4 shrink-0 text-debt" />
+                        <div id="auth-forgot-reset-error" role="alert" aria-live="assertive" className="bg-alert-subtle border border-alert-subtle radius-component p-3 text-xs text-role-primary flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 shrink-0 text-alert" />
                           <span>{errorMessage}</span>
                         </div>
                       )}

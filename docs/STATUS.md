@@ -31,6 +31,7 @@
 | Node ۲۴ | **عمداً معوق** | engines: `>=22 <23` |
 | اعلان/یادآور (S6) | **طراحی آمادهٔ تأیید؛ اجرا معوق** | ممیزی+طرح در [`plans/notifications.md`](./plans/notifications.md) — بدون کد/schema تا پاسخ سامان به بخش ج |
 | حذف بدهی (S2b / D9) | **انجام‌شده روی `main`** | بدون شمارنده/gate بدهی؛ حکم با `remainingDays===0`؛ واژگان UI = روز ناقص؛ قفل تیک بازنمی‌گردد |
+| جاروی legacy (بدون کاربر) | **PR #101** | ADR-020؛ حذف اثرانگشت معنا؛ rename `debt`/`burned_*` → `alert`/`incomplete`/`reviewed`؛ purge بدون adopt |
 
 ## حلقهٔ انضباط (S0–S5 روی مسیر اصلی)
 

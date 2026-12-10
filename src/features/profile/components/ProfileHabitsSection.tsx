@@ -294,12 +294,12 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                     const colorClass = 
                       rule.colorToken === 'emerald' ? 'text-emerald bg-emerald-subtle border-emerald-subtle' :
                       rule.colorToken === 'amber' ? 'text-amber bg-amber-subtle border-amber-subtle' :
-                      rule.colorToken === 'debt' ? 'text-debt bg-debt-subtle border-debt' :
+                      rule.colorToken === 'alert' ? 'text-alert bg-alert-subtle border-alert' :
                       'text-blue bg-blue-subtle border-blue';
                     const iconColor = 
                       rule.colorToken === 'emerald' ? 'text-emerald' :
                       rule.colorToken === 'amber' ? 'text-amber' :
-                      rule.colorToken === 'debt' ? 'text-debt' :
+                      rule.colorToken === 'alert' ? 'text-alert' :
                       'text-blue';
 
                     return (

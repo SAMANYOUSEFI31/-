@@ -22,10 +22,10 @@ describe('Discipline Rules and Special Mission Unification', () => {
     assert.strictEqual(masteryDay?.badge, '۱۰ از ۱۰');
     assert.strictEqual(masteryDay?.colorToken, 'amber');
 
-    const debt = BUSHIDO_SYSTEM_RULES.find(r => r.id === 'debt-autopsy');
-    assert.ok(debt, 'debt-autopsy rule should exist');
+    const debt = BUSHIDO_SYSTEM_RULES.find(r => r.id === 'incomplete-autopsy');
+    assert.ok(debt, 'incomplete-autopsy rule should exist');
     assert.strictEqual(debt?.badge, 'مواجهه');
-    assert.strictEqual(debt?.colorToken, 'debt');
+    assert.strictEqual(debt?.colorToken, 'alert');
 
     const freeze = BUSHIDO_SYSTEM_RULES.find(r => r.id === 'emergency-freeze');
     assert.equal(freeze, undefined, 'emergency-freeze day-freeze rule must be removed');

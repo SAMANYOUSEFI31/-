@@ -5,7 +5,7 @@ import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { trackProductEvent } from '../../shared/analytics';
 import { Compass, X } from 'lucide-react';
 
-export type MissedDayReviewVariant = 'incomplete' | 'unlogged' | 'debt';
+export type MissedDayReviewVariant = 'incomplete' | 'unlogged';
 
 export interface MissedDayReviewCardProps {
   unresolvedLogs: DailyLog[];

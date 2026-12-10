@@ -133,7 +133,7 @@ class SoundFX {
     } catch {}
   }
 
-  // 4. Subtle warning tone for debt or locked day (Deep wooden block warning)
+  // 4. Subtle warning tone for incomplete day (Deep wooden block warning)
   playWarning() {
     try {
       if (!this.init() || !this.ctx) return;
@@ -158,7 +158,7 @@ class SoundFX {
     } catch {}
   }
 
-  // 5. Debt Settled / Autopsy Resolved tone (Calm honor restored release tone)
+  // 5. Autopsy resolved / incomplete day reviewed tone (Calm honor restored release tone)
   playAutopsySave() {
     try {
       if (!this.init() || !this.ctx) return;

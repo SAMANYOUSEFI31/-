@@ -75,9 +75,9 @@ export class ErrorBoundary extends Component<Props, State> {
 
             {/* Error detail banner */}
             {import.meta.env.DEV ? (
-              <div className="surface-z0 border border-debt-subtle radius-card p-4 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-debt">
-                  <AlertTriangle className="w-4 h-4 text-debt shrink-0" />
+              <div className="surface-z0 border border-alert-subtle radius-card p-4 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-alert">
+                  <AlertTriangle className="w-4 h-4 text-alert shrink-0" />
                   <span>پیام خطا (محیط توسعه):</span>
                 </div>
                 <p className="text-xs font-mono text-role-primary break-words leading-relaxed">

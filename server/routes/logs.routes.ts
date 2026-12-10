@@ -21,7 +21,7 @@ import { parseExpectedRevision } from './revision.js';
 
 /**
  * Daily-log write-ahead routes (/api/logs and /api/daily-logs aliases).
- * Extension seam (cycle-journey): track daily_* / debt_* events after successful mutations.
+ * Extension seam (cycle-journey): track daily_* / incomplete_* events after successful mutations.
  */
 export function registerLogsRoutes(app: express.Express): void {
   /* =========================================================================

@@ -394,7 +394,7 @@
   background-color: var(--color-accent-amber-bg) !important;
 }
 
-.hover\:bg-debt-subtle:hover {
+.hover\:bg-alert-subtle:hover {
   background-color: var(--color-accent-red-bg) !important;
 }
 
@@ -480,7 +480,7 @@
   color: var(--color-accent-rose) !important;
 }
 
-.text-debt {
+.text-alert {
   color: var(--color-accent-red) !important;
 }
 
@@ -536,11 +536,11 @@
   background-color: var(--color-accent-rose-bg) !important;
 }
 
-.bg-debt {
+.bg-alert {
   background-color: var(--color-accent-red-deep) !important;
 }
 
-.bg-debt-subtle {
+.bg-alert-subtle {
   background-color: var(--color-accent-red-bg) !important;
 }
 
@@ -605,11 +605,11 @@
   border-color: var(--color-accent-rose-border) !important;
 }
 
-.border-debt {
+.border-alert {
   border-color: var(--color-accent-red) !important;
 }
 
-.border-debt-subtle {
+.border-alert-subtle {
   border-color: var(--color-accent-red-border) !important;
 }
 

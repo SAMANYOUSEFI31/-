@@ -73,9 +73,9 @@ import {
   executeDirectDeleteCycleMutation
 } from './sync/directMutationUtils';
 import {
-  deriveUnresolvedDebtLogs,
-  convertVirtualDebtLogForMutation
-} from './features/autopsy/debtAutopsyUtils';
+  deriveIncompleteUnresolvedLogs,
+  convertVirtualIncompleteLogForMutation
+} from './features/autopsy/incompleteAutopsyUtils';
 import { reconcileBootState } from './sync/syncReconciliation';
 import { emitSyncDiagnostic } from './sync/syncDiagnostics';
 import { 
@@ -867,8 +867,8 @@ export default function App() {
   }, [currentCycle, systemState.logs, systemState.cycles, logicalToday, emptyMetrics]);
 
   // Authoritative list of all past unresolved debt logs in the active cycle for autopsy modal, carousel and navbar
-  const unresolvedDebtLogs: DailyLog[] = useMemo(() => {
-    return deriveUnresolvedDebtLogs(currentCycle, systemState.logs, logicalToday);
+  const incompleteUnresolvedLogs: DailyLog[] = useMemo(() => {
+    return deriveIncompleteUnresolvedLogs(currentCycle, systemState.logs, logicalToday);
   }, [currentCycle, systemState.logs, logicalToday]);
 
   const handleUpdateLog = useCallback(async (incomingLog: DailyLog) => {
@@ -890,7 +890,7 @@ export default function App() {
 
       const currentLogs = latestLogsRef.current || systemState.logs;
       // Convert virtual placeholder into established DailyLog mutation input before state update or mutation
-      const updatedLog = convertVirtualDebtLogForMutation(incomingLog, activeCycleId, currentLogs);
+      const updatedLog = convertVirtualIncompleteLogForMutation(incomingLog, activeCycleId, currentLogs);
 
       // 1. Capture confirmed baseline before mutation for truthful rollback
       const existingLog = currentLogs.find(l => l.date === updatedLog.date) || null;
@@ -1432,7 +1432,7 @@ export default function App() {
   }) => {
     const { title, startDate, targetTheme, customHabitTitle, customHabitSubtitle, customHabitBankId } = input;
     const lengthDays = input.lengthDays === 30 ? 30 : DEFAULT_CYCLE_LENGTH_DAYS;
-    const meaningSource = input.meaningSource === 'legacy_default' ? 'legacy_default' : 'user';
+    const meaningSource = 'user';
     const ownerId = systemState.userProfile?.id;
     const initialOwner = ownerId;
     const scopedDemoKey = getScopedDemoConsumedKey(initialOwner);
@@ -1907,7 +1907,7 @@ export default function App() {
           currentCycle={currentCycle}
           onSelectCycle={c => setActiveCycleId(c.id)}
           metrics={cycleMetrics}
-          unresolvedDebtCount={unresolvedDebtLogs.length}
+          incompleteUnresolvedCount={incompleteUnresolvedLogs.length}
           settings={systemState.settings}
           userProfile={systemState.userProfile}
           featureFlags={featureFlags}
@@ -1915,9 +1915,9 @@ export default function App() {
           onOpenAuthModal={() => setIsAuthModalOpen(true)}
           onOpenNewCycleModal={() => setIsCreateCycleModalOpen(true)}
           onDeleteCycle={handleDeleteCycle}
-          onOpenDebtAutopsy={() => {
-            if (unresolvedDebtLogs.length > 0) {
-              setAutopsyTargetLog(unresolvedDebtLogs[0]);
+          onOpenIncompleteAutopsy={() => {
+            if (incompleteUnresolvedLogs.length > 0) {
+              setAutopsyTargetLog(incompleteUnresolvedLogs[0]);
             } else {
               navigateTab('battlefield');
             }
@@ -2014,7 +2014,7 @@ export default function App() {
 
         <AppModalHost
           autopsyTargetLog={autopsyTargetLog}
-          unresolvedDebtLogs={unresolvedDebtLogs}
+          incompleteUnresolvedLogs={incompleteUnresolvedLogs}
           currentCycle={currentCycle}
           cycles={systemState.cycles}
           isPaymentModalOpen={isPaymentModalOpen}

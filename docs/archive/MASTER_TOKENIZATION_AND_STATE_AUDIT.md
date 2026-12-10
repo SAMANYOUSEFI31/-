@@ -112,11 +112,11 @@
 - **انتخاب‌گر چرخه (Cycle Switcher Dropdown):**
   - دکمه تریگر: اتصال به لایه‌های تعاملی `surface-z1 hover:surface-z2 active:surface-z3 border-subtle radius-component`.
   - پنل دراپ‌داون: لایه معلق `surface-z3 border-subtle radius-modal shadow-dropdown`.
-  - دکمه‌های آیتم‌ها: تفکیک دکمه انتخاب (`surface-z2` برای چرخه جاری با نشانگر `text-emerald font-bold`) از دکمه مجزای حذف (`hover:text-debt hover:bg-debt-subtle`).
+  - دکمه‌های آیتم‌ها: تفکیک دکمه انتخاب (`surface-z2` برای چرخه جاری با نشانگر `text-emerald font-bold`) از دکمه مجزای حذف (`hover:text-alert hover:bg-alert-subtle`).
 - **استانداردسازی ارتفاع عناصر هدر (AGENTS.md Rule 4 Compliance):**
   - کلیه کنترل‌ها به صورت یکپارچه دارای ارتفاع `h-8` روی موبایل و `h-9` روی دسکتاپ شدند (`h-8 sm:h-9`).
 - **نشانگر بدهی باز (Debt Alert):**
-  - اتصال به توکن‌های سمانتیک بدهی: `bg-debt-subtle border border-debt text-debt radius-component`.
+  - اتصال به توکن‌های سمانتیک بدهی: `bg-alert-subtle border border-alert text-alert radius-component`.
 - **نشانگر شعله استریک (Pure Streak):**
   - اتصال به توکن‌های سمانتیک استریک پایدار: `bg-orange-subtle text-orange radius-component`. عدم تغییر رنگ با تم انتخابی کاربر (حفظ استواری نماد استریک).
 - **دکمه وضعیت / ارتقای VIP:**
@@ -137,7 +137,7 @@
   - فعال: `text-crimson font-black` با آیکون `text-crimson`.
   - غیرفعال: `text-role-secondary hover:text-role-primary` با آیکون `text-role-secondary`.
 - **بج‌های هشدار تب‌ها:**
-  - هشدار بدهی معوق روی تب میدان نبرد: `bg-debt animate-ping`.
+  - هشدار بدهی معوق روی تب میدان نبرد: `bg-alert animate-ping`.
   - هشدار نقطه عطف جدید روی تب بیشتر: `bg-amber animate-pulse`.
 
 ---
@@ -155,14 +155,14 @@
   - روزهای آینده: کادر مات `surface-z1 border-standard radius-card text-role-primary shadow-subtle backdrop-blur-md` با دکمه کنشی `bg-rose-subtle hover:brightness-125 text-rose border border-rose-subtle`.
   - روزهای گذشته: کادر تاریخچه با دکمه `bg-rose-subtle hover:brightness-125 text-rose`.
   - چرخه‌های آرشیوشده: بنر متین بنفش `bg-purple-subtle border border-purple-subtle text-purple`.
-  - قفل رفتار (Behavior Lock) ناشی از بدهی‌های سوخته: کادر هشدار قرمز `bg-debt-subtle border border-debt-subtle text-debt animate-pulse` با دکمه‌های کالبدشکافی تاکتیکال.
+  - قفل رفتار (Behavior Lock) ناشی از بدهی‌های سوخته: کادر هشدار قرمز `bg-alert-subtle border border-alert-subtle text-alert animate-pulse` با دکمه‌های کالبدشکافی تاکتیکال.
 
 ### ۴.۲. ممیزی هیرو پنل و گیج ده‌گانه انضباط (Discipline Gauge & Score Hero)
 - **کانتینر اصلی هیرو:**
   - متصل به موجودیت لایه ۳: `entity-hero-panel radius-card border-standard surface-z1`.
 - **بج‌های تله‌متری و سرزندگی زنجیره (Streak Vitality):**
   - شمارنده عادت‌ها: `entity-telemetry-badge font-mono` با نسبت فونت دقیق ۵ رکن پایه.
-  - بج حیاتی استریک: استفاده از `entity-status-badge` با رنگ‌های سمانتیک استاندارد (`text-orange bg-orange-subtle` برای روز استاندارد، `text-blue bg-blue-subtle` برای فریز موجه، و `text-debt bg-debt-subtle` برای شکست).
+  - بج حیاتی استریک: استفاده از `entity-status-badge` با رنگ‌های سمانتیک استاندارد (`text-orange bg-orange-subtle` برای روز استاندارد، `text-blue bg-blue-subtle` برای فریز موجه، و `text-alert bg-alert-subtle` برای شکست).
 - **گیج ده‌گانه انضباط (10-Segment Discipline Gauge):**
   - کانتینر: `entity-gauge-track select-none pointer-events-none`.
   - قطعات تکمیل‌شده: امتیاز ۱۰ با رنگ کهربایی `bg-amber border border-amber/40`، امتیاز ۸ (استاندارد) با رنگ زمرد `bg-emerald border border-emerald/40`، فریز با رنگ آبی `bg-blue border border-blue/40`، و سایر مقادیر با توکن معنایی رسمی `bg-role-primary border-subtle`.
@@ -223,7 +223,7 @@
 کارت‌های ثانویه برای جلوگیری از آشفتگی بصری از سطوح خنثی بهره می‌برند:
 - **بدهی کالبدشکافی (Unresolved Debt):**
   - در صورت نبود بدهی: سطح خنثی متین `surface-z2 border-standard text-role-muted` با متن `text-role-primary`.
-  - در صورت وجود بدهی باز: هایلایت مشروط قرمز بدهی با آیکون `AlertOctagon` و رنگ `text-debt`.
+  - در صورت وجود بدهی باز: هایلایت مشروط قرمز بدهی با آیکون `AlertOctagon` و رنگ `text-alert`.
 - **کالبدشکافی شده (Resolved Debt):**
   - سطح کاملاً خنثی با آیکون خنثی `ShieldCheck text-role-muted` و متن `text-role-primary`.
 - **توقف اضطراری (Frozen Days):**
@@ -241,7 +241,7 @@
   - روز استاندارد (۸/۱۰): `bg-emerald text-canvas-root border-emerald`.
   - روز جاری در حال نبرد: `surface-z2 text-role-primary ring-2 ring-amber ring-offset-2 ring-offset-canvas-root`.
   - روزهای فریز: `bg-blue text-role-primary border-blue`.
-  - روزهای بدهی باز: `bg-debt text-role-primary border-debt animate-pulse`.
+  - روزهای بدهی باز: `bg-alert text-role-primary border-alert animate-pulse`.
 
 ### ۵.۶. ماتریس وفاداری به ارکان (`HabitFidelityMatrix`)
 - هدر بخش: آیکون لایه‌ها `Layers` با رنگ خنثی `text-role-secondary`.
@@ -263,7 +263,7 @@
   - فیلدهای ورودی به موجودیت‌های استاندارد فرم متصل شدند.
   - دکمه‌های کنشی با توکن‌های رسمی `bg-amber text-canvas-root` و `bg-role-primary text-canvas-root` تنظیم شده‌اند.
 - **مودال کالبدشکافی خطا (`AutopsyModal`):**
-  - باکس‌های انتخاب علت خطا به استیت‌های خنثی `surface-z2 text-role-secondary hover:surface-z3` مجهز شده‌اند و رنگ اکتیو آنها قرمز بدهی `text-debt` است.
+  - باکس‌های انتخاب علت خطا به استیت‌های خنثی `surface-z2 text-role-secondary hover:surface-z3` مجهز شده‌اند و رنگ اکتیو آنها قرمز بدهی `text-alert` است.
 - **مودال‌های تسویه بدهی و تاییدیه (`ResetConfirmationModal` / `PaymentModal`):**
   - هدر کانتینرها با سطح `surface-z1` و `radius-modal` یکدست شده‌اند. دکمه‌های انصراف با کادر `border-subtle` و دکمه‌های تایید متناسب با ریسک عملیات رنگ‌بندی شده‌اند (مانند قرمز برای ریست و سبز برای تایید موفقیت).
 

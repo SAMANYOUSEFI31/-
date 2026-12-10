@@ -125,14 +125,14 @@ describe('Security: session hardening phase 1 — client token store', () => {
     session.resetSessionTokenMemoryForTests();
   });
 
-  it('migrates legacy localStorage token to sessionStorage without dropping it', async () => {
+  it('purges residual localStorage token without adopting into sessionStorage', async () => {
     store['bushido_auth_token'] = 'legacy-jwt-token';
     const session = await import('../../src/shared/auth/sessionTokenStore.ts');
     session.resetSessionTokenMemoryForTests();
 
     const token = session.readSessionToken();
-    assert.equal(token, 'legacy-jwt-token');
-    assert.equal(sessionStore['bushido_auth_token'], 'legacy-jwt-token');
+    assert.equal(token, null);
+    assert.equal(sessionStore['bushido_auth_token'], undefined);
     assert.equal(store['bushido_auth_token'], undefined);
   });
 

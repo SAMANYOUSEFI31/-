@@ -100,7 +100,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
           aria-describedby={`${prefix}-title-help ${errorMessage ? `${prefix}-title-error` : ''}`.trim()}
           placeholder={`مثال: ${FIFTH_HABIT_EXAMPLES[0].title}`}
           className={`w-full surface-z2 border ${
-            errorMessage ? 'border-debt' : 'border-standard'
+            errorMessage ? 'border-alert' : 'border-standard'
           } focus:border-standard focus-ring-neutral radius-component p-3 text-xs sm:text-sm text-role-primary focus:outline-none transition-colors`}
         />
         <span id={`${prefix}-title-help`} className="text-[10px] text-role-muted mt-1 block leading-relaxed">
@@ -110,7 +110,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
           <p
             id={`${prefix}-title-error`}
             role="alert"
-            className="text-[11px] text-debt mt-1.5 leading-relaxed text-right"
+            className="text-[11px] text-alert mt-1.5 leading-relaxed text-right"
           >
             {errorMessage}
           </p>

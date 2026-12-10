@@ -6,13 +6,13 @@ import {
   resolveCycleLengthDays,
 } from '../../config/cycleConfig.js';
 
-export interface DebtCandidateDateRange {
+export interface IncompleteCandidateDateRange {
   startDate: string;
   endDateExclusive: string;
 }
 
 /**
- * Computes the candidate date range for unresolved debts in a cycle.
+ * Computes the candidate date range for unresolved incomplete days in a cycle.
  *
  * Range:
  * - start: currentCycle.startDate
@@ -23,10 +23,10 @@ export interface DebtCandidateDateRange {
  * - never includes dates after Cycle endDate
  * - handles missing or invalid endDate using lengthDays (default 90)
  */
-export function getCycleDebtCandidateDateRange(
+export function getCycleIncompleteCandidateDateRange(
   cycle: Cycle | null | undefined,
   logicalToday: string
-): DebtCandidateDateRange | null {
+): IncompleteCandidateDateRange | null {
   if (!cycle || !cycle.startDate) {
     return null;
   }
@@ -49,10 +49,10 @@ export function getCycleDebtCandidateDateRange(
 }
 
 /**
- * Creates a pure presentation-only virtual placeholder for an unresolved debt day.
+ * Creates a pure presentation-only virtual placeholder for an unresolved incomplete day.
  * Must NOT synthesize historical createdAt metadata.
  */
-export function createVirtualDebtPlaceholder(cycleId: string, date: string): DailyLog {
+export function createVirtualIncompletePlaceholder(cycleId: string, date: string): DailyLog {
   return {
     id: `virtual-${date}`,
     cycleId,
@@ -68,9 +68,9 @@ export function createVirtualDebtPlaceholder(cycleId: string, date: string): Dai
 }
 
 /**
- * Predicate to identify presentation-only virtual unresolved debt placeholders.
+ * Predicate to identify presentation-only virtual unresolved incomplete placeholders.
  */
-export function isVirtualDebtPlaceholder(
+export function isVirtualIncompletePlaceholder(
   log: { id?: string; isVirtual?: boolean } | null | undefined
 ): boolean {
   if (!log) return false;
@@ -87,13 +87,13 @@ export function isVirtualDebtPlaceholder(
  * 4. Existing real DailyLog IDs and timestamps are preserved unchanged.
  * 5. Selected date and active Cycle ID are preserved.
  */
-export function convertVirtualDebtLogForMutation(
+export function convertVirtualIncompleteLogForMutation(
   incomingLog: DailyLog,
   activeCycleId: string,
   existingLogs: DailyLog[] = []
 ): DailyLog {
   const existingLog = existingLogs.find(l => l.date === incomingLog.date);
-  if (existingLog && !isVirtualDebtPlaceholder(existingLog)) {
+  if (existingLog && !isVirtualIncompletePlaceholder(existingLog)) {
     // Preserve existing real DailyLog identity and metadata
     const preserved: DailyLog = {
       ...incomingLog,
@@ -105,7 +105,7 @@ export function convertVirtualDebtLogForMutation(
     return preserved;
   }
 
-  const isVirtual = isVirtualDebtPlaceholder(incomingLog);
+  const isVirtual = isVirtualIncompletePlaceholder(incomingLog);
   const cycleId = incomingLog.cycleId || activeCycleId;
   const date = incomingLog.date;
 
@@ -151,14 +151,14 @@ function getValidRevision(rev: unknown): number | null {
 }
 
 /**
- * Derives the authoritative list of unresolved debt logs for the active cycle.
- * S2 contract: only real DailyLog rows that are burned_unresolved.
- * Missing/virtual days are unlogged (see deriveUnloggedDays) — never debt.
+ * Derives the authoritative list of unresolved incomplete logs for the active cycle.
+ * S2 contract: only real DailyLog rows that are incomplete.
+ * Missing/virtual days are unlogged (see deriveUnloggedDays) — never incomplete-failure.
  *
  * Used identically for:
- * - Navbar debt badge count
- * - Actionability of debt control
- * - First opened date on debt click
+ * - Navbar incomplete badge count
+ * - Actionability of incomplete-day control
+ * - First opened date on incomplete-day click
  * - Autopsy carousel in AutopsyModal
  *
  * Performance:
@@ -169,14 +169,14 @@ function getValidRevision(rev: unknown): number | null {
  * - otherwise preserves the first stable occurrence.
  * No fields are merged from duplicate logs.
  */
-export function deriveUnresolvedDebtLogs(
+export function deriveIncompleteUnresolvedLogs(
   currentCycle: Cycle | null | undefined,
   logs: DailyLog[],
   logicalToday: string
 ): DailyLog[] {
   if (!currentCycle || !currentCycle.startDate) return [];
 
-  const candidateRange = getCycleDebtCandidateDateRange(currentCycle, logicalToday);
+  const candidateRange = getCycleIncompleteCandidateDateRange(currentCycle, logicalToday);
   if (!candidateRange) return [];
 
   const { startDate, endDateExclusive } = candidateRange;
@@ -224,13 +224,13 @@ export function deriveUnresolvedDebtLogs(
   const cycleLogs = Array.from(cycleLogsByDate.values());
 
   // Iterate each candidate date with O(1) Map resolution: O(candidate days)
-  // Missing dates are unlogged — skip (not debt).
+  // Missing dates are unlogged — skip (not incomplete-failure).
   let checkDate = startDate;
   while (checkDate < endDateExclusive) {
     const l = cycleLogsByDate.get(checkDate);
-    if (l && !isVirtualDebtPlaceholder(l)) {
+    if (l && !isVirtualIncompletePlaceholder(l)) {
       const c = computeDailyProperties(l, cycleLogs, logicalToday, startDate);
-      if (c.statusType === 'burned_unresolved') {
+      if (c.statusType === 'incomplete') {
         list.push(l);
       }
     }

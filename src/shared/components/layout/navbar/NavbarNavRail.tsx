@@ -17,7 +17,7 @@ export interface NavRailTab {
 
 export interface NavbarNavRailProps {
   activeTab: string;
-  displayedDebtCount: number;
+  displayedIncompleteCount: number;
   handleTabClick: (tabId: string) => void;
   mainTabs: NavRailTab[];
   metrics: { elapsedDays: number; pureStreak: number };

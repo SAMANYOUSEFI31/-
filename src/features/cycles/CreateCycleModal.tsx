@@ -194,9 +194,9 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   id="create-cycle-overlap-error"
                   role="alert" 
                   aria-live="assertive"
-                  className="bg-debt-subtle border border-debt-subtle text-debt radius-card p-3.5 text-xs font-medium flex items-start gap-2.5"
+                  className="bg-alert-subtle border border-alert-subtle text-alert radius-card p-3.5 text-xs font-medium flex items-start gap-2.5"
                 >
-                  <AlertTriangle className="w-4 h-4 text-debt shrink-0 mt-0.5" />
+                  <AlertTriangle className="w-4 h-4 text-alert shrink-0 mt-0.5" />
                   <span className="leading-relaxed">{overlapError}</span>
                 </div>
               )}
@@ -267,7 +267,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                       if (overlapError) setOverlapError(null);
                     }}
                     required
-                    className={`w-full surface-z2 border ${overlapError ? 'border-debt' : 'border-standard'} focus:border-standard focus-ring-neutral radius-component p-2.5 text-xs sm:text-sm text-role-primary font-mono focus:outline-none transition-colors text-right`}
+                    className={`w-full surface-z2 border ${overlapError ? 'border-alert' : 'border-standard'} focus:border-standard focus-ring-neutral radius-component p-2.5 text-xs sm:text-sm text-role-primary font-mono focus:outline-none transition-colors text-right`}
                   />
                   <span id="create-cycle-start-date-helper" className="text-[10px] text-role-muted mt-1 block">
                     معادل: {formatPersianDate(startDate)}
@@ -315,10 +315,10 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   aria-invalid={Boolean(meaningError)}
                   aria-describedby={meaningError ? 'create-cycle-meaning-error create-cycle-theme-helper' : 'create-cycle-theme-helper'}
                   placeholder={`مثال: ${SAMPLE_MEANING_EXAMPLES[1]}`}
-                  className={`w-full surface-z2 border ${meaningError ? 'border-debt' : 'border-standard'} focus:border-standard focus-ring-neutral radius-component p-3 text-xs sm:text-sm text-role-primary focus:outline-none transition-colors resize-none leading-relaxed`}
+                  className={`w-full surface-z2 border ${meaningError ? 'border-alert' : 'border-standard'} focus:border-standard focus-ring-neutral radius-component p-3 text-xs sm:text-sm text-role-primary focus:outline-none transition-colors resize-none leading-relaxed`}
                 />
                 {meaningError && (
-                  <p id="create-cycle-meaning-error" role="alert" className="text-[11px] text-debt leading-relaxed text-right mt-1">
+                  <p id="create-cycle-meaning-error" role="alert" className="text-[11px] text-alert leading-relaxed text-right mt-1">
                     {meaningError}
                   </p>
                 )}
@@ -375,7 +375,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   }}
                 />
                 {habitError && (
-                  <p role="alert" className="text-[11px] text-debt leading-relaxed text-right">
+                  <p role="alert" className="text-[11px] text-alert leading-relaxed text-right">
                     {habitError}
                   </p>
                 )}

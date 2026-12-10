@@ -95,7 +95,7 @@ function UserAdminActions({
             type="button"
             onClick={() => handleToggleAdminStatus(user.id, true)}
             disabled={isUpdatingUser === user.id}
-            className="btn-contract-ghost text-autopsy hover:bg-debt-subtle/30 px-2.5 py-1 radius-control text-micro font-bold flex items-center gap-1 transition-colors"
+            className="btn-contract-ghost text-autopsy hover:bg-alert-subtle/30 px-2.5 py-1 radius-control text-micro font-bold flex items-center gap-1 transition-colors"
             title="عزل این کاربر از مدیریت سامانه و بازگردانی به کاربر عادی"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-autopsy" />
@@ -446,7 +446,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                                     <span>سوپر ادمین</span>
                                   </span>
                                 ) : user.isAdmin ? (
-                                  <span className="text-micro bg-debt-subtle text-debt border border-debt-subtle px-1.5 py-0.2 radius-badge font-bold">
+                                  <span className="text-micro bg-alert-subtle text-alert border border-alert-subtle px-1.5 py-0.2 radius-badge font-bold">
                                     مدیر
                                   </span>
                                 ) : null}
@@ -589,7 +589,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                             <span>سوپر ادمین</span>
                           </span>
                         ) : selectedUser.isAdmin ? (
-                          <span className="text-micro bg-debt-subtle text-debt border border-debt-subtle px-1.5 radius-badge font-bold">
+                          <span className="text-micro bg-alert-subtle text-alert border border-alert-subtle px-1.5 radius-badge font-bold">
                             مدیر
                           </span>
                         ) : null}

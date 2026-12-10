@@ -72,7 +72,7 @@ flowchart TD
   C --> U[روز ناقص مرور‌شده؛ بنفش در هیتمپ؛ ثبت امروز از قبل باز بود]
 ```
 
-S2b (D9): state «بدهی» حذف شد؛ حکم وقتی `remainingDays === 0` بدون gate لاگ/بدهی. قرارداد تست: `tests/contracts/debt-autopsy-contract.test.ts`. Amber/Emerald برای دلیل شکست استفاده نمی‌شود (رزرو معنایی).
+S2b (D9): state «بدهی» حذف شد؛ حکم وقتی `remainingDays === 0` بدون gate لاگ/بدهی. قرارداد تست: `tests/contracts/incomplete-autopsy-contract.test.ts`. Amber/Emerald برای دلیل شکست استفاده نمی‌شود (رزرو معنایی).
 
 ## حرکت بعدی (return-path)
 

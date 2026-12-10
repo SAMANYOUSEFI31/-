@@ -431,13 +431,13 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                 <div className="surface-z2 radius-component p-3.5 flex flex-col justify-between">
                   <div className="flex items-center justify-between text-xs font-bold text-role-primary">
                     <span>کاربران راکد</span>
-                    <AlertCircle className="w-4 h-4 text-debt" />
+                    <AlertCircle className="w-4 h-4 text-alert" />
                   </div>
                   <div className="mt-2.5">
-                    <span className="text-xl font-black text-debt font-mono">
+                    <span className="text-xl font-black text-alert font-mono">
                       {toPersianDigits(users.filter(u => (u.logsCount || 0) === 0).length)}
                     </span>
-                    <span className="text-xs text-debt mr-1">نیازمند تشویق</span>
+                    <span className="text-xs text-alert mr-1">نیازمند تشویق</span>
                     <p className="text-micro text-role-secondary mt-0.5">بدون ثبت رکورد اولیه نبرد</p>
                   </div>
                 </div>

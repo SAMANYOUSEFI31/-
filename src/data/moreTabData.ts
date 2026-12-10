@@ -116,7 +116,7 @@ export interface SystemDisciplineRule {
   badge: string;
   description: string;
   iconName: 'CheckCircle2' | 'Award' | 'AlertOctagon';
-  colorToken: 'emerald' | 'amber' | 'debt';
+  colorToken: 'emerald' | 'amber' | 'alert';
 }
 
 export const BUSHIDO_SYSTEM_RULES: SystemDisciplineRule[] = [
@@ -137,12 +137,12 @@ export const BUSHIDO_SYSTEM_RULES: SystemDisciplineRule[] = [
     colorToken: 'amber'
   },
   {
-    id: 'debt-autopsy',
+    id: 'incomplete-autopsy',
     title: 'قانون کالبدشکافی روز ناقص',
     badge: 'مواجهه',
     description: 'هر روزی که به حد نصاب نرسد، روز ناقص است. کالبدشکافی دعوت اختیاری است؛ ثبت علت افت بدون فشار و رد کردن هم مجاز است.',
     iconName: 'AlertOctagon',
-    colorToken: 'debt'
+    colorToken: 'alert'
   }
 ];
 

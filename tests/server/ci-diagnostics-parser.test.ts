@@ -50,11 +50,11 @@ ok 1 - tests/storage-and-seed.test.ts
   it('2. expected fault-injection and negative-path console output is not classified as a test failure', () => {
     const sampleLog = `
 TAP version 13
-# Subtest: tests/debt-autopsy-contract.test.ts
+# Subtest: tests/incomplete-autopsy-contract.test.ts
 [Database] Simulation failure: connection refused to 127.0.0.1:5432
 TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string
 AssertionError [ERR_ASSERTION]: Expected error captured in try/catch block
-ok 1 - tests/debt-autopsy-contract.test.ts
+ok 1 - tests/incomplete-autopsy-contract.test.ts
   ---
   duration_ms: 85.2
   ...

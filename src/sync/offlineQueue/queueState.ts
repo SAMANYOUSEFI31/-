@@ -1914,67 +1914,13 @@ export function clearClientConflicts(ownerId?: string | null): void {
 
 
 /**
- * Migrates legacy global offline queue ('bushido_offline_queue') into account-scoped queues.
- * - Items with verifiable ownerId are safely routed to that owner's partition.
- * - Items with no ownerId or ambiguous structure are quarantined in LEGACY_AMBIGUOUS_QUARANTINE_KEY.
- * - Corrupted raw data is preserved in quarantine BEFORE removing the legacy key.
- * - Quarantined items are NEVER automatically replayed.
+ * Purges residual unscoped offline queue key (`bushido_offline_queue`).
+ * No adopt/migrate path — app has no active users requiring old-queue salvage.
+ * Kept as `migrateLegacyGlobalQueue` export name only where callers still invoke boot purge.
  */
 export function migrateLegacyGlobalQueue(): { migratedCount: number; quarantinedCount: number } {
   const raw = safeGetLocalStorage(LEGACY_OFFLINE_QUEUE_KEY);
   if (!raw) return { migratedCount: 0, quarantinedCount: 0 };
-
-  let migratedCount = 0;
-  let quarantinedCount = 0;
-
-  try {
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      safeRemoveLocalStorage(LEGACY_OFFLINE_QUEUE_KEY);
-      return { migratedCount: 0, quarantinedCount: 0 };
-    }
-
-    const unassignedItems: any[] = [];
-
-    for (const item of parsed) {
-      if (
-        item &&
-        typeof item === 'object' &&
-        item.type &&
-        item.payload &&
-        item.ownerId &&
-        typeof item.ownerId === 'string' &&
-        normalizeUserId(item.ownerId)
-      ) {
-        const owner = normalizeQueueOwner(item.ownerId);
-        const existingQueue = getOfflineQueue(owner);
-        const itemDedupKey = item.dedupKey || buildDedupKey(owner, { type: item.type, payload: item.payload, dedupKey: item.dedupKey });
-        if (existingQueue.some(q => (item.id && q.id === item.id) || (q.dedupKey && q.dedupKey === itemDedupKey))) {
-          // Item with same ID or dedupKey already exists in owner queue, skip duplicate migration
-          continue;
-        }
-        enqueueOfflineMutation(owner, {
-          type: item.type,
-          payload: item.payload,
-          dedupKey: itemDedupKey
-        });
-        migratedCount++;
-      } else {
-        unassignedItems.push(item);
-        quarantinedCount++;
-      }
-    }
-
-    if (unassignedItems.length > 0) {
-      quarantineQueueItems(unassignedItems, 'Ambiguous legacy global offline queue items without verified ownerId');
-    }
-
-    safeRemoveLocalStorage(LEGACY_OFFLINE_QUEUE_KEY);
-  } catch (err) {
-    console.warn('[Offline Queue] Failed during legacy migration, preserving raw data in quarantine:', err);
-    quarantineCorruptedRawData(raw, 'Corrupted legacy raw data encountered during migration', err);
-    safeRemoveLocalStorage(LEGACY_OFFLINE_QUEUE_KEY);
-  }
-
-  return { migratedCount, quarantinedCount };
+  safeRemoveLocalStorage(LEGACY_OFFLINE_QUEUE_KEY);
+  return { migratedCount: 0, quarantinedCount: 0 };
 }

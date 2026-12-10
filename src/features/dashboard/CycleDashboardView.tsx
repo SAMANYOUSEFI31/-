@@ -219,14 +219,14 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                     : metrics.status === 'ready_for_court'
                     ? 'bg-amber-subtle border border-amber-subtle text-amber'
                     : metrics.status === 'overlap_error'
-                    ? 'bg-debt-subtle border border-debt-subtle text-debt'
+                    ? 'bg-alert-subtle border border-alert-subtle text-alert'
                     : 'surface-z2 border-standard text-role-secondary'
                 }`}>
                   {metrics.status === 'active' && <Flame className="w-3.5 h-3.5 text-orange shrink-0" />}
                   {metrics.status === 'upcoming' && <Clock className="w-3.5 h-3.5 text-role-muted shrink-0" />}
                   {metrics.status === 'archived' && <Archive className="w-3.5 h-3.5 text-role-muted shrink-0" />}
                   {metrics.status === 'ready_for_court' && <Scale className="w-3.5 h-3.5 text-amber shrink-0" />}
-                  {metrics.status === 'overlap_error' && <AlertTriangle className="w-3.5 h-3.5 text-debt shrink-0" />}
+                  {metrics.status === 'overlap_error' && <AlertTriangle className="w-3.5 h-3.5 text-alert shrink-0" />}
                   <span className="whitespace-nowrap leading-none">{metrics.statusLabelFa}</span>
                 </div>
 

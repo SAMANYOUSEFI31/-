@@ -347,13 +347,13 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
         qNorm.includes('ناقص') ||
         qNorm.includes('unresolved') ||
         qNorm.includes('incomplete')) &&
-      computed.statusType === 'burned_unresolved'
+      computed.statusType === 'incomplete'
     )
       return true;
 
     if (
       (qNorm.includes('کالبدشکافی') || qNorm.includes('حل شده') || qNorm.includes('حل‌') || qNorm.includes('تحلیل') || qNorm.includes('resolved') || qNorm.includes('autopsy')) && 
-      computed.statusType === 'burned_resolved'
+      computed.statusType === 'reviewed'
     ) return true;
 
     // 5. Score matching (e.g. "۱۰", "10", "امتیاز ۱۰", "۱۰ از ۱۰", "10/10")

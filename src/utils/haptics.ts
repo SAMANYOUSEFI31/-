@@ -44,7 +44,7 @@ class HapticEngine {
     } catch {}
   }
 
-  // 5. Distinct warning pattern for debt / locked day / critical autopsy [25ms, 60ms pause, 25ms]
+  // 5. Distinct warning pattern for incomplete day / critical autopsy [25ms, 60ms pause, 25ms]
   warningAlert() {
     try {
       if (this.isSupported()) {
@@ -53,8 +53,8 @@ class HapticEngine {
     } catch {}
   }
 
-  // 6. Settled debt / autopsy saved [10ms, 35ms pause, 10ms]
-  debtResolved() {
+  // 6. Incomplete day reviewed / autopsy saved [10ms, 35ms pause, 10ms]
+  incompleteResolved() {
     try {
       if (this.isSupported()) {
         navigator.vibrate([10, 35, 10]);

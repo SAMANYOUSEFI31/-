@@ -14,7 +14,7 @@ import { AppUpdateBanner } from '../shared/components/pwa/AppUpdateBanner';
 
 export interface AppModalHostProps {
   autopsyTargetLog: DailyLog | null;
-  unresolvedDebtLogs: DailyLog[];
+  incompleteUnresolvedLogs: DailyLog[];
   currentCycle: Cycle | null;
   cycles: Cycle[];
   isPaymentModalOpen: boolean;
@@ -55,7 +55,7 @@ export interface AppModalHostProps {
  */
 export function AppModalHost({
   autopsyTargetLog,
-  unresolvedDebtLogs,
+  incompleteUnresolvedLogs,
   currentCycle,
   cycles,
   isPaymentModalOpen,
@@ -98,7 +98,7 @@ export function AppModalHost({
         <AutopsyModal
           log={autopsyTargetLog}
           cycleTheme={currentCycle?.targetTheme ?? 'amber'}
-          allUnresolvedLogs={unresolvedDebtLogs}
+          allUnresolvedLogs={incompleteUnresolvedLogs}
           onSelectLog={onSelectAutopsyLog}
           onSave={onSaveAutopsyLog}
           onClose={onCloseAutopsy}
