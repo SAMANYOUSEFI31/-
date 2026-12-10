@@ -106,6 +106,7 @@ describe('M4-4 sample is read-only with a fixed «شروع واقعی» bar', ()
     const bf = read('src/features/battlefield/BattlefieldView.tsx');
     assert.match(bf, /const isLocked = isPeriodLocked \|\| isDemoCyclePreview;/);
     assert.match(bf, /!computed\.isStandard && !isFuture && !isDemoCyclePreview/);
+    assert.match(bf, /id="battlefield-daily-notes"[\s\S]{0,300}disabled=\{isLocked\}/, 'notes are locked too');
     assert.ok(!bf.includes('battlefield-demo-banner'), 'the dismissible banner is gone');
     assert.ok(!bf.includes('bushido_demo_banner_dismissed'));
     assert.equal(isSampleReadOnly(sample), true);

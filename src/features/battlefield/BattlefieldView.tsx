@@ -593,7 +593,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   };
 
   const handleNotesChange = (val: string) => {
-    if (isCycleArchived || isFuture || isAfterCycleEnd) return;
+    if (isLocked) return;
     setNotesValue(val);
     if (isSaved) {
       setIsSaved(false);
@@ -601,7 +601,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   };
 
   const handleNotesBlur = () => {
-    if (isCycleArchived || isFuture || isAfterCycleEnd) return;
+    if (isLocked) return;
     flushPendingNotes();
   };
 
@@ -1143,7 +1143,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               value={notesValue}
               onChange={e => handleNotesChange(e.target.value)}
               onBlur={handleNotesBlur}
-              disabled={isFuture || isCycleArchived || isAfterCycleEnd}
+              disabled={isLocked}
               placeholder={
                 isFuture
                   ? "ثبت یادداشت‌ها و مشاهدات در روز مقرر فعال خواهد شد..."
