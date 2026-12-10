@@ -359,7 +359,7 @@ cascade موجود + جداول جدید در inventory retention (S1 flag بر�
 2. نام‌های دقیق user-facing «معنا/چرایی چرخه» در برابر «هدف» چیست؟ `[undecided]` (جدا ماندن واژگان قطعی است؛ برچسب دقیق نه)
 3. آیا پس از داده، ورود Goals باید از «بیشتر» به سطح ناوی بالاتر برود؟ `[undecided]` (تا وقتی `goal_create_started` پایین است)
 4. آستانه‌های tripwire پس از خط پایهٔ اولین کوهورت چه عددی می‌شوند؟ `[undecided]`
-5. آیا reminder/push (S6) اصلاً ساخته شود و با چه حداقل نسخه‌ای؟ `[undecided]`
+5. آیا reminder/push اصلاً ساخته شود و با چه حداقل نسخه‌ای؟ `[undecided]` — طرح امکان‌سنجی: [`../plans/notifications.md`](../plans/notifications.md) (S6؛ اجرا نشده)
 6. آیا `nightOwlCutoffHour=4` پس از `ticks_by_hour_bucket` عوض شود؟ `[undecided]`
 7. آیا محدودیت null اهداف برای همیشه بماند؟ `[decided: Saman #5]` فعلاً null — بازبینی فقط با شواهد
 8. آیا تراز مرور با هفتهٔ شمسی آزمایش A/B شود اگر نرخ تصمیم پایین بود؟ `[undecided]` (پیش‌فرض غلتان قطعی است)

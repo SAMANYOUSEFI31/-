@@ -29,7 +29,7 @@
 | Prisma ۷ | **عمداً معوق** | قفل روی ۶.۴.۰ — [`adr/001-prisma-hold-at-6.4.0.md`](./adr/001-prisma-hold-at-6.4.0.md) |
 | Express ۵ / Vite major | **عمداً معوق** | خارج از مسیر سبز فعلی |
 | Node ۲۴ | **عمداً معوق** | engines: `>=22 <23` |
-| اعلان/یادآور (S6) | **عمداً معوق تا تأیید سامان** | فقط طراحی در `docs/plans/notifications.md` (هنوز ننوشته تا S6) |
+| اعلان/یادآور (S6) | **طراحی آمادهٔ تأیید؛ اجرا معوق** | ممیزی+طرح در [`plans/notifications.md`](./plans/notifications.md) — بدون کد/schema تا تأیید سامان |
 | حذف بدهی (S2b / D9) | **انجام‌شده روی `main`** | بدون شمارنده/gate بدهی؛ حکم با `remainingDays===0`؛ واژگان UI = روز ناقص؛ قفل تیک بازنمی‌گردد |
 
 ## حلقهٔ انضباط (S0–S5 روی مسیر اصلی)
@@ -42,7 +42,8 @@
 | S2b حذف بدهی | انجام‌شده | D9 گزینه B |
 | S3 Goals data + bank | انجام‌شده | Goal/Habit/Checkin · memory parity · offline mutations |
 | S4 Goals UI | انجام‌شده | `/goals` · اهداف امروز · bank pickers · goal_end |
-| S5 KPI + docs + undo | انجام‌شده روی شاخه S5 | `adminGetDisciplineKpis` · docs sync · `DELETE_GOAL_CHECKIN` |
+| S5 KPI + docs + undo | انجام‌شده روی `main` (#85) | `adminGetDisciplineKpis` · docs sync · `DELETE_GOAL_CHECKIN` |
+| S6 اعلان‌ها (طراحی) | طرح در PR جاری | [`plans/notifications.md`](./plans/notifications.md) — اجرا فقط پس از تأیید |
 
 ## ساختار فعلی تأییدشده (خلاصه)
 
