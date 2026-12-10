@@ -84,7 +84,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
             <button
               type="button"
               onClick={onOpenGoals}
-              className="btn-contract-ghost min-h-[36px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+              className="btn-contract-ghost min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               مدیریت اهداف
             </button>
@@ -134,7 +134,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                       haptics.uncheckTap();
                     }
                   }}
-                  className={`entity-card-habit w-full min-h-[44px] p-3 sm:p-3.5 text-right flex items-center justify-between gap-3 group focus-ring-tactical ${
+                  className={`entity-card-habit w-full min-h-[44px] p-3 sm:p-3.5 text-start flex items-center justify-between gap-3 group focus-ring-tactical ${
                     isDone
                       ? 'is-checked-standard text-role-primary'
                       : isMissed
@@ -183,19 +183,19 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                       isDone ? 'is-checked-standard' : 'text-transparent group-hover:border-hover'
                     }`}
                   >
-                    <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
+                    <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={2.5} />
                   </div>
                 </button>
 
                 {!isLocked && kind === 'unlogged' ? (
-                  <div className="absolute top-2 left-2 flex items-center gap-1">
+                  <div className="absolute top-2 end-2 flex items-center gap-1">
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         setMenuHabitId(menuHabitId === habit.id ? null : habit.id);
                       }}
-                      className="btn-contract-ghost w-8 h-8 min-w-[32px] min-h-[32px] inline-flex items-center justify-center radius-control focus-ring-tactical"
+                      className="btn-contract-ghost w-11 h-11 inline-flex items-center justify-center radius-control focus-ring-tactical"
                       aria-label="منوی عادت هدف"
                       aria-expanded={menuHabitId === habit.id}
                     >
@@ -210,7 +210,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                           onMarkMissed(habit, selectedDate);
                           haptics.uncheckTap();
                         }}
-                        className="btn-contract-secondary min-h-[32px] px-2.5 text-micro font-bold whitespace-nowrap focus-ring-tactical"
+                        className="btn-contract-secondary min-h-11 px-2.5 text-micro font-bold whitespace-nowrap focus-ring-tactical"
                       >
                         نشد
                       </button>

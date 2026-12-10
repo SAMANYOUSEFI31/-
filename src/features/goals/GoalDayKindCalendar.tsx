@@ -22,9 +22,9 @@ function kindTone(kind: GoalHabitDayKind): string {
     case 'unlogged':
       return 'bg-zinc-900 text-zinc-500 border-zinc-800 border-dashed';
     case 'off':
-      return 'bg-transparent text-zinc-600 border-transparent';
+      return 'bg-transparent text-role-muted border-transparent opacity-60';
     case 'future':
-      return 'bg-zinc-950 text-zinc-600 border-zinc-900';
+      return 'bg-transparent text-role-muted border-zinc-800 opacity-60';
     default:
       return 'bg-zinc-900 text-zinc-500 border-zinc-800';
   }

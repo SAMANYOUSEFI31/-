@@ -74,7 +74,7 @@ export const ExistingHabitsPicker: React.FC<ExistingHabitsPickerProps> = ({
                   className={`entity-stamp-target w-6 h-6 shrink-0 ${selected ? 'is-checked-standard' : 'text-transparent'}`}
                   aria-hidden="true"
                 >
-                  <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                  <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
                 </span>
               </button>
             </li>
@@ -103,7 +103,7 @@ export const ExistingHabitsPicker: React.FC<ExistingHabitsPickerProps> = ({
                   className={`entity-stamp-target w-6 h-6 shrink-0 ${selected ? 'is-checked-standard' : 'text-transparent'}`}
                   aria-hidden="true"
                 >
-                  <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                  <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
                 </span>
               </button>
             </li>
