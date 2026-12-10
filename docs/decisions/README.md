@@ -38,6 +38,7 @@
 | [018](./018-shell-floating-chrome.md) | پوستهٔ docked/flat دسکتاپ + ریل دوحالته؛ پیل شناور فقط compact (BA-65 PR1) | پذیرفته (بازبینی) |
 | [019](./019-habit-implementation-intention.md) | قالب اختیاری قصد اجرا روی عادت هدف (PR-W1) | پذیرفته |
 | [020](./020-no-legacy-compat-without-users.md) | بدون کاربر فعال، بدون سازگاری legacy | پذیرفته |
+| [021](./021-strategic-turn-review-copy.md) | کپی دوربرگردان راهبردی در مرور (PR-W2) | پذیرفته |
 
 ## اسناد پشتیبان تصمیم
 

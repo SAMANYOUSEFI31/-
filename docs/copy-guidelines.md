@@ -110,10 +110,13 @@ Buttons: accept / own path / dismiss.
 **Before:** «دیروز هیچ کاری نکردی.»  
 **After:** «برای دیروز ثبتی نیست — هنوز نمی‌دانیم انجام شده یا نه. وضعیت را مشخص کن یا کالبدشکافی را باز کن.»
 
-### 6.8 Weekly / command room
+### 6.8 Weekly / goal-end review — strategic turn (PR-W2)
 
-**Before:** «چه پیشرفت شگفت‌انگیزی!»  
-**After:** «این هفته: {n} روز استاندارد، {m} روز سوخته، بازگشت پس از لغزش: {k}. تصمیم: ادامه / بالا بردن / بازتنظیم.»
+**Source of truth:** `src/config/reviewStrategicTurnCopy.ts`  
+**Before:** «ادامه با همین» / «بازتنظیم» / «توقف هدف» without calm course framing.  
+**After (labels):** «ادامه» · «تنظیم مسیر» · «پایان» — each with one short explanation line.  
+**Framing:** «این یک تصمیم مسیر است: ادامه، تنظیم، یا پایان. مسیر را آگاهانه انتخاب می‌کنی.»  
+**Tone:** intelligent course decision; never guilt, retreat-shaming, or failure lecture. Snooze stays on dismiss (X), not as a course option.
 
 ### 6.9 Monthly guide paywall
 

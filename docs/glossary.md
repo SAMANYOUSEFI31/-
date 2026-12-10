@@ -24,6 +24,7 @@
 | Court | **دیوان** | `BushidoCourtView` | پایان چرخه وقتی `remainingDays===0` |
 | Weekly review | **مرور هفتگی** | `Review` scope=weekly | پنجرهٔ غلتان از شروع چرخه |
 | Goal-end review | **مرور پایان هدف** | scope=goal_end | |
+| Strategic turn | **دوربرگردان راهبردی** | `reviewStrategicTurnCopy.ts` | تصمیم مسیر: **ادامه** / **تنظیم مسیر** / **پایان** — بدون گناه (PR-W2) |
 | Battlefield | **میدان نبرد** | تب `battlefield` | خانهٔ اجرای روزانه |
 | Command room | **اتاق فرماندهی** | داشبورد چرخه | |
 | Sensei / Coach | **مربی / سنسی** | متن ثابت، بدون آمار جعلی | نام نهایی باز |

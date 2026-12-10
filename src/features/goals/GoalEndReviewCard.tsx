@@ -4,6 +4,7 @@ import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { formatPersianDate } from '../../shared/utils/dateUtils';
 import { trackProductEvent } from '../../shared/analytics';
 import { REVIEW_CONFIG } from '../../config/reviewConfig';
+import { GOAL_END_REVIEW_COPY } from '../../config/reviewStrategicTurnCopy';
 import type { GoalSummaryCounts } from '../../engine/goalsEngine';
 
 export type GoalEndDecision = 'complete' | 'continue' | 'adjust' | 'stop';
@@ -21,7 +22,7 @@ export interface GoalEndReviewCardProps {
 
 /**
  * Non-blocking goal-end review card (Battlefield + Goals badge drives visibility).
- * Decisions: تمام شد / ادامه با بازهٔ تازه / بازتنظیم / توقف
+ * Strategic-turn copy: ادامه / تنظیم مسیر / پایان (+ تمام شد for honest completion).
  */
 export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
   goalId,
@@ -49,12 +50,14 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
   }, [goalId]);
 
   const trimmedNote = note.trim().slice(0, REVIEW_CONFIG.noteMaxChars);
+  const copy = GOAL_END_REVIEW_COPY;
 
   return (
     <div
       id="battlefield-goal-end-review-card"
       role="region"
       aria-labelledby="goal-end-review-title"
+      aria-describedby="goal-end-review-framing"
       className="surface-z1 border-standard radius-card p-3.5 sm:p-4 text-role-primary shadow-subtle"
       dir="rtl"
     >
@@ -67,9 +70,9 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 space-y-1">
               <h3 id="goal-end-review-title" className="text-xs sm:text-sm font-bold text-role-primary">
-                مرور پایان هدف
+                {copy.titleFa}
               </h3>
-              <p className="text-xs text-zinc-300 leading-relaxed text-right">
+              <p className="text-xs text-zinc-300 leading-relaxed">
                 «{goalTitle}» — بازهٔ {formatPersianDate(periodStart, { short: true })} تا{' '}
                 {formatPersianDate(periodEnd, { short: true })}.
                 انجام {toPersianDigits(counts.done)}، نشد {toPersianDigits(counts.missed)}، ثبت‌نشده{' '}
@@ -85,13 +88,16 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
                   ))}
                 </ul>
               ) : null}
+              <p id="goal-end-review-framing" className="text-xs text-zinc-300 leading-relaxed">
+                {copy.framingFa}
+              </p>
             </div>
             <button
               type="button"
               onClick={onDismissLater}
               className="btn-contract-ghost w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center radius-component shrink-0 touch-manipulation focus-ring-tactical"
-              title="بعداً"
-              aria-label="بعداً این مرور را پنهان کن"
+              title={copy.later.dismissTitleFa}
+              aria-label={copy.later.dismissAriaFa}
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -101,38 +107,50 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
             value={note}
             onChange={(e) => setNote(e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars))}
             rows={2}
-            placeholder="یادداشت کوتاه (اختیاری)"
+            placeholder={copy.notePlaceholderFa}
             className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component p-2.5 text-xs text-role-primary focus:outline-none transition-colors resize-none leading-relaxed"
           />
 
-          <div className="flex flex-wrap items-center gap-1.5" data-action-row="primary-last">
+          <div className="flex flex-col gap-1.5" data-action-row="strategic-turn">
             <button
               type="button"
-              onClick={() => onDecide('stop', trimmedNote || undefined)}
-              className="btn-contract-ghost min-h-[44px] text-xs font-medium px-3 py-1.5 radius-control inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
+              onClick={() => onDecide('complete', trimmedNote || undefined)}
+              className="btn-contract-secondary min-h-[44px] w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
-              توقف هدف
-            </button>
-            <button
-              type="button"
-              onClick={() => onDecide('adjust', trimmedNote || undefined)}
-              className="btn-contract-ghost min-h-[44px] text-xs font-medium px-3 py-1.5 radius-control inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
-            >
-              بازتنظیم هدف
+              <span className="text-xs font-bold whitespace-nowrap">{copy.complete.labelFa}</span>
+              <span className="text-micro font-medium text-zinc-300 leading-relaxed">
+                {copy.complete.explanationFa}
+              </span>
             </button>
             <button
               type="button"
               onClick={() => onDecide('continue', trimmedNote || undefined)}
-              className="btn-contract-ghost min-h-[44px] text-xs font-medium px-3 py-1.5 radius-control inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
+              className="btn-contract-ghost min-h-[44px] w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
-              ادامه با بازهٔ تازه
+              <span className="text-xs font-medium whitespace-nowrap">{copy.continue.labelFa}</span>
+              <span className="text-micro font-medium text-zinc-300 leading-relaxed">
+                {copy.continue.explanationFa}
+              </span>
             </button>
             <button
               type="button"
-              onClick={() => onDecide('complete', trimmedNote || undefined)}
-              className="btn-contract-secondary min-h-[44px] text-xs font-bold px-3 py-1.5 radius-control inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
+              onClick={() => onDecide('adjust', trimmedNote || undefined)}
+              className="btn-contract-ghost min-h-[44px] w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
-              اعلام تمام‌شدن
+              <span className="text-xs font-medium whitespace-nowrap">{copy.adjust.labelFa}</span>
+              <span className="text-micro font-medium text-zinc-300 leading-relaxed">
+                {copy.adjust.explanationFa}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onDecide('stop', trimmedNote || undefined)}
+              className="btn-contract-ghost min-h-[44px] w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
+            >
+              <span className="text-xs font-medium whitespace-nowrap">{copy.end.labelFa}</span>
+              <span className="text-micro font-medium text-zinc-300 leading-relaxed">
+                {copy.end.explanationFa}
+              </span>
             </button>
           </div>
         </div>
