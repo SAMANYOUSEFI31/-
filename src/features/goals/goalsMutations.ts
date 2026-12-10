@@ -482,8 +482,9 @@ export async function fetchGoalsBundle(
   };
 
   const goalsRes = await fetch('/api/goals', { headers });
+  // D3 / finding 6: never treat HTTP failure as an empty goals list (silent empty UI).
   if (!goalsRes.ok) {
-    return { goals: [], habits: [], checkins: [] };
+    throw new Error(`Goals fetch failed (${goalsRes.status})`);
   }
   const goalsRaw = await goalsRes.json();
   const goals: Goal[] = Array.isArray(goalsRaw) ? goalsRaw : goalsRaw?.goals || [];
@@ -492,7 +493,9 @@ export async function fetchGoalsBundle(
     Promise.all(
       goals.map(async (g) => {
         const res = await fetch(`/api/goals/${g.id}/habits`, { headers });
-        if (!res.ok) return [] as GoalHabit[];
+        if (!res.ok) {
+          throw new Error(`Goal habits fetch failed (${res.status}) for ${g.id}`);
+        }
         const raw = await res.json();
         return (Array.isArray(raw) ? raw : raw?.habits || []) as GoalHabit[];
       })
@@ -500,12 +503,15 @@ export async function fetchGoalsBundle(
     fetch('/api/goal-checkins', { headers }),
   ]);
 
-  const habits = habitsNested.flat();
-  let checkins: GoalCheckin[] = [];
-  if (checkinsRes.ok) {
-    const raw = await checkinsRes.json();
-    checkins = Array.isArray(raw) ? raw : raw?.checkins || [];
+  if (!checkinsRes.ok) {
+    throw new Error(`Goal checkins fetch failed (${checkinsRes.status})`);
   }
+
+  const habits = habitsNested.flat();
+  const checkinsRaw = await checkinsRes.json();
+  const checkins: GoalCheckin[] = Array.isArray(checkinsRaw)
+    ? checkinsRaw
+    : checkinsRaw?.checkins || [];
 
   return { goals, habits, checkins };
 }

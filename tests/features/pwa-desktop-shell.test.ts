@@ -19,7 +19,10 @@ describe('PWA desktop shell (BA-24 PR4)', () => {
     path.join(root, 'src/shared/components/layout/Navbar.tsx'),
     'utf8'
   );
-  const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+  const appShell = [
+    fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8'),
+    fs.readFileSync(path.join(root, 'src/app/useAppShellRouting.ts'), 'utf8'),
+  ].join('\n');
 
   it('manifest allows any orientation and keeps a stable id for install updates', () => {
     assert.equal(manifest.orientation, 'any');
@@ -53,7 +56,7 @@ describe('PWA desktop shell (BA-24 PR4)', () => {
     assert.equal(resolveDocumentTitle('archives'), 'بایگانی · بوشیدو');
     assert.equal(resolveDocumentTitle('profile'), 'پروفایل · بوشیدو');
     assert.equal(resolveDocumentTitle('admin'), 'ادمین · بوشیدو');
-    assert.match(app, /useDocumentTitle\(activeTab\)/);
+    assert.match(appShell, /useDocumentTitle\(activeTab\)/);
   });
 
   it('keeps any + maskable icon purposes for install UI', () => {

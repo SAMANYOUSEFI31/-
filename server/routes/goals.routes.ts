@@ -65,6 +65,7 @@ function requireHierarchyFlag(res: Response, parentId: string | null | undefined
 }
 
 function sendGoalError(res: Response, error: any, next: NextFunction) {
+  // RepoError subclasses expose the same `.code` values routes already map.
   if (error instanceof ConcurrencyConflictError || error?.code === 'CONFLICT') {
     return res.status(409).json({
       code: 'CONFLICT',

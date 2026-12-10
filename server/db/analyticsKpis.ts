@@ -76,7 +76,7 @@ export interface DisciplineKpis {
   ticks_by_hour_bucket: { hour: number; home: number; goal: number; n: number }[];
 }
 
-interface Snapshot {
+export interface KpiSnapshot {
   users: Pick<DBUser, 'id' | 'createdAt'>[];
   logs: Pick<
     DBDailyLog,
@@ -103,6 +103,21 @@ interface Snapshot {
   >[];
   reviews: Pick<DBReview, 'id' | 'userId' | 'scope' | 'decision' | 'createdAt'>[];
   events: Pick<DBProductEvent, 'id' | 'userId' | 'name' | 'props' | 'clientTs' | 'serverTs'>[];
+}
+
+/** @deprecated alias kept for local readability */
+type Snapshot = KpiSnapshot;
+
+export function countSnapshotRows(snapshot: KpiSnapshot): number {
+  return (
+    snapshot.users.length +
+    snapshot.logs.length +
+    snapshot.goals.length +
+    snapshot.habits.length +
+    snapshot.checkins.length +
+    snapshot.reviews.length +
+    snapshot.events.length
+  );
 }
 
 const MS_DAY = 24 * 60 * 60 * 1000;
@@ -189,21 +204,29 @@ function homeTickCount(log: Snapshot['logs'][number]): number {
   return n;
 }
 
-function firstTickMsForUser(
+function groupByUserId<T extends { userId: string }>(rows: T[]): Map<string, T[]> {
+  const map = new Map<string, T[]>();
+  for (const row of rows) {
+    const list = map.get(row.userId);
+    if (list) list.push(row);
+    else map.set(row.userId, [row]);
+  }
+  return map;
+}
+
+function firstTickMsFromIndexed(
   userId: string,
-  logs: Snapshot['logs'],
-  checkins: Snapshot['checkins']
+  logsByUser: Map<string, Snapshot['logs']>,
+  checkinsByUser: Map<string, Snapshot['checkins']>
 ): number | null {
   let earliest: number | null = null;
-  for (const log of logs) {
-    if (log.userId !== userId) continue;
+  for (const log of logsByUser.get(userId) || []) {
     if (homeTickCount(log) <= 0) continue;
     const t = parseIso(log.createdAt) ?? parseIso(log.updatedAt);
     if (t === null) continue;
     if (earliest === null || t < earliest) earliest = t;
   }
-  for (const c of checkins) {
-    if (c.userId !== userId) continue;
+  for (const c of checkinsByUser.get(userId) || []) {
     if (c.state !== 'done') continue;
     const t = parseIso(c.createdAt) ?? parseIso(c.updatedAt);
     if (t === null) continue;
@@ -214,6 +237,7 @@ function firstTickMsForUser(
 
 /**
  * Pure KPI computation from an in-memory snapshot (used by both backends + tests).
+ * D3: per-user maps replace nested full-table scans (output-identical).
  */
 export function computeDisciplineKpis(
   snapshot: Snapshot,
@@ -237,12 +261,19 @@ export function computeDisciplineKpis(
     (e) => inWindow(e.serverTs, cutoffMs) || inWindow(e.clientTs, cutoffMs)
   );
 
+  const logsByUser = groupByUserId(snapshot.logs);
+  const checkinsByUser = groupByUserId(snapshot.checkins);
+  const habitsCountByGoal = new Map<string, number>();
+  for (const h of habitsInWindow) {
+    habitsCountByGoal.set(h.goalId, (habitsCountByGoal.get(h.goalId) || 0) + 1);
+  }
+
   // --- time_to_first_tick ---
   const hoursToFirst: number[] = [];
   for (const u of usersInWindow) {
     const signup = parseIso(u.createdAt);
     if (signup === null) continue;
-    const first = firstTickMsForUser(u.id, snapshot.logs, snapshot.checkins);
+    const first = firstTickMsFromIndexed(u.id, logsByUser, checkinsByUser);
     if (first === null) continue;
     const hours = (first - signup) / MS_HOUR;
     if (hours >= 0) hoursToFirst.push(hours);
@@ -255,14 +286,13 @@ export function computeDisciplineKpis(
     if (signup === null) continue;
     const end = signup + 7 * MS_DAY;
     let ticks = 0;
-    for (const log of snapshot.logs) {
-      if (log.userId !== u.id) continue;
+    for (const log of logsByUser.get(u.id) || []) {
       const t = parseIso(log.createdAt);
       if (t === null || t < signup || t >= end) continue;
       ticks += homeTickCount(log);
     }
-    for (const c of snapshot.checkins) {
-      if (c.userId !== u.id || c.state !== 'done') continue;
+    for (const c of checkinsByUser.get(u.id) || []) {
+      if (c.state !== 'done') continue;
       const t = parseIso(c.createdAt);
       if (t === null || t < signup || t >= end) continue;
       ticks += 1;
@@ -271,8 +301,6 @@ export function computeDisciplineKpis(
   }
 
   // --- return_48h_after_miss ---
-  // Miss = DailyLog with 0 foundation ticks (incomplete recorded day) OR GoalCheckin state=missed.
-  // Return = any later home tick or goal done within 48h by same user.
   type MissEvent = { userId: string; atMs: number };
   const misses: MissEvent[] = [];
   for (const log of logsInWindow) {
@@ -292,8 +320,7 @@ export function computeDisciplineKpis(
   for (const miss of misses) {
     const windowEnd = miss.atMs + 48 * MS_HOUR;
     let found = false;
-    for (const log of snapshot.logs) {
-      if (log.userId !== miss.userId) continue;
+    for (const log of logsByUser.get(miss.userId) || []) {
       if (homeTickCount(log) <= 0) continue;
       const t = parseIso(log.createdAt) ?? parseIso(log.updatedAt);
       if (t === null) continue;
@@ -303,8 +330,8 @@ export function computeDisciplineKpis(
       }
     }
     if (!found) {
-      for (const c of snapshot.checkins) {
-        if (c.userId !== miss.userId || c.state !== 'done') continue;
+      for (const c of checkinsByUser.get(miss.userId) || []) {
+        if (c.state !== 'done') continue;
         const t = parseIso(c.createdAt) ?? parseIso(c.updatedAt);
         if (t === null) continue;
         if (t > miss.atMs && t <= windowEnd) {
@@ -317,14 +344,20 @@ export function computeDisciplineKpis(
   }
 
   // --- review_decided_vs_shown ---
-  const shownWeekly = eventsInWindow.filter(
-    (e) => e.name === 'review_shown' && String(e.props?.scope || '') === 'weekly'
-  ).length;
-  const shownGoalEnd = eventsInWindow.filter(
-    (e) => e.name === 'review_shown' && String(e.props?.scope || '') === 'goal_end'
-  ).length;
-  const decidedWeekly = reviewsInWindow.filter((r) => r.scope === 'weekly').length;
-  const decidedGoalEnd = reviewsInWindow.filter((r) => r.scope === 'goal_end').length;
+  let shownWeekly = 0;
+  let shownGoalEnd = 0;
+  for (const e of eventsInWindow) {
+    if (e.name !== 'review_shown') continue;
+    const scope = String(e.props?.scope || '');
+    if (scope === 'weekly') shownWeekly += 1;
+    else if (scope === 'goal_end') shownGoalEnd += 1;
+  }
+  let decidedWeekly = 0;
+  let decidedGoalEnd = 0;
+  for (const r of reviewsInWindow) {
+    if (r.scope === 'weekly') decidedWeekly += 1;
+    else if (r.scope === 'goal_end') decidedGoalEnd += 1;
+  }
 
   // --- goals_per_active_user ---
   const goalsByUser = new Map<string, number>();
@@ -336,8 +369,7 @@ export function computeDisciplineKpis(
   // --- habits_per_goal median ---
   const habitCounts: number[] = [];
   for (const g of goalsInWindow) {
-    const count = habitsInWindow.filter((h) => h.goalId === g.id).length;
-    habitCounts.push(count);
+    habitCounts.push(habitsCountByGoal.get(g.id) || 0);
   }
 
   // --- bank_vs_custom_ratio ---
@@ -350,7 +382,10 @@ export function computeDisciplineKpis(
   const bankN = bank + custom;
 
   // --- goal_with_parent_rate ---
-  const withParent = goalsInWindow.filter((g) => Boolean(g.parentId)).length;
+  let withParent = 0;
+  for (const g of goalsInWindow) {
+    if (g.parentId) withParent += 1;
+  }
 
   // --- unlogged_resolution_mix (events) ---
   let edited = 0;
@@ -369,7 +404,10 @@ export function computeDisciplineKpis(
   // --- goal_habit_vs_home_habit_tick_counts ---
   let homeTicks = 0;
   for (const log of logsInWindow) homeTicks += homeTickCount(log);
-  const goalTicks = checkinsInWindow.filter((c) => c.state === 'done').length;
+  let goalTicks = 0;
+  for (const c of checkinsInWindow) {
+    if (c.state === 'done') goalTicks += 1;
+  }
 
   // --- dimension_distribution (goals + habits with dimension) ---
   const dimMap = new Map<string, number>();
@@ -483,12 +521,22 @@ export function computeDisciplineKpis(
   };
 }
 
-async function loadSnapshotPrisma(): Promise<Snapshot | null> {
+function createdAtGte(cutoffMs: number | null): { gte: Date } | undefined {
+  if (cutoffMs === null) return undefined;
+  return { gte: new Date(cutoffMs) };
+}
+
+async function loadSnapshotPrisma(cutoffMs: number | null = null): Promise<Snapshot | null> {
   if (!isPrismaAvailable || !prisma) return null;
   try {
+    const gte = createdAtGte(cutoffMs);
     const [users, logs, goals, habits, checkins, reviews, events] = await Promise.all([
-      prisma.user.findMany({ select: { id: true, createdAt: true } }),
+      prisma.user.findMany({
+        where: gte ? { createdAt: gte } : undefined,
+        select: { id: true, createdAt: true },
+      }),
       prisma.dailyLog.findMany({
+        where: gte ? { createdAt: gte } : undefined,
         select: {
           id: true,
           userId: true,
@@ -504,6 +552,7 @@ async function loadSnapshotPrisma(): Promise<Snapshot | null> {
         },
       }),
       prisma.goal.findMany({
+        where: gte ? { createdAt: gte } : undefined,
         select: {
           id: true,
           userId: true,
@@ -514,6 +563,7 @@ async function loadSnapshotPrisma(): Promise<Snapshot | null> {
         },
       }),
       prisma.goalHabit.findMany({
+        where: gte ? { createdAt: gte } : undefined,
         select: {
           id: true,
           userId: true,
@@ -525,6 +575,7 @@ async function loadSnapshotPrisma(): Promise<Snapshot | null> {
         },
       }),
       prisma.goalCheckin.findMany({
+        where: gte ? { createdAt: gte } : undefined,
         select: {
           id: true,
           userId: true,
@@ -536,9 +587,13 @@ async function loadSnapshotPrisma(): Promise<Snapshot | null> {
         },
       }),
       prisma.review.findMany({
+        where: gte ? { createdAt: gte } : undefined,
         select: { id: true, userId: true, scope: true, decision: true, createdAt: true },
       }),
       prisma.productEvent.findMany({
+        where: gte
+          ? { OR: [{ serverTs: gte }, { clientTs: gte }] }
+          : undefined,
         select: {
           id: true,
           userId: true,
@@ -619,8 +674,8 @@ async function loadSnapshotPrisma(): Promise<Snapshot | null> {
   }
 }
 
-function loadSnapshotMemory(): Snapshot {
-  return {
+function loadSnapshotMemory(cutoffMs: number | null = null): Snapshot {
+  const full: Snapshot = {
     users: (memoryStore.users || []).map((u) => ({ id: u.id, createdAt: u.createdAt })),
     logs: (memoryStore.dailyLogs || []).map((l) => ({
       id: l.id,
@@ -677,15 +732,59 @@ function loadSnapshotMemory(): Snapshot {
       serverTs: e.serverTs,
     })),
   };
+  if (cutoffMs === null) return full;
+  return {
+    users: full.users.filter((u) => inWindow(u.createdAt, cutoffMs)),
+    logs: full.logs.filter((l) => inWindow(l.createdAt, cutoffMs)),
+    goals: full.goals.filter((g) => inWindow(g.createdAt, cutoffMs)),
+    habits: full.habits.filter((h) => inWindow(h.createdAt, cutoffMs)),
+    checkins: full.checkins.filter((c) => inWindow(c.createdAt, cutoffMs)),
+    reviews: full.reviews.filter((r) => inWindow(r.createdAt, cutoffMs)),
+    events: full.events.filter(
+      (e) => inWindow(e.serverTs, cutoffMs) || inWindow(e.clientTs, cutoffMs)
+    ),
+  };
+}
+
+export type KpiLoadMeta = {
+  backend: 'prisma' | 'memory';
+  cutoffMs: number | null;
+  rowsRead: number;
+  loadMs: number;
+};
+
+/**
+ * Load a window-bounded KPI snapshot (Prisma when available, else memory).
+ * Exported for D3 measurements / tests.
+ */
+export async function loadDisciplineKpiSnapshot(
+  range: DisciplineKpiRange = '30d',
+  nowMs: number = Date.now()
+): Promise<{ snapshot: KpiSnapshot; meta: KpiLoadMeta }> {
+  const rangeDays = rangeToDays(range);
+  const cutoffMs = rangeDays === null ? null : nowMs - rangeDays * MS_DAY;
+  const started = Date.now();
+  const fromPrisma = await loadSnapshotPrisma(cutoffMs);
+  const snapshot = fromPrisma || loadSnapshotMemory(cutoffMs);
+  return {
+    snapshot,
+    meta: {
+      backend: fromPrisma ? 'prisma' : 'memory',
+      cutoffMs,
+      rowsRead: countSnapshotRows(snapshot),
+      loadMs: Date.now() - started,
+    },
+  };
 }
 
 /**
  * Admin entry: load snapshot from Prisma when available, else memory store.
+ * D3: data read is bounded to the selected window (`all` still loads everything).
  */
 export async function adminGetDisciplineKpis(
-  range: DisciplineKpiRange = '30d'
+  range: DisciplineKpiRange = '30d',
+  nowMs: number = Date.now()
 ): Promise<DisciplineKpis> {
-  const fromPrisma = await loadSnapshotPrisma();
-  const snapshot = fromPrisma || loadSnapshotMemory();
-  return computeDisciplineKpis(snapshot, range);
+  const { snapshot } = await loadDisciplineKpiSnapshot(range, nowMs);
+  return computeDisciplineKpis(snapshot, range, nowMs);
 }

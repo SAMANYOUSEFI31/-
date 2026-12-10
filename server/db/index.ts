@@ -410,11 +410,15 @@ export {
   hourInTimezone,
   rangeToDays,
   KPI_TIMEZONE,
+  countSnapshotRows,
+  loadDisciplineKpiSnapshot,
 } from './analyticsKpis.js';
 export type {
   DisciplineKpis,
   DisciplineKpiRange,
   CountedValue,
+  KpiSnapshot,
+  KpiLoadMeta,
 } from './analyticsKpis.js';
 
 // OTP
@@ -544,3 +548,14 @@ export async function deleteGoalCheckin(
 export const deleteGoalsForUser = goalsModule.deleteGoalsForUser;
 
 export * from '../config/plans.js';
+
+export {
+  RepoError,
+  NotFoundError,
+  CollisionError,
+  ValidationError,
+  ForbiddenDeleteError,
+  isRepoError,
+  isPrismaUniqueConflict,
+} from './errors.js';
+export type { RepoErrorCode } from './errors.js';

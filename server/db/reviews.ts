@@ -5,9 +5,25 @@ import {
   saveLocalStore,
   DBReview,
 } from './base.js';
+import { CollisionError, isPrismaUniqueConflict } from './errors.js';
 
-function mapPrismaReview(row: any): DBReview {
-  if (!row) return row;
+interface ReviewRow {
+  id: string;
+  userId: string;
+  scope: string;
+  cycleId?: string | null;
+  goalId?: string | null;
+  periodStart: string;
+  periodEnd: string;
+  decision: string;
+  note?: string | null;
+  revision?: number | null;
+  lastClientOperationId?: string | null;
+  createdAt: Date | string;
+  updatedAt: Date | string;
+}
+
+function mapPrismaReview(row: ReviewRow): DBReview {
   return {
     id: row.id,
     userId: row.userId,
@@ -82,16 +98,18 @@ export async function createReview(
     if (isPrismaAvailable && prisma) {
       const global = await prisma.review.findUnique({ where: { id: targetId } });
       if (global && global.userId !== userId) {
-        const err: any = new Error('Review ID collision: ID already belongs to another user');
-        err.code = 'REVIEW_ID_COLLISION';
-        throw err;
+        throw new CollisionError(
+          'REVIEW_ID_COLLISION',
+          'Review ID collision: ID already belongs to another user'
+        );
       }
     } else {
       const global = memoryStore.reviews.find((r) => r.id === targetId);
       if (global && global.userId !== userId) {
-        const err: any = new Error('Review ID collision: ID already belongs to another user');
-        err.code = 'REVIEW_ID_COLLISION';
-        throw err;
+        throw new CollisionError(
+          'REVIEW_ID_COLLISION',
+          'Review ID collision: ID already belongs to another user'
+        );
       }
     }
   }
@@ -131,17 +149,11 @@ export async function createReview(
         },
       });
       return mapPrismaReview(created);
-    } catch (e: any) {
-      if (
-        e?.code === 'P2002' ||
-        e?.message?.includes('Unique constraint failed') ||
-        e?.message?.includes('P2002')
-      ) {
-        if (targetId) {
-          const authoritative = await prisma.review.findUnique({ where: { id: targetId } });
-          if (authoritative && authoritative.userId === userId) {
-            return mapPrismaReview(authoritative);
-          }
+    } catch (e: unknown) {
+      if (isPrismaUniqueConflict(e) && targetId) {
+        const authoritative = await prisma.review.findUnique({ where: { id: targetId } });
+        if (authoritative && authoritative.userId === userId) {
+          return mapPrismaReview(authoritative);
         }
       }
       console.warn('[Database] Prisma createReview failed, falling back to local store:', e);

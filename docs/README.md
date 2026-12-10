@@ -63,6 +63,8 @@
 | [plans/](./plans/) | خلاصهٔ طرح‌های بازآرایی / سفر چرخه |
 | [plans/goals-and-loop-closure.md](./plans/goals-and-loop-closure.md) | طرح S0 بستن حلقهٔ انضباط + اهداف |
 | [plans/arbitrary-values-register.md](./plans/arbitrary-values-register.md) | رجیستر اعداد و آستانه‌های دلخواه (S0) |
+| [plans/notifications.md](./plans/notifications.md) | طرح اعلان‌ها (S6 — اجرا معوق) |
+| [plans/db-dual-backend-options.md](./plans/db-dual-backend-options.md) | گزینه‌های dual-backend Prisma/memory (D3) |
 | [product/definition.md](./product/definition.md) | تعریف محصول A–H (S0) |
 | [product/code-structure-audit.md](./product/code-structure-audit.md) | ممیزی ساختار کد I (S0) |
 | [adr/003-goals-hierarchy-and-events.md](./adr/003-goals-hierarchy-and-events.md) | ADR اهداف سلسله‌مراتبی و رویدادها (هم‌شماره با ADR فریز — پیشنهاد تغییر به ۰۰۸) |

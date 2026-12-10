@@ -427,4 +427,29 @@ describe('S3 Goals API + memory db + flag gating', () => {
     assert.equal(counts.checkins, 1);
     assert.equal((await getUserGoals(userId)).length, 0);
   });
+
+  it('D3 finding 6: goal created via API remains listed on a fresh GET (reload)', async () => {
+    await seedUser();
+    const created = await api('/api/goals', {
+      method: 'POST',
+      body: JSON.stringify({
+        title: 'هدف همگام‌سازی D3',
+        startDate: '2026-12-01',
+        endDate: '2026-12-20',
+        meaning: 'پس از ریلود باید دیده شود',
+      }),
+    });
+    assert.equal(created.res.status, 201);
+    assert.ok(created.body?.id);
+
+    // Simulate app reload: new authenticated GET with no client cache.
+    const listed = await api('/api/goals');
+    assert.equal(listed.res.status, 200);
+    assert.ok(Array.isArray(listed.body));
+    assert.ok(
+      listed.body.some((g: { id: string; title: string }) => g.id === created.body.id),
+      'API-created goal must appear in GET /api/goals after reload'
+    );
+  });
 });
+

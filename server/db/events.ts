@@ -6,15 +6,25 @@ import {
   DBProductEvent,
 } from './base.js';
 
-function mapPrismaEvent(row: any): DBProductEvent {
-  if (!row) return row;
+interface ProductEventRow {
+  id: string;
+  userId?: string | null;
+  name: string;
+  props?: unknown;
+  clientTs: Date | string;
+  serverTs: Date | string;
+  sessionId?: string | null;
+  appVersion?: string | null;
+}
+
+function mapPrismaEvent(row: ProductEventRow): DBProductEvent {
   return {
     id: row.id,
     userId: row.userId ?? null,
     name: row.name,
     props:
       row.props && typeof row.props === 'object' && !Array.isArray(row.props)
-        ? row.props
+        ? (row.props as Record<string, boolean | number | string>)
         : {},
     clientTs: row.clientTs instanceof Date ? row.clientTs.toISOString() : row.clientTs,
     serverTs: row.serverTs instanceof Date ? row.serverTs.toISOString() : row.serverTs,
@@ -76,7 +86,7 @@ export async function createProductEvents(
         clientTs: row.clientTs.toISOString(),
         serverTs: row.serverTs.toISOString(),
       }));
-    } catch (e) {
+    } catch (e: unknown) {
       console.warn('[Database] Prisma createProductEvents failed, falling back to local store:', e);
     }
   }
@@ -115,7 +125,7 @@ export async function listProductEventsForUser(
         take: capped,
       });
       return rows.map(mapPrismaEvent);
-    } catch (e) {
+    } catch (e: unknown) {
       console.warn('[Database] Prisma listProductEventsForUser failed, falling back to local store:', e);
     }
   }

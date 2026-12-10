@@ -10,10 +10,6 @@ import { pageMotion } from './shared/motion/presets';
 import {
   Cycle,
   DailyLog,
-  Goal,
-  GoalCheckin,
-  GoalHabit,
-  Review,
   SystemSettings,
   UserProfile,
   AdminUserItem,
@@ -108,7 +104,7 @@ import {
   executeLogoutDuringImpersonation
 } from './sync/impersonationUtils';
 import { Navbar } from './shared/components/layout/Navbar';
-import { isTourSeen, markTourSeen, resetTourSeen, markFirstValueAchieved } from './sync/storageUtils';
+import { markFirstValueAchieved } from './sync/storageUtils';
 import { ErrorBoundary } from './shared/components/feedback/ErrorBoundary';
 import { useBodyScrollLock } from './shared/hooks/useBodyScrollLock';
 import { useWindowSizeClass } from './shared/hooks/useWindowSizeClass';
@@ -119,7 +115,6 @@ import { resolveTabFromPath, getPathForTab, shouldPushTab } from './app/routing/
 import { AppImpersonationBanner } from './app/AppImpersonationBanner';
 import { AppTabShell } from './app/AppTabShell';
 import { AppModalHost } from './app/AppModalHost';
-import { useDocumentTitle } from './shared/hooks/useDocumentTitle';
 import { useAppKeyboardShortcuts } from './shared/hooks/useAppKeyboardShortcuts';
 import {
   readSessionToken,
@@ -136,31 +131,20 @@ import {
   isFeatureEnabled,
   type FeatureFlags,
 } from './config/featureFlags';
-import {
-  archiveGoalRemote,
-  createGoalHabitRemote,
-  createGoalRemote,
-  fetchGoalsBundle,
-  updateGoalHabitRemote,
-  updateGoalRemote,
-  upsertGoalCheckinRemote,
-  deleteGoalCheckinRemote,
-  type CreateGoalFlowResult,
-} from './features/goals';
-import type { GoalEndDecision } from './features/goals/GoalEndReviewCard';
 import './styles/tokens.css';
+import { useAppGoalsOrchestration } from './app/useAppGoalsOrchestration';
+import { useAppModalWiring } from './app/useAppModalWiring';
+import { useAppShellRouting } from './app/useAppShellRouting';
+import {
+  hydrateGoalsBundle,
+  resolveGoalsLoadStateAfterFailure,
+} from './app/goalsLoadHelpers';
 
 export default function App() {
   const [authToken, setAuthToken] = useState<string | null>(() => {
     return readSessionToken();
   });
   const [featureFlags, setFeatureFlags] = useState<FeatureFlags>(() => getClientBootFeatureFlags());
-  const [reviews, setReviews] = useState<Review[]>([]);
-  const [goals, setGoals] = useState<Goal[]>([]);
-  const [goalHabits, setGoalHabits] = useState<GoalHabit[]>([]);
-  const [goalCheckins, setGoalCheckins] = useState<GoalCheckin[]>([]);
-  const [goalsLoadState, setGoalsLoadState] = useState<'loading' | 'ready' | 'error' | 'offline'>('ready');
-  const [continueGoalDraft, setContinueGoalDraft] = useState<Partial<CreateGoalFlowResult> | null>(null);
 
   const [impersonatingUser, setImpersonatingUser] = useState<AdminUserItem | null>(() => {
     try {
@@ -220,44 +204,33 @@ export default function App() {
     setActiveTab(safeTab);
   }, [featureFlags]);
 
-  // Phase R1B: Router popstate synchronization for browser back/forward buttons and mobile edge-swipe back
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
+  const {
+    reviews,
+    setReviews,
+    goals,
+    goalHabits,
+    goalCheckins,
+    goalsLoadState,
+    setGoalsLoadState,
+    continueGoalDraft,
+    setContinueGoalDraft,
+    goalsSetters,
+    retryGoalsLoad,
+    handleCreateReview,
+    handleCreateGoal,
+    handleUpdateGoal,
+    handleArchiveGoal,
+    handleAddGoalHabit,
+    handleUpdateGoalHabit,
+    handleToggleGoalHabitDone,
+    handleMarkGoalHabitMissed,
+    handleGoalEndDecide,
+  } = useAppGoalsOrchestration({
+    ownerId: systemState.userProfile?.id,
+    authToken,
+    navigateTab,
+  });
 
-    const handlePopState = () => {
-      const resolved = resolveTabFromPath(window.location.pathname);
-      if (!resolved.isKnown) {
-        window.history.replaceState({ tab: resolved.tab, inApp: true }, '', resolved.canonicalPath);
-      }
-      // When user triggers browser Back to switch sections, dismiss open modals cleanly
-      setIsPaymentModalOpen(false);
-      setIsAuthModalOpen(false);
-      setIsCreateCycleModalOpen(false);
-      setIsDisciplineRulesOpen(false);
-      setIsResetConfirmOpen(false);
-      setAutopsyTargetLog(null);
-      setActiveTab(resolved.tab);
-    };
-
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
-
-  // Phase R1B: Initial load uses replace so the first history entry is clean without creating an extra history item
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const resolved = resolveTabFromPath(window.location.pathname);
-    const cleanPath = resolved.isKnown 
-      ? (window.location.pathname === '/' ? '/' : resolved.canonicalPath) 
-      : '/battlefield';
-    window.history.replaceState({ tab: resolved.tab, inApp: true }, '', cleanPath);
-  }, []);
-  const [autopsyTargetLog, setAutopsyTargetLog] = useState<DailyLog | null>(null);
-  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [isCreateCycleModalOpen, setIsCreateCycleModalOpen] = useState(false);
-  const [isDisciplineRulesOpen, setIsDisciplineRulesOpen] = useState(false);
-  const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const toastTimeoutRef = useRef<NodeJS.Timeout | number | null>(null);
 
@@ -266,76 +239,40 @@ export default function App() {
   // Session first-value state: tracks if user performed at least one habit tick in current session
   const [hasSessionFirstValue, setHasSessionFirstValue] = useState<boolean>(false);
 
-  // First-run coach-mark tour state: show on battlefield for new users/demo sessions
-  const [isTourOpen, setIsTourOpen] = useState<boolean>(() => {
-    const ownerId = readSessionToken() ? getActiveAccountId() : null;
-    return !isTourSeen(ownerId) && systemState.cycles.length > 0;
+  const {
+    autopsyTargetLog,
+    setAutopsyTargetLog,
+    isPaymentModalOpen,
+    setIsPaymentModalOpen,
+    isAuthModalOpen,
+    setIsAuthModalOpen,
+    isCreateCycleModalOpen,
+    setIsCreateCycleModalOpen,
+    isDisciplineRulesOpen,
+    setIsDisciplineRulesOpen,
+    isResetConfirmOpen,
+    setIsResetConfirmOpen,
+    isTourOpen,
+    isAnyModalOpen,
+    closeAllLayerModals,
+    handleTourComplete,
+    handleTourSkip,
+    handleReplayTour,
+  } = useAppModalWiring({
+    currentOwnerId,
+    cycles: systemState.cycles,
+    navigateTab,
   });
 
-  useEffect(() => {
-    if (!isTourSeen(currentOwnerId) && systemState.cycles.length > 0) {
-      setIsTourOpen(true);
-    }
-  }, [currentOwnerId, systemState.cycles.length]);
-
-  // First entry without a real cycle: open create-cycle (includes عادت پنجم) once per owner.
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (isCreateCycleModalOpen || isAuthModalOpen || isPaymentModalOpen) return;
-    const nonDemo = systemState.cycles.filter(
-      (c) => c.id !== 'cycle-1' && !c.title.includes('(نمونه)')
-    );
-    if (nonDemo.length > 0) return;
-    const ownerKey = currentOwnerId || 'guest';
-    const storageKey = `bushido_onboarding_create_cycle_seen:${ownerKey}`;
-    if (safeGetLocalStorage(storageKey) === 'true') return;
-    const timer = window.setTimeout(() => {
-      setIsCreateCycleModalOpen(true);
-      safeSetLocalStorage(storageKey, 'true');
-    }, 450);
-    return () => window.clearTimeout(timer);
-  }, [
-    currentOwnerId,
-    systemState.cycles,
-    isCreateCycleModalOpen,
-    isAuthModalOpen,
-    isPaymentModalOpen,
-  ]);
-
-  const handleTourComplete = useCallback(() => {
-    setIsTourOpen(false);
-    markTourSeen(currentOwnerId);
-  }, [currentOwnerId]);
-
-  const handleTourSkip = useCallback(() => {
-    setIsTourOpen(false);
-    markTourSeen(currentOwnerId);
-  }, [currentOwnerId]);
-
-  const handleReplayTour = useCallback(() => {
-    resetTourSeen(currentOwnerId);
-    navigateTab('battlefield');
-    setIsTourOpen(true);
-  }, [currentOwnerId, navigateTab]);
-
-  const isAnyModalOpen = isPaymentModalOpen || isAuthModalOpen || isCreateCycleModalOpen || isDisciplineRulesOpen || isResetConfirmOpen || autopsyTargetLog !== null;
+  useAppShellRouting({
+    activeTab,
+    setActiveTab,
+    featureFlags,
+    navigateTab,
+    onBrowserBackDismissLayers: closeAllLayerModals,
+  });
 
   useBodyScrollLock(isResetConfirmOpen);
-
-  // UX Standard: Automatically reset scroll to top when switching main tabs
-  useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-  }, [activeTab]);
-
-  // PWA / desktop chrome: keep OS title bar aligned with the active destination
-  useDocumentTitle(activeTab);
-
-  // Flag-off: hide Goals shell with no orphan route.
-  useEffect(() => {
-    if (activeTab === 'goals' && !isFeatureEnabled(featureFlags, 'goals')) {
-      navigateTab('battlefield', { replace: true });
-    }
-  }, [activeTab, featureFlags, navigateTab]);
 
   // Adaptive Shell §4.3: Alt+1…4 / Alt+0 main destinations (skip while modals/inputs)
   useAppKeyboardShortcuts({
@@ -731,27 +668,14 @@ export default function App() {
               if (Array.isArray(list)) setReviews(list);
             }
             if (isFeatureEnabled(bootFeatureFlags, 'goals')) {
-              if (!isCancelled) setGoalsLoadState('loading');
               try {
-                const bundle = await fetchGoalsBundle(currentToken);
-                if (!isCancelled) {
-                  setGoals(bundle.goals);
-                  setGoalHabits(bundle.habits);
-                  setGoalCheckins(bundle.checkins);
-                  setGoalsLoadState(
-                    typeof navigator !== 'undefined' && navigator.onLine === false
-                      ? 'offline'
-                      : 'ready'
-                  );
-                }
+                await hydrateGoalsBundle(currentToken, goalsSetters, {
+                  isCancelled: () => isCancelled,
+                });
               } catch (goalsErr) {
                 console.warn('Goals boot fetch failed:', goalsErr);
                 if (!isCancelled) {
-                  setGoalsLoadState(
-                    typeof navigator !== 'undefined' && navigator.onLine === false
-                      ? 'offline'
-                      : 'error'
-                  );
+                  setGoalsLoadState(resolveGoalsLoadStateAfterFailure());
                 }
               }
             }
@@ -854,7 +778,7 @@ export default function App() {
     return () => {
       isCancelled = true;
     };
-  }, [authToken, requestSync]);
+  }, [authToken, requestSync, goalsSetters]);
 
   // Remote pull on visibility is for multi-device catch-up, not realtime.
   useEffect(() => {
@@ -1496,240 +1420,6 @@ export default function App() {
     }
   }, [authToken, systemState.userProfile, showAppToast, requestSync]);
 
-  const handleCreateReview = useCallback(async (input: {
-    scope: string;
-    cycleId?: string;
-    goalId?: string;
-    periodStart: string;
-    periodEnd: string;
-    decision: string;
-    note?: string;
-  }) => {
-    const ownerId = systemState.userProfile?.id;
-    const newReview: Review = {
-      id: `review-${Date.now()}`,
-      scope: input.scope,
-      cycleId: input.cycleId,
-      goalId: input.goalId,
-      periodStart: input.periodStart,
-      periodEnd: input.periodEnd,
-      decision: input.decision,
-      note: input.note,
-      revision: 1,
-      isSynced: false,
-    };
-    setReviews((prev) => [...prev, newReview]);
-
-    const guard = shouldQueueOfflineMutation({ ownerId, authToken });
-    if (!guard.canSendToServer && !guard.shouldQueue) {
-      return;
-    }
-    if (guard.shouldQueue) {
-      enqueueOfflineMutation(ownerId, { type: 'CREATE_REVIEW', payload: newReview });
-      return;
-    }
-    try {
-      const res = await fetch('/api/reviews', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${authToken}`,
-        },
-        body: JSON.stringify({
-          ...newReview,
-          clientOperationId: newReview.id,
-        }),
-      });
-      if (!res.ok) {
-        enqueueOfflineMutation(ownerId, { type: 'CREATE_REVIEW', payload: newReview });
-        return;
-      }
-      const saved = await res.json();
-      setReviews((prev) => prev.map((r) => (r.id === newReview.id ? { ...r, ...saved, isSynced: true } : r)));
-    } catch {
-      enqueueOfflineMutation(ownerId, { type: 'CREATE_REVIEW', payload: newReview });
-    }
-  }, [authToken, systemState.userProfile?.id]);
-
-  const goalsAuth = useMemo(
-    () => ({
-      ownerId: systemState.userProfile?.id || null,
-      authToken,
-    }),
-    [systemState.userProfile?.id, authToken]
-  );
-
-  const handleCreateGoal = useCallback(
-    async (result: CreateGoalFlowResult) => {
-      const created = await createGoalRemote(goalsAuth, {
-        title: result.title,
-        meaning: result.meaning,
-        dimension: result.dimension,
-        startDate: result.startDate,
-        endDate: result.endDate,
-        parentId: result.parentId,
-      });
-      setGoals((prev) => [...prev, created]);
-      for (const draft of result.habits) {
-        const habit = await createGoalHabitRemote(goalsAuth, {
-          goalId: created.id,
-          title: draft.title,
-          doneDefinition: draft.doneDefinition,
-          minimumVersion: draft.minimumVersion,
-          bankItemId: draft.bankItemId,
-          bankVersion: draft.bankVersion,
-          dimension: draft.dimension,
-          daysOfWeek: draft.daysOfWeek,
-        });
-        setGoalHabits((prev) => [...prev, habit]);
-      }
-    },
-    [goalsAuth]
-  );
-
-  const handleUpdateGoal = useCallback(
-    async (goal: Goal, patch: Partial<Goal>) => {
-      const updated = await updateGoalRemote(goalsAuth, goal, patch);
-      setGoals((prev) => prev.map((g) => (g.id === goal.id ? updated : g)));
-    },
-    [goalsAuth]
-  );
-
-  const handleArchiveGoal = useCallback(
-    async (goal: Goal) => {
-      const updated = await archiveGoalRemote(goalsAuth, goal);
-      setGoals((prev) => prev.map((g) => (g.id === goal.id ? updated : g)));
-    },
-    [goalsAuth]
-  );
-
-  const handleAddGoalHabit = useCallback(
-    async (
-      goal: Goal,
-      input: {
-        title: string;
-        doneDefinition?: string;
-        minimumVersion?: string;
-        bankItemId?: string | null;
-        bankVersion?: number | null;
-        dimension?: string | null;
-        daysOfWeek: number[];
-      }
-    ) => {
-      const habit = await createGoalHabitRemote(goalsAuth, {
-        goalId: goal.id,
-        ...input,
-      });
-      setGoalHabits((prev) => [...prev, habit]);
-    },
-    [goalsAuth]
-  );
-
-  const handleUpdateGoalHabit = useCallback(
-    async (habit: GoalHabit, patch: Partial<GoalHabit>) => {
-      const updated = await updateGoalHabitRemote(goalsAuth, habit, patch);
-      setGoalHabits((prev) => prev.map((h) => (h.id === habit.id ? updated : h)));
-    },
-    [goalsAuth]
-  );
-
-  const handleToggleGoalHabitDone = useCallback(
-    async (habit: GoalHabit, date: string) => {
-      const existing =
-        goalCheckins.find((c) => c.goalHabitId === habit.id && c.date === date) || null;
-
-      if (existing?.state === 'done') {
-        // One-tap undo → unlogged (no row). Revision-checked DELETE via offline queue (S5).
-        setGoalCheckins((prev) =>
-          prev.filter((c) => !(c.goalHabitId === habit.id && c.date === date))
-        );
-        await deleteGoalCheckinRemote(goalsAuth, {
-          goalHabitId: habit.id,
-          goalId: habit.goalId,
-          date,
-          existing,
-        });
-        return;
-      }
-
-      const saved = await upsertGoalCheckinRemote(goalsAuth, {
-        goalHabitId: habit.id,
-        goalId: habit.goalId,
-        date,
-        state: 'done',
-        existing: existing?.state === 'missed' ? existing : null,
-      });
-      setGoalCheckins((prev) => {
-        const without = prev.filter(
-          (c) => !(c.goalHabitId === habit.id && c.date === date)
-        );
-        return [...without, saved];
-      });
-    },
-    [goalsAuth, goalCheckins]
-  );
-
-  const handleMarkGoalHabitMissed = useCallback(
-    async (habit: GoalHabit, date: string) => {
-      const existing =
-        goalCheckins.find((c) => c.goalHabitId === habit.id && c.date === date) || null;
-      const saved = await upsertGoalCheckinRemote(goalsAuth, {
-        goalHabitId: habit.id,
-        goalId: habit.goalId,
-        date,
-        state: 'missed',
-        existing,
-      });
-      setGoalCheckins((prev) => {
-        const without = prev.filter(
-          (c) => !(c.goalHabitId === habit.id && c.date === date)
-        );
-        return [...without, saved];
-      });
-    },
-    [goalsAuth, goalCheckins]
-  );
-
-  const handleGoalEndDecide = useCallback(
-    async (goal: Goal, decision: GoalEndDecision, note?: string) => {
-      const mapped =
-        decision === 'complete'
-          ? 'complete'
-          : decision === 'continue'
-            ? 'continue'
-            : decision === 'adjust'
-              ? 'adjust'
-              : 'stop';
-      await handleCreateReview({
-        scope: 'goal_end',
-        goalId: goal.id,
-        periodStart: goal.startDate,
-        periodEnd: goal.endDate,
-        decision: mapped,
-        note,
-      });
-
-      if (decision === 'complete') {
-        await handleUpdateGoal(goal, { status: 'completed', endedAt: new Date().toISOString() });
-      } else if (decision === 'stop') {
-        await handleUpdateGoal(goal, { status: 'stopped', endedAt: new Date().toISOString() });
-      } else if (decision === 'continue') {
-        await handleUpdateGoal(goal, { status: 'completed', endedAt: new Date().toISOString() });
-        setContinueGoalDraft({
-          title: '',
-          meaning: null,
-          dimension: (goal.dimension as CreateGoalFlowResult['dimension']) || null,
-          parentId: goal.parentId || null,
-          habits: [],
-        });
-        navigateTab('goals');
-      } else if (decision === 'adjust') {
-        navigateTab('goals');
-      }
-    },
-    [handleCreateReview, handleUpdateGoal, navigateTab]
-  );
-
   const handleCreateNewCycle = useCallback(async (input: {
     title: string;
     startDate: string;
@@ -2253,24 +1943,7 @@ export default function App() {
           ownerId={systemState.userProfile?.id || null}
           continueGoalDraft={continueGoalDraft}
           onContinueGoalDraftConsumed={() => setContinueGoalDraft(null)}
-          onRetryGoalsLoad={async () => {
-            const token = readSessionToken();
-            if (!token) return;
-            setGoalsLoadState('loading');
-            try {
-              const bundle = await fetchGoalsBundle(token);
-              setGoals(bundle.goals);
-              setGoalHabits(bundle.habits);
-              setGoalCheckins(bundle.checkins);
-              setGoalsLoadState(
-                typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'ready'
-              );
-            } catch {
-              setGoalsLoadState(
-                typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'error'
-              );
-            }
-          }}
+          onRetryGoalsLoad={retryGoalsLoad}
           dashboardAllTimeSettings={dashboardAllTimeSettings}
           userProfile={systemState.userProfile}
           settings={systemState.settings}
