@@ -40,8 +40,13 @@
 | [020](./020-no-legacy-compat-without-users.md) | بدون کاربر فعال، بدون سازگاری legacy | پذیرفته |
 | [021](./021-strategic-turn-review-copy.md) | کپی دوربرگردان راهبردی در مرور (PR-W2) | پذیرفته |
 | [022](./022-goal-soft-checks.md) | سه چک نرم اختیاری فرم هدف (PR-W3) | پذیرفته |
+| [023](./023-macro-flow-rules.md) | قواعد کلان فلو: حالت روز، صف سررسید، ایزوله‌سازی دمو، پایان واقعی (M0) | پذیرفته (اجرا: M1) |
+| [024](./024-habit-goal-relationship.md) | رابطهٔ عادت ↔ هدف ↔ پایهٔ خانه (M0) | **پیشنهادی — منتظر سامان** |
 
 ## اسناد پشتیبان تصمیم
+
+- **معماری کلان و تعیین تکلیف تصمیم‌های باز (M0):** [`../design/macro-architecture.md`](../design/macro-architecture.md) — بسیاری از موارد «باز» اسنپ‌شات در کد حل شده‌اند (§۱ و §۶ آن سند)
+- سلیقه‌ای‌ها: [`../taste-review.md`](../taste-review.md)
 
 - طرح اعلان: [`../plans/notifications.md`](../plans/notifications.md)
 - dual-backend: [`../plans/db-dual-backend-options.md`](../plans/db-dual-backend-options.md)
