@@ -24,6 +24,7 @@ import { NavbarStatusControls } from './navbar/NavbarStatusControls';
 import { NavbarStreakInfoModal } from './navbar/NavbarStreakInfoModal';
 import { NavbarMobileNav } from './navbar/NavbarMobileNav';
 import { NavbarNavRail } from './navbar/NavbarNavRail';
+import { PageContainer } from './PageContainer';
 import { useWindowSizeClass } from '../../hooks/useWindowSizeClass';
 import { prefersBottomNavigation, prefersNavigationRail } from '../../layout/windowSizeClass';
 import { BushidoLogo } from '../brand/BushidoLogo';
@@ -312,7 +313,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
       >
         {/* Mirror main: rail offset outside, then shared max-width so hub aligns with content at 1920 */}
         <div className={showNavRail ? 'layout-main-offset-rail' : undefined}>
-        <div className="top-hub-titlebar-content max-w-7xl w-full mx-auto px-2.5 sm:px-6 lg:px-8 relative">
+        <PageContainer padding="hub" className="top-hub-titlebar-content relative">
           <div className="flex items-center justify-between h-14 sm:h-16 gap-1.5 sm:gap-4">
             
             {/* Brand & Cycle Switcher */}
@@ -485,7 +486,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
               userProfile={userProfile}
             />
           </div>
-        </div>
+        </PageContainer>
         </div>
       </header>
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Eye, ShieldCheck } from 'lucide-react';
 import { AdminUserItem } from '../types';
+import { PageContainer } from '../shared/components/layout/PageContainer';
 
 export interface AppImpersonationBannerProps {
   impersonatingUser: AdminUserItem;
@@ -17,7 +18,10 @@ export function AppImpersonationBanner({
 }: AppImpersonationBannerProps) {
   return (
     <div className="bg-blue-subtle border-b border-blue py-2.5 px-4 sticky top-0 z-50 shadow-subtle backdrop-blur-md">
-      <div className="max-w-7xl w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs">
+      <PageContainer
+        padding="none"
+        className="flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs"
+      >
         <div className="flex items-center gap-2 text-blue font-bold">
           <Eye className="w-4 h-4 text-blue animate-pulse motion-reduce:animate-none shrink-0" />
           <span>
@@ -34,7 +38,7 @@ export function AppImpersonationBanner({
           <ShieldCheck className="w-4 h-4 text-canvas-root" />
           <span>بازگشت به حساب مدیریت</span>
         </button>
-      </div>
+      </PageContainer>
     </div>
   );
 }

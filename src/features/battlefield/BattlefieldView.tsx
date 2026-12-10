@@ -668,7 +668,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   return (
     <div 
       id="battlefield-view-root"
-      className="space-y-4 sm:space-y-6 layout-view-wide touch-pan-y w-full select-none"
+      className="space-y-4 sm:space-y-6 touch-pan-y w-full select-none"
       dir="rtl"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
@@ -985,11 +985,11 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             />
           ) : null}
 
-          {/* D2 option B: one start-aligned reading column (≈680px), compact score strip — no hollow aside */}
+          {/* Same column as day navigator / banners above — no nested start-aligned hollow. */}
           <div
             id="battlefield-day-adaptive-layout"
-            className="flex flex-col gap-4 sm:gap-6 w-full max-w-2xl ms-0 me-auto"
-            data-layout="reading-column"
+            className="flex flex-col gap-4 sm:gap-6 w-full"
+            data-layout="page-column"
           >
           <div id="battlefield-day-score-strip" className="min-w-0">
             <BattlefieldScoreHeader
@@ -1000,7 +1000,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             />
           </div>
 
-          <div id="battlefield-day-main-column" className="min-w-0 space-y-4 sm:space-y-6">
           <div
             id="battlefield-hero-panel"
             className="entity-hero-panel w-full max-w-full p-4 sm:p-5 relative overflow-hidden"
@@ -1013,10 +1012,8 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               />
             </div>
           </div>
-          </div>
 
-          <div id="battlefield-day-habits-column" className="min-w-0 space-y-4 sm:space-y-6">
-          {/* 4. Section A: The 5 Foundation Habits (Single Column Stack - Aligned to Content Width) */}
+          {/* 4. Section A: The 5 Foundation Habits */}
           <div id="battlefield-foundation-section" className="space-y-2.5 sm:space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
               <h3 id="battlefield-foundation-heading" className="font-bold text-xs sm:text-sm text-role-primary flex items-center gap-2">
@@ -1265,7 +1262,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               }}
             />
           ) : null}
-          </div>
           </div>
         </motion.div>
       </AnimatePresence>

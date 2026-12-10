@@ -132,7 +132,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
   };
 
   return (
-    <div className="space-y-5 sm:space-y-6 w-full max-w-2xl ms-0 me-auto" dir="rtl" id="goal-detail-view">
+    <div className="space-y-5 sm:space-y-6 w-full layout-reading" dir="rtl" id="goal-detail-view">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"

@@ -3,6 +3,8 @@ export { ResponsiveSubTabBar } from './layout/ResponsiveSubTabBar';
 export type { SubTabItem } from './layout/ResponsiveSubTabBar';
 export { AppShell } from './layout/AppShell';
 export type { AppShellProps } from './layout/AppShell';
+export { PageContainer } from './layout/PageContainer';
+export type { PageContainerProps, PageContainerPadding } from './layout/PageContainer';
 
 export { BushidoLogo } from './brand/BushidoLogo';
 export type { BushidoLogoProps, BushidoLogoVariant } from './brand/BushidoLogo';

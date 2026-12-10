@@ -31,12 +31,15 @@ const baseUrl = process.env.SCREENS_BASE_URL || 'http://127.0.0.1:3000';
 const VIEWPORTS = [
   { name: '320x568', width: 320, height: 568 }, // overflow guard (D4)
   { name: '390x844', width: 390, height: 844 },
+  { name: '1024x768', width: 1024, height: 768 },
+  { name: '1280x800', width: 1280, height: 800 },
   { name: '1440x900', width: 1440, height: 900 },
   { name: '1920x1080', width: 1920, height: 1080 },
 ];
 
 const ROUTES = [
   { id: 'battlefield', path: '/' },
+  { id: 'command', path: '/dashboard' },
   { id: 'goals', path: '/goals' },
   { id: 'more', path: '/more' },
   { id: 'archives', path: '/archives' },

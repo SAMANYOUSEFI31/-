@@ -11,7 +11,7 @@ export interface BattlefieldScoreHeaderProps {
   className?: string;
   /**
    * `card` — nested metric card (legacy / rare).
-   * `strip` — compact horizontal score strip for the start-aligned reading column (D2 option B).
+   * `strip` — compact horizontal score strip in the shared page column (BA-64).
    */
   variant?: 'card' | 'strip';
 }

@@ -42,12 +42,12 @@ function hasIconMarginNudge(source: string): string[] {
 }
 
 describe('Navigation alignment contract (D1→D2)', () => {
-  it('defines a start-aligned shared row + 1lh icon box (principles 1–2)', () => {
+  it('defines a start-aligned shared row + vertically centered icon/label (principles 1–2)', () => {
     assert.match(NAV_ITEM_ROW_CLASS, /\bjustify-start\b/);
-    assert.match(NAV_ITEM_ROW_CLASS, /\bitems-start\b/);
+    assert.match(NAV_ITEM_ROW_CLASS, /\bitems-center\b/);
     assert.match(NAV_ITEM_ROW_CLASS, /\btext-start\b/);
     assert.doesNotMatch(NAV_ITEM_ROW_CLASS, /\bjustify-center\b/);
-
+    assert.doesNotMatch(NAV_ITEM_ROW_CLASS, /\bitems-start\b/);
     assert.match(NAV_ITEM_ICON_BOX_CLASS, /h-\[1lh\]/);
     assert.match(NAV_ITEM_ICON_BOX_CLASS, /w-\[1lh\]/);
     assert.match(NAV_ITEM_ICON_BOX_CLASS, /\bitems-center\b/);

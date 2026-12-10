@@ -1,8 +1,22 @@
 /**
- * Layout primitives for Adaptive Shell (BA-24 / PR1).
+ * Layout primitives for Adaptive Shell (BA-24 / PR1) + shared page column (BA-64).
  * Token sources: design-system --container-*, --layout-rail-*, --layout-shell-max
  * and app bridge --layout-content-max / --layout-wide-max.
+ *
+ * After the fixed rail, hub + main share `.layout-app-frame` via `PageContainer`
+ * (same max-width + centering). Reading pages may further use `.layout-reading`.
+ * No two-column battlefield here — reserved for a later shell redesign.
  */
+
+/*
+ * Shared hub + main page frame — matches former max-w-7xl (1280) so this is a
+ * bug-level alignment fix, not a wider visual language.
+ */
+.layout-app-frame {
+  width: 100%;
+  max-width: var(--layout-wide-max);
+  margin-inline: auto;
+}
 
 .layout-page {
   width: 100%;
@@ -22,7 +36,8 @@
   margin-inline: auto;
 }
 
-.layout-content-prose {
+.layout-content-prose,
+.layout-reading {
   width: 100%;
   max-width: var(--container-prose);
   margin-inline: auto;
@@ -40,7 +55,6 @@
   max-width: var(--layout-wide-max);
   margin-inline: auto;
 }
-
 /* Sticky side metric column under hub + optional rail */
 .layout-sticky-aside {
   position: sticky;
