@@ -82,7 +82,7 @@ Aligns with [`../STATUS.md`](../STATUS.md) / [`../architecture.md`](../architect
 | Nav entry | `routerUtils.ts`, Navbar rail, More list — **not** compact 4th tab `[decided: D4]` | S4 |
 | Admin KPIs | `server/db/analyticsKpis.ts` + `AdminDisciplineKpisPanel` | S5 **done** |
 | GoalCheckin undo | `DELETE /api/goal-checkins` + `DELETE_GOAL_CHECKIN` queue | S5 **done** |
-| Notifications design only | `docs/plans/notifications.md` | S6 |
+| Notifications design only | `docs/plans/notifications.md` (S6 نوشته شد؛ اجرا معوق تا تأیید) | post-S6 impl |
 
 ---
 
