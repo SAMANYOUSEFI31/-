@@ -8,10 +8,14 @@ import {
   computeDisciplineKpis,
   hourInTimezone,
   adminGetDisciplineKpis,
+  loadDisciplineKpiSnapshot,
+  countSnapshotRows,
+  type KpiSnapshot,
 } from '../../server/db/index.js';
 import { generateToken, hashPassword } from '../../server/auth.js';
 import { clearRateLimitStore } from '../../server/middleware/security.js';
 import { app } from '../../server.js';
+import { computeDisciplineKpisLegacy } from './discipline-kpis-legacy.js';
 
 describe('S5 discipline KPIs (pure + admin API + memory)', () => {
   const originalEnv = { ...process.env };
@@ -310,5 +314,163 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
     });
     assert.equal(forbidden.status, 403);
     void nonAdmin;
+  });
+
+  it('D3: indexed compute matches nested-loop legacy on a large fixture', () => {
+    const now = Date.parse('2026-12-10T12:00:00.000Z');
+    const snapshot: KpiSnapshot = {
+      users: [],
+      logs: [],
+      goals: [],
+      habits: [],
+      checkins: [],
+      reviews: [],
+      events: [],
+    };
+    for (let i = 0; i < 80; i += 1) {
+      const uid = `u-${i}`;
+      const createdAt = new Date(now - (i % 40) * 24 * 60 * 60 * 1000).toISOString();
+      snapshot.users.push({ id: uid, createdAt });
+      snapshot.logs.push({
+        id: `log-${i}-a`,
+        userId: uid,
+        date: createdAt.slice(0, 10),
+        wakeUp: i % 3 !== 0,
+        workout: i % 5 === 0,
+        study: false,
+        journal: false,
+        hardTask: false,
+        specialMission: false,
+        createdAt: new Date(Date.parse(createdAt) + 2 * 60 * 60 * 1000).toISOString(),
+        updatedAt: new Date(Date.parse(createdAt) + 2 * 60 * 60 * 1000).toISOString(),
+      });
+      if (i % 4 === 0) {
+        snapshot.logs.push({
+          id: `log-${i}-miss`,
+          userId: uid,
+          date: createdAt.slice(0, 10),
+          wakeUp: false,
+          workout: false,
+          study: false,
+          journal: false,
+          hardTask: false,
+          specialMission: false,
+          createdAt: new Date(Date.parse(createdAt) + 4 * 60 * 60 * 1000).toISOString(),
+          updatedAt: new Date(Date.parse(createdAt) + 4 * 60 * 60 * 1000).toISOString(),
+        });
+        snapshot.logs.push({
+          id: `log-${i}-return`,
+          userId: uid,
+          date: createdAt.slice(0, 10),
+          wakeUp: true,
+          workout: false,
+          study: false,
+          journal: false,
+          hardTask: false,
+          specialMission: false,
+          createdAt: new Date(Date.parse(createdAt) + 10 * 60 * 60 * 1000).toISOString(),
+          updatedAt: new Date(Date.parse(createdAt) + 10 * 60 * 60 * 1000).toISOString(),
+        });
+      }
+      snapshot.goals.push({
+        id: `g-${i}`,
+        userId: uid,
+        parentId: i % 7 === 0 ? `g-${Math.max(0, i - 1)}` : null,
+        dimension: i % 2 === 0 ? 'body' : 'mind',
+        status: 'active',
+        createdAt,
+      });
+      snapshot.habits.push({
+        id: `h-${i}`,
+        userId: uid,
+        goalId: `g-${i}`,
+        bankItemId: i % 2 === 0 ? 'bank-1' : null,
+        dimension: 'body',
+        archivedAt: null,
+        createdAt,
+      });
+      snapshot.checkins.push({
+        id: `c-${i}`,
+        userId: uid,
+        goalHabitId: `h-${i}`,
+        date: createdAt.slice(0, 10),
+        state: i % 3 === 0 ? 'missed' : 'done',
+        createdAt: new Date(Date.parse(createdAt) + 3 * 60 * 60 * 1000).toISOString(),
+        updatedAt: new Date(Date.parse(createdAt) + 3 * 60 * 60 * 1000).toISOString(),
+      });
+      if (i % 5 === 0) {
+        snapshot.reviews.push({
+          id: `r-${i}`,
+          userId: uid,
+          scope: i % 10 === 0 ? 'goal_end' : 'weekly',
+          decision: 'continue',
+          createdAt,
+        });
+        snapshot.events.push({
+          id: `e-${i}`,
+          userId: uid,
+          name: 'review_shown',
+          props: { scope: i % 10 === 0 ? 'goal_end' : 'weekly' },
+          clientTs: createdAt,
+          serverTs: createdAt,
+        });
+      }
+    }
+
+    const t0 = Date.now();
+    const legacy = computeDisciplineKpisLegacy(snapshot, '30d', now);
+    const legacyMs = Date.now() - t0;
+    const t1 = Date.now();
+    const next = computeDisciplineKpis(snapshot, '30d', now);
+    const nextMs = Date.now() - t1;
+
+    // Drop computedAt (wall-clock iso from nowMs — identical here) then deep-compare.
+    assert.deepEqual(next, legacy);
+    assert.ok(countSnapshotRows(snapshot) > 400);
+    // Soft timing signal for the report (not a hard gate — CI machines vary).
+    assert.ok(Number.isFinite(legacyMs) && Number.isFinite(nextMs));
+  });
+
+  it('D3: windowed snapshot load reads fewer rows than all-range', async () => {
+    const now = Date.parse('2026-12-10T12:00:00.000Z');
+    for (let i = 0; i < 30; i += 1) {
+      const createdAt = new Date(now - i * 3 * 24 * 60 * 60 * 1000).toISOString();
+      memoryStore.users.push({
+        id: `kpi-u-${i}`,
+        phoneNumber: `0912${String(1000000 + i).slice(0, 7)}`,
+        name: `u${i}`,
+        passwordHash: knownHash,
+        tier: 'free',
+        isVip: false,
+        isAdmin: false,
+        createdAt,
+        updatedAt: createdAt,
+      } as any);
+      memoryStore.dailyLogs.push({
+        id: `kpi-log-${i}`,
+        userId: `kpi-u-${i}`,
+        cycleId: 'c',
+        date: createdAt.slice(0, 10),
+        wakeUp: true,
+        workout: false,
+        study: false,
+        journal: false,
+        hardTask: false,
+        specialMission: false,
+        revision: 1,
+        createdAt,
+        updatedAt: createdAt,
+      } as any);
+    }
+
+    const all = await loadDisciplineKpiSnapshot('all', now);
+    const windowed = await loadDisciplineKpiSnapshot('7d', now);
+    assert.equal(all.meta.backend, 'memory');
+    assert.ok(all.meta.rowsRead > windowed.meta.rowsRead);
+    assert.equal(windowed.meta.cutoffMs, now - 7 * 24 * 60 * 60 * 1000);
+
+    const fromAll = computeDisciplineKpis(all.snapshot, '7d', now);
+    const fromWindow = computeDisciplineKpis(windowed.snapshot, '7d', now);
+    assert.deepEqual(fromWindow, fromAll);
   });
 });

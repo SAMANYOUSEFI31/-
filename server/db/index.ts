@@ -410,11 +410,15 @@ export {
   hourInTimezone,
   rangeToDays,
   KPI_TIMEZONE,
+  countSnapshotRows,
+  loadDisciplineKpiSnapshot,
 } from './analyticsKpis.js';
 export type {
   DisciplineKpis,
   DisciplineKpiRange,
   CountedValue,
+  KpiSnapshot,
+  KpiLoadMeta,
 } from './analyticsKpis.js';
 
 // OTP
