@@ -26,6 +26,7 @@ import { NavbarMobileNav } from './navbar/NavbarMobileNav';
 import { NavbarNavRail } from './navbar/NavbarNavRail';
 import { PageContainer } from './PageContainer';
 import { useWindowSizeClass } from '../../hooks/useWindowSizeClass';
+import { useNavRailExpanded } from '../../hooks/useNavRailExpanded';
 import { prefersBottomNavigation, prefersNavigationRail } from '../../layout/windowSizeClass';
 import { BushidoLogo } from '../brand/BushidoLogo';
 import { isFeatureEnabled, type FeatureFlags } from '../../../config/featureFlags';
@@ -70,10 +71,29 @@ const NavbarComponent: React.FC<NavbarProps> = ({
   const sizeClass = useWindowSizeClass();
   const showBottomNav = prefersBottomNavigation(sizeClass);
   const showNavRail = prefersNavigationRail(sizeClass);
+  const railSizeClass = sizeClass === 'medium' || sizeClass === 'expanded' ? sizeClass : 'expanded';
+  const [railExpanded, , toggleRailExpanded] = useNavRailExpanded(railSizeClass);
   const goalsEnabled = isFeatureEnabled(featureFlags, 'goals');
   const [isCycleDropdownOpen, setIsCycleDropdownOpen] = useState(false);
   const [confirmDeleteCycleId, setConfirmDeleteCycleId] = useState<string | null>(null);
   const [showStreakInfo, setShowStreakInfo] = useState(false);
+
+  // ADR-018 revised: docked/flat desktop chrome; rail width from dataset only
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    if (showNavRail) {
+      root.dataset.shellChrome = 'docked';
+      root.dataset.railExpanded = railExpanded ? 'true' : 'false';
+    } else {
+      root.dataset.shellChrome = 'compact';
+      delete root.dataset.railExpanded;
+    }
+    return () => {
+      delete root.dataset.shellChrome;
+      delete root.dataset.railExpanded;
+    };
+  }, [showNavRail, railExpanded]);
 
   const cycleDropdownButtonRef = useRef<HTMLButtonElement>(null);
   const cycleDropdownPanelRef = useRef<HTMLDivElement>(null);
@@ -304,7 +324,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
         />
       )}
 
-      {/* Top Hub Bar Header with Frosted Glass Chrome & Universal Status-Bar Flow */}
+      {/* Top Hub Bar — docked/flat sticky (ADR-018 revised); mobile unchanged */}
       <header 
         id="top-hub-bar"
         className="sticky top-0 z-40 surface-shell pt-safe select-none"
@@ -515,6 +535,8 @@ const NavbarComponent: React.FC<NavbarProps> = ({
           metrics={metrics}
           sizeClass={sizeClass}
           userProfile={userProfile}
+          railExpanded={railExpanded}
+          onToggleRailExpanded={toggleRailExpanded}
         />
       )}
 

@@ -93,23 +93,62 @@
   width: var(--layout-rail-width);
 }
 
-/* Main content clears the fixed rail on medium/expanded (viewport edge) */
+/* Main content clears the docked rail (ADR-018 docked/flat desktop) */
 .layout-main-offset-rail {
   padding-inline-start: var(--layout-rail-width);
 }
 
-/* breakpoint-xl = 1280px — expanded labeled rail */
+/*
+ * ADR-018 (revised) — docked/flat chrome on medium+.
+ * html[data-shell-chrome="docked"] + html[data-rail-expanded="true"|"false"]
+ * Floating capsule chrome on desktop was rejected after evidence review.
+ */
+html[data-rail-expanded='false'] .bushido-nav-rail,
+html[data-rail-expanded='false'] .layout-rail {
+  width: var(--layout-rail-width);
+}
+
+html[data-rail-expanded='true'] .bushido-nav-rail,
+html[data-rail-expanded='true'] .layout-rail {
+  width: var(--layout-rail-width-expanded);
+}
+
+html[data-rail-expanded='false'] .layout-main-offset-rail {
+  padding-inline-start: var(--layout-rail-width);
+}
+
+html[data-rail-expanded='true'] .layout-main-offset-rail {
+  padding-inline-start: var(--layout-rail-width-expanded);
+}
+
+/* Fallback when railExpanded dataset not yet hydrated: xl → expanded width */
 @media (min-width: 1280px) {
-  .bushido-app-shell--expanded .layout-rail,
-  html[data-size-class='expanded'] .bushido-nav-rail,
-  [data-size-class='expanded'] .bushido-nav-rail {
+  html:not([data-rail-expanded]) .bushido-app-shell--expanded .layout-rail,
+  html:not([data-rail-expanded])[data-size-class='expanded'] .bushido-nav-rail,
+  html:not([data-rail-expanded]) [data-size-class='expanded'] .bushido-nav-rail {
     width: var(--layout-rail-width-expanded);
   }
 
-  html[data-size-class='expanded'] .layout-main-offset-rail,
-  [data-size-class='expanded'] .layout-main-offset-rail {
+  html:not([data-rail-expanded])[data-size-class='expanded'] .layout-main-offset-rail,
+  html:not([data-rail-expanded]) [data-size-class='expanded'] .layout-main-offset-rail {
     padding-inline-start: var(--layout-rail-width-expanded);
   }
+}
+
+.bushido-nav-rail__active-edge {
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: 0;
+  width: 2px;
+  border-radius: var(--radius-capsule);
+  background: var(--color-accent-primary);
+  pointer-events: none;
+}
+
+.layout-side-panel {
+  flex-shrink: 0;
+  width: var(--layout-side-panel-width);
+  min-width: 0;
 }
 
 .layout-bottom-nav {

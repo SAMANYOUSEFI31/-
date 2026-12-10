@@ -343,6 +343,10 @@
 --layout-rail-width:4.5rem;
 --layout-rail-width-expanded:12rem;
 --layout-shell-max:1536px;
+--layout-shell-inset:12px;
+--layout-shell-gap:12px;
+--layout-side-panel-width:17.5rem;
+--shadow-shell-float:0 4px 16px rgba(0,0,0,0.28);
 --ratio-square:1 / 1;
 --ratio-portrait:4 / 5;
 --ratio-video:16 / 9;
