@@ -444,6 +444,8 @@ export const updateGoalSchema = z
     };
   });
 
+const intentionSlotSchema = z.string().max(120).optional().nullable();
+
 export const createGoalHabitSchema = z
   .object({
     id: z.string().max(120).optional(),
@@ -454,6 +456,10 @@ export const createGoalHabitSchema = z
     bankItemId: z.string().max(120).optional().nullable(),
     bankVersion: z.number().int().positive().optional().nullable(),
     dimension: goalDimensionSchema,
+    intentionCue: intentionSlotSchema,
+    intentionAction: intentionSlotSchema,
+    intentionObstacle: intentionSlotSchema,
+    intentionFallback: intentionSlotSchema,
     daysOfWeek: z.array(weekdaySchema).min(1).max(7).optional(),
   })
   .strict({ message: 'فیلدهای اضافی در عادت هدف مجاز نیست.' })
@@ -474,6 +480,10 @@ export const updateGoalHabitSchema = z
     doneDefinition: z.string().max(500).optional().nullable(),
     minimumVersion: z.string().max(500).optional().nullable(),
     dimension: goalDimensionSchema,
+    intentionCue: intentionSlotSchema,
+    intentionAction: intentionSlotSchema,
+    intentionObstacle: intentionSlotSchema,
+    intentionFallback: intentionSlotSchema,
     daysOfWeek: z.array(weekdaySchema).min(1).max(7).optional(),
     archivedAt: z.string().datetime().optional().nullable(),
     expectedRevision: z.number().int().positive().optional(),

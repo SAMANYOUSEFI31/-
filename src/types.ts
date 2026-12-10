@@ -169,6 +169,11 @@ export interface GoalHabit {
   bankItemId?: string | null;
   bankVersion?: number | null;
   dimension?: string | null;
+  /** Optional implementation intention (PR-W1). Not scored; Goals UI only. */
+  intentionCue?: string | null;
+  intentionAction?: string | null;
+  intentionObstacle?: string | null;
+  intentionFallback?: string | null;
   /** JS getDay() 0-6 (D3). */
   daysOfWeek: number[];
   archivedAt?: string | null;

@@ -61,6 +61,10 @@ interface HabitRow {
   bankItemId?: string | null;
   bankVersion?: number | null;
   dimension?: string | null;
+  intentionCue?: string | null;
+  intentionAction?: string | null;
+  intentionObstacle?: string | null;
+  intentionFallback?: string | null;
   daysOfWeek?: unknown;
   archivedAt?: Date | string | null;
   revision?: number | null;
@@ -111,6 +115,10 @@ function mapHabit(row: HabitRow): DBGoalHabit {
     bankItemId: row.bankItemId ?? null,
     bankVersion: row.bankVersion ?? null,
     dimension: row.dimension ?? null,
+    intentionCue: row.intentionCue ?? null,
+    intentionAction: row.intentionAction ?? null,
+    intentionObstacle: row.intentionObstacle ?? null,
+    intentionFallback: row.intentionFallback ?? null,
     daysOfWeek: Array.isArray(row.daysOfWeek) ? row.daysOfWeek.map(Number) : [0, 1, 2, 3, 4, 5, 6],
     archivedAt: toIso(row.archivedAt),
     revision: row.revision ?? 1,
@@ -459,6 +467,10 @@ export interface CreateGoalHabitInput {
   bankItemId?: string | null;
   bankVersion?: number | null;
   dimension?: string | null;
+  intentionCue?: string | null;
+  intentionAction?: string | null;
+  intentionObstacle?: string | null;
+  intentionFallback?: string | null;
   daysOfWeek?: number[];
   limits?: ProductLimits;
 }
@@ -483,6 +495,10 @@ export async function createGoalHabit(
   let dimension = data.dimension ?? null;
   let bankItemId = data.bankItemId ?? null;
   let bankVersion = data.bankVersion ?? null;
+  let intentionCue = data.intentionCue?.trim() || null;
+  let intentionAction = data.intentionAction?.trim() || null;
+  let intentionObstacle = data.intentionObstacle?.trim() || null;
+  let intentionFallback = data.intentionFallback?.trim() || null;
   let daysOfWeek =
     Array.isArray(data.daysOfWeek) && data.daysOfWeek.length > 0
       ? data.daysOfWeek.map(Number)
@@ -498,6 +514,10 @@ export async function createGoalHabit(
     minimumVersion = minimumVersion ?? bankItem.minimumFa;
     dimension = dimension ?? bankItem.dimension;
     bankVersion = bankVersion ?? HABIT_BANK_VERSION;
+    intentionCue = intentionCue ?? bankItem.intentionCue ?? null;
+    intentionAction = intentionAction ?? bankItem.intentionAction ?? null;
+    intentionObstacle = intentionObstacle ?? bankItem.intentionObstacle ?? null;
+    intentionFallback = intentionFallback ?? bankItem.intentionFallback ?? null;
     if (!data.daysOfWeek) daysOfWeek = resolveHabitDaysOfWeek(bankItem);
   }
 
@@ -525,6 +545,10 @@ export async function createGoalHabit(
     bankItemId,
     bankVersion,
     dimension,
+    intentionCue,
+    intentionAction,
+    intentionObstacle,
+    intentionFallback,
     daysOfWeek,
     archivedAt: null,
     revision: 1,
@@ -546,6 +570,10 @@ export async function createGoalHabit(
           bankItemId: newHabit.bankItemId,
           bankVersion: newHabit.bankVersion,
           dimension: newHabit.dimension,
+          intentionCue: newHabit.intentionCue,
+          intentionAction: newHabit.intentionAction,
+          intentionObstacle: newHabit.intentionObstacle,
+          intentionFallback: newHabit.intentionFallback,
           daysOfWeek: newHabit.daysOfWeek,
           revision: 1,
           lastClientOperationId: newHabit.lastClientOperationId,
@@ -572,6 +600,10 @@ export interface UpdateGoalHabitInput {
   doneDefinition?: string | null;
   minimumVersion?: string | null;
   dimension?: string | null;
+  intentionCue?: string | null;
+  intentionAction?: string | null;
+  intentionObstacle?: string | null;
+  intentionFallback?: string | null;
   daysOfWeek?: number[];
   archivedAt?: string | null;
   expectedRevision?: number;
@@ -600,6 +632,11 @@ export async function updateGoalHabit(
   }
 
   const now = isoNow();
+  const trimOrNull = (v: string | null | undefined) => {
+    if (v == null) return null;
+    const t = String(v).trim();
+    return t || null;
+  };
   const updated: DBGoalHabit = {
     ...current,
     title: data.title !== undefined ? data.title.trim() : current.title,
@@ -608,6 +645,22 @@ export async function updateGoalHabit(
     minimumVersion:
       data.minimumVersion !== undefined ? data.minimumVersion : current.minimumVersion ?? null,
     dimension: data.dimension !== undefined ? data.dimension : current.dimension ?? null,
+    intentionCue:
+      data.intentionCue !== undefined
+        ? trimOrNull(data.intentionCue)
+        : current.intentionCue ?? null,
+    intentionAction:
+      data.intentionAction !== undefined
+        ? trimOrNull(data.intentionAction)
+        : current.intentionAction ?? null,
+    intentionObstacle:
+      data.intentionObstacle !== undefined
+        ? trimOrNull(data.intentionObstacle)
+        : current.intentionObstacle ?? null,
+    intentionFallback:
+      data.intentionFallback !== undefined
+        ? trimOrNull(data.intentionFallback)
+        : current.intentionFallback ?? null,
     daysOfWeek:
       data.daysOfWeek !== undefined ? data.daysOfWeek.map(Number) : current.daysOfWeek,
     archivedAt:
@@ -626,6 +679,10 @@ export async function updateGoalHabit(
           doneDefinition: updated.doneDefinition,
           minimumVersion: updated.minimumVersion,
           dimension: updated.dimension,
+          intentionCue: updated.intentionCue,
+          intentionAction: updated.intentionAction,
+          intentionObstacle: updated.intentionObstacle,
+          intentionFallback: updated.intentionFallback,
           daysOfWeek: updated.daysOfWeek,
           archivedAt: updated.archivedAt ? new Date(updated.archivedAt) : null,
           revision: updated.revision,

@@ -394,6 +394,10 @@ async function main() {
     if (!hasColumn("Goal", "revision")) throw new Error("Missing Goal.revision");
     if (!hasColumn("GoalHabit", "goalId")) throw new Error("Missing GoalHabit.goalId");
     if (!hasColumn("GoalHabit", "daysOfWeek")) throw new Error("Missing GoalHabit.daysOfWeek");
+    if (!hasColumn("GoalHabit", "intentionCue")) throw new Error("Missing GoalHabit.intentionCue");
+    if (!hasColumn("GoalHabit", "intentionAction")) throw new Error("Missing GoalHabit.intentionAction");
+    if (!hasColumn("GoalHabit", "intentionObstacle")) throw new Error("Missing GoalHabit.intentionObstacle");
+    if (!hasColumn("GoalHabit", "intentionFallback")) throw new Error("Missing GoalHabit.intentionFallback");
     if (!hasColumn("GoalCheckin", "goalHabitId")) throw new Error("Missing GoalCheckin.goalHabitId");
     if (!hasColumn("GoalCheckin", "state")) throw new Error("Missing GoalCheckin.state");
     console.log(`  ✓ Critical fields verified (tokenVersion, analyticsOptOut, revision, ProductEvent, Review, Goal*, etc.)`);

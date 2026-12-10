@@ -299,6 +299,12 @@ model GoalHabit {
   bankItemId            String?
   bankVersion           Int?
   dimension             String?
+  /// Optional implementation intention: اگر [محرک] آنگاه [اقدام]
+  intentionCue          String?
+  intentionAction       String?
+  /// Optional obstacle plan: و اگر [مانع] آنگاه [جایگزین]
+  intentionObstacle     String?
+  intentionFallback     String?
   daysOfWeek            Int[]         @default([0, 1, 2, 3, 4, 5, 6])
   archivedAt            DateTime?
   revision              Int           @default(1)

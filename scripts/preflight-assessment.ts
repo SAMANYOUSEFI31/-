@@ -138,6 +138,10 @@ export const REQUIRED_CRITICAL_COLUMNS = [
   { table: "Goal", column: "revision" },
   { table: "GoalHabit", column: "goalId" },
   { table: "GoalHabit", column: "daysOfWeek" },
+  { table: "GoalHabit", column: "intentionCue" },
+  { table: "GoalHabit", column: "intentionAction" },
+  { table: "GoalHabit", column: "intentionObstacle" },
+  { table: "GoalHabit", column: "intentionFallback" },
   { table: "GoalCheckin", column: "goalHabitId" },
   { table: "GoalCheckin", column: "state" }
 ] as const;
@@ -179,7 +183,8 @@ export const EXPECTED_INCREMENTAL_MIGRATIONS = [
   "20260907_cycle_custom_habit",
   "20261210_s1_product_events_analytics_opt_out",
   "20261210_s2_cycle_length_meaning_review",
-  "20261210_s3_goals_habits_checkins"
+  "20261210_s3_goals_habits_checkins",
+  "20261210_w1_habit_implementation_intention"
 ];
 
 function arraysEqual(a: string[], b: string[]): boolean {

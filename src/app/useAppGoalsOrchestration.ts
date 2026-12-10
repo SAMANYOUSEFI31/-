@@ -145,6 +145,10 @@ export function useAppGoalsOrchestration(options: {
           bankItemId: draft.bankItemId,
           bankVersion: draft.bankVersion,
           dimension: draft.dimension,
+          intentionCue: draft.intentionCue,
+          intentionAction: draft.intentionAction,
+          intentionObstacle: draft.intentionObstacle,
+          intentionFallback: draft.intentionFallback,
           daysOfWeek: draft.daysOfWeek,
         });
         setGoalHabits((prev) => [...prev, habit]);
@@ -179,6 +183,10 @@ export function useAppGoalsOrchestration(options: {
         bankItemId?: string | null;
         bankVersion?: number | null;
         dimension?: string | null;
+        intentionCue?: string | null;
+        intentionAction?: string | null;
+        intentionObstacle?: string | null;
+        intentionFallback?: string | null;
         daysOfWeek: number[];
       }
     ) => {

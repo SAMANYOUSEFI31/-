@@ -43,6 +43,7 @@
 | S3 Goals data + bank | انجام‌شده | Goal/Habit/Checkin · memory parity · offline mutations |
 | S4 Goals UI | انجام‌شده | `/goals` · اهداف امروز · bank pickers · goal_end |
 | S5 KPI + docs + undo | انجام‌شده روی `main` (#85) | `adminGetDisciplineKpis` · docs sync · `DELETE_GOAL_CHECKIN` |
+| W1 قصد اجرا روی عادت هدف | PR جاری | فیلدهای اختیاری `intention*` · قالب بانک `focus_if_then` · ADR-019 · بدون تغییر موتور امتیاز |
 | S6 اعلان‌ها (طراحی) | طرح روی `main` | [`plans/notifications.md`](./plans/notifications.md) — اجرا فقط پس از تأیید |
 | PWA update gating / self-heal | انجام‌شده روی `main` (#90) | تشخیص نسخه روی open/resume؛ بنر پس از صف واقعی؛ `skipWaiting` self-heal — [`deployment-pwa.md`](./deployment-pwa.md) |
 | PWA update model A/B/D | در حال PR | پل sync→safety؛ auto-apply idle/nav؛ `forceUpdate`/`minClientBuild`؛ C (skipWaiting شرطی) عمداً نه — [`deployment-pwa.md`](./deployment-pwa.md) |

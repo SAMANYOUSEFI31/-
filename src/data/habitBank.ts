@@ -42,7 +42,18 @@ export interface HabitBankItem {
   minimumFa: string;
   /** JS getDay() 0-6; omit = every day. source: decided (D3) */
   daysOfWeek?: number[];
+  /**
+   * Optional implementation-intention template (PR-W1).
+   * Copied into GoalHabit on pick; never shown on Battlefield tick UI.
+   */
+  intentionCue?: string;
+  intentionAction?: string;
+  intentionObstacle?: string;
+  intentionFallback?: string;
 }
+
+/** Bank item id for the single if-then intention template (PR-W1). */
+export const INTENTION_TEMPLATE_BANK_ID = 'focus_if_then' as const;
 
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6] as const;
 
@@ -122,6 +133,17 @@ export const HABIT_BANK: readonly HabitBankItem[] = [
     minimumFa: 'یک جمله.',
   },
   // work
+  {
+    id: INTENTION_TEMPLATE_BANK_ID,
+    dimension: 'work',
+    titleFa: 'بلوک تمرکز با قصد اجرا',
+    doneFa: 'یک بلوک ۲۵ دقیقه‌ای بدون اعلان را تمام کردی.',
+    minimumFa: '۱۰ دقیقه.',
+    intentionCue: 'پشت میز نشستی',
+    intentionAction: 'تایمر را روشن کن و فقط همان کار را شروع کن',
+    intentionObstacle: 'پیام یا اعلان آمد',
+    intentionFallback: 'گوشی را برگردان و یک دقیقه دیگر ادامه بده',
+  },
   {
     id: 'deep_work_90',
     dimension: 'work',
