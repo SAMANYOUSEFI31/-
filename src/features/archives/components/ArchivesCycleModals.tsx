@@ -82,7 +82,7 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
           </div>
 
           <div>
-            <label className="text-xs text-role-secondary block mb-1">معنا یا چرایی چرخه چرخه:</label>
+            <label className="text-xs text-role-secondary block mb-1">معنا یا چرایی چرخه:</label>
             <textarea
               value={newTheme}
               onChange={e => setNewTheme(e.target.value)}

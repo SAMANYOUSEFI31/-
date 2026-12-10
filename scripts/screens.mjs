@@ -29,6 +29,7 @@ const outDir = path.join(root, '.screens');
 const baseUrl = process.env.SCREENS_BASE_URL || 'http://127.0.0.1:3000';
 
 const VIEWPORTS = [
+  { name: '320x568', width: 320, height: 568 }, // overflow guard (D4)
   { name: '390x844', width: 390, height: 844 },
   { name: '1440x900', width: 1440, height: 900 },
   { name: '1920x1080', width: 1920, height: 1080 },
@@ -68,7 +69,7 @@ async function quickLogin(page) {
       const res = await fetch('/api/auth/quick-login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({}),
+        body: JSON.stringify({ role: 'test_user' }),
       });
       if (!res.ok) return { ok: false, status: res.status };
       const data = await res.json();
@@ -220,21 +221,34 @@ Then start the app (ENABLE_QUICK_LOGIN=true) and re-run: npm run screens`);
   const browser = await chromium.launch({ headless: true });
   /** @type {string[]} */
   const failures = [];
+  /** @type {import('playwright').BrowserContextOptions['storageState'] | undefined} */
+  let storageState;
 
   try {
-    for (const vp of VIEWPORTS) {
-      const context = await browser.newContext({
-        viewport: { width: vp.width, height: vp.height },
-        locale: 'fa-IR',
-      });
-      const page = await context.newPage();
+    // One quick-login for all viewports (avoids auth rate-limit across contexts).
+    {
+      const boot = await browser.newContext({ locale: 'fa-IR' });
+      const page = await boot.newPage();
       await page.goto(baseUrl, { waitUntil: 'networkidle', timeout: 60_000 });
       const login = await quickLogin(page);
       if (!login.ok) {
         console.warn(`screens: quick-login soft-fail (${JSON.stringify(login)}); continuing`);
       } else {
         await page.reload({ waitUntil: 'networkidle' });
+        storageState = await boot.storageState();
+        console.log('screens: quick-login OK (storage reused for all viewports)');
       }
+      await boot.close();
+    }
+
+    for (const vp of VIEWPORTS) {
+      const context = await browser.newContext({
+        viewport: { width: vp.width, height: vp.height },
+        locale: 'fa-IR',
+        ...(storageState ? { storageState } : {}),
+      });
+      const page = await context.newPage();
+      await page.goto(baseUrl, { waitUntil: 'networkidle', timeout: 60_000 });
 
       for (const route of ROUTES) {
         const url = new URL(route.path, baseUrl).toString();
