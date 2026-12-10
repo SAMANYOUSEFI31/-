@@ -13,8 +13,8 @@
 | R-ONE-NAME | برچسب چرایی هدف با معنای چرخه قاطی | اصل ۱۸ | برچسب قدیمی | glossary + `GOAL_WHY_LABEL_FA` | **Fixed D2** — «چرایی این بازه (اختیاری)» |
 | R-PARENT-DISCOVER | والد بدون ریشه پنهان | اصل ۱۰/۱۲ | شرط `rootParents.length > 0` | CreateGoal | **Fixed D2** — توضیح «اول یک هدف ریشه بساز» |
 | R-GLOSSARY-DEBT | کپی/اسناد «بدهی» زنده | اصل ۱۸؛ S2b | GoalsView + AGENTS + آرشیو | glossary banned | **Fixed D2** (UI+AGENTS+alias آرشیو)؛ شناسه‌های داخلی ماندند |
-| R-GOALS-BOOT | خطر خالی کاذب پس از fail باندل | اصل ۱۲ | fetch خاموش | پنج حالت Goals + retry؛ رگرسیون API→UI در D3 | **Partial D2** (حالت‌ها) / D3 تست رگرسیون |
-| R-REPO-HYGIENE | `patch.js` tracked | بهداشت | ریشهٔ مخزن | انتقال/حذف | **Open — D3** |
+| R-GOALS-BOOT | خطر خالی کاذب پس از fail باندل | اصل ۱۲ | `fetchGoalsBundle` قبلاً روی !ok آرایهٔ خالی می‌داد | پنج حالت Goals + retry؛ `goals-fetch-bundle.test.ts` + API create→GET | **Fixed D3** — throw روی HTTP fail؛ رگرسیون reload |
+| R-REPO-HYGIENE | `patch.js` tracked | بهداشت | ریشهٔ مخزن | انتقال به `scripts/` با دلیل | **Fixed D3** — `scripts/patch-role-bg-utils.js` (historical; not in build) |
 
 ## تصمیم‌های قطعی سامان (خ — ۱۰ دسامبر ۲۰۲۶)
 

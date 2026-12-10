@@ -1,7 +1,7 @@
 # وضعیت ساختار کد (اسنپ‌شات مستندات)
 
 > **تاریخ اسنپ‌شات:** ۲۰ آذر ۱۴۰۵ / ۱۰ دسامبر ۲۰۲۶ (Asia/Tehran)  
-> **مرجع شاخهٔ S5:** پس از merge S0–S4 روی `main` + کار S5 (KPI / docs / undo checkin)  
+> **مرجع:** پس از merge S0–S6 و D0–D2 روی `main`؛ D3 در حال harden کیفیت کد  
 > **هدف این فایل:** جلوی توصیف ساختار «هدف» به‌جای «واقعی» را بگیرد. ادعاها با درخت فایل روی همین commit چک شده‌اند.
 
 ## موج بازآرایی معماری (PR1–PR15)
@@ -16,9 +16,9 @@
 | Dashboard + Navbar | **انجام‌شده** | تب‌های Overview/Heatmap/Analytics؛ قطعات hub در `navbar/` |
 | دسته‌بندی `tests/` | **انجام‌شده** | ۶ پوشه: `contracts` / `engine` / `features` / `security` / `server` / `sync` (~۸۰ تست؛ ریشه flat خالی) |
 | security/config barrels | **انجام‌شده** | canonical در `server/config/*`؛ `server/security.ts` و `server/plans.ts` فقط barrel سازگاری |
-| Slim کردن shell از `App.tsx` | **انجام‌شده** | `AppTabShell` / `AppModalHost` / `AppImpersonationBanner` در `src/app/`؛ `App.tsx` هنوز ≈ ۱۸۹۰ خط orchestration |
-| تجزیهٔ `BattlefieldView` | **انجام‌شده** | `BattlefieldDayNavigator` / `HabitCard` / `CoachBanner` / `ScoreHeader`؛ view هماهنگ‌کننده ≈ ۱۰۳۹ خط |
-| facadesی `BushidoContext` | **انجام‌شده** | `useBushidoSession` / `Cycle` / `SyncStatus` / `Ui`؛ `useBushido` پایدار؛ context ≈ ۱۲۰۸ خط |
+| Slim کردن shell از `App.tsx` | **انجام‌شده + D3** | `AppTabShell` / `AppModalHost` / `AppImpersonationBanner` + hooks اهداف/مودال/shell در `src/app/`؛ `App.tsx` ≈ ۲۰۵۹ خط (قبل از D3 ≈ ۲۳۸۶) |
+| تجزیهٔ `BattlefieldView` | **انجام‌شده** | `BattlefieldDayNavigator` / `HabitCard` / `CoachBanner` / `ScoreHeader`؛ view هماهنگ‌کننده ≈ ۱۲۷۷ خط |
+| facadesی `BushidoContext` | **انجام‌شده** | `useBushidoSession` / `Cycle` / `SyncStatus` / `Ui`؛ `useBushido` پایدار؛ context ≈ ۱۲۳۴ خط |
 | ماژول‌بندی داخلی `src/sync` | **انجام‌شده** | `offlineQueue/{replayLock,queueState,replay}` و `directMutation/{helpers,dailyLogMutation,cycleMutations}` پشت barrel عمومی |
 | بازنشستگی stubهای سازگاری | **انجام‌شده** | `src/components/` حذف؛ stubهای re-export در `src/utils/` حذف؛ باقی‌ماندهٔ واقعی: `audioEffects` / `haptics` / `cycleValidation` |
 
@@ -47,7 +47,23 @@
 | PWA update gating / self-heal | در حال اصلاح | تشخیص نسخه روی open/resume؛ بنر «به‌روزرسانی» بعد از خالی شدن صف؛ `skipWaiting` در install برای PWAهای گیرکرده — [`deployment-pwa.md`](./deployment-pwa.md) |
 | D0 نقشهٔ صفحه / اصول طراحی | انجام‌شده روی `main` | [`design/screen-map.md`](./design/screen-map.md) · [`design/principles.md`](./design/principles.md) · [`design/roots.md`](./design/roots.md) · [`design/audit-baseline.md`](./design/audit-baseline.md) |
 | D1 نگهبان مکانیکی / ratchet | انجام‌شده روی `main` (#88) | `npm run lint:design` · [`design/guards/baseline.json`](./design/guards/baseline.json) · alignment + glossary tests · [`design/screens.md`](./design/screens.md) اختیاری |
-| D2 اصلاح UI یافته‌های ۱–۵ | در حال PR | تب چهارم Goals · تک‌ستون میدان · جلالی CreateGoal · glossary · baseline ↓ |
+| D2 اصلاح UI یافته‌های ۱–۵ | انجام‌شده روی `main` (#89) | تب چهارم Goals · تک‌ستون میدان · جلالی CreateGoal · glossary · baseline ۲۸۰ |
+| D3 سخت‌سازی کیفیت کد | PR جاری | typed `RepoError` · shrink App · KPI window+index · [`plans/db-dual-backend-options.md`](./plans/db-dual-backend-options.md) · finding 6/7 |
+
+### فایل‌های باقی‌مانده > ۸۰۰ خط (اسنپ‌شات D3) و توصیه
+
+| فایل | خطوط | توصیهٔ یک‌خطی |
+|---|---:|---|
+| `src/App.tsx` | ≈۲۰۵۹ | ادامهٔ استخراج orchestration (نه صف آفلاین/providers) در موج بعد از D4 |
+| `src/sync/offlineQueue/queueState.ts` | ≈۱۹۷۲ | خارج از D3؛ تجزیه فقط با تست قرارداد replay |
+| `src/features/battlefield/BattlefieldView.tsx` | ≈۱۲۷۷ | استخراج بلوک‌های روز/اهداف امروز باقی‌مانده |
+| `src/context/BushidoContext.tsx` | ≈۱۲۳۴ | facades هست؛ slim بیشتر فقط با حفظ `useBushido` |
+| `src/sync/storageUtils.ts` | ≈۱۱۵۸ | جدا کردن storage خالص از صف/اکانت |
+| `src/sync/offlineQueue/replay.ts` | ≈۱۰۶۵ | خارج از D3؛ قفل قرارداد قبل از لمس |
+| `src/features/admin/AdminView.tsx` | ≈۱۰۵۱ | انتقال منطق تب‌ها به `Admin*Tab` کامل‌تر |
+| `src/sync/directMutation/cycleMutations.ts` | ≈۹۵۹ | نگه تا قرارداد mutation پایدار شود |
+| `src/sync/syncOrchestrator.ts` | ≈۹۳۷ | تجزیهٔ trigger/policy جدا از اجرا |
+| `server/db/goals.ts` | ≈۹۳۷ | پس از D3 errors: استخراج `GoalsRepository` (طرح dual-backend) |
 
 ## ساختار فعلی تأییدشده (خلاصه)
 
