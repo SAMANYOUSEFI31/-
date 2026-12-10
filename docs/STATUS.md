@@ -43,7 +43,8 @@
 | S3 Goals data + bank | انجام‌شده | Goal/Habit/Checkin · memory parity · offline mutations |
 | S4 Goals UI | انجام‌شده | `/goals` · اهداف امروز · bank pickers · goal_end |
 | S5 KPI + docs + undo | انجام‌شده روی `main` (#85) | `adminGetDisciplineKpis` · docs sync · `DELETE_GOAL_CHECKIN` |
-| S6 اعلان‌ها (طراحی) | طرح در PR جاری | [`plans/notifications.md`](./plans/notifications.md) — اجرا فقط پس از تأیید |
+| S6 اعلان‌ها (طراحی) | طرح روی `main` | [`plans/notifications.md`](./plans/notifications.md) — اجرا فقط پس از تأیید |
+| D0 نقشهٔ صفحه / اصول طراحی | در حال PR docs | [`design/screen-map.md`](./design/screen-map.md) · [`design/principles.md`](./design/principles.md) · [`design/roots.md`](./design/roots.md) · [`design/audit-baseline.md`](./design/audit-baseline.md) — بدون کد محصول؛ نگهبان مکانیکی = D1 |
 
 ## ساختار فعلی تأییدشده (خلاصه)
 
