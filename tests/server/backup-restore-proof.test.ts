@@ -48,6 +48,7 @@ import {
   RestoreComparisonReport,
   seedRealisticProductionData
 } from "../../scripts/restore-verify";
+import { EXPECTED_INCREMENTAL_MIGRATIONS } from "../../scripts/preflight-assessment";
 
 function getLocalDbUrl(): string {
   if (process.env.TEST_DATABASE_URL) return process.env.TEST_DATABASE_URL;
@@ -622,9 +623,11 @@ describe("Phase 2C.2: Live Local PostgreSQL Backup & Restore Proof", () => {
     assert.equal(report.uniqueContractParity.status, "MATCH", "All 7 unique contracts must be verified");
     assert.equal(report.uniqueContractParity.verifiedContracts, 7);
 
-    // 2. Migration history parity
-    assert.equal(report.migrationParity.status, "MATCH", "All 9 migrations must be present and finished");
-    assert.equal(report.migrationParity.restoredCount, 9);
+    // 2. Migration history parity (baseline + EXPECTED_INCREMENTAL_MIGRATIONS)
+    const expectedMigrationCount = 1 + EXPECTED_INCREMENTAL_MIGRATIONS.length;
+    assert.equal(report.migrationParity.status, "MATCH", "All migrations must be present and finished");
+    assert.equal(report.migrationParity.restoredCount, expectedMigrationCount);
+    assert.equal(report.migrationParity.expectedCount, expectedMigrationCount);
     assert.equal(report.migrationParity.discrepancies.length, 0);
 
     // 3. Row count parity
