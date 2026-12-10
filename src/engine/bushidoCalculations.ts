@@ -300,7 +300,8 @@ export function computeCycleMetrics(
   } else if (logicalToday < cycleStartDate) {
     status = 'upcoming';
     statusLabelFa = 'چرخه آینده';
-  } else if (logicalToday > cycleEndDate) {
+  } else if (logicalToday > cycleEndDate || cycle.endedEarlyAt) {
+    // Period over, or ended early (ADR-023 §4): no longer «active»; the review is due.
     if (cycle.reportRead) {
       status = 'archived';
       statusLabelFa = 'بایگانی شده';

@@ -85,7 +85,9 @@ describe('Missed-day optional review prompt', () => {
     const filePath = path.resolve('src/features/autopsy/MissedDayReviewCard.tsx');
     const content = fs.readFileSync(filePath, 'utf-8');
 
-    assert.ok(content.includes('مرور دیروز (اختیاری)'));
+    // M3 walk: the card also lists older incomplete days, so «دیروز» was wrong for them.
+    assert.ok(content.includes('مرور روز ناقص (اختیاری)'));
+    assert.ok(!content.includes('مرور دیروز'));
     assert.ok(content.includes('ثبت امروز باز است'));
     assert.ok(content.includes('فعلاً نه') || content.includes('بعداً'));
     assert.ok(content.includes('id="battlefield-missed-day-review-card"'));

@@ -388,3 +388,16 @@ describe('M3-9 delete cycle leaves no trace', () => {
     assert.match(src, /روزهای ثبت‌شده، کالبدشکافی‌ها و مرورهای این چرخه/);
   });
 });
+
+describe('M3-10 an early-ended cycle no longer reads as «active»', () => {
+  it('status is review-ready on the early-end day', () => {
+    const ended = applyEarlyEnd(cycle(), '2026-12-20', 't');
+    const m = computeCycleMetrics(ended, [], [ended], '2026-12-20');
+    assert.equal(m.status, 'ready_for_court');
+    assert.equal(m.statusLabelFa, 'آمادهٔ مرور پایان چرخه');
+  });
+  it('Command shows the real span, not the planned length', () => {
+    const src = read('src/features/dashboard/CycleDashboardView.tsx');
+    assert.match(src, /cycleSpanDays = metrics\.elapsedDays \+ metrics\.remainingDays/);
+  });
+});
