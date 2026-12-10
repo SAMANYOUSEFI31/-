@@ -13,14 +13,25 @@ export const MEANING_SOURCES = ['user', 'legacy_default'] as const;
 export type MeaningSource = (typeof MEANING_SOURCES)[number];
 
 /**
- * Known historical default meaning strings. Existing cycles matching these
- * migrate to meaningSource='legacy_default' (text left untouched).
- * source: verified in code (CreateCycleModal, ArchivesView, bushidoCalculations, seeds)
+ * Exact historical auto-fill strings still present on some user rows.
+ * Used only by `isLegacyDefaultMeaning` — do NOT modernize wording here or
+ * legacy detection silently breaks. UX placeholders live in CreateCycleModal;
+ * demo/seed copy should use `SAMPLE_MEANING_EXAMPLES` below.
+ * source: verified in code + prisma S2 meaningSource migration
  */
 export const LEGACY_DEFAULT_MEANINGS: readonly string[] = [
   'انضباط پایدار و تمرکز روی یک هدف واقعی',
   'تسلط بر سحرخیزی و دیسیپلین آهنین',
   'تسلط بر سحرخیزی، ۱۰۰ ساعت کار عمیق و ثبات در ورزش روزانه',
+];
+
+/**
+ * Neutral on-brand example meanings for demos/seeds (not legacy fingerprints).
+ * Prefer «تنظیم خواب» over legacy «سحرخیزی»; calm tone, no hype.
+ */
+export const SAMPLE_MEANING_EXAMPLES: readonly string[] = [
+  'ثبات تنظیم خواب و کار عمیق روزانه',
+  'پایبندی صادق به استاندارد روزانه و یک پروژه اصلی',
 ];
 
 /** Minimum non-space characters required for cycle meaning (معنا یا چرایی چرخه). */

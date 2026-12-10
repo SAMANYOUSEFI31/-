@@ -15,6 +15,7 @@ import {
   DEFAULT_CYCLE_LENGTH_DAYS,
   isValidCycleMeaning,
   resolveCycleLengthDays,
+  SAMPLE_MEANING_EXAMPLES,
   type CycleLengthDays,
 } from '../../config/cycleConfig';
 import { isFeatureEnabled, type FeatureFlags } from '../../config/featureFlags';
@@ -313,7 +314,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   required
                   aria-invalid={Boolean(meaningError)}
                   aria-describedby={meaningError ? 'create-cycle-meaning-error create-cycle-theme-helper' : 'create-cycle-theme-helper'}
-                  placeholder="مثال: ثبات تنظیم خواب و اتمام یک پروژه اصلی"
+                  placeholder={`مثال: ${SAMPLE_MEANING_EXAMPLES[1]}`}
                   className={`w-full surface-z2 border ${meaningError ? 'border-debt' : 'border-standard'} focus:border-standard focus-ring-neutral radius-component p-3 text-xs sm:text-sm text-role-primary focus:outline-none transition-colors resize-none leading-relaxed`}
                 />
                 {meaningError && (

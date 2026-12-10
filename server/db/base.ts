@@ -464,18 +464,18 @@ export function seedUserData(userId: string): { cycle: DBCycle; logs: DBDailyLog
   const starterCycle: DBCycle = {
     id: `cycle-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
     userId,
-    title: 'چرخه ۱ (نمونه) — فونداسیون اراده و دیسیپلین آهنین',
+    title: 'چرخه ۱ (نمونه) — پایه‌گذاری انضباط روزانه',
     startDate: cycleStart,
     endDate: cycleEnd,
     lengthDays: 90,
     meaningSource: 'user',
-    targetTheme: 'تسلط بر تنظیم خواب، ۱۰۰ ساعت کار عمیق و ثبات در ورزش روزانه',
+    targetTheme: 'ثبات تنظیم خواب و کار عمیق روزانه',
     inheritedStreak: 0,
     rules: [
-      'ساعت بیدارباش ۵:۳۰ صبح بدون استفاده از اسنوز',
-      'هیچ روزی بدون حداقل ۳۰ دقیقه ورزش و تحرک سپری نمی‌شود',
-      'ثبت روزانه بلافاصله قبل از خواب در میدان نبرد',
-      'کالبدشکافی بدون تعارف در صورت هرگونه افت'
+      'تنظیم خواب طبق برنامهٔ شخصی بدون بهانه‌تراشی',
+      'حداقل یک نوبت تحرک یا ورزش در روز',
+      'ثبت صادق روز در میدان نبرد',
+      'در صورت لغزش، بازگشت با کالبدشکافی اختیاری'
     ],
     isArchived: false,
     reportRead: false,

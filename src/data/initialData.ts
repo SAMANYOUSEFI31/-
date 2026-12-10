@@ -1,5 +1,6 @@
 import { Cycle, DailyLog, SystemSettings, UserProfile } from '../types';
 import { addDaysToDate, formatDateISO, getLogicalTodayDate } from '../shared/utils/dateUtils';
+import { SAMPLE_MEANING_EXAMPLES } from '../config/cycleConfig';
 
 export const GUEST_USER_PROFILE: UserProfile = {
   id: '',
@@ -40,16 +41,16 @@ export function createInitialSystemState(customProfile?: UserProfile): {
 
   const cycle1: Cycle = {
     id: 'cycle-1',
-    title: 'چرخه ۱ (نمونه) — فونداسیون اراده و دیسیپلین آهنین',
+    title: 'چرخه ۱ (نمونه) — پایه‌گذاری انضباط روزانه',
     startDate: cycle1StartDate,
     endDate: cycle1EndDate,
-    targetTheme: 'تسلط بر تنظیم خواب، ۱۰۰ ساعت کار عمیق و ثبات در ورزش روزانه',
+    targetTheme: SAMPLE_MEANING_EXAMPLES[0],
     inheritedStreak: 0,
     rules: [
-      'ساعت بیدارباش ۵:۳۰ صبح بدون استفاده از اسنوز',
-      'هیچ روزی بدون حداقل ۳۰ دقیقه ورزش و تحرک سپری نمی‌شود',
-      'ثبت روزانه بلافاصله قبل از خواب در میدان نبرد',
-      'کالبدشکافی بدون تعارف در صورت هرگونه افت'
+      'تنظیم خواب طبق برنامهٔ شخصی بدون بهانه‌تراشی',
+      'حداقل یک نوبت تحرک یا ورزش در روز',
+      'ثبت صادق روز در میدان نبرد',
+      'در صورت لغزش، بازگشت با کالبدشکافی اختیاری'
     ],
     isArchived: false,
     reportRead: false,
