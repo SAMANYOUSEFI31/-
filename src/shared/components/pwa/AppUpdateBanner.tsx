@@ -38,6 +38,7 @@ export const AppUpdateBanner: React.FC = () => {
           ? 'اول ورودی باز را تمام یا خارج شو؛ بعد به‌روزرسانی را بزن.'
           : null;
 
+  const isBlocked = Boolean(state.blockedReason);
   const shouldShow = state.updateReady && !state.applying;
 
   return (
@@ -52,7 +53,7 @@ export const AppUpdateBanner: React.FC = () => {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 16, scale: 0.98 }}
           transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed bottom-20 sm:bottom-24 md:bottom-6 left-3 right-3 sm:left-6 sm:right-auto sm:max-w-md z-50 surface-z1 border-standard radius-card p-3.5 sm:p-4 shadow-xl shadow-black/60 pointer-events-auto select-none"
+          className="fixed bottom-20 sm:bottom-24 md:bottom-6 inset-inline-3 sm:inset-inline-start-6 sm:inset-inline-end-auto sm:max-w-md z-50 surface-z1 border-standard radius-card p-3.5 sm:p-4 shadow-xl shadow-black/60 pointer-events-auto select-none"
           dir="rtl"
         >
           <div className="flex items-start gap-3">
@@ -68,16 +69,26 @@ export const AppUpdateBanner: React.FC = () => {
                 {blockedCopy ?? 'برای اعمال نسخهٔ تازه، به‌روزرسانی را بزن. داده‌های ذخیره‌شده روی دستگاه حفظ می‌شوند.'}
               </p>
 
-              <div className="flex items-center gap-2 mt-3">
+              <div className="flex flex-wrap items-center gap-2 mt-3">
                 <button
                   type="button"
                   onClick={handleUpdate}
-                  disabled={Boolean(state.blockedReason)}
-                  className="btn-contract-primary font-bold text-xs px-3.5 py-1.5 whitespace-nowrap inline-flex items-center justify-center gap-1.5 focus-ring-tactical shadow-subtle touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed"
+                  disabled={isBlocked}
+                  aria-disabled={isBlocked}
+                  aria-describedby={isBlocked ? 'app-update-blocked-reason' : undefined}
+                  className="btn-contract-primary font-bold text-xs min-h-[44px] min-w-[44px] px-3.5 py-2 whitespace-nowrap inline-flex items-center justify-center gap-1.5 focus-ring-tactical shadow-subtle touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>به‌روزرسانی</span>
                 </button>
+                {isBlocked && (
+                  <span
+                    id="app-update-blocked-reason"
+                    className="text-[11px] text-role-secondary leading-relaxed text-right"
+                  >
+                    {blockedCopy}
+                  </span>
+                )}
               </div>
             </div>
           </div>

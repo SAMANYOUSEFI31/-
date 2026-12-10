@@ -9,8 +9,23 @@ import {
 const EDITABLE_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 
 /**
+ * True only for real offline-mutation queue partitions used by sync.
+ * Intentionally excludes adjacent keys that share the same string prefix
+ * (e.g. bootcamp's `bushido_offline_queue_v1`, quarantine bags).
+ */
+export function isOfflineQueueStorageKey(key: string): boolean {
+  if (!key) return false;
+  if (key === OFFLINE_QUARANTINE_KEY || key === LEGACY_OFFLINE_QUARANTINE_KEY) return false;
+  if (key.includes('quarantine')) return false;
+  if (key === LEGACY_OFFLINE_QUEUE_KEY) return true;
+  if (key === `${OFFLINE_QUEUE_PREFIX}guest`) return true;
+  if (key.startsWith(`${OFFLINE_QUEUE_PREFIX}user_`)) return true;
+  return false;
+}
+
+/**
  * True when any owner-scoped offline queue partition still has pending items.
- * Quarantine keys are ignored — they are already parked and survive reloads.
+ * Quarantine keys and non-queue lookalikes are ignored — they must not block updates.
  */
 export function hasPendingOfflineQueueItems(
   storage: Storage | null | undefined = typeof localStorage !== 'undefined' ? localStorage : null
@@ -28,12 +43,7 @@ export function hasPendingOfflineQueueItems(
   }
 
   for (const key of keys) {
-    if (key === OFFLINE_QUARANTINE_KEY || key === LEGACY_OFFLINE_QUARANTINE_KEY) continue;
-    const isQueueKey =
-      key === LEGACY_OFFLINE_QUEUE_KEY ||
-      key.startsWith(OFFLINE_QUEUE_PREFIX);
-    if (!isQueueKey) continue;
-    if (key.includes('quarantine')) continue;
+    if (!isOfflineQueueStorageKey(key)) continue;
 
     try {
       const raw = storage.getItem(key);

@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-10T11:49:57.024Z",
+  "generatedAt": "2026-12-10T12:17:18.409Z",
   "generator": "scripts/check-design.mjs",
-  "total": 280,
+  "total": 276,
   "byRule": {
     "arbitrary_tw": 78,
     "default_palette": 7,
@@ -10,7 +10,7 @@
     "non_token_transition": 2,
     "outline_none": 5,
     "physical_border": 0,
-    "physical_inset": 26,
+    "physical_inset": 22,
     "physical_margin": 17,
     "physical_padding": 9,
     "raw_hex": 12,
@@ -46,7 +46,7 @@
     "shared": {
       "arbitrary_tw": 12,
       "outline_none": 2,
-      "physical_inset": 15,
+      "physical_inset": 11,
       "physical_margin": 2,
       "raw_hex": 12,
       "raw_rgb": 4,

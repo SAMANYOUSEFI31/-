@@ -44,6 +44,7 @@
 | S4 Goals UI | انجام‌شده | `/goals` · اهداف امروز · bank pickers · goal_end |
 | S5 KPI + docs + undo | انجام‌شده روی `main` (#85) | `adminGetDisciplineKpis` · docs sync · `DELETE_GOAL_CHECKIN` |
 | S6 اعلان‌ها (طراحی) | طرح روی `main` | [`plans/notifications.md`](./plans/notifications.md) — اجرا فقط پس از تأیید |
+| PWA update gating / self-heal | در حال اصلاح | تشخیص نسخه روی open/resume؛ بنر «به‌روزرسانی» بعد از خالی شدن صف؛ `skipWaiting` در install برای PWAهای گیرکرده — [`deployment-pwa.md`](./deployment-pwa.md) |
 | D0 نقشهٔ صفحه / اصول طراحی | انجام‌شده روی `main` | [`design/screen-map.md`](./design/screen-map.md) · [`design/principles.md`](./design/principles.md) · [`design/roots.md`](./design/roots.md) · [`design/audit-baseline.md`](./design/audit-baseline.md) |
 | D1 نگهبان مکانیکی / ratchet | انجام‌شده روی `main` (#88) | `npm run lint:design` · [`design/guards/baseline.json`](./design/guards/baseline.json) · alignment + glossary tests · [`design/screens.md`](./design/screens.md) اختیاری |
 | D2 اصلاح UI یافته‌های ۱–۵ | در حال PR | تب چهارم Goals · تک‌ستون میدان · جلالی CreateGoal · glossary · baseline ↓ |

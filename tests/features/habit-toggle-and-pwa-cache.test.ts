@@ -58,11 +58,11 @@ test('Rapid Habit Toggles & PWA Deployment Caching Test Suite', async (t) => {
     );
     assert.ok(
       swContent.includes('self.skipWaiting()'),
-      'SW must support skipWaiting via client message'
+      'SW must call skipWaiting (install self-heal + SKIP_WAITING message)'
     );
     assert.ok(
-      !swContent.includes('}).then(() => self.skipWaiting())'),
-      'SW must not auto skipWaiting during install'
+      swContent.includes('}).then(() => self.skipWaiting())'),
+      'SW install must self-heal via skipWaiting so stuck PWAs can claim the new build'
     );
     assert.ok(
       swContent.includes('self.clients.claim()'),

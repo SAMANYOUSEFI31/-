@@ -20,11 +20,13 @@
 
 ### قوانین به‌روزرسانی خودکار (تأیید از کد/تست `pwa-auto-update`)
 
-1. پس از دیپلوی، SW جدید شناسایی می‌شود.
-2. اعمال آپدیت فقط وقتی `isSafeToApplyAppUpdate` اجازه دهد — مثلاً وقتی صف آفلاین/نوشتهٔ حساس در خطر نیست.
-3. هدف: نسخهٔ تازه بدون از دست دادن دادهٔ offline-first.
+1. پس از دیپلوی، `sw.js` با build id تازه بایت‌به‌بایت عوض می‌شود و `registration.update()` روی open/resume و هر ۵ دقیقه صدا زده می‌شود؛ `bushido-build.json` هم به‌صورت دوره‌ای چک می‌شود.
+2. SW روی `install` با `skipWaiting` خود را فعال می‌کند (مسیر self-heal برای PWAهای گیرکرده) و روی `activate` با `clients.claim` کلاینت‌ها را می‌گیرد.
+3. **Reload** فقط وقتی `isSafeToApplyAppUpdate` اجازه دهد — صف آفلاین خالی، بدون mutation در پرواز، بدون فوکوس فرم. اگر هنوز صف پر است، بنر «نسخهٔ جدید آماده است» با دکمهٔ «به‌روزرسانی» و دلیل غیرفعال بودن کنار دکمه نشان داده می‌شود؛ به‌محض خالی شدن صف دکمه فعال می‌شود.
+4. کلیدهای lookalike مثل `bushido_offline_queue_v1` (بوت‌کمپ) هرگز آپدیت را قفل نمی‌کنند؛ فقط پارتیشن‌های واقعی `…_guest` / `…_user_*` / legacy.
+5. هدرهای Vercel: `no-cache` برای `/sw.js`، `/`، `/index.html`، `/manifest.json`، `/bushido-build.json`؛ `immutable` برای `/assets/*`.
 
-ممیزی پیشین (store): `internal/pwa-auto-update-audit.md` — منطق در PR #34 روی main آمده است.
+ممیزی پیشین (store): `internal/pwa-auto-update-audit.md` — منطق اولیه در PR #34؛ اصلاح gating/self-heal در PR جاری.
 
 ## Capacitor
 
