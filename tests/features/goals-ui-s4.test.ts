@@ -100,6 +100,7 @@ describe('S4 Goals UI + reviews + bank pickers', () => {
       'src/features/goals/GoalsTodayBlock.tsx',
       'src/features/goals/GoalEndReviewCard.tsx',
       'src/features/goals/CreateGoalFlow.tsx',
+      'src/features/goals/GoalSoftChecks.tsx',
       'src/features/goals/DimensionChips.tsx',
       'src/features/goals/HabitBankPicker.tsx',
     ];

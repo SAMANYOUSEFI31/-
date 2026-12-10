@@ -13,6 +13,7 @@
 | Goal habit | **عادت هدف** | `GoalHabit` | روی امتیاز Home اثر ندارد |
 | Habit bank | **بانک عادت** | `habitBank.ts` | کپی نسخهٔ ثابت به عادت هدف |
 | Implementation intention | **قصد اجرا** | `intentionCue`…`intentionFallback` | اختیاری روی عادت هدف؛ «اگر محرک آنگاه اقدام؛ و اگر مانع آنگاه جایگزین»؛ نه در میدان |
+| Goal soft checks | **سه پرسش کوتاه هدف** | `goalSoftChecksCopy.ts` | اختیاری روی ساخت هدف: ورودی‌محور · معنا · بازه؛ مسدودکننده نیست؛ نه در میدان (PR-W3) |
 | Home habits | **پایه‌های میدان / عادت خانه** | ستون‌های DailyLog | ۵ پایه + مأموریت ویژه |
 | Standard day | **روز استاندارد** | امتیاز ۸/۱۰ (۵/۵ تیک) | Emerald |
 | Mastery day | **کمال تعهد** | ۱۰/۱۰ | Amber |
