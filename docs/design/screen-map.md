@@ -1,10 +1,11 @@
-# نقشهٔ صفحه‌ها و حالت‌ها (D0)
+# نقشهٔ صفحه‌ها و حالت‌ها (D0 → تأیید D4)
 
 > هر صفحه/مسیر/لایه با هدف کاربر، ورودی، داده، نقش نواحی، وایرفریم ASCII در **۳۹۰** و **۱۴۴۰**، جدول پنج حالت، اقدام اصلی، کیبورد، فلگ، مسائل باز.  
 > واژگان و جریان‌ها: [`docs/product/definition.md`](../product/definition.md) · [`docs/flows.md`](../flows.md).  
-> اصول: [`principles.md`](./principles.md) · ریشه‌ها: [`roots.md`](./roots.md).
+> اصول: [`principles.md`](./principles.md) · ریشه‌ها: [`roots.md`](./roots.md).  
+> تأیید هندسه D4: اسکرین‌های واقعی در `/opt/cursor/artifacts/d4/` · `misalign=0` · `overflow=0` در ۳۲۰/۳۹۰/۱۴۴۰/۱۹۲۰.
 
-**مدل ناوبری فعلی `[verified in code — D2]`**
+**مدل ناوبری فعلی `[verified in code — D2; re-verified D4 screens]`**
 
 | سطح | فشرده (&lt; medium) | متوسط/عریض |
 |---|---|---|
@@ -613,6 +614,8 @@
 
 ## فرض‌های باقی‌مانده برای سامان
 
-1. لحن دیوان (مرور vs حکم) — هنوز از تصمیم‌های باز محصول.  
+1. لحن دیوان (مرور vs حکم) — هنوز از تصمیم‌های باز محصول (الف.۱).  
 2. مهاجرت تدریجی `leading-relaxed text-right` → `text-start` (سؤال ح.۱ D1).  
-3. سخت‌گیری touch&lt;۴۴ و clipped text در `screens.mjs` به‌عنوان fail سخت (ح.۳).
+3. سخت‌گیری touch&lt;۴۴ و clipped text در `screens.mjs` به‌عنوان fail سخت (ح.۳).  
+4. Playwright خارج از deps بماند؟ (ح.۲ — فعلاً بله).  
+5. تصمیم‌های باز D3 (د.۱–۳) و طرح اعلان‌ها (ج.۱–۱۰).

@@ -1,7 +1,7 @@
 # وضعیت ساختار کد (اسنپ‌شات مستندات)
 
 > **تاریخ اسنپ‌شات:** ۲۰ آذر ۱۴۰۵ / ۱۰ دسامبر ۲۰۲۶ (Asia/Tehran)  
-> **مرجع:** پس از merge S0–S6 و D0–D2 روی `main`؛ D3 در حال harden کیفیت کد  
+> **مرجع:** پس از merge S0–S6 + D0–D3 + PWA update روی `main`؛ تأیید نهایی D4  
 > **هدف این فایل:** جلوی توصیف ساختار «هدف» به‌جای «واقعی» را بگیرد. ادعاها با درخت فایل روی همین commit چک شده‌اند.
 
 ## موج بازآرایی معماری (PR1–PR15)
@@ -29,7 +29,7 @@
 | Prisma ۷ | **عمداً معوق** | قفل روی ۶.۴.۰ — [`adr/001-prisma-hold-at-6.4.0.md`](./adr/001-prisma-hold-at-6.4.0.md) |
 | Express ۵ / Vite major | **عمداً معوق** | خارج از مسیر سبز فعلی |
 | Node ۲۴ | **عمداً معوق** | engines: `>=22 <23` |
-| اعلان/یادآور (S6) | **طراحی آمادهٔ تأیید؛ اجرا معوق** | ممیزی+طرح در [`plans/notifications.md`](./plans/notifications.md) — بدون کد/schema تا تأیید سامان |
+| اعلان/یادآور (S6) | **طراحی آمادهٔ تأیید؛ اجرا معوق** | ممیزی+طرح در [`plans/notifications.md`](./plans/notifications.md) — بدون کد/schema تا پاسخ سامان به بخش ج |
 | حذف بدهی (S2b / D9) | **انجام‌شده روی `main`** | بدون شمارنده/gate بدهی؛ حکم با `remainingDays===0`؛ واژگان UI = روز ناقص؛ قفل تیک بازنمی‌گردد |
 
 ## حلقهٔ انضباط (S0–S5 روی مسیر اصلی)
@@ -44,26 +44,37 @@
 | S4 Goals UI | انجام‌شده | `/goals` · اهداف امروز · bank pickers · goal_end |
 | S5 KPI + docs + undo | انجام‌شده روی `main` (#85) | `adminGetDisciplineKpis` · docs sync · `DELETE_GOAL_CHECKIN` |
 | S6 اعلان‌ها (طراحی) | طرح روی `main` | [`plans/notifications.md`](./plans/notifications.md) — اجرا فقط پس از تأیید |
-| PWA update gating / self-heal | در حال اصلاح | تشخیص نسخه روی open/resume؛ بنر «به‌روزرسانی» بعد از خالی شدن صف؛ `skipWaiting` در install برای PWAهای گیرکرده — [`deployment-pwa.md`](./deployment-pwa.md) |
-| D0 نقشهٔ صفحه / اصول طراحی | انجام‌شده روی `main` | [`design/screen-map.md`](./design/screen-map.md) · [`design/principles.md`](./design/principles.md) · [`design/roots.md`](./design/roots.md) · [`design/audit-baseline.md`](./design/audit-baseline.md) |
+| PWA update gating / self-heal | انجام‌شده روی `main` (#90) | تشخیص نسخه روی open/resume؛ بنر پس از صف واقعی؛ `skipWaiting` self-heal — [`deployment-pwa.md`](./deployment-pwa.md) |
+| D0 نقشهٔ صفحه / اصول طراحی | انجام‌شده روی `main` (#87) | [`design/screen-map.md`](./design/screen-map.md) · [`design/principles.md`](./design/principles.md) · [`design/roots.md`](./design/roots.md) · [`design/audit-baseline.md`](./design/audit-baseline.md) |
 | D1 نگهبان مکانیکی / ratchet | انجام‌شده روی `main` (#88) | `npm run lint:design` · [`design/guards/baseline.json`](./design/guards/baseline.json) · alignment + glossary tests · [`design/screens.md`](./design/screens.md) اختیاری |
 | D2 اصلاح UI یافته‌های ۱–۵ | انجام‌شده روی `main` (#89) | تب چهارم Goals · تک‌ستون میدان · جلالی CreateGoal · glossary · baseline ۲۸۰ |
-| D3 سخت‌سازی کیفیت کد | PR جاری | typed `RepoError` · shrink App · KPI window+index · [`plans/db-dual-backend-options.md`](./plans/db-dual-backend-options.md) · finding 6/7 |
+| D3 سخت‌سازی کیفیت کد | انجام‌شده روی `main` (#91) | typed `RepoError` · shrink App · KPI window+index · [`plans/db-dual-backend-options.md`](./plans/db-dual-backend-options.md) · finding 6/7 |
+| D4 تأیید نهایی + گزارش | PR جاری | گیت‌ها سبز · اسکرین ۳۲۰/۳۹۰/۱۴۴۰/۱۹۲۰ · baseline ۲۷۶ · leftovers فهرست‌شده |
 
-### فایل‌های باقی‌مانده > ۸۰۰ خط (اسنپ‌شات D3) و توصیه
+### D4 — اضافات تأیید نهایی
+
+| گیت / سنجه | نتیجه روی `main` (پیش از PR D4) |
+|---|---|
+| `prisma generate` + `lint` + `lint:design-tokens` + `lint:design` + `docs:check-links` + `test` + `build` | همه OK |
+| تست‌ها | ۱۲۴۹ pass / ۱ skip / ۰ fail (۱۲۵۰) |
+| نقض design ratchet | **۲۷۶** (= baseline) |
+| `screens.mjs` | `misalign=0` · `overflow=0` در ۳۲۰/۳۹۰/۱۴۴۰/۱۹۲۰ |
+| اسکرین واقعی | `/opt/cursor/artifacts/d4/*.png` (۲۰ فایل) |
+
+### فایل‌های باقی‌مانده > ۸۰۰ خط (اسنپ‌شات D4) و توصیه
 
 | فایل | خطوط | توصیهٔ یک‌خطی |
 |---|---:|---|
-| `src/App.tsx` | ≈۲۰۵۹ | ادامهٔ استخراج orchestration (نه صف آفلاین/providers) در موج بعد از D4 |
-| `src/sync/offlineQueue/queueState.ts` | ≈۱۹۷۲ | خارج از D3؛ تجزیه فقط با تست قرارداد replay |
+| `src/App.tsx` | ≈۲۰۵۹ | ادامهٔ استخراج orchestration (نه صف آفلاین/providers) — سؤال د.۳ |
+| `src/sync/offlineQueue/queueState.ts` | ≈۱۹۷۲ | تجزیه فقط با تست قرارداد replay |
 | `src/features/battlefield/BattlefieldView.tsx` | ≈۱۲۷۷ | استخراج بلوک‌های روز/اهداف امروز باقی‌مانده |
 | `src/context/BushidoContext.tsx` | ≈۱۲۳۴ | facades هست؛ slim بیشتر فقط با حفظ `useBushido` |
 | `src/sync/storageUtils.ts` | ≈۱۱۵۸ | جدا کردن storage خالص از صف/اکانت |
-| `src/sync/offlineQueue/replay.ts` | ≈۱۰۶۵ | خارج از D3؛ قفل قرارداد قبل از لمس |
+| `src/sync/offlineQueue/replay.ts` | ≈۱۰۶۵ | قفل قرارداد قبل از لمس |
 | `src/features/admin/AdminView.tsx` | ≈۱۰۵۱ | انتقال منطق تب‌ها به `Admin*Tab` کامل‌تر |
 | `src/sync/directMutation/cycleMutations.ts` | ≈۹۵۹ | نگه تا قرارداد mutation پایدار شود |
 | `src/sync/syncOrchestrator.ts` | ≈۹۳۷ | تجزیهٔ trigger/policy جدا از اجرا |
-| `server/db/goals.ts` | ≈۹۳۷ | پس از D3 errors: استخراج `GoalsRepository` (طرح dual-backend) |
+| `server/db/goals.ts` | ≈۹۳۷ | استخراج `GoalsRepository` (طرح dual-backend — سؤال د.۱) |
 
 ## ساختار فعلی تأییدشده (خلاصه)
 

@@ -15,6 +15,7 @@
 | R-GLOSSARY-DEBT | کپی/اسناد «بدهی» زنده | اصل ۱۸؛ S2b | GoalsView + AGENTS + آرشیو | glossary banned | **Fixed D2** (UI+AGENTS+alias آرشیو)؛ شناسه‌های داخلی ماندند |
 | R-GOALS-BOOT | خطر خالی کاذب پس از fail باندل | اصل ۱۲ | `fetchGoalsBundle` قبلاً روی !ok آرایهٔ خالی می‌داد | پنج حالت Goals + retry؛ `goals-fetch-bundle.test.ts` + API create→GET | **Fixed D3** — throw روی HTTP fail؛ رگرسیون reload |
 | R-REPO-HYGIENE | `patch.js` tracked | بهداشت | ریشهٔ مخزن | انتقال به `scripts/` با دلیل | **Fixed D3** — `scripts/patch-role-bg-utils.js` (historical; not in build) |
+| R-SCREENS-AUTH | quick-login اسکرین بدون `role` و login تکراری → ۴۰۴/۴۲۹ | اصل ۲۶ | `screens.mjs` | یک login + `storageState` + `role: test_user` | **Fixed D4** |
 
 ## تصمیم‌های قطعی سامان (خ — ۱۰ دسامبر ۲۰۲۶)
 
@@ -23,3 +24,9 @@
 3. برچسب دلیل هدف: «چرایی این بازه (اختیاری)»؛ چرخه: «معنا یا چرایی چرخه».  
 4. بدون ریشه: picker والد با توضیح «اول یک هدف ریشه بساز».  
 5. alias «بدهی» در جستجوی آرشیو: **حذف**.
+
+## تأیید D4 (۱۰ دسامبر ۲۰۲۶)
+
+- همهٔ ردیف‌های R-NAV-ALIGN … R-REPO-HYGIENE روی `main` بسته شدند.
+- اسکرین هندسه: `misalign=0` · `overflow=0` در ۳۲۰ / ۳۹۰ / ۱۴۴۰ / ۱۹۲۰.
+- باقی‌ماندهٔ آگاهانه: مهاجرت `text-right` (ح.۱)، hard-fail لمس (ح.۳)، واژگان «بدهی» در `DESIGN_SYSTEM.md` (سند هویتی قدیمی، نه UI).
