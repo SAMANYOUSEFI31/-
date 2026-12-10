@@ -2,7 +2,7 @@
 
 - **وضعیت:** پذیرفته
 - **تاریخ:** ۲۰ آذر ۱۴۰۵ (۱۰ دسامبر ۲۰۲۶، Asia/Tehran)
-- **مراجع:** store `docs/workbook-ideas-evaluation.md` ایده ۳ / PR-W2 · `docs/product-decisions.md` ط۲ گزینه الف · `docs/copy-guidelines.md` · ADR-014
+- **مراجع:** [`../product/workbook-ideas-evaluation.md`](../product/workbook-ideas-evaluation.md) ایده ۳ / PR-W2 · [`./product-decisions.store-snapshot-2026-12-10.md`](./product-decisions.store-snapshot-2026-12-10.md) ط۲ گزینه الف · `docs/copy-guidelines.md` · ADR-014
 
 ## زمینه
 
