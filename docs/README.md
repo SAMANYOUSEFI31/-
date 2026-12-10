@@ -51,6 +51,9 @@
 
 | سند | موضوع |
 |---|---|
+| [design/macro-architecture.md](./design/macro-architecture.md) | **معماری کلان، فلوهای سرتاسری، اتصال صفحه‌ها، تعیین تکلیف تصمیم‌های باز (M0)** |
+| [taste-review.md](./taste-review.md) | موارد سلیقه‌ای هم‌تراز (غیرقطعی) |
+| [knowledge/](./knowledge/) | دانش جهان‌شمول + درس‌های پروژه |
 | [design/screen-map.md](./design/screen-map.md) | نقشهٔ صفحه‌ها و حالت‌ها |
 | [design/information-architecture.md](./design/information-architecture.md) | معماری اطلاعات / مرز ماژول و ناوبری |
 | [design/principles.md](./design/principles.md) | اصول طراحی |
