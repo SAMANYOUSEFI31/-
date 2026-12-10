@@ -940,6 +940,16 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                 });
                 onOpenCycleSettings?.();
               }}
+              onEnd={(note) => {
+                onCreateReview?.({
+                  scope: 'weekly',
+                  cycleId: currentCycle.id,
+                  periodStart: dueWeeklyWindow.periodStart,
+                  periodEnd: dueWeeklyWindow.periodEnd,
+                  decision: 'stop',
+                  note,
+                });
+              }}
               onLater={() => {
                 const until = new Date(Date.now() + REVIEW_CONFIG.weeklySnoozeHours * 3600 * 1000).toISOString();
                 safeSetLocalStorage(`bushido_weekly_snooze_${currentCycle.id}`, until);

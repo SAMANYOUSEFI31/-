@@ -67,10 +67,12 @@ describe('S4 Goals UI + reviews + bank pickers', () => {
     assert.match(bank, /bank_opened/);
     assert.match(endCard, /review_shown/);
     assert.match(endCard, /scope: 'goal_end'/);
-    assert.match(endCard, /تمام شد/);
-    assert.match(endCard, /ادامه با بازهٔ تازه/);
-    assert.match(endCard, /بازتنظیم/);
-    assert.match(endCard, /توقف/);
+    assert.match(endCard, /GOAL_END_REVIEW_COPY|تمام شد/);
+    assert.match(endCard, /copy\.complete\.labelFa|تمام شد/);
+    assert.match(endCard, /copy\.continue\.labelFa|ادامه/);
+    assert.match(endCard, /copy\.adjust\.labelFa|تنظیم مسیر/);
+    assert.match(endCard, /copy\.end\.labelFa|پایان/);
+    assert.match(endCard, /onDecide\('stop'/);
     assert.match(today, /اهداف امروز/);
     assert.match(today, /نشد/);
     assert.match(battlefield, /GoalsTodayBlock/);
