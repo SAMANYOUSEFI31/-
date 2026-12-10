@@ -11,7 +11,7 @@ export const FIFTH_HABIT_DEFAULT_SUBTITLE_FA =
 export const FIFTH_HABIT_EXAMPLES: ReadonlyArray<{ title: string; subtitle: string }> = [
   { title: 'مدیتیشن ۱۰ دقیقه', subtitle: 'هر روز قبل از ظهر، نشسته و بی‌گوشی' },
   { title: 'تمرین زبان', subtitle: 'حداقل یک درس کوتاه یا ۱۵ دقیقه مرور' },
-  { title: 'تماس با مشتری', subtitle: 'یک تماس واقعی هم‌راستا با هدف چرخه' },
+  { title: 'تماس با مشتری', subtitle: 'یک تماس واقعی هم‌راستا با معنای چرخه' },
   { title: 'بلوک کار عمیق', subtitle: '۴۵ دقیقه تمرکز روی مهم‌ترین پروژه' },
   { title: 'پیاده‌روی عصر', subtitle: 'حداقل ۲۰ دقیقه بیرون از خانه' },
 ];

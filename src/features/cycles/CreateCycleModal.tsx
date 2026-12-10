@@ -5,7 +5,8 @@ import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
 import { Dialog } from '../../shared/components/overlay/Dialog';
-import { findOverlappingCycle } from '../../utils/cycleValidation';
+import { findOverlappingCycle, defaultCycleStartDate } from '../../utils/cycleValidation';
+import { isSampleCycle } from '../../engine/sampleData';
 import { DisciplineRulesModal } from '../court/DisciplineRulesModal';
 import { CustomHabitFields } from '../habits/CustomHabitFields';
 import { validateCustomHabitTitle } from '../habits/customHabitDefaults';
@@ -55,7 +56,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   const allowThirty = isFeatureEnabled(featureFlags, 'cycleLength30');
 
   const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
-  const nonDemoCycles = existingCycles.filter(c => c.id !== 'cycle-1' && !c.title.includes('(نمونه)'));
+  const nonDemoCycles = existingCycles.filter(c => !isSampleCycle(c));
   
   const [lengthDays, setLengthDays] = useState<CycleLengthDays>(DEFAULT_CYCLE_LENGTH_DAYS);
   const [title, setTitle] = useState('');
@@ -73,7 +74,8 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     if (!isOpen) return;
     const days = allowThirty ? lengthDays : DEFAULT_CYCLE_LENGTH_DAYS;
     setTitle(`چرخه نبرد ${toPersianDigits(days)} روزه (دوره ${toPersianDigits(nonDemoCycles.length + 1)})`);
-    setStartDate(getLogicalTodayDate(nightOwlCutoffHour));
+    // ADR-026 §3: never pre-fill a date that collides with an active cycle.
+    setStartDate(defaultCycleStartDate(existingCycles, getLogicalTodayDate(nightOwlCutoffHour), days));
     setTargetTheme('');
     setCustomHabitTitle('');
     setCustomHabitSubtitle('');

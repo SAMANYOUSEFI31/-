@@ -36,7 +36,8 @@ import {
   Sparkles,
   AlertTriangle,
   Archive,
-  Scale
+  Scale,
+  Settings2
 } from 'lucide-react';
 import { DashboardOverviewTab } from './components/DashboardOverviewTab';
 import { DashboardHeatmapTab } from './components/DashboardHeatmapTab';
@@ -57,6 +58,8 @@ interface CycleDashboardViewProps {
   onSelectDate: (date: string) => void;
   onNavigateTab: (tab: string) => void;
   onOpenCreateCycle?: () => void;
+  /** Opens the current-cycle settings sheet (ADR-026 §2). */
+  onOpenCycleSettings?: () => void;
 }
 
 type DashboardSubTab = 'overview' | 'heatmap' | 'analytics';
@@ -70,7 +73,8 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
   allTimeSettings,
   onSelectDate,
   onNavigateTab,
-  onOpenCreateCycle
+  onOpenCreateCycle,
+  onOpenCycleSettings
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<DashboardSubTab>('overview');
   const [navDirection, setNavDirection] = useState<number>(0);
@@ -249,6 +253,29 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                     <span className="whitespace-nowrap leading-none">داده‌های شبیه‌سازی (Demo)</span>
                   </div>
                 )}
+
+                <div className="ms-auto flex items-center gap-1.5">
+                  {onOpenCycleSettings && !isDemoCycle && !currentCycle.isArchived && (
+                    <button
+                      id="dashboard-cycle-settings-btn"
+                      type="button"
+                      onClick={onOpenCycleSettings}
+                      className="btn-contract-ghost min-h-[44px] px-2.5 radius-control inline-flex items-center gap-1.5 text-micro font-bold focus-ring-tactical whitespace-nowrap"
+                    >
+                      <Settings2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>تنظیمات چرخه</span>
+                    </button>
+                  )}
+                  <button
+                    id="dashboard-all-cycles-btn"
+                    type="button"
+                    onClick={() => onNavigateTab('archives')}
+                    className="btn-contract-ghost min-h-[44px] px-2.5 radius-control inline-flex items-center gap-1.5 text-micro font-bold focus-ring-tactical whitespace-nowrap"
+                  >
+                    <Archive className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>همهٔ چرخه‌ها</span>
+                  </button>
+                </div>
               </div>
 
               <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-role-primary tracking-tight">
@@ -304,7 +331,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
             className="md:col-span-4 entity-metric-card-nested p-3.5 sm:p-4 text-center flex flex-col items-center justify-center gap-2.5 shadow-subtle w-full max-w-[260px] mx-auto md:max-w-none md:w-full aspect-[1.618/1] sm:aspect-auto select-none pointer-events-none"
           >
             <div id="cycle-live-streak-header" className="text-micro text-role-secondary font-medium flex items-center justify-center gap-1.5 whitespace-nowrap">
-              <span id="cycle-live-streak-header-label">زنجیره خالص زنده</span>
+              <span id="cycle-live-streak-header-label">زنجیرهٔ کل</span>
               <span id="cycle-live-streak-header-icon-wrap" className="inline-flex items-center justify-center shrink-0">
                 <Flame className="w-3.5 h-3.5 text-orange" />
               </span>

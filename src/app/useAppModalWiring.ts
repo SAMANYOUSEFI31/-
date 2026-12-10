@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { isSampleCycle } from '../engine/sampleData';
 import type { Cycle, DailyLog } from '../types';
 import {
   getActiveAccountId,
@@ -27,6 +28,7 @@ export function useAppModalWiring(options: {
   const [isCreateCycleModalOpen, setIsCreateCycleModalOpen] = useState(false);
   const [isDisciplineRulesOpen, setIsDisciplineRulesOpen] = useState(false);
   const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
+  const [isCycleSettingsOpen, setIsCycleSettingsOpen] = useState(false);
 
   const [isTourOpen, setIsTourOpen] = useState<boolean>(() => {
     const ownerId = readSessionToken() ? getActiveAccountId() : null;
@@ -43,9 +45,7 @@ export function useAppModalWiring(options: {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (isCreateCycleModalOpen || isAuthModalOpen || isPaymentModalOpen) return;
-    const nonDemo = cycles.filter(
-      (c) => c.id !== 'cycle-1' && !c.title.includes('(نمونه)')
-    );
+    const nonDemo = cycles.filter((c) => !isSampleCycle(c));
     if (nonDemo.length > 0) return;
     const ownerKey = currentOwnerId || 'guest';
     const storageKey = `bushido_onboarding_create_cycle_seen:${ownerKey}`;
@@ -85,6 +85,7 @@ export function useAppModalWiring(options: {
     setIsCreateCycleModalOpen(false);
     setIsDisciplineRulesOpen(false);
     setIsResetConfirmOpen(false);
+    setIsCycleSettingsOpen(false);
     setAutopsyTargetLog(null);
   }, []);
 
@@ -94,6 +95,7 @@ export function useAppModalWiring(options: {
     isCreateCycleModalOpen ||
     isDisciplineRulesOpen ||
     isResetConfirmOpen ||
+    isCycleSettingsOpen ||
     autopsyTargetLog !== null;
 
   return {
@@ -109,6 +111,8 @@ export function useAppModalWiring(options: {
     setIsDisciplineRulesOpen,
     isResetConfirmOpen,
     setIsResetConfirmOpen,
+    isCycleSettingsOpen,
+    setIsCycleSettingsOpen,
     isTourOpen,
     setIsTourOpen,
     isAnyModalOpen,

@@ -25,6 +25,8 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
   metrics,
   logs
 }) => {
+  // ADR-023 §5: no closed day → no rate or tier. Today in progress is never evaluated.
+  const hasData = (metrics?.evaluatedDays ?? 0) > 0;
   const {
     habitStats,
     specialMissionRate,
@@ -61,7 +63,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
       let tierColor = 'text-emerald bg-emerald-subtle border-emerald-subtle';
       let barColor = 'bg-emerald';
 
-      if (totalLogs === 0) {
+      if (!hasData) {
         tierLabel = 'هنوز داده‌ای نیست';
         tierColor = 'text-role-secondary surface-z1 border-standard';
         barColor = 'surface-z1';
@@ -97,7 +99,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
       averageFidelity: avgFidelity,
       totalLogs
     };
-  }, [logs, currentCycle.id, currentCycle.startDate, currentCycle.endDate, currentCycle.customHabitTitle, currentCycle.customHabitSubtitle]);
+  }, [logs, hasData, currentCycle.id, currentCycle.startDate, currentCycle.endDate, currentCycle.customHabitTitle, currentCycle.customHabitSubtitle]);
 
   // Icon mapping for each habit key
   const getIcon = (iconName: string, colorClass: string) => {
@@ -123,10 +125,10 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h2 id="fidelity-matrix-heading" className="text-base sm:text-lg font-black text-role-primary">
-                ماتریس وفاداری به ارکان دیسیپلین
+                ماتریس وفاداری به پایه‌ها
               </h2>
               <span id="fidelity-matrix-active-days-badge" className="surface-z2 border-standard text-role-secondary text-[10px] px-2.5 py-0.5 radius-capsule font-bold select-none pointer-events-none cursor-default font-mono">
-                {totalLogs === 0 ? 'در انتظار نخستین ثبت' : `ارزیابی ${toPersianDigits(activeBase)} روز فعال`}
+                {!hasData ? 'هنوز روزی بسته نشده' : `ارزیابی ${toPersianDigits(activeBase)} روز فعال`}
               </span>
             </div>
             <p id="fidelity-matrix-description" className="text-xs text-role-secondary mt-1">
@@ -138,16 +140,16 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
         {/* Aggregate Pillar Strength Badge */}
         <div id="fidelity-matrix-aggregate-card" className="entity-metric-card-nested px-4 py-2.5 flex items-center gap-3 self-start sm:self-auto shadow-subtle select-none pointer-events-none cursor-default">
           <div id="fidelity-matrix-aggregate-icon-wrap" className={`w-10 h-10 radius-component flex items-center justify-center shrink-0 ${
-            totalLogs === 0
+            !hasData
               ? 'surface-z3 text-role-secondary'
               : 'bg-emerald-subtle border border-emerald-subtle text-emerald'
           }`}>
-            <ShieldCheck className={`w-5 h-5 ${totalLogs === 0 ? 'text-role-secondary' : 'text-emerald'}`} />
+            <ShieldCheck className={`w-5 h-5 ${!hasData ? 'text-role-secondary' : 'text-emerald'}`} />
           </div>
           <div className="text-right">
-            <span id="fidelity-matrix-aggregate-label" className="text-[10px] text-role-secondary block font-medium">وفاداری میانگین ارکان</span>
-            <span id="fidelity-matrix-aggregate-value" className={`text-base font-black font-mono leading-tight ${totalLogs === 0 ? 'text-role-muted' : 'text-role-primary'}`}>
-              {totalLogs === 0 ? 'داده ناکافی' : `${toPersianDigits(averageFidelity)}٪`}
+            <span id="fidelity-matrix-aggregate-label" className="text-[10px] text-role-secondary block font-medium">وفاداری میانگین پایه‌ها</span>
+            <span id="fidelity-matrix-aggregate-value" className={`text-base font-black font-mono leading-tight ${!hasData ? 'text-role-muted' : 'text-role-primary'}`}>
+              {hasData ? `${toPersianDigits(averageFidelity)}٪` : 'هنوز داده‌ای نیست'}
             </span>
           </div>
         </div>
@@ -179,9 +181,11 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
 
               {/* Rate percentage badge */}
               <div className="text-left shrink-0">
-                <span className={`text-lg font-black font-mono ${totalLogs === 0 ? 'text-role-muted' : 'text-role-primary'}`}>
-                  {toPersianDigits(habit.ratePct)}٪
-                </span>
+                {hasData ? (
+                  <span className="text-lg font-black font-mono text-role-primary">
+                    {toPersianDigits(habit.ratePct)}٪
+                  </span>
+                ) : null}
               </div>
             </div>
 
@@ -194,7 +198,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
                 />
               </div>
               <div className="flex items-center justify-between text-[11px] text-role-secondary">
-                <span>{totalLogs === 0 ? 'در انتظار ثبت در میدان نبرد' : `${toPersianDigits(habit.successCount)} روز اجرا`}</span>
+                <span>{hasData ? `${toPersianDigits(habit.successCount)} روز اجرا` : ''}</span>
                 <span className={`px-2.5 py-0.5 radius-capsule border text-[10px] font-bold select-none pointer-events-none cursor-default ${habit.tierColor}`}>
                   {habit.tierLabel}
                 </span>
@@ -208,44 +212,46 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className={`w-10 h-10 radius-component flex items-center justify-center shrink-0 ${
-                totalLogs === 0
+                !hasData
                   ? 'surface-z3 text-role-secondary'
                   : 'bg-amber-subtle border border-amber-subtle text-amber'
               }`}>
-                <Rocket className={`w-5 h-5 ${totalLogs === 0 ? 'text-role-secondary' : 'text-amber'}`} />
+                <Rocket className={`w-5 h-5 ${!hasData ? 'text-role-secondary' : 'text-amber'}`} />
               </div>
               <div>
-                <h4 className={`text-sm font-bold leading-tight ${totalLogs === 0 ? 'text-role-primary' : 'text-amber'}`}>
-                  ماموریت ویژه چرخه
+                <h4 className={`text-sm font-bold leading-tight ${!hasData ? 'text-role-primary' : 'text-amber'}`}>
+                  ماموریت ویژه
                 </h4>
                 <p className="text-[11px] text-role-secondary mt-0.5 leading-normal">
-                  ارتقای امتیاز روز از ۸ به ۱۰ (Mastery)
+                  ارتقای امتیاز روز از ۸ به ۱۰ (کمال تعهد)
                 </p>
               </div>
             </div>
 
             <div className="text-left shrink-0">
-              <span className={`text-lg font-black font-mono ${totalLogs === 0 ? 'text-role-muted' : 'text-amber'}`}>
-                {toPersianDigits(specialMissionRate)}٪
-              </span>
+              {hasData ? (
+                <span className="text-lg font-black font-mono text-amber">
+                  {toPersianDigits(specialMissionRate)}٪
+                </span>
+              ) : null}
             </div>
           </div>
 
           <div className="space-y-1.5">
             <div className="w-full surface-z0 h-2 radius-capsule overflow-hidden border-standard">
               <div
-                className={`${totalLogs === 0 ? 'surface-z1' : 'bg-amber'} h-full w-full origin-right radius-capsule transition-transform duration-[var(--duration-slow)] motion-reduce:transition-none`}
+                className={`${!hasData ? 'surface-z1' : 'bg-amber'} h-full w-full origin-right radius-capsule transition-transform duration-[var(--duration-slow)] motion-reduce:transition-none`}
                 style={{ transform: `scaleX(${Math.max(0, Math.min(1, specialMissionRate / 100))})` }}
               />
             </div>
             <div className="flex items-center justify-between text-[11px] text-role-secondary">
-              <span>{totalLogs === 0 ? 'در انتظار ثبت در میدان نبرد' : `${toPersianDigits(specialMissionCount)} بار اجرای ماموریت ویژه`}</span>
+              <span>{hasData ? `${toPersianDigits(specialMissionCount)} بار اجرای ماموریت ویژه` : ''}</span>
               <span className={`px-2.5 py-0.5 radius-capsule border text-[10px] font-bold select-none pointer-events-none cursor-default ${
-                totalLogs === 0 
+                !hasData 
                   ? 'surface-z1 border-standard text-role-secondary' 
                   : 'text-amber bg-amber-subtle border-amber-subtle'
               }`}>
-                {totalLogs === 0 ? 'بدون داده' : 'ارزش افزوده (+۲)'}
+                {!hasData ? 'هنوز داده‌ای نیست' : 'ارزش افزوده (+۲)'}
               </span>
             </div>
           </div>

@@ -43,7 +43,7 @@ export const TOUR_STEPS: TourStep[] = [
     targetId: 'battlefield-special-mission-card',
     title: 'ماموریت ویژه',
     badge: 'کمال ۱۰/۱۰',
-    description: 'یک قدم واقعی در راستای هدف چرخه. با این تیک، روز به کمال تعهد می‌رسد.',
+    description: 'یک قدم واقعی در راستای معنای چرخه. با این تیک، روز به کمال تعهد می‌رسد.',
     icon: Target
   },
   {

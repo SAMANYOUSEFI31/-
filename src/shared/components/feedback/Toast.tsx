@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { CheckCircle2, AlertTriangle, AlertOctagon, Info, X } from 'lucide-react';
 import {
@@ -23,6 +23,9 @@ export interface ToastItem {
 interface ToastProps {
   toasts: ToastItem[];
   onDismiss: (id: string) => void;
+  /** Pause the expiry timer (hover / focus / touch / hidden tab). */
+  onPause?: () => void;
+  onResume?: () => void;
 }
 
 const TYPE_ROLE: Record<ToastType, string> = {
@@ -36,9 +39,16 @@ const TYPE_ROLE: Record<ToastType, string> = {
  * Stacked toasts with restrained enter/exit (no spring).
  * Duration / queue ownership stays with the caller (App) for this PR.
  */
-export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss }) => {
+export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss, onPause, onResume }) => {
   const shouldReduceMotion = useReducedMotion();
   const reduced = Boolean(shouldReduceMotion);
+
+  useEffect(() => {
+    if (typeof document === 'undefined' || toasts.length === 0) return;
+    const onVisibility = () => (document.hidden ? onPause?.() : onResume?.());
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [toasts.length, onPause, onResume]);
 
   return (
     <div
@@ -66,6 +76,12 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss }) => {
               }
               role={TYPE_ROLE[type]}
               aria-live={type === 'error' ? 'assertive' : 'polite'}
+              onPointerEnter={onPause}
+              onPointerLeave={onResume}
+              onFocus={onPause}
+              onBlur={onResume}
+              onTouchStart={onPause}
+              onTouchEnd={onResume}
               className={`pointer-events-auto w-full p-3.5 radius-card border backdrop-blur-xl shadow-subtle flex items-center justify-between gap-3 text-xs sm:text-sm font-bold ${
                 type === 'error'
                   ? 'bg-alert-subtle border-alert-subtle text-role-primary'

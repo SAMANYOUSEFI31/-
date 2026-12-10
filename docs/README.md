@@ -52,6 +52,8 @@
 | سند | موضوع |
 |---|---|
 | [design/macro-architecture.md](./design/macro-architecture.md) | **معماری کلان، فلوهای سرتاسری، اتصال صفحه‌ها، تعیین تکلیف تصمیم‌های باز (M0)** |
+| [design/page-architecture.md](./design/page-architecture.md) | **لایهٔ صفحه‌ها: شغل هر صفحه، فلوهای داخلی، اتصال و فلوهای جاافتاده (P0)** |
+| [design/briefs/](./design/briefs/) | بریف‌های مستقل اجرای موج‌ها (P1، M2، M3، M4) |
 | [taste-review.md](./taste-review.md) | موارد سلیقه‌ای هم‌تراز (غیرقطعی) |
 | [knowledge/](./knowledge/) | دانش جهان‌شمول + درس‌های پروژه |
 | [design/screen-map.md](./design/screen-map.md) | نقشهٔ صفحه‌ها و حالت‌ها |

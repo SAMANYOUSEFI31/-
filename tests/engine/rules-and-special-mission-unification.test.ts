@@ -33,7 +33,10 @@ describe('Discipline Rules and Special Mission Unification', () => {
 
   it('2. BUSHIDO_SPECIAL_MISSION_GUIDE defines the 90-day goal alignment and criteria', () => {
     assert.ok(BUSHIDO_SPECIAL_MISSION_GUIDE.title.includes('ماموریت ویژه'));
-    assert.ok(BUSHIDO_SPECIAL_MISSION_GUIDE.howItWorks.includes('۹۰ روزه'));
+    // P1 (ADR-026 §1): the mission serves the cycle's meaning (not a «۹۰-day goal»;
+    // goals are a separate entity and cycles can be 30 days).
+    assert.ok(BUSHIDO_SPECIAL_MISSION_GUIDE.howItWorks.includes('معنا'));
+    assert.ok(!BUSHIDO_SPECIAL_MISSION_GUIDE.howItWorks.includes('هدف کلیدی'));
     assert.ok(BUSHIDO_SPECIAL_MISSION_GUIDE.criteria.length > 20);
     assert.ok(BUSHIDO_SPECIAL_MISSION_GUIDE.tacticalTip.length > 20);
   });

@@ -295,6 +295,7 @@ export function AppTabShell({
                 onSelectDate={onDashboardSelectDate}
                 onNavigateTab={onDashboardNavigateTab}
                 onOpenCreateCycle={onOpenCreateCycle}
+                onOpenCycleSettings={onOpenCycleSettings}
               />
             </Suspense>
           </motion.div>
@@ -316,7 +317,7 @@ export function AppTabShell({
                 onDeleteCycle={onDeleteCycle}
                 onSelectDate={onDashboardSelectDate}
                 onOpenAutopsy={onOpenAutopsy}
-                onCreateNewCycle={onCreateNewCycle}
+                onOpenCreateCycle={onOpenCreateCycle}
               />
             </Suspense>
           </motion.div>
@@ -345,6 +346,8 @@ export function AppTabShell({
                 onNavigateToAdmin={onNavigateToAdmin}
                 onNavigateToBootcamp={onNavigateToBootcamp}
                 onNavigateToGoals={onNavigateToGoals}
+                onNavigateToArchives={onNavigateToArchives}
+                onOpenCycleSettings={onOpenCycleSettings}
                 featureFlags={featureFlags}
                 onReplayTour={onReplayTour}
                 onShowToast={onShowToast}
