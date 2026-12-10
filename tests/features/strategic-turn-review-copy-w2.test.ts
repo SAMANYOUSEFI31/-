@@ -41,6 +41,7 @@ describe('PR-W2 strategic turn review copy', () => {
       WEEKLY_REVIEW_COPY.framingFa,
       WEEKLY_REVIEW_COPY.continue.explanationFa,
       WEEKLY_REVIEW_COPY.adjust.explanationFa,
+      WEEKLY_REVIEW_COPY.end.explanationFa,
       GOAL_END_REVIEW_COPY.framingFa,
       GOAL_END_REVIEW_COPY.continue.explanationFa,
       GOAL_END_REVIEW_COPY.adjust.explanationFa,
@@ -57,18 +58,23 @@ describe('PR-W2 strategic turn review copy', () => {
     }
   });
 
-  // Weekly «پایان» hidden by owner decision (2026-12-10) until the cycle-end review
-  // (ADR-025, M3) ships a real early end; pinned in m1-definite-fixes M1-7.
-  // Re-add the onEnd / decision: 'stop' assertions when M3 lands.
-  it('WeeklyReviewCard consumes centralized copy (ادامه / تنظیم مسیر)', () => {
+  // M3: weekly «پایان» is back; it opens the early-end confirmation (ADR-023 §4),
+  // and the weekly stop is stored only after the early end is confirmed (App.tsx).
+  it('WeeklyReviewCard consumes centralized copy and wires پایان to the early end', () => {
     const card = readSrc('src/features/reviews/WeeklyReviewCard.tsx');
+    const battlefield = readSrc('src/features/battlefield/BattlefieldView.tsx');
+    const app = readSrc('src/App.tsx');
     assert.match(card, /WEEKLY_REVIEW_COPY/);
     assert.match(card, /reviewStrategicTurnCopy/);
+    assert.match(card, /onEnd/);
     assert.match(card, /copy\.continue\.labelFa/);
     assert.match(card, /copy\.adjust\.labelFa/);
+    assert.match(card, /copy\.end\.labelFa/);
     assert.doesNotMatch(card, /ادامه با همین/);
     assert.doesNotMatch(card, /بازتنظیم چرخه/);
     assert.doesNotMatch(card, /بعداً مرور کن/);
+    assert.match(battlefield, /onEnd=/);
+    assert.match(app, /decision: 'stop'/);
     assert.match(card, /review_shown/);
     assert.match(card, /scope: 'weekly'/);
   });
