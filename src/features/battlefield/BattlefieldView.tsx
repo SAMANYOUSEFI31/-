@@ -45,6 +45,8 @@ import { BattlefieldDayNavigator } from './components/BattlefieldDayNavigator';
 import { BattlefieldHabitCard } from './components/BattlefieldHabitCard';
 import { BattlefieldCoachBanner } from './components/BattlefieldCoachBanner';
 import { BattlefieldScoreHeader } from './components/BattlefieldScoreHeader';
+import { resolveDueLayer, isMissedDayLayer } from './dueQueue';
+import { isSampleCycle } from '../../engine/sampleData';
 
 interface BattlefieldViewProps {
   currentCycle: Cycle | null;
@@ -143,12 +145,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     safeSetLocalStorage('bushido_demo_banner_dismissed', 'true');
   };
 
-  const isDemoCyclePreview = !!currentCycle && (
-    currentCycle.id === 'cycle-1' ||
-    currentCycle.title.includes('چرخه ۱') ||
-    currentCycle.title.includes('فونداسیون') ||
-    currentCycle.title.includes('(نمونه)')
-  );
+  const isDemoCyclePreview = isSampleCycle(currentCycle);
   const habitPromptStorageKey = currentCycle
     ? `bushido_custom_habit_prompt_dismissed:${currentCycle.id}`
     : 'bushido_custom_habit_prompt_dismissed:none';
@@ -469,28 +466,20 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
 
   // Incomplete past days no longer block today's toggles; only archive/future stay non-interactive.
   const isLocked = isCycleArchived || isFuture;
-  const showMissedDayReview =
-    unresolvedPastLogs.length > 0 && isToday && !isMissedDayReviewHidden;
-
-  const showUnloggedReview =
-    unloggedPastLogs.length > 0 &&
-    unresolvedPastLogs.length === 0 &&
-    isToday &&
-    !isUnloggedHidden &&
-    !showMissedDayReview;
-
-  const showWeeklyReview =
-    Boolean(dueWeeklyWindow) &&
-    isToday &&
-    !showMissedDayReview &&
-    !showUnloggedReview;
-
-  const showGoalEndReview =
-    Boolean(dueGoalEnd) &&
-    isToday &&
-    !showMissedDayReview &&
-    !showUnloggedReview &&
-    !showWeeklyReview;
+  // ADR-023 §2–3: one due layer at a time, fixed priority, never on sample data.
+  const dueLayer = resolveDueLayer({
+    isToday,
+    isSample: isDemoCyclePreview,
+    hasMissedIncomplete: unresolvedPastLogs.length > 0 && !isMissedDayReviewHidden,
+    hasMissedUnlogged:
+      unloggedPastLogs.length > 0 && unresolvedPastLogs.length === 0 && !isUnloggedHidden,
+    hasGoalEndDue: Boolean(dueGoalEnd),
+    hasWeeklyDue: Boolean(dueWeeklyWindow),
+  });
+  const showMissedDayReview = dueLayer === 'missed_incomplete';
+  const showUnloggedReview = dueLayer === 'missed_unlogged';
+  const showWeeklyReview = dueLayer === 'weekly';
+  const showGoalEndReview = dueLayer === 'goal_end';
 
   const goalsEnabled = isFeatureEnabled(featureFlags, 'goals');
 
@@ -1118,7 +1107,8 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
           ) : null}
 
           {/* 5. Failure & Autopsy Action Section (If Not Standard) */}
-          {!computed.isStandard && !isFuture && (() => {
+          {/* ADR-023 §1: today is «in progress» — no failure layer unless the user already recorded one. */}
+          {!computed.isStandard && !isFuture && (!isToday || computed.statusType === 'reviewed') && (() => {
             const hasFailureReason = !!(currentActiveLog.failureReason && currentActiveLog.failureReason.trim() !== '');
             const hasCountermeasure = !!(currentActiveLog.countermeasure && currentActiveLog.countermeasure.trim() !== '');
             const hasAutopsy = computed.statusType === 'reviewed';
@@ -1198,16 +1188,17 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                     <span className={`inline-flex items-center gap-1 font-medium transition-colors ${
                       isSaved ? 'text-emerald' : 'text-amber'
                     }`}>
-                      {isSaved ? (
+                      {/* No «saved» claim for an empty note (expectation audit). */}
+                      {notesValue && isSaved ? (
                         <>
                           <Check className="w-3 h-3" />
                           <span>ذخیره شد</span>
                         </>
-                      ) : (
+                      ) : !isSaved ? (
                         <span>در حال ذخیره...</span>
-                      )}
+                      ) : null}
                     </span>
-                    <span className="text-role-muted">|</span>
+                    {notesValue || !isSaved ? <span className="text-role-muted">|</span> : null}
                     <span className="text-role-muted font-mono">
                       {notesValue ? `${toPersianDigits(notesValue.length)} کاراکتر` : 'اختیاری'}
                     </span>
@@ -1235,7 +1226,8 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             />
           </div>
 
-          {!computed.isStandard && isToday && !isFuture && !isCycleArchived ? (
+          {/* ADR-023 §2: next move belongs to the missed-day step of the due queue. */}
+          {isMissedDayLayer(dueLayer) && !isCycleArchived ? (
             <NextMoveCard
               onAccept={(move, contextId) => {
                 safeSetLocalStorage(
