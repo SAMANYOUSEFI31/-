@@ -67,7 +67,7 @@ describe('PR-W1 implementation intention', () => {
     assert.equal(withIntention[0].id, INTENTION_TEMPLATE_BANK_ID);
   });
 
-  it('memory createGoalHabit persists optional intention and stays null-compatible', async () => {
+  it('memory createGoalHabit persists optional intention; omitted slots stay null', async () => {
     const userId = `w1-user-${Date.now()}`;
     const goal = await createGoal(userId, {
       title: 'هدف تست قصد اجرا',
@@ -86,9 +86,11 @@ describe('PR-W1 implementation intention', () => {
     assert.equal(withSlots.intentionObstacle, 'مانع');
     assert.equal(withSlots.intentionFallback, 'جایگزین');
 
-    const legacy = await createGoalHabit(userId, goal.id, { title: 'عادت قدیمی' });
-    assert.equal(legacy.intentionCue ?? null, null);
-    assert.equal(legacy.intentionAction ?? null, null);
+    const withoutSlots = await createGoalHabit(userId, goal.id, { title: 'عادت بدون قصد' });
+    assert.equal(withoutSlots.intentionCue, null);
+    assert.equal(withoutSlots.intentionAction, null);
+    assert.equal(withoutSlots.intentionObstacle, null);
+    assert.equal(withoutSlots.intentionFallback, null);
 
     const fromBank = await createGoalHabit(userId, goal.id, {
       bankItemId: INTENTION_TEMPLATE_BANK_ID,

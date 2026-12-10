@@ -200,7 +200,7 @@ export interface DBGoalHabit {
   bankItemId?: string | null;
   bankVersion?: number | null;
   dimension?: string | null;
-  /** Optional implementation intention (PR-W1); nullable for backward compatibility. */
+  /** Optional implementation intention slots (PR-W1); omit when unused. */
   intentionCue?: string | null;
   intentionAction?: string | null;
   intentionObstacle?: string | null;

@@ -169,7 +169,7 @@ export interface GoalHabit {
   bankItemId?: string | null;
   bankVersion?: number | null;
   dimension?: string | null;
-  /** Optional implementation intention slots (PR-W1). Not scored; Goals UI only. */
+  /** Optional implementation intention (PR-W1). Not scored; Goals UI only. */
   intentionCue?: string | null;
   intentionAction?: string | null;
   intentionObstacle?: string | null;
