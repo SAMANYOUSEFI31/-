@@ -110,7 +110,8 @@ import { ErrorBoundary } from './shared/components/feedback/ErrorBoundary';
 import { useBodyScrollLock } from './shared/hooks/useBodyScrollLock';
 import { useWindowSizeClass } from './shared/hooks/useWindowSizeClass';
 import { prefersBottomNavigation } from './shared/layout/windowSizeClass';
-import { ToastItem, ToastType } from './shared/components/feedback/Toast';
+import { Toast, ToastItem, ToastType } from './shared/components/feedback/Toast';
+import { resolveToastDuration, remainingAfterPause } from './shared/components/feedback/toastTiming';
 import { toPersianDigits } from './shared/utils/numberUtils';
 import { resolveTabFromPath, getPathForTab, shouldPushTab } from './app/routing/routerUtils';
 import { AppImpersonationBanner } from './app/AppImpersonationBanner';
@@ -286,29 +287,58 @@ export default function App() {
     ),
   });
 
-  const showAppToast = useCallback((
-    msg: string,
-    type: ToastType = 'success',
-    duration = 2500,
-    action?: { label: string; onClick: () => void }
-  ) => {
-    if (toastTimeoutRef.current) {
-      clearTimeout(toastTimeoutRef.current as NodeJS.Timeout);
-      toastTimeoutRef.current = null;
-    }
-    const id = `toast-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
-    setToasts([{ id, message: msg, type, duration, action }]);
+  // Toast timer: pausable (hover / focus / touch / hidden tab) — core-rules §4.
+  const toastRemainingRef = useRef(0);
+  const toastStartedAtRef = useRef(0);
+  const toastActiveIdRef = useRef<string | null>(null);
+
+  const scheduleToastExpiry = useCallback((id: string, ms: number) => {
+    if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current as NodeJS.Timeout);
+    toastActiveIdRef.current = id;
+    toastRemainingRef.current = ms;
+    toastStartedAtRef.current = Date.now();
     toastTimeoutRef.current = setTimeout(() => {
       setToasts(prev => prev.filter(t => t.id !== id));
       toastTimeoutRef.current = null;
-    }, duration);
+      toastActiveIdRef.current = null;
+    }, ms);
   }, []);
+
+  const showAppToast = useCallback((
+    msg: string,
+    type: ToastType = 'success',
+    duration?: number,
+    action?: { label: string; onClick: () => void }
+  ) => {
+    const id = `toast-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+    const ms = resolveToastDuration(duration, Boolean(action));
+    setToasts([{ id, message: msg, type, duration: ms, action }]);
+    scheduleToastExpiry(id, ms);
+  }, [scheduleToastExpiry]);
+
+  const pauseToast = useCallback(() => {
+    if (!toastTimeoutRef.current || !toastActiveIdRef.current) return;
+    clearTimeout(toastTimeoutRef.current as NodeJS.Timeout);
+    toastTimeoutRef.current = null;
+    toastRemainingRef.current = remainingAfterPause(
+      toastRemainingRef.current,
+      toastStartedAtRef.current,
+      Date.now()
+    );
+  }, []);
+
+  const resumeToast = useCallback(() => {
+    const id = toastActiveIdRef.current;
+    if (!id || toastTimeoutRef.current) return;
+    scheduleToastExpiry(id, Math.max(toastRemainingRef.current, 1000));
+  }, [scheduleToastExpiry]);
 
   const dismissToast = useCallback((id: string) => {
     if (toastTimeoutRef.current) {
       clearTimeout(toastTimeoutRef.current as NodeJS.Timeout);
       toastTimeoutRef.current = null;
     }
+    toastActiveIdRef.current = null;
     setToasts(prev => prev.filter(t => t.id !== id));
   }, []);
 
@@ -2018,6 +2048,8 @@ export default function App() {
             }
           }}
         />
+
+        <Toast toasts={toasts} onDismiss={dismissToast} onPause={pauseToast} onResume={resumeToast} />
 
         <AppModalHost
           autopsyTargetLog={autopsyTargetLog}
