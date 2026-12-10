@@ -89,7 +89,8 @@ describe('S3 goalsEngine + habitBank + limits', () => {
       { goalHabitId: 'h1', date: '2026-01-05', state: 'done' },
       { goalHabitId: 'h1', date: '2026-01-06', state: 'missed' },
     ];
-    const summary = goalSummary(goal, habits, checkins, '2026-01-07');
+    // Evaluated the day after the period: all three days are closed (ADR-023 §1 — an open today is not unlogged).
+    const summary = goalSummary(goal, habits, checkins, '2026-01-08');
     assert.equal(summary.expected, 3);
     assert.equal(summary.done, 1);
     assert.equal(summary.missed, 1);
