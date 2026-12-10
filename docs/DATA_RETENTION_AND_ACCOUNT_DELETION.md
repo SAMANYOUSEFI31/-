@@ -23,7 +23,7 @@ This specification establishes the authoritative, immutable contract for data re
      - `Subscription` (`Subscription.userId -> User.id`, `onDelete: Cascade`)
      - `BootcampProgress` (`BootcampProgress.userId -> User.id`, `onDelete: Cascade`)
      - `ProductEvent, Review` (`ProductEvent.userId -> User.id`, `onDelete: Cascade`) — **S1/S2 additive**
-     - `Goal, GoalHabit, GoalCheckin` (`*.userId -> User.id`, `onDelete: Cascade`; `GoalHabit.goalId -> Goal.id` Cascade; `GoalCheckin.goalHabitId -> GoalHabit.id` Cascade; `Goal.parentId -> Goal.id` SetNull) — **S3 additive**. Goals are never hard-deleted via product API (archive only; D7); account deletion is the hard-delete path.
+     - `Goal, GoalHabit, GoalCheckin` (`*.userId -> User.id`, `onDelete: Cascade`; `GoalHabit.goalId -> Goal.id` SetNull (deprecated since M2); `GoalHabitLink`/`GoalPillarLink` Cascade on `userId`, `goalId`, `goalHabitId`; `GoalCheckin.goalHabitId -> GoalHabit.id` Cascade; `Goal.parentId -> Goal.id` SetNull) — **S3 additive**. Goals are never hard-deleted via product API (archive only; D7); account deletion is the hard-delete path.
 3. **Existing Cascade Verification Is Only Structural Evidence:**
    - The cascade deletion logic tested in `scripts/restore-verify.ts` (and asserted in `tests/backup-restore-proof.test.ts`) serves strictly as **structural integrity evidence** during disposable database backup-and-restore verification.
    - It proves that PostgreSQL engine foreign-key constraints execute without constraint violations during an automated script run; it does **not** represent an end-to-end user-facing account deletion contract, reauthentication flow, session invalidation mechanism, or client storage wipe protocol.
@@ -94,6 +94,7 @@ Bushido Discipline OS processes and stores data across three primary tiers: acti
 8. **Goals tree (`model Goal`, `GoalHabit`, `GoalCheckin`) — S3:**
    - Hierarchical goals (max depth 2), habits with weekday schedules (JS `getDay` 0–6), and explicit day states (`done`/`missed`).
    - Product API archives only (`status='archived'`); hard deletion occurs solely through account-deletion cascade (D7).
+   - M2 (ADR-024): `GoalHabitLink` / `GoalPillarLink` rows cascade with the user, the goal and the habit; pillar links never write `DailyLog`.
    - Memory-store purge mirrors Prisma cascade in `server/db/users.ts` (`purgeUserOwnedCollections`).
 
 ### 2.2. Tier 2: Client-Side Runtime Storage (Browser / PWA / Device)
