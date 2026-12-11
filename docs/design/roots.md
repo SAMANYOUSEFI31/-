@@ -17,6 +17,7 @@
 | R-GOALS-BOOT | خطر خالی کاذب پس از fail باندل | اصل ۱۲ | `fetchGoalsBundle` قبلاً روی !ok آرایهٔ خالی می‌داد | پنج حالت Goals + retry؛ `goals-fetch-bundle.test.ts` + API create→GET | **Fixed D3** — throw روی HTTP fail؛ رگرسیون reload |
 | R-REPO-HYGIENE | `patch.js` tracked | بهداشت | ریشهٔ مخزن | انتقال به `scripts/` با دلیل | **Fixed D3** — `scripts/patch-role-bg-utils.js` (historical; not in build) |
 | R-SCREENS-AUTH | quick-login اسکرین بدون `role` و login تکراری → ۴۰۴/۴۲۹ | اصل ۲۶ | `screens.mjs` | یک login + `storageState` + `role: test_user` | **Fixed D4** |
+| R-FLAKY-OWNERSHIP | تست سرور `cycle-log-ownership` («PUT /api/logs/:id & /api/daily-logs/:id») یک بار در اجرای کامل محلی شکست خورد | اصل ۹ (بدون پسرفت) / قاعدهٔ «Flake ریشه نیست» | اجرای کامل محلی پیش از PR #111 (۱ از ۱۴۳۵)؛ همان فایل ۳ بار پشت سر هم، ۸ بار موازی و اجرای کامل بعدی سبز؛ CI روی head ادغام‌شدهٔ #111 و main سبز | — | **باز، ریشه پیدا نشد.** هر store حافظه در beforeEach خالی می‌شود و هر فایل تست پروسهٔ جدا دارد؛ حدس راستی‌آزمایی‌نشده: محدودکنندهٔ نرخ درون‌پروسه‌ای (`server/middleware/security.ts`) یا زمان‌بندی. اگر دوباره دیده شد، خروجی کامل همان زیرتست را ذخیره کن. |
 
 ## تصمیم‌های قطعی سامان (خ — ۱۰ دسامبر ۲۰۲۶)
 
