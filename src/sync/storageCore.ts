@@ -173,8 +173,8 @@ export function getScopedStateRecoveryKey(ownerId?: string | null): string {
  * 2. Missing auth token (!authToken)
  * 3. Guest/anonymous session (owner is guest)
  * 
- * Both App.tsx (authoritative runtime) and BushidoContext.tsx MUST use this exact guard
- * so behavior is strictly unified across all entry points.
+ * App.tsx (the only runtime) MUST use this exact guard so behavior is
+ * strictly unified across all entry points.
  */
 export interface MutationQueueGuardResult {
   canSendToServer: boolean;

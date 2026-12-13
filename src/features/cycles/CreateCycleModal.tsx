@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useRef, useEffect } from 'react';
+import { JalaliDateInput } from '../../shared/components/form/JalaliDateInput';
 import { CreateCycleInput, Cycle } from '../../types';
 import { getLogicalTodayDate, formatPersianDate } from '../../shared/utils/dateUtils';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
@@ -66,7 +67,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   onOpenDisciplineRules,
   draftOwnerId = null
 }) => {
-  const startDateInputRef = useRef<HTMLInputElement>(null);
+  const startDateInputRef = useRef<HTMLSelectElement>(null);
   const allowThirty = isFeatureEnabled(featureFlags, 'cycleLength30');
 
   const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
@@ -445,23 +446,18 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   <label htmlFor="create-cycle-start-date-input" className="text-xs font-bold text-role-secondary block mb-1.5">
                     تاریخ شروع چرخه:
                   </label>
-                  <input
+                  <JalaliDateInput
                     ref={startDateInputRef}
                     id="create-cycle-start-date-input"
-                    type="date"
                     value={startDate}
-                    aria-invalid={Boolean(overlapError)}
-                    aria-describedby={overlapError ? "create-cycle-overlap-error create-cycle-start-date-helper" : "create-cycle-start-date-helper"}
-                    onChange={e => {
-                      setStartDate(e.target.value);
+                    invalid={Boolean(overlapError)}
+                    describedBy={overlapError ? "create-cycle-overlap-error" : undefined}
+                    onChange={iso => {
+                      setStartDate(iso);
                       setStartTouched(true);
                       if (overlapError) setOverlapError(null);
                     }}
-                    className={`w-full surface-z2 border ${overlapError ? 'border-alert' : 'border-standard'} focus:border-standard focus-ring-neutral radius-component p-2.5 text-xs sm:text-sm text-role-primary font-mono focus:outline-none transition-colors text-right`}
                   />
-                  <span id="create-cycle-start-date-helper" className="text-[10px] text-role-muted mt-1 block">
-                    معادل: {formatPersianDate(startDate)}
-                  </span>
                 </div>
 
                 <div>
@@ -471,15 +467,11 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   <output 
                     id="create-cycle-end-date-output"
                     htmlFor="create-cycle-start-date-input"
-                    aria-describedby="create-cycle-end-date-helper"
-                    className="w-full surface-z2 border-standard radius-component p-2.5 text-xs sm:text-sm text-role-muted font-mono select-none flex items-center justify-between block"
+                    className="w-full min-h-[44px] surface-z2 border-standard radius-component p-2.5 text-xs sm:text-sm text-role-muted select-none flex items-center justify-between block"
                   >
-                    <span>{endDate}</span>
+                    <span>{formatPersianDate(endDate)}</span>
                     <span className="text-[10px] text-role-secondary font-sans font-bold">{toPersianDigits(effectiveLength)} روز</span>
                   </output>
-                  <span id="create-cycle-end-date-helper" className="text-[10px] text-role-muted mt-1 block">
-                    معادل: {formatPersianDate(endDate)}
-                  </span>
                 </div>
               </div>
 

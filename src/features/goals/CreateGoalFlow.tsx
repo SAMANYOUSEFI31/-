@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { JalaliDateInput } from '../../shared/components/form/JalaliDateInput';
 import { Target, X } from 'lucide-react';
 import { Dialog } from '../../shared/components/overlay/Dialog';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
-import { addDaysToDate, formatPersianDate, getLogicalTodayDate } from '../../shared/utils/dateUtils';
+import { addDaysToDate, getLogicalTodayDate } from '../../shared/utils/dateUtils';
 import { GOAL_WHY_LABEL_FA } from './goalsLabels';
 import { validateGoalPlacement } from '../../engine/goalsEngine';
 import {
@@ -123,7 +124,8 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
   const [customIntention, setCustomIntention] =
     useState<ImplementationIntentionSlots>(EMPTY_INTENTION);
   const [customDays, setCustomDays] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
-  const [showBank, setShowBank] = useState(true);
+  // T2 (owner decision 10): step 2 leads with «عادت‌های فعلی من»; the bank starts collapsed.
+  const [showBank, setShowBank] = useState(false);
   const [softChecks, setSoftChecks] = useState<GoalSoftChecksState>(() =>
     createEmptyGoalSoftChecksState()
   );
@@ -155,7 +157,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
     setCustomDone('');
     setCustomIntention(EMPTY_INTENTION);
     setCustomDays([0, 1, 2, 3, 4, 5, 6]);
-    setShowBank(bankOn);
+    setShowBank(false);
     setSoftChecks(createEmptyGoalSoftChecksState());
     setError(null);
     if (!startedRef.current) {
@@ -400,41 +402,29 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                     <label htmlFor="goal-start-date" className="text-micro text-role-muted block mb-1">
                       شروع
                     </label>
-                    <input
+                    <JalaliDateInput
                       id="goal-start-date"
-                      type="date"
                       value={startDate}
-                      aria-describedby="goal-start-date-helper"
-                      onChange={(e) => {
-                        setStartDate(e.target.value);
+                      onChange={(iso) => {
+                        setStartDate(iso);
                         if (preset !== 'custom') {
-                          setCustomEnd(endForPreset(e.target.value, preset));
+                          setCustomEnd(endForPreset(iso, preset));
                         }
                       }}
-                      className="w-full surface-z2 border-standard radius-component p-2.5 text-sm text-role-primary focus-ring-neutral"
                     />
-                    <span id="goal-start-date-helper" className="text-[10px] text-role-muted mt-1 block">
-                      معادل: {formatPersianDate(startDate)}
-                    </span>
                   </div>
                   <div>
                     <label htmlFor="goal-end-date" className="text-micro text-role-muted block mb-1">
                       پایان {preset === 'custom' ? '(حداکثر ۹۰ روز)' : ''}
                     </label>
-                    <input
+                    <JalaliDateInput
                       id="goal-end-date"
-                      type="date"
                       value={endDate}
                       disabled={preset !== 'custom'}
                       max={endForPreset(startDate, 90)}
                       min={startDate}
-                      aria-describedby="goal-end-date-helper"
-                      onChange={(e) => setCustomEnd(e.target.value)}
-                      className="w-full surface-z2 border-standard radius-component p-2.5 text-sm text-role-primary focus-ring-neutral disabled:opacity-60"
+                      onChange={(iso) => setCustomEnd(iso)}
                     />
-                    <span id="goal-end-date-helper" className="text-[10px] text-role-muted mt-1 block">
-                      معادل: {formatPersianDate(endDate)}
-                    </span>
                   </div>
                 </div>
               </div>

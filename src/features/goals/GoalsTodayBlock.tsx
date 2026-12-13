@@ -113,6 +113,8 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
         {items.map(({ habit, goals: habitGoals, kind }) => {
           const isDone = kind === 'done';
           const isMissed = kind === 'missed';
+          // The «⋯» menu sits at the card's end edge; reserve that edge so the tick stamp never sits under it.
+          const hasMenu = !isLocked && kind === 'unlogged';
 
           return (
             <div key={habit.id} className="space-y-1.5">
@@ -140,7 +142,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                       : isMissed
                         ? 'text-role-secondary opacity-80'
                         : 'text-role-secondary'
-                  } ${isLocked ? 'is-locked' : ''}`}
+                  } ${isLocked ? 'is-locked' : ''} ${hasMenu ? 'pe-14 sm:pe-14' : ''}`}
                   aria-pressed={isDone}
                 >
                   <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
@@ -187,8 +189,8 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                   </div>
                 </button>
 
-                {!isLocked && kind === 'unlogged' ? (
-                  <div className="absolute top-2 end-2 flex items-center gap-1">
+                {hasMenu ? (
+                  <div className="absolute inset-y-0 end-1 flex items-center gap-1" data-testid="goal-today-menu">
                     <button
                       type="button"
                       onClick={(e) => {

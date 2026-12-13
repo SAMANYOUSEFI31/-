@@ -7,6 +7,7 @@ import {
   DBGoalCheckin,
   ConcurrencyConflictError,
   PreconditionRequiredError,
+  newEntityId,
 } from './base.js';
 import {
   CollisionError,
@@ -231,7 +232,7 @@ export async function createGoal(userId: string, data: CreateGoalInput): Promise
     }
   }
 
-  const provisionalId = targetId || `goal-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+  const provisionalId = targetId || newEntityId('goal');
   const issues = validateGoalPlacement({
     goal: {
       id: provisionalId,
@@ -559,7 +560,7 @@ export async function createGoalHabit(
 
   const now = isoNow();
   const newHabit: DBGoalHabit = {
-    id: targetId || `ghabit-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    id: targetId || newEntityId('ghabit'),
     userId,
     goalId: null,
     title,
@@ -851,7 +852,7 @@ export async function upsertGoalCheckin(
     data.id ||
     (data.clientOperationId ? `gcheck_${userId}_${data.clientOperationId}` : undefined);
   const created: DBGoalCheckin = {
-    id: targetId || `gcheck-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    id: targetId || newEntityId('gcheck'),
     userId,
     goalHabitId: data.goalHabitId,
     date: data.date,

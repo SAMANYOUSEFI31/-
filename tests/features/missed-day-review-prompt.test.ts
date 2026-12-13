@@ -101,7 +101,9 @@ describe('Missed-day optional review prompt', () => {
 
     assert.ok(content.includes('بستن پرونده'));
     assert.equal(content.includes('بستن پرونده و رفع قفل'), false);
-    assert.ok(content.includes('فعلاً نه'));
+    // Owner decision 9: dismissals say «بعداً»; «فعلاً نه» belongs only to the cycle-end review.
+    assert.ok(content.includes('بعداً'));
+    assert.equal(content.includes('فعلاً نه'), false);
     assert.ok(content.includes('اختیاری است'));
   });
 });

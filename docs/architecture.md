@@ -7,9 +7,9 @@
 
 ```mermaid
 flowchart TB
-  UI["features/* + shared UI"] --> CTX["BushidoContext + facades"]
-  CTX --> SYNC["src/sync offline queue + write-ahead"]
-  CTX --> ENG["src/engine scoring + goalsEngine"]
+  UI["features/* + shared UI"] --> SHELL["src/App.tsx + src/app/* hooks"]
+  SHELL --> SYNC["src/sync offline queue + write-ahead"]
+  SHELL --> ENG["src/engine scoring + goalsEngine"]
   SYNC -->|HTTP /api| API["server/routes/*"]
   API --> DB["server/db Prisma + memory fallback"]
   API --> SMS["server/sms adapter"]
@@ -23,7 +23,6 @@ flowchart TB
 | Shell | `src/App.tsx`, `src/app/*` | orchestration نازک‌شده؛ TabShell، ModalHost، hooks اهداف/مودال/shell |
 | Features | `src/features/*` | برش دامنه شامل `goals/` و `reviews/` |
 | Shared | `src/shared/*` | Navbar، charts، PWA، analytics emitter، hooks |
-| Context | `src/context/` | `BushidoContext` + facades |
 | Sync | `src/sync/*` | صف آفلاین، mutation، reconciliation |
 | Engine | `src/engine/*` | امتیاز Home، استریک، Sensei؛ `goalsEngine` بدون امتیاز Home |
 | API | `server/routes/*` | خوشه‌های Express |
@@ -70,9 +69,6 @@ src/
     offlineQueue/               # replayLock, queueState, replay
     directMutation/             # helpers, dailyLogMutation, cycleMutations
   engine/
-  context/
-    BushidoContext.tsx
-    facades/
   utils/                        # audioEffects, haptics, cycleValidation
 ```
 

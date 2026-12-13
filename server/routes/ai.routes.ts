@@ -9,7 +9,7 @@ import {
 } from '../utils/validation.js';
 
 /**
- * Deterministic Sensei/AI stubs (no external model calls).
+ * Deterministic autopsy stub (no external model calls).
  * Extension seam: cycle-journey can observe autopsy/coach outcomes without changing payloads.
  */
 export function registerAiRoutes(app: express.Express): void {
@@ -56,59 +56,6 @@ export function registerAiRoutes(app: express.Express): void {
     }
   });
 
-  // Deterministic Sensei Coach
-  app.post('/api/ai/coach', authMiddleware, (req, res, next) => {
-    try {
-      const { disciplinePercentage } = req.body;
-      const pct = typeof disciplinePercentage === 'number' ? disciplinePercentage : 75;
-      let coachVerdict = '';
-
-      if (pct >= 80) {
-        coachVerdict = 'دلاور، شاخص انضباط نشان‌دهنده شکل‌گیری دیسیپلین پولادین است.';
-      } else if (pct >= 60) {
-        coachVerdict = 'عملکرد شما در وضعیت انضباط پایدار ارزیابی می‌شود.';
-      } else {
-        coachVerdict = 'هشدار دیوان بوشیدو: اختلال در ساختار تعهدات مشاهده می‌شود.';
-      }
-
-      res.json({
-        coachVerdict,
-        keyAdvice: 'روی ساعت طلایی شروع روز تمرکز کن.',
-        strategicWarning: 'روزهای ناقص مرورنشده را کوتاه ببین؛ فشار لازم نیست.',
-        bushidoQuote: 'راه سامورایی در پایبندی بی‌چون‌وچرا به عهد خویش است.'
-      });
-    } catch (error) {
-      next(error);
-    }
-  });
-
-  // Court Verdict
-  app.post('/api/ai/verdict', authMiddleware, (req, res, next) => {
-    try {
-      const { disciplinePercentage, cycleTitle } = req.body;
-      const pct = typeof disciplinePercentage === 'number' ? disciplinePercentage : 70;
-      
-      let grade = 'B';
-      let verdict = '';
-      
-      if (pct >= 85) grade = 'A+';
-      else if (pct >= 70) grade = 'A';
-      else if (pct >= 50) grade = 'B';
-      else grade = 'C';
-
-      verdict = `دیوان عالی بوشیدو چرخه «${cycleTitle || 'نبرد'}» را با شاخص ${pct}٪ در رتبه ${grade} تایید می‌کند.`;
-
-      res.json({
-        verdict,
-        grade,
-        senseiNotes: 'ساختار روزانه تثبیت شده است.',
-        strengths: ['پایداری در شروع روز', 'بازیابی موثر'],
-        weaknesses: ['نوسان مقطعی'],
-        tacticalPlanForNextCycle: 'تثبیت روزهای استاندارد.'
-      });
-    } catch (error) {
-      next(error);
-    }
-  });
-
+  // /api/ai/coach and /api/ai/verdict were removed (2026-12-13): no client called them, and their
+  // copy invented grades and «دیوان» verdicts (ADR-023 §5, ADR-025). Only the autopsy seam remains.
 }

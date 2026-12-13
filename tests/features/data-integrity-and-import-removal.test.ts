@@ -104,7 +104,6 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
     it('6. no JSON download or export prop remains in the app surface', () => {
       for (const rel of [
         'src/App.tsx',
-        'src/context/BushidoContext.tsx',
         'src/app/AppTabShell.tsx',
         'src/features/profile/ProfileSettingsView.tsx',
         'src/features/profile/components/ProfileSystemSection.tsx',

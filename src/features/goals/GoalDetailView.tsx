@@ -14,6 +14,7 @@ import {
 import { ExistingHabitsPicker } from './ExistingHabitsPicker';
 import { UndoNotice, useUndoNotice } from './UndoNotice';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
+import { goalEndDecisionLabelFa } from '../../config/reviewStrategicTurnCopy';
 import { formatPersianDate, getLogicalTodayDate } from '../../shared/utils/dateUtils';
 import { Dialog } from '../../shared/components/overlay/Dialog';
 import {
@@ -276,7 +277,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
         </div>
 
         <div className="surface-z2 radius-component p-3 text-xs text-zinc-300 leading-relaxed">
-          خلاصهٔ شمارشی: انجام {toPersianDigits(summary.done)} · نشد {toPersianDigits(summary.missed)} ·
+          خلاصهٔ شمارشی: انجام {toPersianDigits(summary.done)}، نشد {toPersianDigits(summary.missed)}،
           ثبت‌نشده {toPersianDigits(summary.unlogged)} از {toPersianDigits(summary.expected)}
         </div>
       </div>
@@ -413,8 +414,8 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           ) : (
             goalReviews.map((r) => (
               <li key={r.id} className="surface-z1 border-standard radius-card p-3 text-xs text-zinc-300">
-                تصمیم: {r.decision}
-                {r.createdAt ? ` · ${toPersianDigits(r.createdAt.slice(0, 10))}` : ''}
+                تصمیم: {goalEndDecisionLabelFa(r.decision)}
+                {r.createdAt ? `، ${formatPersianDate(r.createdAt.slice(0, 10), { short: true })}` : ''}
               </li>
             ))
           )}

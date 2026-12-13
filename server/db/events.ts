@@ -3,6 +3,7 @@ import {
   isPrismaAvailable,
   memoryStore,
   DBProductEvent,
+  newEntityId,
 } from './base.js';
 
 interface ProductEventRow {
@@ -55,7 +56,7 @@ export async function createProductEvents(
     const clientTs =
       event.clientTs instanceof Date ? event.clientTs : new Date(event.clientTs);
     return {
-      id: `evt-${Date.now()}-${index}-${Math.floor(Math.random() * 100000)}`,
+      id: newEntityId('evt'),
       userId: event.userId,
       name: event.name,
       props: event.props,

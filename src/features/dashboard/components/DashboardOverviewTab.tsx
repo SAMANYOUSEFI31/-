@@ -39,7 +39,15 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
             transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
             className="space-y-6 sm:space-y-8"
           >
-            {/* Key Metrics Bento Grid (معیارهای پویای چرخه فعلی با نسبت طلایی و ارتفاع هماهنگ) */}
+            {/* T9 (owner decision 15): no closed day yet → one honest line instead of six zero tiles. */}
+            {metrics.evaluatedDays === 0 ? (
+              <div
+                id="dashboard-overview-no-closed-day"
+                className="entity-metric-card p-4 text-xs text-role-secondary leading-relaxed text-right"
+              >
+                هنوز روزی بسته نشده
+              </div>
+            ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
               {/* Streak Card (Tactical Orange) */}
               <div className="entity-metric-card p-4 min-h-[112px] flex flex-col justify-between">
@@ -139,6 +147,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                 </p>
               </div>
             </div>
+            )}
 
             {/* Hall of Records & Benchmark Comparison (تالار رکوردها و معیارهای کلان) */}
             <div className="entity-hero-panel p-5 sm:p-6 space-y-4">

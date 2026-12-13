@@ -3,7 +3,8 @@ import {
   isPrismaAvailable,
   memoryStore,
   DBUser,
-  seedUserData
+  seedUserData,
+  newEntityId,
 } from './base';
 import {
   SUPER_ADMIN_PHONE,
@@ -123,7 +124,7 @@ export async function createUser(data: {
   withStarterCycle?: boolean;
 }): Promise<DBUser> {
   const now = new Date().toISOString();
-  const id = `user-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+  const id = newEntityId('user');
 
   const cleanEmail = data.email ? normalizeIdentifier(data.email) : undefined;
   const cleanPhone = data.phoneNumber ? normalizeIdentifier(data.phoneNumber) : undefined;

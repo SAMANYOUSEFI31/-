@@ -155,3 +155,18 @@ export interface EarlyEndRequest {
   cycleId: string;
   weekly?: { periodStart: string; periodEnd: string; note?: string };
 }
+
+/**
+ * The live cycle to offer from an archived cycle's banner: a real (non-sample), non-archived
+ * cycle other than `viewedId` whose range has not ended yet. When one exists, the banner offers
+ * «go to it», never «start a cycle» (which would silently chain a third cycle after it).
+ */
+export function findLiveCycleOtherThan(
+  cycles: Cycle[],
+  viewedId: string | null | undefined,
+  logicalToday: string
+): Cycle | undefined {
+  return cycles
+    .filter((c) => c.id !== viewedId && !c.isArchived && !isSampleCycle(c) && c.endDate >= logicalToday)
+    .sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
+}

@@ -412,7 +412,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
               onClick={onClose}
               className="btn-contract-ghost min-h-[44px] px-4 py-2.5 radius-component text-xs sm:text-sm font-medium whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical"
             >
-              فعلاً نه
+              بعداً
             </button>
             <button
               type="submit"

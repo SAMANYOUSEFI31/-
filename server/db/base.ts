@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { SAMPLE_TITLE_MARKER } from '../../src/engine/sampleData.js';
 import {
   SUPER_ADMIN_PHONE,
@@ -12,6 +13,15 @@ import {
 // Prisma client state management (shared across all db modules)
 export let prisma: any = null;
 export let isPrismaAvailable = false;
+
+/**
+ * Collision-free id for memory-store records (and Prisma creates that pass an explicit id).
+ * `${Date.now()}-${random 0..999}` collided ~1/1000 for two records made in the same ms
+ * (R-FLAKY-OWNERSHIP, docs/design/roots.md).
+ */
+export function newEntityId(prefix: string): string {
+  return `${prefix}-${randomUUID()}`;
+}
 
 export function setPrismaState(client: any, available: boolean) {
   prisma = client;
@@ -422,7 +432,7 @@ export function seedUserData(userId: string): { cycle: DBCycle; logs: DBDailyLog
   const cycleEnd = addDays(cycleStart, 89);
 
   const starterCycle: DBCycle = {
-    id: `cycle-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    id: newEntityId('cycle'),
     userId,
     title: `چرخه ۱ ${SAMPLE_TITLE_MARKER} — پایه‌گذاری انضباط روزانه`,
     startDate: cycleStart,

@@ -146,9 +146,6 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             </div>
             <div className="min-w-0">
               <h1 className="text-base sm:text-lg font-black text-role-primary">اهداف</h1>
-              <p className="text-micro text-role-secondary mt-0.5 leading-relaxed">
-                تعهدهای دوره‌ای جدا از خانه‌ٔ چرخه — بدون امتیاز خانه
-              </p>
             </div>
           </div>
           <button
@@ -223,6 +220,10 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             id="goals-state-empty"
           >
             <h2 className="text-sm font-bold text-role-primary">هنوز هدفی نداری</h2>
+            {/* page-architecture §4.3: the concept is new, so say it once — only here, not on every visit. */}
+            <p className="text-micro text-role-secondary leading-relaxed" id="goals-empty-concept">
+              تعهدهای دوره‌ای جدا از خانهٔ چرخه — بدون امتیاز خانه
+            </p>
             <p className="text-xs text-zinc-300 leading-relaxed text-right">
               یک هدف با بازهٔ مشخص بساز؛ عادت‌ها را از بانک یا سفارشی اضافه کن.
             </p>
@@ -295,10 +296,10 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                           : ''}
                       </p>
                       <p className="text-micro text-role-muted mt-1">
-                        انجام {toPersianDigits(counts.done)} · نشد {toPersianDigits(counts.missed)} ·
+                        انجام {toPersianDigits(counts.done)}، نشد {toPersianDigits(counts.missed)}،
                         ثبت‌نشده {toPersianDigits(counts.unlogged)}
                         {kids.length > 0
-                          ? ` · ${toPersianDigits(kids.length)} فرزند`
+                          ? `، ${toPersianDigits(kids.length)} فرزند`
                           : ''}
                       </p>
                     </button>
@@ -327,8 +328,8 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                                 ) : null}
                               </div>
                               <p className="text-micro text-role-muted mt-1">
-                                انجام {toPersianDigits(childCounts.done)} · نشد{' '}
-                                {toPersianDigits(childCounts.missed)} · ثبت‌نشده{' '}
+                                انجام {toPersianDigits(childCounts.done)}، نشد{' '}
+                                {toPersianDigits(childCounts.missed)}، ثبت‌نشده{' '}
                                 {toPersianDigits(childCounts.unlogged)}
                               </p>
                             </button>

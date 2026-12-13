@@ -5,7 +5,8 @@ import {
   DBCycle,
   seedUserData,
   ConcurrencyConflictError,
-  PreconditionRequiredError
+  PreconditionRequiredError,
+  newEntityId,
 } from './base.js';
 import { ValidationError } from './errors.js';
 import { isAllowedCycleEndDate } from '../../src/engine/cycleEnd.js';
@@ -112,7 +113,7 @@ export async function createCycle(
   const meaningSource =
     'user';
   const newCycle: DBCycle = {
-    id: targetId || `cycle-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    id: targetId || newEntityId('cycle'),
     userId,
     title: data.title,
     startDate: data.startDate,
