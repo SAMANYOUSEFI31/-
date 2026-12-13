@@ -94,6 +94,11 @@ export function isQuickLoginEnabled(): boolean {
   if (!allowTestShortcuts()) {
     return false;
   }
+  // Staging is a reachable URL: logging in as the seeded admin/test user without any
+  // secret must be opted into explicitly (owner-decisions row 19). Dev/test default on.
+  if (env === 'staging') {
+    return parseStrictBoolean(process.env.ENABLE_QUICK_LOGIN);
+  }
   if (process.env.ENABLE_QUICK_LOGIN !== undefined) {
     return parseStrictBoolean(process.env.ENABLE_QUICK_LOGIN);
   }

@@ -128,7 +128,8 @@ describe('Phase 1 Core Compliance & Acceptance Criteria Verification', () => {
       const caps = getSecurityCapabilities();
       assert.equal(caps.appEnvironment, 'staging');
       assert.equal(caps.testShortcutsEnabled, true);
-      assert.equal(caps.quickLoginEnabled, true);
+      // Quick login on a reachable staging URL needs its own opt-in (owner-decisions row 19)
+      assert.equal(caps.quickLoginEnabled, false);
       assert.equal(caps.mockOtpEnabled, true);
       assert.equal(caps.mockPaymentEnabled, true);
     });
