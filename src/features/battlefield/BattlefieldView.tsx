@@ -15,7 +15,7 @@ import { deriveIncompleteUnresolvedLogs } from '../autopsy/incompleteAutopsyUtil
 import { deriveUnloggedDays } from '../autopsy/unloggedDayUtils';
 import { WeeklyReviewCard } from '../reviews/WeeklyReviewCard';
 import { CycleEndDueCard } from '../reviews/CycleEndDueCard';
-import { isCycleEndReviewDue } from '../../engine/cycleEnd';
+import { isCycleEndReviewDue, findLiveCycleOtherThan } from '../../engine/cycleEnd';
 import { GoalsTodayBlock } from '../goals/GoalsTodayBlock';
 import { GoalEndReviewCard, type GoalEndDecision } from '../goals/GoalEndReviewCard';
 import { findDueWeeklyWindow } from '../../engine/reviewEngine';
@@ -68,6 +68,10 @@ interface BattlefieldViewProps {
   onOpenAutopsy: (log: DailyLog) => void;
   onNavigateToArchives?: () => void;
   onOpenCreateCycle?: () => void;
+  /** All cycles: an archived cycle's banner points to the live one instead of «شروع چرخه». */
+  cycles?: Cycle[];
+  /** Switches the viewed cycle (archived banner → live cycle). */
+  onSelectCycle?: (cycle: Cycle) => void;
   onNavigateToHabitsGuide?: () => void;
   onUpdateCycle?: (cycle: Cycle) => void;
   onCreateReview?: (input: {
@@ -108,6 +112,8 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   onOpenAutopsy,
   onNavigateToArchives,
   onOpenCreateCycle,
+  cycles = [],
+  onSelectCycle,
   onNavigateToHabitsGuide,
   onUpdateCycle,
   onCreateReview,
@@ -122,6 +128,9 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
   const isToday = selectedDate === logicalToday;
   const isCycleArchived = !!currentCycle?.isArchived;
+  const liveCycleElsewhere = isCycleArchived
+    ? findLiveCycleOtherThan(cycles, currentCycle?.id, logicalToday)
+    : undefined;
   const isFuture = selectedDate > logicalToday;
   const isPast = selectedDate < logicalToday;
   const foundationHabits = useMemo(
@@ -805,7 +814,16 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   <p className="text-xs text-role-secondary mt-1 leading-relaxed">
                     سوابق این چرخه در «سوابق» می‌ماند؛ ثبت روز تازه در چرخهٔ بعد انجام می‌شود.
                   </p>
-                  {onOpenCreateCycle ? (
+                  {liveCycleElsewhere && onSelectCycle ? (
+                    <button
+                      id="battlefield-archived-go-live-cycle-btn"
+                      type="button"
+                      onClick={() => onSelectCycle(liveCycleElsewhere)}
+                      className="btn-contract-primary mt-3 min-h-[44px] px-4 radius-control text-xs font-bold focus-ring-tactical"
+                    >
+                      رفتن به چرخهٔ فعال
+                    </button>
+                  ) : !liveCycleElsewhere && onOpenCreateCycle ? (
                     <button
                       id="battlefield-archived-start-cycle-btn"
                       type="button"

@@ -251,6 +251,8 @@ export function AppTabShell({
               onOpenAutopsy={onOpenAutopsy}
               onNavigateToArchives={onNavigateToArchives}
               onOpenCreateCycle={onOpenCreateCycle}
+              cycles={cycles}
+              onSelectCycle={onSelectCycle}
               onNavigateToHabitsGuide={onNavigateToHabitsGuide}
               onUpdateCycle={onUpdateCycle}
               onCreateReview={onCreateReview}

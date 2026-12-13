@@ -1,0 +1,49 @@
+/**
+ * Small open items left after M4 (owner: «کارهای باقی‌مانده را بکن», 2026-12-13).
+ * Each block pins one definite fix so it cannot regress.
+ */
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { findLiveCycleOtherThan } from '../../src/engine/cycleEnd.js';
+import type { Cycle } from '../../src/types.js';
+
+const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
+
+function cycle(partial: Partial<Cycle> & Pick<Cycle, 'id' | 'startDate' | 'endDate'>): Cycle {
+  return {
+    title: 'چرخه',
+    targetTheme: 'معنا',
+    inheritedStreak: 0,
+    isArchived: false,
+    reportRead: false,
+    ...partial,
+  };
+}
+
+describe('Archived-cycle banner does not offer «شروع چرخه» while another cycle is live', () => {
+  const archived = cycle({ id: 'old', startDate: '2026-09-01', endDate: '2026-09-30', isArchived: true });
+  const live = cycle({ id: 'live', startDate: '2026-12-01', endDate: '2026-12-30' });
+
+  it('finds the live cycle other than the one being viewed', () => {
+    assert.equal(findLiveCycleOtherThan([archived, live], 'old', '2026-12-13')?.id, 'live');
+  });
+
+  it('ignores archived, sample, ended and the viewed cycle itself', () => {
+    const ended = cycle({ id: 'ended', startDate: '2026-10-01', endDate: '2026-10-30' });
+    const sample = cycle({ id: 'cycle-1', startDate: '2026-12-01', endDate: '2026-12-30' });
+    const otherArchived = cycle({ id: 'arch2', startDate: '2026-12-01', endDate: '2026-12-30', isArchived: true });
+    assert.equal(findLiveCycleOtherThan([archived, ended, sample, otherArchived], 'old', '2026-12-13'), undefined);
+    assert.equal(findLiveCycleOtherThan([live], 'live', '2026-12-13'), undefined);
+  });
+
+  it('banner switches to the live cycle instead of starting a new one', () => {
+    const src = read('src/features/battlefield/BattlefieldView.tsx');
+    assert.match(src, /findLiveCycleOtherThan\(cycles, currentCycle\?\.id, logicalToday\)/);
+    assert.match(src, /!liveCycleElsewhere && onOpenCreateCycle/);
+    assert.match(src, /onClick=\{\(\) => onSelectCycle\(liveCycleElsewhere\)\}/);
+    const shell = read('src/app/AppTabShell.tsx');
+    assert.match(shell, /cycles=\{cycles\}\s*\n\s*onSelectCycle=\{onSelectCycle\}\s*\n\s*onNavigateToHabitsGuide/);
+  });
+});
