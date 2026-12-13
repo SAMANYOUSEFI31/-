@@ -107,8 +107,8 @@ export const MissedDayReviewCard: React.FC<MissedDayReviewCardProps> = ({
                 onDismiss();
               }}
               className="btn-contract-ghost w-9 h-9 min-w-[36px] min-h-[36px] flex items-center justify-center radius-component shrink-0 touch-manipulation focus-ring-tactical"
-              title="فعلاً نه"
-              aria-label="فعلاً این مرور را پنهان کن"
+              title="بعداً"
+              aria-label="بعداً این مرور را پنهان کن"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -171,7 +171,7 @@ export const MissedDayReviewCard: React.FC<MissedDayReviewCardProps> = ({
                   onClick={onDismiss}
                   className="btn-contract-ghost min-h-[36px] text-xs font-medium px-3 py-1.5 radius-control inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
                 >
-                  فعلاً نه
+                  بعداً
                 </button>
               </>
             )}

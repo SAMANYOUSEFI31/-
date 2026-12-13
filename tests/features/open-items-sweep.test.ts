@@ -92,3 +92,14 @@ describe('Goals page says the new concept once (page-architecture §4.3)', () =>
     assert.ok(emptyAt > 0 && src.indexOf('تعهدهای دوره‌ای') > emptyAt);
   });
 });
+
+describe('«فعلاً نه» has one meaning (owner decision 9)', () => {
+  it('only the cycle-end review uses «فعلاً نه»; card dismissals say «بعداً»', () => {
+    for (const rel of ['src/features/autopsy/AutopsyModal.tsx', 'src/features/autopsy/MissedDayReviewCard.tsx']) {
+      const src = read(rel);
+      assert.equal(src.includes('فعلاً نه'), false, `${rel} still says «فعلاً نه»`);
+      assert.ok(src.includes('بعداً'));
+    }
+    assert.match(read('src/config/reviewStrategicTurnCopy.ts'), /labelFa: 'فعلاً نه'/);
+  });
+});
