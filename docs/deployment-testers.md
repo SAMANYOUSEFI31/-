@@ -13,3 +13,6 @@
 
 ## پیش از انتشار عمومی
 `APP_ENV=production` بگذار و `ALLOW_TEST_SHORTCUTS` و `ENABLE_OTP_DEBUG` را حذف کن، و درگاه پیامک واقعی (`SMS_API_KEY`) را وصل کن؛ در production این میانبرها همیشه خاموش‌اند (`server/config/security.ts`).
+
+## اگر لاگ ساخت `P3005` (The database schema is not empty) نشان داد
+دیتابیس جدول‌هایی بدون تاریخچهٔ مهاجرت دارد. وقتی دادهٔ واقعی نیست (دفتر تصمیم ردیف ۱۸): در Neon SQL Editor `DROP SCHEMA public CASCADE; CREATE SCHEMA public;` و سپس Redeploy.
