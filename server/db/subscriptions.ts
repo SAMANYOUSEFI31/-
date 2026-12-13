@@ -4,7 +4,8 @@ import {
   memoryStore,
   DBSubscription,
   DBSubscriptionStatus,
-  DBUser
+  DBUser,
+  newEntityId,
 } from './base.js';
 import { findUserById } from './users.js';
 import { getPlanById } from '../config/plans.js';
@@ -73,7 +74,7 @@ export async function createSubscriptionRecord(data: {
 }): Promise<DBSubscription> {
   const now = new Date().toISOString();
   const newSub: DBSubscription = {
-    id: `sub-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    id: newEntityId('sub'),
     userId: data.userId,
     planId: data.planId,
     amount: data.amount,

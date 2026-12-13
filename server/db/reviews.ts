@@ -3,6 +3,7 @@ import {
   isPrismaAvailable,
   memoryStore,
   DBReview,
+  newEntityId,
 } from './base.js';
 import { CollisionError, isPrismaUniqueConflict } from './errors.js';
 
@@ -115,7 +116,7 @@ export async function createReview(
 
   const now = new Date().toISOString();
   const newReview: DBReview = {
-    id: targetId || `review-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    id: targetId || newEntityId('review'),
     userId,
     scope: data.scope,
     cycleId: data.cycleId ?? null,
