@@ -295,10 +295,10 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                           : ''}
                       </p>
                       <p className="text-micro text-role-muted mt-1">
-                        انجام {toPersianDigits(counts.done)} · نشد {toPersianDigits(counts.missed)} ·
+                        انجام {toPersianDigits(counts.done)}، نشد {toPersianDigits(counts.missed)}،
                         ثبت‌نشده {toPersianDigits(counts.unlogged)}
                         {kids.length > 0
-                          ? ` · ${toPersianDigits(kids.length)} فرزند`
+                          ? `، ${toPersianDigits(kids.length)} فرزند`
                           : ''}
                       </p>
                     </button>
@@ -327,8 +327,8 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                                 ) : null}
                               </div>
                               <p className="text-micro text-role-muted mt-1">
-                                انجام {toPersianDigits(childCounts.done)} · نشد{' '}
-                                {toPersianDigits(childCounts.missed)} · ثبت‌نشده{' '}
+                                انجام {toPersianDigits(childCounts.done)}، نشد{' '}
+                                {toPersianDigits(childCounts.missed)}، ثبت‌نشده{' '}
                                 {toPersianDigits(childCounts.unlogged)}
                               </p>
                             </button>

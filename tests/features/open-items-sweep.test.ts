@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { findLiveCycleOtherThan } from '../../src/engine/cycleEnd.js';
+import { goalEndDecisionLabelFa } from '../../src/config/reviewStrategicTurnCopy.js';
 import type { Cycle } from '../../src/types.js';
 
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
@@ -54,5 +55,31 @@ describe('Unused AI stubs are gone', () => {
     assert.match(src, /'\/api\/ai\/autopsy'/);
     assert.doesNotMatch(src, /app\.post\('\/api\/ai\/(coach|verdict)'/);
     assert.doesNotMatch(read('docs/api-reference.md'), /\/api\/ai\/(coach|verdict)/);
+  });
+});
+
+describe('Goals list typography and history', () => {
+  it('counts are separated by «،», not «·» (a middle dot beside ۰ reads as another zero)', () => {
+    for (const rel of ['src/features/goals/GoalsView.tsx', 'src/features/goals/GoalDetailView.tsx']) {
+      const src = read(rel);
+      assert.doesNotMatch(src, /toPersianDigits\([^)]*\)\}? ·/, `${rel} still puts «·» after a number`);
+      assert.doesNotMatch(src, /· \$\{toPersianDigits/, `${rel} still puts «·» before a number`);
+    }
+  });
+
+  it('«⋯» menu reserves the card end edge so it never covers the tick stamp', () => {
+    const src = read('src/features/goals/GoalsTodayBlock.tsx');
+    assert.match(src, /hasMenu \? 'pe-14 sm:pe-14' : ''/);
+    assert.doesNotMatch(src, /absolute top-2 end-2/);
+  });
+
+  it('goal review history shows the pressed label and a Jalali date, never raw ids or ISO', () => {
+    assert.equal(goalEndDecisionLabelFa('complete'), 'تمام شد');
+    assert.equal(goalEndDecisionLabelFa('continue'), 'ادامه');
+    assert.equal(goalEndDecisionLabelFa('adjust'), 'تنظیم مسیر');
+    assert.equal(goalEndDecisionLabelFa('stop'), 'پایان');
+    const src = read('src/features/goals/GoalDetailView.tsx');
+    assert.match(src, /goalEndDecisionLabelFa\(r\.decision\)/);
+    assert.doesNotMatch(src, /toPersianDigits\(r\.createdAt/);
   });
 });

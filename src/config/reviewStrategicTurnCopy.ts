@@ -94,6 +94,22 @@ export const GOAL_END_REVIEW_COPY = {
   notePlaceholderFa: 'یادداشت کوتاه (اختیاری)',
 } as const;
 
+/** Stored goal_end decision id → the label the user pressed (history must not show raw ids). */
+export function goalEndDecisionLabelFa(decision: string | null | undefined): string {
+  switch (decision) {
+    case 'complete':
+      return GOAL_END_REVIEW_COPY.complete.labelFa;
+    case 'continue':
+      return GOAL_END_REVIEW_COPY.continue.labelFa;
+    case 'adjust':
+      return GOAL_END_REVIEW_COPY.adjust.labelFa;
+    case 'stop':
+      return GOAL_END_REVIEW_COPY.end.labelFa;
+    default:
+      return '—';
+  }
+}
+
 /**
  * Cycle-end review (scope=cycle_end, ADR-025). One name: «مرور پایان چرخه».
  * Maps: continue → next cycle pre-filled, adjust → next cycle with the old meaning
