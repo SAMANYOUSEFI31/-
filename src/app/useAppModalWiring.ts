@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  hasRealCycle,
   hasSampleCycle,
+  resolveAccountGate,
   promiseSeenStorageKey,
   shouldAutoOpenTour,
   shouldShowPromiseScreen,
@@ -23,10 +25,12 @@ import { readSessionToken } from '../shared/auth/sessionTokenStore';
  */
 export function useAppModalWiring(options: {
   currentOwnerId: string | null;
+  /** Account before real data (ADR-027 §7). */
+  isSignedIn: boolean;
   cycles: Cycle[];
   navigateTab: (tab: string, opts?: { replace?: boolean }) => void;
 }) {
-  const { currentOwnerId, cycles, navigateTab } = options;
+  const { currentOwnerId, isSignedIn, cycles, navigateTab } = options;
 
   const [autopsyTargetLog, setAutopsyTargetLog] = useState<DailyLog | null>(null);
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
@@ -63,7 +67,8 @@ export function useAppModalWiring(options: {
   useEffect(() => {
     setPromiseSeen(readPromiseSeen());
   }, [readPromiseSeen]);
-  const isPromiseVisible = shouldShowPromiseScreen({ cycles, promiseSeen });
+  // A pending «شروع چرخه» (possibly waiting on sign-in) keeps the promise screen out of the way.
+  const isPromiseVisible = shouldShowPromiseScreen({ cycles, promiseSeen }) && !isCreateCycleModalOpen;
   const canViewSample = hasSampleCycle(cycles);
 
   const markPromiseSeen = useCallback(() => {
@@ -83,6 +88,36 @@ export function useAppModalWiring(options: {
     markPromiseSeen();
     navigateTab('battlefield', { replace: true });
   }, [markPromiseSeen, navigateTab]);
+
+  // ADR-027 §7: signed out, «شروع چرخه» shows sign-in first and continues to the form after it.
+  const createCycleGate = resolveAccountGate({ requested: isCreateCycleModalOpen, signedIn: isSignedIn });
+
+  /** Closing sign-in without signing in drops a «شروع چرخه» that was waiting on it. */
+  const handleCloseAuth = useCallback(
+    (signedInNow: boolean) => {
+      setIsAuthModalOpen(false);
+      if (createCycleGate.showAuth && !signedInNow) setIsCreateCycleModalOpen(false);
+    },
+    [createCycleGate.showAuth]
+  );
+
+  // A request that began signed out: if the account turns out to have a real cycle
+  // (it may arrive by sync after sign-in), the form is not what the person wanted.
+  const createRequestedSignedOutRef = useRef(false);
+  useEffect(() => {
+    if (!isCreateCycleModalOpen) {
+      createRequestedSignedOutRef.current = false;
+      return;
+    }
+    if (!isSignedIn) {
+      createRequestedSignedOutRef.current = true;
+      return;
+    }
+    if (createRequestedSignedOutRef.current && hasRealCycle(cycles)) {
+      createRequestedSignedOutRef.current = false;
+      setIsCreateCycleModalOpen(false);
+    }
+  }, [isCreateCycleModalOpen, isSignedIn, cycles]);
 
   const handleTourComplete = useCallback(() => {
     setIsTourOpen(false);
@@ -125,6 +160,8 @@ export function useAppModalWiring(options: {
     autopsyTargetLog !== null;
 
   return {
+    createCycleGate,
+    handleCloseAuth,
     autopsyTargetLog,
     setAutopsyTargetLog,
     isPaymentModalOpen,
