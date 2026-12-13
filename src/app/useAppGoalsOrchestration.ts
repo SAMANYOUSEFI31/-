@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toReviewRequestBody } from '../sync/reviewRequestBody';
 import type {
   Goal,
@@ -41,6 +41,8 @@ import {
   type GoalsLoadState,
 } from './goalsLoadHelpers';
 import { readSessionToken } from '../shared/auth/sessionTokenStore';
+import { isGuestQueueOwner } from '../sync/storageCore';
+import { loadGuestDomain, saveGuestDomain } from '../sync/guestDomainStore';
 
 export function useAppGoalsOrchestration(options: {
   ownerId: string | null | undefined;
@@ -61,6 +63,38 @@ export function useAppGoalsOrchestration(options: {
   const [continueGoalDraft, setContinueGoalDraft] = useState<Partial<CreateGoalFlowResult> | null>(
     null
   );
+
+  // Guest persistence (src/sync/guestDomainStore.ts): a guest's goals and reviews survive reload.
+  // `guestHydratedFor` is state, not a ref, so the save effect first runs on the render that
+  // already holds the loaded data and can never overwrite storage with the initial empty arrays.
+  const isGuest = isGuestQueueOwner(ownerId);
+  const [guestHydratedFor, setGuestHydratedFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (!isGuest) {
+      setGuestHydratedFor(null);
+      return;
+    }
+    const stored = loadGuestDomain();
+    setReviews(stored.reviews);
+    setGoals(stored.goals);
+    setGoalHabits(stored.goalHabits);
+    setGoalCheckins(stored.goalCheckins);
+    setGoalHabitLinks(stored.goalHabitLinks);
+    setGoalPillarLinks(stored.goalPillarLinks);
+    setGoalsLoadState('ready');
+    setGuestHydratedFor('guest');
+  }, [isGuest]);
+  useEffect(() => {
+    if (!isGuest || guestHydratedFor !== 'guest') return;
+    saveGuestDomain({
+      reviews,
+      goals,
+      goalHabits,
+      goalCheckins,
+      goalHabitLinks: rawGoalHabitLinks,
+      goalPillarLinks,
+    });
+  }, [isGuest, guestHydratedFor, reviews, goals, goalHabits, goalCheckins, rawGoalHabitLinks, goalPillarLinks]);
 
   const goalsAuth = useMemo(
     () => ({

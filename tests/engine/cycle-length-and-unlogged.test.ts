@@ -199,4 +199,15 @@ describe('S2 weekly review rolling windows', () => {
     assert.ok(next);
     assert.equal(next!.periodStart, '2026-09-08');
   });
+
+  it('never queues a backlog: after weeks away only the latest finished week is due', () => {
+    const due = findDueWeeklyWindow(cycle, [], '2026-09-30');
+    assert.ok(due);
+    assert.equal(due!.periodStart, '2026-09-22');
+    assert.equal(due!.periodEnd, '2026-09-28');
+    const reviewed: Review[] = [
+      { id: 'r9', scope: 'weekly', cycleId: cycle.id, periodStart: '2026-09-22', periodEnd: '2026-09-28', decision: 'continue' },
+    ];
+    assert.equal(findDueWeeklyWindow(cycle, reviewed, '2026-09-30'), null, 'older unreviewed weeks do not resurface');
+  });
 });

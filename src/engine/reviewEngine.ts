@@ -71,15 +71,15 @@ export function findDueWeeklyWindow(
       .map((r) => `${r.periodStart}|${r.periodEnd}`)
   );
 
+  // Only the most recent finished window can be due (macro §3.5: no backlog). A user back after
+  // weeks away reviews the last week, not the oldest one; older unreviewed weeks are not queued.
+  let latest: WeeklyReviewWindow | null = null;
   for (const window of windows) {
     // Due only after the window's last day has passed (full window of data).
-    if (logicalToday <= window.periodEnd) continue;
-    const key = `${window.periodStart}|${window.periodEnd}`;
-    if (completed.has(key)) continue;
-    return window;
+    if (logicalToday > window.periodEnd) latest = window;
   }
-
-  return null;
+  if (!latest) return null;
+  return completed.has(`${latest.periodStart}|${latest.periodEnd}`) ? null : latest;
 }
 
 export function weeklyReviewDue(
