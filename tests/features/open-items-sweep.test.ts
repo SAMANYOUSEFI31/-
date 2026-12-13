@@ -103,3 +103,11 @@ describe('«فعلاً نه» has one meaning (owner decision 9)', () => {
     assert.match(read('src/config/reviewStrategicTurnCopy.ts'), /labelFa: 'فعلاً نه'/);
   });
 });
+
+describe('T9 (owner decision 15): no zero tiles before the first closed day', () => {
+  it('overview shows one line while evaluatedDays is 0', () => {
+    const src = read('src/features/dashboard/components/DashboardOverviewTab.tsx');
+    assert.match(src, /metrics\.evaluatedDays === 0 \?/);
+    assert.match(src, /هنوز روزی بسته نشده/);
+  });
+});
