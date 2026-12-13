@@ -38,17 +38,12 @@ describe('Phase 1C: Onboarding Residue Sweep & Unified Empty State Contract', ()
     mockLocalStorage.clear();
   });
 
-  it('1. App.tsx and BushidoContext.tsx have no dead legacy imports or obsolete demo keys', () => {
+  it('1. App.tsx has no dead legacy imports or obsolete demo keys', () => {
     const appContent = fs.readFileSync('src/App.tsx', 'utf-8');
-    const contextContent = fs.readFileSync('src/context/BushidoContext.tsx', 'utf-8');
 
     // No unused global demo / storage key imports in App.tsx
     assert.ok(!appContent.includes('LEGACY_DEMO_CONSUMED_KEY,'), 'App.tsx must not import LEGACY_DEMO_CONSUMED_KEY');
     assert.ok(!appContent.includes('LEGACY_STORAGE_KEY,'), 'App.tsx must not import LEGACY_STORAGE_KEY');
-
-    // No unused global keys in BushidoContext.tsx
-    assert.ok(!contextContent.includes('LEGACY_DEMO_CONSUMED_KEY,'), 'BushidoContext.tsx must not import LEGACY_DEMO_CONSUMED_KEY');
-    assert.ok(!contextContent.includes('LEGACY_STORAGE_KEY,'), 'BushidoContext.tsx must not import LEGACY_STORAGE_KEY');
   });
 
   it('2. CompactEmptyCycleState is unified and used across Battlefield, Archives, and Dashboard', () => {

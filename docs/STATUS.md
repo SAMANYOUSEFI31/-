@@ -18,7 +18,7 @@
 | security/config barrels | **انجام‌شده** | canonical در `server/config/*`؛ `server/security.ts` و `server/plans.ts` فقط barrel سازگاری |
 | Slim کردن shell از `App.tsx` | **انجام‌شده + D3** | `AppTabShell` / `AppModalHost` / `AppImpersonationBanner` + hooks اهداف/مودال/shell در `src/app/`؛ `App.tsx` ≈ ۲۰۵۹ خط (قبل از D3 ≈ ۲۳۸۶) |
 | تجزیهٔ `BattlefieldView` | **انجام‌شده** | `BattlefieldDayNavigator` / `HabitCard` / `CoachBanner` / `ScoreHeader`؛ view هماهنگ‌کننده ≈ ۱۲۷۷ خط |
-| facadesی `BushidoContext` | **انجام‌شده** | `useBushidoSession` / `Cycle` / `SyncStatus` / `Ui`؛ `useBushido` پایدار؛ context ≈ ۱۲۳۴ خط |
+| حذف `BushidoContext` | **انجام‌شده** | provider جایگزینِ نصب‌نشده (و بازنشانی محلی‌اش) با facades حذف شد؛ تنها runtime `App.tsx` است |
 | ماژول‌بندی داخلی `src/sync` | **انجام‌شده** | `offlineQueue/{replayLock,queueState,replay}` و `directMutation/{helpers,dailyLogMutation,cycleMutations}` پشت barrel عمومی |
 | بازنشستگی stubهای سازگاری | **انجام‌شده** | `src/components/` حذف؛ stubهای re-export در `src/utils/` حذف؛ باقی‌ماندهٔ واقعی: `audioEffects` / `haptics` / `cycleValidation` |
 
@@ -71,7 +71,6 @@
 | `src/App.tsx` | ≈۲۰۵۹ | ادامهٔ استخراج orchestration (نه صف آفلاین/providers) — سؤال د.۳ |
 | `src/sync/offlineQueue/queueState.ts` | ≈۱۹۷۲ | تجزیه فقط با تست قرارداد replay |
 | `src/features/battlefield/BattlefieldView.tsx` | ≈۱۲۷۷ | استخراج بلوک‌های روز/اهداف امروز باقی‌مانده |
-| `src/context/BushidoContext.tsx` | ≈۱۲۳۴ | facades هست؛ slim بیشتر فقط با حفظ `useBushido` |
 | `src/sync/storageUtils.ts` | ≈۱۱۵۸ | جدا کردن storage خالص از صف/اکانت |
 | `src/sync/offlineQueue/replay.ts` | ≈۱۰۶۵ | قفل قرارداد قبل از لمس |
 | `src/features/admin/AdminView.tsx` | ≈۱۰۵۱ | انتقال منطق تب‌ها به `Admin*Tab` کامل‌تر |
@@ -91,7 +90,6 @@ src/app/                  # TabShell, ModalHost, ImpersonationBanner, routing/
 src/features/             # برش‌های دامنه (+ components داخلی)
 src/shared/               # layout، charts، PWA، hooks، utils
 src/sync/                 # barrelها + offlineQueue/ + directMutation/
-src/context/              # BushidoContext + facades/
 src/engine/               # امتیاز و Sensei قطعی
 src/utils/                # فقط audioEffects, haptics, cycleValidation (واقعی، نه stub)
 tests/{contracts,engine,features,security,server,sync}/

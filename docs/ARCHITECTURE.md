@@ -151,8 +151,6 @@ bushido-discipline-os/
 │   │   └── routing/                       # Client router, path normalizer & active tab state
 │   │       ├── routerUtils.ts             # (from src/utils/routerUtils.ts)
 │   │       └── authTabNavigation.ts       # (from src/utils/authTabNavigation.ts)
-│   ├── context/                           # React Context Providers
-│   │   └── BushidoContext.tsx             # Global application state provider
 │   ├── engine/                            # Pure Mathematical & Domain Calculations (Zero UI)
 │   │   ├── bushidoCalculations.ts         # Scoring, streaks, 10-gauge math, fidelity
 │   │   └── deterministicSensei.ts         # Sensei coach deterministic guidance engine

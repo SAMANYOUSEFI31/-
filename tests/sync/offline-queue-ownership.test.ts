@@ -1167,9 +1167,8 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
       // main.tsx does NOT mount BushidoProvider
       assert.ok(!mainContent.includes('BushidoProvider'), 'main.tsx must NOT mount BushidoProvider');
 
-      // BushidoContext has architectural notice
-      const contextContent = fs.readFileSync('src/context/BushidoContext.tsx', 'utf-8');
-      assert.ok(contextContent.includes('ARCHITECTURAL NOTICE - SPRINT 3B.1 CONTRACT'), 'BushidoContext has architectural notice');
+      // The unmounted alternative provider (and its local-only reset) was removed.
+      assert.ok(!fs.existsSync('src/context/BushidoContext.tsx'), 'dead BushidoContext must not come back');
     });
 
     it('Scenario 20: The production runtime (App.tsx) has authoritative online listener and migration', async () => {
