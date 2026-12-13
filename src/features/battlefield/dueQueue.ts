@@ -2,6 +2,18 @@
  * Single due-layer queue on the Battlefield (ADR-023 §2).
  * At most one action layer at a time, fixed priority; never on sample data.
  */
+import { addDaysToDate } from '../../shared/utils/dateUtils';
+
+/**
+ * Step 1 of the queue is about **yesterday** only (macro §3.5, F6): «دیروز: ۳ از ۵» or
+ * «دیروز ثبت نشد». Older closed days are not queued (no backlog); they stay reviewable from
+ * «سوابق». A user back after a long absence therefore meets the weekly review, not a week-old day.
+ */
+export function onlyYesterday<T extends { date: string }>(days: T[], logicalToday: string): T[] {
+  const yesterday = addDaysToDate(logicalToday, -1);
+  return days.filter((d) => d.date === yesterday);
+}
+
 export type DueLayer = 'missed_incomplete' | 'missed_unlogged' | 'cycle_end' | 'goal_end' | 'weekly';
 
 export interface DueLayerInput {

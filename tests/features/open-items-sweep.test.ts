@@ -120,3 +120,53 @@ describe('T2 (owner decision 10): goal step 2 leads with existing habits, bank c
     assert.ok(src.indexOf('<ExistingHabitsPicker') < src.indexOf('<HabitBankPicker'));
   });
 });
+
+describe('Due queue (macro §3.5): step 1 is yesterday only, weekly has no backlog', () => {
+  it('onlyYesterday keeps the day before logical today and nothing older', async () => {
+    const { onlyYesterday } = await import('../../src/features/battlefield/dueQueue.js');
+    const days = [{ date: '2026-12-13' }, { date: '2026-12-19' }, { date: '2026-12-20' }];
+    assert.deepEqual(onlyYesterday(days, '2026-12-21').map((d) => d.date), ['2026-12-20']);
+    assert.deepEqual(onlyYesterday(days.slice(0, 2), '2026-12-21'), []);
+  });
+
+  it('Battlefield feeds both missed-day lists through onlyYesterday', () => {
+    const src = read('src/features/battlefield/BattlefieldView.tsx');
+    assert.match(src, /onlyYesterday\(deriveIncompleteUnresolvedLogs\(/);
+    assert.match(src, /onlyYesterday\(deriveUnloggedDays\(/);
+  });
+});
+
+describe('Guest goals and reviews survive reload (data-safety rule 1)', () => {
+  it('the goals hook hydrates and saves the guest bundle', () => {
+    const src = read('src/app/useAppGoalsOrchestration.ts');
+    assert.match(src, /loadGuestDomain\(\)/);
+    assert.match(src, /saveGuestDomain\(\{/);
+    assert.match(src, /guestHydratedFor !== 'guest'/);
+  });
+
+  it('guest store round-trips and empty bundle clears the key', async () => {
+    const store = new Map<string, string>();
+    const ls = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    };
+    const g0 = globalThis as any;
+    const hadWindow = 'window' in g0;
+    const prevWindow = g0.window;
+    g0.window = { ...(prevWindow || {}), localStorage: ls };
+    try {
+    const g = await import('../../src/sync/guestDomainStore.js');
+    const review = { id: 'r1', scope: 'weekly', periodStart: '2026-12-13', periodEnd: '2026-12-19', decision: 'continue' } as any;
+    g.saveGuestDomain({ ...g.EMPTY_GUEST_DOMAIN, reviews: [review] });
+    assert.equal(g.loadGuestDomain().reviews[0].id, 'r1');
+    g.saveGuestDomain({ ...g.EMPTY_GUEST_DOMAIN });
+    assert.equal(store.has(g.GUEST_DOMAIN_STORAGE_KEY), false);
+    store.set(g.GUEST_DOMAIN_STORAGE_KEY, '{broken');
+    assert.deepEqual(g.loadGuestDomain(), g.EMPTY_GUEST_DOMAIN);
+    } finally {
+      if (hadWindow) g0.window = prevWindow;
+      else delete g0.window;
+    }
+  });
+});

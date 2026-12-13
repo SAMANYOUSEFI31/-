@@ -46,7 +46,7 @@ import { BattlefieldDayNavigator } from './components/BattlefieldDayNavigator';
 import { BattlefieldHabitCard } from './components/BattlefieldHabitCard';
 import { BattlefieldCoachBanner } from './components/BattlefieldCoachBanner';
 import { BattlefieldScoreHeader } from './components/BattlefieldScoreHeader';
-import { resolveDueLayer, isMissedDayLayer } from './dueQueue';
+import { resolveDueLayer, isMissedDayLayer, onlyYesterday } from './dueQueue';
 import { isSampleCycle } from '../../engine/sampleData';
 
 interface BattlefieldViewProps {
@@ -348,11 +348,11 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
 
   // Real incomplete past days — optional Confront/Return review (S2b: no debt)
   const unresolvedPastLogs: DailyLog[] = useMemo(() => {
-    return deriveIncompleteUnresolvedLogs(currentCycle, logs, logicalToday);
+    return onlyYesterday(deriveIncompleteUnresolvedLogs(currentCycle, logs, logicalToday), logicalToday);
   }, [currentCycle, logs, logicalToday]);
 
   const unloggedPastLogs: DailyLog[] = useMemo(() => {
-    return deriveUnloggedDays(currentCycle, logs, logicalToday, pendingLogDates);
+    return onlyYesterday(deriveUnloggedDays(currentCycle, logs, logicalToday, pendingLogDates), logicalToday);
   }, [currentCycle, logs, logicalToday, pendingLogDates]);
 
   const incompleteUnresolvedDates = useMemo(
