@@ -123,7 +123,8 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
   const [customIntention, setCustomIntention] =
     useState<ImplementationIntentionSlots>(EMPTY_INTENTION);
   const [customDays, setCustomDays] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
-  const [showBank, setShowBank] = useState(true);
+  // T2 (owner decision 10): step 2 leads with «عادت‌های فعلی من»; the bank starts collapsed.
+  const [showBank, setShowBank] = useState(false);
   const [softChecks, setSoftChecks] = useState<GoalSoftChecksState>(() =>
     createEmptyGoalSoftChecksState()
   );
@@ -155,7 +156,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
     setCustomDone('');
     setCustomIntention(EMPTY_INTENTION);
     setCustomDays([0, 1, 2, 3, 4, 5, 6]);
-    setShowBank(bankOn);
+    setShowBank(false);
     setSoftChecks(createEmptyGoalSoftChecksState());
     setError(null);
     if (!startedRef.current) {

@@ -111,3 +111,12 @@ describe('T9 (owner decision 15): no zero tiles before the first closed day', ()
     assert.match(src, /هنوز روزی بسته نشده/);
   });
 });
+
+describe('T2 (owner decision 10): goal step 2 leads with existing habits, bank collapsed', () => {
+  it('bank starts collapsed and existing habits come before it', () => {
+    const src = read('src/features/goals/CreateGoalFlow.tsx');
+    assert.match(src, /useState\(false\);/);
+    assert.match(src, /setShowBank\(false\);/);
+    assert.ok(src.indexOf('<ExistingHabitsPicker') < src.indexOf('<HabitBankPicker'));
+  });
+});
