@@ -136,37 +136,29 @@ describe('Due queue (macro §3.5): step 1 is yesterday only, weekly has no backl
   });
 });
 
-describe('Guest goals and reviews survive reload (data-safety rule 1)', () => {
-  it('the goals hook hydrates and saves the guest bundle', () => {
-    const src = read('src/app/useAppGoalsOrchestration.ts');
-    assert.match(src, /loadGuestDomain\(\)/);
-    assert.match(src, /saveGuestDomain\(\{/);
-    assert.match(src, /guestHydratedFor !== 'guest'/);
+describe('Account before real data (owner-decisions row 17)', () => {
+  it('resolveAccountGate: signed out shows sign-in, signed in shows the form, no request shows nothing', async () => {
+    const { resolveAccountGate } = await import('../../src/engine/firstRun.js');
+    assert.deepEqual(resolveAccountGate({ requested: false, signedIn: false }), { showAuth: false, showForm: false });
+    assert.deepEqual(resolveAccountGate({ requested: true, signedIn: false }), { showAuth: true, showForm: false });
+    assert.deepEqual(resolveAccountGate({ requested: true, signedIn: true }), { showAuth: false, showForm: true });
   });
 
-  it('guest store round-trips and empty bundle clears the key', async () => {
-    const store = new Map<string, string>();
-    const ls = {
-      getItem: (k: string) => store.get(k) ?? null,
-      setItem: (k: string, v: string) => void store.set(k, v),
-      removeItem: (k: string) => void store.delete(k),
-    };
-    const g0 = globalThis as any;
-    const hadWindow = 'window' in g0;
-    const prevWindow = g0.window;
-    g0.window = { ...(prevWindow || {}), localStorage: ls };
-    try {
-    const g = await import('../../src/sync/guestDomainStore.js');
-    const review = { id: 'r1', scope: 'weekly', periodStart: '2026-12-13', periodEnd: '2026-12-19', decision: 'continue' } as any;
-    g.saveGuestDomain({ ...g.EMPTY_GUEST_DOMAIN, reviews: [review] });
-    assert.equal(g.loadGuestDomain().reviews[0].id, 'r1');
-    g.saveGuestDomain({ ...g.EMPTY_GUEST_DOMAIN });
-    assert.equal(store.has(g.GUEST_DOMAIN_STORAGE_KEY), false);
-    store.set(g.GUEST_DOMAIN_STORAGE_KEY, '{broken');
-    assert.deepEqual(g.loadGuestDomain(), g.EMPTY_GUEST_DOMAIN);
-    } finally {
-      if (hadWindow) g0.window = prevWindow;
-      else delete g0.window;
-    }
+  it('App gates the create-cycle form on an account and keeps the request across sign-in', () => {
+    const app = read('src/App.tsx');
+    assert.ok(app.includes('isCreateCycleModalOpen={createCycleGate.showForm}'));
+    assert.ok(read('src/app/useAppModalWiring.ts').includes('resolveAccountGate({ requested: isCreateCycleModalOpen, signedIn: isSignedIn })'));
+    assert.ok(app.includes('isAuthModalOpen={isAuthModalOpen || createCycleGate.showAuth}'));
+  });
+
+  it('«افزودن هدف» signed out opens sign-in instead of the form', () => {
+    const view = read('src/features/goals/GoalsView.tsx');
+    assert.match(view, /if \(!isSignedIn && onRequireAccount\)/);
+    const shell = read('src/app/AppTabShell.tsx');
+    assert.ok(shell.includes('onRequireAccount={onOpenAuthModal}'));
+  });
+
+  it('there is no separate guest data store', () => {
+    assert.equal(fs.existsSync(path.join(process.cwd(), 'src/sync/guestDomainStore.ts')), false);
   });
 });

@@ -136,6 +136,8 @@ export interface AppTabShellProps {
   onUpdateSettings: (settings: SystemSettings) => void;
   onOpenPaymentModal: () => void;
   onOpenAuthModal: () => void;
+  /** Signed in (account before real data, owner-decisions row 17). */
+  isSignedIn?: boolean;
   onQuickLogin: (role: 'admin' | 'test_user') => void;
   onLogout: () => void;
   onResetData: () => void;
@@ -206,6 +208,7 @@ export function AppTabShell({
   onUpdateSettings,
   onOpenPaymentModal,
   onOpenAuthModal,
+  isSignedIn = true,
   onQuickLogin,
   onLogout,
   onResetData,
@@ -287,6 +290,8 @@ export function AppTabShell({
                 loadState={goalsLoadState}
                 onRetryLoad={onRetryGoalsLoad}
                 onCreateGoal={onCreateGoal || (() => {})}
+                isSignedIn={isSignedIn}
+                onRequireAccount={onOpenAuthModal}
                 onUpdateGoal={onUpdateGoal || (() => {})}
                 onArchiveGoal={onArchiveGoal || (() => {})}
                 onAddHabit={onAddGoalHabit || (() => {})}

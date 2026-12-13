@@ -46,3 +46,17 @@ export function shouldAutoOpenTour(input: { cycles: readonly CycleLike[]; tourSe
 export function isSampleReadOnly(cycle: CycleLike | null | undefined): boolean {
   return isSampleCycle(cycle);
 }
+
+/**
+ * Account before real data (owner-delegated decision, owner-decisions row 17):
+ * the sample is the only thing usable without an account. A request to start a real
+ * cycle (or add a goal) while signed out shows sign-in first; the request survives
+ * and continues once signed in. One data path: everything real lives on an account.
+ */
+export function resolveAccountGate(input: { requested: boolean; signedIn: boolean }): {
+  showAuth: boolean;
+  showForm: boolean;
+} {
+  if (!input.requested) return { showAuth: false, showForm: false };
+  return input.signedIn ? { showAuth: false, showForm: true } : { showAuth: true, showForm: false };
+}
