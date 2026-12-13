@@ -286,8 +286,11 @@ export default function App() {
     handlePromiseStart,
     handlePromiseViewSample,
     reopenPromise,
+    createCycleGate,
+    handleCloseAuth,
   } = useAppModalWiring({
     currentOwnerId,
+    isSignedIn: Boolean(authToken),
     cycles: systemState.cycles,
     navigateTab,
   });
@@ -2080,6 +2083,7 @@ export default function App() {
           onUpdateSettings={handleUpdateSettings}
           onOpenPaymentModal={() => setIsPaymentModalOpen(true)}
           onOpenAuthModal={() => setIsAuthModalOpen(true)}
+          isSignedIn={Boolean(authToken)}
           onQuickLogin={handleQuickLogin}
           onLogout={handleLogout}
           onResetData={handleResetData}
@@ -2124,8 +2128,8 @@ export default function App() {
           currentCycle={currentCycle}
           cycles={systemState.cycles}
           isPaymentModalOpen={isPaymentModalOpen}
-          isAuthModalOpen={isAuthModalOpen}
-          isCreateCycleModalOpen={isCreateCycleModalOpen}
+          isAuthModalOpen={isAuthModalOpen || createCycleGate.showAuth}
+          isCreateCycleModalOpen={createCycleGate.showForm}
           isDisciplineRulesOpen={isDisciplineRulesOpen}
           isResetConfirmOpen={isResetConfirmOpen}
           isTourOpen={isTourOpen}
@@ -2147,7 +2151,8 @@ export default function App() {
           onCloseAutopsy={() => setAutopsyTargetLog(null)}
           onClosePayment={() => setIsPaymentModalOpen(false)}
           onUpgradeSuccess={handleUpdateUserProfile}
-          onCloseAuth={() => setIsAuthModalOpen(false)}
+          // AuthModal calls onClose right after onAuthSuccess; the ref is already set then.
+          onCloseAuth={() => handleCloseAuth(Boolean(authTokenRef.current))}
           onAuthSuccess={handleAuthSuccess}
           onLogout={handleLogout}
           onCloseCreateCycle={() => {

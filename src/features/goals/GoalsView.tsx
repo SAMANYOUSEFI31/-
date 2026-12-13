@@ -38,6 +38,9 @@ export interface GoalsViewProps {
   initialDetailGoalId?: string | null;
   continueDraft?: Partial<CreateGoalFlowResult> | null;
   onContinueDraftConsumed?: () => void;
+  /** Account before real data (owner-decisions row 17): signed out, «افزودن هدف» opens sign-in. */
+  isSignedIn?: boolean;
+  onRequireAccount?: () => void;
 }
 
 export const GoalsView: React.FC<GoalsViewProps> = ({
@@ -58,6 +61,8 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   initialDetailGoalId = null,
   continueDraft = null,
   onContinueDraftConsumed,
+  isSignedIn = true,
+  onRequireAccount,
 }) => {
   const today = getLogicalTodayDate(nightOwlCutoffHour);
   const hierarchyOn = isFeatureEnabled(featureFlags, 'goalHierarchy');
@@ -134,7 +139,13 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
     );
   }
 
-  const openCreate = () => setCreateOpen(true);
+  const openCreate = () => {
+    if (!isSignedIn && onRequireAccount) {
+      onRequireAccount();
+      return;
+    }
+    setCreateOpen(true);
+  };
 
   return (
     <div className="space-y-5 sm:space-y-6 w-full layout-reading" dir="rtl" id="goals-view">
