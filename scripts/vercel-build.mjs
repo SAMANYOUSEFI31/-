@@ -9,7 +9,13 @@ const run = (cmd, env = process.env) => execSync(cmd, { stdio: 'inherit', env })
 
 if (direct) {
   console.log('[vercel-build] database connected: prisma migrate deploy');
-  run('npx prisma migrate deploy', { ...process.env, DATABASE_URL: direct });
+  try {
+    run('npx prisma migrate deploy', { ...process.env, DATABASE_URL: direct });
+  } catch (err) {
+    // Never block the deploy on it (the build worked without this step before);
+    // the Vercel build log shows Prisma's own error for whoever sets the database up.
+    console.warn('[vercel-build] WARNING: prisma migrate deploy failed; building anyway.', err?.message || err);
+  }
 } else {
   console.log('[vercel-build] no database URL: skipping migrations');
 }
