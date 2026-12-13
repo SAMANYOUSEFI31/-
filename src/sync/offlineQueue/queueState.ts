@@ -20,7 +20,6 @@ import {
   shouldQueueOfflineMutation
 } from '../storageCore';
 
-import { notifyOfflineQueuePersisted } from '../../shared/pwa/updateSafetySignals';
 import {
   OFFLINE_QUARANTINE_PREFIX,
   LEGACY_AMBIGUOUS_QUARANTINE_KEY,
@@ -222,10 +221,6 @@ export function saveOfflineQueue(ownerId: string | null | undefined, queue: Offl
     } catch {
       ok = false;
     }
-  }
-  if (ok) {
-    // Same-tab localStorage writes do not fire window "storage" — nudge PWA gating.
-    notifyOfflineQueuePersisted();
   }
   return ok;
 }
@@ -1378,7 +1373,6 @@ export function clearOfflineQueue(ownerId?: string | null): void {
       runtimeInFlightOperations.delete(flightKey);
     }
   }
-  notifyOfflineQueuePersisted();
 }
 
 /**

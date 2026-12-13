@@ -47,7 +47,8 @@
 | W1 قصد اجرا روی عادت هدف | PR جاری | فیلدهای اختیاری `intention*` · قالب بانک `focus_if_then` · ADR-019 · بدون تغییر موتور امتیاز |
 | S6 اعلان‌ها (طراحی) | طرح روی `main` | [`plans/notifications.md`](./plans/notifications.md) — اجرا فقط پس از تأیید |
 | PWA update gating / self-heal | انجام‌شده روی `main` (#90) | تشخیص نسخه روی open/resume؛ بنر پس از صف واقعی؛ `skipWaiting` self-heal — [`deployment-pwa.md`](./deployment-pwa.md) |
-| PWA update model A/B/D | در حال PR | پل sync→safety؛ auto-apply idle/nav؛ `forceUpdate`/`minClientBuild`؛ C (skipWaiting شرطی) عمداً نه — [`deployment-pwa.md`](./deployment-pwa.md) |
+| PWA update model A/B/D | جایگزین‌شده | [ADR-028](./decisions/028-silent-app-update.md) |
+| به‌روزرسانی خاموش در لحظهٔ امن | PR جاری | SW منتظر، اعمال هنگام پنهان بودن، اعلان فقط پس از ۳۰ دقیقه — [ADR-028](./decisions/028-silent-app-update.md) |
 | D0 نقشهٔ صفحه / اصول طراحی | انجام‌شده روی `main` (#87) | [`design/screen-map.md`](./design/screen-map.md) · [`design/principles.md`](./design/principles.md) · [`design/roots.md`](./design/roots.md) · [`design/audit-baseline.md`](./design/audit-baseline.md) |
 | D1 نگهبان مکانیکی / ratchet | انجام‌شده روی `main` (#88) | `npm run lint:design` · [`design/guards/baseline.json`](./design/guards/baseline.json) · alignment + glossary tests · [`design/screens.md`](./design/screens.md) اختیاری |
 | D2 اصلاح UI یافته‌های ۱–۵ | انجام‌شده روی `main` (#89) | تب چهارم Goals · تک‌ستون میدان · جلالی CreateGoal · glossary · baseline ۲۸۰ |

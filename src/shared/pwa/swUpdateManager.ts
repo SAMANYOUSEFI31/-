@@ -1,531 +1,279 @@
 import { APP_BUILD_ID } from './appBuildInfo';
-import {
-  getUpdateSafetySnapshot,
-  hasPendingOfflineQueueItems,
-  isSafeToApplyAppUpdate
-} from './updateSafety';
-import { subscribeOfflineQueueSafetySignal } from './updateSafetySignals';
+import { isSafeToApplyAppUpdate } from './updateSafety';
 
-export type SwUpdateListener = (state: SwUpdateState) => void;
-
-/** Hard blockers only — pending localStorage queue is advisory, never disables Apply. */
-export type SwUpdateBlockedReason = 'in-flight' | 'form-input' | null;
-
-export interface SwUpdateState {
-  updateReady: boolean;
-  applying: boolean;
-  buildId: string;
-  blockedReason: SwUpdateBlockedReason;
-  /** Durable queue still has rows; reload is still allowed (data survives). */
-  pendingQueue: boolean;
-  /** Machine-readable blocking / advisory reason for banner + console. */
-  diagnosticLine: string;
-  /** Remote stamp declared a mandatory upgrade (forceUpdate / minClientBuild). */
-  forced: boolean;
-}
-
-export interface RemoteBuildStamp {
-  buildId?: string;
-  stampedAt?: string;
-  forceUpdate?: boolean;
-  minClientBuild?: string | null;
-}
-
-const UPDATE_CHECK_INTERVAL_MS = 5 * 60 * 1000;
-const FOCUS_THROTTLE_MS = 20 * 1000;
-const HIDDEN_AUTO_APPLY_MS = 8 * 1000;
-/** Visible-tab idle before silent apply when hard-safe. */
-const VISIBLE_IDLE_AUTO_APPLY_MS = 12 * 1000;
 /**
- * Prefer draining the durable offline queue before silent auto-apply.
- * After this bound, silent apply proceeds anyway (queue survives reload).
- * Manual Apply is never held for this window.
+ * App update model (ADR-028) — the standard "silent update at a safe moment".
+ *
+ * 1. `sw.js` and the HTML are served no-cache, and HTML is network-first, so a
+ *    fresh launch already runs the newest code.
+ * 2. A new service worker installs and WAITS. The page decides when to switch:
+ *    - waiting worker == the build this page already runs → activate it now,
+ *      no reload (nothing on screen changes);
+ *    - page is older than the new worker → switch + reload only while the app
+ *      is hidden (user left the app / tab) and nothing would be lost
+ *      (no in-flight save, no focused field, no open modal);
+ *    - only if that safe hidden moment has not come for a long time while the
+ *      app stays open does a small notice offer a one-tap reload.
+ * 3. One reload per target build per session (no loops), no dead buttons.
  */
-const QUEUE_SOFT_WAIT_MS = 20 * 1000;
-const SAFETY_POLL_MS = 2 * 1000;
-const BUILD_STAMP_POLL_MS = 60 * 1000;
-const MAX_RELOAD_ATTEMPTS_PER_BUILD = 2;
 
-let registration: ServiceWorkerRegistration | null = null;
-let waitingWorker: ServiceWorker | null = null;
-/** New SW already claimed this client; reload is deferred until safe. */
-let pendingControllerReload = false;
-let applyRequested = false;
-let applying = false;
-let forceUpdateRequired = false;
-let lastCheckTime = 0;
-let lastInteractionAt = Date.now();
-/** When a pending update was first observed — starts the queue soft-wait clock. */
-let updateReadySince = 0;
-let hiddenTimer: ReturnType<typeof setTimeout> | null = null;
-let idleTimer: ReturnType<typeof setTimeout> | null = null;
-let safetyPollTimer: ReturnType<typeof setInterval> | null = null;
-let lastLoggedDiagnostic: string | null = null;
-const listeners = new Set<SwUpdateListener>();
+export const UPDATE_CHECK_INTERVAL_MS = 15 * 60 * 1000;
+const RESUME_CHECK_THROTTLE_MS = 60 * 1000;
+/** Visible-only sessions: offer the manual notice after this long. */
+export const NOTICE_AFTER_MS = 30 * 60 * 1000;
+const PENDING_TICK_MS = 10 * 1000;
+const VERSION_QUERY_TIMEOUT_MS = 3000;
+const RELOADED_FOR_KEY = 'bushido_update_reloaded_for';
+const DISMISSED_FOR_KEY = 'bushido_update_notice_dismissed_for';
 
-function reloadAttemptKey(): string {
-  return `bushido_sw_reload_attempts_${APP_BUILD_ID}`;
+export type UpdateAction =
+  | 'none'
+  | 'activate-silently'
+  | 'activate-and-reload'
+  | 'reload'
+  | 'notice';
+
+export interface UpdateDecisionInput {
+  pageBuild: string;
+  /** Build id of the installed-and-waiting worker, if any. */
+  waitingBuild: string | null;
+  /** Build id of the worker controlling this page, if any. */
+  controllerBuild: string | null;
+  visibility: 'visible' | 'hidden';
+  safe: boolean;
+  /** How long a newer build has been known while this page stayed old. */
+  pendingMs: number;
+  /** This session already reloaded once for the target build. */
+  alreadyReloadedForTarget: boolean;
+  noticeDismissedForTarget: boolean;
 }
 
-function reloadGuardKey(): string {
-  return `bushido_sw_reloaded_${APP_BUILD_ID}`;
-}
-
-function readReloadAttempts(): number {
-  try {
-    const raw = sessionStorage.getItem(reloadAttemptKey());
-    const n = raw ? Number.parseInt(raw, 10) : 0;
-    return Number.isFinite(n) && n > 0 ? n : 0;
-  } catch {
-    return 0;
-  }
-}
-
-function bumpReloadAttempts(): number {
-  const next = readReloadAttempts() + 1;
-  try {
-    sessionStorage.setItem(reloadAttemptKey(), String(next));
-  } catch {
-    // ignore quota / private mode
-  }
-  return next;
-}
-
-function resolveBlockedReason(
-  safety: ReturnType<typeof getUpdateSafetySnapshot>
-): SwUpdateState['blockedReason'] {
-  if (safety.safe) return null;
-  if (safety.inFlightMutations) return 'in-flight';
-  if (safety.activeFormInput) return 'form-input';
+/** The newer build this page should move to, or null when the page is current. */
+export function resolveTargetBuild(
+  input: Pick<UpdateDecisionInput, 'pageBuild' | 'waitingBuild' | 'controllerBuild'>
+): string | null {
+  if (input.waitingBuild && input.waitingBuild !== input.pageBuild) return input.waitingBuild;
+  if (input.controllerBuild && input.controllerBuild !== input.pageBuild) return input.controllerBuild;
   return null;
 }
 
-function hasPendingUpdate(): boolean {
-  return Boolean(waitingWorker) || pendingControllerReload;
-}
+/** Pure decision table — the single place the update policy lives. */
+export function decideUpdateAction(input: UpdateDecisionInput): UpdateAction {
+  // Page already runs the new build (fresh launch): swap the worker, no reload.
+  if (input.waitingBuild && input.waitingBuild === input.pageBuild) return 'activate-silently';
 
-function markUpdateReadyClock(): void {
-  if (hasPendingUpdate()) {
-    if (!updateReadySince) updateReadySince = Date.now();
-  } else {
-    updateReadySince = 0;
+  const target = resolveTargetBuild(input);
+  if (!target) return 'none';
+  if (input.alreadyReloadedForTarget) return 'none';
+  if (!input.safe) return 'none';
+
+  if (input.visibility === 'hidden') {
+    return input.waitingBuild ? 'activate-and-reload' : 'reload';
   }
+  if (input.pendingMs >= NOTICE_AFTER_MS && !input.noticeDismissedForTarget) return 'notice';
+  return 'none';
 }
 
-function queueSoftWaitActive(): boolean {
-  if (!hasPendingOfflineQueueItems()) return false;
-  if (!updateReadySince) return true;
-  return Date.now() - updateReadySince < QUEUE_SOFT_WAIT_MS;
+export interface SwUpdateState {
+  /** Show the small fallback notice. */
+  noticeVisible: boolean;
+  applying: boolean;
 }
 
-function emit(): void {
-  markUpdateReadyClock();
-  const safety = getUpdateSafetySnapshot();
-  const updateReady = hasPendingUpdate();
-  const blockedReason =
-    updateReady && !safety.safe ? resolveBlockedReason(safety) : null;
-  const state: SwUpdateState = {
-    updateReady,
-    applying,
-    buildId: APP_BUILD_ID,
-    blockedReason,
-    pendingQueue: safety.pendingQueue,
-    diagnosticLine: safety.diagnosticLine,
-    forced: updateReady && forceUpdateRequired
-  };
+type Listener = (state: SwUpdateState) => void;
 
-  if (
-    updateReady &&
-    safety.diagnosticLine &&
-    safety.diagnosticLine !== lastLoggedDiagnostic
-  ) {
-    lastLoggedDiagnostic = safety.diagnosticLine;
-    console.info('[PWA] update-safety', safety.diagnosticLine, {
-      blockedReason,
-      pendingQueue: safety.pendingQueue,
-      foreignPending: safety.foreignPending,
-      safe: safety.safe
-    });
-  }
+let registration: ServiceWorkerRegistration | null = null;
+let state: SwUpdateState = { noticeVisible: false, applying: false };
+let pendingSince = 0;
+let pendingTarget: string | null = null;
+let reloadRequested = false;
+let lastCheckAt = 0;
+let evaluating = false;
+let reevaluate = false;
+let pendingTimer: ReturnType<typeof setInterval> | null = null;
+const listeners = new Set<Listener>();
 
-  listeners.forEach((listener) => {
+function setState(next: SwUpdateState): void {
+  if (next.noticeVisible === state.noticeVisible && next.applying === state.applying) return;
+  state = next;
+  listeners.forEach((l) => {
     try {
-      listener(state);
+      l(state);
     } catch (err) {
-      console.warn('[PWA] Update listener failed:', err);
+      console.warn('[PWA] update listener failed:', err);
     }
   });
-  syncSafetyPolling();
 }
 
-/** Re-read offline-queue / form safety and notify subscribers (no SW fetch). */
-export function refreshUpdateSafety(): void {
-  emit();
-  if (hasPendingUpdate() && isSafeToApplyAppUpdate()) {
-    scheduleSafeAutoApply();
-  }
-}
-
-function syncSafetyPolling(): void {
-  const needsPoll = hasPendingUpdate() && !applying;
-  if (needsPoll && !safetyPollTimer) {
-    safetyPollTimer = setInterval(() => {
-      refreshUpdateSafety();
-    }, SAFETY_POLL_MS);
-  } else if (!needsPoll && safetyPollTimer) {
-    clearInterval(safetyPollTimer);
-    safetyPollTimer = null;
-  }
-}
-
-function trackWaiting(worker: ServiceWorker | null | undefined): void {
-  if (!worker) return;
-  waitingWorker = worker;
-  emit();
-  scheduleSafeAutoApply();
-}
-
-function markPendingControllerReload(): void {
-  pendingControllerReload = true;
-  emit();
-  scheduleSafeAutoApply();
-}
-
-function clearHiddenTimer(): void {
-  if (hiddenTimer) {
-    clearTimeout(hiddenTimer);
-    hiddenTimer = null;
-  }
-}
-
-function clearIdleTimer(): void {
-  if (idleTimer) {
-    clearTimeout(idleTimer);
-    idleTimer = null;
-  }
-}
-
-function noteUserInteraction(): void {
-  lastInteractionAt = Date.now();
-  if (hasPendingUpdate() && !applying) {
-    scheduleSafeAutoApply();
-  }
-}
-
-/**
- * Silent apply only at hard-safe moments (no form / no in-flight).
- * Prefers an empty durable queue for a bounded window, then proceeds anyway —
- * localStorage queue rows survive reload, so emptiness must never block forever.
- */
-function trySafeAutoApply(reason: 'hidden' | 'idle' | 'navigation' | 'queue-drain' | 'force'): void {
-  if (!hasPendingUpdate() || applying) return;
-  if (!isSafeToApplyAppUpdate()) {
-    emit();
-    return;
-  }
-  // Soft preference: wait briefly for drain (force upgrades skip the wait).
-  // When the queue empties, queueSoftWaitActive() is false and we proceed immediately.
-  if (reason !== 'force' && queueSoftWaitActive()) {
-    emit();
-    return;
-  }
-  if (readReloadAttempts() >= MAX_RELOAD_ATTEMPTS_PER_BUILD) {
-    emit();
-    return;
-  }
-  void applyWaitingUpdate({ silent: true });
-}
-
-function scheduleSafeAutoApply(): void {
-  clearHiddenTimer();
-  clearIdleTimer();
-  if (typeof document === 'undefined') return;
-  if (!hasPendingUpdate() || applying) return;
-  if (readReloadAttempts() >= MAX_RELOAD_ATTEMPTS_PER_BUILD) return;
-
-  if (document.visibilityState === 'hidden') {
-    hiddenTimer = setTimeout(() => {
-      if (document.visibilityState !== 'hidden') return;
-      trySafeAutoApply('hidden');
-    }, HIDDEN_AUTO_APPLY_MS);
-    return;
-  }
-
-  // Visible tab: only after a quiet idle window (or sooner when forced — still gated on safety).
-  const idleMs = forceUpdateRequired
-    ? Math.min(VISIBLE_IDLE_AUTO_APPLY_MS, 5 * 1000)
-    : VISIBLE_IDLE_AUTO_APPLY_MS;
-  const elapsed = Date.now() - lastInteractionAt;
-  const wait = Math.max(0, idleMs - elapsed);
-  idleTimer = setTimeout(() => {
-    if (document.visibilityState !== 'visible') return;
-    if (Date.now() - lastInteractionAt < idleMs) {
-      scheduleSafeAutoApply();
-      return;
-    }
-    trySafeAutoApply(forceUpdateRequired ? 'force' : 'idle');
-  }, wait);
-}
-
-function postSkipWaiting(worker: ServiceWorker): void {
-  worker.postMessage({ type: 'SKIP_WAITING' });
-}
-
-function onInstalledWorker(worker: ServiceWorker): void {
-  if (!navigator.serviceWorker.controller) {
-    // First install: activate immediately — no previous shell to preserve.
-    applyRequested = true;
-    postSkipWaiting(worker);
-    return;
-  }
-  trackWaiting(worker);
-}
-
-function bindRegistration(reg: ServiceWorkerRegistration): void {
-  registration = reg;
-
-  if (reg.waiting) {
-    onInstalledWorker(reg.waiting);
-  }
-
-  reg.addEventListener('updatefound', () => {
-    const installing = reg.installing;
-    if (!installing) return;
-    installing.addEventListener('statechange', () => {
-      if (installing.state === 'installed') {
-        onInstalledWorker(installing);
-      }
-    });
-  });
-}
-
-async function checkForUpdates(force = false): Promise<void> {
-  if (!registration) return;
-  const now = Date.now();
-  if (!force && now - lastCheckTime < FOCUS_THROTTLE_MS) {
-    // Still re-evaluate gating — queue may have drained while throttled.
-    refreshUpdateSafety();
-    return;
-  }
-  lastCheckTime = now;
+function readSession(key: string): string | null {
   try {
-    await registration.update();
-  } catch (err) {
-    console.warn('[PWA] registration.update failed:', err);
-  }
-  if (registration.waiting) {
-    onInstalledWorker(registration.waiting);
-  }
-  handshakeControllerVersion();
-  void pollRemoteBuildStamp();
-  emit();
-}
-
-function handshakeControllerVersion(): void {
-  const controller = navigator.serviceWorker.controller;
-  if (!controller || !registration) return;
-  const channel = new MessageChannel();
-  channel.port1.onmessage = (event) => {
-    const swVer = event.data?.version;
-    if (event.data?.type === 'SW_VERSION_RESPONSE' && swVer && swVer !== APP_BUILD_ID) {
-      console.warn(`[PWA] Controller build mismatch: ${swVer} vs ${APP_BUILD_ID}`);
-      controller.postMessage({ type: 'CLEAR_CACHE' });
-      registration?.update().catch(() => {});
-      markPendingControllerReload();
-    }
-  };
-  controller.postMessage({ type: 'CHECK_VERSION' }, [channel.port2]);
-}
-
-function interpretRemoteStamp(body: RemoteBuildStamp): void {
-  if (!body.buildId || body.buildId === APP_BUILD_ID) return;
-
-  markPendingControllerReload();
-
-  const min = typeof body.minClientBuild === 'string' ? body.minClientBuild.trim() : '';
-  const forced =
-    body.forceUpdate === true ||
-    (min.length > 0 && APP_BUILD_ID !== min);
-
-  if (forced) {
-    forceUpdateRequired = true;
-  }
-  emit();
-  scheduleSafeAutoApply();
-  void registration?.update().catch(() => {});
-}
-
-async function pollRemoteBuildStamp(): Promise<void> {
-  try {
-    const res = await fetch(`/bushido-build.json?t=${Date.now()}`, {
-      cache: 'no-store',
-      credentials: 'same-origin'
-    });
-    if (!res.ok) return;
-    const body = (await res.json()) as RemoteBuildStamp;
-    interpretRemoteStamp(body);
+    return sessionStorage.getItem(key);
   } catch {
-    // Offline or stamp missing — ignore.
+    return null;
   }
 }
 
-function reloadForUpdate(): void {
-  if (readReloadAttempts() >= MAX_RELOAD_ATTEMPTS_PER_BUILD) {
-    applyRequested = false;
-    applying = false;
-    emit();
-    console.warn('[PWA] Reload attempt cap reached for build', APP_BUILD_ID);
-    return;
+function writeSession(key: string, value: string): void {
+  try {
+    sessionStorage.setItem(key, value);
+  } catch {
+    // private mode / quota — the in-memory flow still works
   }
+}
 
-  const guard = reloadGuardKey();
-  if (sessionStorage.getItem(guard) === 'true') {
-    sessionStorage.removeItem(guard);
-    applyRequested = false;
-    waitingWorker = null;
-    pendingControllerReload = false;
-    applying = false;
-    emit();
-    return;
+function queryWorkerBuild(worker: ServiceWorker | null | undefined): Promise<string | null> {
+  if (!worker) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    const timer = setTimeout(() => resolve(null), VERSION_QUERY_TIMEOUT_MS);
+    channel.port1.onmessage = (event) => {
+      clearTimeout(timer);
+      const v = event.data?.type === 'SW_VERSION_RESPONSE' ? event.data.version : null;
+      resolve(typeof v === 'string' && v.length > 0 ? v : null);
+    };
+    try {
+      worker.postMessage({ type: 'CHECK_VERSION' }, [channel.port2]);
+    } catch {
+      clearTimeout(timer);
+      resolve(null);
+    }
+  });
+}
+
+function syncPendingTimer(): void {
+  const needs = Boolean(pendingTarget) && !state.applying;
+  if (needs && !pendingTimer) {
+    pendingTimer = setInterval(() => void evaluate(), PENDING_TICK_MS);
+  } else if (!needs && pendingTimer) {
+    clearInterval(pendingTimer);
+    pendingTimer = null;
   }
+}
 
-  bumpReloadAttempts();
-  sessionStorage.setItem(guard, 'true');
+function reloadFor(target: string): void {
+  writeSession(RELOADED_FOR_KEY, target);
   window.location.reload();
 }
 
-export async function applyWaitingUpdate(options?: { silent?: boolean; force?: boolean }): Promise<boolean> {
-  if (!hasPendingUpdate()) return false;
-  if (!options?.force && !isSafeToApplyAppUpdate()) {
-    emit();
-    return false;
+function activateWaiting(withReload: boolean, target: string | null): void {
+  const waiting = registration?.waiting;
+  if (!waiting) return;
+  if (withReload && target) {
+    reloadRequested = true;
+    pendingTarget = target;
+    setState({ noticeVisible: false, applying: true });
   }
-  if (readReloadAttempts() >= MAX_RELOAD_ATTEMPTS_PER_BUILD) {
-    emit();
-    return false;
-  }
-  applying = true;
-  applyRequested = true;
-  emit();
-
-  if (waitingWorker) {
-    postSkipWaiting(waitingWorker);
-    // If the worker was already past waiting (self-healed activate), still reload.
-    if (pendingControllerReload) {
-      reloadForUpdate();
-    }
-    return true;
-  }
-
-  if (pendingControllerReload) {
-    reloadForUpdate();
-    return true;
-  }
-
-  return false;
+  waiting.postMessage({ type: 'SKIP_WAITING' });
 }
 
-export function subscribeSwUpdate(listener: SwUpdateListener): () => void {
+async function evaluate(): Promise<void> {
+  if (!registration || state.applying) return;
+  if (evaluating) {
+    reevaluate = true;
+    return;
+  }
+  evaluating = true;
+  try {
+    const [waitingBuild, controllerBuild] = await Promise.all([
+      queryWorkerBuild(registration.waiting),
+      queryWorkerBuild(navigator.serviceWorker.controller)
+    ]);
+    const input = {
+      pageBuild: APP_BUILD_ID,
+      // A waiting worker that does not answer is still a newer worker.
+      waitingBuild: registration.waiting ? waitingBuild ?? 'unknown-waiting' : null,
+      controllerBuild
+    };
+    const target = resolveTargetBuild(input);
+    if (target !== pendingTarget) {
+      pendingTarget = target;
+      pendingSince = target ? Date.now() : 0;
+    }
+    const action = decideUpdateAction({
+      ...input,
+      visibility: document.visibilityState === 'hidden' ? 'hidden' : 'visible',
+      safe: isSafeToApplyAppUpdate(),
+      pendingMs: pendingSince ? Date.now() - pendingSince : 0,
+      alreadyReloadedForTarget: Boolean(target) && readSession(RELOADED_FOR_KEY) === target,
+      noticeDismissedForTarget: Boolean(target) && readSession(DISMISSED_FOR_KEY) === target
+    });
+
+    if (target && readSession(RELOADED_FOR_KEY) === target) {
+      console.warn('[PWA] already reloaded once for', target, '— still on', APP_BUILD_ID);
+    }
+
+    switch (action) {
+      case 'activate-silently':
+        activateWaiting(false, null);
+        break;
+      case 'activate-and-reload':
+        activateWaiting(true, target);
+        break;
+      case 'reload':
+        setState({ noticeVisible: false, applying: true });
+        reloadFor(target as string);
+        break;
+      default:
+        setState({ noticeVisible: action === 'notice', applying: false });
+    }
+  } finally {
+    evaluating = false;
+    syncPendingTimer();
+    if (reevaluate) {
+      reevaluate = false;
+      void evaluate();
+    }
+  }
+}
+
+async function checkForUpdate(force: boolean): Promise<void> {
+  if (!registration) return;
+  const now = Date.now();
+  if (!force && now - lastCheckAt < RESUME_CHECK_THROTTLE_MS) {
+    void evaluate();
+    return;
+  }
+  lastCheckAt = now;
+  try {
+    await registration.update();
+  } catch {
+    // offline — try again on the next resume / interval
+  }
+  void evaluate();
+}
+
+/** User tapped the fallback notice. Same gate as the automatic path. */
+export function applyUpdateNow(): boolean {
+  if (!registration || !pendingTarget || !isSafeToApplyAppUpdate()) return false;
+  if (registration.waiting) {
+    activateWaiting(true, pendingTarget);
+  } else {
+    setState({ noticeVisible: false, applying: true });
+    reloadFor(pendingTarget);
+  }
+  return true;
+}
+
+/** User chose «بعداً»: hide the notice for this build; silent update still happens. */
+export function dismissUpdateNotice(): void {
+  if (pendingTarget) writeSession(DISMISSED_FOR_KEY, pendingTarget);
+  setState({ noticeVisible: false, applying: state.applying });
+}
+
+export function subscribeSwUpdate(listener: Listener): () => void {
   listeners.add(listener);
-  listener({
-    updateReady: hasPendingUpdate(),
-    applying,
-    buildId: APP_BUILD_ID,
-    blockedReason: null,
-    pendingQueue: false,
-    diagnosticLine: 'queue:none|hard:none|safe:true',
-    forced: forceUpdateRequired
-  });
-  // Immediate safety pass so a waiting update shows the correct disabled reason.
-  queueMicrotask(() => emit());
+  listener(state);
   return () => {
     listeners.delete(listener);
   };
 }
 
 export function getSwUpdateState(): SwUpdateState {
-  markUpdateReadyClock();
-  const safety = getUpdateSafetySnapshot();
-  const updateReady = hasPendingUpdate();
-  return {
-    updateReady,
-    applying,
-    buildId: APP_BUILD_ID,
-    blockedReason: updateReady && !safety.safe ? resolveBlockedReason(safety) : null,
-    pendingQueue: safety.pendingQueue,
-    diagnosticLine: safety.diagnosticLine,
-    forced: updateReady && forceUpdateRequired
-  };
-}
-
-/** Test helper — reset module singletons between cases. */
-export function __resetSwUpdateManagerForTests(): void {
-  registration = null;
-  waitingWorker = null;
-  pendingControllerReload = false;
-  applyRequested = false;
-  applying = false;
-  forceUpdateRequired = false;
-  lastCheckTime = 0;
-  lastInteractionAt = Date.now();
-  updateReadySince = 0;
-  lastLoggedDiagnostic = null;
-  clearHiddenTimer();
-  clearIdleTimer();
-  if (safetyPollTimer) {
-    clearInterval(safetyPollTimer);
-    safetyPollTimer = null;
-  }
-  listeners.clear();
-}
-
-/** Test helper — set when the pending-update soft-wait clock started. */
-export function __setUpdateReadySinceForTests(ts: number): void {
-  updateReadySince = ts;
-}
-
-/** Test helper — expose soft-wait constant for assertions. */
-export function __getQueueSoftWaitMsForTests(): number {
-  return QUEUE_SOFT_WAIT_MS;
-}
-
-/** Test helper — simulate a waiting worker without a real Service Worker API. */
-export function __setWaitingWorkerForTests(worker: ServiceWorker | null): void {
-  waitingWorker = worker;
-  emit();
-}
-
-/** Test helper — simulate deferred reload after a self-healed controller claim. */
-export function __setPendingControllerReloadForTests(value: boolean): void {
-  pendingControllerReload = value;
-  emit();
-}
-
-/** Test helper — mark forced upgrade path. */
-export function __setForceUpdateRequiredForTests(value: boolean): void {
-  forceUpdateRequired = value;
-  emit();
-}
-
-/** Test helper — drive remote stamp interpretation without fetch. */
-export function __interpretRemoteStampForTests(body: RemoteBuildStamp): void {
-  interpretRemoteStamp(body);
-}
-
-/** Test helper — invoke silent safe apply (idle/navigation path). */
-export function __trySafeAutoApplyForTests(
-  reason: 'hidden' | 'idle' | 'navigation' | 'queue-drain' | 'force' = 'idle'
-): void {
-  trySafeAutoApply(reason);
-}
-
-/** Test helper — set last interaction timestamp. */
-export function __setLastInteractionAtForTests(ts: number): void {
-  lastInteractionAt = ts;
+  return state;
 }
 
 /**
- * Registers the production service worker and wires focus / interval / navigation checks.
+ * Registers the production service worker and wires the update checks.
  * Dev mode unregisters workers to keep Vite HMR clean.
  */
 export function initServiceWorkerUpdates(): void {
@@ -546,86 +294,39 @@ export function initServiceWorkerUpdates(): void {
   }
 
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    // Self-healed SW may activate without an explicit SKIP_WAITING click.
-    // Reload only when safe (or when the user already requested apply).
-    if (applyRequested) {
-      reloadForUpdate();
+    if (reloadRequested && pendingTarget) {
+      reloadFor(pendingTarget);
       return;
     }
-    if (isSafeToApplyAppUpdate()) {
-      applyRequested = true;
-      reloadForUpdate();
-      return;
-    }
-    markPendingControllerReload();
+    // Silent swap (page already current), first install, or another tab
+    // switched the worker: re-check whether this page is now behind.
+    void evaluate();
   });
 
   const start = () => {
     navigator.serviceWorker
       .register('/sw.js', { updateViaCache: 'none' })
       .then((reg) => {
-        bindRegistration(reg);
-        void checkForUpdates(true);
-
-        setInterval(() => {
-          void checkForUpdates(true);
-        }, UPDATE_CHECK_INTERVAL_MS);
-
-        setInterval(() => {
-          void pollRemoteBuildStamp();
-        }, BUILD_STAMP_POLL_MS);
-
-        const onResume = () => {
-          void checkForUpdates(false);
-          scheduleSafeAutoApply();
-        };
+        registration = reg;
+        reg.addEventListener('updatefound', () => {
+          const installing = reg.installing;
+          installing?.addEventListener('statechange', () => {
+            if (installing.state === 'installed') void evaluate();
+          });
+        });
+        void checkForUpdate(true);
+        setInterval(() => void checkForUpdate(true), UPDATE_CHECK_INTERVAL_MS);
 
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible') {
-            clearHiddenTimer();
-            onResume();
+          if (document.visibilityState === 'hidden') {
+            // The safe moment: user left the app. Decide now — mobile OSes may
+            // freeze the page within seconds.
+            void evaluate();
           } else {
-            scheduleSafeAutoApply();
+            void checkForUpdate(false);
           }
         });
-        window.addEventListener('focus', onResume);
-        window.addEventListener('pageshow', onResume);
-        window.addEventListener('popstate', () => {
-          void checkForUpdates(false);
-          trySafeAutoApply('navigation');
-        });
-
-        // localStorage queue drains in another tab — re-evaluate gating.
-        window.addEventListener('storage', (event) => {
-          if (!event.key || event.key.includes('offline_queue')) {
-            refreshUpdateSafety();
-          }
-        });
-
-        // Same-tab queue persist/clear from sync layer.
-        subscribeOfflineQueueSafetySignal(() => {
-          refreshUpdateSafety();
-          trySafeAutoApply('queue-drain');
-        });
-
-        // Visible-idle tracking
-        const interactionEvents: Array<keyof WindowEventMap> = [
-          'pointerdown',
-          'keydown',
-          'touchstart',
-          'scroll'
-        ];
-        for (const evt of interactionEvents) {
-          window.addEventListener(evt, noteUserInteraction, { passive: true });
-        }
-
-        // Soft navigation signal for SPA route changes
-        const originalPush = history.pushState.bind(history);
-        history.pushState = function pushStatePatched(...args: Parameters<History['pushState']>) {
-          originalPush(...args);
-          void checkForUpdates(false);
-          trySafeAutoApply('navigation');
-        };
+        window.addEventListener('pageshow', () => void checkForUpdate(false));
       })
       .catch((error) => {
         console.warn('[PWA] ServiceWorker registration failed:', error);
