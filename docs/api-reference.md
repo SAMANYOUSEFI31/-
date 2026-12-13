@@ -96,8 +96,6 @@
 | روش | مسیر | احراز |
 |---|---|---|
 | POST | `/api/ai/autopsy` | کاربر |
-| POST | `/api/ai/coach` | کاربر |
-| POST | `/api/ai/verdict` | کاربر |
 
 ## Bootcamp (Offer)
 

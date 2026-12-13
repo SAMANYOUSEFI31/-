@@ -47,3 +47,12 @@ describe('Archived-cycle banner does not offer «شروع چرخه» while anoth
     assert.match(shell, /cycles=\{cycles\}\s*\n\s*onSelectCycle=\{onSelectCycle\}\s*\n\s*onNavigateToHabitsGuide/);
   });
 });
+
+describe('Unused AI stubs are gone', () => {
+  it('server registers only the autopsy AI route (coach/verdict had no client and invented grades)', () => {
+    const src = read('server/routes/ai.routes.ts');
+    assert.match(src, /'\/api\/ai\/autopsy'/);
+    assert.doesNotMatch(src, /app\.post\('\/api\/ai\/(coach|verdict)'/);
+    assert.doesNotMatch(read('docs/api-reference.md'), /\/api\/ai\/(coach|verdict)/);
+  });
+});
