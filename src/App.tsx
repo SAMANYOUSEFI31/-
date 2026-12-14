@@ -97,8 +97,11 @@ import {
 } from './sync/authFailureSurfacing';
 import {
   performVisibilityRefetch,
-  setupVisibilityRefetchListeners
+  setupVisibilityRefetchListeners,
+  type VisibilityRefetchOutcome
 } from './sync/visibilitySyncUtils';
+import { getDataWritesInFlight } from './sync/liveSync';
+import { useLiveSync } from './app/useLiveSync';
 import {
   IMPERSONATOR_TOKEN_KEY,
   IMPERSONATING_USER_KEY,
@@ -855,9 +858,14 @@ export default function App() {
   }, [authToken, requestSync, goalsSetters]);
 
   // Remote pull on visibility is for multi-device catch-up, not realtime.
+  // Live sync (ADR-031) forces the same pull when another tab or device changed data.
+  const remoteRefetchRef = useRef<(force?: boolean) => Promise<VisibilityRefetchOutcome>>(
+    async () => ({ status: 'SKIPPED_IN_FLIGHT' })
+  );
   useEffect(() => {
-    const handleVisibilityRefetch = () => {
-      performVisibilityRefetch({
+    const handleVisibilityRefetch = (force = false) => {
+      return performVisibilityRefetch({
+        throttleMs: force ? 0 : undefined,
         getCurrentActiveOwnerId: () => activeAccountRef.current,
         getCurrentAuthToken: () => authTokenRef.current || readSessionToken(),
         getCurrentLocalState: () => ({
@@ -911,16 +919,26 @@ export default function App() {
         setIsInFlight: (val) => {
           isVisibilityRefetchInFlightRef.current = val;
         },
-        hasInFlightMutations: () => getRuntimeInFlightCount() > 0 || inFlightLogMutationsRef.current > 0 || logWriterRef.current.activeKeyCount() > 0
+        hasInFlightMutations: () =>
+          getRuntimeInFlightCount() > 0 ||
+          inFlightLogMutationsRef.current > 0 ||
+          logWriterRef.current.activeKeyCount() > 0 ||
+          getDataWritesInFlight() > 0
       });
     };
+    remoteRefetchRef.current = handleVisibilityRefetch;
 
     const cleanup = setupVisibilityRefetchListeners({
-      onTriggerRefetch: handleVisibilityRefetch
+      onTriggerRefetch: () => handleVisibilityRefetch(false)
     });
 
     return cleanup;
   }, [requestSync]);
+
+  // ADR-031: live updates from other tabs and devices.
+  useLiveSync({
+    authToken, featureFlags, activeAccountRef, authTokenRef, remoteRefetchRef, setReviews, goalsSetters,
+  });
 
   const currentCycle = useMemo(() => {
     return systemState.cycles.find(c => c.id === activeCycleId) || systemState.cycles[0] || null;
