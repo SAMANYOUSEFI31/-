@@ -64,10 +64,10 @@ export class ErrorBoundary extends Component<Props, State> {
                 <ShieldAlert className="w-6 h-6" />
               </div>
               <div className="space-y-1">
-                <h1 className="text-lg sm:text-xl font-black text-role-primary tracking-tight">
+                <h1 className="text-xl font-black text-role-primary tracking-tight">
                   مهار خطای غیرمنتظره سامانه
                 </h1>
-                <p className="text-xs sm:text-sm text-role-secondary leading-relaxed">
+                <p className="text-sm text-role-secondary leading-relaxed">
                   سیستم محافظت بوشیدو خطای رندرینگ را کنترل کرده تا یکپارچگی داده‌های شما حفظ شود.
                 </p>
               </div>
@@ -105,7 +105,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="btn-contract-mastery w-full sm:flex-1 py-3 px-4 font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-subtle touch-manipulation focus-ring-tactical"
+                className="btn-contract-mastery w-full sm:flex-1 py-3 px-4 font-black text-sm flex items-center justify-center gap-2 shadow-subtle touch-manipulation focus-ring-tactical"
                 title="بارگذاری مجدد بدون دستکاری و حذف داده‌های ثبت‌شده"
               >
                 <RefreshCw className="w-4 h-4" />

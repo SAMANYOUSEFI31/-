@@ -292,12 +292,12 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
       panelClassName="overflow-hidden"
     >
       <div className="px-5 sm:px-7 py-4 border-b border-standard flex items-center justify-between surface-z3 shrink-0 relative">
-        <div className="flex items-center gap-3.5 pe-1 min-w-0">
+        <div className="flex items-center gap-3 pe-1 min-w-0">
           <div className="w-12 h-12 radius-component surface-z2 border-standard flex items-center justify-center text-zinc-200 shrink-0">
             <Target className="w-6 h-6 text-zinc-200" />
           </div>
           <div className="min-w-0">
-            <h3 id="create-goal-title" className="text-base sm:text-lg font-black text-role-primary truncate">
+            <h3 id="create-goal-title" className="text-lg font-black text-role-primary truncate">
               {step === 1 ? 'هدف تازه' : 'عادت‌های هدف'}
             </h3>
             <p
@@ -329,7 +329,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
           {step === 1 ? (
             <>
               <div>
-                <label htmlFor="goal-title-input" className="text-xs font-bold text-role-secondary block mb-1.5">
+                <label htmlFor="goal-title-input" className="text-xs font-bold text-role-secondary block mb-2">
                   عنوان هدف
                 </label>
                 <input
@@ -337,13 +337,13 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full surface-z2 border-standard radius-component p-2.5 text-sm text-role-primary focus-ring-neutral focus:outline-none"
+                  className="w-full surface-z2 border-standard radius-component p-3 text-sm text-role-primary focus-ring-neutral focus:outline-none"
                   placeholder="مثلاً اتمام پیش‌نویس فصل اول"
                 />
               </div>
 
               <div>
-                <label htmlFor="goal-meaning-input" className="text-xs font-bold text-role-secondary block mb-1.5">
+                <label htmlFor="goal-meaning-input" className="text-xs font-bold text-role-secondary block mb-2">
                   {GOAL_WHY_LABEL_FA}
                 </label>
                 <textarea
@@ -351,19 +351,19 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                   value={meaning}
                   onChange={(e) => setMeaning(e.target.value)}
                   rows={2}
-                  className="w-full surface-z2 border-standard radius-component p-2.5 text-sm text-role-primary focus-ring-neutral focus:outline-none resize-none leading-relaxed"
+                  className="w-full surface-z2 border-standard radius-component p-3 text-sm text-role-primary focus-ring-neutral focus:outline-none resize-none leading-relaxed"
                   placeholder="اختیاری؛ جدا از معنای چرخه"
                 />
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <span className="text-xs font-bold text-role-secondary block">بُعد (اختیاری)</span>
                 <DimensionChips value={dimension} onChange={setDimension} />
               </div>
 
               <div className="space-y-2">
                 <span className="text-xs font-bold text-role-secondary block">بازه</span>
-                <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="پیش‌فرض بازه">
+                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="پیش‌فرض بازه">
                   {GOAL_PERIOD_PRESETS.map((days) => {
                     const active = preset === days;
                     return (
@@ -376,7 +376,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                           setPreset(days);
                           setCustomEnd(endForPreset(startDate, days));
                         }}
-                        className={`min-h-11 px-3 py-1.5 radius-control text-xs font-bold whitespace-nowrap border transition-colors focus-ring-tactical cursor-pointer ${
+                        className={`min-h-11 px-3 py-2 radius-control text-xs font-bold whitespace-nowrap border transition-colors focus-ring-tactical cursor-pointer ${
                           active
                             ? 'surface-z2 border-standard text-role-primary'
                             : 'surface-z1 border-standard text-role-secondary'
@@ -391,7 +391,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                     role="radio"
                     aria-checked={preset === 'custom'}
                     onClick={() => setPreset('custom')}
-                    className={`min-h-11 px-3 py-1.5 radius-control text-xs font-bold whitespace-nowrap border transition-colors focus-ring-tactical cursor-pointer ${
+                    className={`min-h-11 px-3 py-2 radius-control text-xs font-bold whitespace-nowrap border transition-colors focus-ring-tactical cursor-pointer ${
                       preset === 'custom'
                         ? 'surface-z2 border-standard text-role-primary'
                         : 'surface-z1 border-standard text-role-secondary'
@@ -434,7 +434,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
 
               {hierarchyOn ? (
                 <div>
-                  <label htmlFor="goal-parent" className="text-xs font-bold text-role-secondary block mb-1.5">
+                  <label htmlFor="goal-parent" className="text-xs font-bold text-role-secondary block mb-2">
                     هدف والد (اختیاری)
                   </label>
                   {rootParents.length > 0 ? (
@@ -442,7 +442,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                       id="goal-parent"
                       value={effectiveParentId}
                       onChange={(e) => setParentId(e.target.value)}
-                      className="w-full surface-z2 border-standard radius-component p-2.5 text-sm text-role-primary focus-ring-neutral min-h-11"
+                      className="w-full surface-z2 border-standard radius-component p-3 text-sm text-role-primary focus-ring-neutral min-h-11"
                     >
                       <option value="">بدون والد</option>
                       {rootParents.map((g) => (
@@ -455,7 +455,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                     <div
                       id="goal-parent"
                       role="status"
-                      className="w-full surface-z2 border-standard radius-component p-2.5 text-xs text-zinc-300 leading-relaxed text-right"
+                      className="w-full surface-z2 border-standard radius-component p-3 text-xs text-zinc-300 leading-relaxed text-right"
                     >
                       اول یک هدف ریشه بساز
                     </div>
@@ -505,14 +505,14 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                   value={customTitle}
                   onChange={(e) => setCustomTitle(e.target.value)}
                   placeholder="عنوان عادت"
-                  className="w-full surface-z1 border-standard radius-component p-2.5 text-sm text-role-primary focus-ring-neutral"
+                  className="w-full surface-z1 border-standard radius-component p-3 text-sm text-role-primary focus-ring-neutral"
                 />
                 <input
                   type="text"
                   value={customDone}
                   onChange={(e) => setCustomDone(e.target.value)}
                   placeholder="تعریف انجام‌شدن (اختیاری)"
-                  className="w-full surface-z1 border-standard radius-component p-2.5 text-sm text-role-primary focus-ring-neutral"
+                  className="w-full surface-z1 border-standard radius-component p-3 text-sm text-role-primary focus-ring-neutral"
                 />
                 <ImplementationIntentionFields
                   value={customIntention}
@@ -541,7 +541,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                     return (
                       <li
                         key={h.key}
-                        className="flex items-center justify-between gap-2 surface-z2 border-standard radius-component p-2.5"
+                        className="flex items-center justify-between gap-2 surface-z2 border-standard radius-component p-3"
                       >
                         <div className="min-w-0">
                           <div className="text-xs font-bold text-role-primary truncate">{h.title}</div>

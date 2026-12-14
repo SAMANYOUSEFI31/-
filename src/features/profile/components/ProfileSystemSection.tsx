@@ -38,7 +38,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                     <Settings className="w-5 h-5 text-role-secondary" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-sm sm:text-base font-bold text-role-primary">
+                    <h3 className="text-base font-bold text-role-primary">
                       تنظیمات و پیکربندی سامانه
                     </h3>
                     <p className="text-micro text-role-secondary mt-0.5 leading-relaxed">
@@ -54,7 +54,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                       <Moon className="w-4 h-4 text-role-secondary" />
                     </div>
                     <div>
-                      <h4 className="text-xs sm:text-sm font-bold text-role-primary">
+                      <h4 className="text-sm font-bold text-role-primary">
                         مهلت پایانی شبانه (مرز کات‌آف)
                       </h4>
                       <p className="text-micro text-role-secondary mt-0.5">
@@ -98,7 +98,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                       <ShieldCheck className="w-4 h-4 text-role-secondary" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h4 className="text-xs sm:text-sm font-bold text-role-primary">
+                      <h4 className="text-sm font-bold text-role-primary">
                         رویدادهای محصولی
                       </h4>
                       <p className="text-micro text-role-secondary mt-0.5 leading-relaxed text-right">
@@ -144,7 +144,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                       <AlertTriangle className="w-4.5 h-4.5" />
                     </div>
                     <div className="space-y-0.5 text-right">
-                      <h4 className="font-bold text-xs sm:text-sm text-alert">
+                      <h4 className="font-bold text-sm text-alert">
                         بازنشانی همهٔ داده‌ها
                       </h4>
                     </div>

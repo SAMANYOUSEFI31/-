@@ -104,16 +104,12 @@
  * Supersedes ADR-018 (docked/flat hub + full-height rail).
  */
 /*
- * ADR-032 — the rail and the page column are one group. On wide monitors the group is
- * centred (the rail stays next to the content instead of at the far screen edge); below that
- * the rail keeps its inset from the edge. One formula, no per-breakpoint overrides.
+ * ADR-032 (rev.) — app-shell convention: the rail is pinned to the start edge (one inset) at
+ * every width; the page column is centred in the space that remains (Notion/Linear pattern).
+ * A fixed spatial anchor beats re-centring the nav per window size.
  */
 :root {
   --layout-rail-current: var(--layout-rail-width);
-  --layout-group-start: max(
-    var(--layout-rail-inset),
-    calc((100vw - var(--layout-rail-current) - var(--layout-rail-inset) - var(--layout-page-max)) / 2)
-  );
 }
 
 html[data-rail-expanded='true'] {
@@ -130,7 +126,7 @@ html[data-rail-expanded='true'] {
 .bushido-nav-rail--floating {
   top: calc(var(--safe-area-top) + var(--layout-rail-inset) - 0.5rem);
   bottom: var(--layout-rail-inset);
-  inset-inline-start: var(--layout-group-start);
+  inset-inline-start: var(--layout-rail-inset);
   width: var(--layout-rail-current);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -142,8 +138,8 @@ html[data-rail-expanded='true'] {
 }
 
 .layout-main-offset-rail {
-  padding-inline-start: calc(var(--layout-group-start) + var(--layout-rail-current) + var(--layout-rail-inset));
-  padding-inline-end: calc(var(--layout-group-start) - var(--layout-rail-inset));
+  padding-inline-start: calc(var(--layout-rail-inset) * 2 + var(--layout-rail-current));
+  padding-inline-end: var(--layout-rail-inset);
 }
 
 /* Admin keeps its wide table area: the column runs to the end inset. */

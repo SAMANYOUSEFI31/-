@@ -15,7 +15,7 @@ export const CycleEndDueCard: React.FC<CycleEndDueCardProps> = ({ cycle, onOpen 
     id="battlefield-cycle-end-card"
     role="region"
     aria-labelledby="cycle-end-due-title"
-    className="surface-z1 border-standard radius-card p-3.5 sm:p-4 text-role-primary shadow-subtle"
+    className="surface-z1 border-standard radius-card p-4 sm:p-4 text-role-primary shadow-subtle"
     dir="rtl"
   >
     <div className="flex flex-col sm:flex-row sm:items-center gap-3">
@@ -24,7 +24,7 @@ export const CycleEndDueCard: React.FC<CycleEndDueCardProps> = ({ cycle, onOpen 
           <Flag className="w-4 h-4 text-role-secondary" aria-hidden="true" />
         </span>
         <div className="min-w-0 space-y-0.5">
-          <h3 id="cycle-end-due-title" className="text-xs sm:text-sm font-bold text-role-primary leading-snug">
+          <h3 id="cycle-end-due-title" className="text-sm font-bold text-role-primary leading-snug">
             {cycle.endedEarlyAt ? 'این چرخه زودتر بسته شد' : 'دورهٔ این چرخه تمام شد'}
           </h3>
           <p className="text-xs text-role-secondary leading-relaxed">

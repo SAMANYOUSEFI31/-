@@ -749,7 +749,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
           {isFuture ? (
             <div 
               id="battlefield-future-banner"
-              className="surface-z1 border-standard radius-card p-3.5 sm:p-4 text-role-primary shadow-subtle backdrop-blur-md"
+              className="surface-z1 border-standard radius-card p-4 sm:p-4 text-role-primary shadow-subtle backdrop-blur-md"
             >
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="flex items-start gap-3 min-w-0">
@@ -758,7 +758,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   </div>
                   <div className="space-y-0.5 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-xs sm:text-sm font-bold text-role-primary">
+                      <h3 className="text-sm font-bold text-role-primary">
                         {getRelativeDateLabel(selectedDate, logicalToday)}
                       </h3>
                     </div>
@@ -772,7 +772,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   id="battlefield-future-jump-today-btn"
                   type="button"
                   onClick={() => onSelectDate(logicalToday)}
-                  className="btn-contract-secondary w-full sm:w-auto h-9 font-bold text-xs px-3.5 radius-component inline-flex items-center justify-center gap-1.5 shadow-subtle shrink-0 whitespace-nowrap focus-ring-tactical"
+                  className="btn-contract-secondary w-full sm:w-auto h-9 font-bold text-xs px-4 radius-component inline-flex items-center justify-center gap-2 shadow-subtle shrink-0 whitespace-nowrap focus-ring-tactical"
                 >
                   <Zap className="w-3.5 h-3.5 text-role-muted shrink-0" />
                   <span className="leading-none">پرش به روز جاری</span>
@@ -782,10 +782,10 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
           ) : isPast && !isCycleArchived ? (
             <div 
               id="battlefield-past-banner"
-              className="surface-z1 border-standard radius-card p-3 sm:p-3.5 text-role-primary shadow-subtle"
+              className="surface-z1 border-standard radius-card p-3 sm:p-4 text-role-primary shadow-subtle"
             >
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-4">
-                <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4">
+                <div className="flex items-center gap-2 min-w-0">
                   <div className="w-8 h-8 radius-component surface-z2 text-role-muted flex items-center justify-center shrink-0">
                     <Calendar className="w-4 h-4 text-role-muted" />
                   </div>
@@ -802,7 +802,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   id="battlefield-past-jump-today-btn"
                   type="button"
                   onClick={() => onSelectDate(logicalToday)}
-                  className="btn-contract-secondary w-full sm:w-auto h-8 font-bold text-xs px-3 radius-component inline-flex items-center justify-center gap-1.5 shadow-subtle shrink-0 whitespace-nowrap focus-ring-tactical"
+                  className="btn-contract-secondary w-full sm:w-auto h-8 font-bold text-xs px-3 radius-component inline-flex items-center justify-center gap-2 shadow-subtle shrink-0 whitespace-nowrap focus-ring-tactical"
                 >
                   <Zap className="w-3.5 h-3.5 text-role-muted shrink-0" />
                   <span className="leading-none">پرش به روز جاری</span>
@@ -820,7 +820,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center justify-between flex-wrap gap-2">
-                    <h3 className="text-xs sm:text-sm font-bold text-purple">
+                    <h3 className="text-sm font-bold text-purple">
                        این چرخه بایگانی شده است (فقط‌خواندنی)
                     </h3>
                     <span className="text-micro bg-purple-subtle text-purple px-2 py-0.5 radius-control font-bold">
@@ -962,9 +962,9 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
           </div>
 
           {/* 4. Section A: The 5 Foundation Habits */}
-          <div id="battlefield-foundation-section" className="space-y-2.5 sm:space-y-3">
+          <div id="battlefield-foundation-section" className="space-y-2 sm:space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-              <h3 id="battlefield-foundation-heading" className="font-bold text-xs sm:text-sm text-role-primary flex items-center gap-2">
+              <h3 id="battlefield-foundation-heading" className="font-bold text-sm text-role-primary flex items-center gap-2">
                 <Swords className="w-4 h-4 text-role-secondary shrink-0" />
                 <span>۵ پایهٔ روزانه</span>
                 <InfoTip label="دربارهٔ روز استاندارد">
@@ -973,7 +973,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               </h3>
             </div>
 
-            <div id="battlefield-habits-list" className="flex flex-col gap-2.5 sm:gap-3 w-full">
+            <div id="battlefield-habits-list" className="flex flex-col gap-2 sm:gap-3 w-full">
               {foundationHabits.map(h => (
                 <BattlefieldHabitCard
                   key={h.key}
@@ -987,9 +987,9 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
           </div>
 
           {/* 4. Section B: Special Mission Accelerator (Distinct Full-Width Row Under The Five) */}
-          <div id="battlefield-special-mission-section" className="space-y-2.5 sm:space-y-3">
+          <div id="battlefield-special-mission-section" className="space-y-2 sm:space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-              <h4 id="battlefield-special-mission-heading" className="font-bold text-xs sm:text-sm text-role-primary flex items-center gap-2">
+              <h4 id="battlefield-special-mission-heading" className="font-bold text-sm text-role-primary flex items-center gap-2">
                 <Rocket className="w-4 h-4 text-role-secondary shrink-0" />
                 <span>ماموریت ویژه</span>
                 <InfoTip label="دربارهٔ ماموریت ویژه">
@@ -1005,13 +1005,13 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               type="button"
               disabled={isLocked}
               onClick={toggleSpecialMission}
-              className={`entity-card-habit w-full min-h-11 p-3 sm:p-3.5 text-start flex items-center justify-between gap-3 group focus-ring-tactical ${
+              className={`entity-card-habit w-full min-h-11 p-3 sm:p-4 text-start flex items-center justify-between gap-3 group focus-ring-tactical ${
                 currentActiveLog.specialMission
                   ? 'is-checked-mastery text-role-primary'
                   : 'text-role-secondary'
               } ${isLocked ? 'is-locked' : ''}`}
             >
-              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+              <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                 <div className={`w-9 h-9 sm:w-10 sm:h-10 radius-component flex items-center justify-center shrink-0 transition-colors ${
                   currentActiveLog.specialMission
                     ? 'surface-z2 text-amber border border-amber-subtle'
@@ -1070,7 +1070,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             return (
               <div 
                 id="battlefield-autopsy-section"
-                className={`border radius-card p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 transition-colors shadow-subtle ${
+                className={`border radius-card p-4 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 transition-colors shadow-subtle ${
                   hasAutopsy
                     ? 'bg-purple-subtle border-purple-subtle'
                     : 'surface-z1 border-standard'
@@ -1089,7 +1089,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                     )}
                   </div>
                   <div className="min-w-0 space-y-0.5">
-                    <h4 className="font-bold text-xs sm:text-sm text-role-primary">
+                    <h4 className="font-bold text-sm text-role-primary">
                       {hasAutopsy 
                         ? (hasFailureReason ? `پرونده بسته شد: ${cleanFailureReason}` : 'پرونده این روز بسته شد')
                         : (isToday ? 'کالبدشکافی امروز (اختیاری)' : 'مرور این روز (اختیاری)')}
@@ -1106,7 +1106,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   id="battlefield-autopsy-action-btn"
                   type="button"
                   onClick={() => onOpenAutopsy(currentActiveLog)}
-                  className="w-full sm:w-auto min-h-11 font-bold text-xs px-3.5 py-2 radius-component inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap focus-ring-tactical btn-contract-secondary"
+                  className="w-full sm:w-auto min-h-11 font-bold text-xs px-4 py-2 radius-component inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap focus-ring-tactical btn-contract-secondary"
                 >
                   {hasFailureReason ? (
                     <ShieldCheck className="w-3.5 h-3.5 text-purple" />
@@ -1122,7 +1122,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
           {/* 6. Daily Reflection & Strategy Notes (Clean Input Grouping) */}
           <div id="battlefield-daily-notes-section" className="space-y-2 px-0.5">
             <div className="flex items-center justify-between flex-wrap gap-2 px-0.5">
-              <label htmlFor="battlefield-daily-notes" className="text-xs font-bold text-role-primary inline-flex items-center gap-1.5">
+              <label htmlFor="battlefield-daily-notes" className="text-xs font-bold text-role-primary inline-flex items-center gap-2">
                 <FileText className="w-3.5 h-3.5 text-role-muted" />
                 <span>یادداشت و شفاف‌سازی روزانه</span>
               </label>
@@ -1174,7 +1174,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   : "موانع، پیروزی‌ها و مشاهدات ذهن در نبرد امروز را ثبت کنید..."
               }
               rows={2}
-              className="entity-input-well w-full p-3 sm:p-3.5 text-xs sm:text-sm placeholder:text-role-muted leading-relaxed font-sans resize-none overflow-hidden"
+              className="entity-input-well w-full p-3 sm:p-4 text-sm placeholder:text-role-muted leading-relaxed font-sans resize-none overflow-hidden"
             />
           </div>
 

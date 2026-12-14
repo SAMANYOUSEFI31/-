@@ -176,7 +176,7 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({
             {/* Content Area */}
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2">
-                <h4 className="text-xs sm:text-sm font-bold text-role-primary leading-tight">
+                <h4 className="text-sm font-bold text-role-primary leading-tight">
                   افزودن به صفحه اصلی
                 </h4>
                 <button
@@ -189,7 +189,7 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({
                 </button>
               </div>
 
-              <p className="text-2xs sm:text-xs text-role-secondary leading-relaxed mt-1 text-right">
+              <p className="text-xs text-role-secondary leading-relaxed mt-1 text-right">
                 برای تمرکز پیوسته، عملکرد سریع‌تر و دسترسی مستقیم به میدان نبرد، بوشیدو را نصب کنید.
               </p>
 

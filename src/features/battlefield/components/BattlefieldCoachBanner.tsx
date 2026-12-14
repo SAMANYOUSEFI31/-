@@ -38,7 +38,7 @@ export function BattlefieldCoachBanner({
 
         <div
           id="battlefield-streak-vitality-badge"
-          className={`entity-status-badge border inline-flex items-center gap-1.5 ${
+          className={`entity-status-badge border inline-flex items-center gap-2 ${
             isFuture
               ? 'surface-z2 border-standard text-role-secondary font-medium'
               : computed.isStandard
@@ -57,7 +57,7 @@ export function BattlefieldCoachBanner({
                 isFuture
                   ? 'text-role-muted'
                   : computed.isStandard
-                    ? 'text-orange fill-orange-500/20'
+                    ? 'text-orange fill-orange-subtle'
                     : isToday
                       ? 'text-role-muted'
                       : 'text-alert'
@@ -76,10 +76,10 @@ export function BattlefieldCoachBanner({
         </div>
       </div>
 
-      <div id="battlefield-coach-commentary-container" className="min-h-[1.5rem] pt-0.5">
+      <div id="battlefield-coach-commentary-container" className="min-h-6 pt-0.5">
         <p
           id="battlefield-coach-commentary"
-          className="text-xs sm:text-sm text-role-secondary font-medium leading-relaxed"
+          className="text-sm text-role-secondary font-medium leading-relaxed"
         >
           {computed.coachStatusLabel}
         </p>

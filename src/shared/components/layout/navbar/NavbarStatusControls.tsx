@@ -25,7 +25,7 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
               <button 
                 type="button"
                 onClick={() => setShowStreakInfo(true)}
-                className="relative hit-y-44 h-8 sm:h-9 bg-orange-subtle border border-orange-subtle hover:bg-orange-subtle/80 text-orange px-3 sm:px-3 radius-capsule inline-flex items-center justify-center gap-2 text-2xs sm:text-xs font-bold shrink-0 cursor-pointer shadow-xs transition active:scale-95 touch-manipulation focus-ring-tactical"
+                className="relative hit-y-44 h-8 sm:h-9 bg-orange-subtle border border-orange-subtle hover:bg-orange-subtle/80 text-orange px-3 sm:px-3 radius-capsule inline-flex items-center justify-center gap-2 text-xs font-bold shrink-0 cursor-pointer shadow-xs transition active:scale-95 touch-manipulation focus-ring-tactical"
                 title="زنجیرهٔ این چرخه: روزهای استاندارد پیاپی — برای جزئیات بزن"
                 aria-label={`زنجیرهٔ این چرخه: ${toPersianDigits(metrics.pureStreak)} روز`}
               >
@@ -38,7 +38,7 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
                 <button
                   type="button"
                   onClick={onOpenPaymentModal}
-                  className="btn-contract-mastery relative hit-y-44 h-8 sm:h-9 min-w-11 px-3 sm:px-3 radius-component text-2xs sm:text-xs font-black inline-flex items-center justify-center gap-1 sm:gap-2 shadow-subtle shrink-0 touch-manipulation focus-ring-tactical"
+                  className="btn-contract-mastery relative hit-y-44 h-8 sm:h-9 min-w-11 px-3 sm:px-3 radius-component text-xs font-black inline-flex items-center justify-center gap-1 sm:gap-2 shadow-subtle shrink-0 touch-manipulation focus-ring-tactical"
                   title="ارتقا به حساب سامورایی ویژه"
                 >
                   <Crown className="w-3.5 h-3.5 text-canvas-root shrink-0" />
@@ -66,9 +66,9 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectTab('admin')}
-                  className={`relative hit-y-44 h-8 sm:h-9 min-w-11 bg-alert-subtle border border-alert hover:bg-alert-subtle text-alert px-2 sm:px-3 radius-component text-2xs sm:text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition shrink-0 touch-manipulation focus-ring-tactical ${
-                    activeTab === 'admin' ? 'bg-alert text-role-primary border-alert shadow-subtle' : ''
-                  }`}
+                  className={`relative hit-y-44 h-8 sm:h-9 min-w-11 bg-alert-subtle border border-alert hover:bg-alert-subtle text-alert px-2 sm:px-3 radius-component text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition shrink-0 touch-manipulation focus-ring-tactical ${
+ activeTab === 'admin' ? 'bg-alert text-role-primary border-alert shadow-subtle' : ''
+ }`}
                   title="ورود به پنل مدیریت"
                 >
                   <ShieldCheck className="w-3.5 h-3.5 text-alert shrink-0" />

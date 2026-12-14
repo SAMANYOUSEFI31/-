@@ -124,7 +124,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 id="fidelity-matrix-heading" className="text-base sm:text-lg font-black text-role-primary">
+              <h2 id="fidelity-matrix-heading" className="text-lg font-black text-role-primary">
                 ماتریس وفاداری به پایه‌ها
               </h2>
               <span id="fidelity-matrix-active-days-badge" className="surface-z2 border-standard text-role-secondary text-2xs px-2.5 py-0.5 radius-capsule font-bold select-none pointer-events-none cursor-default font-mono">

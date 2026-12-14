@@ -279,7 +279,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             <Target className="w-6 h-6 text-zinc-200" />
           </div>
           <div className="min-w-0 space-y-1">
-            <h1 className="text-base sm:text-lg font-black text-role-primary">{goal.title}</h1>
+            <h1 className="text-lg font-black text-role-primary">{goal.title}</h1>
             {goal.meaning ? (
               <p className="text-xs text-zinc-300 leading-relaxed text-right">{goal.meaning}</p>
             ) : null}
@@ -337,7 +337,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
               );
               return (
                 <li key={h.id} className="surface-z1 border-standard radius-card p-3 space-y-2">
-                  <div className="font-bold text-xs sm:text-sm text-role-primary">{h.title}</div>
+                  <div className="font-bold text-sm text-role-primary">{h.title}</div>
                   {h.doneDefinition ? (
                     <p className="text-micro text-zinc-300 leading-relaxed">{h.doneDefinition}</p>
                   ) : null}
@@ -386,7 +386,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           )}
           {goalPillars.map((k) => (
             <li key={`pillar-${k}`} className="surface-z1 border-standard radius-card p-3 space-y-2">
-              <div className="inline-flex items-center gap-2 font-bold text-xs sm:text-sm text-role-primary leading-none">
+              <div className="inline-flex items-center gap-2 font-bold text-sm text-role-primary leading-none">
                 <Home className="w-4 h-4 text-zinc-300 shrink-0" aria-hidden="true" />
                 {pillarTitle(k)}
               </div>

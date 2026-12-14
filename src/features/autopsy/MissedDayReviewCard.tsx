@@ -81,7 +81,7 @@ export const MissedDayReviewCard: React.FC<MissedDayReviewCardProps> = ({
               <div className="flex items-center gap-2 flex-wrap">
                 <h3
                   id="missed-day-review-title"
-                  className="text-xs sm:text-sm font-bold text-role-primary"
+                  className="text-sm font-bold text-role-primary"
                 >
                   {isUnlogged ? 'روز ثبت‌نشده' : 'مرور روز ناقص (اختیاری)'}
                 </h3>

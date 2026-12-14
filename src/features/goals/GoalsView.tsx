@@ -187,7 +187,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
               <Target className="w-5 h-5 sm:w-6 sm:h-6 text-zinc-200" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-black text-role-primary">اهداف</h1>
+              <h1 className="text-lg font-black text-role-primary">اهداف</h1>
             </div>
           </div>
           <button
@@ -391,7 +391,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             {unattached.map((h) => (
               <li key={h.id} className="surface-z1 border-standard radius-card p-3 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-xs sm:text-sm text-role-primary min-w-0">{h.title}</span>
+                  <span className="font-bold text-sm text-role-primary min-w-0">{h.title}</span>
                   {runningGoals.length > 0 ? (
                     <button
                       type="button"

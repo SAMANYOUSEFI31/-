@@ -175,7 +175,7 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
               <TrendingUp className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-black text-xs sm:text-sm text-role-primary">
+              <h3 className="font-black text-sm text-role-primary">
                 روند مقایسه‌ای و پیوسته جذب و تبدیل به VIP
               </h3>
               <p className="text-micro text-role-secondary mt-0.5">

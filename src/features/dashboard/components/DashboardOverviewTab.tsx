@@ -157,7 +157,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                     <Trophy className="w-5 h-5 text-role-secondary" />
                   </div>
                   <div>
-                    <h3 className="text-sm sm:text-base font-bold text-role-primary">
+                    <h3 className="text-base font-bold text-role-primary">
                       تالار رکوردها و قله‌های دیسیپلین
                     </h3>
                   </div>
@@ -177,7 +177,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                     </div>
                   </div>
                   <div className="flex items-baseline gap-2 flex-wrap">
-                    <span className="text-2xl sm:text-3xl font-black font-mono text-orange">
+                    <span className="text-3xl font-black font-mono text-orange">
                       {toPersianDigits(allTimeMaxStreak)}
                     </span>
                     <span className="text-xs text-role-secondary font-mono">روز متوالی</span>
@@ -201,7 +201,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                     </div>
                   </div>
                   <div className="flex items-baseline gap-2 flex-wrap">
-                    <span className="text-2xl sm:text-3xl font-black font-mono text-emerald">
+                    <span className="text-3xl font-black font-mono text-emerald">
                       {toPersianDigits(allTimeMaxStandardDays)}
                     </span>
                     <span className="text-xs text-role-secondary font-mono">روز (۵/۵ کامل)</span>
@@ -225,7 +225,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                     </div>
                   </div>
                   <div className="flex items-baseline gap-2 flex-wrap">
-                    <span className="text-2xl sm:text-3xl font-black font-mono text-amber">
+                    <span className="text-3xl font-black font-mono text-amber">
                       {toPersianDigits(allTimeMaxScore)}
                     </span>
                     <span className="text-xs text-role-secondary font-mono">امتیاز کل</span>

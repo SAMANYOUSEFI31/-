@@ -34,12 +34,12 @@ export const EarlyEndConfirmDialog: React.FC<EarlyEndConfirmDialogProps> = ({ op
         <div className="w-11 h-11 radius-card surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
           <Flag className="w-5 h-5" aria-hidden="true" />
         </div>
-        <h3 id="early-end-title" className="font-bold text-sm sm:text-base text-role-primary leading-snug">
+        <h3 id="early-end-title" className="font-bold text-base text-role-primary leading-snug">
           پایان زودهنگام «{cycle.title}»
         </h3>
       </div>
 
-      <div id="early-end-desc" className="space-y-2 text-xs text-role-secondary leading-relaxed surface-z0 border-standard radius-card p-3.5" dir="rtl">
+      <div id="early-end-desc" className="space-y-2 text-xs text-role-secondary leading-relaxed surface-z0 border-standard radius-card p-4" dir="rtl">
         <p>چرخه بایگانی می‌شود؛ روزهای باقی‌مانده ثبت‌نشده حساب نمی‌شوند؛ می‌توانی بلافاصله چرخهٔ تازه بسازی.</p>
         <p>امروز آخرین روز این چرخه حساب می‌شود و با همین ثبت‌ها بسته می‌شود.</p>
       </div>
@@ -56,7 +56,7 @@ export const EarlyEndConfirmDialog: React.FC<EarlyEndConfirmDialogProps> = ({ op
           ref={cancelRef}
           type="button"
           onClick={onCancel}
-          className="btn-contract-secondary px-3.5 py-2 min-h-11 radius-component text-xs font-bold focus-ring-tactical"
+          className="btn-contract-secondary px-4 py-2 min-h-11 radius-component text-xs font-bold focus-ring-tactical"
         >
           انصراف
         </button>

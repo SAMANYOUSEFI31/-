@@ -415,7 +415,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
           } ${inRail && railExpanded ? 'sm:justify-between' : ''}`}
         >
           <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 radius-capsule shrink-0 ${currentCycle ? 'bg-emerald' : 'bg-amber'}`}></span>
-          <span className="font-bold whitespace-nowrap text-2xs sm:text-xs">
+          <span className="font-bold whitespace-nowrap text-xs ">
             {inRail && !railExpanded ? cycleNumberDisplay : cycleTitleDisplay}
           </span>
           {!inRail || railExpanded ? <ChevronDown className="w-3 h-3 text-role-muted shrink-0" /> : null}

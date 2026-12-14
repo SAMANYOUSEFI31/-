@@ -207,10 +207,10 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
               <ShieldCheck className="w-5 h-5 text-zinc-300" />
             </div>
             <div className="min-w-0">
-              <h2 id="autopsy-title" className="font-bold text-sm sm:text-base md:text-lg text-role-primary flex items-center gap-1.5 truncate">
+              <h2 id="autopsy-title" className="font-bold text-base text-role-primary flex items-center gap-2 truncate">
                 کالبدشکافی — {formatPersianDate(log.date, { withWeekday: true })}
               </h2>
-              <p id="autopsy-description" className="text-2xs sm:text-xs text-zinc-300 leading-relaxed text-right">
+              <p id="autopsy-description" className="text-xs text-zinc-300 leading-relaxed text-right">
                 اختیاری است. اگر می‌خواهی یک مانع را علامت بزن؛ بستن پرونده مهم‌تر از برچسب است.
               </p>
             </div>
@@ -272,7 +272,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
             )}
 
             <div role="group" aria-labelledby="autopsy-reason-group-label">
-              <span id="autopsy-reason-group-label" className="block text-xs sm:text-sm font-semibold text-role-primary mb-2">
+              <span id="autopsy-reason-group-label" className="block text-sm font-semibold text-role-primary mb-2">
                 {toPersianDigits(1)}. علت اصلی (اختیاری)
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -284,11 +284,11 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                       key={r.key}
                       onClick={() => setReason(selected ? '' : r.key)}
                       aria-pressed={selected}
-                      className={`min-h-[52px] p-3 radius-component text-right text-xs sm:text-sm font-medium border transition-colors flex items-start justify-between gap-2.5 cursor-pointer active:scale-[0.98] motion-reduce:transform-none focus-ring-tactical ${
-                        selected
-                          ? 'bg-alert-subtle border-alert text-alert shadow-subtle'
-                          : 'surface-z2 border-standard hover:surface-z1 text-role-secondary hover:text-role-primary'
-                      }`}
+                      className={`min-h-[52px] p-3 radius-component text-right text-sm font-medium border transition-colors flex items-start justify-between gap-2.5 cursor-pointer active:scale-[0.98] motion-reduce:transform-none focus-ring-tactical ${
+ selected
+ ? 'bg-alert-subtle border-alert text-alert shadow-subtle'
+ : 'surface-z2 border-standard hover:surface-z1 text-role-secondary hover:text-role-primary'
+ }`}
                     >
                       <div className="flex flex-col gap-0.5 text-right min-w-0 flex-1">
                         <span className={`font-semibold leading-tight ${selected ? 'text-alert' : 'text-role-primary'}`}>{r.label}</span>
@@ -308,7 +308,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
             </div>
 
             <div role="group" aria-labelledby="autopsy-time-group-label">
-              <span id="autopsy-time-group-label" className="block text-xs sm:text-sm font-semibold text-role-primary mb-2">
+              <span id="autopsy-time-group-label" className="block text-sm font-semibold text-role-primary mb-2">
                 {toPersianDigits(2)}. بازهٔ زمانی افت (اختیاری)
               </span>
               <div className="grid grid-cols-3 gap-2">
@@ -339,7 +339,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2">
                   <Brain className="w-5 h-5 text-amber shrink-0" />
-                  <span className="font-semibold text-xs sm:text-sm text-role-primary">تحلیل هوشمند سنسی بوشیدو</span>
+                  <span className="font-semibold text-sm text-role-primary">تحلیل هوشمند سنسی بوشیدو</span>
                 </div>
                 <button
                   type="button"
@@ -372,14 +372,14 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                   {aiFeedback}
                 </div>
               ) : (
-                <p className="text-2xs sm:text-xs text-role-muted leading-relaxed">
+                <p className="text-xs text-role-muted leading-relaxed">
                   در صورت تمایل، برای پیشنهاد پادزهر عملی دکمه بالا را بزنید — اجباری نیست.
                 </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="autopsy-notes-input" className="block text-xs sm:text-sm font-semibold text-role-primary mb-1">
+              <label htmlFor="autopsy-notes-input" className="block text-sm font-semibold text-role-primary mb-1">
                 {toPersianDigits(3)}. یادداشت (اختیاری)
               </label>
               <textarea
@@ -388,12 +388,12 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                 onChange={e => setNotes(e.target.value)}
                 placeholder="اگر می‌خواهید ریشه را بنویسید؛ می‌توانید خالی بگذارید."
                 rows={2}
-                className="w-full surface-z2 border-standard radius-component p-3 text-xs sm:text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-[var(--color-input-border-focus)] focus-ring-neutral transition-colors leading-relaxed"
+                className="w-full surface-z2 border-standard radius-component p-3 text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-[var(--color-input-border-focus)] focus-ring-neutral transition-colors leading-relaxed"
               />
             </div>
 
             <div>
-              <label htmlFor="autopsy-countermeasure-input" className="block text-xs sm:text-sm font-semibold text-role-primary mb-1 flex items-center gap-1.5">
+              <label htmlFor="autopsy-countermeasure-input" className="block text-sm font-semibold text-role-primary mb-1 flex items-center gap-1.5">
                 <Target className="w-4 h-4 text-emerald shrink-0" />
                 <span>{toPersianDigits(4)}. اقدام فردا (اختیاری)</span>
               </label>
@@ -403,7 +403,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                 value={countermeasure}
                 onChange={e => setCountermeasure(e.target.value)}
                 placeholder="یک مانع مشخص برای حذف امشب — اختیاری"
-                className="w-full min-h-11 surface-z2 border-standard radius-component px-3 py-2.5 text-xs sm:text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-[var(--color-input-border-focus)] focus-ring-neutral transition-colors"
+                className="w-full min-h-11 surface-z2 border-standard radius-component px-3 py-2.5 text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-[var(--color-input-border-focus)] focus-ring-neutral transition-colors"
               />
             </div>
           </div>
@@ -412,13 +412,13 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="btn-contract-ghost min-h-11 px-4 py-2.5 radius-component text-xs sm:text-sm font-medium whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical"
+              className="btn-contract-ghost min-h-11 px-4 py-2.5 radius-component text-sm font-medium whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical"
             >
               بعداً
             </button>
             <button
               type="submit"
-              className="btn-contract-primary min-h-11 font-bold text-xs sm:text-sm px-5 sm:px-6 py-2.5 radius-component flex items-center justify-center gap-2 shadow-subtle whitespace-nowrap focus-ring-tactical"
+              className="btn-contract-primary min-h-11 font-bold text-sm px-5 sm:px-6 py-2.5 radius-component flex items-center justify-center gap-2 shadow-subtle whitespace-nowrap focus-ring-tactical"
             >
               <ShieldCheck className="w-4 h-4 shrink-0 text-white" />
               <span className="whitespace-nowrap">بستن پرونده</span>

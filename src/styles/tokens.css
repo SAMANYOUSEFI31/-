@@ -528,6 +528,10 @@
   background-color: var(--color-accent-orange-bg) !important;
 }
 
+.fill-orange-subtle {
+  fill: var(--color-accent-orange-bg);
+}
+
 .bg-streak-subtle {
   background-color: var(--color-streak-flame-bg) !important;
 }

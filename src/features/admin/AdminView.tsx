@@ -779,7 +779,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-black text-role-primary tracking-tight">
+                <h1 className="text-2xl font-black text-role-primary tracking-tight">
                   مدیریت کاربران
                 </h1>
                 <span className="surface-z2 text-role-secondary border-standard text-micro font-bold px-2 py-0.5 radius-badge">
@@ -898,7 +898,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
             <Users className="w-4 h-4 text-role-muted" />
           </div>
           <div className="mt-3">
-            <span className="text-2xl sm:text-3xl font-black text-role-primary font-mono">
+            <span className="text-3xl font-black text-role-primary font-mono">
               {toPersianDigits(stats?.totalUsers ?? users.length ?? 0)}
             </span>
             <span className="text-xs text-role-muted mr-1.5">کاربر</span>
@@ -912,7 +912,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
             <Crown className="w-4 h-4 text-amber" />
           </div>
           <div className="mt-3">
-            <span className="text-2xl sm:text-3xl font-black text-amber font-mono">
+            <span className="text-3xl font-black text-amber font-mono">
               {toPersianDigits(stats?.totalVipUsers || users.filter(u => u.isVip).length || 0)}
             </span>
             <span className="text-xs text-amber mr-1.5">سامورایی VIP</span>
@@ -926,7 +926,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
             <CreditCard className="w-4 h-4 text-emerald" />
           </div>
           <div className="mt-3">
-            <span className="text-xl sm:text-2xl font-black text-emerald font-mono">
+            <span className="text-2xl font-black text-emerald font-mono">
               {formatPersianToman(stats?.totalRevenueToman || 0)}
             </span>
           </div>
@@ -939,7 +939,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
             <Database className="w-4 h-4 text-role-muted" />
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-xl sm:text-2xl font-black text-role-primary font-mono">
+            <span className="text-2xl font-black text-role-primary font-mono">
               {toPersianDigits(stats?.totalCycles ?? 0)}
             </span>
             <span className="text-xs text-role-muted">چرخه /</span>

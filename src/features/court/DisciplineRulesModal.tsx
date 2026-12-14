@@ -62,7 +62,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
               <BookMarked className="w-5 h-5 text-role-secondary" />
             </div>
             <div className="min-w-0">
-              <h2 id="discipline-rules-title" className="font-bold text-sm sm:text-base md:text-lg text-role-primary flex items-center gap-1.5 truncate">
+              <h2 id="discipline-rules-title" className="font-bold text-base text-role-primary flex items-center gap-2 truncate">
                 آیین‌نامه و ۵ قانون دیسیپلین بوشیدو
               </h2>
               <p id="discipline-rules-description" className="text-micro text-role-secondary leading-relaxed text-right">
@@ -85,7 +85,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
         <div className="overflow-y-auto p-4 sm:p-6 space-y-5 flex-1 overscroll-contain">
           {/* Core Philosophy Banner */}
           <div className="surface-z2 border-standard radius-card p-4 space-y-2">
-            <div className="flex items-center gap-2 text-role-primary font-bold text-xs sm:text-sm">
+            <div className="flex items-center gap-2 text-role-primary font-bold text-sm ">
               <ShieldCheck className="w-4 h-4 text-emerald shrink-0" />
               <span>قانون اساسی: ۵ پایه روزانه برای روز استاندارد ({toPersianDigits(8)} از {toPersianDigits(10)})</span>
             </div>
@@ -127,7 +127,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           <span className="text-micro font-mono text-role-muted">#{toPersianDigits(index + 1)}</span>
-                          <h3 className="text-xs sm:text-sm font-bold text-role-primary truncate">
+                          <h3 className="text-sm font-bold text-role-primary truncate">
                             {item.titleFa}
                           </h3>
                         </div>
@@ -179,7 +179,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Target className="w-4 h-4 text-amber shrink-0" />
-                <h3 className="text-xs sm:text-sm font-bold text-role-primary">
+                <h3 className="text-sm font-bold text-role-primary">
                   {BUSHIDO_SPECIAL_MISSION_GUIDE.title}
                 </h3>
               </div>
@@ -244,7 +244,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-contract-primary w-full sm:w-auto min-h-11 text-xs sm:text-sm px-6 py-2.5 radius-component flex items-center justify-center gap-2 whitespace-nowrap shadow-subtle focus-ring-tactical"
+            className="btn-contract-primary w-full sm:w-auto min-h-11 text-sm px-6 py-2.5 radius-component flex items-center justify-center gap-2 whitespace-nowrap shadow-subtle focus-ring-tactical"
           >
             <ShieldCheck className="w-4 h-4 shrink-0 text-white" />
             <span>متوجه شدم</span>

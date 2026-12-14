@@ -110,7 +110,7 @@ export const HabitBankPicker: React.FC<HabitBankPickerProps> = ({
                     selected ? 'border-standard text-role-primary' : 'text-role-secondary hover:text-role-primary'
                   }`}
                 >
-                  <div className="font-bold text-xs sm:text-sm text-role-primary inline-flex items-center gap-1.5 max-w-full">
+                  <div className="font-bold text-sm text-role-primary inline-flex items-center gap-2 max-w-full">
                     <span className="whitespace-nowrap truncate">{item.titleFa}</span>
                     {isIntentionTemplate ? (
                       <span className="text-role-muted font-medium whitespace-nowrap shrink-0">

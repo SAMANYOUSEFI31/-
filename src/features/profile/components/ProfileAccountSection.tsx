@@ -38,7 +38,7 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                     <User className="w-5 h-5 text-role-secondary" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-sm sm:text-base font-bold text-role-primary">
+                    <h3 className="text-base font-bold text-role-primary">
                       پروفایل و اشتراک سامورایی
                     </h3>
                     <p className="text-micro text-role-secondary mt-0.5 leading-relaxed">

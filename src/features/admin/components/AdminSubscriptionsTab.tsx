@@ -37,7 +37,7 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                     <Coins className="w-4 h-4 text-emerald" />
                   </div>
                   <div className="mt-3">
-                    <span className="text-xl sm:text-2xl font-black text-emerald font-mono">
+                    <span className="text-2xl font-black text-emerald font-mono">
                       {toPersianDigits(totalRev.toLocaleString('fa-IR'))}
                     </span>
                     <span className="text-xs text-role-muted mr-1.5">تومان</span>
@@ -50,7 +50,7 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                     <CheckCircle2 className="w-4 h-4 text-emerald" />
                   </div>
                   <div className="mt-3">
-                    <span className="text-xl sm:text-2xl font-black text-role-primary font-mono">
+                    <span className="text-2xl font-black text-role-primary font-mono">
                       {toPersianDigits(successfulSubs.length)}
                     </span>
                     <span className="text-xs text-role-muted mr-1.5">از {toPersianDigits(subscriptions.length)} تراکنش</span>
@@ -63,7 +63,7 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                     <Activity className="w-4 h-4 text-blue" />
                   </div>
                   <div className="mt-3">
-                    <span className="text-xl sm:text-2xl font-black text-blue font-mono">
+                    <span className="text-2xl font-black text-blue font-mono">
                       {toPersianDigits(successRate)}٪
                     </span>
                     <span className="text-xs text-role-muted mr-1.5">پرداخت موفق</span>
@@ -76,7 +76,7 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                     <CreditCard className="w-4 h-4 text-orange" />
                   </div>
                   <div className="mt-3">
-                    <span className="text-xl sm:text-2xl font-black text-role-primary font-mono">
+                    <span className="text-2xl font-black text-role-primary font-mono">
                       {toPersianDigits(avgTicket.toLocaleString('fa-IR'))}
                     </span>
                     <span className="text-xs text-role-muted mr-1.5">تومان</span>

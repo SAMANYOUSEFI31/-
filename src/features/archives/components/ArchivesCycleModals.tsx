@@ -36,7 +36,7 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
             <Unlock className="w-5 h-5" />
           </div>
           <div>
-            <h3 id="archives-unarchive-title" className="font-bold text-sm sm:text-base text-role-primary">
+            <h3 id="archives-unarchive-title" className="font-bold text-base text-role-primary">
               خروج از بایگانی
             </h3>
             <p className="text-xs text-role-muted mt-0.5">
@@ -87,7 +87,7 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
             <Trash2 className="w-5 h-5" />
           </div>
           <div>
-            <h3 id="archives-delete-title" className="font-bold text-sm sm:text-base text-role-primary">
+            <h3 id="archives-delete-title" className="font-bold text-base text-role-primary">
               حذف دائمی چرخه
             </h3>
             <p className="text-xs text-alert mt-0.5">

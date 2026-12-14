@@ -248,7 +248,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
               <Menu className="w-5 h-5 sm:w-6 sm:h-6 text-role-secondary" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-black text-role-primary">
+              <h1 className="text-lg font-black text-role-primary">
                 مرکز تنظیمات و خدمات سامورایی
               </h1>
               <p className="text-micro text-role-secondary mt-0.5 leading-relaxed">
@@ -311,7 +311,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
         >
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="text-sm sm:text-base font-black text-role-primary">راهنمای انضباط ماهانه</h2>
+              <h2 className="text-base font-black text-role-primary">راهنمای انضباط ماهانه</h2>
               <p className="text-micro text-role-secondary mt-0.5 leading-relaxed">
                 برنامهٔ اجرایی دیجیتال با اشتراک ماهانه — روز اول برای همه باز است
               </p>
