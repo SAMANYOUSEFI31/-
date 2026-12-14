@@ -1,5 +1,7 @@
 # نقشه‌های جریان داخل اپ
 
+> **منسوخ برای رفتار فعلی (۲۰۲۶-۱۲-۱۴):** این نقشه‌ها پیش از M3/M4 کشیده شده‌اند (مثلاً `OnboardingWelcomeView` حالا خودِ «صفحهٔ وعده» است و تور پس از اولین چرخهٔ واقعی می‌آید، نه پیش از آن). رفتار فعلی محصول، با نمودار، در [`reference/`](./reference/README.md) است؛ ورود اول در [`reference/07`](./reference/07-first-run-account-reset.md).
+
 مرجع مشخصات مراحل: [`cycle-journey-spec.md`](./cycle-journey-spec.md).  
 کپی: [`copy-guidelines.md`](./copy-guidelines.md).
 
