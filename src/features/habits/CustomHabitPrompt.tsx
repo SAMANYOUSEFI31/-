@@ -64,7 +64,7 @@ export const CustomHabitPrompt: React.FC<CustomHabitPromptProps> = ({
             id="custom-habit-prompt-desc"
             className="text-xs text-role-secondary leading-relaxed text-right"
           >
-            چهار عادت اصلی مشترک‌اند. این یکی تعهد شخصی توست — کوتاه، روشن، قابل اجرا.
+            این یکی تعهد شخصی توست.
           </p>
         </div>
         <button

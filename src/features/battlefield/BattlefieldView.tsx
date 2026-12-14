@@ -1,3 +1,4 @@
+import { InfoTip } from '../../shared/components/feedback/InfoTip';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { DailyLog, Cycle, CycleMetrics, HabitKey, Goal, GoalHabit, GoalCheckin } from '../../types';
@@ -147,21 +148,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     [currentCycle?.customHabitTitle, currentCycle?.customHabitSubtitle, currentCycle?.id]
   );
 
-  // Single-time swipe hint state persisted in localStorage
-  const [hasSeenSwipeHint, setHasSeenSwipeHint] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('bushido_has_seen_swipe_hint') === 'true';
-    } catch (e) {
-      return false;
-    }
-  });
-
-  const dismissSwipeHint = () => {
-    setHasSeenSwipeHint(true);
-    try {
-      localStorage.setItem('bushido_has_seen_swipe_hint', 'true');
-    } catch (e) {}
-  };
 
   // Demo data clarification banner state (persisted)
   const isDemoCyclePreview = isSampleCycle(currentCycle);
@@ -498,7 +484,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     // today's goal habits and answer a due goal-end review (docs/reference/09 D2).
     const goalsOn = isFeatureEnabled(featureFlags, 'goals');
     return (
-      <div className="space-y-4 sm:space-y-6 w-full" dir="rtl">
+      <div className="space-y-4 w-full" dir="rtl">
         <CompactEmptyCycleState
           onOpenCreateCycle={onOpenCreateCycle || onNavigateToArchives || (() => {})}
           onNavigateToHabitsGuide={onNavigateToHabitsGuide || (() => {})}
@@ -676,9 +662,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     setNavDirection(direction);
     // Navigation is completely silent per Apple HIG & BENCHMARKS.md audio ergonomics
     onSelectDate(newDate);
-    if (!hasSeenSwipeHint) {
-      dismissSwipeHint();
-    }
   };
 
   // Touch swipe gesture handlers (smart touch-area: works across canvas with strict deliberate thresholds)
@@ -723,7 +706,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   return (
     <div 
       id="battlefield-view-root"
-      className="space-y-4 sm:space-y-6 touch-pan-y w-full select-none"
+      className="space-y-4 touch-pan-y w-full select-none"
       dir="rtl"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
@@ -751,31 +734,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
         onNextDay={() => navigateDate(addDaysToDate(selectedDate, 1), 1)}
       />
 
-      {/* Swipe navigation hint on mobile (Shown ONLY once for new users) */}
-      {!hasSeenSwipeHint && (
-        <div 
-          id="battlefield-swipe-hint"
-          className="flex items-center justify-between gap-2 px-3 py-1.5 surface-z1 radius-component text-micro text-role-secondary select-none sm:hidden -my-1 animate-in fade-in slide-in-from-top-1"
-        >
-          <div id="battlefield-swipe-hint-content" className="flex items-center gap-1.5">
-            <span id="battlefield-swipe-hint-arrows" className="text-role-secondary font-mono text-xs">‹ ›</span>
-            <span id="battlefield-swipe-hint-text" className="text-role-secondary leading-relaxed">
-              برای تغییر سریع روزها، صفحه را به چپ یا راست بکشید
-            </span>
-          </div>
-          <button
-            id="battlefield-swipe-hint-dismiss-btn"
-            type="button"
-            onClick={dismissSwipeHint}
-            className="text-role-secondary hover:text-role-primary hover:surface-z2 w-11 h-11 min-w-[44px] min-h-[44px] -my-2.5 -ms-2.5 radius-control cursor-pointer shrink-0 focus-ring-tactical touch-manipulation inline-flex items-center justify-center"
-            title="بستن راهنما"
-            aria-label="بستن راهنما"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
-
       {/* 1.5. Dynamic Day Content with Directional Micro-Slide */}
       <div className="w-full max-w-full overflow-hidden">
         <AnimatePresence mode="wait" initial={false}>
@@ -785,7 +743,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: navDirection !== 0 ? (navDirection > 0 ? 12 : -12) : 0 }}
             transition={{ duration: 0.15, ease: [0.2, 0, 0, 1] }}
-            className="space-y-4 sm:space-y-6 w-full max-w-full"
+            className="space-y-4 w-full max-w-full"
           >
           {/* 2. Lock & Information Banners with Contextual Jump Action */}
           {isFuture ? (
@@ -1009,18 +967,11 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               <h3 id="battlefield-foundation-heading" className="font-bold text-xs sm:text-sm text-role-primary flex items-center gap-2">
                 <Swords className="w-4 h-4 text-role-secondary shrink-0" />
                 <span>۵ پایهٔ روزانه</span>
+                <InfoTip label="دربارهٔ روز استاندارد">
+                  <span id="battlefield-foundation-standard-helper">هر پنج پایه انجام شود = روز استاندارد</span> ({toPersianDigits(8)} از {toPersianDigits(10)}).
+                </InfoTip>
               </h3>
-              <div id="battlefield-foundation-requirement-badge" className="inline-flex items-center gap-1 text-micro text-role-muted font-medium select-none pointer-events-none">
-                <span>روز استاندارد:</span>
-                <span className="text-role-secondary font-mono font-bold">{toPersianDigits(8)} از {toPersianDigits(10)}</span>
-              </div>
             </div>
-            <p
-              id="battlefield-foundation-standard-helper"
-              className="text-micro text-role-secondary leading-relaxed text-right px-1"
-            >
-              هر پنج پایه انجام شود = روز استاندارد. مذاکره با استاندارد در لحظهٔ فشار نیست.
-            </p>
 
             <div id="battlefield-habits-list" className="flex flex-col gap-2.5 sm:gap-3 w-full">
               {foundationHabits.map(h => (
@@ -1041,17 +992,13 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               <h4 id="battlefield-special-mission-heading" className="font-bold text-xs sm:text-sm text-role-primary flex items-center gap-2">
                 <Rocket className="w-4 h-4 text-role-secondary shrink-0" />
                 <span>ماموریت ویژه</span>
+                <InfoTip label="دربارهٔ ماموریت ویژه">
+                  <span id="battlefield-special-mission-helper">
+                    پایه‌ها به‌علاوهٔ یک قدم واقعی هم‌راستا با معنای چرخه، کمال تعهد است ({toPersianDigits(10)} از {toPersianDigits(10)}). ماموریت اجباری نیست.
+                  </span>
+                </InfoTip>
               </h4>
-              <div id="battlefield-special-mission-reward-badge" className="inline-flex items-center gap-1 text-micro text-role-muted font-medium select-none pointer-events-none">
-                <span>کمال تعهد: {toPersianDigits(10)} از {toPersianDigits(10)}</span>
-              </div>
             </div>
-            <p
-              id="battlefield-special-mission-helper"
-              className="text-micro text-role-secondary leading-relaxed text-right px-1"
-            >
-              پایه‌ها به‌علاوهٔ یک قدم واقعی هم‌راستا با معنای چرخه = کمال تعهد. ماموریت اجباری نیست.
-            </p>
 
             <button
               id="battlefield-special-mission-card"

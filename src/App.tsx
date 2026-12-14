@@ -143,6 +143,16 @@ import { useAppModalWiring } from './app/useAppModalWiring';
 import { canEndCycleEarly } from './engine/cycleEnd';
 import { useAppCycleEnd } from './app/useAppCycleEnd';
 import { useAppShellRouting } from './app/useAppShellRouting';
+import { createKeyedLatestWriter } from './sync/keyedLatestWriter';
+
+/** Persian copy for the rare day-log write failures that cannot be absorbed (ADR-030 §1). */
+const LOG_WRITE_COPY = {
+  storageFailed: 'این دستگاه جای ذخیره ندارد؛ تیک ثبت نشد.',
+  retry: 'ثبت این روز هماهنگ نشد؛ دوباره بزن.',
+  otherDevice: 'این روز روی دستگاه دیگری هم تغییر کرد؛ وضعیت تازه آمد.',
+  missing: 'این روز یا چرخه‌اش دیگر وجود ندارد.',
+  rejected: 'این تغییر پذیرفته نشد.',
+} as const;
 import {
   hydrateGoalsBundle,
   resolveGoalsLoadStateAfterFailure,
@@ -475,8 +485,12 @@ export default function App() {
     latestLogsRef.current = systemState.logs;
   }, [systemState.logs]);
 
-  // Monotonic local mutation generation tracking per (ownerId:date) to protect rapid successive habit taps from stale rollbacks or older out-of-order server responses
-  const logMutationGenerationsRef = useRef<Map<string, number>>(new Map());
+  // ADR-030 §1: serial, latest-intent day-log writer (one request per owner:date at a time)
+  const logWriterRef = useRef(createKeyedLatestWriter());
+  // Last server-confirmed revision per owner:date, read synchronously by the next queued tap
+  const confirmedLogRevisionRef = useRef<Map<string, number>>(new Map());
+  // Rollback target per owner:date while a tap chain is running (last server-confirmed state)
+  const logChainBaselineRef = useRef<Map<string, DailyLog | null>>(new Map());
   // Active in-flight local habit mutation counter to coordinate with visibility refetch
   const inFlightLogMutationsRef = useRef<number>(0);
 
@@ -897,7 +911,7 @@ export default function App() {
         setIsInFlight: (val) => {
           isVisibilityRefetchInFlightRef.current = val;
         },
-        hasInFlightMutations: () => getRuntimeInFlightCount() > 0 || inFlightLogMutationsRef.current > 0 || logMutationGenerationsRef.current.size > 0
+        hasInFlightMutations: () => getRuntimeInFlightCount() > 0 || inFlightLogMutationsRef.current > 0 || logWriterRef.current.activeKeyCount() > 0
       });
     };
 
@@ -934,191 +948,157 @@ export default function App() {
   const handleUpdateLog = useCallback(async (incomingLog: DailyLog) => {
     // ADR-027 §2: nothing is ever written into the sample (defense behind the view lock).
     if (isSampleReadOnly(systemState.cycles.find((c) => c.id === (incomingLog.cycleId || activeCycleId)))) return;
+
+    // Phase 3A: Detect user-driven habit tick for first-value PWA install milestone
+    const hasAnyHabitTicked = Boolean(
+      incomingLog.wakeUp ||
+      incomingLog.workout ||
+      incomingLog.study ||
+      incomingLog.journal ||
+      incomingLog.hardTask ||
+      incomingLog.specialMission
+    );
+    if (hasAnyHabitTicked) {
+      setHasSessionFirstValue(true);
+      markFirstValueAchieved(systemState.userProfile?.id);
+    }
+
+    const currentLogs = latestLogsRef.current || systemState.logs;
+    // Convert virtual placeholder into established DailyLog mutation input before state update or mutation
+    const updatedLog = convertVirtualIncompleteLogForMutation(incomingLog, activeCycleId, currentLogs);
+    const tapSnapshot = currentLogs.find(l => l.date === updatedLog.date) || null;
+
+    const ownerId = systemState.userProfile?.id;
+    const initialOwner = ownerId;
+    const key = `${normalizeQueueOwner(ownerId)}:${updatedLog.date}`;
+
+    // Optimistic UI first: the tap is reflected immediately, whatever the network does.
+    setSystemState(prev => {
+      const { nextLogs } = applyOptimisticLogUpdate(prev.logs, updatedLog);
+      latestLogsRef.current = nextLogs;
+      return { ...prev, logs: nextLogs };
+    });
+
+    const rollbackTo = (baseline: DailyLog | null) => {
+      setSystemState(prev => {
+        if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return prev;
+        const nextLogs = rollbackOptimisticLogUpdate(prev.logs, updatedLog.date, baseline);
+        latestLogsRef.current = nextLogs;
+        return { ...prev, logs: nextLogs };
+      });
+    };
+
     inFlightLogMutationsRef.current += 1;
     try {
-      // Phase 3A: Detect user-driven habit tick for first-value PWA install milestone
-      const hasAnyHabitTicked = Boolean(
-        incomingLog.wakeUp ||
-        incomingLog.workout ||
-        incomingLog.study ||
-        incomingLog.journal ||
-        incomingLog.hardTask ||
-        incomingLog.specialMission
-      );
-      if (hasAnyHabitTicked) {
-        setHasSessionFirstValue(true);
-        markFirstValueAchieved(systemState.userProfile?.id);
-      }
+      // ADR-030 §1: one request per day at a time; every tap carries the full day state, so a
+      // waiting tap that is no longer the newest is skipped (the newest one sends everything).
+      await logWriterRef.current.submit(key, async ({ isLatest, startedChain }) => {
+        if (startedChain) {
+          logChainBaselineRef.current.set(key, tapSnapshot ? { ...tapSnapshot } : null);
+        }
+        if (!isLatest()) return;
 
-      const currentLogs = latestLogsRef.current || systemState.logs;
-      // Convert virtual placeholder into established DailyLog mutation input before state update or mutation
-      const updatedLog = convertVirtualIncompleteLogForMutation(incomingLog, activeCycleId, currentLogs);
-
-      // 1. Capture confirmed baseline before mutation for truthful rollback
-      const existingLog = currentLogs.find(l => l.date === updatedLog.date) || null;
-      const previousConfirmedSnapshot = existingLog ? { ...existingLog } : null;
-
-      const ownerId = systemState.userProfile?.id;
-      const initialOwner = ownerId;
-
-      // Track monotonic generation for this specific (ownerId:date) to guarantee newer rapid taps are never overwritten
-      const genKey = `${normalizeQueueOwner(ownerId)}:${updatedLog.date}`;
-      const nextGen = (logMutationGenerationsRef.current.get(genKey) || 0) + 1;
-      logMutationGenerationsRef.current.set(genKey, nextGen);
-      const thisMutationGen = nextGen;
-
-      // Optimistic UI update: unmark isSynced during in-flight state and sync latestLogsRef immediately
-      setSystemState(prev => {
-        const { nextLogs } = applyOptimisticLogUpdate(prev.logs, updatedLog);
-        latestLogsRef.current = nextLogs;
-        return {
-          ...prev,
-          logs: nextLogs
+        const send = () => {
+          const baseline = logChainBaselineRef.current.get(key) ?? null;
+          const knownRevision = confirmedLogRevisionRef.current.get(key) ?? baseline?.revision;
+          const existingLog = baseline || knownRevision
+            ? { ...(baseline || updatedLog), revision: knownRevision }
+            : null;
+          return executeDirectDailyLogMutation({
+            updatedLog,
+            existingLog,
+            ownerId,
+            authToken,
+            activeCycleId,
+            activeAccountRef
+          });
         };
-      });
 
-      const result = await executeDirectDailyLogMutation({
-        updatedLog,
-        existingLog,
-        ownerId,
-        authToken,
-        activeCycleId,
-        activeAccountRef
-      });
+        let result = await send();
 
-      if (result.status === 'IGNORED_NO_AUTH_NO_QUEUE' || result.status === 'QUEUED_OFFLINE' || result.status === 'ACCOUNT_SWITCHED') {
-        return;
-      }
+        // Single-user conflict (e.g. a stale revision after a background refetch): the newest tap is
+        // the user's intent, so adopt the server revision and send it once more.
+        if (
+          result.status === 'CONFLICT' &&
+          isLatest() &&
+          typeof result.conflictDetails?.currentRevision === 'number' &&
+          result.conflictDetails.currentRevision > 0
+        ) {
+          confirmedLogRevisionRef.current.set(key, result.conflictDetails.currentRevision);
+          result = await send();
+        }
 
-      const currentLatestGen = logMutationGenerationsRef.current.get(genKey) || 0;
-      const hasNewerLocalMutation = currentLatestGen > thisMutationGen;
+        if (result.status === 'IGNORED_NO_AUTH_NO_QUEUE' || result.status === 'QUEUED_OFFLINE' || result.status === 'ACCOUNT_SWITCHED') {
+          return;
+        }
 
-      if (result.status === 'STORAGE_WRITE_FAILED') {
-        if (!hasNewerLocalMutation) {
+        if (result.status === 'SUCCESS') {
+          const serverLog = result.serverLog;
+          confirmedLogRevisionRef.current.set(key, serverLog.revision);
+          logChainBaselineRef.current.set(key, { ...updatedLog, ...serverLog, isSynced: true });
+          const stillLatest = isLatest() && !result.hasNewerIntent;
           setSystemState(prev => {
             if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return prev;
-            const nextLogs = rollbackOptimisticLogUpdate(prev.logs, updatedLog.date, previousConfirmedSnapshot);
-            latestLogsRef.current = nextLogs;
-            return {
-              ...prev,
-              logs: nextLogs
-            };
-          });
-          showAppToast(result.messageFa || 'ذخیره روی این دستگاه انجام نشد. لطفاً دوباره تلاش کنید.', 'warning');
-        }
-        return;
-      }
-
-      if (result.status === 'INVALID_PRECONDITION') {
-        if (!hasNewerLocalMutation) {
-          setSystemState(prev => {
-            if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return prev;
-            const nextLogs = rollbackOptimisticLogUpdate(prev.logs, updatedLog.date, previousConfirmedSnapshot);
-            latestLogsRef.current = nextLogs;
-            return {
-              ...prev,
-              logs: nextLogs
-            };
-          });
-          showAppToast(result.messageFa, 'warning');
-        }
-        requestSync('MANUAL_FORCE', ownerId, authToken, true);
-        return;
-      }
-
-      if (result.status === 'SUCCESS') {
-        setSystemState(prev => {
-          if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return prev;
-          if (hasNewerLocalMutation || result.hasNewerIntent) {
-            // A newer local edit is still pending, keep optimistic state with updated server revision
             const nextLogs = prev.logs.map(l => {
-              if (l.date === updatedLog.date) {
-                return {
-                  ...l,
-                  revision: result.serverLog.revision,
-                  isSynced: false
-                };
-              }
-              return l;
+              if (l.date !== updatedLog.date) return l;
+              return stillLatest
+                ? { ...l, ...serverLog, isSynced: true }
+                : { ...l, revision: serverLog.revision, isSynced: false };
             });
             latestLogsRef.current = nextLogs;
-            return {
-              ...prev,
-              logs: nextLogs
-            };
+            return { ...prev, logs: nextLogs };
+          });
+          if (result.hasNewerIntent) {
+            // An older offline intent for this day is still queued: let the replay deliver it.
+            requestSync('NETWORK_ONLINE', ownerId, authToken);
           }
-          const nextLogs = prev.logs.map(l => l.date === updatedLog.date ? { ...l, ...result.serverLog, isSynced: true } : l);
-          latestLogsRef.current = nextLogs;
-          return {
-            ...prev,
-            logs: nextLogs
-          };
-        });
-        if (hasNewerLocalMutation || result.hasNewerIntent) {
-          // Trigger sync to dispatch the newer pending mutation
-          requestSync('NETWORK_ONLINE', ownerId, authToken);
+          return;
         }
-        return;
-      }
 
-      if (result.status === 'CONFLICT') {
-        if (!hasNewerLocalMutation) {
-          setSystemState(prev => {
-            if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return prev;
-            const nextLogs = rollbackOptimisticLogUpdate(prev.logs, updatedLog.date, previousConfirmedSnapshot);
-            latestLogsRef.current = nextLogs;
-            return {
-              ...prev,
-              logs: nextLogs
-            };
-          });
-          showAppToast(result.conflictDetails.messageFa, 'warning');
+        if (result.status === 'INVALID_SUCCESS_RESPONSE') {
+          console.warn('[DailyLog Mutation] Invalid success response, state remains unconfirmed:', result.errorMsg);
+          return;
         }
-        requestSync('NETWORK_ONLINE', ownerId, authToken, true);
-        return;
-      }
 
-      if (result.status === 'INVALID_SUCCESS_RESPONSE') {
-        console.warn('[DailyLog Mutation] Invalid success response, state remains unconfirmed:', result.errorMsg);
-        return;
-      }
-
-      if (result.status === 'FORBIDDEN' || result.status === 'VALIDATION_ERROR' || result.status === 'ENTITY_MISSING') {
-        if (!hasNewerLocalMutation) {
-          setSystemState(prev => {
-            if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return prev;
-            const nextLogs = rollbackOptimisticLogUpdate(prev.logs, updatedLog.date, previousConfirmedSnapshot);
-            latestLogsRef.current = nextLogs;
-            return {
-              ...prev,
-              logs: nextLogs
-            };
-          });
-          const errorMsgFa = result.status === 'FORBIDDEN'
-            ? 'دسترسی غیرمجاز. تغییرات ذخیره نشد.'
-            : result.status === 'ENTITY_MISSING'
-            ? 'گزارش یا چرخه مورد نظر یافت نشد.'
-            : 'داده‌های ارسالی نامعتبر است.';
-          showAppToast(errorMsgFa, 'error');
+        if (isAuthRequiredMutationStatus(result.status)) {
+          console.warn('[DailyLog Mutation] Auth required, mutation preserved in queue for re-auth:', result);
+          surfaceSessionExpired();
+          return;
         }
+
+        if (result.status === 'RATE_LIMITED' || result.status === 'SERVER_RETRYABLE' || result.status === 'NETWORK_ERROR') {
+          // Kept in the durable queue and retried automatically; the tap stays on screen.
+          console.warn('[DailyLog Mutation] Preserved in durable write-ahead queue for retry:', result);
+          return;
+        }
+
+        // Everything below is a real rejection. A newer tap for the same day will resend the
+        // full state, so only the newest one rolls back and speaks.
+        if (!isLatest()) return;
+        rollbackTo(logChainBaselineRef.current.get(key) ?? null);
+
+        if (result.status === 'STORAGE_WRITE_FAILED') {
+          showAppToast(LOG_WRITE_COPY.storageFailed, 'warning');
+          return;
+        }
+        if (result.status === 'INVALID_PRECONDITION') {
+          showAppToast(LOG_WRITE_COPY.retry, 'warning');
+          requestSync('MANUAL_FORCE', ownerId, authToken, true);
+          return;
+        }
+        if (result.status === 'CONFLICT') {
+          showAppToast(LOG_WRITE_COPY.otherDevice, 'warning');
+          requestSync('NETWORK_ONLINE', ownerId, authToken, true);
+          return;
+        }
+        // FORBIDDEN / VALIDATION_ERROR / ENTITY_MISSING
+        showAppToast(result.status === 'ENTITY_MISSING' ? LOG_WRITE_COPY.missing : LOG_WRITE_COPY.rejected, 'error');
         console.warn('[DailyLog Mutation] Non-retryable error, quarantined and rolled back:', result);
-        return;
-      }
-
-      if (isAuthRequiredMutationStatus(result.status)) {
-        console.warn('[DailyLog Mutation] Auth required, mutation preserved in queue for re-auth:', result);
-        surfaceSessionExpired();
-        return;
-      }
-
-      if (result.status === 'RATE_LIMITED' || result.status === 'SERVER_RETRYABLE' || result.status === 'NETWORK_ERROR') {
-        console.warn('[DailyLog Mutation] Preserved in durable write-ahead queue for retry:', result);
-        return;
-      }
+      });
     } finally {
       inFlightLogMutationsRef.current = Math.max(0, inFlightLogMutationsRef.current - 1);
       if (inFlightLogMutationsRef.current === 0) {
-        logMutationGenerationsRef.current.clear();
+        logChainBaselineRef.current.clear();
       }
     }
   }, [authToken, activeCycleId, systemState.cycles, systemState.logs, systemState.userProfile?.id, showAppToast, requestSync, surfaceSessionExpired]);

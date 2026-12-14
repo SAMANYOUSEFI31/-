@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
+import { backdropMotion, dialogMotion } from '../../shared/motion/presets';
+import { useTriggerOrigin } from '../../shared/motion/useTriggerOrigin';
 import { UserProfile } from '../../types';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { haptics } from '../../utils/haptics';
@@ -118,6 +120,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     isBusy: isLoading,
     focusKey: `${activeTab}-${registerStep}-${forgotStep}`
   });
+  // ADR-030 §5: grow from the control that opened the dialog.
+  useTriggerOrigin(true, containerRef);
 
   // Cooldown countdown interval
   useEffect(() => {
@@ -463,7 +467,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div 
+    <motion.div 
+      {...backdropMotion(Boolean(shouldReduceMotion))}
       className="fixed inset-0 z-50 surface-backdrop-modal backdrop-blur-md flex flex-col items-start sm:items-center justify-start sm:justify-center p-3 sm:p-4 pt-safe overscroll-contain overflow-y-auto modal-overlay-resilient" 
       dir="rtl"
       onClick={handleBackdropClick}
@@ -476,10 +481,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         aria-describedby="auth-description"
         aria-busy={isLoading}
         tabIndex={-1}
-        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
-        animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
-        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
-        transition={{ duration: shouldReduceMotion ? 0 : 0.3, ease: shouldReduceMotion ? 'linear' : [0.16, 1, 0.3, 1] }}
+        {...dialogMotion(Boolean(shouldReduceMotion))}
         className="surface-z3 border-standard radius-modal w-full max-w-md shadow-subtle overflow-hidden flex flex-col modal-dialog-resilient my-auto focus:outline-none"
         onClick={stopDialogPropagation}
       >
@@ -721,6 +723,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           )}
         </div>
       </motion.div>
-    </div>
+    </motion.div>
   );
 };

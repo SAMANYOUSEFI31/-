@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { popoverMotion } from '../../motion/presets';
 import { Cycle, CycleMetrics, SystemSettings, UserProfile } from '../../../types';
 import { toPersianDigits } from '../../utils/numberUtils';
 import { haptics } from '../../../utils/haptics';
@@ -20,7 +21,7 @@ import {
   X,
   Target
 } from 'lucide-react';
-import { NavbarStatusControls } from './navbar/NavbarStatusControls';
+import { NavbarStatusControls, NavbarRailStreak, NavbarRailAccount } from './navbar/NavbarStatusControls';
 import { NavbarStreakInfoModal } from './navbar/NavbarStreakInfoModal';
 import { NavbarMobileNav } from './navbar/NavbarMobileNav';
 import { NavbarNavRail } from './navbar/NavbarNavRail';
@@ -240,58 +241,6 @@ const NavbarComponent: React.FC<NavbarProps> = ({
   };
 
   // Mobile Bottom Bar Horizontal Swipe Handler (Ergonomic 1-hand swipe between primary tabs)
-  const bottomNavTouchStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
-
-  const handleBottomNavTouchStart = (e: React.TouchEvent) => {
-    const touch = e.touches[0];
-    if (touch) {
-      bottomNavTouchStartRef.current = { x: touch.clientX, y: touch.clientY, time: Date.now() };
-    }
-  };
-
-  const handleBottomNavTouchEnd = (e: React.TouchEvent) => {
-    if (!bottomNavTouchStartRef.current) return;
-    const touch = e.changedTouches[0];
-    if (!touch) return;
-    const deltaX = touch.clientX - bottomNavTouchStartRef.current.x;
-    const deltaY = touch.clientY - bottomNavTouchStartRef.current.y;
-    const elapsed = Date.now() - bottomNavTouchStartRef.current.time;
-    bottomNavTouchStartRef.current = null;
-
-    // Strict intentional threshold for bottom bar swipe:
-    // 1. Vector slope: deltaX dominates deltaY (slope > 1.25)
-    // 2. Clear movement >= 35px or quick flick >= 25px within 300ms
-    const isQuickFlick = elapsed < 300 && Math.abs(deltaX) >= 25;
-    const isStandardSwipe = Math.abs(deltaX) >= 35;
-
-    if ((isStandardSwipe || isQuickFlick) && Math.abs(deltaX) > Math.abs(deltaY) * 1.25) {
-      const tabOrder = goalsEnabled
-        ? ['battlefield', 'dashboard', 'goals', 'profile']
-        : ['battlefield', 'dashboard', 'profile'];
-      const currentCanonicalTab =
-        activeTab === 'cycle' ? 'dashboard' :
-        (activeTab === 'settings' || activeTab === 'habits' || activeTab === 'support') ? 'profile' :
-        (activeTab === 'court' || activeTab === 'database') ? 'dashboard' :
-        activeTab === 'goals' ? 'goals' :
-        activeTab;
-
-      const currentIndex = tabOrder.indexOf(currentCanonicalTab);
-      if (currentIndex !== -1) {
-        if (deltaX < 0) {
-          // Swipe Left -> Next Tab in RTL (battlefield -> dashboard -> profile)
-          if (currentIndex < tabOrder.length - 1) {
-            handleTabClick(tabOrder[currentIndex + 1]);
-          }
-        } else {
-          // Swipe Right -> Prev Tab in RTL (profile -> dashboard -> battlefield)
-          if (currentIndex > 0) {
-            handleTabClick(tabOrder[currentIndex - 1]);
-          }
-        }
-      }
-    }
-  };
-
   const currentCycleIndex = currentCycle 
     ? cycles.findIndex(c => c.id === currentCycle.id)
     : -1;
@@ -299,6 +248,150 @@ const NavbarComponent: React.FC<NavbarProps> = ({
   const cycleTitleDisplay = currentCycle 
     ? `چرخه ${toPersianDigits(currentCycleIndex >= 0 ? currentCycleIndex + 1 : 1)}`
     : 'تعریف چرخه';
+
+  const cycleNumberDisplay = currentCycle
+    ? toPersianDigits(currentCycleIndex >= 0 ? currentCycleIndex + 1 : 1)
+    : '+';
+  // ADR-030 §3: on medium+ the hub lives at the top of the rail; one switcher, two placements.
+  const inRail = showNavRail;
+  const cycleSwitcher = (
+      <div className={`relative min-w-0 z-50 ${inRail ? 'w-full' : ''}`}>
+        <button 
+          ref={cycleDropdownButtonRef}
+          type="button"
+          onClick={() => setIsCycleDropdownOpen(!isCycleDropdownOpen)}
+          aria-expanded={isCycleDropdownOpen}
+          aria-haspopup="true"
+          aria-label={`انتخاب چرخه، چرخه فعلی: ${currentCycle ? currentCycle.title : 'تعریف نشده'}`}
+          className={`h-8 sm:h-9 min-w-[44px] surface-z1 hover:surface-z2 active:surface-z3 border-subtle radius-component px-2 sm:px-2.5 text-xs text-role-primary inline-flex items-center gap-1 sm:gap-1.5 transition cursor-pointer shrink-0 touch-manipulation relative z-50 focus-ring-tactical ${
+            inRail ? 'w-full justify-center' : 'justify-center'
+          } ${inRail && railExpanded ? 'sm:justify-between' : ''}`}
+        >
+          <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 radius-capsule shrink-0 ${currentCycle ? 'bg-emerald' : 'bg-amber'}`}></span>
+          <span className="font-bold whitespace-nowrap text-[11px] sm:text-xs">
+            {inRail && !railExpanded ? cycleNumberDisplay : cycleTitleDisplay}
+          </span>
+          {!inRail || railExpanded ? <ChevronDown className="w-3 h-3 text-role-muted shrink-0" /> : null}
+        </button>
+
+        <AnimatePresence>
+        {isCycleDropdownOpen && (
+          <motion.div 
+            key="cycle-popover"
+            ref={cycleDropdownPanelRef}
+            role="region"
+            aria-label="چرخه‌ها"
+            {...popoverMotion(Boolean(shouldReduceMotion))}
+            style={{ transformOrigin: 'top right' }}
+            className="absolute right-0 mt-2 w-72 sm:w-80 max-w-[calc(100vw-1.5rem)] surface-z3 border-subtle radius-modal shadow-dropdown overflow-hidden z-50"
+          >
+            <div className="px-3.5 py-2.5 text-[10px] text-role-secondary font-bold border-b border-subtle flex items-center justify-between surface-z2">
+              <span>چرخه‌ها</span>
+              <span className="text-role-muted font-mono">{toPersianDigits(cycles.length)}</span>
+            </div>
+            <div className="max-h-60 overflow-y-auto divide-y divide-subtle p-1">
+              {cycles.length === 0 ? (
+                <div className="p-3 text-center text-xs text-role-secondary">
+                  چرخه‌ای تعریف نشده است.
+                </div>
+              ) : (
+                cycles.map((c, idx) => {
+                  const isCurrent = currentCycle && c.id === currentCycle.id;
+                  const isConfirming = confirmDeleteCycleId === c.id;
+
+                  return (
+                    <div
+                      key={c.id}
+                      className={`w-full p-1 min-h-[44px] flex items-center justify-between gap-1.5 transition radius-component ${
+                        isCurrent ? 'surface-z2' : 'hover:surface-z2'
+                      }`}
+                    >
+                      {/* Native button for Cycle selection */}
+                      <button
+                        ref={isCurrent ? currentCycleItemRef : (idx === 0 ? firstCycleItemRef : undefined)}
+                        type="button"
+                        onClick={() => {
+                          onSelectCycle(c);
+                          setIsCycleDropdownOpen(false);
+                          setConfirmDeleteCycleId(null);
+                          cycleDropdownButtonRef.current?.focus();
+                        }}
+                        aria-current={isCurrent ? 'true' : undefined}
+                        className={`flex-1 min-h-[38px] px-2.5 py-1.5 text-xs radius-control flex items-center gap-2 text-right transition cursor-pointer touch-manipulation focus-ring-tactical ${
+                          isCurrent ? 'text-emerald font-bold surface-z2' : 'text-role-secondary hover:text-role-primary'
+                        }`}
+                      >
+                        <span className={`w-1.5 h-1.5 radius-capsule shrink-0 ${isCurrent ? 'bg-emerald' : 'bg-text-muted'}`} />
+                        <span className="truncate flex-1">{c.title}</span>
+                        {c.isArchived && (
+                          <span className="text-[9px] surface-z1 text-role-muted px-1.5 py-0.5 radius-badge shrink-0">
+                            بایگانی
+                          </span>
+                        )}
+                        {isCurrent && (
+                          <span className="sr-only">(چرخه فعال)</span>
+                        )}
+                      </button>
+
+                      {/* Separate Delete Action - NOT nested inside Cycle button */}
+                      {onDeleteCycle && (
+                        <button
+                          type="button"
+                          onClick={(e) => handleDeleteCycleClick(e, c.id)}
+                          className={`p-2 min-h-[38px] min-w-[38px] radius-control text-xs shrink-0 flex items-center justify-center touch-manipulation focus-ring-tactical ${
+                            isConfirming 
+                              ? 'btn-contract-danger font-black px-2 py-1 shadow-subtle animate-pulse motion-reduce:animate-none' 
+                              : 'btn-contract-danger-ghost'
+                          }`}
+                          aria-label={isConfirming ? `تایید حذف قطعی چرخه ${c.title}` : `حذف چرخه ${c.title}`}
+                          title={isConfirming ? 'کلیک مجدد برای حذف قطعی' : 'حذف این چرخه'}
+                        >
+                          {isConfirming ? (
+                            <span className="text-[10px] whitespace-nowrap leading-none">تایید حذف؟</span>
+                          ) : (
+                            <Trash2 className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          
+            <div className="p-2.5 border-t border-subtle space-y-2 surface-z2">
+              {onOpenNewCycleModal && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsCycleDropdownOpen(false);
+                    setConfirmDeleteCycleId(null);
+                    onOpenNewCycleModal();
+                  }}
+                  className="btn-contract-primary w-full py-2.5 min-h-[44px] px-3 radius-component text-xs font-bold flex items-center justify-center gap-1.5 shadow-subtle touch-manipulation focus-ring-tactical"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>چرخهٔ تازه</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsCycleDropdownOpen(false);
+                  setConfirmDeleteCycleId(null);
+                  onSelectTab('archives');
+                }}
+                className="btn-contract-secondary w-full py-2.5 min-h-[44px] px-3 radius-component text-xs font-bold flex items-center justify-center gap-1.5 touch-manipulation focus-ring-tactical"
+              >
+                <Archive className="w-3.5 h-3.5 text-role-muted" />
+                <span>بایگانی چرخه‌ها</span>
+              </button>
+            </div>
+          </motion.div>
+        )}
+        </AnimatePresence>
+      </div>
+  );
 
   const handleDeleteCycleClick = (e: React.MouseEvent, cycleId: string) => {
     e.stopPropagation();
@@ -324,15 +417,15 @@ const NavbarComponent: React.FC<NavbarProps> = ({
         />
       )}
 
-      {/* Top Hub Bar — docked/flat sticky (ADR-018 revised); mobile unchanged */}
+      {/* Top Hub Bar — compact only. On medium+ the hub lives at the top of the rail (ADR-030 §3). */}
+      {!showNavRail && (
       <header 
         id="top-hub-bar"
         className="sticky top-0 z-40 surface-shell pt-safe select-none"
         style={{ borderBottom: '1px solid var(--color-border-muted)' }}
         dir="rtl"
       >
-        {/* Mirror main: rail offset outside, then shared max-width so hub aligns with content at 1920 */}
-        <div className={showNavRail ? 'layout-main-offset-rail' : undefined}>
+        <div>
         <PageContainer padding="hub" className="top-hub-titlebar-content relative">
           <div className="flex items-center justify-between h-14 sm:h-16 gap-1.5 sm:gap-4">
             
@@ -351,146 +444,9 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                   className="h-8 sm:h-9"
                   decorative
                 />
-                <div className="hidden sm:block select-none pointer-events-none text-right">
-                  <span className="font-black text-xs sm:text-sm text-role-primary tracking-tight block truncate leading-none">
-                    بوشیدو
-                  </span>
-                  <span className="text-[9px] text-role-muted font-mono hidden md:block mt-0.5">
-                    BUSHIDO OS
-                  </span>
-                </div>
               </button>
 
-              {/* Cycle Switcher Dropdown */}
-              <div className="relative min-w-0 z-50">
-                <button 
-                  ref={cycleDropdownButtonRef}
-                  type="button"
-                  onClick={() => setIsCycleDropdownOpen(!isCycleDropdownOpen)}
-                  aria-expanded={isCycleDropdownOpen}
-                  aria-haspopup="true"
-                  aria-label={`انتخاب چرخه، چرخه فعلی: ${currentCycle ? currentCycle.title : 'تعریف نشده'}`}
-                  className="h-8 sm:h-9 min-w-[44px] surface-z1 hover:surface-z2 active:surface-z3 border-subtle radius-component px-2 sm:px-2.5 text-xs text-role-primary inline-flex items-center justify-center gap-1 sm:gap-1.5 transition cursor-pointer shrink-0 touch-manipulation relative z-50 focus-ring-tactical"
-                >
-                  <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 radius-capsule shrink-0 ${currentCycle ? 'bg-emerald' : 'bg-amber'}`}></span>
-                  <span className="font-bold whitespace-nowrap text-[11px] sm:text-xs">
-                    {cycleTitleDisplay}
-                  </span>
-                  <ChevronDown className="w-3 h-3 text-role-muted shrink-0" />
-                </button>
-
-                {isCycleDropdownOpen && (
-                  <div 
-                    ref={cycleDropdownPanelRef}
-                    role="region"
-                    aria-label="انتخاب و مدیریت چرخه‌ها"
-                    className="absolute right-0 mt-2 w-72 sm:w-80 max-w-[calc(100vw-1.5rem)] surface-z3 border-subtle radius-modal shadow-dropdown overflow-hidden z-50 animate-in fade-in motion-reduce:animate-none duration-[var(--duration-fast)]"
-                  >
-                    <div className="px-3.5 py-2.5 text-[10px] text-role-secondary font-bold border-b border-subtle flex items-center justify-between surface-z2">
-                      <span>انتخاب و مدیریت چرخه‌ها:</span>
-                      <span className="text-role-muted font-mono">{toPersianDigits(cycles.length)} چرخه</span>
-                    </div>
-                    <div className="max-h-60 overflow-y-auto divide-y divide-subtle p-1">
-                      {cycles.length === 0 ? (
-                        <div className="p-3 text-center text-xs text-role-secondary">
-                          چرخه‌ای تعریف نشده است.
-                        </div>
-                      ) : (
-                        cycles.map((c, idx) => {
-                          const isCurrent = currentCycle && c.id === currentCycle.id;
-                          const isConfirming = confirmDeleteCycleId === c.id;
-
-                          return (
-                            <div
-                              key={c.id}
-                              className={`w-full p-1 min-h-[44px] flex items-center justify-between gap-1.5 transition radius-component ${
-                                isCurrent ? 'surface-z2' : 'hover:surface-z2'
-                              }`}
-                            >
-                              {/* Native button for Cycle selection */}
-                              <button
-                                ref={isCurrent ? currentCycleItemRef : (idx === 0 ? firstCycleItemRef : undefined)}
-                                type="button"
-                                onClick={() => {
-                                  onSelectCycle(c);
-                                  setIsCycleDropdownOpen(false);
-                                  setConfirmDeleteCycleId(null);
-                                  cycleDropdownButtonRef.current?.focus();
-                                }}
-                                aria-current={isCurrent ? 'true' : undefined}
-                                className={`flex-1 min-h-[38px] px-2.5 py-1.5 text-xs radius-control flex items-center gap-2 text-right transition cursor-pointer touch-manipulation focus-ring-tactical ${
-                                  isCurrent ? 'text-emerald font-bold surface-z2' : 'text-role-secondary hover:text-role-primary'
-                                }`}
-                              >
-                                <span className={`w-1.5 h-1.5 radius-capsule shrink-0 ${isCurrent ? 'bg-emerald' : 'bg-text-muted'}`} />
-                                <span className="truncate flex-1">{c.title}</span>
-                                {c.isArchived && (
-                                  <span className="text-[9px] surface-z1 text-role-muted px-1.5 py-0.5 radius-badge shrink-0">
-                                    بایگانی
-                                  </span>
-                                )}
-                                {isCurrent && (
-                                  <span className="sr-only">(چرخه فعال)</span>
-                                )}
-                              </button>
-
-                              {/* Separate Delete Action - NOT nested inside Cycle button */}
-                              {onDeleteCycle && (
-                                <button
-                                  type="button"
-                                  onClick={(e) => handleDeleteCycleClick(e, c.id)}
-                                  className={`p-2 min-h-[38px] min-w-[38px] radius-control text-xs shrink-0 flex items-center justify-center touch-manipulation focus-ring-tactical ${
-                                    isConfirming 
-                                      ? 'btn-contract-danger font-black px-2 py-1 shadow-subtle animate-pulse motion-reduce:animate-none' 
-                                      : 'btn-contract-danger-ghost'
-                                  }`}
-                                  aria-label={isConfirming ? `تایید حذف قطعی چرخه ${c.title}` : `حذف چرخه ${c.title}`}
-                                  title={isConfirming ? 'کلیک مجدد برای حذف قطعی' : 'حذف این چرخه'}
-                                >
-                                  {isConfirming ? (
-                                    <span className="text-[10px] whitespace-nowrap leading-none">تایید حذف؟</span>
-                                  ) : (
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  )}
-                                </button>
-                              )}
-                            </div>
-                          );
-                        })
-                      )}
-                    </div>
-                    
-                    <div className="p-2.5 border-t border-subtle space-y-2 surface-z2">
-                      {onOpenNewCycleModal && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsCycleDropdownOpen(false);
-                            setConfirmDeleteCycleId(null);
-                            onOpenNewCycleModal();
-                          }}
-                          className="btn-contract-primary w-full py-2.5 min-h-[44px] px-3 radius-component text-xs font-bold flex items-center justify-center gap-1.5 shadow-subtle touch-manipulation focus-ring-tactical"
-                        >
-                          <Plus className="w-4 h-4" />
-                          <span>چرخهٔ تازه</span>
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsCycleDropdownOpen(false);
-                          setConfirmDeleteCycleId(null);
-                          onSelectTab('archives');
-                        }}
-                        className="btn-contract-secondary w-full py-2.5 min-h-[44px] px-3 radius-component text-xs font-bold flex items-center justify-center gap-1.5 touch-manipulation focus-ring-tactical"
-                      >
-                        <Archive className="w-3.5 h-3.5 text-role-muted" />
-                        <span>کارنامه و بایگانی چرخه‌ها</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
+              {cycleSwitcher}
             </div>
 
             {/* Primary destinations live in Bottom Nav (compact) or Nav Rail (medium+) — hub stays status-only */}
@@ -509,6 +465,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
         </PageContainer>
         </div>
       </header>
+      )}
 
       <NavbarStreakInfoModal open={showStreakInfo} setShowStreakInfo={setShowStreakInfo} />
 
@@ -516,8 +473,6 @@ const NavbarComponent: React.FC<NavbarProps> = ({
         <NavbarMobileNav
           activeTab={activeTab}
           displayedIncompleteCount={displayedIncompleteCount}
-          handleBottomNavTouchEnd={handleBottomNavTouchEnd}
-          handleBottomNavTouchStart={handleBottomNavTouchStart}
           handleTabClick={handleTabClick}
           mainTabs={mainTabs}
           metrics={metrics}
@@ -537,6 +492,39 @@ const NavbarComponent: React.FC<NavbarProps> = ({
           userProfile={userProfile}
           railExpanded={railExpanded}
           onToggleRailExpanded={toggleRailExpanded}
+          hub={
+            <div id="top-hub-bar" className="flex flex-col gap-2 w-full">
+              <button
+                type="button"
+                onClick={() => handleTabClick('battlefield')}
+                aria-label="میدان نبرد - بازگشت به صفحه اصلی"
+                className={`h-10 w-full inline-flex items-center gap-2 px-1.5 cursor-pointer focus-ring-tactical radius-component leading-none ${
+                  railExpanded ? 'justify-start' : 'justify-center'
+                }`}
+              >
+                <BushidoLogo variant="mark-white" size={28} className="h-7 shrink-0" decorative />
+                {railExpanded ? (
+                  <span className="font-black text-sm text-role-primary tracking-tight truncate">بوشیدو</span>
+                ) : null}
+              </button>
+              {cycleSwitcher}
+              <NavbarRailStreak
+                pureStreak={metrics.pureStreak}
+                expanded={railExpanded}
+                onOpen={() => setShowStreakInfo(true)}
+              />
+            </div>
+          }
+          account={
+            <NavbarRailAccount
+              expanded={railExpanded}
+              activeTab={activeTab}
+              userProfile={userProfile}
+              onOpenAuthModal={onOpenAuthModal}
+              onOpenPaymentModal={onOpenPaymentModal}
+              onSelectTab={onSelectTab}
+            />
+          }
         />
       )}
 

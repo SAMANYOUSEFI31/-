@@ -36,7 +36,7 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: navDirection !== 0 ? (navDirection > 0 ? 16 : -16) : 0 }}
             transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-            className="space-y-6 sm:space-y-8"
+            className="space-y-4"
           >
             {/* Habit Fidelity Matrix (ماتریس وفاداری به ارکان دیسیپلین) */}
             <Suspense fallback={<ChartLoadingFallback type="matrix" title="در حال بارگذاری ماتریس وفاداری..." subtitle="محاسبه نرخ اجرای ۵ پایه" />}>
@@ -48,7 +48,7 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
             </Suspense>
 
             {/* Friction Analysis & Critical Vulnerabilities (تحلیل اصطکاک و ریشه‌یابی کلان) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4 items-stretch">
               {/* Vulnerability Radar */}
               <div className="surface-z1 border-standard radius-modal p-5 sm:p-6 flex flex-col justify-between space-y-4">
                 <div className="flex-1 flex flex-col">

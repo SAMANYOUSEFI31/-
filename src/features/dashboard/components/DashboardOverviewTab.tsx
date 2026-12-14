@@ -37,7 +37,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: navDirection !== 0 ? (navDirection > 0 ? 16 : -16) : 0 }}
             transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-            className="space-y-6 sm:space-y-8"
+            className="space-y-4"
           >
             {/* T9 (owner decision 15): no closed day yet → one honest line instead of six zero tiles. */}
             {metrics.evaluatedDays === 0 ? (
@@ -48,7 +48,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                 هنوز روزی بسته نشده
               </div>
             ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+            <div className="grid grid-cols-2 @xl:grid-cols-3 gap-3">
               {/* Streak Card (Tactical Orange) */}
               <div className="entity-metric-card p-4 min-h-[112px] flex flex-col justify-between">
                 <div className="flex items-center justify-between">
@@ -165,7 +165,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
               </div>
 
               {/* 1→2→3 columns: avoid crushing Persian labels at tablet (768) */}
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 pt-1">
+              <div className="grid grid-cols-1 @xl:grid-cols-3 gap-3 pt-1">
                 {/* Record 1: All-Time Longest Streak (Tactical Orange/Flame) */}
                 <div className="entity-metric-card-nested p-4 space-y-2.5 min-w-0">
                   <div className="flex items-start justify-between gap-2 min-w-0">
@@ -215,7 +215,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                 </div>
 
                 {/* Record 3: Highest Score Accumulated (Imperial Amber) */}
-                <div className="entity-metric-card-nested p-4 space-y-2.5 min-w-0 md:col-span-2 xl:col-span-1">
+                <div className="entity-metric-card-nested p-4 space-y-2.5 min-w-0">
                   <div className="flex items-start justify-between gap-2 min-w-0">
                     <span className="text-xs text-role-secondary font-medium leading-snug min-w-0 flex-1">
                       بالاترین امتیاز کسب‌شده

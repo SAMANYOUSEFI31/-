@@ -63,7 +63,8 @@ describe('Motion tokens + restrained-functional presets', () => {
     const dialog = dialogMotion(false);
     assert.strictEqual((dialog.initial as { scale: number }).scale, MOTION_SCALE.dialogFrom);
     assert.ok(MOTION_SCALE.dialogFrom < 1);
-    assert.ok(MOTION_SCALE.dialogFrom >= 0.95);
+    // ADR-030 §5: dialogs grow from their trigger; 0.92 keeps the origin legible without overshoot.
+    assert.ok(MOTION_SCALE.dialogFrom >= 0.9);
   });
 
   it('page and tab helpers use ease-move without spring', () => {

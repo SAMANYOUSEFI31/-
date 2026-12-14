@@ -1,7 +1,8 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, Plus, Target, WifiOff } from 'lucide-react';
 import type { Goal, GoalCheckin, GoalHabit, Review } from '../../types';
-import { goalLinkedSummary, goalReviewDue, rootLinkedSummary } from '../../engine/goalsEngine';
+import { goalLinkedSummary, goalProgress, goalReviewDue, rootLinkedSummary } from '../../engine/goalsEngine';
+import { GoalProgressLine } from './GoalProgressLine';
 import {
   EMPTY_GOAL_LINKS,
   goalLinkContext,
@@ -178,7 +179,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   };
 
   return (
-    <div className="space-y-5 sm:space-y-6 w-full layout-reading" dir="rtl" id="goals-view">
+    <div className="space-y-4 w-full" dir="rtl" id="goals-view">
       <div className="surface-z1 border-standard radius-modal p-4 sm:p-5 shadow-subtle">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -193,7 +194,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             type="button"
             onClick={openCreate}
             disabled={loadState === 'loading'}
-            className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap focus-ring-tactical disabled:opacity-60"
+            className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical disabled:opacity-60"
           >
             <Plus className="w-4 h-4" />
             افزودن هدف
@@ -271,14 +272,14 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             <button
               type="button"
               onClick={openCreate}
-              className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap focus-ring-tactical"
+              className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
             >
               <Plus className="w-4 h-4" />
               افزودن هدف
             </button>
           </div>
         ) : (
-          <ul className="space-y-2.5 sm:space-y-3" id="goals-state-list">
+          <ul className="space-y-2 sm:space-y-3" id="goals-state-list">
             {roots.map((root) => {
               const kids = hierarchyOn ? childrenByParent.get(root.id) || [] : [];
               const isOpen = expanded[root.id] ?? kids.length > 0;
@@ -290,7 +291,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
 
               return (
                 <li key={root.id} className="surface-z1 border-standard radius-card overflow-hidden">
-                  <div className="p-3.5 sm:p-4 flex items-start gap-2">
+                  <div className="p-4 sm:p-4 flex items-start gap-2">
                     {kids.length > 0 ? (
                       <button
                         type="button"
@@ -336,18 +337,12 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                           ? `، ${dimensionLabelFa(root.dimension)}`
                           : ''}
                       </p>
-                      <p className="text-micro text-role-muted mt-1">
-                        انجام {toPersianDigits(counts.done)}، نشد {toPersianDigits(counts.missed)}،
-                        ثبت‌نشده {toPersianDigits(counts.unlogged)}
-                        {kids.length > 0
-                          ? `، ${toPersianDigits(kids.length)} فرزند`
-                          : ''}
-                      </p>
+                      <GoalProgressLine progress={goalProgress(root, counts, today)} className="mt-2" />
                     </button>
                   </div>
 
                   {hierarchyOn && isOpen && kids.length > 0 ? (
-                    <ul className="px-3.5 pb-3.5 space-y-2">
+                    <ul className="px-4 pb-4 space-y-2">
                       {kids.map((child) => {
                         const childCounts = goalLinkedSummary(child, ctx, today);
                         const childDue = goalReviewDue(child, reviews, today);
@@ -368,11 +363,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                                   </span>
                                 ) : null}
                               </div>
-                              <p className="text-micro text-role-muted mt-1">
-                                انجام {toPersianDigits(childCounts.done)}، نشد{' '}
-                                {toPersianDigits(childCounts.missed)}، ثبت‌نشده{' '}
-                                {toPersianDigits(childCounts.unlogged)}
-                              </p>
+                              <GoalProgressLine progress={goalProgress(child, childCounts, today)} className="mt-2" />
                             </button>
                           </li>
                         );
@@ -387,7 +378,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
       ) : null}
 
       {(loadState === 'ready' || loadState === 'offline') && unattached.length > 0 ? (
-        <section className="space-y-2.5" id="goals-unattached-habits" aria-labelledby="goals-unattached-title">
+        <section className="space-y-2" id="goals-unattached-habits" aria-labelledby="goals-unattached-title">
           <div className="px-1 space-y-0.5">
             <h2 id="goals-unattached-title" className="text-sm font-bold text-role-primary">
               بدون هدف فعال
@@ -413,7 +404,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                   ) : null}
                 </div>
                 {linkMenuHabitId === h.id ? (
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-2">
                     {runningGoals.map((g) => (
                       <button
                         key={g.id}
@@ -444,7 +435,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             type="button"
             onClick={() => setShowArchived((v) => !v)}
             aria-expanded={showArchived}
-            className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap focus-ring-tactical"
+            className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
           >
             {showArchived ? <ChevronDown className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
             بایگانی‌شده ({toPersianDigits(archivedCount)})

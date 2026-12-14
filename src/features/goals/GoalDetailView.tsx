@@ -1,7 +1,8 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Archive, ArchiveRestore, ArrowRight, Home, Pencil, Target, Unlink } from 'lucide-react';
 import type { Goal, GoalCheckin, GoalHabit, HabitKey, Review } from '../../types';
-import { buildGoalTracks, summarizeGoalTracks } from '../../engine/goalsEngine';
+import { buildGoalTracks, goalProgress, summarizeGoalTracks } from '../../engine/goalsEngine';
+import { GoalProgressLine } from './GoalProgressLine';
 import { FOUNDATION_HABITS } from '../../engine/bushidoCalculations';
 import {
   EMPTY_GOAL_LINKS,
@@ -231,22 +232,22 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
   };
 
   return (
-    <div className="space-y-5 sm:space-y-6 w-full layout-reading" dir="rtl" id="goal-detail-view">
+    <div className="space-y-4 w-full" dir="rtl" id="goal-detail-view">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={onBack}
-          className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap focus-ring-tactical"
+          className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
         >
           <ArrowRight className="w-4 h-4" />
           بازگشت به فهرست
         </button>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {goal.status !== 'archived' ? (
             <button
               type="button"
               onClick={() => onArchiveGoal(goal)}
-              className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap focus-ring-tactical"
+              className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
             >
               <Archive className="w-3.5 h-3.5" />
               بایگانی هدف
@@ -255,7 +256,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             <button
               type="button"
               onClick={() => onRestoreGoal(goal)}
-              className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap focus-ring-tactical"
+              className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
             >
               <ArchiveRestore className="w-3.5 h-3.5" />
               بازگرداندن
@@ -264,7 +265,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap focus-ring-tactical"
+            className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
           >
             <Pencil className="w-3.5 h-3.5" />
             ویرایش هدف
@@ -298,13 +299,16 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           </div>
         </div>
 
-        <div className="surface-z2 radius-component p-3 text-xs text-zinc-300 leading-relaxed">
-          خلاصهٔ شمارشی: انجام {toPersianDigits(summary.done)}، نشد {toPersianDigits(summary.missed)}،
-          ثبت‌نشده {toPersianDigits(summary.unlogged)} از {toPersianDigits(summary.expected)}
+        <div className="surface-z2 radius-component p-3 space-y-2">
+          <GoalProgressLine progress={goalProgress(goal, summary, today)} />
+          <p className="text-micro text-role-muted leading-relaxed">
+            انجام {toPersianDigits(summary.done)}، نشد {toPersianDigits(summary.missed)}، ثبت‌نشده{' '}
+            {toPersianDigits(summary.unlogged)} از {toPersianDigits(summary.expected)}
+          </p>
         </div>
       </div>
 
-      <section className="space-y-2.5">
+      <section className="space-y-2">
         <div className="flex items-center justify-between gap-2 px-1">
           <h2 className="text-sm font-bold text-role-primary inline-flex items-center gap-2 leading-none">
             <span className="w-10 h-10 radius-component surface-z2 border-standard inline-flex items-center justify-center">
@@ -332,7 +336,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                 (g) => g.id !== goal.id
               );
               return (
-                <li key={h.id} className="surface-z1 border-standard radius-card p-3 space-y-1.5">
+                <li key={h.id} className="surface-z1 border-standard radius-card p-3 space-y-2">
                   <div className="font-bold text-xs sm:text-sm text-role-primary">{h.title}</div>
                   {h.doneDefinition ? (
                     <p className="text-micro text-zinc-300 leading-relaxed">{h.doneDefinition}</p>
@@ -362,7 +366,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                     <button
                       type="button"
                       onClick={() => detachHabit(h)}
-                      className="btn-contract-ghost min-h-[44px] px-2 text-micro font-bold whitespace-nowrap inline-flex items-center gap-1.5 focus-ring-tactical"
+                      className="btn-contract-ghost min-h-[44px] px-2 text-micro font-bold whitespace-nowrap inline-flex items-center gap-2 focus-ring-tactical"
                     >
                       <Unlink className="w-3.5 h-3.5" aria-hidden="true" />
                       جدا کردن از این هدف
@@ -381,8 +385,8 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             })
           )}
           {goalPillars.map((k) => (
-            <li key={`pillar-${k}`} className="surface-z1 border-standard radius-card p-3 space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 font-bold text-xs sm:text-sm text-role-primary leading-none">
+            <li key={`pillar-${k}`} className="surface-z1 border-standard radius-card p-3 space-y-2">
+              <div className="inline-flex items-center gap-2 font-bold text-xs sm:text-sm text-role-primary leading-none">
                 <Home className="w-4 h-4 text-zinc-300 shrink-0" aria-hidden="true" />
                 {pillarTitle(k)}
               </div>
@@ -393,7 +397,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                 <button
                   type="button"
                   onClick={() => detachPillar(k)}
-                  className="btn-contract-ghost min-h-[44px] px-2 text-micro font-bold whitespace-nowrap inline-flex items-center gap-1.5 focus-ring-tactical"
+                  className="btn-contract-ghost min-h-[44px] px-2 text-micro font-bold whitespace-nowrap inline-flex items-center gap-2 focus-ring-tactical"
                 >
                   <Unlink className="w-3.5 h-3.5" aria-hidden="true" />
                   جدا کردن از این هدف
@@ -404,15 +408,15 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
         </ul>
       </section>
 
-      <section className="space-y-2.5">
+      <section className="space-y-2">
         <h2 className="text-sm font-bold text-role-primary px-1">تقویم وضعیت روزها</h2>
-        <div className="surface-z1 border-standard radius-card p-3.5">
+        <div className="surface-z1 border-standard radius-card p-4">
           <GoalDayKindCalendar goal={goal} tracks={tracks} today={today} />
         </div>
       </section>
 
       {children.length > 0 ? (
-        <section className="space-y-2.5">
+        <section className="space-y-2">
           <h2 className="text-sm font-bold text-role-primary px-1">فرزندان</h2>
           <ul className="space-y-2">
             {children.map((c) => (
@@ -424,7 +428,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
         </section>
       ) : null}
 
-      <section className="space-y-2.5">
+      <section className="space-y-2">
         <h2 className="text-sm font-bold text-role-primary px-1">تاریخچهٔ مرور</h2>
         <ul className="space-y-2">
           {goalReviews.length === 0 ? (
@@ -463,7 +467,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             id="edit-goal-title-input"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full surface-z2 border-standard radius-component p-2.5 text-sm focus-ring-neutral"
+            className="w-full surface-z2 border-standard radius-component p-3 text-sm focus-ring-neutral"
           />
           <label htmlFor="edit-goal-why-input" className="text-xs font-bold text-role-secondary block">
             {GOAL_WHY_LABEL_FA}
@@ -473,7 +477,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             value={meaning}
             onChange={(e) => setMeaning(e.target.value)}
             rows={2}
-            className="w-full surface-z2 border-standard radius-component p-2.5 text-sm focus-ring-neutral resize-none"
+            className="w-full surface-z2 border-standard radius-component p-3 text-sm focus-ring-neutral resize-none"
           />
           <DimensionChips value={dimension} onChange={setDimension} />
           <div className="flex flex-wrap justify-end gap-2">
@@ -539,13 +543,13 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
               value={customTitle}
               onChange={(e) => setCustomTitle(e.target.value)}
               placeholder="عنوان سفارشی"
-              className="w-full surface-z1 border-standard radius-component p-2.5 text-sm focus-ring-neutral"
+              className="w-full surface-z1 border-standard radius-component p-3 text-sm focus-ring-neutral"
             />
             <input
               value={customDone}
               onChange={(e) => setCustomDone(e.target.value)}
               placeholder="تعریف انجام‌شدن (اختیاری)"
-              className="w-full surface-z1 border-standard radius-component p-2.5 text-sm focus-ring-neutral"
+              className="w-full surface-z1 border-standard radius-component p-3 text-sm focus-ring-neutral"
             />
             <ImplementationIntentionFields
               value={customIntention}

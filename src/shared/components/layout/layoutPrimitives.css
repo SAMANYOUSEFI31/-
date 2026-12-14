@@ -14,8 +14,13 @@
  */
 .layout-app-frame {
   width: 100%;
-  max-width: var(--layout-wide-max);
+  max-width: var(--layout-page-max);
   margin-inline: auto;
+}
+
+/* Data-dense admin keeps the wide frame (ADR-030 §6). */
+.layout-app-frame--wide {
+  max-width: var(--layout-wide-max);
 }
 
 .layout-page {
@@ -93,16 +98,30 @@
   width: var(--layout-rail-width);
 }
 
-/* Main content clears the docked rail (ADR-018 docked/flat desktop) */
-.layout-main-offset-rail {
-  padding-inline-start: var(--layout-rail-width);
+/*
+ * ADR-030 §3 — medium+: no top bar. The rail is a floating inset panel that carries
+ * the hub (brand, cycle, streak, account). Main clears rail width + two insets.
+ * Supersedes ADR-018 (docked/flat hub + full-height rail).
+ */
+.bushido-nav-rail--floating {
+  top: calc(var(--safe-area-top) + var(--layout-rail-inset) - 0.5rem);
+  bottom: var(--layout-rail-inset);
+  inset-inline-start: var(--layout-rail-inset);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transition: width var(--duration-normal) var(--ease-move);
 }
 
-/*
- * ADR-018 (revised) — docked/flat chrome on medium+.
- * html[data-shell-chrome="docked"] + html[data-rail-expanded="true"|"false"]
- * Floating capsule chrome on desktop was rejected after evidence review.
- */
+.layout-main-offset-rail {
+  padding-inline-start: calc(var(--layout-rail-width) + var(--layout-rail-inset) * 2);
+}
+
+html[data-shell-chrome='docked'] {
+  /* No top bar on medium+: sticky regions start at the safe area. */
+  --header-offset-mobile: var(--safe-area-top);
+  --header-offset-desktop: var(--safe-area-top);
+}
+
 html[data-rail-expanded='false'] .bushido-nav-rail,
 html[data-rail-expanded='false'] .layout-rail {
   width: var(--layout-rail-width);
@@ -114,11 +133,11 @@ html[data-rail-expanded='true'] .layout-rail {
 }
 
 html[data-rail-expanded='false'] .layout-main-offset-rail {
-  padding-inline-start: var(--layout-rail-width);
+  padding-inline-start: calc(var(--layout-rail-width) + var(--layout-rail-inset) * 2);
 }
 
 html[data-rail-expanded='true'] .layout-main-offset-rail {
-  padding-inline-start: var(--layout-rail-width-expanded);
+  padding-inline-start: calc(var(--layout-rail-width-expanded) + var(--layout-rail-inset) * 2);
 }
 
 /* Fallback when railExpanded dataset not yet hydrated: xl → expanded width */
@@ -131,7 +150,7 @@ html[data-rail-expanded='true'] .layout-main-offset-rail {
 
   html:not([data-rail-expanded])[data-size-class='expanded'] .layout-main-offset-rail,
   html:not([data-rail-expanded]) [data-size-class='expanded'] .layout-main-offset-rail {
-    padding-inline-start: var(--layout-rail-width-expanded);
+    padding-inline-start: calc(var(--layout-rail-width-expanded) + var(--layout-rail-inset) * 2);
   }
 }
 
@@ -207,4 +226,19 @@ html[data-rail-expanded='true'] .layout-main-offset-rail {
     width: min(100%, env(titlebar-area-width, 100%));
     max-width: env(titlebar-area-width, 100%);
   }
+}
+
+/*
+ * Compact: content ends just above the floating bottom nav (ADR-030 §2/§7).
+ * nav = 48px row + 2×6px padding; + its 10px lift + safe area + one 16px step of air.
+ */
+.layout-clear-bottom-nav {
+  padding-bottom: calc(3rem + 0.75rem + 0.625rem + var(--safe-area-bottom) + 1rem);
+}
+
+/* Small visual control, 44px touch target (ADR-030 §8 info tips). */
+.hit-area-44::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
 }

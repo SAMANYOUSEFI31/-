@@ -226,13 +226,13 @@ export function AppTabShell({
       id="main-content"
       tabIndex={-1}
       className={`flex-1 w-full min-w-0 outline-none layout-shell-main ${
-        compactChrome ? 'pb-32' : 'pb-16 layout-main-offset-rail'
+        compactChrome ? 'layout-clear-bottom-nav' : 'pb-6 layout-main-offset-rail'
       }`}
     >
       {currentCycle && isSampleCycle(currentCycle) && onOpenCreateCycle ? (
         <SampleModeBar onStartReal={onOpenCreateCycle} />
       ) : null}
-      <PageContainer padding="main" className="pt-3 sm:pt-6">
+      <PageContainer padding="main" wide={activeTab === 'admin'} className="pt-3">
       <AnimatePresence mode="wait">
         {activeTab === 'battlefield' && (
           <motion.div key="battlefield" {...pageMotion} className="w-full">

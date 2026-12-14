@@ -175,7 +175,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-3 sm:px-4 pb-28 pt-4 space-y-4" dir="rtl">
+    <div className="w-full space-y-4" dir="rtl">
       <header className="space-y-2">
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-sm)', alignItems: 'center' }}>
           <h1 className="heading-md">{program.title}</h1>

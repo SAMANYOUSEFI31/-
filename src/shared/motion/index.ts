@@ -15,5 +15,8 @@ export {
   tabIndicatorTransition,
   chartDrawTransition,
   chartTooltipTransition,
+  popoverMotion,
 } from './presets';
+export { installTriggerOriginTracking, readRecentTrigger, originWithin } from './triggerOrigin';
+export { useTriggerOrigin } from './useTriggerOrigin';
 export type { MotionTransition } from './presets';

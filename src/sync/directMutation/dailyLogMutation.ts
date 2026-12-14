@@ -183,7 +183,8 @@ export async function executeDirectDailyLogMutation(
                 expectedRevision: serverLog.revision,
                 payload: {
                   ...item.payload,
-                  expectedRevision: serverLog.revision
+                  expectedRevision: serverLog.revision,
+                  revision: undefined
                 }
               };
             }

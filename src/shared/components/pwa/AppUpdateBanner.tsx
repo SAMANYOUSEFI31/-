@@ -37,7 +37,7 @@ export const AppUpdateBanner: React.FC = () => {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 16, scale: 0.98 }}
           transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed bottom-20 sm:bottom-24 md:bottom-6 inset-inline-3 sm:inset-inline-start-6 sm:inset-inline-end-auto sm:max-w-md z-50 surface-z1 border-standard radius-card p-3.5 sm:p-4 shadow-xl shadow-black/60 pointer-events-auto select-none"
+          className="fixed bottom-20 sm:bottom-24 md:bottom-6 inset-x-3 sm:start-6 sm:end-auto sm:max-w-md z-50 surface-z1 border-standard radius-card p-3.5 sm:p-4 shadow-xl shadow-black/60 pointer-events-auto select-none"
           dir="rtl"
         >
           <div className="flex items-start gap-3">

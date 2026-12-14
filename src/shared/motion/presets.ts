@@ -31,8 +31,9 @@ export const MOTION_DISTANCE = {
 
 export const MOTION_SCALE = {
   press: 0.97,
-  dialogFrom: 0.96,
-  menuFrom: 0.98,
+  /** Dialogs grow from their trigger (ADR-030 §5); 0.92 makes the origin readable without a "zoom". */
+  dialogFrom: 0.92,
+  menuFrom: 0.95,
 } as const;
 
 export type MotionTransition = {
@@ -75,13 +76,9 @@ export function dialogMotion(reduced = false) {
     };
   }
   return {
-    initial: { opacity: 0, y: MOTION_DISTANCE.sm, scale: MOTION_SCALE.dialogFrom },
-    animate: { opacity: 1, y: 0, scale: 1 },
-    exit: { opacity: 0, y: MOTION_DISTANCE.sm, scale: MOTION_SCALE.dialogFrom },
-    transition: {
-      enter: enterTransition(MOTION_DURATION.slow),
-      exit: exitTransition(MOTION_DURATION.normal),
-    },
+    initial: { opacity: 0, scale: MOTION_SCALE.dialogFrom },
+    animate: { opacity: 1, scale: 1, transition: enterTransition(MOTION_DURATION.slow) },
+    exit: { opacity: 0, scale: MOTION_SCALE.dialogFrom, transition: exitTransition(MOTION_DURATION.normal) },
   };
 }
 
@@ -97,12 +94,8 @@ export function sheetMotion(reduced = false) {
   }
   return {
     initial: { y: '100%' },
-    animate: { y: 0 },
-    exit: { y: '100%' },
-    transition: {
-      enter: enterTransition(MOTION_DURATION.slow),
-      exit: exitTransition(MOTION_DURATION.normal),
-    },
+    animate: { y: 0, transition: enterTransition(MOTION_DURATION.slow) },
+    exit: { y: '100%', transition: exitTransition(MOTION_DURATION.normal) },
   };
 }
 
@@ -118,12 +111,8 @@ export function toastMotion(reduced = false) {
   }
   return {
     initial: { opacity: 0, y: MOTION_DISTANCE.md },
-    animate: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: MOTION_DISTANCE.sm },
-    transition: {
-      enter: enterTransition(MOTION_DURATION.normal),
-      exit: exitTransition(MOTION_DURATION.fast),
-    },
+    animate: { opacity: 1, y: 0, transition: enterTransition(MOTION_DURATION.normal) },
+    exit: { opacity: 0, y: MOTION_DISTANCE.sm, transition: exitTransition(MOTION_DURATION.fast) },
   };
 }
 
@@ -139,12 +128,8 @@ export function backdropMotion(reduced = false) {
   }
   return {
     initial: { opacity: 0 },
-    animate: { opacity: 1 },
-    exit: { opacity: 0 },
-    transition: {
-      enter: enterTransition(MOTION_DURATION.slow),
-      exit: exitTransition(MOTION_DURATION.fast),
-    },
+    animate: { opacity: 1, transition: enterTransition(MOTION_DURATION.slow) },
+    exit: { opacity: 0, transition: exitTransition(MOTION_DURATION.fast) },
   };
 }
 
@@ -203,4 +188,20 @@ export function chartDrawTransition(reduced = false): MotionTransition {
 /** Chart tooltip / crosshair — fade only, never zoom or spring */
 export function chartTooltipTransition(reduced = false): MotionTransition {
   return enterTransition(MOTION_DURATION.fast, reduced);
+}
+
+/** Popover / menu anchored to its trigger (transform-origin set by the caller). */
+export function popoverMotion(reduced = false) {
+  if (reduced) {
+    return {
+      initial: { opacity: 0 },
+      animate: { opacity: 1, transition: enterTransition(MOTION_DURATION.instant, true) },
+      exit: { opacity: 0, transition: exitTransition(MOTION_DURATION.instant, true) },
+    };
+  }
+  return {
+    initial: { opacity: 0, scale: MOTION_SCALE.menuFrom },
+    animate: { opacity: 1, scale: 1, transition: enterTransition(MOTION_DURATION.normal) },
+    exit: { opacity: 0, scale: MOTION_SCALE.menuFrom, transition: exitTransition(MOTION_DURATION.fast) },
+  };
 }

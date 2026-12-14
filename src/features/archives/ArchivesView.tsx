@@ -238,13 +238,13 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
     .sort((a, b) => b.date.localeCompare(a.date));
 
   return (
-    <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-200 touch-pan-y w-full layout-view-wide select-none" dir="rtl">
+    <div className="space-y-4 animate-in fade-in duration-200 touch-pan-y w-full select-none" dir="rtl">
       
       <div
         id="archives-adaptive-layout"
-        className="grid grid-cols-1 xl:grid-cols-12 xl:gap-6 xl:items-start space-y-4 sm:space-y-6 xl:space-y-0"
+        className="grid grid-cols-1 gap-4"
       >
-        <div id="archives-cycle-column" className="xl:col-span-5 min-w-0">
+        <div id="archives-cycle-column" className="min-w-0">
           <ArchivesCycleEndPanel
             currentCycle={currentCycle}
             metrics={metrics}
@@ -259,7 +259,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
           />
         </div>
 
-        <div id="archives-logs-column" className="xl:col-span-7 min-w-0">
+        <div id="archives-logs-column" className="min-w-0">
           <ArchivesLogsPanel
             filteredLogs={filteredLogs}
             logicalToday={logicalToday}

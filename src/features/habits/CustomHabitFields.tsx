@@ -97,15 +97,12 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
           required={required}
           maxLength={80}
           aria-invalid={Boolean(errorMessage)}
-          aria-describedby={`${prefix}-title-help ${errorMessage ? `${prefix}-title-error` : ''}`.trim()}
+          aria-describedby={errorMessage ? `${prefix}-title-error` : undefined}
           placeholder={`مثال: ${FIFTH_HABIT_EXAMPLES[0].title}`}
           className={`w-full surface-z2 border ${
             errorMessage ? 'border-alert' : 'border-standard'
           } focus:border-standard focus-ring-neutral radius-component p-3 text-xs sm:text-sm text-role-primary focus:outline-none transition-colors`}
         />
-        <span id={`${prefix}-title-help`} className="text-[10px] text-role-muted mt-1 block leading-relaxed">
-          حداکثر ۸۰ نویسه. خالی بماند → در میدان با نام «{FIFTH_HABIT_DEFAULT_TITLE_FA}» دیده می‌شود.
-        </span>
         {errorMessage && (
           <p
             id={`${prefix}-title-error`}
@@ -128,25 +125,18 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
           value={subtitle}
           onChange={(e) => onSubtitleChange(e.target.value)}
           maxLength={160}
-          aria-describedby={`${prefix}-subtitle-help`}
           placeholder="مثال: هر روز قبل از ظهر، بدون بهانهٔ شب"
           className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component p-3 text-xs sm:text-sm text-role-primary focus:outline-none transition-colors"
         />
-        <span id={`${prefix}-subtitle-help`} className="text-[10px] text-role-muted mt-1 block leading-relaxed">
-          یک خط که «انجام‌شدن» را روشن کند — نه سخنرانی.
-        </span>
       </div>
 
       {showSkipHint && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-0.5">
-          <p className="text-[11px] text-role-muted leading-relaxed text-right">
-            بعداً هم از تنظیمات چرخه می‌توانی عوضش کنی.
-          </p>
+        <div className="flex justify-end pt-0.5">
           {onUseDefault && (
             <button
               type="button"
               onClick={onUseDefault}
-              className="btn-contract-ghost text-[11px] font-bold px-2.5 py-1.5 min-h-[36px] radius-component whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer self-end sm:self-auto"
+              className="btn-contract-ghost text-[11px] font-bold px-2.5 py-1.5 min-h-[36px] radius-component whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
             >
               استفاده از پیش‌فرض
             </button>

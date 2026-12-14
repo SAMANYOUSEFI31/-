@@ -1,6 +1,7 @@
 # ADR-018 — پوستهٔ دسکتاپ: docked/flat + ریل دوحالته (بازبینی ضدسوگیری)
 
-- **وضعیت:** پذیرفته (بازبینی ۱۹ آذر ۱۴۰۵ — ابطال توصیهٔ قبلی «کروم شناور دسکتاپ»)
+- **وضعیت:** جایگزین‌شده با [ADR-030 §۳](./030-experience-and-robustness-pass.md) (۲۳ آذر ۱۴۰۵): در medium+ هدر بالا حذف و هاب به ریل شناور رفت.
+- **وضعیت قبلی:** پذیرفته (بازبینی ۱۹ آذر ۱۴۰۵ — ابطال توصیهٔ قبلی «کروم شناور دسکتاپ»)
 - **تاریخ اولیه:** ۱۹ آذر ۱۴۰۵ · **بازبینی:** همان روز پس از تذکر سامان دربارهٔ سوگیری تأیید
 - **مراجع:** `docs/design/principles.md` · `docs/design/screen-map.md` · `docs/design/responsive-adaptive-spec.md` · [`../research/design-direction-research.md`](../research/design-direction-research.md) §۸ · [`../design/information-architecture.md`](../design/information-architecture.md)
 

@@ -93,6 +93,6 @@ describe('Navigation alignment contract (D1→D2)', () => {
     assert.match(nav, /Saman D2 decision|تب چهارم|4th tab/);
     const mobile = read('src/shared/components/layout/navbar/NavbarMobileNav.tsx');
     assert.match(mobile, /grid-cols-4/);
-    assert.match(mobile, /inset-inline-0/);
+    assert.match(mobile, /inset-x-0/);
   });
 });

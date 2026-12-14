@@ -220,11 +220,28 @@ export const authRateLimiter = composeRateLimiters(
 );
 
 /**
- * General Rate Limiter for standard API endpoints (IP-scoped; no identifier spray gap)
+ * Credential attempts only (ADR-030 §1). Session reads (GET /api/auth/me) and logout are
+ * not guesses: counting them made a few reloads on one network lock everyone out of /me.
  */
+export function isCredentialAttempt(req: Pick<Request, 'method' | 'path'>): boolean {
+  if (req.method !== 'POST') return false;
+  return !/\/logout\/?$/.test(req.path || '');
+}
+
+export const credentialAttemptRateLimiter = (req: Request, res: Response, next: NextFunction): void => {
+  if (!isCredentialAttempt(req)) return next();
+  authRateLimiter(req, res, next);
+};
+
+/**
+ * General Rate Limiter for standard API endpoints (IP-scoped; no identifier spray gap).
+ * One app boot is ~12 requests and many users share one carrier IP (CGNAT), so the
+ * ceiling is a flood guard, not a per-user budget (ADR-030 §1).
+ */
+export const API_RATE_LIMIT_MAX_PER_MINUTE = 600;
 export const apiRateLimiter = createRateLimiter({
   windowMs: 1 * 60 * 1000, // 1 minute window
-  max: 100, // Max 100 requests per minute
+  max: API_RATE_LIMIT_MAX_PER_MINUTE,
   scope: 'ip',
   bucket: 'api',
 });
