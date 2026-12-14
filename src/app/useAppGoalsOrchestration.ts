@@ -413,13 +413,17 @@ export function useAppGoalsOrchestration(options: {
         await handleUpdateGoal(goal, { status: 'completed', endedAt: new Date().toISOString() });
       } else if (decision === 'stop') {
         await handleUpdateGoal(goal, { status: 'stopped', endedAt: new Date().toISOString() });
-      } else if (decision === 'continue') {
+      } else if (decision === 'continue' || decision === 'adjust') {
         await handleUpdateGoal(goal, { status: 'completed', endedAt: new Date().toISOString() });
-        // ADR-024 rule 6: «ادامه با بازهٔ تازه» carries the links; no habit is rewritten.
+        // ADR-024 rule 6: a new period carries the links; no habit is rewritten.
+        // «ادامه» asks for a fresh title/why; «تنظیم مسیر» pre-fills them so the user edits
+        // before saving. Before, «تنظیم مسیر» left the goal active past its end with nothing
+        // due and no review — a dead end (docs/reference/09 D4).
         const archivedIds = new Set(goalHabits.filter((h) => h.archivedAt).map((h) => h.id));
+        const keep = decision === 'adjust';
         setContinueGoalDraft({
-          title: '',
-          meaning: null,
+          title: keep ? goal.title : '',
+          meaning: keep ? goal.meaning || null : null,
           dimension: (goal.dimension as CreateGoalFlowResult['dimension']) || null,
           parentId: goal.parentId || null,
           habits: [],
@@ -430,8 +434,6 @@ export function useAppGoalsOrchestration(options: {
             .filter((l) => l.goalId === goal.id && !l.unlinkedAt)
             .map((l) => l.pillarKey),
         });
-        navigateTab('goals');
-      } else if (decision === 'adjust') {
         navigateTab('goals');
       }
     },

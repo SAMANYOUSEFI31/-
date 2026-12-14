@@ -181,6 +181,9 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
       ),
     [existingGoals, startDate]
   );
+  // A parent that is no longer offered (ended, archived, or ends before the start picked) is
+  // not kept silently: the select would show «بدون والد» while saving under it (docs/reference/09 D11).
+  const effectiveParentId = rootParents.some((g) => g.id === parentId) ? parentId : '';
 
   const emitAbandoned = () => {
     trackProductEvent({
@@ -203,7 +206,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
     const issues = validateGoalPlacement({
       goal: {
         id: 'draft',
-        parentId: hierarchyOn && parentId ? parentId : null,
+        parentId: hierarchyOn && effectiveParentId ? effectiveParentId : null,
         startDate,
         endDate,
       },
@@ -271,7 +274,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
       dimension: dimension || null,
       startDate,
       endDate,
-      parentId: hierarchyOn && parentId ? parentId : null,
+      parentId: hierarchyOn && effectiveParentId ? effectiveParentId : null,
       habits,
       linkHabitIds,
       linkPillarKeys,
@@ -437,7 +440,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                   {rootParents.length > 0 ? (
                     <select
                       id="goal-parent"
-                      value={parentId}
+                      value={effectiveParentId}
                       onChange={(e) => setParentId(e.target.value)}
                       className="w-full surface-z2 border-standard radius-component p-2.5 text-sm text-role-primary focus-ring-neutral min-h-[44px]"
                     >

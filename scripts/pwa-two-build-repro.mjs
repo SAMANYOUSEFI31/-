@@ -1,260 +1,115 @@
 #!/usr/bin/env node
 /**
- * Two-build PWA update reproduction (headless Chrome).
+ * Real-browser check of the app update model (ADR-028), full app, three builds.
  *
- * 1) Build with BUSHIDO_BUILD_ID=repro-v1, serve dist, register SW
- * 2) Rebuild with BUSHIDO_BUILD_ID=repro-v2 (same port, new files)
- * 3) Trigger registration.update() and assert the controlling SW version changes
- *    (self-heal skipWaiting) and bushido-build.json reports v2.
+ * Builds build-v1..v4 into a temp folder, serves one at a time like
+ * production (no-cache shell + sw.js, immutable /assets, old assets gone after
+ * a deploy) and drives headless Chromium through 12 scenarios: first install,
+ * deploy while visible, typing / open modal while hidden, long-session notice,
+ * «بعداً», background apply, tap apply, cold launch after a deploy.
  *
- * Usage: node scripts/pwa-two-build-repro.mjs
- * Exit 0 on success; non-zero on failure. Requires google-chrome / chromium.
+ * Usage: node scripts/pwa-two-build-repro.mjs   (needs Playwright + Chromium)
+ * Exit 0 when every scenario passes.
  */
-import { spawn, execSync } from 'node:child_process';
-import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import { execSync } from 'node:child_process';
 import http from 'node:http';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createRequire } from 'node:module';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(__dirname, '..');
-const dist = path.join(root, 'dist');
-const PORT = 4177;
-const HOST = '127.0.0.1';
-const ORIGIN = `http://${HOST}:${PORT}`;
-
-function log(msg) {
-  process.stdout.write(`[pwa-repro] ${msg}\n`);
-}
-
-function build(buildId) {
-  log(`building ${buildId}…`);
-  execSync('npx vite build', {
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bushido-pwa-'));
+for (const v of ['v1', 'v2', 'v3', 'v4']) {
+  process.stdout.write(`[pwa] building build-${v}…\n`);
+  execSync(`npx vite build --outDir ${path.join(tmp, v)}`, {
     cwd: root,
-    env: { ...process.env, BUSHIDO_BUILD_ID: buildId },
+    env: { ...process.env, BUSHIDO_BUILD_ID: `build-${v}` },
     stdio: 'pipe'
   });
-  const sw = fs.readFileSync(path.join(dist, 'sw.js'), 'utf8');
-  if (!sw.includes(buildId)) {
-    throw new Error(`dist/sw.js missing stamped build id ${buildId}`);
-  }
-  const stamp = JSON.parse(fs.readFileSync(path.join(dist, 'bushido-build.json'), 'utf8'));
-  if (stamp.buildId !== buildId) {
-    throw new Error(`bushido-build.json mismatch: ${stamp.buildId}`);
-  }
-  log(`build ${buildId} ok`);
 }
 
-function contentType(filePath) {
-  if (filePath.endsWith('.html')) return 'text/html; charset=utf-8';
-  if (filePath.endsWith('.js')) return 'application/javascript; charset=utf-8';
-  if (filePath.endsWith('.css')) return 'text/css; charset=utf-8';
-  if (filePath.endsWith('.json')) return 'application/json; charset=utf-8';
-  if (filePath.endsWith('.svg')) return 'image/svg+xml';
-  if (filePath.endsWith('.png')) return 'image/png';
-  return 'application/octet-stream';
+const require = createRequire(import.meta.url);
+let chromium;
+try {
+  ({ chromium } = require('playwright'));
+} catch {
+  ({ chromium } = createRequire(path.join(execSync('npm root -g', { encoding: 'utf8' }).trim(), 'x'))('playwright'));
 }
 
-function cacheControl(urlPath) {
-  if (urlPath === '/sw.js' || urlPath === '/index.html' || urlPath === '/' || urlPath === '/bushido-build.json' || urlPath === '/manifest.json') {
-    return 'no-cache, no-store, must-revalidate';
-  }
-  if (urlPath.startsWith('/assets/')) return 'public, max-age=31536000, immutable';
-  return 'no-cache';
-}
-
-const HARNESS_HTML = `<!doctype html>
-<html lang="fa" dir="rtl">
-<head>
-  <meta charset="utf-8" />
-  <title>PWA update harness</title>
-</head>
-<body>
-  <p id="status">harness</p>
-  <script>
-    // Minimal page: register SW only — no app shell reload loops.
-    window.__bushidoHarness = true;
-  </script>
-</body>
-</html>`;
-
-function startStaticServer() {
-  const server = http.createServer((req, res) => {
-    const url = new URL(req.url || '/', ORIGIN);
-    let rel = decodeURIComponent(url.pathname);
-    if (rel === '/' || rel === '/index.html' || rel === '/harness') {
-      res.writeHead(200, {
-        'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'no-cache, no-store, must-revalidate'
-      });
-      res.end(HARNESS_HTML);
-      return;
-    }
-    const filePath = path.join(dist, rel);
-    if (!filePath.startsWith(dist) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-      res.writeHead(404).end('not found');
-      return;
-    }
-    const body = fs.readFileSync(filePath);
-    res.writeHead(200, {
-      'Content-Type': contentType(filePath),
-      'Cache-Control': cacheControl(rel)
-    });
-    res.end(body);
-  });
-  return new Promise((resolve) => {
-    server.listen(PORT, HOST, () => resolve(server));
-  });
-}
-
-async function withChrome(run) {
-  const chrome =
-    process.env.CHROME_PATH ||
-    ['google-chrome', 'chromium', 'chromium-browser'].map((c) => {
-      try {
-        return execSync(`which ${c}`, { encoding: 'utf8' }).trim();
-      } catch {
-        return null;
-      }
-    }).find(Boolean);
-
-  if (!chrome) throw new Error('No Chrome/Chromium binary found');
-
-  // Prefer puppeteer-core if present; otherwise drive Chrome via CDP manually with a tiny protocol.
-  let puppeteer;
-  try {
-    const require = createRequire(import.meta.url);
-    puppeteer = require('puppeteer-core');
-  } catch {
-    log('puppeteer-core missing — installing temporarily…');
-    execSync('npm install --no-save puppeteer-core@24', { cwd: root, stdio: 'pipe' });
-    const require = createRequire(import.meta.url);
-    puppeteer = require('puppeteer-core');
-  }
-
-  const browser = await puppeteer.launch({
-    executablePath: chrome,
-    headless: true,
-    args: ['--no-sandbox', '--disable-setuid-sandbox', `--unsafely-treat-insecure-origin-as-secure=${ORIGIN}`, '--disable-features=IsolateOrigins,site-per-process']
-  });
-  try {
-    return await run(browser);
-  } finally {
-    await browser.close();
-  }
-}
-
-async function main() {
-  build('repro-v1');
-  const server = await startStaticServer();
-  log(`serving ${ORIGIN}`);
-
-  try {
-    const result = await withChrome(async (browser) => {
-      const page = await browser.newPage();
-      page.setDefaultTimeout(60000);
-      await page.goto(ORIGIN + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
-
-      const v1 = await page.evaluate(async () => {
-        if (!('serviceWorker' in navigator)) return { ok: false, reason: 'no SW API' };
-        const reg = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
-        await navigator.serviceWorker.ready;
-        // Wait until controlling (skipWaiting + claim on first install)
-        if (!navigator.serviceWorker.controller) {
-          await new Promise((resolve) => {
-            navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true });
-            setTimeout(resolve, 5000);
-          });
-        }
-        if (!navigator.serviceWorker.controller) {
-          return { ok: false, reason: 'no controller after register' };
-        }
-        const channel = new MessageChannel();
-        const version = await new Promise((resolve) => {
-          channel.port1.onmessage = (e) => resolve(e.data?.version || null);
-          navigator.serviceWorker.controller.postMessage({ type: 'CHECK_VERSION' }, [channel.port2]);
-          setTimeout(() => resolve(null), 3000);
-        });
-        return { ok: true, version, scope: reg.scope };
-      });
-
-      if (!v1.ok) throw new Error(`SW register failed: ${v1.reason}`);
-      if (v1.version !== 'repro-v1') throw new Error(`Expected SW v1, got ${v1.version}`);
-      log(`controlling SW version: ${v1.version}`);
-
-      // Deploy v2 while the page (and SW) stay open
-      build('repro-v2');
-
-      const v2 = await page.evaluate(async () => {
-        const reg = await navigator.serviceWorker.getRegistration();
-        if (!reg) return { ok: false, reason: 'no registration' };
-        await reg.update();
-        // Allow install → skipWaiting → activate → claim
-        await new Promise((r) => setTimeout(r, 1500));
-        if (!navigator.serviceWorker.controller) {
-          await new Promise((resolve) => {
-            navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true });
-            setTimeout(resolve, 4000);
-          });
-        }
-        const channel = new MessageChannel();
-        const version = await new Promise((resolve) => {
-          channel.port1.onmessage = (e) => resolve(e.data?.version || null);
-          navigator.serviceWorker.controller?.postMessage({ type: 'CHECK_VERSION' }, [channel.port2]);
-          setTimeout(() => resolve(null), 3000);
-        });
-        const stamp = await fetch('/bushido-build.json?t=' + Date.now(), { cache: 'no-store' })
-          .then((r) => r.json())
-          .catch(() => null);
-        return { ok: true, version, stamp };
-      });
-
-      if (!v2.ok) throw new Error(`update failed: ${v2.reason}`);
-      return { v1, v2 };
-    });
-
-    log(`after update: SW=${result.v2.version} stamp=${JSON.stringify(result.v2.stamp)}`);
-    if (result.v2.stamp?.buildId !== 'repro-v2') {
-      throw new Error('Remote stamp did not become repro-v2');
-    }
-    if (result.v2.version !== 'repro-v2') {
-      throw new Error(
-        `Controlling SW did not self-heal to repro-v2 (got ${result.v2.version}). Update detection/activation broken.`
-      );
-    }
-
-    // Optional force stamp path (D): rebuild with BUSHIDO_FORCE_UPDATE and assert JSON fields.
-    log('building repro-v2-force with BUSHIDO_FORCE_UPDATE=1…');
-    execSync('npx vite build', {
-      cwd: root,
-      env: {
-        ...process.env,
-        BUSHIDO_BUILD_ID: 'repro-v2-force',
-        BUSHIDO_FORCE_UPDATE: '1',
-        BUSHIDO_MIN_CLIENT_BUILD: 'repro-v2-force'
-      },
-      stdio: 'pipe'
-    });
-    const forceStamp = JSON.parse(
-      fs.readFileSync(path.join(dist, 'bushido-build.json'), 'utf8')
-    );
-    if (forceStamp.buildId !== 'repro-v2-force') {
-      throw new Error(`force stamp buildId mismatch: ${forceStamp.buildId}`);
-    }
-    if (forceStamp.forceUpdate !== true) {
-      throw new Error('force stamp missing forceUpdate:true');
-    }
-    if (forceStamp.minClientBuild !== 'repro-v2-force') {
-      throw new Error(`force stamp minClientBuild mismatch: ${forceStamp.minClientBuild}`);
-    }
-    log('PASS: two-build update + force/min stamp fields');
-  } finally {
-    server.close();
-  }
-}
-
-main().catch((err) => {
-  console.error('[pwa-repro] FAIL:', err);
-  process.exit(1);
+const port = 4188; let cur = path.join(tmp, 'v1');
+const ct = f => f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.js')?'application/javascript':f.endsWith('.css')?'text/css':f.endsWith('.json')?'application/json':f.endsWith('.svg')?'image/svg+xml':f.endsWith('.png')?'image/png':'application/octet-stream';
+const server = http.createServer((req,res)=>{
+  const u = new URL(req.url,'http://x');
+  if (u.pathname==='/__switch'){ cur = path.join(tmp, u.searchParams.get('to')); res.end('ok'); return; }
+  if (u.pathname.startsWith('/api')){ res.writeHead(404,{'content-type':'application/json'}); res.end('{}'); return; }
+  let p = path.join(cur, u.pathname);
+  if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) { if (u.pathname.startsWith('/assets/')) { res.writeHead(404); res.end(); return;} p = path.join(cur,'index.html'); }
+  const nc = /\.(html)$/.test(p) || u.pathname==='/sw.js' || u.pathname.endsWith('.json');
+  res.writeHead(200,{'content-type':ct(p),'cache-control': u.pathname.startsWith('/assets/')?'public, max-age=31536000, immutable': nc?'no-cache, no-store, must-revalidate':'no-cache'});
+  res.end(fs.readFileSync(p));
 });
+await new Promise((r) => server.listen(port, r));
+
+const sw = to => fetch('http://localhost:4188/__switch?to='+to);
+const browser = await chromium.launch();
+const ctx = await browser.newContext({viewport:{width:390,height:844}, deviceScaleFactor:2});
+const t0=Date.now(); const ts=()=>((Date.now()-t0)/1000).toFixed(1);
+await ctx.addInitScript(()=>{ localStorage.setItem('bushido_onboarding_create_cycle_seen:guest','true'); });
+let navs=0; let fails=0;
+const hook = p => { p.on('console', m=>{ const t=m.text(); if(/\[PWA\]/.test(t)) console.log(ts(),'console:',t.slice(0,160)); }); p.on('load', ()=>{ navs++; console.log(ts(),'LOAD #'+navs); }); };
+const st = (p) => p.evaluate(async()=>{ const ask=w=>w?new Promise(r=>{const ch=new MessageChannel(); ch.port1.onmessage=e=>r(e.data.version); w.postMessage({type:'CHECK_VERSION'},[ch.port2]); setTimeout(()=>r('?'),1000);}):null; const reg=await navigator.serviceWorker.getRegistration(); return {page:document.documentElement.dataset.bushidoBuild, ctrl:await ask(navigator.serviceWorker.controller), waiting:await ask(reg?.waiting), banner: document.querySelector('#app-update-banner')?.innerText?.replace(/\s+/g,' ')||null}; });
+const expect = (label, cond, s) => { console.log(ts(), cond?'PASS':'FAIL', label, JSON.stringify(s)); if(!cond) fails++; };
+const setHidden = (p, hidden) => p.evaluate(h=>{ Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>h?'hidden':'visible'}); document.dispatchEvent(new Event('visibilitychange')); }, hidden);
+const update = p => p.evaluate(async()=>{ const r=await navigator.serviceWorker.getRegistration(); await r.update(); });
+
+let page = await ctx.newPage(); hook(page);
+await page.goto('http://localhost:4188/');
+await page.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:20000});
+await page.waitForTimeout(3000);
+let s = await st(page); expect('1 first install: v1, no extra reload', s.page==='build-v1' && s.ctrl==='build-v1' && navs===1, {...s,navs});
+
+await sw('v2'); await update(page); await page.waitForTimeout(4000);
+s = await st(page); expect('2 deploy v2 while visible: waits, no reload, no banner', s.page==='build-v1' && s.waiting==='build-v2' && !s.banner && navs===1, {...s,navs});
+
+await page.evaluate(()=>{ const i=document.createElement('input'); i.id='probe'; i.style.cssText='position:fixed;top:0;left:0;z-index:99999'; document.body.appendChild(i); i.focus(); });
+await setHidden(page,true); await page.waitForTimeout(4000);
+s = await st(page); expect('3 hidden while typing: no reload', s.page==='build-v1' && navs===1, {...s,navs});
+await setHidden(page,false);
+
+await page.evaluate(()=>document.getElementById('probe').blur());
+await page.evaluate(()=>{ const real=Date.now.bind(Date); Date.now=()=>real()+31*60*1000; });
+await page.waitForTimeout(12000);
+s = await st(page); expect('4 long visible session: fallback notice appears', !!s.banner, s);
+await page.click('[data-testid=app-update-later]'); await page.waitForTimeout(12000);
+s = await st(page); expect('5 «بعداً» hides it and it does not come back', !s.banner && navs===1, {...s,navs});
+
+await setHidden(page,true); await page.waitForTimeout(5000);
+s = await st(page); expect('6 app backgrounded + safe: silently on v2', s.page==='build-v2' && s.ctrl==='build-v2' && navs===2, {...s,navs});
+await page.waitForTimeout(12000);
+s = await st(page); expect('7 no further reloads or banner', navs===2 && !s.banner, {...s,navs});
+
+
+// v3: modal open + hidden must not reload; then manual tap path
+await sw('v3'); await update(page); await page.waitForTimeout(4000);
+const opened = await page.evaluate(()=>{ const b=[...document.querySelectorAll('header button, button')].find(x=>/حساب|ورود|کاربر/.test(x.getAttribute('aria-label')||'')); b?.click(); return b?.getAttribute('aria-label')||null; });
+await page.waitForTimeout(1500);
+const locked = await page.evaluate(()=>document.body.style.overflow);
+await setHidden(page,true); await page.waitForTimeout(4000);
+s = await st(page); expect('9 modal open ('+opened+', body overflow='+locked+') + hidden: no reload', s.page==='build-v2' && navs===2 && locked==='hidden', {...s,navs});
+await setHidden(page,false); await page.keyboard.press('Escape'); await page.waitForTimeout(800);
+await page.evaluate(()=>{ const real=Date.now.bind(Date); Date.now=()=>real()+62*60*1000; });
+await page.waitForTimeout(12000);
+s = await st(page); expect('10 notice for v3', !!s.banner, s);
+await page.click('[data-testid=app-update-apply]'); await page.waitForTimeout(5000);
+s = await st(page); expect('11 tap «بارگذاری دوباره»: on v3, notice gone', s.page==='build-v3' && s.ctrl==='build-v3' && !s.banner && navs===3, {...s,navs});
+await page.waitForTimeout(12000);
+s = await st(page); expect('12 notice does not come back', !s.banner && navs===3, {...s,navs});
+// cold launch of the installed app after another deploy
+await page.close(); navs = 0;
+await sw('v4');
+page = await ctx.newPage(); hook(page);
+await page.goto('http://localhost:4188/'); await page.waitForTimeout(8000);
+s = await st(page); expect('13 cold launch after deploy v4: new version at once, worker swapped, zero reloads', s.page==='build-v4' && s.ctrl==='build-v4' && !s.waiting && navs===1 && !s.banner, {...s,navs});
+console.log('FAILS', fails); await browser.close(); server.close(); fs.rmSync(tmp, { recursive: true, force: true }); process.exit(fails ? 1 : 0);

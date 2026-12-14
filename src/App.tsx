@@ -17,8 +17,9 @@ import {
   SystemState,
 } from './types';
 import { createInitialSystemState, GUEST_USER_PROFILE } from './data/initialData';
-import { computeCycleMetrics, createEmptyCycleMetrics, computeDailyProperties, resolveInheritedStreakForNewCycle } from './engine/bushidoCalculations';
+import { computeCycleMetrics, createEmptyCycleMetrics, computeDailyProperties, resolveInheritedStreakForStart } from './engine/bushidoCalculations';
 import { isSampleCycle, clearSampleRecords } from './engine/sampleData';
+import { pickDefaultCycleId } from './engine/cycleSelection';
 import { isSampleReadOnly } from './engine/firstRun';
 import { useAppReset } from './app/useAppReset';
 import { clearCreateCycleDraft, writeCreateCycleDraft } from './features/cycles/createCycleDraft';
@@ -56,7 +57,7 @@ import {
   recordClientConflict,
   getRuntimeInFlightCount,
   getUnreplayableQueueItems,
-  clearFailedQueueItems
+  retryFailedQueueItems
 } from './sync/offlineQueueUtils';
 import {
   applyOptimisticLogUpdate,
@@ -176,9 +177,8 @@ export default function App() {
     return loadStoredSystemState(token ? activeAcc : null);
   });
 
-  const [activeCycleId, setActiveCycleId] = useState<string>(() => {
-    return systemState.cycles[0]?.id || '';
-  });
+  const [activeCycleId, setActiveCycleId] = useState<string>(() => pickDefaultCycleId(systemState.cycles,
+    getLogicalTodayDate(resolveNightOwlCutoffHour(systemState.userProfile, systemState.settings))));
 
   const [selectedDate, setSelectedDate] = useState<string>(() =>
     getLogicalTodayDate(
@@ -494,7 +494,7 @@ export default function App() {
         {
           label: 'تلاش مجدد',
           onClick: () => {
-            clearFailedQueueItems(ownerId);
+            retryFailedQueueItems(ownerId);
             requestSyncRef.current?.('MANUAL_FORCE', ownerId, undefined, true);
           }
         }
@@ -1276,8 +1276,11 @@ export default function App() {
         logs: remainingLogs
       }));
       if (activeCycleId === cycleId) {
-        setActiveCycleId(remainingCycles[0].id);
-        setSelectedDate(remainingCycles[0].startDate);
+        const today = getLogicalTodayDate(
+          resolveNightOwlCutoffHour(systemState.userProfile, systemState.settings)
+        );
+        setActiveCycleId(pickDefaultCycleId(remainingCycles, today) || remainingCycles[0].id);
+        setSelectedDate(today);
       }
     }
 
@@ -1558,7 +1561,7 @@ export default function App() {
       customHabitTitle: customHabitTitle?.trim() || undefined,
       customHabitSubtitle: customHabitSubtitle?.trim() || undefined,
       customHabitBankId: customHabitBankId || null,
-      inheritedStreak: resolveInheritedStreakForNewCycle(cycleMetrics),
+      inheritedStreak: resolveInheritedStreakForStart(systemState.cycles, systemState.logs, startDate, logicalToday),
       isArchived: false,
       reportRead: false
     };
@@ -1691,7 +1694,7 @@ export default function App() {
       showAppToast('ارسال به سرور انجام نشد؛ چرخه جدید روی دستگاه ذخیره مانده است.', 'info');
       return;
     }
-  }, [authToken, currentOwnerId, cycleMetrics?.pureStreak, systemState.userProfile?.id, systemState.cycles, systemState.logs, activeCycleId, selectedDate, activeTab, showAppToast, requestSync, surfaceSessionExpired]);
+  }, [authToken, currentOwnerId, logicalToday, systemState.userProfile?.id, systemState.cycles, systemState.logs, activeCycleId, selectedDate, activeTab, showAppToast, requestSync, surfaceSessionExpired]);
 
   const handleUpdateSettings = useCallback(async (updatedSettings: SystemSettings) => {
     setSystemState(prev => ({
@@ -2011,7 +2014,7 @@ export default function App() {
           onOpenPaymentModal={() => setIsPaymentModalOpen(true)}
           onOpenAuthModal={() => setIsAuthModalOpen(true)}
           onOpenNewCycleModal={() => setIsCreateCycleModalOpen(true)}
-          onDeleteCycle={handleDeleteCycle}
+          // No header delete: one path, «سوابق» + named confirm (docs/reference/09 D9).
           onOpenIncompleteAutopsy={() => {
             if (incompleteUnresolvedLogs.length > 0) {
               setAutopsyTargetLog(incompleteUnresolvedLogs[0]);

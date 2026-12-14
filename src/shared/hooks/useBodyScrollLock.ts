@@ -37,6 +37,15 @@ function unlockScroll() {
 }
 
 /**
+ * True while any modal, sheet or dialog holds the scroll lock. The app-update
+ * manager treats an open overlay as "user is in the middle of something" and
+ * never reloads under it (an unsaved draft may live there).
+ */
+export function isAnyOverlayOpen(): boolean {
+  return lockCount > 0;
+}
+
+/**
  * Universal Body Scroll Lock Hook
  * Prevents background document and HTML scrolling when any modal, popup or dialog is active.
  * Only the modal's inner content (with overflow-y-auto) will scroll.

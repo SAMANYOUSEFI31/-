@@ -54,19 +54,6 @@ function bushidoSwBuildPlugin(buildId: string): Plugin {
       }
       const stamped = raw.split(BUILD_ID_PLACEHOLDER).join(buildId);
       fs.writeFileSync(swPath, stamped, 'utf8');
-
-      const stampPath = path.join(outDir, 'bushido-build.json');
-      const forceUpdate =
-        process.env.BUSHIDO_FORCE_UPDATE === '1' ||
-        process.env.BUSHIDO_FORCE_UPDATE === 'true';
-      const minClientBuild = (process.env.BUSHIDO_MIN_CLIENT_BUILD || '').trim() || undefined;
-      const stamp: Record<string, unknown> = {
-        buildId,
-        stampedAt: new Date().toISOString()
-      };
-      if (forceUpdate) stamp.forceUpdate = true;
-      if (minClientBuild) stamp.minClientBuild = minClientBuild;
-      fs.writeFileSync(stampPath, JSON.stringify(stamp, null, 2), 'utf8');
     }
   };
 }

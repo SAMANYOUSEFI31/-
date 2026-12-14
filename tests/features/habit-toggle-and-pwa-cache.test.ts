@@ -11,7 +11,8 @@ import {
   saveOfflineQueue,
   getOfflineQueue,
   getUnreplayableQueueItems,
-  clearFailedQueueItems
+  clearFailedQueueItems,
+  retryFailedQueueItems
 } from '../../src/sync/offlineQueueUtils.js';
 import { DailyLog } from '../../src/types.js';
 
@@ -58,11 +59,11 @@ test('Rapid Habit Toggles & PWA Deployment Caching Test Suite', async (t) => {
     );
     assert.ok(
       swContent.includes('self.skipWaiting()'),
-      'SW must call skipWaiting (install self-heal + SKIP_WAITING message)'
+      'SW must call skipWaiting on the SKIP_WAITING message'
     );
     assert.ok(
-      swContent.includes('}).then(() => self.skipWaiting())'),
-      'SW install must self-heal via skipWaiting so stuck PWAs can claim the new build'
+      !swContent.includes('}).then(() => self.skipWaiting())'),
+      'SW install must wait; the page picks the safe moment (ADR-028)'
     );
     assert.ok(
       swContent.includes('self.clients.claim()'),
@@ -294,6 +295,32 @@ test('Rapid Habit Toggles & PWA Deployment Caching Test Suite', async (t) => {
     const remainingQueue = getOfflineQueue(queueOwner);
     assert.equal(remainingQueue.length, 1);
     assert.equal(remainingQueue[0].id, 'healthy_item');
+  });
+
+  await t.test('7. retryFailedQueueItems (the «تلاش مجدد» toast, docs/reference/09 D14) keeps retryable writes', () => {
+    const queueOwner = 'user_retry_test';
+    const p = { cycleId: 'c1', date: '2026-09-07', wakeUp: true };
+    saveOfflineQueue(queueOwner, [
+      { id: 'healthy', type: 'UPDATE_LOG', ownerId: queueOwner, payload: p, retryCount: 1 },
+      { id: 'out_of_attempts', type: 'UPDATE_LOG', ownerId: queueOwner, payload: p, retryCount: 5, nextRetryAt: 9e15 },
+      { id: 'corrupted', type: 'UPDATE_LOG', ownerId: queueOwner, payload: null, retryCount: 0 },
+      { id: 'invalid', type: 'UPDATE_LOG', ownerId: queueOwner, payload: p, classification: 'VALIDATION_ERROR', retryCount: 1 },
+    ] as any[]);
+    const { retriedCount, quarantinedCount } = retryFailedQueueItems(queueOwner);
+    assert.equal(retriedCount, 1);
+    assert.equal(quarantinedCount, 2);
+    const q = getOfflineQueue(queueOwner);
+    assert.deepEqual(q.map((i) => i.id).sort(), ['healthy', 'out_of_attempts']);
+    const retried = q.find((i) => i.id === 'out_of_attempts')!;
+    assert.equal(retried.retryCount, 0);
+    assert.equal(retried.nextRetryAt, undefined);
+    assert.equal(getUnreplayableQueueItems(queueOwner).length, 0);
+  });
+
+  await t.test('8. the toast action is wired to retry, not to clearing', () => {
+    const app = fs.readFileSync(path.join(process.cwd(), 'src', 'App.tsx'), 'utf8');
+    assert.match(app, /label: 'تلاش مجدد',\s*onClick: \(\) => \{\s*retryFailedQueueItems\(ownerId\)/);
+    assert.doesNotMatch(app, /clearFailedQueueItems\(ownerId\)/);
   });
 
   cleanup();

@@ -87,7 +87,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   // Hidden secret dev/admin mode state (hidden from public users)
   // Dev-only quick-login panel: visible in local development builds, never in a deployed build
-  // (no hidden gesture; owner-decisions row 19). The server also refuses quick login outside dev
+  // (no hidden gesture; owner-decisions row 21). The server also refuses quick login outside dev
   // unless explicitly enabled.
   const [showSecretDev, setShowSecretDev] = useState<boolean>(Boolean(import.meta.env.DEV));
 

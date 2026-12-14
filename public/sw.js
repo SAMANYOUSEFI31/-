@@ -19,9 +19,10 @@ const PRECACHE_ASSETS = [
   '/brand/bushido-mark-white.svg'
 ];
 
-// Install: Precache App Shell, then skipWaiting so a new deploy can claim
-// clients stuck on an older waiting worker / broken update prompt.
-// The page still gates location.reload on offline-queue safety (see swUpdateManager).
+// Install: precache the app shell, then WAIT. The page decides when this
+// worker takes over (swUpdateManager, ADR-028): immediately when the page
+// already runs this build, otherwise at a safe moment while the app is hidden.
+// A first install (no previous worker) activates on its own.
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(STATIC_CACHE_NAME).then(async (cache) => {
@@ -37,7 +38,7 @@ self.addEventListener('install', (event) => {
           }
         })
       );
-    }).then(() => self.skipWaiting())
+    })
   );
 });
 
@@ -57,17 +58,12 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Listen for messages from the page (SKIP_WAITING, CLEAR_CACHE, CHECK_VERSION)
+// Listen for messages from the page (SKIP_WAITING, CHECK_VERSION)
 self.addEventListener('message', (event) => {
   if (!event.data) return;
 
   if (event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
-  }
-  if (event.data.type === 'CLEAR_CACHE') {
-    caches.keys().then((keys) => {
-      return Promise.all(keys.map((k) => caches.delete(k)));
-    });
   }
   if (event.data.type === 'CHECK_VERSION' && event.ports && event.ports[0]) {
     event.ports[0].postMessage({

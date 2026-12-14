@@ -1,5 +1,7 @@
 import { SystemState, Cycle, DailyLog, UserProfile, SystemSettings, AccentTheme } from '../types';
 import { SAMPLE_CYCLE_ID } from '../engine/sampleData';
+import { pickDefaultCycleId } from '../engine/cycleSelection';
+import { getLogicalTodayDate, resolveNightOwlCutoffHour } from '../shared/utils/dateUtils';
 import { createInitialSystemState, createEmptySystemState, GUEST_USER_PROFILE } from '../data/initialData';
 import { clearOfflineQueue } from './offlineQueueUtils';
 import {
@@ -266,7 +268,7 @@ export function resolveBackendSyncDecision(input: BackendSyncDecisionInput): Bac
     if (apiCycles.length > 0) {
       shouldMarkDemoConsumed = true;
       nextCycles = apiCycles;
-      nextActiveCycleId = apiCycles[0].id;
+      nextActiveCycleId = pickDefaultCycleId(apiCycles, getLogicalTodayDate()) || apiCycles[0].id;
     } else if (isDemoConsumed) {
       nextCycles = [];
     }
@@ -633,7 +635,10 @@ export function transitionAccountState(options: AccountTransitionOptions): Accou
     };
   }
 
-  const nextActiveCycleId = loadedState.cycles[0]?.id || '';
+  const nextActiveCycleId = pickDefaultCycleId(
+    loadedState.cycles,
+    getLogicalTodayDate(resolveNightOwlCutoffHour(loadedState.userProfile, loadedState.settings))
+  );
 
   return {
     nextState: loadedState,

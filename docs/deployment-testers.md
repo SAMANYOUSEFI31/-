@@ -10,11 +10,11 @@
    - `ENABLE_OTP_DEBUG` = `true` ← کد تأیید ثبت‌نام روی خود صفحه نشان داده می‌شود؛ پیامک لازم نیست.
    - `JWT_SECRET` = یک رشتهٔ تصادفی ≥۳۲ حرف (اگر نیست).
    - اختیاری: `SUPER_ADMIN_PHONE` = شمارهٔ خودت، تا حسابی که با آن ثبت‌نام می‌کنی مدیر باشد.
-   - `ENABLE_QUICK_LOGIN` را نگذار: روی نشانی عمومی هر کسی می‌توانست بدون رمز مدیر شود (دفتر تصمیم ردیف ۱۹).
+   - `ENABLE_QUICK_LOGIN` را نگذار: روی نشانی عمومی هر کسی می‌توانست بدون رمز مدیر شود (دفتر تصمیم ردیف ۲۱).
 3. Redeploy. ساخت (`scripts/vercel-build.mjs`) مهاجرت‌های Prisma را خودکار اجرا می‌کند.
 
 ## پیش از انتشار عمومی
 `APP_ENV=production` بگذار و `ALLOW_TEST_SHORTCUTS` و `ENABLE_OTP_DEBUG` را حذف کن، و درگاه پیامک واقعی (`SMS_API_KEY`) را وصل کن؛ در production این میانبرها همیشه خاموش‌اند (`server/config/security.ts`).
 
 ## اگر لاگ ساخت `P3005` (The database schema is not empty) نشان داد
-دیتابیس جدول‌هایی بدون تاریخچهٔ مهاجرت دارد. وقتی دادهٔ واقعی نیست (دفتر تصمیم ردیف ۱۸): در Neon SQL Editor `DROP SCHEMA public CASCADE; CREATE SCHEMA public;` و سپس Redeploy.
+دیتابیس جدول‌هایی بدون تاریخچهٔ مهاجرت دارد. وقتی دادهٔ واقعی نیست (دفتر تصمیم ردیف ۱۹): در Neon SQL Editor `DROP SCHEMA public CASCADE; CREATE SCHEMA public;` و سپس Redeploy.

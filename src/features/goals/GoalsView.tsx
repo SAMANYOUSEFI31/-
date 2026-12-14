@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, Plus, Target, WifiOff } from 'lucide-react';
 import type { Goal, GoalCheckin, GoalHabit, Review } from '../../types';
 import { goalLinkedSummary, goalReviewDue, rootLinkedSummary } from '../../engine/goalsEngine';
@@ -75,10 +75,18 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
     [goals]
   );
 
-  const roots = useMemo(
-    () => activeOrRecent.filter((g) => !g.parentId),
-    [activeOrRecent]
-  );
+  // A child is listed under its parent only when that parent is listed; otherwise (parent
+  // archived, or hierarchy off) it stands as its own row instead of vanishing (docs/reference/09 D12).
+  const roots = useMemo(() => {
+    const listed = new Set(activeOrRecent.map((g) => g.id));
+    return activeOrRecent.filter(
+      (g) => !g.parentId || !hierarchyOn || !listed.has(g.parentId)
+    );
+  }, [activeOrRecent, hierarchyOn]);
+  const archivedGoals = useMemo(() => goals.filter((g) => g.status === 'archived'), [goals]);
+  const archivedHabits = useMemo(() => habits.filter((h) => Boolean(h.archivedAt)), [habits]);
+  const archivedCount = archivedGoals.length + archivedHabits.length;
+  const [showArchived, setShowArchived] = useState(false);
 
   const childrenByParent = useMemo(() => {
     const map = new Map<string, Goal[]>();
@@ -107,6 +115,11 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   );
   const [linkMenuHabitId, setLinkMenuHabitId] = useState<string | null>(null);
   const undo = useUndoNotice();
+  // Undo acts on the latest copy (archiving bumps the revision).
+  const goalsRef = useRef(goals);
+  goalsRef.current = goals;
+  const habitsRef = useRef(habits);
+  habitsRef.current = habits;
 
   const detailGoal = detailId ? goals.find((g) => g.id === detailId) : null;
 
@@ -129,9 +142,26 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
         nightOwlCutoffHour={nightOwlCutoffHour}
         onBack={() => setDetailId(null)}
         onSaveGoal={onUpdateGoal}
+        onRestoreGoal={(g) => {
+          // The status before archiving is not stored: a goal whose range is over comes back
+          // «تمام‌شده» (no second end review); a running one comes back «فعال».
+          onUpdateGoal(g, { status: g.endDate < today ? 'completed' : 'active' });
+          setDetailId(null);
+          undo.show(`«${g.title}» بازگردانده شد.`, () => {
+            const latest = goalsRef.current.find((x) => x.id === g.id) || g;
+            onUpdateGoal(latest, { status: 'archived' });
+          });
+        }}
         onArchiveGoal={(g) => {
+          // Reversible = immediate + Undo (core rule); before, it had neither confirm nor Undo
+          // and an archived goal is not listed anywhere (docs/reference/09 D5).
+          const previousStatus = g.status || 'active';
           onArchiveGoal(g);
           setDetailId(null);
+          undo.show(`«${g.title}» بایگانی شد.`, () => {
+            const latest = goalsRef.current.find((x) => x.id === g.id) || g;
+            onUpdateGoal(latest, { status: previousStatus });
+          });
         }}
         onAddHabit={onAddHabit}
         onUpdateHabit={onUpdateHabit}
@@ -303,7 +333,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                         {formatPersianDate(root.startDate, { short: true })} تا{' '}
                         {formatPersianDate(root.endDate, { short: true })}
                         {dimensionLabelFa(root.dimension)
-                          ? ` · ${dimensionLabelFa(root.dimension)}`
+                          ? `، ${dimensionLabelFa(root.dimension)}`
                           : ''}
                       </p>
                       <p className="text-micro text-role-muted mt-1">
@@ -405,6 +435,61 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
               </li>
             ))}
           </ul>
+        </section>
+      ) : null}
+
+      {(loadState === 'ready' || loadState === 'offline') && archivedCount > 0 ? (
+        <section className="space-y-2" id="goals-archived">
+          <button
+            type="button"
+            onClick={() => setShowArchived((v) => !v)}
+            aria-expanded={showArchived}
+            className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap focus-ring-tactical"
+          >
+            {showArchived ? <ChevronDown className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+            بایگانی‌شده ({toPersianDigits(archivedCount)})
+          </button>
+          {showArchived ? (
+            <ul className="space-y-2">
+              {archivedGoals.map((g) => (
+                <li key={g.id}>
+                  <button
+                    type="button"
+                    onClick={() => setDetailId(g.id)}
+                    className="w-full text-start surface-z1 border-standard radius-card p-3 min-h-[44px] cursor-pointer focus-ring-tactical"
+                  >
+                    <span className="text-xs font-bold text-role-primary">{g.title}</span>
+                    <p className="text-micro text-role-muted mt-1">
+                      {formatPersianDate(g.startDate, { short: true })} تا{' '}
+                      {formatPersianDate(g.endDate, { short: true })}
+                    </p>
+                  </button>
+                </li>
+              ))}
+              {archivedHabits.map((h) => (
+                <li
+                  key={h.id}
+                  className="surface-z1 border-standard radius-card p-3 flex items-center justify-between gap-2"
+                >
+                  <span className="text-xs font-bold text-role-primary min-w-0">{h.title}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      // Back as a live habit; it shows under «بدون هدف فعال» until re-linked.
+                      onUpdateHabit(h, { archivedAt: null });
+                      undo.show(`«${h.title}» بازگردانده شد.`, () => {
+                        const latest = habitsRef.current.find((x) => x.id === h.id) || h;
+                        onUpdateHabit(latest, { archivedAt: new Date().toISOString() });
+                      });
+                    }}
+                    className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+                  >
+                    بازگرداندن
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </section>
       ) : null}
 

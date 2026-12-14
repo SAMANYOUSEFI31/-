@@ -192,7 +192,7 @@ describe('Phase 2A: Production Safety Boundaries & Security Matrix', () => {
         // Staging with ALLOW_TEST_SHORTCUTS=true -> enabled
         process.env.ALLOW_TEST_SHORTCUTS = 'true';
         assert.equal(allowTestShortcuts(), true);
-        // Quick login on staging needs its own explicit opt-in (owner-decisions row 19)
+        // Quick login on staging needs its own explicit opt-in (owner-decisions row 21)
         assert.equal(isQuickLoginEnabled(), false);
         process.env.ENABLE_QUICK_LOGIN = 'true';
         assert.equal(isQuickLoginEnabled(), true);
