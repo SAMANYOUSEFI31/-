@@ -401,6 +401,14 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     if (unloggedDismissKey) rememberMissedDayReviewDismissal(unloggedDismissKey, logicalToday, unloggedDates);
     setIsUnloggedHidden(true);
   }, [unloggedDismissKey, logicalToday, unloggedDates]);
+  // «قبول حرکت بعدی» / «رد کردن» close the card for the day; before, neither hid it and
+  // «رد کردن» did nothing visible (docs/reference/09 D13).
+  const nextMoveKey = `bushido_next_move_${logicalToday}`;
+  const [nextMoveClosedOn, setNextMoveClosedOn] = useState<string | null>(null);
+  const isNextMoveClosed =
+    nextMoveClosedOn === logicalToday ||
+    Boolean(safeGetLocalStorage(nextMoveKey)) ||
+    Boolean(safeGetLocalStorage(`${nextMoveKey}_dismissed`));
   const [weeklySnoozeUntil, setWeeklySnoozeUntil] = useState<string | null>(() => {
     try {
       return safeGetLocalStorage(`bushido_weekly_snooze_${currentCycle?.id || 'none'}`);
@@ -1224,13 +1232,18 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
           </div>
 
           {/* ADR-023 §2: next move belongs to the missed-day step of the due queue. */}
-          {isMissedDayLayer(dueLayer) && !isCycleArchived ? (
+          {isMissedDayLayer(dueLayer) && !isCycleArchived && !isNextMoveClosed ? (
             <NextMoveCard
+              onDismiss={() => {
+                safeSetLocalStorage(`${nextMoveKey}_dismissed`, '1');
+                setNextMoveClosedOn(logicalToday);
+              }}
               onAccept={(move, contextId) => {
-                safeSetLocalStorage(
-                  `bushido_next_move_${selectedDate}`,
-                  JSON.stringify({ move, contextId, at: new Date().toISOString() })
-                );
+                // Only a flag here: the move text lives in the day note (synced, deleted by
+                // reset); a text copy in localStorage outlived reset and logout.
+                void contextId;
+                safeSetLocalStorage(nextMoveKey, '1');
+                setNextMoveClosedOn(logicalToday);
                 if (activeLog) {
                   // Only the day note. Writing `countermeasure` here made today «مرورشده» (an
                   // autopsy field) while it was still in progress — docs/reference/09 D8.

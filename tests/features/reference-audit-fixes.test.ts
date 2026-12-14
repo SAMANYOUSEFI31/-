@@ -184,3 +184,15 @@ describe('D12 archived goals stay reachable and restorable', () => {
     assert.match(list, /!g\.parentId \|\| !hierarchyOn \|\| !listed\.has\(g\.parentId\)/);
   });
 });
+
+describe('D13 next-move card closes on accept or dismiss, keeps no text copy', () => {
+  const src = read('src/features/battlefield/BattlefieldView.tsx');
+  it('both buttons close it for the day', () => {
+    assert.match(src, /!isNextMoveClosed \? \(\s*<NextMoveCard\s*onDismiss=/);
+    assert.match(src, /setNextMoveClosedOn\(logicalToday\)/);
+  });
+  it('localStorage keeps only a flag', () => {
+    assert.match(src, /safeSetLocalStorage\(nextMoveKey, '1'\)/);
+    assert.doesNotMatch(src, /JSON\.stringify\(\{ move, contextId/);
+  });
+});
