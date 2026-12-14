@@ -1,5 +1,7 @@
 # صف آفلاین و همگام‌سازی
 
+> مرجع رفتار از دید کاربر (چه می‌بیند، کی، و «تلاش مجدد»): [`reference/08-offline-sync-update.md`](./reference/08-offline-sync-update.md).
+
 منبع کد: `src/sync/` — `offlineQueue/{replayLock,queueState,replay}`، `directMutation/{helpers,dailyLogMutation,cycleMutations}`، به‌علاوه `syncOrchestrator.ts` / reconciliation / visibility.
 
 ## اصول
@@ -17,7 +19,7 @@
 |---|---|
 | DailyLog | `enqueueDurableDailyLogWriteAhead` |
 | Cycle (ساخت/به‌روزرسانی/عادت پنجم) | `enqueueDurableCycleWriteAhead` / `UPDATE_CYCLE` |
-| Review | `CREATE_REVIEW` (weekly / goal_end) |
+| Review | `CREATE_REVIEW` (weekly / goal_end / cycle_end؛ بدنه با `toReviewRequestBody`) |
 | Goals (S3–S5) | `CREATE_GOAL` → `CREATE_GOAL_HABIT` → `UPSERT_GOAL_CHECKIN` / `DELETE_GOAL_CHECKIN`؛ `UPDATE_GOAL` / `ARCHIVE_GOAL` / `UPDATE_GOAL_HABIT` |
 | Bootcamp progress | همان الگوی revision + صف (کش برنامه جدا) |
 
