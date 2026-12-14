@@ -353,10 +353,10 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
   });
 
   describe('New-cycle streak handoff wiring', () => {
-    it('App.tsx uses resolveInheritedStreakForNewCycle', () => {
+    it('App.tsx hands off from the cycle that ended the day before the new start (09 D10)', () => {
       const root = process.cwd();
       const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
-      assert.match(app, /resolveInheritedStreakForNewCycle\(cycleMetrics\)/);
+      assert.match(app, /resolveInheritedStreakForStart\(systemState\.cycles, systemState\.logs, startDate, logicalToday\)/);
       assert.doesNotMatch(app, /inheritedStreak:\s*cycleMetrics\?\.pureStreak/);
     });
   });

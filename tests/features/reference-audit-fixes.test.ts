@@ -136,3 +136,22 @@ describe('D9 one path for permanent cycle delete', () => {
     assert.doesNotMatch(nav, /onDeleteCycle=/);
   });
 });
+
+describe('D10 inherited streak only across consecutive days', async () => {
+  const { resolveInheritedStreakForStart } = await import('../../src/engine/bushidoCalculations');
+  const prev = { ...cyc('p', '2026-03-01', '2026-03-03'), lengthDays: 30, inheritedStreak: 4, rules: [], reportRead: true, targetTheme: 'x', meaningSource: 'user' } as any;
+  const full = (date: string) => ({
+    id: `l-${date}`, cycleId: 'p', date,
+    wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false,
+  });
+  const logs = ['2026-03-01', '2026-03-02', '2026-03-03'].map(full) as any[];
+  it('next-day start inherits prior + this cycle', () => {
+    assert.equal(resolveInheritedStreakForStart([prev], logs, '2026-03-04', '2026-03-04'), 7);
+  });
+  it('a gap of even one day breaks it', () => {
+    assert.equal(resolveInheritedStreakForStart([prev], logs, '2026-03-05', '2026-03-05'), 0);
+  });
+  it('no earlier cycle → 0', () => {
+    assert.equal(resolveInheritedStreakForStart([], [], '2026-03-04', '2026-03-04'), 0);
+  });
+});

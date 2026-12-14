@@ -17,7 +17,7 @@ import {
   SystemState,
 } from './types';
 import { createInitialSystemState, GUEST_USER_PROFILE } from './data/initialData';
-import { computeCycleMetrics, createEmptyCycleMetrics, computeDailyProperties, resolveInheritedStreakForNewCycle } from './engine/bushidoCalculations';
+import { computeCycleMetrics, createEmptyCycleMetrics, computeDailyProperties, resolveInheritedStreakForStart } from './engine/bushidoCalculations';
 import { isSampleCycle, clearSampleRecords } from './engine/sampleData';
 import { pickDefaultCycleId } from './engine/cycleSelection';
 import { isSampleReadOnly } from './engine/firstRun';
@@ -1561,7 +1561,7 @@ export default function App() {
       customHabitTitle: customHabitTitle?.trim() || undefined,
       customHabitSubtitle: customHabitSubtitle?.trim() || undefined,
       customHabitBankId: customHabitBankId || null,
-      inheritedStreak: resolveInheritedStreakForNewCycle(cycleMetrics),
+      inheritedStreak: resolveInheritedStreakForStart(systemState.cycles, systemState.logs, startDate, logicalToday),
       isArchived: false,
       reportRead: false
     };
@@ -1694,7 +1694,7 @@ export default function App() {
       showAppToast('ارسال به سرور انجام نشد؛ چرخه جدید روی دستگاه ذخیره مانده است.', 'info');
       return;
     }
-  }, [authToken, currentOwnerId, cycleMetrics?.pureStreak, systemState.userProfile?.id, systemState.cycles, systemState.logs, activeCycleId, selectedDate, activeTab, showAppToast, requestSync, surfaceSessionExpired]);
+  }, [authToken, currentOwnerId, logicalToday, systemState.userProfile?.id, systemState.cycles, systemState.logs, activeCycleId, selectedDate, activeTab, showAppToast, requestSync, surfaceSessionExpired]);
 
   const handleUpdateSettings = useCallback(async (updatedSettings: SystemSettings) => {
     setSystemState(prev => ({
