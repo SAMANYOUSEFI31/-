@@ -155,7 +155,7 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
               value={draft.title}
               maxLength={120}
               onChange={(e) => update({ title: e.target.value })}
-              className="w-full min-h-[44px] surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component px-2.5 text-sm text-role-primary focus:outline-none"
+              className="w-full min-h-11 surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component px-2.5 text-sm text-role-primary focus:outline-none"
               style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
             />
           </div>
@@ -170,7 +170,7 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
                 id="cycle-settings-end-early-btn"
                 type="button"
                 onClick={() => onRequestEarlyEnd(cycle.id)}
-                className="btn-contract-secondary min-h-[44px] px-4 radius-control text-xs font-bold focus-ring-tactical"
+                className="btn-contract-secondary min-h-11 px-4 radius-control text-xs font-bold focus-ring-tactical"
               >
                 پایان چرخه
               </button>
@@ -182,14 +182,14 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
           <button
             type="submit"
             disabled={draft.targetTheme.trim().length === 0}
-            className="btn-contract-primary min-h-[44px] px-5 radius-control text-sm font-bold focus-ring-tactical"
+            className="btn-contract-primary min-h-11 px-5 radius-control text-sm font-bold focus-ring-tactical"
           >
             ذخیره
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="btn-contract-ghost min-h-[44px] px-4 radius-control text-sm focus-ring-tactical"
+            className="btn-contract-ghost min-h-11 px-4 radius-control text-sm focus-ring-tactical"
           >
             انصراف
           </button>

@@ -237,7 +237,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
+          className="btn-contract-ghost min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
         >
           <ArrowRight className="w-4 h-4" />
           بازگشت به فهرست
@@ -247,7 +247,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             <button
               type="button"
               onClick={() => onArchiveGoal(goal)}
-              className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
+              className="btn-contract-ghost min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
             >
               <Archive className="w-3.5 h-3.5" />
               بایگانی هدف
@@ -256,7 +256,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             <button
               type="button"
               onClick={() => onRestoreGoal(goal)}
-              className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
+              className="btn-contract-ghost min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
             >
               <ArchiveRestore className="w-3.5 h-3.5" />
               بازگرداندن
@@ -265,7 +265,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
+            className="btn-contract-secondary min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
           >
             <Pencil className="w-3.5 h-3.5" />
             ویرایش هدف
@@ -319,7 +319,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           <button
             type="button"
             onClick={() => setShowAddHabit(true)}
-            className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+            className="btn-contract-secondary min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
           >
             افزودن عادت
           </button>
@@ -366,7 +366,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                     <button
                       type="button"
                       onClick={() => detachHabit(h)}
-                      className="btn-contract-ghost min-h-[44px] px-2 text-micro font-bold whitespace-nowrap inline-flex items-center gap-2 focus-ring-tactical"
+                      className="btn-contract-ghost min-h-11 px-2 text-micro font-bold whitespace-nowrap inline-flex items-center gap-2 focus-ring-tactical"
                     >
                       <Unlink className="w-3.5 h-3.5" aria-hidden="true" />
                       جدا کردن از این هدف
@@ -375,7 +375,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                     <button
                       type="button"
                       onClick={() => archiveHabit(h)}
-                      className="btn-contract-ghost min-h-[44px] px-2 text-micro font-bold whitespace-nowrap focus-ring-tactical"
+                      className="btn-contract-ghost min-h-11 px-2 text-micro font-bold whitespace-nowrap focus-ring-tactical"
                     >
                       بایگانی عادت
                     </button>
@@ -397,7 +397,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                 <button
                   type="button"
                   onClick={() => detachPillar(k)}
-                  className="btn-contract-ghost min-h-[44px] px-2 text-micro font-bold whitespace-nowrap inline-flex items-center gap-2 focus-ring-tactical"
+                  className="btn-contract-ghost min-h-11 px-2 text-micro font-bold whitespace-nowrap inline-flex items-center gap-2 focus-ring-tactical"
                 >
                   <Unlink className="w-3.5 h-3.5" aria-hidden="true" />
                   جدا کردن از این هدف
@@ -484,7 +484,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             <button
               type="button"
               onClick={() => setEditing(false)}
-              className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+              className="btn-contract-ghost min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               انصراف
             </button>
@@ -492,7 +492,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
               type="button"
               onClick={saveEdit}
               disabled={title.trim().length < 2}
-              className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical disabled:opacity-60"
+              className="btn-contract-secondary min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical disabled:opacity-60"
             >
               ذخیره تغییرات
             </button>
@@ -561,7 +561,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             <button
               type="button"
               onClick={addCustom}
-              className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+              className="btn-contract-secondary min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               افزودن سفارشی
             </button>

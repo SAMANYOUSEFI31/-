@@ -80,7 +80,7 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
                   type="button"
                   onClick={() => handleTabClick(tab.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`h-full min-h-[44px] min-w-[44px] w-full flex flex-col items-center justify-center relative cursor-pointer z-[var(--z-card)] transition-colors touch-manipulation radius-capsule focus-ring-tactical ${
+                  className={`h-full min-h-11 min-w-11 w-full flex flex-col items-center justify-center relative cursor-pointer z-[var(--z-card)] transition-colors touch-manipulation radius-capsule focus-ring-tactical ${
                     isActive
                       ? 'font-bold text-crimson'
                       : 'text-role-secondary hover:text-role-primary active:scale-95'
@@ -117,7 +117,7 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
                   </div>
 
                   <span
-                    className={`h-3.5 text-[10px] sm:text-[10.5px] tracking-tight mt-0.5 leading-none whitespace-nowrap relative z-[var(--z-card)] transition-colors motion-fast flex items-center justify-center ${
+                    className={`h-3.5 text-2xs sm:text-2xs tracking-tight mt-0.5 leading-none whitespace-nowrap relative z-[var(--z-card)] transition-colors motion-fast flex items-center justify-center ${
                       isActive ? 'text-crimson font-black' : 'text-role-secondary'
                     }`}
                   >

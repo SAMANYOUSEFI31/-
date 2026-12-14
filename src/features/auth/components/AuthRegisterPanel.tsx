@@ -101,7 +101,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                       <button
                         type="submit"
                         disabled={isLoading}
-                        className="btn-contract-mastery w-full min-h-[44px] font-black text-sm py-3.5 radius-card shadow-subtle flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
+                        className="btn-contract-mastery w-full min-h-11 font-black text-sm py-3.5 radius-card shadow-subtle flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
                       >
                         {isLoading ? (
                           <span className="w-5 h-5 border-2 border-canvas-root border-t-transparent radius-capsule animate-spin motion-reduce:animate-none"></span>
@@ -238,14 +238,14 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                             setErrorField(null);
                             setErrorMessage('');
                           }}
-                          className="btn-contract-secondary w-1/3 min-h-[44px] text-xs font-bold py-3.5 radius-card whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
+                          className="btn-contract-secondary w-1/3 min-h-11 text-xs font-bold py-3.5 radius-card whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
                         >
                           تغییر شماره
                         </button>
                         <button
                           type="submit"
                           disabled={isLoading}
-                          className="btn-contract-mastery w-2/3 min-h-[44px] font-black text-sm py-3.5 radius-card shadow-subtle flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
+                          className="btn-contract-mastery w-2/3 min-h-11 font-black text-sm py-3.5 radius-card shadow-subtle flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
                         >
                           {isLoading ? (
                             <span className="w-5 h-5 border-2 border-canvas-root border-t-transparent radius-capsule animate-spin motion-reduce:animate-none"></span>

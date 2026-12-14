@@ -136,7 +136,7 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss, onPause, onResu
                 <button
                   type="button"
                   onClick={() => onDismiss(toast.id)}
-                  className="w-11 h-11 min-w-[44px] min-h-[44px] radius-control surface-z2 hover:surface-z3 text-role-secondary hover:text-role-primary flex items-center justify-center shrink-0 transition-colors cursor-pointer touch-manipulation focus-ring-tactical"
+                  className="w-11 h-11 min-w-11 min-h-11 radius-control surface-z2 hover:surface-z3 text-role-secondary hover:text-role-primary flex items-center justify-center shrink-0 transition-colors cursor-pointer touch-manipulation focus-ring-tactical"
                   title="بستن اعلان"
                   aria-label="بستن اعلان"
                 >

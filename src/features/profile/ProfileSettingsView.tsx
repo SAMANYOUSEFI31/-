@@ -275,7 +275,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
         <button
           type="button"
           onClick={onNavigateToGoals}
-          className="w-full min-h-[44px] surface-z1 border-standard radius-card px-3.5 py-3 shadow-subtle text-start cursor-pointer transition-colors hover:surface-z2 focus-ring-tactical"
+          className="w-full min-h-11 surface-z1 border-standard radius-card px-3.5 py-3 shadow-subtle text-start cursor-pointer transition-colors hover:surface-z2 focus-ring-tactical"
           id="more-tab-goals-entry"
         >
           <div className="flex items-center gap-3">
@@ -291,7 +291,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
         <button
           type="button"
           onClick={onNavigateToArchives}
-          className="w-full min-h-[44px] surface-z1 border-standard radius-card px-3.5 py-3 shadow-subtle text-start cursor-pointer transition-colors hover:surface-z2 focus-ring-tactical"
+          className="w-full min-h-11 surface-z1 border-standard radius-card px-3.5 py-3 shadow-subtle text-start cursor-pointer transition-colors hover:surface-z2 focus-ring-tactical"
           id="more-tab-archives-entry"
         >
           <div className="flex items-center gap-3">

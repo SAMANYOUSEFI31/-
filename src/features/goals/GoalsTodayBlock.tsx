@@ -136,7 +136,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                       haptics.uncheckTap();
                     }
                   }}
-                  className={`entity-card-habit w-full min-h-[44px] p-3 sm:p-3.5 text-start flex items-center justify-between gap-3 group focus-ring-tactical ${
+                  className={`entity-card-habit w-full min-h-11 p-3 sm:p-3.5 text-start flex items-center justify-between gap-3 group focus-ring-tactical ${
                     isDone
                       ? 'is-checked-standard text-role-primary'
                       : isMissed

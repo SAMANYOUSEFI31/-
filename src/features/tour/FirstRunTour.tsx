@@ -363,21 +363,21 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
                 <h3 id="first-run-tour-title" className="text-xs sm:text-sm font-bold text-role-primary truncate">
                   {step.title}
                 </h3>
-                <span className="text-[10px] text-crimson font-mono font-bold bg-crimson-subtle border border-crimson-subtle px-1.5 py-0.2 radius-capsule inline-block mt-0.5">
+                <span className="text-2xs text-crimson font-mono font-bold bg-crimson-subtle border border-crimson-subtle px-1.5 py-0.2 radius-capsule inline-block mt-0.5">
                   {step.badge}
                 </span>
               </div>
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-[10px] sm:text-[11px] font-mono text-role-muted px-1">
+              <span className="text-2xs sm:text-2xs font-mono text-role-muted px-1">
                 {toPersianDigits(currentStepIndex + 1)} از {toPersianDigits(TOUR_STEPS.length)}
               </span>
               <button
                 id="first-run-tour-close-btn"
                 type="button"
                 onClick={onSkip}
-                className="w-11 h-11 min-w-[44px] min-h-[44px] -my-2.5 -ml-2.5 radius-component flex items-center justify-center text-role-muted hover:text-role-primary hover:surface-z2 transition-colors cursor-pointer touch-manipulation focus-ring-tactical"
+                className="w-11 h-11 min-w-11 min-h-11 -my-2.5 -ml-2.5 radius-component flex items-center justify-center text-role-muted hover:text-role-primary hover:surface-z2 transition-colors cursor-pointer touch-manipulation focus-ring-tactical"
                 title="بستن راهنما"
                 aria-label="بستن راهنما"
               >

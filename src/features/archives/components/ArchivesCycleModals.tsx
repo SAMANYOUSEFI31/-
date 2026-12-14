@@ -56,14 +56,14 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
           <button
             type="button"
             onClick={() => setShowUnarchiveConfirmModal(false)}
-            className="btn-contract-secondary px-3.5 py-2 min-h-[44px] radius-component text-xs font-bold focus-ring-tactical"
+            className="btn-contract-secondary px-3.5 py-2 min-h-11 radius-component text-xs font-bold focus-ring-tactical"
           >
             انصراف
           </button>
           <button
             type="button"
             onClick={handleConfirmUnarchive}
-            className="btn-contract-primary font-bold px-4 py-2 min-h-[44px] radius-component text-xs flex items-center gap-1.5 shadow-subtle focus-ring-tactical"
+            className="btn-contract-primary font-bold px-4 py-2 min-h-11 radius-component text-xs flex items-center gap-1.5 shadow-subtle focus-ring-tactical"
           >
             <Unlock className="w-3.5 h-3.5 text-role-muted" />
             <span>تأیید خروج</span>
@@ -105,14 +105,14 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
             ref={deleteCancelRef}
             type="button"
             onClick={() => setShowDeleteConfirmModal(false)}
-            className="btn-contract-secondary px-3.5 py-2 min-h-[44px] radius-component text-xs font-bold focus-ring-tactical"
+            className="btn-contract-secondary px-3.5 py-2 min-h-11 radius-component text-xs font-bold focus-ring-tactical"
           >
             انصراف
           </button>
           <button
             type="button"
             onClick={handleConfirmDelete}
-            className="btn-contract-danger font-bold px-4 py-2 min-h-[44px] radius-component text-xs flex items-center gap-1.5 shadow-subtle focus-ring-tactical"
+            className="btn-contract-danger font-bold px-4 py-2 min-h-11 radius-component text-xs flex items-center gap-1.5 shadow-subtle focus-ring-tactical"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>حذف قطعی</span>

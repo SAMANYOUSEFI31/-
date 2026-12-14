@@ -65,7 +65,7 @@ export const GoalDayKindCalendar: React.FC<GoalDayKindCalendarProps> = ({ goal, 
             <span
               key={date}
               title={`${date} — ${dayKindLabelFa(kind)}`}
-              className={`w-7 h-7 text-[10px] font-bold inline-flex items-center justify-center radius-control border cursor-default select-none pointer-events-none ${kindTone(kind)}`}
+              className={`w-7 h-7 text-2xs font-bold inline-flex items-center justify-center radius-control border cursor-default select-none pointer-events-none ${kindTone(kind)}`}
             >
               {dayNum}
             </span>

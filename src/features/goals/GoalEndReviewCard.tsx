@@ -95,7 +95,7 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
             <button
               type="button"
               onClick={onDismissLater}
-              className="btn-contract-ghost w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center radius-component shrink-0 touch-manipulation focus-ring-tactical"
+              className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-component shrink-0 touch-manipulation focus-ring-tactical"
               title={copy.later.dismissTitleFa}
               aria-label={copy.later.dismissAriaFa}
             >
@@ -115,7 +115,7 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
             <button
               type="button"
               onClick={() => onDecide('complete', trimmedNote || undefined)}
-              className="btn-contract-secondary min-h-[44px] w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
+              className="btn-contract-secondary min-h-11 w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
               <span className="text-xs font-bold whitespace-nowrap">{copy.complete.labelFa}</span>
               <span className="text-micro font-medium text-zinc-300 leading-relaxed">
@@ -125,7 +125,7 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
             <button
               type="button"
               onClick={() => onDecide('continue', trimmedNote || undefined)}
-              className="btn-contract-ghost min-h-[44px] w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
+              className="btn-contract-ghost min-h-11 w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
               <span className="text-xs font-medium whitespace-nowrap">{copy.continue.labelFa}</span>
               <span className="text-micro font-medium text-zinc-300 leading-relaxed">
@@ -135,7 +135,7 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
             <button
               type="button"
               onClick={() => onDecide('adjust', trimmedNote || undefined)}
-              className="btn-contract-ghost min-h-[44px] w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
+              className="btn-contract-ghost min-h-11 w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
               <span className="text-xs font-medium whitespace-nowrap">{copy.adjust.labelFa}</span>
               <span className="text-micro font-medium text-zinc-300 leading-relaxed">
@@ -145,7 +145,7 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
             <button
               type="button"
               onClick={() => onDecide('stop', trimmedNote || undefined)}
-              className="btn-contract-ghost min-h-[44px] w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
+              className="btn-contract-ghost min-h-11 w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
               <span className="text-xs font-medium whitespace-nowrap">{copy.end.labelFa}</span>
               <span className="text-micro font-medium text-zinc-300 leading-relaxed">

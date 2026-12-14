@@ -71,7 +71,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                           key={item.hour}
                           type="button"
                           onClick={() => handleSelectCutoffHour(item.hour)}
-                          className={`px-3.5 py-2.5 min-h-[44px] radius-component text-xs font-bold flex items-center justify-between border transition-colors cursor-pointer active:scale-[0.98] ${
+                          className={`px-3.5 py-2.5 min-h-11 radius-component text-xs font-bold flex items-center justify-between border transition-colors cursor-pointer active:scale-[0.98] ${
                             isSelected
                               ? 'surface-z3 border-[var(--color-input-border-focus)] text-role-primary shadow-xs'
                               : 'surface-z1 hover:surface-z2 border-standard text-role-secondary hover:text-role-primary'
@@ -115,7 +115,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                       soundFX.playCheck();
                       onToggleAnalyticsOptOut(!analyticsOptOut);
                     }}
-                    className={`w-full px-3.5 py-2.5 min-h-[44px] radius-component text-xs font-bold flex items-center justify-between border transition-colors cursor-pointer active:scale-[0.98] ${
+                    className={`w-full px-3.5 py-2.5 min-h-11 radius-component text-xs font-bold flex items-center justify-between border transition-colors cursor-pointer active:scale-[0.98] ${
                       !analyticsOptOut
                         ? 'surface-z3 border-[var(--color-input-border-focus)] text-role-primary shadow-xs'
                         : 'surface-z1 hover:surface-z2 border-standard text-role-secondary hover:text-role-primary'
@@ -153,7 +153,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                   <button
                     type="button"
                     onClick={onResetData}
-                    className="btn-contract-danger-subtle font-bold px-4 py-2.5 radius-card text-xs flex items-center justify-center gap-2 whitespace-nowrap shrink-0 shadow-xs min-h-[44px] focus-ring-tactical"
+                    className="btn-contract-danger-subtle font-bold px-4 py-2.5 radius-card text-xs flex items-center justify-center gap-2 whitespace-nowrap shrink-0 shadow-xs min-h-11 focus-ring-tactical"
                   >
                     <RotateCcw className="w-4 h-4" />
                     <span>بازنشانی</span>

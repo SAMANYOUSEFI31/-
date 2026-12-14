@@ -58,7 +58,7 @@ export const ExistingHabitsPicker: React.FC<ExistingHabitsPickerProps> = ({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => onToggleHabit(h.id)}
-                className="w-full min-h-[44px] surface-z2 border-standard radius-component p-2.5 flex items-center justify-between gap-2 text-start focus-ring-tactical cursor-pointer"
+                className="w-full min-h-11 surface-z2 border-standard radius-component p-2.5 flex items-center justify-between gap-2 text-start focus-ring-tactical cursor-pointer"
               >
                 <span className="min-w-0 space-y-0.5">
                   <span className="block text-xs font-bold text-role-primary">{h.title}</span>
@@ -88,7 +88,7 @@ export const ExistingHabitsPicker: React.FC<ExistingHabitsPickerProps> = ({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => onTogglePillar(p.key)}
-                className="w-full min-h-[44px] surface-z2 border-standard radius-component p-2.5 flex items-center justify-between gap-2 text-start focus-ring-tactical cursor-pointer"
+                className="w-full min-h-11 surface-z2 border-standard radius-component p-2.5 flex items-center justify-between gap-2 text-start focus-ring-tactical cursor-pointer"
               >
                 <span className="min-w-0 space-y-0.5">
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold text-role-primary leading-none">

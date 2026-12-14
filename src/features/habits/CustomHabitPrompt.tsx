@@ -70,7 +70,7 @@ export const CustomHabitPrompt: React.FC<CustomHabitPromptProps> = ({
         <button
           type="button"
           onClick={onDismiss}
-          className="btn-contract-ghost w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center radius-component shrink-0 touch-manipulation focus-ring-tactical cursor-pointer"
+          className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-component shrink-0 touch-manipulation focus-ring-tactical cursor-pointer"
           aria-label="بستن پیشنهاد نام‌گذاری عادت پنجم"
           title="بستن"
         >
@@ -89,7 +89,7 @@ export const CustomHabitPrompt: React.FC<CustomHabitPromptProps> = ({
           onUseDefault={handleDefault}
         />
         {attempted && titleError && (
-          <p role="alert" className="text-[11px] text-alert mt-2 leading-relaxed">
+          <p role="alert" className="text-2xs text-alert mt-2 leading-relaxed">
             {titleError}
           </p>
         )}
@@ -99,14 +99,14 @@ export const CustomHabitPrompt: React.FC<CustomHabitPromptProps> = ({
         <button
           type="button"
           onClick={handleSave}
-          className="btn-contract-primary px-4 py-2.5 min-h-[44px] radius-component text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
+          className="btn-contract-primary px-4 py-2.5 min-h-11 radius-component text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
         >
           ذخیره عادت پنجم
         </button>
         <button
           type="button"
           onClick={onDismiss}
-          className="btn-contract-secondary px-4 py-2.5 min-h-[44px] radius-component text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
+          className="btn-contract-secondary px-4 py-2.5 min-h-11 radius-component text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
         >
           بعداً
         </button>

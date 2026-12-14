@@ -311,7 +311,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
         <button
           type="button"
           onClick={handleClose}
-          className="btn-contract-ghost w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center radius-component shrink-0 touch-manipulation focus-ring-tactical"
+          className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-component shrink-0 touch-manipulation focus-ring-tactical"
           aria-label="بستن"
         >
           <X className="w-5 h-5" />
@@ -376,7 +376,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                           setPreset(days);
                           setCustomEnd(endForPreset(startDate, days));
                         }}
-                        className={`min-h-[44px] px-3 py-1.5 radius-control text-xs font-bold whitespace-nowrap border transition-colors focus-ring-tactical cursor-pointer ${
+                        className={`min-h-11 px-3 py-1.5 radius-control text-xs font-bold whitespace-nowrap border transition-colors focus-ring-tactical cursor-pointer ${
                           active
                             ? 'surface-z2 border-standard text-role-primary'
                             : 'surface-z1 border-standard text-role-secondary'
@@ -391,7 +391,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                     role="radio"
                     aria-checked={preset === 'custom'}
                     onClick={() => setPreset('custom')}
-                    className={`min-h-[44px] px-3 py-1.5 radius-control text-xs font-bold whitespace-nowrap border transition-colors focus-ring-tactical cursor-pointer ${
+                    className={`min-h-11 px-3 py-1.5 radius-control text-xs font-bold whitespace-nowrap border transition-colors focus-ring-tactical cursor-pointer ${
                       preset === 'custom'
                         ? 'surface-z2 border-standard text-role-primary'
                         : 'surface-z1 border-standard text-role-secondary'
@@ -442,7 +442,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                       id="goal-parent"
                       value={effectiveParentId}
                       onChange={(e) => setParentId(e.target.value)}
-                      className="w-full surface-z2 border-standard radius-component p-2.5 text-sm text-role-primary focus-ring-neutral min-h-[44px]"
+                      className="w-full surface-z2 border-standard radius-component p-2.5 text-sm text-role-primary focus-ring-neutral min-h-11"
                     >
                       <option value="">بدون والد</option>
                       {rootParents.map((g) => (
@@ -492,7 +492,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowBank(true)}
-                  className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+                  className="btn-contract-secondary min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                 >
                   باز کردن بانک عادت‌ها
                 </button>
@@ -524,7 +524,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                 <button
                   type="button"
                   onClick={addCustomHabit}
-                  className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+                  className="btn-contract-secondary min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                 >
                   افزودن عادت سفارشی
                 </button>
@@ -557,7 +557,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                         <button
                           type="button"
                           onClick={() => setHabits((prev) => prev.filter((x) => x.key !== h.key))}
-                          className="btn-contract-ghost min-h-[44px] px-2 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+                          className="btn-contract-ghost min-h-11 px-2 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                         >
                           حذف
                         </button>
@@ -581,7 +581,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="btn-contract-ghost min-h-[44px] px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+              className="btn-contract-ghost min-h-11 px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               بازگشت
             </button>
@@ -589,7 +589,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
             <button
               type="button"
               onClick={handleClose}
-              className="btn-contract-ghost min-h-[44px] px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+              className="btn-contract-ghost min-h-11 px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               انصراف
             </button>
@@ -600,7 +600,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
               onClick={goStep2}
               disabled={title.trim().length < 2}
               aria-disabled={title.trim().length < 2}
-              className="btn-contract-secondary min-h-[44px] px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical disabled:opacity-60"
+              className="btn-contract-secondary min-h-11 px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical disabled:opacity-60"
             >
               ادامه به عادت‌ها
             </button>
@@ -608,7 +608,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
             <button
               type="button"
               onClick={finish}
-              className="btn-contract-secondary min-h-[44px] px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+              className="btn-contract-secondary min-h-11 px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               افزودن هدف
             </button>

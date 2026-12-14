@@ -62,7 +62,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                 <button
                   type="button"
                   onClick={onOpenCycleSettings}
-                  className="w-full min-h-[44px] surface-z1 border-standard radius-card px-3.5 py-3 shadow-subtle text-start cursor-pointer transition-colors hover:surface-z2 focus-ring-tactical"
+                  className="w-full min-h-11 surface-z1 border-standard radius-card px-3.5 py-3 shadow-subtle text-start cursor-pointer transition-colors hover:surface-z2 focus-ring-tactical"
                 >
                   <div className="flex items-center gap-3">
                     <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
@@ -111,7 +111,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                           onClick={() => {
                             setExpandedHabitKey(isExpanded ? null : item.key);
                           }}
-                          className="w-full p-4 flex items-center justify-between gap-3 text-right hover:surface-z3 transition cursor-pointer group min-h-[44px]"
+                          className="w-full p-4 flex items-center justify-between gap-3 text-right hover:surface-z3 transition cursor-pointer group min-h-11"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <div className={`w-9 h-9 radius-component flex items-center justify-center shrink-0 border transition ${

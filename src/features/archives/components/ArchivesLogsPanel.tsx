@@ -42,13 +42,13 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="جستجو در روز، تاریخ، امتیاز، وضعیت، عادات، علت شکست..."
-              className="w-full surface-z0 border-standard radius-component pr-9 pl-9 py-2.5 min-h-[44px] text-xs text-role-primary placeholder:text-role-secondary focus:outline-none focus:border-[var(--color-input-border-focus)] focus-ring-neutral transition-colors"
+              className="w-full surface-z0 border-standard radius-component pr-9 pl-9 py-2.5 min-h-11 text-xs text-role-primary placeholder:text-role-secondary focus:outline-none focus:border-[var(--color-input-border-focus)] focus-ring-neutral transition-colors"
             />
             {search.length > 0 && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                className="absolute inset-y-0 left-0 w-11 min-w-[44px] flex items-center justify-center text-role-secondary hover:text-role-primary transition-colors cursor-pointer touch-manipulation focus-ring-tactical"
+                className="absolute inset-y-0 left-0 w-11 min-w-11 flex items-center justify-center text-role-secondary hover:text-role-primary transition-colors cursor-pointer touch-manipulation focus-ring-tactical"
                 title="پاک کردن جستجو"
                 aria-label="پاک کردن جستجو"
               >
@@ -78,7 +78,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                     soundFX.playCheck();
                     setStatusFilter(f.id);
                   }}
-                  className={`shrink-0 min-h-[40px] sm:min-h-[44px] text-xs px-3 py-2 radius-component border whitespace-nowrap transition-colors cursor-pointer active:scale-[0.98] leading-none focus-ring-tactical touch-manipulation ${
+                  className={`shrink-0 min-h-[40px] sm:min-h-11 text-xs px-3 py-2 radius-component border whitespace-nowrap transition-colors cursor-pointer active:scale-[0.98] leading-none focus-ring-tactical touch-manipulation ${
                     isActive
                       ? 'surface-z2 border-standard text-role-primary font-bold shadow-subtle'
                       : 'surface-z0 border-standard text-role-secondary hover:text-role-primary hover:border-[var(--color-border-hover)]'

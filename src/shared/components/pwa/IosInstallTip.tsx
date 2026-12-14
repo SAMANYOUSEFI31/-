@@ -101,7 +101,7 @@ export const IosInstallTip: React.FC<IosInstallTipProps> = ({
                 <button
                   type="button"
                   onClick={handleDismiss}
-                  className="text-role-muted hover:text-role-primary hover:surface-z2 w-11 h-11 min-w-[44px] min-h-[44px] -my-2.5 -ml-2.5 inline-flex items-center justify-center radius-control transition-colors focus-ring-tactical cursor-pointer touch-manipulation"
+                  className="text-role-muted hover:text-role-primary hover:surface-z2 w-11 h-11 min-w-11 min-h-11 -my-2.5 -ml-2.5 inline-flex items-center justify-center radius-control transition-colors focus-ring-tactical cursor-pointer touch-manipulation"
                   aria-label="بستن راهنما"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -109,7 +109,7 @@ export const IosInstallTip: React.FC<IosInstallTipProps> = ({
               </div>
 
               {/* Short Persian Steps (honest guidance, not a fake install prompt) */}
-              <div className="mt-2 space-y-1.5 text-[11px] sm:text-xs text-role-secondary leading-relaxed text-right">
+              <div className="mt-2 space-y-1.5 text-2xs sm:text-xs text-role-secondary leading-relaxed text-right">
                 <p className="text-role-muted">
                   برای استفاده تمام‌صفحه و دسترسی بدون حاشیه مرورگر:
                 </p>

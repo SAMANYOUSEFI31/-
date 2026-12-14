@@ -86,7 +86,7 @@ export const ProfileSupportSection: React.FC = () => (
                             href={ch.link}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="btn-contract-secondary w-full py-2.5 min-h-[44px] radius-card text-xs font-bold flex items-center justify-center gap-1.5 focus-ring-tactical"
+                            className="btn-contract-secondary w-full py-2.5 min-h-11 radius-card text-xs font-bold flex items-center justify-center gap-1.5 focus-ring-tactical"
                           >
                             <span>{ch.actionLabel}</span>
                             <ExternalLink className="w-3 h-3 text-role-muted" />

@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { popoverMotion } from '../../motion/presets';
 import { Cycle, CycleMetrics, SystemSettings, UserProfile } from '../../../types';
@@ -98,6 +99,22 @@ const NavbarComponent: React.FC<NavbarProps> = ({
 
   const cycleDropdownButtonRef = useRef<HTMLButtonElement>(null);
   const cycleDropdownPanelRef = useRef<HTMLDivElement>(null);
+  const [railPopoverPos, setRailPopoverPos] = useState<{ top: number; right: number; maxHeight: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!isCycleDropdownOpen || !showNavRail) return;
+    const place = () => {
+      const btn = cycleDropdownButtonRef.current;
+      const rail = btn?.closest('#bushido-nav-rail');
+      if (!btn || !rail) return;
+      const b = btn.getBoundingClientRect();
+      const r = rail.getBoundingClientRect();
+      const top = Math.max(8, b.top);
+      setRailPopoverPos({ top, right: window.innerWidth - r.left + 8, maxHeight: window.innerHeight - top - 12 });
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [isCycleDropdownOpen, showNavRail, railExpanded]);
   const backdropRef = useRef<HTMLDivElement>(null);
   const currentCycleItemRef = useRef<HTMLButtonElement | null>(null);
   const firstCycleItemRef = useRef<HTMLButtonElement | null>(null);
@@ -254,26 +271,8 @@ const NavbarComponent: React.FC<NavbarProps> = ({
     : '+';
   // ADR-030 §3: on medium+ the hub lives at the top of the rail; one switcher, two placements.
   const inRail = showNavRail;
-  const cycleSwitcher = (
-      <div className={`relative min-w-0 z-50 ${inRail ? 'w-full' : ''}`}>
-        <button 
-          ref={cycleDropdownButtonRef}
-          type="button"
-          onClick={() => setIsCycleDropdownOpen(!isCycleDropdownOpen)}
-          aria-expanded={isCycleDropdownOpen}
-          aria-haspopup="true"
-          aria-label={`انتخاب چرخه، چرخه فعلی: ${currentCycle ? currentCycle.title : 'تعریف نشده'}`}
-          className={`h-8 sm:h-9 min-w-[44px] surface-z1 hover:surface-z2 active:surface-z3 border-subtle radius-component px-2 sm:px-2.5 text-xs text-role-primary inline-flex items-center gap-1 sm:gap-1.5 transition cursor-pointer shrink-0 touch-manipulation relative z-50 focus-ring-tactical ${
-            inRail ? 'w-full justify-center' : 'justify-center'
-          } ${inRail && railExpanded ? 'sm:justify-between' : ''}`}
-        >
-          <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 radius-capsule shrink-0 ${currentCycle ? 'bg-emerald' : 'bg-amber'}`}></span>
-          <span className="font-bold whitespace-nowrap text-[11px] sm:text-xs">
-            {inRail && !railExpanded ? cycleNumberDisplay : cycleTitleDisplay}
-          </span>
-          {!inRail || railExpanded ? <ChevronDown className="w-3 h-3 text-role-muted shrink-0" /> : null}
-        </button>
-
+  // In the rail the popover opens beside the rail (portal, fixed), never inside its scroll box.
+  const cyclePopover = (
         <AnimatePresence>
         {isCycleDropdownOpen && (
           <motion.div 
@@ -282,10 +281,21 @@ const NavbarComponent: React.FC<NavbarProps> = ({
             role="region"
             aria-label="چرخه‌ها"
             {...popoverMotion(Boolean(shouldReduceMotion))}
-            style={{ transformOrigin: 'top right' }}
-            className="absolute right-0 mt-2 w-72 sm:w-80 max-w-[calc(100vw-1.5rem)] surface-z3 border-subtle radius-modal shadow-dropdown overflow-hidden z-50"
+            style={
+              inRail && railPopoverPos
+                ? {
+                    transformOrigin: 'top right',
+                    position: 'fixed',
+                    top: railPopoverPos.top,
+                    right: railPopoverPos.right,
+                    maxHeight: railPopoverPos.maxHeight,
+                    zIndex: 'calc(var(--z-sticky-header) + 1)',
+                  }
+                : { transformOrigin: 'top right' }
+            }
+            className={`${inRail ? 'flex flex-col' : 'absolute right-0 mt-2 z-50'} w-72 sm:w-80 max-w-[calc(100vw-1.5rem)] surface-z3 border-subtle radius-modal shadow-dropdown overflow-hidden`}
           >
-            <div className="px-3.5 py-2.5 text-[10px] text-role-secondary font-bold border-b border-subtle flex items-center justify-between surface-z2">
+            <div className="px-3.5 py-2.5 text-2xs text-role-secondary font-bold border-b border-subtle flex items-center justify-between surface-z2">
               <span>چرخه‌ها</span>
               <span className="text-role-muted font-mono">{toPersianDigits(cycles.length)}</span>
             </div>
@@ -302,7 +312,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                   return (
                     <div
                       key={c.id}
-                      className={`w-full p-1 min-h-[44px] flex items-center justify-between gap-1.5 transition radius-component ${
+                      className={`w-full p-1 min-h-11 flex items-center justify-between gap-1.5 transition radius-component ${
                         isCurrent ? 'surface-z2' : 'hover:surface-z2'
                       }`}
                     >
@@ -324,7 +334,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                         <span className={`w-1.5 h-1.5 radius-capsule shrink-0 ${isCurrent ? 'bg-emerald' : 'bg-text-muted'}`} />
                         <span className="truncate flex-1">{c.title}</span>
                         {c.isArchived && (
-                          <span className="text-[9px] surface-z1 text-role-muted px-1.5 py-0.5 radius-badge shrink-0">
+                          <span className="text-2xs surface-z1 text-role-muted px-1.5 py-0.5 radius-badge shrink-0">
                             بایگانی
                           </span>
                         )}
@@ -347,7 +357,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                           title={isConfirming ? 'کلیک مجدد برای حذف قطعی' : 'حذف این چرخه'}
                         >
                           {isConfirming ? (
-                            <span className="text-[10px] whitespace-nowrap leading-none">تایید حذف؟</span>
+                            <span className="text-2xs whitespace-nowrap leading-none">تایید حذف؟</span>
                           ) : (
                             <Trash2 className="w-3.5 h-3.5" />
                           )}
@@ -368,7 +378,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                     setConfirmDeleteCycleId(null);
                     onOpenNewCycleModal();
                   }}
-                  className="btn-contract-primary w-full py-2.5 min-h-[44px] px-3 radius-component text-xs font-bold flex items-center justify-center gap-1.5 shadow-subtle touch-manipulation focus-ring-tactical"
+                  className="btn-contract-primary w-full py-2.5 min-h-11 px-3 radius-component text-xs font-bold flex items-center justify-center gap-1.5 shadow-subtle touch-manipulation focus-ring-tactical"
                 >
                   <Plus className="w-4 h-4" />
                   <span>چرخهٔ تازه</span>
@@ -381,7 +391,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                   setConfirmDeleteCycleId(null);
                   onSelectTab('archives');
                 }}
-                className="btn-contract-secondary w-full py-2.5 min-h-[44px] px-3 radius-component text-xs font-bold flex items-center justify-center gap-1.5 touch-manipulation focus-ring-tactical"
+                className="btn-contract-secondary w-full py-2.5 min-h-11 px-3 radius-component text-xs font-bold flex items-center justify-center gap-1.5 touch-manipulation focus-ring-tactical"
               >
                 <Archive className="w-3.5 h-3.5 text-role-muted" />
                 <span>بایگانی چرخه‌ها</span>
@@ -390,6 +400,32 @@ const NavbarComponent: React.FC<NavbarProps> = ({
           </motion.div>
         )}
         </AnimatePresence>
+  );
+  const cycleSwitcher = (
+      <div className={`relative min-w-0 z-50 ${inRail ? 'w-full' : ''}`}>
+        <button 
+          ref={cycleDropdownButtonRef}
+          type="button"
+          onClick={() => setIsCycleDropdownOpen(!isCycleDropdownOpen)}
+          aria-expanded={isCycleDropdownOpen}
+          aria-haspopup="true"
+          aria-label={`انتخاب چرخه، چرخه فعلی: ${currentCycle ? currentCycle.title : 'تعریف نشده'}`}
+          className={`h-8 sm:h-9 hit-y-44 min-w-11 surface-z1 hover:surface-z2 active:surface-z3 border-subtle radius-component px-2 sm:px-2.5 text-xs text-role-primary inline-flex items-center gap-1 sm:gap-1.5 transition cursor-pointer shrink-0 touch-manipulation relative z-50 focus-ring-tactical ${
+            inRail ? 'w-full justify-center' : 'justify-center'
+          } ${inRail && railExpanded ? 'sm:justify-between' : ''}`}
+        >
+          <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 radius-capsule shrink-0 ${currentCycle ? 'bg-emerald' : 'bg-amber'}`}></span>
+          <span className="font-bold whitespace-nowrap text-2xs sm:text-xs">
+            {inRail && !railExpanded ? cycleNumberDisplay : cycleTitleDisplay}
+          </span>
+          {!inRail || railExpanded ? <ChevronDown className="w-3 h-3 text-role-muted shrink-0" /> : null}
+        </button>
+
+        {inRail
+          ? typeof document !== 'undefined'
+            ? createPortal(cyclePopover, document.body)
+            : null
+          : cyclePopover}
       </div>
   );
 
@@ -435,7 +471,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                 type="button"
                 onClick={() => handleTabClick('battlefield')}
                 aria-label="میدان نبرد - بازگشت به صفحه اصلی"
-                className="inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer focus-ring-tactical radius-component text-right leading-none"
+                className="relative hit-y-44 min-w-11 inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer focus-ring-tactical radius-component text-start leading-none"
               >
                 {/* logo-min = 32px; clear-space handled by fixed hub height */}
                 <BushidoLogo
@@ -492,21 +528,23 @@ const NavbarComponent: React.FC<NavbarProps> = ({
           userProfile={userProfile}
           railExpanded={railExpanded}
           onToggleRailExpanded={toggleRailExpanded}
+          brand={
+            <button
+              type="button"
+              onClick={() => handleTabClick('battlefield')}
+              aria-label="میدان نبرد - بازگشت به صفحه اصلی"
+              className={`h-11 w-full inline-flex items-center gap-2 px-2 cursor-pointer focus-ring-tactical radius-component leading-none ${
+                railExpanded ? 'justify-start' : 'justify-center'
+              }`}
+            >
+              <BushidoLogo variant="mark-white" size={28} className="h-7 shrink-0" decorative />
+              {railExpanded ? (
+                <span className="font-black text-sm text-role-primary tracking-tight truncate">بوشیدو</span>
+              ) : null}
+            </button>
+          }
           hub={
             <div id="top-hub-bar" className="flex flex-col gap-2 w-full">
-              <button
-                type="button"
-                onClick={() => handleTabClick('battlefield')}
-                aria-label="میدان نبرد - بازگشت به صفحه اصلی"
-                className={`h-10 w-full inline-flex items-center gap-2 px-1.5 cursor-pointer focus-ring-tactical radius-component leading-none ${
-                  railExpanded ? 'justify-start' : 'justify-center'
-                }`}
-              >
-                <BushidoLogo variant="mark-white" size={28} className="h-7 shrink-0" decorative />
-                {railExpanded ? (
-                  <span className="font-black text-sm text-role-primary tracking-tight truncate">بوشیدو</span>
-                ) : null}
-              </button>
               {cycleSwitcher}
               <NavbarRailStreak
                 pureStreak={metrics.pureStreak}

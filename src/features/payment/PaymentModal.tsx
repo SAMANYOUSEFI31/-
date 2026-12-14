@@ -222,7 +222,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 type="button"
                 onClick={onClose}
                 disabled={isLoading}
-                className="btn-contract-ghost w-11 h-11 min-w-[44px] min-h-[44px] radius-component flex items-center justify-center shrink-0 touch-manipulation focus-ring-tactical"
+                className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 radius-component flex items-center justify-center shrink-0 touch-manipulation focus-ring-tactical"
                 title="بستن"
                 aria-label="بستن"
               >
@@ -317,7 +317,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 type="button"
                 onClick={onClose}
                 disabled={isLoading}
-                className="btn-contract-secondary px-4 py-2.5 sm:px-5 sm:py-2.5 min-h-[44px] radius-card text-xs font-semibold touch-manipulation focus-ring-tactical"
+                className="btn-contract-secondary px-4 py-2.5 sm:px-5 sm:py-2.5 min-h-11 radius-card text-xs font-semibold touch-manipulation focus-ring-tactical"
               >
                 انصراف
               </button>
@@ -326,7 +326,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 type="button"
                 onClick={handleStartPayment}
                 disabled={isLoading}
-                className="btn-contract-mastery text-xs sm:text-sm px-5 py-2.5 sm:px-6 sm:py-3 min-h-[44px] radius-card flex items-center gap-2 shadow-subtle focus-ring-tactical"
+                className="btn-contract-mastery text-xs sm:text-sm px-5 py-2.5 sm:px-6 sm:py-3 min-h-11 radius-card flex items-center gap-2 shadow-subtle focus-ring-tactical"
               >
                 {isLoading ? (
                   <span className="flex items-center gap-2" aria-live="polite">
@@ -371,7 +371,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 type="button"
                 onClick={() => setStep('plans')}
                 disabled={isLoading}
-                className="btn-contract-ghost w-11 h-11 min-w-[44px] min-h-[44px] radius-component flex items-center justify-center shrink-0 focus-ring-tactical touch-manipulation"
+                className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 radius-component flex items-center justify-center shrink-0 focus-ring-tactical touch-manipulation"
                 title="بازگشت به پلن‌ها"
                 aria-label="بازگشت به پلن‌ها"
               >
@@ -420,7 +420,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 type="button"
                 onClick={() => setStep('plans')}
                 disabled={isLoading}
-                className="btn-contract-secondary px-4 py-2.5 min-h-[44px] radius-card text-xs font-semibold focus-ring-tactical touch-manipulation"
+                className="btn-contract-secondary px-4 py-2.5 min-h-11 radius-card text-xs font-semibold focus-ring-tactical touch-manipulation"
               >
                 انصراف و بازگشت
               </button>
@@ -429,7 +429,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 type="button"
                 onClick={handleVerifyPayment}
                 disabled={isLoading}
-                className="btn-contract-mastery text-xs sm:text-sm px-6 py-2.5 min-h-[44px] radius-component flex items-center gap-2 shadow-subtle focus-ring-tactical touch-manipulation"
+                className="btn-contract-mastery text-xs sm:text-sm px-6 py-2.5 min-h-11 radius-component flex items-center gap-2 shadow-subtle focus-ring-tactical touch-manipulation"
               >
                 {isLoading ? (
                   <span className="flex items-center gap-2" aria-live="polite">
@@ -499,7 +499,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="btn-contract-mastery text-sm px-8 py-3 min-h-[44px] radius-card shadow-subtle focus-ring-tactical touch-manipulation"
+              className="btn-contract-mastery text-sm px-8 py-3 min-h-11 radius-card shadow-subtle focus-ring-tactical touch-manipulation"
             >
               ورود به میدان نبرد با اشتراک ویژه
             </button>

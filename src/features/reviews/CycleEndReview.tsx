@@ -140,7 +140,7 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
                     key={opt.id}
                     type="button"
                     onClick={() => onDecide(cycle, opt.id, trimmedNote || undefined)}
-                    className={`${opt.id === 'continue' ? 'btn-contract-primary' : opt.id === 'adjust' ? 'btn-contract-secondary' : 'btn-contract-ghost'} min-h-[44px] w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical`}
+                    className={`${opt.id === 'continue' ? 'btn-contract-primary' : opt.id === 'adjust' ? 'btn-contract-secondary' : 'btn-contract-ghost'} min-h-11 w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical`}
                   >
                     <span className="text-xs font-bold whitespace-nowrap">{opt.labelFa}</span>
                     <span className="text-micro font-medium leading-relaxed opacity-90">{opt.explanationFa}</span>

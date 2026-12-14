@@ -27,7 +27,7 @@ export function AppImpersonationBanner({
           <span>
             حالت شبیه‌سازی کاربر: در حال بررسی سامانه از دید «{impersonatingUser.name}»
           </span>
-          <span className="text-[10px] surface-z1 text-blue border border-blue-subtle px-2 py-0.5 radius-capsule font-mono hidden md:inline-block">
+          <span className="text-2xs surface-z1 text-blue border border-blue-subtle px-2 py-0.5 radius-capsule font-mono hidden md:inline-block">
             {impersonatingUser.id}
           </span>
         </div>

@@ -210,7 +210,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
               <h2 id="autopsy-title" className="font-bold text-sm sm:text-base md:text-lg text-role-primary flex items-center gap-1.5 truncate">
                 کالبدشکافی — {formatPersianDate(log.date, { withWeekday: true })}
               </h2>
-              <p id="autopsy-description" className="text-[11px] sm:text-xs text-zinc-300 leading-relaxed text-right">
+              <p id="autopsy-description" className="text-2xs sm:text-xs text-zinc-300 leading-relaxed text-right">
                 اختیاری است. اگر می‌خواهی یک مانع را علامت بزن؛ بستن پرونده مهم‌تر از برچسب است.
               </p>
             </div>
@@ -218,7 +218,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-contract-ghost w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center radius-component shrink-0 touch-manipulation focus-ring-tactical"
+            className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-component shrink-0 touch-manipulation focus-ring-tactical"
             title="بستن"
             aria-label="بستن"
           >
@@ -242,7 +242,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                     type="button"
                     onClick={() => onSelectLog(item)}
                     aria-current={isSelected ? 'true' : undefined}
-                    className={`min-h-[36px] px-3 py-1.5 radius-control text-[11px] font-bold transition-colors whitespace-nowrap cursor-pointer inline-flex items-center justify-center focus-ring-tactical ${
+                    className={`min-h-11 px-3 py-1.5 radius-control text-2xs font-bold transition-colors whitespace-nowrap cursor-pointer inline-flex items-center justify-center focus-ring-tactical ${
                       isSelected
                         ? 'surface-z1 text-role-primary border-standard shadow-subtle'
                         : 'surface-z1 text-role-secondary hover:text-role-primary border-standard'
@@ -292,7 +292,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                     >
                       <div className="flex flex-col gap-0.5 text-right min-w-0 flex-1">
                         <span className={`font-semibold leading-tight ${selected ? 'text-alert' : 'text-role-primary'}`}>{r.label}</span>
-                        <span className="text-[11px] text-role-muted leading-tight">{r.desc}</span>
+                        <span className="text-2xs text-role-muted leading-tight">{r.desc}</span>
                       </div>
                       {selected ? (
                         <span className="w-4 h-4 radius-capsule flex items-center justify-center shrink-0 mt-0.5 bg-alert text-white">
@@ -328,7 +328,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                     >
                       <Clock className="w-3.5 h-3.5 mx-auto opacity-70 shrink-0" />
                       <span className="whitespace-nowrap font-semibold leading-none">{t.label}</span>
-                      <span className="text-[10px] text-role-muted leading-none hidden sm:inline">{t.desc}</span>
+                      <span className="text-2xs text-role-muted leading-none hidden sm:inline">{t.desc}</span>
                     </button>
                   );
                 })}
@@ -346,7 +346,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                   onClick={handleAiAutopsy}
                   disabled={isLoadingAi}
                   aria-busy={isLoadingAi}
-                  className="btn-contract-mastery min-h-[44px] w-full sm:w-auto font-bold text-xs px-3.5 py-2.5 radius-component flex items-center justify-center gap-1.5 shadow-subtle whitespace-nowrap focus-ring-tactical"
+                  className="btn-contract-mastery min-h-11 w-full sm:w-auto font-bold text-xs px-3.5 py-2.5 radius-component flex items-center justify-center gap-1.5 shadow-subtle whitespace-nowrap focus-ring-tactical"
                 >
                   {isLoadingAi ? (
                     <>
@@ -372,7 +372,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                   {aiFeedback}
                 </div>
               ) : (
-                <p className="text-[11px] sm:text-xs text-role-muted leading-relaxed">
+                <p className="text-2xs sm:text-xs text-role-muted leading-relaxed">
                   در صورت تمایل، برای پیشنهاد پادزهر عملی دکمه بالا را بزنید — اجباری نیست.
                 </p>
               )}
@@ -403,7 +403,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                 value={countermeasure}
                 onChange={e => setCountermeasure(e.target.value)}
                 placeholder="یک مانع مشخص برای حذف امشب — اختیاری"
-                className="w-full min-h-[44px] surface-z2 border-standard radius-component px-3 py-2.5 text-xs sm:text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-[var(--color-input-border-focus)] focus-ring-neutral transition-colors"
+                className="w-full min-h-11 surface-z2 border-standard radius-component px-3 py-2.5 text-xs sm:text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-[var(--color-input-border-focus)] focus-ring-neutral transition-colors"
               />
             </div>
           </div>
@@ -412,13 +412,13 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="btn-contract-ghost min-h-[44px] px-4 py-2.5 radius-component text-xs sm:text-sm font-medium whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical"
+              className="btn-contract-ghost min-h-11 px-4 py-2.5 radius-component text-xs sm:text-sm font-medium whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical"
             >
               بعداً
             </button>
             <button
               type="submit"
-              className="btn-contract-primary min-h-[44px] font-bold text-xs sm:text-sm px-5 sm:px-6 py-2.5 radius-component flex items-center justify-center gap-2 shadow-subtle whitespace-nowrap focus-ring-tactical"
+              className="btn-contract-primary min-h-11 font-bold text-xs sm:text-sm px-5 sm:px-6 py-2.5 radius-component flex items-center justify-center gap-2 shadow-subtle whitespace-nowrap focus-ring-tactical"
             >
               <ShieldCheck className="w-4 h-4 shrink-0 text-white" />
               <span className="whitespace-nowrap">بستن پرونده</span>

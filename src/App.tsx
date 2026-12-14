@@ -1980,7 +1980,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <div
-        className="min-h-screen surface-z0 text-role-primary flex flex-col w-full max-w-full selection:bg-amber selection:text-canvas-root"
+        className="min-h-dvh surface-z0 text-role-primary flex flex-col w-full max-w-full selection:bg-amber selection:text-canvas-root"
         data-size-class={sizeClass}
       >
         {/* Skip Link for direct keyboard navigation to main content */}

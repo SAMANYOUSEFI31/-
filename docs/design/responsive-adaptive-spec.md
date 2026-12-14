@@ -127,11 +127,11 @@
 
 | توکن | مقدار | کاربرد |
 |---|---|---|
-| `container-sm` | ۶۴۰ | فرم / onboarding |
-| `container-md` | ۷۶۸ | ستون میانی |
-| `container-lg` | ۱۰۲۴ | محتوای استاندارد نبرد/پروفایل |
-| `container-xl` | ۱۲۸۰ | داشبورد / ادمین |
-| `container-prose` | ۶۷۲ | متن بلند راهنما |
+| `layout-container-sm` | ۶۴۰ | فرم / onboarding |
+| `layout-container-md` | ۷۶۸ | ستون میانی |
+| `layout-container-lg` | ۱۰۲۴ | محتوای استاندارد نبرد/پروفایل |
+| `layout-container-xl` | ۱۲۸۰ | داشبورد / ادمین |
+| `layout-container-prose` | ۶۷۲ | متن بلند راهنما |
 | `grid-columns-sm/md/lg` | ۴ / ۸ / ۱۲ | طبق DS |
 | `grid-gutter-*` / `grid-margin-*` | ۱۶ / ۲۴ / ۳۲ | حاشیه و فاصله |
 
@@ -198,8 +198,8 @@
 | **Archives** | کارت لیست | جدول + پنل جزئیات اختیاری |
 | **Profile / Guide** | آکاردئون تک‌ستون | دو ستون تنظیمات \| راهنما در xl |
 | **Admin** | تب‌های فشرده؛ جدول scroll افقی | analytics چندستون؛ users master-detail |
-| **Onboarding / Tour** | تمام‌عرض فشرده | ظرف `container-sm` مرکزچین — عمداً متمرکز |
-| **Bootcamp** | تک‌ستون | `container-lg` |
+| **Onboarding / Tour** | تمام‌عرض فشرده | ظرف `layout-container-sm` مرکزچین — عمداً متمرکز |
+| **Bootcamp** | تک‌ستون | `layout-container-lg` |
 
 ---
 

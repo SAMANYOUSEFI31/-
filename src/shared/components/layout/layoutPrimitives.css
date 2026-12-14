@@ -1,6 +1,6 @@
 /**
  * Layout primitives for Adaptive Shell (BA-24 / PR1) + shared page column (BA-64).
- * Token sources: design-system --container-*, --layout-rail-*, --layout-shell-max
+ * Token sources: design-system --layout-container-*, --layout-rail-*, --layout-shell-max
  * and app bridge --layout-content-max / --layout-wide-max.
  *
  * After the fixed rail, hub + main share `.layout-app-frame` via `PageContainer`
@@ -44,7 +44,7 @@
 .layout-content-prose,
 .layout-reading {
   width: 100%;
-  max-width: var(--container-prose);
+  max-width: var(--layout-container-prose);
   margin-inline: auto;
 }
 
@@ -103,17 +103,52 @@
  * the hub (brand, cycle, streak, account). Main clears rail width + two insets.
  * Supersedes ADR-018 (docked/flat hub + full-height rail).
  */
+/*
+ * ADR-032 — the rail and the page column are one group. On wide monitors the group is
+ * centred (the rail stays next to the content instead of at the far screen edge); below that
+ * the rail keeps its inset from the edge. One formula, no per-breakpoint overrides.
+ */
+:root {
+  --layout-rail-current: var(--layout-rail-width);
+  --layout-group-start: max(
+    var(--layout-rail-inset),
+    calc((100vw - var(--layout-rail-current) - var(--layout-rail-inset) - var(--layout-page-max)) / 2)
+  );
+}
+
+html[data-rail-expanded='true'] {
+  --layout-rail-current: var(--layout-rail-width-expanded);
+}
+
+/* Before the rail preference hydrates: expanded size class defaults to the open rail. */
+@media (min-width: 1024px) {
+  html:not([data-rail-expanded]) {
+    --layout-rail-current: var(--layout-rail-width-expanded);
+  }
+}
+
 .bushido-nav-rail--floating {
   top: calc(var(--safe-area-top) + var(--layout-rail-inset) - 0.5rem);
   bottom: var(--layout-rail-inset);
-  inset-inline-start: var(--layout-rail-inset);
+  inset-inline-start: var(--layout-group-start);
+  width: var(--layout-rail-current);
   overflow-y: auto;
   overscroll-behavior: contain;
   transition: width var(--duration-normal) var(--ease-move);
 }
 
+.layout-page-gutter {
+  padding-inline: var(--layout-page-gutter);
+}
+
 .layout-main-offset-rail {
-  padding-inline-start: calc(var(--layout-rail-width) + var(--layout-rail-inset) * 2);
+  padding-inline-start: calc(var(--layout-group-start) + var(--layout-rail-current) + var(--layout-rail-inset));
+  padding-inline-end: calc(var(--layout-group-start) - var(--layout-rail-inset));
+}
+
+/* Admin keeps its wide table area: the column runs to the end inset. */
+.layout-main-offset-rail--wide {
+  padding-inline-end: 0;
 }
 
 html[data-shell-chrome='docked'] {
@@ -122,46 +157,12 @@ html[data-shell-chrome='docked'] {
   --header-offset-desktop: var(--safe-area-top);
 }
 
-html[data-rail-expanded='false'] .bushido-nav-rail,
 html[data-rail-expanded='false'] .layout-rail {
   width: var(--layout-rail-width);
 }
 
-html[data-rail-expanded='true'] .bushido-nav-rail,
 html[data-rail-expanded='true'] .layout-rail {
   width: var(--layout-rail-width-expanded);
-}
-
-html[data-rail-expanded='false'] .layout-main-offset-rail {
-  padding-inline-start: calc(var(--layout-rail-width) + var(--layout-rail-inset) * 2);
-}
-
-html[data-rail-expanded='true'] .layout-main-offset-rail {
-  padding-inline-start: calc(var(--layout-rail-width-expanded) + var(--layout-rail-inset) * 2);
-}
-
-/* Fallback when railExpanded dataset not yet hydrated: xl → expanded width */
-@media (min-width: 1280px) {
-  html:not([data-rail-expanded]) .bushido-app-shell--expanded .layout-rail,
-  html:not([data-rail-expanded])[data-size-class='expanded'] .bushido-nav-rail,
-  html:not([data-rail-expanded]) [data-size-class='expanded'] .bushido-nav-rail {
-    width: var(--layout-rail-width-expanded);
-  }
-
-  html:not([data-rail-expanded])[data-size-class='expanded'] .layout-main-offset-rail,
-  html:not([data-rail-expanded]) [data-size-class='expanded'] .layout-main-offset-rail {
-    padding-inline-start: calc(var(--layout-rail-width-expanded) + var(--layout-rail-inset) * 2);
-  }
-}
-
-.bushido-nav-rail__active-edge {
-  position: absolute;
-  inset-block: 8px;
-  inset-inline-start: 0;
-  width: 2px;
-  border-radius: var(--radius-capsule);
-  background: var(--color-accent-primary);
-  pointer-events: none;
 }
 
 .layout-side-panel {
@@ -237,6 +238,18 @@ html[data-rail-expanded='true'] .layout-main-offset-rail {
 }
 
 /* Small visual control, 44px touch target (ADR-030 §8 info tips). */
+/*
+ * ADR-032: a visually compact control (e.g. 32px header pill) still gets a 44px-tall touch
+ * target. top/bottom = 50% − 22px makes the pseudo exactly 44px tall for any height.
+ */
+.hit-y-44::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% - 22px);
+  bottom: calc(50% - 22px);
+}
+
 .hit-area-44::before {
   content: '';
   position: absolute;

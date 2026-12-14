@@ -53,7 +53,7 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         <div 
-          className="min-h-screen surface-z0 text-role-primary flex items-center justify-center p-4 font-sans selection:bg-rose-subtle"
+          className="min-h-dvh surface-z0 text-role-primary flex items-center justify-center p-4 font-sans selection:bg-rose-subtle"
           dir="rtl"
         >
           <div className="w-full max-w-lg surface-z1 border-standard radius-modal p-6 sm:p-8 space-y-6 shadow-subtle">
@@ -84,9 +84,9 @@ export class ErrorBoundary extends Component<Props, State> {
                   {this.state.error?.message || 'یک خطای نامشخص در رابط کاربری رخ داده است.'}
                 </p>
                 {this.state.errorInfo?.componentStack && (
-                  <details className="mt-2 text-[11px] text-role-muted font-mono">
+                  <details className="mt-2 text-2xs text-role-muted font-mono">
                     <summary className="cursor-pointer text-role-secondary hover:text-role-primary">نمایش ردپای کامپوننت‌ها</summary>
-                    <pre className="mt-2 p-2 surface-z2 border-standard radius-control overflow-x-auto text-[10px] text-role-secondary text-left whitespace-pre-wrap" dir="ltr">
+                    <pre className="mt-2 p-2 surface-z2 border-standard radius-control overflow-x-auto text-2xs text-role-secondary text-left whitespace-pre-wrap" dir="ltr">
                       {this.state.errorInfo.componentStack}
                     </pre>
                   </details>
@@ -124,7 +124,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </div>
 
             {/* Footer notice */}
-            <p className="text-[11px] text-role-muted text-center leading-relaxed border-t border-standard pt-4">
+            <p className="text-2xs text-role-muted text-center leading-relaxed border-t border-standard pt-4">
               داده‌های ثبت‌شده و گزارش‌های روزانه شما کاملاً امن هستند؛ دکمه «بارگذاری مجدد» صفحه را بدون پاکسازی داده‌ها بازیابی می‌کند.
             </p>
           </div>

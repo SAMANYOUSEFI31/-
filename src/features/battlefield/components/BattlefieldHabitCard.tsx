@@ -30,7 +30,7 @@ export function BattlefieldHabitCard({
       type="button"
       disabled={isLocked}
       onClick={onToggle}
-      className={`entity-card-habit w-full min-h-[44px] p-3 sm:p-3.5 text-right flex items-center justify-between gap-3 group focus-ring-tactical ${
+      className={`entity-card-habit w-full min-h-11 p-3 sm:p-3.5 text-right flex items-center justify-between gap-3 group focus-ring-tactical ${
         isChecked ? 'is-checked-standard text-role-primary' : 'text-role-secondary'
       } ${isLocked ? 'is-locked' : ''}`}
     >

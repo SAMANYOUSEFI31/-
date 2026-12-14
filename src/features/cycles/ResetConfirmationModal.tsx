@@ -72,7 +72,7 @@ export const ResetConfirmationModal: React.FC<ResetConfirmationModalProps> = ({
           type="button"
           onClick={onClose}
           disabled={isBusy}
-          className="btn-contract-secondary px-4 py-2.5 min-h-[44px] radius-component text-xs font-bold focus-ring-tactical touch-manipulation"
+          className="btn-contract-secondary px-4 py-2.5 min-h-11 radius-component text-xs font-bold focus-ring-tactical touch-manipulation"
         >
           {RESET_EFFECT_COPY.cancel}
         </button>
@@ -82,7 +82,7 @@ export const ResetConfirmationModal: React.FC<ResetConfirmationModalProps> = ({
           onClick={onConfirm}
           disabled={isBusy}
           aria-busy={isBusy}
-          className="btn-contract-danger font-bold px-5 py-2.5 min-h-[44px] radius-component text-xs flex items-center gap-1.5 shadow-subtle focus-ring-tactical touch-manipulation whitespace-nowrap"
+          className="btn-contract-danger font-bold px-5 py-2.5 min-h-11 radius-component text-xs flex items-center gap-1.5 shadow-subtle focus-ring-tactical touch-manipulation whitespace-nowrap"
         >
           <RotateCcw className="w-4 h-4 text-white" />
           <span>{isBusy ? RESET_EFFECT_COPY.busy : RESET_EFFECT_COPY.confirm}</span>

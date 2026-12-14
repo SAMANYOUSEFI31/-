@@ -6,6 +6,18 @@
   --font-mono: 'JetBrains Mono', 'Vazirmatn Variable', 'Vazirmatn', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
   --font-en: 'Vazirmatn Variable', 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --color-focus-ring: var(--neutral-600);
+
+  /*
+   * ADR-032 type scale. UI text (2xs–xl) is fixed in rem: the same size on every device, and it
+   * follows the user's OS/browser text size. Floor = 11px (2xs). Only display sizes (2xl+) are
+   * fluid, between a 360px phone and a 1024px window.
+   */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1.5;
+  --text-2xl: clamp(1.25rem, 1.0455rem + 0.9091vw, 1.5rem);
+  --text-3xl: clamp(1.5rem, 1.1932rem + 1.3636vw, 1.875rem);
+  --text-4xl: clamp(1.75rem, 1.3409rem + 1.8182vw, 2.25rem);
+  --text-5xl: clamp(2rem, 1.1818rem + 3.6364vw, 3rem);
 }
 
 /* استفاده از گرادیان یکدست به جای رنگ تک‌بُعدی برای خنثی‌سازی موتور تشخیص پس‌زمینه سامسونگ */
