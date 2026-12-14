@@ -155,3 +155,32 @@ describe('D10 inherited streak only across consecutive days', async () => {
     assert.equal(resolveInheritedStreakForStart([], [], '2026-03-04', '2026-03-04'), 0);
   });
 });
+
+describe('D11 create-goal form never saves under a parent it does not show', () => {
+  const src = read('src/features/goals/CreateGoalFlow.tsx');
+  it('parent is kept only while it is offered', () => {
+    assert.match(src, /effectiveParentId = rootParents\.some\(\(g\) => g\.id === parentId\) \? parentId : ''/);
+    assert.match(src, /value=\{effectiveParentId\}/);
+    assert.doesNotMatch(src, /parentId: hierarchyOn && parentId \? parentId : null/);
+  });
+});
+
+describe('D12 archived goals stay reachable and restorable', () => {
+  const list = read('src/features/goals/GoalsView.tsx');
+  const detail = read('src/features/goals/GoalDetailView.tsx');
+  it('list has a collapsed «بایگانی‌شده» section', () => {
+    assert.match(list, /id="goals-archived"/);
+    assert.match(list, /بایگانی‌شده \(/);
+  });
+  it('restore: ended range → completed (no second end review), running → active, with Undo', () => {
+    assert.match(list, /status: g\.endDate < today \? 'completed' : 'active'/);
+    assert.match(list, /بازگردانده شد/);
+    assert.match(detail, /onRestoreGoal\(goal\)/);
+  });
+  it('archived goal habits are listed there too and restore with Undo', () => {
+    assert.match(list, /onUpdateHabit\(h, \{ archivedAt: null \}\)/);
+  });
+  it('a child of an unlisted parent is its own row, not hidden', () => {
+    assert.match(list, /!g\.parentId \|\| !hierarchyOn \|\| !listed\.has\(g\.parentId\)/);
+  });
+});

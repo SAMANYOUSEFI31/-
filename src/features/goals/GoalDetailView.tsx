@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Archive, ArrowRight, Home, Pencil, Target, Unlink } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowRight, Home, Pencil, Target, Unlink } from 'lucide-react';
 import type { Goal, GoalCheckin, GoalHabit, HabitKey, Review } from '../../types';
 import { buildGoalTracks, summarizeGoalTracks } from '../../engine/goalsEngine';
 import { FOUNDATION_HABITS } from '../../engine/bushidoCalculations';
@@ -56,6 +56,8 @@ export interface GoalDetailViewProps {
   onBack: () => void;
   onSaveGoal: (goal: Goal, patch: Partial<Goal>) => void;
   onArchiveGoal: (goal: Goal) => void;
+  /** Archived goals: back to the list (owner authority, docs/reference/09 D12). */
+  onRestoreGoal?: (goal: Goal) => void;
   onAddHabit: (
     goal: Goal,
     input: {
@@ -96,6 +98,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
   onBack,
   onSaveGoal,
   onArchiveGoal,
+  onRestoreGoal,
   onAddHabit,
   onUpdateHabit,
 }) => {
@@ -247,6 +250,15 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             >
               <Archive className="w-3.5 h-3.5" />
               بایگانی هدف
+            </button>
+          ) : onRestoreGoal ? (
+            <button
+              type="button"
+              onClick={() => onRestoreGoal(goal)}
+              className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap focus-ring-tactical"
+            >
+              <ArchiveRestore className="w-3.5 h-3.5" />
+              بازگرداندن
             </button>
           ) : null}
           <button
