@@ -40,7 +40,7 @@ export const GoalSoftChecks: React.FC<GoalSoftChecksProps> = ({
         >
           {GOAL_SOFT_CHECKS_SECTION_LABEL_FA}
         </h4>
-        <p className="text-[11px] text-zinc-300 leading-relaxed text-right">
+        <p className="text-2xs text-zinc-300 leading-relaxed text-right">
           {GOAL_SOFT_CHECKS_FRAMING_FA}
         </p>
       </div>
@@ -58,7 +58,7 @@ export const GoalSoftChecks: React.FC<GoalSoftChecksProps> = ({
                 aria-checked={active}
                 aria-describedby={`${inputId}-hint`}
                 onClick={() => toggle(check.id)}
-                className={`w-full min-h-[44px] px-3 py-2.5 radius-component text-right flex items-start gap-2.5 border transition-colors cursor-pointer focus-ring-tactical active:scale-[0.99] ${
+                className={`w-full min-h-11 px-3 py-2.5 radius-component text-right flex items-start gap-2.5 border transition-colors cursor-pointer focus-ring-tactical active:scale-[0.99] ${
                   active
                     ? 'surface-z1 border-standard text-role-primary'
                     : 'surface-z1 border-standard text-role-secondary'

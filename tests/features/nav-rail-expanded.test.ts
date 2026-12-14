@@ -27,9 +27,14 @@ describe('nav rail expanded (ADR-018)', () => {
     );
     // ADR-030 §3 supersedes ADR-018: the rail floats inside the frame and hosts the hub.
     assert.match(src, /bushido-nav-rail--floating/);
-    assert.match(src, /bushido-nav-rail__active-edge/);
+    // ADR-032: active = soft fill + accent icon/label only (one signal, no edge bar).
+    assert.doesNotMatch(src, /bushido-nav-rail__active-edge/);
     assert.match(src, /aria-expanded/);
     assert.match(src, /onToggleRailExpanded/);
+    // ADR-032: the toggle sits in the header with the logo, before the tabs.
+    assert.ok(src.indexOf('onClick={onToggleRailExpanded}') < src.indexOf('aria-label="ناوبری اصلی"'));
+    // Collapsed rail centres icons; expanded starts them at the logical start edge.
+    assert.match(src, /replace\('justify-start', 'justify-center'\)/);
   });
 
   it('layout primitives use docked rail width datasets (not float chrome)', () => {
@@ -40,7 +45,7 @@ describe('nav rail expanded (ADR-018)', () => {
     assert.doesNotMatch(css, /data-shell-chrome='float'/);
     assert.match(css, /data-rail-expanded/);
     assert.match(css, /--layout-side-panel-width/);
-    assert.match(css, /bushido-nav-rail__active-edge/);
+    assert.doesNotMatch(css, /bushido-nav-rail__active-edge/);
   });
 
   it('design-system and app bridge expose new shell tokens', () => {

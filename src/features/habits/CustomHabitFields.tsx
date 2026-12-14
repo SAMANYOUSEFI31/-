@@ -51,7 +51,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
         </span>
       </div>
       {!compact && (
-        <p className="text-[11px] text-role-muted leading-relaxed text-right">
+        <p className="text-2xs text-role-muted leading-relaxed text-right">
           چهار عادت اصلی ثابت می‌مانند. عادت پنجم را خودت نام بگذار تا با زندگی و هدفت جور باشد.
         </p>
       )}
@@ -71,7 +71,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
                 onTitleChange(example.title);
                 onSubtitleChange(example.subtitle);
               }}
-              className={`btn-contract-secondary px-2.5 py-1.5 min-h-[36px] radius-component text-[11px] font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer transition-colors ${
+              className={`btn-contract-secondary px-2.5 py-1.5 min-h-11 radius-component text-2xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer transition-colors ${
                 selected ? 'border-amber text-amber bg-amber-subtle' : ''
               }`}
               aria-pressed={selected}
@@ -107,7 +107,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
           <p
             id={`${prefix}-title-error`}
             role="alert"
-            className="text-[11px] text-alert mt-1.5 leading-relaxed text-right"
+            className="text-2xs text-alert mt-1.5 leading-relaxed text-right"
           >
             {errorMessage}
           </p>
@@ -136,7 +136,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
             <button
               type="button"
               onClick={onUseDefault}
-              className="btn-contract-ghost text-[11px] font-bold px-2.5 py-1.5 min-h-[36px] radius-component whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
+              className="btn-contract-ghost text-2xs font-bold px-2.5 py-1.5 min-h-11 radius-component whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
             >
               استفاده از پیش‌فرض
             </button>

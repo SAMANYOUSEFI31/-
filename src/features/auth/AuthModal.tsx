@@ -506,7 +506,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-contract-ghost w-11 h-11 min-w-[44px] min-h-[44px] radius-component flex items-center justify-center shrink-0 touch-manipulation focus-ring-tactical"
+            className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 radius-component flex items-center justify-center shrink-0 touch-manipulation focus-ring-tactical"
             title="بستن"
             aria-label="بستن"
           >
@@ -526,7 +526,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               tabIndex={activeTab === 'login' ? 0 : -1}
               onKeyDown={handleTabKeyDown}
               onClick={() => switchTab('login')}
-              className={`flex-1 min-h-[44px] py-2 radius-component text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${
+              className={`flex-1 min-h-11 py-2 radius-component text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${
                 activeTab === 'login'
                   ? 'btn-contract-mastery shadow-subtle'
                   : 'btn-contract-secondary'
@@ -545,7 +545,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               tabIndex={activeTab === 'register' ? 0 : -1}
               onKeyDown={handleTabKeyDown}
               onClick={() => switchTab('register')}
-              className={`flex-1 min-h-[44px] py-2 radius-component text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${
+              className={`flex-1 min-h-11 py-2 radius-component text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${
                 activeTab === 'register'
                   ? 'btn-contract-mastery shadow-subtle'
                   : 'btn-contract-secondary'
@@ -564,7 +564,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               tabIndex={activeTab === 'forgot' ? 0 : -1}
               onKeyDown={handleTabKeyDown}
               onClick={() => switchTab('forgot')}
-              className={`flex-1 min-h-[44px] py-2 radius-component text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${
+              className={`flex-1 min-h-11 py-2 radius-component text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${
                 activeTab === 'forgot'
                   ? 'btn-contract-mastery shadow-subtle'
                   : 'btn-contract-secondary'
@@ -628,7 +628,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="btn-contract-secondary w-full min-h-[44px] font-bold text-sm py-3 radius-card flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical"
+                  className="btn-contract-secondary w-full min-h-11 font-bold text-sm py-3 radius-card flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical"
                 >
                   <LogOut className="w-4 h-4 text-role-muted" />
                   <span>خروج از حساب کاربری</span>

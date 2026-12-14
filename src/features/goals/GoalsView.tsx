@@ -194,7 +194,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             type="button"
             onClick={openCreate}
             disabled={loadState === 'loading'}
-            className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical disabled:opacity-60"
+            className="btn-contract-secondary min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical disabled:opacity-60"
           >
             <Plus className="w-4 h-4" />
             افزودن هدف
@@ -227,7 +227,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
               <button
                 type="button"
                 onClick={onRetryLoad}
-                className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+                className="btn-contract-secondary min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
               >
                 تلاش دوباره
               </button>
@@ -247,7 +247,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             <button
               type="button"
               onClick={onRetryLoad}
-              className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+              className="btn-contract-secondary min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               تلاش دوباره
             </button>
@@ -272,7 +272,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             <button
               type="button"
               onClick={openCreate}
-              className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
+              className="btn-contract-secondary min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
             >
               <Plus className="w-4 h-4" />
               افزودن هدف
@@ -298,7 +298,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                         onClick={() =>
                           setExpanded((prev) => ({ ...prev, [root.id]: !isOpen }))
                         }
-                        className="btn-contract-ghost w-11 h-11 min-w-[44px] min-h-[44px] inline-flex items-center justify-center radius-component shrink-0 focus-ring-tactical"
+                        className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 inline-flex items-center justify-center radius-component shrink-0 focus-ring-tactical"
                         aria-expanded={isOpen}
                         aria-label={isOpen ? 'بستن فرزندان' : 'باز کردن فرزندان'}
                       >
@@ -351,7 +351,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                             <button
                               type="button"
                               onClick={() => setDetailId(child.id)}
-                              className="w-full text-start surface-z2 border-standard radius-component p-3 min-h-[44px] cursor-pointer focus-ring-tactical"
+                              className="w-full text-start surface-z2 border-standard radius-component p-3 min-h-11 cursor-pointer focus-ring-tactical"
                             >
                               <div className="flex flex-wrap items-center gap-2">
                                 <span className="text-xs font-bold text-role-primary truncate">
@@ -397,7 +397,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                       type="button"
                       onClick={() => setLinkMenuHabitId(linkMenuHabitId === h.id ? null : h.id)}
                       aria-expanded={linkMenuHabitId === h.id}
-                      className="btn-contract-secondary min-h-[44px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+                      className="btn-contract-secondary min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                     >
                       وصل به هدف
                     </button>
@@ -416,7 +416,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                             goalLinks.onUnlinkHabit(g, h.id)
                           );
                         }}
-                        className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+                        className="btn-contract-ghost min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                       >
                         {g.title}
                       </button>
@@ -435,7 +435,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             type="button"
             onClick={() => setShowArchived((v) => !v)}
             aria-expanded={showArchived}
-            className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
+            className="btn-contract-ghost min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
           >
             {showArchived ? <ChevronDown className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
             بایگانی‌شده ({toPersianDigits(archivedCount)})
@@ -447,7 +447,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setDetailId(g.id)}
-                    className="w-full text-start surface-z1 border-standard radius-card p-3 min-h-[44px] cursor-pointer focus-ring-tactical"
+                    className="w-full text-start surface-z1 border-standard radius-card p-3 min-h-11 cursor-pointer focus-ring-tactical"
                   >
                     <span className="text-xs font-bold text-role-primary">{g.title}</span>
                     <p className="text-micro text-role-muted mt-1">
@@ -473,7 +473,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                         onUpdateHabit(latest, { archivedAt: new Date().toISOString() });
                       });
                     }}
-                    className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+                    className="btn-contract-ghost min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                   >
                     بازگرداندن
                   </button>

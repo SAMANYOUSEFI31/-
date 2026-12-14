@@ -25,7 +25,7 @@
 ستون‌ها از راست شمرده می‌شوند.
 
 ## ظرف‌ها
-`container-sm` ۶۴۰ (فرم) · `container-md` ۷۶۸ · `container-lg` ۱۰۲۴ · `container-xl` ۱۲۸۰ · `container-prose` ۶۷۲ (متن بلند، ۴۵ تا ۷۵ نویسه).  
+`layout-container-sm` ۶۴۰ (فرم) · `layout-container-md` ۷۶۸ · `layout-container-lg` ۱۰۲۴ · `layout-container-xl` ۱۲۸۰ · `layout-container-prose` ۶۷۲ (متن بلند، ۴۵ تا ۷۵ نویسه).  
 سقف پوسته: `layout-shell-max` (= `breakpoint-2xl`). ریل: `layout-rail-width` / `layout-rail-width-expanded`.
 
 ## نسبت تصویر

@@ -39,11 +39,11 @@ export const ImplementationIntentionFields: React.FC<ImplementationIntentionFiel
           {INTENTION_SECTION_LABEL_FA}
         </span>
         {!compact ? (
-          <p className="text-[11px] text-zinc-300 leading-relaxed text-right">
+          <p className="text-2xs text-zinc-300 leading-relaxed text-right">
             {INTENTION_SECTION_HINT_FA}
           </p>
         ) : null}
-        <p className="text-[10px] text-role-muted leading-relaxed text-right">
+        <p className="text-2xs text-role-muted leading-relaxed text-right">
           {INTENTION_EXAMPLE_FA}
         </p>
       </div>

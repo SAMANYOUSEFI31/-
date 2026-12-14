@@ -182,14 +182,14 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({
                 <button
                   type="button"
                   onClick={handleDismiss}
-                  className="text-role-muted hover:text-role-primary hover:surface-z2 w-11 h-11 min-w-[44px] min-h-[44px] -my-2.5 -ml-2.5 inline-flex items-center justify-center radius-control transition-colors focus-ring-tactical cursor-pointer touch-manipulation"
+                  className="text-role-muted hover:text-role-primary hover:surface-z2 w-11 h-11 min-w-11 min-h-11 -my-2.5 -ml-2.5 inline-flex items-center justify-center radius-control transition-colors focus-ring-tactical cursor-pointer touch-manipulation"
                   aria-label="بستن پیام نصب"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
 
-              <p className="text-[11px] sm:text-xs text-role-secondary leading-relaxed mt-1 text-right">
+              <p className="text-2xs sm:text-xs text-role-secondary leading-relaxed mt-1 text-right">
                 برای تمرکز پیوسته، عملکرد سریع‌تر و دسترسی مستقیم به میدان نبرد، بوشیدو را نصب کنید.
               </p>
 

@@ -73,7 +73,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-contract-ghost w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center radius-component shrink-0 touch-manipulation focus-ring-tactical"
+            className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-component shrink-0 touch-manipulation focus-ring-tactical"
             title="بستن"
             aria-label="بستن"
           >
@@ -244,7 +244,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-contract-primary w-full sm:w-auto min-h-[44px] text-xs sm:text-sm px-6 py-2.5 radius-component flex items-center justify-center gap-2 whitespace-nowrap shadow-subtle focus-ring-tactical"
+            className="btn-contract-primary w-full sm:w-auto min-h-11 text-xs sm:text-sm px-6 py-2.5 radius-component flex items-center justify-center gap-2 whitespace-nowrap shadow-subtle focus-ring-tactical"
           >
             <ShieldCheck className="w-4 h-4 shrink-0 text-white" />
             <span>متوجه شدم</span>

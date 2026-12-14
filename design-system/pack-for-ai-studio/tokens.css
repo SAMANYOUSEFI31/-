@@ -326,11 +326,11 @@
 --breakpoint-lg:1024px;
 --breakpoint-xl:1280px;
 --breakpoint-2xl:1536px;
---container-sm:640px;
---container-md:768px;
---container-lg:1024px;
---container-xl:1280px;
---container-prose:672px;
+--layout-container-sm:640px;
+--layout-container-md:768px;
+--layout-container-lg:1024px;
+--layout-container-xl:1280px;
+--layout-container-prose:672px;
 --grid-columns-sm:4;
 --grid-columns-md:8;
 --grid-columns-lg:12;

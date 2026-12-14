@@ -265,7 +265,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                       id="dashboard-cycle-settings-btn"
                       type="button"
                       onClick={onOpenCycleSettings}
-                      className="btn-contract-ghost min-h-[44px] px-2.5 radius-control inline-flex items-center gap-1.5 text-micro font-bold focus-ring-tactical whitespace-nowrap"
+                      className="btn-contract-ghost min-h-11 px-2.5 radius-control inline-flex items-center gap-1.5 text-micro font-bold focus-ring-tactical whitespace-nowrap"
                     >
                       <Settings2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>تنظیمات چرخه</span>
@@ -275,7 +275,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                     id="dashboard-all-cycles-btn"
                     type="button"
                     onClick={() => onNavigateTab('archives')}
-                    className="btn-contract-ghost min-h-[44px] px-2.5 radius-control inline-flex items-center gap-1.5 text-micro font-bold focus-ring-tactical whitespace-nowrap"
+                    className="btn-contract-ghost min-h-11 px-2.5 radius-control inline-flex items-center gap-1.5 text-micro font-bold focus-ring-tactical whitespace-nowrap"
                   >
                     <Archive className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>همهٔ چرخه‌ها</span>

@@ -48,7 +48,7 @@ export const EarlyEndConfirmDialog: React.FC<EarlyEndConfirmDialogProps> = ({ op
         <button
           type="button"
           onClick={onConfirm}
-          className="btn-contract-primary font-bold px-4 py-2 min-h-[44px] radius-component text-xs focus-ring-tactical"
+          className="btn-contract-primary font-bold px-4 py-2 min-h-11 radius-component text-xs focus-ring-tactical"
         >
           پایان چرخه
         </button>
@@ -56,7 +56,7 @@ export const EarlyEndConfirmDialog: React.FC<EarlyEndConfirmDialogProps> = ({ op
           ref={cancelRef}
           type="button"
           onClick={onCancel}
-          className="btn-contract-secondary px-3.5 py-2 min-h-[44px] radius-component text-xs font-bold focus-ring-tactical"
+          className="btn-contract-secondary px-3.5 py-2 min-h-11 radius-component text-xs font-bold focus-ring-tactical"
         >
           انصراف
         </button>

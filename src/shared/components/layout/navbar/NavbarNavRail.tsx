@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, LayoutGroup, useReducedMotion } from 'motion/react';
-import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { PanelRightClose, PanelRightOpen } from 'lucide-react';
 import type { WindowSizeClass } from '../../../layout/windowSizeClass';
 import {
   NAV_ITEM_ICON_BOX_CLASS,
@@ -26,7 +26,9 @@ export interface NavbarNavRailProps {
   /** ADR-018: user-controlled label visibility */
   railExpanded: boolean;
   onToggleRailExpanded: () => void;
-  /** ADR-030 §3: brand, cycle switcher and streak at the top of the rail. */
+  /** ADR-032: logo; shares the header row with the collapse toggle. */
+  brand?: React.ReactNode;
+  /** ADR-030 §3: cycle switcher and streak under the header. */
   hub?: React.ReactNode;
   /** ADR-030 §3: account / VIP / admin at the foot of the rail. */
   account?: React.ReactNode;
@@ -53,7 +55,8 @@ function isCanonicalActive(activeTab: string, tabId: string): boolean {
 /**
  * Medium/Expanded Navigation Rail — floating inset panel that also carries the hub
  * (brand, cycle, streak, account); there is no top bar on medium+ (ADR-030 §3).
- * Collapsed = icon-only; expanded = labels. Active: soft fill + logical start edge.
+ * Collapsed = centred icons; expanded = icon at the start + label. Active: soft fill + accent
+ * icon/label (one signal; the start-edge bar was dropped, ADR-032).
  */
 export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
   activeTab,
@@ -64,6 +67,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
   userProfile,
   railExpanded,
   onToggleRailExpanded,
+  brand,
   hub,
   account,
 }) => {
@@ -80,6 +84,28 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
         data-rail-expanded={railExpanded ? 'true' : 'false'}
         dir="rtl"
       >
+        {/*
+          Header: brand + collapse toggle together (sidebar convention). Expanded: one row,
+          toggle at the inline end of the logo. Collapsed: toggle directly under the logo.
+        */}
+        <div className={`w-full flex gap-1 ${railExpanded ? 'flex-row items-center' : 'flex-col items-center'}`}>
+          {brand ? <div className={railExpanded ? 'flex-1 min-w-0' : 'w-full'}>{brand}</div> : null}
+          <button
+            type="button"
+            className="shrink-0 w-11 h-11 radius-component inline-flex items-center justify-center text-role-muted hover:text-role-primary hover:surface-z2 cursor-pointer touch-manipulation focus-ring-tactical transition-colors"
+            aria-expanded={railExpanded}
+            aria-controls="bushido-nav-rail"
+            aria-label={railExpanded ? 'جمع کردن نوار ناوبری' : 'باز کردن نوار ناوبری'}
+            title={railExpanded ? 'جمع کردن' : 'باز کردن'}
+            onClick={onToggleRailExpanded}
+          >
+            {railExpanded ? (
+              <PanelRightClose className="w-5 h-5 shrink-0" aria-hidden="true" />
+            ) : (
+              <PanelRightOpen className="w-5 h-5 shrink-0" aria-hidden="true" />
+            )}
+          </button>
+        </div>
         {hub ? <div className="pb-2 mb-1 w-full">{hub}</div> : null}
         <nav className="flex flex-col gap-1 w-full flex-1 min-h-0" aria-label="ناوبری اصلی">
           {mainTabs.map((tab) => {
@@ -100,14 +126,13 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
                 aria-current={isActive ? 'page' : undefined}
                 title={tab.label}
                 aria-label={tab.label}
-                className={`relative w-full min-h-[44px] px-2 py-2 radius-component ${NAV_ITEM_ROW_CLASS} gap-1 cursor-pointer z-[var(--z-card)] transition-colors touch-manipulation focus-ring-tactical ${
+                className={`relative w-full min-h-11 px-3 py-2 radius-component ${showFullLabel ? NAV_ITEM_ROW_CLASS : NAV_ITEM_ROW_CLASS.replace('justify-start', 'justify-center')} gap-3 cursor-pointer z-[var(--z-card)] transition-colors touch-manipulation focus-ring-tactical ${
                   isActive
                     ? 'text-crimson font-bold'
                     : 'text-role-secondary hover:text-role-primary'
                 }`}
               >
                 {isActive && (
-                  <>
                     <motion.div
                       layoutId={shouldReduceMotion ? undefined : 'railActiveTabIndicator'}
                       layout={shouldReduceMotion ? false : 'position'}
@@ -118,8 +143,6 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
                           : { duration: 0.2, ease: [0.2, 0, 0, 1] }
                       }
                     />
-                    <span className="bushido-nav-rail__active-edge" aria-hidden="true" />
-                  </>
                 )}
 
                 <span className={`relative ${NAV_ITEM_ICON_BOX_CLASS}`}>
@@ -156,26 +179,6 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
         </nav>
 
         {account ? <div className="mt-auto w-full">{account}</div> : null}
-        <button
-          type="button"
-          className={`${account ? '' : 'mt-auto '}w-full min-h-[44px] px-2 radius-component inline-flex items-center gap-2 text-role-muted hover:text-role-primary hover:surface-z2 cursor-pointer touch-manipulation focus-ring-tactical transition-colors ${railExpanded ? 'justify-start' : 'justify-center'}`}
-          aria-expanded={railExpanded}
-          aria-controls="bushido-nav-rail"
-          aria-label={railExpanded ? 'جمع کردن نوار ناوبری' : 'باز کردن نوار ناوبری'}
-          title={railExpanded ? 'جمع کردن' : 'باز کردن'}
-          onClick={onToggleRailExpanded}
-        >
-          {railExpanded ? (
-            <PanelLeftClose className="w-5 h-5 shrink-0" aria-hidden="true" />
-          ) : (
-            <PanelLeftOpen className="w-5 h-5 shrink-0" aria-hidden="true" />
-          )}
-          {showFullLabel ? (
-            <span className="text-xs font-semibold whitespace-nowrap">
-              {railExpanded ? 'جمع کردن' : 'باز کردن'}
-            </span>
-          ) : null}
-        </button>
       </aside>
     </LayoutGroup>
   );

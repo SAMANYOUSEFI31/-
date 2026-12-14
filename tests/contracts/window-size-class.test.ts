@@ -124,8 +124,8 @@ describe('Adaptive layout token bridge contract', () => {
 
   it('app token bridge imports layout primitives and aliases content max to containers', () => {
     assert.match(appTokens, /layoutPrimitives\.css/);
-    assert.match(appTokens, /--layout-content-max:\s*var\(--container-lg\)/);
-    assert.match(appTokens, /--layout-wide-max:\s*var\(--container-xl\)/);
+    assert.match(appTokens, /--layout-content-max:\s*var\(--layout-container-lg\)/);
+    assert.match(appTokens, /--layout-wide-max:\s*var\(--layout-container-xl\)/);
     assert.match(appTokens, /--layout-compact-landscape-max-height:\s*500px/);
   });
 

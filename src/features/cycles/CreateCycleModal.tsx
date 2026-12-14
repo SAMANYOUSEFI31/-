@@ -255,7 +255,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="btn-contract-ghost w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center radius-component shrink-0 touch-manipulation focus-ring-tactical"
+              className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-component shrink-0 touch-manipulation focus-ring-tactical"
               title="بستن"
               aria-label="بستن"
             >
@@ -280,7 +280,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                         id="create-cycle-end-active-early-btn"
                         type="button"
                         onClick={() => onRequestEarlyEnd(overlapCycleId)}
-                        className="btn-contract-secondary min-h-[44px] px-3 radius-control text-xs font-bold focus-ring-tactical"
+                        className="btn-contract-secondary min-h-11 px-3 radius-control text-xs font-bold focus-ring-tactical"
                       >
                         پایان زودهنگام
                       </button>
@@ -326,7 +326,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                     <Target className="w-3.5 h-3.5 text-role-secondary" />
                     <span>معنا یا چرایی چرخه</span>
                   </label>
-                  <span className="text-[10px] text-amber font-bold bg-amber-subtle border border-amber-subtle px-1.5 py-0.5 radius-capsule whitespace-nowrap cursor-default select-none pointer-events-none">
+                  <span className="text-2xs text-amber font-bold bg-amber-subtle border border-amber-subtle px-1.5 py-0.5 radius-capsule whitespace-nowrap cursor-default select-none pointer-events-none">
                     ماموریت ویژه
                   </span>
                 </div>
@@ -345,17 +345,17 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   className={`w-full surface-z2 border ${meaningError ? 'border-alert' : 'border-standard'} focus:border-standard focus-ring-neutral radius-component p-3 text-xs sm:text-sm text-role-primary focus:outline-none transition-colors resize-none leading-relaxed`}
                 />
                 {meaningError && (
-                  <p id="create-cycle-meaning-error" role="alert" className="text-[11px] text-alert leading-relaxed text-right mt-1">
+                  <p id="create-cycle-meaning-error" role="alert" className="text-2xs text-alert leading-relaxed text-right mt-1">
                     {meaningError}
                   </p>
                 )}
-                <span id="create-cycle-theme-helper" className="text-[11px] text-role-muted mt-1 block leading-relaxed">
+                <span id="create-cycle-theme-helper" className="text-2xs text-role-muted mt-1 block leading-relaxed">
                   هر روز که یک قدم واقعی برای این معنا برداری، ماموریت ویژه را تیک بزن.
                 </span>
 
                 {referenceMeaning && (
                   <div className="mt-2.5 surface-z2 border-standard radius-card p-3 space-y-2">
-                    <p className="text-[11px] text-role-secondary leading-relaxed text-right">
+                    <p className="text-2xs text-role-secondary leading-relaxed text-right">
                       معنای چرخهٔ قبل (فقط مرجع؛ خودکار کپی نمی‌شود):
                     </p>
                     <p className="text-xs text-zinc-300 leading-relaxed text-right">{referenceMeaning}</p>
@@ -402,7 +402,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   }}
                 />
                 {habitError && (
-                  <p role="alert" className="text-[11px] text-alert leading-relaxed text-right">
+                  <p role="alert" className="text-2xs text-alert leading-relaxed text-right">
                     {habitError}
                   </p>
                 )}
@@ -415,10 +415,10 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   aria-expanded={detailsOpen}
                   aria-controls="create-cycle-details-panel"
                   onClick={() => setDetailsOpen((v) => !v)}
-                  className="w-full min-h-[44px] px-3.5 py-2.5 flex items-center justify-between gap-3 text-right focus-ring-tactical radius-card cursor-pointer"
+                  className="w-full min-h-11 px-3.5 py-2.5 flex items-center justify-between gap-3 text-right focus-ring-tactical radius-card cursor-pointer"
                 >
                   <span className="text-xs font-bold text-role-secondary">جزئیات</span>
-                  <span className="text-[11px] text-role-muted truncate min-w-0">
+                  <span className="text-2xs text-role-muted truncate min-w-0">
                     {formatPersianDate(startDate)} تا {formatPersianDate(endDate)}
                   </span>
                 </button>
@@ -467,10 +467,10 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   <output 
                     id="create-cycle-end-date-output"
                     htmlFor="create-cycle-start-date-input"
-                    className="w-full min-h-[44px] surface-z2 border-standard radius-component p-2.5 text-xs sm:text-sm text-role-muted select-none flex items-center justify-between block"
+                    className="w-full min-h-11 surface-z2 border-standard radius-component p-2.5 text-xs sm:text-sm text-role-muted select-none flex items-center justify-between block"
                   >
                     <span>{formatPersianDate(endDate)}</span>
-                    <span className="text-[10px] text-role-secondary font-sans font-bold">{toPersianDigits(effectiveLength)} روز</span>
+                    <span className="text-2xs text-role-secondary font-sans font-bold">{toPersianDigits(effectiveLength)} روز</span>
                   </output>
                 </div>
               </div>
@@ -478,7 +478,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                 </div>
               </div>
 
-              <div className="surface-z2 border-standard radius-card p-3 text-[11px] text-role-secondary flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="surface-z2 border-standard radius-card p-3 text-2xs text-role-secondary flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2 select-none pointer-events-none min-w-0">
                   <ShieldCheck className="w-4 h-4 text-emerald shrink-0" />
                   <span className="truncate">چهار عادت اصلی + عادت پنجم + ماموریت ویژه.</span>
@@ -492,7 +492,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                       setIsRulesModalOpen(true);
                     }
                   }}
-                  className="text-role-primary hover:underline text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap self-end sm:self-auto focus-ring-tactical py-1 px-1.5 radius-control transition-colors hover:surface-z3"
+                  className="text-role-primary hover:underline text-2xs font-bold inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap self-end sm:self-auto focus-ring-tactical py-1 px-1.5 radius-control transition-colors hover:surface-z3"
                 >
                   <BookOpen className="w-3.5 h-3.5 text-role-secondary shrink-0" />
                   <span>راهنمای کوتاه قوانین</span>
@@ -504,7 +504,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="btn-contract-secondary px-4 py-2.5 min-h-[44px] radius-component text-xs font-bold touch-manipulation focus-ring-tactical"
+                className="btn-contract-secondary px-4 py-2.5 min-h-11 radius-component text-xs font-bold touch-manipulation focus-ring-tactical"
               >
                 انصراف
               </button>
@@ -512,7 +512,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                 id="create-cycle-submit-btn"
                 type="submit"
                 disabled={targetTheme.trim().length === 0}
-                className="btn-contract-primary disabled:opacity-50 disabled:cursor-not-allowed px-6 py-2.5 min-h-[44px] radius-component text-xs font-bold shadow-subtle flex items-center gap-1.5 touch-manipulation focus-ring-tactical"
+                className="btn-contract-primary disabled:opacity-50 disabled:cursor-not-allowed px-6 py-2.5 min-h-11 radius-component text-xs font-bold shadow-subtle flex items-center gap-1.5 touch-manipulation focus-ring-tactical"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>شروع چرخه</span>

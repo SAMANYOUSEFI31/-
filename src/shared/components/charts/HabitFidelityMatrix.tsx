@@ -127,7 +127,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
               <h2 id="fidelity-matrix-heading" className="text-base sm:text-lg font-black text-role-primary">
                 ماتریس وفاداری به پایه‌ها
               </h2>
-              <span id="fidelity-matrix-active-days-badge" className="surface-z2 border-standard text-role-secondary text-[10px] px-2.5 py-0.5 radius-capsule font-bold select-none pointer-events-none cursor-default font-mono">
+              <span id="fidelity-matrix-active-days-badge" className="surface-z2 border-standard text-role-secondary text-2xs px-2.5 py-0.5 radius-capsule font-bold select-none pointer-events-none cursor-default font-mono">
                 {!hasData ? 'هنوز روزی بسته نشده' : `ارزیابی ${toPersianDigits(activeBase)} روز فعال`}
               </span>
             </div>
@@ -147,7 +147,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
             <ShieldCheck className={`w-5 h-5 ${!hasData ? 'text-role-secondary' : 'text-emerald'}`} />
           </div>
           <div className="text-right">
-            <span id="fidelity-matrix-aggregate-label" className="text-[10px] text-role-secondary block font-medium">وفاداری میانگین پایه‌ها</span>
+            <span id="fidelity-matrix-aggregate-label" className="text-2xs text-role-secondary block font-medium">وفاداری میانگین پایه‌ها</span>
             <span id="fidelity-matrix-aggregate-value" className={`text-base font-black font-mono leading-tight ${!hasData ? 'text-role-muted' : 'text-role-primary'}`}>
               {hasData ? `${toPersianDigits(averageFidelity)}٪` : 'هنوز داده‌ای نیست'}
             </span>
@@ -173,7 +173,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
                   <h4 className="text-sm font-bold text-role-primary leading-tight">
                     {habit.titleFa}
                   </h4>
-                  <p className="text-[11px] text-role-secondary mt-0.5 leading-normal">
+                  <p className="text-2xs text-role-secondary mt-0.5 leading-normal">
                     {habit.subtitleFa}
                   </p>
                 </div>
@@ -197,9 +197,9 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
                   style={{ transform: `scaleX(${Math.max(0, Math.min(1, habit.ratePct / 100))})` }}
                 />
               </div>
-              <div className="flex items-center justify-between text-[11px] text-role-secondary">
+              <div className="flex items-center justify-between text-2xs text-role-secondary">
                 <span>{hasData ? `${toPersianDigits(habit.successCount)} روز اجرا` : ''}</span>
-                <span className={`px-2.5 py-0.5 radius-capsule border text-[10px] font-bold select-none pointer-events-none cursor-default ${habit.tierColor}`}>
+                <span className={`px-2.5 py-0.5 radius-capsule border text-2xs font-bold select-none pointer-events-none cursor-default ${habit.tierColor}`}>
                   {habit.tierLabel}
                 </span>
               </div>
@@ -222,7 +222,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
                 <h4 className={`text-sm font-bold leading-tight ${!hasData ? 'text-role-primary' : 'text-amber'}`}>
                   ماموریت ویژه
                 </h4>
-                <p className="text-[11px] text-role-secondary mt-0.5 leading-normal">
+                <p className="text-2xs text-role-secondary mt-0.5 leading-normal">
                   ارتقای امتیاز روز از ۸ به ۱۰ (کمال تعهد)
                 </p>
               </div>
@@ -244,9 +244,9 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
                 style={{ transform: `scaleX(${Math.max(0, Math.min(1, specialMissionRate / 100))})` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[11px] text-role-secondary">
+            <div className="flex items-center justify-between text-2xs text-role-secondary">
               <span>{hasData ? `${toPersianDigits(specialMissionCount)} بار اجرای ماموریت ویژه` : ''}</span>
-              <span className={`px-2.5 py-0.5 radius-capsule border text-[10px] font-bold select-none pointer-events-none cursor-default ${
+              <span className={`px-2.5 py-0.5 radius-capsule border text-2xs font-bold select-none pointer-events-none cursor-default ${
                 !hasData 
                   ? 'surface-z1 border-standard text-role-secondary' 
                   : 'text-amber bg-amber-subtle border-amber-subtle'

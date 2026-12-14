@@ -49,7 +49,7 @@ export const AppUpdateBanner: React.FC = () => {
               <h4 className="text-xs sm:text-sm font-bold text-role-primary leading-tight">
                 نسخهٔ تازه آماده است
               </h4>
-              <p className="text-[11px] sm:text-xs text-role-secondary leading-relaxed mt-1 text-right">
+              <p className="text-2xs sm:text-xs text-role-secondary leading-relaxed mt-1 text-right">
                 با بارگذاری دوباره اعمال می‌شود و ثبت‌هایت سر جایشان می‌مانند.
               </p>
 
@@ -58,7 +58,7 @@ export const AppUpdateBanner: React.FC = () => {
                   type="button"
                   onClick={handleApply}
                   data-testid="app-update-apply"
-                  className="btn-contract-primary font-bold text-xs min-h-[44px] px-3.5 py-1.5 whitespace-nowrap inline-flex items-center justify-center gap-1.5 focus-ring-tactical shadow-subtle cursor-pointer active:scale-[0.98] touch-manipulation"
+                  className="btn-contract-primary font-bold text-xs min-h-11 px-3.5 py-1.5 whitespace-nowrap inline-flex items-center justify-center gap-1.5 focus-ring-tactical shadow-subtle cursor-pointer active:scale-[0.98] touch-manipulation"
                 >
                   <RefreshCw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>بارگذاری دوباره</span>
@@ -67,7 +67,7 @@ export const AppUpdateBanner: React.FC = () => {
                   type="button"
                   onClick={dismissUpdateNotice}
                   data-testid="app-update-later"
-                  className="btn-contract-ghost text-xs min-h-[44px] px-3 py-1.5 whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical cursor-pointer touch-manipulation"
+                  className="btn-contract-ghost text-xs min-h-11 px-3 py-1.5 whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical cursor-pointer touch-manipulation"
                 >
                   بعداً
                 </button>

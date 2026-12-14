@@ -65,7 +65,7 @@ export function ResponsiveSubTabBar<T extends string = string>({
                 aria-selected={isActive}
                 tabIndex={isActive ? 0 : -1}
                 onClick={() => onSelectTab(tab.id)}
-                className="w-full min-h-[44px] h-11 sm:h-12 py-1.5 sm:py-2 px-1 xs:px-1.5 sm:px-3 radius-component cursor-pointer flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap leading-none relative z-10 select-none active:scale-[0.98] motion-reduce:transform-none focus-ring-tactical touch-manipulation group"
+                className="w-full min-h-11 h-11 sm:h-12 py-1.5 sm:py-2 px-1 xs:px-1.5 sm:px-3 radius-component cursor-pointer flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap leading-none relative z-10 select-none active:scale-[0.98] motion-reduce:transform-none focus-ring-tactical touch-manipulation group"
               >
                 {isActive && (
                   <motion.div
@@ -86,7 +86,7 @@ export function ResponsiveSubTabBar<T extends string = string>({
 
                 {/* Mobile uses shortLabel when provided to avoid ellipsis on 3-up admin tabs */}
                 <span
-                  className={`relative z-10 transition-colors motion-fast whitespace-nowrap text-[11px] xs:text-xs sm:text-sm ${
+                  className={`relative z-10 transition-colors motion-fast whitespace-nowrap text-2xs xs:text-xs sm:text-sm ${
                     isActive
                       ? `${activeColorClass} font-black`
                       : 'text-role-secondary font-bold group-hover:text-role-primary'
@@ -99,7 +99,7 @@ export function ResponsiveSubTabBar<T extends string = string>({
                 {/* Optional badge */}
                 {tab.badge && (
                   <span
-                    className={`hidden md:inline-block text-[10px] font-mono px-1.5 py-0.5 radius-capsule border relative z-10 transition-colors motion-fast shrink-0 ${
+                    className={`hidden md:inline-block text-2xs font-mono px-1.5 py-0.5 radius-capsule border relative z-10 transition-colors motion-fast shrink-0 ${
                       isActive
                         ? `surface-z1 ${activeColorClass} border-current/30 font-bold`
                         : 'surface-z2 text-role-secondary border-subtle'

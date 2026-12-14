@@ -214,14 +214,15 @@
   /* =========================================================================
    * 7. LAYOUT BOUNDS & WINDOW SIZE CLASS BRIDGE
    * Source breakpoints/containers/rail: design-system/tokens.css (--breakpoint-*,
-   * --container-*, --layout-rail-*, --layout-shell-max).
+   * --layout-container-*, --layout-rail-*, --layout-shell-max).
    * Size classes: compact < md · medium md–lg · expanded ≥ lg (09-layout.md).
    * Media queries must use literal px with the token name in a comment —
    * CSS custom properties are not valid inside @media conditions.
    * ========================================================================= */
-  --layout-page-max: var(--container-md);          /* every user tab: one column (= 768), ADR-030 §6 */
-  --layout-content-max: var(--container-lg);       /* standard view content (= 1024) */
-  --layout-wide-max: var(--container-xl);          /* dashboard / admin (= 1280) */
+  --layout-page-gutter: clamp(0.75rem, 0.25rem + 2.5vw, 2rem); /* fluid page side padding, ADR-032 */
+  --layout-page-max: var(--layout-container-md);          /* every user tab: one column (= 768), ADR-030 §6 */
+  --layout-content-max: var(--layout-container-lg);       /* standard view content (= 1024) */
+  --layout-wide-max: var(--layout-container-xl);          /* dashboard / admin (= 1280) */
   --layout-compact-landscape-max-height: 500px;    /* coarse + landscape → stay compact */
   /* ADR-018 shell tokens (inset/gap kept for overlays; desktop chrome is docked) */
   --layout-shell-inset: 12px;
@@ -984,14 +985,14 @@
 /* Responsive Micro & Caption Typography Utilities (Mobile: 12px, sm/Desktop: 13px) */
 .text-micro,
 .text-caption {
-  font-size: 12px !important;
+  font-size: 0.75rem !important;
   line-height: 1.4 !important;
 }
 
 @media (min-width: 640px) {
   .text-micro,
   .text-caption {
-    font-size: 13px !important;
+    font-size: 0.8125rem !important;
     line-height: 1.45 !important;
   }
 }

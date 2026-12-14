@@ -30,7 +30,7 @@ export interface JalaliDateInputProps {
 }
 
 const selectClass =
-  'surface-z2 border radius-component p-2.5 text-xs sm:text-sm text-role-primary focus-ring-neutral focus:outline-none transition-colors disabled:opacity-60 min-h-[44px]';
+  'surface-z2 border radius-component p-2.5 text-xs sm:text-sm text-role-primary focus-ring-neutral focus:outline-none transition-colors disabled:opacity-60 min-h-11';
 
 export const JalaliDateInput = forwardRef<HTMLSelectElement, JalaliDateInputProps>(function JalaliDateInput(
   { id, value, onChange, min, max, disabled, invalid, describedBy, className = '' },

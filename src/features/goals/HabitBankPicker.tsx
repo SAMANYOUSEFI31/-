@@ -80,7 +80,7 @@ export const HabitBankPicker: React.FC<HabitBankPickerProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+            className="btn-contract-ghost min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
           >
             بستن
           </button>

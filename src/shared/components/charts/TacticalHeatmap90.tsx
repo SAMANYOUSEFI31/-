@@ -111,18 +111,18 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
               <h2 id="tactical-heatmap-heading" className="text-sm sm:text-base md:text-lg font-black text-role-primary truncate">
                 ماتریس تاکتیکی {toPersianDigits(dayCount)} روزه
               </h2>
-              <span id="tactical-heatmap-elapsed-badge" className="surface-z2 text-role-secondary text-[10px] px-2.5 py-1 radius-capsule font-bold select-none pointer-events-none cursor-default font-mono shrink-0">
+              <span id="tactical-heatmap-elapsed-badge" className="surface-z2 text-role-secondary text-2xs px-2.5 py-1 radius-capsule font-bold select-none pointer-events-none cursor-default font-mono shrink-0">
                 روز {toPersianDigits(metrics?.elapsedDays || 0)} از {toPersianDigits(dayCount)}
               </span>
             </div>
-            <p id="tactical-heatmap-description" className="text-[11px] sm:text-xs text-role-secondary mt-0.5 sm:mt-1 leading-relaxed">
+            <p id="tactical-heatmap-description" className="text-2xs sm:text-xs text-role-secondary mt-0.5 sm:mt-1 leading-relaxed">
               نمای سراسری و تعاملی کل چرخه {toPersianDigits(dayCount)} روزه در یک کادر یکپارچه؛ انتخاب هر خانه برای پرش به روز نبرد
             </p>
           </div>
         </div>
 
         {/* Legend Badges */}
-        <div id="tactical-heatmap-legend" className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] text-role-secondary flex-wrap">
+        <div id="tactical-heatmap-legend" className="flex items-center gap-1.5 sm:gap-2 text-2xs sm:text-2xs text-role-secondary flex-wrap">
           <div className="inline-flex items-center gap-1.5 surface-z2 px-2.5 py-1 radius-capsule text-role-secondary select-none pointer-events-none whitespace-nowrap">
             <span className="w-2.5 h-2.5 radius-capsule bg-amber-subtle border border-amber/60 shrink-0"></span>
             <span className="whitespace-nowrap leading-none">کمال ۱۰/۱۰</span>
@@ -160,7 +160,7 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
               type="button"
               onClick={() => onSelectDate(cell.dateStr)}
               title={cell.title}
-              className={`min-h-[44px] h-10 sm:h-11 md:h-12 w-full min-w-0 radius-control border text-xs sm:text-sm font-mono flex flex-col items-center justify-center transition-colors duration-[var(--duration-fast)] motion-reduce:transition-none hover:brightness-110 active:brightness-95 cursor-pointer touch-manipulation select-none focus-ring-tactical ${cell.bgClass}`}
+              className={`min-h-11 h-10 sm:h-11 md:h-12 w-full min-w-0 radius-control border text-xs sm:text-sm font-mono flex flex-col items-center justify-center transition-colors duration-[var(--duration-fast)] motion-reduce:transition-none hover:brightness-110 active:brightness-95 cursor-pointer touch-manipulation select-none focus-ring-tactical ${cell.bgClass}`}
             >
               <span className="leading-none">{cell.dayNumberPersian}</span>
             </button>

@@ -35,7 +35,7 @@ export const CycleEndDueCard: React.FC<CycleEndDueCardProps> = ({ cycle, onOpen 
       <button
         type="button"
         onClick={onOpen}
-        className="btn-contract-primary min-h-[44px] px-4 radius-control text-xs font-bold whitespace-nowrap focus-ring-tactical"
+        className="btn-contract-primary min-h-11 px-4 radius-control text-xs font-bold whitespace-nowrap focus-ring-tactical"
       >
         {CYCLE_END_REVIEW_COPY.titleFa}
       </button>

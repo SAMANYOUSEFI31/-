@@ -28,7 +28,7 @@ describe('Design system vendoring & bridge', () => {
     assert.match(tokens, /design-system\/components\/bundle\.css/);
     assert.match(tokens, /Design-system bridge aliases/);
     assert.match(tokens, /layoutPrimitives\.css/);
-    assert.match(tokens, /--layout-content-max:\s*var\(--container-lg\)/);
+    assert.match(tokens, /--layout-content-max:\s*var\(--layout-container-lg\)/);
   });
 
   it('exposes React bridge components', () => {

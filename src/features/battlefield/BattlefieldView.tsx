@@ -835,7 +835,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                       id="battlefield-archived-go-live-cycle-btn"
                       type="button"
                       onClick={() => onSelectCycle(liveCycleElsewhere)}
-                      className="btn-contract-primary mt-3 min-h-[44px] px-4 radius-control text-xs font-bold focus-ring-tactical"
+                      className="btn-contract-primary mt-3 min-h-11 px-4 radius-control text-xs font-bold focus-ring-tactical"
                     >
                       رفتن به چرخهٔ فعال
                     </button>
@@ -844,7 +844,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                       id="battlefield-archived-start-cycle-btn"
                       type="button"
                       onClick={onOpenCreateCycle}
-                      className="btn-contract-primary mt-3 min-h-[44px] px-4 radius-control text-xs font-bold focus-ring-tactical"
+                      className="btn-contract-primary mt-3 min-h-11 px-4 radius-control text-xs font-bold focus-ring-tactical"
                     >
                       شروع چرخه
                     </button>
@@ -1005,7 +1005,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               type="button"
               disabled={isLocked}
               onClick={toggleSpecialMission}
-              className={`entity-card-habit w-full min-h-[44px] p-3 sm:p-3.5 text-start flex items-center justify-between gap-3 group focus-ring-tactical ${
+              className={`entity-card-habit w-full min-h-11 p-3 sm:p-3.5 text-start flex items-center justify-between gap-3 group focus-ring-tactical ${
                 currentActiveLog.specialMission
                   ? 'is-checked-mastery text-role-primary'
                   : 'text-role-secondary'
@@ -1106,7 +1106,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   id="battlefield-autopsy-action-btn"
                   type="button"
                   onClick={() => onOpenAutopsy(currentActiveLog)}
-                  className="w-full sm:w-auto min-h-[44px] font-bold text-xs px-3.5 py-2 radius-component inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap focus-ring-tactical btn-contract-secondary"
+                  className="w-full sm:w-auto min-h-11 font-bold text-xs px-3.5 py-2 radius-component inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap focus-ring-tactical btn-contract-secondary"
                 >
                   {hasFailureReason ? (
                     <ShieldCheck className="w-3.5 h-3.5 text-purple" />

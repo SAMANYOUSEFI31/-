@@ -15,8 +15,9 @@ export interface PageContainerProps {
 }
 
 const PADDING: Record<PageContainerPadding, string> = {
-  main: 'px-3 sm:px-6 lg:px-8',
-  hub: 'px-2.5 sm:px-6 lg:px-8',
+  // ADR-032: one fluid gutter (12px on a 320px phone → 32px), no breakpoint steps.
+  main: 'layout-page-gutter',
+  hub: 'layout-page-gutter',
   none: '',
 };
 

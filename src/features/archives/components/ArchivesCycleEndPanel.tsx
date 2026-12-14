@@ -76,7 +76,7 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
             id="archives-cycle-end-review-btn"
             type="button"
             onClick={onOpenReview}
-            className="btn-contract-primary flex-1 min-w-[10rem] min-h-[44px] text-xs font-bold px-3.5 py-2 radius-component inline-flex items-center justify-center gap-1.5 focus-ring-tactical"
+            className="btn-contract-primary flex-1 min-w-40 min-h-11 text-xs font-bold px-3.5 py-2 radius-component inline-flex items-center justify-center gap-1.5 focus-ring-tactical"
           >
             <Flag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>مرور پایان چرخه</span>
@@ -86,7 +86,7 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
             id="archives-cycle-end-review-view-btn"
             type="button"
             onClick={onOpenReview}
-            className="btn-contract-secondary flex-1 min-w-[10rem] min-h-[44px] text-xs font-bold px-3.5 py-2 radius-component inline-flex items-center justify-center gap-1.5 focus-ring-tactical"
+            className="btn-contract-secondary flex-1 min-w-40 min-h-11 text-xs font-bold px-3.5 py-2 radius-component inline-flex items-center justify-center gap-1.5 focus-ring-tactical"
           >
             <Flag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>مشاهدهٔ مرور</span>
@@ -95,7 +95,7 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
         <button
           type="button"
           onClick={onOpenNewCycle}
-          className="btn-contract-secondary flex-1 min-w-[10rem] min-h-[44px] text-xs font-bold px-3 py-2 radius-component inline-flex items-center justify-center gap-1.5 focus-ring-tactical"
+          className="btn-contract-secondary flex-1 min-w-40 min-h-11 text-xs font-bold px-3 py-2 radius-component inline-flex items-center justify-center gap-1.5 focus-ring-tactical"
         >
           <Plus className="w-3.5 h-3.5 text-role-secondary shrink-0" aria-hidden="true" />
           <span>چرخهٔ تازه</span>
@@ -112,7 +112,7 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
                 onClick={onOpenUnarchive}
                 disabled={Boolean(unarchiveBlockedReason)}
                 aria-describedby={unarchiveBlockedReason ? 'archives-unarchive-blocked' : undefined}
-                className="btn-contract-secondary min-h-[44px] px-3 py-1.5 radius-control font-bold inline-flex items-center gap-1.5 text-micro whitespace-nowrap focus-ring-tactical"
+                className="btn-contract-secondary min-h-11 px-3 py-1.5 radius-control font-bold inline-flex items-center gap-1.5 text-micro whitespace-nowrap focus-ring-tactical"
               >
                 <Unlock className="w-3.5 h-3.5 text-role-secondary" aria-hidden="true" />
                 <span>خروج از بایگانی</span>
@@ -122,7 +122,7 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
               <button
                 type="button"
                 onClick={onDelete}
-                className="btn-contract-danger-subtle min-h-[44px] px-2.5 py-1.5 radius-control font-bold inline-flex items-center gap-1 text-micro whitespace-nowrap focus-ring-tactical"
+                className="btn-contract-danger-subtle min-h-11 px-2.5 py-1.5 radius-control font-bold inline-flex items-center gap-1 text-micro whitespace-nowrap focus-ring-tactical"
               >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>حذف</span>
