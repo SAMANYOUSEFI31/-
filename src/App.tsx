@@ -57,7 +57,7 @@ import {
   recordClientConflict,
   getRuntimeInFlightCount,
   getUnreplayableQueueItems,
-  clearFailedQueueItems
+  retryFailedQueueItems
 } from './sync/offlineQueueUtils';
 import {
   applyOptimisticLogUpdate,
@@ -494,7 +494,7 @@ export default function App() {
         {
           label: 'تلاش مجدد',
           onClick: () => {
-            clearFailedQueueItems(ownerId);
+            retryFailedQueueItems(ownerId);
             requestSyncRef.current?.('MANUAL_FORCE', ownerId, undefined, true);
           }
         }

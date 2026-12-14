@@ -1042,6 +1042,50 @@ async function executeReplayLoop(
   };
 }
 
+function isPermanentlyUnsendable(item: OfflineQueueItem): boolean {
+  if (
+    item.classification === 'VALIDATION_ERROR' ||
+    item.classification === 'FORBIDDEN' ||
+    item.classification === 'ENTITY_MISSING' ||
+    item.classification === 'UNKNOWN_MUTATION'
+  ) {
+    return true;
+  }
+  if (!item.payload || typeof item.payload !== 'object') return true;
+  if (item.type === 'UPDATE_LOG' && (!item.payload.date || !item.payload.cycleId)) return true;
+  if (item.type === 'UPDATE_CYCLE' && !item.payload.id) return true;
+  return false;
+}
+
+/**
+ * «تلاش مجدد» on the unsent-items toast. Items that only ran out of attempts (network, 5xx,
+ * 429…) get a fresh attempt budget and stay queued; only items that can never be accepted
+ * (validation/forbidden/missing/unknown/corrupted) move to quarantine. Before, the button
+ * called clearFailedQueueItems and removed retryable writes from the queue — the opposite of
+ * its label (docs/reference/09 D14).
+ */
+export function retryFailedQueueItems(ownerId?: string | null): {
+  retriedCount: number;
+  quarantinedCount: number;
+} {
+  const normOwner = normalizeQueueOwner(ownerId);
+  const queue = getOfflineQueue(normOwner);
+  const unsendable = queue.filter(isPermanentlyUnsendable);
+  let retriedCount = 0;
+  const next = queue
+    .filter((item) => !unsendable.includes(item))
+    .map((item) => {
+      if ((item.retryCount || 0) < MAX_REPLAY_RETRIES) return item;
+      retriedCount += 1;
+      return { ...item, retryCount: 0, nextRetryAt: undefined };
+    });
+  if (unsendable.length > 0) {
+    quarantineQueueItems(unsendable, 'REPAIR_SYNC: permanently unsendable mutations', normOwner);
+  }
+  if (unsendable.length > 0 || retriedCount > 0) saveOfflineQueue(normOwner, next);
+  return { retriedCount, quarantinedCount: unsendable.length };
+}
+
 /**
  * Detects offline queue items that have permanently failed or are corrupted
  * and cannot be successfully replayed to the server.
