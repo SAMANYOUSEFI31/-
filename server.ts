@@ -10,7 +10,7 @@ import {
 } from './server/security.js';
 import {
   apiRateLimiter,
-  authRateLimiter,
+  credentialAttemptRateLimiter,
   setSecurityHeaders,
   requestIdMiddleware,
   errorHandler,
@@ -104,8 +104,8 @@ app.use(async (req, res, next) => {
 // General API Limiter applied to all /api routes
 app.use('/api', apiRateLimiter);
 
-// Strict Authentication Limiter applied to auth routes
-app.use('/api/auth', authRateLimiter);
+// Strict Authentication Limiter applied to credential attempts only (not /me, not logout)
+app.use('/api/auth', credentialAttemptRateLimiter);
 
 // Modular API route clusters via server/routes (health, auth, cycles, logs, ai, bootcamp, payment, admin)
 mountApiRoutes(app);

@@ -280,6 +280,9 @@ export function prepareDirectLogPayload(
     payload.id = `log-${payload.date}`;
   }
   delete payload.isVirtual;
+  // The precondition is expectedRevision alone; a stale `revision` copied from the local log
+  // would contradict it (server 400 «revision و expectedRevision متفاوت»).
+  delete payload.revision;
 
   return {
     payload,
