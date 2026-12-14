@@ -235,7 +235,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
     <div 
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="space-y-5 sm:space-y-6 animate-in fade-in duration-200 select-none touch-pan-y w-full max-w-5xl mx-auto" 
+      className="space-y-5 sm:space-y-6 animate-in fade-in duration-200 select-none touch-pan-y w-full" 
       dir="rtl"
     >
       {/* Level 1 Hero Section Header */}

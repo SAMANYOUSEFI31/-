@@ -59,7 +59,7 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
   return (
     <LayoutGroup id="mobileBottomNavGroup">
       <div
-        className="bushido-bottom-nav fixed bottom-0 inset-inline-0 z-[var(--z-mobile-nav)] pointer-events-none flex justify-center px-2 sm:px-4 pb-safe mb-2.5 sm:mb-3 select-none"
+        className="bushido-bottom-nav fixed bottom-0 inset-x-0 z-[var(--z-mobile-nav)] pointer-events-none flex justify-center px-2 sm:px-4 pb-safe mb-2.5 sm:mb-3 select-none"
         data-layout-region="bottom-nav"
         data-nav-count={mainTabs.length}
         dir="rtl"
@@ -114,7 +114,7 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
                     {hasMilestoneAlert && !isActive && (
                       <>
                         <span
-                          className="w-2 h-2 radius-capsule bg-amber animate-pulse motion-reduce:animate-none absolute -top-0.5 -inset-inline-end-1 z-[var(--z-card-inner)] shadow-subtle"
+                          className="w-2 h-2 radius-capsule bg-amber animate-pulse motion-reduce:animate-none absolute -top-0.5 -end-1 z-[var(--z-card-inner)] shadow-subtle"
                           aria-hidden="true"
                         />
                         <span className="sr-only">(نقطه عطف جدید در دسترس است)</span>

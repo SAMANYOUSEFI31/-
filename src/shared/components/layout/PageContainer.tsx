@@ -10,6 +10,8 @@ export interface PageContainerProps {
   /** Extra classes for the titlebar / sticky regions that need a relative ancestor. */
   id?: string;
   role?: React.AriaRole;
+  /** Data-dense pages (admin) use the wide frame; every user tab shares one column (ADR-030 §6). */
+  wide?: boolean;
 }
 
 const PADDING: Record<PageContainerPadding, string> = {
@@ -30,12 +32,13 @@ export function PageContainer({
   padding = 'main',
   id,
   role,
+  wide = false,
 }: PageContainerProps) {
   return (
     <div
       id={id}
       role={role}
-      className={`layout-app-frame w-full ${PADDING[padding]} ${className}`.trim()}
+      className={`layout-app-frame @container ${wide ? 'layout-app-frame--wide' : ''} w-full ${PADDING[padding]} ${className}`.trim()}
       data-layout="page-container"
     >
       {children}

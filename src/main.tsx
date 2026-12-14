@@ -4,6 +4,7 @@ import App from './App';
 import { ErrorBoundary } from './shared/components/feedback/ErrorBoundary';
 import { applyBuildStampToDocument, APP_BUILD_ID } from './shared/pwa/appBuildInfo';
 import { initServiceWorkerUpdates } from './shared/pwa/swUpdateManager';
+import { installTriggerOriginTracking } from './shared/motion/triggerOrigin';
 import '@fontsource-variable/vazirmatn/wght.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
 import '@fontsource/jetbrains-mono/latin-600.css';
@@ -17,6 +18,7 @@ export const APP_SW_VERSION = APP_BUILD_ID;
 if (typeof window !== 'undefined') {
   applyBuildStampToDocument();
   initServiceWorkerUpdates();
+  installTriggerOriginTracking();
 }
 
 createRoot(document.getElementById('root')!).render(

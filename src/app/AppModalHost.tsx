@@ -1,4 +1,5 @@
 import React from 'react';
+import { AnimatePresence } from 'motion/react';
 import { CreateCycleInput, Cycle, DailyLog, Review, UserProfile } from '../types';
 import type { CreateCyclePrefill, CycleEndDecision } from '../engine/cycleEnd';
 import { EarlyEndConfirmDialog } from '../features/reviews/EarlyEndConfirmDialog';
@@ -146,8 +147,11 @@ export function AppModalHost({
           onViewSample={promise.onViewSample}
         />
       ) : null}
+      {/* ADR-030 §5: conditional modals keep their exit motion */}
+      <AnimatePresence>
       {autopsyTargetLog && (
         <AutopsyModal
+          key="autopsy"
           log={autopsyTargetLog}
           cycleTheme={currentCycle?.targetTheme ?? 'amber'}
           allUnresolvedLogs={incompleteUnresolvedLogs}
@@ -156,6 +160,8 @@ export function AppModalHost({
           onClose={onCloseAutopsy}
         />
       )}
+
+      </AnimatePresence>
 
       {isPaymentModalOpen && (
         <PaymentModal
@@ -166,8 +172,10 @@ export function AppModalHost({
         />
       )}
 
+      <AnimatePresence>
       {isAuthModalOpen && (
         <AuthModal
+          key="auth"
           isOpen={isAuthModalOpen}
           onClose={onCloseAuth}
           currentUser={userProfile?.id ? userProfile : null}
@@ -175,6 +183,7 @@ export function AppModalHost({
           onLogout={onLogout}
         />
       )}
+      </AnimatePresence>
 
       {/* Create Cycle + Rules: always mounted so Dialog exit motion can finish */}
       <CreateCycleModal

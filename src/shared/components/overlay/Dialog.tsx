@@ -3,12 +3,10 @@ import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { useModalAccessibility } from '../../hooks/useModalAccessibility';
 import {
-  MOTION_DURATION,
   backdropMotion,
   dialogMotion,
-  enterTransition,
-  exitTransition,
 } from '../../motion/presets';
+import { useTriggerOrigin } from '../../motion/useTriggerOrigin';
 
 export type DialogSize = 'sm' | 'md' | 'lg' | 'xl';
 
@@ -73,6 +71,9 @@ export const Dialog: React.FC<DialogProps> = ({
       autoFocusFirst,
     });
 
+  // ADR-030 §5: grow out of (and return into) the control that opened the dialog.
+  useTriggerOrigin(open, containerRef);
+
   const panelMotion = dialogMotion(reduced);
   const scrimMotion = backdropMotion(reduced);
 
@@ -91,11 +92,6 @@ export const Dialog: React.FC<DialogProps> = ({
           initial={scrimMotion.initial}
           animate={scrimMotion.animate}
           exit={scrimMotion.exit}
-          transition={
-            open
-              ? enterTransition(MOTION_DURATION.slow, reduced)
-              : exitTransition(MOTION_DURATION.fast, reduced)
-          }
           onClick={onOverlayClick}
         >
           <div
@@ -114,10 +110,6 @@ export const Dialog: React.FC<DialogProps> = ({
             initial={panelMotion.initial}
             animate={panelMotion.animate}
             exit={panelMotion.exit}
-            transition={{
-              duration: reduced ? MOTION_DURATION.none : MOTION_DURATION.slow,
-              ease: reduced ? 'linear' : [0.16, 1, 0.3, 1],
-            }}
             onClick={stopDialogPropagation}
           >
             {children}

@@ -219,12 +219,14 @@
    * Media queries must use literal px with the token name in a comment —
    * CSS custom properties are not valid inside @media conditions.
    * ========================================================================= */
+  --layout-page-max: var(--container-md);          /* every user tab: one column (= 768), ADR-030 §6 */
   --layout-content-max: var(--container-lg);       /* standard view content (= 1024) */
   --layout-wide-max: var(--container-xl);          /* dashboard / admin (= 1280) */
   --layout-compact-landscape-max-height: 500px;    /* coarse + landscape → stay compact */
   /* ADR-018 shell tokens (inset/gap kept for overlays; desktop chrome is docked) */
   --layout-shell-inset: 12px;
   --layout-shell-gap: 12px;
+  --layout-rail-inset: var(--layout-shell-inset);  /* floating rail gap to the screen edge, ADR-030 §3 */
   --layout-side-panel-width: 17.5rem;
   --shadow-shell-float: 0 4px 16px rgba(0, 0, 0, 0.28);
 

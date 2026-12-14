@@ -48,7 +48,7 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
             </Suspense>
 
             {/* Friction Analysis & Critical Vulnerabilities (تحلیل اصطکاک و ریشه‌یابی کلان) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4 items-stretch">
               {/* Vulnerability Radar */}
               <div className="surface-z1 border-standard radius-modal p-5 sm:p-6 flex flex-col justify-between space-y-4">
                 <div className="flex-1 flex flex-col">

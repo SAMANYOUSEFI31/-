@@ -3,9 +3,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { useModalAccessibility } from '../../hooks/useModalAccessibility';
 import {
-  MOTION_DURATION,
   backdropMotion,
-  enterTransition,
   sheetMotion,
 } from '../../motion/presets';
 
@@ -78,7 +76,6 @@ export const Sheet: React.FC<SheetProps> = ({
           initial={scrimMotion.initial}
           animate={scrimMotion.animate}
           exit={scrimMotion.exit}
-          transition={enterTransition(MOTION_DURATION.slow, reduced)}
           onClick={onOverlayClick}
         >
           <div
@@ -96,10 +93,6 @@ export const Sheet: React.FC<SheetProps> = ({
             initial={panelMotion.initial}
             animate={panelMotion.animate}
             exit={panelMotion.exit}
-            transition={{
-              duration: reduced ? MOTION_DURATION.none : MOTION_DURATION.slow,
-              ease: reduced ? 'linear' : [0.16, 1, 0.3, 1],
-            }}
             onClick={stopDialogPropagation}
           >
             {showGrab ? (

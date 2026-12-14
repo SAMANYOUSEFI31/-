@@ -52,7 +52,8 @@ describe('Adaptive per-view layouts (BA-24 PR3)', () => {
   it('Archives uses wide shell and xl dual-pane verdict/logs', () => {
     assert.match(archives, /layout-view-wide/);
     assert.match(archives, /archives-adaptive-layout/);
-    assert.match(archives, /xl:grid-cols-12/);
+    // ADR-030 §6: one page column for every user tab — archives stacks in a single column.
+    assert.doesNotMatch(archives, /xl:grid-cols-12/);
     assert.match(archives, /xl:col-span-5/);
     assert.match(archives, /xl:col-span-7/);
     assert.doesNotMatch(archives, /max-w-5xl mx-auto/);

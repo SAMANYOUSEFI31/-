@@ -63,7 +63,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 pt-1">
+                  <div className="grid grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-3 gap-2 pt-1">
                     {cutoffHoursList.map(item => {
                       const isSelected = currentCutoff === item.hour;
                       return (

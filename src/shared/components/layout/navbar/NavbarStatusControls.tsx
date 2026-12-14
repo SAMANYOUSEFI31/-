@@ -78,3 +78,73 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
               )}
             </div>
 );
+
+/** Rail placement (ADR-030 §3): the same streak control, stacked under the cycle switcher. */
+export const NavbarRailStreak: React.FC<{ pureStreak: number; expanded: boolean; onOpen: () => void }> = ({
+  pureStreak,
+  expanded,
+  onOpen,
+}) => (
+  <button
+    type="button"
+    onClick={onOpen}
+    className={`h-9 w-full bg-orange-subtle border border-orange-subtle hover:bg-orange-subtle/80 text-orange px-2.5 radius-capsule inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer touch-manipulation focus-ring-tactical transition-colors ${
+      expanded ? 'justify-start' : 'justify-center'
+    }`}
+    aria-label={`زنجیرهٔ این چرخه: ${toPersianDigits(pureStreak)} روز`}
+    title="زنجیرهٔ این چرخه"
+  >
+    <Flame className="w-3.5 h-3.5 shrink-0 fill-current text-orange" />
+    <span className="whitespace-nowrap font-mono">
+      {toPersianDigits(pureStreak)}
+      {expanded ? <span className="font-sans"> روز زنجیره</span> : null}
+    </span>
+  </button>
+);
+
+/** Rail placement (ADR-030 §3): account, VIP and admin sit at the foot of the rail. */
+export const NavbarRailAccount: React.FC<{
+  expanded: boolean;
+  activeTab: string;
+  userProfile: { isVip: boolean; isAdmin?: boolean };
+  onOpenAuthModal: () => void;
+  onOpenPaymentModal: () => void;
+  onSelectTab: (tab: string) => void;
+}> = ({ expanded, activeTab, userProfile, onOpenAuthModal, onOpenPaymentModal, onSelectTab }) => {
+  const row = `w-full min-h-[44px] px-1.5 radius-component inline-flex items-center gap-2 cursor-pointer touch-manipulation focus-ring-tactical transition-colors text-xs font-semibold ${
+    expanded ? 'justify-start' : 'justify-center'
+  }`;
+  return (
+    <div className="flex flex-col gap-1 w-full">
+      {!userProfile.isVip && (
+        <button type="button" onClick={onOpenPaymentModal} className={`${row} text-amber hover:bg-amber-subtle`} title="ارتقا به ویژه" aria-label="ارتقا به ویژه">
+          <Crown className="w-5 h-5 shrink-0" />
+          {expanded ? <span className="whitespace-nowrap">ارتقا</span> : null}
+        </button>
+      )}
+      {userProfile.isAdmin && (
+        <button
+          type="button"
+          onClick={() => onSelectTab('admin')}
+          aria-current={activeTab === 'admin' ? 'page' : undefined}
+          className={`${row} ${activeTab === 'admin' ? 'surface-z2 text-alert' : 'text-alert hover:surface-z2'}`}
+          title="پنل مدیریت"
+          aria-label="پنل مدیریت"
+        >
+          <ShieldCheck className="w-5 h-5 shrink-0" />
+          {expanded ? <span className="whitespace-nowrap">مدیریت</span> : null}
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={onOpenAuthModal}
+        className={`${row} ${userProfile.isVip ? 'text-amber' : 'text-role-secondary'} hover:text-role-primary hover:surface-z2`}
+        title="حساب"
+        aria-label="حساب کاربری"
+      >
+        <User className={`w-5 h-5 shrink-0 ${userProfile.isVip ? 'fill-current' : ''}`} />
+        {expanded ? <span className="whitespace-nowrap">حساب</span> : null}
+      </button>
+    </div>
+  );
+};

@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
+import { backdropMotion, dialogMotion } from '../../shared/motion/presets';
+import { useTriggerOrigin } from '../../shared/motion/useTriggerOrigin';
 import { DailyLog, FailureReason, FailureTime } from '../../types';
 import { formatPersianDate } from '../../shared/utils/dateUtils';
 import { FOUNDATION_HABITS } from '../../engine/bushidoCalculations';
@@ -70,6 +72,8 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
     isBusy: isLoadingAi,
     focusKey: log.id
   });
+  // ADR-030 §5: grow from the control that opened the dialog.
+  useTriggerOrigin(true, containerRef);
 
   useEffect(() => {
     setReason(log.failureReason || '');
@@ -179,7 +183,8 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
   };
 
   return (
-    <div 
+    <motion.div 
+      {...backdropMotion(Boolean(shouldReduceMotion))}
       className="fixed inset-0 z-50 surface-backdrop-modal backdrop-blur-md flex flex-col items-start sm:items-center justify-start sm:justify-center p-3 sm:p-4 pt-safe overscroll-contain overflow-y-auto modal-overlay-resilient"
       onClick={handleBackdropClick}
     >
@@ -191,10 +196,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
         aria-describedby="autopsy-description"
         aria-busy={isLoadingAi}
         tabIndex={-1}
-        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
-        animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
-        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
-        transition={{ duration: shouldReduceMotion ? 0 : 0.3, ease: shouldReduceMotion ? 'linear' : [0.16, 1, 0.3, 1] }}
+        {...dialogMotion(Boolean(shouldReduceMotion))}
         className="my-auto modal-dialog-resilient w-full max-w-2xl surface-z3 border-standard radius-modal text-role-primary shadow-subtle flex flex-col overflow-hidden focus:outline-none"
         dir="rtl"
         onClick={stopDialogPropagation}
@@ -424,6 +426,6 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
           </div>
         </form>
       </motion.div>
-    </div>
+    </motion.div>
   );
 };

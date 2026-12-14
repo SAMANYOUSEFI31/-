@@ -202,16 +202,16 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
 
   return (
     <div 
-      className="space-y-6 sm:space-y-8 layout-view-wide touch-pan-y w-full select-none" 
+      className="space-y-6 sm:space-y-8 touch-pan-y w-full select-none" 
       dir="rtl"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
       {/* 1. Cycle Hero Header (Obsidian Design System Alignment) */}
       <div className="entity-hero-panel w-full max-w-full p-4 sm:p-5 relative overflow-hidden">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-stretch">
+        <div className="grid grid-cols-1 @2xl:grid-cols-12 gap-4 items-stretch">
           {/* Main Info Column — medium+ two-pane hero */}
-          <div className="md:col-span-8 flex flex-col justify-between space-y-3 sm:space-y-4">
+          <div className="@2xl:col-span-8 flex flex-col justify-between space-y-3 sm:space-y-4">
             <div className="space-y-3">
               {/* Top Row: Temporal Timeline Cluster (روز چند از ۹۰ + بازه تاریخ) followed by Status */}
               <div className="flex items-center gap-2 flex-wrap">
@@ -333,7 +333,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
           {/* Live streak summary — discipline index UI shelved (see docs/shelved-ideas.md) */}
           <div 
             id="cycle-live-streak-card"
-            className="md:col-span-4 entity-metric-card-nested p-3.5 sm:p-4 text-center flex flex-col items-center justify-center gap-2.5 shadow-subtle w-full max-w-[260px] mx-auto md:max-w-none md:w-full aspect-[1.618/1] sm:aspect-auto select-none pointer-events-none"
+            className="@2xl:col-span-4 entity-metric-card-nested p-3.5 sm:p-4 text-center flex flex-col items-center justify-center gap-2.5 shadow-subtle w-full max-w-[260px] mx-auto md:max-w-none md:w-full aspect-[1.618/1] sm:aspect-auto select-none pointer-events-none"
           >
             <div id="cycle-live-streak-header" className="text-micro text-role-secondary font-medium flex items-center justify-center gap-1.5 whitespace-nowrap">
               <span id="cycle-live-streak-header-label">زنجیرهٔ کل</span>
