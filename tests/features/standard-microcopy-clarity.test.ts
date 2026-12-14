@@ -10,7 +10,9 @@ describe('Battlefield standard microcopy clarity', () => {
   );
   const source = fs.readFileSync(battlefieldPath, 'utf8');
 
+  // ADR-030 §8: the explanation lives in an info tip beside the heading, not a permanent paragraph.
   it('explains that five foundations equal a standard day near the habit list', () => {
+    assert.match(source, /<InfoTip label="دربارهٔ روز استاندارد">/);
     assert.match(source, /battlefield-foundation-standard-helper/);
     assert.match(source, /هر پنج پایه انجام شود = روز استاندارد/);
   });

@@ -74,7 +74,8 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
     <LayoutGroup id="navRailGroup">
       <aside
         id="bushido-nav-rail"
-        className="bushido-nav-rail bushido-nav-rail--floating layout-rail fixed z-[var(--z-sticky-header)] surface-shell border-subtle radius-modal shadow-dropdown p-2 flex flex-col gap-1 select-none"
+        className="bushido-nav-rail bushido-nav-rail--floating layout-rail fixed surface-shell border-subtle radius-modal shadow-dropdown p-2 flex flex-col gap-1 select-none"
+        style={{ zIndex: 'var(--z-sticky-header)' }}
         data-size-class={sizeClass}
         data-rail-expanded={railExpanded ? 'true' : 'false'}
         dir="rtl"
@@ -99,7 +100,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
                 aria-current={isActive ? 'page' : undefined}
                 title={tab.label}
                 aria-label={tab.label}
-                className={`relative w-full min-h-[44px] px-1.5 py-2 radius-component ${NAV_ITEM_ROW_CLASS} gap-1 cursor-pointer z-[var(--z-card)] transition-colors touch-manipulation focus-ring-tactical ${
+                className={`relative w-full min-h-[44px] px-2 py-2 radius-component ${NAV_ITEM_ROW_CLASS} gap-1 cursor-pointer z-[var(--z-card)] transition-colors touch-manipulation focus-ring-tactical ${
                   isActive
                     ? 'text-crimson font-bold'
                     : 'text-role-secondary hover:text-role-primary'
@@ -157,7 +158,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
         {account ? <div className="mt-auto w-full">{account}</div> : null}
         <button
           type="button"
-          className={`${account ? '' : 'mt-auto '}w-full min-h-[44px] px-1.5 radius-component inline-flex items-center gap-2 text-role-muted hover:text-role-primary hover:surface-z2 cursor-pointer touch-manipulation focus-ring-tactical transition-colors ${railExpanded ? 'justify-start' : 'justify-center'}`}
+          className={`${account ? '' : 'mt-auto '}w-full min-h-[44px] px-2 radius-component inline-flex items-center gap-2 text-role-muted hover:text-role-primary hover:surface-z2 cursor-pointer touch-manipulation focus-ring-tactical transition-colors ${railExpanded ? 'justify-start' : 'justify-center'}`}
           aria-expanded={railExpanded}
           aria-controls="bushido-nav-rail"
           aria-label={railExpanded ? 'جمع کردن نوار ناوبری' : 'باز کردن نوار ناوبری'}

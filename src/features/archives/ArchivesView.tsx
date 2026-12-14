@@ -238,7 +238,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
     .sort((a, b) => b.date.localeCompare(a.date));
 
   return (
-    <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-200 touch-pan-y w-full select-none" dir="rtl">
+    <div className="space-y-4 animate-in fade-in duration-200 touch-pan-y w-full select-none" dir="rtl">
       
       <div
         id="archives-adaptive-layout"

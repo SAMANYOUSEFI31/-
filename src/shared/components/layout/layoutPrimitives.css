@@ -235,3 +235,10 @@ html[data-rail-expanded='true'] .layout-main-offset-rail {
 .layout-clear-bottom-nav {
   padding-bottom: calc(3rem + 0.75rem + 0.625rem + var(--safe-area-bottom) + 1rem);
 }
+
+/* Small visual control, 44px touch target (ADR-030 §8 info tips). */
+.hit-area-44::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}

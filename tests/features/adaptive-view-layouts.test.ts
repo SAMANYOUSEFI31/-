@@ -41,21 +41,18 @@ describe('Adaptive per-view layouts (BA-24 PR3)', () => {
     assert.doesNotMatch(battlefield, /max-w-5xl mx-auto/);
   });
 
-  it('Dashboard widens and starts hero two-pane at md', () => {
-    assert.match(dashboard, /layout-view-wide/);
-    assert.match(dashboard, /md:grid-cols-12/);
-    assert.match(dashboard, /md:col-span-8/);
-    assert.match(dashboard, /md:col-span-4/);
+  it('Dashboard hero splits by its own container width (ADR-030 §6)', () => {
+    assert.doesNotMatch(dashboard, /layout-view-wide/);
+    assert.match(dashboard, /@2xl:grid-cols-12/);
+    assert.match(dashboard, /@2xl:col-span-8/);
+    assert.match(dashboard, /@2xl:col-span-4/);
     assert.doesNotMatch(dashboard, /max-w-5xl mx-auto/);
   });
 
-  it('Archives uses wide shell and xl dual-pane verdict/logs', () => {
-    assert.match(archives, /layout-view-wide/);
+  it('Archives stacks in the shared page column (ADR-030 §6)', () => {
+    assert.doesNotMatch(archives, /layout-view-wide/);
     assert.match(archives, /archives-adaptive-layout/);
-    // ADR-030 §6: one page column for every user tab — archives stacks in a single column.
     assert.doesNotMatch(archives, /xl:grid-cols-12/);
-    assert.match(archives, /xl:col-span-5/);
-    assert.match(archives, /xl:col-span-7/);
     assert.doesNotMatch(archives, /max-w-5xl mx-auto/);
   });
 });

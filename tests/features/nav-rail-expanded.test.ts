@@ -25,12 +25,11 @@ describe('nav rail expanded (ADR-018)', () => {
       path.join(root, 'src/shared/components/layout/navbar/NavbarNavRail.tsx'),
       'utf8'
     );
-    assert.match(src, /bushido-nav-rail--docked/);
-    assert.doesNotMatch(src, /bushido-nav-rail--float/);
+    // ADR-030 §3 supersedes ADR-018: the rail floats inside the frame and hosts the hub.
+    assert.match(src, /bushido-nav-rail--floating/);
     assert.match(src, /bushido-nav-rail__active-edge/);
     assert.match(src, /aria-expanded/);
     assert.match(src, /onToggleRailExpanded/);
-    assert.match(src, /inset-inline-start/);
   });
 
   it('layout primitives use docked rail width datasets (not float chrome)', () => {

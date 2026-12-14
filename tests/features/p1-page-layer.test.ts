@@ -85,11 +85,11 @@ describe('P1-4 battlefield density: one statement per state', () => {
   });
 });
 
-describe('P1-5 swipe hint disappears after any day change', () => {
-  it('arrow navigation also dismisses the hint', () => {
+describe('P1-5 → ADR-030 §8 swipe hint removed', () => {
+  it('the day swipe stays a silent shortcut; no on-screen hint row', () => {
     const src = read('src/features/battlefield/BattlefieldView.tsx');
-    const nav = src.slice(src.indexOf('const navigateDate'), src.indexOf('const navigateDate') + 600);
-    assert.match(nav, /dismissSwipeHint\(\)/);
+    assert.doesNotMatch(src, /battlefield-swipe-hint/);
+    assert.doesNotMatch(src, /صفحه را به چپ یا راست بکشید/);
   });
 });
 

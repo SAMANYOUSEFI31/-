@@ -33,8 +33,8 @@ describe('PageContainer shared column (BA-64)', () => {
     assert.doesNotMatch(bf, /layout-battlefield-desk/);
   });
 
-  it('layout-app-frame uses layout-wide-max (former 7xl width)', () => {
+  it('layout-app-frame uses one page column for every tab (ADR-030 §6)', () => {
     const css = read('src/shared/components/layout/layoutPrimitives.css');
-    assert.match(css, /\.layout-app-frame\s*\{[^}]*max-width:\s*var\(--layout-wide-max\)/s);
+    assert.match(css, /\.layout-app-frame\s*\{[^}]*max-width:\s*var\(--layout-page-max\)/s);
   });
 });

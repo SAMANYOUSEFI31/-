@@ -241,58 +241,6 @@ const NavbarComponent: React.FC<NavbarProps> = ({
   };
 
   // Mobile Bottom Bar Horizontal Swipe Handler (Ergonomic 1-hand swipe between primary tabs)
-  const bottomNavTouchStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
-
-  const handleBottomNavTouchStart = (e: React.TouchEvent) => {
-    const touch = e.touches[0];
-    if (touch) {
-      bottomNavTouchStartRef.current = { x: touch.clientX, y: touch.clientY, time: Date.now() };
-    }
-  };
-
-  const handleBottomNavTouchEnd = (e: React.TouchEvent) => {
-    if (!bottomNavTouchStartRef.current) return;
-    const touch = e.changedTouches[0];
-    if (!touch) return;
-    const deltaX = touch.clientX - bottomNavTouchStartRef.current.x;
-    const deltaY = touch.clientY - bottomNavTouchStartRef.current.y;
-    const elapsed = Date.now() - bottomNavTouchStartRef.current.time;
-    bottomNavTouchStartRef.current = null;
-
-    // Strict intentional threshold for bottom bar swipe:
-    // 1. Vector slope: deltaX dominates deltaY (slope > 1.25)
-    // 2. Clear movement >= 35px or quick flick >= 25px within 300ms
-    const isQuickFlick = elapsed < 300 && Math.abs(deltaX) >= 25;
-    const isStandardSwipe = Math.abs(deltaX) >= 35;
-
-    if ((isStandardSwipe || isQuickFlick) && Math.abs(deltaX) > Math.abs(deltaY) * 1.25) {
-      const tabOrder = goalsEnabled
-        ? ['battlefield', 'dashboard', 'goals', 'profile']
-        : ['battlefield', 'dashboard', 'profile'];
-      const currentCanonicalTab =
-        activeTab === 'cycle' ? 'dashboard' :
-        (activeTab === 'settings' || activeTab === 'habits' || activeTab === 'support') ? 'profile' :
-        (activeTab === 'court' || activeTab === 'database') ? 'dashboard' :
-        activeTab === 'goals' ? 'goals' :
-        activeTab;
-
-      const currentIndex = tabOrder.indexOf(currentCanonicalTab);
-      if (currentIndex !== -1) {
-        if (deltaX < 0) {
-          // Swipe Left -> Next Tab in RTL (battlefield -> dashboard -> profile)
-          if (currentIndex < tabOrder.length - 1) {
-            handleTabClick(tabOrder[currentIndex + 1]);
-          }
-        } else {
-          // Swipe Right -> Prev Tab in RTL (profile -> dashboard -> battlefield)
-          if (currentIndex > 0) {
-            handleTabClick(tabOrder[currentIndex - 1]);
-          }
-        }
-      }
-    }
-  };
-
   const currentCycleIndex = currentCycle 
     ? cycles.findIndex(c => c.id === currentCycle.id)
     : -1;
@@ -496,14 +444,6 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                   className="h-8 sm:h-9"
                   decorative
                 />
-                <div className="hidden sm:block select-none pointer-events-none text-right">
-                  <span className="font-black text-xs sm:text-sm text-role-primary tracking-tight block truncate leading-none">
-                    بوشیدو
-                  </span>
-                  <span className="text-[9px] text-role-muted font-mono hidden md:block mt-0.5">
-                    BUSHIDO OS
-                  </span>
-                </div>
               </button>
 
               {cycleSwitcher}
@@ -533,8 +473,6 @@ const NavbarComponent: React.FC<NavbarProps> = ({
         <NavbarMobileNav
           activeTab={activeTab}
           displayedIncompleteCount={displayedIncompleteCount}
-          handleBottomNavTouchEnd={handleBottomNavTouchEnd}
-          handleBottomNavTouchStart={handleBottomNavTouchStart}
           handleTabClick={handleTabClick}
           mainTabs={mainTabs}
           metrics={metrics}

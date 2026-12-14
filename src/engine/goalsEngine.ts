@@ -605,3 +605,35 @@ export function nextLinkStateOnUnlink(
     pastPeriods: Array.isArray(existing.pastPeriods) ? [...existing.pastPeriods] : [],
   };
 }
+
+// ---------------------------------------------------------------------------
+// ADR-030 §4: goal progress = behaviour, not invented outcome.
+// ---------------------------------------------------------------------------
+
+export interface GoalProgress {
+  /** 1-based day of the period reached by `today` (0 before start, capped at totalDays). */
+  dayIndex: number;
+  totalDays: number;
+  /** done ÷ expected, 0–100. Null while nothing has been expected yet (never a fake 0). */
+  executionPercent: number | null;
+}
+
+/**
+ * One honest progress figure for a goal: how much of what was expected so far was done,
+ * next to where today sits in the period. No manual outcome metric is inferred.
+ */
+export function goalProgress(
+  goal: Pick<GoalLike, 'startDate' | 'endDate'>,
+  counts: Pick<GoalSummaryCounts, 'expected' | 'done'>,
+  today: string
+): GoalProgress {
+  if (!isValidYmd(goal.startDate) || !isValidYmd(goal.endDate) || !isValidYmd(today)) {
+    return { dayIndex: 0, totalDays: 0, executionPercent: null };
+  }
+  const totalDays = Math.max(daysBetween(goal.startDate, goal.endDate) + 1, 0);
+  const raw = daysBetween(goal.startDate, today) + 1;
+  const dayIndex = Math.min(Math.max(raw, 0), totalDays);
+  const executionPercent =
+    counts.expected > 0 ? Math.round((Math.min(counts.done, counts.expected) * 100) / counts.expected) : null;
+  return { dayIndex, totalDays, executionPercent };
+}

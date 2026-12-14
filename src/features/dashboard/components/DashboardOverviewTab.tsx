@@ -37,7 +37,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: navDirection !== 0 ? (navDirection > 0 ? 16 : -16) : 0 }}
             transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-            className="space-y-6 sm:space-y-8"
+            className="space-y-4"
           >
             {/* T9 (owner decision 15): no closed day yet → one honest line instead of six zero tiles. */}
             {metrics.evaluatedDays === 0 ? (

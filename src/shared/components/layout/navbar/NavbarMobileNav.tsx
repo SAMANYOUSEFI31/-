@@ -11,8 +11,6 @@ export interface MobileNavTab {
 export interface NavbarMobileNavProps {
   activeTab: string;
   displayedIncompleteCount: number;
-  handleBottomNavTouchEnd: (e: React.TouchEvent) => void;
-  handleBottomNavTouchStart: (e: React.TouchEvent) => void;
   handleTabClick: (tabId: string) => void;
   mainTabs: MobileNavTab[];
   metrics: { elapsedDays: number; pureStreak: number };
@@ -41,8 +39,6 @@ function isCanonicalActive(activeTab: string, tabId: string): boolean {
 /** Compact-only floating bottom capsule. Hidden for medium/expanded (Navigation Rail). */
 export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
   activeTab,
-  handleBottomNavTouchEnd,
-  handleBottomNavTouchStart,
   handleTabClick,
   mainTabs,
   metrics,
@@ -59,16 +55,14 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
   return (
     <LayoutGroup id="mobileBottomNavGroup">
       <div
-        className="bushido-bottom-nav fixed bottom-0 inset-x-0 z-[var(--z-mobile-nav)] pointer-events-none flex justify-center px-2 sm:px-4 pb-safe mb-2.5 sm:mb-3 select-none"
+        className="bushido-bottom-nav fixed bottom-0 inset-x-0 z-[var(--z-mobile-nav)] pointer-events-none flex justify-center px-2 sm:px-4 pb-safe mb-3 sm:mb-3 select-none"
         data-layout-region="bottom-nav"
         data-nav-count={mainTabs.length}
         dir="rtl"
       >
         <nav
-          className="pointer-events-auto w-full max-w-sm sm:max-w-md surface-shell border-subtle shadow-dropdown radius-capsule p-1.5 touch-pan-x"
+          className="pointer-events-auto w-full max-w-sm sm:max-w-md surface-shell border-subtle shadow-dropdown radius-capsule p-2"
           aria-label="ناوبری اصلی همراه"
-          onTouchStart={handleBottomNavTouchStart}
-          onTouchEnd={handleBottomNavTouchEnd}
         >
           <div className={`grid ${colsClass} relative min-h-12 items-center gap-0.5`}>
             {mainTabs.map((tab) => {

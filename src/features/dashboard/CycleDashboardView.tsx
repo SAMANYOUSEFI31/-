@@ -202,7 +202,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
 
   return (
     <div 
-      className="space-y-6 sm:space-y-8 touch-pan-y w-full select-none" 
+      className="space-y-4 touch-pan-y w-full select-none" 
       dir="rtl"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}

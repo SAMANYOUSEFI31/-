@@ -1,14 +1,16 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-13T22:28:01.275Z",
+  "generatedAt": "2026-12-14T11:42:44.389Z",
   "generator": "scripts/check-design.mjs",
-  "total": 246,
+  "total": 810,
   "byRule": {
     "arbitrary_tw": 72,
     "default_palette": 3,
+    "half_step_spacing": 565,
     "icon_margin_nudge": 3,
     "non_token_transition": 2,
     "outline_none": 5,
+    "phantom_logical_inset": 0,
     "physical_border": 0,
     "physical_inset": 18,
     "physical_margin": 17,
@@ -16,21 +18,24 @@
     "raw_hex": 12,
     "raw_rgb": 6,
     "text_left": 7,
-    "text_right": 38,
+    "text_right": 37,
     "touch_target_under_44": 22,
     "z_index": 32
   },
   "byDirectory": {
     "app": {
+      "half_step_spacing": 5,
       "outline_none": 1,
       "z_index": 1
     },
     "app-root": {
+      "half_step_spacing": 1,
       "physical_inset": 1
     },
     "features": {
       "arbitrary_tw": 60,
       "default_palette": 3,
+      "half_step_spacing": 463,
       "icon_margin_nudge": 3,
       "non_token_transition": 2,
       "outline_none": 2,
@@ -45,13 +50,14 @@
     },
     "shared": {
       "arbitrary_tw": 12,
+      "half_step_spacing": 96,
       "outline_none": 2,
       "physical_inset": 10,
       "physical_margin": 2,
       "raw_hex": 12,
       "raw_rgb": 4,
       "text_left": 3,
-      "text_right": 6,
+      "text_right": 5,
       "touch_target_under_44": 3,
       "z_index": 20
     }

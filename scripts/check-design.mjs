@@ -102,6 +102,16 @@ const RULES = [
     re: /<(?:Icon|[A-Z][A-Za-z0-9]*)\b[^>]*className\s*=\s*(?:\{`|\{'|\{"|`|'|")[^`'"]*\bw-(?:3(?:\.5)?|4|5|6)\b[^`'"]*\bh-(?:3(?:\.5)?|4|5|6)\b[^`'"]*\b-?(?:mt|mb|ml|mr)-(?:\[|[0-9])/g,
   },
   {
+    id: 'half_step_spacing',
+    description: 'Off-scale half-step spacing (6/10/14px: *-1.5, *-2.5, *-3.5) — scale is 4/8/12/16/24/32 (ADR-030 §7)',
+    re: /(?<![a-zA-Z0-9-])(?:-)?(?:p|px|py|pt|pb|ps|pe|m|mx|my|mt|mb|ms|me|gap|gap-x|gap-y|space-x|space-y)-(?:1|2|3)\.5\b/g,
+  },
+  {
+    id: 'phantom_logical_inset',
+    description: 'inset-inline-* is not a Tailwind utility (renders nothing); use inset-x-*, start-*, end-* (ADR-030 §2)',
+    re: /(?<![a-zA-Z0-9-])-?inset-inline-[a-z0-9]+(?![a-z0-9-]*\s*:)/g,
+  },
+  {
     id: 'touch_target_under_44',
     description: 'Explicit min-h-[Npx] / min-w-[Npx] with N < 44',
     re: /min-[hw]-\[(\d+)px\]/g,
