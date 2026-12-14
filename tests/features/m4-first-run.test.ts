@@ -129,9 +129,10 @@ describe('M4-4 sample is read-only with a fixed «شروع واقعی» bar', ()
     assert.equal(FIRST_RUN_COPY.sampleBarAction, 'شروع واقعی');
   });
 
-  it('goal habits are the user\'s own data: their panel keeps only the period lock', () => {
+  it('goal habits are the user\'s own data: their panel locks only the future (docs/reference/09 D2)', () => {
     const bf = read('src/features/battlefield/BattlefieldView.tsx');
-    assert.match(bf, /today=\{logicalToday\}\s*isLocked=\{isPeriodLocked\}/);
+    assert.match(bf, /isLocked=\{isFuture\}/);
+    assert.doesNotMatch(bf, /today=\{logicalToday\}\s*isLocked=\{isPeriodLocked\}/);
   });
 });
 

@@ -1,0 +1,284 @@
+# ۰۲ — موجودیت‌ها و حالت‌هایشان
+
+[← فهرست](./README.md)
+
+## ۰) خلاصه
+
+1. دو جهان جدا هست: **خانه** (چرخه + روز + پنج پایه + امتیاز + زنجیره) و **اهداف** (هدف + عادت + ثبت عادت). اهداف هیچ اثری روی امتیاز و زنجیرهٔ خانه ندارند؛ فقط می‌توانند پایه‌های خانه را **بخوانند**.
+2. «حالت» بیشتر موجودیت‌ها ذخیره نمی‌شود بلکه **از تاریخ امروز و چند فیلد محاسبه می‌شود** (مثلاً «آمادهٔ مرور پایان چرخه» یا «ثبت‌نشده»). پس با گذشت زمان، حالت بدون هیچ نوشتنی عوض می‌شود.
+3. «امروز» یعنی **روز منطقی**: پیش از ساعت کات‌آف (پیش‌فرض ۴ بامداد) هنوز دیروز است (`getLogicalTodayDate` در `src/shared/utils/dateUtils.ts`).
+4. همهٔ تاریخ‌ها رشتهٔ `YYYY-MM-DD` میلادی‌اند و در UI جلالی نشان داده می‌شوند.
+5. هر جدول به `userId` محدود است؛ حذف کاربر همه را آبشاری پاک می‌کند (ولی مسیر حذف حساب برای کاربر وجود ندارد، ۰۹).
+
+## ۱) مدل داده
+
+منبع: `prisma/schema.prisma`.
+
+```mermaid
+erDiagram
+  User ||--o{ Cycle : "دارد"
+  User ||--o{ DailyLog : "دارد"
+  Cycle ||--o{ DailyLog : "روزهایش"
+  User ||--o{ Goal : "دارد"
+  Goal ||--o{ Goal : "والد (عمق ≤ ۲)"
+  User ||--o{ GoalHabit : "دارد"
+  Goal ||--o{ GoalHabitLink : "پیوند"
+  GoalHabit ||--o{ GoalHabitLink : "پیوند"
+  Goal ||--o{ GoalPillarLink : "پیوند به پایهٔ خانه"
+  GoalHabit ||--o{ GoalCheckin : "ثبت روزانه"
+  User ||--o{ Review : "مرور"
+  User ||--o{ Subscription : "پرداخت"
+  User ||--o{ OtpCode : "کد تأیید"
+  User ||--o{ BootcampProgress : "پیشرفت راهنما"
+  User ||--o{ ProductEvent : "رویداد بی‌متن"
+
+  Cycle {
+    string startDate
+    string endDate
+    int lengthDays "30 یا 90"
+    string targetTheme "معنا"
+    string customHabitTitle "عادت پنجم"
+    int inheritedStreak "زنجیرهٔ ارثی"
+    string plannedEndDate "پایان برنامه‌ریزی‌شده (پس از پایان زودهنگام)"
+    datetime endedEarlyAt
+    bool isArchived
+    bool reportRead
+  }
+  DailyLog {
+    string date "یکتا برای هر کاربر"
+    bool wakeUp
+    bool workout
+    bool study
+    bool journal
+    bool hardTask "عادت پنجم"
+    bool specialMission
+    string failureReason "کالبدشکافی"
+    string failureTime
+    string autopsyNotes
+    string countermeasure "اقدام فردا"
+    string notes "یادداشت روز"
+  }
+  Goal {
+    string startDate
+    string endDate "حداکثر start+89"
+    string status "active completed stopped archived"
+    string parentId
+  }
+  GoalHabit {
+    int[] daysOfWeek
+    datetime archivedAt
+    string goalId "منسوخ؛ پیوندها حقیقت‌اند"
+  }
+  GoalHabitLink {
+    string countFrom
+    datetime unlinkedAt
+    string unlinkedOn
+    json pastPeriods
+  }
+  GoalCheckin {
+    string date
+    string state "done یا missed"
+  }
+  Review {
+    string scope "weekly goal_end cycle_end"
+    string decision
+    string periodStart
+    string periodEnd
+    string note "≤280"
+  }
+```
+
+نکته‌های مهم مدل:
+- `DailyLog` روی `[userId, date]` یکتاست: **یک روز تقویمی فقط مال یک چرخه است.** دو چرخه نمی‌توانند هم‌پوشان باشند (فرم ساخت جلویش را می‌گیرد؛ سرور خودش هم‌پوشانی را چک نمی‌کند، ۰۹).
+- `Review` به `Cycle`/`Goal` کلید خارجی ندارد (فقط شناسهٔ متنی)؛ حذف چرخه مرورهایش را صریحاً پاک می‌کند (`server/db/cycles.ts`).
+- `GoalHabit.goalId` فقط برای ردیف‌های قدیمی خوانده می‌شود؛ پیوندها (`GoalHabitLink`) حقیقت‌اند.
+
+## ۲) چرخه (`Cycle`)
+
+منبع: `computeCycleMetrics` در `src/engine/bushidoCalculations.ts`، `src/engine/cycleEnd.ts`.
+
+حالت چرخه ذخیره نمی‌شود؛ هر بار از این ترتیب محاسبه می‌شود (اولین شرط درست برنده است):
+
+| ترتیب | شرط | حالت (`status`) | برچسب UI |
+|---|---|---|---|
+| ۱ | با چرخهٔ **بایگانی‌نشدهٔ** دیگری هم‌پوشانی دارد | `overlap_error` | تداخل تقویمی چرخه |
+| ۲ | `isArchived` | `archived` | بایگانی شده |
+| ۳ | امروز < شروع | `upcoming` | چرخه آینده |
+| ۴ | امروز > پایان، یا `endedEarlyAt` دارد | اگر `reportRead`: `archived`؛ وگرنه `ready_for_court` | آمادهٔ مرور پایان چرخه |
+| ۵ | بقیه | `active` | چرخه فعال |
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  state "آینده (upcoming)" as Upcoming
+  state "فعال (active)" as Active
+  state "آمادهٔ مرور پایان چرخه (ready_for_court)" as Ready
+  state "بایگانی (archived)" as Archived
+  state "حذف دائمی" as Deleted
+
+  [*] --> Upcoming: ساخت با شروع در آینده
+  [*] --> Active: ساخت با شروع امروز یا گذشته
+  Upcoming --> Active: رسیدن روز شروع
+  Active --> Ready: گذشتن روز آخر (روز ۹۱ یا ۳۱)
+  Active --> Ready: تأیید پایان زودهنگام (endDate = امروز)
+  Ready --> Archived: ثبت مرور پایان چرخه (هر سه تصمیم)
+  Archived --> Active: خروج از بایگانی (اگر بازه با چرخهٔ دیگری تداخل نکند)
+  Archived --> Ready: خروج از بایگانی وقتی بازه هم گذشته است
+  Upcoming --> Deleted: حذف
+  Active --> Deleted: حذف
+  Ready --> Deleted: حذف
+  Archived --> Deleted: حذف
+  Deleted --> [*]
+```
+
+- **پایان زودهنگام** بایگانی نمی‌کند؛ فقط `endDate` را امروز می‌کند، پایان قبلی را در `plannedEndDate` نگه می‌دارد و `endedEarlyAt` می‌زند. بایگانی با ثبت مرور پایان چرخه رخ می‌دهد.
+- **خروج از بایگانی** پایان برنامه‌ریزی‌شده را برمی‌گرداند و `endedEarlyAt` را پاک می‌کند؛ اگر بازهٔ برگشتی با چرخهٔ فعال دیگری تداخل کند، رد می‌شود (`resolveUnarchive`). `reportRead` هم `false` می‌شود، پس اگر بازه گذشته باشد دوباره «آمادهٔ مرور پایان» است.
+- `overlap_error` در عمل نباید رخ دهد، چون فرم ساخت چرخه تداخل را پیش از ذخیره رد می‌کند؛ ولی اگر داده از راه دیگری برسد (مثلاً دو دستگاه)، این حالت ظاهر می‌شود.
+
+## ۳) روز (`DailyLog` یا ردیف مجازی)
+
+منبع: `computeDailyProperties`، `computeCycleMetrics`.
+
+| حالت | شرط | رنگ/برچسب |
+|---|---|---|
+| آینده | تاریخ > امروز | قفل؛ «ثبت عملکردها صرفاً در روز موعود فعال خواهد شد» |
+| در جریان | تاریخ = امروز | هیچ‌جا «ناقص» یا «ثبت‌نشده» شمرده نمی‌شود |
+| استاندارد | پنج پایه تیک | سبز؛ امتیاز ۸ (۵ پایه + ۳ پاداش) |
+| کمال تعهد | پنج پایه + ماموریت | کهربایی؛ امتیاز ۱۰ |
+| ناقص | ردیف هست، کمتر از پنج پایه، کالبدشکافی ندارد | قرمز؛ امتیاز = تعداد پایه‌ها (+۲ اگر ماموریت) |
+| مرورشده | ناقص + هر فیلد کالبدشکافی پر | بنفش |
+| ثبت‌نشده | هیچ ردیفی نیست (گذشته) | خاکستری؛ ردیف مجازی `virtual-<date>` |
+
+```mermaid
+stateDiagram-v2
+  state "آینده" as Future
+  state "در جریان (امروز)" as Today
+  state "بسته" as Closed {
+    state "استاندارد ۸/۱۰" as Std
+    state "کمال ۱۰/۱۰" as Perfect
+    state "ناقص" as Inc
+    state "مرورشده" as Rev
+    state "ثبت‌نشده" as Unl
+    Inc --> Rev: کالبدشکافی (حتی خالی)
+    Unl --> Inc: تیک دیرهنگام کمتر از ۵ پایه
+    Unl --> Std: تیک دیرهنگام هر ۵ پایه
+    Inc --> Std: تیک دیرهنگام پایهٔ باقی‌مانده
+    Std --> Perfect: تیک ماموریت
+  }
+  Future --> Today: رسیدن روز
+  Today --> Closed: گذشتن کات‌آف شبانه
+```
+
+- امتیاز روز: `تعداد پایه‌ها + (ماموریت ? ۲ : ۰) + (هر ۵ پایه ? ۳ : ۰)`، سقف ۱۰. ماموریت بدون پنج پایه فقط ۲ امتیاز اضافه می‌کند و «کمال» نمی‌سازد.
+- **روز گذشته قفل نیست** (داخل بازهٔ چرخهٔ بایگانی‌نشده): کاربر با پیمایش روزها می‌تواند هر روز گذشتهٔ چرخه را تیک بزند یا بردارد. فقط آینده، بعد از پایان چرخه، چرخهٔ بایگانی‌شده و نمونه قفل‌اند (۰۳ §۵).
+- «بستن پرونده» در کالبدشکافی حتی بدون هیچ ورودی، متن «مواجهه ثبت شد» را در `autopsyNotes` می‌نویسد، پس روز «مرورشده» می‌شود (`AutopsyModal.tsx`).
+
+## ۴) هدف (`Goal`)
+
+منبع: `src/engine/goalsEngine.ts`، `src/app/useAppGoalsOrchestration.ts`، `src/features/goals/*`. جزئیات کامل در [۰۵](./05-goals.md).
+
+```mermaid
+stateDiagram-v2
+  state "فعال — در بازه" as Running
+  state "فعال — آینده (شروع بعد از امروز)" as NotYet
+  state "فعال — بازه تمام، منتظر مرور" as Due
+  state "فعال — بازه تمام، بدون سررسید" as Limbo
+  state "تمام‌شده (completed)" as Completed
+  state "متوقف (stopped)" as Stopped
+  state "بایگانی (archived)" as Archived
+
+  [*] --> Running: ساخت (شروع امروز یا گذشته)
+  [*] --> NotYet: ساخت با شروع آینده
+  NotYet --> Running: رسیدن شروع
+  Running --> Due: گذشتن روز پایان
+  Due --> Completed: «تمام شد»
+  Due --> Completed: «ادامه» (+ پیش‌نویس هدف تازه با همان پیوندها)
+  Due --> Stopped: «پایان»
+  Due --> Limbo: «تنظیم مسیر»
+  Due --> Due: «بعداً» (کارت برای همیشه از میدان پنهان می‌شود)
+  Running --> Archived: «بایگانی هدف»
+  NotYet --> Archived: «بایگانی هدف»
+  Due --> Archived: «بایگانی هدف»
+  Limbo --> Archived: «بایگانی هدف»
+  Completed --> Archived: «بایگانی هدف»
+  Stopped --> Archived: «بایگانی هدف»
+```
+
+- ⚠️ **«تنظیم مسیر»** فقط مرور را ثبت می‌کند و به تب اهداف می‌برد؛ هدف `active` می‌ماند ولی بازه‌اش تمام است، پس دیگر هیچ عادتی از آن سررسید نمی‌شود و مرور دوباره هم نمی‌آید. ویرایش هدف فقط عنوان، چرایی و بُعد را عوض می‌کند، نه تاریخ‌ها. حالت «Limbo» در نمودار همین است (۰۹).
+- ⚠️ **بایگانی هدف** یک ضربه است، بی‌تأیید و بی‌بازگردانی، و هدف بایگانی‌شده در هیچ فهرستی دیده نمی‌شود (۰۹).
+
+## ۵) عادت هدف (`GoalHabit`)
+
+| حالت | شرط | کجا دیده می‌شود |
+|---|---|---|
+| پیوسته | حداقل یک پیوند فعال به هدفی که `active` است | «اهداف امروز» در روزهای برنامه؛ جزئیات هر هدف |
+| بدون هدف فعال | هیچ پیوند فعالی ندارد (همهٔ هدف‌هایش تمام شده/بایگانی/جدا شده) | بخش «بدون هدف فعال» در فهرست اهداف، با منوی پیوند دوباره |
+| بایگانی | `archivedAt` پر | هیچ‌جا؛ بازگردانی در UI ندارد ⚠️ |
+
+- در جزئیات هدف: اگر عادت به هدف دیگری هم وصل است، دکمه «جدا کردن از این هدف» است (با Undo)؛ اگر فقط مال همین هدف است، «بایگانی عادت» (بی‌Undo) ⚠️.
+- روزهای هفته (`daysOfWeek`): اگر خالی باشد یعنی هر روز.
+
+## ۶) پیوند (`GoalHabitLink` و `GoalPillarLink`)
+
+```mermaid
+stateDiagram-v2
+  state "فعال" as On
+  state "جداشده (unlinkedAt)" as Off
+  state "غیرفعال به‌خاطر پایان هدف" as GoalDone
+  [*] --> On: پیوند (countFrom = امروز؛ یا شروع هدف اگر هم‌زمان با ساخت هدف)
+  On --> Off: «جدا کردن» (unlinkedOn = امروز، انحصاری)
+  Off --> On: Undo یا پیوند دوباره در همان روز ← همان دوره ادامه می‌یابد
+  Off --> On: پیوند دوباره در روز بعد ← دورهٔ قبلی در pastPeriods، دورهٔ تازه از امروز
+  On --> GoalDone: هدف completed/stopped/archived شد (مشتق، چیزی نوشته نمی‌شود)
+```
+
+- **فاصله‌ها هرگز «ثبت‌نشده» شمرده نمی‌شوند**: پیوندی که دیر اضافه شده روزهای قبلش را بدهکار نمی‌کند (`linkCountFromFor`).
+- پیوند پایهٔ خانه فقط **می‌خواند**: روزی که ردیف خانه دارد و پایه تیک خورده = «انجام»؛ ردیف دارد و پایه تیک نخورده = «نشد» (فقط برای روزهای گذشته)؛ ردیف ندارد = «ثبت‌نشده».
+
+## ۷) ثبت عادت هدف (`GoalCheckin`)
+
+```mermaid
+stateDiagram-v2
+  state "ثبت‌نشده (بدون ردیف)" as None
+  state "انجام شد" as Done
+  state "نشد" as Missed
+  [*] --> None
+  None --> Done: ضربه روی عادت
+  Done --> None: ضربهٔ دوباره (ردیف حذف می‌شود)
+  None --> Missed: منوی «⋯» ← «نشد»
+  Missed --> Done: ضربه روی عادت
+```
+
+- از «نشد» مستقیم به «ثبت‌نشده» راهی نیست؛ باید اول «انجام» و بعد برداشت.
+- صدا و لرزش فقط هنگام «انجام».
+
+## ۸) مرور (`Review`)
+
+| scope | تصمیم‌ها (`decision`) | اثر | جزئیات |
+|---|---|---|---|
+| `weekly` | `continue`، `adjust`، `stop` (فقط پس از تأیید پایان زودهنگام)؛ «بعداً» ذخیره نمی‌شود، ۲۴ ساعت پنهان می‌کند | ۰۶ §۲ |
+| `goal_end` | `complete`، `continue`، `adjust`، `stop`؛ «بعداً» ذخیره نمی‌شود | ۰۶ §۳ |
+| `cycle_end` | `continue`، `adjust`، `stop` («فعلاً نه») | ۰۶ §۴ |
+
+`later` و `reset` در فهرست مجاز سرور هستند ولی UI فعلی آن‌ها را نمی‌نویسد.
+
+## ۹) حساب و نشست
+
+```mermaid
+stateDiagram-v2
+  state "مهمان (بدون حساب)" as Guest
+  state "واردشده" as Signed
+  state "ادمین در نقش کاربر (impersonation)" as Imp
+  state "نشست منقضی" as Expired
+  [*] --> Guest
+  Guest --> Signed: ورود یا ثبت‌نام با کد
+  Signed --> Guest: خروج (bushido_explicit_logout در sessionStorage)
+  Signed --> Expired: پاسخ 401 از سرور
+  Expired --> Signed: ورود دوباره؛ صف آفلاین همان حساب تکرار می‌شود
+  Signed --> Imp: ادمین «ورود به‌جای کاربر»
+  Imp --> Signed: خروج از نقش
+```
+
+- **دادهٔ محلی برای هر حساب جداست** (کلیدهای localStorage با شناسهٔ مالک)؛ مهمان پارتیشن خودش را دارد.
+- مهمان فقط نمونه و صفحهٔ وعده دارد؛ «شروع چرخه» و «افزودن هدف» اول ورود را باز می‌کنند (۰۷ §۲).
+- نقش‌ها: `FREE`، `VIP`، `ADMIN`؛ VIP با پرداخت و تاریخ انقضا (۰۷ §۸).

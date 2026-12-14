@@ -19,6 +19,7 @@ import {
 import { createInitialSystemState, GUEST_USER_PROFILE } from './data/initialData';
 import { computeCycleMetrics, createEmptyCycleMetrics, computeDailyProperties, resolveInheritedStreakForNewCycle } from './engine/bushidoCalculations';
 import { isSampleCycle, clearSampleRecords } from './engine/sampleData';
+import { pickDefaultCycleId } from './engine/cycleSelection';
 import { isSampleReadOnly } from './engine/firstRun';
 import { useAppReset } from './app/useAppReset';
 import { clearCreateCycleDraft, writeCreateCycleDraft } from './features/cycles/createCycleDraft';
@@ -176,9 +177,8 @@ export default function App() {
     return loadStoredSystemState(token ? activeAcc : null);
   });
 
-  const [activeCycleId, setActiveCycleId] = useState<string>(() => {
-    return systemState.cycles[0]?.id || '';
-  });
+  const [activeCycleId, setActiveCycleId] = useState<string>(() => pickDefaultCycleId(systemState.cycles,
+    getLogicalTodayDate(resolveNightOwlCutoffHour(systemState.userProfile, systemState.settings))));
 
   const [selectedDate, setSelectedDate] = useState<string>(() =>
     getLogicalTodayDate(
@@ -1276,8 +1276,11 @@ export default function App() {
         logs: remainingLogs
       }));
       if (activeCycleId === cycleId) {
-        setActiveCycleId(remainingCycles[0].id);
-        setSelectedDate(remainingCycles[0].startDate);
+        const today = getLogicalTodayDate(
+          resolveNightOwlCutoffHour(systemState.userProfile, systemState.settings)
+        );
+        setActiveCycleId(pickDefaultCycleId(remainingCycles, today) || remainingCycles[0].id);
+        setSelectedDate(today);
       }
     }
 
@@ -2011,7 +2014,7 @@ export default function App() {
           onOpenPaymentModal={() => setIsPaymentModalOpen(true)}
           onOpenAuthModal={() => setIsAuthModalOpen(true)}
           onOpenNewCycleModal={() => setIsCreateCycleModalOpen(true)}
-          onDeleteCycle={handleDeleteCycle}
+          // No header delete: one path, «سوابق» + named confirm (docs/reference/09 D9).
           onOpenIncompleteAutopsy={() => {
             if (incompleteUnresolvedLogs.length > 0) {
               setAutopsyTargetLog(incompleteUnresolvedLogs[0]);

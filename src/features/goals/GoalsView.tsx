@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, Plus, Target, WifiOff } from 'lucide-react';
 import type { Goal, GoalCheckin, GoalHabit, Review } from '../../types';
 import { goalLinkedSummary, goalReviewDue, rootLinkedSummary } from '../../engine/goalsEngine';
@@ -107,6 +107,9 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   );
   const [linkMenuHabitId, setLinkMenuHabitId] = useState<string | null>(null);
   const undo = useUndoNotice();
+  // Undo acts on the latest copy (archiving bumps the revision).
+  const goalsRef = useRef(goals);
+  goalsRef.current = goals;
 
   const detailGoal = detailId ? goals.find((g) => g.id === detailId) : null;
 
@@ -130,8 +133,15 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
         onBack={() => setDetailId(null)}
         onSaveGoal={onUpdateGoal}
         onArchiveGoal={(g) => {
+          // Reversible = immediate + Undo (core rule); before, it had neither confirm nor Undo
+          // and an archived goal is not listed anywhere (docs/reference/09 D5).
+          const previousStatus = g.status || 'active';
           onArchiveGoal(g);
           setDetailId(null);
+          undo.show(`«${g.title}» بایگانی شد.`, () => {
+            const latest = goalsRef.current.find((x) => x.id === g.id) || g;
+            onUpdateGoal(latest, { status: previousStatus });
+          });
         }}
         onAddHabit={onAddHabit}
         onUpdateHabit={onUpdateHabit}

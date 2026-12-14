@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Archive, ArrowRight, Home, Pencil, Target, Unlink } from 'lucide-react';
 import type { Goal, GoalCheckin, GoalHabit, HabitKey, Review } from '../../types';
 import { buildGoalTracks, summarizeGoalTracks } from '../../engine/goalsEngine';
@@ -154,6 +154,16 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
     undo.show(`«${habit.title}» از این هدف جدا شد؛ با اهداف دیگرش می‌ماند.`, () =>
       goalLinks.onLinkHabit(goal, habit.id)
     );
+  };
+  // Reversible = immediate + Undo (docs/reference/09 D6). Undo uses the latest copy (revision).
+  const habitsRef = useRef(habits);
+  habitsRef.current = habits;
+  const archiveHabit = (habit: GoalHabit) => {
+    onUpdateHabit(habit, { archivedAt: new Date().toISOString() });
+    undo.show(`«${habit.title}» بایگانی شد.`, () => {
+      const latest = habitsRef.current.find((x) => x.id === habit.id) || habit;
+      onUpdateHabit(latest, { archivedAt: null });
+    });
   };
   const pillarTitle = (k: HabitKey) => FOUNDATION_HABITS.find((p) => p.key === k)?.titleFa || k;
   const linkPillar = (k: HabitKey) => {
@@ -348,9 +358,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                   ) : (
                     <button
                       type="button"
-                      onClick={() =>
-                        onUpdateHabit(h, { archivedAt: new Date().toISOString() })
-                      }
+                      onClick={() => archiveHabit(h)}
                       className="btn-contract-ghost min-h-[44px] px-2 text-micro font-bold whitespace-nowrap focus-ring-tactical"
                     >
                       بایگانی عادت

@@ -46,7 +46,16 @@ import { BattlefieldDayNavigator } from './components/BattlefieldDayNavigator';
 import { BattlefieldHabitCard } from './components/BattlefieldHabitCard';
 import { BattlefieldCoachBanner } from './components/BattlefieldCoachBanner';
 import { BattlefieldScoreHeader } from './components/BattlefieldScoreHeader';
-import { resolveDueLayer, isMissedDayLayer, onlyYesterday } from './dueQueue';
+import {
+  resolveDueLayer,
+  isMissedDayLayer,
+  onlyYesterday,
+  GOAL_END_SNOOZE_KEY,
+  parseGoalEndSnoozes,
+  isGoalEndSnoozed,
+  snoozeGoalEnd,
+  type GoalEndSnoozes,
+} from './dueQueue';
 import { isSampleCycle } from '../../engine/sampleData';
 
 interface BattlefieldViewProps {
@@ -378,7 +387,20 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     setIsMissedDayReviewHidden(true);
   }, [currentCycle?.id, logicalToday, incompleteUnresolvedDates]);
 
+  // «نبودم» / «بعداً» on the unlogged-day card is remembered for that day (was: in memory only,
+  // so a reload brought it back — docs/reference/09 D7). Separate key from the incomplete card.
+  const unloggedDismissKey = currentCycle?.id ? `${currentCycle.id}:unlogged` : '';
+  const unloggedDates = useMemo(() => unloggedPastLogs.map((log) => log.date), [unloggedPastLogs]);
   const [isUnloggedHidden, setIsUnloggedHidden] = useState(false);
+  useEffect(() => {
+    setIsUnloggedHidden(
+      Boolean(unloggedDismissKey) && isMissedDayReviewDismissed(unloggedDismissKey, logicalToday, unloggedDates)
+    );
+  }, [unloggedDismissKey, logicalToday, unloggedDates]);
+  const dismissUnloggedReview = useCallback(() => {
+    if (unloggedDismissKey) rememberMissedDayReviewDismissal(unloggedDismissKey, logicalToday, unloggedDates);
+    setIsUnloggedHidden(true);
+  }, [unloggedDismissKey, logicalToday, unloggedDates]);
   const [weeklySnoozeUntil, setWeeklySnoozeUntil] = useState<string | null>(() => {
     try {
       return safeGetLocalStorage(`bushido_weekly_snooze_${currentCycle?.id || 'none'}`);
@@ -388,7 +410,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   });
 
   useEffect(() => {
-    setIsUnloggedHidden(false);
     try {
       setWeeklySnoozeUntil(safeGetLocalStorage(`bushido_weekly_snooze_${currentCycle?.id || 'none'}`));
     } catch {
@@ -401,25 +422,20 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     return findDueWeeklyWindow(currentCycle, reviews, logicalToday, weeklySnoozeUntil);
   }, [currentCycle, featureFlags, reviews, logicalToday, weeklySnoozeUntil]);
 
-  const [goalEndSnoozeIds, setGoalEndSnoozeIds] = useState<string[]>(() => {
-    try {
-      const raw = safeGetLocalStorage('bushido_goal_end_snooze_ids');
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
-    } catch {
-      return [];
-    }
-  });
+  // «بعداً» on a goal-end review hides it for 24 hours (was: forever — docs/reference/09 D3).
+  const [goalEndSnoozes, setGoalEndSnoozes] = useState<GoalEndSnoozes>(() =>
+    parseGoalEndSnoozes(safeGetLocalStorage(GOAL_END_SNOOZE_KEY))
+  );
 
   const dueGoalEnd = useMemo(() => {
     if (!isFeatureEnabled(featureFlags, 'goals')) return null;
+    const now = Date.now();
     const candidate = goals.find(
       (g) =>
-        goalReviewDue(g, reviews, logicalToday) && !goalEndSnoozeIds.includes(g.id)
+        goalReviewDue(g, reviews, logicalToday) && !isGoalEndSnoozed(goalEndSnoozes, g.id, now)
     );
     return candidate || null;
-  }, [featureFlags, goals, reviews, logicalToday, goalEndSnoozeIds]);
+  }, [featureFlags, goals, reviews, logicalToday, goalEndSnoozes]);
 
   const goalCtx = useMemo(
     () =>
@@ -470,11 +486,45 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   // 1. Guard against No Active Cycle / Compact Empty State (Phase 1A)
   // (Placed AFTER all hooks to strictly adhere to React Rules of Hooks)
   if (!currentCycle || !metrics) {
+    // Goals live independently of cycles (ADR-024): without a cycle the user can still log
+    // today's goal habits and answer a due goal-end review (docs/reference/09 D2).
+    const goalsOn = isFeatureEnabled(featureFlags, 'goals');
     return (
-      <CompactEmptyCycleState
-        onOpenCreateCycle={onOpenCreateCycle || onNavigateToArchives || (() => {})}
-        onNavigateToHabitsGuide={onNavigateToHabitsGuide || (() => {})}
-      />
+      <div className="space-y-4 sm:space-y-6 w-full" dir="rtl">
+        <CompactEmptyCycleState
+          onOpenCreateCycle={onOpenCreateCycle || onNavigateToArchives || (() => {})}
+          onNavigateToHabitsGuide={onNavigateToHabitsGuide || (() => {})}
+        />
+        {goalsOn && dueGoalEnd ? (
+          <GoalEndReviewCard
+            goalId={dueGoalEnd.id}
+            goalTitle={dueGoalEnd.title}
+            periodStart={dueGoalEnd.startDate}
+            periodEnd={dueGoalEnd.endDate}
+            counts={dueGoalEndCounts}
+            childOutcomes={dueGoalEndChildren}
+            onDecide={(decision, note) => onGoalEndDecide?.(dueGoalEnd, decision, note)}
+            onDismissLater={() => {
+              const next = snoozeGoalEnd(goalEndSnoozes, dueGoalEnd.id, Date.now());
+              setGoalEndSnoozes(next);
+              safeSetLocalStorage(GOAL_END_SNOOZE_KEY, JSON.stringify(next));
+            }}
+          />
+        ) : null}
+        {goalsOn && goals.length > 0 ? (
+          <GoalsTodayBlock
+            goals={goals}
+            habits={goalHabits}
+            checkins={goalCheckins}
+            links={goalLinks?.links || []}
+            selectedDate={logicalToday}
+            today={logicalToday}
+            onToggleDone={(habit, date) => onToggleGoalHabitDone?.(habit, date)}
+            onMarkMissed={(habit, date) => onMarkGoalHabitMissed?.(habit, date)}
+            onOpenGoals={onNavigateToGoals}
+          />
+        ) : null}
+      </div>
     );
   }
 
@@ -847,12 +897,13 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             <MissedDayReviewCard
               unresolvedLogs={unloggedPastLogs}
               variant="unlogged"
+              // «انجام دادم، ثبت نکردم» = go to that day to tick it (was: also opened the
+              // autopsy, which is for incomplete days — docs/reference/09 D7).
               onReview={(log) => {
                 onSelectDate(log.date);
-                onOpenAutopsy(log);
               }}
-              onMarkAbsent={() => setIsUnloggedHidden(true)}
-              onDismiss={() => setIsUnloggedHidden(true)}
+              onMarkAbsent={dismissUnloggedReview}
+              onDismiss={dismissUnloggedReview}
             />
           ) : showCycleEndReview && onOpenCycleEndReview ? (
             <CycleEndDueCard cycle={currentCycle} onOpen={onOpenCycleEndReview} />
@@ -909,13 +960,9 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                 onGoalEndDecide?.(dueGoalEnd, decision, note);
               }}
               onDismissLater={() => {
-                const next = [...goalEndSnoozeIds, dueGoalEnd.id];
-                setGoalEndSnoozeIds(next);
-                try {
-                  safeSetLocalStorage('bushido_goal_end_snooze_ids', JSON.stringify(next));
-                } catch {
-                  /* ignore */
-                }
+                const next = snoozeGoalEnd(goalEndSnoozes, dueGoalEnd.id, Date.now());
+                setGoalEndSnoozes(next);
+                safeSetLocalStorage(GOAL_END_SNOOZE_KEY, JSON.stringify(next));
               }}
             />
           ) : null}
@@ -1047,7 +1094,9 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               links={goalLinks?.links || []}
               selectedDate={selectedDate}
               today={logicalToday}
-              isLocked={isPeriodLocked}
+              // Goal habits do not belong to the cycle (ADR-024): only the future is locked,
+              // not an ended/archived cycle (docs/reference/09 D2).
+              isLocked={isFuture}
               onToggleDone={(habit, date) => onToggleGoalHabitDone?.(habit, date)}
               onMarkMissed={(habit, date) => onMarkGoalHabitMissed?.(habit, date)}
               onOpenGoals={onNavigateToGoals}
@@ -1183,11 +1232,10 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   JSON.stringify({ move, contextId, at: new Date().toISOString() })
                 );
                 if (activeLog) {
-                  const existingCountermeasure = (activeLog.countermeasure || '').trim();
+                  // Only the day note. Writing `countermeasure` here made today «مرورشده» (an
+                  // autopsy field) while it was still in progress — docs/reference/09 D8.
                   onUpdateLog({
                     ...activeLog,
-                    // Bridge Return → Confront archive: keep one short next action as countermeasure when empty.
-                    countermeasure: existingCountermeasure || move,
                     notes: activeLog.notes
                       ? `${activeLog.notes}\n\nحرکت بعدی: ${move}`
                       : `حرکت بعدی: ${move}`,

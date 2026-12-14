@@ -325,7 +325,8 @@ describe('M3-7 weekly «پایان» is back and opens the early-end confirmatio
   });
   it('Battlefield wires weekly end to the early-end request', () => {
     const bf = read('src/features/battlefield/BattlefieldView.tsx');
-    const weeklyBlock = bf.slice(bf.indexOf('<WeeklyReviewCard'), bf.indexOf('<GoalEndReviewCard'));
+    const weeklyStart = bf.indexOf('<WeeklyReviewCard');
+    const weeklyBlock = bf.slice(weeklyStart, bf.indexOf('<GoalEndReviewCard', weeklyStart));
     assert.match(weeklyBlock, /onEnd=/);
     assert.match(weeklyBlock, /onRequestEarlyEnd/);
   });
