@@ -52,7 +52,7 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-sm sm:text-base font-black text-role-primary leading-snug" style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}>
+            <h2 className="text-base font-black text-role-primary leading-snug" style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}>
               {currentCycle.title}
             </h2>
             {currentCycle.isArchived ? (

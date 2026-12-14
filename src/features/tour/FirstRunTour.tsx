@@ -360,7 +360,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
                 <StepIcon className="w-4 h-4 text-crimson" />
               </div>
               <div className="min-w-0">
-                <h3 id="first-run-tour-title" className="text-xs sm:text-sm font-bold text-role-primary truncate">
+                <h3 id="first-run-tour-title" className="text-sm font-bold text-role-primary truncate">
                   {step.title}
                 </h3>
                 <span className="text-2xs text-crimson font-mono font-bold bg-crimson-subtle border border-crimson-subtle px-1.5 py-0.2 radius-capsule inline-block mt-0.5">
@@ -370,7 +370,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-2xs sm:text-2xs font-mono text-role-muted px-1">
+              <span className="text-2xs font-mono text-role-muted px-1">
                 {toPersianDigits(currentStepIndex + 1)} از {toPersianDigits(TOUR_STEPS.length)}
               </span>
               <button
@@ -434,7 +434,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
                 id="first-run-tour-next-btn"
                 type="button"
                 onClick={handleNext}
-                className="btn-contract-primary font-bold px-3.5 py-1.5 text-xs sm:text-sm shadow-subtle whitespace-nowrap focus-ring-tactical inline-flex items-center gap-1.5"
+                className="btn-contract-primary font-bold px-3.5 py-1.5 text-sm shadow-subtle whitespace-nowrap focus-ring-tactical inline-flex items-center gap-1.5"
               >
                 {isLastStep ? (
                   <>

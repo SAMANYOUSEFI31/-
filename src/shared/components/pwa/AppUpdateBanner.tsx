@@ -46,10 +46,10 @@ export const AppUpdateBanner: React.FC = () => {
             </div>
 
             <div className="flex-1 min-w-0">
-              <h4 className="text-xs sm:text-sm font-bold text-role-primary leading-tight">
+              <h4 className="text-sm font-bold text-role-primary leading-tight">
                 نسخهٔ تازه آماده است
               </h4>
-              <p className="text-2xs sm:text-xs text-role-secondary leading-relaxed mt-1 text-right">
+              <p className="text-xs text-role-secondary leading-relaxed mt-1 text-right">
                 با بارگذاری دوباره اعمال می‌شود و ثبت‌هایت سر جایشان می‌مانند.
               </p>
 

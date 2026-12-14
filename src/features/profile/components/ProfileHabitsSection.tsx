@@ -84,7 +84,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                     <BookMarked className="w-5 h-5 text-role-secondary" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-sm sm:text-base font-bold text-role-primary">
+                    <h3 className="text-base font-bold text-role-primary">
                       راهنمای پایه‌های روزانه
                     </h3>
                     <p className="text-micro text-role-secondary mt-0.5 leading-relaxed">
@@ -122,7 +122,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                               {React.createElement(HABIT_ICONS_MAP[item.key], { className: "w-5 h-5" })}
                             </div>
                             <div className="min-w-0">
-                              <h4 className="text-xs sm:text-sm font-bold text-role-primary">
+                              <h4 className="text-sm font-bold text-role-primary">
                                 {item.titleFa}
                               </h4>
                               <p className="text-micro text-role-secondary leading-relaxed">
@@ -175,7 +175,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <h3 className="text-sm sm:text-base font-bold text-role-primary">
+                      <h3 className="text-base font-bold text-role-primary">
                         {BUSHIDO_SPECIAL_MISSION_GUIDE.title}
                       </h3>
                       <span className="bg-amber-subtle border border-amber-subtle text-amber text-micro font-bold px-2 py-0.5 radius-capsule whitespace-nowrap">
@@ -189,7 +189,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                 </div>
 
                 <div className="surface-z2 border-standard radius-card p-4 space-y-3">
-                  <p className="text-xs sm:text-sm text-role-secondary leading-relaxed text-right">
+                  <p className="text-sm text-role-secondary leading-relaxed text-right">
                     {BUSHIDO_SPECIAL_MISSION_GUIDE.howItWorks}
                   </p>
 
@@ -217,7 +217,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                     <ShieldCheck className="w-5 h-5 text-role-secondary" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-sm sm:text-base font-bold text-role-primary">
+                    <h3 className="text-base font-bold text-role-primary">
                       قوانین چهارگانه حاکم بر ثبت، امتیاز و زنجیره
                     </h3>
                     <p className="text-micro text-role-secondary mt-0.5 leading-relaxed">
@@ -251,7 +251,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                               <div className="w-8 h-8 radius-component surface-z3 border-standard flex items-center justify-center shrink-0">
                                 <IconComp className={`w-4 h-4 ${iconColor}`} />
                               </div>
-                              <h4 className="text-xs sm:text-sm font-bold text-role-primary">
+                              <h4 className="text-sm font-bold text-role-primary">
                                 {rule.title}
                               </h4>
                             </div>
@@ -273,7 +273,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
               {onReplayTour && (
                 <div id="guide-replay-tour-card" className="surface-z1 border-standard radius-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 shadow-subtle">
                   <div className="space-y-0.5">
-                    <h4 className="text-xs sm:text-sm font-bold text-role-primary">
+                    <h4 className="text-sm font-bold text-role-primary">
                       راهنمای تصویری میدان نبرد (Coach Marks)
                     </h4>
                     <p className="text-xs text-role-secondary">
@@ -299,7 +299,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                     <Download className="w-5 h-5 text-role-secondary" />
                   </div>
                   <div className="space-y-0.5 min-w-0">
-                    <h4 className="text-xs sm:text-sm font-bold text-role-primary">
+                    <h4 className="text-sm font-bold text-role-primary">
                       نصب روی دستگاه / صفحه اصلی
                     </h4>
                     <p className="text-micro text-role-secondary leading-relaxed">

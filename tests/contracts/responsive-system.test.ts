@@ -23,11 +23,18 @@ describe('ADR-032 responsive system', () => {
     assert.equal(hits, '', `sub-floor or arbitrary px text sizes:\n${hits}`);
   });
 
-  it('rail and page column form one group centred on wide screens', () => {
+  it('UI text has no breakpoint size steps (sm:/md:/lg:/xl:text-*); display sizes use clamp', () => {
+    const hits = execSync(
+      "git grep -nE '(^|[^a-zA-Z0-9-])(sm|md|lg|xl):text-(2xs|xs|sm|base|lg|xl|2xl|3xl|4xl|5xl)([^a-zA-Z0-9-]|$)' -- 'src/*.tsx' || true"
+    ).toString().trim();
+    assert.equal(hits, '', `breakpoint text steps:\n${hits}`);
+  });
+
+  it('rail is pinned to the start edge at every width; the column centres in the remaining space', () => {
     const css = read('src/shared/components/layout/layoutPrimitives.css');
-    assert.match(css, /--layout-group-start:\s*max\(/);
-    assert.match(css, /\.bushido-nav-rail--floating\s*\{[^}]*inset-inline-start:\s*var\(--layout-group-start\)/s);
-    assert.match(css, /\.layout-main-offset-rail\s*\{[^}]*padding-inline-start:\s*calc\(var\(--layout-group-start\)/s);
+    assert.doesNotMatch(css, /--layout-group-start/);
+    assert.match(css, /\.bushido-nav-rail--floating\s*\{[^}]*inset-inline-start:\s*var\(--layout-rail-inset\)/s);
+    assert.match(css, /\.layout-main-offset-rail\s*\{[^}]*padding-inline-start:\s*calc\(var\(--layout-rail-inset\) \* 2 \+ var\(--layout-rail-current\)\)/s);
   });
 
   it('page gutter is one fluid token, not breakpoint steps', () => {

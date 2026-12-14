@@ -43,7 +43,7 @@ export const NavbarStreakInfoModal: React.FC<NavbarStreakInfoModalProps> = ({
     <button
       type="button"
       onClick={() => setShowStreakInfo(false)}
-      className="btn-contract-primary w-full min-h-11 radius-component font-bold text-xs sm:text-sm shadow-subtle focus-ring-tactical touch-manipulation shrink-0"
+      className="btn-contract-primary w-full min-h-11 radius-component font-bold text-sm shadow-subtle focus-ring-tactical touch-manipulation shrink-0"
     >
       متوجه شدم
     </button>

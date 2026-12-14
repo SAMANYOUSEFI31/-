@@ -60,7 +60,7 @@ export const AdminDisciplineKpisPanel: React.FC<AdminDisciplineKpisPanelProps> =
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Activity className="w-4 h-4 text-zinc-300" aria-hidden="true" />
-          <h3 className="font-bold text-xs sm:text-sm text-role-primary">
+          <h3 className="font-bold text-sm text-role-primary">
             شاخص‌های حلقهٔ انضباط (جداول + رویداد)
           </h3>
         </div>

@@ -495,7 +495,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <BushidoLogo variant="mark-white" size={22} decorative />
             </span>
             <div className="min-w-0">
-              <h2 id="auth-title" className="text-sm sm:text-base font-black text-role-primary truncate">
+              <h2 id="auth-title" className="text-base font-black text-role-primary truncate">
                 {currentUser?.id ? 'پروفایل و حساب کاربری' : 'مرام‌نامه رزمندگان بوشیدو'}
               </h2>
               <p id="auth-description" className="text-micro text-role-secondary leading-relaxed text-right">

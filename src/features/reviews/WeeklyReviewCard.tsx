@@ -66,7 +66,7 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
       role="region"
       aria-labelledby="weekly-review-title"
       aria-describedby="weekly-review-description weekly-review-framing"
-      className="surface-z1 border-standard radius-card p-3.5 sm:p-4 text-role-primary shadow-subtle"
+      className="surface-z1 border-standard radius-card p-4 sm:p-4 text-role-primary shadow-subtle"
       dir="rtl"
     >
       <div className="flex items-start gap-3">
@@ -74,10 +74,10 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
           <ClipboardList className="w-4 h-4 text-zinc-300" aria-hidden="true" />
         </div>
 
-        <div className="flex-1 min-w-0 space-y-2.5">
+        <div className="flex-1 min-w-0 space-y-2">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 space-y-1">
-              <h3 id="weekly-review-title" className="text-xs sm:text-sm font-bold text-role-primary">
+              <h3 id="weekly-review-title" className="text-sm font-bold text-role-primary">
                 {copy.titleFa}
               </h3>
               <p
@@ -114,10 +114,10 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
             onChange={(e) => setNote(e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars))}
             rows={2}
             placeholder={copy.notePlaceholderFa}
-            className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component p-2.5 text-xs text-role-primary focus:outline-none transition-colors resize-none leading-relaxed"
+            className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component p-3 text-xs text-role-primary focus:outline-none transition-colors resize-none leading-relaxed"
           />
 
-          <div className="flex flex-col gap-1.5" data-action-row="strategic-turn">
+          <div className="flex flex-col gap-2" data-action-row="strategic-turn">
             <button
               type="button"
               onClick={() => onContinue(trimmedNote || undefined)}

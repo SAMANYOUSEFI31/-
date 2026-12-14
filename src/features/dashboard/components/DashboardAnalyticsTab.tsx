@@ -57,7 +57,7 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                       <ShieldAlert className="w-5 h-5 text-role-secondary" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-sm sm:text-base text-role-primary">
+                      <h3 className="font-bold text-base text-role-primary">
                         عادت‌هایی که بیشتر می‌لغزند
                       </h3>
                       <p className="text-xs text-role-secondary mt-0.5">
@@ -125,7 +125,7 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                       <Activity className="w-5 h-5 text-role-secondary" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-sm sm:text-base text-role-primary">
+                      <h3 className="font-bold text-base text-role-primary">
                         الگوهای اصطکاک و ریشه‌یابی
                       </h3>
                     </div>

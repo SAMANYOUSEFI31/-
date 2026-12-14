@@ -72,11 +72,11 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
     return (
       <div
         id="battlefield-goals-today"
-        className="space-y-2.5 sm:space-y-3"
+        className="space-y-2 sm:space-y-3"
         dir="rtl"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-          <h3 className="font-bold text-xs sm:text-sm text-role-primary inline-flex items-center gap-2 leading-none">
+          <h3 className="font-bold text-sm text-role-primary inline-flex items-center gap-2 leading-none">
             <Target className="w-4 h-4 text-zinc-300 shrink-0" aria-hidden="true" />
             <span>اهداف امروز</span>
           </h3>
@@ -90,7 +90,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
             </button>
           ) : null}
         </div>
-        <div className="surface-z1 border-standard radius-card p-3.5 text-xs text-zinc-300 leading-relaxed text-right">
+        <div className="surface-z1 border-standard radius-card p-4 text-xs text-zinc-300 leading-relaxed text-right">
           برای این روز عادتی از اهداف فعال برنامه‌ریزی نشده. از «اهداف» یک هدف بساز یا عادت اضافه کن.
         </div>
       </div>
@@ -98,9 +98,9 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
   }
 
   return (
-    <div id="battlefield-goals-today" className="space-y-2.5 sm:space-y-3" dir="rtl">
+    <div id="battlefield-goals-today" className="space-y-2 sm:space-y-3" dir="rtl">
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-        <h3 className="font-bold text-xs sm:text-sm text-role-primary inline-flex items-center gap-2 leading-none">
+        <h3 className="font-bold text-sm text-role-primary inline-flex items-center gap-2 leading-none">
           <Target className="w-4 h-4 text-zinc-300 shrink-0" aria-hidden="true" />
           <span>اهداف امروز</span>
         </h3>
@@ -109,7 +109,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
         </span>
       </div>
 
-      <div className="flex flex-col gap-2.5 sm:gap-3 w-full">
+      <div className="flex flex-col gap-2 sm:gap-3 w-full">
         {items.map(({ habit, goals: habitGoals, kind }) => {
           const isDone = kind === 'done';
           const isMissed = kind === 'missed';
@@ -117,7 +117,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
           const hasMenu = !isLocked && kind === 'unlogged';
 
           return (
-            <div key={habit.id} className="space-y-1.5">
+            <div key={habit.id} className="space-y-2">
               <div className="relative">
                 <button
                   type="button"
@@ -136,7 +136,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                       haptics.uncheckTap();
                     }
                   }}
-                  className={`entity-card-habit w-full min-h-11 p-3 sm:p-3.5 text-start flex items-center justify-between gap-3 group focus-ring-tactical ${
+                  className={`entity-card-habit w-full min-h-11 p-3 sm:p-4 text-start flex items-center justify-between gap-3 group focus-ring-tactical ${
                     isDone
                       ? 'is-checked-standard text-role-primary'
                       : isMissed
@@ -145,7 +145,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                   } ${isLocked ? 'is-locked' : ''} ${hasMenu ? 'pe-14 sm:pe-14' : ''}`}
                   aria-pressed={isDone}
                 >
-                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                  <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                     <div
                       className={`w-9 h-9 sm:w-10 sm:h-10 shrink-0 radius-component flex items-center justify-center transition-colors border-standard ${
                         isDone ? 'surface-z2 text-zinc-100' : 'surface-z2 text-zinc-400'
@@ -154,14 +154,14 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                       <Target className="w-5 h-5" aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex-1 space-y-0.5">
-                      <div className="font-bold text-xs sm:text-sm text-role-primary truncate">
+                      <div className="font-bold text-sm text-role-primary truncate">
                         {habit.title}
                       </div>
                       <div className="flex flex-wrap gap-1" data-testid="goal-today-chips">
                         {habitGoals.map((g) => (
                           <span
                             key={g.id}
-                            className="text-micro text-role-secondary surface-z2 border-standard radius-control px-1.5 py-0.5 whitespace-nowrap cursor-default select-none pointer-events-none"
+                            className="text-micro text-role-secondary surface-z2 border-standard radius-control px-2 py-0.5 whitespace-nowrap cursor-default select-none pointer-events-none"
                           >
                             {g.title}
                           </span>
@@ -212,7 +212,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                           onMarkMissed(habit, selectedDate);
                           haptics.uncheckTap();
                         }}
-                        className="btn-contract-secondary min-h-11 px-2.5 text-micro font-bold whitespace-nowrap focus-ring-tactical"
+                        className="btn-contract-secondary min-h-11 px-3 text-micro font-bold whitespace-nowrap focus-ring-tactical"
                       >
                         نشد
                       </button>

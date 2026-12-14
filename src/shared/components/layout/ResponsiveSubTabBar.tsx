@@ -86,9 +86,9 @@ export function ResponsiveSubTabBar<T extends string = string>({
 
                 {/* Mobile uses shortLabel when provided to avoid ellipsis on 3-up admin tabs */}
                 <span
-                  className={`relative z-10 transition-colors motion-fast whitespace-nowrap text-2xs xs:text-xs sm:text-sm ${
-                    isActive
-                      ? `${activeColorClass} font-black`
+                  className={`relative z-10 transition-colors motion-fast whitespace-nowrap text-sm xs:text-xs ${
+ isActive
+ ? `${activeColorClass} font-black`
                       : 'text-role-secondary font-bold group-hover:text-role-primary'
                   }`}
                 >

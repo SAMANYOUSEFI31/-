@@ -214,7 +214,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Layers className="w-4 h-4 text-role-secondary" />
-                    <h3 className="font-bold text-xs sm:text-sm text-role-primary">قیف تبدیل جامع کاربران</h3>
+                    <h3 className="font-bold text-sm text-role-primary">قیف تبدیل جامع کاربران</h3>
                   </div>
                   <span className="text-micro text-role-secondary">کل تاریخچه</span>
                 </div>
@@ -299,7 +299,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <PieChart className="w-4 h-4 text-role-secondary" />
-                    <h3 className="font-bold text-xs sm:text-sm text-role-primary">
+                    <h3 className="font-bold text-sm text-role-primary">
                       دسته‌بندی چرخه عمر کاربران
                     </h3>
                   </div>
@@ -383,7 +383,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Activity className="w-4 h-4 text-role-secondary" />
-                  <h3 className="font-bold text-xs sm:text-sm text-role-primary">
+                  <h3 className="font-bold text-sm text-role-primary">
                     شاخص‌های ماندگاری و پیشگیری از ریزش
                   </h3>
                 </div>

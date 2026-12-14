@@ -95,7 +95,7 @@ export const IosInstallTip: React.FC<IosInstallTipProps> = ({
             {/* Content Area */}
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2">
-                <h4 className="text-xs sm:text-sm font-bold text-role-primary leading-tight">
+                <h4 className="text-sm font-bold text-role-primary leading-tight">
                   افزودن بوشیدو به صفحه اصلی (iOS)
                 </h4>
                 <button
@@ -109,7 +109,7 @@ export const IosInstallTip: React.FC<IosInstallTipProps> = ({
               </div>
 
               {/* Short Persian Steps (honest guidance, not a fake install prompt) */}
-              <div className="mt-2 space-y-1.5 text-2xs sm:text-xs text-role-secondary leading-relaxed text-right">
+              <div className="mt-2 space-y-1.5 text-xs text-role-secondary leading-relaxed text-right">
                 <p className="text-role-muted">
                   برای استفاده تمام‌صفحه و دسترسی بدون حاشیه مرورگر:
                 </p>

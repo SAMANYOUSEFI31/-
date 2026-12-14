@@ -210,7 +210,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                   <Crown className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
                 <div>
-                  <h2 id="payment-modal-title" className="text-sm sm:text-lg md:text-xl font-black text-role-primary flex items-center gap-2">
+                  <h2 id="payment-modal-title" className="text-lg font-black text-role-primary flex items-center gap-2">
                     انتخاب اشتراک
                   </h2>
                   <p id="payment-modal-desc" className="text-micro text-role-secondary mt-0.5">
@@ -262,7 +262,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
                       <div className="space-y-2.5 sm:space-y-3 w-full">
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-xs sm:text-sm text-role-primary">{plan.title}</span>
+                          <span className="font-bold text-sm text-role-primary">{plan.title}</span>
                           <div className={`w-5 h-5 radius-capsule border flex items-center justify-center shrink-0 transition-colors ${
                             isSelected ? 'border-amber bg-amber text-canvas-root' : 'border-standard surface-z3'
                           }`}>
@@ -271,7 +271,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                         </div>
 
                         <div className="flex items-baseline gap-1">
-                          <span className="text-xl sm:text-3xl font-black font-mono text-amber">
+                          <span className="text-3xl font-black font-mono text-amber">
                             {plan.formattedPrice}
                           </span>
                           <span className="text-xs text-role-secondary">تومان</span>
@@ -326,7 +326,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 type="button"
                 onClick={handleStartPayment}
                 disabled={isLoading}
-                className="btn-contract-mastery text-xs sm:text-sm px-5 py-2.5 sm:px-6 sm:py-3 min-h-11 radius-card flex items-center gap-2 shadow-subtle focus-ring-tactical"
+                className="btn-contract-mastery text-sm px-5 py-2.5 sm:px-6 sm:py-3 min-h-11 radius-card flex items-center gap-2 shadow-subtle focus-ring-tactical"
               >
                 {isLoading ? (
                   <span className="flex items-center gap-2" aria-live="polite">
@@ -429,7 +429,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 type="button"
                 onClick={handleVerifyPayment}
                 disabled={isLoading}
-                className="btn-contract-mastery text-xs sm:text-sm px-6 py-2.5 min-h-11 radius-component flex items-center gap-2 shadow-subtle focus-ring-tactical touch-manipulation"
+                className="btn-contract-mastery text-sm px-6 py-2.5 min-h-11 radius-component flex items-center gap-2 shadow-subtle focus-ring-tactical touch-manipulation"
               >
                 {isLoading ? (
                   <span className="flex items-center gap-2" aria-live="polite">
@@ -462,10 +462,10 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               <span className="text-xs bg-amber-subtle text-amber border border-amber-subtle px-3 py-1 radius-badge font-bold font-mono">
                 سامورایی ویژه (VIP) فعال شد
               </span>
-              <h2 id="payment-success-title" className="text-xl sm:text-2xl font-black text-role-primary">
+              <h2 id="payment-success-title" className="text-2xl font-black text-role-primary">
                 پرداخت با موفقیت انجام شد
               </h2>
-              <p id="payment-success-desc" className="text-xs sm:text-sm text-role-secondary max-w-md mx-auto leading-relaxed">
+              <p id="payment-success-desc" className="text-sm text-role-secondary max-w-md mx-auto leading-relaxed">
                 دسترسی VIP و بوت‌کمپ برای مدت اعتبار پلن شما فعال شد.
               </p>
             </div>

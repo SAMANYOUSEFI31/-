@@ -117,9 +117,9 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
                   </div>
 
                   <span
-                    className={`h-3.5 text-2xs sm:text-2xs tracking-tight mt-0.5 leading-none whitespace-nowrap relative z-[var(--z-card)] transition-colors motion-fast flex items-center justify-center ${
-                      isActive ? 'text-crimson font-black' : 'text-role-secondary'
-                    }`}
+                    className={`h-3.5 text-2xs tracking-tight mt-0.5 leading-none whitespace-nowrap relative z-[var(--z-card)] transition-colors motion-fast flex items-center justify-center ${
+ isActive ? 'text-crimson font-black' : 'text-role-secondary'
+ }`}
                   >
                     {label}
                   </span>

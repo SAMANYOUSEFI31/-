@@ -100,8 +100,8 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
           aria-describedby={errorMessage ? `${prefix}-title-error` : undefined}
           placeholder={`مثال: ${FIFTH_HABIT_EXAMPLES[0].title}`}
           className={`w-full surface-z2 border ${
-            errorMessage ? 'border-alert' : 'border-standard'
-          } focus:border-standard focus-ring-neutral radius-component p-3 text-xs sm:text-sm text-role-primary focus:outline-none transition-colors`}
+ errorMessage ? 'border-alert' : 'border-standard'
+ } focus:border-standard focus-ring-neutral radius-component p-3 text-sm text-role-primary focus:outline-none transition-colors`}
         />
         {errorMessage && (
           <p
@@ -126,7 +126,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
           onChange={(e) => onSubtitleChange(e.target.value)}
           maxLength={160}
           placeholder="مثال: هر روز قبل از ظهر، بدون بهانهٔ شب"
-          className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component p-3 text-xs sm:text-sm text-role-primary focus:outline-none transition-colors"
+          className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component p-3 text-sm text-role-primary focus:outline-none transition-colors"
         />
       </div>
 

@@ -283,11 +283,11 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                 </div>
               </div>
 
-              <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-role-primary tracking-tight">
+              <h1 className="text-3xl font-black text-role-primary tracking-tight">
                 {currentCycle.title}
               </h1>
 
-              <p className="text-xs sm:text-sm text-role-secondary leading-relaxed max-w-3xl">
+              <p className="text-sm text-role-secondary leading-relaxed max-w-3xl">
                 <span className="font-bold text-role-primary">معنا یا چرایی چرخه: </span>
                 {currentCycle.targetTheme || `معنا یا چرایی این ${toPersianDigits(cycleLengthDays)} روز را بنویس و هر روز یک قدم کوچک برایش بردار.`}
               </p>
@@ -323,7 +323,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
               </div>
               <div className="flex-1 min-w-0">
                 <span className="text-micro font-bold text-role-secondary block">یادداشت کوتاه مربی:</span>
-                <p className="text-xs sm:text-sm text-role-primary font-medium mt-0.5 leading-relaxed">
+                <p className="text-sm text-role-primary font-medium mt-0.5 leading-relaxed">
                   {metrics.coachMessage}
                 </p>
               </div>
@@ -342,7 +342,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
               </span>
             </div>
 
-            <div id="cycle-live-streak-value" className="text-3xl sm:text-4xl font-black font-mono flex items-baseline justify-center gap-1 text-orange">
+            <div id="cycle-live-streak-value" className="text-4xl font-black font-mono flex items-baseline justify-center gap-1 text-orange">
               <span id="cycle-live-streak-number" className="leading-none">{toPersianDigits(metrics.globalLiveStreak)}</span>
               <span id="cycle-live-streak-unit" className="text-xs font-semibold text-role-muted inline-flex items-center gap-0.5">روز</span>
             </div>

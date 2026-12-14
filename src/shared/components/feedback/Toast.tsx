@@ -82,15 +82,15 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss, onPause, onResu
               onBlur={onResume}
               onTouchStart={onPause}
               onTouchEnd={onResume}
-              className={`pointer-events-auto w-full p-3.5 radius-card border backdrop-blur-xl shadow-subtle flex items-center justify-between gap-3 text-xs sm:text-sm font-bold ${
-                type === 'error'
-                  ? 'bg-alert-subtle border-alert-subtle text-role-primary'
-                  : type === 'warning'
-                  ? 'bg-amber-subtle border-amber-subtle text-role-primary'
-                  : type === 'info'
-                  ? 'bg-blue-subtle border-blue-subtle text-role-primary'
-                  : 'surface-z1 border-emerald-subtle text-role-primary'
-              }`}
+              className={`pointer-events-auto w-full p-3.5 radius-card border backdrop-blur-xl shadow-subtle flex items-center justify-between gap-3 text-sm font-bold ${
+ type === 'error'
+ ? 'bg-alert-subtle border-alert-subtle text-role-primary'
+ : type === 'warning'
+ ? 'bg-amber-subtle border-amber-subtle text-role-primary'
+ : type === 'info'
+ ? 'bg-blue-subtle border-blue-subtle text-role-primary'
+ : 'surface-z1 border-emerald-subtle text-role-primary'
+ }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 {type === 'error' && (

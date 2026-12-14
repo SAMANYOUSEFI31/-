@@ -42,14 +42,14 @@ export const CompactEmptyCycleState: React.FC<CompactEmptyCycleStateProps> = ({
         <div id="compact-empty-cycle-content" className="space-y-2">
           <h2
             id="compact-empty-cycle-heading"
-            className="text-base sm:text-lg font-black text-role-primary tracking-tight"
+            className="text-lg font-black text-role-primary tracking-tight"
           >
             {title}
           </h2>
           {description ? (
             <p
               id="compact-empty-cycle-sentence"
-              className="text-xs sm:text-sm text-role-secondary leading-relaxed max-w-sm mx-auto"
+              className="text-sm text-role-secondary leading-relaxed max-w-sm mx-auto"
             >
               {description}
             </p>
@@ -61,7 +61,7 @@ export const CompactEmptyCycleState: React.FC<CompactEmptyCycleStateProps> = ({
             id="compact-empty-cycle-create-btn"
             type="button"
             onClick={onOpenCreateCycle}
-            className="btn-contract-primary w-full sm:w-auto font-black text-xs sm:text-sm px-6 py-3 radius-component shadow-subtle whitespace-nowrap focus-ring-tactical inline-flex items-center justify-center gap-2 cursor-pointer"
+            className="btn-contract-primary w-full sm:w-auto font-black text-sm px-6 py-3 radius-component shadow-subtle whitespace-nowrap focus-ring-tactical inline-flex items-center justify-center gap-2 cursor-pointer"
           >
             <Sparkles className="w-4 h-4 text-white" />
             <span>{buttonText}</span>

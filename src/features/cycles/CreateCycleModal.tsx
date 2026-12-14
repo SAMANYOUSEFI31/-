@@ -243,7 +243,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                 <Swords className="w-6 h-6" />
               </div>
               <div className="min-w-0">
-                <h3 id="create-cycle-title" className="text-base sm:text-lg font-black text-role-primary flex items-center gap-2 truncate">
+                <h3 id="create-cycle-title" className="text-lg font-black text-role-primary flex items-center gap-2 truncate">
                   <span>شروع چرخه {toPersianDigits(effectiveLength)} روزه</span>
                 </h3>
                 <p id="create-cycle-description" className="text-xs text-role-secondary mt-0.5 leading-relaxed text-right">
@@ -342,7 +342,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   aria-invalid={Boolean(meaningError)}
                   aria-describedby={meaningError ? 'create-cycle-meaning-error create-cycle-theme-helper' : 'create-cycle-theme-helper'}
                   placeholder={`مثال: ${SAMPLE_MEANING_EXAMPLES[1]}`}
-                  className={`w-full surface-z2 border ${meaningError ? 'border-alert' : 'border-standard'} focus:border-standard focus-ring-neutral radius-component p-3 text-xs sm:text-sm text-role-primary focus:outline-none transition-colors resize-none leading-relaxed`}
+                  className={`w-full surface-z2 border ${meaningError ? 'border-alert' : 'border-standard'} focus:border-standard focus-ring-neutral radius-component p-3 text-sm text-role-primary focus:outline-none transition-colors resize-none leading-relaxed`}
                 />
                 {meaningError && (
                   <p id="create-cycle-meaning-error" role="alert" className="text-2xs text-alert leading-relaxed text-right mt-1">
@@ -437,7 +437,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                     if (overlapError) setOverlapError(null);
                   }}
                   placeholder="مثال: چرخه اول — تنظیم خواب و کار عمیق"
-                  className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component p-3 text-xs sm:text-sm text-role-primary focus:outline-none transition-colors"
+                  className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component p-3 text-sm text-role-primary focus:outline-none transition-colors"
                 />
               </div>
 
@@ -467,7 +467,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   <output 
                     id="create-cycle-end-date-output"
                     htmlFor="create-cycle-start-date-input"
-                    className="w-full min-h-11 surface-z2 border-standard radius-component p-2.5 text-xs sm:text-sm text-role-muted select-none flex items-center justify-between block"
+                    className="w-full min-h-11 surface-z2 border-standard radius-component p-2.5 text-sm text-role-muted select-none flex items-center justify-between block"
                   >
                     <span>{formatPersianDate(endDate)}</span>
                     <span className="text-2xs text-role-secondary font-sans font-bold">{toPersianDigits(effectiveLength)} روز</span>
