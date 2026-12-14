@@ -25,6 +25,7 @@ import * as goalsModule from './goals.js';
 import * as goalLinksModule from './goalLinks.js';
 import * as analyticsKpisModule from './analyticsKpis.js';
 import * as resetDataModule from './resetData.js';
+import * as syncCursorModule from './syncCursor.js';
 
 export let prisma: any = null;
 export let isPrismaAvailable = false;
@@ -576,4 +577,11 @@ export const RESET_KEPT_TABLES = resetDataModule.RESET_KEPT_TABLES;
 export async function resetUserTrainingData(...args: Parameters<typeof resetDataModule.resetUserTrainingData>) {
   assertPersistenceAvailable('resetUserTrainingData');
   return resetDataModule.resetUserTrainingData(...args);
+}
+
+// Live sync cursor (ADR-031)
+export const SYNC_CURSOR_TABLES = syncCursorModule.SYNC_CURSOR_TABLES;
+export async function getUserSyncCursor(...args: Parameters<typeof syncCursorModule.getUserSyncCursor>) {
+  assertPersistenceAvailable('getUserSyncCursor');
+  return syncCursorModule.getUserSyncCursor(...args);
 }
