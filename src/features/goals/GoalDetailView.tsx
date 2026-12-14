@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Archive, ArrowRight, Home, Pencil, Target, Unlink } from 'lucide-react';
+import React, { useMemo, useRef, useState } from 'react';
+import { Archive, ArchiveRestore, ArrowRight, Home, Pencil, Target, Unlink } from 'lucide-react';
 import type { Goal, GoalCheckin, GoalHabit, HabitKey, Review } from '../../types';
 import { buildGoalTracks, summarizeGoalTracks } from '../../engine/goalsEngine';
 import { FOUNDATION_HABITS } from '../../engine/bushidoCalculations';
@@ -56,6 +56,8 @@ export interface GoalDetailViewProps {
   onBack: () => void;
   onSaveGoal: (goal: Goal, patch: Partial<Goal>) => void;
   onArchiveGoal: (goal: Goal) => void;
+  /** Archived goals: back to the list (owner authority, docs/reference/09 D12). */
+  onRestoreGoal?: (goal: Goal) => void;
   onAddHabit: (
     goal: Goal,
     input: {
@@ -96,6 +98,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
   onBack,
   onSaveGoal,
   onArchiveGoal,
+  onRestoreGoal,
   onAddHabit,
   onUpdateHabit,
 }) => {
@@ -154,6 +157,16 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
     undo.show(`«${habit.title}» از این هدف جدا شد؛ با اهداف دیگرش می‌ماند.`, () =>
       goalLinks.onLinkHabit(goal, habit.id)
     );
+  };
+  // Reversible = immediate + Undo (docs/reference/09 D6). Undo uses the latest copy (revision).
+  const habitsRef = useRef(habits);
+  habitsRef.current = habits;
+  const archiveHabit = (habit: GoalHabit) => {
+    onUpdateHabit(habit, { archivedAt: new Date().toISOString() });
+    undo.show(`«${habit.title}» بایگانی شد.`, () => {
+      const latest = habitsRef.current.find((x) => x.id === habit.id) || habit;
+      onUpdateHabit(latest, { archivedAt: null });
+    });
   };
   const pillarTitle = (k: HabitKey) => FOUNDATION_HABITS.find((p) => p.key === k)?.titleFa || k;
   const linkPillar = (k: HabitKey) => {
@@ -237,6 +250,15 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             >
               <Archive className="w-3.5 h-3.5" />
               بایگانی هدف
+            </button>
+          ) : onRestoreGoal ? (
+            <button
+              type="button"
+              onClick={() => onRestoreGoal(goal)}
+              className="btn-contract-ghost min-h-[44px] px-3 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap focus-ring-tactical"
+            >
+              <ArchiveRestore className="w-3.5 h-3.5" />
+              بازگرداندن
             </button>
           ) : null}
           <button
@@ -348,9 +370,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                   ) : (
                     <button
                       type="button"
-                      onClick={() =>
-                        onUpdateHabit(h, { archivedAt: new Date().toISOString() })
-                      }
+                      onClick={() => archiveHabit(h)}
                       className="btn-contract-ghost min-h-[44px] px-2 text-micro font-bold whitespace-nowrap focus-ring-tactical"
                     >
                       بایگانی عادت

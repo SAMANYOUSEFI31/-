@@ -81,7 +81,11 @@ export const GOAL_END_REVIEW_COPY = {
     labelFa: STRATEGIC_TURN_OPTIONS.continue.labelFa,
     explanationFa: 'بازهٔ تازه می‌سازی و عنوان و معنا را دوباره می‌نویسی.',
   },
-  adjust: STRATEGIC_TURN_OPTIONS.adjust,
+  adjust: {
+    id: 'adjust' as const,
+    labelFa: STRATEGIC_TURN_OPTIONS.adjust.labelFa,
+    explanationFa: 'بازهٔ تازه با همین هدف؛ عنوان، چرایی و عادت‌ها را پیش از ذخیره اصلاح می‌کنی.',
+  },
   end: STRATEGIC_TURN_OPTIONS.end,
   complete: {
     labelFa: 'تمام شد',

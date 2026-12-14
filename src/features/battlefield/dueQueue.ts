@@ -40,3 +40,44 @@ export function resolveDueLayer(input: DueLayerInput): DueLayer | null {
 export function isMissedDayLayer(layer: DueLayer | null): boolean {
   return layer === 'missed_incomplete' || layer === 'missed_unlogged';
 }
+
+// ---------------------------------------------------------------------------
+// Goal-end «بعداً» (docs/reference/09 D3): a 24-hour snooze per goal, like the weekly review.
+// The old key `bushido_goal_end_snooze_ids` stored ids forever; it is no longer read.
+// ---------------------------------------------------------------------------
+
+export const GOAL_END_SNOOZE_KEY = 'bushido_goal_end_snooze_until';
+export const GOAL_END_SNOOZE_HOURS = 24;
+
+/** goalId → ISO time until which the goal-end review stays hidden. */
+export type GoalEndSnoozes = Record<string, string>;
+
+export function parseGoalEndSnoozes(raw: string | null | undefined): GoalEndSnoozes {
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const out: GoalEndSnoozes = {};
+    for (const [id, until] of Object.entries(parsed)) {
+      if (typeof until === 'string' && Number.isFinite(Date.parse(until))) out[id] = until;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export function isGoalEndSnoozed(snoozes: GoalEndSnoozes, goalId: string, nowMs: number): boolean {
+  const until = snoozes[goalId];
+  return Boolean(until) && nowMs < Date.parse(until);
+}
+
+/** Adds a snooze for `goalId` and drops expired entries. */
+export function snoozeGoalEnd(snoozes: GoalEndSnoozes, goalId: string, nowMs: number): GoalEndSnoozes {
+  const next: GoalEndSnoozes = {};
+  for (const [id, until] of Object.entries(snoozes)) {
+    if (nowMs < Date.parse(until)) next[id] = until;
+  }
+  next[goalId] = new Date(nowMs + GOAL_END_SNOOZE_HOURS * 3600 * 1000).toISOString();
+  return next;
+}

@@ -9,6 +9,7 @@
 | [overview.md](./overview.md) | هویت محصول، برند sahandthegoat، محدوده MVP، حذف‌های عمدی |
 | [STATUS.md](./STATUS.md) | اسنپ‌شات ساختار کد و بخش‌های mid-refactor |
 | [mvp-scope.md](./mvp-scope.md) | قرارداد محدودهٔ پیاده‌سازی |
+| [reference/README.md](./reference/README.md) | **مرجع کامل رفتار فعلی محصول** (از روی کد): همهٔ فلوها و حالت‌ها، بخش‌به‌بخش و اتصال بخش‌ها |
 | [glossary.md](./glossary.md) | واژه‌نامهٔ محصول |
 | [../README.md](../README.md) | راه‌اندازی محلی، env، بیلد |
 

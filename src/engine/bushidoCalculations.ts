@@ -169,6 +169,25 @@ export function resolveInheritedStreakForNewCycle(
 }
 
 /**
+ * Inherited streak for a new cycle starting on `startDate` (docs/reference/09 D10).
+ * The source is the real cycle that ended most recently before `startDate` — not whichever
+ * cycle happens to be on screen. A streak is consecutive days, so it carries over only when
+ * the new cycle starts the very next day; any gap (days outside every cycle) breaks it.
+ */
+export function resolveInheritedStreakForStart(
+  cycles: Cycle[],
+  logs: DailyLog[],
+  startDate: string,
+  logicalToday: string = getLogicalTodayDate()
+): number {
+  const source = cycles
+    .filter((c) => !isSampleCycle(c) && c.endDate && c.endDate < startDate)
+    .sort((a, b) => b.endDate.localeCompare(a.endDate))[0];
+  if (!source || addDaysToDate(source.endDate, 1) !== startDate) return 0;
+  return resolveInheritedStreakForNewCycle(computeCycleMetrics(source, logs, cycles, logicalToday), source);
+}
+
+/**
  * Computes individual daily log properties strictly per Notion Formula 2.0 specs
  */
 export function computeDailyProperties(

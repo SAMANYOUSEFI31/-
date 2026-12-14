@@ -387,7 +387,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                     className="absolute right-0 mt-2 w-72 sm:w-80 max-w-[calc(100vw-1.5rem)] surface-z3 border-subtle radius-modal shadow-dropdown overflow-hidden z-50 animate-in fade-in motion-reduce:animate-none duration-[var(--duration-fast)]"
                   >
                     <div className="px-3.5 py-2.5 text-[10px] text-role-secondary font-bold border-b border-subtle flex items-center justify-between surface-z2">
-                      <span>انتخاب و مدیریت چرخه‌های ۹۰ روزه:</span>
+                      <span>انتخاب و مدیریت چرخه‌ها:</span>
                       <span className="text-role-muted font-mono">{toPersianDigits(cycles.length)} چرخه</span>
                     </div>
                     <div className="max-h-60 overflow-y-auto divide-y divide-subtle p-1">
