@@ -22,9 +22,6 @@ export const AuthSecretDevPanel: React.FC<AuthSecretDevPanelProps> = ({
                       type="button"
                       onClick={() => {
                         setShowSecretDev(false);
-                        try {
-                          localStorage.setItem('bushido_secret_dev_mode', 'false');
-                        } catch {}
                       }}
                       className="btn-contract-secondary text-micro px-2 py-0.5 radius-badge whitespace-nowrap"
                     >

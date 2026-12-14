@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { UserProfile } from '../../types';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
@@ -86,9 +86,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [successMessage, setSuccessMessage] = useState('');
 
   // Hidden secret dev/admin mode state (hidden from public users)
-  const [showSecretDev, setShowSecretDev] = useState(false);
-  const secretClickCountRef = useRef(0);
-  const secretTimerRef = useRef<NodeJS.Timeout | null>(null);
+  // Dev-only quick-login panel: visible in local development builds, never in a deployed build
+  // (no hidden gesture; owner-decisions row 21). The server also refuses quick login outside dev
+  // unless explicitly enabled.
+  const [showSecretDev, setShowSecretDev] = useState<boolean>(Boolean(import.meta.env.DEV));
 
   const switchTab = (newTab: AuthTab) => {
     setActiveTab(newTab);
@@ -132,35 +133,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setErrorMessage('');
       setErrorField(null);
       setSuccessMessage('');
-      try {
-        const isSecretUnlocked = localStorage.getItem('bushido_secret_dev_mode') === 'true';
-        setShowSecretDev(isSecretUnlocked);
-      } catch {
-        setShowSecretDev(false);
-      }
     }
   }, [isOpen]);
 
   if (!isOpen) return null;
-
-  const handleSecretIconClick = () => {
-    secretClickCountRef.current += 1;
-    if (secretTimerRef.current) clearTimeout(secretTimerRef.current);
-
-    if (secretClickCountRef.current >= 5) {
-      secretClickCountRef.current = 0;
-      const nextVal = !showSecretDev;
-      setShowSecretDev(nextVal);
-      try {
-        localStorage.setItem('bushido_secret_dev_mode', nextVal.toString());
-      } catch {}
-      return;
-    }
-
-    secretTimerRef.current = setTimeout(() => {
-      secretClickCountRef.current = 0;
-    }, 2000);
-  };
 
   // 1. Phone-First Direct Login Handler
   const handleLogin = async (e: React.FormEvent) => {
@@ -510,16 +486,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {/* Header */}
         <div className="px-5 sm:px-6 py-4 border-b border-standard flex items-center justify-between surface-z3 shrink-0">
           <div className="flex items-center gap-3">
-            {/* 5-click easter egg on KeyRound icon for developer bypass */}
-            <button
-              type="button"
-              onClick={handleSecretIconClick}
-              className="w-10 h-10 radius-component surface-z2 border-standard inline-flex items-center justify-center gap-0 leading-none shadow-subtle active:scale-90 motion-reduce:transform-none transition-colors cursor-pointer focus-ring-tactical shrink-0"
-              title="ورود سامورایی"
-              aria-label="نشان بوشیدو"
+            <span
+              className="w-10 h-10 radius-component surface-z2 border-standard inline-flex items-center justify-center gap-0 leading-none shadow-subtle shrink-0"
+              aria-hidden="true"
             >
               <BushidoLogo variant="mark-white" size={22} decorative />
-            </button>
+            </span>
             <div className="min-w-0">
               <h2 id="auth-title" className="text-sm sm:text-base font-black text-role-primary truncate">
                 {currentUser?.id ? 'پروفایل و حساب کاربری' : 'مرام‌نامه رزمندگان بوشیدو'}
