@@ -91,4 +91,4 @@
 
 ## حریم
 
-پیش‌فرض رویداد برای کاربران واردشده **روشن** است؛ کلید خروج در تنظیمات (`analyticsOptOut`) با یک خط آرام حریم. به‌روزرسانی متن حقوقی/حریم برای انسان علامت‌گذاری شده در [`DATA_RETENTION_AND_ACCOUNT_DELETION.md`](./DATA_RETENTION_AND_ACCOUNT_DELETION.md) و [`../security-notes.md`](../security-notes.md).
+پیش‌فرض رویداد برای کاربران واردشده **روشن** است؛ کلید خروج در تنظیمات (`analyticsOptOut`) با یک خط آرام حریم. به‌روزرسانی متن حقوقی/حریم برای انسان علامت‌گذاری شده در [`DATA_RETENTION_AND_ACCOUNT_DELETION.md`](./DATA_RETENTION_AND_ACCOUNT_DELETION.md) و [`./security-notes.md`](./security-notes.md).

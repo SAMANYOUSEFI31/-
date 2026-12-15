@@ -3,7 +3,7 @@
 ## احراز هویت
 
 - مسیر اصلی بازار ایران: **OTP تلفن** + نشست JWT (`server/routes/auth.routes.ts`, `server/auth.ts`).
-- گذرواژه با PBKDF2 (جزئیات در [`../SECURITY.md`](../SECURITY.md)).
+- گذرواژه با PBKDF2 (جزئیات در [`../../SECURITY.md`](../../SECURITY.md)).
 - ورود سریع / دیباگ OTP فقط در محیط‌های غیر production طبق ماتریس `APP_ENV`.
 - پروفایل: `PUT /api/auth/profile`؛ شناسه از `/api/auth/me`.
 

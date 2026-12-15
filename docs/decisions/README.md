@@ -58,12 +58,12 @@
 ## اسناد پشتیبان تصمیم
 
 - **معماری کلان و تعیین تکلیف تصمیم‌های باز (M0):** [`../design/macro-architecture.md`](../design/macro-architecture.md) — بسیاری از موارد «باز» اسنپ‌شات در کد حل شده‌اند (§۱ و §۶ آن سند)
-- سلیقه‌ای‌ها: [`../taste-review.md`](../taste-review.md)
+- **موارد سلیقه‌ای هم‌تراز (غیرقطعی):** [`taste-review.md`](./taste-review.md)
 
 - طرح اعلان: [`../plans/notifications.md`](../plans/notifications.md)
 - dual-backend: [`../plans/db-dual-backend-options.md`](../plans/db-dual-backend-options.md)
 - نقشهٔ صفحه: [`../design/screen-map.md`](../design/screen-map.md)
 - معماری اطلاعات: [`../design/information-architecture.md`](../design/information-architecture.md)
 - پژوهش جهت پوسته: [`../research/design-direction-research.md`](../research/design-direction-research.md)
-- ارزیابی ایده‌های دفترچه: [`../product/workbook-ideas-evaluation.md`](../product/workbook-ideas-evaluation.md)
+- ارزیابی ایده‌های دفترچه: [`../research/workbook-ideas-evaluation.md`](../research/workbook-ideas-evaluation.md)
 - واژه‌نامه: [`../current/glossary-copy.md`](../current/glossary-copy.md)

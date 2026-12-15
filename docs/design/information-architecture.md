@@ -5,7 +5,7 @@
 **تاریخ:** ۱۹ آذر ۱۴۰۵ (Asia/Tehran)  
 **وضعیت:** پیشنهادی برای تأیید سامان — **مسدودکنندهٔ PRهای محتوا**؛ مسدودکنندهٔ PR پوسته (شل) نیست.  
 **محدوده:** ساختار ماژول/صفحه/ناوبری/پایدار در برابر زمینه‌ای. بدون تغییر قوانین امتیاز، فلگ، Prisma یا موتور در اپ.  
-**مراجع:** [`../product/definition.md`](../product/definition.md) · [`./roots.md`](./roots.md) · [`./screen-map.md`](./screen-map.md) · [`../decisions/product-decisions.store-snapshot-2026-12-10.md`](../decisions/product-decisions.store-snapshot-2026-12-10.md) · [`../plans/goals-and-loop-closure.md`](../plans/goals-and-loop-closure.md) · [`../plans/notifications.md`](../plans/notifications.md) · [`../current/analytics-kpi.md`](../current/analytics-kpi.md) · [`../research/design-direction-research.md`](../research/design-direction-research.md) · [ADR-018](../decisions/018-shell-docked-flat.md) پوسته
+**مراجع:** [`../current/product.md`](../current/product.md) · [`./roots.md`](./roots.md) · [`./screen-map.md`](./screen-map.md) · [`../decisions/product-decisions.store-snapshot-2026-12-10.md`](../decisions/product-decisions.store-snapshot-2026-12-10.md) · [`../plans/goals-and-loop-closure.md`](../plans/goals-and-loop-closure.md) · [`../plans/notifications.md`](../plans/notifications.md) · [`../current/analytics-kpi.md`](../current/analytics-kpi.md) · [`../research/design-direction-research.md`](../research/design-direction-research.md) · [ADR-018](../decisions/018-shell-docked-flat.md) پوسته
 
 ---
 

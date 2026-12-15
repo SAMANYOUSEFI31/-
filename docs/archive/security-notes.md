@@ -1,6 +1,6 @@
 # یادداشت امنیت (خلاصه)
 
-SSOT کامل: [`../SECURITY.md`](../SECURITY.md).
+SSOT کامل: [`../../SECURITY.md`](../../SECURITY.md).
 
 نکات عملیاتی کوتاه:
 
@@ -9,7 +9,7 @@ SSOT کامل: [`../SECURITY.md`](../SECURITY.md).
 - لاگین غیرشمارشی؛ rate limit؛ هش PBKDF2.
 - Impersonation ادمین از `/api/admin/*` جدا می‌شود.
 - آداپتور SMS/پرداخت بدون ادعای زنده بودن در غیاب credential.
-- حذف حساب و نگهداری: [`./current/data-retention.md`](./current/data-retention.md).
+- حذف حساب و نگهداری: [`../current/data-retention.md`](../current/data-retention.md).
 
 ## موجودی دادهٔ رویدادهای محصولی (S1) — نیاز به بازبینی حقوقی انسان
 

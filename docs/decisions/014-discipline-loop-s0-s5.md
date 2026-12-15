@@ -1,7 +1,7 @@
 # ADR-014 — بستن حلقهٔ انضباط S0–S5
 
 - **وضعیت:** پذیرفته / shipped روی `main`
-- **مراجع:** [`../plans/goals-and-loop-closure.md`](../plans/goals-and-loop-closure.md) · [`../product/definition.md`](../product/definition.md) · ADR-008
+- **مراجع:** [`../plans/goals-and-loop-closure.md`](../plans/goals-and-loop-closure.md) · [`../current/product.md`](../current/product.md) · ADR-008
 
 ## خلاصهٔ تصمیم‌های shipped
 
