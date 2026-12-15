@@ -259,7 +259,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
         {isCreateUserOpen && (
           <form
             onSubmit={handleCreateTestUser}
-            className="mt-3 surface-z2 radius-control p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 border border-standard/40 shadow-raised"
+            className="mt-3 surface-z2 radius-control p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 border-standard shadow-raised"
           >
             <div>
               <label className="block text-xs font-bold text-role-primary mb-1">نام جنگجو / کاربر</label>
@@ -375,7 +375,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
             className="btn-contract-secondary min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical ms-auto sm:ms-0"
             title="دانلود فایل اکسل دیتابیس کاربران"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-success" />
+            <FileSpreadsheet className="w-3.5 h-3.5" aria-hidden="true" />
             <span>خروجی اکسل</span>
           </button>
         </div>
@@ -481,7 +481,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
 
                         <td className="py-4 px-4 text-role-muted text-xs">
                           {user.vipExpiresAt ? (
-                            <span className="text-success font-mono">
+                            <span className="text-role-primary font-mono">
                               {new Date(user.vipExpiresAt).toLocaleDateString('fa-IR')}
                             </span>
                           ) : (
@@ -618,7 +618,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                     </div>
                     <div className="surface-z2 radius-control p-3 space-y-1">
                       <dt className="text-xs text-role-muted font-semibold">انقضای VIP</dt>
-                      <dd className="font-mono text-success">
+                      <dd className="font-mono text-role-primary">
                         {selectedUser.vipExpiresAt
                           ? new Date(selectedUser.vipExpiresAt).toLocaleDateString('fa-IR')
                           : '—'}

@@ -140,7 +140,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                     <Filter className="w-3.5 h-3.5 text-role-secondary" />
                     <span>انتخاب بازه کلان:</span>
                   </span>
-                  <div className="inline-flex surface-z0 radius-control p-0.5 border border-standard/40">
+                  <div className="inline-flex surface-z0 radius-control p-0.5 border-standard">
                     {[
                       { id: '7d', label: '۷ روز' },
                       { id: '30d', label: '۳۰ روز' },
@@ -288,7 +288,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
 
                 <div className="surface-z2 radius-control p-3 text-xs text-role-secondary flex items-center justify-between">
                   <span>کل درآمد انباشته:</span>
-                  <span className="font-bold text-success font-mono">
+                  <span className="font-bold text-role-primary font-mono">
                     {formatPersianToman(stats?.totalRevenueToman || 0)}
                   </span>
                 </div>
@@ -318,7 +318,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                       </span>
                     </div>
                     <div className="text-end">
-                      <span className="text-xs font-bold font-mono text-success">
+                      <span className="text-xs font-bold font-mono text-role-primary">
                         {toPersianDigits(cohortData.newbies.activeRate)}٪ فعال
                       </span>
                     </div>
@@ -416,13 +416,13 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                 <div className="surface-z2 radius-control p-4 flex flex-col justify-between">
                   <div className="flex items-center justify-between text-xs font-bold text-role-primary">
                     <span>نرخ استمرار چرخه‌ها</span>
-                    <Target className="w-4 h-4 text-success" />
+                    <Target className="w-4 h-4 text-role-secondary" aria-hidden="true" />
                   </div>
                   <div className="mt-2">
-                    <span className="text-xl font-bold text-success font-mono">
+                    <span className="text-xl font-bold text-role-primary font-mono">
                       {toPersianDigits(stats?.totalCycles ?? users.reduce((acc, u) => acc + (u.cyclesCount || 0), 0))}
                     </span>
-                    <span className="text-xs text-success ms-1">چرخه نبرد</span>
+                    <span className="text-xs text-role-secondary ms-1">چرخه نبرد</span>
                     <p className="text-xs text-role-secondary mt-0.5">پایگاه تعهدات جنگجویان</p>
                   </div>
                 </div>

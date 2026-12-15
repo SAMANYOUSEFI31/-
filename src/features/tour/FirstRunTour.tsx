@@ -392,7 +392,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
           </p>
 
           {/* Card Footer & Controls */}
-          <div className="flex items-center justify-between gap-2 pt-1 border-t border-standard/50">
+          <div className="flex items-center justify-between gap-2 pt-1 border-t border-subtle">
             <button
               id="first-run-tour-skip-btn"
               type="button"

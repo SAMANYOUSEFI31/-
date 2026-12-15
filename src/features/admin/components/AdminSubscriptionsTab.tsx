@@ -34,10 +34,10 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                 <div className="surface-z1 border-standard radius-container p-4 flex flex-col justify-between shadow-raised">
                   <div className="flex items-center justify-between text-xs text-role-secondary">
                     <span>مجموع درآمد واریزی</span>
-                    <Coins className="w-4 h-4 text-success" />
+                    <Coins className="w-4 h-4 text-role-secondary" aria-hidden="true" />
                   </div>
                   <div className="mt-3">
-                    <span className="text-2xl font-bold text-success font-mono">
+                    <span className="text-2xl font-bold text-role-primary font-mono">
                       {toPersianDigits(totalRev.toLocaleString('fa-IR'))}
                     </span>
                     <span className="text-xs text-role-muted ms-2">تومان</span>
@@ -102,7 +102,7 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                 className="btn-contract-secondary min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical"
                 title="دانلود فایل اکسل تراکنش‌های مالی"
               >
-                <FileSpreadsheet className="w-3.5 h-3.5 text-success" />
+                <FileSpreadsheet className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>خروجی اکسل تراکنش‌ها</span>
               </button>
             </div>
@@ -141,7 +141,7 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                         <td className="py-4 px-4 text-role-secondary text-xs">
                           {sub.refId || '—'}
                         </td>
-                        <td className="py-4 px-4 text-success font-bold text-xs">
+                        <td className="py-4 px-4 text-role-primary font-bold text-xs">
                           {toPersianDigits(sub.amount.toLocaleString())} تومان
                         </td>
                         <td className="py-4 px-4 text-role-secondary font-sans text-xs">

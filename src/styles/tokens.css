@@ -71,6 +71,13 @@
 .border-standard { border: var(--border-width-thin) solid var(--border-subtle) !important; }
 .border-subtle { border: var(--border-width-thin) solid var(--border-subtle) !important; }
 .border-control { border: var(--border-width-thin) solid var(--border-default) !important; }
+/* With a side utility (border-t/-b/-s/-e/-x/-y) the role class draws only that side: a divider, not a box.
+ * (The shorthand above would otherwise paint all four sides; ADR-034.) */
+:is(.border-standard, .border-subtle, .border-control):is(.border-t, .border-b, .border-s, .border-e, .border-x, .border-y) { border-width: 0 !important; }
+:is(.border-standard, .border-subtle, .border-control):is(.border-t, .border-y) { border-block-start-width: var(--border-width-thin) !important; }
+:is(.border-standard, .border-subtle, .border-control):is(.border-b, .border-y) { border-block-end-width: var(--border-width-thin) !important; }
+:is(.border-standard, .border-subtle, .border-control):is(.border-s, .border-x) { border-inline-start-width: var(--border-width-thin) !important; }
+:is(.border-standard, .border-subtle, .border-control):is(.border-e, .border-x) { border-inline-end-width: var(--border-width-thin) !important; }
 .divide-subtle > :not([hidden]) ~ :not([hidden]) { border-color: var(--border-subtle) !important; }
 
 /* =========================================================================

@@ -84,7 +84,7 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
           title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): روز ناقص مرور‌شده (کالبدشکافی)`;
         }
       } else if (isPast) {
-        bgClass = 'surface-z0 text-role-muted/60 border-subtle';
+        bgClass = 'surface-z0 text-role-muted border-subtle';
         title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): ثبت‌نشده`;
       }
 

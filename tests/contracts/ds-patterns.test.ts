@@ -119,6 +119,12 @@ describe('ADR-034 every button uses a DS contract', () => {
     assert.match(read('src/styles/tokens.css'), /\.field-contract \{[^}]*font-size: var\(--font-size-16\)/);
   });
 
+  it('a one-sided divider (border-t + border-standard) draws one side, not a box', () => {
+    const css = read('src/styles/tokens.css');
+    assert.match(css, /:is\(\.border-standard, \.border-subtle, \.border-control\):is\(\.border-t, \.border-b, \.border-s, \.border-e, \.border-x, \.border-y\) \{ border-width: 0 !important; \}/);
+    assert.match(css, /:is\(\.border-t, \.border-y\) \{ border-block-start-width: var\(--border-width-thin\) !important; \}/);
+  });
+
   it('a dialog never puts focus on an optional field when it opens', () => {
     const hook = read('src/shared/hooks/useModalAccessibility.ts');
     assert.match(hook, /hasAttribute\('required'\)/);
