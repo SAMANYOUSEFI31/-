@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-15T19:33:08.863Z",
+  "generatedAt": "2026-12-15T19:47:06.527Z",
   "generator": "scripts/check-design.mjs",
   "total": 40,
   "byRule": {

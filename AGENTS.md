@@ -88,7 +88,7 @@ This is the canonical home of this rule for every agent (Claude, Cursor, Codex, 
 15. **Radio & Switch Indicator Geometric Stability**:
    - Selection indicators and radio pills must maintain 100% identical outer dimensions (e.g. `w-4 h-4`) in both active and inactive states to eliminate layout shifts. State transitions must strictly use `transition-colors`.
 16. **Semantic Token Exclusivity in Autopsy & State Overlays**:
-   - Failure reasons and time-of-failure options must NEVER use Amber (reserved for 10/10 Mastery, Coach, & Score) or Emerald (reserved for 8/10 Standard Day). Standard failure reasons use the `danger` intent (`bg-danger-subtle border-danger text-danger`). Failure reason input is optional and must not block autopsy close.
+   - Failure reasons and time-of-failure options must NEVER use Amber (reserved for 10/10 Mastery, Coach, & Score) or Emerald (reserved for 8/10 Standard Day). Failure-reason and time options are choices, so they use the neutral `option-contract` (selection from ARIA state, ADR-034); `danger` belongs only to the day's status itself, never to an option the user picks. Failure reason input is optional and must not block autopsy close.
 17. **Danger Zone & Destructive Action Restraint**:
    - Destructive actions must avoid harsh, loud white borders. Use the restrained `danger` intent (`border-danger-subtle`, `btn-contract-danger-subtle`; `bg-danger-bold` only inside the confirm dialog) with safe initial focus on cancellation.
 18. **Modal Scroll Containment & Keyboard Accessibility**:

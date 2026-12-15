@@ -63,4 +63,17 @@
 | `InlineNotice` | `src/shared/components/feedback/InlineNotice.tsx` | وضعیت نمای فعلی (روز آینده، تاریخچه، قفل پیش از شروع، بایگانی) | یک شکل برای همه؛ لحن `neutral` (پیش‌فرض؛ بایگانی و قفل هم خنثی‌اند)، `info`، `danger`، `success`؛ آیکون ثابت نیت؛ حداکثر یک عمل |
 | `Disclosure` | `src/shared/components/layout/Disclosure.tsx` | بخش اختیاری که بسته شروع می‌شود | دکمه با `aria-expanded` و `aria-controls`؛ پنل با `id` پایدار؛ چرخش آیکون با حرکت کاهش‌پذیر |
 
+### قراردادهای کلاس محصول (آینهٔ کامپوننت‌های همین سیستم)
+صفحه‌های قدیمی اپ هنوز کامپوننت React پل را نمی‌خوانند. برای اینکه ظاهر و رفتار با سیستم یکی بماند، هر کنترل یکی از این کلاس‌ها را دارد. هرکدام همان توکن‌های کامپوننت DS را می‌خوانند ([ADR-034](../docs/decisions/034-one-interaction-language.md)):
+
+| کلاس | آینهٔ | حالت‌ها |
+|---|---|---|
+| `btn-contract-{primary,secondary,ghost,inverse,mastery,danger,danger-subtle,danger-ghost}` | Button | هاور با لایهٔ حالت، فشردن `scale-press`، غیرفعال، ناحیهٔ لمس ۴۴ |
+| `btn-contract-icon` | IconButton | همان، بی‌پس‌زمینه |
+| `btn-contract-link` (`is-quiet`) | Link | زیرخط در هاور، رنگ خنثی |
+| `option-contract` | SegmentedControl · Tag انتخابی | انتخاب = `bg-selected` + `border-selected`، فقط از ARIA یا `.is-selected` |
+| `card-link-contract` (`is-nested`) | Card تعاملی | هاور = لایهٔ حالت و `border-input-hover` |
+| `row-contract` | ردیف List · Accordion | هاور = لایهٔ حالت، انتخاب = `bg-selected` |
+| `field-contract` | TextField · Textarea · Select | هاور، فوکوس، `aria-invalid`، غیرفعال، فقط‌خواندنی؛ متن ۱۶px |
+
 نگاشت نیت به کلاس فقط در `src/shared/ui/intent.ts` است؛ داده (`intent: 'reward'`) فام نمی‌گوید.

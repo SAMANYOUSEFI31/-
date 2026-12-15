@@ -40,14 +40,20 @@ design-system/tokens.json ──(npm run tokens:build)──▶ design-system/to
 | متن | `text-role-primary` · `-secondary` · `-muted` · `-disabled` | text-default · subtle · subtlest · disabled |
 | نیت | `text-{نیت}` · `bg-{نیت}-subtle` · `bg-{نیت}-bold` · `border-{نیت}[-subtle]` · `icon-{نیت}` | هفت نیت بخش ۲ |
 | انتخاب | `bg-selected` | bg-selected |
-| کادر | `border-standard` (ظرف) · `border-control` (کنترل) · `divide-subtle` | border-subtle · border-default |
+| کادر | `border-standard` (ظرف) · `border-control` (کنترل) · `divide-subtle`؛ با `border-t/-b/-s/-e/-x/-y` فقط همان سمت (خط جداکننده)؛ پسوند شفافیت (`/40`) وجود ندارد | border-subtle · border-default |
 | گردی | `radius-indicator` · `radius-control-sm` · `radius-control` · `radius-container` · `radius-overlay` · `radius-pill` | DS 06-shape |
 | سایه | `shadow-raised` · `shadow-overlay` | DS 07 |
 | لایه | `layer-raised` · `layer-sticky` · `layer-dropdown` · `layer-dialog` · `layer-popover` · `layer-toast` · `layer-skip-link` | DS 07 (نقش هرکدام همان‌جا) |
-| دکمه | `btn-contract-primary` · `-secondary` · `-ghost` · `-mastery` (reward) · `-danger` · `-danger-subtle` · `-danger-ghost` | DS 14 Button؛ ناحیهٔ لمس ۴۴ با `::after` |
+| دکمه | `btn-contract-primary` · `-secondary` · `-ghost` · `-inverse` · `-mastery` (reward) · `-danger` · `-danger-subtle` · `-danger-ghost` | DS 14 Button؛ ناحیهٔ لمس ۴۴ با `::after` |
+| دکمهٔ آیکونی و لینک | `btn-contract-icon` · `btn-contract-link` (`is-quiet` برای لینک کم‌رنگ) | DS IconButton · Link |
+| گزینه | `option-contract`: چیپ، انتخابگر روز، گزینهٔ رادیویی کارتی؛ انتخاب فقط از `aria-pressed`/`aria-checked`/`aria-current`/`aria-selected` یا `.is-selected` (خنثی) | DS SegmentedControl · Tag انتخابی |
+| کارت و ردیف تعاملی | `card-link-contract` (`is-nested` درون کارت) · `row-contract` | DS Card تعاملی · ردیف List/Accordion |
+| فیلد | `field-contract` برای هر `input`/`textarea`/`select`: متن ۱۶px (بی‌زوم iOS)، خطا با `aria-invalid`، ابزار چیدمان روی آن کار می‌کند | DS TextField · Textarea · Select |
 | فوکوس | `focus-ring-neutral` · `focus-ring-tactical` | border-focus (خنثی) |
 | عدد | `font-mono` | Vazirmatn + `tabular-nums` (نه قلم تک‌فاصله) |
 | موجودیت | `entity-hero-panel` · `entity-metric-card` · `entity-card-habit` · `entity-stamp-target` · `entity-status-badge` · … | ترکیب سطح + کادر + گردی برای کارت‌های تکرارشونده |
+
+هر `<button>` و هر فیلد بیرون از پل DS باید یکی از قراردادهای بالا را داشته باشد (ADR-034؛ تست `ds-patterns`). رنگ معنایی فقط برای وضعیت است: مبلغ، شمارش، سطح دسترسی و گزینهٔ قابل‌انتخاب خنثی‌اند.
 
 کلاسی که در این جدول و در `tokens.css` نیست، وجود ندارد: Tailwind کلاس ناشناخته را بی‌صدا دور می‌اندازد، پس Guard آن را می‌گیرد.
 
@@ -61,12 +67,14 @@ design-system/tokens.json ──(npm run tokens:build)──▶ design-system/to
 - هدف لمسی ≥ ۴۴px؛ کنترل کوچک با ناحیهٔ لمس نامرئی.
 - کارت تودرتو نه: گروه درون کارت `surface-z2`، نه کادر دوم.
 - Escape و Back فقط بالاترین لایه را می‌بندند (پشتهٔ مودال).
+- فاصله فقط روی مقیاس ۴px؛ نیم‌پله (`gap-1.5`، `p-2.5`) وجود ندارد ([design-system/05-space-sizing.md](./design-system/05-space-sizing.md#در-اپ-لایهٔ-محصول)).
+- مودال با باز شدن فقط فیلد اجباری را فوکوس می‌کند؛ وگرنه خود دیالوگ (ADR-034 §۵).
 
 ## ۶. Guardها
 | دستور | چه چیزی |
 |---|---|
-| `npm run lint:design-tokens` | منبع واحد، کنتراست ۸۰۰ جفت، رنگ خام و بازتعریف ممنوع، `var()` بی‌تعریف، نام `warning` منسوخ، کلاس نقشی بی‌تعریف |
+| `npm run lint:design-tokens` | منبع واحد، کنتراست ۸۰۰ جفت، رنگ خام و بازتعریف ممنوع، `var()` بی‌تعریف، نام `warning` منسوخ، کلاس نقشی بی‌تعریف یا با پسوند شفافیت |
 | `npm run lint:design` | ratchet الگوهای ممنوع با پایهٔ [`docs/design/guards/baseline.json`](./docs/design/guards/baseline.json)؛ پوشه‌های پاک‌شده صفر |
 | `tests/contracts/design-tokens-system.test.ts` · `ds-patterns.test.ts` · `responsive-system.test.ts` | همان قراردادها در `npm test` |
 
-بدهی‌های ثبت‌شده (نیم‌پلهٔ فاصله، ویژگی‌های فیزیکی، `!important`، مهاجرت به پل): [ADR-033 §ی](./docs/decisions/033-design-system-v6-single-source.md) و [docs/design/ds-gaps.md](./docs/design/ds-gaps.md).
+بدهی‌های ثبت‌شده (باقی ویژگی‌های فیزیکی، `!important`، مهاجرت کد به پل React؛ نیم‌پله و دکمه/فیلد دست‌ساز در ADR-034 بسته شد): [ADR-033 §ی](./docs/decisions/033-design-system-v6-single-source.md) و [docs/design/ds-gaps.md](./docs/design/ds-gaps.md).
