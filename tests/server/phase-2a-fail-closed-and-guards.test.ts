@@ -187,7 +187,7 @@ describe('2A-3 day zero has no discipline verdict', () => {
     assert.equal(m.disciplineScore, null);
     assert.equal(m.disciplinePercentage, null);
     assert.equal(m.disciplineLevel, 'بدون ارزیابی');
-    assert.equal(m.needsIntervention, false);
+    assert.equal('needsIntervention' in m, false); // dead field removed (2026-12-15)
   });
 
   it('the empty-metrics placeholder carries no verdict either', () => {

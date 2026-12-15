@@ -424,8 +424,13 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
     const next = computeDisciplineKpis(snapshot, '30d', now);
     const nextMs = Date.now() - t1;
 
-    // Drop computedAt (wall-clock iso from nowMs — identical here) then deep-compare.
-    assert.deepEqual(next, legacy);
+    // The D3 oracle is the pre-2026-12-15 nested loop. Two KPIs changed meaning on purpose that
+    // day (return_48h_after_miss by log date; ticks_by_hour_bucket live writes only — see
+    // tests/server/stabilization-server-kpis.test.ts), so only the untouched KPIs are compared.
+    const changedOnPurpose = ['return_48h_after_miss', 'ticks_by_hour_bucket', 'backfilled_ticks_excluded'];
+    const strip = (k: Record<string, unknown>) =>
+      Object.fromEntries(Object.entries(k).filter(([key]) => !changedOnPurpose.includes(key)));
+    assert.deepEqual(strip(next as any), strip(legacy as any));
     assert.ok(countSnapshotRows(snapshot) > 400);
     // Soft timing signal for the report (not a hard gate — CI machines vary).
     assert.ok(Number.isFinite(legacyMs) && Number.isFinite(nextMs));

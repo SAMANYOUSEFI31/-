@@ -48,6 +48,35 @@ function assertCycleEndDateAllowed(existing: DBCycle, safeData: any): void {
   }
 }
 
+/** A cycle competes for calendar days unless it is archived (an early-ended cycle still owns its days). */
+function isLiveRange(c: { isArchived?: boolean | null; endedEarlyAt?: unknown }): boolean {
+  return !c.isArchived || Boolean(c.endedEarlyAt);
+}
+
+/**
+ * ADR-026 §3 on every update (unarchive, extended end, earlier start): the same overlap
+ * predicate as createCycle and the Archives button (findOverlappingCycle — One Base).
+ * Only a range that grows, or a cycle that becomes live again, is checked: shrinking a range
+ * or archiving can never create an overlap, so a legacy overlap never blocks ending a cycle.
+ */
+export function cycleUpdateNeedsRangeCheck(existing: DBCycle, safeData: any): boolean {
+  const next = { ...existing, ...safeData };
+  if (!isLiveRange(next)) return false;
+  const becameLive = !isLiveRange(existing);
+  const grew = next.startDate < existing.startDate || next.endDate > existing.endDate;
+  return becameLive || grew;
+}
+
+export function assertCycleUpdateRangeAllowed(existing: DBCycle, safeData: any, allCycles: DBCycle[]): void {
+  if (!cycleUpdateNeedsRangeCheck(existing, safeData)) return;
+  const next = { ...existing, ...safeData };
+  assertNewCycleRangeAllowed(
+    next.startDate,
+    next.endDate,
+    allCycles.filter((c) => c.id !== existing.id)
+  );
+}
+
 export async function getUserCycles(userId: string): Promise<DBCycle[]> {
   if (isPrismaAvailable && prisma) {
     const cycles = await prisma.cycle.findMany({
@@ -281,6 +310,9 @@ export async function updateCycle(
     });
     if (!existing) return null;
     assertCycleEndDateAllowed(existing as any, safeData);
+    if (cycleUpdateNeedsRangeCheck(existing as any, safeData)) {
+      assertCycleUpdateRangeAllowed(existing as any, safeData, await getUserCycles(userId));
+    }
 
     const result = await prisma.cycle.updateMany({
       where: {
@@ -334,6 +366,9 @@ export async function updateCycle(
   }
 
   assertCycleEndDateAllowed(existing, safeData);
+  if (cycleUpdateNeedsRangeCheck(existing, safeData)) {
+    assertCycleUpdateRangeAllowed(existing, safeData, await getUserCycles(userId));
+  }
   const memoryData = {
     ...safeData,
     ...(safeData.endedEarlyAt instanceof Date ? { endedEarlyAt: safeData.endedEarlyAt.toISOString() } : {}),

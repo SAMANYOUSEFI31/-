@@ -12,7 +12,7 @@ import {
   createVirtualIncompletePlaceholder,
   getCycleIncompleteCandidateDateRange,
   isVirtualIncompletePlaceholder,
-} from './incompleteAutopsyUtils';
+} from '../../engine/incompleteAutopsy';
 
 export function createUnloggedPlaceholder(cycleId: string, date: string): DailyLog {
   return createVirtualIncompletePlaceholder(cycleId, date);

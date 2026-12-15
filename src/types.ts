@@ -306,7 +306,6 @@ export interface CycleMetrics {
   dominantFailureReason: string;
   dominantFailureTime: string;
   vulnerableHabits: VulnerableHabit[];
-  needsIntervention: boolean;
   isCourtReady: boolean;
   coachMessage: string;
 }
