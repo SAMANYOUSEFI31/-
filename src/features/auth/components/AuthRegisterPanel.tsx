@@ -119,18 +119,18 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                           onClick={() => {
                             switchTab('login');
                           }}
-                          className="text-xs text-role-secondary hover:text-reward transition-colors cursor-pointer"
+                          className="text-xs text-role-secondary hover:text-role-primary transition-colors cursor-pointer"
                         >
-                          قبلاً ثبت‌نام کرده‌اید؟ <span className="font-bold text-reward underline">وارد شوید</span>
+                          قبلاً ثبت‌نام کرده‌اید؟ <span className="font-bold text-role-primary underline">وارد شوید</span>
                         </button>
                       </div>
                     </form>
                   ) : (
                     <form onSubmit={handleRegisterVerifyOtp} className="space-y-4">
-                      <div role="status" aria-live="polite" className="bg-reward-subtle border border-reward-subtle radius-container p-3.5 text-xs text-reward">
+                      <div role="status" aria-live="polite" className="bg-success-subtle border border-success-subtle radius-container p-3 text-xs text-reward">
                         <div className="flex items-center justify-between mb-1">
                           <div className="flex items-center gap-1.5">
-                            <CheckCircle2 className="w-4 h-4 text-reward shrink-0" />
+                            <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
                             <span className="font-bold">ارسال کد تایید به شماره:</span>
                           </div>
                           <button
@@ -140,18 +140,18 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                               setErrorMessage('');
                               setErrorField(null);
                             }}
-                            className="text-xs text-reward underline hover:brightness-110 cursor-pointer whitespace-nowrap"
+                            className="text-xs text-role-primary underline cursor-pointer whitespace-nowrap"
                           >
                             تغییر شماره
                           </button>
                         </div>
-                        <span className="font-mono text-reward block text-left" dir="ltr">
+                        <span className="font-mono text-info block text-left" dir="ltr">
                           {toPersianDigits(phoneNumber)}
                         </span>
                         {debugOtp && (
                           <div className="mt-2 pt-2 border-t border-reward-subtle flex items-center justify-between text-xs">
                             <span className="text-reward">کد تایید پیامکی (محیط آزمایشی):</span>
-                            <span className="font-mono font-bold text-reward surface-z2 px-2 py-0.5 radius-control-sm">
+                            <span className="font-mono font-bold text-info surface-z2 px-2 py-0.5 radius-control-sm">
                               {toPersianDigits(debugOtp)}
                             </span>
                           </div>
@@ -172,7 +172,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                               type="button"
                               onClick={() => handleRegisterRequestOtp()}
                               disabled={isLoading}
-                              className="text-xs text-reward hover:underline cursor-pointer whitespace-nowrap"
+                              className="text-xs text-role-primary underline cursor-pointer whitespace-nowrap"
                             >
                               ارسال مجدد کد
                             </button>

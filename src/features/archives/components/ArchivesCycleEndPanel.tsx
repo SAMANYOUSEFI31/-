@@ -1,5 +1,5 @@
 import React from 'react';
-import { Flag, Plus, Unlock, Trash2, Lock as LockIcon, AlertTriangle } from 'lucide-react';
+import { Flag, Plus, Unlock, Trash2, Lock as LockIcon, CheckCircle2 } from 'lucide-react';
 import type { Cycle, CycleMetrics } from '../../../types';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { formatPersianDate } from '../../../shared/utils/dateUtils';
@@ -138,8 +138,8 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
       )}
 
       {notice && (
-        <div role="status" className="bg-reward-subtle border border-reward-subtle text-reward radius-control p-2.5 text-xs font-semibold flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0 text-reward" aria-hidden="true" />
+        <div role="status" className="bg-success-subtle border border-success-subtle text-success radius-control p-2.5 text-xs font-semibold flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-success" aria-hidden="true" />
           <span>{notice}</span>
         </div>
       )}

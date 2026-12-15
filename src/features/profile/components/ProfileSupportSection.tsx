@@ -52,7 +52,7 @@ export const ProfileSupportSection: React.FC = () => (
                                 </div>
                               )}
                               {ch.iconName === 'Radio' && (
-                                <div className="w-8 h-8 radius-control bg-brand-subtle border border-brand-subtle flex items-center justify-center text-brand shadow-raised">
+                                <div className="w-8 h-8 radius-control surface-z2 border-standard flex items-center justify-center text-brand shadow-raised">
                                   <Radio className="w-4 h-4" />
                                 </div>
                               )}

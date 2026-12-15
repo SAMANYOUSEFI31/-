@@ -53,14 +53,14 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         <div 
-          className="min-h-dvh surface-z0 text-role-primary flex items-center justify-center p-4 font-sans selection:bg-brand-subtle"
+          className="min-h-dvh surface-z0 text-role-primary flex items-center justify-center p-4 font-sans"
           dir="rtl"
         >
           <div className="w-full max-w-lg surface-z1 border-standard radius-overlay p-6 sm:p-8 space-y-6 shadow-raised">
             
             {/* Header Icon & Title */}
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 radius-control bg-brand-subtle border border-brand-subtle flex items-center justify-center text-brand shrink-0 shadow-raised">
+              <div className="w-12 h-12 radius-control bg-danger-subtle border border-danger-subtle flex items-center justify-center text-danger shrink-0 shadow-raised">
                 <ShieldAlert className="w-6 h-6" />
               </div>
               <div className="space-y-1">

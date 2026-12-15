@@ -81,6 +81,13 @@
 .text-role-muted { color: var(--text-subtlest) !important; }
 .text-role-disabled { color: var(--text-disabled) !important; }
 .icon-role-default { color: var(--icon-default) !important; }
+@media (hover: hover) {
+  .hover\:text-role-primary:hover { color: var(--text-default) !important; }
+  .hover\:text-role-secondary:hover { color: var(--text-subtle) !important; }
+  .group:hover .group-hover\:text-role-primary { color: var(--text-default) !important; }
+}
+/* Selected item (nav, tabs, segmented): neutral, never brand (DS ت۳). */
+.bg-selected { background-color: var(--bg-selected) !important; }
 .icon-role-subtle { color: var(--icon-subtle) !important; }
 /* Dark ink on a light fill (bold reward / streak / info buttons, neutral-bold chips). */
 .text-canvas-root { color: var(--text-on-neutral) !important; }
@@ -150,6 +157,7 @@
 .text-on-reward { color: var(--text-on-reward) !important; }
 @media (hover: hover) {
   .hover\:bg-reward-subtle:hover { background-color: var(--bg-reward-subtle-hover) !important; }
+  .hover\:border-reward:hover, .hover\:border-reward-subtle:hover { border-color: var(--border-reward) !important; }
   .hover\:text-reward:hover { color: var(--text-reward) !important; }
 }
 .text-streak { color: var(--text-streak) !important; }

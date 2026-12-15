@@ -141,8 +141,8 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                     }
                   }}
                   className={`entity-card-habit w-full min-h-11 p-3 sm:p-4 text-start flex items-center justify-between gap-3 group focus-ring-tactical ${
- isDone
- ? 'is-checked-standard text-role-primary'
+                    isDone
+                      ? 'is-checked-standard text-role-primary'
                       : isMissed
                         ? 'text-role-secondary opacity-80'
                         : 'text-role-secondary'
@@ -152,7 +152,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                   <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                     <div
                       className={`w-9 h-9 sm:w-10 sm:h-10 shrink-0 radius-control flex items-center justify-center transition-colors border-standard ${
- isDone ? 'surface-z2 text-role-primary' : 'surface-z2 text-role-secondary'
+                        isDone ? 'surface-z2 text-role-primary' : 'surface-z2 text-role-secondary'
                       }`}
                     >
                       <Target className="w-5 h-5" aria-hidden="true" />
@@ -186,7 +186,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
 
                   <div
                     className={`entity-stamp-target w-6 h-6 sm:w-7 sm:h-7 ${
- isDone ? 'is-checked-standard' : 'text-transparent group-hover:border-hover'
+                      isDone ? 'is-checked-standard' : 'text-transparent group-hover:border-hover'
                     }`}
                   >
                     <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={2.5} />

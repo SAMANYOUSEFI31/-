@@ -126,12 +126,12 @@ function ScoreGauge({ computed }: { computed: DailyComputed }) {
             id={`battlefield-gauge-segment-${segmentIndex}`}
             key={idx}
             className={`h-2 flex-1 radius-pill border transition-colors duration-150 ${
- isFilled
- ? computed.score === 10
- ? 'bg-reward-bold border-reward'
+              isFilled
+                ? computed.score === 10
+                  ? 'bg-reward-bold border-reward'
                   : computed.isStandard
                     ? 'bg-success-bold border-success'
-                    : 'bg-role-secondary border-standard'
+                    : 'bg-text-muted border-standard'
                 : 'surface-z0 border-subtle'
             }`}
             title={`قطعه ${toPersianDigits(segmentIndex)} از ۱۰`}

@@ -31,14 +31,14 @@ export function BattlefieldHabitCard({
       disabled={isLocked}
       onClick={onToggle}
       className={`entity-card-habit w-full min-h-11 p-3 sm:p-4 text-start flex items-center justify-between gap-3 group focus-ring-tactical ${
- isChecked ? 'is-checked-standard text-role-primary' : 'text-role-secondary'
+        isChecked ? 'is-checked-standard text-role-primary' : 'text-role-secondary'
       } ${isLocked ? 'is-locked' : ''}`}
     >
       <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
         <div
           className={`w-9 h-9 sm:w-10 sm:h-10 radius-control flex items-center justify-center shrink-0 transition-colors ${
- isChecked
- ? 'surface-z2 text-success border border-success-subtle'
+            isChecked
+              ? 'surface-z2 text-success border border-success-subtle'
               : 'surface-z2 text-role-muted group-hover:text-role-primary border-standard'
           }`}
         >
@@ -54,7 +54,7 @@ export function BattlefieldHabitCard({
 
       <div
         className={`entity-stamp-target w-6 h-6 sm:w-7 sm:h-7 ${
- isChecked ? 'is-checked-standard' : 'text-transparent group-hover:border-hover'
+          isChecked ? 'is-checked-standard' : 'text-transparent group-hover:border-hover'
         }`}
       >
         <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={2.5} />

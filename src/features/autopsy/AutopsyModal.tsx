@@ -225,8 +225,8 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                     onClick={() => onSelectLog(item)}
                     aria-current={isSelected ? 'true' : undefined}
                     className={`min-h-11 px-3 py-1.5 radius-control-sm text-xs font-bold transition-colors whitespace-nowrap cursor-pointer inline-flex items-center justify-center focus-ring-tactical ${
- isSelected
- ? 'surface-z1 text-role-primary border-standard shadow-raised'
+                      isSelected
+                        ? 'surface-z1 text-role-primary border-standard shadow-raised'
                         : 'surface-z1 text-role-secondary hover:text-role-primary border-standard'
                     }`}
                   >
@@ -303,8 +303,8 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                       onClick={() => setTime(selected ? '' : t.key)}
                       aria-pressed={selected}
                       className={`min-h-[56px] p-2.5 radius-control text-center text-xs font-semibold border transition-colors cursor-pointer active:scale-[0.98] motion-reduce:transform-none flex flex-col items-center justify-center gap-1 focus-ring-tactical ${
- selected
- ? 'bg-danger-subtle border-danger text-danger shadow-raised'
+                        selected
+                          ? 'bg-danger-subtle border-danger text-danger shadow-raised'
                           : 'surface-z2 border-standard hover:surface-z1 text-role-secondary hover:text-role-primary'
                       }`}
                     >
@@ -320,7 +320,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
             <div className="bg-reward-subtle border border-reward-subtle radius-container p-3.5 sm:p-4 space-y-2">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2">
-                  <Brain className="w-5 h-5 text-reward shrink-0" />
+                  <Brain className="w-5 h-5 text-info shrink-0" />
                   <span className="font-semibold text-sm text-role-primary">تحلیل هوشمند سنسی بوشیدو</span>
                 </div>
                 <button
@@ -350,7 +350,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
 
               {aiFeedback ? (
                 <div className="mt-2 text-xs text-role-secondary leading-relaxed surface-z2 p-3 radius-control border-standard break-words">
-                  <p className="font-semibold text-reward mb-1">تشخیص روانی سنسی:</p>
+                  <p className="font-semibold text-info mb-1">تشخیص روانی سنسی:</p>
                   {aiFeedback}
                 </div>
               ) : (

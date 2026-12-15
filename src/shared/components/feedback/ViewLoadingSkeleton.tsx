@@ -17,7 +17,7 @@ export const ViewLoadingSkeleton: React.FC<ViewLoadingSkeletonProps> = ({
           <div className="h-3.5 w-64 surface-z2 opacity-70 radius-control-sm" />
         </div>
         <div className="flex items-center gap-2 text-role-muted text-xs font-bold">
-          <Loader2 className="w-4 h-4 animate-spin text-reward" />
+          <Loader2 className="w-4 h-4 animate-spin text-role-muted" />
           <span className="hidden sm:inline">{title}</span>
         </div>
       </div>

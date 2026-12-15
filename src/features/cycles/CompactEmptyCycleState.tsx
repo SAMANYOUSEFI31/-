@@ -34,9 +34,9 @@ export const CompactEmptyCycleState: React.FC<CompactEmptyCycleStateProps> = ({
       >
         <div
           id="compact-empty-cycle-icon-box"
-          className="w-12 h-12 radius-control surface-z2 border-standard flex items-center justify-center text-brand mx-auto shadow-raised"
+          className="w-12 h-12 radius-control surface-z2 border-standard flex items-center justify-center text-role-primary mx-auto shadow-raised"
         >
-          <Swords className="w-6 h-6 text-brand" />
+          <Swords className="w-6 h-6" />
         </div>
 
         <div id="compact-empty-cycle-content" className="space-y-2">

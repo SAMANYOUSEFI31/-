@@ -66,7 +66,7 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-role-secondary">سطح دسترسی سامانه:</span>
                     <span className={`font-bold flex items-center gap-1.5 ${
- userProfile.isVip ? 'text-reward' : 'text-role-muted'
+                      userProfile.isVip ? 'text-reward' : 'text-role-muted'
                     }`}>
                       {userProfile.isVip ? (
                         <>
@@ -120,8 +120,8 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                       type="button"
                       onClick={onOpenPaymentModal}
                       className={`${
- isLoggedIn
- ? 'btn-contract-mastery font-bold shadow-raised'
+                        isLoggedIn
+                          ? 'btn-contract-mastery font-bold shadow-raised'
                           : 'btn-contract-secondary font-bold'
                       } w-full text-xs py-3 radius-container flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical`}
                     >

@@ -39,8 +39,8 @@ export function BattlefieldCoachBanner({
         <div
           id="battlefield-streak-vitality-badge"
           className={`entity-status-badge border inline-flex items-center gap-2 ${
- isFuture
- ? 'surface-z2 border-standard text-role-secondary font-semibold'
+            isFuture
+              ? 'surface-z2 border-standard text-role-secondary font-semibold'
               : computed.isStandard
                 ? 'bg-streak-subtle border-streak-subtle text-streak font-bold'
                 : isToday
@@ -54,8 +54,8 @@ export function BattlefieldCoachBanner({
           >
             <Flame
               className={`w-3.5 h-3.5 shrink-0 ${
- isFuture
- ? 'text-role-muted'
+                isFuture
+                  ? 'text-role-muted'
                   : computed.isStandard
                     ? 'text-streak fill-streak-subtle'
                     : isToday

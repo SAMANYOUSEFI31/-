@@ -67,7 +67,7 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                             switchTab('forgot');
                             setForgotStep('request');
                           }}
-                          className="text-xs text-reward hover:underline cursor-pointer whitespace-nowrap"
+                          className="text-xs text-role-primary underline cursor-pointer whitespace-nowrap"
                         >
                           فراموشی رمز عبور؟
                         </button>
@@ -127,9 +127,9 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                           switchTab('register');
                           setRegisterStep('request');
                         }}
-                        className="text-xs text-role-secondary hover:text-reward transition-colors cursor-pointer"
+                        className="text-xs text-role-secondary hover:text-role-primary transition-colors cursor-pointer"
                       >
-                        حساب کاربری ندارید؟ <span className="font-bold text-reward underline">ثبت‌نام پیامکی کنید</span>
+                        حساب کاربری ندارید؟ <span className="font-bold text-role-primary underline">ثبت‌نام پیامکی کنید</span>
                       </button>
                     </div>
                   </form>

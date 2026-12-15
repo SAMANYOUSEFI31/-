@@ -92,7 +92,7 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
               در این {n(summary.totalDays)} روز، روزی ثبت نشد.
             </p>
           ) : (
-            <dl className="surface-z0 border-standard radius-container p-3.5 space-y-1.5 text-sm" aria-label={`${n(summary.totalDays)} روز`}>
+            <dl className="surface-z0 border-standard radius-container p-4 space-y-2 text-sm" aria-label={`${n(summary.totalDays)} روز`}>
               <div className="flex items-baseline justify-between gap-3 text-role-primary font-bold">
                 <dt>کل روزها</dt>
                 <dd className="tabular-nums">{n(summary.totalDays)}</dd>
@@ -111,7 +111,7 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
 
           {readOnly ? (
             savedReview ? (
-              <div className="space-y-1.5 text-xs text-role-secondary leading-relaxed">
+              <div className="space-y-2 text-xs text-role-secondary leading-relaxed">
                 <p>
                   تصمیم: <span className="font-bold text-role-primary">{DECISION_LABEL[savedReview.decision] || savedReview.decision}</span>
                 </p>
@@ -131,10 +131,10 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
                 rows={2}
                 placeholder={copy.notePlaceholderFa}
                 aria-label={copy.notePlaceholderFa}
-                className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-control p-2.5 text-xs text-role-primary focus:outline-none resize-none leading-relaxed"
+                className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-control p-3 text-xs text-role-primary focus:outline-none resize-none leading-relaxed"
                 style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
               />
-              <div className="flex flex-col gap-1.5" data-action-row="cycle-end">
+              <div className="flex flex-col gap-2" data-action-row="cycle-end">
                 {([copy.continue, copy.adjust, copy.stop] as const).map((opt) => (
                   <button
                     key={opt.id}

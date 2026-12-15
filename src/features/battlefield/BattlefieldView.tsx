@@ -1089,15 +1089,15 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               disabled={isLocked}
               onClick={toggleSpecialMission}
               className={`entity-card-habit w-full min-h-11 p-3 sm:p-4 text-start flex items-center justify-between gap-3 group focus-ring-tactical ${
- currentActiveLog.specialMission
- ? 'is-checked-mastery text-role-primary'
+                currentActiveLog.specialMission
+                  ? 'is-checked-mastery text-role-primary'
                   : 'text-role-secondary'
               } ${isLocked ? 'is-locked' : ''}`}
             >
               <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                 <div className={`w-9 h-9 sm:w-10 sm:h-10 radius-control flex items-center justify-center shrink-0 transition-colors ${
- currentActiveLog.specialMission
- ? 'surface-z2 text-reward border border-reward-subtle'
+                  currentActiveLog.specialMission
+                    ? 'surface-z2 text-reward border border-reward-subtle'
                     : 'surface-z2 text-role-muted group-hover:text-role-primary border-standard'
                 }`}>
                   <Target className={`w-5 h-5 ${currentActiveLog.specialMission ? 'text-reward' : 'text-role-muted group-hover:text-role-primary'}`} />
@@ -1115,8 +1115,8 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               </div>
 
               <div className={`entity-stamp-target w-6 h-6 sm:w-7 sm:h-7 ${
- currentActiveLog.specialMission
- ? 'is-checked-mastery'
+                currentActiveLog.specialMission
+                  ? 'is-checked-mastery'
                   : 'text-transparent group-hover:border-hover'
               }`}>
                 <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-2" />
@@ -1156,15 +1156,15 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               <div 
                 id="battlefield-autopsy-section"
                 className={`border radius-container p-4 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 transition-colors shadow-raised ${
- hasAutopsy
- ? 'bg-resolved-subtle border-resolved-subtle'
+                  hasAutopsy
+                    ? 'bg-resolved-subtle border-resolved-subtle'
                     : 'surface-z1 border-standard'
                 }`}
               >
                 <div className="flex items-start sm:items-center gap-3 min-w-0">
                   <div className={`w-9 h-9 radius-control flex items-center justify-center shrink-0 ${
- hasAutopsy 
- ? 'surface-z2 text-resolved border border-resolved-subtle' 
+                    hasAutopsy 
+                      ? 'surface-z2 text-resolved border border-resolved-subtle' 
                       : 'surface-z2 text-role-muted border-standard'
                   }`}>
                     {hasAutopsy ? (
@@ -1217,13 +1217,13 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                     در روز موعود فعال می‌شود
                   </span>
                 ) : isCycleArchived ? (
-                  <span className="text-resolved text-xs font-semibold">
+                  <span className="text-role-muted text-xs font-semibold">
                     بایگانی (فقط‌خواندنی)
                   </span>
                 ) : (
                   <>
                     <span className={`inline-flex items-center gap-1 font-semibold transition-colors ${
- isSaved ? 'text-success' : 'text-reward'
+                      isSaved ? 'text-success' : 'text-role-muted'
                     }`}>
                       {/* No «saved» claim for an empty note (expectation audit). */}
                       {notesValue && isSaved ? (

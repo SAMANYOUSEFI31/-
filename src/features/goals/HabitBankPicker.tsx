@@ -107,7 +107,7 @@ export const HabitBankPicker: React.FC<HabitBankPickerProps> = ({
                   type="button"
                   onClick={() => onPick(item)}
                   className={`w-full text-start surface-z2 border-standard radius-control p-3 cursor-pointer transition-colors focus-ring-tactical ${
- selected ? 'border-standard text-role-primary' : 'text-role-secondary hover:text-role-primary'
+                    selected ? 'border-standard text-role-primary' : 'text-role-secondary hover:text-role-primary'
                   }`}
                 >
                   <div className="font-bold text-sm text-role-primary inline-flex items-center gap-2 max-w-full">

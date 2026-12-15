@@ -356,14 +356,14 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
           {/* Card Header */}
           <div className="flex items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 radius-control surface-z2 border-standard flex items-center justify-center text-brand shrink-0">
-                <StepIcon className="w-4 h-4 text-brand" />
+              <div className="w-8 h-8 radius-control surface-z2 border-standard flex items-center justify-center text-role-primary shrink-0">
+                <StepIcon className="w-4 h-4" />
               </div>
               <div className="min-w-0">
                 <h3 id="first-run-tour-title" className="text-sm font-bold text-role-primary truncate">
                   {step.title}
                 </h3>
-                <span className="text-xs text-brand font-mono font-bold bg-brand-subtle border border-brand-subtle px-1.5 py-0.2 radius-pill inline-block mt-0.5">
+                <span className="text-xs text-role-secondary font-mono font-bold surface-z2 border-subtle px-2 py-0.5 radius-pill inline-block mt-0.5">
                   {step.badge}
                 </span>
               </div>
@@ -408,8 +408,8 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
                 <div
                   key={idx}
                   className={`radius-pill transition-colors duration-300 ${
- idx === currentStepIndex 
- ? 'w-4 h-1.5 bg-brand-bold' 
+                    idx === currentStepIndex 
+                      ? 'w-4 h-1.5 bg-brand-bold' 
                       : 'w-1.5 h-1.5 surface-z3 border-standard'
                   }`}
                 />

@@ -60,10 +60,10 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                 <div className="surface-z1 border-standard radius-container p-4 flex flex-col justify-between shadow-raised">
                   <div className="flex items-center justify-between text-xs text-role-secondary">
                     <span>نرخ موفقیت درگاه</span>
-                    <Activity className="w-4 h-4 text-info" />
+                    <Activity className="w-4 h-4 text-role-muted" />
                   </div>
                   <div className="mt-3">
-                    <span className="text-2xl font-bold text-info font-mono">
+                    <span className="text-2xl font-bold text-role-primary font-mono">
                       {toPersianDigits(successRate)}٪
                     </span>
                     <span className="text-xs text-role-muted mr-1.5">پرداخت موفق</span>
@@ -73,7 +73,7 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                 <div className="surface-z1 border-standard radius-container p-4 flex flex-col justify-between shadow-raised">
                   <div className="flex items-center justify-between text-xs text-role-secondary">
                     <span>میانگین ارزش سفارش</span>
-                    <CreditCard className="w-4 h-4 text-streak" />
+                    <CreditCard className="w-4 h-4 text-role-muted" />
                   </div>
                   <div className="mt-3">
                     <span className="text-2xl font-bold text-role-primary font-mono">

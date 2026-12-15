@@ -48,7 +48,7 @@ export const ExistingHabitsPicker: React.FC<ExistingHabitsPickerProps> = ({
           یک رفتار، یک تیک در روز؛ هر هدفی که به آن وصل است همان تیک را می‌شمارد.
         </p>
       </div>
-      <ul className="space-y-1.5">
+      <ul className="space-y-2">
         {habits.map((h) => {
           const selected = selectedHabitIds.includes(h.id);
           const others = activeGoalsOfHabit(h.id, links, goals);
@@ -58,7 +58,7 @@ export const ExistingHabitsPicker: React.FC<ExistingHabitsPickerProps> = ({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => onToggleHabit(h.id)}
-                className="w-full min-h-11 surface-z2 border-standard radius-control p-2.5 flex items-center justify-between gap-2 text-start focus-ring-tactical cursor-pointer"
+                className="w-full min-h-11 surface-z2 border-standard radius-control p-3 flex items-center justify-between gap-2 text-start focus-ring-tactical cursor-pointer"
               >
                 <span className="min-w-0 space-y-0.5">
                   <span className="block text-xs font-bold text-role-primary">{h.title}</span>
@@ -88,10 +88,10 @@ export const ExistingHabitsPicker: React.FC<ExistingHabitsPickerProps> = ({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => onTogglePillar(p.key)}
-                className="w-full min-h-11 surface-z2 border-standard radius-control p-2.5 flex items-center justify-between gap-2 text-start focus-ring-tactical cursor-pointer"
+                className="w-full min-h-11 surface-z2 border-standard radius-control p-3 flex items-center justify-between gap-2 text-start focus-ring-tactical cursor-pointer"
               >
                 <span className="min-w-0 space-y-0.5">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-role-primary leading-none">
+                  <span className="inline-flex items-center gap-2 text-xs font-bold text-role-primary leading-none">
                     <Home className="w-3.5 h-3.5 text-role-secondary shrink-0" aria-hidden="true" />
                     {p.titleFa}
                   </span>

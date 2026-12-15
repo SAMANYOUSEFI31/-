@@ -38,7 +38,7 @@ export const ChartLoadingFallback: React.FC<ChartLoadingFallbackProps> = ({
         </div>
 
         <div className="flex items-center gap-1.5 text-xs text-role-muted font-bold">
-          <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none text-reward" aria-hidden />
+          <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none text-role-muted" aria-hidden />
           <span className="hidden sm:inline font-mono text-xs">{title}</span>
           <span className="sr-only">{subtitle}</span>
         </div>

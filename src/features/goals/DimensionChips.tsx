@@ -22,7 +22,7 @@ export const DimensionChips: React.FC<DimensionChipsProps> = ({
 
   return (
     <div
-      className="flex flex-wrap gap-1.5"
+      className="flex flex-wrap gap-2"
       role="radiogroup"
       aria-label="بُعد زندگی"
       id={`${idPrefix}-chips`}
@@ -36,9 +36,9 @@ export const DimensionChips: React.FC<DimensionChipsProps> = ({
             role="radio"
             aria-checked={active}
             onClick={() => onChange(opt.id)}
-            className={`min-h-[36px] px-3 py-1.5 radius-control-sm text-xs font-bold whitespace-nowrap inline-flex items-center justify-center border transition-colors focus-ring-tactical cursor-pointer ${
- active
- ? 'surface-z2 border-standard text-role-primary'
+            className={`min-h-9 px-3 py-2 radius-control-sm text-xs font-bold whitespace-nowrap inline-flex items-center justify-center border transition-colors focus-ring-tactical cursor-pointer ${
+              active
+                ? 'surface-z2 border-standard text-role-primary'
                 : 'surface-z1 border-standard text-role-secondary hover:text-role-primary'
             }`}
           >

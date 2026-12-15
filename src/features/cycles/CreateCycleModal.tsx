@@ -239,7 +239,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
       >
           <div className="px-5 sm:px-7 py-4 border-b border-standard flex items-center justify-between surface-z3 shrink-0 relative">
             <div className="flex items-center gap-3.5 pr-1 min-w-0">
-              <div className="w-12 h-12 radius-control bg-brand-subtle border border-brand-subtle flex items-center justify-center text-brand shrink-0 shadow-raised">
+              <div className="w-12 h-12 radius-control surface-z2 border-standard flex items-center justify-center text-role-primary shrink-0 shadow-raised">
                 <Swords className="w-6 h-6" />
               </div>
               <div className="min-w-0">
@@ -306,9 +306,9 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                             if (!titleTouched) setTitle(defaultCycleTitle(days, nonDemoCycles.length + 1));
                             if (overlapError) setOverlapError(null);
                           }}
-                          className={`min-h-[36px] px-3 py-1.5 radius-control-sm text-xs font-bold whitespace-nowrap inline-flex items-center justify-center border transition-colors focus-ring-tactical ${
- active
- ? 'bg-reward-subtle border-reward-subtle text-reward'
+                          className={`min-h-9 px-3 py-2 radius-control-sm text-xs font-bold whitespace-nowrap inline-flex items-center justify-center border transition-colors focus-ring-tactical ${
+                            active
+                              ? 'bg-selected border-control text-role-primary'
                               : 'surface-z2 border-standard text-role-secondary cursor-pointer'
                           }`}
                         >

@@ -1,4 +1,5 @@
 import React from 'react';
+import { intentChipClass, intentTextClass } from '../../../shared/ui/intent';
 import { HabitKey, Cycle } from '../../../types';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import {
@@ -115,8 +116,8 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <div className={`w-9 h-9 radius-control flex items-center justify-center shrink-0 border transition ${
- isExpanded
- ? 'surface-z3 border-standard text-role-primary'
+                              isExpanded
+                                ? 'surface-z3 border-standard text-role-primary'
                                 : 'surface-z2 border-standard text-role-secondary group-hover:text-role-primary'
                             }`}>
                               {React.createElement(HABIT_ICONS_MAP[item.key], { className: "w-5 h-5" })}
@@ -139,7 +140,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                         {isExpanded && (
                           <div className="px-4 pb-4 pt-1 space-y-3 text-xs border-t border-subtle">
                             <div className="surface-z3 p-3 radius-control space-y-1">
-                              <span className="font-bold text-reward text-xs block">چرا حیاتی است؟</span>
+                              <span className="font-bold text-role-primary text-xs block">چرا حیاتی است؟</span>
                               <p className="text-role-secondary leading-relaxed text-right">{item.whyItMatters}</p>
                             </div>
 
@@ -150,12 +151,12 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                               <div className="surface-z3 p-3 radius-control space-y-1">
-                                <span className="font-bold text-brand text-xs block">دام‌های رایج:</span>
+                                <span className="font-bold text-role-primary text-xs block">دام‌های رایج:</span>
                                 <p className="text-role-secondary leading-relaxed text-right">{item.commonPitfalls}</p>
                               </div>
 
                               <div className="surface-z3 p-3 radius-control space-y-1">
-                                <span className="font-bold text-info text-xs block">تاکتیک و راهکار:</span>
+                                <span className="font-bold text-role-primary text-xs block">تاکتیک و راهکار:</span>
                                 <p className="text-role-secondary leading-relaxed text-right">{item.tacticalAdvice}</p>
                               </div>
                             </div>
@@ -195,13 +196,13 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     <div className="surface-z3 p-3 radius-control space-y-1">
-                      <span className="font-bold text-reward text-xs block">معیار ثبت ماموریت:</span>
+                      <span className="font-bold text-role-primary text-xs block">معیار ثبت ماموریت:</span>
                       <p className="text-xs text-role-secondary leading-relaxed text-right">
                         {BUSHIDO_SPECIAL_MISSION_GUIDE.criteria}
                       </p>
                     </div>
                     <div className="surface-z3 p-3 radius-control space-y-1">
-                      <span className="font-bold text-info text-xs block">تاکتیک نبرد:</span>
+                      <span className="font-bold text-role-primary text-xs block">تاکتیک نبرد:</span>
                       <p className="text-xs text-role-secondary leading-relaxed text-right">
                         {BUSHIDO_SPECIAL_MISSION_GUIDE.tacticalTip}
                       </p>
@@ -229,16 +230,8 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                   {BUSHIDO_SYSTEM_RULES.map(rule => {
                     const IconComp = RULE_ICONS_MAP[rule.iconName] || ShieldCheck;
-                    const colorClass = 
-                      rule.colorToken === 'emerald' ? 'text-success bg-success-subtle border-success-subtle' :
-                      rule.colorToken === 'amber' ? 'text-reward bg-reward-subtle border-reward-subtle' :
-                      rule.colorToken === 'alert' ? 'text-danger bg-danger-subtle border-danger' :
-                      'text-info bg-info-subtle border-info';
-                    const iconColor = 
-                      rule.colorToken === 'emerald' ? 'text-success' :
-                      rule.colorToken === 'amber' ? 'text-reward' :
-                      rule.colorToken === 'alert' ? 'text-danger' :
-                      'text-info';
+                    const colorClass = intentChipClass(rule.intent);
+                    const iconColor = intentTextClass(rule.intent);
 
                     return (
                       <div
@@ -284,9 +277,9 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                     id="guide-replay-tour-btn"
                     type="button"
                     onClick={onReplayTour}
-                    className="surface-z2 border-standard hover:border-reward-subtle text-role-primary hover:text-reward font-bold text-xs px-3.5 py-2 radius-control transition cursor-pointer flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap active:scale-95"
+                    className="surface-z2 border-standard hover:surface-z3 text-role-primary font-bold text-xs px-3.5 py-2 radius-control transition cursor-pointer flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap active:scale-95"
                   >
-                    <Compass className="w-4 h-4 text-reward" />
+                    <Compass className="w-4 h-4 text-role-secondary" />
                     <span>مشاهده مجدد راهنمای میدانی</span>
                   </button>
                 </div>

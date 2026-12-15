@@ -81,8 +81,8 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
                   onClick={() => handleTabClick(tab.id)}
                   aria-current={isActive ? 'page' : undefined}
                   className={`h-full min-h-11 min-w-11 w-full flex flex-col items-center justify-center relative cursor-pointer z-10 transition-colors touch-manipulation radius-pill focus-ring-tactical ${
- isActive
- ? 'font-bold text-brand'
+                    isActive
+                      ? 'font-bold text-role-primary'
                       : 'text-role-secondary hover:text-role-primary active:scale-95'
                   }`}
                 >
@@ -90,7 +90,7 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
                     <motion.div
                       layoutId={shouldReduceMotion ? undefined : 'activeTabIndicator'}
                       layout={shouldReduceMotion ? false : 'position'}
-                      className="absolute inset-0 radius-pill surface-z2 border-none pointer-events-none shadow-raised"
+                      className="absolute inset-0 radius-pill bg-selected border-none pointer-events-none"
                       transition={{
                         duration: shouldReduceMotion ? 0 : 0.2,
                         ease: shouldReduceMotion ? 'linear' : [0.2, 0, 0, 1],
@@ -101,7 +101,7 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
                   <div className="relative flex items-center justify-center">
                     <Icon
                       className={`w-5 h-5 relative z-10 transition-colors motion-fast ${
- isActive ? 'text-brand' : 'text-role-secondary'
+                        isActive ? 'text-role-primary' : 'text-role-secondary'
                       }`}
                     />
 
@@ -118,7 +118,7 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
 
                   <span
                     className={`h-3.5 text-xs tracking-tight mt-0.5 leading-none whitespace-nowrap relative z-10 transition-colors motion-fast flex items-center justify-center ${
- isActive ? 'text-brand font-bold' : 'text-role-secondary'
+ isActive ? 'text-role-primary font-bold' : 'text-role-secondary'
  }`}
                   >
                     {label}

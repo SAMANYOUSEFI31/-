@@ -51,8 +51,8 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
                 type="button"
                 onClick={onOpenAuthModal}
                 className={`relative hit-y-44 h-8 sm:h-9 min-w-11 radius-control px-2 sm:px-3 inline-flex items-center justify-center relative cursor-pointer transition shadow-raised shrink-0 active:scale-95 touch-manipulation focus-ring-tactical ${
- userProfile.isVip 
- ? 'surface-z1 hover:bg-reward-subtle text-reward border-reward-subtle' 
+                  userProfile.isVip 
+                    ? 'surface-z1 hover:bg-reward-subtle text-reward border-reward-subtle' 
                     : 'surface-z1 hover:surface-z2 text-role-secondary hover:text-role-primary border-subtle'
                 }`}
                 title={userProfile.isVip ? "حساب سامورایی ویژه - ورود به حساب کاربری یا ویرایش" : "ورود به حساب کاربری یا ویرایش اطلاعات"}
@@ -66,12 +66,13 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectTab('admin')}
-                  className={`relative hit-y-44 h-8 sm:h-9 min-w-11 bg-danger-subtle border border-danger hover:bg-danger-subtle text-danger px-2 sm:px-3 radius-control text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition shrink-0 touch-manipulation focus-ring-tactical ${
- activeTab === 'admin' ? 'bg-danger-bold text-role-primary border-danger shadow-raised' : ''
- }`}
+                  className={`relative hit-y-44 h-8 sm:h-9 min-w-11 border-subtle px-2 sm:px-3 radius-control text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition shrink-0 touch-manipulation focus-ring-tactical ${
+                    activeTab === 'admin' ? 'bg-selected text-role-primary' : 'surface-z1 hover:surface-z2 text-role-secondary hover:text-role-primary'
+                  }`}
                   title="ورود به پنل مدیریت"
                 >
-                  <ShieldCheck className="w-3.5 h-3.5 text-danger shrink-0" />
+                  {/* Admin is a role, not a danger: neutral like every other nav item (ADR-033). */}
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                   <span className="hidden sm:inline">پنل مدیریت</span>
                   <span className="sm:hidden">مدیر</span>
                 </button>
@@ -89,7 +90,7 @@ export const NavbarRailStreak: React.FC<{ pureStreak: number; expanded: boolean;
     type="button"
     onClick={onOpen}
     className={`h-9 w-full bg-streak-subtle border border-streak-subtle hover:bg-streak-subtle text-streak px-3 radius-pill inline-flex items-center gap-2 text-xs font-bold cursor-pointer touch-manipulation focus-ring-tactical transition-colors ${
- expanded ? 'justify-start' : 'justify-center'
+      expanded ? 'justify-start' : 'justify-center'
     }`}
     aria-label={`زنجیرهٔ این چرخه: ${toPersianDigits(pureStreak)} روز`}
     title="زنجیرهٔ این چرخه"
@@ -127,7 +128,7 @@ export const NavbarRailAccount: React.FC<{
           type="button"
           onClick={() => onSelectTab('admin')}
           aria-current={activeTab === 'admin' ? 'page' : undefined}
-          className={`${row} ${activeTab === 'admin' ? 'surface-z2 text-danger' : 'text-danger hover:surface-z2'}`}
+          className={`${row} ${activeTab === 'admin' ? 'bg-selected text-role-primary' : 'text-role-secondary hover:text-role-primary hover:surface-z2'}`}
           title="پنل مدیریت"
           aria-label="پنل مدیریت"
         >

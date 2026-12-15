@@ -34,7 +34,7 @@ import {
   BarChart3,
   Plus,
   Compass,
-  Sparkles,
+  CircleDot,
   AlertTriangle,
   Archive,
   Flag,
@@ -224,18 +224,18 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                 </div>
 
                 <div className={`entity-status-badge font-bold inline-flex items-center gap-1.5 shadow-raised ${
- metrics.status === 'active'
-                    ? 'bg-streak-subtle border border-streak-subtle text-streak'
+                  metrics.status === 'active'
+                    ? 'bg-success-subtle border border-success-subtle text-success'
                     : metrics.status === 'ready_for_court'
-                    ? 'bg-reward-subtle border border-reward-subtle text-reward'
+                    ? 'bg-info-subtle border border-info-subtle text-info'
                     : metrics.status === 'overlap_error'
                     ? 'bg-danger-subtle border border-danger-subtle text-danger'
                     : 'surface-z2 border-standard text-role-secondary'
                 }`}>
-                  {metrics.status === 'active' && <Flame className="w-3.5 h-3.5 text-streak shrink-0" />}
+                  {metrics.status === 'active' && <CircleDot className="w-3.5 h-3.5 text-success shrink-0" />}
                   {metrics.status === 'upcoming' && <Clock className="w-3.5 h-3.5 text-role-muted shrink-0" />}
                   {metrics.status === 'archived' && <Archive className="w-3.5 h-3.5 text-role-muted shrink-0" />}
-                  {metrics.status === 'ready_for_court' && <Flag className="w-3.5 h-3.5 text-reward shrink-0" />}
+                  {metrics.status === 'ready_for_court' && <Flag className="w-3.5 h-3.5 text-info shrink-0" />}
                   {metrics.status === 'overlap_error' && <AlertTriangle className="w-3.5 h-3.5 text-danger shrink-0" />}
                   <span className="whitespace-nowrap leading-none">{metrics.statusLabelFa}</span>
                 </div>
@@ -245,20 +245,14 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                     id="dashboard-cycle-end-review-btn"
                     type="button"
                     onClick={() => onOpenCycleEndReview(currentCycle.id)}
-                    className="btn-contract-primary min-h-[32px] text-xs font-bold px-2.5 py-1 radius-control-sm inline-flex items-center justify-center gap-1.5 shadow-raised focus-ring-tactical whitespace-nowrap cursor-pointer"
+                    className="btn-contract-primary min-h-8 text-xs font-bold px-3 py-1 radius-control-sm inline-flex items-center justify-center gap-1.5 shadow-raised focus-ring-tactical whitespace-nowrap cursor-pointer"
                   >
                     <Flag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span className="leading-none">مرور پایان چرخه</span>
                   </button>
                 )}
 
-                {isDemoCycle && (
-                  <div className="entity-status-badge bg-reward-subtle border border-reward-subtle text-reward font-bold inline-flex items-center gap-1 shadow-raised">
-                    <Sparkles className="w-3.5 h-3.5 text-reward shrink-0" />
-                    <span className="whitespace-nowrap leading-none">داده‌های شبیه‌سازی (Demo)</span>
-                  </div>
-                )}
-
+                {/* No «Demo» chip: the sticky sample bar already says it on every tab (one state, one place). */}
                 <div className="ms-auto flex items-center gap-1.5">
                   {onOpenCycleSettings && !isDemoCycle && !currentCycle.isArchived && (
                     <button
@@ -349,14 +343,12 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
             
             <div id="cycle-live-streak-ribbon" className="flex items-center justify-center h-6 w-full">
               <div id="cycle-live-streak-status-badge" className={`entity-status-badge inline-flex items-center gap-1.5 ${
- metrics.logsCount === 0
- ? 'surface-z3 text-role-secondary'
-                  : metrics.standardDaysCount > 0
+                metrics.standardDaysCount > 0
                   ? 'bg-success-subtle border border-success-subtle text-success'
-                  : 'bg-reward-subtle border border-reward-subtle text-reward'
+                  : 'surface-z3 text-role-secondary'
               }`}>
                 <span id="cycle-live-streak-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
-                  {metrics.logsCount === 0 ? (
+                  {metrics.standardDaysCount === 0 ? (
                     <Clock className="w-3.5 h-3.5 text-role-muted" />
                   ) : (
                     <CheckCircle2 className="w-3.5 h-3.5 text-success" />

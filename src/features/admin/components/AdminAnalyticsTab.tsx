@@ -156,8 +156,8 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                           soundFX.playCheck();
                         }}
                         className={`px-2.5 py-1 text-xs font-bold radius-control transition-colors cursor-pointer ${
- analyticsTimeRange === t.id
- ? 'btn-contract-secondary text-role-primary shadow-raised'
+                          analyticsTimeRange === t.id
+                            ? 'btn-contract-secondary text-role-primary shadow-raised'
                             : 'btn-contract-ghost text-role-secondary hover:text-role-primary'
                         }`}
                       >
@@ -227,7 +227,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                       <span className="font-mono font-bold text-role-primary">{toPersianDigits(users.length)} (۱۰۰٪)</span>
                     </div>
                     <div className="w-full h-2 surface-z2 radius-control overflow-hidden">
-                      <div className="h-full bg-role-secondary w-full" />
+                      <div className="h-full bg-text-muted w-full" />
                     </div>
                   </div>
 
@@ -235,7 +235,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   <div>
                     <div className="flex items-center justify-between text-xs mb-1">
                       <span className="text-role-primary font-semibold">۲. شروع نبرد و ثبت رکورد روزانه</span>
-                      <span className="font-mono font-bold text-streak">
+                      <span className="font-mono font-bold text-role-primary">
                         {toPersianDigits(users.filter(u => (u.logsCount || 0) > 0).length)} (
                         {toPersianDigits(
                           users.length > 0
@@ -246,7 +246,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                     </div>
                     <div className="w-full h-2 surface-z2 radius-control overflow-hidden">
                       <div
-                        className="h-full w-full origin-right bg-streak-bold transition-transform duration-[var(--duration-slow)] motion-reduce:transition-none"
+                        className="h-full w-full origin-right bg-text-muted transition-transform duration-[var(--duration-slow)] motion-reduce:transition-none"
                         style={{
                           transform: `scaleX(${
                             users.length > 0
@@ -395,7 +395,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                 <div className="surface-z2 radius-control p-3.5 flex flex-col justify-between">
                   <div className="flex items-center justify-between text-xs font-bold text-role-primary">
                     <span>جنگجویان فعال</span>
-                    <Flame className="w-4 h-4 text-streak" />
+                    <Flame className="w-4 h-4 text-role-muted" />
                   </div>
                   <div className="mt-2.5">
                     <span className="text-xl font-bold text-role-primary font-mono">

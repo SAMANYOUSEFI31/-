@@ -55,7 +55,7 @@ export function ResponsiveSubTabBar<T extends string = string>({
           {tabs.map(tab => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
-            const activeColorClass = tab.activeColor || 'text-brand';
+            const activeColorClass = tab.activeColor || 'text-role-primary';
 
             return (
               <button
@@ -71,7 +71,7 @@ export function ResponsiveSubTabBar<T extends string = string>({
                   <motion.div
                     layoutId={shouldReduceMotion ? undefined : layoutId}
                     layout={shouldReduceMotion ? false : "position"}
-                    className="absolute inset-0 radius-control surface-z2 border-none shadow-raised -z-10 pointer-events-none"
+                    className="absolute inset-0 radius-control bg-selected border-none -z-10 pointer-events-none"
                     transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: shouldReduceMotion ? 'linear' : [0.2, 0, 0, 1] }}
                   />
                 )}
@@ -79,7 +79,7 @@ export function ResponsiveSubTabBar<T extends string = string>({
                 {Icon && (
                   <Icon
                     className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 relative z-10 transition-colors motion-fast ${
- isActive ? activeColorClass : 'text-role-secondary group-hover:text-role-primary'
+                      isActive ? activeColorClass : 'text-role-secondary group-hover:text-role-primary'
                     }`}
                   />
                 )}
@@ -100,8 +100,8 @@ export function ResponsiveSubTabBar<T extends string = string>({
                 {tab.badge && (
                   <span
                     className={`hidden md:inline-block text-xs font-mono px-1.5 py-0.5 radius-pill border relative z-10 transition-colors motion-fast shrink-0 ${
- isActive
- ? `surface-z1 ${activeColorClass} border-current/30 font-bold`
+                      isActive
+                        ? `surface-z1 ${activeColorClass} border-current/30 font-bold`
                         : 'surface-z2 text-role-secondary border-subtle'
                     }`}
                   >

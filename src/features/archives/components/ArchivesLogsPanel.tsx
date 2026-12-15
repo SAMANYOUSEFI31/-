@@ -79,8 +79,8 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                     setStatusFilter(f.id);
                   }}
                   className={`shrink-0 min-h-[40px] sm:min-h-11 text-xs px-3 py-2 radius-control border whitespace-nowrap transition-colors cursor-pointer active:scale-[0.98] leading-none focus-ring-tactical touch-manipulation ${
- isActive
- ? 'surface-z2 border-standard text-role-primary font-bold shadow-raised'
+                    isActive
+                      ? 'surface-z2 border-standard text-role-primary font-bold shadow-raised'
                       : 'surface-z0 border-standard text-role-secondary hover:text-role-primary hover:border-[var(--border-default-hover)]'
                   }`}
                 >
@@ -105,7 +105,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                 soundFX.playCheck();
                 setShowAllLogs(true);
               }}
-              className="text-reward hover:brightness-110 font-bold inline-flex items-center gap-1 cursor-pointer transition text-xs"
+              className="text-role-primary underline font-bold inline-flex items-center gap-1 cursor-pointer transition text-xs"
             >
               <span>نمایش همه ({toPersianDigits(filteredLogs.length)})</span>
               <ChevronDown className="w-3.5 h-3.5" />
@@ -129,8 +129,8 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                   <div
                     key={l.id}
                     className={`surface-z1 border radius-container p-3 sm:p-3.5 space-y-2.5 shadow-raised transition ${
- isToday 
- ? 'border-brand-subtle bg-brand-subtle' 
+                      isToday 
+                        ? 'border-control bg-selected' 
                         : 'border-standard'
                     }`}
                   >
@@ -138,13 +138,13 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                     <div className="flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
                       <button
                         onClick={() => onSelectDate(l.date)}
-                        className="flex items-center gap-1.5 font-bold text-xs text-role-primary hover:text-reward cursor-pointer text-right transition shrink-0"
+                        className="flex items-center gap-1.5 font-bold text-xs text-role-primary hover:text-role-secondary cursor-pointer text-right transition shrink-0"
                       >
                         <Calendar className="w-3.5 h-3.5 text-role-muted shrink-0" />
                         <span className="whitespace-nowrap sm:hidden">{formatPersianDate(l.date, { short: true })}</span>
                         <span className="whitespace-nowrap hidden sm:inline">{formatPersianDate(l.date, { withWeekday: true })}</span>
                         {isToday && (
-                          <span className="bg-brand-subtle text-brand text-xs px-1.5 py-0.5 radius-control-sm font-bold whitespace-nowrap">
+                          <span className="surface-z3 text-role-primary text-xs px-1.5 py-0.5 radius-control-sm font-bold whitespace-nowrap">
                             امروز
                           </span>
                         )}
@@ -152,8 +152,8 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
 
                       <div className="flex items-center gap-1.5 shrink-0">
                         <span className={`font-bold text-xs font-mono surface-z0 px-2 py-0.5 radius-control-sm border-standard shrink-0 whitespace-nowrap ${
- computed.score === 10
- ? 'text-reward font-bold'
+                          computed.score === 10
+                            ? 'text-reward font-bold'
                             : computed.isStandard
                             ? 'text-success font-bold'
                             : 'text-role-secondary'
@@ -162,7 +162,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                         </span>
 
                         <span className={`h-6 px-2 radius-control-sm text-xs font-bold border inline-flex items-center gap-1 shadow-raised select-none pointer-events-none cursor-default shrink-0 whitespace-nowrap ${
- computed.statusType === 'standard'
+                          computed.statusType === 'standard'
                             ? 'bg-success-subtle border-success-subtle text-success'
                             : computed.statusType === 'reviewed'
                             ? 'surface-z2 border-standard text-role-secondary'
@@ -194,8 +194,8 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                           <div
                             key={h.k}
                             className={`w-5 h-5 radius-control-sm flex items-center justify-center text-xs font-bold ${
- h.done
- ? 'bg-success-subtle text-success border border-success-subtle'
+                              h.done
+                                ? 'bg-success-subtle text-success border border-success-subtle'
                                 : 'surface-z2 text-role-muted border-standard'
                             }`}
                             title={`${h.title}: ${h.done ? 'انجام شد' : 'انجام نشد'}`}
@@ -208,8 +208,8 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
 
                         <div
                           className={`w-6 h-5 radius-control-sm flex items-center justify-center text-xs font-bold ${
- l.specialMission
- ? 'bg-reward-subtle text-reward border border-reward-subtle shadow-raised'
+                            l.specialMission
+                              ? 'bg-reward-subtle text-reward border border-reward-subtle shadow-raised'
                               : 'surface-z2 text-role-muted border-standard'
                           }`}
                           title={`ماموریت ویژه: ${l.specialMission ? 'انجام شد (کمال تعهد)' : 'انجام نشد'}`}
@@ -271,10 +271,10 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                     soundFX.playCheck();
                     setShowAllLogs(true);
                   }}
-                  className="w-full py-3.5 px-4 radius-container surface-z1 hover:surface-z2 border border-reward-subtle hover:border-reward text-reward font-bold text-xs flex items-center justify-center gap-2 shadow-raised cursor-pointer active:scale-[0.98] transition"
+                  className="w-full py-3.5 px-4 radius-container surface-z1 hover:surface-z2 border-standard text-reward font-bold text-xs flex items-center justify-center gap-2 shadow-raised cursor-pointer active:scale-[0.98] transition"
                 >
                   <span>نمایش کامل سوابق ({toPersianDigits(filteredLogs.length - 7)} روز دیگر)</span>
-                  <ChevronDown className="w-4 h-4 text-reward" />
+                  <ChevronDown className="w-4 h-4 text-role-secondary" />
                 </button>
               )}
 
@@ -333,16 +333,16 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                     const isToday = l.date === logicalToday;
 
                     return (
-                      <tr key={l.id} className={`hover:surface-z2 transition ${isToday ? 'bg-brand-subtle hover:bg-brand-subtle' : ''}`}>
+                      <tr key={l.id} className={`hover:surface-z2 transition ${isToday ? 'bg-selected' : ''}`}>
                         <td className="p-3.5 font-mono whitespace-nowrap align-middle text-center">
                           <button
                             onClick={() => onSelectDate(l.date)}
-                            className="hover:text-reward font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer text-role-primary mx-auto"
+                            className="hover:text-role-secondary font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer text-role-primary mx-auto"
                           >
                             <Calendar className="w-3.5 h-3.5 text-role-muted shrink-0" />
                             <span>{formatPersianDate(l.date, { short: true })}</span>
                             {isToday && (
-                              <span className="text-xs bg-brand-subtle text-brand px-1.5 py-0.5 radius-control-sm font-sans">
+                              <span className="text-xs surface-z3 text-role-primary px-1.5 py-0.5 radius-control-sm font-sans">
                                 امروز
                               </span>
                             )}
@@ -363,8 +363,8 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                                 key={h.k}
                                 title={`${h.title}: ${h.done ? 'انجام شد' : 'انجام نشد'}`}
                                 className={`w-5 h-5 radius-control-sm flex items-center justify-center text-xs font-bold ${
- h.done 
- ? 'bg-success-subtle text-success border border-success-subtle' 
+                                  h.done 
+                                    ? 'bg-success-subtle text-success border border-success-subtle' 
                                     : 'surface-z2 text-role-muted border-standard'
                                 }`}
                               >
@@ -395,8 +395,8 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
 
                         {/* Score Column */}
                         <td className={`p-3.5 whitespace-nowrap font-mono align-middle text-center ${
- computed.score === 10
- ? 'text-reward font-bold'
+                          computed.score === 10
+                            ? 'text-reward font-bold'
                             : computed.isStandard
                             ? 'text-success font-bold'
                             : 'text-role-secondary font-semibold'
@@ -408,7 +408,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                         <td className="p-3.5 whitespace-nowrap align-middle text-center">
                           <div className="flex items-center justify-center">
                             <span className={`w-28 h-7 justify-center px-2 py-0.5 radius-control-sm text-xs font-bold border inline-flex items-center gap-1.5 shadow-raised text-center select-none pointer-events-none cursor-default ${
- computed.statusType === 'standard'
+                              computed.statusType === 'standard'
                                 ? 'bg-success-subtle border-success-subtle text-success'
                                 : computed.statusType === 'reviewed'
                                 ? 'surface-z2 border-standard text-role-secondary'
@@ -482,10 +482,10 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                     soundFX.playCheck();
                     setShowAllLogs(true);
                   }}
-                  className="py-2 px-4 radius-control surface-z1 hover:surface-z2 border border-reward-subtle text-reward font-bold text-xs inline-flex items-center gap-2 cursor-pointer active:scale-[0.98] transition-colors focus-ring-tactical"
+                  className="py-2 px-4 radius-control surface-z1 hover:surface-z2 border-standard text-role-primary font-bold text-xs inline-flex items-center gap-2 cursor-pointer active:scale-[0.98] transition-colors focus-ring-tactical"
                 >
                   <span>نمایش کامل همه سوابق جدول ({toPersianDigits(filteredLogs.length)} روز)</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-reward" />
+                  <ChevronDown className="w-3.5 h-3.5 text-role-secondary" />
                 </button>
               </div>
             )}

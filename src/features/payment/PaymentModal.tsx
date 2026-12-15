@@ -249,8 +249,8 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                       onClick={() => setSelectedPlan(plan)}
                       onKeyDown={(e) => handlePlanKeyDown(e, index)}
                       className={`text-right w-full radius-container p-4 sm:p-5 border transition-colors cursor-pointer relative flex flex-col justify-between focus-ring-tactical touch-manipulation ${
- isSelected
- ? 'bg-reward-subtle border-reward shadow-raised'
+                        isSelected
+                          ? 'bg-reward-subtle border-reward shadow-raised'
                           : 'surface-z2 hover:surface-z3 border-standard'
                       }`}
                     >
@@ -264,7 +264,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                         <div className="flex items-center justify-between">
                           <span className="font-bold text-sm text-role-primary">{plan.title}</span>
                           <div className={`w-5 h-5 radius-pill border flex items-center justify-center shrink-0 transition-colors ${
- isSelected ? 'border-reward bg-reward-bold text-canvas-root' : 'border-standard surface-z3'
+                            isSelected ? 'border-reward bg-reward-bold text-canvas-root' : 'border-standard surface-z3'
                           }`}>
                             {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
                           </div>

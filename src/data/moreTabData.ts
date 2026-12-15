@@ -116,7 +116,8 @@ export interface SystemDisciplineRule {
   badge: string;
   description: string;
   iconName: 'CheckCircle2' | 'Award' | 'AlertOctagon';
-  colorToken: 'emerald' | 'amber' | 'alert';
+  /** DS intent of the rule (ADR-033): a meaning, not a hue. */
+  intent: 'success' | 'reward' | 'danger';
 }
 
 export const BUSHIDO_SYSTEM_RULES: SystemDisciplineRule[] = [
@@ -126,7 +127,7 @@ export const BUSHIDO_SYSTEM_RULES: SystemDisciplineRule[] = [
     badge: '۸ از ۱۰',
     description: 'تکمیل تمام ۵ پایه روزانه معادل ۸ امتیاز است. هر روزی که به این حد نصاب برسد، یک روز موفق محسوب شده و زنجیره پیشروی می‌کند.',
     iconName: 'CheckCircle2',
-    colorToken: 'emerald'
+    intent: 'success'
   },
   {
     id: 'mastery-day',
@@ -134,7 +135,7 @@ export const BUSHIDO_SYSTEM_RULES: SystemDisciplineRule[] = [
     badge: '۱۰ از ۱۰',
     description: 'رسیدن به کمال تعهد نیازمند تکمیل ۵ پایه به علاوه انجام ماموریت ویژه هم‌راستا با معنا یا چرایی چرخه است؛ این بالاترین سطح اجرای روزانه در تالار سوابق است.',
     iconName: 'Award',
-    colorToken: 'amber'
+    intent: 'reward'
   },
   {
     id: 'incomplete-autopsy',
@@ -142,7 +143,7 @@ export const BUSHIDO_SYSTEM_RULES: SystemDisciplineRule[] = [
     badge: 'مواجهه',
     description: 'هر روزی که به حد نصاب نرسد، روز ناقص است. کالبدشکافی دعوت اختیاری است؛ ثبت علت افت بدون فشار و رد کردن هم مجاز است.',
     iconName: 'AlertOctagon',
-    colorToken: 'alert'
+    intent: 'danger'
   }
 ];
 

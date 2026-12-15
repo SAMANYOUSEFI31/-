@@ -128,7 +128,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
                 aria-label={tab.label}
                 className={`relative w-full min-h-11 px-3 py-2 radius-control ${showFullLabel ? NAV_ITEM_ROW_CLASS : NAV_ITEM_ROW_CLASS.replace('justify-start', 'justify-center')} gap-3 cursor-pointer z-10 transition-colors touch-manipulation focus-ring-tactical ${
                   isActive
-                    ? 'text-brand font-bold'
+                    ? 'text-role-primary font-bold'
                     : 'text-role-secondary hover:text-role-primary'
                 }`}
               >
@@ -136,7 +136,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
                     <motion.div
                       layoutId={shouldReduceMotion ? undefined : 'railActiveTabIndicator'}
                       layout={shouldReduceMotion ? false : 'position'}
-                      className="absolute inset-0 radius-control surface-z2 border-none shadow-raised -z-10 pointer-events-none"
+                      className="absolute inset-0 radius-control bg-selected border-none -z-10 pointer-events-none"
                       transition={
                         shouldReduceMotion
                           ? { duration: 0 }
@@ -148,7 +148,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
                 <span className={`relative ${NAV_ITEM_ICON_BOX_CLASS}`}>
                   <Icon
                     className={`w-5 h-5 shrink-0 transition-colors motion-fast ${
- isActive ? 'text-brand' : 'text-role-secondary'
+                      isActive ? 'text-role-primary' : 'text-role-secondary'
                     }`}
                   />
                   {hasMilestoneAlert && !isActive && (
@@ -165,7 +165,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
                 {showFullLabel ? (
                   <span
                     className={`${NAV_ITEM_LABEL_CLASS} text-xs whitespace-nowrap transition-colors motion-fast ${
- isActive ? 'text-brand font-bold' : 'text-role-secondary font-semibold'
+                      isActive ? 'text-role-primary font-bold' : 'text-role-secondary font-semibold'
                     }`}
                   >
                     {label}

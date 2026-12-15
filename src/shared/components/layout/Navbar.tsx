@@ -313,7 +313,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                     <div
                       key={c.id}
                       className={`w-full p-1 min-h-11 flex items-center justify-between gap-1.5 transition radius-control ${
- isCurrent ? 'surface-z2' : 'hover:surface-z2'
+                        isCurrent ? 'surface-z2' : 'hover:surface-z2'
                       }`}
                     >
                       {/* Native button for Cycle selection */}
@@ -328,7 +328,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                         }}
                         aria-current={isCurrent ? 'true' : undefined}
                         className={`flex-1 min-h-[38px] px-2.5 py-1.5 text-xs radius-control-sm flex items-center gap-2 text-right transition cursor-pointer touch-manipulation focus-ring-tactical ${
- isCurrent ? 'text-success font-bold surface-z2' : 'text-role-secondary hover:text-role-primary'
+                          isCurrent ? 'text-success font-bold surface-z2' : 'text-role-secondary hover:text-role-primary'
                         }`}
                       >
                         <span className={`w-1.5 h-1.5 radius-pill shrink-0 ${isCurrent ? 'bg-success-bold' : 'bg-text-muted'}`} />
@@ -349,8 +349,8 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                           type="button"
                           onClick={(e) => handleDeleteCycleClick(e, c.id)}
                           className={`p-2 min-h-[38px] min-w-[38px] radius-control-sm text-xs shrink-0 flex items-center justify-center touch-manipulation focus-ring-tactical ${
- isConfirming 
- ? 'btn-contract-danger font-bold px-2 py-1 shadow-raised animate-pulse motion-reduce:animate-none' 
+                            isConfirming 
+                              ? 'btn-contract-danger font-bold px-2 py-1 shadow-raised animate-pulse motion-reduce:animate-none' 
                               : 'btn-contract-danger-ghost'
                           }`}
                           aria-label={isConfirming ? `تایید حذف قطعی چرخه ${c.title}` : `حذف چرخه ${c.title}`}
@@ -411,7 +411,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
           aria-haspopup="true"
           aria-label={`انتخاب چرخه، چرخه فعلی: ${currentCycle ? currentCycle.title : 'تعریف نشده'}`}
           className={`h-8 sm:h-9 hit-y-44 min-w-11 surface-z1 hover:surface-z2 active:surface-z3 border-subtle radius-control px-2 sm:px-2.5 text-xs text-role-primary inline-flex items-center gap-1 sm:gap-1.5 transition cursor-pointer shrink-0 touch-manipulation relative z-10 focus-ring-tactical ${
- inRail ? 'w-full justify-center' : 'justify-center'
+            inRail ? 'w-full justify-center' : 'justify-center'
           } ${inRail && railExpanded ? 'sm:justify-between' : ''}`}
         >
           <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 radius-pill shrink-0 ${currentCycle ? 'bg-success-bold' : 'bg-reward-bold'}`}></span>
@@ -534,7 +534,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
               onClick={() => handleTabClick('battlefield')}
               aria-label="میدان نبرد - بازگشت به صفحه اصلی"
               className={`h-11 w-full inline-flex items-center gap-2 px-2 cursor-pointer focus-ring-tactical radius-control leading-none ${
- railExpanded ? 'justify-start' : 'justify-center'
+                railExpanded ? 'justify-start' : 'justify-center'
               }`}
             >
               <BushidoLogo variant="mark-white" size={28} className="h-7 shrink-0" decorative />

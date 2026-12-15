@@ -66,10 +66,10 @@ function UserAdminActions({
   if (user.isSuperAdmin) {
     return (
       <span
-        className="px-2.5 py-1 radius-control-sm text-xs font-bold border border-reward-subtle bg-reward-subtle text-reward flex items-center gap-1 select-none"
+        className="px-2.5 py-1 radius-control-sm text-xs font-bold border-subtle surface-z2 text-role-secondary flex items-center gap-1 select-none"
         title="حساب مالک و سوپر ادمین دارای مصونیت کامل است و قابل تغییر، تنزل یا عزل نمی‌باشد."
       >
-        <LockIcon className="w-3 h-3 text-reward" />
+        <LockIcon className="w-3 h-3" />
         <span>مصونیت دائم</span>
       </span>
     );
@@ -299,7 +299,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
             <div className="flex items-end gap-2">
               <label
                 className={`flex items-center gap-2 surface-z0 border-standard radius-control px-3 py-2 text-xs text-role-secondary h-[38px] flex-1 ${
- isCallerSuperAdmin ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'
+                  isCallerSuperAdmin ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'
                 }`}
               >
                 <input
@@ -344,7 +344,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
             type="button"
             onClick={() => setFilterTier('all')}
             className={`px-3 py-1.5 radius-control-sm text-xs font-bold ${
- filterTier === 'all' ? 'btn-contract-secondary text-role-primary' : 'btn-contract-ghost text-role-muted'
+              filterTier === 'all' ? 'btn-contract-secondary text-role-primary' : 'btn-contract-ghost text-role-muted'
             }`}
           >
             همه ({toPersianDigits(users.length)})
@@ -353,7 +353,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
             type="button"
             onClick={() => setFilterTier('vip')}
             className={`px-3 py-1.5 radius-control-sm text-xs font-bold flex items-center gap-1 ${
- filterTier === 'vip' ? 'btn-contract-secondary text-reward' : 'btn-contract-ghost text-role-muted'
+              filterTier === 'vip' ? 'btn-contract-secondary text-reward' : 'btn-contract-ghost text-role-muted'
             }`}
           >
             <Crown className="w-3.5 h-3.5 text-reward" />
@@ -363,7 +363,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
             type="button"
             onClick={() => setFilterTier('free')}
             className={`px-3 py-1.5 radius-control-sm text-xs font-bold ${
- filterTier === 'free' ? 'btn-contract-secondary text-role-primary' : 'btn-contract-ghost text-role-muted'
+              filterTier === 'free' ? 'btn-contract-secondary text-role-primary' : 'btn-contract-ghost text-role-muted'
             }`}
           >
             رایگان ({toPersianDigits(users.filter((u) => !u.isVip).length)})
@@ -536,7 +536,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                       aria-selected={isSelected}
                       onClick={() => setSelectedUserId(user.id)}
                       className={`w-full text-right px-3.5 py-3 flex items-center gap-2.5 cursor-pointer transition-colors focus-ring-tactical ${
- isSelected ? 'surface-z2 border-s-2 border-standard' : 'hover:surface-z2'
+                        isSelected ? 'surface-z2 border-s-2 border-standard' : 'hover:surface-z2'
                       }`}
                     >
                       <div className="w-8 h-8 shrink-0 radius-control-sm surface-z2 border-standard inline-flex items-center justify-center font-bold text-role-secondary leading-none">
@@ -581,7 +581,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                       <h4 className="font-bold text-sm text-role-primary flex items-center gap-1.5 flex-wrap">
                         <span>{selectedUser.name}</span>
                         {selectedUser.id === currentUser?.id && (
-                          <span className="text-xs bg-info-subtle text-info px-1.5 radius-control-sm font-mono">شما</span>
+                          <span className="text-xs surface-z2 text-role-secondary px-1.5 radius-control-sm">شما</span>
                         )}
                         {selectedUser.isSuperAdmin ? (
                           <span className="text-xs bg-reward-subtle text-reward border border-reward-subtle px-1.5 py-0.5 radius-control-sm font-bold inline-flex items-center gap-0.5">

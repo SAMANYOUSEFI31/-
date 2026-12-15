@@ -9,6 +9,9 @@
  *  5. Every var(--x) used in src/ and in the DS component CSS resolves to a defined token.
  *  6. Deprecated tokens (warning-*) are not used by the product.
  *  7. Feature/design-system source has no hard-coded color literal or arbitrary color class.
+ *  8. Every product role class used in src/ (surface-*, radius-*, bg-/text-/border-/icon-<intent>-*, entity-*,
+ *     btn-contract-*, layer-*, …) is defined. Tailwind ignores unknown classes silently, so a renamed role
+ *     would otherwise vanish from the UI with no error.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -123,6 +126,39 @@ for (const f of walk(path.join(root, 'src'), /\.(tsx?|jsx?)$/)) {
     const code = line.replace(/href=["'][^"']*["']/g, '').replace(/\/\/.*$/, '');
     if (COLOR_LITERAL.test(code)) fail(`${rel(f)}:${i + 1}: hard-coded color literal: ${t.slice(0, 120)}`);
     if (ARBITRARY_COLOR.test(code)) fail(`${rel(f)}:${i + 1}: arbitrary color class: ${t.slice(0, 120)}`);
+  });
+}
+
+// 8. product role classes must be defined
+const classCss = [
+  'src/styles/tokens.css',
+  'src/index.css',
+  'src/shared/components/layout/layoutPrimitives.css',
+  'design-system/components/bundle.css',
+  'design-system/tokens.css',
+].map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+const definedClasses = new Set();
+for (const m of classCss.matchAll(/\.((?:[a-zA-Z_-]|\\:)(?:[\w-]|\\:)*)/g)) definedClasses.add(m[1].replace(/\\/g, ''));
+const utilities = new Set([...classCss.matchAll(/@utility\s+([\w-]+)/g)].map((m) => m[1]));
+const ROLE_CLASS = /(?<![\w:\[-])((?:[a-z-]+:)*)((?:bg|text|border|icon|fill|divide)-(?:brand|danger|success|info|reward|streak|resolved|warning|neutral|role|canvas)(?:-[\w-]+)?|(?:surface|radius|entity|btn-contract|focus-ring|layer)-[\w-]+|shadow-(?:raised|overlay|subtle|card|dropdown|tactical|elevated))(?![\w-])/g;
+for (const f of walk(path.join(root, 'src'), /\.tsx?$/)) {
+  if (rel(f).startsWith('src/design-system/')) continue;
+  fs.readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
+    if (!/className|class=|['"`]/.test(line)) return;
+    for (const m of line.matchAll(ROLE_CLASS)) {
+      const variants = m[1];
+      const base = m[2];
+      if (/^layer-(?:base|raised|sticky|dropdown|scrim|dialog|popover|toast|tooltip|skip-link)$/.test(base) && utilities.has(base)) continue;
+      if (/^(?:radius|layer|shadow)-[\w-]+$/.test(base) && line.includes(`--${base}`)) continue; // var(--radius-x) etc.
+      if (!definedClasses.has(base) && !utilities.has(base)) {
+        fail(`${rel(f)}:${i + 1}: class "${base}" is not defined by the design system or product layer`);
+        continue;
+      }
+      if (variants && /(?:^|:)(?:group-hover|hover|active):$/.test(variants) && !utilities.has(base)) {
+        const v = variants.replace(/:$/, '').split(':').pop();
+        if (!definedClasses.has(`${v}:${base}`)) fail(`${rel(f)}:${i + 1}: "${v}:${base}" has no definition (product role classes need an explicit ${v} rule)`);
+      }
+    }
   });
 }
 

@@ -40,7 +40,7 @@ export const GoalSoftChecks: React.FC<GoalSoftChecksProps> = ({
         >
           {GOAL_SOFT_CHECKS_SECTION_LABEL_FA}
         </h4>
-        <p className="text-xs text-role-secondary leading-relaxed text-right">
+        <p className="text-xs text-role-secondary leading-relaxed text-start">
           {GOAL_SOFT_CHECKS_FRAMING_FA}
         </p>
       </div>
@@ -58,29 +58,29 @@ export const GoalSoftChecks: React.FC<GoalSoftChecksProps> = ({
                 aria-checked={active}
                 aria-describedby={`${inputId}-hint`}
                 onClick={() => toggle(check.id)}
-                className={`w-full min-h-11 px-3 py-2.5 radius-control text-right flex items-start gap-2.5 border transition-colors cursor-pointer focus-ring-tactical active:scale-[0.99] ${
- active
- ? 'surface-z1 border-standard text-role-primary'
+                className={`w-full min-h-11 px-3 py-3 radius-control text-start flex items-start gap-2 border transition-colors cursor-pointer focus-ring-tactical active:scale-[0.99] ${
+                  active
+                    ? 'surface-z1 border-standard text-role-primary'
                     : 'surface-z1 border-standard text-role-secondary'
                 }`}
               >
                 <span
                   className={`mt-0.5 w-4 h-4 shrink-0 radius-control-sm border transition-colors inline-flex items-center justify-center ${
- active
- ? 'border-standard bg-neutral-bold text-canvas-root'
+                    active
+                      ? 'border-standard bg-neutral-bold text-canvas-root'
                       : 'border-standard surface-z3'
                   }`}
                   aria-hidden
                 >
-                  {active ? <Check className="w-2.5 h-2.5 stroke-[3]" /> : null}
+                  {active ? <Check className="w-2.5 h-2.5" strokeWidth={3} /> : null}
                 </span>
                 <span className="min-w-0 flex-1 space-y-1">
-                  <span className="text-xs font-bold leading-relaxed text-right block">
+                  <span className="text-xs font-bold leading-relaxed text-start block">
                     {check.questionFa}
                   </span>
                   <span
                     id={`${inputId}-hint`}
-                    className="text-xs text-role-secondary leading-relaxed text-right block"
+                    className="text-xs text-role-secondary leading-relaxed text-start block"
                   >
                     {check.hintFa}
                   </span>

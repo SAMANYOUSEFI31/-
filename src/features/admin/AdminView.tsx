@@ -860,7 +860,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
           role="status"
           aria-live="polite"
           className={`px-4 py-3 radius-container text-xs flex items-center justify-between animate-in fade-in ${
- actionTone === 'error'
+            actionTone === 'error'
               ? 'bg-danger-subtle border border-danger-subtle text-danger'
               : 'bg-success-subtle border border-success-subtle text-success'
           }`}
@@ -877,7 +877,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
             type="button"
             onClick={() => setActionMessage(null)}
             className={`btn-contract-ghost p-1 radius-control-sm font-bold text-xs ${
- actionTone === 'error' ? 'text-danger' : 'text-success'
+              actionTone === 'error' ? 'text-danger' : 'text-success'
             }`}
           >
             ✕

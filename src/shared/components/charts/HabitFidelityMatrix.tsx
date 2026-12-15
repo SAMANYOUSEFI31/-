@@ -140,8 +140,8 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
         {/* Aggregate Pillar Strength Badge */}
         <div id="fidelity-matrix-aggregate-card" className="entity-metric-card-nested px-4 py-2.5 flex items-center gap-3 self-start sm:self-auto shadow-raised select-none pointer-events-none cursor-default">
           <div id="fidelity-matrix-aggregate-icon-wrap" className={`w-10 h-10 radius-control flex items-center justify-center shrink-0 ${
- !hasData
- ? 'surface-z3 text-role-secondary'
+            !hasData
+              ? 'surface-z3 text-role-secondary'
               : 'bg-success-subtle border border-success-subtle text-success'
           }`}>
             <ShieldCheck className={`w-5 h-5 ${!hasData ? 'text-role-secondary' : 'text-success'}`} />
@@ -212,8 +212,8 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className={`w-10 h-10 radius-control flex items-center justify-center shrink-0 ${
- !hasData
- ? 'surface-z3 text-role-secondary'
+                !hasData
+                  ? 'surface-z3 text-role-secondary'
                   : 'bg-reward-subtle border border-reward-subtle text-reward'
               }`}>
                 <Rocket className={`w-5 h-5 ${!hasData ? 'text-role-secondary' : 'text-reward'}`} />
@@ -247,8 +247,8 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
             <div className="flex items-center justify-between text-xs text-role-secondary">
               <span>{hasData ? `${toPersianDigits(specialMissionCount)} بار اجرای ماموریت ویژه` : ''}</span>
               <span className={`px-2.5 py-0.5 radius-pill border text-xs font-bold select-none pointer-events-none cursor-default ${
- !hasData 
- ? 'surface-z1 border-standard text-role-secondary' 
+                !hasData 
+                  ? 'surface-z1 border-standard text-role-secondary' 
                   : 'text-reward bg-reward-subtle border-reward-subtle'
               }`}>
                 {!hasData ? 'هنوز داده‌ای نیست' : 'ارزش افزوده (+۲)'}

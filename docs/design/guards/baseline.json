@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-15T15:29:08.798Z",
+  "generatedAt": "2026-12-15T15:39:11.759Z",
   "generator": "scripts/check-design.mjs",
-  "total": 656,
+  "total": 621,
   "byRule": {
-    "arbitrary_tw": 64,
+    "arbitrary_tw": 57,
     "default_palette": 0,
-    "half_step_spacing": 478,
+    "half_step_spacing": 457,
     "icon_margin_nudge": 2,
     "non_token_transition": 2,
     "outline_none": 5,
@@ -18,8 +18,8 @@
     "raw_hex": 0,
     "raw_rgb": 0,
     "text_left": 7,
-    "text_right": 35,
-    "touch_target_under_44": 19,
+    "text_right": 34,
+    "touch_target_under_44": 13,
     "z_index": 0
   },
   "byDirectory": {
@@ -32,8 +32,8 @@
       "physical_inset": 1
     },
     "features": {
-      "arbitrary_tw": 54,
-      "half_step_spacing": 378,
+      "arbitrary_tw": 47,
+      "half_step_spacing": 357,
       "icon_margin_nudge": 2,
       "non_token_transition": 2,
       "outline_none": 2,
@@ -41,8 +41,8 @@
       "physical_margin": 15,
       "physical_padding": 9,
       "text_left": 4,
-      "text_right": 31,
-      "touch_target_under_44": 16
+      "text_right": 30,
+      "touch_target_under_44": 10
     },
     "shared": {
       "arbitrary_tw": 10,

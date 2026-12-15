@@ -383,8 +383,8 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                           setCustomEnd(endForPreset(startDate, days));
                         }}
                         className={`min-h-11 px-3 py-2 radius-control-sm text-xs font-bold whitespace-nowrap border transition-colors focus-ring-tactical cursor-pointer ${
- active
- ? 'surface-z2 border-standard text-role-primary'
+                          active
+                            ? 'surface-z2 border-standard text-role-primary'
                             : 'surface-z1 border-standard text-role-secondary'
                         }`}
                       >
@@ -398,7 +398,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                     aria-checked={preset === 'custom'}
                     onClick={() => setPreset('custom')}
                     className={`min-h-11 px-3 py-2 radius-control-sm text-xs font-bold whitespace-nowrap border transition-colors focus-ring-tactical cursor-pointer ${
- preset === 'custom'
+                      preset === 'custom'
                         ? 'surface-z2 border-standard text-role-primary'
                         : 'surface-z1 border-standard text-role-secondary'
                     }`}

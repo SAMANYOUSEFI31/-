@@ -72,7 +72,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
                 onSubtitleChange(example.subtitle);
               }}
               className={`btn-contract-secondary px-2.5 py-1.5 min-h-11 radius-control text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer transition-colors ${
- selected ? 'border-reward text-reward bg-reward-subtle' : ''
+                selected ? 'border-control text-role-primary bg-selected' : ''
               }`}
               aria-pressed={selected}
             >

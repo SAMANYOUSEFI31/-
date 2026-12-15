@@ -527,7 +527,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               onKeyDown={handleTabKeyDown}
               onClick={() => switchTab('login')}
               className={`flex-1 min-h-11 py-2 radius-control text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${
- activeTab === 'login'
+                activeTab === 'login'
                   ? 'btn-contract-mastery shadow-raised'
                   : 'btn-contract-secondary'
               }`}
@@ -546,7 +546,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               onKeyDown={handleTabKeyDown}
               onClick={() => switchTab('register')}
               className={`flex-1 min-h-11 py-2 radius-control text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${
- activeTab === 'register'
+                activeTab === 'register'
                   ? 'btn-contract-mastery shadow-raised'
                   : 'btn-contract-secondary'
               }`}
@@ -565,7 +565,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               onKeyDown={handleTabKeyDown}
               onClick={() => switchTab('forgot')}
               className={`flex-1 min-h-11 py-2 radius-control text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${
- activeTab === 'forgot'
+                activeTab === 'forgot'
                   ? 'btn-contract-mastery shadow-raised'
                   : 'btn-contract-secondary'
               }`}

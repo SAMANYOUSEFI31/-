@@ -72,8 +72,8 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                           type="button"
                           onClick={() => handleSelectCutoffHour(item.hour)}
                           className={`px-3.5 py-2.5 min-h-11 radius-control text-xs font-bold flex items-center justify-between border transition-colors cursor-pointer active:scale-[0.98] ${
- isSelected
- ? 'surface-z3 border-[var(--border-input-hover)] text-role-primary shadow-raised'
+                            isSelected
+                              ? 'surface-z3 border-[var(--border-input-hover)] text-role-primary shadow-raised'
                               : 'surface-z1 hover:surface-z2 border-standard text-role-secondary hover:text-role-primary'
                           }`}
                         >
@@ -116,8 +116,8 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                       onToggleAnalyticsOptOut(!analyticsOptOut);
                     }}
                     className={`w-full px-3.5 py-2.5 min-h-11 radius-control text-xs font-bold flex items-center justify-between border transition-colors cursor-pointer active:scale-[0.98] ${
- !analyticsOptOut
- ? 'surface-z3 border-[var(--border-input-hover)] text-role-primary shadow-raised'
+                      !analyticsOptOut
+                        ? 'surface-z3 border-[var(--border-input-hover)] text-role-primary shadow-raised'
                         : 'surface-z1 hover:surface-z2 border-standard text-role-secondary hover:text-role-primary'
                     }`}
                   >
@@ -126,8 +126,8 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                     </span>
                     <span
                       className={`w-4 h-4 radius-pill shrink-0 transition-colors ${
- !analyticsOptOut
- ? 'bg-white text-canvas-root flex items-center justify-center'
+                        !analyticsOptOut
+                          ? 'bg-white text-canvas-root flex items-center justify-center'
                           : 'border border-standard surface-z3'
                       }`}
                       aria-hidden

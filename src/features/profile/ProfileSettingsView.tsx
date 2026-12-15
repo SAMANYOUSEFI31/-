@@ -314,7 +314,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
                 برنامهٔ اجرایی دیجیتال با اشتراک ماهانه — روز اول برای همه باز است
               </p>
             </div>
-            <span className="bg-brand-subtle border border-brand-subtle text-brand px-2.5 py-1 radius-pill text-xs font-bold whitespace-nowrap shrink-0">
+            <span className="surface-z2 border-subtle text-role-secondary px-2.5 py-1 radius-pill text-xs font-bold whitespace-nowrap shrink-0">
               ماهانه
             </span>
           </div>

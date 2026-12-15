@@ -13,9 +13,9 @@ export const AuthSecretDevPanel: React.FC<AuthSecretDevPanelProps> = ({
   setShowSecretDev,
 }) => (
                 <div className="pt-4 border-t border-reward-subtle space-y-3 animate-in fade-in motion-reduce:animate-none duration-[var(--duration-normal)]">
-                  <div className="text-xs text-reward font-bold flex items-center justify-between">
+                  <div className="text-xs text-info font-bold flex items-center justify-between">
                     <span className="flex items-center gap-1.5">
-                      <Lock className="w-3.5 h-3.5 text-reward" />
+                      <Lock className="w-3.5 h-3.5 text-info" />
                       دسترسی مدیریت و توسعه:
                     </span>
                     <button
@@ -50,7 +50,7 @@ export const AuthSecretDevPanel: React.FC<AuthSecretDevPanelProps> = ({
                       className="btn-contract-secondary radius-control p-2.5 text-right text-xs focus-ring-tactical"
                     >
                       <div className="flex items-center gap-1.5 font-bold text-role-primary">
-                        <User className="w-3.5 h-3.5 text-reward" />
+                        <User className="w-3.5 h-3.5 text-info" />
                         <span>ورود کاربر تستی</span>
                       </div>
                       <span className="text-xs text-role-muted block mt-0.5">مشاهده از دید کاربر</span>
