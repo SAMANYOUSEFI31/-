@@ -12,10 +12,10 @@ export const AuthSecretDevPanel: React.FC<AuthSecretDevPanelProps> = ({
   handleQuickLogin,
   setShowSecretDev,
 }) => (
-                <div className="pt-4 border-t border-amber-subtle space-y-3 animate-in fade-in motion-reduce:animate-none duration-[var(--duration-normal)]">
-                  <div className="text-micro text-amber font-bold flex items-center justify-between">
+                <div className="pt-4 border-t border-reward-subtle space-y-3 animate-in fade-in motion-reduce:animate-none duration-[var(--duration-normal)]">
+                  <div className="text-xs text-info font-bold flex items-center justify-between">
                     <span className="flex items-center gap-1.5">
-                      <Lock className="w-3.5 h-3.5 text-amber" />
+                      <Lock className="w-3.5 h-3.5 text-info" />
                       دسترسی مدیریت و توسعه:
                     </span>
                     <button
@@ -23,7 +23,7 @@ export const AuthSecretDevPanel: React.FC<AuthSecretDevPanelProps> = ({
                       onClick={() => {
                         setShowSecretDev(false);
                       }}
-                      className="btn-contract-secondary text-micro px-2 py-0.5 radius-badge whitespace-nowrap"
+                      className="btn-contract-secondary text-xs px-2 py-0.5 radius-control-sm whitespace-nowrap"
                     >
                       مخفی‌سازی
                     </button>
@@ -34,26 +34,26 @@ export const AuthSecretDevPanel: React.FC<AuthSecretDevPanelProps> = ({
                       type="button"
                       onClick={() => handleQuickLogin('admin')}
                       disabled={isLoading}
-                      className="btn-contract-primary radius-component p-2.5 text-right text-xs focus-ring-tactical"
+                      className="btn-contract-primary radius-control p-2.5 text-right text-xs focus-ring-tactical"
                     >
-                      <div className="flex items-center gap-1.5 font-bold text-white">
-                        <ShieldCheck className="w-3.5 h-3.5 text-white" />
+                      <div className="flex items-center gap-1.5 font-bold text-role-primary">
+                        <ShieldCheck className="w-3.5 h-3.5 text-role-primary" />
                         <span>ورود به عنوان مدیر</span>
                       </div>
-                      <span className="text-micro text-zinc-300 block mt-0.5">فرمانده ارشد (09375454050)</span>
+                      <span className="text-xs text-role-secondary block mt-0.5">فرمانده ارشد (09375454050)</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleQuickLogin('test_user')}
                       disabled={isLoading}
-                      className="btn-contract-secondary radius-component p-2.5 text-right text-xs focus-ring-tactical"
+                      className="btn-contract-secondary radius-control p-2.5 text-right text-xs focus-ring-tactical"
                     >
                       <div className="flex items-center gap-1.5 font-bold text-role-primary">
-                        <User className="w-3.5 h-3.5 text-amber" />
+                        <User className="w-3.5 h-3.5 text-info" />
                         <span>ورود کاربر تستی</span>
                       </div>
-                      <span className="text-micro text-role-muted block mt-0.5">مشاهده از دید کاربر</span>
+                      <span className="text-xs text-role-muted block mt-0.5">مشاهده از دید کاربر</span>
                     </button>
                   </div>
                 </div>

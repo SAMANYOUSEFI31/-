@@ -55,13 +55,13 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
   return (
     <LayoutGroup id="mobileBottomNavGroup">
       <div
-        className="bushido-bottom-nav fixed bottom-0 inset-x-0 z-[var(--z-mobile-nav)] pointer-events-none flex justify-center px-2 sm:px-4 pb-safe mb-3 sm:mb-3 select-none"
+        className="bushido-bottom-nav fixed bottom-0 inset-x-0 layer-sticky pointer-events-none flex justify-center px-2 sm:px-4 pb-safe mb-3 sm:mb-3 select-none"
         data-layout-region="bottom-nav"
         data-nav-count={mainTabs.length}
         dir="rtl"
       >
         <nav
-          className="pointer-events-auto w-full max-w-sm sm:max-w-md surface-shell border-subtle shadow-dropdown radius-capsule p-2"
+          className="pointer-events-auto w-full max-w-sm sm:max-w-md surface-shell border-subtle shadow-overlay radius-pill p-2"
           aria-label="ناوبری اصلی همراه"
         >
           <div className={`grid ${colsClass} relative min-h-12 items-center gap-0.5`}>
@@ -80,9 +80,9 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
                   type="button"
                   onClick={() => handleTabClick(tab.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`h-full min-h-11 min-w-11 w-full flex flex-col items-center justify-center relative cursor-pointer z-[var(--z-card)] transition-colors touch-manipulation radius-capsule focus-ring-tactical ${
+                  className={`h-full min-h-11 min-w-11 w-full flex flex-col items-center justify-center relative cursor-pointer z-10 transition-colors touch-manipulation radius-pill focus-ring-tactical ${
                     isActive
-                      ? 'font-bold text-crimson'
+                      ? 'font-bold text-role-primary'
                       : 'text-role-secondary hover:text-role-primary active:scale-95'
                   }`}
                 >
@@ -90,7 +90,7 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
                     <motion.div
                       layoutId={shouldReduceMotion ? undefined : 'activeTabIndicator'}
                       layout={shouldReduceMotion ? false : 'position'}
-                      className="absolute inset-0 radius-capsule surface-z2 border-none pointer-events-none shadow-xs"
+                      className="absolute inset-0 radius-pill bg-selected border-none pointer-events-none"
                       transition={{
                         duration: shouldReduceMotion ? 0 : 0.2,
                         ease: shouldReduceMotion ? 'linear' : [0.2, 0, 0, 1],
@@ -100,15 +100,15 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
 
                   <div className="relative flex items-center justify-center">
                     <Icon
-                      className={`w-5 h-5 relative z-[var(--z-card)] transition-colors motion-fast ${
-                        isActive ? 'text-crimson' : 'text-role-secondary'
+                      className={`w-5 h-5 relative z-10 transition-colors motion-fast ${
+                        isActive ? 'text-role-primary' : 'text-role-secondary'
                       }`}
                     />
 
                     {hasMilestoneAlert && !isActive && (
                       <>
                         <span
-                          className="w-2 h-2 radius-capsule bg-amber animate-pulse motion-reduce:animate-none absolute -top-0.5 -end-1 z-[var(--z-card-inner)] shadow-subtle"
+                          className="w-2 h-2 radius-pill bg-reward-bold animate-pulse motion-reduce:animate-none absolute -top-0.5 -end-1 z-20 shadow-raised"
                           aria-hidden="true"
                         />
                         <span className="sr-only">(نقطه عطف جدید در دسترس است)</span>
@@ -117,8 +117,8 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
                   </div>
 
                   <span
-                    className={`h-3.5 text-2xs tracking-tight mt-0.5 leading-none whitespace-nowrap relative z-[var(--z-card)] transition-colors motion-fast flex items-center justify-center ${
- isActive ? 'text-crimson font-black' : 'text-role-secondary'
+                    className={`h-3.5 text-xs tracking-tight mt-0.5 leading-none whitespace-nowrap relative z-10 transition-colors motion-fast flex items-center justify-center ${
+ isActive ? 'text-role-primary font-bold' : 'text-role-secondary'
  }`}
                   >
                     {label}

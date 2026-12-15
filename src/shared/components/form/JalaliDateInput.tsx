@@ -30,7 +30,7 @@ export interface JalaliDateInputProps {
 }
 
 const selectClass =
-  'surface-z2 border radius-component p-2.5 text-sm text-role-primary focus-ring-neutral focus:outline-none transition-colors disabled:opacity-60 min-h-11';
+  'surface-z2 border radius-control p-2.5 text-sm text-role-primary focus-ring-neutral focus:outline-none transition-colors disabled:opacity-60 min-h-11';
 
 export const JalaliDateInput = forwardRef<HTMLSelectElement, JalaliDateInputProps>(function JalaliDateInput(
   { id, value, onChange, min, max, disabled, invalid, describedBy, className = '' },
@@ -53,7 +53,7 @@ export const JalaliDateInput = forwardRef<HTMLSelectElement, JalaliDateInputProp
   };
 
   const days = Array.from({ length: jalaliMonthLength(jy, jm) }, (_, i) => i + 1);
-  const border = invalid ? 'border-alert' : 'border-standard';
+  const border = invalid ? 'border-danger' : 'border-standard';
 
   return (
     <div className={`flex items-stretch gap-1.5 ${className}`} dir="rtl" role="group" aria-describedby={describedBy}>

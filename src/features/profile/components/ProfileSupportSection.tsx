@@ -20,16 +20,16 @@ const CHANNEL_ICONS: Record<string, React.ComponentType<{ className?: string }>>
 
 export const ProfileSupportSection: React.FC = () => (
             <div className="space-y-4">
-              <div className="surface-z1 border-standard radius-modal p-5 sm:p-6 shadow-subtle space-y-5">
+              <div className="surface-z1 border-standard radius-overlay p-5 sm:p-6 shadow-raised space-y-5">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 radius-card surface-z2 flex items-center justify-center text-role-secondary shrink-0">
+                  <div className="w-10 h-10 radius-container surface-z2 flex items-center justify-center text-role-secondary shrink-0">
                     <Headphones className="w-5 h-5 text-role-secondary" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="text-base font-bold text-role-primary">
                       ارتباط با پشتیبانی و جامعه بوشیدو
                     </h3>
-                    <p className="text-micro text-role-secondary mt-0.5 leading-relaxed">
+                    <p className="text-xs text-role-secondary mt-0.5 leading-relaxed">
                       دریافت راهنمایی، گزارش مشکلات یا ارتباط مستقیم با تیم توسعه
                     </p>
                   </div>
@@ -39,25 +39,25 @@ export const ProfileSupportSection: React.FC = () => (
                   {SUPPORT_CONTACT_CHANNELS.map(ch => (
                     <div
                       key={ch.channel}
-                      className="surface-z2 border-standard radius-card p-4 flex flex-col justify-between space-y-3"
+                      className="surface-z2 border-standard radius-container p-4 flex flex-col justify-between space-y-3"
                     >
                       <div className="space-y-2.5">
                         {/* RTL Header: Right=Brand Icon + Title, Left=Channel Badge */}
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-8 h-8 radius-component flex items-center justify-center shrink-0">
+                            <div className="w-8 h-8 radius-control flex items-center justify-center shrink-0">
                               {ch.iconName === 'Send' && (
-                                <div className="w-8 h-8 radius-component bg-blue-subtle border border-blue-subtle flex items-center justify-center text-blue shadow-xs">
+                                <div className="w-8 h-8 radius-control bg-info-subtle border border-info-subtle flex items-center justify-center text-info shadow-raised">
                                   <Send className="w-4 h-4" />
                                 </div>
                               )}
                               {ch.iconName === 'Radio' && (
-                                <div className="w-8 h-8 radius-component bg-rose-subtle border border-rose-subtle flex items-center justify-center text-rose shadow-xs">
+                                <div className="w-8 h-8 radius-control surface-z2 border-standard flex items-center justify-center text-brand shadow-raised">
                                   <Radio className="w-4 h-4" />
                                 </div>
                               )}
                               {ch.iconName === 'Mail' && (
-                                <div className="w-8 h-8 radius-component bg-amber-subtle border border-amber-subtle flex items-center justify-center text-amber shadow-xs">
+                                <div className="w-8 h-8 radius-control bg-reward-subtle border border-reward-subtle flex items-center justify-center text-reward shadow-raised">
                                   <Mail className="w-4 h-4" />
                                 </div>
                               )}
@@ -67,12 +67,12 @@ export const ProfileSupportSection: React.FC = () => (
                             </h4>
                           </div>
 
-                          <span className="text-micro font-mono text-role-muted surface-z3 px-2.5 py-0.5 radius-capsule shrink-0 select-none pointer-events-none">
+                          <span className="text-xs font-mono text-role-muted surface-z3 px-2.5 py-0.5 radius-pill shrink-0 select-none pointer-events-none">
                             {ch.channel}
                           </span>
                         </div>
 
-                        <p className="text-micro text-role-secondary leading-relaxed text-right">
+                        <p className="text-xs text-role-secondary leading-relaxed text-right">
                           {ch.description}
                         </p>
                       </div>
@@ -86,7 +86,7 @@ export const ProfileSupportSection: React.FC = () => (
                             href={ch.link}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="btn-contract-secondary w-full py-2.5 min-h-11 radius-card text-xs font-bold flex items-center justify-center gap-1.5 focus-ring-tactical"
+                            className="btn-contract-secondary w-full py-2.5 min-h-11 radius-container text-xs font-bold flex items-center justify-center gap-1.5 focus-ring-tactical"
                           >
                             <span>{ch.actionLabel}</span>
                             <ExternalLink className="w-3 h-3 text-role-muted" />

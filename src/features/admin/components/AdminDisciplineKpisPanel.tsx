@@ -31,14 +31,14 @@ function KpiRow({
   hint?: string;
 }) {
   return (
-    <div className="surface-z2 radius-component p-3 space-y-1">
+    <div className="surface-z2 radius-control p-3 space-y-1">
       <div className="flex items-start justify-between gap-2">
         <span className="text-xs font-bold text-role-primary leading-relaxed text-right">{label}</span>
         <span className="font-mono font-bold text-sm text-role-primary whitespace-nowrap shrink-0">
           {primary}
         </span>
       </div>
-      <div className="flex items-center justify-between gap-2 text-micro text-role-muted">
+      <div className="flex items-center justify-between gap-2 text-xs text-role-muted">
         <span className="select-none pointer-events-none">n = {toPersianDigits(n)}</span>
         {hint ? <span className="text-role-secondary text-left">{hint}</span> : null}
       </div>
@@ -56,15 +56,15 @@ export const AdminDisciplineKpisPanel: React.FC<AdminDisciplineKpisPanelProps> =
   error = null,
 }) => {
   return (
-    <div className="surface-z1 border-standard radius-card p-4 sm:p-5 shadow-subtle space-y-4">
+    <div className="surface-z1 border-standard radius-container p-4 sm:p-5 shadow-raised space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Activity className="w-4 h-4 text-zinc-300" aria-hidden="true" />
+          <Activity className="w-4 h-4 text-role-secondary" aria-hidden="true" />
           <h3 className="font-bold text-sm text-role-primary">
             شاخص‌های حلقهٔ انضباط (جداول + رویداد)
           </h3>
         </div>
-        <span className="text-micro text-role-muted select-none pointer-events-none whitespace-nowrap">
+        <span className="text-xs text-role-muted select-none pointer-events-none whitespace-nowrap">
           {kpis ? `منطقهٔ زمانی ${kpis.timezone}` : '—'}
         </span>
       </div>
@@ -74,11 +74,11 @@ export const AdminDisciplineKpisPanel: React.FC<AdminDisciplineKpisPanelProps> =
       ) : null}
 
       {error ? (
-        <p className="text-xs text-alert leading-relaxed text-right">{error}</p>
+        <p className="text-xs text-danger leading-relaxed text-right">{error}</p>
       ) : null}
 
       {!loading && !error && !kpis ? (
-        <div className="surface-z2 radius-component p-4 text-center space-y-1">
+        <div className="surface-z2 radius-control p-4 text-center space-y-1">
           <BarChart3 className="w-6 h-6 text-role-muted mx-auto" aria-hidden="true" />
           <p className="text-xs text-role-muted leading-relaxed">هنوز دادهٔ حلقه برای این بازه نیست.</p>
         </div>
@@ -147,9 +147,9 @@ export const AdminDisciplineKpisPanel: React.FC<AdminDisciplineKpisPanelProps> =
             />
           </div>
 
-          <div className="surface-z2 radius-component p-3 space-y-2">
+          <div className="surface-z2 radius-control p-3 space-y-2">
             <p className="text-xs font-bold text-role-primary">مرور تصمیم‌گرفته در برابر نمایش‌داده‌شده</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-micro">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-role-secondary">هفتگی</span>
                 <span className="font-mono text-role-primary whitespace-nowrap">
@@ -169,9 +169,9 @@ export const AdminDisciplineKpisPanel: React.FC<AdminDisciplineKpisPanelProps> =
             </div>
           </div>
 
-          <div className="surface-z2 radius-component p-3 space-y-2">
+          <div className="surface-z2 radius-control p-3 space-y-2">
             <p className="text-xs font-bold text-role-primary">ترکیب بازیابی ثبت‌نشده</p>
-            <div className="flex flex-wrap gap-3 text-micro text-role-secondary">
+            <div className="flex flex-wrap gap-3 text-xs text-role-secondary">
               <span>
                 edited {toPersianDigits(kpis.unlogged_resolution_mix.edited)}
               </span>
@@ -188,13 +188,13 @@ export const AdminDisciplineKpisPanel: React.FC<AdminDisciplineKpisPanelProps> =
           </div>
 
           {kpis.dimension_distribution.length > 0 ? (
-            <div className="surface-z2 radius-component p-3 space-y-2">
+            <div className="surface-z2 radius-control p-3 space-y-2">
               <p className="text-xs font-bold text-role-primary">توزیع بُعد</p>
               <div className="flex flex-wrap gap-2">
                 {kpis.dimension_distribution.map((d) => (
                   <span
                     key={d.key}
-                    className="text-micro text-role-secondary border-standard radius-control px-2 py-1 select-none pointer-events-none whitespace-nowrap"
+                    className="text-xs text-role-secondary border-standard radius-control-sm px-2 py-1 select-none pointer-events-none whitespace-nowrap"
                   >
                     {d.key}: {toPersianDigits(d.count)}
                   </span>
@@ -203,7 +203,7 @@ export const AdminDisciplineKpisPanel: React.FC<AdminDisciplineKpisPanelProps> =
             </div>
           ) : null}
 
-          <div className="surface-z2 radius-component p-3 space-y-2">
+          <div className="surface-z2 radius-control p-3 space-y-2">
             <p className="text-xs font-bold text-role-primary">تیک بر اساس ساعت ({kpis.timezone})</p>
             <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-1.5">
               {kpis.ticks_by_hour_bucket
@@ -211,7 +211,7 @@ export const AdminDisciplineKpisPanel: React.FC<AdminDisciplineKpisPanelProps> =
                 .map((b) => (
                   <div
                     key={b.hour}
-                    className="text-center text-micro surface-z0 radius-control px-1 py-1.5 select-none pointer-events-none"
+                    className="text-center text-xs surface-z0 radius-control-sm px-1 py-1.5 select-none pointer-events-none"
                     title={`خانه ${b.home} · هدف ${b.goal}`}
                   >
                     <div className="font-mono text-role-primary">{toPersianDigits(b.hour)}</div>
@@ -219,7 +219,7 @@ export const AdminDisciplineKpisPanel: React.FC<AdminDisciplineKpisPanelProps> =
                   </div>
                 ))}
               {kpis.ticks_by_hour_bucket.every((b) => b.n === 0) ? (
-                <span className="text-micro text-role-muted col-span-full">بدون تیک در این بازه</span>
+                <span className="text-xs text-role-muted col-span-full">بدون تیک در این بازه</span>
               ) : null}
             </div>
           </div>

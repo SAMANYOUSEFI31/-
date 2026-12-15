@@ -11,7 +11,7 @@ const Stack=(...c)=>h('div',{className:'bsh-spec__stack'},...c);
 const {useState}=React;
 
 function App(){const [v,setV]=useState(40);return h('div',{className:'bsh-spec',dir:'rtl'},
- Stack(h(B.Progress,{label:'پیشرفت',value:v}),h(B.Progress,{label:'تکمیل‌شده',value:100,intent:'success'}),h(B.Progress,{label:'زمان باقی‌مانده',value:85,intent:'warning'}),h(B.Progress,{label:'نامشخص (در حال انجام)',indeterminate:true,intent:'neutral'}),
+ Stack(h(B.Progress,{label:'پیشرفت',value:v}),h(B.Progress,{label:'تکمیل‌شده',value:100,intent:'success'}),h(B.Progress,{label:'امتیاز',value:85,intent:'reward'}),h(B.Progress,{label:'نامشخص (در حال انجام)',indeterminate:true,intent:'neutral'}),
   Row(h(B.Button,{size:'sm',variant:'secondary',onClick:()=>setV(Math.max(0,v-10))},'−۱۰'),h(B.Button,{size:'sm',variant:'secondary',onClick:()=>setV(Math.min(100,v+10))},'+۱۰'))));}
 
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));

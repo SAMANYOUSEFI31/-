@@ -71,7 +71,7 @@ export const Sheet: React.FC<SheetProps> = ({
       {open ? (
         <motion.div
           key="bushido-sheet-layer"
-          className={`fixed inset-0 z-50 flex flex-col items-center justify-end p-0 sm:p-4 pt-safe overscroll-contain modal-overlay-resilient ${className}`}
+          className={`fixed inset-0 layer-dialog flex flex-col items-center justify-end p-0 sm:p-4 pt-safe overscroll-contain modal-overlay-resilient ${className}`}
           dir="rtl"
           initial={scrimMotion.initial}
           animate={scrimMotion.animate}
@@ -89,7 +89,7 @@ export const Sheet: React.FC<SheetProps> = ({
             aria-labelledby={titleId}
             aria-describedby={descriptionId}
             tabIndex={-1}
-            className={`relative surface-z3 border-standard border-b-0 sm:border-b w-full max-w-lg max-h-[90dvh] shadow-subtle focus:outline-none modal-dialog-resilient flex flex-col overflow-hidden rounded-t-[var(--radius-modal)] sm:radius-modal ${panelClassName}`}
+            className={`relative surface-z3 border-standard border-b-0 sm:border-b w-full max-w-lg max-h-[90dvh] shadow-raised focus:outline-none modal-dialog-resilient flex flex-col overflow-hidden rounded-t-[var(--radius-overlay)] sm:radius-overlay ${panelClassName}`}
             initial={panelMotion.initial}
             animate={panelMotion.animate}
             exit={panelMotion.exit}
@@ -97,7 +97,7 @@ export const Sheet: React.FC<SheetProps> = ({
           >
             {showGrab ? (
               <div
-                className="mx-auto mt-2 mb-1 h-1 w-10 shrink-0 radius-capsule surface-z2 border-standard sm:hidden"
+                className="mx-auto mt-2 mb-1 h-1 w-10 shrink-0 radius-pill surface-z2 border-standard sm:hidden"
                 aria-hidden="true"
               />
             ) : null}

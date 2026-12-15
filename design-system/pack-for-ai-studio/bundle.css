@@ -81,6 +81,13 @@
 .bsh-badge--danger.bsh-badge--bold{background:var(--bg-danger-bold);color:var(--text-on-danger)}
 .bsh-badge--warning.bsh-badge--subtle{background:var(--bg-warning-subtle);color:var(--text-warning);border-color:var(--border-warning-subtle)}
 .bsh-badge--warning.bsh-badge--bold{background:var(--bg-warning-bold);color:var(--text-on-warning)}
+/* Progress intents (v6, ADR-033): reward / streak / resolved. Always pass a fixed icon + words (warm trio). warning = deprecated alias of danger. */
+.bsh-badge--reward.bsh-badge--subtle{background:var(--bg-reward-subtle);color:var(--text-reward);border-color:var(--border-reward-subtle)}
+.bsh-badge--reward.bsh-badge--bold{background:var(--bg-reward-bold);color:var(--text-on-reward)}
+.bsh-badge--streak.bsh-badge--subtle{background:var(--bg-streak-subtle);color:var(--text-streak);border-color:var(--border-streak-subtle)}
+.bsh-badge--streak.bsh-badge--bold{background:var(--bg-streak-bold);color:var(--text-on-streak)}
+.bsh-badge--resolved.bsh-badge--subtle{background:var(--bg-resolved-subtle);color:var(--text-resolved);border-color:var(--border-resolved-subtle)}
+.bsh-badge--resolved.bsh-badge--bold{background:var(--bg-resolved-bold);color:var(--text-on-resolved)}
 .bsh-badge--success.bsh-badge--subtle{background:var(--bg-success-subtle);color:var(--text-success);border-color:var(--border-success-subtle)}
 .bsh-badge--success.bsh-badge--bold{background:var(--bg-success-bold);color:var(--text-on-success)}
 .bsh-badge--info.bsh-badge--subtle{background:var(--bg-info-subtle);color:var(--text-info);border-color:var(--border-info-subtle)}
@@ -107,18 +114,18 @@
 .bsh-avatar--lg{inline-size:var(--avatar-lg);block-size:var(--avatar-lg)}
 
 /* ---------- Card / Divider / Stat / Empty ---------- */
-.bsh-card{display:block;inline-size:100%;text-align:start;color:var(--text-default);background:var(--surface-raised);border:var(--border-width-thin) solid var(--border-default);border-radius:var(--radius-container);font:inherit;
+.bsh-card{display:block;inline-size:100%;text-align:start;color:var(--text-default);background:var(--surface-raised);border:var(--border-width-thin) solid var(--border-subtle);border-radius:var(--radius-container);font:inherit;
   transition:border-color var(--duration-normal) var(--ease-move),box-shadow var(--duration-normal) var(--ease-move),transform var(--duration-instant) var(--ease-move)}
 .bsh-card--pad-md{padding:var(--inset-md)}.bsh-card--pad-lg{padding:var(--inset-lg)}.bsh-card--pad-xl{padding:var(--inset-xl)}
 .bsh-card--interactive{cursor:pointer;text-decoration:none}
 .bsh-card.is-selected{background:var(--bg-selected);border-color:var(--border-selected)}
-.bsh-card--interactive[data-force~=hover]{border-color:var(--border-default-hover);box-shadow:var(--shadow-raised)}@media (hover:hover){.bsh-card--interactive:hover{border-color:var(--border-default-hover);box-shadow:var(--shadow-raised)}}
+.bsh-card--interactive[data-force~=hover]{border-color:var(--border-default);box-shadow:var(--shadow-raised)}@media (hover:hover){.bsh-card--interactive:hover{border-color:var(--border-default);box-shadow:var(--shadow-raised)}}
 .bsh-card--interactive:active,.bsh-card--interactive[data-force~=active]{transform:scale(var(--scale-press))}
 .bsh-divider{border:0;border-block-start:var(--border-width-thin) solid var(--border-subtle);margin:0;inline-size:100%}
 .bsh-divider--v{display:inline-block;inline-size:0;block-size:auto;align-self:stretch;border-block-start:0;border-inline-start:var(--border-width-thin) solid var(--border-subtle)}
 .bsh-divider--label{display:flex;align-items:center;gap:var(--inline-md);color:var(--text-subtlest)}
 .bsh-divider--label::before,.bsh-divider--label::after{content:"";flex:1;border-block-start:var(--border-width-thin) solid var(--border-subtle)}
-.bsh-stat{display:flex;flex-direction:column;gap:var(--stack-xs);padding:var(--inset-lg);background:var(--surface-raised);border:var(--border-width-thin) solid var(--border-default);border-radius:var(--radius-container)}
+.bsh-stat{display:flex;flex-direction:column;gap:var(--stack-xs);padding:var(--inset-lg);background:var(--surface-raised);border:var(--border-width-thin) solid var(--border-subtle);border-radius:var(--radius-container)}
 .bsh-stat__label{color:var(--text-subtle)}
 .bsh-stat__value{color:var(--text-default)}
 .bsh-stat__delta{display:inline-flex;align-items:center;gap:var(--inline-xs);color:var(--text-subtle)}
@@ -131,7 +138,7 @@
 .bsh-empty__action{margin-block-start:var(--stack-xs)}
 
 /* ---------- Table ---------- */
-.bsh-table-wrap{inline-size:100%;overflow-x:auto;border:var(--border-width-thin) solid var(--border-default);border-radius:var(--radius-container);background:var(--surface-raised)}
+.bsh-table-wrap{inline-size:100%;overflow-x:auto;border:var(--border-width-thin) solid var(--border-subtle);border-radius:var(--radius-container);background:var(--surface-raised)}
 .bsh-table{inline-size:100%;border-collapse:collapse;color:var(--text-default)}
 .bsh-table__caption{caption-side:top;text-align:start;padding:var(--inset-md) var(--inset-lg);color:var(--text-default);border-block-end:var(--border-width-thin) solid var(--border-subtle)}
 .bsh-table th{padding:var(--inset-sm) var(--inset-lg);text-align:start;color:var(--text-subtle);border-block-end:var(--border-width-thin) solid var(--border-default);white-space:nowrap}
@@ -244,7 +251,7 @@
 .bsh-tabpanel{margin-block-start:var(--stack-sm);padding:var(--inset-lg);color:var(--text-subtle);background:var(--surface-raised);border:var(--border-width-thin) solid var(--border-subtle);border-radius:var(--radius-container)}
 
 /* ---------- Accordion ---------- */
-.bsh-acc{display:flex;flex-direction:column;border:var(--border-width-thin) solid var(--border-default);border-radius:var(--radius-container);background:var(--surface-raised);overflow:hidden}
+.bsh-acc{display:flex;flex-direction:column;border:var(--border-width-thin) solid var(--border-subtle);border-radius:var(--radius-container);background:var(--surface-raised);overflow:hidden}
 .bsh-acc__item+.bsh-acc__item{border-block-start:var(--border-width-thin) solid var(--border-subtle)}
 .bsh-acc__h{margin:0}
 .bsh-acc__trigger{display:flex;align-items:center;justify-content:space-between;gap:var(--inline-md);inline-size:100%;min-block-size:var(--touch-target-comfortable);padding:var(--inset-md) var(--inset-lg);
@@ -334,6 +341,7 @@
 .bsh-progress__bar{display:block;block-size:100%;border-radius:var(--radius-pill);transition:inline-size var(--duration-slow) var(--ease-move)}
 .bsh-progress__bar.is-brand{background:var(--bg-brand-bold)}.bsh-progress__bar.is-success{background:var(--bg-success-bold)}
 .bsh-progress__bar.is-warning{background:var(--bg-warning-bold)}.bsh-progress__bar.is-neutral{background:var(--bg-neutral-bold)}
+.bsh-progress__bar.is-danger{background:var(--bg-danger-bold)}.bsh-progress__bar.is-reward{background:var(--bg-reward-bold)}.bsh-progress__bar.is-streak{background:var(--bg-streak-bold)}.bsh-progress__bar.is-resolved{background:var(--bg-resolved-bold)}
 .bsh-progress__bar.is-indeterminate{inline-size:40%;animation:bsh-indeterminate var(--duration-spin) var(--ease-move) infinite}
 @keyframes bsh-indeterminate{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 .bsh-progress__track:dir(rtl) .bsh-progress__bar.is-indeterminate{animation-direction:reverse}

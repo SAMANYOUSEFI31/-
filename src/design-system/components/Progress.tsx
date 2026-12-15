@@ -5,7 +5,7 @@ export interface ProgressProps {
   value?: number;
   max?: number;
   label?: string;
-  intent?: 'brand' | 'success' | 'warning' | 'neutral';
+  intent?: 'brand' | 'success' | 'reward' | 'neutral';
   showValue?: boolean;
   indeterminate?: boolean;
 }
@@ -34,7 +34,7 @@ export const Progress: React.FC<ProgressProps> = ({
           style={{
             inlineSize: `${pct}%`,
             blockSize: '100%',
-            background: intent === 'success' ? 'var(--bg-success-bold)' : intent === 'warning' ? 'var(--bg-warning-bold)' : intent === 'neutral' ? 'var(--bg-neutral-bold)' : 'var(--bg-brand-bold)',
+            background: intent === 'success' ? 'var(--bg-success-bold)' : intent === 'reward' ? 'var(--bg-reward-bold)' : intent === 'neutral' ? 'var(--bg-neutral-bold)' : 'var(--bg-brand-bold)',
             borderRadius: 'var(--radius-pill)',
             transition: 'inline-size var(--duration-normal) var(--ease-move)',
           }}

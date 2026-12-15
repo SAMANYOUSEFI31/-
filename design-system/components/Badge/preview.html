@@ -10,7 +10,7 @@ const Cell=(cap,el)=>h('div',{className:'bsh-spec__cell'},el,h('span',{className
 const Stack=(...c)=>h('div',{className:'bsh-spec__stack'},...c);
 const {useState}=React;
 
-const I=['neutral','brand','info','success','warning','danger'];const L={neutral:'پیش‌نویس',brand:'ویژه',info:'در انتظار',success:'انجام شد',warning:'مهلت نزدیک',danger:'شکست'};
+const I=['neutral','brand','info','success','danger','reward','streak','resolved'];const L={neutral:'پیش‌نویس',brand:'ویژه',info:'در انتظار',success:'انجام شد',danger:'شکست',reward:'کامل',streak:'رگه',resolved:'بسته شد'};
 function App(){return h('div',{className:'bsh-spec',dir:'rtl'},
  Sec('ملایم (پیش‌فرض؛ وضعیت‌ها آیکون دارند)',Row(...I.map(i=>h(B.Badge,{intent:i},L[i])))),
  Sec('پررنگ (کمیاب)',Row(...I.map(i=>h(B.Badge,{intent:i,emphasis:'bold'},L[i])))),

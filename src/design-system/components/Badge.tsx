@@ -1,7 +1,8 @@
 import React from 'react';
 
 export interface BadgeProps {
-  intent?: 'neutral' | 'brand' | 'danger' | 'warning' | 'success' | 'info';
+  /** warning is deprecated in DS v6 (ADR-033). */
+  intent?: 'neutral' | 'brand' | 'danger' | 'success' | 'info';
   emphasis?: 'subtle' | 'bold';
   children: React.ReactNode;
   className?: string;

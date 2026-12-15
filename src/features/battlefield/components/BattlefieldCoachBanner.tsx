@@ -31,7 +31,7 @@ export function BattlefieldCoachBanner({
           <span id="battlefield-habits-count-total" className="font-bold text-role-secondary">
             {toPersianDigits(5)}
           </span>
-          <span id="battlefield-habits-count-unit" className="text-role-muted text-micro">
+          <span id="battlefield-habits-count-unit" className="text-role-muted text-xs">
             پایه
           </span>
         </div>
@@ -40,12 +40,12 @@ export function BattlefieldCoachBanner({
           id="battlefield-streak-vitality-badge"
           className={`entity-status-badge border inline-flex items-center gap-2 ${
             isFuture
-              ? 'surface-z2 border-standard text-role-secondary font-medium'
+              ? 'surface-z2 border-standard text-role-secondary font-semibold'
               : computed.isStandard
-                ? 'bg-orange-subtle border-orange-subtle text-orange font-bold'
+                ? 'bg-streak-subtle border-streak-subtle text-streak font-bold'
                 : isToday
                   ? 'surface-z2 border-standard text-role-secondary'
-                  : 'bg-alert-subtle border-alert-subtle text-alert font-bold'
+                  : 'bg-danger-subtle border-danger-subtle text-danger font-bold'
           }`}
         >
           <span
@@ -57,10 +57,10 @@ export function BattlefieldCoachBanner({
                 isFuture
                   ? 'text-role-muted'
                   : computed.isStandard
-                    ? 'text-orange fill-orange-subtle'
+                    ? 'text-streak fill-streak-subtle'
                     : isToday
                       ? 'text-role-muted'
-                      : 'text-alert'
+                      : 'text-danger'
               }`}
             />
           </span>
@@ -79,7 +79,7 @@ export function BattlefieldCoachBanner({
       <div id="battlefield-coach-commentary-container" className="min-h-6 pt-0.5">
         <p
           id="battlefield-coach-commentary"
-          className="text-sm text-role-secondary font-medium leading-relaxed"
+          className="text-sm text-role-secondary font-semibold leading-relaxed"
         >
           {computed.coachStatusLabel}
         </p>

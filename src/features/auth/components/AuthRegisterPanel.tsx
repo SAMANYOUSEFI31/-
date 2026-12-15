@@ -68,11 +68,11 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                           placeholder="۰۹۱۲۳۴۵۶۷۸۹"
                           aria-invalid={errorField === 'phone'}
                           aria-describedby={errorMessage ? "auth-register-error" : undefined}
-                          className="w-full surface-z2 border-standard radius-card px-4 py-3 text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-focus-ring focus-ring-neutral transition tracking-wider text-left font-mono"
+                          className="w-full surface-z2 border-standard radius-container px-4 py-3 text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-focus-ring focus-ring-neutral transition tracking-wider text-left font-mono"
                           dir="ltr"
                           autoFocus
                         />
-                        <p className="text-micro text-role-muted mt-1 leading-relaxed">
+                        <p className="text-xs text-role-muted mt-1 leading-relaxed">
                           مالکیت شماره از طریق کد پیامکی ۵ رقمی راستی‌آزمایی خواهد شد.
                         </p>
                       </div>
@@ -87,13 +87,13 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                           value={name}
                           onChange={e => setName(e.target.value)}
                           placeholder="مثال: سهراب یا نام شما"
-                          className="w-full surface-z2 border-standard radius-card px-4 py-3 text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-focus-ring focus-ring-neutral transition"
+                          className="w-full surface-z2 border-standard radius-container px-4 py-3 text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-focus-ring focus-ring-neutral transition"
                         />
                       </div>
 
                       {errorMessage && (
-                        <div id="auth-register-error" role="alert" aria-live="assertive" className="bg-alert-subtle border border-alert-subtle radius-component p-3 text-xs text-role-primary flex items-center gap-2">
-                          <AlertCircle className="w-4 h-4 shrink-0 text-alert" />
+                        <div id="auth-register-error" role="alert" aria-live="assertive" className="bg-danger-subtle border border-danger-subtle radius-control p-3 text-xs text-role-primary flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 shrink-0 text-danger" />
                           <span>{errorMessage}</span>
                         </div>
                       )}
@@ -101,10 +101,10 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                       <button
                         type="submit"
                         disabled={isLoading}
-                        className="btn-contract-mastery w-full min-h-11 font-black text-sm py-3.5 radius-card shadow-subtle flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
+                        className="btn-contract-mastery w-full min-h-11 font-bold text-sm py-3.5 radius-container shadow-raised flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
                       >
                         {isLoading ? (
-                          <span className="w-5 h-5 border-2 border-canvas-root border-t-transparent radius-capsule animate-spin motion-reduce:animate-none"></span>
+                          <span className="w-5 h-5 border-2 border-current border-t-transparent radius-pill animate-spin motion-reduce:animate-none"></span>
                         ) : (
                           <>
                             <span>دریافت کد تایید پیامکی</span>
@@ -119,18 +119,18 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                           onClick={() => {
                             switchTab('login');
                           }}
-                          className="text-xs text-role-secondary hover:text-amber transition-colors cursor-pointer"
+                          className="text-xs text-role-secondary hover:text-role-primary transition-colors cursor-pointer"
                         >
-                          قبلاً ثبت‌نام کرده‌اید؟ <span className="font-bold text-amber underline">وارد شوید</span>
+                          قبلاً ثبت‌نام کرده‌اید؟ <span className="font-bold text-role-primary underline">وارد شوید</span>
                         </button>
                       </div>
                     </form>
                   ) : (
                     <form onSubmit={handleRegisterVerifyOtp} className="space-y-4">
-                      <div role="status" aria-live="polite" className="bg-amber-subtle border border-amber-subtle radius-card p-3.5 text-xs text-amber">
+                      <div role="status" aria-live="polite" className="bg-success-subtle border border-success-subtle radius-container p-3 text-xs text-reward">
                         <div className="flex items-center justify-between mb-1">
                           <div className="flex items-center gap-1.5">
-                            <CheckCircle2 className="w-4 h-4 text-amber shrink-0" />
+                            <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
                             <span className="font-bold">ارسال کد تایید به شماره:</span>
                           </div>
                           <button
@@ -140,18 +140,18 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                               setErrorMessage('');
                               setErrorField(null);
                             }}
-                            className="text-micro text-amber underline hover:brightness-110 cursor-pointer whitespace-nowrap"
+                            className="text-xs text-role-primary underline cursor-pointer whitespace-nowrap"
                           >
                             تغییر شماره
                           </button>
                         </div>
-                        <span className="font-mono text-amber block text-left" dir="ltr">
+                        <span className="font-mono text-info block text-left" dir="ltr">
                           {toPersianDigits(phoneNumber)}
                         </span>
                         {debugOtp && (
-                          <div className="mt-2 pt-2 border-t border-amber-subtle flex items-center justify-between text-micro">
-                            <span className="text-amber/80">کد تایید پیامکی (محیط آزمایشی):</span>
-                            <span className="font-mono font-black text-amber surface-z2 px-2 py-0.5 radius-badge">
+                          <div className="mt-2 pt-2 border-t border-reward-subtle flex items-center justify-between text-xs">
+                            <span className="text-reward">کد تایید پیامکی (محیط آزمایشی):</span>
+                            <span className="font-mono font-bold text-info surface-z2 px-2 py-0.5 radius-control-sm">
                               {toPersianDigits(debugOtp)}
                             </span>
                           </div>
@@ -164,7 +164,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                             کد تایید ۵ رقمی
                           </label>
                           {resendCooldown > 0 ? (
-                            <span role="status" aria-live="polite" className="text-micro text-role-muted font-mono">
+                            <span role="status" aria-live="polite" className="text-xs text-role-muted font-mono">
                               ارسال مجدد تا {toPersianDigits(resendCooldown)} ثانیه
                             </span>
                           ) : (
@@ -172,7 +172,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                               type="button"
                               onClick={() => handleRegisterRequestOtp()}
                               disabled={isLoading}
-                              className="text-micro text-amber hover:underline cursor-pointer whitespace-nowrap"
+                              className="text-xs text-role-primary underline cursor-pointer whitespace-nowrap"
                             >
                               ارسال مجدد کد
                             </button>
@@ -187,7 +187,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                           placeholder="_____ "
                           aria-invalid={errorField === 'otp'}
                           aria-describedby={errorMessage ? "auth-register-verify-error" : undefined}
-                          className="w-full surface-z2 border-standard radius-card px-4 py-3 text-center text-lg tracking-[0.4em] font-mono text-amber placeholder:text-role-muted focus:outline-none focus:border-focus-ring focus-ring-neutral transition"
+                          className="w-full surface-z2 border-standard radius-container px-4 py-3 text-center text-lg tracking-[0.4em] font-mono text-reward placeholder:text-role-muted focus:outline-none focus:border-focus-ring focus-ring-neutral transition"
                           dir="ltr"
                           autoFocus
                         />
@@ -207,7 +207,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                             placeholder="رمز عبور دلخواه خود را تعیین کنید"
                             aria-invalid={errorField === 'password'}
                             aria-describedby={errorMessage ? "auth-register-verify-error" : undefined}
-                            className="w-full surface-z2 border-standard radius-card pl-11 pr-4 py-3 text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-focus-ring focus-ring-neutral transition"
+                            className="w-full surface-z2 border-standard radius-container pl-11 pr-4 py-3 text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-focus-ring focus-ring-neutral transition"
                             dir="ltr"
                           />
                           <button
@@ -224,8 +224,8 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                       </div>
 
                       {errorMessage && (
-                        <div id="auth-register-verify-error" role="alert" aria-live="assertive" className="bg-alert-subtle border border-alert-subtle radius-component p-3 text-xs text-role-primary flex items-center gap-2">
-                          <AlertCircle className="w-4 h-4 shrink-0 text-alert" />
+                        <div id="auth-register-verify-error" role="alert" aria-live="assertive" className="bg-danger-subtle border border-danger-subtle radius-control p-3 text-xs text-role-primary flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 shrink-0 text-danger" />
                           <span>{errorMessage}</span>
                         </div>
                       )}
@@ -238,17 +238,17 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                             setErrorField(null);
                             setErrorMessage('');
                           }}
-                          className="btn-contract-secondary w-1/3 min-h-11 text-xs font-bold py-3.5 radius-card whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
+                          className="btn-contract-secondary w-1/3 min-h-11 text-xs font-bold py-3.5 radius-container whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
                         >
                           تغییر شماره
                         </button>
                         <button
                           type="submit"
                           disabled={isLoading}
-                          className="btn-contract-mastery w-2/3 min-h-11 font-black text-sm py-3.5 radius-card shadow-subtle flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
+                          className="btn-contract-mastery w-2/3 min-h-11 font-bold text-sm py-3.5 radius-container shadow-raised flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
                         >
                           {isLoading ? (
-                            <span className="w-5 h-5 border-2 border-canvas-root border-t-transparent radius-capsule animate-spin motion-reduce:animate-none"></span>
+                            <span className="w-5 h-5 border-2 border-current border-t-transparent radius-pill animate-spin motion-reduce:animate-none"></span>
                           ) : (
                             <span>تکمیل ثبت‌نام و ورود</span>
                           )}

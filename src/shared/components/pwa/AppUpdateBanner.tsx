@@ -37,11 +37,11 @@ export const AppUpdateBanner: React.FC = () => {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 16, scale: 0.98 }}
           transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed bottom-20 sm:bottom-24 md:bottom-6 inset-x-3 sm:start-6 sm:end-auto sm:max-w-md z-50 surface-z1 border-standard radius-card p-3.5 sm:p-4 shadow-xl shadow-black/60 pointer-events-auto select-none"
+          className="fixed bottom-20 sm:bottom-24 md:bottom-6 inset-x-3 sm:start-6 sm:end-auto sm:max-w-md layer-sticky surface-z1 border-standard radius-container p-3.5 sm:p-4 shadow-overlay pointer-events-auto select-none"
           dir="rtl"
         >
           <div className="flex items-start gap-3">
-            <div className="w-9 h-9 shrink-0 radius-component surface-z2 border-standard flex items-center justify-center text-role-secondary">
+            <div className="w-9 h-9 shrink-0 radius-control surface-z2 border-standard flex items-center justify-center text-role-secondary">
               <RefreshCw className="w-4 h-4" aria-hidden="true" />
             </div>
 
@@ -58,7 +58,7 @@ export const AppUpdateBanner: React.FC = () => {
                   type="button"
                   onClick={handleApply}
                   data-testid="app-update-apply"
-                  className="btn-contract-primary font-bold text-xs min-h-11 px-3.5 py-1.5 whitespace-nowrap inline-flex items-center justify-center gap-1.5 focus-ring-tactical shadow-subtle cursor-pointer active:scale-[0.98] touch-manipulation"
+                  className="btn-contract-primary font-bold text-xs min-h-11 px-3.5 py-1.5 whitespace-nowrap inline-flex items-center justify-center gap-1.5 focus-ring-tactical shadow-raised cursor-pointer active:scale-[0.98] touch-manipulation"
                 >
                   <RefreshCw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>بارگذاری دوباره</span>

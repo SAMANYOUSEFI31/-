@@ -2,6 +2,7 @@
 
 - **وضعیت:** پذیرفته (سپرده به Claude، ۲۳ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۴، دفتر تصمیم ردیف ۲۴)
 - **بر پایهٔ:** [ADR-030](./030-experience-and-robustness-pass.md) §۳ و §۶، قانون حافظهٔ پروژه «طراحی تطبیقی سرتاسری» (۸ وجه)، [`responsive-adaptive-spec`](../design/responsive-adaptive-spec.md)
+- **جایگزین‌شده در بخشی:** [ADR-033](./033-design-system-v6-single-source.md) کف متن را ۱۲px کرد (نه ۱۱px، §ب۲) و رنگ برند تب فعال را خنثی کرد (§الف). بقیه پابرجاست.
 
 ## الف) ستون کناری (medium+)
 

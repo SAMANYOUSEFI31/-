@@ -53,14 +53,14 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
               <div className="entity-metric-card p-4 min-h-[112px] flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-role-secondary">زنجیرهٔ این چرخه</span>
-                  <div className="w-7 h-7 radius-component bg-orange-subtle border border-orange-subtle flex items-center justify-center shrink-0">
-                    <Flame className="w-4 h-4 text-orange" />
+                  <div className="w-7 h-7 radius-control bg-streak-subtle border border-streak-subtle flex items-center justify-center shrink-0">
+                    <Flame className="w-4 h-4 text-streak" />
                   </div>
                 </div>
-                <div className="text-2xl font-bold font-mono text-orange leading-none my-1">
+                <div className="text-2xl font-bold font-mono text-streak leading-none my-1">
                   {toPersianDigits(metrics.pureStreak)} <span className="text-xs text-role-muted font-normal">روز</span>
                 </div>
-                <p className="text-micro text-role-secondary leading-tight text-right">
+                <p className="text-xs text-role-secondary leading-tight text-right">
                   سقف دوره: {toPersianDigits(metrics.maxPureStreak)} روز
                 </p>
               </div>
@@ -69,14 +69,14 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
               <div className="entity-metric-card p-4 min-h-[112px] flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-role-secondary">روزهای استاندارد</span>
-                  <div className="w-7 h-7 radius-component bg-emerald-subtle flex items-center justify-center shrink-0">
-                    <CheckCircle2 className="w-4 h-4 text-emerald" />
+                  <div className="w-7 h-7 radius-control bg-success-subtle flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-4 h-4 text-success" />
                   </div>
                 </div>
-                <div className="text-2xl font-bold font-mono text-emerald leading-none my-1">
+                <div className="text-2xl font-bold font-mono text-success leading-none my-1">
                   {toPersianDigits(metrics.standardDaysCount)} <span className="text-xs text-role-muted font-normal">/ {toPersianDigits(metrics.logsCount)}</span>
                 </div>
-                <p className="text-micro text-role-secondary leading-tight text-right">
+                <p className="text-xs text-role-secondary leading-tight text-right">
                   {metrics.logsCount > 0
                     ? `نرخ موفقیت: ${toPersianDigits(Math.round((metrics.standardDaysCount / metrics.logsCount) * 100))}٪`
                     : 'هنوز روزی ثبت نشده'}
@@ -87,14 +87,14 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
               <div className="entity-metric-card p-4 min-h-[112px] flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-role-secondary">مجموع امتیاز</span>
-                  <div className="w-7 h-7 radius-component bg-amber-subtle flex items-center justify-center shrink-0">
-                    <Award className="w-4 h-4 text-amber" />
+                  <div className="w-7 h-7 radius-control bg-reward-subtle flex items-center justify-center shrink-0">
+                    <Award className="w-4 h-4 text-reward" />
                   </div>
                 </div>
-                <div className="text-2xl font-bold font-mono text-amber leading-none my-1">
+                <div className="text-2xl font-bold font-mono text-reward leading-none my-1">
                   {toPersianDigits(metrics.totalScore)}
                 </div>
-                <p className="text-micro text-role-secondary leading-tight text-right">
+                <p className="text-xs text-role-secondary leading-tight text-right">
                   سقف دوره‌ای: {toPersianDigits(metrics.elapsedDays * 10)}
                 </p>
               </div>
@@ -103,14 +103,14 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
               <div className="entity-metric-card p-4 min-h-[112px] flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-role-secondary">روزهای ناقص</span>
-                  <div className="w-7 h-7 radius-component surface-z2 border-standard flex items-center justify-center shrink-0 text-role-secondary">
+                  <div className="w-7 h-7 radius-control surface-z2 border-standard flex items-center justify-center shrink-0 text-role-secondary">
                     <AlertTriangle className="w-4 h-4 text-role-secondary" />
                   </div>
                 </div>
                 <div className="text-2xl font-bold font-mono text-role-primary leading-none my-1">
                   {toPersianDigits(metrics.incompleteDaysCount)} <span className="text-xs text-role-muted font-normal">روز</span>
                 </div>
-                <p className="text-micro text-role-secondary leading-tight text-right">
+                <p className="text-xs text-role-secondary leading-tight text-right">
                   ثبت واقعی زیر استاندارد
                 </p>
               </div>
@@ -119,14 +119,14 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
               <div className="entity-metric-card p-4 min-h-[112px] flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-role-secondary">مرور‌شده</span>
-                  <div className="w-7 h-7 radius-component bg-purple-subtle border border-purple-subtle flex items-center justify-center shrink-0 text-purple">
-                    <ShieldCheck className="w-4 h-4 text-purple" />
+                  <div className="w-7 h-7 radius-control bg-resolved-subtle border border-resolved-subtle flex items-center justify-center shrink-0 text-resolved">
+                    <ShieldCheck className="w-4 h-4 text-resolved" />
                   </div>
                 </div>
-                <div className="text-2xl font-bold font-mono text-purple leading-none my-1">
+                <div className="text-2xl font-bold font-mono text-resolved leading-none my-1">
                   {toPersianDigits(metrics.incompleteReviewedCount)} <span className="text-xs text-role-muted font-normal">روز</span>
                 </div>
-                <p className="text-micro text-role-secondary leading-tight text-right">
+                <p className="text-xs text-role-secondary leading-tight text-right">
                   کالبدشکافی اختیاری بسته‌شده
                 </p>
               </div>
@@ -135,14 +135,14 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
               <div className="entity-metric-card p-4 min-h-[112px] flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-role-secondary">ثبت‌نشده</span>
-                  <div className="w-7 h-7 radius-component surface-z2 border-standard flex items-center justify-center shrink-0 text-role-muted">
+                  <div className="w-7 h-7 radius-control surface-z2 border-standard flex items-center justify-center shrink-0 text-role-muted">
                     <AlertOctagon className="w-4 h-4 text-role-muted" />
                   </div>
                 </div>
                 <div className="text-2xl font-bold font-mono text-role-primary leading-none my-1">
                   {toPersianDigits(metrics.unloggedDaysCount)} <span className="text-xs text-role-muted font-normal">روز</span>
                 </div>
-                <p className="text-micro text-role-secondary leading-tight text-right">
+                <p className="text-xs text-role-secondary leading-tight text-right">
                   بدون ردیف ثبت
                 </p>
               </div>
@@ -153,7 +153,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
             <div className="entity-hero-panel p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 radius-card surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
+                  <div className="w-10 h-10 radius-container surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
                     <Trophy className="w-5 h-5 text-role-secondary" />
                   </div>
                   <div>
@@ -169,22 +169,22 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                 {/* Record 1: All-Time Longest Streak (Tactical Orange/Flame) */}
                 <div className="entity-metric-card-nested p-4 space-y-2.5 min-w-0">
                   <div className="flex items-start justify-between gap-2 min-w-0">
-                    <span className="text-xs text-role-secondary font-medium leading-snug min-w-0 flex-1">
+                    <span className="text-xs text-role-secondary font-semibold leading-snug min-w-0 flex-1">
                       طولانی‌ترین زنجیره تاریخ
                     </span>
-                    <div className="w-8 h-8 radius-component bg-orange-subtle border border-orange-subtle flex items-center justify-center shrink-0">
-                      <Flame className="w-4 h-4 text-orange" />
+                    <div className="w-8 h-8 radius-control bg-streak-subtle border border-streak-subtle flex items-center justify-center shrink-0">
+                      <Flame className="w-4 h-4 text-streak" />
                     </div>
                   </div>
                   <div className="flex items-baseline gap-2 flex-wrap">
-                    <span className="text-3xl font-black font-mono text-orange">
+                    <span className="text-3xl font-bold font-mono text-streak">
                       {toPersianDigits(allTimeMaxStreak)}
                     </span>
                     <span className="text-xs text-role-secondary font-mono">روز متوالی</span>
                   </div>
-                  <div className="text-micro text-role-secondary flex items-center justify-between gap-2">
+                  <div className="text-xs text-role-secondary flex items-center justify-between gap-2">
                     <span className="shrink-0">در چرخه فعلی:</span>
-                    <span className="font-bold text-orange font-mono whitespace-nowrap">
+                    <span className="font-bold text-streak font-mono whitespace-nowrap">
                       {toPersianDigits(metrics.maxPureStreak)} روز
                     </span>
                   </div>
@@ -193,22 +193,22 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                 {/* Record 2: Max Standard Days (Vitality Emerald) */}
                 <div className="entity-metric-card-nested p-4 space-y-2.5 min-w-0">
                   <div className="flex items-start justify-between gap-2 min-w-0">
-                    <span className="text-xs text-role-secondary font-medium leading-snug min-w-0 flex-1">
+                    <span className="text-xs text-role-secondary font-semibold leading-snug min-w-0 flex-1">
                       بیشترین روزهای استاندارد
                     </span>
-                    <div className="w-8 h-8 radius-component bg-emerald-subtle border border-emerald-subtle flex items-center justify-center shrink-0">
-                      <CheckCircle2 className="w-4 h-4 text-emerald" />
+                    <div className="w-8 h-8 radius-control bg-success-subtle border border-success-subtle flex items-center justify-center shrink-0">
+                      <CheckCircle2 className="w-4 h-4 text-success" />
                     </div>
                   </div>
                   <div className="flex items-baseline gap-2 flex-wrap">
-                    <span className="text-3xl font-black font-mono text-emerald">
+                    <span className="text-3xl font-bold font-mono text-success">
                       {toPersianDigits(allTimeMaxStandardDays)}
                     </span>
                     <span className="text-xs text-role-secondary font-mono">روز (۵/۵ کامل)</span>
                   </div>
-                  <div className="text-micro text-role-secondary flex items-center justify-between gap-2">
+                  <div className="text-xs text-role-secondary flex items-center justify-between gap-2">
                     <span className="shrink-0">در چرخه فعلی:</span>
-                    <span className="font-bold text-emerald font-mono whitespace-nowrap">
+                    <span className="font-bold text-success font-mono whitespace-nowrap">
                       {toPersianDigits(metrics.standardDaysCount)} روز
                     </span>
                   </div>
@@ -217,22 +217,22 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                 {/* Record 3: Highest Score Accumulated (Imperial Amber) */}
                 <div className="entity-metric-card-nested p-4 space-y-2.5 min-w-0">
                   <div className="flex items-start justify-between gap-2 min-w-0">
-                    <span className="text-xs text-role-secondary font-medium leading-snug min-w-0 flex-1">
+                    <span className="text-xs text-role-secondary font-semibold leading-snug min-w-0 flex-1">
                       بالاترین امتیاز کسب‌شده
                     </span>
-                    <div className="w-8 h-8 radius-component bg-amber-subtle border border-amber-subtle flex items-center justify-center shrink-0">
-                      <Award className="w-4 h-4 text-amber" />
+                    <div className="w-8 h-8 radius-control bg-reward-subtle border border-reward-subtle flex items-center justify-center shrink-0">
+                      <Award className="w-4 h-4 text-reward" />
                     </div>
                   </div>
                   <div className="flex items-baseline gap-2 flex-wrap">
-                    <span className="text-3xl font-black font-mono text-amber">
+                    <span className="text-3xl font-bold font-mono text-reward">
                       {toPersianDigits(allTimeMaxScore)}
                     </span>
                     <span className="text-xs text-role-secondary font-mono">امتیاز کل</span>
                   </div>
-                  <div className="text-micro text-role-secondary flex items-center justify-between gap-2">
+                  <div className="text-xs text-role-secondary flex items-center justify-between gap-2">
                     <span className="shrink-0">در چرخه فعلی:</span>
-                    <span className="font-bold text-amber font-mono whitespace-nowrap">
+                    <span className="font-bold text-reward font-mono whitespace-nowrap">
                       {toPersianDigits(metrics.totalScore)}
                     </span>
                   </div>

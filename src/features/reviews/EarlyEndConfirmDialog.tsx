@@ -31,7 +31,7 @@ export const EarlyEndConfirmDialog: React.FC<EarlyEndConfirmDialogProps> = ({ op
       panelClassName="p-5 sm:p-6 space-y-4 overflow-hidden"
     >
       <div className="flex items-center gap-3" dir="rtl">
-        <div className="w-11 h-11 radius-card surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
+        <div className="w-11 h-11 radius-container surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
           <Flag className="w-5 h-5" aria-hidden="true" />
         </div>
         <h3 id="early-end-title" className="font-bold text-base text-role-primary leading-snug">
@@ -39,7 +39,7 @@ export const EarlyEndConfirmDialog: React.FC<EarlyEndConfirmDialogProps> = ({ op
         </h3>
       </div>
 
-      <div id="early-end-desc" className="space-y-2 text-xs text-role-secondary leading-relaxed surface-z0 border-standard radius-card p-4" dir="rtl">
+      <div id="early-end-desc" className="space-y-2 text-xs text-role-secondary leading-relaxed surface-z0 border-standard radius-container p-4" dir="rtl">
         <p>امروز آخرین روز این چرخه حساب می‌شود و با همین ثبت‌ها بسته می‌شود؛ روزهای باقی‌مانده ثبت‌نشده حساب نمی‌شوند. با ذخیرهٔ مرور پایان، چرخه بایگانی می‌شود.</p>
         <p>چرخهٔ تازه را همین حالا می‌توانی بسازی؛ از فردا شروع می‌شود، چون هر روز فقط به یک چرخه تعلق دارد و امروز جزو همین چرخه است.</p>
       </div>
@@ -48,7 +48,7 @@ export const EarlyEndConfirmDialog: React.FC<EarlyEndConfirmDialogProps> = ({ op
         <button
           type="button"
           onClick={onConfirm}
-          className="btn-contract-primary font-bold px-4 py-2 min-h-11 radius-component text-xs focus-ring-tactical"
+          className="btn-contract-primary font-bold px-4 py-2 min-h-11 radius-control text-xs focus-ring-tactical"
         >
           پایان چرخه
         </button>
@@ -56,7 +56,7 @@ export const EarlyEndConfirmDialog: React.FC<EarlyEndConfirmDialogProps> = ({ op
           ref={cancelRef}
           type="button"
           onClick={onCancel}
-          className="btn-contract-secondary px-4 py-2 min-h-11 radius-component text-xs font-bold focus-ring-tactical"
+          className="btn-contract-secondary px-4 py-2 min-h-11 radius-control text-xs font-bold focus-ring-tactical"
         >
           انصراف
         </button>

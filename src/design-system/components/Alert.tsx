@@ -1,7 +1,8 @@
 import React from 'react';
 
 export interface AlertProps {
-  intent?: 'info' | 'success' | 'warning' | 'danger';
+  /** warning is deprecated in DS v6 (ADR-033): blocking → danger, FYI → info. */
+  intent?: 'info' | 'success' | 'danger';
   title?: React.ReactNode;
   children?: React.ReactNode;
   onClose?: () => void;

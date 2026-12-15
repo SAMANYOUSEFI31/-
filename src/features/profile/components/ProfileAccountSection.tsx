@@ -32,23 +32,23 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
   isLoggedIn,
 }) => (
             <div className="space-y-4">
-              <div className="surface-z1 border-standard radius-modal p-5 sm:p-6 shadow-subtle space-y-5">
+              <div className="surface-z1 border-standard radius-overlay p-5 sm:p-6 shadow-raised space-y-5">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 radius-card surface-z2 flex items-center justify-center text-role-secondary shrink-0">
+                  <div className="w-10 h-10 radius-container surface-z2 flex items-center justify-center text-role-secondary shrink-0">
                     <User className="w-5 h-5 text-role-secondary" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="text-base font-bold text-role-primary">
                       پروفایل و اشتراک سامورایی
                     </h3>
-                    <p className="text-micro text-role-secondary mt-0.5 leading-relaxed">
+                    <p className="text-xs text-role-secondary mt-0.5 leading-relaxed">
                       مشخصات هویتی و وضعیت فعال بودن قابلیت‌های ویژه
                     </p>
                   </div>
                 </div>
 
                 {/* Identity Card */}
-                <div className="surface-z2 border-standard radius-card p-4 space-y-2.5">
+                <div className="surface-z2 border-standard radius-container p-4 space-y-2.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-role-secondary">نام / شناسه کاربری:</span>
                     <span className="font-bold text-role-primary">
@@ -66,7 +66,7 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-role-secondary">سطح دسترسی سامانه:</span>
                     <span className={`font-bold flex items-center gap-1.5 ${
-                      userProfile.isVip ? 'text-amber' : 'text-role-muted'
+                      userProfile.isVip ? 'text-reward' : 'text-role-muted'
                     }`}>
                       {userProfile.isVip ? (
                         <>
@@ -89,7 +89,7 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                       </div>
                       <div className="flex items-center justify-between text-xs">
                         <span className="text-role-secondary">اعتبار باقی‌مانده:</span>
-                        <span className="font-black text-emerald">
+                        <span className="font-bold text-success">
                           {toPersianDigits(vipDaysRemaining)} روز
                         </span>
                       </div>
@@ -97,7 +97,7 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                   )}
 
                   {!userProfile.isVip && (
-                    <p className="text-micro text-role-secondary leading-relaxed surface-z3 p-3 radius-component text-right mt-2">
+                    <p className="text-xs text-role-secondary leading-relaxed surface-z3 p-3 radius-control text-right mt-2">
                       چرخه، اهداف و بانک عادت برای همه رایگان است. اشتراک VIP دسترسی کامل به راهنمای اجرایی ماهانه را باز می‌کند.
                     </p>
                   )}
@@ -110,7 +110,7 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                     <button
                       type="button"
                       onClick={onOpenPaymentModal}
-                      className="btn-contract-mastery w-full font-bold text-xs py-3 radius-card flex items-center justify-center gap-2 shadow-subtle whitespace-nowrap focus-ring-tactical"
+                      className="btn-contract-mastery w-full font-bold text-xs py-3 radius-container flex items-center justify-center gap-2 shadow-raised whitespace-nowrap focus-ring-tactical"
                     >
                       <Crown className="w-4 h-4 text-canvas-root" />
                       <span>تمدید اشتراک سامورایی ویژه (VIP)</span>
@@ -121,11 +121,11 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                       onClick={onOpenPaymentModal}
                       className={`${
                         isLoggedIn
-                          ? 'btn-contract-mastery font-black shadow-subtle'
+                          ? 'btn-contract-mastery font-bold shadow-raised'
                           : 'btn-contract-secondary font-bold'
-                      } w-full text-xs py-3 radius-card flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical`}
+                      } w-full text-xs py-3 radius-container flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical`}
                     >
-                      <Crown className={`w-4 h-4 ${isLoggedIn ? 'text-canvas-root' : 'text-amber'}`} />
+                      <Crown className={`w-4 h-4 ${isLoggedIn ? 'text-canvas-root' : 'text-reward'}`} />
                       <span>ارتقا به حساب سامورایی ویژه (VIP)</span>
                     </button>
                   )}
@@ -140,7 +140,7 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                             soundFX.playCheck();
                             onNavigateToAdmin();
                           }}
-                          className="btn-contract-secondary w-full text-xs font-bold py-3 radius-card flex items-center justify-center gap-2 whitespace-nowrap shadow-xs focus-ring-tactical"
+                          className="btn-contract-secondary w-full text-xs font-bold py-3 radius-container flex items-center justify-center gap-2 whitespace-nowrap shadow-raised focus-ring-tactical"
                         >
                           <ShieldCheck className="w-4 h-4 text-role-secondary" />
                           <span>
@@ -159,7 +159,7 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                           soundFX.playSlash();
                           onLogout();
                         }}
-                        className="btn-contract-secondary w-full text-role-muted hover:text-role-primary text-xs font-bold py-2.5 radius-card flex items-center justify-center gap-1.5 whitespace-nowrap focus-ring-tactical"
+                        className="btn-contract-secondary w-full text-role-muted hover:text-role-primary text-xs font-bold py-2.5 radius-container flex items-center justify-center gap-1.5 whitespace-nowrap focus-ring-tactical"
                       >
                         <LogOut className="w-3.5 h-3.5" />
                         <span>خروج از حساب کاربری</span>
@@ -170,7 +170,7 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                       <button
                         type="button"
                         onClick={onOpenAuthModal}
-                        className="btn-contract-mastery w-full text-xs font-black py-3 radius-card flex items-center justify-center gap-1.5 whitespace-nowrap shadow-subtle focus-ring-tactical"
+                        className="btn-contract-mastery w-full text-xs font-bold py-3 radius-container flex items-center justify-center gap-1.5 whitespace-nowrap shadow-raised focus-ring-tactical"
                       >
                         <LogIn className="w-4 h-4 text-canvas-root" />
                         <span>ورود یا ایجاد حساب کاربری</span>

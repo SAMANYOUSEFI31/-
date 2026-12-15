@@ -16,17 +16,17 @@ function kindTone(kind: GoalHabitDayKind): string {
   // Neutral zinc tones only — no semantic amber/emerald/orange/red/violet.
   switch (kind) {
     case 'done':
-      return 'bg-zinc-100 text-zinc-900 border-zinc-300';
+      return 'bg-neutral-bold text-canvas-root border-transparent';
     case 'missed':
-      return 'bg-zinc-800 text-zinc-300 border-zinc-700';
+      return 'bg-neutral-subtle text-role-secondary border-control';
     case 'unlogged':
-      return 'bg-zinc-900 text-zinc-500 border-zinc-800 border-dashed';
+      return 'surface-z2 text-role-muted border-subtle border-dashed';
     case 'off':
       return 'bg-transparent text-role-muted border-transparent opacity-60';
     case 'future':
-      return 'bg-transparent text-role-muted border-zinc-800 opacity-60';
+      return 'bg-transparent text-role-disabled border-subtle';
     default:
-      return 'bg-zinc-900 text-zinc-500 border-zinc-800';
+      return 'surface-z2 text-role-muted border-subtle';
   }
 }
 
@@ -65,14 +65,14 @@ export const GoalDayKindCalendar: React.FC<GoalDayKindCalendarProps> = ({ goal, 
             <span
               key={date}
               title={`${date} — ${dayKindLabelFa(kind)}`}
-              className={`w-7 h-7 text-2xs font-bold inline-flex items-center justify-center radius-control border cursor-default select-none pointer-events-none ${kindTone(kind)}`}
+              className={`w-7 h-7 text-xs font-bold inline-flex items-center justify-center radius-control-sm border cursor-default select-none pointer-events-none ${kindTone(kind)}`}
             >
               {dayNum}
             </span>
           );
         })}
       </div>
-      <p className="text-micro text-role-muted leading-relaxed text-right">
+      <p className="text-xs text-role-muted leading-relaxed text-right">
         روشن = انجام · خط‌چین = ثبت‌نشده · تیره = نشد · کم‌رنگ = خارج از برنامه/آینده
       </p>
     </div>

@@ -12,7 +12,7 @@ export function GoalProgressLine({ progress, className = '' }: { progress: GoalP
   if (executionPercent === null && dayIndex === 0) return null;
   return (
     <div className={`space-y-1 ${className}`.trim()}>
-      <div className="flex items-center justify-between gap-2 text-micro leading-none">
+      <div className="flex items-center justify-between gap-2 text-xs leading-none">
         {executionPercent !== null ? (
           <span className="text-role-secondary font-bold">اجرا {toPersianDigits(executionPercent)}٪</span>
         ) : (
@@ -26,7 +26,7 @@ export function GoalProgressLine({ progress, className = '' }: { progress: GoalP
       </div>
       {executionPercent !== null ? (
         <div
-          className="h-1.5 w-full radius-capsule surface-z2 overflow-hidden"
+          className="h-1.5 w-full radius-pill surface-z2 overflow-hidden"
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={100}
@@ -34,10 +34,10 @@ export function GoalProgressLine({ progress, className = '' }: { progress: GoalP
           aria-label="اجرای این هدف"
         >
           <div
-            className="h-full radius-capsule"
+            className="h-full radius-pill"
             style={{
               inlineSize: `${executionPercent}%`,
-              background: 'var(--color-text-secondary)',
+              background: 'var(--text-subtle)',
               transition: 'inline-size var(--duration-normal) var(--ease-move)',
             }}
           />

@@ -28,14 +28,14 @@ export const OnboardingWelcomeView: React.FC<OnboardingWelcomeViewProps> = ({
     <main
       id="first-run-promise-screen"
       aria-labelledby="first-run-promise-sentence"
-      className="fixed inset-0 z-[var(--z-modal-backdrop)] surface-z0 text-role-primary overflow-y-auto overscroll-contain flex items-center justify-center px-5 py-10 pt-safe"
+      className="fixed inset-0 layer-dialog surface-z0 text-role-primary overflow-y-auto overscroll-contain flex items-center justify-center px-5 py-10 pt-safe"
       dir="rtl"
     >
       <div className="w-full max-w-md text-center space-y-8 animate-in fade-in motion-reduce:animate-none duration-300">
-        <p className="text-sm font-black tracking-tight text-role-secondary">بوشیدو</p>
+        <p className="text-sm font-bold tracking-tight text-role-secondary">بوشیدو</p>
         <h1
           id="first-run-promise-sentence"
-          className="text-2xl font-black text-role-primary leading-[1.6] [unicode-bidi:plaintext]"
+          className="text-2xl font-bold text-role-primary leading-[1.6] [unicode-bidi:plaintext]"
         >
           {PROMISE_SENTENCE_FA}
         </h1>
@@ -45,7 +45,7 @@ export const OnboardingWelcomeView: React.FC<OnboardingWelcomeViewProps> = ({
             id="first-run-promise-start-btn"
             type="button"
             onClick={onStart}
-            className="btn-contract-primary w-full min-h-[48px] px-6 py-3 radius-component text-sm font-black inline-flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical touch-manipulation cursor-pointer"
+            className="btn-contract-primary w-full min-h-[48px] px-6 py-3 radius-control text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical touch-manipulation cursor-pointer"
           >
             <Sparkles className="w-4 h-4" />
             <span>{FIRST_RUN_COPY.start}</span>
@@ -55,7 +55,7 @@ export const OnboardingWelcomeView: React.FC<OnboardingWelcomeViewProps> = ({
               id="first-run-promise-sample-btn"
               type="button"
               onClick={onViewSample}
-              className="btn-contract-secondary w-full min-h-[48px] px-6 py-3 radius-component text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical touch-manipulation cursor-pointer"
+              className="btn-contract-secondary w-full min-h-[48px] px-6 py-3 radius-control text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical touch-manipulation cursor-pointer"
             >
               <Eye className="w-4 h-4" />
               <span>{FIRST_RUN_COPY.viewSample}</span>

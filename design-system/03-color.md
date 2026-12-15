@@ -1,110 +1,129 @@
 # ۳. رنگ
 
+> منبع مقدار: فقط [`tokens.json`](./tokens.json). `tokens.css` را `npm run tokens:build` می‌سازد و دستی ویرایش نمی‌شود. تصمیم: [ADR-033](../docs/decisions/033-design-system-v6-single-source.md).
+
 ## نیت، نه شغل
-هر رنگ یک **نیت** دارد، یعنی معنایی که در هر محصولی ثابت است. کاربرد هر محصول بعداً به یکی از نیت‌ها نگاشت می‌شود: «ظرفیت رو به اتمام» ← `warning`، «پرداخت تأیید شد» ← `success`.
+هر رنگ یک **نیت** دارد، یعنی معنایی که در هر محصولی ثابت است. کاربرد هر محصول بعداً به یکی از نیت‌ها نگاشت می‌شود («ذخیره شد» ← `success`، «امتیاز ۱۰ از ۱۰» ← `reward`). داده هرگز فام نمی‌گوید، نیت می‌گوید (`intent: 'success'`)؛ نگاشت نیت به کلاس فقط در یک تابع است (`src/shared/ui/intent.ts`).
 
-| نیت | معنا | فام | سؤال |
-|---|---|---|---|
-| `neutral` | ساختار و محتوا (۹۰٪) | zinc | — |
-| `brand` | تأکید هویتی و اقدام اصلی | crimson | «مهم‌ترین کار اینجا چیست؟» |
-| `danger` | شکست، خطر، عمل مخرب | vermilion | «چیزی خراب شد یا خراب می‌شود؟» |
-| `warning` | نیاز به توجه | amber | «اگر کاری نکنم مشکل می‌شود؟» |
-| `success` | انجام شد | emerald | «درست پیش رفت؟» |
-| `info` | پیام خنثی سیستم | sky | «چیزی هست که بدانم؟» |
+هفت نیت در سه محور، به‌علاوهٔ `neutral`:
 
-**دو محور جدا:** `neutral` و `brand` محور **تأکید**اند (چقدر مهم). چهار نیت دیگر محور **بازخورد**اند (چه اتفاقی افتاد). یک عنصر هرگز هم‌زمان هر دو نیست.
+| محور | نیت | معنا | فام | آیکون ثابت |
+|---|---|---|---|---|
+| تأکید | `neutral` | ساختار، محتوا، انتخاب، لینک (۹۰٪) | zinc | — |
+| تأکید | `brand` | اقدام اصلی و لحظهٔ هویتی | crimson | — |
+| بازخورد | `danger` | شکست، خطر، عمل مخرب، روز ناقص | red | هشت‌ضلعی (`OctagonAlert`) یا `XCircle` |
+| بازخورد | `success` | انجام شد، روز استاندارد | emerald | `CheckCircle2` |
+| بازخورد | `info` | پیام خنثی سیستم، حالت نمونه | sky | `Info` |
+| پیشرفت | `reward` | کمال (۱۰ از ۱۰)، امتیاز کل، ماموریت ویژه، اشتراک ویژه | amber | `Award` / `Star` |
+| پیشرفت | `streak` | پیوستگی بی‌وقفهٔ روزها | orange | `Flame` |
+| پیشرفت | `resolved` | شکستی که مرور و بسته شد | purple | `ShieldCheck` |
+
+**محورها جدا هستند:** یک عنصر هرگز هم تأکید برند و هم بازخورد نیست. «پیشرفت» برای لحظه‌های انگیزشی همین محصول است و جای «هشدار» را گرفته است.
+
+**`warning` منسوخ است (از ۶٫۰، حذف در ۷٫۰).** کهربایی مال `reward` است و یک فام دو معنا نمی‌گیرد. هر چیزی که «هشدار» بود یا مسدودکننده است (← `danger`) یا خبر (← `info`). نام‌های `*-warning` فقط نام مستعار `danger` هستند و Guard استفاده از آن‌ها را در `src/` رد می‌کند.
+
+## سه‌گانهٔ گرم
+`danger` (قرمز)، `streak` (نارنجی) و `reward` (کهربایی) در فام نزدیک‌اند. پس این سه **همیشه** آیکون ثابت خودشان و یک کلمه دارند و هرگز فقط با رنگ شناخته نمی‌شوند. فاصلهٔ آیکون‌ها (OKLab × ۱۰۰؛ آستانهٔ تشخیص ≈ ۲):
+
+| جفت | فاصله |
+|---|---|
+| `brand` ↔ `danger` | ۸٫۴ |
+| `danger` ↔ `streak` | ۱۰٫۶ |
+| `reward` ↔ `streak` | ۱۱٫۲ |
+| `brand` ↔ `streak` | ۱۷٫۷ |
+| کمترین فاصلهٔ بقیهٔ جفت‌ها | ۱۶٫۸ (`success` ↔ `info`) |
 
 ## سرخ برند در برابر رنگ خطا
-حدود ۸٪ مردان کوررنگی قرمز-سبز دارند. پس فقط عوض‌کردن فام کافی نیست. بوشیدو چهار لایهٔ تمایز دارد:
+حدود ۸٪ مردان کوررنگی قرمز-سبز دارند، پس فام به‌تنهایی کافی نیست. چهار لایهٔ تمایز:
 
 | لایه | قاعده |
 |---|---|
-| ۱. شکل | هر وضعیت آیکون ثابت دارد (خطا = هشت‌ضلعی، هشدار = مثلث، موفقیت = تیک در دایره، اطلاع = i) و برچسب متنی |
-| ۲. شیوهٔ حضور | برند به‌صورت **پر** و فوکوس می‌آید. خطا به‌صورت **متن، آیکون و زمینهٔ ملایم**. `danger-bold` فقط در دیالوگ تأیید، جایی که دکمهٔ برند نیست |
-| ۳. جای حضور | خطا کنار چیز خراب‌شده می‌آید، برند روی عمل |
-| ۴. فام | خطا شنگرف است (`vermilion`، فام ۳۲ تا ۴۵)، دور از سرخ برند (فام ۱۳ تا ۱۸). لینک هم خنثی است، نه سرخ |
+| ۱. شکل | هر وضعیت آیکون ثابت و برچسب متنی دارد (جدول بالا) |
+| ۲. شیوهٔ حضور | برند فقط به‌صورت **پر** (دکمهٔ اصلی) می‌آید. خطا به‌صورت **متن، آیکون و زمینهٔ ملایم**. `bg-danger-bold` فقط در دیالوگ تأیید عمل مخرب، جایی که دکمهٔ برند نیست |
+| ۳. جای حضور | خطا کنار چیز خراب‌شده، برند روی عمل |
+| ۴. فام و روشنایی | برند crimson است و متنش `crimson-300`؛ خطا red استاندارد و متنش `red-300` |
 
-| فاصلهٔ رنگ (OKLab × ۱۰۰؛ آستانهٔ تشخیص ≈ ۲) | قرمز معمولی (red) | شنگرف |
-|---|---|---|
-| پر ۶۰۰ در برابر برند ۶۰۰ | ۳٫۹ | ۶٫۳ |
-| متن ۴۰۰ در برابر برند ۴۰۰ | ۲٫۷ | ۸٫۳ |
-| متن روشن ۳۰۰ در برابر ۳۰۰ | ۱٫۵ | ۶٫۲ |
-| خطا در برابر هشدار (۴۰۰) | — | ۱۸٫۰ |
+**چرا red و نه شنگرف (vermilion، نسخهٔ ۵):** شنگرف فاصلهٔ برند↔خطا را بیشتر می‌کرد، ولی فاصلهٔ خطا↔streak را به ۶٫۸ می‌رساند، یعنی همان جفتی که در یک کارت کنار هم می‌آیند (روز ناقص کنار رگه). red استاندارد این فاصله را ۱۰٫۶ نگه می‌دارد و با تمایز شکل و حضور (لایه‌های ۱ تا ۳) از برند جدا می‌ماند؛ همان راهی که Primer، Atlassian و Radix می‌روند. فوکوس هم دیگر برند نیست (خنثی)، پس برند فقط یک جا ظاهر می‌شود.
 
-در شبیه‌سازی دوتراننوپی (Machado 2009) فاصلهٔ پرها حدود ۳٫۹ می‌ماند. پس لایه‌های ۱ تا ۳ الزامی‌اند، نه تزئینی.
-
-## پایه: شش طیف
+## پایه: طیف‌ها
 | طیف | فام OKLCH | ساخت |
 |---|---|---|
-| `neutral` | ۲۸۶ | zinc؛ سه پلهٔ تنظیم‌شده برای کنتراست: `350` (متن توضیحی)، `450` (کم‌رنگ‌ترین متن)، `500` (کادر ورودی)؛ و `925` (سطح برآمده) |
+| `neutral` | ۲۸۶ | zinc؛ پله‌های تنظیم‌شده برای کنتراست: `350` (متن توضیحی)، `450` (کم‌رنگ‌ترین متن)، `500` (کادر ورودی)؛ و `925`، `900`، `875` (نردبان سطح) |
 | `crimson` | ۱۳ تا ۱۸ | rose استاندارد؛ لنگر هویت `crimson-600` = `#e11d48` |
-| `vermilion` | ۴۵ (روشن) تا ۳۲ (تیره) | ساخته‌شده در OKLCH با روشنایی و غلظت طیف red؛ پلهٔ ۴۰۰ برای کنتراست روی همهٔ زمینه‌ها تنظیم شده |
-| `amber`، `emerald`، `sky` | ۷۰ تا ۸۵ · ۱۶۳ · ۲۳۳ | طیف‌های استاندارد؛ آبی عمومی (blue و indigo) در سیستم نیست |
+| `red` | ۲۵ تا ۲۷ | red استاندارد Tailwind |
+| `orange` | ۴۰ تا ۵۰ | orange استاندارد |
+| `amber`، `emerald`، `sky`، `purple` | ۷۰ تا ۸۵ · ۱۶۳ · ۲۳۳ · ۳۰۴ | طیف‌های استاندارد؛ آبی عمومی (blue و indigo) در سیستم نیست |
 
-**نقش ثابت پله‌ها:** ۳۰۰ متن روشن · ۴۰۰ متن و آیکون، و پر برای فام‌های روشن · ۵۰۰ هاور فام‌های روشن · ۶۰۰ پر فام‌های تیره · ۷۰۰ هاور · ۸۰۰ فشرده · ۵۰ تا ۲۰۰ تکمیل طیف (در تم تیره استفاده نمی‌شود).
+**نقش ثابت پله‌ها:** ۳۰۰ متن روشن فام‌های تیره (crimson، red، purple) · ۴۰۰ متن و آیکون فام‌های روشن، آیکون و کادر همه، و پر فام‌های روشن · ۵۰۰ هاور پر روشن · ۶۰۰ پر فام‌های تیره · ۷۰۰ هاور · ۸۰۰ فشرده.
 
-**شفاف‌ها:** خنثی `white-a8/12/16/24`، پرده `neutral-950-a88`، هر فام `-a12/16/24/40` (ملایم، هاور ملایم، فشردهٔ ملایم، لبهٔ ملایم). هیچ شفاف بی‌مصرفی در سیستم نیست.
+**شفاف‌ها:** خنثی `white-a8/12/16/24`، پرده و کروم `neutral-950-a88`، هر فام `-a12/16/24/40` (ملایم، هاور ملایم، فشردهٔ ملایم، لبهٔ ملایم).
 
 ## معنایی
-**سطح‌ها:** `surface-page` (۰) ← `surface-raised` (۱، کارت) ← `surface-overlay` (۲، دیالوگ و منو). `surface-sunken` فقط درون سطح برآمده یا شناور است.
+**سطح‌ها، نردبان چهارپله:** `surface-page` (۰، `#09090b`) ← `surface-raised` (۱، کارت، `#121215`) ← `surface-nested` (۲، گروه درون کارت یا دیالوگ، `#18181b`) ← `surface-overlay` (۳، دیالوگ، منو، اعلان، `#1c1c21`). هر پله روشن‌تر از پلهٔ زیرش است، پس عمق بدون کادر تودرتو خوانده می‌شود. `surface-sunken` فقط درون سطح برآمده یا شناور. `surface-chrome` کروم شفاف پوسته (نوار بالا، نوار پایین، ستون کناری).
 
 **پرکردن (`bg-*`):**
-| | ملایم | پر | متن روی پر |
+| نیت | ملایم | پر | متن روی پر |
 |---|---|---|---|
-| neutral | `white-a8` | `neutral-100` | `text-on-neutral` |
+| neutral | `white-a8` | `neutral-100` | `text-on-neutral` (جوهر) |
 | brand | crimson ۱۲٪ | `crimson-600` | `text-on-brand` (سفید) |
-| danger | vermilion ۱۲٪ | `vermilion-600` | `text-on-danger` (سفید) |
-| warning | amber ۱۲٪ | `amber-400` | `text-on-warning` (جوهر) |
+| danger | red ۱۲٪ | `red-600` | `text-on-danger` (سفید) |
 | success | emerald ۱۲٪ | `emerald-400` | `text-on-success` (جوهر) |
 | info | sky ۱۲٪ | `sky-400` | `text-on-info` (جوهر) |
+| reward | amber ۱۲٪ | `amber-400` | `text-on-reward` (جوهر) |
+| streak | orange ۱۲٪ | `orange-400` | `text-on-streak` (جوهر) |
+| resolved | purple ۱۲٪ | `purple-600` | `text-on-resolved` (سفید) |
 
 هر کدام `-hover` و `-pressed` دارند. کمکی‌ها: `bg-input`، `bg-selected` (+ hover)، `bg-disabled`، `bg-skeleton`، `bg-scrim`، `bg-selection`. عنصر بی‌پرکردن با `interaction-hover` و `interaction-pressed` واکنش می‌دهد.
 
-**متن:** `text-default` > `text-subtle` > `text-subtlest` > `text-disabled`؛ `text-link` (+ hover)؛ `text-{نیت}`؛ `text-on-{نیت}`.
-**آیکون:** `icon-default`، `icon-subtle`، `icon-disabled`، `icon-on-neutral`، `icon-{نیت}`.
-**کادر:** تزئینی (`border-subtle` < `border-default` < `border-default-hover` < `border-bold`) و معنادار (`border-input` و hover، `border-focus`، `border-selected`، `border-{نیت}`)؛ `border-{نیت}-subtle` لبهٔ ظرف ملایم است.
+**انتخاب خنثی است.** تب فعال، آیتم فعال ناوبری، گزینهٔ انتخاب‌شده در انتخابگر: `bg-selected` + `text-default`، نه رنگ برند یا نیت. رنگ فقط وضعیت است، و «انتخاب‌شده» وضعیت داده نیست.
+
+**متن:** `text-default` > `text-subtle` > `text-subtlest` > `text-disabled`؛ `text-link` (خنثی، با زیرخط)؛ `text-{نیت}`؛ `text-on-{نیت}`.
+**آیکون:** `icon-default`، `icon-subtle`، `icon-disabled`، `icon-on-neutral`، `icon-{نیت}` (پلهٔ ۴۰۰).
+**کادر:** تزئینی (`border-subtle` برای ظرف‌ها: کارت، جدول، آکاردئون < `border-default` برای کنترل‌ها < `border-default-hover` < `border-bold`) و معنادار (`border-input` و hover، `border-focus` خنثی، `border-selected`، `border-{نیت}`)؛ `border-{نیت}-subtle` لبهٔ ظرف ملایم.
 **نمودار:** `chart-categorical-1..5`، `chart-sequential-0..4` (بخش ۱۳).
 
-## کنتراست: ۴۹۶ جفت، همه قبول
-هر متن، آیکون و کادر معنادار روی **۱۸ زمینه** سنجیده شده: سه سطح، و پنج پرکردن تعاملی (`bg-neutral-subtle`، hover آن، `bg-selected`، `bg-input`، `interaction-hover`) روی هر سه سطح. به‌علاوهٔ هر متن نیت روی زمینهٔ ملایم خودش، و هر `text-on-*` روی هر سه حالت پرش. فرمول WCAG، با ترکیب واقعی رنگ‌های شفاف.
+## کنتراست: ۸۰۰ جفت، همه قبول
+`npm run tokens:contrast` هر متن، آیکون و کادر معنادار را روی **۲۴ زمینه** می‌سنجد: چهار سطح، و پنج پرکردن تعاملی (`bg-neutral-subtle`، hover آن، `bg-selected`، `bg-input`، `interaction-hover`) روی هر چهار سطح. به‌علاوهٔ هر متن نیت روی زمینهٔ ملایم خودش، و هر `text-on-*` روی هر سه حالت پرش. فرمول WCAG، با ترکیب واقعی رنگ‌های شفاف. همین سنجش در `npm run lint:design-tokens` اجرا می‌شود و CI با یک جفت ناموفق قرمز می‌شود.
 
-| توکن | کمترین کنتراست | بدترین زمینه | لازم |
-|---|---|---|---|
-| `text-default` | ۱۱٫۳:۱ | `bg-selected/surface-overlay` | ۴٫۵:۱ |
-| `text-subtle` | ۶٫۶۷:۱ | `bg-selected/surface-overlay` | ۴٫۵:۱ |
-| `text-subtlest` | ۴٫۵۷:۱ | `bg-selected/surface-overlay` | ۴٫۵:۱ |
-| `text-link` | ۱۱٫۳:۱ | `bg-selected/surface-overlay` | ۴٫۵:۱ |
-| `text-brand` | ۴٫۶۲:۱ | `bg-selected/surface-overlay` | ۴٫۵:۱ |
-| `text-danger` | ۴٫۵۸:۱ | `bg-selected/surface-overlay` | ۴٫۵:۱ |
-| `text-warning` | ۸٫۶۲:۱ | `bg-selected/surface-overlay` | ۴٫۵:۱ |
-| `text-success` | ۸٫۱۵:۱ | `bg-selected/surface-overlay` | ۴٫۵:۱ |
-| `text-info` | ۷٫۴۵:۱ | `bg-selected/surface-overlay` | ۴٫۵:۱ |
-| `icon-default` | ۱۱٫۳:۱ | `bg-selected/surface-overlay` | ۳:۱ |
-| `icon-subtle` | ۴٫۸۵:۱ | `bg-selected/surface-overlay` | ۳:۱ |
-| `icon-brand` | ۳٫۳۸:۱ | `bg-selected/surface-overlay` | ۳:۱ |
-| `icon-danger` | ۴٫۵۸:۱ | `bg-selected/surface-overlay` | ۳:۱ |
-| `icon-warning` | ۷٫۴۴:۱ | `bg-selected/surface-overlay` | ۳:۱ |
-| `icon-success` | ۶٫۴۶:۱ | `bg-selected/surface-overlay` | ۳:۱ |
-| `icon-info` | ۵٫۸:۱ | `bg-selected/surface-overlay` | ۳:۱ |
-| `border-input` | ۳٫۰۵:۱ | `bg-selected/surface-overlay` | ۳:۱ |
-| `border-focus` | ۳٫۳۸:۱ | `bg-selected/surface-overlay` | ۳:۱ |
-| `border-selected` | ۱۱٫۳:۱ | `bg-selected/surface-overlay` | ۳:۱ |
-| `border-danger` | ۴٫۵۸:۱ | `bg-selected/surface-overlay` | ۳:۱ |
-| `border-brand` | ۳٫۳۸:۱ | `bg-selected/surface-overlay` | ۳:۱ |
-| `border-success` | ۶٫۴۶:۱ | `bg-selected/surface-overlay` | ۳:۱ |
-| `border-warning` | ۷٫۴۴:۱ | `bg-selected/surface-overlay` | ۳:۱ |
-| `border-info` | ۵٫۸:۱ | `bg-selected/surface-overlay` | ۳:۱ |
-| `text-on-danger` | ۴٫۸:۱ | `bg-danger-bold` | ۴٫۵:۱ |
-| `text-on-warning` | ۶٫۲۴:۱ | `bg-warning-bold-pressed` | ۴٫۵:۱ |
-| `text-on-success` | ۵٫۲۸:۱ | `bg-success-bold-pressed` | ۴٫۵:۱ |
-| `text-on-info` | ۴٫۸۶:۱ | `bg-info-bold-pressed` | ۴٫۵:۱ |
-| `text-on-brand` | ۴٫۷:۱ | `bg-brand-bold` | ۴٫۵:۱ |
-| `text-on-neutral` | ۱۳٫۴۶:۱ | `bg-neutral-bold-pressed` | ۴٫۵:۱ |
+| توکن | کمترین کنتراست | لازم |
+|---|---|---|
+| `text-default` | ۱۰٫۷۴:۱ | ۴٫۵:۱ |
+| `text-subtle` | ۶٫۳۳:۱ | ۴٫۵:۱ |
+| `text-subtlest` | ۴٫۷۲:۱ | ۴٫۵:۱ |
+| `text-link` | ۱۰٫۷۴:۱ | ۴٫۵:۱ |
+| `text-brand` | ۶٫۲۴:۱ | ۴٫۵:۱ |
+| `text-danger` | ۶٫۲۲:۱ | ۴٫۵:۱ |
+| `text-success` | ۶٫۱۴:۱ | ۴٫۵:۱ |
+| `text-info` | ۵٫۵۱:۱ | ۴٫۵:۱ |
+| `text-reward` | ۷٫۰۷:۱ | ۴٫۵:۱ |
+| `text-streak` | ۵٫۲۱:۱ | ۴٫۵:۱ |
+| `text-resolved` | ۶٫۶۸:۱ | ۴٫۵:۱ |
+| `icon-default` | ۱۰٫۷۴:۱ | ۳:۱ |
+| `icon-subtle` | ۴٫۶۰:۱ | ۳:۱ |
+| `icon-brand` / `border-brand` | ۳٫۲۱:۱ | ۳:۱ |
+| `icon-danger` / `border-danger` | ۴٫۲۷:۱ | ۳:۱ |
+| `icon-success` / `border-success` | ۶٫۱۴:۱ | ۳:۱ |
+| `icon-info` / `border-info` | ۵٫۵۱:۱ | ۳:۱ |
+| `icon-reward` / `border-reward` | ۷٫۰۷:۱ | ۳:۱ |
+| `icon-streak` / `border-streak` | ۵٫۲۱:۱ | ۳:۱ |
+| `icon-resolved` / `border-resolved` | ۴٫۴۷:۱ | ۳:۱ |
+| `border-input` | ۳٫۱۸:۱ | ۳:۱ |
+| `border-focus` / `border-selected` | ۱۰٫۷۴:۱ | ۳:۱ |
+| `text-on-neutral` | ۱۳٫۴۶:۱ | ۴٫۵:۱ |
+| `text-on-brand` | ۴٫۷۰:۱ | ۴٫۵:۱ |
+| `text-on-danger` | ۴٫۸۳:۱ | ۴٫۵:۱ |
+| `text-on-success` | ۵٫۲۸:۱ | ۴٫۵:۱ |
+| `text-on-info` | ۴٫۸۶:۱ | ۴٫۵:۱ |
+| `text-on-reward` | ۶٫۲۴:۱ | ۴٫۵:۱ |
+| `text-on-streak` | ۵٫۵۹:۱ | ۴٫۵:۱ |
+| `text-on-resolved` | ۵٫۳۸:۱ | ۴٫۵:۱ |
 
-کادرهای تزئینی (`border-subtle`، `border-default`) عمداً زیر ۳:۱ هستند. هیچ کنترلی فقط با آن‌ها شناخته نمی‌شود.
+بدترین زمینه برای متن و آیکون تقریباً همیشه `bg-neutral-subtle-hover` روی `surface-overlay` است. کادرهای تزئینی (`border-subtle`، `border-default`) عمداً زیر ۳:۱ هستند؛ هیچ کنترلی فقط با آن‌ها شناخته نمی‌شود.
 
 ## قواعد
 - متن رنگی همیشه `text-{نیت}`. پر رنگی همیشه با `text-on-{نیت}`.
-- رنگ هرگز تنها حامل معنا نیست.
+- رنگ هرگز تنها حامل معنا نیست؛ سه‌گانهٔ گرم همیشه آیکون و کلمه دارد.
+- وضعیتی که پیش‌فرض است رنگ نمی‌گیرد (بایگانی‌شده خنثی است، رگهٔ صفر خنثی است). فقط استثنا رنگی است.
 - یک دکمهٔ `primary` در هر نما. دکمهٔ پر دوم `inverse` یا `secondary` است.
 - `bg-neutral-bold` تنها سطح روشن است: تول‌تیپ، دکمهٔ `inverse`، Badge پررنگ خنثی. هرگز بلوک بزرگ.
+- لایهٔ محصول رنگ خام، رنگ پیش‌فرض Tailwind یا کلاس رنگ دلخواه (`bg-[#…]`) نمی‌نویسد؛ Guardهای `lint:design` و `lint:design-tokens` رد می‌کنند.

@@ -9,7 +9,7 @@
 
 ## قراردادهای API (یکسان در همه)
 - `variant`: سبک کنترل (`primary`، `secondary`، `ghost`، `inverse`، `danger`، `danger-bold`).
-- `intent`: نیت (`neutral`، `brand`، `info`، `success`، `warning`، `danger`).
+- `intent`: نیت (`neutral`، `brand`، `info`، `success`، `danger`؛ و برای Badge و Progress: `reward`، `streak`، `resolved`). `warning` منسوخ است.
 - `emphasis`: `subtle` یا `bold`.
 - `size`: `sm`، `md`، `lg` (کنترل‌هایی که اندازه دارند: Button، IconButton، TextField، Select).
 - `error`: رشتهٔ پیام (نه فقط بولین). کامپوننت خودش `aria-invalid` و `aria-describedby` را وصل می‌کند. `hint` راهنمای زیر کنترل است.
@@ -53,3 +53,14 @@
 2. فقط با توکن معنایی ساخته شود. اگر نقشی کم بود، اول به لایهٔ معنایی اضافه شود.
 3. همهٔ حالت‌های بخش ۱۰، کف‌های بخش ۱۱، قراردادهای API بالا، و درستی در RTL و LTR.
 4. README: کی، ورودی‌ها، حالت‌ها، دسترس‌پذیری، بایدها و نبایدها.
+
+## الگوهای محصول بوشیدو (بیرون از ۳۷ کامپوننت)
+این‌ها فقط در اپ بوشیدو تکرار شده‌اند، پس طبق قاعدهٔ بالا الگوی محصول‌اند، نه کامپوننت سیستم. ولی فقط از نقش‌های همین سیستم ساخته شده‌اند و تنها شکل مجاز همان کار در اپ هستند (تست `ds-patterns`).
+
+| الگو | فایل | کی | قرارداد |
+|---|---|---|---|
+| `OverflowMenu` | `src/shared/components/overlay/OverflowMenu.tsx` | عمل‌های کم‌کاربرد یک ردیف («⋯») | `role="menu"` و `menuitem`؛ بالا/پایین، Home/End، Tab بستن؛ Esc و کلیک بیرون فقط بالاترین لایه را می‌بندند (پشتهٔ مودال)؛ `surface-overlay` + `shadow-overlay` + `layer-popover`؛ هر گزینه ≥ ۴۴px |
+| `InlineNotice` | `src/shared/components/feedback/InlineNotice.tsx` | وضعیت نمای فعلی (روز آینده، تاریخچه، قفل پیش از شروع، بایگانی) | یک شکل برای همه؛ لحن `neutral` (پیش‌فرض؛ بایگانی و قفل هم خنثی‌اند)، `info`، `danger`، `success`؛ آیکون ثابت نیت؛ حداکثر یک عمل |
+| `Disclosure` | `src/shared/components/layout/Disclosure.tsx` | بخش اختیاری که بسته شروع می‌شود | دکمه با `aria-expanded` و `aria-controls`؛ پنل با `id` پایدار؛ چرخش آیکون با حرکت کاهش‌پذیر |
+
+نگاشت نیت به کلاس فقط در `src/shared/ui/intent.ts` است؛ داده (`intent: 'reward'`) فام نمی‌گوید.

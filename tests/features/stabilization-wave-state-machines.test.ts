@@ -167,6 +167,8 @@ describe('item 6 — at most one return card on the battlefield', () => {
     assert.equal((bf.match(/<NextMoveCard/g) || []).length, 1);
     assert.equal((bf.match(/nextMove=\{nextMoveSlot\}/g) || []).length, 2);
     const card = read('src/features/autopsy/MissedDayReviewCard.tsx');
-    assert.match(card, /aria-expanded=\{nextMoveOpen\}/);
+    // ADR-033: the fold is the shared Disclosure (aria-expanded lives there).
+    assert.match(card, /<Disclosure[\s\S]*summary="یک حرکت کوتاه برای امروز \(اختیاری\)"/);
+    assert.match(read('src/shared/components/layout/Disclosure.tsx'), /aria-expanded=\{open\}/);
   });
 });

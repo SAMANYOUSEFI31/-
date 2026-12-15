@@ -58,12 +58,12 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
       role="region"
       aria-labelledby="goal-end-review-title"
       aria-describedby="goal-end-review-framing"
-      className="surface-z1 border-standard radius-card p-4 sm:p-4 text-role-primary shadow-subtle"
+      className="surface-z1 border-standard radius-container p-4 sm:p-4 text-role-primary shadow-raised"
       dir="rtl"
     >
       <div className="flex items-start gap-3">
-        <div className="w-9 h-9 radius-component surface-z2 text-zinc-300 border-standard flex items-center justify-center shrink-0">
-          <ClipboardList className="w-4 h-4 text-zinc-300" aria-hidden="true" />
+        <div className="w-9 h-9 radius-control surface-z2 text-role-secondary border-standard flex items-center justify-center shrink-0">
+          <ClipboardList className="w-4 h-4 text-role-secondary" aria-hidden="true" />
         </div>
 
         <div className="flex-1 min-w-0 space-y-2">
@@ -72,14 +72,14 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
               <h3 id="goal-end-review-title" className="text-sm font-bold text-role-primary">
                 {copy.titleFa}
               </h3>
-              <p className="text-xs text-zinc-300 leading-relaxed">
+              <p className="text-xs text-role-secondary leading-relaxed">
                 «{goalTitle}» — بازهٔ {formatPersianDate(periodStart, { short: true })} تا{' '}
                 {formatPersianDate(periodEnd, { short: true })}.
                 انجام {toPersianDigits(counts.done)}، نشد {toPersianDigits(counts.missed)}، ثبت‌نشده{' '}
                 {toPersianDigits(counts.unlogged)} از {toPersianDigits(counts.expected)}.
               </p>
               {childOutcomes.length > 0 ? (
-                <ul className="text-micro text-zinc-300 leading-relaxed space-y-0.5">
+                <ul className="text-xs text-role-secondary leading-relaxed space-y-0.5">
                   {childOutcomes.map((c) => (
                     <li key={c.title}>
                       فرزند «{c.title}»: انجام {toPersianDigits(c.counts.done)} / نشد{' '}
@@ -88,14 +88,14 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
                   ))}
                 </ul>
               ) : null}
-              <p id="goal-end-review-framing" className="text-xs text-zinc-300 leading-relaxed">
+              <p id="goal-end-review-framing" className="text-xs text-role-secondary leading-relaxed">
                 {copy.framingFa}
               </p>
             </div>
             <button
               type="button"
               onClick={onDismissLater}
-              className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-component shrink-0 touch-manipulation focus-ring-tactical"
+              className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
               title={copy.later.dismissTitleFa}
               aria-label={copy.later.dismissAriaFa}
             >
@@ -108,47 +108,47 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
             onChange={(e) => setNote(e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars))}
             rows={2}
             placeholder={copy.notePlaceholderFa}
-            className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component p-3 text-xs text-role-primary focus:outline-none transition-colors resize-none leading-relaxed"
+            className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-control p-3 text-xs text-role-primary focus:outline-none transition-colors resize-none leading-relaxed"
           />
 
           <div className="flex flex-col gap-2" data-action-row="strategic-turn">
             <button
               type="button"
               onClick={() => onDecide('complete', trimmedNote || undefined)}
-              className="btn-contract-secondary min-h-11 w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
+              className="btn-contract-secondary min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
               <span className="text-xs font-bold whitespace-nowrap">{copy.complete.labelFa}</span>
-              <span className="text-micro font-medium text-zinc-300 leading-relaxed">
+              <span className="text-xs font-semibold text-role-secondary leading-relaxed">
                 {copy.complete.explanationFa}
               </span>
             </button>
             <button
               type="button"
               onClick={() => onDecide('continue', trimmedNote || undefined)}
-              className="btn-contract-ghost min-h-11 w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
+              className="btn-contract-ghost min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
-              <span className="text-xs font-medium whitespace-nowrap">{copy.continue.labelFa}</span>
-              <span className="text-micro font-medium text-zinc-300 leading-relaxed">
+              <span className="text-xs font-semibold whitespace-nowrap">{copy.continue.labelFa}</span>
+              <span className="text-xs font-semibold text-role-secondary leading-relaxed">
                 {copy.continue.explanationFa}
               </span>
             </button>
             <button
               type="button"
               onClick={() => onDecide('adjust', trimmedNote || undefined)}
-              className="btn-contract-ghost min-h-11 w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
+              className="btn-contract-ghost min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
-              <span className="text-xs font-medium whitespace-nowrap">{copy.adjust.labelFa}</span>
-              <span className="text-micro font-medium text-zinc-300 leading-relaxed">
+              <span className="text-xs font-semibold whitespace-nowrap">{copy.adjust.labelFa}</span>
+              <span className="text-xs font-semibold text-role-secondary leading-relaxed">
                 {copy.adjust.explanationFa}
               </span>
             </button>
             <button
               type="button"
               onClick={() => onDecide('stop', trimmedNote || undefined)}
-              className="btn-contract-ghost min-h-11 w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
+              className="btn-contract-ghost min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
-              <span className="text-xs font-medium whitespace-nowrap">{copy.end.labelFa}</span>
-              <span className="text-micro font-medium text-zinc-300 leading-relaxed">
+              <span className="text-xs font-semibold whitespace-nowrap">{copy.end.labelFa}</span>
+              <span className="text-xs font-semibold text-role-secondary leading-relaxed">
                 {copy.end.explanationFa}
               </span>
             </button>

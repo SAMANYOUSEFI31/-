@@ -469,7 +469,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   return (
     <motion.div 
       {...backdropMotion(Boolean(shouldReduceMotion))}
-      className="fixed inset-0 z-50 surface-backdrop-modal backdrop-blur-md flex flex-col items-start sm:items-center justify-start sm:justify-center p-3 sm:p-4 pt-safe overscroll-contain overflow-y-auto modal-overlay-resilient" 
+      className="fixed inset-0 layer-dialog surface-backdrop-modal backdrop-blur-md flex flex-col items-start sm:items-center justify-start sm:justify-center p-3 sm:p-4 pt-safe overscroll-contain overflow-y-auto modal-overlay-resilient" 
       dir="rtl"
       onClick={handleBackdropClick}
     >
@@ -482,23 +482,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         aria-busy={isLoading}
         tabIndex={-1}
         {...dialogMotion(Boolean(shouldReduceMotion))}
-        className="surface-z3 border-standard radius-modal w-full max-w-md shadow-subtle overflow-hidden flex flex-col modal-dialog-resilient my-auto focus:outline-none"
+        className="surface-z3 border-standard radius-overlay w-full max-w-md shadow-raised overflow-hidden flex flex-col modal-dialog-resilient my-auto focus:outline-none"
         onClick={stopDialogPropagation}
       >
         {/* Header */}
         <div className="px-5 sm:px-6 py-4 border-b border-standard flex items-center justify-between surface-z3 shrink-0">
           <div className="flex items-center gap-3">
             <span
-              className="w-10 h-10 radius-component surface-z2 border-standard inline-flex items-center justify-center gap-0 leading-none shadow-subtle shrink-0"
+              className="w-10 h-10 radius-control surface-z2 border-standard inline-flex items-center justify-center gap-0 leading-none shadow-raised shrink-0"
               aria-hidden="true"
             >
               <BushidoLogo variant="mark-white" size={22} decorative />
             </span>
             <div className="min-w-0">
-              <h2 id="auth-title" className="text-base font-black text-role-primary truncate">
+              <h2 id="auth-title" className="text-base font-bold text-role-primary truncate">
                 {currentUser?.id ? 'پروفایل و حساب کاربری' : 'مرام‌نامه رزمندگان بوشیدو'}
               </h2>
-              <p id="auth-description" className="text-micro text-role-secondary leading-relaxed text-right">
+              <p id="auth-description" className="text-xs text-role-secondary leading-relaxed text-right">
                 احراز هویت پیامکی امن، ورود با شماره موبایل و رمز عبور
               </p>
             </div>
@@ -506,7 +506,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 radius-component flex items-center justify-center shrink-0 touch-manipulation focus-ring-tactical"
+            className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 radius-control flex items-center justify-center shrink-0 touch-manipulation focus-ring-tactical"
             title="بستن"
             aria-label="بستن"
           >
@@ -526,9 +526,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               tabIndex={activeTab === 'login' ? 0 : -1}
               onKeyDown={handleTabKeyDown}
               onClick={() => switchTab('login')}
-              className={`flex-1 min-h-11 py-2 radius-component text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${
+              className={`flex-1 min-h-11 py-2 radius-control text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${
                 activeTab === 'login'
-                  ? 'btn-contract-mastery shadow-subtle'
+                  ? 'btn-contract-mastery shadow-raised'
                   : 'btn-contract-secondary'
               }`}
             >
@@ -545,9 +545,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               tabIndex={activeTab === 'register' ? 0 : -1}
               onKeyDown={handleTabKeyDown}
               onClick={() => switchTab('register')}
-              className={`flex-1 min-h-11 py-2 radius-component text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${
+              className={`flex-1 min-h-11 py-2 radius-control text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${
                 activeTab === 'register'
-                  ? 'btn-contract-mastery shadow-subtle'
+                  ? 'btn-contract-mastery shadow-raised'
                   : 'btn-contract-secondary'
               }`}
             >
@@ -564,9 +564,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               tabIndex={activeTab === 'forgot' ? 0 : -1}
               onKeyDown={handleTabKeyDown}
               onClick={() => switchTab('forgot')}
-              className={`flex-1 min-h-11 py-2 radius-component text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${
+              className={`flex-1 min-h-11 py-2 radius-control text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${
                 activeTab === 'forgot'
-                  ? 'btn-contract-mastery shadow-subtle'
+                  ? 'btn-contract-mastery shadow-raised'
                   : 'btn-contract-secondary'
               }`}
             >
@@ -581,10 +581,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {currentUser?.id ? (
             /* Logged in state */
             <div className="space-y-5">
-              <div className="surface-z2 border-standard radius-card p-4 space-y-3">
+              <div className="surface-z2 border-standard radius-container p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 radius-component surface-z3 flex items-center justify-center text-amber font-bold">
+                    <div className="w-10 h-10 radius-control surface-z3 flex items-center justify-center text-reward font-bold">
                       <User className="w-5 h-5" />
                     </div>
                     <div>
@@ -596,28 +596,28 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </div>
 
                   {currentUser.isVip ? (
-                    <span className="bg-amber-subtle text-amber text-micro font-black px-2.5 py-1 radius-component flex items-center gap-1">
-                      <Crown className="w-3.5 h-3.5 text-amber" />
+                    <span className="bg-reward-subtle text-reward text-xs font-bold px-2.5 py-1 radius-control flex items-center gap-1">
+                      <Crown className="w-3.5 h-3.5 text-reward" />
                       VIP
                     </span>
                   ) : (
-                    <span className="surface-z3 text-role-secondary text-micro px-2.5 py-1 radius-control">
+                    <span className="surface-z3 text-role-secondary text-xs px-2.5 py-1 radius-control-sm">
                       رایگان
                     </span>
                   )}
                 </div>
 
                 <div className="pt-2 border-t border-subtle grid grid-cols-2 gap-2 text-xs">
-                  <div className="surface-z3 radius-component p-2.5 text-center">
-                    <span className="text-micro text-role-muted block mb-0.5">وضعیت پایگاه داده</span>
-                    <span className="text-emerald font-bold flex items-center justify-center gap-1">
-                      <Database className="w-3.5 h-3.5 text-emerald" />
+                  <div className="surface-z3 radius-control p-2.5 text-center">
+                    <span className="text-xs text-role-muted block mb-0.5">وضعیت پایگاه داده</span>
+                    <span className="text-success font-bold flex items-center justify-center gap-1">
+                      <Database className="w-3.5 h-3.5 text-success" />
                       دیتابیس ابری
                     </span>
                   </div>
-                  <div className="surface-z3 radius-component p-2.5 text-center">
-                    <span className="text-micro text-role-muted block mb-0.5">سطح دسترسی</span>
-                    <span className="text-amber font-bold">
+                  <div className="surface-z3 radius-control p-2.5 text-center">
+                    <span className="text-xs text-role-muted block mb-0.5">سطح دسترسی</span>
+                    <span className="text-reward font-bold">
                       {currentUser.isAdmin ? 'فرمانده ارشد (مدیر)' : (currentUser.isVip ? 'سامورایی ویژه VIP' : 'کاربر عادی')}
                     </span>
                   </div>
@@ -628,7 +628,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="btn-contract-secondary w-full min-h-11 font-bold text-sm py-3 radius-card flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical"
+                  className="btn-contract-secondary w-full min-h-11 font-bold text-sm py-3 radius-container flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical"
                 >
                   <LogOut className="w-4 h-4 text-role-muted" />
                   <span>خروج از حساب کاربری</span>

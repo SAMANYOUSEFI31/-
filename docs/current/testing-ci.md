@@ -1,6 +1,6 @@
 # راهنمای تست، لینت طراحی و گیت‌های CI (Testing & CI SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۳ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۴ (تأییدشده مستقیم از `.github/workflows/ci.yml`، `docs/testing.md`، `SECURITY.md §9` و `ADR-030` / `ADR-032`)
+> **آخرین هم‌ترازی با کد:** ۲۴ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۵ (تأییدشده مستقیم از `.github/workflows/ci.yml`، `package.json` (اسکریپت‌های `tokens:*`)، `ADR-033`، `docs/testing.md`، `SECURITY.md §9` و `ADR-030` / `ADR-032`)
 >
 > **منبع حقیقت برای:** ساختار پوشهٔ تست‌ها، دستورات راستی‌آزمایی محلی، سیستم Design Ratchet و ۱۰ گام اجباری خط لولهٔ CI.
 >
@@ -22,7 +22,8 @@
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | `npm test`                     | اجرای بازگشتی تمام فایل‌های `*.test.ts` زیر `tests/` با `scripts/run-tests.mjs` (Node native runner + `tsx`، `concurrency=1`) |
 | `npm run lint`                 | بررسی تایپ‌های TypeScript در کل پروژه                                                                                         |
-| `npm run lint:design-tokens`   | راستی‌آزمایی مصرف صحیح توکن‌های سیستم طراحی                                                                                   |
+| `npm run lint:design-tokens`   | یکپارچگی سیستم طراحی (ADR-033): `tokens.css` ساخته‌شده با `tokens.json` یکی است، کنتراست ۸۰۰ جفت، بدون رنگ خام/بازتعریف نام DS در CSS محصول، بدون `var()` بی‌تعریف، بدون `warning` منسوخ، بدون رنگ دلخواه در TS/TSX، هر کلاس نقشی تعریف شده باشد |
+| `npm run tokens:build` · `tokens:check` · `tokens:contrast` | ساخت `design-system/tokens.css` و کپی‌های `pack-for-ai-studio/` از `tokens.json`؛ بررسی یکسانی؛ گزارش کنتراست |
 | `npm run lint:design`          | اجرای Ratchet هم‌ترازی طراحی (`scripts/check-design.mjs`)                                                                     |
 | `npm run docs:check-links`     | راستی‌آزمایی تمام لینک‌های نسبی Markdown در مستندات                                                                           |
 | `npm run docs:check-touched`   | یادآور Docs-as-Code: اگر نسبت به `origin/main` کد تغییر کرده ولی هیچ سندی نه، هشدار می‌دهد (هرگز شکست نمی‌دهد) |

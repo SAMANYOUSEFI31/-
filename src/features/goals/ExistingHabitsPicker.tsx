@@ -44,11 +44,11 @@ export const ExistingHabitsPicker: React.FC<ExistingHabitsPickerProps> = ({
         <h4 id={headingId} className="text-xs font-bold text-role-primary">
           عادت‌های فعلی من
         </h4>
-        <p className="text-micro text-zinc-300 leading-relaxed text-start">
+        <p className="text-xs text-role-secondary leading-relaxed text-start">
           یک رفتار، یک تیک در روز؛ هر هدفی که به آن وصل است همان تیک را می‌شمارد.
         </p>
       </div>
-      <ul className="space-y-1.5">
+      <ul className="space-y-2">
         {habits.map((h) => {
           const selected = selectedHabitIds.includes(h.id);
           const others = activeGoalsOfHabit(h.id, links, goals);
@@ -58,16 +58,16 @@ export const ExistingHabitsPicker: React.FC<ExistingHabitsPickerProps> = ({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => onToggleHabit(h.id)}
-                className="w-full min-h-11 surface-z2 border-standard radius-component p-2.5 flex items-center justify-between gap-2 text-start focus-ring-tactical cursor-pointer"
+                className="w-full min-h-11 surface-z2 border-standard radius-control p-3 flex items-center justify-between gap-2 text-start focus-ring-tactical cursor-pointer"
               >
                 <span className="min-w-0 space-y-0.5">
                   <span className="block text-xs font-bold text-role-primary">{h.title}</span>
                   {others.length > 0 ? (
-                    <span className="block text-micro text-role-muted leading-relaxed">
+                    <span className="block text-xs text-role-muted leading-relaxed">
                       الان در: {others.map((g) => g.title).join('، ')}
                     </span>
                   ) : (
-                    <span className="block text-micro text-role-muted">بدون هدف فعال</span>
+                    <span className="block text-xs text-role-muted">بدون هدف فعال</span>
                   )}
                 </span>
                 <span
@@ -88,14 +88,14 @@ export const ExistingHabitsPicker: React.FC<ExistingHabitsPickerProps> = ({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => onTogglePillar(p.key)}
-                className="w-full min-h-11 surface-z2 border-standard radius-component p-2.5 flex items-center justify-between gap-2 text-start focus-ring-tactical cursor-pointer"
+                className="w-full min-h-11 surface-z2 border-standard radius-control p-3 flex items-center justify-between gap-2 text-start focus-ring-tactical cursor-pointer"
               >
                 <span className="min-w-0 space-y-0.5">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-role-primary leading-none">
-                    <Home className="w-3.5 h-3.5 text-zinc-300 shrink-0" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-2 text-xs font-bold text-role-primary leading-none">
+                    <Home className="w-3.5 h-3.5 text-role-secondary shrink-0" aria-hidden="true" />
                     {p.titleFa}
                   </span>
-                  <span className="block text-micro text-role-muted leading-relaxed">
+                  <span className="block text-xs text-role-muted leading-relaxed">
                     پایهٔ خانه · تیکش در خانه زده می‌شود و امتیاز خانه تغییری نمی‌کند
                   </span>
                 </span>

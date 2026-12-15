@@ -53,18 +53,18 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         <div 
-          className="min-h-dvh surface-z0 text-role-primary flex items-center justify-center p-4 font-sans selection:bg-rose-subtle"
+          className="min-h-dvh surface-z0 text-role-primary flex items-center justify-center p-4 font-sans"
           dir="rtl"
         >
-          <div className="w-full max-w-lg surface-z1 border-standard radius-modal p-6 sm:p-8 space-y-6 shadow-subtle">
+          <div className="w-full max-w-lg surface-z1 border-standard radius-overlay p-6 sm:p-8 space-y-6 shadow-raised">
             
             {/* Header Icon & Title */}
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 radius-component bg-rose-subtle border border-rose-subtle flex items-center justify-center text-rose shrink-0 shadow-subtle">
+              <div className="w-12 h-12 radius-control bg-danger-subtle border border-danger-subtle flex items-center justify-center text-danger shrink-0 shadow-raised">
                 <ShieldAlert className="w-6 h-6" />
               </div>
               <div className="space-y-1">
-                <h1 className="text-xl font-black text-role-primary tracking-tight">
+                <h1 className="text-xl font-bold text-role-primary tracking-tight">
                   مهار خطای غیرمنتظره سامانه
                 </h1>
                 <p className="text-sm text-role-secondary leading-relaxed">
@@ -75,25 +75,25 @@ export class ErrorBoundary extends Component<Props, State> {
 
             {/* Error detail banner */}
             {import.meta.env.DEV ? (
-              <div className="surface-z0 border border-alert-subtle radius-card p-4 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-alert">
-                  <AlertTriangle className="w-4 h-4 text-alert shrink-0" />
+              <div className="surface-z0 border border-danger-subtle radius-container p-4 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-danger">
+                  <AlertTriangle className="w-4 h-4 text-danger shrink-0" />
                   <span>پیام خطا (محیط توسعه):</span>
                 </div>
                 <p className="text-xs font-mono text-role-primary break-words leading-relaxed">
                   {this.state.error?.message || 'یک خطای نامشخص در رابط کاربری رخ داده است.'}
                 </p>
                 {this.state.errorInfo?.componentStack && (
-                  <details className="mt-2 text-2xs text-role-muted font-mono">
+                  <details className="mt-2 text-xs text-role-muted font-mono">
                     <summary className="cursor-pointer text-role-secondary hover:text-role-primary">نمایش ردپای کامپوننت‌ها</summary>
-                    <pre className="mt-2 p-2 surface-z2 border-standard radius-control overflow-x-auto text-2xs text-role-secondary text-left whitespace-pre-wrap" dir="ltr">
+                    <pre className="mt-2 p-2 surface-z2 border-standard radius-control-sm overflow-x-auto text-xs text-role-secondary text-left whitespace-pre-wrap" dir="ltr">
                       {this.state.errorInfo.componentStack}
                     </pre>
                   </details>
                 )}
               </div>
             ) : (
-              <div className="surface-z0 border-standard radius-card p-4 text-center space-y-1.5">
+              <div className="surface-z0 border-standard radius-container p-4 text-center space-y-1.5">
                 <p className="text-xs text-role-secondary leading-relaxed">
                   اطلاعات و رکوردهای شما در حافظه محلی ذخیره شده‌اند. با کلیک روی دکمه زیر، سامانه به‌صورت خودکار بازیابی می‌شود.
                 </p>
@@ -105,7 +105,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="btn-contract-mastery w-full sm:flex-1 py-3 px-4 font-black text-sm flex items-center justify-center gap-2 shadow-subtle touch-manipulation focus-ring-tactical"
+                className="btn-contract-mastery w-full sm:flex-1 py-3 px-4 font-bold text-sm flex items-center justify-center gap-2 shadow-raised touch-manipulation focus-ring-tactical"
                 title="بارگذاری مجدد بدون دستکاری و حذف داده‌های ثبت‌شده"
               >
                 <RefreshCw className="w-4 h-4" />
@@ -115,7 +115,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleResetLocal}
-                className="btn-contract-secondary w-full sm:w-auto py-3 px-4 text-xs font-bold flex items-center justify-center gap-2 shadow-subtle touch-manipulation focus-ring-tactical"
+                className="btn-contract-secondary w-full sm:w-auto py-3 px-4 text-xs font-bold flex items-center justify-center gap-2 shadow-raised touch-manipulation focus-ring-tactical"
                 title="پاکسازی کش محلی مرورگر و بازنشانی وضعیت اولیه"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -124,7 +124,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </div>
 
             {/* Footer notice */}
-            <p className="text-2xs text-role-muted text-center leading-relaxed border-t border-standard pt-4">
+            <p className="text-xs text-role-muted text-center leading-relaxed border-t border-standard pt-4">
               داده‌های ثبت‌شده و گزارش‌های روزانه شما کاملاً امن هستند؛ دکمه «بارگذاری مجدد» صفحه را بدون پاکسازی داده‌ها بازیابی می‌کند.
             </p>
           </div>

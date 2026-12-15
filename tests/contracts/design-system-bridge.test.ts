@@ -26,7 +26,7 @@ describe('Design system vendoring & bridge', () => {
     const tokens = fs.readFileSync(path.join(root, 'src/styles/tokens.css'), 'utf8');
     assert.match(tokens, /design-system\/tokens\.css/);
     assert.match(tokens, /design-system\/components\/bundle\.css/);
-    assert.match(tokens, /Design-system bridge aliases/);
+    assert.match(tokens, /product layer \(ADR-033\)/);
     assert.match(tokens, /layoutPrimitives\.css/);
     assert.match(tokens, /--layout-content-max:\s*var\(--layout-container-lg\)/);
   });

@@ -65,12 +65,12 @@ flowchart TD
 - **راهنمای راه‌اندازی محلی:** [`../README.md`](../README.md) (پیش‌نیازها، `.env` و دستورات بیلد)
 - **قواعد ویرایش برای عامل‌ها:** [`../AGENTS.md`](../AGENTS.md) (خط‌قرمزهای اجرایی کد و UI)
 - **سیاست امنیتی:** [`../SECURITY.md`](../SECURITY.md) (ماتریس `APP_ENV`، Impersonation و زنجیرهٔ تأمین)
-- **سیستم طراحی:** [`../design-system/README.md`](../design-system/README.md) (بستهٔ توکن‌ها و کامپوننت‌ها)
+- **سیستم طراحی:** [`../design-system/README.md`](../design-system/README.md) (تنها منبع مقدار و قاعده: `tokens.json`، بخش‌های ۰۱–۱۸، مشخصات قابل‌حمل برای Claude Design) · استفاده در اپ: [`../DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md)
 
 ## ۳. تصمیم‌ها، طرح‌ها، پژوهش و بایگانی
 
 - **دفتر تصمیم‌های مالک:** [`decisions/owner-decisions.md`](./decisions/owner-decisions.md)
-- **فهرست یکپارچهٔ ADRها:** [`decisions/README.md`](./decisions/README.md) (شامل `001` تا `032`)
+- **فهرست یکپارچهٔ ADRها:** [`decisions/README.md`](./decisions/README.md) (شامل `001` تا `033`)
 - **طرح‌های آینده و قفسه‌شده:** [`plans/`](./plans/)
 - **پژوهش‌ها:** [`research/`](./research/)
 - **بایگانی اسناد منسوخ:** [`archive/`](./archive/)

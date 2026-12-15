@@ -17,23 +17,23 @@ export function AppImpersonationBanner({
   onExitImpersonation
 }: AppImpersonationBannerProps) {
   return (
-    <div className="bg-blue-subtle border-b border-blue py-2.5 px-4 sticky top-0 z-50 shadow-subtle backdrop-blur-md">
+    <div className="bg-info-subtle border-b border-info py-2.5 px-4 sticky top-0 layer-sticky shadow-raised backdrop-blur-md">
       <PageContainer
         padding="none"
         className="flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs"
       >
-        <div className="flex items-center gap-2 text-blue font-bold">
-          <Eye className="w-4 h-4 text-blue animate-pulse motion-reduce:animate-none shrink-0" />
+        <div className="flex items-center gap-2 text-info font-bold">
+          <Eye className="w-4 h-4 text-info animate-pulse motion-reduce:animate-none shrink-0" />
           <span>
             حالت شبیه‌سازی کاربر: در حال بررسی سامانه از دید «{impersonatingUser.name}»
           </span>
-          <span className="text-2xs surface-z1 text-blue border border-blue-subtle px-2 py-0.5 radius-capsule font-mono hidden md:inline-block">
+          <span className="text-xs surface-z1 text-info border border-info-subtle px-2 py-0.5 radius-pill font-mono hidden md:inline-block">
             {impersonatingUser.id}
           </span>
         </div>
         <button
           onClick={onExitImpersonation}
-          className="bg-blue hover:brightness-110 text-canvas-root font-black text-xs px-3.5 py-1.5 radius-component transition cursor-pointer flex items-center gap-1.5 shadow-subtle shrink-0 active:scale-95 focus-ring-tactical"
+          className="bg-info-bold hover:brightness-110 text-canvas-root font-bold text-xs px-3.5 py-1.5 radius-control transition cursor-pointer flex items-center gap-1.5 shadow-raised shrink-0 active:scale-95 focus-ring-tactical"
         >
           <ShieldCheck className="w-4 h-4 text-canvas-root" />
           <span>بازگشت به حساب مدیریت</span>

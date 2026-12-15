@@ -1,88 +1,44 @@
 @import "tailwindcss";
 
-/* پیکربندی فونت‌های سیستمی و فارسی برای Tailwind v4 جهت حذف پرش لود اول */
+/*
+ * Global base styles. Values come only from design tokens (design-system/tokens.json →
+ * design-system/tokens.css); utilities that read tokens live in src/styles/tokens.css (ADR-033).
+ * Font families (--font-sans / --font-mono) are DS tokens; Tailwind's font-sans / font-mono read them.
+ */
 @theme {
-  --font-sans: 'Vazirmatn Variable', 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Segoe UI Arabic', Roboto, 'Tahoma', 'Arial', sans-serif;
-  --font-mono: 'JetBrains Mono', 'Vazirmatn Variable', 'Vazirmatn', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
-  --font-en: 'Vazirmatn Variable', 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --color-focus-ring: var(--neutral-600);
-
   /*
-   * ADR-032 type scale. UI text (2xs–xl) is fixed in rem: the same size on every device, and it
-   * follows the user's OS/browser text size. Floor = 11px (2xs). Only display sizes (2xl+) are
-   * fluid, between a 360px phone and a 1024px window.
+   * ADR-032 type scale, ADR-033 floor. UI text (xs–xl) is fixed in rem: the same size on every
+   * device, and it follows the user's OS/browser text size. Floor = 12px (text-xs, DS caption).
+   * Only display sizes (2xl+) are fluid, between a 360px phone and a 1024px window.
    */
-  --text-2xs: 0.6875rem;
-  --text-2xs--line-height: 1.5;
+  /* Persian needs room for dots and tall ascenders (W3C ALREQ): small UI text gets the DS label line-height. */
+  --text-xs--line-height: var(--line-height-normal);
+  --text-sm--line-height: var(--line-height-normal);
   --text-2xl: clamp(1.25rem, 1.0455rem + 0.9091vw, 1.5rem);
   --text-3xl: clamp(1.5rem, 1.1932rem + 1.3636vw, 1.875rem);
   --text-4xl: clamp(1.75rem, 1.3409rem + 1.8182vw, 2.25rem);
   --text-5xl: clamp(2rem, 1.1818rem + 3.6364vw, 3rem);
 }
 
-/* استفاده از گرادیان یکدست به جای رنگ تک‌بُعدی برای خنثی‌سازی موتور تشخیص پس‌زمینه سامسونگ */
+/*
+ * Global stacking utilities on the DS layer scale (DS 07). Local stacking inside a component uses z-0/z-10/z-20.
+ * App chrome (header, bottom nav, rail) = layer-sticky; in-page sticky bars (sub-tabs, sample bar) = layer-raised,
+ * so the chrome and its menus always paint above them.
+ */
+@utility layer-raised { z-index: var(--layer-raised); }
+@utility layer-sticky { z-index: var(--layer-sticky); }
+@utility layer-dropdown { z-index: var(--layer-dropdown); }
+@utility layer-scrim { z-index: var(--layer-scrim); }
+@utility layer-dialog { z-index: var(--layer-dialog); }
+@utility layer-popover { z-index: var(--layer-popover); }
+@utility layer-toast { z-index: var(--layer-toast); }
+@utility layer-tooltip { z-index: var(--layer-tooltip); }
+@utility layer-skip-link { z-index: var(--layer-skip-link); }
+
+/* A flat gradient instead of a flat color keeps Samsung Internet's auto-dark from repainting the canvas. */
 html, body, #root {
   background-image: linear-gradient(to bottom, var(--surface-page), var(--surface-page));
   background-color: var(--surface-page);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root, html, body, #root {
-    color-scheme: dark;
-    supported-color-schemes: dark;
-    background-color: var(--surface-page);
-    color: var(--text-default);
-  }
-}
-
-/* =========================================================================
- * FORCED-COLORS & HIGH CONTRAST ACCESSIBILITY ENHANCEMENTS
- * Ensures WCAG & WHCM (Windows High Contrast Mode) full compliance without
- * suppressing forced-color-adjust globally on html/body/#root/header/nav.
- * ========================================================================= */
-@media (forced-colors: active) {
-  html, body, #root, header, nav, main {
-    background-image: none !important;
-    forced-color-adjust: auto;
-  }
-
-  /* Explicit visible focus outline for all focusable elements */
-  :focus-visible {
-    outline: 2px solid Highlight !important;
-    outline-offset: 2px !important;
-  }
-
-  /* Dialog panels and Modals */
-  [role="dialog"] {
-    border: 2px solid ButtonText !important;
-    background-color: Canvas !important;
-    color: CanvasText !important;
-  }
-
-  /* Buttons & Interactive Controls */
-  button, [role="button"], a {
-    border: 1px solid ButtonText;
-  }
-
-  /* Active navigation & current items */
-  [aria-current="page"],
-  [aria-current="true"],
-  [aria-selected="true"] {
-    border: 2px solid Highlight !important;
-    outline: 1px solid Highlight !important;
-  }
-
-  /* Status Badges, Pills & Indicators */
-  .animate-ping, .animate-pulse {
-    animation: none !important;
-  }
-}
-
-:root {
-  --accent-primary: var(--bg-brand-bold);
-  --accent-glow: var(--shadow-brand-glow);
-  --accent-subtle: var(--bg-brand-subtle);
-  --accent-border: var(--border-brand-subtle);
 }
 
 html {
@@ -98,10 +54,10 @@ html {
 
 body {
   color-scheme: dark;
-  font-family: 'Vazirmatn Variable', 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Segoe UI Arabic', Roboto, 'Tahoma', 'Arial', sans-serif;
-  font-feature-settings: "ss01" on, "tnum" on;
-  background-color: #09090b;
-  color: #f4f4f5;
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01" on;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-default);
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -124,94 +80,81 @@ body {
   flex-direction: column;
 }
 
-/* iOS Retina SVG & Icon crisp rendering fixes */
+/* iOS Retina SVG & icon crisp rendering */
 svg {
   shape-rendering: geometricPrecision;
 }
 
-.crisp-blur {
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+/* =========================================================================
+ * FORCED-COLORS (Windows High Contrast): let the system palette win, keep focus visible.
+ * ========================================================================= */
+@media (forced-colors: active) {
+  html, body, #root, header, nav, main {
+    background-image: none !important;
+    forced-color-adjust: auto;
+  }
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+  [role="dialog"] {
+    border: 2px solid ButtonText !important;
+    background-color: Canvas !important;
+    color: CanvasText !important;
+  }
+  button, [role="button"], a {
+    border: 1px solid ButtonText;
+  }
+  [aria-current="page"],
+  [aria-current="true"],
+  [aria-selected="true"] {
+    border: 2px solid Highlight !important;
+    outline: 1px solid Highlight !important;
+  }
+  .animate-ping, .animate-pulse {
+    animation: none !important;
+  }
 }
 
-.font-mono {
-  font-family: 'JetBrains Mono', 'Vazirmatn Variable', 'Vazirmatn', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
-  font-feature-settings: "ss01" on, "tnum" on;
+/* Higher contrast on request (DS ت۱۹): decorative borders become meaningful. */
+@media (prefers-contrast: more) {
+  .border-standard, .border-subtle { border-color: var(--border-bold) !important; }
 }
 
-.font-en {
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+/* Reduced motion (DS 08): every animation collapses. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
-/* Obsidian Design Tokens with AMOLED & APCA Luminance Calibration */
-.bg-card-obsidian {
-  background-color: #121215;
-}
-
-.bg-inner-obsidian {
-  background-color: #18181b;
-}
-
-.bg-elevated-obsidian {
-  background-color: #16161a;
-}
-
-.card-hover-ruby {
-  transition-property: border-color, box-shadow;
-  transition-duration: 0.2s;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.card-hover-ruby:hover {
-  border-color: rgba(225, 29, 72, 0.22) !important;
-  box-shadow: 0 10px 30px -10px rgba(225, 29, 72, 0.08);
-}
-
-/* Legacy Theme Glow Utilities (Documented as legacy visual debt; avoid expanding in new code) */
-.theme-glow {
-  box-shadow: 0 0 25px var(--accent-glow);
-}
-
-.theme-glow-sm {
-  box-shadow: 0 0 12px var(--accent-glow);
-}
-
-.theme-border {
-  border-color: var(--accent-border) !important;
-}
-
-.theme-text {
-  color: var(--accent-primary) !important;
-}
-
-.theme-bg {
-  background-color: var(--accent-primary) !important;
-}
-
-.theme-bg-subtle {
-  background-color: var(--accent-subtle) !important;
-}
-
-/* Custom Tactical Scrollbars (Desktop / Fine pointer default) */
+/* =========================================================================
+ * SCROLLBARS — one place. Thin on fine pointers; hidden on touch / compact
+ * (one system scrollbar at a time, touch uses the OS scroll indicator).
+ * ========================================================================= */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #09090b;
+  background: var(--surface-page);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
-  border-radius: 9999px;
+  background: var(--border-default);
+  border-radius: var(--radius-pill);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: var(--border-bold);
 }
 
-/* Explicit utility class for hiding scrollbars on any targeted element */
 .no-scrollbar {
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
@@ -223,7 +166,6 @@ svg {
   display: none !important;
 }
 
-/* Hide scrollbar visuals on mobile & touch devices while keeping full touch/programmatic scroll functionality */
 @media (max-width: 1023px), (pointer: coarse) {
   html {
     scrollbar-gutter: auto;
@@ -240,70 +182,20 @@ svg {
   }
 
   ::-webkit-scrollbar,
-  *::-webkit-scrollbar,
-  html::-webkit-scrollbar,
-  body::-webkit-scrollbar,
-  #root::-webkit-scrollbar {
+  *::-webkit-scrollbar {
     width: 0 !important;
     height: 0 !important;
     display: none !important;
     background: transparent !important;
   }
-
-  ::-webkit-scrollbar-thumb,
-  *::-webkit-scrollbar-thumb,
-  ::-webkit-scrollbar-track,
-  *::-webkit-scrollbar-track {
-    background: transparent !important;
-    display: none !important;
-  }
 }
 
-/* Standalone PWA Safe-Area Support (iOS Notch & Android Navigation Bars) */
-.pt-safe {
-  padding-top: max(0.5rem, env(safe-area-inset-top, 0px));
-}
-
-.pb-safe {
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
-}
-
-.modal-safe-h {
-  max-height: min(92dvh, calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 1.5rem));
-}
-
-.modal-overlay-resilient {
-  max-height: 100vh;
-  max-height: 100dvh;
-  max-height: 100svh;
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
-  overscroll-behavior: contain;
-}
-
-.modal-dialog-resilient {
-  max-height: 90vh;
-  max-height: min(92dvh, 92svh, calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 1rem));
-  display: flex;
-  flex-direction: column;
-}
-
+/* Streak flame: the only ambient animation, reserved for the streak icon. */
 @keyframes flame-flicker {
-  0%, 100% {
-    transform: scale(1) rotate(0deg);
-    opacity: 1;
-  }
-  25% {
-    transform: scale(1.05) rotate(-2deg);
-    opacity: 0.9;
-  }
-  50% {
-    transform: scale(0.95) rotate(1deg);
-    opacity: 0.95;
-  }
-  75% {
-    transform: scale(1.02) rotate(2deg);
-    opacity: 0.85;
-  }
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  25% { transform: scale(1.05) rotate(-2deg); opacity: 0.9; }
+  50% { transform: scale(0.95) rotate(1deg); opacity: 0.95; }
+  75% { transform: scale(1.02) rotate(2deg); opacity: 0.85; }
 }
 
 .animate-flame-flicker {

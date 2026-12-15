@@ -1,1273 +1,506 @@
 /**
- * Bushido Discipline OS — Design tokens bridge
- * SSOT primitives + semantics: /design-system/tokens.css
- * Product semantic aliases below map legacy app contracts onto the design system.
- * Feature UI must prefer semantic tokens / design-system components; do not hard-code hex.
+ * Bushido — product layer (ADR-033).
+ *
+ * Values live in ONE place: design-system/tokens.json → design-system/tokens.css (generated).
+ * This file only (1) imports the design system, (2) defines product composites that the DS
+ * cannot know (safe areas, shell offsets) from DS tokens, and (3) defines the product's
+ * utility contracts, every one of which reads a DS semantic token.
+ *
+ * Rules (enforced by npm run lint:design-tokens):
+ *   - no raw color (hex / rgb / hsl / oklch) in this file;
+ *   - never redefine a DS token name (--surface-*, --text-*, --radius-*, …);
+ *   - every var(--x) used in src/ must resolve to a defined token.
  */
+
+/* Fix the cascade-layer order before anything declares a layer (Tailwind is imported later in index.css). */
+@layer theme, base, components, utilities;
 
 @import "../../design-system/tokens.css";
 @import "../../design-system/components/bundle.css";
 @import "../shared/components/layout/layoutPrimitives.css";
 
 :root {
-
-  /* ===== Design-system bridge aliases (product semantics → DS) ===== */
-  --color-canvas-root: var(--surface-page);
-  --color-card-elevated: var(--surface-raised);
-  --color-card-inner: var(--surface-overlay);
-  --color-card-floating: var(--surface-overlay);
-  --color-shell-chrome: var(--neutral-950-a88);
-  --color-border-subtle: var(--neutral-800);
-  --color-border-hover: var(--neutral-700);
-  --color-border-active: var(--neutral-600);
-  --color-accent-primary: var(--crimson-600);
-  --color-accent-primary-rgb: 225, 29, 72;
-  --color-accent-primary-hover: var(--crimson-700);
-  --color-accent-primary-light: var(--crimson-400);
-  --color-accent-primary-subtle: var(--crimson-a12);
-  --color-accent-primary-border: var(--crimson-a40);
-  --color-accent-amber: var(--amber-400);
-  --color-accent-amber-rgb: 251, 191, 36;
-  --color-accent-amber-bg: var(--amber-a12);
-  --color-accent-amber-border: var(--amber-a24);
-  --color-accent-emerald: var(--emerald-400);
-  --color-accent-emerald-rgb: 52, 211, 153;
-  --color-accent-emerald-bg: var(--emerald-a12);
-  --color-accent-emerald-border: var(--emerald-a24);
-  /* Pure Streak flame: product-invariant semantic (not DS vermilion/danger) */
-  --color-accent-red: var(--vermilion-400);
-  --color-accent-red-deep: var(--vermilion-500);
-  --color-accent-red-bg: var(--vermilion-a24);
-  --color-accent-red-border: var(--vermilion-a40);
-  --color-accent-blue: var(--sky-400);
-  --color-accent-blue-bg: var(--sky-a12);
-  --color-accent-blue-border: var(--sky-a24);
-  --color-accent-purple: #c084fc;
-  --color-accent-purple-bg: rgba(192, 132, 252, 0.1);
-  --color-accent-purple-border: rgba(192, 132, 252, 0.25);
-  --color-text-primary: var(--text-default);
-  --color-text-secondary: var(--text-subtle);
-  --color-text-muted: var(--neutral-500);
-  --color-text-disabled: var(--text-disabled);
-  --color-focus-ring: var(--neutral-600);
-  --font-family-sans: var(--font-sans);
-
-
-  /* =========================================================================
-   * 1. OBSIDIAN NEUTRAL SURFACE PALETTE (Z-Axis Dark/Stoic Canvas)
-   * Staging by luminance deltas (1% - 3%)
-   * ========================================================================= */
-  --color-canvas-root: #09090b;        /* Main App Background (Obsidian Black - Z0) */
-  --color-shell-chrome: rgba(9, 9, 11, 0.92); /* Stoic Smoky Obsidian Glass: Unified Top Header & Floating Bottom Nav (92% Alpha) */
-  --color-shell-chrome-rgb: 9, 9, 11;
-  --color-card-elevated: #121215;      /* Elevated Card Containers (Level 1 - Z1) */
-  --color-card-elevated-alt: #131215;  /* Documented Z1 alias for subtle elevation */
-  --color-card-inner: #18181b;         /* Sub-Containers & Inputs (Level 2 - Z2) */
-  --color-card-inner-nested: #0c0b0e;  /* Documented nested alias for embedded panels */
-  --color-card-floating: #1c1c21;      /* Floating Modals, Sheets & Menus (Level 3 - Z3) */
-
-  /* =========================================================================
-   * 2. BORDERS & FOCUS RINGS (Neutral High-Contrast Focus - WCAG AA APCA)
-   * ========================================================================= */
-  --color-border-subtle: #27272a;      /* Standard 1px Subtle Border */
-  --color-border-hover: #3f3f46;       /* Hover State Borders */
-  --color-border-active: #52525b;      /* Active State / Focus Borders */
-  --color-border-muted: #1c1c20;       /* Muted Internal Dividers */
-  --color-focus-ring: #52525b;         /* Dignified Neutral Focus Ring Border (Zinc 600/500 - APCA Lc > 45, WCAG > 3:1 on dark obsidian canvas #09090b) */
-  --color-focus-ring-rgb: 82, 82, 91;
-  --color-focus-ring-subtle: rgba(82, 82, 91, 0.25);
-
-  /* =========================================================================
-   * 3. SEMANTIC ACCENT PALETTE (Exclusive Semantic Ownership)
-   * One single role each across the entire application — no overlap or reuse
-   * ========================================================================= */
-  /* Discipline Crimson: Brand Identity, Primary Commitments & Navigation Focus */
-  --color-accent-primary: #E11D48;
-  --color-accent-primary-rgb: 225, 29, 72;
-  --color-accent-primary-hover: #BE123C;
-  --color-accent-primary-light: #FB7185;
-  --color-accent-primary-subtle: rgba(225, 29, 72, 0.12);
-  --color-accent-primary-border: rgba(225, 29, 72, 0.35);
-
-  /* Samurai Amber: Mastery (10/10), AI Sensei, Total Score, VIP Tier (NEVER normal success) */
-  --color-accent-amber: #FBBF24;
-  --color-accent-amber-rgb: 251, 191, 36;
-  --color-accent-amber-bg: rgba(251, 191, 36, 0.1);
-  --color-accent-amber-border: rgba(251, 191, 36, 0.25);
-
-  /* Vitality Emerald: Completed Execution / Habit Done / Healthy Consistency (8/10, 5/5) */
-  --color-accent-emerald: #34D399;
-  --color-accent-emerald-rgb: 52, 211, 153;
-  --color-accent-emerald-bg: rgba(52, 211, 153, 0.1);
-  --color-accent-emerald-border: rgba(52, 211, 153, 0.25);
-
-  /* =========================================================================
-   * PRIMITIVE SCALE: TACTICAL ORANGE / EMBER (50 - 950)
-   * Complete 10-step perceptual ramp for Pure Streak Vitality, Momentum & Fire
-   * ========================================================================= */
-  --color-orange-50:  #fff7ed;
-  --color-orange-100: #ffedd5;
-  --color-orange-200: #fed7aa;
-  --color-orange-300: #fdba74;
-  --color-orange-400: #fb923c; /* High-contrast light tint for dark canvas (APCA Lc > 75) */
-  --color-orange-500: #f97316; /* Tactical Flame Core Benchmark (APCA Lc > 65) */
-  --color-orange-600: #ea580c; /* Deep Ember / Active State */
-  --color-orange-700: #c2410c;
-  --color-orange-800: #9a3412;
-  --color-orange-900: #7c2d12;
-  --color-orange-950: #431407; /* Deepest Sub-surface / Flame Base */
-
-  /* Tactical Ember / Flame Orange: Active Pure Streak & Momentum only (Immutable Token) */
-  --color-accent-orange: #f97316;
-  --color-accent-orange-rgb: 249, 115, 22;
-  --color-accent-orange-light: #fb923c;
-  --color-accent-orange-deep: #ea580c;
-  --color-accent-orange-bg: rgba(249, 115, 22, 0.12);
-  --color-accent-orange-border: rgba(249, 115, 22, 0.28);
-
-  /* Semantic Aliases for Pure Streak Flame (Holy Trinity: Streak = Flame Orange) */
-  --color-streak-flame: var(--color-accent-orange-light);
-  --color-streak-flame-core: var(--color-accent-orange);
-  --color-streak-flame-bg: var(--color-accent-orange-bg);
-  --color-streak-flame-border: var(--color-accent-orange-border);
-
-  /* Fiery Rose: Legacy Rose alias preserved for backward compatibility */
-  --color-accent-rose: #FB7185;
-  --color-accent-rose-rgb: 251, 113, 133;
-  --color-accent-rose-bg: rgba(251, 113, 133, 0.1);
-  --color-accent-rose-border: rgba(251, 113, 133, 0.25);
-
-  /* Form Input & Note-Taking Neutral Focus State (Zero False Error Tint) */
-  --color-input-border-focus: #a1a1aa; /* Crisp Zinc 400 / Matte White-Zinc - Dignified Neutral Focus */
-  --color-input-ring-focus: rgba(244, 244, 245, 0.12); /* Soft neutral luminous ring - Zero Crimson/Error Halo */
-
-  /* Debt Red / Honor Crimson: Open Debts, Failures, Burned Days, Behavior Locks */
-  --color-accent-red: #F87171;
-  --color-accent-red-deep: #EF4444;
-  --color-accent-red-rgb: 248, 113, 113;
-  --color-accent-red-bg: rgba(127, 29, 29, 0.3);
-  --color-accent-red-border: rgba(248, 113, 113, 0.4);
-
-  /* Frost Blue: Freeze / Emergency Pause / Excused Pause */
-  --color-accent-blue: #60A5FA;
-  --color-accent-blue-rgb: 96, 165, 250;
-  --color-accent-blue-bg: rgba(96, 165, 250, 0.1);
-  --color-accent-blue-border: rgba(96, 165, 250, 0.25);
-
-  /* Bushido Violet: Retrospective / Autopsy / Post-Action Review */
-  --color-accent-purple: #C084FC;
-  --color-accent-purple-rgb: 192, 132, 252;
-  --color-accent-purple-bg: rgba(192, 132, 252, 0.1);
-  --color-accent-purple-border: rgba(192, 132, 252, 0.25);
-
-  /* =========================================================================
-   * 4. TYPOGRAPHY & APCA LUMINANCE SCALE
-   * ========================================================================= */
-  --color-text-primary: #F4F4F5;       /* Headings, Critical Numbers & Values (APCA Lc = 104) */
-  --color-text-secondary: #A1A1AA;     /* Body, Explanatory & Subtitles (APCA Lc = 78) */
-  /* Captions: lifted from zinc-500 (#71717A ~3.9:1) to meet WCAG AA on #09090b */
-  --color-text-muted: #9494A0;
-  --color-text-disabled: #52525B;      /* Disabled States */
-
-  /* =========================================================================
-   * 5. GEOMETRIC RADIUS HIERARCHY (Scale: 4 / 6 / 8 / 12 / 14 / 20 / 9999px)
-   * Formula: Inner Radius = Outer Radius - Padding
-   * ========================================================================= */
-  --radius-micro: 4px;                 /* 4px - Mini checkboxes, sub-elements */
-  --radius-badge: 6px;                 /* 6px - Small inline tags & micro chips */
-  --radius-control: 8px;               /* 8px - Badges, status chips, matrix cells */
-  --radius-component: 12px;           /* 12px - Action buttons, icon boxes, inputs */
-  --radius-card: 14px;                /* 14px - Habit cards, elevated containers */
-  --radius-modal: 20px;               /* 20px - Floating modals, sheets & menus */
-  --radius-capsule: 9999px;           /* 9999px - Capsule pills & scrollbars */
-
-  /* Aliases for backwards compatibility */
-  --radius-xs: var(--radius-micro);
-  --radius-sm: var(--radius-badge);
-  --radius-md: var(--radius-control);
-  --radius-lg: var(--radius-component);
-  --radius-xl: var(--radius-card);
-  --radius-2xl: var(--radius-modal);
-  --radius-3xl: 24px;
-  --radius-pill: var(--radius-capsule);
-
-  /* =========================================================================
-   * 6. SPACING GRID (4px Base Metric)
-   * Gaps strictly: 4 / 8 / 16 / 24 / 32px
-   * ========================================================================= */
-  --spacing-base: 4px;
-  --spacing-1: 4px;                    /* 4px */
-  --spacing-2: 8px;                    /* 8px */
-  --spacing-3: 12px;                   /* 12px */
-  --spacing-4: 16px;                   /* 16px */
-  --spacing-5: 20px;                   /* 20px */
-  --spacing-6: 24px;                   /* 24px */
-  --spacing-8: 32px;                   /* 32px */
-
-  /* Gap Specific Scale Tokens */
-  --gap-4: 4px;
-  --gap-8: 8px;
-  --gap-16: 16px;
-  --gap-24: 24px;
-  --gap-32: 32px;
-
-  /* =========================================================================
-   * 7. LAYOUT BOUNDS & WINDOW SIZE CLASS BRIDGE
-   * Source breakpoints/containers/rail: design-system/tokens.css (--breakpoint-*,
-   * --layout-container-*, --layout-rail-*, --layout-shell-max).
-   * Size classes: compact < md · medium md–lg · expanded ≥ lg (09-layout.md).
-   * Media queries must use literal px with the token name in a comment —
-   * CSS custom properties are not valid inside @media conditions.
-   * ========================================================================= */
-  --layout-page-gutter: clamp(0.75rem, 0.25rem + 2.5vw, 2rem); /* fluid page side padding, ADR-032 */
-  --layout-page-max: var(--layout-container-md);          /* every user tab: one column (= 768), ADR-030 §6 */
-  --layout-content-max: var(--layout-container-lg);       /* standard view content (= 1024) */
-  --layout-wide-max: var(--layout-container-xl);          /* dashboard / admin (= 1280) */
-  --layout-compact-landscape-max-height: 500px;    /* coarse + landscape → stay compact */
-  /* ADR-018 shell tokens (inset/gap kept for overlays; desktop chrome is docked) */
-  --layout-shell-inset: 12px;
-  --layout-shell-gap: 12px;
-  --layout-rail-inset: var(--layout-shell-inset);  /* floating rail gap to the screen edge, ADR-030 §3 */
-  --layout-side-panel-width: 17.5rem;
-  --shadow-shell-float: 0 4px 16px rgba(0, 0, 0, 0.28);
-
-  /* =========================================================================
-   * 8. MOTION — Restrained Functional (canonical: design-system/tokens.json)
-   * Sword-strike: decisive enter, clean exit. No spring overshoot / bounce.
-   * ========================================================================= */
-  /* Re-assert pack tokens so product bridge stays the single runtime source */
-  --duration-none: 0ms;
-  --duration-instant: 100ms;
-  --duration-fast: 150ms;
-  --duration-normal: 200ms;
-  --duration-slow: 300ms;
-  --duration-slower: 500ms;
-  --duration-stagger: 50ms;
-  --duration-spin: 800ms;
-  --duration-pulse: 1600ms;
-
-  /* Legacy aliases (do not use in new code) */
-  --duration-regular: var(--duration-normal);
-  --duration-deliberate: var(--duration-slow);
-
-  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
-  --ease-move: cubic-bezier(0.2, 0, 0, 1);
-  --ease-linear: linear;
-
-  --distance-sm: 8px;
-  --distance-md: 16px;
-  --scale-press: 0.97;
-
-  /* Legacy ease aliases → canonical (migrate call sites off these names) */
-  --ease-spring: var(--ease-enter);
-  --ease-tactical: var(--ease-move);
-
-  /* =========================================================================
-   * 9. ELEVATION & SHADOW EFFECTS (Luminance-First Stoic Lighting)
-   * Standard allowed shadow: 0 1px 2px rgba(0,0,0,0.15)
-   * Heavy shadows & colored glows are legacy debt — do not expand in new UI
-   * ========================================================================= */
-  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.15);
-  --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.8);
-  --shadow-dropdown: 0 20px 40px -15px rgba(0, 0, 0, 0.9);
-  --shadow-ruby-hover: 0 10px 30px -10px rgba(225, 29, 72, 0.15);
-  /* --shadow-shell-float defined in layout bridge above (ADR-018) */
-
-  /* Legacy ambient glow variables (document as legacy debt) */
-  --glow-crimson: rgba(225, 29, 72, 0.16);
-  --glow-crimson-subtle: rgba(225, 29, 72, 0.08);
-  --glow-amber: rgba(251, 191, 36, 0.16);
-  --glow-emerald: rgba(52, 211, 153, 0.16);
-
-  /* =========================================================================
-   * 10. Z-INDEX SCALE
-   * ========================================================================= */
-  --z-base: 0;
-  --z-card: 10;
-  --z-card-inner: 20;
-  --z-sticky-subtab: 30;
-  --z-sticky-header: 40;
-  --z-mobile-nav: 40;
-  --z-toast: 50;
-  --z-modal-backdrop: 90;
-  --z-modal-content: 100;
-
-  /* =========================================================================
-   * 11. PWA STANDALONE SAFE-AREA INSETS & SHELL OFFSETS
-   * ========================================================================= */
-  --safe-area-top: max(0.5rem, env(safe-area-inset-top, 0px));
-  --safe-area-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+  /* ---- Product composites (shell geometry; built from DS tokens + env()) ---- */
+  --safe-area-top: max(var(--space-2), env(safe-area-inset-top, 0px));
+  --safe-area-bottom: max(var(--space-2), env(safe-area-inset-bottom, 0px));
   --keyboard-inset-bottom: env(keyboard-inset-height, 0px);
-  --navbar-height-mobile: 3.5rem;
-  --navbar-height-desktop: 4rem;
+  --navbar-height-mobile: calc(var(--control-lg) + var(--space-1));   /* 56px compact top bar */
+  --navbar-height-desktop: calc(var(--control-lg) + var(--space-3));  /* 64px */
   --header-offset-mobile: calc(var(--safe-area-top) + var(--navbar-height-mobile));
   --header-offset-desktop: calc(var(--safe-area-top) + var(--navbar-height-desktop));
+  --layout-rail-inset: var(--layout-shell-inset);   /* floating rail gap to the screen edge, ADR-030 §3 */
+
+  /* ---- Layout bridge: window size classes (DS 09-layout; ADR-030 §6, ADR-032) ---- */
+  --layout-page-gutter: clamp(0.75rem, 0.25rem + 2.5vw, 2rem); /* fluid page side padding */
+  --layout-page-max: var(--layout-container-md);           /* every user tab: one column (= 768) */
+  --layout-content-max: var(--layout-container-lg);        /* standard view content (= 1024) */
+  --layout-wide-max: var(--layout-container-xl);           /* dashboard / admin (= 1280) */
+  --layout-compact-landscape-max-height: 500px;            /* coarse + landscape → stay compact */
 }
 
 /* =========================================================================
- * GOVERNANCE SEMANTIC UTILITY CLASSES & COMPONENT CONTRACTS
+ * 1. SURFACES (elevation ladder; DS 07-elevation)
+ *    z0 page · z1 raised card · z2 nested region inside a card/dialog · z3 overlay
  * ========================================================================= */
-
-/* Surface Level Utilities (Z-Axis Luminance Hierarchy) */
-.surface-z0 {
-  background-color: var(--color-canvas-root) !important;
-}
-
+.surface-z0 { background-color: var(--surface-page) !important; }
+.surface-z1 { background-color: var(--surface-raised) !important; }
+.surface-z2 { background-color: var(--surface-nested) !important; }
+.surface-z3 { background-color: var(--surface-overlay) !important; }
 .surface-shell {
-  background-color: var(--color-shell-chrome) !important;
+  background-color: var(--surface-chrome) !important;
+  background-image: none !important;
   backdrop-filter: blur(20px) saturate(190%);
   -webkit-backdrop-filter: blur(20px) saturate(190%);
-  background-image: none !important;
+}
+.surface-backdrop-modal { background-color: var(--bg-scrim) !important; }
+/* Menus need an outside-click catcher, not a dimming scrim (DS 07: scrim is for dialogs). */
+.surface-backdrop-dropdown { background-color: transparent !important; }
+
+/* Interaction on transparent / row-like elements = state layer (DS 10). Hover only with a mouse. */
+@media (hover: hover) {
+  .hover\:surface-z1:hover { background-color: var(--surface-raised) !important; }
+  .hover\:surface-z2:hover { background-color: var(--surface-nested) !important; }
+  .hover\:surface-z3:hover { background-color: var(--surface-overlay) !important; }
+  .border-hover:hover { border-color: var(--border-default-hover) !important; }
+}
+.active\:surface-z3:active { background-color: var(--surface-overlay) !important; }
+
+/* =========================================================================
+ * 2. BORDERS (DS: container edge = border-subtle; control edge = border-default)
+ * ========================================================================= */
+.border-standard { border: var(--border-width-thin) solid var(--border-subtle) !important; }
+.border-subtle { border: var(--border-width-thin) solid var(--border-subtle) !important; }
+.border-control { border: var(--border-width-thin) solid var(--border-default) !important; }
+.divide-subtle > :not([hidden]) ~ :not([hidden]) { border-color: var(--border-subtle) !important; }
+
+/* =========================================================================
+ * 3. TEXT ROLES (neutral hierarchy: default > subtle > subtlest > disabled)
+ * ========================================================================= */
+.text-role-primary { color: var(--text-default) !important; }
+.text-role-secondary { color: var(--text-subtle) !important; }
+.text-role-muted { color: var(--text-subtlest) !important; }
+.text-role-disabled { color: var(--text-disabled) !important; }
+.icon-role-default { color: var(--icon-default) !important; }
+@media (hover: hover) {
+  .hover\:text-role-primary:hover { color: var(--text-default) !important; }
+  .hover\:text-role-secondary:hover { color: var(--text-subtle) !important; }
+  .group:hover .group-hover\:text-role-primary { color: var(--text-default) !important; }
+}
+/* Selected item (nav, tabs, segmented): neutral, never brand (DS ت۳). */
+.bg-selected { background-color: var(--bg-selected) !important; }
+.icon-role-subtle { color: var(--icon-subtle) !important; }
+/* Dark ink on a light fill (bold reward / streak / info buttons, neutral-bold chips). */
+.text-canvas-root { color: var(--text-on-neutral) !important; }
+/* Native checkbox / radio / range fill = brand (fill role, DS 03). */
+.accent-brand { accent-color: var(--bg-brand-bold); }
+/* Neutral fills: bold = inverted chip/selected day (pairs with .text-canvas-root); subtle = quiet chip. */
+.bg-neutral-bold { background-color: var(--bg-neutral-bold) !important; }
+.bg-neutral-subtle { background-color: var(--bg-neutral-subtle) !important; }
+/* Small neutral dots / bars that share the muted text tone. */
+.bg-text-muted { background-color: var(--icon-subtle) !important; }
+
+/* =========================================================================
+ * 4. INTENTS (DS 03-color). Three axes:
+ *    emphasis: brand · feedback: danger, success, info · progress: reward, streak, resolved
+ *    Every intent color travels with its fixed icon and a word (never color alone).
+ * ========================================================================= */
+.text-brand { color: var(--text-brand) !important; }
+.icon-brand { color: var(--icon-brand) !important; }
+.bg-brand-subtle { background-color: var(--bg-brand-subtle) !important; }
+.bg-brand-bold { background-color: var(--bg-brand-bold) !important; }
+.border-brand { border-color: var(--border-brand) !important; }
+.border-brand-subtle { border-color: var(--border-brand-subtle) !important; }
+.text-on-brand { color: var(--text-on-brand) !important; }
+@media (hover: hover) {
+  .hover\:bg-brand-subtle:hover { background-color: var(--bg-brand-subtle-hover) !important; }
+  .hover\:text-brand:hover { color: var(--text-brand) !important; }
+}
+.text-danger { color: var(--text-danger) !important; }
+.icon-danger { color: var(--icon-danger) !important; }
+.bg-danger-subtle { background-color: var(--bg-danger-subtle) !important; }
+.bg-danger-bold { background-color: var(--bg-danger-bold) !important; }
+.border-danger { border-color: var(--border-danger) !important; }
+.border-danger-subtle { border-color: var(--border-danger-subtle) !important; }
+.text-on-danger { color: var(--text-on-danger) !important; }
+@media (hover: hover) {
+  .hover\:bg-danger-subtle:hover { background-color: var(--bg-danger-subtle-hover) !important; }
+  .hover\:text-danger:hover { color: var(--text-danger) !important; }
+}
+.text-success { color: var(--text-success) !important; }
+.icon-success { color: var(--icon-success) !important; }
+.bg-success-subtle { background-color: var(--bg-success-subtle) !important; }
+.bg-success-bold { background-color: var(--bg-success-bold) !important; }
+.border-success { border-color: var(--border-success) !important; }
+.border-success-subtle { border-color: var(--border-success-subtle) !important; }
+.text-on-success { color: var(--text-on-success) !important; }
+@media (hover: hover) {
+  .hover\:bg-success-subtle:hover { background-color: var(--bg-success-subtle-hover) !important; }
+  .hover\:text-success:hover { color: var(--text-success) !important; }
+}
+.text-info { color: var(--text-info) !important; }
+.icon-info { color: var(--icon-info) !important; }
+.bg-info-subtle { background-color: var(--bg-info-subtle) !important; }
+.bg-info-bold { background-color: var(--bg-info-bold) !important; }
+.border-info { border-color: var(--border-info) !important; }
+.border-info-subtle { border-color: var(--border-info-subtle) !important; }
+.text-on-info { color: var(--text-on-info) !important; }
+@media (hover: hover) {
+  .hover\:bg-info-subtle:hover { background-color: var(--bg-info-subtle-hover) !important; }
+  .hover\:text-info:hover { color: var(--text-info) !important; }
+}
+.text-reward { color: var(--text-reward) !important; }
+.icon-reward { color: var(--icon-reward) !important; }
+.bg-reward-subtle { background-color: var(--bg-reward-subtle) !important; }
+.bg-reward-bold { background-color: var(--bg-reward-bold) !important; }
+.border-reward { border-color: var(--border-reward) !important; }
+.border-reward-subtle { border-color: var(--border-reward-subtle) !important; }
+.text-on-reward { color: var(--text-on-reward) !important; }
+@media (hover: hover) {
+  .hover\:bg-reward-subtle:hover { background-color: var(--bg-reward-subtle-hover) !important; }
+  .hover\:border-reward:hover, .hover\:border-reward-subtle:hover { border-color: var(--border-reward) !important; }
+  .hover\:text-reward:hover { color: var(--text-reward) !important; }
+}
+.text-streak { color: var(--text-streak) !important; }
+.icon-streak { color: var(--icon-streak) !important; }
+.bg-streak-subtle { background-color: var(--bg-streak-subtle) !important; }
+.fill-streak-subtle { fill: var(--bg-streak-subtle) !important; }
+.bg-streak-bold { background-color: var(--bg-streak-bold) !important; }
+.border-streak { border-color: var(--border-streak) !important; }
+.border-streak-subtle { border-color: var(--border-streak-subtle) !important; }
+.text-on-streak { color: var(--text-on-streak) !important; }
+@media (hover: hover) {
+  .hover\:bg-streak-subtle:hover { background-color: var(--bg-streak-subtle-hover) !important; }
+  .hover\:text-streak:hover { color: var(--text-streak) !important; }
+}
+.text-resolved { color: var(--text-resolved) !important; }
+.icon-resolved { color: var(--icon-resolved) !important; }
+.bg-resolved-subtle { background-color: var(--bg-resolved-subtle) !important; }
+.bg-resolved-bold { background-color: var(--bg-resolved-bold) !important; }
+.border-resolved { border-color: var(--border-resolved) !important; }
+.border-resolved-subtle { border-color: var(--border-resolved-subtle) !important; }
+.text-on-resolved { color: var(--text-on-resolved) !important; }
+@media (hover: hover) {
+  .hover\:bg-resolved-subtle:hover { background-color: var(--bg-resolved-subtle-hover) !important; }
+  .hover\:text-resolved:hover { color: var(--text-resolved) !important; }
 }
 
-/* Sticky Sub-Tab Bar Container & Positioning */
+/* =========================================================================
+ * 5. SHAPE (DS 06-shape) — product classes carry the DS semantic radius names
+ * ========================================================================= */
+.radius-indicator { border-radius: var(--radius-indicator) !important; }
+.radius-control-sm { border-radius: var(--radius-control-sm) !important; }
+.radius-control { border-radius: var(--radius-control) !important; }
+.radius-container { border-radius: var(--radius-container) !important; }
+.radius-overlay { border-radius: var(--radius-overlay) !important; }
+.radius-pill { border-radius: var(--radius-pill) !important; }
+
+/* =========================================================================
+ * 6. ELEVATION & LAYERS (DS 07-elevation)
+ * ========================================================================= */
+.shadow-raised { box-shadow: var(--shadow-raised) !important; }
+.shadow-overlay { box-shadow: var(--shadow-overlay) !important; }
+/* Global stacking: layer-* utilities (index.css @utility) map to --layer-*. */
+
+/* =========================================================================
+ * 7. MOTION (DS 08-motion)
+ * ========================================================================= */
+.motion-fast { transition-duration: var(--duration-fast) !important; }
+
+/* =========================================================================
+ * 8. FOCUS — one indicator for every control (DS rule 6, WCAG 2.4.7 / 2.4.13)
+ *    outline survives forced-colors; offset keeps it distinct from an error border.
+ * ========================================================================= */
+.focus-ring-tactical:focus-visible,
+.focus-ring-neutral:focus-visible {
+  outline: var(--focus-width) solid var(--border-focus) !important;
+  outline-offset: var(--focus-offset) !important;
+}
+.focus-ring-neutral:focus {
+  border-color: var(--border-input-hover) !important;
+}
+
+/* =========================================================================
+ * 9. BUTTON CONTRACTS — the product's class API for the DS Button (14-components).
+ *    Same tokens as .bsh-btn: one button language across the product.
+ *    Touch target ≥ 44px through ::after whatever the drawn size (DS ت۱۱, WCAG 2.5.8).
+ * ========================================================================= */
+@layer components {
+  /* Touch target ≥ 44×44 without changing the drawn size. In a layer so positioning utilities still win. */
+  [class*='btn-contract-'] { position: relative; }
+  [class*='btn-contract-']::after {
+    content: '';
+    position: absolute;
+    inset-inline: min(0px, calc((var(--touch-target-min) - 100%) / -2));
+    inset-block: min(0px, calc((var(--touch-target-min) - 100%) / -2));
+  }
+}
+.btn-contract-primary {
+  background-color: var(--bg-brand-bold) !important;
+  color: var(--text-on-brand) !important;
+  border-radius: var(--radius-control) !important;
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity !important;
+  transition-duration: var(--duration-fast) !important;
+  transition-timing-function: var(--ease-move) !important;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .btn-contract-primary:hover:not(:disabled):not(.is-disabled) { background-color: var(--bg-brand-bold-hover) !important; }
+}
+.btn-contract-primary:active:not(:disabled):not(.is-disabled) { background-color: var(--bg-brand-bold-pressed) !important; transform: scale(var(--scale-press)); }
+
+.btn-contract-mastery {
+  background-color: var(--bg-reward-bold) !important;
+  color: var(--text-on-reward) !important;
+  border-radius: var(--radius-control) !important;
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity !important;
+  transition-duration: var(--duration-fast) !important;
+  transition-timing-function: var(--ease-move) !important;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .btn-contract-mastery:hover:not(:disabled):not(.is-disabled) { background-color: var(--bg-reward-bold-hover) !important; }
+}
+.btn-contract-mastery:active:not(:disabled):not(.is-disabled) { background-color: var(--bg-reward-bold-pressed) !important; transform: scale(var(--scale-press)); }
+
+.btn-contract-secondary {
+  background-color: var(--bg-neutral-subtle) !important;
+  border: var(--border-width-thin) solid var(--border-default) !important;
+  color: var(--text-default) !important;
+  border-radius: var(--radius-control) !important;
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity !important;
+  transition-duration: var(--duration-fast) !important;
+  transition-timing-function: var(--ease-move) !important;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .btn-contract-secondary:hover:not(:disabled):not(.is-disabled) { background-color: var(--bg-neutral-subtle-hover) !important; border-color: var(--border-default-hover) !important; }
+}
+.btn-contract-secondary:active:not(:disabled):not(.is-disabled) { background-color: var(--bg-neutral-subtle-pressed) !important; transform: scale(var(--scale-press)); }
+
+.btn-contract-ghost {
+  background-color: transparent !important;
+  color: var(--text-subtle) !important;
+  border-radius: var(--radius-control) !important;
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity !important;
+  transition-duration: var(--duration-fast) !important;
+  transition-timing-function: var(--ease-move) !important;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .btn-contract-ghost:hover:not(:disabled):not(.is-disabled) { background-color: var(--interaction-hover) !important; color: var(--text-default) !important; }
+}
+.btn-contract-ghost:active:not(:disabled):not(.is-disabled) { background-color: var(--interaction-pressed) !important; transform: scale(var(--scale-press)); }
+
+.btn-contract-danger {
+  background-color: var(--bg-danger-bold) !important;
+  border: var(--border-width-thin) solid transparent !important;
+  color: var(--text-on-danger) !important;
+  border-radius: var(--radius-control) !important;
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity !important;
+  transition-duration: var(--duration-fast) !important;
+  transition-timing-function: var(--ease-move) !important;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .btn-contract-danger:hover:not(:disabled):not(.is-disabled) { background-color: var(--bg-danger-bold-hover) !important; }
+}
+.btn-contract-danger:active:not(:disabled):not(.is-disabled) { background-color: var(--bg-danger-bold-pressed) !important; transform: scale(var(--scale-press)); }
+
+.btn-contract-danger-subtle {
+  background-color: var(--bg-danger-subtle) !important;
+  border: var(--border-width-thin) solid var(--border-danger-subtle) !important;
+  color: var(--text-danger) !important;
+  border-radius: var(--radius-control) !important;
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity !important;
+  transition-duration: var(--duration-fast) !important;
+  transition-timing-function: var(--ease-move) !important;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .btn-contract-danger-subtle:hover:not(:disabled):not(.is-disabled) { background-color: var(--bg-danger-subtle-hover) !important; }
+}
+.btn-contract-danger-subtle:active:not(:disabled):not(.is-disabled) { background-color: var(--bg-danger-subtle-pressed) !important; transform: scale(var(--scale-press)); }
+
+.btn-contract-danger-ghost {
+  background-color: transparent !important;
+  color: var(--text-subtlest) !important;
+  border-radius: var(--radius-control) !important;
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity !important;
+  transition-duration: var(--duration-fast) !important;
+  transition-timing-function: var(--ease-move) !important;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .btn-contract-danger-ghost:hover:not(:disabled):not(.is-disabled) { background-color: var(--bg-danger-subtle) !important; color: var(--text-danger) !important; }
+}
+.btn-contract-danger-ghost:active:not(:disabled):not(.is-disabled) { background-color: var(--bg-danger-subtle-pressed) !important; color: var(--text-danger) !important; transform: scale(var(--scale-press)); }
+
+[class*='btn-contract-']:disabled,
+[class*='btn-contract-'].is-disabled {
+  background-color: var(--bg-disabled) !important;
+  border-color: transparent !important;
+  color: var(--text-disabled) !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+.btn-contract-ghost:disabled,
+.btn-contract-ghost.is-disabled,
+.btn-contract-danger-ghost:disabled,
+.btn-contract-danger-ghost.is-disabled { background-color: transparent !important; }
+
+/* =========================================================================
+ * 10. TYPOGRAPHY HELPERS (DS 04-typography)
+ * ========================================================================= */
+/*
+ * Product .font-mono = the NUMERIC role (counters, scores, dates): Vazirmatn with tabular figures, so Persian
+ * digits never fall to a system monospace font that draws them differently (ADR-033). Real code uses DS .code.
+ */
+.font-mono {
+  font-family: var(--font-sans) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* =========================================================================
+ * 11. SHELL & PWA
+ * ========================================================================= */
 .sticky-subtab-bar {
   position: sticky !important;
   top: var(--header-offset-mobile) !important;
-  z-index: var(--z-sticky-subtab) !important;
+  z-index: var(--layer-raised) !important;
 }
-
-@media (min-width: 640px) {
-  .sticky-subtab-bar {
-    top: var(--header-offset-desktop) !important;
-  }
+@media (min-width: 640px) { /* = --breakpoint-sm */
+  .sticky-subtab-bar { top: var(--header-offset-desktop) !important; }
 }
-
-.surface-z1 {
-  background-color: var(--color-card-elevated) !important;
-}
-
-.surface-z2 {
-  background-color: var(--color-card-inner) !important;
-}
-
-.surface-z3 {
-  background-color: var(--color-card-floating) !important;
-}
-
-/* Modal & Dropdown Backdrop Utilities */
-.surface-backdrop-modal {
-  background-color: rgba(9, 9, 11, 0.85) !important;
-}
-
-.surface-backdrop-dropdown {
-  background-color: rgba(9, 9, 11, 0.35) !important;
-}
-
-/* Virtual Keyboard Resilience Container for Modals & Interactive Overlays */
+.pt-safe { padding-top: var(--safe-area-top) !important; }
+.pb-safe { padding-bottom: var(--safe-area-bottom) !important; }
 .modal-overlay-resilient {
   max-height: 100vh !important;
   max-height: 100dvh !important;
   max-height: 100svh !important;
-  padding-bottom: max(var(--safe-area-bottom), var(--keyboard-inset-bottom), 0.5rem) !important;
-  scroll-padding-bottom: max(var(--safe-area-bottom), var(--keyboard-inset-bottom), 1.5rem) !important;
+  padding-bottom: max(var(--safe-area-bottom), var(--keyboard-inset-bottom), var(--space-2)) !important;
+  scroll-padding-bottom: max(var(--safe-area-bottom), var(--keyboard-inset-bottom), var(--space-6)) !important;
   overscroll-behavior: contain !important;
 }
-
 .modal-dialog-resilient {
   max-height: 90vh !important;
-  max-height: min(92dvh, 92svh, calc(100dvh - var(--safe-area-top) - max(var(--safe-area-bottom), var(--keyboard-inset-bottom)) - 1rem)) !important;
+  max-height: min(92dvh, 92svh, calc(100dvh - var(--safe-area-top) - max(var(--safe-area-bottom), var(--keyboard-inset-bottom)) - var(--space-4))) !important;
   display: flex !important;
   flex-direction: column !important;
 }
 
-/* Surface Pseudo-Class State Utilities (Technical Gap Fix) */
-.hover\:surface-z1:hover {
-  background-color: var(--color-card-elevated) !important;
-}
-
-.hover\:surface-z2:hover {
-  background-color: var(--color-card-inner) !important;
-}
-
-.hover\:surface-z3:hover {
-  background-color: var(--color-card-floating) !important;
-}
-
-.active\:surface-z2:active {
-  background-color: var(--color-card-inner) !important;
-}
-
-.active\:surface-z3:active {
-  background-color: var(--color-card-floating) !important;
-}
-
-.hover\:bg-amber-subtle:hover {
-  background-color: var(--color-accent-amber-bg) !important;
-}
-
-.hover\:bg-alert-subtle:hover {
-  background-color: var(--color-accent-red-bg) !important;
-}
-
-/* Standard Border Utilities */
-.border-standard {
-  border: 1px solid var(--color-border-subtle) !important;
-}
-
-.border-subtle {
-  border: 1px solid var(--color-border-muted) !important;
-}
-
-.border-hover:hover {
-  border-color: var(--color-border-hover) !important;
-}
-
-.border-active {
-  border-color: var(--color-border-active) !important;
-}
-
-/* Standard Divider Utilities */
-.divide-standard > :not([hidden]) ~ :not([hidden]) {
-  border-color: var(--color-border-subtle) !important;
-}
-
-.divide-subtle > :not([hidden]) ~ :not([hidden]) {
-  border-color: var(--color-border-muted) !important;
-}
-
-/* Text Role Luminance Utilities */
-.text-role-primary {
-  color: var(--color-text-primary) !important;
-}
-
-.bg-role-secondary { background-color: var(--color-text-secondary) !important; }
-
-.text-role-secondary {
-  color: var(--color-text-secondary) !important;
-}
-
-.text-role-muted {
-  color: var(--color-text-muted) !important;
-}
-
-.text-role-disabled {
-  color: var(--color-text-disabled) !important;
-}
-
-.text-canvas-root {
-  color: var(--color-canvas-root) !important;
-}
-
-.bg-text-muted {
-  background-color: var(--color-text-muted) !important;
-}
-
-.ring-offset-canvas-root {
-  --tw-ring-offset-color: var(--color-canvas-root) !important;
-}
-
-/* Semantic Accent Text Roles */
-.text-crimson {
-  color: var(--color-accent-primary) !important;
-}
-
-.text-amber {
-  color: var(--color-accent-amber) !important;
-}
-
-.text-emerald {
-  color: var(--color-accent-emerald) !important;
-}
-
-.text-orange {
-  color: var(--color-accent-orange-light) !important;
-}
-
-.text-streak {
-  color: var(--color-streak-flame) !important;
-}
-
-.text-rose {
-  color: var(--color-accent-rose) !important;
-}
-
-.text-alert {
-  color: var(--color-accent-red) !important;
-}
-
-.text-blue {
-  color: var(--color-accent-blue) !important;
-}
-
-.text-purple {
-  color: var(--color-accent-purple) !important;
-}
-
-/* Semantic Accent Background Roles (Solid & Subtle) */
-.bg-crimson {
-  background-color: var(--color-accent-primary) !important;
-}
-
-.bg-crimson-subtle {
-  background-color: var(--color-accent-primary-subtle) !important;
-}
-
-.bg-amber {
-  background-color: var(--color-accent-amber) !important;
-}
-
-.bg-amber-subtle {
-  background-color: var(--color-accent-amber-bg) !important;
-}
-
-.bg-emerald {
-  background-color: var(--color-accent-emerald) !important;
-}
-
-.bg-emerald-subtle {
-  background-color: var(--color-accent-emerald-bg) !important;
-}
-
-.bg-orange {
-  background-color: var(--color-accent-orange) !important;
-}
-
-.bg-orange-subtle {
-  background-color: var(--color-accent-orange-bg) !important;
-}
-
-.fill-orange-subtle {
-  fill: var(--color-accent-orange-bg);
-}
-
-.bg-streak-subtle {
-  background-color: var(--color-streak-flame-bg) !important;
-}
-
-.bg-rose {
-  background-color: var(--color-accent-rose) !important;
-}
-.bg-rose-subtle {
-  background-color: var(--color-accent-rose-bg) !important;
-}
-
-.bg-alert {
-  background-color: var(--color-accent-red-deep) !important;
-}
-
-.bg-alert-subtle {
-  background-color: var(--color-accent-red-bg) !important;
-}
-
-.bg-blue {
-  background-color: var(--color-accent-blue) !important;
-}
-
-.bg-blue-subtle {
-  background-color: var(--color-accent-blue-bg) !important;
-}
-
-.bg-purple {
-  background-color: var(--color-accent-purple) !important;
-}
-
-.bg-purple-subtle {
-  background-color: var(--color-accent-purple-bg) !important;
-}
-
-/* Semantic Accent Border Roles (Solid & Subtle) */
-.border-crimson {
-  border-color: var(--color-accent-primary) !important;
-}
-
-.border-crimson-subtle {
-  border-color: var(--color-accent-primary-border) !important;
-}
-
-.border-amber {
-  border-color: var(--color-accent-amber) !important;
-}
-
-.border-amber-subtle {
-  border-color: var(--color-accent-amber-border) !important;
-}
-
-.border-emerald {
-  border-color: var(--color-accent-emerald) !important;
-}
-
-.border-emerald-subtle {
-  border-color: var(--color-accent-emerald-border) !important;
-}
-
-.border-orange {
-  border-color: var(--color-accent-orange) !important;
-}
-
-.border-orange-subtle {
-  border-color: var(--color-accent-orange-border) !important;
-}
-
-.border-streak-subtle {
-  border-color: var(--color-streak-flame-border) !important;
-}
-
-.border-rose {
-  border-color: var(--color-accent-rose) !important;
-}
-
-.border-rose-subtle {
-  border-color: var(--color-accent-rose-border) !important;
-}
-
-.border-alert {
-  border-color: var(--color-accent-red) !important;
-}
-
-.border-alert-subtle {
-  border-color: var(--color-accent-red-border) !important;
-}
-
-.border-blue {
-  border-color: var(--color-accent-blue) !important;
-}
-
-.border-blue-subtle {
-  border-color: var(--color-accent-blue-border) !important;
-}
-
-.border-purple {
-  border-color: var(--color-accent-purple) !important;
-}
-
-.border-purple-subtle {
-  border-color: var(--color-accent-purple-border) !important;
-}
-
-/* Semantic Spacing & Gap Utilities (4px Grid Discrete Steps) */
-.gap-token-4 {
-  gap: var(--gap-4) !important;
-}
-
-.gap-token-8 {
-  gap: var(--gap-8) !important;
-}
-
-.gap-token-16 {
-  gap: var(--gap-16) !important;
-}
-
-.gap-token-24 {
-  gap: var(--gap-24) !important;
-}
-
-.gap-token-32 {
-  gap: var(--gap-32) !important;
-}
-
-/* Semantic Radius Utilities */
-.radius-micro {
-  border-radius: var(--radius-micro) !important;
-}
-
-.radius-badge {
-  border-radius: var(--radius-badge) !important;
-}
-
-.radius-control {
-  border-radius: var(--radius-control) !important;
-}
-
-.radius-component {
-  border-radius: var(--radius-component) !important;
-}
-
-.radius-card {
-  border-radius: var(--radius-card) !important;
-}
-
-.radius-modal {
-  border-radius: var(--radius-modal) !important;
-}
-
-.radius-capsule {
-  border-radius: var(--radius-capsule) !important;
-}
-
-/* Semantic Motion Utilities */
-.motion-instant {
-  transition-duration: var(--duration-instant) !important;
-}
-
-.motion-fast {
-  transition-duration: var(--duration-fast) !important;
-}
-
-.motion-normal,
-.motion-regular {
-  transition-duration: var(--duration-normal) !important;
-}
-
-.motion-slow,
-.motion-deliberate {
-  transition-duration: var(--duration-slow) !important;
-}
-
-.motion-enter {
-  transition-timing-function: var(--ease-enter) !important;
-}
-
-.motion-exit {
-  transition-timing-function: var(--ease-exit) !important;
-}
-
-.motion-move {
-  transition-timing-function: var(--ease-move) !important;
-}
-
-/* Backward-Compatible Obsidian Surface Classes (Preserved for Active Components) */
-.bg-card-obsidian {
-  background-color: var(--color-card-elevated) !important;
-}
-
-.bg-inner-obsidian {
-  background-color: var(--color-card-inner) !important;
-}
-
-.bg-floating-obsidian {
-  background-color: var(--color-card-floating) !important;
-}
-
-/* Interactive Ruby Hover Effect */
-.card-hover-ruby {
-  transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter; transition-duration: var(--duration-fast); transition-timing-function: var(--ease-tactical);
-}
-
-.card-hover-ruby:hover {
-  border-color: rgba(225, 29, 72, 0.3) !important;
-  box-shadow: var(--shadow-ruby-hover) !important;
-}
-
-/* Legacy Theme Glow Utilities (Avoid expanding in new UI) */
-.theme-glow {
-  box-shadow: 0 0 25px var(--glow-crimson) !important;
-}
-
-.theme-glow-sm {
-  box-shadow: 0 0 12px var(--glow-crimson) !important;
-}
-
-.theme-border {
-  border-color: var(--color-accent-primary-border) !important;
-}
-
-.theme-text {
-  color: var(--color-accent-primary) !important;
-}
-
-.theme-bg {
-  background-color: var(--color-accent-primary) !important;
-}
-
-.theme-bg-subtle {
-  background-color: var(--color-accent-primary-subtle) !important;
-}
-
-/* Focus Ring Helper — rose ring clearly visible on dark Z0–Z2 (APCA) */
-.focus-ring-tactical:focus-visible {
-  outline: none !important;
-  box-shadow: 0 0 0 2px var(--color-canvas-root), 0 0 0 4px rgba(var(--color-accent-rose-rgb), 0.85) !important;
-}
-
-/* Habit/entity cards set their own box-shadow !important when checked; keep focus visible */
-.entity-card-habit.focus-ring-tactical:focus-visible,
-.entity-card-habit.is-checked-standard.focus-ring-tactical:focus-visible,
-.entity-card-habit.is-checked-mastery.focus-ring-tactical:focus-visible {
-  outline: none !important;
-  box-shadow: 0 0 0 2px var(--color-canvas-root), 0 0 0 4px rgba(var(--color-accent-rose-rgb), 0.85) !important;
-}
-
-/* Neutral Input Focus Ring Helper (Matte white/zinc focus ring for inputs and textareas - Zero False Error Halo) */
-.focus-ring-neutral:focus-visible,
-.focus-ring-neutral:focus {
-  outline: none !important;
-  border-color: var(--color-input-border-focus) !important;
-  box-shadow: 0 0 0 2px var(--color-canvas-root), 0 0 0 4px var(--color-input-ring-focus) !important;
-}
-
-/* Button Contract Utility Classes */
-.btn-contract-primary {
-  background-color: var(--color-accent-primary) !important;
-  color: #ffffff !important;
-  border-radius: var(--radius-component) !important;
-  transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter !important; transition-duration: var(--duration-fast) !important; transition-timing-function: var(--ease-tactical) !important;
-  cursor: pointer;
-}
-
-.btn-contract-primary:hover {
-  background-color: var(--color-accent-primary-hover) !important;
-}
-
-.btn-contract-primary:active {
-  transform: scale(0.98);
-}
-
-.btn-contract-primary:disabled,
-.btn-contract-primary.is-disabled {
-  opacity: 0.45 !important;
-  cursor: not-allowed !important;
-  pointer-events: none !important;
-  transform: none !important;
-}
-
-.btn-contract-mastery {
-  background-color: var(--color-accent-amber) !important;
-  color: #09090b !important;
-  border-radius: var(--radius-component) !important;
-  transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter !important; transition-duration: var(--duration-fast) !important; transition-timing-function: var(--ease-tactical) !important;
-  cursor: pointer;
-}
-
-.btn-contract-mastery:hover {
-  filter: brightness(1.05);
-}
-
-.btn-contract-mastery:active {
-  transform: scale(0.98);
-}
-
-.btn-contract-mastery:disabled,
-.btn-contract-mastery.is-disabled {
-  opacity: 0.45 !important;
-  cursor: not-allowed !important;
-  pointer-events: none !important;
-  transform: none !important;
-}
-
-.btn-contract-secondary {
-  background-color: var(--color-card-inner) !important;
-  border: 1px solid var(--color-border-subtle) !important;
-  color: var(--color-text-primary) !important;
-  border-radius: var(--radius-component) !important;
-  transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter !important; transition-duration: var(--duration-fast) !important; transition-timing-function: var(--ease-tactical) !important;
-  cursor: pointer;
-}
-
-.btn-contract-secondary:hover {
-  border-color: var(--color-border-hover) !important;
-  background-color: var(--color-card-floating) !important;
-}
-
-.btn-contract-secondary:active {
-  transform: scale(0.98);
-}
-
-.btn-contract-secondary:disabled,
-.btn-contract-secondary.is-disabled {
-  opacity: 0.45 !important;
-  cursor: not-allowed !important;
-  pointer-events: none !important;
-  transform: none !important;
-}
-
-.btn-contract-ghost {
-  background-color: transparent !important;
-  color: var(--color-text-secondary) !important;
-  border-radius: var(--radius-component) !important;
-  transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter !important; transition-duration: var(--duration-fast) !important; transition-timing-function: var(--ease-tactical) !important;
-  cursor: pointer;
-}
-
-.btn-contract-ghost:hover {
-  background-color: var(--color-card-inner) !important;
-  color: var(--color-text-primary) !important;
-}
-
-.btn-contract-ghost:active {
-  transform: scale(0.98);
-}
-
-.btn-contract-ghost:disabled,
-.btn-contract-ghost.is-disabled {
-  opacity: 0.45 !important;
-  cursor: not-allowed !important;
-  pointer-events: none !important;
-  transform: none !important;
-}
-
-/* 5. Danger / Destructive Action Button Contracts */
-.btn-contract-danger {
-  background-color: var(--color-accent-red-deep) !important;
-  color: #ffffff !important;
-  border: 1px solid var(--color-accent-red-deep) !important;
-  border-radius: var(--radius-component) !important;
-  transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter !important; transition-duration: var(--duration-fast) !important; transition-timing-function: var(--ease-tactical) !important;
-  cursor: pointer;
-}
-
-.btn-contract-danger:hover {
-  background-color: #dc2626 !important;
-  border-color: #dc2626 !important;
-  filter: brightness(1.08);
-}
-
-.btn-contract-danger:active {
-  transform: scale(0.98);
-}
-
-.btn-contract-danger:disabled,
-.btn-contract-danger.is-disabled {
-  opacity: 0.45 !important;
-  cursor: not-allowed !important;
-  pointer-events: none !important;
-  transform: none !important;
-}
-
-/* Danger Subtle (Surface Trigger: restrained idle, turns crimson on hover) */
-.btn-contract-danger-subtle {
-  background-color: var(--color-card-inner) !important;
-  border: 1px solid var(--color-border-subtle) !important;
-  color: var(--color-text-secondary) !important;
-  border-radius: var(--radius-component) !important;
-  transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter !important; transition-duration: var(--duration-fast) !important; transition-timing-function: var(--ease-tactical) !important;
-  cursor: pointer;
-}
-
-.btn-contract-danger-subtle:hover {
-  background-color: var(--color-accent-red-bg) !important;
-  border-color: var(--color-accent-red-border) !important;
-  color: var(--color-accent-red) !important;
-}
-
-.btn-contract-danger-subtle:active {
-  transform: scale(0.98);
-  background-color: rgba(239, 68, 68, 0.25) !important;
-}
-
-.btn-contract-danger-subtle:disabled,
-.btn-contract-danger-subtle.is-disabled {
-  opacity: 0.45 !important;
-  cursor: not-allowed !important;
-  pointer-events: none !important;
-  transform: none !important;
-}
-
-/* Danger Ghost (Transparent Trigger: e.g. table rows & compact menus) */
-.btn-contract-danger-ghost {
-  background-color: transparent !important;
-  color: var(--color-text-muted) !important;
-  border-radius: var(--radius-component) !important;
-  transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter !important; transition-duration: var(--duration-fast) !important; transition-timing-function: var(--ease-tactical) !important;
-  cursor: pointer;
-}
-
-.btn-contract-danger-ghost:hover {
-  background-color: var(--color-accent-red-bg) !important;
-  color: var(--color-accent-red) !important;
-}
-
-.btn-contract-danger-ghost:active {
-  transform: scale(0.98);
-}
-
-.btn-contract-danger-ghost:disabled,
-.btn-contract-danger-ghost.is-disabled {
-  opacity: 0.45 !important;
-  cursor: not-allowed !important;
-  pointer-events: none !important;
-  transform: none !important;
-}
-
-/* Glassmorphism Backdrop Blur */
-.crisp-blur {
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-}
-
-/* Font Feature Settings for Numbers & Persian Typography */
-.font-mono {
-  font-family: 'Vazirmatn', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace !important;
-  font-feature-settings: "ss01" on, "tnum" on !important;
-}
-
-.font-en {
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-}
-
-/* Responsive Micro & Caption Typography Utilities (Mobile: 12px, sm/Desktop: 13px) */
-.text-micro,
-.text-caption {
-  font-size: 0.75rem !important;
-  line-height: 1.4 !important;
-}
-
-@media (min-width: 640px) {
-  .text-micro,
-  .text-caption {
-    font-size: 0.8125rem !important;
-    line-height: 1.45 !important;
-  }
-}
-
-/* PWA Safe-Area Spacing Utilities */
-.pt-safe {
-  padding-top: var(--safe-area-top) !important;
-}
-
-.pb-safe {
-  padding-bottom: var(--safe-area-bottom) !important;
-}
-
-.modal-safe-h {
-  max-height: min(92dvh, calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 1.5rem)) !important;
-}
-
-/* Custom Tactical Scrollbars (Desktop / Fine pointer default) */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--color-canvas-root);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--color-border-subtle);
-  border-radius: var(--radius-capsule);
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-border-hover);
-}
-
-/* Explicit utility class for hiding scrollbars on any targeted element */
-.no-scrollbar {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  width: 0 !important;
-  height: 0 !important;
-  display: none !important;
-}
-
-/* Hide scrollbar visuals on mobile & touch devices while keeping full touch/programmatic scroll functionality */
-@media (max-width: 1023px), (pointer: coarse) {
-  html {
-    scrollbar-gutter: auto;
-  }
-
-  html,
-  body,
-  #root,
-  *,
-  *::before,
-  *::after {
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
-  }
-
-  ::-webkit-scrollbar,
-  *::-webkit-scrollbar,
-  html::-webkit-scrollbar,
-  body::-webkit-scrollbar,
-  #root::-webkit-scrollbar {
-    width: 0 !important;
-    height: 0 !important;
-    display: none !important;
-    background: transparent !important;
-  }
-
-  ::-webkit-scrollbar-thumb,
-  *::-webkit-scrollbar-thumb,
-  ::-webkit-scrollbar-track,
-  *::-webkit-scrollbar-track {
-    background: transparent !important;
-    display: none !important;
-  }
-}
-
 /* =========================================================================
- * 12. SEMANTIC COMPONENT ENTITIES (Master Scalable Design Governance)
- * Single Source of Truth for Entity Styles across all Views & Modals
+ * 12. ENTITY CONTRACTS (product patterns built only from DS tokens)
  * ========================================================================= */
-
-/* Master Hero & Overview Containers */
 .entity-hero-panel {
-  background-color: var(--color-card-elevated) !important;
-  border: 1px solid var(--color-border-subtle) !important;
-  border-radius: var(--radius-modal) !important;
-  box-shadow: var(--shadow-subtle) !important;
+  background-color: var(--surface-raised) !important;
+  border: var(--border-width-thin) solid var(--border-subtle) !important;
+  border-radius: var(--radius-container) !important;
 }
-
-/* Habit Card Component Entity */
+.entity-metric-card {
+  background-color: var(--surface-raised) !important;
+  border: var(--border-width-thin) solid var(--border-subtle) !important;
+  border-radius: var(--radius-container) !important;
+}
+.entity-metric-card-nested {
+  background-color: var(--surface-nested) !important;
+  border: var(--border-width-thin) solid var(--border-subtle) !important;
+  border-radius: var(--radius-container) !important;
+}
+/* Habit card: an interactive card (DS 10: hover = border-default-hover, press = scale-press). */
 .entity-card-habit {
-  background-color: var(--color-card-elevated) !important;
-  border: 1px solid var(--color-border-subtle) !important;
-  border-radius: var(--radius-card) !important;
-  min-height: 44px !important;
-  transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter !important; transition-duration: var(--duration-fast) !important; transition-timing-function: var(--ease-tactical) !important;
+  background-color: var(--surface-raised) !important;
+  border: var(--border-width-thin) solid var(--border-subtle) !important;
+  border-radius: var(--radius-container) !important;
+  min-height: var(--touch-target-min) !important;
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity !important;
+  transition-duration: var(--duration-fast) !important;
+  transition-timing-function: var(--ease-move) !important;
   cursor: pointer;
   touch-action: manipulation;
 }
-
-.entity-card-habit:hover {
-  border-color: var(--color-border-hover) !important;
+@media (hover: hover) {
+  .entity-card-habit:hover { border-color: var(--border-default-hover) !important; }
 }
-
-.entity-card-habit:active {
-  transform: scale(0.99);
-}
-
-.entity-card-habit.is-checked-standard {
-  border-color: var(--color-accent-emerald-border) !important;
-  box-shadow: var(--shadow-subtle) !important;
-}
-
-.entity-card-habit.is-checked-mastery {
-  border-color: var(--color-accent-amber-border) !important;
-  box-shadow: var(--shadow-subtle) !important;
-}
-
-.entity-card-habit:disabled,
+.entity-card-habit:active { transform: scale(var(--scale-press)); }
+.entity-card-habit.is-checked-standard { border-color: var(--border-success-subtle) !important; }
+.entity-card-habit.is-checked-mastery { border-color: var(--border-reward-subtle) !important; }
+/* Unavailable (future day, before start, archived) = DS disabled. The sample preview is read-only,
+ * not unavailable: it keeps full legibility (DS 10: disabled is for controls that cannot act now;
+ * a preview exists to be read) and only drops interaction. */
+.entity-card-habit:disabled:not(.is-readonly),
 .entity-card-habit.is-locked {
-  opacity: 0.5 !important;
+  opacity: var(--opacity-disabled) !important;
   cursor: not-allowed !important;
   pointer-events: none !important;
 }
-
-/* Circular Checkmark / Touch Stamp Entity inside Habit Cards */
+.entity-card-habit.is-readonly {
+  cursor: default !important;
+  pointer-events: none !important;
+}
 .entity-stamp-target {
-  background-color: var(--color-card-inner) !important;
-  border: 1px solid var(--color-border-subtle) !important;
-  border-radius: var(--radius-capsule) !important;
+  background-color: var(--surface-nested) !important;
+  border: var(--border-width-thin) solid var(--border-default) !important;
+  border-radius: var(--radius-pill) !important;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter !important; transition-duration: var(--duration-fast) !important; transition-timing-function: var(--ease-tactical) !important;
+  transition-property: color, background-color, border-color !important;
+  transition-duration: var(--duration-fast) !important;
+  transition-timing-function: var(--ease-move) !important;
   flex-shrink: 0;
 }
-
-.entity-stamp-target.is-checked-standard {
-  border-color: var(--color-accent-emerald-border) !important;
-  color: var(--color-accent-emerald) !important;
-}
-
-.entity-stamp-target.is-checked-mastery {
-  border-color: var(--color-accent-amber-border) !important;
-  color: var(--color-accent-amber) !important;
-}
-
-/* Inset Input Well & Form Textarea Entity */
+.entity-stamp-target.is-checked-standard { border-color: var(--border-success) !important; color: var(--icon-success) !important; }
+.entity-stamp-target.is-checked-mastery { border-color: var(--border-reward) !important; color: var(--icon-reward) !important; }
+/* Text field / note well (DS field: bg-input, border-input, hover border-input-hover). */
 .entity-input-well {
-  background-color: var(--color-card-elevated) !important;
-  border: 1px solid var(--color-border-standard) !important;
-  border-radius: var(--radius-card) !important;
-  color: var(--color-text-primary) !important;
-  transition: border-color var(--duration-fast) var(--ease-tactical) !important;
+  background-color: var(--bg-input) !important;
+  border: var(--border-width-thin) solid var(--border-input) !important;
+  border-radius: var(--radius-control) !important;
+  color: var(--text-default) !important;
+  transition: border-color var(--duration-fast) var(--ease-move) !important;
 }
-
-.entity-input-well:hover:not(:disabled) {
-  border-color: var(--color-border-hover) !important;
+@media (hover: hover) {
+  .entity-input-well:hover:not(:disabled) { border-color: var(--border-input-hover) !important; }
 }
-
-.entity-input-well:focus {
-  outline: none !important;
-  border-color: var(--color-input-border-focus) !important;
-  box-shadow: 0 0 0 2px var(--color-canvas-root), 0 0 0 4px var(--color-input-ring-focus) !important;
+.entity-input-well:focus-visible {
+  outline: var(--focus-width) solid var(--border-focus) !important;
+  outline-offset: var(--focus-offset) !important;
 }
-
 .entity-input-well:disabled {
-  opacity: 0.6 !important;
+  background-color: var(--bg-disabled) !important;
+  color: var(--text-disabled) !important;
   cursor: not-allowed !important;
 }
-
-/* Metric / Stats Bento Card Entity (Strictly read-only display) */
-.entity-metric-card {
-  background-color: var(--color-card-elevated) !important;
-  border: 1px solid var(--color-border-subtle) !important;
-  border-radius: var(--radius-card) !important;
-  box-shadow: var(--shadow-subtle) !important;
-}
-
-/* Nested Inner Well Metric Card (for Z2 inside Z1 - strictly read-only display) */
-.entity-metric-card-nested {
-  background-color: var(--color-card-inner) !important;
-  border: 1px solid var(--color-border-subtle) !important;
-  border-radius: var(--radius-card) !important;
-}
-
-/* Status Pill & Telemetry Badge (Strict Non-Clickable) */
-.entity-status-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-  height: 1.625rem; /* 26px */
-  border-radius: var(--radius-capsule) !important;
-  padding: 0 0.6875rem !important;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
-  user-select: none;
-  pointer-events: none;
-  cursor: default;
-}
-
+/* Read-only status pill (DS Badge, subtle). Never clickable. */
+.entity-status-badge,
 .entity-telemetry-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.375rem;
-  height: 1.625rem; /* 26px */
-  border-radius: var(--radius-capsule) !important;
-  padding: 0 0.6875rem !important;
-  font-size: 0.6875rem;
-  font-weight: 700;
+  gap: var(--inline-xs);
+  min-height: var(--space-6);
+  border-radius: var(--radius-pill) !important;
+  padding: 0 var(--inset-sm) !important;
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-semibold);
   line-height: 1;
   white-space: nowrap;
   user-select: none;
   pointer-events: none;
   cursor: default;
-  border: none !important;
-  background-color: var(--color-card-inner) !important;
-  color: var(--color-text-secondary) !important;
 }
-
-/* Precision Meter Gauge Track */
+.entity-telemetry-badge {
+  border: none !important;
+  background-color: var(--bg-neutral-subtle) !important;
+  color: var(--text-subtle) !important;
+}
 .entity-gauge-track {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem;
+  gap: var(--space-1);
   width: 100%;
-  padding: 0.125rem 0 !important;
-}
-
-/* Tactical Interactive Button Entity */
-.entity-action-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-  min-height: 44px;
-  border-radius: var(--radius-component) !important;
-  font-weight: 700;
-  font-size: 0.75rem;
-  white-space: nowrap;
-  cursor: pointer;
-  user-select: none;
-  touch-action: manipulation;
-  transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter !important; transition-duration: var(--duration-fast) !important; transition-timing-function: var(--ease-tactical) !important;
-}
-
-.entity-action-btn:active {
-  transform: scale(0.98);
-}
-
-/* Accessibility: Global Reduced Motion Compliance */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+  padding: var(--space-0\.5) 0 !important;
 }

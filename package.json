@@ -18,6 +18,9 @@
     "preview": "vite preview",
     "lint": "tsc --noEmit",
     "lint:design-tokens": "node scripts/lint-design-tokens.mjs",
+    "tokens:build": "node scripts/build-tokens.mjs",
+    "tokens:check": "node scripts/build-tokens.mjs --check",
+    "tokens:contrast": "node scripts/design-contrast-report.mjs",
     "lint:design": "node scripts/check-design.mjs",
     "lint:design:write-baseline": "node scripts/check-design.mjs --write-baseline",
     "screens": "node scripts/screens.mjs",
@@ -28,7 +31,6 @@
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^5.3.1",
-    "@fontsource/jetbrains-mono": "^5.3.1",
     "@prisma/client": "6.4.0",
     "dotenv": "^17.2.3",
     "esbuild": "^0.28.2",

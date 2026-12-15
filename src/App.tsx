@@ -25,7 +25,6 @@ import { useAppReset } from './app/useAppReset';
 import { clearCreateCycleDraft, writeCreateCycleDraft } from './features/cycles/createCycleDraft';
 import { getLogicalTodayDate, addDaysToDate, resolveNightOwlCutoffHour } from './shared/utils/dateUtils';
 import { cycleEndDateFromStart, resolveCycleLengthDays, DEFAULT_CYCLE_LENGTH_DAYS } from './config/cycleConfig';
-import { applyAccentTheme } from './shared/utils/themeUtils';
 import { 
   loadStoredSystemState, 
   saveSystemStateDebounced, 
@@ -140,7 +139,6 @@ import {
   isFeatureEnabled,
   type FeatureFlags,
 } from './config/featureFlags';
-import './styles/tokens.css';
 import { useAppGoalsOrchestration } from './app/useAppGoalsOrchestration';
 import { useAppModalWiring } from './app/useAppModalWiring';
 import { canEndCycleEarly } from './engine/cycleEnd';
@@ -412,8 +410,6 @@ export default function App() {
   // Debounced non-blocking async persistence scoped to active account
   useEffect(() => {
     saveSystemStateDebounced(systemState, systemState.userProfile?.id, 350);
-    const theme = systemState.userProfile?.accentTheme || systemState.settings?.accentTheme || 'amber';
-    applyAccentTheme(theme);
   }, [systemState]);
 
   const activeAccountRef = useRef<string | null>(systemState.userProfile?.id || null);
@@ -469,7 +465,7 @@ export default function App() {
 
     if (recentlySurfaced) return;
     lastAuthSurfaceAtRef.current = now;
-    showAppToastRef.current(AUTH_SESSION_EXPIRED_MESSAGE_FA, 'warning', 7000, {
+    showAppToastRef.current(AUTH_SESSION_EXPIRED_MESSAGE_FA, 'error', 7000, {
       label: 'ورود',
       onClick: () => setIsAuthModalOpen(true)
     });
@@ -508,7 +504,7 @@ export default function App() {
     if (unreplayable.length > 0) {
       showAppToastRef.current(
         `${toPersianDigits(unreplayable.length)} مورد روی این دستگاه مانده و به سرور نرسیده است.`,
-        'warning',
+        'error',
         8000,
         {
           label: 'تلاش مجدد',
@@ -552,7 +548,7 @@ export default function App() {
     } else if (outcome.status === 'FAILED') {
       showAppToastRef.current(
         'ارسال به سرور انجام نشد؛ اطلاعات روی این دستگاه ذخیره است.',
-        'warning',
+        'info',
         7000,
         {
           label: 'تلاش مجدد',
@@ -708,7 +704,7 @@ export default function App() {
             setAuthToken(null);
             // Local cycles/logs stay until re-auth reconciles; surface expired session.
             setIsAuthModalOpen(true);
-            showAppToastRef.current(AUTH_SESSION_EXPIRED_MESSAGE_FA, 'warning', 7000, {
+            showAppToastRef.current(AUTH_SESSION_EXPIRED_MESSAGE_FA, 'error', 7000, {
               label: 'ورود',
               onClick: () => setIsAuthModalOpen(true)
             });
@@ -1098,16 +1094,16 @@ export default function App() {
         rollbackTo(logChainBaselineRef.current.get(key) ?? null);
 
         if (result.status === 'STORAGE_WRITE_FAILED') {
-          showAppToast(LOG_WRITE_COPY.storageFailed, 'warning');
+          showAppToast(LOG_WRITE_COPY.storageFailed, 'error');
           return;
         }
         if (result.status === 'INVALID_PRECONDITION') {
-          showAppToast(LOG_WRITE_COPY.retry, 'warning');
+          showAppToast(LOG_WRITE_COPY.retry, 'error');
           requestSync('MANUAL_FORCE', ownerId, authToken, true);
           return;
         }
         if (result.status === 'CONFLICT') {
-          showAppToast(LOG_WRITE_COPY.otherDevice, 'warning');
+          showAppToast(LOG_WRITE_COPY.otherDevice, 'error');
           requestSync('NETWORK_ONLINE', ownerId, authToken, true);
           return;
         }
@@ -1168,7 +1164,7 @@ export default function App() {
           cycles: rollbackOptimisticCycleUpdate(prev.cycles, updatedCycle.id, previousConfirmedSnapshot)
         };
       });
-      showAppToast('اطلاعات چرخه تغییر کرده بود؛ در حال دریافت آخرین وضعیت...', 'warning');
+      showAppToast('اطلاعات چرخه تغییر کرده بود؛ در حال دریافت آخرین وضعیت...', 'error');
       requestSync('MANUAL_FORCE', ownerId, authToken, true);
       return;
     }
@@ -1206,7 +1202,7 @@ export default function App() {
           cycles: rollbackOptimisticCycleUpdate(prev.cycles, updatedCycle.id, previousConfirmedSnapshot)
         };
       });
-      showAppToast(result.conflictDetails.messageFa, 'warning');
+      showAppToast(result.conflictDetails.messageFa, 'error');
       requestSync('NETWORK_ONLINE', ownerId, authToken, true);
       return;
     }
@@ -1342,7 +1338,7 @@ export default function App() {
         setActiveCycleId(cycleId);
       }
       restoreDeletedReviews();
-      showAppToast('اطلاعات چرخه تغییر کرده بود؛ در حال دریافت آخرین وضعیت...', 'warning');
+      showAppToast('اطلاعات چرخه تغییر کرده بود؛ در حال دریافت آخرین وضعیت...', 'error');
       requestSync('MANUAL_FORCE', ownerId, authToken, true);
       return;
     }
@@ -1481,7 +1477,7 @@ export default function App() {
           };
         });
 
-        showAppToast(parsedConflict.messageFa, 'warning');
+        showAppToast(parsedConflict.messageFa, 'error');
         requestSync('NETWORK_ONLINE', ownerId, authToken, true);
       } else {
         enqueueOfflineMutation(ownerId, { type: 'UPDATE_PROFILE', payload: updatedProfile });
@@ -1635,7 +1631,7 @@ export default function App() {
 
     if (result.status === 'INVALID_PRECONDITION') {
       doRollback();
-      showAppToast(result.messageFa, 'warning');
+      showAppToast(result.messageFa, 'error');
       return;
     }
 
@@ -1668,7 +1664,7 @@ export default function App() {
 
     if (result.status === 'CONFLICT') {
       doRollback();
-      showAppToast(result.conflictDetails.messageFa, 'warning');
+      showAppToast(result.conflictDetails.messageFa, 'error');
       requestSync('NETWORK_ONLINE', ownerId, authToken, true);
       return;
     }
@@ -1982,13 +1978,13 @@ export default function App() {
   return (
     <ErrorBoundary>
       <div
-        className="min-h-dvh surface-z0 text-role-primary flex flex-col w-full max-w-full selection:bg-amber selection:text-canvas-root"
+        className="min-h-dvh surface-z0 text-role-primary flex flex-col w-full max-w-full "
         data-size-class={sizeClass}
       >
         {/* Skip Link for direct keyboard navigation to main content */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:bg-amber focus:text-canvas-root focus:font-black focus:text-xs focus:radius-component focus:shadow-subtle focus-ring-tactical transition-none"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:layer-skip-link focus:px-4 focus:py-2.5 focus:text-canvas-root focus:font-bold focus:text-xs focus:radius-control focus:shadow-raised focus-ring-tactical transition-none"
         >
           پرش به محتوای اصلی
         </a>

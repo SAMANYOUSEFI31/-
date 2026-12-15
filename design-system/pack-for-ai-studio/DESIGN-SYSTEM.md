@@ -31,21 +31,22 @@ Do not install a second copy of React; the components use the global one.
 
 ## Seven permanent rules
 1. Semantic tokens only (`surface-*`, `bg-*`, `text-*`, `border-*`, `inset-*`, `space-*`...). Never raw hex, never raw palette steps (`crimson-600`), never ad-hoc pixel numbers when a token exists.
-2. Color = intent: `neutral`, `brand` (crimson), `danger`, `warning`, `success`, `info`. 90% neutral, 8% structure, 2% colored intent.
+2. Color = intent. `neutral` plus seven intents on three axes: emphasis `brand` (crimson); feedback `danger` (red), `success` (emerald), `info` (sky); progress `reward` (amber: perfect day, score, special), `streak` (orange: unbroken run), `resolved` (purple: failure reviewed and closed). `warning` is deprecated (alias of `danger`; do not use). Selection, links and focus are neutral. 90% neutral, 8% structure, 2% colored intent. `tokens.json` is the only source of values; `tokens.css` is generated from it.
 3. Only ONE `primary` button per view. Other fill buttons are `secondary` or `inverse`.
-4. Brand red never means error, warning, selection or link. Errors use `danger` and ALWAYS an icon + words. Never convey meaning with color alone.
-5. Text ≥ 4.5:1, controls/icons ≥ 3:1. Body text ≥ 16px (helper 14, metadata 12). Touch targets ≥ 44px.
+4. Brand red never means error, selection, focus or link. The warm trio (`danger`, `streak`, `reward`) ALWAYS carries its fixed icon (OctagonAlert, Flame, Award) + words. Never convey meaning with color alone. A default state gets no color (archived = neutral, zero streak = neutral).
+5. Text ≥ 4.5:1, controls/icons ≥ 3:1 on all 24 measured backgrounds (800 pairs pass). Body text ≥ 16px (helper 14, metadata 12; nothing below 12px). Touch targets ≥ 44px.
 6. One focus ring for all controls (already built in). Do not restyle focus.
 7. Correct Persian: logical properties (`margin-inline-start`, `inset-inline-end`, not left/right), letter-spacing 0, no italics, no justify, ZWNJ (نیم‌فاصله) where needed, Persian «» quotes and ، ؛ ؟.
 
 ## Layout
-Mobile-first from 360px. Breakpoints 640 / 768 / 1024 / 1280. Containers: forms `640px`, content `1024px`. Page background `surface-page`; cards `surface-raised`; dialogs/menus `surface-overlay`. Spacing from `space-*` / `inset-*` / `stack-*` / `inline-*`.
+Mobile-first from 360px. Breakpoints 640 / 768 / 1024 / 1280. Containers: forms `640px`, content `1024px`. Four surface steps, each lighter: `surface-page` (#09090b) → `surface-raised` (cards, #121215) → `surface-nested` (group inside a card or dialog, instead of a nested border, #18181b) → `surface-overlay` (dialogs, menus, toasts, #1c1c21). Containers use `border-subtle`; controls `border-default`. Layers by role: app chrome `layer-sticky`, in-page sticky bars `layer-raised`, dialogs/sheets `layer-dialog`, popovers/menus `layer-popover`, toasts `layer-toast`. Spacing from `space-*` / `inset-*` / `stack-*` / `inline-*`.
 
 ## Type styles (classes from tokens.css)
-`display-*`, `heading-xl|lg|md|sm|xs`, `title`, `body-lg|md|sm`, `caption`, `label-lg|md|sm` (buttons, fields, tabs), `numeric-xl|lg|md`, `code` (LTR codes only). Weights 400/600/700 only. Hierarchy by size and weight, not color. Max 3 levels in one block.
+`display-*`, `heading-xl|lg|md|sm|xs`, `title`, `body-lg|md|sm`, `caption`, `label-lg|md|sm` (buttons, fields, tabs), `numeric-xl|lg|md` (Vazirmatn with tabular figures; no separate monospace font), `code` (LTR codes only). Weights 400/600/700 only. Line-height: body ≥ 1.6, headings ≥ 1.4, 12–14px text 1.5. Hierarchy by size and weight, not color. Max 3 levels in one block.
 
 ## Components to prefer
 Button (primary/secondary/ghost/inverse/danger/danger-bold), IconButton, TextField, Textarea, Select, Checkbox, RadioGroup, Switch, SegmentedControl, Tabs, Table, Card, Badge, Tag, Stat, Progress, Dialog (use `alert` for destructive confirm; the confirm button is `danger-bold` only there), Alert, Toast (`ToastProvider` + `useToast`), EmptyState, Menu, Popover, Tooltip, Skeleton, Spinner, Pagination, Accordion, List/ListItem, Divider, Icon (only the names listed in components.d.ts).
+Product patterns built on these: OverflowMenu («⋯» row actions, role=menu, Esc closes only the top layer), InlineNotice (in-flow notice with intent icon), Disclosure (expandable section with aria-expanded).
 If a needed component does not exist, build it from semantic tokens and the same state rules (hover, pressed, focus, disabled, loading, error). Do not import another UI library.
 
 ## Content & numbers

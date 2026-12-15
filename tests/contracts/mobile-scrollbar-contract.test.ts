@@ -17,9 +17,10 @@ describe('Mobile Scrollbar Visual Suppression Contract', () => {
       indexCssContent.includes('@media (max-width: 1023px), (pointer: coarse)'),
       'index.css must include mobile query matching phone widths and touch pointers'
     );
+    // ADR-033: scrollbar rules live in ONE place (index.css); the product token layer must not repeat them.
     assert.ok(
-      tokensCssContent.includes('@media (max-width: 1023px), (pointer: coarse)'),
-      'tokens.css must include mobile query matching phone widths and touch pointers'
+      !tokensCssContent.includes('::-webkit-scrollbar'),
+      'tokens.css must not duplicate scrollbar rules'
     );
   });
 
@@ -103,8 +104,8 @@ describe('Mobile Scrollbar Visual Suppression Contract', () => {
       'index.css must provide .no-scrollbar utility'
     );
     assert.ok(
-      tokensCssContent.includes('.no-scrollbar'),
-      'tokens.css must provide .no-scrollbar utility'
+      !tokensCssContent.includes('.no-scrollbar'),
+      'tokens.css must not duplicate .no-scrollbar (one place: index.css, ADR-033)'
     );
   });
 });

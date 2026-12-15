@@ -14,6 +14,8 @@ export interface BattlefieldHabitCardProps {
   habit: HabitDef;
   isChecked: boolean;
   isLocked: boolean;
+  /** Locked only because this is the sample (ADR-027 §2): read-only, but shown at full legibility. */
+  isReadOnlyPreview?: boolean;
   onToggle: () => void;
 }
 
@@ -22,6 +24,7 @@ export function BattlefieldHabitCard({
   habit,
   isChecked,
   isLocked,
+  isReadOnlyPreview = false,
   onToggle
 }: BattlefieldHabitCardProps) {
   return (
@@ -32,13 +35,13 @@ export function BattlefieldHabitCard({
       onClick={onToggle}
       className={`entity-card-habit w-full min-h-11 p-3 sm:p-4 text-start flex items-center justify-between gap-3 group focus-ring-tactical ${
         isChecked ? 'is-checked-standard text-role-primary' : 'text-role-secondary'
-      } ${isLocked ? 'is-locked' : ''}`}
+      } ${isLocked ? (isReadOnlyPreview ? 'is-readonly' : 'is-locked') : ''}`}
     >
       <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
         <div
-          className={`w-9 h-9 sm:w-10 sm:h-10 radius-component flex items-center justify-center shrink-0 transition-colors ${
+          className={`w-9 h-9 sm:w-10 sm:h-10 radius-control flex items-center justify-center shrink-0 transition-colors ${
             isChecked
-              ? 'surface-z2 text-emerald border border-emerald-subtle'
+              ? 'surface-z2 text-success border border-success-subtle'
               : 'surface-z2 text-role-muted group-hover:text-role-primary border-standard'
           }`}
         >
@@ -48,7 +51,7 @@ export function BattlefieldHabitCard({
           <div className="font-bold text-sm text-role-primary flex items-center gap-2 leading-snug">
             <span className="truncate">{habit.titleFa}</span>
           </div>
-          <p className="text-micro text-role-secondary leading-relaxed text-right">{habit.subtitleFa}</p>
+          <p className="text-xs text-role-secondary leading-relaxed text-right">{habit.subtitleFa}</p>
         </div>
       </div>
 

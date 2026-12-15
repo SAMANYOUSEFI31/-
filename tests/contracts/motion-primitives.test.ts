@@ -130,16 +130,14 @@ describe('Overlay primitives source contracts', () => {
     }
   });
 
-  it('token bridge aliases legacy duration names to canonical scale', () => {
-    const tokens = fs.readFileSync(path.join(root, 'src/styles/tokens.css'), 'utf8');
-    assert.match(tokens, /--duration-normal:\s*200ms/);
-    assert.match(tokens, /--duration-slow:\s*300ms/);
-    assert.match(tokens, /--duration-regular:\s*var\(--duration-normal\)/);
-    assert.match(tokens, /--duration-deliberate:\s*var\(--duration-slow\)/);
-    assert.match(tokens, /--ease-enter:\s*cubic-bezier\(0\.16,\s*1,\s*0\.3,\s*1\)/);
-    assert.match(tokens, /--ease-exit:\s*cubic-bezier\(0\.7,\s*0,\s*0\.84,\s*0\)/);
-    assert.match(tokens, /--ease-spring:\s*var\(--ease-enter\)/);
-    assert.match(tokens, /--ease-tactical:\s*var\(--ease-move\)/);
+  it('motion tokens come only from the DS scale; legacy alias names are gone (ADR-033)', () => {
+    const ds = fs.readFileSync(path.join(root, 'design-system/tokens.css'), 'utf8');
+    assert.match(ds, /--duration-normal:\s*200ms/);
+    assert.match(ds, /--duration-slow:\s*300ms/);
+    assert.match(ds, /--ease-enter:\s*cubic-bezier\(0\.16,\s*1,\s*0\.3,\s*1\)/);
+    assert.match(ds, /--ease-exit:\s*cubic-bezier\(0\.7,\s*0,\s*0\.84,\s*0\)/);
+    const product = fs.readFileSync(path.join(root, 'src/styles/tokens.css'), 'utf8');
+    assert.doesNotMatch(product, /--duration-(regular|deliberate)|--ease-(spring|tactical)/);
   });
 
   it('chart visuals avoid spring, width tween, zoom tooltip, and hover scale bounce', () => {
