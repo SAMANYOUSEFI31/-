@@ -465,7 +465,7 @@ export default function App() {
 
     if (recentlySurfaced) return;
     lastAuthSurfaceAtRef.current = now;
-    showAppToastRef.current(AUTH_SESSION_EXPIRED_MESSAGE_FA, 'warning', 7000, {
+    showAppToastRef.current(AUTH_SESSION_EXPIRED_MESSAGE_FA, 'error', 7000, {
       label: 'ورود',
       onClick: () => setIsAuthModalOpen(true)
     });
@@ -504,7 +504,7 @@ export default function App() {
     if (unreplayable.length > 0) {
       showAppToastRef.current(
         `${toPersianDigits(unreplayable.length)} مورد روی این دستگاه مانده و به سرور نرسیده است.`,
-        'warning',
+        'error',
         8000,
         {
           label: 'تلاش مجدد',
@@ -548,7 +548,7 @@ export default function App() {
     } else if (outcome.status === 'FAILED') {
       showAppToastRef.current(
         'ارسال به سرور انجام نشد؛ اطلاعات روی این دستگاه ذخیره است.',
-        'warning',
+        'info',
         7000,
         {
           label: 'تلاش مجدد',
@@ -704,7 +704,7 @@ export default function App() {
             setAuthToken(null);
             // Local cycles/logs stay until re-auth reconciles; surface expired session.
             setIsAuthModalOpen(true);
-            showAppToastRef.current(AUTH_SESSION_EXPIRED_MESSAGE_FA, 'warning', 7000, {
+            showAppToastRef.current(AUTH_SESSION_EXPIRED_MESSAGE_FA, 'error', 7000, {
               label: 'ورود',
               onClick: () => setIsAuthModalOpen(true)
             });
@@ -1094,16 +1094,16 @@ export default function App() {
         rollbackTo(logChainBaselineRef.current.get(key) ?? null);
 
         if (result.status === 'STORAGE_WRITE_FAILED') {
-          showAppToast(LOG_WRITE_COPY.storageFailed, 'warning');
+          showAppToast(LOG_WRITE_COPY.storageFailed, 'error');
           return;
         }
         if (result.status === 'INVALID_PRECONDITION') {
-          showAppToast(LOG_WRITE_COPY.retry, 'warning');
+          showAppToast(LOG_WRITE_COPY.retry, 'error');
           requestSync('MANUAL_FORCE', ownerId, authToken, true);
           return;
         }
         if (result.status === 'CONFLICT') {
-          showAppToast(LOG_WRITE_COPY.otherDevice, 'warning');
+          showAppToast(LOG_WRITE_COPY.otherDevice, 'error');
           requestSync('NETWORK_ONLINE', ownerId, authToken, true);
           return;
         }
@@ -1164,7 +1164,7 @@ export default function App() {
           cycles: rollbackOptimisticCycleUpdate(prev.cycles, updatedCycle.id, previousConfirmedSnapshot)
         };
       });
-      showAppToast('اطلاعات چرخه تغییر کرده بود؛ در حال دریافت آخرین وضعیت...', 'warning');
+      showAppToast('اطلاعات چرخه تغییر کرده بود؛ در حال دریافت آخرین وضعیت...', 'error');
       requestSync('MANUAL_FORCE', ownerId, authToken, true);
       return;
     }
@@ -1202,7 +1202,7 @@ export default function App() {
           cycles: rollbackOptimisticCycleUpdate(prev.cycles, updatedCycle.id, previousConfirmedSnapshot)
         };
       });
-      showAppToast(result.conflictDetails.messageFa, 'warning');
+      showAppToast(result.conflictDetails.messageFa, 'error');
       requestSync('NETWORK_ONLINE', ownerId, authToken, true);
       return;
     }
@@ -1338,7 +1338,7 @@ export default function App() {
         setActiveCycleId(cycleId);
       }
       restoreDeletedReviews();
-      showAppToast('اطلاعات چرخه تغییر کرده بود؛ در حال دریافت آخرین وضعیت...', 'warning');
+      showAppToast('اطلاعات چرخه تغییر کرده بود؛ در حال دریافت آخرین وضعیت...', 'error');
       requestSync('MANUAL_FORCE', ownerId, authToken, true);
       return;
     }
@@ -1477,7 +1477,7 @@ export default function App() {
           };
         });
 
-        showAppToast(parsedConflict.messageFa, 'warning');
+        showAppToast(parsedConflict.messageFa, 'error');
         requestSync('NETWORK_ONLINE', ownerId, authToken, true);
       } else {
         enqueueOfflineMutation(ownerId, { type: 'UPDATE_PROFILE', payload: updatedProfile });
@@ -1631,7 +1631,7 @@ export default function App() {
 
     if (result.status === 'INVALID_PRECONDITION') {
       doRollback();
-      showAppToast(result.messageFa, 'warning');
+      showAppToast(result.messageFa, 'error');
       return;
     }
 
@@ -1664,7 +1664,7 @@ export default function App() {
 
     if (result.status === 'CONFLICT') {
       doRollback();
-      showAppToast(result.conflictDetails.messageFa, 'warning');
+      showAppToast(result.conflictDetails.messageFa, 'error');
       requestSync('NETWORK_ONLINE', ownerId, authToken, true);
       return;
     }

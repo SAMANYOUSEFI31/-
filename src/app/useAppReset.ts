@@ -5,7 +5,7 @@ import { RESET_DATA_CONFIRM_PHRASE, RESET_DATA_ENDPOINT } from '../config/resetD
 import { clearCreateCycleDraft } from '../features/cycles/createCycleDraft';
 import { promiseSeenStorageKey } from '../engine/firstRun';
 
-type ToastFn = (message: string, type?: 'success' | 'error' | 'warning' | 'info') => void;
+type ToastFn = (message: string, type?: 'success' | 'error' | 'info') => void;
 
 /**
  * ADR-027 §5 reset (owner decision «همه‌جا، حساب بماند»).

@@ -179,7 +179,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
       <header className="space-y-2">
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-sm)', alignItems: 'center' }}>
           <h1 className="heading-md">{program.title}</h1>
-          <Badge intent={entitlement.entitled ? 'success' : 'warning'} emphasis="subtle">
+          <Badge intent={entitlement.entitled ? 'success' : 'neutral'} emphasis="subtle">
             {entitlement.entitled
               ? entitlement.inGrace
                 ? 'مهلت ارفاقی فعال'

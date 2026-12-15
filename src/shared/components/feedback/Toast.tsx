@@ -1,13 +1,14 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { CheckCircle2, AlertTriangle, AlertOctagon, Info, X } from 'lucide-react';
+import { CheckCircle2, AlertOctagon, Info, X } from 'lucide-react';
 import {
   MOTION_DURATION,
   MOTION_DISTANCE,
   enterTransition,
 } from '../../motion/presets';
 
-export type ToastType = 'success' | 'error' | 'warning' | 'info';
+/** DS feedback intents only (ADR-033): error = action failed / data at risk (danger), info = FYI. */
+export type ToastType = 'success' | 'error' | 'info';
 
 export interface ToastItem {
   id: string;
@@ -30,7 +31,6 @@ interface ToastProps {
 
 const TYPE_ROLE: Record<ToastType, string> = {
   error: 'alert',
-  warning: 'status',
   info: 'status',
   success: 'status',
 };
@@ -85,8 +85,6 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss, onPause, onResu
               className={`pointer-events-auto w-full p-3.5 radius-container border backdrop-blur-xl shadow-raised flex items-center justify-between gap-3 text-sm font-bold ${
  type === 'error'
  ? 'bg-danger-subtle border-danger-subtle text-role-primary'
- : type === 'warning'
- ? 'bg-reward-subtle border-reward-subtle text-role-primary'
  : type === 'info'
  ? 'bg-info-subtle border-info-subtle text-role-primary'
  : 'surface-z1 border-success-subtle text-role-primary'
@@ -96,11 +94,6 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss, onPause, onResu
                 {type === 'error' && (
                   <div className="w-7 h-7 radius-control bg-danger-subtle border border-danger-subtle flex items-center justify-center shrink-0 text-danger">
                     <AlertOctagon className="w-4 h-4" />
-                  </div>
-                )}
-                {type === 'warning' && (
-                  <div className="w-7 h-7 radius-control bg-reward-subtle border border-reward-subtle flex items-center justify-center shrink-0 text-reward">
-                    <AlertTriangle className="w-4 h-4" />
                   </div>
                 )}
                 {type === 'info' && (

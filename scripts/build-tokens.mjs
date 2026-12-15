@@ -7,7 +7,10 @@
  * from it. Never edit the generated CSS by hand.
  *
  *   node scripts/build-tokens.mjs           write the CSS files
- *   node scripts/build-tokens.mjs --check   exit 1 if a CSS file is out of date
+ *   node scripts/build-tokens.mjs --check   exit 1 if a CSS file or pack copy is out of date
+ *
+ * It also copies components/bundle.css and bundle.js into pack-for-ai-studio/ so the
+ * portable pack can never drift from the source.
  *
  * Format (Claude Design "families" format): every family is
  * { tokens: [{ name, value, usage }], note }. Color values are per theme
@@ -78,24 +81,32 @@ export function buildCss(tokens) {
   return `${lines.join('\n')}\n`;
 }
 
+/** Files copied verbatim into the portable pack (source → copy). */
+const PACK_COPIES = [
+  ['design-system/components/bundle.css', 'design-system/pack-for-ai-studio/bundle.css'],
+  ['design-system/components/bundle.js', 'design-system/pack-for-ai-studio/bundle.js'],
+];
+
 function main() {
   const check = process.argv.includes('--check');
   const css = buildCss(loadTokens());
+  const outputs = OUTS.map((out) => [out, css]);
+  for (const [src, dst] of PACK_COPIES) outputs.push([path.join(root, dst), fs.readFileSync(path.join(root, src), 'utf8')]);
   let stale = 0;
-  for (const out of OUTS) {
+  for (const [out, content] of outputs) {
     const rel = path.relative(root, out);
     const prev = fs.existsSync(out) ? fs.readFileSync(out, 'utf8') : '';
-    if (prev === css) continue;
+    if (prev === content) continue;
     if (check) {
-      console.error(`tokens: ${rel} is out of date with design-system/tokens.json (run npm run tokens:build)`);
+      console.error(`tokens: ${rel} is out of date with its source (run npm run tokens:build)`);
       stale += 1;
     } else {
-      fs.writeFileSync(out, css);
+      fs.writeFileSync(out, content);
       console.log(`tokens: wrote ${rel}`);
     }
   }
   if (check && stale) process.exit(1);
-  if (check) console.log('tokens: generated CSS matches tokens.json');
+  if (check) console.log('tokens: generated CSS and pack copies match their sources');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

@@ -148,7 +148,7 @@ export interface AppTabShellProps {
   onNavigateBackFromAdmin: () => void;
   onImpersonateUser: (user: AdminUserItem) => void;
   onRefreshUserProfile: () => void;
-  onShowToast?: (message: string, type?: 'success' | 'error' | 'warning' | 'info') => void;
+  onShowToast?: (message: string, type?: 'success' | 'error' | 'info') => void;
 }
 
 /**

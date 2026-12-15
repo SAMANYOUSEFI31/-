@@ -81,7 +81,7 @@ interface ProfileSettingsViewProps {
   featureFlags?: import('../../config/featureFlags').FeatureFlags | null;
   onReplayTour?: () => void;
   /** Unified app toast — replaces the local floating success banner */
-  onShowToast?: (message: string, type?: 'success' | 'error' | 'warning' | 'info') => void;
+  onShowToast?: (message: string, type?: 'success' | 'error' | 'info') => void;
 }
 
 type SettingsSection = 'account' | 'settings' | 'habits' | 'support';

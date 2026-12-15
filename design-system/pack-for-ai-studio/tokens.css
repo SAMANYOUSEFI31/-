@@ -235,7 +235,7 @@
 --border-bold:var(--white-a24);
 --border-input:var(--neutral-500);
 --border-input-hover:var(--neutral-400);
---border-focus:var(--crimson-500);
+--border-focus:var(--neutral-100);
 --border-selected:var(--neutral-100);
 --border-disabled:var(--white-a8);
 --border-brand:var(--crimson-500);
