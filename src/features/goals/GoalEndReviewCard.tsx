@@ -108,7 +108,7 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
             onChange={(e) => setNote(e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars))}
             rows={2}
             placeholder={copy.notePlaceholderFa}
-            className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-control p-3 text-xs text-role-primary focus:outline-none transition-colors resize-none leading-relaxed"
+            className="field-contract"
           />
 
           <div className="flex flex-col gap-2" data-action-row="strategic-turn">

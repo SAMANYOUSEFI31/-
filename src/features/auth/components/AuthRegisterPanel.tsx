@@ -68,7 +68,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                           placeholder="۰۹۱۲۳۴۵۶۷۸۹"
                           aria-invalid={errorField === 'phone'}
                           aria-describedby={errorMessage ? "auth-register-error" : undefined}
-                          className="w-full surface-z2 border-standard radius-container px-4 py-3 text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-focus-ring focus-ring-neutral transition tracking-wider text-left font-mono"
+                          className="field-contract tracking-wider text-left font-mono"
                           dir="ltr"
                           autoFocus
                         />
@@ -87,7 +87,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                           value={name}
                           onChange={e => setName(e.target.value)}
                           placeholder="مثال: سهراب یا نام شما"
-                          className="w-full surface-z2 border-standard radius-container px-4 py-3 text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-focus-ring focus-ring-neutral transition"
+                          className="field-contract"
                         />
                       </div>
 
@@ -187,7 +187,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                           placeholder="_____ "
                           aria-invalid={errorField === 'otp'}
                           aria-describedby={errorMessage ? "auth-register-verify-error" : undefined}
-                          className="w-full surface-z2 border-standard radius-container px-4 py-3 text-center text-lg tracking-[0.4em] font-mono text-reward placeholder:text-role-muted focus:outline-none focus:border-focus-ring focus-ring-neutral transition"
+                          className="field-contract text-center text-lg tracking-[0.4em] font-mono"
                           dir="ltr"
                           autoFocus
                         />
@@ -207,7 +207,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                             placeholder="رمز عبور دلخواه خود را تعیین کنید"
                             aria-invalid={errorField === 'password'}
                             aria-describedby={errorMessage ? "auth-register-verify-error" : undefined}
-                            className="w-full surface-z2 border-standard radius-container pl-11 pr-4 py-3 text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-focus-ring focus-ring-neutral transition"
+                            className="field-contract pl-11"
                             dir="ltr"
                           />
                           <button

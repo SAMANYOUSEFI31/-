@@ -86,7 +86,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
         <label htmlFor={`${prefix}-title`} className="text-xs font-bold text-role-secondary block mb-2">
           نام عادت پنجم
           {!required && (
-            <span className="text-role-muted font-semibold mr-1">(اختیاری)</span>
+            <span className="text-role-muted font-semibold ms-1">(اختیاری)</span>
           )}
         </label>
         <input
@@ -99,9 +99,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
           aria-invalid={Boolean(errorMessage)}
           aria-describedby={errorMessage ? `${prefix}-title-error` : undefined}
           placeholder={`مثال: ${FIFTH_HABIT_EXAMPLES[0].title}`}
-          className={`w-full surface-z2 border ${
- errorMessage ? 'border-danger' : 'border-standard'
- } focus:border-standard focus-ring-neutral radius-control p-3 text-sm text-role-primary focus:outline-none transition-colors`}
+          className="field-contract"
         />
         {errorMessage && (
           <p
@@ -117,7 +115,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
       <div>
         <label htmlFor={`${prefix}-subtitle`} className="text-xs font-bold text-role-secondary block mb-2">
           معیار کوتاه اجرا
-          <span className="text-role-muted font-semibold mr-1">(اختیاری)</span>
+          <span className="text-role-muted font-semibold ms-1">(اختیاری)</span>
         </label>
         <input
           id={`${prefix}-subtitle`}
@@ -126,7 +124,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
           onChange={(e) => onSubtitleChange(e.target.value)}
           maxLength={160}
           placeholder="مثال: هر روز قبل از ظهر، بدون بهانهٔ شب"
-          className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-control p-3 text-sm text-role-primary focus:outline-none transition-colors"
+          className="field-contract"
         />
       </div>
 

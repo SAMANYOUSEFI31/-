@@ -103,6 +103,28 @@ describe('ADR-034 every button uses a DS contract', () => {
     assert.deepEqual(offenders, []);
   });
 
+  it('every text field reads the one field contract (DS TextField/Textarea/Select)', () => {
+    const offenders: string[] = [];
+    for (const f of walk('src')) {
+      if (f.startsWith('src/design-system/')) continue;
+      const s = read(f);
+      for (const m of s.matchAll(/<(input|textarea|select)\b/g)) {
+        const attrs = tagAttrs(s, m.index! + m[0].length);
+        if (/type="(checkbox|radio|hidden|file)"/.test(attrs)) continue;
+        if (!/field-contract/.test(attrs)) offenders.push(`${f}:${s.slice(0, m.index).split('\n').length}`);
+      }
+    }
+    assert.deepEqual(offenders, []);
+    // iOS Safari zooms into any field under 16px on focus: the contract pins 16px.
+    assert.match(read('src/styles/tokens.css'), /\.field-contract \{[^}]*font-size: var\(--font-size-16\)/);
+  });
+
+  it('a dialog never puts focus on an optional field when it opens', () => {
+    const hook = read('src/shared/hooks/useModalAccessibility.ts');
+    assert.match(hook, /hasAttribute\('required'\)/);
+    assert.match(hook, /activeElement === container/);
+  });
+
   it('selection inside option pickers is neutral and driven by ARIA state', () => {
     const css = read('src/styles/tokens.css');
     assert.match(css, /\.option-contract\[aria-pressed='true'\][\s\S]*?background-color: var\(--bg-selected\)/);

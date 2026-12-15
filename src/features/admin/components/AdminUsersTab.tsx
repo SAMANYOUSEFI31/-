@@ -269,7 +269,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                 placeholder="مثال: رستم جنگجو"
                 value={newUserName}
                 onChange={(e) => setNewUserName(e.target.value)}
-                className="w-full surface-z0 border-standard radius-control px-3 py-2 text-xs text-role-primary focus:outline-none focus:border-focus-ring focus-ring-neutral transition-colors"
+                className="field-contract"
               />
             </div>
 
@@ -280,7 +280,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                 placeholder="0912... یا test@user.com"
                 value={newUserContact}
                 onChange={(e) => setNewUserContact(e.target.value)}
-                className="w-full surface-z0 border-standard radius-control px-3 py-2 text-xs text-role-primary focus:outline-none focus:border-focus-ring focus-ring-neutral transition-colors"
+                className="field-contract"
               />
             </div>
 
@@ -289,7 +289,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
               <select
                 value={newUserTier}
                 onChange={(e) => setNewUserTier(e.target.value as 'free' | 'vip_samurai')}
-                className="w-full surface-z0 border-standard radius-control px-3 py-2 text-xs text-role-primary focus:outline-none focus:border-focus-ring focus-ring-neutral transition-colors cursor-pointer"
+                className="field-contract cursor-pointer"
               >
                 <option value="free">رونین عادی (رایگان)</option>
                 <option value="vip_samurai">سامورایی ویژه (VIP)</option>
@@ -298,7 +298,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
 
             <div className="flex items-end gap-2">
               <label
-                className={`flex items-center gap-2 surface-z0 border-standard radius-control px-3 py-2 text-xs text-role-secondary h-[38px] flex-1 ${
+                className={`flex items-center gap-2 surface-z0 border-standard radius-control px-3 py-2 text-xs text-role-secondary min-h-11 flex-1 ${
                   isCallerSuperAdmin ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'
                 }`}
               >
@@ -317,7 +317,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
               <button
                 type="submit"
                 disabled={isCreatingUser}
-                className="btn-contract-primary font-bold text-xs px-4 py-2 radius-control h-[38px] flex items-center justify-center shrink-0 focus-ring-tactical"
+                className="btn-contract-primary font-bold text-xs px-4 py-2 radius-control min-h-11 flex items-center justify-center shrink-0 focus-ring-tactical"
               >
                 {isCreatingUser ? 'در حال ثبت...' : 'ثبت کاربر'}
               </button>
@@ -334,9 +334,9 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
             placeholder="جستجو با نام، شماره یا ایمیل..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full surface-z0 border-standard radius-control px-9 py-2 text-xs text-role-primary placeholder:text-role-muted focus:outline-none focus:border-focus-ring focus-ring-neutral transition-colors"
+            className="field-contract ps-9"
           />
-          <Search className="w-4 h-4 text-role-muted absolute start-3 top-3" />
+          <Search className="w-4 h-4 text-role-muted absolute start-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
         </div>
 
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">

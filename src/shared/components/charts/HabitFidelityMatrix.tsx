@@ -180,7 +180,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
               </div>
 
               {/* Rate percentage badge */}
-              <div className="text-left shrink-0">
+              <div className="text-end shrink-0">
                 {hasData ? (
                   <span className="text-lg font-bold font-mono text-role-primary">
                     {toPersianDigits(habit.ratePct)}٪
@@ -228,7 +228,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
               </div>
             </div>
 
-            <div className="text-left shrink-0">
+            <div className="text-end shrink-0">
               {hasData ? (
                 <span className="text-lg font-bold font-mono text-reward">
                   {toPersianDigits(specialMissionRate)}٪

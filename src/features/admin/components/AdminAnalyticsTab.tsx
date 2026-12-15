@@ -317,7 +317,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                         {toPersianDigits(cohortData.newbies.count)} کاربر ({toPersianDigits(cohortData.newbies.vipCount)} VIP)
                       </span>
                     </div>
-                    <div className="text-left">
+                    <div className="text-end">
                       <span className="text-xs font-bold font-mono text-success">
                         {toPersianDigits(cohortData.newbies.activeRate)}٪ فعال
                       </span>
@@ -334,7 +334,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                         {toPersianDigits(cohortData.settled.count)} کاربر ({toPersianDigits(cohortData.settled.vipCount)} VIP)
                       </span>
                     </div>
-                    <div className="text-left">
+                    <div className="text-end">
                       <span className="text-xs font-bold font-mono text-role-primary">
                         {toPersianDigits(cohortData.settled.activeRate)}٪ فعال
                       </span>
@@ -351,7 +351,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                         {toPersianDigits(cohortData.veterans.count)} کاربر ({toPersianDigits(cohortData.veterans.vipCount)} VIP)
                       </span>
                     </div>
-                    <div className="text-left">
+                    <div className="text-end">
                       <span className="text-xs font-bold font-mono text-role-primary">
                         {toPersianDigits(cohortData.veterans.activeRate)}٪ فعال
                       </span>

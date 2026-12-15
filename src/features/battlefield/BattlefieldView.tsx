@@ -1209,7 +1209,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   : "موانع، پیروزی‌ها و مشاهدات ذهن در نبرد امروز را ثبت کنید..."
               }
               rows={2}
-              className="entity-input-well w-full p-3 sm:p-4 text-sm placeholder:text-role-muted leading-relaxed font-sans resize-none overflow-hidden"
+              className="field-contract overflow-hidden"
             />
           </div>
 

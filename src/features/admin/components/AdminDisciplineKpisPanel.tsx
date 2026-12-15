@@ -40,7 +40,7 @@ function KpiRow({
       </div>
       <div className="flex items-center justify-between gap-2 text-xs text-role-muted">
         <span className="select-none pointer-events-none">n = {toPersianDigits(n)}</span>
-        {hint ? <span className="text-role-secondary text-left">{hint}</span> : null}
+        {hint ? <span className="text-role-secondary text-end">{hint}</span> : null}
       </div>
     </div>
   );

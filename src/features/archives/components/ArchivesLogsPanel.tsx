@@ -42,7 +42,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="جستجو در روز، تاریخ، امتیاز، وضعیت، عادات، علت شکست..."
-              className="w-full surface-z0 border-standard radius-control ps-9 pe-9 py-3 min-h-11 text-xs text-role-primary placeholder:text-role-secondary focus:outline-none focus:border-[var(--border-input-hover)] focus-ring-neutral transition-colors"
+              className="field-contract ps-9 pe-9"
             />
             {search.length > 0 && (
               <button
@@ -223,7 +223,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                             <span className="font-bold text-role-secondary">ریشه شکست: </span>
                             <span>{l.failureReason.trim()}</span>
                             {l.failureTime && l.failureTime.trim() !== '' && (
-                              <span className="text-role-muted mr-1">({toPersianDigits(l.failureTime.trim())})</span>
+                              <span className="text-role-muted ms-1">({toPersianDigits(l.failureTime.trim())})</span>
                             )}
                           </div>
                         )}

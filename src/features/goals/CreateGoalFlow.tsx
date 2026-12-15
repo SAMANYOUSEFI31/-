@@ -343,7 +343,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full surface-z2 border-standard radius-control p-3 text-sm text-role-primary focus-ring-neutral focus:outline-none"
+                  className="field-contract"
                   placeholder="مثلاً اتمام پیش‌نویس فصل اول"
                 />
               </div>
@@ -357,7 +357,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                   value={meaning}
                   onChange={(e) => setMeaning(e.target.value)}
                   rows={2}
-                  className="w-full surface-z2 border-standard radius-control p-3 text-sm text-role-primary focus-ring-neutral focus:outline-none resize-none leading-relaxed"
+                  className="field-contract"
                   placeholder="اختیاری؛ جدا از معنای چرخه"
                 />
               </div>
@@ -440,7 +440,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                       id="goal-parent"
                       value={effectiveParentId}
                       onChange={(e) => setParentId(e.target.value)}
-                      className="w-full surface-z2 border-standard radius-control p-3 text-sm text-role-primary focus-ring-neutral min-h-11"
+                      className="field-contract"
                     >
                       <option value="">بدون والد</option>
                       {rootParents.map((g) => (
@@ -503,14 +503,14 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                   value={customTitle}
                   onChange={(e) => setCustomTitle(e.target.value)}
                   placeholder="عنوان عادت"
-                  className="w-full surface-z1 border-standard radius-control p-3 text-sm text-role-primary focus-ring-neutral"
+                  className="field-contract"
                 />
                 <input
                   type="text"
                   value={customDone}
                   onChange={(e) => setCustomDone(e.target.value)}
                   placeholder="تعریف انجام‌شدن (اختیاری)"
-                  className="w-full surface-z1 border-standard radius-control p-3 text-sm text-role-primary focus-ring-neutral"
+                  className="field-contract"
                 />
                 <ImplementationIntentionFields
                   value={customIntention}

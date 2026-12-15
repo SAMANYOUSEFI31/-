@@ -116,7 +116,7 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
               rows={3}
               aria-invalid={Boolean(meaningError)}
               aria-describedby={meaningError ? 'cycle-settings-meaning-error' : undefined}
-              className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-control p-3 text-sm text-role-primary focus:outline-none resize-none leading-relaxed"
+              className="field-contract"
               style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
             />
             {meaningError && (
@@ -155,7 +155,7 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
               value={draft.title}
               maxLength={120}
               onChange={(e) => update({ title: e.target.value })}
-              className="w-full min-h-11 surface-z2 border-standard focus:border-standard focus-ring-neutral radius-control px-2 text-sm text-role-primary focus:outline-none"
+              className="field-contract"
               style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
             />
           </div>

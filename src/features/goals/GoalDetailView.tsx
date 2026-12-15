@@ -467,7 +467,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             id="edit-goal-title-input"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full surface-z2 border-standard radius-control p-3 text-sm focus-ring-neutral"
+            className="field-contract"
           />
           <label htmlFor="edit-goal-why-input" className="text-xs font-bold text-role-secondary block">
             {GOAL_WHY_LABEL_FA}
@@ -477,7 +477,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             value={meaning}
             onChange={(e) => setMeaning(e.target.value)}
             rows={2}
-            className="w-full surface-z2 border-standard radius-control p-3 text-sm focus-ring-neutral resize-none"
+            className="field-contract"
           />
           <DimensionChips value={dimension} onChange={setDimension} />
           <div className="flex flex-wrap justify-end gap-2">
@@ -543,13 +543,13 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
               value={customTitle}
               onChange={(e) => setCustomTitle(e.target.value)}
               placeholder="عنوان سفارشی"
-              className="w-full surface-z1 border-standard radius-control p-3 text-sm focus-ring-neutral"
+              className="field-contract"
             />
             <input
               value={customDone}
               onChange={(e) => setCustomDone(e.target.value)}
               placeholder="تعریف انجام‌شدن (اختیاری)"
-              className="w-full surface-z1 border-standard radius-control p-3 text-sm focus-ring-neutral"
+              className="field-contract"
             />
             <ImplementationIntentionFields
               value={customIntention}

@@ -272,7 +272,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   aria-live="assertive"
                   className="bg-danger-subtle border border-danger-subtle text-danger radius-container p-4 text-xs font-semibold flex items-start gap-2"
                 >
-                  <AlertTriangle className="w-4 h-4 text-danger shrink-0 mt-0.5" />
+                  <span className="inline-flex h-[1lh] shrink-0 items-center"><AlertTriangle className="w-4 h-4 text-danger" aria-hidden="true" /></span>
                   <div className="space-y-2 min-w-0">
                     <span className="leading-relaxed block">{overlapError}</span>
                     {onRequestEarlyEnd && overlapCycleId ? (
@@ -338,7 +338,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   aria-invalid={Boolean(meaningError)}
                   aria-describedby={meaningError ? 'create-cycle-meaning-error create-cycle-theme-helper' : 'create-cycle-theme-helper'}
                   placeholder={`مثال: ${SAMPLE_MEANING_EXAMPLES[1]}`}
-                  className={`w-full surface-z2 border ${meaningError ? 'border-danger' : 'border-standard'} focus:border-standard focus-ring-neutral radius-control p-3 text-sm text-role-primary focus:outline-none transition-colors resize-none leading-relaxed`}
+                  className="field-contract"
                 />
                 {meaningError && (
                   <p id="create-cycle-meaning-error" role="alert" className="text-xs text-danger leading-relaxed text-start mt-1">
@@ -433,7 +433,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                     if (overlapError) setOverlapError(null);
                   }}
                   placeholder="مثال: چرخه اول — تنظیم خواب و کار عمیق"
-                  className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-control p-3 text-sm text-role-primary focus:outline-none transition-colors"
+                  className="field-contract"
                 />
               </div>
 

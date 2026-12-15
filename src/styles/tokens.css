@@ -594,25 +594,35 @@
 .entity-stamp-target.is-checked-mastery { border-color: var(--border-reward) !important; color: var(--icon-reward) !important; }
 /* Picked in a picker (not «done»): selection is neutral (DS ت۳). */
 .entity-stamp-target.is-selected { background-color: var(--bg-neutral-bold) !important; border-color: transparent !important; color: var(--text-on-neutral) !important; }
-/* Text field / note well (DS field: bg-input, border-input, hover border-input-hover). */
-.entity-input-well {
-  background-color: var(--bg-input) !important;
-  border: var(--border-width-thin) solid var(--border-input) !important;
-  border-radius: var(--radius-control) !important;
-  color: var(--text-default) !important;
-  transition: border-color var(--duration-fast) var(--ease-move) !important;
-}
-@media (hover: hover) {
-  .entity-input-well:hover:not(:disabled) { border-color: var(--border-input-hover) !important; }
-}
-.entity-input-well:focus-visible {
-  outline: var(--focus-width) solid var(--border-focus) !important;
-  outline-offset: var(--focus-offset) !important;
-}
-.entity-input-well:disabled {
-  background-color: var(--bg-disabled) !important;
-  color: var(--text-disabled) !important;
-  cursor: not-allowed !important;
+/* DS TextField / Textarea / Select (14-components, bundle .bsh-field__input): the product's one field
+ * contract (ADR-034). In @layer components so layout utilities (w-*, ps-9, text-center…) still apply.
+ * Text is 16px on purpose: iOS Safari zooms the page into any field under 16px on focus. */
+@layer components {
+  .field-contract {
+    display: block;
+    inline-size: 100%;
+    min-block-size: var(--control-md);
+    padding-block: var(--inset-sm);
+    padding-inline: var(--inset-md);
+    background-color: var(--bg-input);
+    color: var(--text-default);
+    border: var(--border-width-thin) solid var(--border-input);
+    border-radius: var(--radius-control);
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-normal);
+    transition: border-color var(--duration-fast) var(--ease-move);
+  }
+  textarea.field-contract { min-block-size: calc(var(--control-md) * 2); resize: vertical; }
+  select.field-contract { cursor: pointer; }
+  .field-contract::placeholder { color: var(--text-subtlest); opacity: 1; }
+  @media (hover: hover) {
+    .field-contract:hover:not(:disabled) { border-color: var(--border-input-hover); }
+  }
+  .field-contract:focus { outline: none; border-color: var(--border-input-hover); }
+  .field-contract:focus-visible { outline: var(--focus-width) solid var(--border-focus); outline-offset: var(--focus-offset); }
+  .field-contract[aria-invalid='true'] { border-color: var(--border-danger); border-width: var(--border-width-thick); }
+  .field-contract:disabled { background-color: var(--bg-disabled); color: var(--text-disabled); border-color: var(--border-disabled); cursor: not-allowed; }
+  .field-contract:read-only:not(:disabled):not(select) { background-color: var(--bg-neutral-subtle); border-color: var(--border-subtle); }
 }
 /* Read-only status pill (DS Badge, subtle). Never clickable. */
 .entity-status-badge,

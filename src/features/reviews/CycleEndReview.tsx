@@ -131,7 +131,7 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
                 rows={2}
                 placeholder={copy.notePlaceholderFa}
                 aria-label={copy.notePlaceholderFa}
-                className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-control p-3 text-xs text-role-primary focus:outline-none resize-none leading-relaxed"
+                className="field-contract"
                 style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
               />
               <div className="flex flex-col gap-2" data-action-row="cycle-end">

@@ -358,7 +358,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                 onChange={e => setNotes(e.target.value)}
                 placeholder="اگر می‌خواهید ریشه را بنویسید؛ می‌توانید خالی بگذارید."
                 rows={2}
-                className="w-full surface-z2 border-standard radius-control p-3 text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-[var(--border-input-hover)] focus-ring-neutral transition-colors leading-relaxed"
+                className="field-contract"
               />
             </div>
 
@@ -373,7 +373,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                 value={countermeasure}
                 onChange={e => setCountermeasure(e.target.value)}
                 placeholder="یک مانع مشخص برای حذف امشب — اختیاری"
-                className="w-full min-h-11 surface-z2 border-standard radius-control px-3 py-3 text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-[var(--border-input-hover)] focus-ring-neutral transition-colors"
+                className="field-contract"
               />
             </div>
           </div>
