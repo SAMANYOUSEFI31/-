@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { Check, MoreHorizontal, Target } from 'lucide-react';
+import React, { useMemo } from 'react';
+import { Check, Target } from 'lucide-react';
+import { OverflowMenu } from '../../shared/components/overlay/OverflowMenu';
 import type { Goal, GoalCheckin, GoalHabit, GoalHabitLink } from '../../types';
 import { dueGoalsForHabitOn, goalHabitDayKind, resolveHabitLinks } from '../../engine/goalsEngine';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
@@ -46,8 +47,6 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
   onClearMissed,
   onOpenGoals,
 }) => {
-  const [menuHabitId, setMenuHabitId] = useState<string | null>(null);
-
   const items = useMemo(() => {
     const resolved = resolveHabitLinks(habits, links, goals);
     const out: TodayItem[] = [];
@@ -143,9 +142,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                   className={`entity-card-habit w-full min-h-11 p-3 sm:p-4 text-start flex items-center justify-between gap-3 group focus-ring-tactical ${
                     isDone
                       ? 'is-checked-standard text-role-primary'
-                      : isMissed
-                        ? 'text-role-secondary opacity-80'
-                        : 'text-role-secondary'
+                      : 'text-role-secondary'
                   } ${isLocked ? 'is-locked' : ''} ${hasMenu ? 'pe-14 sm:pe-14' : ''}`}
                   aria-pressed={isDone}
                 >
@@ -177,7 +174,9 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                         </p>
                       ) : null}
                       {isMissed ? (
-                        <p className="text-xs text-role-muted">وضعیت: نشد</p>
+                        <p className="text-xs text-role-muted">
+                          <span className="surface-z3 text-role-secondary radius-control-sm px-2 py-0.5 font-semibold">وضعیت: نشد</span>
+                        </p>
                       ) : kind === 'unlogged' ? (
                         <p className="text-xs text-role-muted">هنوز ثبت نشده</p>
                       ) : null}
@@ -194,36 +193,23 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                 </button>
 
                 {hasMenu ? (
-                  <div className="absolute inset-y-0 end-1 flex items-center gap-1" data-testid="goal-today-menu">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setMenuHabitId(menuHabitId === habit.id ? null : habit.id);
-                      }}
-                      className="btn-contract-ghost w-11 h-11 inline-flex items-center justify-center radius-control-sm focus-ring-tactical"
-                      aria-label="منوی عادت هدف"
-                      aria-expanded={menuHabitId === habit.id}
-                    >
-                      <MoreHorizontal className="w-4 h-4" />
-                    </button>
-                    {menuHabitId === habit.id ? (
-                      <button
-                        type="button"
-                        data-testid={isMissed ? 'goal-today-clear-missed' : 'goal-today-mark-missed'}
-                        aria-label={isMissed ? 'برگرداندن به ثبت‌نشده' : 'ثبت «نشد» برای این روز'}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setMenuHabitId(null);
-                          if (isMissed) onClearMissed?.(habit, selectedDate);
-                          else onMarkMissed(habit, selectedDate);
-                          haptics.uncheckTap();
-                        }}
-                        className="btn-contract-secondary min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
-                      >
-                        {isMissed ? 'ثبت‌نشده' : 'نشد'}
-                      </button>
-                    ) : null}
+                  <div className="absolute inset-y-0 end-1 flex items-center" data-testid="goal-today-menu">
+                    <OverflowMenu
+                      label="منوی عادت هدف"
+                      items={[
+                        {
+                          id: isMissed ? 'clear-missed' : 'mark-missed',
+                          label: isMissed ? 'ثبت‌نشده' : 'نشد',
+                          ariaLabel: isMissed ? 'برگرداندن به ثبت‌نشده' : 'ثبت «نشد» برای این روز',
+                          testId: isMissed ? 'goal-today-clear-missed' : 'goal-today-mark-missed',
+                          onSelect: () => {
+                            if (isMissed) onClearMissed?.(habit, selectedDate);
+                            else onMarkMissed(habit, selectedDate);
+                            haptics.uncheckTap();
+                          },
+                        },
+                      ]}
+                    />
                   </div>
                 ) : null}
               </div>

@@ -44,6 +44,7 @@ import {
   Rocket,
   Check
 } from 'lucide-react';
+import { InlineNotice, INLINE_NOTICE_ACTION_CLASS } from '../../shared/components/feedback/InlineNotice';
 import { BattlefieldDayNavigator } from './components/BattlefieldDayNavigator';
 import { BattlefieldHabitCard } from './components/BattlefieldHabitCard';
 import { BattlefieldCoachBanner } from './components/BattlefieldCoachBanner';
@@ -795,144 +796,92 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
           >
           {/* 2. Lock & Information Banners with Contextual Jump Action */}
           {isFuture ? (
-            <div 
+            <InlineNotice
               id="battlefield-future-banner"
-              className="surface-z1 border-standard radius-container p-4 sm:p-4 text-role-primary shadow-raised backdrop-blur-md"
-            >
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
-                <div className="flex items-start gap-3 min-w-0">
-                  <div className="w-9 h-9 radius-control surface-z2 text-role-secondary flex items-center justify-center shrink-0">
-                    <Compass className="w-4 h-4 text-role-secondary" />
-                  </div>
-                  <div className="space-y-0.5 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-sm font-bold text-role-primary">
-                        {getRelativeDateLabel(selectedDate, logicalToday)}
-                      </h3>
-                    </div>
-                    <p className="text-xs text-role-secondary leading-relaxed">
-                      ثبت عملکردها صرفاً در روز موعود فعال خواهد شد. تمرکز دیسیپلین بر فتح روز جاری است.
-                    </p>
-                  </div>
-                </div>
-
+              icon={Compass}
+              title={getRelativeDateLabel(selectedDate, logicalToday)}
+              action={
                 <button
                   id="battlefield-future-jump-today-btn"
                   type="button"
                   onClick={() => onSelectDate(logicalToday)}
-                  className="btn-contract-secondary w-full sm:w-auto h-9 font-bold text-xs px-4 radius-control inline-flex items-center justify-center gap-2 shadow-raised shrink-0 whitespace-nowrap focus-ring-tactical"
+                  className={INLINE_NOTICE_ACTION_CLASS}
                 >
-                  <Zap className="w-3.5 h-3.5 text-role-muted shrink-0" />
+                  <Zap className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span className="leading-none">پرش به روز جاری</span>
                 </button>
-              </div>
-            </div>
-          ) : isBeforeCycleStart && !isCycleArchived ? (
-            <div
-              id="battlefield-before-start-banner"
-              role="status"
-              className="surface-z1 border-standard radius-container p-3 sm:p-4 text-role-primary shadow-raised"
+              }
             >
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4">
-                <div className="flex items-start gap-2 min-w-0">
-                  <div className="w-8 h-8 radius-control surface-z2 text-role-muted flex items-center justify-center shrink-0">
-                    <Lock className="w-4 h-4 text-role-muted" aria-hidden="true" />
-                  </div>
-                  <div className="min-w-0 space-y-0.5">
-                    <p className="text-xs font-bold text-role-primary">
-                      «{currentCycle.title}» از {formatPersianDate(currentCycle.startDate, { short: true })} شروع می‌شود
-                    </p>
-                    <p className="text-xs text-role-secondary leading-relaxed text-right">
-                      این روز جزو این چرخه نیست؛ پایه‌های خانه از روز شروع ثبت می‌شوند. عادت‌های اهداف همین روز پایین‌تر ثبت‌شدنی‌اند.
-                    </p>
-                  </div>
-                </div>
-                {isPast ? (
+              ثبت عملکردها صرفاً در روز موعود فعال خواهد شد. تمرکز دیسیپلین بر فتح روز جاری است.
+            </InlineNotice>
+          ) : isBeforeCycleStart && !isCycleArchived ? (
+            <InlineNotice
+              id="battlefield-before-start-banner"
+              icon={Lock}
+              title={<>«{currentCycle.title}» از {formatPersianDate(currentCycle.startDate, { short: true })} شروع می‌شود</>}
+              action={
+                isPast ? (
                   <button
                     id="battlefield-before-start-jump-today-btn"
                     type="button"
                     onClick={() => onSelectDate(logicalToday)}
-                    className="btn-contract-secondary w-full sm:w-auto h-8 font-bold text-xs px-3 radius-control inline-flex items-center justify-center gap-2 shadow-raised shrink-0 whitespace-nowrap focus-ring-tactical"
+                    className={INLINE_NOTICE_ACTION_CLASS}
                   >
-                    <Zap className="w-3.5 h-3.5 text-role-muted shrink-0" />
+                    <Zap className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span className="leading-none">پرش به روز جاری</span>
                   </button>
-                ) : null}
-              </div>
-            </div>
-          ) : isPast && !isCycleArchived ? (
-            <div 
-              id="battlefield-past-banner"
-              className="surface-z1 border-standard radius-container p-3 sm:p-4 text-role-primary shadow-raised"
+                ) : null
+              }
             >
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4">
-                <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-8 h-8 radius-control surface-z2 text-role-muted flex items-center justify-center shrink-0">
-                    <Calendar className="w-4 h-4 text-role-muted" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-bold text-role-primary">
-                        مشاهده تاریخچه ({getRelativeDateLabel(selectedDate, logicalToday)})
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
+              این روز جزو این چرخه نیست؛ پایه‌های خانه از روز شروع ثبت می‌شوند. عادت‌های اهداف همین روز پایین‌تر ثبت‌شدنی‌اند.
+            </InlineNotice>
+          ) : isPast && !isCycleArchived ? (
+            <InlineNotice
+              id="battlefield-past-banner"
+              icon={Calendar}
+              title={<>مشاهده تاریخچه ({getRelativeDateLabel(selectedDate, logicalToday)})</>}
+              action={
                 <button
                   id="battlefield-past-jump-today-btn"
                   type="button"
                   onClick={() => onSelectDate(logicalToday)}
-                  className="btn-contract-secondary w-full sm:w-auto h-8 font-bold text-xs px-3 radius-control inline-flex items-center justify-center gap-2 shadow-raised shrink-0 whitespace-nowrap focus-ring-tactical"
+                  className={INLINE_NOTICE_ACTION_CLASS}
                 >
-                  <Zap className="w-3.5 h-3.5 text-role-muted shrink-0" />
+                  <Zap className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span className="leading-none">پرش به روز جاری</span>
                 </button>
-              </div>
-            </div>
+              }
+            />
           ) : isCycleArchived ? (
-            <div 
+            // Archived = read-only, a neutral fact (not «resolved» purple); the state is said once.
+            <InlineNotice
               id="battlefield-archived-banner"
-              className="bg-resolved-subtle border border-resolved-subtle radius-container p-4 text-role-primary shadow-raised"
+              icon={Lock}
+              title="این چرخه بایگانی شده است (فقط‌خواندنی)"
+              action={
+                liveCycleElsewhere && onSelectCycle ? (
+                  <button
+                    id="battlefield-archived-go-live-cycle-btn"
+                    type="button"
+                    onClick={() => onSelectCycle(liveCycleElsewhere)}
+                    className="btn-contract-primary w-full sm:w-auto min-h-11 px-4 radius-control text-xs font-bold focus-ring-tactical whitespace-nowrap"
+                  >
+                    رفتن به چرخهٔ فعال
+                  </button>
+                ) : !liveCycleElsewhere && onOpenCreateCycle ? (
+                  <button
+                    id="battlefield-archived-start-cycle-btn"
+                    type="button"
+                    onClick={onOpenCreateCycle}
+                    className="btn-contract-primary w-full sm:w-auto min-h-11 px-4 radius-control text-xs font-bold focus-ring-tactical whitespace-nowrap"
+                  >
+                    شروع چرخه
+                  </button>
+                ) : null
+              }
             >
-              <div className="flex items-start gap-3">
-                <div className="w-9 h-9 radius-control bg-resolved-subtle text-resolved flex items-center justify-center shrink-0">
-                  <Lock className="w-4 h-4" />
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between flex-wrap gap-2">
-                    <h3 className="text-sm font-bold text-resolved">
-                       این چرخه بایگانی شده است (فقط‌خواندنی)
-                    </h3>
-                    <span className="text-xs bg-resolved-subtle text-resolved px-2 py-0.5 radius-control-sm font-bold">
-                      سوابق قفل‌شده
-                    </span>
-                  </div>
-                  <p className="text-xs text-role-secondary mt-1 leading-relaxed">
-                    سوابق این چرخه در «سوابق» می‌ماند؛ ثبت روز تازه در چرخهٔ بعد انجام می‌شود.
-                  </p>
-                  {liveCycleElsewhere && onSelectCycle ? (
-                    <button
-                      id="battlefield-archived-go-live-cycle-btn"
-                      type="button"
-                      onClick={() => onSelectCycle(liveCycleElsewhere)}
-                      className="btn-contract-primary mt-3 min-h-11 px-4 radius-control-sm text-xs font-bold focus-ring-tactical"
-                    >
-                      رفتن به چرخهٔ فعال
-                    </button>
-                  ) : !liveCycleElsewhere && onOpenCreateCycle ? (
-                    <button
-                      id="battlefield-archived-start-cycle-btn"
-                      type="button"
-                      onClick={onOpenCreateCycle}
-                      className="btn-contract-primary mt-3 min-h-11 px-4 radius-control-sm text-xs font-bold focus-ring-tactical"
-                    >
-                      شروع چرخه
-                    </button>
-                  ) : null}
-                </div>
-              </div>
-            </div>
+              سوابق این چرخه در «سوابق» می‌ماند؛ ثبت روز تازه در چرخهٔ بعد انجام می‌شود.
+            </InlineNotice>
           ) : showMissedDayReview ? (
             <MissedDayReviewCard
               unresolvedLogs={unresolvedPastLogs}
