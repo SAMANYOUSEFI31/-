@@ -95,8 +95,9 @@ export function registerCyclesRoutes(app: express.Express): void {
       }
       res.json({ cycle: updated });
     } catch (error: any) {
-      if (isRepoError(error) && error.code === 'VALIDATION_ERROR') {
-        return res.status(400).json({ code: 'VALIDATION_ERROR', messageFa: error.message });
+      // CYCLE_OVERLAP (unarchive / longer range, ADR-026 §3) and VALIDATION_ERROR → 400.
+      if (isRepoError(error) && (error.code === 'CYCLE_OVERLAP' || error.code === 'VALIDATION_ERROR')) {
+        return res.status(400).json({ code: error.code, messageFa: error.message });
       }
       if (error instanceof PreconditionRequiredError || error?.code === 'PRECONDITION_REQUIRED') {
         return res.status(428).json({
@@ -164,6 +165,10 @@ export function registerCyclesRoutes(app: express.Express): void {
       }
       res.json({ cycle: updated, success: true });
     } catch (error: any) {
+      // CYCLE_OVERLAP (unarchive / longer range, ADR-026 §3) and VALIDATION_ERROR → 400.
+      if (isRepoError(error) && (error.code === 'CYCLE_OVERLAP' || error.code === 'VALIDATION_ERROR')) {
+        return res.status(400).json({ code: error.code, messageFa: error.message });
+      }
       if (error instanceof PreconditionRequiredError || error?.code === 'PRECONDITION_REQUIRED') {
         return res.status(428).json({
           code: 'PRECONDITION_REQUIRED',

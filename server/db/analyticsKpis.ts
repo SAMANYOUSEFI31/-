@@ -18,8 +18,11 @@ import {
   DBProductEvent,
   DBUser,
 } from './base.js';
+import { addDaysToDate } from '../../src/shared/utils/dateUtils.js';
 
 export const KPI_TIMEZONE = 'Asia/Tehran';
+/** Product default logical-day cutoff (types.ts nightOwlCutoffHour); the hour KPI tests it. */
+export const KPI_DEFAULT_CUTOFF_HOUR = 4;
 
 export type DisciplineKpiRange = '7d' | '30d' | '90d' | '1y' | 'all';
 
@@ -42,7 +45,11 @@ export interface DisciplineKpis {
   time_to_first_tick: CountedValue & { unit: 'hours_median' };
   /** Median home+goal ticks in calendar days 0–6 after signup; n = window signups. */
   ticks_in_first_7_days: CountedValue & { unit: 'median' };
-  /** Share of miss events followed by any tick within 48h; n = miss events considered. */
+  /**
+   * Share of missed days D (home log with 0 ticks / goal check-in `missed`) followed by any tick
+   * on day D+1 or D+2, by the log's own `date` (never createdAt, so a backfilled week does not
+   * count as a return). Only matured misses (D+2 before today in Asia/Tehran); n = those misses.
+   */
   return_48h_after_miss: CountedValue & { unit: 'rate' };
   /** Decided reviews vs shown events, by scope. */
   review_decided_vs_shown: {
@@ -73,7 +80,13 @@ export interface DisciplineKpis {
     n: number;
   };
   dimension_distribution: NamedCount[];
+  /**
+   * Live ticks only: a row counts in the hour of its first write when the logical date of that
+   * write (Asia/Tehran, cutoff KPI_DEFAULT_CUTOFF_HOUR) equals the row's `date`. Backfilled rows
+   * are counted in `backfilled_ticks_excluded` instead of being dropped silently.
+   */
   ticks_by_hour_bucket: { hour: number; home: number; goal: number; n: number }[];
+  backfilled_ticks_excluded: { home: number; goal: number; n: number };
 }
 
 export interface KpiSnapshot {
@@ -195,6 +208,52 @@ export function hourInTimezone(iso: string, timeZone: string = KPI_TIMEZONE): nu
   }
 }
 
+/** Calendar date (YYYY-MM-DD) and hour of an ISO timestamp in a time zone. */
+function localDateAndHour(iso: string, timeZone: string = KPI_TIMEZONE): { date: string; hour: number } | null {
+  const t = parseIso(iso);
+  if (t === null) return null;
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: 'numeric',
+      hourCycle: 'h23',
+    }).formatToParts(new Date(t));
+    const get = (type: string) => parts.find((p) => p.type === type)?.value;
+    const y = get('year');
+    const m = get('month');
+    const d = get('day');
+    const hour = Number(get('hour'));
+    if (!y || !m || !d || !Number.isFinite(hour)) return null;
+    return { date: `${y}-${m}-${d}`, hour: hour % 24 };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Logical day of a write: before the cutoff hour it still belongs to the previous calendar day
+ * (same rule as getLogicalTodayDate, pinned to the KPI time zone).
+ */
+export function logicalDateOfWrite(
+  iso: string,
+  cutoffHour: number = KPI_DEFAULT_CUTOFF_HOUR,
+  timeZone: string = KPI_TIMEZONE
+): string | null {
+  const local = localDateAndHour(iso, timeZone);
+  if (!local) return null;
+  return local.hour < cutoffHour ? addDaysToDate(local.date, -1) : local.date;
+}
+
+/** A row written on the logical day it records (not a backfill of an earlier day). */
+export function isLiveWrite(row: { date: string; createdAt?: string | null; updatedAt?: string | null }): boolean {
+  const written = row.createdAt || row.updatedAt;
+  if (!written) return false;
+  return logicalDateOfWrite(written) === row.date;
+}
+
 function homeTickCount(log: Snapshot['logs'][number]): number {
   let n = 0;
   if (log.wakeUp) n += 1;
@@ -312,47 +371,35 @@ export function computeDisciplineKpis(
     first7Counts.push(ticks);
   }
 
-  // --- return_48h_after_miss ---
-  type MissEvent = { userId: string; atMs: number };
+  // --- return_48h_after_miss (by the log's own date; see the field doc) ---
+  type MissEvent = { userId: string; date: string };
+  const todayTehran = logicalDateOfWrite(new Date(nowMs).toISOString(), 0);
   const misses: MissEvent[] = [];
+  const isMatured = (date: string) => todayTehran !== null && addDaysToDate(date, 2) < todayTehran;
   for (const log of logsInWindow) {
-    if (homeTickCount(log) > 0) continue;
-    const t = parseIso(log.createdAt) ?? parseIso(log.updatedAt);
-    if (t === null) continue;
-    misses.push({ userId: log.userId, atMs: t });
+    if (homeTickCount(log) > 0 || !log.date || !isMatured(log.date)) continue;
+    misses.push({ userId: log.userId, date: log.date });
   }
   for (const c of checkinsInWindow) {
-    if (c.state !== 'missed') continue;
-    const t = parseIso(c.createdAt) ?? parseIso(c.updatedAt);
-    if (t === null) continue;
-    misses.push({ userId: c.userId, atMs: t });
+    if (c.state !== 'missed' || !c.date || !isMatured(c.date)) continue;
+    misses.push({ userId: c.userId, date: c.date });
   }
+
+  const tickDatesByUser = new Map<string, Set<string>>();
+  const addTickDate = (userId: string, date: string) => {
+    const set = tickDatesByUser.get(userId);
+    if (set) set.add(date);
+    else tickDatesByUser.set(userId, new Set([date]));
+  };
+  for (const log of snapshot.logs) if (log.date && homeTickCount(log) > 0) addTickDate(log.userId, log.date);
+  for (const c of snapshot.checkins) if (c.date && c.state === 'done') addTickDate(c.userId, c.date);
 
   let returned = 0;
   for (const miss of misses) {
-    const windowEnd = miss.atMs + 48 * MS_HOUR;
-    let found = false;
-    for (const log of logsByUser.get(miss.userId) || []) {
-      if (homeTickCount(log) <= 0) continue;
-      const t = parseIso(log.createdAt) ?? parseIso(log.updatedAt);
-      if (t === null) continue;
-      if (t > miss.atMs && t <= windowEnd) {
-        found = true;
-        break;
-      }
+    const dates = tickDatesByUser.get(miss.userId);
+    if (dates && (dates.has(addDaysToDate(miss.date, 1)) || dates.has(addDaysToDate(miss.date, 2)))) {
+      returned += 1;
     }
-    if (!found) {
-      for (const c of checkinsByUser.get(miss.userId) || []) {
-        if (c.state !== 'done') continue;
-        const t = parseIso(c.createdAt) ?? parseIso(c.updatedAt);
-        if (t === null) continue;
-        if (t > miss.atMs && t <= windowEnd) {
-          found = true;
-          break;
-        }
-      }
-    }
-    if (found) returned += 1;
   }
 
   // --- review_decided_vs_shown ---
@@ -444,9 +491,15 @@ export function computeDisciplineKpis(
     goal: 0,
     n: 0,
   }));
+  const backfilled = { home: 0, goal: 0, n: 0 };
   for (const log of logsInWindow) {
     const ticks = homeTickCount(log);
     if (ticks <= 0) continue;
+    if (!isLiveWrite(log)) {
+      backfilled.home += ticks;
+      backfilled.n += ticks;
+      continue;
+    }
     const hour = hourInTimezone(log.createdAt || log.updatedAt);
     if (hour === null) continue;
     hourBuckets[hour].home += ticks;
@@ -454,6 +507,11 @@ export function computeDisciplineKpis(
   }
   for (const c of checkinsInWindow) {
     if (c.state !== 'done') continue;
+    if (!isLiveWrite(c)) {
+      backfilled.goal += 1;
+      backfilled.n += 1;
+      continue;
+    }
     const hour = hourInTimezone(c.createdAt || c.updatedAt);
     if (hour === null) continue;
     hourBuckets[hour].goal += 1;
@@ -530,6 +588,7 @@ export function computeDisciplineKpis(
     },
     dimension_distribution,
     ticks_by_hour_bucket: hourBuckets,
+    backfilled_ticks_excluded: backfilled,
   };
 }
 

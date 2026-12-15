@@ -51,19 +51,24 @@ export function getDeterministicAutopsy(params: {
     tacticalActionTomorrow = 'جابجایی زمان مطالعه و ژورنال به عصر یا بلافاصله پس از کار روزانه.';
   }
 
-  // Refine with specific reason
+  // The user's stated reason is more specific evidence than the time of day, so when it is
+  // known it owns the whole chain (analysis → trap → countermeasure → action tomorrow).
+  // Before 2026-12-15 the action stayed on the time branch and contradicted the rule.
   if (failureReason === 'نیمه‌کاره رها کردم') {
     trap = 'تله کمال‌گرایی منفی یا خستگی زودهنگام در مواجهه با ابهام وظیفه';
     analysis = 'عدم خرد کردن وظیفه به گام‌های کوچک و شفاف، اصطکاک شناختی ایجاد کرده و منجر به توقف در نیمه راه شد.';
     countermeasure = 'قانون ۵ دقیقه اول: فقط ۵ دقیقه متوالی روی کار تمرکز کن؛ سپس مغز وارد جریان کار می‌شود.';
+    tacticalActionTomorrow = 'مهم‌ترین کار فردا را امشب به سه گام کوچک بشکن و فردا فقط ۵ دقیقهٔ اول گام اول را شروع کن.';
   } else if (failureReason === 'بی‌برنامه بودم') {
     trap = 'تله تصمیم‌گیری لحظه‌ای زیر فشار خستگی روزانه';
     analysis = 'وقتی برای روز برنامه‌ریزی قبلی وجود نداشته باشد، ناخودآگاه کوتاه‌ترین مسیر به سمت راحتی و مصرف محتوای سطحی را انتخاب می‌کند.';
     countermeasure = 'قانون شامگاه: ۵ تسک فردا باید شب قبل با زمان‌بندی دقیق ثبت شوند.';
+    tacticalActionTomorrow = 'امشب پیش از خواب ۵ کار فردا را با ساعت دقیق روی کاغذ بنویس.';
   } else if (failureReason === 'وقتم رو به خوبی مدیریت نکردم') {
     trap = 'تله نشت زمان در حباب شبکه‌های اجتماعی و کارهای کم‌ارزش';
     analysis = 'ریز‌فعالیت‌های بی‌ثمر زمان ارزشمند کار عمیق را بلعیده‌اند و در پایان روز زمانی برای اجرای تعهدات اصلی باقی نماند.';
     countermeasure = 'قانون حالت هواپیما: تلفن همراه در طول کار عمیق در اتاقی دیگر قرار می‌گیرد.';
+    tacticalActionTomorrow = 'فردا پیش از شروع کار عمیق، تلفن همراه را در اتاقی دیگر بگذار.';
   }
 
   if (missedHabits.length > 0) {

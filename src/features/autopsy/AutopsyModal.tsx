@@ -11,7 +11,6 @@ import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
 import { useBodyScrollLock } from '../../shared/hooks/useBodyScrollLock';
 import { useModalAccessibility } from '../../shared/hooks/useModalAccessibility';
-import { readSessionToken } from '../../shared/auth/sessionTokenStore';
 import { 
   X, 
   Sparkles, 
@@ -122,23 +121,6 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
           setNotes(prev => prev ? `${prev}\n\n[تله شناختی]: ${localResult.psychologicalTrap}` : `[تله شناختی]: ${localResult.psychologicalTrap}`);
         }
       }
-
-      const token = readSessionToken();
-      fetch('/api/ai/autopsy', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        },
-        body: JSON.stringify({
-          date: log.date,
-          missedHabits,
-          failureReason: reason || '',
-          failureTime: time || '',
-          userNotes: notes,
-          cycleTheme
-        })
-      }).catch(() => {});
 
       soundFX.playCheck();
     } catch (err) {

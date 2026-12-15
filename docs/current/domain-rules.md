@@ -1,6 +1,6 @@
 # قوانین خالص دامنه و موتورهای منطقی (Domain Rules SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۳ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۴ (تأییدشده مستقیم از `src/engine/bushidoCalculations.ts`، `cycleEnd.ts`، `cycleSelection.ts`، `goalsEngine.ts`، `reviewEngine.ts`، `firstRun.ts` و `sampleData.ts`)
+> **آخرین هم‌ترازی با کد:** ۲۴ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۵ (تأییدشده مستقیم از `src/engine/bushidoCalculations.ts`، `cycleEnd.ts`، `cycleSelection.ts`، `goalsEngine.ts`، `reviewEngine.ts`، `firstRun.ts` و `sampleData.ts`)
 >
 > **منبع حقیقت برای:** فرمول‌های ریاضی امتیاز روز، الگوریتم زنجیره، ماشین حالت چرخه و روز، قوانین جایگذاری و پیوند اهداف، و پنجره‌های مرور.
 >
@@ -65,7 +65,7 @@ stateDiagram-v2
 ```
 
 - **پایان زودهنگام (**`applyEarlyEnd`**):** `plannedEndDate` مقدار قبلی `endDate` را نگه می‌دارد، `endDate` برابر `logicalToday` می‌شود و `endedEarlyAt` ثبت می‌گردد. بایگانی فقط با ثبت مرور پایان چرخه انجام می‌شود.
-- **خروج از بایگانی (**`resolveUnarchive`**):** اگر بازهٔ بازیابی‌شده با چرخهٔ فعال دیگری تداخل نکند، `plannedEndDate` برمی‌گردد.
+- **خروج از بایگانی (**`resolveUnarchive`**):** اگر بازهٔ بازیابی‌شده با چرخهٔ فعال دیگری تداخل نکند، `plannedEndDate` برمی‌گردد. سرور همین قاعده را مستقل چک می‌کند (`400 CYCLE_OVERLAP`، [`api.md`](./api.md) §۴).
 - **انتخاب چرخهٔ پیش‌فرض (**`pickDefaultCycleId`**):** اولویت ۱: چرخهٔ واقعی زندهٔ پوشش‌دهندهٔ امروز ← ۲: جدیدترین چرخهٔ تمام‌شدهٔ منتظر مرور ← ۳: نزدیک‌ترین چرخهٔ آینده ← ۴: جدیدترین چرخهٔ واقعی بایگانی‌شده ← ۵: نمونه.
 
 ### ۲.۴. قوانین اهداف، پیوندها و پیشرفت (`goalsEngine.ts`)
@@ -120,4 +120,4 @@ $$\text{executionPercent} = \begin{cases} \text{null} & \text{if } \text{expecte
 
 - ~~روز صفر در `disciplineScore`~~ — **حل‌شده در فاز ۲A:** وقتی `evaluatedDays === 0`، `disciplineScore` و `disciplinePercentage` برابر `null` و `disciplineLevel` برابر «بدون ارزیابی» است (نه ۱۰۰٪ ساختگی و نه «بحران تعهد» ساختگی؛ سکوت موفقیت خوانده نمی‌شود).
 - ~~تشخیص چرخهٔ نمونه با عنوان~~ — **حل‌شده در فاز ۲A:** نمونه فقط با شناسهٔ رزروشده شناخته می‌شود: `cycle-1` (کلاینت) یا `sample-cycle-<userId>` (seed حافظهٔ سرور). عنوان متن کاربر است و هیچ تصمیمی نمی‌گیرد؛ سرور ساخت چرخه با شناسهٔ رزروشده را با `400` رد می‌کند. ستون بولی لازم نشد، چون شناسهٔ رزروشده همان‌قدر ساختاری است و مهاجرت نمی‌خواهد.
-- **نقض وابستگی در** `cycleEnd.ts`**:** فایل هستهٔ `src/engine/cycleEnd.ts` از لایهٔ بیرونی `src/features/autopsy/incompleteAutopsyUtils` ایمپورت کرده که بهتر است به `engine/` یا `shared/` منتقل شود.
+- ~~نقض وابستگی در `cycleEnd.ts`~~ — **حل‌شده ۲۰۲۶-۱۲-۱۵:** منطق روزهای ناقص به `src/engine/incompleteAutopsy.ts` رفت؛ `engine/` دیگر از `features/` ایمپورت نمی‌کند (تست ایستا در `tests/server/stabilization-server-kpis.test.ts`). `src/features/autopsy/incompleteAutopsyUtils.ts` فقط یک re-export موقت برای `App.tsx` و `BattlefieldView.tsx` است و با جابه‌جایی آن دو ایمپورت حذف می‌شود.

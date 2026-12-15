@@ -78,6 +78,7 @@ flowchart TD
 ## ۴. طراحی و دانش
 
 - **معماری کلان و لایهٔ صفحه:** [`design/macro-architecture.md`](./design/macro-architecture.md)، [`design/page-architecture.md`](./design/page-architecture.md) و بریف‌ها در [`design/briefs/`](./design/briefs/)
+- **شکاف‌های دیزاین‌سیستم (کد در برابر DS، پیشنهاد منبع حقیقت واحد):** [`design/ds-gaps.md`](./design/ds-gaps.md)
 - **موارد سلیقه‌ای (غیرقطعی):** [`decisions/taste-review.md`](./decisions/taste-review.md)
 - **پایگاه دانش (درس‌ها و چک‌لیست‌ها):** [`knowledge/`](./knowledge/)
 
