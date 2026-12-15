@@ -1054,7 +1054,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                 </div>
                 <div className="min-w-0 flex-1 space-y-0.5">
                   <span className="sr-only">ماموریت ویژه: </span>
-                  <p className="text-xs text-role-secondary leading-relaxed text-right">
+                  <p className="text-xs text-role-secondary leading-relaxed text-start">
                     {currentCycle?.targetTheme
                       ? (currentActiveLog.specialMission
                           ? `یک قدم هم‌راستا با «${currentCycle.targetTheme}» ثبت شد.`
@@ -1105,7 +1105,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             return (
               <div 
                 id="battlefield-autopsy-section"
-                className={`border radius-container p-4 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 transition-colors shadow-raised ${
+                className={`border radius-container p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 transition-colors shadow-raised ${
                   hasAutopsy
                     ? 'bg-resolved-subtle border-resolved-subtle'
                     : 'surface-z1 border-standard'
@@ -1129,7 +1129,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                         ? (hasFailureReason ? `پرونده بسته شد: ${cleanFailureReason}` : 'پرونده این روز بسته شد')
                         : (isToday ? 'کالبدشکافی امروز (اختیاری)' : 'مرور این روز (اختیاری)')}
                     </h4>
-                    <p className="text-xs text-role-secondary leading-relaxed text-right">
+                    <p className="text-xs text-role-secondary leading-relaxed text-start">
                       {hasAutopsy
                         ? (hasCountermeasure ? `حرکت بعدی: ${cleanCountermeasure}` : 'پرونده بسته است؛ علت افت اختیاری بود.')
                         : 'اگر می‌خواهی یک مانع را علامت بزن؛ رد کردن هم مجاز است. بستن پرونده مهم‌تر از برچسب است.'}
@@ -1209,7 +1209,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   : "موانع، پیروزی‌ها و مشاهدات ذهن در نبرد امروز را ثبت کنید..."
               }
               rows={2}
-              className="entity-input-well w-full p-3 sm:p-4 text-sm placeholder:text-role-muted leading-relaxed font-sans resize-none overflow-hidden"
+              className="field-contract overflow-hidden"
             />
           </div>
 

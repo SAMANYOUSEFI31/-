@@ -92,7 +92,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
             </button>
           ) : null}
         </div>
-        <div className="surface-z1 border-standard radius-container p-4 text-xs text-role-secondary leading-relaxed text-right">
+        <div className="surface-z1 border-standard radius-container p-4 text-xs text-role-secondary leading-relaxed text-start">
           برای این روز عادتی از اهداف فعال برنامه‌ریزی نشده. از «اهداف» یک هدف بساز یا عادت اضافه کن.
         </div>
       </div>
@@ -143,7 +143,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                     isDone
                       ? 'is-checked-standard text-role-primary'
                       : 'text-role-secondary'
-                  } ${isLocked ? 'is-locked' : ''} ${hasMenu ? 'pe-14 sm:pe-14' : ''}`}
+                  } ${isLocked ? 'is-locked' : ''} ${hasMenu ? 'pe-14' : ''}`}
                   aria-pressed={isDone}
                 >
                   <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
@@ -169,7 +169,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                         ))}
                       </div>
                       {habit.doneDefinition ? (
-                        <p className="text-xs text-role-secondary leading-relaxed text-right">
+                        <p className="text-xs text-role-secondary leading-relaxed text-start">
                           {habit.doneDefinition}
                         </p>
                       ) : null}

@@ -281,7 +281,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           <div className="min-w-0 space-y-1">
             <h1 className="text-lg font-bold text-role-primary">{goal.title}</h1>
             {goal.meaning ? (
-              <p className="text-xs text-role-secondary leading-relaxed text-right">{goal.meaning}</p>
+              <p className="text-xs text-role-secondary leading-relaxed text-start">{goal.meaning}</p>
             ) : null}
             <div className="flex flex-wrap gap-2 text-xs text-role-muted">
               <span className="whitespace-nowrap">{goalStatusLabelFa(goal.status)}</span>
@@ -342,7 +342,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                     <p className="text-xs text-role-secondary leading-relaxed">{h.doneDefinition}</p>
                   ) : null}
                   {intentionLine ? (
-                    <p className="text-xs text-role-secondary leading-relaxed text-right">
+                    <p className="text-xs text-role-secondary leading-relaxed text-start">
                       {intentionLine}
                     </p>
                   ) : null}
@@ -457,7 +457,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           <h3 id="edit-goal-title" className="text-sm font-bold text-role-primary">
             ویرایش هدف
           </h3>
-          <p id="edit-goal-desc" className="text-xs text-role-secondary leading-relaxed text-right">
+          <p id="edit-goal-desc" className="text-xs text-role-secondary leading-relaxed text-start">
             عنوان و {GOAL_WHY_LABEL_FA} را به‌روز کن.
           </p>
           <label htmlFor="edit-goal-title-input" className="text-xs font-bold text-role-secondary block">
@@ -467,7 +467,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             id="edit-goal-title-input"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full surface-z2 border-standard radius-control p-3 text-sm focus-ring-neutral"
+            className="field-contract"
           />
           <label htmlFor="edit-goal-why-input" className="text-xs font-bold text-role-secondary block">
             {GOAL_WHY_LABEL_FA}
@@ -477,7 +477,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             value={meaning}
             onChange={(e) => setMeaning(e.target.value)}
             rows={2}
-            className="w-full surface-z2 border-standard radius-control p-3 text-sm focus-ring-neutral resize-none"
+            className="field-contract"
           />
           <DimensionChips value={dimension} onChange={setDimension} />
           <div className="flex flex-wrap justify-end gap-2">
@@ -497,7 +497,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
               ذخیره تغییرات
             </button>
             {title.trim().length < 2 ? (
-              <p className="w-full text-xs text-role-muted text-right leading-relaxed">
+              <p className="w-full text-xs text-role-muted text-start leading-relaxed">
                 عنوان خالی ذخیره نمی‌شود.
               </p>
             ) : null}
@@ -543,13 +543,13 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
               value={customTitle}
               onChange={(e) => setCustomTitle(e.target.value)}
               placeholder="عنوان سفارشی"
-              className="w-full surface-z1 border-standard radius-control p-3 text-sm focus-ring-neutral"
+              className="field-contract"
             />
             <input
               value={customDone}
               onChange={(e) => setCustomDone(e.target.value)}
               placeholder="تعریف انجام‌شدن (اختیاری)"
-              className="w-full surface-z1 border-standard radius-control p-3 text-sm focus-ring-neutral"
+              className="field-contract"
             />
             <ImplementationIntentionFields
               value={customIntention}

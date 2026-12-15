@@ -263,17 +263,8 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   rows={3}
-                  className="body-md"
-                  style={{
-                    display: 'block',
-                    width: '100%',
-                    marginBlockStart: 'var(--stack-xs)',
-                    padding: 'var(--inset-md)',
-                    borderRadius: 'var(--radius-control)',
-                    border: 'var(--border-width-thin) solid var(--border-input)',
-                    background: 'var(--bg-input)',
-                    color: 'var(--text-default)',
-                  }}
+                  className="field-contract"
+                  style={{ marginBlockStart: 'var(--stack-xs)' }}
                 />
               </label>
               <Button variant="primary" onClick={markDayComplete} disabled={Boolean(progressMap[day.dayIndex])}>

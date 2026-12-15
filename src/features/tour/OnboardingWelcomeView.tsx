@@ -45,7 +45,7 @@ export const OnboardingWelcomeView: React.FC<OnboardingWelcomeViewProps> = ({
             id="first-run-promise-start-btn"
             type="button"
             onClick={onStart}
-            className="btn-contract-primary w-full min-h-[48px] px-6 py-3 radius-control text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical touch-manipulation cursor-pointer"
+            className="btn-contract-primary w-full min-h-12 px-6 py-3 radius-control text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical touch-manipulation cursor-pointer"
           >
             <Sparkles className="w-4 h-4" />
             <span>{FIRST_RUN_COPY.start}</span>
@@ -55,7 +55,7 @@ export const OnboardingWelcomeView: React.FC<OnboardingWelcomeViewProps> = ({
               id="first-run-promise-sample-btn"
               type="button"
               onClick={onViewSample}
-              className="btn-contract-secondary w-full min-h-[48px] px-6 py-3 radius-control text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical touch-manipulation cursor-pointer"
+              className="btn-contract-secondary w-full min-h-12 px-6 py-3 radius-control text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical touch-manipulation cursor-pointer"
             >
               <Eye className="w-4 h-4" />
               <span>{FIRST_RUN_COPY.viewSample}</span>

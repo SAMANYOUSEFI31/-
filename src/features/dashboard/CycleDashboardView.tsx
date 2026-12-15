@@ -101,6 +101,8 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
     );
   }
 
+  const cycleEndDue = Boolean(onOpenCycleEndReview) && isCycleEndReviewDue(currentCycle, reviews, logicalToday);
+
   // All-time highest streak and score records calculation
   const allTimeMaxStreak = Math.max(
     metrics.globalLiveStreak,
@@ -215,7 +217,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
             <div className="space-y-3">
               {/* Top Row: Temporal Timeline Cluster (روز چند از ۹۰ + بازه تاریخ) followed by Status */}
               <div className="flex items-center gap-2 flex-wrap">
-                <div className="entity-telemetry-badge font-mono shrink-0 inline-flex items-center gap-1.5 shadow-raised">
+                <div className="entity-telemetry-badge font-mono shrink-0 inline-flex items-center gap-2 shadow-raised">
                   <span className="font-bold text-role-primary">روز {toPersianDigits(metrics.elapsedDays)}</span>
                   <span className="text-role-muted">از</span>
                   <span className="font-bold text-role-secondary">{toPersianDigits(cycleSpanDays)}</span>
@@ -223,7 +225,9 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                   <span className="text-role-secondary text-xs font-sans">{formatPersianDate(currentCycle.startDate, { short: true })} تا {formatPersianDate(currentCycle.endDate, { short: true })}{currentCycle.endedEarlyAt ? ' (پایان زودهنگام)' : ''}</span>
                 </div>
 
-                <div className={`entity-status-badge font-bold inline-flex items-center gap-1.5 shadow-raised ${
+                {/* When the review is due its button carries the state: no second «ready» chip beside it (one state, one place). */}
+                {!(metrics.status === 'ready_for_court' && cycleEndDue) && (
+                <div className={`entity-status-badge font-bold inline-flex items-center gap-2 shadow-raised ${
                   metrics.status === 'active'
                     ? 'bg-success-subtle border border-success-subtle text-success'
                     : metrics.status === 'ready_for_court'
@@ -239,13 +243,14 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                   {metrics.status === 'overlap_error' && <AlertTriangle className="w-3.5 h-3.5 text-danger shrink-0" />}
                   <span className="whitespace-nowrap leading-none">{metrics.statusLabelFa}</span>
                 </div>
+                )}
 
-                {onOpenCycleEndReview && isCycleEndReviewDue(currentCycle, reviews, logicalToday) && (
+                {cycleEndDue && (
                   <button
                     id="dashboard-cycle-end-review-btn"
                     type="button"
                     onClick={() => onOpenCycleEndReview(currentCycle.id)}
-                    className="btn-contract-primary min-h-8 text-xs font-bold px-3 py-1 radius-control-sm inline-flex items-center justify-center gap-1.5 shadow-raised focus-ring-tactical whitespace-nowrap cursor-pointer"
+                    className="btn-contract-primary min-h-8 text-xs font-bold px-3 py-1 radius-control-sm inline-flex items-center justify-center gap-2 shadow-raised focus-ring-tactical whitespace-nowrap cursor-pointer"
                   >
                     <Flag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span className="leading-none">مرور پایان چرخه</span>
@@ -253,13 +258,13 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                 )}
 
                 {/* No «Demo» chip: the sticky sample bar already says it on every tab (one state, one place). */}
-                <div className="ms-auto flex items-center gap-1.5">
+                <div className="ms-auto flex items-center gap-2">
                   {onOpenCycleSettings && !isDemoCycle && !currentCycle.isArchived && (
                     <button
                       id="dashboard-cycle-settings-btn"
                       type="button"
                       onClick={onOpenCycleSettings}
-                      className="btn-contract-ghost min-h-11 px-2.5 radius-control-sm inline-flex items-center gap-1.5 text-xs font-bold focus-ring-tactical whitespace-nowrap"
+                      className="btn-contract-ghost min-h-11 px-2 radius-control-sm inline-flex items-center gap-2 text-xs font-bold focus-ring-tactical whitespace-nowrap"
                     >
                       <Settings2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>تنظیمات چرخه</span>
@@ -269,7 +274,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                     id="dashboard-all-cycles-btn"
                     type="button"
                     onClick={() => onNavigateTab('archives')}
-                    className="btn-contract-ghost min-h-11 px-2.5 radius-control-sm inline-flex items-center gap-1.5 text-xs font-bold focus-ring-tactical whitespace-nowrap"
+                    className="btn-contract-ghost min-h-11 px-2 radius-control-sm inline-flex items-center gap-2 text-xs font-bold focus-ring-tactical whitespace-nowrap"
                   >
                     <Archive className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>همهٔ چرخه‌ها</span>
@@ -296,7 +301,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
               ) : null}
 
               {/* Progress Bar for 90 Days */}
-              <div className="space-y-1.5 pt-1">
+              <div className="space-y-2 pt-1">
                 <div className="flex items-center justify-between text-xs text-role-secondary font-mono">
                   <span>پیشروی تقویمی دوره</span>
                   <span>{toPersianDigits(elapsedPercentage)}٪ سپری شده</span>
@@ -311,7 +316,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
             </div>
 
             {/* Coach Voice Banner */}
-            <div className="w-full surface-z2 radius-container p-3.5 sm:p-4 flex items-start gap-3 mt-1 shadow-raised">
+            <div className="w-full surface-z2 radius-container p-4 flex items-start gap-3 mt-1 shadow-raised">
               <div className="w-9 h-9 radius-control surface-z3 flex items-center justify-center text-role-secondary shrink-0">
                 <Compass className="w-4.5 h-4.5 text-role-secondary" />
               </div>
@@ -327,9 +332,9 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
           {/* Live streak summary — discipline index UI shelved (see docs/shelved-ideas.md) */}
           <div 
             id="cycle-live-streak-card"
-            className="@2xl:col-span-4 entity-metric-card-nested p-3.5 sm:p-4 text-center flex flex-col items-center justify-center gap-2.5 shadow-raised w-full max-w-[260px] mx-auto md:max-w-none md:w-full aspect-[1.618/1] sm:aspect-auto select-none pointer-events-none"
+            className="@2xl:col-span-4 entity-metric-card-nested p-4 text-center flex flex-col items-center justify-center gap-2 shadow-raised w-full max-w-[260px] mx-auto md:max-w-none md:w-full aspect-[1.618/1] sm:aspect-auto select-none pointer-events-none"
           >
-            <div id="cycle-live-streak-header" className="text-xs text-role-secondary font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap">
+            <div id="cycle-live-streak-header" className="text-xs text-role-secondary font-semibold flex items-center justify-center gap-2 whitespace-nowrap">
               <span id="cycle-live-streak-header-label">زنجیرهٔ کل</span>
               <span id="cycle-live-streak-header-icon-wrap" className="inline-flex items-center justify-center shrink-0">
                 <Flame className="w-3.5 h-3.5 text-streak" />
@@ -342,7 +347,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
             </div>
             
             <div id="cycle-live-streak-ribbon" className="flex items-center justify-center h-6 w-full">
-              <div id="cycle-live-streak-status-badge" className={`entity-status-badge inline-flex items-center gap-1.5 ${
+              <div id="cycle-live-streak-status-badge" className={`entity-status-badge inline-flex items-center gap-2 ${
                 metrics.standardDaysCount > 0
                   ? 'bg-success-subtle border border-success-subtle text-success'
                   : 'surface-z3 text-role-secondary'

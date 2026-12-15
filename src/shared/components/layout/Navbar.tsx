@@ -293,9 +293,9 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                   }
                 : { transformOrigin: 'top right' }
             }
-            className={`${inRail ? 'flex flex-col' : 'absolute right-0 mt-2 z-20'} w-72 sm:w-80 max-w-[calc(100vw-1.5rem)] surface-z3 border-subtle radius-overlay shadow-overlay overflow-hidden`}
+            className={`${inRail ? 'flex flex-col' : 'absolute start-0 mt-2 z-20'} w-72 sm:w-80 max-w-[calc(100vw-1.5rem)] surface-z3 border-subtle radius-overlay shadow-overlay overflow-hidden`}
           >
-            <div className="px-3.5 py-2.5 text-xs text-role-secondary font-bold border-b border-subtle flex items-center justify-between surface-z2">
+            <div className="px-4 py-2 text-xs text-role-secondary font-bold border-b border-subtle flex items-center justify-between surface-z2">
               <span>چرخه‌ها</span>
               <span className="text-role-muted font-mono">{toPersianDigits(cycles.length)}</span>
             </div>
@@ -312,7 +312,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                   return (
                     <div
                       key={c.id}
-                      className={`w-full p-1 min-h-11 flex items-center justify-between gap-1.5 transition radius-control ${
+                      className={`w-full p-1 min-h-11 flex items-center justify-between gap-2 transition radius-control ${
                         isCurrent ? 'surface-z2' : 'hover:surface-z2'
                       }`}
                     >
@@ -327,14 +327,14 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                           cycleDropdownButtonRef.current?.focus();
                         }}
                         aria-current={isCurrent ? 'true' : undefined}
-                        className={`flex-1 min-h-[38px] px-2.5 py-1.5 text-xs radius-control-sm flex items-center gap-2 text-right transition cursor-pointer touch-manipulation focus-ring-tactical ${
+                        className={`flex-1 min-h-11 px-2 py-2 text-xs radius-control-sm flex items-center gap-2 text-start transition cursor-pointer touch-manipulation focus-ring-tactical ${
                           isCurrent ? 'text-success font-bold surface-z2' : 'text-role-secondary hover:text-role-primary'
                         }`}
                       >
                         <span className={`w-1.5 h-1.5 radius-pill shrink-0 ${isCurrent ? 'bg-success-bold' : 'bg-text-muted'}`} />
                         <span className="truncate flex-1">{c.title}</span>
                         {c.isArchived && (
-                          <span className="text-xs surface-z1 text-role-muted px-1.5 py-0.5 radius-control-sm shrink-0">
+                          <span className="text-xs surface-z1 text-role-muted px-2 py-0.5 radius-control-sm shrink-0">
                             بایگانی
                           </span>
                         )}
@@ -348,7 +348,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                         <button
                           type="button"
                           onClick={(e) => handleDeleteCycleClick(e, c.id)}
-                          className={`p-2 min-h-[38px] min-w-[38px] radius-control-sm text-xs shrink-0 flex items-center justify-center touch-manipulation focus-ring-tactical ${
+                          className={`p-2 min-h-11 min-w-11 radius-control-sm text-xs shrink-0 flex items-center justify-center touch-manipulation focus-ring-tactical ${
                             isConfirming 
                               ? 'btn-contract-danger font-bold px-2 py-1 shadow-raised animate-pulse motion-reduce:animate-none' 
                               : 'btn-contract-danger-ghost'
@@ -369,7 +369,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
               )}
             </div>
           
-            <div className="p-2.5 border-t border-subtle space-y-2 surface-z2">
+            <div className="p-2 border-t border-subtle space-y-2 surface-z2">
               {onOpenNewCycleModal && (
                 <button
                   type="button"
@@ -378,7 +378,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                     setConfirmDeleteCycleId(null);
                     onOpenNewCycleModal();
                   }}
-                  className="btn-contract-primary w-full py-2.5 min-h-11 px-3 radius-control text-xs font-bold flex items-center justify-center gap-1.5 shadow-raised touch-manipulation focus-ring-tactical"
+                  className="btn-contract-primary w-full py-3 min-h-11 px-3 radius-control text-xs font-bold flex items-center justify-center gap-2 shadow-raised touch-manipulation focus-ring-tactical"
                 >
                   <Plus className="w-4 h-4" />
                   <span>چرخهٔ تازه</span>
@@ -391,7 +391,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                   setConfirmDeleteCycleId(null);
                   onSelectTab('archives');
                 }}
-                className="btn-contract-secondary w-full py-2.5 min-h-11 px-3 radius-control text-xs font-bold flex items-center justify-center gap-1.5 touch-manipulation focus-ring-tactical"
+                className="btn-contract-secondary w-full py-3 min-h-11 px-3 radius-control text-xs font-bold flex items-center justify-center gap-2 touch-manipulation focus-ring-tactical"
               >
                 <Archive className="w-3.5 h-3.5 text-role-muted" />
                 <span>بایگانی چرخه‌ها</span>
@@ -410,7 +410,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
           aria-expanded={isCycleDropdownOpen}
           aria-haspopup="true"
           aria-label={`انتخاب چرخه، چرخه فعلی: ${currentCycle ? currentCycle.title : 'تعریف نشده'}`}
-          className={`h-8 sm:h-9 hit-y-44 min-w-11 surface-z1 hover:surface-z2 active:surface-z3 border-subtle radius-control px-2 sm:px-2.5 text-xs text-role-primary inline-flex items-center gap-1 sm:gap-1.5 transition cursor-pointer shrink-0 touch-manipulation relative z-10 focus-ring-tactical ${
+          className={`h-8 sm:h-9 hit-y-44 min-w-11 surface-z1 hover:surface-z2 active:surface-z3 border-subtle radius-control px-2 text-xs text-role-primary inline-flex items-center gap-1 sm:gap-2 transition cursor-pointer shrink-0 touch-manipulation relative z-10 focus-ring-tactical ${
             inRail ? 'w-full justify-center' : 'justify-center'
           } ${inRail && railExpanded ? 'sm:justify-between' : ''}`}
         >
@@ -463,10 +463,10 @@ const NavbarComponent: React.FC<NavbarProps> = ({
       >
         <div>
         <PageContainer padding="hub" className="top-hub-titlebar-content relative">
-          <div className="flex items-center justify-between h-14 sm:h-16 gap-1.5 sm:gap-4">
+          <div className="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-4">
             
             {/* Brand & Cycle Switcher */}
-            <div className="flex items-center gap-2 sm:gap-3.5 min-w-0 shrink">
+            <div className="flex items-center gap-2 sm:gap-4 min-w-0 shrink">
               <button
                 type="button"
                 onClick={() => handleTabClick('battlefield')}

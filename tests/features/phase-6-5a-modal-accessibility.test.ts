@@ -364,6 +364,19 @@ describe('Phase 6.5A: Modal Accessibility & Cycle Overlap Invariant Verification
         assert.strictEqual(btn1.focused, false);
       });
 
+      it('shift-tab from the dialog itself (initial focus) wraps to the last control, never out of the dialog', () => {
+        const container = new MockDOMNode('div');
+        const btn1 = new MockDOMNode('button');
+        const btn2 = new MockDOMNode('button');
+        container.children = [btn1, btn2];
+        let prevented = false;
+        const e = { key: 'Tab', shiftKey: true, preventDefault: () => { prevented = true; } };
+        const handled = trapTabKey(e, container as unknown as HTMLElement, container as unknown as HTMLElement);
+        assert.strictEqual(handled, true);
+        assert.strictEqual(prevented, true);
+        assert.strictEqual(btn2.focused, true);
+      });
+
       it('allows natural tab flow when not at boundary', () => {
         const container = new MockDOMNode('div');
         const btn1 = new MockDOMNode('button');

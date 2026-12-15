@@ -51,7 +51,7 @@ export function BattlefieldHabitCard({
           <div className="font-bold text-sm text-role-primary flex items-center gap-2 leading-snug">
             <span className="truncate">{habit.titleFa}</span>
           </div>
-          <p className="text-xs text-role-secondary leading-relaxed text-right">{habit.subtitleFa}</p>
+          <p className="text-xs text-role-secondary leading-relaxed text-start">{habit.subtitleFa}</p>
         </div>
       </div>
 

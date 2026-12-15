@@ -125,7 +125,7 @@ export function trapTabKey(
 
   if (e.shiftKey) {
     // Shift + Tab: moving backwards
-    if (!activeElement || !container.contains(activeElement) || activeElement === first) {
+    if (!activeElement || !container.contains(activeElement) || activeElement === first || activeElement === container) {
       e.preventDefault();
       last.focus();
       return true;
@@ -247,11 +247,15 @@ export function useModalAccessibility<T extends HTMLElement = HTMLDivElement>({
         return;
       }
 
-      // Priority 2: first meaningful form field (input, textarea, select)
-      const formInput = focusables.find(el => 
+      // Priority 2: the first field the dialog cannot be completed without (required / data-autofocus).
+      // An optional field (a note) never takes focus on open: on a phone that would raise the keyboard
+      // over the summary and the actions (ADR-034 §4, WAI-ARIA APG dialog: focus a static element when
+      // the first control is not the task).
+      const formInput = focusables.find(el =>
         ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) &&
         (el as HTMLInputElement).type !== 'button' &&
-        (el as HTMLInputElement).type !== 'submit'
+        (el as HTMLInputElement).type !== 'submit' &&
+        (el.hasAttribute('required') || el.getAttribute('aria-required') === 'true' || el.hasAttribute('data-autofocus'))
       );
 
       if (formInput) {
@@ -261,8 +265,9 @@ export function useModalAccessibility<T extends HTMLElement = HTMLDivElement>({
           formInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
       } else {
-        // Priority 3: first focusable element (e.g. close button or tab)
-        focusables[0].focus();
+        // Priority 3: the dialog itself (tabIndex -1, labelled by its title): the title is announced,
+        // no control shows a focus ring it did not earn, and Tab reaches the first control.
+        containerRef.current.focus();
       }
     }, 30);
 

@@ -67,8 +67,8 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                   </div>
 
                   {metrics.logsCount === 0 ? (
-                    <div className="surface-z2 border-standard radius-container p-6 text-center flex-1 flex flex-col items-center justify-center my-auto min-h-[140px]">
-                      <div className="w-10 h-10 radius-control surface-z3 flex items-center justify-center mx-auto text-role-secondary mb-2.5">
+                    <div className="surface-z2 border-standard radius-container p-6 text-center flex-1 flex flex-col items-center justify-center my-auto min-h-35">
+                      <div className="w-10 h-10 radius-control surface-z3 flex items-center justify-center mx-auto text-role-secondary mb-2">
                         <BarChart3 className="w-5 h-5 text-role-secondary" />
                       </div>
                       <p className="text-sm font-bold text-role-primary">
@@ -79,7 +79,7 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                       </p>
                     </div>
                   ) : metrics.vulnerableHabits.length === 0 ? (
-                    <div className="surface-z2 border-standard radius-container p-6 text-center flex-1 flex flex-col items-center justify-center my-auto min-h-[140px]">
+                    <div className="surface-z2 border-standard radius-container p-6 text-center flex-1 flex flex-col items-center justify-center my-auto min-h-35">
                       <CheckCircle2 className="w-8 h-8 text-success mb-2" />
                       <p className="text-sm font-bold text-role-primary">
                         پایداری کامل پایه‌ها
@@ -89,9 +89,9 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                       </p>
                     </div>
                   ) : (
-                    <div className="space-y-2.5">
+                    <div className="space-y-2">
                       {metrics.vulnerableHabits.map(v => (
-                        <div key={v.key} className="surface-z2 border-standard radius-container p-3.5 flex items-center justify-between gap-3">
+                        <div key={v.key} className="surface-z2 border-standard radius-container p-4 flex items-center justify-between gap-3">
                           <div className="min-w-0 flex-1">
                             <div className="font-bold text-sm text-role-primary flex items-center gap-2 flex-wrap">
                               <span>{v.titleFa}</span>

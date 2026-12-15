@@ -62,7 +62,7 @@ export const CustomHabitPrompt: React.FC<CustomHabitPromptProps> = ({
           </h2>
           <p
             id="custom-habit-prompt-desc"
-            className="text-xs text-role-secondary leading-relaxed text-right"
+            className="text-xs text-role-secondary leading-relaxed text-start"
           >
             این یکی تعهد شخصی توست.
           </p>
@@ -78,7 +78,7 @@ export const CustomHabitPrompt: React.FC<CustomHabitPromptProps> = ({
         </button>
       </div>
 
-      <div className="surface-z2 border-standard radius-container p-3.5">
+      <div className="surface-z2 border-standard radius-container p-4">
         <CustomHabitFields
           idPrefix="battlefield-habit-prompt"
           title={title}
@@ -99,14 +99,14 @@ export const CustomHabitPrompt: React.FC<CustomHabitPromptProps> = ({
         <button
           type="button"
           onClick={handleSave}
-          className="btn-contract-primary px-4 py-2.5 min-h-11 radius-control text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
+          className="btn-contract-primary px-4 py-3 min-h-11 radius-control text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
         >
           ذخیره عادت پنجم
         </button>
         <button
           type="button"
           onClick={onDismiss}
-          className="btn-contract-secondary px-4 py-2.5 min-h-11 radius-control text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
+          className="btn-contract-secondary px-4 py-3 min-h-11 radius-control text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
         >
           بعداً
         </button>

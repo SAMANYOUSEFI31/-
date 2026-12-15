@@ -69,7 +69,7 @@ describe('Goals list typography and history', () => {
 
   it('«⋯» menu reserves the card end edge so it never covers the tick stamp', () => {
     const src = read('src/features/goals/GoalsTodayBlock.tsx');
-    assert.match(src, /hasMenu \? 'pe-14 sm:pe-14' : ''/);
+    assert.match(src, /hasMenu \? 'pe-14' : ''/);
     assert.doesNotMatch(src, /absolute top-2 end-2/);
   });
 

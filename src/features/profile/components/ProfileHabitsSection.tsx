@@ -63,7 +63,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                 <button
                   type="button"
                   onClick={onOpenCycleSettings}
-                  className="w-full min-h-11 surface-z1 border-standard radius-container px-3.5 py-3 shadow-raised text-start cursor-pointer transition-colors hover:surface-z2 focus-ring-tactical"
+                  className="card-link-contract w-full min-h-11 px-4 py-3 text-start focus-ring-tactical"
                 >
                   <div className="flex items-center gap-3">
                     <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
@@ -80,7 +80,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
               ) : null}
 
               <div className="surface-z1 border-standard radius-overlay p-5 sm:p-6 shadow-raised space-y-4">
-                <div className="flex items-center gap-3.5">
+                <div className="flex items-center gap-4">
                   <div className="w-10 h-10 radius-container surface-z2 flex items-center justify-center text-role-secondary shrink-0">
                     <BookMarked className="w-5 h-5 text-role-secondary" />
                   </div>
@@ -94,12 +94,12 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                   </div>
                 </div>
 
-                <div className="surface-z2 p-3.5 radius-container text-xs text-role-secondary leading-relaxed text-right">
+                <div className="surface-z2 p-4 radius-container text-xs text-role-secondary leading-relaxed text-start">
                   چهار عادت اصلی ثابت می‌مانند. برای جزئیات هر عادت، روی آن بزن:
                 </div>
 
                 {/* Habit Cards Accordion */}
-                <div className="space-y-2.5 pt-1">
+                <div className="space-y-2 pt-1">
                   {BUSHIDO_HABITS_PHILOSOPHY.map(item => {
                     const isExpanded = expandedHabitKey === item.key;
                     return (
@@ -112,7 +112,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                           onClick={() => {
                             setExpandedHabitKey(isExpanded ? null : item.key);
                           }}
-                          className="w-full p-4 flex items-center justify-between gap-3 text-right hover:surface-z3 transition cursor-pointer group min-h-11"
+                          className="row-contract w-full p-4 flex items-center justify-between gap-3 text-start group min-h-11 focus-ring-tactical"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <div className={`w-9 h-9 radius-control flex items-center justify-center shrink-0 border transition ${
@@ -141,23 +141,23 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                           <div className="px-4 pb-4 pt-1 space-y-3 text-xs border-t border-subtle">
                             <div className="surface-z3 p-3 radius-control space-y-1">
                               <span className="font-bold text-role-primary text-xs block">چرا حیاتی است؟</span>
-                              <p className="text-role-secondary leading-relaxed text-right">{item.whyItMatters}</p>
+                              <p className="text-role-secondary leading-relaxed text-start">{item.whyItMatters}</p>
                             </div>
 
                             <div className="surface-z3 p-3 radius-control space-y-1">
                               <span className="font-bold text-success text-xs block">معیار استاندارد اجرا:</span>
-                              <p className="text-role-secondary leading-relaxed text-right">{item.dailyStandard}</p>
+                              <p className="text-role-secondary leading-relaxed text-start">{item.dailyStandard}</p>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                               <div className="surface-z3 p-3 radius-control space-y-1">
                                 <span className="font-bold text-role-primary text-xs block">دام‌های رایج:</span>
-                                <p className="text-role-secondary leading-relaxed text-right">{item.commonPitfalls}</p>
+                                <p className="text-role-secondary leading-relaxed text-start">{item.commonPitfalls}</p>
                               </div>
 
                               <div className="surface-z3 p-3 radius-control space-y-1">
                                 <span className="font-bold text-role-primary text-xs block">تاکتیک و راهکار:</span>
-                                <p className="text-role-secondary leading-relaxed text-right">{item.tacticalAdvice}</p>
+                                <p className="text-role-secondary leading-relaxed text-start">{item.tacticalAdvice}</p>
                               </div>
                             </div>
                           </div>
@@ -170,7 +170,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
 
               {/* Special Mission Philosophy & 90-Day Goal */}
               <div id="guide-special-mission-card" className="surface-z1 border-standard radius-overlay p-5 sm:p-6 shadow-raised space-y-4">
-                <div className="flex items-center gap-3.5">
+                <div className="flex items-center gap-4">
                   <div className="w-10 h-10 radius-container surface-z2 flex items-center justify-center text-role-secondary shrink-0">
                     <Target className="w-5 h-5 text-reward" />
                   </div>
@@ -190,20 +190,20 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                 </div>
 
                 <div className="surface-z2 border-standard radius-container p-4 space-y-3">
-                  <p className="text-sm text-role-secondary leading-relaxed text-right">
+                  <p className="text-sm text-role-secondary leading-relaxed text-start">
                     {BUSHIDO_SPECIAL_MISSION_GUIDE.howItWorks}
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     <div className="surface-z3 p-3 radius-control space-y-1">
                       <span className="font-bold text-role-primary text-xs block">معیار ثبت ماموریت:</span>
-                      <p className="text-xs text-role-secondary leading-relaxed text-right">
+                      <p className="text-xs text-role-secondary leading-relaxed text-start">
                         {BUSHIDO_SPECIAL_MISSION_GUIDE.criteria}
                       </p>
                     </div>
                     <div className="surface-z3 p-3 radius-control space-y-1">
                       <span className="font-bold text-role-primary text-xs block">تاکتیک نبرد:</span>
-                      <p className="text-xs text-role-secondary leading-relaxed text-right">
+                      <p className="text-xs text-role-secondary leading-relaxed text-start">
                         {BUSHIDO_SPECIAL_MISSION_GUIDE.tacticalTip}
                       </p>
                     </div>
@@ -213,7 +213,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
 
               {/* 4 System Discipline Laws */}
               <div id="guide-discipline-laws-card" className="surface-z1 border-standard radius-overlay p-5 sm:p-6 shadow-raised space-y-4">
-                <div className="flex items-center gap-3.5">
+                <div className="flex items-center gap-4">
                   <div className="w-10 h-10 radius-container surface-z2 flex items-center justify-center text-role-secondary shrink-0">
                     <ShieldCheck className="w-5 h-5 text-role-secondary" />
                   </div>
@@ -240,7 +240,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                       >
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="flex items-center gap-2 min-w-0">
                               <div className="w-8 h-8 radius-control surface-z3 border-standard flex items-center justify-center shrink-0">
                                 <IconComp className={`w-4 h-4 ${iconColor}`} />
                               </div>
@@ -252,7 +252,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                               {rule.badge}
                             </span>
                           </div>
-                          <p className="text-xs text-role-secondary leading-relaxed text-right">
+                          <p className="text-xs text-role-secondary leading-relaxed text-start">
                             {rule.description}
                           </p>
                         </div>
@@ -264,7 +264,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
 
               {/* Replay Tour Trigger Card */}
               {onReplayTour && (
-                <div id="guide-replay-tour-card" className="surface-z1 border-standard radius-container p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 shadow-raised">
+                <div id="guide-replay-tour-card" className="surface-z1 border-standard radius-container p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-raised">
                   <div className="space-y-0.5">
                     <h4 className="text-sm font-bold text-role-primary">
                       راهنمای تصویری میدان نبرد (Coach Marks)
@@ -277,7 +277,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                     id="guide-replay-tour-btn"
                     type="button"
                     onClick={onReplayTour}
-                    className="surface-z2 border-standard hover:surface-z3 text-role-primary font-bold text-xs px-3.5 py-2 radius-control transition cursor-pointer flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap active:scale-95"
+                    className="btn-contract-secondary min-h-9 font-bold text-xs px-4 py-2 inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap focus-ring-tactical"
                   >
                     <Compass className="w-4 h-4 text-role-secondary" />
                     <span>مشاهده مجدد راهنمای میدانی</span>
@@ -286,7 +286,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
               )}
 
               {/* Cross-Platform Device Installation Guide */}
-              <div id="guide-install-device-card" className="surface-z1 border-standard radius-container p-4 sm:p-5 shadow-raised text-right space-y-4">
+              <div id="guide-install-device-card" className="surface-z1 border-standard radius-container p-4 sm:p-5 shadow-raised text-start space-y-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 radius-container surface-z2 flex items-center justify-center text-role-secondary shrink-0">
                     <Download className="w-5 h-5 text-role-secondary" />
@@ -301,12 +301,12 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                   </div>
                 </div>
 
-                <div className="space-y-2.5 pt-1">
+                <div className="space-y-2 pt-1">
                   {/* Android */}
                   <div id="guide-android-install-item" className="surface-z2 border-standard radius-control p-3 space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-role-primary">اندروید (Android)</span>
-                      <span className="text-xs font-mono surface-z1 px-1.5 py-0.5 radius-pill text-role-muted border-subtle select-none">
+                      <span className="text-xs font-mono surface-z1 px-2 py-0.5 radius-pill text-role-muted border-subtle select-none">
                         Chrome
                       </span>
                     </div>
@@ -319,7 +319,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                   <div id="guide-ios-install-backup-card" className="surface-z2 border-standard radius-control p-3 space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-role-primary">آیفون و آیپد (iOS)</span>
-                      <span className="text-xs font-mono surface-z1 px-1.5 py-0.5 radius-pill text-role-muted border-subtle select-none">
+                      <span className="text-xs font-mono surface-z1 px-2 py-0.5 radius-pill text-role-muted border-subtle select-none">
                         Safari
                       </span>
                     </div>
@@ -332,7 +332,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                   <div id="guide-desktop-install-item" className="surface-z2 border-standard radius-control p-3 space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-role-primary">ویندوز و رایانه (Desktop)</span>
-                      <span className="text-xs font-mono surface-z1 px-1.5 py-0.5 radius-pill text-role-muted border-subtle select-none">
+                      <span className="text-xs font-mono surface-z1 px-2 py-0.5 radius-pill text-role-muted border-subtle select-none">
                         Chrome / Edge
                       </span>
                     </div>

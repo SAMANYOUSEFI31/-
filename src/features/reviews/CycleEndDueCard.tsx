@@ -15,7 +15,7 @@ export const CycleEndDueCard: React.FC<CycleEndDueCardProps> = ({ cycle, onOpen 
     id="battlefield-cycle-end-card"
     role="region"
     aria-labelledby="cycle-end-due-title"
-    className="surface-z1 border-standard radius-container p-4 sm:p-4 text-role-primary shadow-raised"
+    className="surface-z1 border-standard radius-container p-4 text-role-primary shadow-raised"
     dir="rtl"
   >
     <div className="flex flex-col sm:flex-row sm:items-center gap-3">

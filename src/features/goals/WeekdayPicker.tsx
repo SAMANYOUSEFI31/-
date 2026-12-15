@@ -46,11 +46,7 @@ export const WeekdayPicker: React.FC<WeekdayPickerProps> = ({
             aria-label={PERSIAN_WEEKDAY_FULL[day]}
             title={PERSIAN_WEEKDAY_FULL[day]}
             onClick={() => toggle(day)}
-            className={`w-9 h-9 min-w-9 min-h-9 radius-control-sm text-xs font-bold inline-flex items-center justify-center border transition-colors focus-ring-tactical cursor-pointer whitespace-nowrap ${
-              active
-                ? 'surface-z2 border-standard text-role-primary'
-                : 'surface-z1 border-standard text-role-secondary'
-            }`}
+            className="option-contract w-9 h-9 min-w-9 min-h-9 text-xs font-bold inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
           >
             {PERSIAN_WEEKDAY_SHORT[day]}
           </button>

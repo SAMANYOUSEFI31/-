@@ -18,14 +18,14 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
   setShowStreakInfo,
   userProfile
 }) => (
-            <div className="flex items-center gap-2 sm:gap-2 shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               {/* S2b D9: open-debt hub counter removed; optional autopsy lives on Battlefield. */}
 
               {/* Pure Streak Flame */}
               <button 
                 type="button"
                 onClick={() => setShowStreakInfo(true)}
-                className="relative hit-y-44 h-8 sm:h-9 bg-streak-subtle border border-streak-subtle hover:bg-streak-subtle text-streak px-3 sm:px-3 radius-pill inline-flex items-center justify-center gap-2 text-xs font-bold shrink-0 cursor-pointer shadow-raised transition active:scale-95 touch-manipulation focus-ring-tactical"
+                className="relative hit-y-44 h-8 sm:h-9 bg-streak-subtle border border-streak-subtle hover:bg-streak-subtle text-streak px-3 radius-pill inline-flex items-center justify-center gap-2 text-xs font-bold shrink-0 cursor-pointer shadow-raised transition active:scale-95 touch-manipulation focus-ring-tactical"
                 title="زنجیرهٔ این چرخه: روزهای استاندارد پیاپی — برای جزئیات بزن"
                 aria-label={`زنجیرهٔ این چرخه: ${toPersianDigits(metrics.pureStreak)} روز`}
               >
@@ -38,7 +38,7 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
                 <button
                   type="button"
                   onClick={onOpenPaymentModal}
-                  className="btn-contract-mastery relative hit-y-44 h-8 sm:h-9 min-w-11 px-3 sm:px-3 radius-control text-xs font-bold inline-flex items-center justify-center gap-1 sm:gap-2 shadow-raised shrink-0 touch-manipulation focus-ring-tactical"
+                  className="btn-contract-mastery relative hit-y-44 h-8 sm:h-9 min-w-11 px-3 radius-control text-xs font-bold inline-flex items-center justify-center gap-1 sm:gap-2 shadow-raised shrink-0 touch-manipulation focus-ring-tactical"
                   title="ارتقا به حساب سامورایی ویژه"
                 >
                   <Crown className="w-3.5 h-3.5 text-canvas-root shrink-0" />

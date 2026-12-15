@@ -14,7 +14,7 @@ export const AuthSecretDevPanel: React.FC<AuthSecretDevPanelProps> = ({
 }) => (
                 <div className="pt-4 border-t border-reward-subtle space-y-3 animate-in fade-in motion-reduce:animate-none duration-[var(--duration-normal)]">
                   <div className="text-xs text-info font-bold flex items-center justify-between">
-                    <span className="flex items-center gap-1.5">
+                    <span className="flex items-center gap-2">
                       <Lock className="w-3.5 h-3.5 text-info" />
                       دسترسی مدیریت و توسعه:
                     </span>
@@ -34,9 +34,9 @@ export const AuthSecretDevPanel: React.FC<AuthSecretDevPanelProps> = ({
                       type="button"
                       onClick={() => handleQuickLogin('admin')}
                       disabled={isLoading}
-                      className="btn-contract-primary radius-control p-2.5 text-right text-xs focus-ring-tactical"
+                      className="btn-contract-primary radius-control p-3 text-start text-xs focus-ring-tactical"
                     >
-                      <div className="flex items-center gap-1.5 font-bold text-role-primary">
+                      <div className="flex items-center gap-2 font-bold text-role-primary">
                         <ShieldCheck className="w-3.5 h-3.5 text-role-primary" />
                         <span>ورود به عنوان مدیر</span>
                       </div>
@@ -47,9 +47,9 @@ export const AuthSecretDevPanel: React.FC<AuthSecretDevPanelProps> = ({
                       type="button"
                       onClick={() => handleQuickLogin('test_user')}
                       disabled={isLoading}
-                      className="btn-contract-secondary radius-control p-2.5 text-right text-xs focus-ring-tactical"
+                      className="btn-contract-secondary radius-control p-3 text-start text-xs focus-ring-tactical"
                     >
-                      <div className="flex items-center gap-1.5 font-bold text-role-primary">
+                      <div className="flex items-center gap-2 font-bold text-role-primary">
                         <User className="w-3.5 h-3.5 text-info" />
                         <span>ورود کاربر تستی</span>
                       </div>

@@ -96,7 +96,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   <button
                     type="button"
                     onClick={() => handleExportComprehensiveCSV('users')}
-                    className="surface-z2 hover:bg-surface-elevated text-role-primary border-standard text-xs font-bold px-3 py-1.5 radius-control flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="btn-contract-secondary min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical"
                     title="دانلود فایل اکسل کامل دیتابیس کاربران و رکوردها"
                   >
                     <FileSpreadsheet className="w-3.5 h-3.5 text-role-secondary" />
@@ -106,7 +106,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   <button
                     type="button"
                     onClick={() => handleExportComprehensiveCSV('subscriptions')}
-                    className="surface-z2 hover:bg-surface-elevated text-role-primary border-standard text-xs font-bold px-3 py-1.5 radius-control flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="btn-contract-secondary min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical"
                     title="دانلود فایل اکسل تراکنش‌های مالی و درگاه بانکی"
                   >
                     <CreditCard className="w-3.5 h-3.5 text-role-secondary" />
@@ -116,7 +116,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyExecutiveSummary}
-                    className="surface-z2 hover:bg-surface-elevated text-role-primary border-standard text-xs font-bold px-3 py-1.5 radius-control flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="btn-contract-secondary min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical"
                   >
                     {isCopiedReport ? (
                       <>
@@ -134,13 +134,13 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
               </div>
 
               {/* Macro Timeframe Selector Toolbar - Seamless Sub-surface */}
-              <div className="surface-z2 radius-control p-2.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="surface-z2 radius-control p-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs font-bold text-role-primary flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-role-primary flex items-center gap-2">
                     <Filter className="w-3.5 h-3.5 text-role-secondary" />
                     <span>انتخاب بازه کلان:</span>
                   </span>
-                  <div className="inline-flex surface-z0 radius-control p-0.5 border border-standard/40">
+                  <div className="inline-flex surface-z0 radius-control p-0.5 border-standard">
                     {[
                       { id: '7d', label: '۷ روز' },
                       { id: '30d', label: '۳۰ روز' },
@@ -155,7 +155,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                           setAnalyticsTimeRange(t.id as any);
                           soundFX.playCheck();
                         }}
-                        className={`px-2.5 py-1 text-xs font-bold radius-control transition-colors cursor-pointer ${
+                        className={`px-2 py-1 text-xs font-bold radius-control transition-colors cursor-pointer ${
                           analyticsTimeRange === t.id
                             ? 'btn-contract-secondary text-role-primary shadow-raised'
                             : 'btn-contract-ghost text-role-secondary hover:text-role-primary'
@@ -219,7 +219,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   <span className="text-xs text-role-secondary">کل تاریخچه</span>
                 </div>
 
-                <div className="space-y-3.5 my-2">
+                <div className="space-y-4 my-2">
                   {/* Step 1: All Signups */}
                   <div>
                     <div className="flex items-center justify-between text-xs mb-1">
@@ -288,7 +288,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
 
                 <div className="surface-z2 radius-control p-3 text-xs text-role-secondary flex items-center justify-between">
                   <span>کل درآمد انباشته:</span>
-                  <span className="font-bold text-success font-mono">
+                  <span className="font-bold text-role-primary font-mono">
                     {formatPersianToman(stats?.totalRevenueToman || 0)}
                   </span>
                 </div>
@@ -317,8 +317,8 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                         {toPersianDigits(cohortData.newbies.count)} کاربر ({toPersianDigits(cohortData.newbies.vipCount)} VIP)
                       </span>
                     </div>
-                    <div className="text-left">
-                      <span className="text-xs font-bold font-mono text-success">
+                    <div className="text-end">
+                      <span className="text-xs font-bold font-mono text-role-primary">
                         {toPersianDigits(cohortData.newbies.activeRate)}٪ فعال
                       </span>
                     </div>
@@ -334,7 +334,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                         {toPersianDigits(cohortData.settled.count)} کاربر ({toPersianDigits(cohortData.settled.vipCount)} VIP)
                       </span>
                     </div>
-                    <div className="text-left">
+                    <div className="text-end">
                       <span className="text-xs font-bold font-mono text-role-primary">
                         {toPersianDigits(cohortData.settled.activeRate)}٪ فعال
                       </span>
@@ -351,7 +351,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                         {toPersianDigits(cohortData.veterans.count)} کاربر ({toPersianDigits(cohortData.veterans.vipCount)} VIP)
                       </span>
                     </div>
-                    <div className="text-left">
+                    <div className="text-end">
                       <span className="text-xs font-bold font-mono text-role-primary">
                         {toPersianDigits(cohortData.veterans.activeRate)}٪ فعال
                       </span>
@@ -392,16 +392,16 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {/* Active Fighters Ratio */}
-                <div className="surface-z2 radius-control p-3.5 flex flex-col justify-between">
+                <div className="surface-z2 radius-control p-4 flex flex-col justify-between">
                   <div className="flex items-center justify-between text-xs font-bold text-role-primary">
                     <span>جنگجویان فعال</span>
                     <Flame className="w-4 h-4 text-role-muted" />
                   </div>
-                  <div className="mt-2.5">
+                  <div className="mt-2">
                     <span className="text-xl font-bold text-role-primary font-mono">
                       {toPersianDigits(users.filter(u => (u.logsCount || 0) > 0).length)}
                     </span>
-                    <span className="text-xs text-role-muted mr-1">کاربر فعال</span>
+                    <span className="text-xs text-role-muted ms-1">کاربر فعال</span>
                     <p className="text-xs text-role-secondary mt-0.5">
                       {toPersianDigits(
                         (users.length > 0
@@ -413,31 +413,31 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                 </div>
 
                 {/* Cycle Completion Health */}
-                <div className="surface-z2 radius-control p-3.5 flex flex-col justify-between">
+                <div className="surface-z2 radius-control p-4 flex flex-col justify-between">
                   <div className="flex items-center justify-between text-xs font-bold text-role-primary">
                     <span>نرخ استمرار چرخه‌ها</span>
-                    <Target className="w-4 h-4 text-success" />
+                    <Target className="w-4 h-4 text-role-secondary" aria-hidden="true" />
                   </div>
-                  <div className="mt-2.5">
-                    <span className="text-xl font-bold text-success font-mono">
+                  <div className="mt-2">
+                    <span className="text-xl font-bold text-role-primary font-mono">
                       {toPersianDigits(stats?.totalCycles ?? users.reduce((acc, u) => acc + (u.cyclesCount || 0), 0))}
                     </span>
-                    <span className="text-xs text-success mr-1">چرخه نبرد</span>
+                    <span className="text-xs text-role-secondary ms-1">چرخه نبرد</span>
                     <p className="text-xs text-role-secondary mt-0.5">پایگاه تعهدات جنگجویان</p>
                   </div>
                 </div>
 
                 {/* Churn Risk */}
-                <div className="surface-z2 radius-control p-3.5 flex flex-col justify-between">
+                <div className="surface-z2 radius-control p-4 flex flex-col justify-between">
                   <div className="flex items-center justify-between text-xs font-bold text-role-primary">
                     <span>کاربران راکد</span>
                     <AlertCircle className="w-4 h-4 text-danger" />
                   </div>
-                  <div className="mt-2.5">
+                  <div className="mt-2">
                     <span className="text-xl font-bold text-danger font-mono">
                       {toPersianDigits(users.filter(u => (u.logsCount || 0) === 0).length)}
                     </span>
-                    <span className="text-xs text-danger mr-1">نیازمند تشویق</span>
+                    <span className="text-xs text-danger ms-1">نیازمند تشویق</span>
                     <p className="text-xs text-role-secondary mt-0.5">بدون ثبت رکورد اولیه نبرد</p>
                   </div>
                 </div>

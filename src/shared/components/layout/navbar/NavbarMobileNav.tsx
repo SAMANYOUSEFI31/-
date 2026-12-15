@@ -55,7 +55,7 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
   return (
     <LayoutGroup id="mobileBottomNavGroup">
       <div
-        className="bushido-bottom-nav fixed bottom-0 inset-x-0 layer-sticky pointer-events-none flex justify-center px-2 sm:px-4 pb-safe mb-3 sm:mb-3 select-none"
+        className="bushido-bottom-nav fixed bottom-0 inset-x-0 layer-sticky pointer-events-none flex justify-center px-2 sm:px-4 pb-safe mb-3 select-none"
         data-layout-region="bottom-nav"
         data-nav-count={mainTabs.length}
         dir="rtl"

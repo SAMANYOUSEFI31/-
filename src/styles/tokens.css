@@ -71,6 +71,13 @@
 .border-standard { border: var(--border-width-thin) solid var(--border-subtle) !important; }
 .border-subtle { border: var(--border-width-thin) solid var(--border-subtle) !important; }
 .border-control { border: var(--border-width-thin) solid var(--border-default) !important; }
+/* With a side utility (border-t/-b/-s/-e/-x/-y) the role class draws only that side: a divider, not a box.
+ * (The shorthand above would otherwise paint all four sides; ADR-034.) */
+:is(.border-standard, .border-subtle, .border-control):is(.border-t, .border-b, .border-s, .border-e, .border-x, .border-y) { border-width: 0 !important; }
+:is(.border-standard, .border-subtle, .border-control):is(.border-t, .border-y) { border-block-start-width: var(--border-width-thin) !important; }
+:is(.border-standard, .border-subtle, .border-control):is(.border-b, .border-y) { border-block-end-width: var(--border-width-thin) !important; }
+:is(.border-standard, .border-subtle, .border-control):is(.border-s, .border-x) { border-inline-start-width: var(--border-width-thin) !important; }
+:is(.border-standard, .border-subtle, .border-control):is(.border-e, .border-x) { border-inline-end-width: var(--border-width-thin) !important; }
 .divide-subtle > :not([hidden]) ~ :not([hidden]) { border-color: var(--border-subtle) !important; }
 
 /* =========================================================================
@@ -335,6 +342,64 @@
 }
 .btn-contract-danger-ghost:active:not(:disabled):not(.is-disabled) { background-color: var(--bg-danger-subtle-pressed) !important; color: var(--text-danger) !important; transform: scale(var(--scale-press)); }
 
+/* DS Button inverse: the one light fill (bg-neutral-bold), e.g. an action on a coloured bar. */
+.btn-contract-inverse {
+  background-color: var(--bg-neutral-bold) !important;
+  color: var(--text-on-neutral) !important;
+  border-radius: var(--radius-control) !important;
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity !important;
+  transition-duration: var(--duration-fast) !important;
+  transition-timing-function: var(--ease-move) !important;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .btn-contract-inverse:hover:not(:disabled):not(.is-disabled) { background-color: var(--bg-neutral-bold-hover) !important; }
+}
+.btn-contract-inverse:active:not(:disabled):not(.is-disabled) { background-color: var(--bg-neutral-bold-pressed) !important; transform: scale(var(--scale-press)); }
+
+/* DS IconButton (ghost): square, icon-subtle → icon-default on hover; size from the caller (w-9 h-9 = control-sm,
+ * w-11 h-11 = control-md), touch target always 44 through the shared ::after. Needs aria-label. */
+.btn-contract-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background-color: transparent !important;
+  color: var(--icon-subtle) !important;
+  border-radius: var(--radius-control) !important;
+  transition-property: color, background-color, transform !important;
+  transition-duration: var(--duration-fast) !important;
+  transition-timing-function: var(--ease-move) !important;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .btn-contract-icon:hover:not(:disabled):not(.is-disabled) { background-color: var(--interaction-hover) !important; color: var(--icon-default) !important; }
+}
+.btn-contract-icon:active:not(:disabled):not(.is-disabled) { background-color: var(--interaction-pressed) !important; transform: scale(var(--scale-press)); }
+
+/* DS Link: neutral text with underline (DS ت۳ — links are never brand-coloured). */
+.btn-contract-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  background-color: transparent !important;
+  color: var(--text-link) !important;
+  text-decoration-line: underline;
+  text-underline-offset: 0.2em;
+  border-radius: var(--radius-indicator) !important;
+  transition-property: color !important;
+  transition-duration: var(--duration-fast) !important;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .btn-contract-link:hover:not(:disabled):not(.is-disabled) { color: var(--text-link-hover) !important; }
+}
+/* Quiet link: secondary text, underline on hover only (switch-mode links like «حساب نداری؟ ثبت‌نام»). */
+.btn-contract-link.is-quiet { color: var(--text-subtle) !important; text-decoration-line: none; }
+@media (hover: hover) {
+  .btn-contract-link.is-quiet:hover:not(:disabled) { color: var(--text-default) !important; text-decoration-line: underline; }
+}
+
 [class*='btn-contract-']:disabled,
 [class*='btn-contract-'].is-disabled {
   background-color: var(--bg-disabled) !important;
@@ -347,8 +412,89 @@
 }
 .btn-contract-ghost:disabled,
 .btn-contract-ghost.is-disabled,
+.btn-contract-icon:disabled,
+.btn-contract-icon.is-disabled,
+.btn-contract-link:disabled,
+.btn-contract-link.is-disabled,
 .btn-contract-danger-ghost:disabled,
 .btn-contract-danger-ghost.is-disabled { background-color: transparent !important; }
+
+/* -------------------------------------------------------------------------
+ * Option contract (DS SegmentedControl / toggle Tag / selectable tile): one shape for every
+ * «pick one / pick many» control. Selection is NEUTRAL (DS ت۳): bg-selected + border-selected.
+ * State comes from aria-pressed / aria-checked / aria-current / aria-selected (or .is-selected),
+ * so the visual state can never drift from what assistive tech hears.
+ * Size and layout (chip vs tile) come from the caller.
+ * ------------------------------------------------------------------------- */
+.option-contract {
+  position: relative;
+  background-color: var(--surface-nested) !important;
+  border: var(--border-width-thin) solid var(--border-default) !important;
+  color: var(--text-subtle) !important;
+  border-radius: var(--radius-control) !important;
+  transition-property: color, background-color, border-color, transform !important;
+  transition-duration: var(--duration-fast) !important;
+  transition-timing-function: var(--ease-move) !important;
+  cursor: pointer;
+}
+@layer components {
+  .option-contract::after {
+    content: '';
+    position: absolute;
+    inset-inline: min(0px, calc((var(--touch-target-min) - 100%) / -2));
+    inset-block: min(0px, calc((var(--touch-target-min) - 100%) / -2));
+  }
+}
+@media (hover: hover) {
+  .option-contract:hover:not(:disabled):not([aria-pressed='true']):not([aria-checked='true']):not([aria-current]):not([aria-selected='true']):not(.is-selected) {
+    border-color: var(--border-default-hover) !important;
+    color: var(--text-default) !important;
+  }
+}
+.option-contract:active:not(:disabled) { transform: scale(var(--scale-press)); }
+.option-contract[aria-pressed='true'],
+.option-contract[aria-checked='true'],
+.option-contract[aria-current]:not([aria-current='false']),
+.option-contract[aria-selected='true'],
+.option-contract.is-selected {
+  background-color: var(--bg-selected) !important;
+  border-color: var(--border-selected) !important;
+  color: var(--text-default) !important;
+}
+.option-contract:disabled { opacity: var(--opacity-disabled) !important; cursor: not-allowed !important; transform: none !important; }
+
+/* DS List row / Accordion trigger: a full-width row inside a container. No fill of its own;
+ * hover = state layer; selected (aria-selected / aria-current) = bg-selected. */
+.row-contract {
+  background-color: transparent;
+  transition-property: background-color, color !important;
+  transition-duration: var(--duration-fast) !important;
+  transition-timing-function: var(--ease-move) !important;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .row-contract:hover:not(:disabled) { background-color: var(--interaction-hover) !important; }
+}
+.row-contract:active:not(:disabled) { background-color: var(--interaction-pressed) !important; }
+.row-contract[aria-selected='true'],
+.row-contract[aria-current]:not([aria-current='false']),
+.row-contract.is-selected { background-color: var(--bg-selected) !important; }
+
+/* DS Card interactive: a whole card that navigates or opens something. */
+.card-link-contract {
+  background-color: var(--surface-raised) !important;
+  border: var(--border-width-thin) solid var(--border-subtle) !important;
+  border-radius: var(--radius-container) !important;
+  transition-property: background-color, border-color, transform !important;
+  transition-duration: var(--duration-fast) !important;
+  transition-timing-function: var(--ease-move) !important;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .card-link-contract:hover { border-color: var(--border-default-hover) !important; }
+}
+.card-link-contract:active { transform: scale(var(--scale-press)); }
+.card-link-contract.is-nested { background-color: var(--surface-nested) !important; }
 
 /* =========================================================================
  * 10. TYPOGRAPHY HELPERS (DS 04-typography)
@@ -453,25 +599,37 @@
 }
 .entity-stamp-target.is-checked-standard { border-color: var(--border-success) !important; color: var(--icon-success) !important; }
 .entity-stamp-target.is-checked-mastery { border-color: var(--border-reward) !important; color: var(--icon-reward) !important; }
-/* Text field / note well (DS field: bg-input, border-input, hover border-input-hover). */
-.entity-input-well {
-  background-color: var(--bg-input) !important;
-  border: var(--border-width-thin) solid var(--border-input) !important;
-  border-radius: var(--radius-control) !important;
-  color: var(--text-default) !important;
-  transition: border-color var(--duration-fast) var(--ease-move) !important;
-}
-@media (hover: hover) {
-  .entity-input-well:hover:not(:disabled) { border-color: var(--border-input-hover) !important; }
-}
-.entity-input-well:focus-visible {
-  outline: var(--focus-width) solid var(--border-focus) !important;
-  outline-offset: var(--focus-offset) !important;
-}
-.entity-input-well:disabled {
-  background-color: var(--bg-disabled) !important;
-  color: var(--text-disabled) !important;
-  cursor: not-allowed !important;
+/* Picked in a picker (not «done»): selection is neutral (DS ت۳). */
+.entity-stamp-target.is-selected { background-color: var(--bg-neutral-bold) !important; border-color: transparent !important; color: var(--text-on-neutral) !important; }
+/* DS TextField / Textarea / Select (14-components, bundle .bsh-field__input): the product's one field
+ * contract (ADR-034). In @layer components so layout utilities (w-*, ps-9, text-center…) still apply.
+ * Text is 16px on purpose: iOS Safari zooms the page into any field under 16px on focus. */
+@layer components {
+  .field-contract {
+    display: block;
+    inline-size: 100%;
+    min-block-size: var(--control-md);
+    padding-block: var(--inset-sm);
+    padding-inline: var(--inset-md);
+    background-color: var(--bg-input);
+    color: var(--text-default);
+    border: var(--border-width-thin) solid var(--border-input);
+    border-radius: var(--radius-control);
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-normal);
+    transition: border-color var(--duration-fast) var(--ease-move);
+  }
+  textarea.field-contract { min-block-size: calc(var(--control-md) * 2); resize: vertical; }
+  select.field-contract { cursor: pointer; }
+  .field-contract::placeholder { color: var(--text-subtlest); opacity: 1; }
+  @media (hover: hover) {
+    .field-contract:hover:not(:disabled) { border-color: var(--border-input-hover); }
+  }
+  .field-contract:focus { outline: none; border-color: var(--border-input-hover); }
+  .field-contract:focus-visible { outline: var(--focus-width) solid var(--border-focus); outline-offset: var(--focus-offset); }
+  .field-contract[aria-invalid='true'] { border-color: var(--border-danger); border-width: var(--border-width-thick); }
+  .field-contract:disabled { background-color: var(--bg-disabled); color: var(--text-disabled); border-color: var(--border-disabled); cursor: not-allowed; }
+  .field-contract:read-only:not(:disabled):not(select) { background-color: var(--bg-neutral-subtle); border-color: var(--border-subtle); }
 }
 /* Read-only status pill (DS Badge, subtle). Never clickable. */
 .entity-status-badge,

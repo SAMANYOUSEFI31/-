@@ -34,13 +34,13 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                 <div className="surface-z1 border-standard radius-container p-4 flex flex-col justify-between shadow-raised">
                   <div className="flex items-center justify-between text-xs text-role-secondary">
                     <span>مجموع درآمد واریزی</span>
-                    <Coins className="w-4 h-4 text-success" />
+                    <Coins className="w-4 h-4 text-role-secondary" aria-hidden="true" />
                   </div>
                   <div className="mt-3">
-                    <span className="text-2xl font-bold text-success font-mono">
+                    <span className="text-2xl font-bold text-role-primary font-mono">
                       {toPersianDigits(totalRev.toLocaleString('fa-IR'))}
                     </span>
-                    <span className="text-xs text-role-muted mr-1.5">تومان</span>
+                    <span className="text-xs text-role-muted ms-2">تومان</span>
                   </div>
                 </div>
 
@@ -53,7 +53,7 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                     <span className="text-2xl font-bold text-role-primary font-mono">
                       {toPersianDigits(successfulSubs.length)}
                     </span>
-                    <span className="text-xs text-role-muted mr-1.5">از {toPersianDigits(subscriptions.length)} تراکنش</span>
+                    <span className="text-xs text-role-muted ms-2">از {toPersianDigits(subscriptions.length)} تراکنش</span>
                   </div>
                 </div>
 
@@ -66,7 +66,7 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                     <span className="text-2xl font-bold text-role-primary font-mono">
                       {toPersianDigits(successRate)}٪
                     </span>
-                    <span className="text-xs text-role-muted mr-1.5">پرداخت موفق</span>
+                    <span className="text-xs text-role-muted ms-2">پرداخت موفق</span>
                   </div>
                 </div>
 
@@ -79,7 +79,7 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                     <span className="text-2xl font-bold text-role-primary font-mono">
                       {toPersianDigits(avgTicket.toLocaleString('fa-IR'))}
                     </span>
-                    <span className="text-xs text-role-muted mr-1.5">تومان</span>
+                    <span className="text-xs text-role-muted ms-2">تومان</span>
                   </div>
                 </div>
               </div>
@@ -99,16 +99,16 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
               <button
                 type="button"
                 onClick={() => handleExportComprehensiveCSV('subscriptions')}
-                className="surface-z2 hover:bg-surface-elevated text-role-primary border-standard text-xs font-bold px-3 py-1.5 radius-control flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="btn-contract-secondary min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical"
                 title="دانلود فایل اکسل تراکنش‌های مالی"
               >
-                <FileSpreadsheet className="w-3.5 h-3.5 text-success" />
+                <FileSpreadsheet className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>خروجی اکسل تراکنش‌ها</span>
               </button>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-right text-xs">
+              <table className="w-full text-start text-xs">
                 <thead>
                   <tr className="surface-z0 text-role-muted border-b border-standard font-bold">
                     <th className="py-3 px-4" title="Authority">شناسه تراکنش</th>
@@ -124,7 +124,7 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                   {subscriptions.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-8 px-4 font-sans">
-                        <div className="surface-z2 border border-dashed border-standard radius-container p-6 text-center space-y-1.5">
+                        <div className="surface-z2 border border-dashed border-standard radius-container p-6 text-center space-y-2">
                           <p className="text-sm font-bold text-role-primary">هنوز تراکنشی ثبت نشده</p>
                           <p className="text-xs text-role-muted leading-relaxed">
                             پس از خرید اشتراک، تراکنش‌های درگاه اینجا ظاهر می‌شود.
@@ -135,22 +135,22 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                   ) : (
                     subscriptions.map(sub => (
                       <tr key={sub.id} className="hover:surface-z2 transition-colors">
-                        <td className="py-3.5 px-4 text-role-primary font-bold text-xs">
+                        <td className="py-4 px-4 text-role-primary font-bold text-xs">
                           {sub.authority}
                         </td>
-                        <td className="py-3.5 px-4 text-role-secondary text-xs">
+                        <td className="py-4 px-4 text-role-secondary text-xs">
                           {sub.refId || '—'}
                         </td>
-                        <td className="py-3.5 px-4 text-success font-bold text-xs">
+                        <td className="py-4 px-4 text-role-primary font-bold text-xs">
                           {toPersianDigits(sub.amount.toLocaleString())} تومان
                         </td>
-                        <td className="py-3.5 px-4 text-role-secondary font-sans text-xs">
+                        <td className="py-4 px-4 text-role-secondary font-sans text-xs">
                           {sub.planId === 'samurai_annual' ? 'سالانه دلاوران' : 'فصل ۹۰ روزه VIP'}
                         </td>
-                        <td className="py-3.5 px-4 text-role-muted text-xs">
+                        <td className="py-4 px-4 text-role-muted text-xs">
                           {sub.cardPan || '—'}
                         </td>
-                        <td className="py-3.5 px-4">
+                        <td className="py-4 px-4">
                           {sub.status === 'SUCCESS' ? (
                             <span className="inline-flex items-center gap-1 bg-success-subtle text-success border border-success-subtle px-2 py-0.5 radius-control-sm text-xs font-sans font-bold">
                               <CheckCircle2 className="w-3 h-3 text-success" />
@@ -168,7 +168,7 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                             </span>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 text-role-muted text-xs font-sans">
+                        <td className="py-4 px-4 text-role-muted text-xs font-sans">
                           {new Date(sub.createdAt).toLocaleDateString('fa-IR')}
                         </td>
                       </tr>

@@ -70,7 +70,7 @@ flowchart TD
 ## ۳. تصمیم‌ها، طرح‌ها، پژوهش و بایگانی
 
 - **دفتر تصمیم‌های مالک:** [`decisions/owner-decisions.md`](./decisions/owner-decisions.md)
-- **فهرست یکپارچهٔ ADRها:** [`decisions/README.md`](./decisions/README.md) (شامل `001` تا `033`)
+- **فهرست یکپارچهٔ ADRها:** [`decisions/README.md`](./decisions/README.md) (شامل `001` تا `034`)
 - **طرح‌های آینده و قفسه‌شده:** [`plans/`](./plans/)
 - **پژوهش‌ها:** [`research/`](./research/)
 - **بایگانی اسناد منسوخ:** [`archive/`](./archive/)

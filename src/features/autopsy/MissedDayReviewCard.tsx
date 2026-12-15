@@ -98,7 +98,7 @@ export const MissedDayReviewCard: React.FC<MissedDayReviewCardProps> = ({
               </div>
               <p
                 id="missed-day-review-description"
-                className="text-xs text-role-secondary leading-relaxed text-right"
+                className="text-xs text-role-secondary leading-relaxed text-start"
               >
                 {isUnlogged
                   ? 'برای این روز هنوز ثبتی نیست. ثبت‌نشدن یعنی شکست نیست — فقط هنوز مشخص نکرده‌ای.'

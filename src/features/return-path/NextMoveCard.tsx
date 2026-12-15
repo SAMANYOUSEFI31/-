@@ -66,22 +66,12 @@ export const NextMoveCard: React.FC<NextMoveCardProps> = ({ onAccept, onDismiss,
       <label className="body-sm" style={{ display: 'block', color: 'var(--text-subtle)' }}>
         مسیر خودت (اختیاری)
         <textarea
-          className="body-md"
+          className="field-contract"
           value={custom}
           onChange={(e) => setCustom(e.target.value)}
           rows={2}
           placeholder="اگر مسیر دیگری داری بنویس…"
-          style={{
-            display: 'block',
-            width: '100%',
-            marginBlockStart: 'var(--stack-xs)',
-            padding: 'var(--inset-md)',
-            borderRadius: 'var(--radius-control)',
-            border: 'var(--border-width-thin) solid var(--border-input)',
-            background: 'var(--bg-input)',
-            color: 'var(--text-default)',
-            resize: 'vertical',
-          }}
+          style={{ marginBlockStart: 'var(--stack-xs)' }}
         />
       </label>
 

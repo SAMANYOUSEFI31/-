@@ -205,7 +205,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
       {loadState === 'loading' ? (
         <div
           role="status"
-          className="surface-z1 border-standard radius-container p-4 text-xs text-role-secondary leading-relaxed text-right"
+          className="surface-z1 border-standard radius-container p-4 text-xs text-role-secondary leading-relaxed text-start"
           id="goals-state-loading"
         >
           در حال بارگذاری اهداف…
@@ -215,7 +215,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
       {loadState === 'offline' ? (
         <div
           role="status"
-          className="surface-z1 border-standard radius-container p-4 text-xs text-role-secondary leading-relaxed text-right flex items-start gap-2"
+          className="surface-z1 border-standard radius-container p-4 text-xs text-role-secondary leading-relaxed text-start flex items-start gap-2"
           id="goals-state-offline"
         >
           <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
@@ -239,7 +239,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
       {loadState === 'error' ? (
         <div
           role="alert"
-          className="surface-z1 border-standard radius-container p-4 text-xs text-role-secondary leading-relaxed text-right space-y-2"
+          className="surface-z1 border-standard radius-container p-4 text-xs text-role-secondary leading-relaxed text-start space-y-2"
           id="goals-state-error"
         >
           <p>بارگذاری اهداف ناموفق بود.</p>
@@ -266,7 +266,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             <p className="text-xs text-role-secondary leading-relaxed" id="goals-empty-concept">
               تعهدهای دوره‌ای جدا از خانهٔ چرخه — بدون امتیاز خانه
             </p>
-            <p className="text-xs text-role-secondary leading-relaxed text-right">
+            <p className="text-xs text-role-secondary leading-relaxed text-start">
               یک هدف با بازهٔ مشخص بساز؛ عادت‌ها را از بانک یا سفارشی اضافه کن.
             </p>
             <button
@@ -291,7 +291,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
 
               return (
                 <li key={root.id} className="surface-z1 border-standard radius-container overflow-hidden">
-                  <div className="p-4 sm:p-4 flex items-start gap-2">
+                  <div className="p-4 flex items-start gap-2">
                     {kids.length > 0 ? (
                       <button
                         type="button"
@@ -315,7 +315,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setDetailId(root.id)}
-                      className="flex-1 min-w-0 text-start cursor-pointer focus-ring-tactical radius-control"
+                      className="row-contract flex-1 min-w-0 text-start focus-ring-tactical radius-control"
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-bold text-sm text-role-primary truncate">
@@ -330,7 +330,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                           {goalStatusLabelFa(root.status)}
                         </span>
                       </div>
-                      <p className="text-xs text-role-secondary leading-relaxed text-right mt-1">
+                      <p className="text-xs text-role-secondary leading-relaxed text-start mt-1">
                         {formatPersianDate(root.startDate, { short: true })} تا{' '}
                         {formatPersianDate(root.endDate, { short: true })}
                         {dimensionLabelFa(root.dimension)
@@ -351,7 +351,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                             <button
                               type="button"
                               onClick={() => setDetailId(child.id)}
-                              className="w-full text-start surface-z2 border-standard radius-control p-3 min-h-11 cursor-pointer focus-ring-tactical"
+                              className="card-link-contract is-nested w-full text-start radius-control p-3 min-h-11 focus-ring-tactical"
                             >
                               <div className="flex flex-wrap items-center gap-2">
                                 <span className="text-xs font-bold text-role-primary truncate">
@@ -447,7 +447,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setDetailId(g.id)}
-                    className="w-full text-start surface-z1 border-standard radius-container p-3 min-h-11 cursor-pointer focus-ring-tactical"
+                    className="card-link-contract w-full text-start p-3 min-h-11 focus-ring-tactical"
                   >
                     <span className="text-xs font-bold text-role-primary">{g.title}</span>
                     <p className="text-xs text-role-muted mt-1">

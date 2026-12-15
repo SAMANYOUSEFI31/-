@@ -39,11 +39,11 @@ export const ImplementationIntentionFields: React.FC<ImplementationIntentionFiel
           {INTENTION_SECTION_LABEL_FA}
         </span>
         {!compact ? (
-          <p className="text-xs text-role-secondary leading-relaxed text-right">
+          <p className="text-xs text-role-secondary leading-relaxed text-start">
             {INTENTION_SECTION_HINT_FA}
           </p>
         ) : null}
-        <p className="text-xs text-role-muted leading-relaxed text-right">
+        <p className="text-xs text-role-muted leading-relaxed text-start">
           {INTENTION_EXAMPLE_FA}
         </p>
       </div>
@@ -60,7 +60,7 @@ export const ImplementationIntentionFields: React.FC<ImplementationIntentionFiel
             maxLength={INTENTION_FIELD_MAX}
             onChange={(e) => setField('intentionCue', e.target.value)}
             placeholder="مثلاً پشت میز نشستی"
-            className="w-full surface-z1 border-standard radius-control p-3 text-sm text-role-primary focus-ring-neutral focus:outline-none"
+            className="field-contract"
           />
         </div>
         <div>
@@ -74,7 +74,7 @@ export const ImplementationIntentionFields: React.FC<ImplementationIntentionFiel
             maxLength={INTENTION_FIELD_MAX}
             onChange={(e) => setField('intentionAction', e.target.value)}
             placeholder="مثلاً تایمر را بزن"
-            className="w-full surface-z1 border-standard radius-control p-3 text-sm text-role-primary focus-ring-neutral focus:outline-none"
+            className="field-contract"
           />
         </div>
         <div>
@@ -88,7 +88,7 @@ export const ImplementationIntentionFields: React.FC<ImplementationIntentionFiel
             maxLength={INTENTION_FIELD_MAX}
             onChange={(e) => setField('intentionObstacle', e.target.value)}
             placeholder="مثلاً پیام آمد"
-            className="w-full surface-z1 border-standard radius-control p-3 text-sm text-role-primary focus-ring-neutral focus:outline-none"
+            className="field-contract"
           />
         </div>
         <div>
@@ -102,7 +102,7 @@ export const ImplementationIntentionFields: React.FC<ImplementationIntentionFiel
             maxLength={INTENTION_FIELD_MAX}
             onChange={(e) => setField('intentionFallback', e.target.value)}
             placeholder="مثلاً یک دقیقه فقط فایل را باز کن"
-            className="w-full surface-z1 border-standard radius-control p-3 text-sm text-role-primary focus-ring-neutral focus:outline-none"
+            className="field-contract"
           />
         </div>
       </div>

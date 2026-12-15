@@ -56,7 +56,7 @@ export const AuthForgotPanel: React.FC<AuthForgotPanelProps> = ({
                       </p>
 
                       <div>
-                        <label htmlFor="auth-forgot-phone" className="block text-xs font-bold text-role-secondary mb-1.5">
+                        <label htmlFor="auth-forgot-phone" className="block text-xs font-bold text-role-secondary mb-2">
                           شماره موبایل
                         </label>
                         <input
@@ -68,7 +68,7 @@ export const AuthForgotPanel: React.FC<AuthForgotPanelProps> = ({
                           placeholder="۰۹۱۲۳۴۵۶۷۸۹"
                           aria-invalid={errorField === 'phone'}
                           aria-describedby={errorMessage ? "auth-forgot-error" : undefined}
-                          className="w-full surface-z2 border-standard radius-container px-4 py-3 text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-focus-ring focus-ring-neutral transition tracking-wider text-left font-mono"
+                          className="field-contract tracking-wider text-left font-mono"
                           dir="ltr"
                           autoFocus
                         />
@@ -84,7 +84,7 @@ export const AuthForgotPanel: React.FC<AuthForgotPanelProps> = ({
                       <button
                         type="submit"
                         disabled={isLoading}
-                        className="btn-contract-mastery w-full min-h-11 font-bold text-sm py-3.5 radius-container shadow-raised flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
+                        className="btn-contract-mastery w-full min-h-11 font-bold text-sm py-4 radius-container shadow-raised flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
                       >
                         {isLoading ? (
                           <span className="w-5 h-5 border-2 border-current border-t-transparent radius-pill animate-spin motion-reduce:animate-none"></span>
@@ -102,7 +102,7 @@ export const AuthForgotPanel: React.FC<AuthForgotPanelProps> = ({
                           onClick={() => {
                             switchTab('login');
                           }}
-                          className="text-xs text-role-secondary hover:text-role-primary transition-colors cursor-pointer"
+                          className="btn-contract-link is-quiet text-xs focus-ring-tactical"
                         >
                           بازگشت به <span className="font-bold text-role-primary underline">صفحه ورود</span>
                         </button>
@@ -112,7 +112,7 @@ export const AuthForgotPanel: React.FC<AuthForgotPanelProps> = ({
                     <form onSubmit={handleResetPassword} className="space-y-4">
                       <div role="status" aria-live="polite" className="bg-success-subtle border border-success-subtle radius-container p-3 text-xs text-reward">
                         <div className="flex items-center justify-between mb-1">
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex items-center gap-2">
                             <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
                             <span className="font-bold">کد بازیابی ارسال شد به:</span>
                           </div>
@@ -123,7 +123,7 @@ export const AuthForgotPanel: React.FC<AuthForgotPanelProps> = ({
                               setErrorField(null);
                               setErrorMessage('');
                             }}
-                            className="text-xs text-role-primary underline cursor-pointer whitespace-nowrap"
+                            className="btn-contract-link text-xs whitespace-nowrap focus-ring-tactical"
                           >
                             تغییر شماره
                           </button>
@@ -142,7 +142,7 @@ export const AuthForgotPanel: React.FC<AuthForgotPanelProps> = ({
                       </div>
 
                       <div>
-                        <div className="flex items-center justify-between mb-1.5">
+                        <div className="flex items-center justify-between mb-2">
                           <label htmlFor="auth-forgot-otp" className="block text-xs font-bold text-role-secondary">
                             کد تایید ۵ رقمی
                           </label>
@@ -155,7 +155,7 @@ export const AuthForgotPanel: React.FC<AuthForgotPanelProps> = ({
                               type="button"
                               onClick={() => handleForgotRequestOtp()}
                               disabled={isLoading}
-                              className="text-xs text-role-primary underline cursor-pointer whitespace-nowrap"
+                              className="btn-contract-link text-xs whitespace-nowrap focus-ring-tactical"
                             >
                               ارسال مجدد کد
                             </button>
@@ -170,14 +170,14 @@ export const AuthForgotPanel: React.FC<AuthForgotPanelProps> = ({
                           placeholder="_____ "
                           aria-invalid={errorField === 'otp'}
                           aria-describedby={errorMessage ? "auth-forgot-reset-error" : undefined}
-                          className="w-full surface-z2 border-standard radius-container px-4 py-3 text-center text-lg tracking-[0.4em] font-mono text-reward placeholder:text-role-muted focus:outline-none focus:border-focus-ring focus-ring-neutral transition"
+                          className="field-contract text-center text-lg tracking-[0.4em] font-mono"
                           dir="ltr"
                           autoFocus
                         />
                       </div>
 
                       <div>
-                        <label htmlFor="auth-forgot-new-password" className="block text-xs font-bold text-role-secondary mb-1.5">
+                        <label htmlFor="auth-forgot-new-password" className="block text-xs font-bold text-role-secondary mb-2">
                           رمز عبور جدید (حداقل ۸ نویسه)
                         </label>
                         <div className="relative">
@@ -190,7 +190,7 @@ export const AuthForgotPanel: React.FC<AuthForgotPanelProps> = ({
                             placeholder="رمز عبور جدید را وارد کنید"
                             aria-invalid={errorField === 'newPassword'}
                             aria-describedby={errorMessage ? "auth-forgot-reset-error" : undefined}
-                            className="w-full surface-z2 border-standard radius-container pl-11 pr-4 py-3 text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-focus-ring focus-ring-neutral transition"
+                            className="field-contract pl-11"
                             dir="ltr"
                           />
                           <button
@@ -199,7 +199,7 @@ export const AuthForgotPanel: React.FC<AuthForgotPanelProps> = ({
                             aria-label={showNewPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
                             title={showNewPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
                             aria-pressed={showNewPassword}
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-role-muted hover:text-role-primary transition p-1"
+                            className="btn-contract-icon absolute left-1 top-1/2 -translate-y-1/2 w-9 h-9 focus-ring-tactical"
                           >
                             {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </button>
@@ -217,14 +217,14 @@ export const AuthForgotPanel: React.FC<AuthForgotPanelProps> = ({
                         <button
                           type="button"
                           onClick={() => setForgotStep('request')}
-                          className="btn-contract-secondary w-1/3 min-h-11 text-xs font-bold py-3.5 radius-container whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
+                          className="btn-contract-secondary w-1/3 min-h-11 text-xs font-bold py-4 radius-container whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
                         >
                           تغییر شماره
                         </button>
                         <button
                           type="submit"
                           disabled={isLoading}
-                          className="btn-contract-mastery w-2/3 min-h-11 font-bold text-sm py-3.5 radius-container shadow-raised flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
+                          className="btn-contract-mastery w-2/3 min-h-11 font-bold text-sm py-4 radius-container shadow-raised flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
                         >
                           {isLoading ? (
                             <span className="w-5 h-5 border-2 border-current border-t-transparent radius-pill animate-spin motion-reduce:animate-none"></span>

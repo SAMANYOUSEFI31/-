@@ -58,7 +58,7 @@ export const ExistingHabitsPicker: React.FC<ExistingHabitsPickerProps> = ({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => onToggleHabit(h.id)}
-                className="w-full min-h-11 surface-z2 border-standard radius-control p-3 flex items-center justify-between gap-2 text-start focus-ring-tactical cursor-pointer"
+                className="option-contract w-full min-h-11 p-3 flex items-center justify-between gap-2 text-start focus-ring-tactical"
               >
                 <span className="min-w-0 space-y-0.5">
                   <span className="block text-xs font-bold text-role-primary">{h.title}</span>
@@ -71,7 +71,7 @@ export const ExistingHabitsPicker: React.FC<ExistingHabitsPickerProps> = ({
                   )}
                 </span>
                 <span
-                  className={`entity-stamp-target w-6 h-6 shrink-0 ${selected ? 'is-checked-standard' : 'text-transparent'}`}
+                  className={`entity-stamp-target w-6 h-6 shrink-0 ${selected ? 'is-selected' : 'text-transparent'}`}
                   aria-hidden="true"
                 >
                   <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
@@ -88,7 +88,7 @@ export const ExistingHabitsPicker: React.FC<ExistingHabitsPickerProps> = ({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => onTogglePillar(p.key)}
-                className="w-full min-h-11 surface-z2 border-standard radius-control p-3 flex items-center justify-between gap-2 text-start focus-ring-tactical cursor-pointer"
+                className="option-contract w-full min-h-11 p-3 flex items-center justify-between gap-2 text-start focus-ring-tactical"
               >
                 <span className="min-w-0 space-y-0.5">
                   <span className="inline-flex items-center gap-2 text-xs font-bold text-role-primary leading-none">
@@ -100,7 +100,7 @@ export const ExistingHabitsPicker: React.FC<ExistingHabitsPickerProps> = ({
                   </span>
                 </span>
                 <span
-                  className={`entity-stamp-target w-6 h-6 shrink-0 ${selected ? 'is-checked-standard' : 'text-transparent'}`}
+                  className={`entity-stamp-target w-6 h-6 shrink-0 ${selected ? 'is-selected' : 'text-transparent'}`}
                   aria-hidden="true"
                 >
                   <Check className="w-3.5 h-3.5" strokeWidth={2.5} />

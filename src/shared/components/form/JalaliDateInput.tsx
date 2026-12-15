@@ -29,9 +29,6 @@ export interface JalaliDateInputProps {
   className?: string;
 }
 
-const selectClass =
-  'surface-z2 border radius-control p-2.5 text-sm text-role-primary focus-ring-neutral focus:outline-none transition-colors disabled:opacity-60 min-h-11';
-
 export const JalaliDateInput = forwardRef<HTMLSelectElement, JalaliDateInputProps>(function JalaliDateInput(
   { id, value, onChange, min, max, disabled, invalid, describedBy, className = '' },
   dayRef
@@ -53,10 +50,9 @@ export const JalaliDateInput = forwardRef<HTMLSelectElement, JalaliDateInputProp
   };
 
   const days = Array.from({ length: jalaliMonthLength(jy, jm) }, (_, i) => i + 1);
-  const border = invalid ? 'border-danger' : 'border-standard';
 
   return (
-    <div className={`flex items-stretch gap-1.5 ${className}`} dir="rtl" role="group" aria-describedby={describedBy}>
+    <div className={`flex items-stretch gap-2 ${className}`} dir="rtl" role="group" aria-describedby={describedBy}>
       <select
         ref={dayRef}
         id={id}
@@ -65,7 +61,7 @@ export const JalaliDateInput = forwardRef<HTMLSelectElement, JalaliDateInputProp
         value={jd}
         disabled={disabled}
         onChange={(e) => emit(jy, jm, Number(e.target.value))}
-        className={`${selectClass} ${border} w-[4.5rem]`}
+        className={`field-contract w-[4.5rem]`}
       >
         {days.map((d) => (
           <option key={d} value={d}>
@@ -75,10 +71,11 @@ export const JalaliDateInput = forwardRef<HTMLSelectElement, JalaliDateInputProp
       </select>
       <select
         aria-label="ماه"
+        aria-invalid={invalid || undefined}
         value={jm}
         disabled={disabled}
         onChange={(e) => emit(jy, Number(e.target.value), jd)}
-        className={`${selectClass} ${border} flex-1 min-w-0`}
+        className={`field-contract flex-1 min-w-0`}
       >
         {PERSIAN_MONTH_NAMES.map((name, i) => (
           <option key={name} value={i + 1}>
@@ -88,10 +85,11 @@ export const JalaliDateInput = forwardRef<HTMLSelectElement, JalaliDateInputProp
       </select>
       <select
         aria-label="سال"
+        aria-invalid={invalid || undefined}
         value={jy}
         disabled={disabled}
         onChange={(e) => emit(Number(e.target.value), jm, jd)}
-        className={`${selectClass} ${border} w-[5.5rem]`}
+        className={`field-contract w-[5.5rem]`}
       >
         {years.map((y) => (
           <option key={y} value={y}>

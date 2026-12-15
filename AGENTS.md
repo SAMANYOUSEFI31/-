@@ -64,6 +64,7 @@ This is the canonical home of this rule for every agent (Claude, Cursor, Codex, 
    - `brand` (crimson): the one primary action per view; never a state, selection, focus or link.
    - Neutral: everything else, including selection (`bg-selected`), links (underline), focus ring, loaders, archived/locked notices, zero streak.
    - `warning` is deprecated (alias of `danger`); the guard rejects it in `src/`.
+   - **One interaction language (ADR-034):** every `<button>` outside `src/design-system/` uses a DS contract class (`btn-contract-*` incl. `-icon`/`-link`/`-inverse`, `option-contract`, `card-link-contract`, `row-contract`); every `input`/`textarea`/`select` uses `field-contract` (16px text, `aria-invalid` for errors). Spacing only on the 4px scale (no `*-1.5`/`*-2.5`/`*-3.5`). Money, counts, access levels and selectable options are neutral, never an intent color. Enforced by `tests/contracts/ds-patterns.test.ts`.
 8. **Discipline Holy Trinity & Universal Streak Invariance**:
    - All-time Hall of Records, current cycle metrics, and the hub status controls (compact top bar / rail) must share identical icon & intent: Streak (`Flame`, `streak`), Standard Days (`CheckCircle2`, `success`), Total Score (`Award`, `reward`). The warm trio (`danger`, `streak`, `reward`) always shows its fixed icon + a word.
 9. **Modal & Container Copy Contrast Rule**:
@@ -88,7 +89,7 @@ This is the canonical home of this rule for every agent (Claude, Cursor, Codex, 
 15. **Radio & Switch Indicator Geometric Stability**:
    - Selection indicators and radio pills must maintain 100% identical outer dimensions (e.g. `w-4 h-4`) in both active and inactive states to eliminate layout shifts. State transitions must strictly use `transition-colors`.
 16. **Semantic Token Exclusivity in Autopsy & State Overlays**:
-   - Failure reasons and time-of-failure options must NEVER use Amber (reserved for 10/10 Mastery, Coach, & Score) or Emerald (reserved for 8/10 Standard Day). Standard failure reasons use the `danger` intent (`bg-danger-subtle border-danger text-danger`). Failure reason input is optional and must not block autopsy close.
+   - Failure reasons and time-of-failure options must NEVER use Amber (reserved for 10/10 Mastery, Coach, & Score) or Emerald (reserved for 8/10 Standard Day). Failure-reason and time options are choices, so they use the neutral `option-contract` (selection from ARIA state, ADR-034); `danger` belongs only to the day's status itself, never to an option the user picks. Failure reason input is optional and must not block autopsy close.
 17. **Danger Zone & Destructive Action Restraint**:
    - Destructive actions must avoid harsh, loud white borders. Use the restrained `danger` intent (`border-danger-subtle`, `btn-contract-danger-subtle`; `bg-danger-bold` only inside the confirm dialog) with safe initial focus on cancellation.
 18. **Modal Scroll Containment & Keyboard Accessibility**:

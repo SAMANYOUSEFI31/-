@@ -786,13 +786,13 @@ export const AdminView: React.FC<AdminViewProps> = ({
                   پنل ادمین
                 </span>
                 {isCallerSuperAdmin ? (
-                  <span className="inline-flex items-center gap-1 bg-reward-subtle text-reward border border-reward-subtle text-xs font-bold px-2.5 py-0.5 radius-control-sm shadow-raised">
-                    <Crown className="w-3 h-3 text-reward" />
+                  <span className="inline-flex items-center gap-1 bg-neutral-subtle text-role-primary border-standard text-xs font-bold px-2 py-0.5 radius-control-sm">
+                    <Crown className="w-3 h-3 text-role-secondary" aria-hidden="true" />
                     <span>سطح دسترسی: سوپر ادمین (فرمانده کل)</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 bg-info-subtle text-info border border-info-subtle text-xs font-bold px-2.5 py-0.5 radius-control-sm shadow-raised">
-                    <Shield className="w-3 h-3 text-info" />
+                  <span className="inline-flex items-center gap-1 bg-neutral-subtle text-role-primary border-standard text-xs font-bold px-2 py-0.5 radius-control-sm">
+                    <Shield className="w-3 h-3 text-role-secondary" aria-hidden="true" />
                     <span>سطح دسترسی: مدیر عملیاتی (حفاظت از مدیران فعال است)</span>
                   </span>
                 )}
@@ -805,16 +805,16 @@ export const AdminView: React.FC<AdminViewProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 w-full sm:w-auto">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             {onBack && (
               <button
                 onClick={onBack}
-                className="btn-contract-secondary px-3.5 py-1.5 radius-control text-xs font-bold flex items-center gap-1.5 focus-ring-tactical"
+                className="btn-contract-secondary px-4 py-2 radius-control text-xs font-bold flex items-center gap-2 focus-ring-tactical"
               >
                 <span>بازگشت به تنظیمات</span>
               </button>
             )}
-            <div className="surface-z0 border-standard px-3 py-1.5 radius-control text-xs flex items-center gap-2 text-role-secondary">
+            <div className="surface-z0 border-standard px-3 py-2 radius-control text-xs flex items-center gap-2 text-role-secondary">
               <Server className="w-3.5 h-3.5 text-success" />
               <span className="text-xs font-mono text-success">
                 {stats?.databaseMode || 'PostgreSQL'}
@@ -823,7 +823,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
             <button
               onClick={fetchAdminData}
               disabled={isLoading}
-              className="btn-contract-secondary px-3.5 py-1.5 radius-control text-xs font-bold flex items-center gap-1.5 focus-ring-tactical"
+              className="btn-contract-secondary px-4 py-2 radius-control text-xs font-bold flex items-center gap-2 focus-ring-tactical"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
               <span>به‌روزرسانی</span>
@@ -847,7 +847,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
             type="button"
             onClick={fetchAdminData}
             disabled={isLoading}
-            className="btn-contract-secondary px-3 py-1.5 radius-control text-xs font-bold whitespace-nowrap focus-ring-tactical"
+            className="btn-contract-secondary px-3 py-2 radius-control text-xs font-bold whitespace-nowrap focus-ring-tactical"
           >
             تلاش مجدد
           </button>
@@ -893,40 +893,40 @@ export const AdminView: React.FC<AdminViewProps> = ({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Total Users */}
         <div className="surface-z1 border-standard radius-container p-4 sm:p-5 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-role-secondary text-xs">
+          <div className="flex items-center justify-between text-role-secondary text-xs font-semibold">
             <span>کل جنگجویان ثبت‌شده</span>
-            <Users className="w-4 h-4 text-role-muted" />
+            <Users className="w-4 h-4 text-role-muted" aria-hidden="true" />
           </div>
           <div className="mt-3">
-            <span className="text-3xl font-bold text-role-primary font-mono">
+            <span className="text-2xl font-bold text-role-primary font-mono">
               {toPersianDigits(stats?.totalUsers ?? users.length ?? 0)}
             </span>
-            <span className="text-xs text-role-muted mr-1.5">کاربر</span>
+            <span className="text-xs text-role-muted ms-2">کاربر</span>
           </div>
         </div>
 
         {/* Total VIPs */}
         <div className="surface-z1 border-standard radius-container p-4 sm:p-5 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-role-primary text-xs font-bold">
+          <div className="flex items-center justify-between text-role-secondary text-xs font-semibold">
             <span>اشتراک‌های فعال VIP</span>
-            <Crown className="w-4 h-4 text-reward" />
+            <Crown className="w-4 h-4 text-reward" aria-hidden="true" />
           </div>
           <div className="mt-3">
-            <span className="text-3xl font-bold text-reward font-mono">
+            <span className="text-2xl font-bold text-role-primary font-mono">
               {toPersianDigits(stats?.totalVipUsers || users.filter(u => u.isVip).length || 0)}
             </span>
-            <span className="text-xs text-reward mr-1.5">سامورایی VIP</span>
+            <span className="text-xs text-role-muted ms-2">سامورایی VIP</span>
           </div>
         </div>
 
         {/* Revenue */}
         <div className="surface-z1 border-standard radius-container p-4 sm:p-5 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-role-primary text-xs font-bold">
+          <div className="flex items-center justify-between text-role-secondary text-xs font-semibold">
             <span>درآمد کل اشتراک‌ها</span>
-            <CreditCard className="w-4 h-4 text-success" />
+            <CreditCard className="w-4 h-4 text-role-muted" aria-hidden="true" />
           </div>
           <div className="mt-3">
-            <span className="text-2xl font-bold text-success font-mono">
+            <span className="text-2xl font-bold text-role-primary font-mono">
               {formatPersianToman(stats?.totalRevenueToman || 0)}
             </span>
           </div>
@@ -934,9 +934,9 @@ export const AdminView: React.FC<AdminViewProps> = ({
 
         {/* Cycles & Logs */}
         <div className="surface-z1 border-standard radius-container p-4 sm:p-5 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-role-secondary text-xs">
+          <div className="flex items-center justify-between text-role-secondary text-xs font-semibold">
             <span>چرخه‌ها و روزهای ثبت‌شده</span>
-            <Database className="w-4 h-4 text-role-muted" />
+            <Database className="w-4 h-4 text-role-muted" aria-hidden="true" />
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-role-primary font-mono">
@@ -1026,13 +1026,13 @@ export const AdminView: React.FC<AdminViewProps> = ({
       {/* Diagnostic & Infrastructure Footer Bar */}
       <div className="surface-z0 border-standard radius-container p-3 sm:p-4 text-xs flex flex-col sm:flex-row items-center justify-between gap-3 text-role-muted">
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <Server className="w-3.5 h-3.5 text-success" />
             <span>پایگاه داده:</span>
             <span className="font-mono text-role-primary font-bold">{stats?.databaseMode || 'PostgreSQL'}</span>
           </div>
           <span className="text-role-muted">•</span>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <Lock className="w-3.5 h-3.5 text-role-muted" />
             <span>احراز هویت:</span>
             <span className="font-mono text-role-primary">JWT + OTP</span>

@@ -52,7 +52,7 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss, onPause, onResu
 
   return (
     <div
-      className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 layer-toast flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4 select-none"
+      className="fixed bottom-20 md:bottom-6 inset-x-0 mx-auto layer-toast flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4 select-none"
       dir="rtl"
     >
       <AnimatePresence mode="sync">
@@ -82,7 +82,7 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss, onPause, onResu
               onBlur={onResume}
               onTouchStart={onPause}
               onTouchEnd={onResume}
-              className={`pointer-events-auto w-full p-3.5 radius-container border backdrop-blur-xl shadow-raised flex items-center justify-between gap-3 text-sm font-bold ${
+              className={`pointer-events-auto w-full p-4 radius-container border backdrop-blur-xl shadow-raised flex items-center justify-between gap-3 text-sm font-bold ${
  type === 'error'
  ? 'bg-danger-subtle border-danger-subtle text-role-primary'
  : type === 'info'
@@ -90,7 +90,7 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss, onPause, onResu
  : 'surface-z1 border-success-subtle text-role-primary'
  }`}
             >
-              <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
                 {type === 'error' && (
                   <div className="w-7 h-7 radius-control bg-danger-subtle border border-danger-subtle flex items-center justify-center shrink-0 text-danger">
                     <AlertOctagon className="w-4 h-4" />
@@ -112,7 +112,7 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss, onPause, onResu
                 </span>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex items-center gap-2 shrink-0">
                 {toast.action && (
                   <button
                     type="button"
@@ -120,7 +120,7 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss, onPause, onResu
                       toast.action?.onClick();
                       onDismiss(toast.id);
                     }}
-                    className="btn-contract-mastery px-2.5 py-1 text-xs font-bold shrink-0 whitespace-nowrap focus-ring-tactical"
+                    className="btn-contract-mastery px-2 py-1 text-xs font-bold shrink-0 whitespace-nowrap focus-ring-tactical"
                   >
                     {toast.action.label}
                   </button>
@@ -129,7 +129,7 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss, onPause, onResu
                 <button
                   type="button"
                   onClick={() => onDismiss(toast.id)}
-                  className="w-11 h-11 min-w-11 min-h-11 radius-control-sm surface-z2 hover:surface-z3 text-role-secondary hover:text-role-primary flex items-center justify-center shrink-0 transition-colors cursor-pointer touch-manipulation focus-ring-tactical"
+                  className="btn-contract-icon w-11 h-11 min-w-11 min-h-11 focus-ring-tactical"
                   title="بستن اعلان"
                   aria-label="بستن اعلان"
                 >

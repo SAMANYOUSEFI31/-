@@ -45,11 +45,11 @@ export function ResponsiveSubTabBar<T extends string = string>({
     <div
       role="tablist"
       aria-orientation="horizontal"
-      className={`${stickyClass} w-full max-w-full surface-z1 border-subtle p-1 sm:p-1.5 radius-container flex items-center shadow-raised select-none relative ${className}`}
+      className={`${stickyClass} w-full max-w-full surface-z1 border-subtle p-1 sm:p-2 radius-container flex items-center shadow-raised select-none relative ${className}`}
     >
       <LayoutGroup id={layoutId}>
         <div 
-          className="w-full grid gap-1 sm:gap-1.5 min-w-0"
+          className="w-full grid gap-1 sm:gap-2 min-w-0"
           style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
         >
           {tabs.map(tab => {
@@ -65,7 +65,7 @@ export function ResponsiveSubTabBar<T extends string = string>({
                 aria-selected={isActive}
                 tabIndex={isActive ? 0 : -1}
                 onClick={() => onSelectTab(tab.id)}
-                className="w-full min-h-11 h-11 sm:h-12 py-1.5 sm:py-2 px-1 xs:px-1.5 sm:px-3 radius-control cursor-pointer flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap leading-none relative z-10 select-none active:scale-[0.98] motion-reduce:transform-none focus-ring-tactical touch-manipulation group"
+                className="w-full min-h-11 h-11 sm:h-12 py-2 px-1 xs:px-2 sm:px-3 radius-control cursor-pointer flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap leading-none relative z-10 select-none active:scale-[0.98] motion-reduce:transform-none focus-ring-tactical touch-manipulation group"
               >
                 {isActive && (
                   <motion.div
@@ -99,7 +99,7 @@ export function ResponsiveSubTabBar<T extends string = string>({
                 {/* Optional badge */}
                 {tab.badge && (
                   <span
-                    className={`hidden md:inline-block text-xs font-mono px-1.5 py-0.5 radius-pill border relative z-10 transition-colors motion-fast shrink-0 ${
+                    className={`hidden md:inline-block text-xs font-mono px-2 py-0.5 radius-pill border relative z-10 transition-colors motion-fast shrink-0 ${
                       isActive
                         ? `surface-z1 ${activeColorClass} border-current/30 font-bold`
                         : 'surface-z2 text-role-secondary border-subtle'

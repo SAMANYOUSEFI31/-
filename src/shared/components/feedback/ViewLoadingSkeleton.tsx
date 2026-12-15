@@ -36,7 +36,7 @@ export const ViewLoadingSkeleton: React.FC<ViewLoadingSkeletonProps> = ({
       {/* Main content skeleton block */}
       <div className="surface-z1 border-standard radius-overlay p-6 sm:p-8 space-y-4">
         <div className="h-5 w-40 surface-z2 radius-control" />
-        <div className="space-y-2.5 pt-2">
+        <div className="space-y-2 pt-2">
           <div className="h-12 w-full surface-z2 opacity-60 radius-container" />
           <div className="h-12 w-full surface-z2 opacity-60 radius-container" />
           <div className="h-12 w-full surface-z2 opacity-60 radius-container" />
