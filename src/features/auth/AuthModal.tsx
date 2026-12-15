@@ -482,7 +482,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         aria-busy={isLoading}
         tabIndex={-1}
         {...dialogMotion(Boolean(shouldReduceMotion))}
-        className="surface-z3 border-standard radius-overlay w-full max-w-md shadow-raised overflow-hidden flex flex-col modal-dialog-resilient my-auto focus:outline-none"
+        className="surface-z3 border-standard radius-overlay w-full max-w-md shadow-raised overflow-hidden flex flex-col modal-dialog-resilient my-auto focus-container"
         onClick={stopDialogPropagation}
       >
         {/* Header */}

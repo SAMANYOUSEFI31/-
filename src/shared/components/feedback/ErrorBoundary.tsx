@@ -86,7 +86,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 {this.state.errorInfo?.componentStack && (
                   <details className="mt-2 text-xs text-role-muted font-mono">
                     <summary className="cursor-pointer text-role-secondary hover:text-role-primary">نمایش ردپای کامپوننت‌ها</summary>
-                    <pre className="mt-2 p-2 surface-z2 border-standard radius-control-sm overflow-x-auto text-xs text-role-secondary text-left whitespace-pre-wrap" dir="ltr">
+                    <pre className="mt-2 p-2 surface-z2 border-standard radius-control-sm overflow-x-auto text-xs text-role-secondary text-start whitespace-pre-wrap" dir="ltr">
                       {this.state.errorInfo.componentStack}
                     </pre>
                   </details>

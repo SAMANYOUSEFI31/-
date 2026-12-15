@@ -197,7 +197,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                         <label htmlFor="auth-register-password" className="block text-xs font-bold text-role-secondary mb-2">
                           تعیین رمز عبور (حداقل ۸ نویسه)
                         </label>
-                        <div className="relative">
+                        <div className="relative" dir="ltr">
                           <input
                             id="auth-register-password"
                             type={showPassword ? 'text' : 'password'}
@@ -207,7 +207,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                             placeholder="رمز عبور دلخواه خود را تعیین کنید"
                             aria-invalid={errorField === 'password'}
                             aria-describedby={errorMessage ? "auth-register-verify-error" : undefined}
-                            className="field-contract pl-11"
+                            className="field-contract ps-11"
                             dir="ltr"
                           />
                           <button
@@ -216,7 +216,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                             aria-label={showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
                             title={showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
                             aria-pressed={showPassword}
-                            className="btn-contract-icon absolute left-1 top-1/2 -translate-y-1/2 w-9 h-9 focus-ring-tactical"
+                            className="btn-contract-icon absolute start-1 top-1/2 -translate-y-1/2 w-9 h-9 focus-ring-tactical"
                           >
                             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </button>

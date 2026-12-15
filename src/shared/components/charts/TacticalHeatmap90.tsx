@@ -152,7 +152,7 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
 
       {/* Unified 90-Cell Tactical Grid */}
       <div id="tactical-heatmap-grid-wrap" className="w-full max-w-full surface-z2 radius-container p-2 sm:p-4 md:p-5 overflow-hidden touch-pan-y">
-        <div id="tactical-heatmap-grid" className="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-[repeat(15,minmax(0,1fr))] lg:grid-cols-[repeat(18,minmax(0,1fr))] gap-1 sm:gap-2 w-full">
+        <div id="tactical-heatmap-grid" className="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-15 lg:grid-cols-18 gap-1 sm:gap-2 w-full">
           {allDays.map(cell => (
             <button
               id={`tactical-heatmap-cell-${cell.dayNumber}`}

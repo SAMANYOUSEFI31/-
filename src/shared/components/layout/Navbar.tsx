@@ -293,7 +293,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                   }
                 : { transformOrigin: 'top right' }
             }
-            className={`${inRail ? 'flex flex-col' : 'absolute start-0 mt-2 z-20'} w-72 sm:w-80 max-w-[calc(100vw-1.5rem)] surface-z3 border-subtle radius-overlay shadow-overlay overflow-hidden`}
+            className={`${inRail ? 'flex flex-col' : 'absolute start-0 mt-2 z-20'} w-72 sm:w-80 max-w-viewport-gutter surface-z3 border-subtle radius-overlay shadow-overlay overflow-hidden`}
           >
             <div className="px-4 py-2 text-xs text-role-secondary font-bold border-b border-subtle flex items-center justify-between surface-z2">
               <span>چرخه‌ها</span>

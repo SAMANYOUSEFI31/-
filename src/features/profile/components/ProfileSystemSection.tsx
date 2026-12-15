@@ -76,7 +76,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                           <span className="whitespace-nowrap">{item.label}</span>
                           {isSelected ? (
                             <span className="w-4 h-4 radius-pill bg-white text-canvas-root flex items-center justify-center font-bold shrink-0">
-                              <Check className="w-2.5 h-2.5 stroke-[3]" />
+                              <Check className="w-2.5 h-2.5" strokeWidth={3} />
                             </span>
                           ) : (
                             <span className="w-4 h-4 radius-pill border border-standard surface-z3 shrink-0" />
@@ -124,7 +124,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                       }`}
                       aria-hidden
                     >
-                      {!analyticsOptOut ? <Check className="w-2.5 h-2.5 stroke-[3]" /> : null}
+                      {!analyticsOptOut ? <Check className="w-2.5 h-2.5" strokeWidth={3} /> : null}
                     </span>
                   </button>
                 </div>

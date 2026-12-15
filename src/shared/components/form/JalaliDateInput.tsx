@@ -61,7 +61,7 @@ export const JalaliDateInput = forwardRef<HTMLSelectElement, JalaliDateInputProp
         value={jd}
         disabled={disabled}
         onChange={(e) => emit(jy, jm, Number(e.target.value))}
-        className={`field-contract w-[4.5rem]`}
+        className={`field-contract w-18`}
       >
         {days.map((d) => (
           <option key={d} value={d}>
@@ -89,7 +89,7 @@ export const JalaliDateInput = forwardRef<HTMLSelectElement, JalaliDateInputProp
         value={jy}
         disabled={disabled}
         onChange={(e) => emit(Number(e.target.value), jm, jd)}
-        className={`field-contract w-[5.5rem]`}
+        className={`field-contract w-22`}
       >
         {years.map((y) => (
           <option key={y} value={y}>

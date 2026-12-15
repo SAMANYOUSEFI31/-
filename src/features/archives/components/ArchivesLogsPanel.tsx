@@ -200,7 +200,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                           </div>
                         ))}
 
-                        <span className="w-[1px] h-3.5 surface-z3 mx-0.5"></span>
+                        <span className="w-px h-3.5 surface-z3 mx-0.5"></span>
 
                         <div
                           className={`w-6 h-5 radius-control-sm flex items-center justify-center text-xs font-bold ${
@@ -210,7 +210,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                           }`}
                           title={`ماموریت ویژه: ${l.specialMission ? 'انجام شد (کمال تعهد)' : 'انجام نشد'}`}
                         >
-                          {l.specialMission ? <Check className="w-3 h-3 text-reward stroke-[2.5]" /> : '×'}
+                          {l.specialMission ? <Check className="w-3 h-3 text-reward" strokeWidth={2.5} /> : '×'}
                         </div>
                       </div>
                     </div>
@@ -303,7 +303,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
               role="region"
               aria-label="جدول سوابق روزانه — قابل اسکرول افقی"
             >
-            <table className="w-full min-w-[72rem] text-start text-xs">
+            <table className="w-full min-w-6xl text-start text-xs">
               <thead className="surface-z0 border-b border-standard text-role-secondary font-semibold select-none">
                 <tr>
                   <th className="p-4 whitespace-nowrap min-w-28 text-center">تاریخ روز</th>
@@ -423,7 +423,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                         </td>
 
                         {/* Failure Reason and Time */}
-                        <td className="p-4 text-xs text-role-secondary align-middle text-start max-w-[240px]">
+                        <td className="p-4 text-xs text-role-secondary align-middle text-start max-w-60">
                           {l.failureReason && l.failureReason.trim() !== '' ? (
                             <div className="space-y-2">
                               <p className="font-semibold text-role-primary leading-snug break-words">
@@ -442,9 +442,9 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                         </td>
 
                         {/* Countermeasure / Strategy */}
-                        <td className="p-4 text-xs text-role-secondary align-middle text-start max-w-[240px]">
+                        <td className="p-4 text-xs text-role-secondary align-middle text-start max-w-60">
                           {(l.countermeasure && l.countermeasure.trim() !== '') || (l.autopsyNotes && l.autopsyNotes.trim() !== '') ? (
-                            <p className="leading-snug text-role-secondary break-words line-clamp-3 hover:line-clamp-none transition-[max-height] duration-[var(--duration-normal)]">
+                            <p className="leading-snug text-role-secondary break-words line-clamp-3 hover:line-clamp-none">
                               {(l.countermeasure && l.countermeasure.trim() !== '') ? l.countermeasure.trim() : l.autopsyNotes?.trim()}
                             </p>
                           ) : (

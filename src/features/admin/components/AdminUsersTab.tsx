@@ -516,7 +516,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
             role="listbox"
             aria-label="فهرست کاربران"
           >
-            <div className="max-h-[min(70vh,40rem)] overflow-y-auto divide-y divide-subtle">
+            <div className="max-h-scroll-list overflow-y-auto divide-y divide-subtle">
               {filteredUsers.length === 0 ? (
                 <div className="m-4 surface-z2 border border-dashed border-standard radius-container p-6 text-center space-y-2">
                   <p className="text-sm font-bold text-role-primary">هیچ کاربری با این مشخصات یافت نشد</p>

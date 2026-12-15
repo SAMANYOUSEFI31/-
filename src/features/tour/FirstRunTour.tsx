@@ -331,7 +331,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
             width: `${targetRect.width + 12}px`,
             height: `${targetRect.height + 12}px`,
           }}
-          className="pointer-events-none z-10 border border-bold radius-overlay transition-[opacity,transform] duration-[var(--duration-slow)] ease-[var(--ease-enter)] motion-reduce:transition-none"
+          className="pointer-events-none z-10 border border-bold radius-overlay transition-enter duration-[var(--duration-slow)] ease-[var(--ease-enter)] motion-reduce:transition-none"
           aria-hidden="true"
         />
       )}

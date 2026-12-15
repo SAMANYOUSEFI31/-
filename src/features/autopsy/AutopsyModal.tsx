@@ -179,7 +179,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
         aria-busy={isLoadingAi}
         tabIndex={-1}
         {...dialogMotion(Boolean(shouldReduceMotion))}
-        className="my-auto modal-dialog-resilient w-full max-w-2xl surface-z3 border-standard radius-overlay text-role-primary shadow-raised flex flex-col overflow-hidden focus:outline-none"
+        className="my-auto modal-dialog-resilient w-full max-w-2xl surface-z3 border-standard radius-overlay text-role-primary shadow-raised flex flex-col overflow-hidden focus-container"
         dir="rtl"
         onClick={stopDialogPropagation}
       >
@@ -215,7 +215,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
               <span>پرونده {toPersianDigits(currentIndex + 1)} از {toPersianDigits(totalIncomplete)}:</span>
             </div>
 
-            <div className="flex items-center gap-2 overflow-x-auto py-0.5 max-w-[60%]">
+            <div className="flex items-center gap-2 overflow-x-auto py-0.5 max-w-3/5">
               {allUnresolvedLogs.map((item) => {
                 const isSelected = item.date === log.date;
                 return (
@@ -270,7 +270,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                       </div>
                       {selected ? (
                         <span className="w-4 h-4 radius-pill flex items-center justify-center shrink-0 mt-0.5 bg-neutral-bold text-on-neutral">
-                          <Check className="w-2.5 h-2.5 stroke-[3]" />
+                          <Check className="w-2.5 h-2.5" strokeWidth={3} />
                         </span>
                       ) : (
                         <span className="w-4 h-4 radius-pill border border-standard surface-z3 shrink-0 mt-0.5" />

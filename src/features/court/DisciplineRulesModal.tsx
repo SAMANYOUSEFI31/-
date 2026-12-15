@@ -54,7 +54,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
       size="xl"
       titleId="discipline-rules-title"
       descriptionId="discipline-rules-description"
-      panelClassName="overflow-hidden max-h-[90dvh]"
+      panelClassName="overflow-hidden"
     >
         {/* Sticky Modal Header */}
         <div className="px-4 sm:px-6 py-4 surface-z3 border-b border-standard flex items-center justify-between shrink-0 sticky top-0 z-20 backdrop-blur-md">

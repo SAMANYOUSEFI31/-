@@ -332,7 +332,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
           {/* Live streak summary — discipline index UI shelved (see docs/shelved-ideas.md) */}
           <div 
             id="cycle-live-streak-card"
-            className="@2xl:col-span-4 entity-metric-card-nested p-4 text-center flex flex-col items-center justify-center gap-2 shadow-raised w-full max-w-[260px] mx-auto md:max-w-none md:w-full aspect-[1.618/1] sm:aspect-auto select-none pointer-events-none"
+            className="@2xl:col-span-4 entity-metric-card-nested p-4 text-center flex flex-col items-center justify-center gap-2 shadow-raised w-full max-w-65 mx-auto md:max-w-none md:w-full aspect-golden sm:aspect-auto select-none pointer-events-none"
           >
             <div id="cycle-live-streak-header" className="text-xs text-role-secondary font-semibold flex items-center justify-center gap-2 whitespace-nowrap">
               <span id="cycle-live-streak-header-label">زنجیرهٔ کل</span>

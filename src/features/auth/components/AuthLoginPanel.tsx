@@ -72,7 +72,7 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                           فراموشی رمز عبور؟
                         </button>
                       </div>
-                      <div className="relative">
+                      <div className="relative" dir="ltr">
                         <input
                           id="auth-login-password"
                           type={showPassword ? 'text' : 'password'}
@@ -82,7 +82,7 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                           placeholder="رمز عبور خود را وارد نمایید"
                           aria-invalid={errorField === 'password'}
                           aria-describedby={errorMessage ? "auth-login-error" : undefined}
-                          className="field-contract pl-11"
+                          className="field-contract ps-11"
                           dir="ltr"
                         />
                         <button
@@ -91,7 +91,7 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                           aria-label={showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
                           title={showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
                           aria-pressed={showPassword}
-                          className="btn-contract-icon absolute left-1 top-1/2 -translate-y-1/2 w-9 h-9 focus-ring-tactical"
+                          className="btn-contract-icon absolute start-1 top-1/2 -translate-y-1/2 w-9 h-9 focus-ring-tactical"
                         >
                           {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>

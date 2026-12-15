@@ -35,7 +35,7 @@ export const OnboardingWelcomeView: React.FC<OnboardingWelcomeViewProps> = ({
         <p className="text-sm font-bold tracking-tight text-role-secondary">بوشیدو</p>
         <h1
           id="first-run-promise-sentence"
-          className="text-2xl font-bold text-role-primary leading-[1.6] [unicode-bidi:plaintext]"
+          className="text-2xl font-bold text-role-primary leading-relaxed [unicode-bidi:plaintext]"
         >
           {PROMISE_SENTENCE_FA}
         </h1>

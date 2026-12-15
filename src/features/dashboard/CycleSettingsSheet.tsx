@@ -91,7 +91,7 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
       size="lg"
       titleId="cycle-settings-title"
     >
-      <form onSubmit={handleSave} className="flex flex-col max-h-[85dvh]" dir="rtl">
+      <form onSubmit={handleSave} className="flex flex-col min-h-0 max-h-full" dir="rtl">
         <div className="px-5 pt-5 pb-3 flex items-center gap-3 border-b border-subtle shrink-0">
           <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
             <Settings2 className="w-5 h-5 text-role-secondary" aria-hidden="true" />

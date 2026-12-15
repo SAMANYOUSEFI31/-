@@ -225,6 +225,12 @@
 .focus-ring-neutral:focus {
   border-color: var(--border-input-hover) !important;
 }
+/* Container focused by script (tabindex=-1: dialog, sheet, main): no ring for pointer or script focus, ring for keyboard. */
+.focus-container:focus:not(:focus-visible) { outline: none; }
+.focus-container:focus-visible {
+  outline: var(--focus-width) solid var(--border-focus);
+  outline-offset: calc(-1 * var(--focus-offset));
+}
 
 /* =========================================================================
  * 9. BUTTON CONTRACTS — the product's class API for the DS Button (14-components).
