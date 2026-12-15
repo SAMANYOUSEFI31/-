@@ -27,6 +27,19 @@ export function normalizeIdentifier(val: string): string {
   return res;
 }
 
+/**
+ * Super Admin = the configured master phone/email OR the fixed master id. One predicate for both
+ * shields (updateUser, adminUpdateUser) so they cannot drift apart.
+ */
+export function isMasterUser(user: Pick<DBUser, 'id' | 'phoneNumber' | 'email'> | null | undefined): boolean {
+  if (!user) return false;
+  return (
+    user.id === 'admin-master-001' ||
+    isSuperAdminIdentifier(user.phoneNumber) ||
+    isSuperAdminIdentifier(user.email)
+  );
+}
+
 function mapPrismaUser(user: any): DBUser {
   if (!user) return user;
   return {
@@ -42,15 +55,13 @@ function mapPrismaUser(user: any): DBUser {
 }
 
 export async function findUserById(id: string): Promise<DBUser | null> {
+  // Fail-closed (docs/current/architecture.md §4): when PostgreSQL is the active source it is the
+  // only source. A Prisma error propagates; a miss is a miss (never a memoryStore lookup).
   if (isPrismaAvailable && prisma) {
-    try {
-      const user = await prisma.user.findUnique({
-        where: { id }
-      });
-      if (user) return mapPrismaUser(user);
-    } catch (e) {
-      console.warn('[Database] Prisma findUserById failed, falling back to local store:', e);
-    }
+    const user = await prisma.user.findUnique({
+      where: { id }
+    });
+    return user ? mapPrismaUser(user) : null;
   }
 
   const found = memoryStore.users.find(u => u.id === id);
@@ -62,14 +73,10 @@ export async function findUserByPhoneNumber(phone: string): Promise<DBUser | nul
   if (!canonicalPhone) return null;
 
   if (isPrismaAvailable && prisma) {
-    try {
-      const user = await prisma.user.findFirst({
-        where: { phoneNumber: canonicalPhone }
-      });
-      if (user) return mapPrismaUser(user);
-    } catch (e) {
-      console.warn('[Database] Prisma findUserByPhoneNumber failed, falling back to local store:', e);
-    }
+    const user = await prisma.user.findFirst({
+      where: { phoneNumber: canonicalPhone }
+    });
+    return user ? mapPrismaUser(user) : null;
   }
 
   const found = memoryStore.users.find(u => {
@@ -91,19 +98,15 @@ export async function findUserByIdentifier(identifier: string): Promise<DBUser |
   const normalized = normalizeIdentifier(identifier);
   
   if (isPrismaAvailable && prisma) {
-    try {
-      const user = await prisma.user.findFirst({
-        where: {
-          OR: [
-            { email: { equals: normalized, mode: 'insensitive' } },
-            { phoneNumber: normalized }
-          ]
-        }
-      });
-      if (user) return mapPrismaUser(user);
-    } catch (e) {
-      console.warn('[Database] Prisma findUserByIdentifier failed, falling back to local store:', e);
-    }
+    const user = await prisma.user.findFirst({
+      where: {
+        OR: [
+          { email: { equals: normalized, mode: 'insensitive' } },
+          { phoneNumber: normalized }
+        ]
+      }
+    });
+    return user ? mapPrismaUser(user) : null;
   }
 
   const found = memoryStore.users.find(
@@ -129,8 +132,10 @@ export async function createUser(data: {
   const cleanEmail = data.email ? normalizeIdentifier(data.email) : undefined;
   const cleanPhone = data.phoneNumber ? normalizeIdentifier(data.phoneNumber) : undefined;
 
-  // Enforce unique phone / email in fallback store
-  if (cleanPhone) {
+  const prismaActive = Boolean(isPrismaAvailable && prisma);
+
+  // Enforce unique phone / email in the memory store (PostgreSQL enforces its own unique indexes)
+  if (!prismaActive && cleanPhone) {
     const existingPhone = memoryStore.users.find(u => u.phoneNumber === cleanPhone);
     if (existingPhone) {
       const err: any = new Error(`User with phone ${cleanPhone} already exists`);
@@ -138,7 +143,7 @@ export async function createUser(data: {
       throw err;
     }
   }
-  if (cleanEmail) {
+  if (!prismaActive && cleanEmail) {
     const existingEmail = memoryStore.users.find(u => u.email === cleanEmail);
     if (existingEmail) {
       const err: any = new Error(`User with email ${cleanEmail} already exists`);
@@ -148,7 +153,7 @@ export async function createUser(data: {
   }
 
   const isMasterAccount = isSuperAdminIdentifier(cleanEmail) || isSuperAdminIdentifier(cleanPhone);
-  const isFirstUser = memoryStore.users.length === 0;
+  const isFirstUser = prismaActive ? false : memoryStore.users.length === 0;
   const isAdmin = isMasterAccount ? true : (data.isAdmin !== undefined ? data.isAdmin : (allowTestShortcuts() ? isFirstUser : false));
   const isVip = isMasterAccount ? true : Boolean(data.isVip);
 
@@ -172,30 +177,27 @@ export async function createUser(data: {
     updatedAt: now
   };
 
-  if (isPrismaAvailable && prisma) {
-    try {
-      const created = await prisma.user.create({
-        data: {
-          id: newUser.id,
-          email: newUser.email,
-          phoneNumber: newUser.phoneNumber,
-          name: newUser.name,
-          passwordHash: newUser.passwordHash,
-          tier: newUser.tier,
-          isVip: newUser.isVip,
-          isAdmin: newUser.isAdmin,
-          tokenVersion: newUser.tokenVersion,
-          nightOwlCutoffHour: newUser.nightOwlCutoffHour,
-          accentTheme: newUser.accentTheme,
-          vipSince: newUser.vipSince ? new Date(newUser.vipSince) : null,
-          vipExpiresAt: newUser.vipExpiresAt ? new Date(newUser.vipExpiresAt) : null,
-          paymentRefId: newUser.paymentRefId
-        }
-      });
-      return mapPrismaUser(created);
-    } catch (e) {
-      console.warn('[Database] Prisma createUser failed, saving to local store:', e);
-    }
+  if (prismaActive) {
+    // A Prisma error (including P2002 unique conflict) propagates; never a silent memory copy.
+    const created = await prisma.user.create({
+      data: {
+        id: newUser.id,
+        email: newUser.email,
+        phoneNumber: newUser.phoneNumber,
+        name: newUser.name,
+        passwordHash: newUser.passwordHash,
+        tier: newUser.tier,
+        isVip: newUser.isVip,
+        isAdmin: newUser.isAdmin,
+        tokenVersion: newUser.tokenVersion,
+        nightOwlCutoffHour: newUser.nightOwlCutoffHour,
+        accentTheme: newUser.accentTheme,
+        vipSince: newUser.vipSince ? new Date(newUser.vipSince) : null,
+        vipExpiresAt: newUser.vipExpiresAt ? new Date(newUser.vipExpiresAt) : null,
+        paymentRefId: newUser.paymentRefId
+      }
+    });
+    return mapPrismaUser(created);
   }
 
   memoryStore.users.push(newUser);
@@ -215,11 +217,16 @@ export async function updateUser(
   data: Partial<Omit<DBUser, 'id' | 'createdAt'>>
 ): Promise<DBUser | null> {
   const now = new Date().toISOString();
-  const idx = memoryStore.users.findIndex(u => u.id === id);
-  const existingUser = idx !== -1 ? memoryStore.users[idx] : null;
+  const prismaActive = Boolean(isPrismaAvailable && prisma);
+  const idx = prismaActive ? -1 : memoryStore.users.findIndex(u => u.id === id);
+  // Read the user from the ACTIVE source: with PostgreSQL on, memoryStore is empty and the
+  // Super Admin shield below would silently never apply (architecture.md §4 item 3).
+  const existingUser: DBUser | null = prismaActive
+    ? await findUserById(id)
+    : (idx !== -1 ? memoryStore.users[idx] : null);
 
   // Super Admin security shield: prevent revoking admin or VIP status
-  const isMaster = existingUser && (isSuperAdminIdentifier(existingUser.phoneNumber) || isSuperAdminIdentifier(existingUser.email));
+  const isMaster = isMasterUser(existingUser);
   const safeData: any = { ...data };
   if (isMaster) {
     safeData.isAdmin = true;
@@ -233,24 +240,21 @@ export async function updateUser(
   delete safeData.userId;
   delete safeData.createdAt;
 
-  if (isPrismaAvailable && prisma) {
-    try {
-      const prismaUpdatePayload: any = { ...safeData, updatedAt: new Date() };
-      if (prismaUpdatePayload.vipSince) {
-        prismaUpdatePayload.vipSince = new Date(prismaUpdatePayload.vipSince);
-      }
-      if (prismaUpdatePayload.vipExpiresAt) {
-        prismaUpdatePayload.vipExpiresAt = new Date(prismaUpdatePayload.vipExpiresAt);
-      }
-
-      const updated = await prisma.user.update({
-        where: { id },
-        data: prismaUpdatePayload
-      });
-      return mapPrismaUser(updated);
-    } catch (e) {
-      console.warn('[Database] Prisma updateUser failed, updating local store:', e);
+  if (prismaActive) {
+    if (!existingUser) return null;
+    const prismaUpdatePayload: any = { ...safeData, updatedAt: new Date() };
+    if (prismaUpdatePayload.vipSince) {
+      prismaUpdatePayload.vipSince = new Date(prismaUpdatePayload.vipSince);
     }
+    if (prismaUpdatePayload.vipExpiresAt) {
+      prismaUpdatePayload.vipExpiresAt = new Date(prismaUpdatePayload.vipExpiresAt);
+    }
+
+    const updated = await prisma.user.update({
+      where: { id },
+      data: prismaUpdatePayload
+    });
+    return mapPrismaUser(updated);
   }
 
   if (!existingUser) return null;
@@ -298,14 +302,9 @@ function purgeUserOwnedCollections(id: string) {
 
 export async function deleteUser(id: string): Promise<boolean> {
   if (isPrismaAvailable && prisma) {
-    try {
-      await prisma.user.delete({ where: { id } });
-      memoryStore.users = memoryStore.users.filter(u => u.id !== id);
-      purgeUserOwnedCollections(id);
-      return true;
-    } catch (e) {
-      console.warn('[Database] Prisma deleteUser failed, removing from local store:', e);
-    }
+    // Errors propagate: reporting "deleted" after a failed PostgreSQL delete would be a lie.
+    await prisma.user.delete({ where: { id } });
+    return true;
   }
 
   const prevLen = memoryStore.users.length;
@@ -319,14 +318,10 @@ export async function deleteUser(id: string): Promise<boolean> {
 // -------------------------------------------------------------
 export async function adminGetAllUsers(): Promise<DBUser[]> {
   if (isPrismaAvailable && prisma) {
-    try {
-      const list = await prisma.user.findMany({
-        orderBy: { createdAt: 'desc' }
-      });
-      return list.map(mapPrismaUser);
-    } catch (e) {
-      console.warn('[Database] Prisma adminGetAllUsers failed, reading local store:', e);
-    }
+    const list = await prisma.user.findMany({
+      orderBy: { createdAt: 'desc' }
+    });
+    return list.map(mapPrismaUser);
   }
 
   return [...memoryStore.users].sort(
@@ -349,7 +344,7 @@ export async function adminUpdateUser(
   if (!targetUser) return null;
 
   // Super Admin security shield
-  const isMaster = isSuperAdminIdentifier(targetUser.phoneNumber) || isSuperAdminIdentifier(targetUser.email);
+  const isMaster = isMasterUser(targetUser);
   if (isMaster && (data.isAdmin === false || data.isVip === false)) {
     throw new Error('حساب مالک و فرمانده ارشد سیستم غیرقابل تنزل یا لغو دسترسی است.');
   }

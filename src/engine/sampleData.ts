@@ -3,20 +3,31 @@
  * Sample data is a read-only preview: it must never prompt decisions, seed records,
  * or hand a streak to a real cycle.
  *
- * Detection is structural: the client seed uses id `cycle-1`; the server seed uses
- * a random id with the fixed sample title marker «(نمونه)». Known limit: a user who
- * types «(نمونه)» into a real title would be treated as sample — a stored flag on
- * Cycle is the follow-up (needs schema change).
+ * Detection is by reserved id only (phase 2A): the client seed uses id `cycle-1`; the server
+ * (memory/test) seed uses `sample-cycle-<userId>`. Titles are user text and never decide
+ * anything — a real cycle titled «… (نمونه) …» stays a real, writable cycle. The server refuses
+ * to create a cycle with a reserved id (`isReservedSampleCycleId`), so no real cycle can carry one.
+ * The title marker below is display copy for the seeded sample only.
  */
 import type { SystemSettings } from '../types';
 
 export const SAMPLE_CYCLE_ID = 'cycle-1';
+/** Prefix of the server-seeded sample cycle id (`sample-cycle-<userId>`). */
+export const SAMPLE_CYCLE_ID_PREFIX = 'sample-cycle-';
+/** Display marker in the seeded sample title. NOT used for detection. */
 export const SAMPLE_TITLE_MARKER = '(نمونه)';
+
+export function isReservedSampleCycleId(id: string | null | undefined): boolean {
+  return typeof id === 'string' && (id === SAMPLE_CYCLE_ID || id.startsWith(SAMPLE_CYCLE_ID_PREFIX));
+}
+
+export function sampleCycleIdForUser(userId: string): string {
+  return `${SAMPLE_CYCLE_ID_PREFIX}${userId}`;
+}
 
 export function isSampleCycle(cycle: { id?: string | null; title?: string | null } | null | undefined): boolean {
   if (!cycle) return false;
-  if (cycle.id === SAMPLE_CYCLE_ID) return true;
-  return typeof cycle.title === 'string' && cycle.title.includes(SAMPLE_TITLE_MARKER);
+  return isReservedSampleCycleId(cycle.id);
 }
 
 /** All-time records that came with the sample state are cleared when the sample is consumed. */

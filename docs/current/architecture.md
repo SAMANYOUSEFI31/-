@@ -9,7 +9,7 @@
 ## ۱. قوانین نشکستنی (Invariants)
 
 1. **جدایی هستهٔ خالص از لایهٔ نمایش و زیرساخت:** قوانین محاسباتی و دامنه در `src/engine/*` بدون وابستگی به React، DOM یا Express نوشته می‌شوند تا کلاینت و سرور یک منبع حقیقت واحد داشته باشند (One Base).
-2. **Fail-Closed در پروداکشن برای دیتابیس:** در محیط پروداکشن (`isProduction()`), نبود اتصال فعال PostgreSQL/Prisma هرگز به `memoryStore` سقوط نمی‌کند و عملیات نوشتن/خواندن با خطای `503 SERVICE_UNAVAILABLE` متوقف می‌شود.
+2. **Fail-Closed برای دیتابیس:** هر جا `requiresDurableDatabase()` درست است (`NODE_ENV=production` مثل هر استقرار Vercel، یا `APP_ENV` برابر `production`/`staging`/نامعتبر؛ `server/config/security.ts`)، نبود اتصال PostgreSQL/Prisma هرگز به `memoryStore` سقوط نمی‌کند و عملیات با `503 SERVICE_UNAVAILABLE` متوقف می‌شود. وقتی Prisma فعال است، در **هر** محیطی تنها منبع است: خطای Prisma بالا می‌رود و «پیدا نشد» در Prisma یعنی پیدا نشد (هیچ جست‌وجو یا نوشتن موازی در `memoryStore`؛ فاز ۲A).
 3. **حذف کامل فایل JSON محلی (**`ADR-027 §6`**):** سرور هیچ فایل JSON محلی (`bushido_local_db.json`) روی دیسک نمی‌خواند و نمی‌نویسد؛ `memoryStore` صرفاً برای توسعه و تست بدون دیتابیس است و در هر راه‌اندازی خالی شروع می‌شود.
 4. **مرجعیت سرور برای پرچم‌های ویژگی:** کلاینت وضعیت نهایی `FeatureFlags` را از `GET /api/auth/me` دریافت می‌کند و سرور روی مسیرهای محافظت‌شده (اهداف، مرورها، رویدادها) در صورت خاموش بودن فلگ، پاسخ `403 FEATURE_DISABLED` برمی‌گرداند.
 5. **عدم تکثیر تب در پنل مدیریت:** پنل ادمین (`/admin`) محدود به ۳ تب (`analytics`، `users`، `subscriptions`) است و KPIهای جدید داخل همان تب تحلیل اضافه می‌شوند.
@@ -93,9 +93,9 @@ flowchart TD
 ## ۴. موارد باز و بدهی‌های معماری کشف‌شده (Open Questions & Technical Debt)
 
 1. **وابستگی معکوس** `server/` **به** `src/`**:** چندین فایل بک‌اند (`cycles.ts`، `goals.ts`، `goalLinks.ts`، `subscriptions.ts`، `validation.ts`) مستقیماً از `../../src/engine/*` و `../../src/config/*` ایمپورت می‌کنند. انتقال کد مشترک به یک پوشهٔ مستقل `shared/` در ریشه، مرز بیلد را تمیز می‌کند.
-2. **سقوط خاموش به** `memoryStore` **هنگام خطای Prisma:** در `server/db/users.ts` و برخی توابع `server/db/goals.ts`، خطای حین اجرای Prisma در بلوک `catch` فقط لاگ هشدار می‌زند و روی `memoryStore` اجرا می‌شود (برخلاف `subscriptions.ts` و `cycles.ts` که خطا را پرتاب می‌کنند).
-3. **شیلد** `isMaster` **در** `server/db/users.ts`**:** تابع `updateUser` وضعیت Super Admin را فقط در `memoryStore.users` بررسی می‌کند که هنگام فعال بودن Prisma روی PostgreSQL خالی است (هرچند روت ادمین شیلد جداگانه دارد).
-4. **فراخوانی تابع حذف‌شده در** `server/db/index.ts`**:** در بلوک fallback تابع `initializeDatabase` هنوز `baseLoadLocalStore()` صدا زده می‌شود که پس از حذف فایل JSON محلی دیگر وجود ندارد.
-5. **ناهماهنگی** `isProduction()` **و** `isPublicProduction()`**:** لایهٔ DB برای الزام به PostgreSQL از `isProduction()` (`NODE_ENV`) استفاده می‌کند نه `isPublicProduction()` (`APP_ENV`).
+2. ~~سقوط خاموش به `memoryStore` هنگام خطای Prisma~~ — **حل‌شده در فاز ۲A:** در `users`، `goals`، `reviews`، `otp`، `events` و KPIهای ادمین خطای Prisma بالا می‌رود و هیچ کپی/جست‌وجوی موازی در `memoryStore` نیست (OTP دیگر در حافظه آینه نمی‌شود؛ روی serverless نسخهٔ حافظه می‌توانست چالشِ مصرف‌شده در نمونهٔ دیگر را دوباره بپذیرد). تست: `tests/server/phase-2a-fail-closed-and-guards.test.ts`.
+3. ~~شیلد `isMaster` فقط روی `memoryStore`~~ — **حل‌شده:** `updateUser` کاربر را از منبع فعال می‌خواند و هر دو شیلد از یک تابع `isMasterUser` استفاده می‌کنند.
+4. ~~فراخوانی `baseLoadLocalStore()`~~ — **حذف شد.**
+5. ~~ناهماهنگی `isProduction()` و `isPublicProduction()`~~ — **حل‌شده با یک گزارهٔ واحد** `requiresDurableDatabase()` (اصل ۲ بالا). جایگزینی صرف با `isPublicProduction()` عمداً انجام نشد: staging روی Vercel (`NODE_ENV=production`, `APP_ENV=staging`) آن‌وقت بی‌صدا روی حافظه می‌افتاد و دادهٔ تسترها گم می‌شد.
 6. **تورم فایل** `src/App.tsx` **(۸۳.۹ KB):** با وجود استخراج چند هوک به `src/app/`، فایل اصلی همچنان مدیریت احراز هویت، بوت و جهش‌های لاگ/چرخه را نگه داشته و حدود ۵۰ پراپ به `AppTabShell` و `AppModalHost` پاس می‌دهد (فاز ۲D در نقشه راه).
-7. **درخواست خودکار** `quick-login` **در بوت پروداکشن:** در `src/App.tsx` (`syncBootData`) هنگام نبود توکن، یک درخواست `POST /api/auth/quick-login` با نقش `admin` ارسال می‌شود که در پروداکشن باعث ثبت خطای `403` در شبکهٔ هر کاربر تازه می‌شود.
+7. ~~درخواست خودکار `quick-login` در بوت پروداکشن~~ — **حل‌شده در فاز ۲A:** فقط در بیلد توسعهٔ Vite (`import.meta.env.DEV`) فرستاده می‌شود (`src/app/bootAutoLogin.ts`)؛ هیچ بیلد production یا staging آن را نمی‌فرستد. دکمه‌های دستی ورود سریع همچنان با `isQuickLoginEnabled()` سرور کنترل می‌شوند.

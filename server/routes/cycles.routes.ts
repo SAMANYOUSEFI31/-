@@ -75,6 +75,10 @@ export function registerCyclesRoutes(app: express.Express): void {
           messageFa: 'شناسه چرخه قبلاً توسط کاربر دیگری ثبت شده است.'
         });
       }
+      // CYCLE_OVERLAP / VALIDATION_ERROR → 400 (offline replay quarantines it, never retries).
+      if (isRepoError(error) && (error.code === 'CYCLE_OVERLAP' || error.code === 'VALIDATION_ERROR')) {
+        return res.status(400).json({ code: error.code, messageFa: error.message });
+      }
       next(error);
     }
   });

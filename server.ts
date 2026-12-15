@@ -6,7 +6,8 @@ import {
   closeDatabase
 } from './server/db/index.js';
 import {
-  isProduction
+  isProduction,
+  requiresDurableDatabase
 } from './server/security.js';
 import {
   apiRateLimiter,
@@ -79,7 +80,7 @@ app.use(async (req, res, next) => {
         })
         .catch((err) => {
           console.error('[Database Init Error]:', err?.message || err);
-          if (isProduction()) {
+          if (requiresDurableDatabase()) {
             isDbInitialized = false;
             // Cooldown before allowing next re-init attempt to prevent request-flood thread starvation
             setTimeout(() => {

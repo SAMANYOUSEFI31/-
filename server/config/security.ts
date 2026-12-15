@@ -69,6 +69,18 @@ export function isProduction(): boolean {
 }
 
 /**
+ * Durable PostgreSQL is mandatory (fail-closed, no memoryStore) when EITHER signal says the
+ * server is deployed: the runtime build (`NODE_ENV=production`, e.g. every Vercel deploy) or the
+ * logical environment (`APP_ENV` production/staging, or an invalid value). Staging is included
+ * because testers' data lives there and serverless memory is lost between instances.
+ * One predicate for the DB layer and server boot (docs/current/database-ops.md).
+ */
+export function requiresDurableDatabase(): boolean {
+  const env = getAppEnvironment();
+  return isProduction() || env === 'production' || env === 'staging' || env === 'invalid';
+}
+
+/**
  * حالت تست و میانبرها:
  * - در پروداکشن عمومی و محیط‌های نامعتبر: همیشه غیرفعال (false) - متغیر ALLOW_TEST_SHORTCUTS هیچ تاثیری ندارد.
  * - در استیجینگ: صرفاً با ALLOW_TEST_SHORTCUTS=true فعال می‌گردد.

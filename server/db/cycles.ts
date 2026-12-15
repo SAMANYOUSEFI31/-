@@ -10,6 +10,31 @@ import {
 } from './base.js';
 import { ValidationError } from './errors.js';
 import { isAllowedCycleEndDate } from '../../src/engine/cycleEnd.js';
+import { findOverlappingCycle } from '../../src/utils/cycleValidation.js';
+import { isReservedSampleCycleId } from '../../src/engine/sampleData.js';
+import type { Cycle } from '../../src/types.js';
+
+/**
+ * Product rule (domain-rules.md, ADR-026 §3): two live cycles may not share a calendar day.
+ * Same predicate as the client form (findOverlappingCycle — One Base): sample, archived and
+ * early-ended rules are identical on both sides. The server no longer trusts the client here.
+ */
+export function assertNewCycleRangeAllowed(
+  startDate: string,
+  endDate: string,
+  existing: DBCycle[]
+): void {
+  if (endDate < startDate) {
+    throw new ValidationError('تاریخ پایان چرخه نمی‌تواند قبل از تاریخ شروع باشد.');
+  }
+  const conflict = findOverlappingCycle(startDate, endDate, existing as unknown as Cycle[]);
+  if (conflict) {
+    throw new ValidationError(
+      `این بازه با چرخهٔ «${conflict.title}» هم‌پوشانی دارد؛ دو چرخهٔ فعال نمی‌توانند روز مشترک داشته باشند.`,
+      { code: 'CYCLE_OVERLAP' }
+    );
+  }
+}
 
 /** ADR-023 §4: an end date may only shorten the cycle or restore its planned end. */
 function assertCycleEndDateAllowed(existing: DBCycle, safeData: any): void {
@@ -107,6 +132,14 @@ export async function createCycle(
       }
     }
   }
+
+  // Sample ids are reserved for the read-only preview (sampleData.ts): a stored cycle may never carry one.
+  if (isReservedSampleCycleId(targetId)) {
+    throw new ValidationError('این شناسه برای چرخهٔ نمونه رزرو شده است.');
+  }
+
+  // After the idempotent replay check above: a retried create of the same cycle is not an overlap.
+  assertNewCycleRangeAllowed(data.startDate, data.endDate, await getUserCycles(userId));
 
   const now = new Date().toISOString();
   const lengthDays = data.lengthDays === 30 ? 30 : 90;
