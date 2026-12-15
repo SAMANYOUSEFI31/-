@@ -125,9 +125,9 @@ export function createEmptyCycleMetrics(): CycleMetrics {
     unloggedDaysCount: 0,
     incompleteDaysCount: 0,
     totalScore: 0,
-    disciplineScore: 0,
-    disciplinePercentage: 0,
-    disciplineLevel: 'انضباط آهنین',
+    disciplineScore: null,
+    disciplinePercentage: null,
+    disciplineLevel: 'بدون ارزیابی',
     evaluatedDays: 0,
     pureStreak: 0,
     maxPureStreak: 0,
@@ -457,19 +457,22 @@ export function computeCycleMetrics(
 
   const phantom_denominator = evaluated_days + (0.2 * n3) + (1.5 * n4) + (3.0 * (n5 + missing_days));
   
-  let disciplineScore = 1.0;
-  if (evaluated_days > 0 && phantom_denominator > 0) {
-    disciplineScore = Math.max(0, Math.min(1, n1 / phantom_denominator));
-  } else if (evaluated_days === 0) {
-    disciplineScore = 1.0;
-  }
-  const disciplinePercentage = Math.round(disciplineScore * 100);
+  // Day zero (no closed day): no verdict at all — null, never 1.0 (a fake 100%) and never 0
+  // (a fake «بحران تعهد»). Silence must not read as success (ADR-023 §5, gate 2).
+  const disciplineScore: number | null =
+    evaluated_days > 0 && phantom_denominator > 0
+      ? Math.max(0, Math.min(1, n1 / phantom_denominator))
+      : null;
+  const disciplinePercentage: number | null =
+    disciplineScore === null ? null : Math.round(disciplineScore * 100);
 
   let disciplineLevel: DisciplineLevel = 'انضباط آهنین';
   if (status === 'upcoming') {
     disciplineLevel = 'آینده';
   } else if (status === 'overlap_error') {
     disciplineLevel = 'خطای ساختار';
+  } else if (disciplineScore === null) {
+    disciplineLevel = 'بدون ارزیابی';
   } else if (disciplineScore >= 0.8) {
     disciplineLevel = 'انضباط آهنین';
   } else if (disciplineScore >= 0.6) {

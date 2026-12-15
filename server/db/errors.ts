@@ -8,6 +8,7 @@ export type RepoErrorCode =
   | 'GOAL_ID_COLLISION'
   | 'REVIEW_ID_COLLISION'
   | 'VALIDATION_ERROR'
+  | 'CYCLE_OVERLAP'
   | 'GOAL_PLACEMENT_INVALID'
   | 'BANK_ITEM_NOT_FOUND'
   | 'HARD_DELETE_FORBIDDEN'
@@ -42,6 +43,7 @@ function defaultStatus(code: RepoErrorCode): number {
     case 'HARD_DELETE_FORBIDDEN':
     case 'FORBIDDEN_DELETE':
     case 'VALIDATION_ERROR':
+    case 'CYCLE_OVERLAP':
     case 'GOAL_PLACEMENT_INVALID':
     case 'BANK_ITEM_NOT_FOUND':
       return 400;
@@ -74,7 +76,7 @@ export class ValidationError extends RepoError {
   constructor(
     message: string,
     options?: {
-      code?: 'VALIDATION_ERROR' | 'GOAL_PLACEMENT_INVALID' | 'BANK_ITEM_NOT_FOUND';
+      code?: 'VALIDATION_ERROR' | 'CYCLE_OVERLAP' | 'GOAL_PLACEMENT_INVALID' | 'BANK_ITEM_NOT_FOUND';
       status?: number;
       issues?: { code: string; message: string }[];
     }

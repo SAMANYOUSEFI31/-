@@ -5,6 +5,7 @@ import { z, ZodSchema } from 'zod/v3';
 import { Request, Response, NextFunction } from 'express';
 import { toEnglishDigits } from '../security';
 import { normalizePhoneNumber } from './phone';
+import { isFutureLogDate, FUTURE_LOG_DATE_MESSAGE_FA } from './logDateWindow';
 import { ANALYTICS_CONFIG } from '../../src/config/analyticsConfig.js';
 
 /**
@@ -42,6 +43,14 @@ const dateStringSchema = z
       message: 'فرمت تاریخ باید به صورت YYYY-MM-DD باشد.',
     })
   );
+
+/**
+ * A day the user can log (DailyLog / GoalCheckin): valid format AND not a future day anywhere
+ * (server/utils/logDateWindow.ts). Reading and deleting stay on plain dateStringSchema.
+ */
+const loggableDateSchema = dateStringSchema.refine((d) => !isFutureLogDate(d), {
+  message: FUTURE_LOG_DATE_MESSAGE_FA,
+});
 
 /**
  * Exact five-digit OTP format validator
@@ -249,7 +258,7 @@ export const upsertDailyLogSchema = z.object({
   id: z.string().max(120).optional(),
   clientOperationId: z.string().max(120).optional(),
   cycleId: z.string().min(1, { message: 'شناسه چرخه الزامی است.' }),
-  date: dateStringSchema,
+  date: loggableDateSchema,
   wakeUp: z.boolean().default(false),
   workout: z.boolean().default(false),
   study: z.boolean().default(false),
@@ -524,7 +533,7 @@ export const upsertGoalCheckinSchema = z
     id: z.string().max(120).optional(),
     clientOperationId: z.string().max(120).optional(),
     goalHabitId: z.string().min(1, { message: 'شناسهٔ عادت هدف الزامی است.' }),
-    date: dateStringSchema,
+    date: loggableDateSchema,
     state: z.enum(['done', 'missed'], {
       errorMap: () => ({ message: 'وضعیت چک‌این باید done یا missed باشد.' }),
     }),

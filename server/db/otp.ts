@@ -32,20 +32,16 @@ export async function findActiveOtpChallenge(
   purpose?: string
 ): Promise<DBOtpCode | null> {
   if (isPrismaAvailable && prisma) {
-    try {
-      const record = await prisma.otpCode.findFirst({
-        where: {
-          identifier: phoneNumber,
-          ...(purpose ? { purpose } : {}),
-          verified: false,
-          consumedAt: null
-        },
-        orderBy: { createdAt: 'desc' }
-      });
-      if (record) return mapPrismaOtpCode(record);
-    } catch (e) {
-      console.warn('[Database] Prisma findActiveOtpChallenge failed, falling back to local store:', e);
-    }
+    const record = await prisma.otpCode.findFirst({
+      where: {
+        identifier: phoneNumber,
+        ...(purpose ? { purpose } : {}),
+        verified: false,
+        consumedAt: null
+      },
+      orderBy: { createdAt: 'desc' }
+    });
+    return record ? mapPrismaOtpCode(record) : null;
   }
 
   const found = memoryStore.otpCodes
@@ -69,20 +65,16 @@ export async function findLatestOtpChallenge(
   purpose: string
 ): Promise<DBOtpCode | null> {
   if (isPrismaAvailable && prisma) {
-    try {
-      const record = await prisma.otpCode.findFirst({
-        where: {
-          identifier: phoneNumber,
-          purpose,
-          verified: false,
-          consumedAt: null
-        },
-        orderBy: { createdAt: 'desc' }
-      });
-      if (record) return mapPrismaOtpCode(record);
-    } catch (e) {
-      console.warn('[Database] Prisma findLatestOtpChallenge failed, falling back to local store:', e);
-    }
+    const record = await prisma.otpCode.findFirst({
+      where: {
+        identifier: phoneNumber,
+        purpose,
+        verified: false,
+        consumedAt: null
+      },
+      orderBy: { createdAt: 'desc' }
+    });
+    return record ? mapPrismaOtpCode(record) : null;
   }
 
   const found = memoryStore.otpCodes
@@ -103,45 +95,37 @@ export async function findLatestOtpChallenge(
  */
 export async function createOtpRecord(data: DBOtpCode): Promise<DBOtpCode> {
   if (isPrismaAvailable && prisma) {
-    try {
-      // Invalidate existing unverified challenges in Prisma
-      await prisma.otpCode.updateMany({
-        where: {
-          identifier: data.identifier,
-          purpose: data.purpose,
-          verified: false
-        },
-        data: {
-          verified: true,
-          consumedAt: new Date()
-        }
-      });
+    // Invalidate existing unverified challenges in Prisma
+    await prisma.otpCode.updateMany({
+      where: {
+        identifier: data.identifier,
+        purpose: data.purpose,
+        verified: false
+      },
+      data: {
+        verified: true,
+        consumedAt: new Date()
+      }
+    });
 
-      const created = await prisma.otpCode.create({
-        data: {
-          id: data.id,
-          identifier: data.identifier,
-          purpose: data.purpose,
-          codeHash: data.codeHash,
-          expiresAt: new Date(data.expiresAt),
-          verified: false,
-          attempts: data.attempts,
-          maxAttempts: data.maxAttempts,
-          lastSentAt: new Date(data.lastSentAt),
-          userId: data.userId || null
-        }
-      });
+    const created = await prisma.otpCode.create({
+      data: {
+        id: data.id,
+        identifier: data.identifier,
+        purpose: data.purpose,
+        codeHash: data.codeHash,
+        expiresAt: new Date(data.expiresAt),
+        verified: false,
+        attempts: data.attempts,
+        maxAttempts: data.maxAttempts,
+        lastSentAt: new Date(data.lastSentAt),
+        userId: data.userId || null
+      }
+    });
 
-      // Also mirror in local store for fallback safety
-      memoryStore.otpCodes = memoryStore.otpCodes.filter(
-        o => !(o.identifier === data.identifier && o.purpose === data.purpose && !o.verified)
-      );
-      memoryStore.otpCodes.push(data);
-
-      return mapPrismaOtpCode(created);
-    } catch (e) {
-      console.warn('[Database] Prisma createOtpRecord failed, saving to local store:', e);
-    }
+    // No memory mirror: on serverless a per-instance copy could outlive a challenge that
+    // another instance already consumed, and then accept the same code again.
+    return mapPrismaOtpCode(created);
   }
 
   // Fallback local memory & file store
@@ -161,30 +145,20 @@ export async function updateOtpRecord(
 ): Promise<DBOtpCode | null> {
   const now = new Date();
   if (isPrismaAvailable && prisma) {
-    try {
-      const prismaPayload: any = {};
-      if (updates.attempts !== undefined) prismaPayload.attempts = updates.attempts;
-      if (updates.verified !== undefined) prismaPayload.verified = updates.verified;
-      if (updates.consumedAt !== undefined) {
-        prismaPayload.consumedAt = updates.consumedAt ? new Date(updates.consumedAt) : null;
-      }
-      prismaPayload.updatedAt = now;
-
-      const updated = await prisma.otpCode.update({
-        where: { id },
-        data: prismaPayload
-      });
-
-      // Mirror in local store
-      const local = memoryStore.otpCodes.find(o => o.id === id);
-      if (local) {
-        Object.assign(local, updates, { updatedAt: now.toISOString() });
-      }
-
-      return mapPrismaOtpCode(updated);
-    } catch (e) {
-      console.warn('[Database] Prisma updateOtpRecord failed, updating local store:', e);
+    const prismaPayload: any = {};
+    if (updates.attempts !== undefined) prismaPayload.attempts = updates.attempts;
+    if (updates.verified !== undefined) prismaPayload.verified = updates.verified;
+    if (updates.consumedAt !== undefined) {
+      prismaPayload.consumedAt = updates.consumedAt ? new Date(updates.consumedAt) : null;
     }
+    prismaPayload.updatedAt = now;
+
+    const updated = await prisma.otpCode.update({
+      where: { id },
+      data: prismaPayload
+    });
+
+    return mapPrismaOtpCode(updated);
   }
 
   const local = memoryStore.otpCodes.find(o => o.id === id);
@@ -200,13 +174,10 @@ export async function updateOtpRecord(
  */
 export async function removeOtpRecord(id: string): Promise<void> {
   if (isPrismaAvailable && prisma) {
-    try {
-      await prisma.otpCode.deleteMany({
-        where: { id }
-      });
-    } catch (e) {
-      console.warn('[Database] Prisma removeOtpRecord failed:', e);
-    }
+    await prisma.otpCode.deleteMany({
+      where: { id }
+    });
+    return;
   }
 
   memoryStore.otpCodes = memoryStore.otpCodes.filter(o => o.id !== id);

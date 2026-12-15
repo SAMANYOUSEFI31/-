@@ -118,6 +118,6 @@ $$\text{executionPercent} = \begin{cases} \text{null} & \text{if } \text{expecte
 
 ## ۴. موارد باز و فرض‌ها (Open Questions & Assumptions)
 
-- **باگ منطقی روز صفر در** `disciplineScore`**:** در `bushidoCalculations.ts`، وقتی `evaluated_days === 0` است، موتور همچنان `disciplineScore = 1.0` و `disciplinePercentage = 100` برمی‌گرداند (هرچند این شاخص از UI قفسه‌شده و `coachMessage` اصلاح شده است).
-- **شکنندگی تشخیص چرخهٔ نمونه (**`sampleData.ts`**):** تشخیص بر اساس `id === 'cycle-1'` یا وجود رشتهٔ `(نمونه)` در عنوان است؛ اگر کاربر واقعی در عنوان چرخه‌اش `(نمونه)` بنویسد، چرخه‌اش فقط‌خواندنی تلقی می‌شود. راه‌حل آینده افزودن یک ستون بولی در اسکیما است.
+- ~~روز صفر در `disciplineScore`~~ — **حل‌شده در فاز ۲A:** وقتی `evaluatedDays === 0`، `disciplineScore` و `disciplinePercentage` برابر `null` و `disciplineLevel` برابر «بدون ارزیابی» است (نه ۱۰۰٪ ساختگی و نه «بحران تعهد» ساختگی؛ سکوت موفقیت خوانده نمی‌شود).
+- ~~تشخیص چرخهٔ نمونه با عنوان~~ — **حل‌شده در فاز ۲A:** نمونه فقط با شناسهٔ رزروشده شناخته می‌شود: `cycle-1` (کلاینت) یا `sample-cycle-<userId>` (seed حافظهٔ سرور). عنوان متن کاربر است و هیچ تصمیمی نمی‌گیرد؛ سرور ساخت چرخه با شناسهٔ رزروشده را با `400` رد می‌کند. ستون بولی لازم نشد، چون شناسهٔ رزروشده همان‌قدر ساختاری است و مهاجرت نمی‌خواهد.
 - **نقض وابستگی در** `cycleEnd.ts`**:** فایل هستهٔ `src/engine/cycleEnd.ts` از لایهٔ بیرونی `src/features/autopsy/incompleteAutopsyUtils` ایمپورت کرده که بهتر است به `engine/` یا `shared/` منتقل شود.

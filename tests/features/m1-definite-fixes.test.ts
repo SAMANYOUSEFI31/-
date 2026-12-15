@@ -103,7 +103,9 @@ describe('M1-2 one due layer, never on sample data (ADR-023 §2–3)', () => {
 describe('M1-3 sample data never leaks into a real user record (ADR-023 §3)', () => {
   it('detects the client and server sample cycles structurally', () => {
     assert.equal(isSampleCycle({ id: 'cycle-1', title: 'x' }), true);
-    assert.equal(isSampleCycle({ id: 'cycle-1765-12', title: 'چرخه ۱ (نمونه) — پایه‌گذاری انضباط روزانه' }), true);
+    assert.equal(isSampleCycle({ id: 'sample-cycle-user-1', title: 'چرخه ۱ (نمونه) — پایه‌گذاری انضباط روزانه' }), true);
+    // Phase 2A: the title is user text and never decides — only the reserved id does.
+    assert.equal(isSampleCycle({ id: 'cycle-1765-12', title: 'چرخه ۱ (نمونه) — پایه‌گذاری انضباط روزانه' }), false);
   });
 
   it('does not mistake a real cycle titled «چرخه ۱۰» or «فونداسیون» for sample', () => {

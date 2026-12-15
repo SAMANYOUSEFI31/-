@@ -129,6 +129,8 @@ describe('Phase 6.2 Focused Audit: Concurrent CreateCycle Idempotency & Simultan
     // Controllable Prisma Mock simulating two concurrent create calls entering before either completes
     const mockPrismaClient: any = {
       cycle: {
+        // createCycle reads the user's cycles for the overlap guard (phase 2A); none here.
+        findMany: async () => [],
         findUnique: async ({ where }: { where: { id: string } }) => {
           if (createdRecordInDB && createdRecordInDB.id === where.id) {
             return createdRecordInDB;
@@ -185,6 +187,8 @@ describe('Phase 6.2 Focused Audit: Concurrent CreateCycle Idempotency & Simultan
   it('3. Different operation collision - random target without clientOperationId colliding throws safe typed CYCLE_ID_COLLISION', async () => {
     const mockPrismaClient: any = {
       cycle: {
+        // createCycle reads the user's cycles for the overlap guard (phase 2A); none here.
+        findMany: async () => [],
         findUnique: async () => null,
         create: async () => {
           const p2002Err: any = new Error('Unique constraint failed on the fields: (`id`)');
@@ -220,6 +224,8 @@ describe('Phase 6.2 Focused Audit: Concurrent CreateCycle Idempotency & Simultan
 
     const mockPrismaClient: any = {
       cycle: {
+        // createCycle reads the user's cycles for the overlap guard (phase 2A); none here.
+        findMany: async () => [],
         findUnique: async ({ where }: { where: { id: string } }) => {
           if (where.id === sharedCollisionId) {
             return {
@@ -271,6 +277,8 @@ describe('Phase 6.2 Focused Audit: Concurrent CreateCycle Idempotency & Simultan
 
     const mockPrismaClient: any = {
       cycle: {
+        // createCycle reads the user's cycles for the overlap guard (phase 2A); none here.
+        findMany: async () => [],
         findUnique: async () => null, // Reread returns null (e.g. concurrent hard delete)
         create: async () => {
           const p2002Err: any = new Error('Unique constraint failed on the fields: (`id`)');

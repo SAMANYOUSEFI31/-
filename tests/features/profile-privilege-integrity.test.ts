@@ -437,6 +437,19 @@ describe('Phase 3A.3: Profile & Privilege Boundary Integrity Suite', () => {
 
       const mockPrismaClient = {
         user: {
+          // updateUser reads the user from the ACTIVE source for the Super Admin shield (phase 2A).
+          findUnique: async () => ({
+            id: normalUserId,
+            phoneNumber: '09123333333',
+            email: null,
+            name: 'نام پریزما',
+            tier: 'free',
+            isVip: false,
+            isAdmin: false,
+            tokenVersion: 0,
+            createdAt: new Date('2026-09-01T00:00:00.000Z'),
+            updatedAt: new Date()
+          }),
           update: async (args: any) => {
             passedPrismaWhere = args.where;
             passedPrismaData = args.data;
