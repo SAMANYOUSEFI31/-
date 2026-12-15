@@ -347,15 +347,19 @@ export async function markSubscriptionFailed(
       return mapPrismaSubscription(match);
     }
 
-    const updated = await prisma.subscription.update({
-      where: { authority },
+    // Conditional write, like activateSubscription: a SUCCESS that lands between the read above
+    // and this write must never be downgraded to FAILED (terminal states, transitions.ts).
+    const result = await prisma.subscription.updateMany({
+      where: { authority, status: 'PENDING' },
       data: {
         status: 'FAILED',
         description: reason ? `[ناموفق] ${reason}` : match.description,
         updatedAt: new Date()
       }
     });
-    return mapPrismaSubscription(updated);
+    const authoritative = await prisma.subscription.findUnique({ where: { authority } });
+    void result; // count 0 = another request already settled it; the re-read is the truth either way
+    return authoritative ? mapPrismaSubscription(authoritative) : null;
   }
 
   // Local fallback mode

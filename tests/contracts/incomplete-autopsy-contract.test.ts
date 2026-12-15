@@ -7,7 +7,7 @@ import {
   isVirtualIncompletePlaceholder,
   convertVirtualIncompleteLogForMutation,
   deriveIncompleteUnresolvedLogs
-} from '../../src/features/autopsy/incompleteAutopsyUtils.js';
+} from '../../src/engine/incompleteAutopsy.js';
 import {
   prepareDirectLogPayload,
   applyOptimisticLogUpdate

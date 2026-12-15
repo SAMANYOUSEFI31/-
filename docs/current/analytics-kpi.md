@@ -1,6 +1,6 @@
 # آنالیتیکس، قرارداد رویدادها و KPIهای حلقهٔ انضباط (Analytics & KPI SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۳ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۴ (تأییدشده مستقیم از `src/shared/analytics/buffer.ts`، `src/shared/analytics/emitter.ts`، `src/config/analyticsConfig.ts`، `server/routes/events.routes.ts`، `server/db/analyticsKpis.ts` و `docs/analytics-kpi.md`)
+> **آخرین هم‌ترازی با کد:** ۲۴ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۵ (تأییدشده مستقیم از `src/shared/analytics/buffer.ts`، `src/shared/analytics/emitter.ts`، `src/config/analyticsConfig.ts`، `server/routes/events.routes.ts`، `server/db/analyticsKpis.ts` و `docs/analytics-kpi.md`)
 >
 > **منبع حقیقت برای:** متریک ستارهٔ قطبی (North Star)، جدول Tripwire، قرارداد و کلاینت `ProductEvent` و ۱۲ KPI حلقهٔ انضباط در پنل ادمین.
 >
@@ -54,7 +54,7 @@ flowchart LR
 | -------------------------------------- | ---------------------------------- | ------------------------------------------ | -------------------------------------- |
 | `time_to_first_tick`                   | میانه (ساعت)                       | `User` + `DailyLog`/`GoalCheckin`          | اصطکاک آنبوردینگ و فعال‌سازی واقعی     |
 | `ticks_in_first_7_days`                | میانه (تعداد)                      | همان                                       | آیا هفتهٔ اول عادت می‌سازد؟            |
-| `return_48h_after_miss`                | نرخ (`0..1`)                       | لاگ ۰پایه / `missed` ← تیک بعدی تا ۴۸ ساعت | کارایی مسیر بازگشت پس از لغزش          |
+| `return_48h_after_miss`                | نرخ (`0..1`)                       | روز `D` با لاگ ۰پایه / `missed` ← هر تیک با `date` = `D+1` یا `D+2` (قاعده در §۲.۱) | کارایی مسیر بازگشت پس از لغزش          |
 | `review_decided_vs_shown`              | نرخ به تفکیک `weekly` / `goal_end` | `Review` تقسیم بر `review_shown`           | ساده‌سازی یا نگه داشتن کارت‌های مرور   |
 | `goals_per_active_user`                | میانگین                            | `Goal` (غیربایگانی)                        | آیا قابلیت اهداف ارزش دارد؟            |
 | `habits_per_goal`                      | میانه                              | `GoalHabitLink` (M2) + `Goal`              | آیا عادت‌های هدف خالی یا سنگین‌اند؟    |
@@ -63,7 +63,16 @@ flowchart LR
 | `unlogged_resolution_mix`              | شمارش (`edited`/`absent`/`later`)  | رویداد `unlogged_resolved`                 | ضرورت جریان بازیابی روز ثبت‌نشده       |
 | `goal_habit_vs_home_habit_tick_counts` | شمارش دوگانه                       | `GoalCheckin` در برابر `DailyLog`          | رقابت یا هم‌افزایی اهداف با خانه       |
 | `dimension_distribution`               | فراوانی بُعدها                     | `Goal`/`GoalHabit.dimension`               | اولویت محتوای بانک و کپی               |
-| `ticks_by_hour_bucket`                 | ۲۴ سطل ساعتی (`Asia/Tehran`)       | `createdAt`/`updatedAt` تیک‌ها             | درستی پیش‌فرض `nightOwlCutoffHour = 4` |
+| `ticks_by_hour_bucket`                 | ۲۴ سطل ساعتی (`Asia/Tehran`)       | ساعت نخستین نوشتن ردیف، فقط ثبت‌های زنده (§۲.۱) | درستی پیش‌فرض `nightOwlCutoffHour = 4` |
+
+### ۲.۱. قاعدهٔ دقیق زمان در دو KPI حساس به ثبت تأخیری (از ۲۰۲۶-۱۲-۱۵)
+
+کاربر می‌تواند روزهای گذشته را دیرتر ثبت کند (ثبت تأخیری: `date` گذشته، `createdAt` امروز). پیش از این تاریخ هر دو KPI زیر با `createdAt` حساب می‌شدند و ثبت تأخیری آن‌ها را مخدوش می‌کرد:
+
+- **`ticks_by_hour_bucket`:** یک ردیف (`DailyLog` با ≥۱ پایه یا `GoalCheckin` با `done`) فقط وقتی در سطل ساعت نخستین نوشتنش شمرده می‌شود که **روز منطقیِ آن نوشتن** برابر `date` خود ردیف باشد: ساعت و تاریخ در `Asia/Tehran`، و پیش از ساعت ۴ (`KPI_DEFAULT_CUTOFF_HOUR`، همان پیش‌فرض `nightOwlCutoffHour`) هنوز روز قبل حساب می‌شود (`logicalDateOfWrite` و `isLiveWrite`). پس تیک ساعت ۱:۳۰ بامداد برای «دیروز» در سطل ۱ می‌آید (همان چیزی که این KPI می‌خواهد ببیند)، ولی ثبت ساعت ۱۰ صبح برای هفتهٔ پیش نمی‌آید. ردیف‌های تأخیری حذف بی‌صدا نمی‌شوند: جمعشان در فیلد تازهٔ `backfilled_ticks_excluded` (`home`، `goal`، `n`) برمی‌گردد.
+  - محدودیت ساختاری (راستی‌آزمایی‌نشده با دادهٔ واقعی): زمان هر تیک جدا ذخیره نمی‌شود؛ سطل، ساعت **نخستین نوشتن ردیف** است و تیک‌های بعدی همان روز هم در همان سطل می‌آیند.
+- **`return_48h_after_miss`:** «لغزش» = روز `D` با لاگ ۰پایه یا `GoalCheckin` با `missed`؛ «بازگشت» = هر تیک (پایهٔ خانه یا `done` عادت هدف) با `date` برابر `D+1` یا `D+2`. مبنا `date` خود ردیف‌هاست، نه `createdAt`؛ پس ثبت یک‌بارهٔ یک هفتهٔ گذشته «بازگشت» شمرده نمی‌شود. فقط لغزش‌های **بالغ** در `n` می‌آیند (`D+2` پیش از امروزِ تهران)، تا لغزش دیروز که هنوز فرصت بازگشت دارد نرخ را پایین نکشد. فیلتر پنجره همچنان با `createdAt` ردیف لغزش است.
+  - روز ثبت‌نشده (بدون هیچ ردیف) لغزش شمرده نمی‌شود؛ این KPI فقط لغزش ثبت‌شده را می‌سنجد.
 
 ### شاخص‌های کلان پنل ادمین (محاسبهٔ سمت کلاینت در `AdminView.tsx`)
 
@@ -96,5 +105,5 @@ flowchart LR
 
 ## ۴. موارد باز و فرض‌ها (Open Questions & Assumptions)
 
-- **تفسیر زمانی KPIها (**`createdAt` **در برابر** `date`**):** در `server/db/analyticsKpis.ts`، فیلتر پنجره و محاسبهٔ `return_48h_after_miss` بر اساس زمان ثبت رکورد (`createdAt`/`updatedAt`) انجام می‌شود نه تاریخ تقویمیِ خودِ لاگ.
+- **تفسیر زمانی KPIها (**`createdAt` **در برابر** `date`**):** فیلتر پنجرهٔ همهٔ KPIها هنوز با `createdAt` است. `return_48h_after_miss` و `ticks_by_hour_bucket` از ۲۰۲۶-۱۲-۱۵ قاعدهٔ §۲.۱ را دارند؛ `time_to_first_tick` و `ticks_in_first_7_days` عمداً با `createdAt` می‌مانند چون فعال‌سازی (زمان واقعی استفاده از اپ) را می‌سنجند، نه روز تقویمی.
 - **بازبینی حقوقی حریم خصوصی:** ثبت `ProductEvent` (با وجود بی‌متن بودن و وجود کلید `analyticsOptOut`) پیش از انتشار عمومی نیازمند درج در متن حریم خصوصی توسط انسان است.

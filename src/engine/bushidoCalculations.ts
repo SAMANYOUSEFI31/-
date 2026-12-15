@@ -140,7 +140,6 @@ export function createEmptyCycleMetrics(): CycleMetrics {
     dominantFailureReason: 'بدون شکست',
     dominantFailureTime: 'بدون شکست',
     vulnerableHabits: [],
-    needsIntervention: false,
     isCourtReady: false,
     coachMessage: 'برای شروع، یک چرخه بساز و ثبت روزانه را آغاز کن.'
   };
@@ -603,9 +602,6 @@ export function computeCycleMetrics(
     }
   });
 
-  // S2b D9: no debt-count intervention; crisis level alone may nudge return-to-field.
-  const needsIntervention = status === 'active' && disciplineLevel === 'بحران تعهد';
-
   // S2b D9: verdict when the cycle has ended — no debt gate, no min-log gate.
   const isCourtReady = remainingDays === 0;
 
@@ -657,7 +653,6 @@ export function computeCycleMetrics(
     dominantFailureReason,
     dominantFailureTime,
     vulnerableHabits,
-    needsIntervention,
     isCourtReady,
     coachMessage
   };

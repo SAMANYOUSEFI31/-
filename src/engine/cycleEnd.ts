@@ -13,7 +13,7 @@ import type { Cycle, DailyLog, Review } from '../types';
 import { addDaysToDate } from '../shared/utils/dateUtils';
 import { computeDailyProperties } from './bushidoCalculations';
 import { isSampleCycle } from './sampleData';
-import { isVirtualIncompletePlaceholder } from '../features/autopsy/incompleteAutopsyUtils';
+import { isVirtualIncompletePlaceholder } from './incompleteAutopsy';
 import { findOverlappingCycle } from '../utils/cycleValidation';
 import { resolveCycleLengthDays } from '../config/cycleConfig';
 

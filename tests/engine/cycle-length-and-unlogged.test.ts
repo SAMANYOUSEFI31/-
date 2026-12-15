@@ -10,7 +10,7 @@ import {
   listWeeklyWindowsForCycle,
   weeklyReviewDue,
 } from '../../src/engine/reviewEngine.js';
-import { deriveIncompleteUnresolvedLogs } from '../../src/features/autopsy/incompleteAutopsyUtils.js';
+import { deriveIncompleteUnresolvedLogs } from '../../src/engine/incompleteAutopsy.js';
 import { deriveUnloggedDays } from '../../src/features/autopsy/unloggedDayUtils.js';
 import type { Cycle, DailyLog, Review } from '../../src/types.js';
 
