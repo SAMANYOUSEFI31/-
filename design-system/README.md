@@ -2,11 +2,11 @@
 
 ## هفت قانون همیشگی
 1. **فقط معنایی.** کامپوننت و محصول فقط توکن معنایی می‌خوانند (`surface-*`، `bg-*`، `text-*`، `icon-*`، `border-*`، `inset-*`، …). هرگز طیف خام (`crimson-600`) یا عدد دستی.
-2. **رنگ = نیت.** شش نیت: `neutral`، `brand`، `danger`، `warning`، `success`، `info`. هر نیت یک فام دارد و هر فام فقط یک نیت.
+2. **رنگ = نیت.** `neutral` و هفت نیت در سه محور: تأکید (`brand`)، بازخورد (`danger`، `success`، `info`)، پیشرفت (`reward`، `streak`، `resolved`). هر نیت یک فام دارد و هر فام فقط یک نیت. انتخاب و لینک خنثی‌اند.
 3. **۹۰-۸-۲.** ۹۰٪ خنثی، ۸٪ ساختار، ۲٪ نیت رنگی. در هر نما فقط یک دکمهٔ `primary`.
-4. **برند وضعیت نیست.** سرخ برند هرگز معنای خطا، هشدار، انتخاب یا لینک ندارد. خطا شنگرف است و همیشه آیکون و کلمه دارد.
-5. **کف‌ها.** متن ≥ ۴٫۵:۱ و کنترل، فوکوس و آیکون ≥ ۳:۱ روی **همهٔ** ۱۸ زمینهٔ سنجیده. متن ≥ ۱۲px (بدنه ۱۶). ناحیهٔ لمس ≥ ۴۴px.
-6. **یک فوکوس.** همهٔ کنترل‌ها یک حلقهٔ `border-focus` با `focus-width` و `focus-offset` دارند.
+4. **برند وضعیت نیست.** سرخ برند هرگز معنای خطا، انتخاب، فوکوس یا لینک ندارد. خطا red است و مثل بقیهٔ سه‌گانهٔ گرم (خطا، رگه، پاداش) همیشه آیکون ثابت و کلمه دارد.
+5. **کف‌ها.** متن ≥ ۴٫۵:۱ و کنترل، فوکوس و آیکون ≥ ۳:۱ روی **همهٔ** ۲۴ زمینهٔ سنجیده (۸۰۰ جفت، در CI). متن ≥ ۱۲px (بدنه ۱۶). ناحیهٔ لمس ≥ ۴۴px.
+6. **یک فوکوس.** همهٔ کنترل‌ها یک حلقهٔ خنثی `border-focus` با `focus-width` و `focus-offset` دارند (فقط با `:focus-visible`).
 7. **فارسی درست.** ویژگی‌های منطقی (`start`/`end`)، فاصلهٔ حروف صفر، ارقام فارسی در نمایش و لاتین در داده، تقویم شمسی. کامپوننت‌ها جهت را از صفحه می‌خوانند و در LTR هم درست کار می‌کنند.
 
 ## نقشه
@@ -24,9 +24,25 @@
 WCAG 2.2 (W3C) · W3C Design Tokens Format 2025.10 · Material Design 3 · Atlassian Design Tokens · IBM Carbon · Radix Colors · Nathan Curtis، «Space in Design Systems» · مدل رنگ OKLCH · شبیه‌سازی کوررنگی Machado 2009.
 
 
-## App integration
+## منبع واحد
+`tokens.json` تنها جای مقدار است. بقیه ساخته یا کپی می‌شوند و دستی ویرایش نمی‌شوند:
 
-This package is consumed by the Bushido app via:
-- `src/styles/tokens.css` (imports `tokens.css` + `components/bundle.css`)
-- `src/design-system/*` React bridge components
-- `npm run lint:design-tokens` for new surfaces
+| فایل | از کجا |
+|---|---|
+| `tokens.css` و `pack-for-ai-studio/tokens.css` | `npm run tokens:build` از `tokens.json` |
+| `pack-for-ai-studio/components/bundle.css` و `bundle.js` | همان دستور، کپی از `components/` |
+
+`npm run tokens:check` (در CI، داخل `lint:design-tokens`) اگر فایل ساخته‌شده با منبع فرق کند قرمز می‌شود.
+
+## بازسازی در Claude Design (مشخصات قابل‌حمل)
+برای ساختن دوبارهٔ همین سیستم در Claude Design یا هر ابزار دیگر، این‌ها کافی‌اند و به کد اپ وابسته نیستند:
+
+1. [`tokens.json`](./tokens.json): همهٔ توکن‌ها با مقدار و `usage` فارسی، در قالب `families` که Claude Design می‌خواند.
+2. [`pack-for-ai-studio/`](./pack-for-ai-studio/): `DESIGN-SYSTEM.md` (خلاصهٔ کامل قواعد)، `tokens.css`، `components/bundle.css` و `bundle.js` (۳۷ کامپوننت با همهٔ حالت‌ها).
+3. بخش‌های ۰۱ تا ۱۸ همین پوشه برای دلیل هر قاعده؛ مهم‌ترها: [۰۳ رنگ](./03-color.md)، [۰۴ تایپوگرافی](./04-typography.md)، [۰۷ عمق و لایه](./07-elevation.md)، [۱۰ حالت‌ها](./10-states.md)، [۱۴ کامپوننت‌ها](./14-components.md).
+4. تصمیم‌ها و گزینه‌های ردشده: [ADR-033](../docs/decisions/033-design-system-v6-single-source.md).
+
+## اتصال به اپ
+- `src/styles/tokens.css` فقط `tokens.css` و `components/bundle.css` همین پوشه را وارد می‌کند و نقش‌ها را به کلاس‌های محصول می‌بندد؛ هیچ مقدار یا نام توکنی را دوباره تعریف نمی‌کند.
+- `src/design-system/*` پل React کامپوننت‌ها.
+- Guardها: `npm run lint:design-tokens` (منبع واحد، کنتراست، رنگ خام، نام منسوخ، `var()` بی‌تعریف، کلاس نقشی بی‌تعریف) و `npm run lint:design` (ratchet الگوهای ممنوع با پایهٔ `docs/design/guards/baseline.json`). جزئیات: [بخش ۱۶](./16-governance.md).

@@ -48,3 +48,10 @@
 | `security-review-report.md` | موج harden #65–#75؛ خلاصهٔ زنده [`./security-notes.md`](./security-notes.md) |
 | `bug-hunt-report.md` | موج ۶ PR عملکردی؛ وضعیت یافته‌ها با `main` علامت خورده |
 | `frontend-qa-report.md` | موج BA-44 (#66–#78)؛ پوستهٔ فعلی در [`../current/ux-shell.md`](../current/ux-shell.md) |
+
+## سند سیستم طراحی ریشه (۲۰۲۶-۱۲-۱۵، ADR-033)
+
+| فایل | جایگزین زنده |
+|---|---|
+| `DESIGN_SYSTEM-v3.md` (`DESIGN_SYSTEM.md` ریشه، نسخهٔ ۳٫۰) | مقدار و قاعده: [`../../design-system/`](../../design-system/README.md) · استفاده در اپ: [`../../DESIGN_SYSTEM.md`](../../DESIGN_SYSTEM.md) · تصمیم: [ADR-033](../decisions/033-design-system-v6-single-source.md) |
+

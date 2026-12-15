@@ -12,19 +12,19 @@
 
 ## دستور نام‌گذاری
 ### پایه
-- **رنگ:** `{فام}-{پله}`، مثل `neutral-950` و `vermilion-400`. شفاف: `{فام یا پله}-a{درصد}`، مثل `white-a12`، `crimson-a40`، `neutral-950-a88`.
+- **رنگ:** `{فام}-{پله}`، مثل `neutral-950` و `red-400`. شفاف: `{فام یا پله}-a{درصد}`، مثل `white-a12`، `crimson-a40`، `neutral-950-a88`.
 - **غیررنگ:** `{خانواده}-{اندازه}`، مثل `space-4`، `radius-md`، `font-size-16`، `opacity-40`.
 
 ### معنایی رنگ: ویژگی ← نیت ← شدت ← حالت
 | جزء | مقدارها |
 |---|---|
 | ویژگی | `surface` (صفحه‌ها)، `bg` (پرکردن کامپوننت)، `text`، `icon`، `border`، `interaction`، `chart` |
-| نیت | `neutral`، `brand`، `danger`، `warning`، `success`، `info`؛ نقش‌های کمکی `input`، `selected`، `selection`، `disabled`، `focus`، `link`، `skeleton`، `scrim` |
+| نیت | `neutral`، `brand`، `danger`، `success`، `info`، `reward`، `streak`، `resolved` (`warning` منسوخ، نام مستعار `danger`)؛ نقش‌های کمکی `input`، `selected`، `selection`، `disabled`، `focus`، `link`، `skeleton`، `scrim` |
 | شدت | `subtle` و `bold`؛ برای متن `default` > `subtle` > `subtlest` |
 | حالت | `hover`، `pressed` |
 | روی رنگ پر | `text-on-{نیت}` و `icon-on-neutral` |
 
-نمونه‌ها: `bg-danger-subtle-hover`، `text-on-warning`، `border-input-hover`، `bg-selection`.
+نمونه‌ها: `bg-danger-subtle-hover`، `text-on-reward`، `border-input-hover`، `bg-selection`.
 
 **چرا ویژگی اول می‌آید؟** هر خط CSS یک ویژگی را تنظیم می‌کند. سازنده که «پس‌زمینه» می‌خواهد، فقط از `bg-*` انتخاب می‌کند (الگوی Atlassian).
 
