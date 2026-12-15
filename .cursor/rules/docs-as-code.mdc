@@ -1,0 +1,10 @@
+---
+description: Docs-as-Code / SSOT rule and agent rules for this repo (canonical text in AGENTS.md)
+alwaysApply: true
+---
+
+Follow every rule in `AGENTS.md` at the repo root. It is the only canonical home of the agent rules; this file only points to it so Cursor always loads it.
+
+The most often missed one, in short: before opening a PR or finishing any task, update in the same PR every source-of-truth doc your change affects (`docs/current/`, `docs/decisions/` incl. `owner-decisions.md` and ADRs, `docs/plans/`, `docs/research/`). One fact lives in one place; other docs link to it. A stale doc is a bug. Full rule and the "what changed → which doc" table: `AGENTS.md` → "Docs-as-Code / SSOT".
+
+@AGENTS.md

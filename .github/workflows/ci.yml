@@ -77,6 +77,15 @@ jobs:
       - name: Check Documentation Links
         run: node scripts/ci-diagnostics.mjs exec docs-check-links.log "npm run docs:check-links"
 
+      # Non-blocking by design (AGENTS.md → Docs-as-Code / SSOT): warns when a PR changes code but no docs.
+      - name: Docs-as-Code Reminder (PR only, warning)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA" || echo "base fetch failed; reminder will skip"
+          node scripts/check-docs-touched.mjs "$BASE_SHA"
+
       - name: Run Unit & Integration Tests
         run: node scripts/ci-diagnostics.mjs exec test-full.log "npm test"
 

@@ -13,6 +13,7 @@
 3. قبل از push: `npm run lint && npm test` (و در صورت تغییر UI توکن‌دار: `npm run lint:design-tokens`).
 4. اگر Markdown لینک دادید: `npm run docs:check-links`.
 5. در توضیح PR بگویید چه چیزی عمداً بیرون مانده.
+6. **اسناد در همان PR:** هر سند منبع حقیقت متأثر را به‌روز کنید و چک‌لیست قالب PR را پر کنید (قاعدهٔ Docs-as-Code در [`AGENTS.md`](./AGENTS.md)).
 
 ## قراردادهای محصولی که نشکنید
 

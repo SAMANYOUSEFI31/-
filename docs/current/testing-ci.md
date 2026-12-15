@@ -25,6 +25,7 @@
 | `npm run lint:design-tokens`   | راستی‌آزمایی مصرف صحیح توکن‌های سیستم طراحی                                                                                   |
 | `npm run lint:design`          | اجرای Ratchet هم‌ترازی طراحی (`scripts/check-design.mjs`)                                                                     |
 | `npm run docs:check-links`     | راستی‌آزمایی تمام لینک‌های نسبی Markdown در مستندات                                                                           |
+| `npm run docs:check-touched`   | یادآور Docs-as-Code: اگر نسبت به `origin/main` کد تغییر کرده ولی هیچ سندی نه، هشدار می‌دهد (هرگز شکست نمی‌دهد) |
 | `npm run build`                | بیلد کامل کلاینت (Vite)، سرور (esbuild) و تولید کلاینت Prisma                                                                 |
 | `npm run db:migrations:verify` | تست کامل زنجیرهٔ مایگریشن‌ها روی دیتابیس یکبارمصرف محلی                                                                       |
 | `npm run screens`              | آزمون اختیاری مرورگری با Playwright (خارج از `npm test`)                                                                      |
@@ -71,6 +72,7 @@ flowchart TD
 ```
 
 - **آرتیفکت‌های تشخیصی (**`ci-diagnostics`**):** اسکریپت `scripts/ci-diagnostics.mjs` لاگ هر ۱۰ گام را پس از سانسور اسرار جمع‌آوری می‌کند و در پایان (حتی در صورت شکست) به مدت ۱۴ روز آپلود می‌شود.
+- **یادآور Docs-as-Code (فقط PR، غیرمسدودکننده):** بعد از گام ۶ یک گام `scripts/check-docs-touched.mjs` اجرا می‌شود که اگر PR در `src/`، `server/`، `api/`، `prisma/` یا `server.ts` تغییر دارد ولی هیچ سندی تغییر نکرده، هشدار GitHub می‌دهد. این گام عمداً جزو ۱۰ گیت شکست‌دهنده نیست ([`AGENTS.md`](../../AGENTS.md) بخش Docs-as-Code).
 - **حاکمیت وابستگی‌ها:** فایل `.github/dependabot.yml` به‌روزرسانی‌های `npm` و `github-actions` را هفتگی پایش می‌کند؛ Auto-Merge غیرفعال است.
 
 ### نقشهٔ تغییر ← تست قرارداد
