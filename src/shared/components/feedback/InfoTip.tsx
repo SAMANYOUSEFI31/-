@@ -91,7 +91,7 @@ export function InfoTip({ children, label, className = '' }: InfoTipProps) {
                   dir="rtl"
                   {...popoverMotion(reduced)}
                   style={{ position: 'fixed', top: pos.top, left: pos.left, width: Math.min(PANEL_WIDTH, window.innerWidth - EDGE * 2), transformOrigin: pos.origin, zIndex: 'var(--layer-popover)' }}
-                  className="surface-z3 border-subtle radius-control shadow-overlay p-3 text-xs text-role-secondary leading-relaxed text-right"
+                  className="surface-z3 border-subtle radius-control shadow-overlay p-3 text-xs text-role-secondary leading-relaxed text-start"
                 >
                   {children}
                 </motion.div>

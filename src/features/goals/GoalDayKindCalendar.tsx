@@ -72,7 +72,7 @@ export const GoalDayKindCalendar: React.FC<GoalDayKindCalendarProps> = ({ goal, 
           );
         })}
       </div>
-      <p className="text-xs text-role-muted leading-relaxed text-right">
+      <p className="text-xs text-role-muted leading-relaxed text-start">
         روشن = انجام · خط‌چین = ثبت‌نشده · تیره = نشد · کم‌رنگ = خارج از برنامه/آینده
       </p>
     </div>

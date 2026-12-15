@@ -190,11 +190,11 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
 
         {/* Legend Pills & Stream Identity */}
         <div className="flex items-center gap-3 text-xs">
-          <div className="flex items-center gap-1.5 surface-z2 px-2.5 py-1 radius-control-sm">
+          <div className="flex items-center gap-2 surface-z2 px-2 py-1 radius-control-sm">
             <span className="w-2.5 h-2.5 radius-pill bg-neutral-bold" />
             <span className="text-role-primary font-semibold text-xs">ثبت‌نام جدید</span>
           </div>
-          <div className="flex items-center gap-1.5 surface-z2 px-2.5 py-1 radius-control-sm">
+          <div className="flex items-center gap-2 surface-z2 px-2 py-1 radius-control-sm">
             <span className="w-2.5 h-2.5 radius-pill bg-reward-bold" />
             <span className="text-reward font-bold text-xs">تبدیل سامورایی VIP</span>
           </div>
@@ -202,13 +202,13 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
       </div>
 
       {/* Integrated Macro Metric Badges (Replaces the 4 duplicate bulky cards) */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <div className="surface-z2 radius-control p-3 flex flex-col justify-between">
           <div className="flex items-center justify-between text-xs text-role-secondary">
             <span>ثبت‌نام در بازه</span>
             <Users className="w-3.5 h-3.5 text-role-secondary" />
           </div>
-          <div className="mt-2 flex items-baseline gap-1.5">
+          <div className="mt-2 flex items-baseline gap-2">
             <span className="text-xl font-bold text-role-primary font-mono">
               {toPersianDigits(windowSignups)}
             </span>
@@ -221,7 +221,7 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
             <span>تبدیل به VIP</span>
             <Crown className="w-3.5 h-3.5 text-reward" />
           </div>
-          <div className="mt-2 flex items-baseline gap-1.5">
+          <div className="mt-2 flex items-baseline gap-2">
             <span className="text-xl font-bold text-reward font-mono">
               {toPersianDigits(windowVips)}
             </span>
@@ -248,7 +248,7 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
             <span>کاربران فعال نبرد</span>
             <Flame className="w-3.5 h-3.5 text-role-muted" />
           </div>
-          <div className="mt-2 flex items-baseline gap-1.5">
+          <div className="mt-2 flex items-baseline gap-2">
             <span className="text-xl font-bold text-role-primary font-mono">
               {toPersianDigits(windowActiveUsers)}
             </span>
@@ -429,9 +429,9 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
               transform: 'translateX(-50%)',
               top: '8px'
             }}
-            className="absolute z-20 pointer-events-none surface-z2 border-standard radius-container px-3.5 py-2.5 shadow-overlay text-xs backdrop-blur-md animate-in fade-in motion-reduce:animate-none duration-[var(--duration-fast)] min-w-[190px]"
+            className="absolute z-20 pointer-events-none surface-z2 border-standard radius-container px-4 py-2 shadow-overlay text-xs backdrop-blur-md animate-in fade-in motion-reduce:animate-none duration-[var(--duration-fast)] min-w-48"
           >
-            <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-subtle font-bold text-role-primary">
+            <div className="flex items-center justify-between pb-2 mb-2 border-b border-subtle font-bold text-role-primary">
               <span>{activeBucket.label}</span>
               {activeBucket.subLabel && (
                 <span className="text-xs text-role-muted font-mono font-normal">
@@ -442,7 +442,7 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
 
             <div className="space-y-1 text-xs">
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-role-secondary">
+                <span className="flex items-center gap-2 text-role-secondary">
                   <span className="w-2 h-2 radius-pill bg-neutral-bold" />
                   <span>ثبت‌نام جدید:</span>
                 </span>
@@ -452,7 +452,7 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-reward">
+                <span className="flex items-center gap-2 text-reward">
                   <span className="w-2 h-2 radius-pill bg-reward-bold" />
                   <span>تبدیل VIP:</span>
                 </span>

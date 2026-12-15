@@ -33,7 +33,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
             <div className="space-y-4">
               <div className="surface-z1 border-standard radius-overlay p-5 sm:p-6 shadow-raised space-y-6">
                 {/* Master Header */}
-                <div className="flex items-center gap-3.5">
+                <div className="flex items-center gap-4">
                   <div className="w-10 h-10 radius-container surface-z2 flex items-center justify-center text-role-secondary shrink-0">
                     <Settings className="w-5 h-5 text-role-secondary" />
                   </div>
@@ -48,8 +48,8 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                 </div>
 
                 {/* Sub-Card 1: Cutoff Hour Configuration */}
-                <div className="surface-z2 border-standard radius-container p-4 sm:p-5 space-y-3.5">
-                  <div className="flex items-center gap-2.5">
+                <div className="surface-z2 border-standard radius-container p-4 sm:p-5 space-y-4">
+                  <div className="flex items-center gap-2">
                     <div className="w-8 h-8 radius-control surface-z3 flex items-center justify-center text-role-secondary shrink-0">
                       <Moon className="w-4 h-4 text-role-secondary" />
                     </div>
@@ -67,15 +67,11 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                     {cutoffHoursList.map(item => {
                       const isSelected = currentCutoff === item.hour;
                       return (
-                        <button
+                        <button aria-pressed={isSelected}
                           key={item.hour}
                           type="button"
                           onClick={() => handleSelectCutoffHour(item.hour)}
-                          className={`px-3.5 py-2.5 min-h-11 radius-control text-xs font-bold flex items-center justify-between border transition-colors cursor-pointer active:scale-[0.98] ${
-                            isSelected
-                              ? 'surface-z3 border-[var(--border-input-hover)] text-role-primary shadow-raised'
-                              : 'surface-z1 hover:surface-z2 border-standard text-role-secondary hover:text-role-primary'
-                          }`}
+                          className="option-contract px-4 py-3 min-h-11 text-xs font-bold flex items-center justify-between focus-ring-tactical"
                         >
                           <span className="whitespace-nowrap">{item.label}</span>
                           {isSelected ? (
@@ -92,8 +88,8 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                 </div>
 
                 {/* Sub-Card 2: Product analytics privacy */}
-                <div className="surface-z2 border-standard radius-container p-4 sm:p-5 space-y-3.5">
-                  <div className="flex items-center gap-2.5">
+                <div className="surface-z2 border-standard radius-container p-4 sm:p-5 space-y-4">
+                  <div className="flex items-center gap-2">
                     <div className="w-8 h-8 radius-control surface-z3 flex items-center justify-center text-role-secondary shrink-0">
                       <ShieldCheck className="w-4 h-4 text-role-secondary" />
                     </div>
@@ -101,13 +97,13 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                       <h4 className="text-sm font-bold text-role-primary">
                         رویدادهای محصولی
                       </h4>
-                      <p className="text-xs text-role-secondary mt-0.5 leading-relaxed text-right">
+                      <p className="text-xs text-role-secondary mt-0.5 leading-relaxed text-start">
                         فقط زمان‌های تصمیم (مثل باز شدن اپ یا حرکت بعدی) بدون متن آزاد تو ثبت می‌شود تا مسیر محصول روشن بماند.
                       </p>
                     </div>
                   </div>
 
-                  <button
+                  <button aria-pressed={!analyticsOptOut}
                     type="button"
                     role="switch"
                     aria-checked={!analyticsOptOut}
@@ -115,11 +111,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                       soundFX.playCheck();
                       onToggleAnalyticsOptOut(!analyticsOptOut);
                     }}
-                    className={`w-full px-3.5 py-2.5 min-h-11 radius-control text-xs font-bold flex items-center justify-between border transition-colors cursor-pointer active:scale-[0.98] ${
-                      !analyticsOptOut
-                        ? 'surface-z3 border-[var(--border-input-hover)] text-role-primary shadow-raised'
-                        : 'surface-z1 hover:surface-z2 border-standard text-role-secondary hover:text-role-primary'
-                    }`}
+                    className="option-contract w-full px-4 py-3 min-h-11 text-xs font-bold flex items-center justify-between focus-ring-tactical"
                   >
                     <span className="whitespace-nowrap">
                       {!analyticsOptOut ? 'ارسال رویدادها روشن است' : 'ارسال رویدادها خاموش است'}
@@ -143,7 +135,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                     <div className="w-9 h-9 radius-container bg-danger-subtle border border-danger-subtle flex items-center justify-center text-danger shrink-0">
                       <AlertTriangle className="w-4.5 h-4.5" />
                     </div>
-                    <div className="space-y-0.5 text-right">
+                    <div className="space-y-0.5 text-start">
                       <h4 className="font-bold text-sm text-danger">
                         بازنشانی همهٔ داده‌ها
                       </h4>
@@ -153,7 +145,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                   <button
                     type="button"
                     onClick={onResetData}
-                    className="btn-contract-danger-subtle font-bold px-4 py-2.5 radius-container text-xs flex items-center justify-center gap-2 whitespace-nowrap shrink-0 shadow-raised min-h-11 focus-ring-tactical"
+                    className="btn-contract-danger-subtle font-bold px-4 py-3 radius-container text-xs flex items-center justify-center gap-2 whitespace-nowrap shrink-0 shadow-raised min-h-11 focus-ring-tactical"
                   >
                     <RotateCcw className="w-4 h-4" />
                     <span>بازنشانی</span>

@@ -257,12 +257,12 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
 
           {/* User Status Chip */}
           {userProfile.isVip ? (
-            <span className="bg-reward-subtle border border-reward-subtle text-reward px-3 py-1 radius-pill text-xs font-bold flex items-center gap-1.5 shadow-raised whitespace-nowrap shrink-0">
+            <span className="bg-reward-subtle border border-reward-subtle text-reward px-3 py-1 radius-pill text-xs font-bold flex items-center gap-2 shadow-raised whitespace-nowrap shrink-0">
               <Crown className="w-3.5 h-3.5 text-reward" />
               <span>VIP</span>
             </span>
           ) : (
-            <span className="surface-z2 text-role-muted px-2.5 py-1 radius-pill text-xs font-bold whitespace-nowrap shrink-0">
+            <span className="surface-z2 text-role-muted px-2 py-1 radius-pill text-xs font-bold whitespace-nowrap shrink-0">
               طرح استاندارد
             </span>
           )}
@@ -273,7 +273,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
         <button
           type="button"
           onClick={onNavigateToGoals}
-          className="w-full min-h-11 surface-z1 border-standard radius-container px-3.5 py-3 shadow-raised text-start cursor-pointer transition-colors hover:surface-z2 focus-ring-tactical"
+          className="card-link-contract w-full min-h-11 px-4 py-3 text-start focus-ring-tactical"
           id="more-tab-goals-entry"
         >
           <div className="flex items-center gap-3">
@@ -289,7 +289,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
         <button
           type="button"
           onClick={onNavigateToArchives}
-          className="w-full min-h-11 surface-z1 border-standard radius-container px-3.5 py-3 shadow-raised text-start cursor-pointer transition-colors hover:surface-z2 focus-ring-tactical"
+          className="card-link-contract w-full min-h-11 px-4 py-3 text-start focus-ring-tactical"
           id="more-tab-archives-entry"
         >
           <div className="flex items-center gap-3">
@@ -305,7 +305,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
         <button
           type="button"
           onClick={onNavigateToBootcamp}
-          className="w-full surface-z1 border-standard radius-overlay p-4 sm:p-5 shadow-raised text-right cursor-pointer transition hover:surface-z2 focus-ring-tactical"
+          className="card-link-contract w-full radius-overlay p-4 sm:p-5 text-start focus-ring-tactical"
         >
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
@@ -314,7 +314,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
                 برنامهٔ اجرایی دیجیتال با اشتراک ماهانه — روز اول برای همه باز است
               </p>
             </div>
-            <span className="surface-z2 border-subtle text-role-secondary px-2.5 py-1 radius-pill text-xs font-bold whitespace-nowrap shrink-0">
+            <span className="surface-z2 border-subtle text-role-secondary px-2 py-1 radius-pill text-xs font-bold whitespace-nowrap shrink-0">
               ماهانه
             </span>
           </div>

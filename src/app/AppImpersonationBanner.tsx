@@ -17,10 +17,10 @@ export function AppImpersonationBanner({
   onExitImpersonation
 }: AppImpersonationBannerProps) {
   return (
-    <div className="bg-info-subtle border-b border-info py-2.5 px-4 sticky top-0 layer-sticky shadow-raised backdrop-blur-md">
+    <div className="bg-info-subtle border-b border-info py-2 px-4 sticky top-0 layer-sticky shadow-raised backdrop-blur-md">
       <PageContainer
         padding="none"
-        className="flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs"
+        className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs"
       >
         <div className="flex items-center gap-2 text-info font-bold">
           <Eye className="w-4 h-4 text-info animate-pulse motion-reduce:animate-none shrink-0" />
@@ -33,9 +33,10 @@ export function AppImpersonationBanner({
         </div>
         <button
           onClick={onExitImpersonation}
-          className="bg-info-bold hover:brightness-110 text-canvas-root font-bold text-xs px-3.5 py-1.5 radius-control transition cursor-pointer flex items-center gap-1.5 shadow-raised shrink-0 active:scale-95 focus-ring-tactical"
+          type="button"
+          className="btn-contract-inverse min-h-9 font-bold text-xs px-4 py-2 inline-flex items-center gap-2 shrink-0 focus-ring-tactical"
         >
-          <ShieldCheck className="w-4 h-4 text-canvas-root" />
+          <ShieldCheck className="w-4 h-4" />
           <span>بازگشت به حساب مدیریت</span>
         </button>
       </PageContainer>

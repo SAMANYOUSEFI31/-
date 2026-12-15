@@ -36,7 +36,7 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                 <div role="tabpanel" id="auth-panel-login" aria-labelledby="auth-tab-login">
                   <form onSubmit={handleLogin} className="space-y-4">
                     <div>
-                      <label htmlFor="auth-login-phone" className="block text-xs font-bold text-role-secondary mb-1.5">
+                      <label htmlFor="auth-login-phone" className="block text-xs font-bold text-role-secondary mb-2">
                         شماره موبایل
                       </label>
                       <div className="relative">
@@ -57,7 +57,7 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                     </div>
 
                     <div>
-                      <div className="flex items-center justify-between mb-1.5">
+                      <div className="flex items-center justify-between mb-2">
                         <label htmlFor="auth-login-password" className="block text-xs font-bold text-role-secondary">
                           رمز عبور
                         </label>
@@ -67,7 +67,7 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                             switchTab('forgot');
                             setForgotStep('request');
                           }}
-                          className="text-xs text-role-primary underline cursor-pointer whitespace-nowrap"
+                          className="btn-contract-link text-xs whitespace-nowrap focus-ring-tactical"
                         >
                           فراموشی رمز عبور؟
                         </button>
@@ -91,7 +91,7 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                           aria-label={showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
                           title={showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
                           aria-pressed={showPassword}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-role-muted hover:text-role-primary transition p-1"
+                          className="btn-contract-icon absolute left-1 top-1/2 -translate-y-1/2 w-9 h-9 focus-ring-tactical"
                         >
                           {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
@@ -108,7 +108,7 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                     <button
                       type="submit"
                       disabled={isLoading}
-                      className="btn-contract-mastery w-full min-h-11 font-bold text-sm py-3.5 radius-container shadow-raised flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
+                      className="btn-contract-mastery w-full min-h-11 font-bold text-sm py-4 radius-container shadow-raised flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
                     >
                       {isLoading ? (
                         <span className="w-5 h-5 border-2 border-current border-t-transparent radius-pill animate-spin motion-reduce:animate-none"></span>
@@ -127,7 +127,7 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                           switchTab('register');
                           setRegisterStep('request');
                         }}
-                        className="text-xs text-role-secondary hover:text-role-primary transition-colors cursor-pointer"
+                        className="btn-contract-link is-quiet text-xs focus-ring-tactical"
                       >
                         حساب کاربری ندارید؟ <span className="font-bold text-role-primary underline">ثبت‌نام پیامکی کنید</span>
                       </button>

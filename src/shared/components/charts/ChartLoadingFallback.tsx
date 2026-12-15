@@ -31,13 +31,13 @@ export const ChartLoadingFallback: React.FC<ChartLoadingFallbackProps> = ({
               <LayoutDashboard className="w-5 h-5 text-role-secondary" />
             )}
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <div className="h-5 w-48 surface-z2 radius-control-sm" />
             <div className="h-3 w-64 surface-z2 opacity-60 radius-indicator" />
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 text-xs text-role-muted font-bold">
+        <div className="flex items-center gap-2 text-xs text-role-muted font-bold">
           <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none text-role-muted" aria-hidden />
           <span className="hidden sm:inline font-mono text-xs">{title}</span>
           <span className="sr-only">{subtitle}</span>
@@ -47,7 +47,7 @@ export const ChartLoadingFallback: React.FC<ChartLoadingFallbackProps> = ({
       {/* Grid or Skeleton Body based on type */}
       {type === 'heatmap' ? (
         <div className="surface-z2 radius-container p-3 sm:p-4 space-y-3">
-          <div className="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-[repeat(15,minmax(0,1fr))] lg:grid-cols-[repeat(18,minmax(0,1fr))] gap-1 sm:gap-1.5 md:gap-2">
+          <div className="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-[repeat(15,minmax(0,1fr))] lg:grid-cols-[repeat(18,minmax(0,1fr))] gap-1 sm:gap-2">
             {Array.from({ length: 90 }, (_, i) => (
               <div 
                 key={i} 
@@ -59,8 +59,8 @@ export const ChartLoadingFallback: React.FC<ChartLoadingFallbackProps> = ({
       ) : type === 'matrix' ? (
         <div className="space-y-3">
           {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className="surface-z2 border-standard radius-container p-3.5 flex items-center justify-between gap-3">
-              <div className="space-y-1.5 flex-1">
+            <div key={i} className="surface-z2 border-standard radius-container p-4 flex items-center justify-between gap-3">
+              <div className="space-y-2 flex-1">
                 <div className="h-4 w-32 surface-z3 radius-control-sm" />
                 <div className="h-3 w-20 surface-z3 opacity-60 radius-indicator" />
               </div>

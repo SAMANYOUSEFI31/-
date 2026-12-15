@@ -44,20 +44,20 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
 
   return (
     <div className="space-y-3" dir="rtl">
-      <div className="flex items-center gap-1.5 leading-none">
+      <div className="flex items-center gap-2 leading-none">
         <Briefcase className="w-3.5 h-3.5 text-role-secondary shrink-0" aria-hidden="true" />
         <span className="text-xs font-bold text-role-primary whitespace-nowrap">
           عادت پنجم (تعهد شخصی)
         </span>
       </div>
       {!compact && (
-        <p className="text-xs text-role-muted leading-relaxed text-right">
+        <p className="text-xs text-role-muted leading-relaxed text-start">
           چهار عادت اصلی ثابت می‌مانند. عادت پنجم را خودت نام بگذار تا با زندگی و هدفت جور باشد.
         </p>
       )}
 
       <div
-        className="flex flex-wrap gap-1.5"
+        className="flex flex-wrap gap-2"
         role="group"
         aria-label="نمونه‌های عادت پنجم"
       >
@@ -71,7 +71,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
                 onTitleChange(example.title);
                 onSubtitleChange(example.subtitle);
               }}
-              className={`btn-contract-secondary px-2.5 py-1.5 min-h-11 radius-control text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer transition-colors ${
+              className={`btn-contract-secondary px-2 py-2 min-h-11 radius-control text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer transition-colors ${
                 selected ? 'border-control text-role-primary bg-selected' : ''
               }`}
               aria-pressed={selected}
@@ -83,7 +83,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
       </div>
 
       <div>
-        <label htmlFor={`${prefix}-title`} className="text-xs font-bold text-role-secondary block mb-1.5">
+        <label htmlFor={`${prefix}-title`} className="text-xs font-bold text-role-secondary block mb-2">
           نام عادت پنجم
           {!required && (
             <span className="text-role-muted font-semibold mr-1">(اختیاری)</span>
@@ -107,7 +107,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
           <p
             id={`${prefix}-title-error`}
             role="alert"
-            className="text-xs text-danger mt-1.5 leading-relaxed text-right"
+            className="text-xs text-danger mt-2 leading-relaxed text-start"
           >
             {errorMessage}
           </p>
@@ -115,7 +115,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
       </div>
 
       <div>
-        <label htmlFor={`${prefix}-subtitle`} className="text-xs font-bold text-role-secondary block mb-1.5">
+        <label htmlFor={`${prefix}-subtitle`} className="text-xs font-bold text-role-secondary block mb-2">
           معیار کوتاه اجرا
           <span className="text-role-muted font-semibold mr-1">(اختیاری)</span>
         </label>
@@ -136,7 +136,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
             <button
               type="button"
               onClick={onUseDefault}
-              className="btn-contract-ghost text-xs font-bold px-2.5 py-1.5 min-h-11 radius-control whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
+              className="btn-contract-ghost text-xs font-bold px-2 py-2 min-h-11 radius-control whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
             >
               استفاده از پیش‌فرض
             </button>

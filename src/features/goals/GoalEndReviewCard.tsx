@@ -58,7 +58,7 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
       role="region"
       aria-labelledby="goal-end-review-title"
       aria-describedby="goal-end-review-framing"
-      className="surface-z1 border-standard radius-container p-4 sm:p-4 text-role-primary shadow-raised"
+      className="surface-z1 border-standard radius-container p-4 text-role-primary shadow-raised"
       dir="rtl"
     >
       <div className="flex items-start gap-3">

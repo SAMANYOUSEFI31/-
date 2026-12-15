@@ -347,15 +347,15 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 6, scale: 0.98 }}
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="pointer-events-auto z-20 surface-z3 border-standard radius-overlay p-4 sm:p-5 shadow-overlay space-y-3.5"
+          className="pointer-events-auto z-20 surface-z3 border-standard radius-overlay p-4 sm:p-5 shadow-overlay space-y-4"
           role="dialog"
           aria-modal="false"
           aria-labelledby="first-run-tour-title"
           aria-describedby="first-run-tour-description"
         >
           {/* Card Header */}
-          <div className="flex items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <div className="w-8 h-8 radius-control surface-z2 border-standard flex items-center justify-center text-role-primary shrink-0">
                 <StepIcon className="w-4 h-4" />
               </div>
@@ -369,7 +369,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               <span className="text-xs font-mono text-role-muted px-1">
                 {toPersianDigits(currentStepIndex + 1)} از {toPersianDigits(TOUR_STEPS.length)}
               </span>
@@ -377,7 +377,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
                 id="first-run-tour-close-btn"
                 type="button"
                 onClick={onSkip}
-                className="w-11 h-11 min-w-11 min-h-11 -my-2.5 -ml-2.5 radius-control flex items-center justify-center text-role-muted hover:text-role-primary hover:surface-z2 transition-colors cursor-pointer touch-manipulation focus-ring-tactical"
+                className="btn-contract-icon w-9 h-9 focus-ring-tactical"
                 title="بستن راهنما"
                 aria-label="بستن راهنما"
               >
@@ -387,7 +387,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
           </div>
 
           {/* Card Description */}
-          <p id="first-run-tour-description" className="text-xs text-role-secondary leading-relaxed text-right">
+          <p id="first-run-tour-description" className="text-xs text-role-secondary leading-relaxed text-start">
             {step.description}
           </p>
 
@@ -397,13 +397,13 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
               id="first-run-tour-skip-btn"
               type="button"
               onClick={onSkip}
-              className="text-xs font-semibold text-role-secondary hover:text-role-primary px-2 py-1.5 radius-control cursor-pointer transition-colors whitespace-nowrap"
+              className="btn-contract-ghost min-h-9 text-xs font-semibold px-3 py-2 whitespace-nowrap focus-ring-tactical"
             >
               رد شدن
             </button>
 
             {/* Step Dots */}
-            <div className="flex items-center gap-1.5" aria-hidden="true">
+            <div className="flex items-center gap-2" aria-hidden="true">
               {TOUR_STEPS.map((_, idx) => (
                 <div
                   key={idx}
@@ -417,13 +417,13 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
             </div>
 
             {/* Navigation buttons */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               {currentStepIndex > 0 && (
                 <button
                   id="first-run-tour-prev-btn"
                   type="button"
                   onClick={handlePrev}
-                  className="btn-contract-secondary px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap"
+                  className="btn-contract-secondary px-2 py-2 text-xs font-semibold whitespace-nowrap"
                 >
                   قبلی
                 </button>
@@ -434,7 +434,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
                 id="first-run-tour-next-btn"
                 type="button"
                 onClick={handleNext}
-                className="btn-contract-primary font-bold px-3.5 py-1.5 text-sm shadow-raised whitespace-nowrap focus-ring-tactical inline-flex items-center gap-1.5"
+                className="btn-contract-primary font-bold px-4 py-2 text-sm shadow-raised whitespace-nowrap focus-ring-tactical inline-flex items-center gap-2"
               >
                 {isLastStep ? (
                   <>

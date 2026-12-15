@@ -33,7 +33,7 @@ function KpiRow({
   return (
     <div className="surface-z2 radius-control p-3 space-y-1">
       <div className="flex items-start justify-between gap-2">
-        <span className="text-xs font-bold text-role-primary leading-relaxed text-right">{label}</span>
+        <span className="text-xs font-bold text-role-primary leading-relaxed text-start">{label}</span>
         <span className="font-mono font-bold text-sm text-role-primary whitespace-nowrap shrink-0">
           {primary}
         </span>
@@ -70,11 +70,11 @@ export const AdminDisciplineKpisPanel: React.FC<AdminDisciplineKpisPanelProps> =
       </div>
 
       {loading ? (
-        <p className="text-xs text-role-secondary leading-relaxed text-right">در حال محاسبه…</p>
+        <p className="text-xs text-role-secondary leading-relaxed text-start">در حال محاسبه…</p>
       ) : null}
 
       {error ? (
-        <p className="text-xs text-danger leading-relaxed text-right">{error}</p>
+        <p className="text-xs text-danger leading-relaxed text-start">{error}</p>
       ) : null}
 
       {!loading && !error && !kpis ? (
@@ -86,7 +86,7 @@ export const AdminDisciplineKpisPanel: React.FC<AdminDisciplineKpisPanelProps> =
 
       {kpis ? (
         <div className="space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <KpiRow
               label="زمان تا اولین تیک"
               primary={`${formatNumber(kpis.time_to_first_tick.value)} ساعت`}
@@ -205,13 +205,13 @@ export const AdminDisciplineKpisPanel: React.FC<AdminDisciplineKpisPanelProps> =
 
           <div className="surface-z2 radius-control p-3 space-y-2">
             <p className="text-xs font-bold text-role-primary">تیک بر اساس ساعت ({kpis.timezone})</p>
-            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-1.5">
+            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2">
               {kpis.ticks_by_hour_bucket
                 .filter((b) => b.n > 0)
                 .map((b) => (
                   <div
                     key={b.hour}
-                    className="text-center text-xs surface-z0 radius-control-sm px-1 py-1.5 select-none pointer-events-none"
+                    className="text-center text-xs surface-z0 radius-control-sm px-1 py-2 select-none pointer-events-none"
                     title={`خانه ${b.home} · هدف ${b.goal}`}
                   >
                     <div className="font-mono text-role-primary">{toPersianDigits(b.hour)}</div>

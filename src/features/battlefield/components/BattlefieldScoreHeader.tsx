@@ -202,7 +202,7 @@ export function BattlefieldScoreHeader({
     <div
       id="battlefield-score-card"
       data-score-variant="card"
-      className={`entity-metric-card-nested w-full max-w-xs mx-auto md:max-w-none md:w-56 shrink-0 p-4 sm:p-4 flex flex-col items-center justify-center gap-2 text-center shadow-raised ${className}`.trim()}
+      className={`entity-metric-card-nested w-full max-w-xs mx-auto md:max-w-none md:w-56 shrink-0 p-4 flex flex-col items-center justify-center gap-2 text-center shadow-raised ${className}`.trim()}
     >
       <div
         id="battlefield-score-header"

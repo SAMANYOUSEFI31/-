@@ -118,7 +118,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
     <div id="fidelity-matrix-container" className="entity-hero-panel p-5 sm:p-7 space-y-6" dir="rtl">
       {/* Header */}
       <div id="fidelity-matrix-header-row" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
-        <div className="flex items-center gap-3.5">
+        <div className="flex items-center gap-4">
           <div id="fidelity-matrix-icon-wrap" className="w-12 h-12 radius-control surface-z2 border-standard flex items-center justify-center text-role-secondary shadow-raised shrink-0">
             <Layers className="w-6 h-6 text-role-secondary" />
           </div>
@@ -127,7 +127,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
               <h2 id="fidelity-matrix-heading" className="text-lg font-bold text-role-primary">
                 ماتریس وفاداری به پایه‌ها
               </h2>
-              <span id="fidelity-matrix-active-days-badge" className="surface-z2 border-standard text-role-secondary text-xs px-2.5 py-0.5 radius-pill font-bold select-none pointer-events-none cursor-default font-mono">
+              <span id="fidelity-matrix-active-days-badge" className="surface-z2 border-standard text-role-secondary text-xs px-2 py-0.5 radius-pill font-bold select-none pointer-events-none cursor-default font-mono">
                 {!hasData ? 'هنوز روزی بسته نشده' : `ارزیابی ${toPersianDigits(activeBase)} روز فعال`}
               </span>
             </div>
@@ -138,7 +138,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
         </div>
 
         {/* Aggregate Pillar Strength Badge */}
-        <div id="fidelity-matrix-aggregate-card" className="entity-metric-card-nested px-4 py-2.5 flex items-center gap-3 self-start sm:self-auto shadow-raised select-none pointer-events-none cursor-default">
+        <div id="fidelity-matrix-aggregate-card" className="entity-metric-card-nested px-4 py-2 flex items-center gap-3 self-start sm:self-auto shadow-raised select-none pointer-events-none cursor-default">
           <div id="fidelity-matrix-aggregate-icon-wrap" className={`w-10 h-10 radius-control flex items-center justify-center shrink-0 ${
             !hasData
               ? 'surface-z3 text-role-secondary'
@@ -146,7 +146,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
           }`}>
             <ShieldCheck className={`w-5 h-5 ${!hasData ? 'text-role-secondary' : 'text-success'}`} />
           </div>
-          <div className="text-right">
+          <div className="text-start">
             <span id="fidelity-matrix-aggregate-label" className="text-xs text-role-secondary block font-semibold">وفاداری میانگین پایه‌ها</span>
             <span id="fidelity-matrix-aggregate-value" className={`text-base font-bold font-mono leading-tight ${!hasData ? 'text-role-muted' : 'text-role-primary'}`}>
               {hasData ? `${toPersianDigits(averageFidelity)}٪` : 'هنوز داده‌ای نیست'}
@@ -161,7 +161,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
           <div 
             id={`fidelity-card-habit-${habit.key}`}
             key={habit.key}
-            className="entity-metric-card-nested p-4.5 space-y-3.5"
+            className="entity-metric-card-nested p-4.5 space-y-4"
           >
             {/* Title Row */}
             <div className="flex items-start justify-between gap-3">
@@ -190,7 +190,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
             </div>
 
             {/* Progress Bar */}
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <div className="w-full surface-z0 h-2 radius-pill overflow-hidden border-standard">
                 <div
                   className={`${habit.barColor} h-full w-full origin-right radius-pill transition-transform duration-[var(--duration-slow)] motion-reduce:transition-none`}
@@ -199,7 +199,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
               </div>
               <div className="flex items-center justify-between text-xs text-role-secondary">
                 <span>{hasData ? `${toPersianDigits(habit.successCount)} روز اجرا` : ''}</span>
-                <span className={`px-2.5 py-0.5 radius-pill border text-xs font-bold select-none pointer-events-none cursor-default ${habit.tierColor}`}>
+                <span className={`px-2 py-0.5 radius-pill border text-xs font-bold select-none pointer-events-none cursor-default ${habit.tierColor}`}>
                   {habit.tierLabel}
                 </span>
               </div>
@@ -208,7 +208,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
         ))}
 
         {/* Special Mission Bonus Card (6th Card to complete the layout) */}
-        <div id="fidelity-card-special-mission" className="entity-metric-card-nested p-4.5 space-y-3.5">
+        <div id="fidelity-card-special-mission" className="entity-metric-card-nested p-4.5 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className={`w-10 h-10 radius-control flex items-center justify-center shrink-0 ${
@@ -237,7 +237,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
             </div>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <div className="w-full surface-z0 h-2 radius-pill overflow-hidden border-standard">
               <div
                 className={`${!hasData ? 'surface-z1' : 'bg-reward-bold'} h-full w-full origin-right radius-pill transition-transform duration-[var(--duration-slow)] motion-reduce:transition-none`}
@@ -246,7 +246,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
             </div>
             <div className="flex items-center justify-between text-xs text-role-secondary">
               <span>{hasData ? `${toPersianDigits(specialMissionCount)} بار اجرای ماموریت ویژه` : ''}</span>
-              <span className={`px-2.5 py-0.5 radius-pill border text-xs font-bold select-none pointer-events-none cursor-default ${
+              <span className={`px-2 py-0.5 radius-pill border text-xs font-bold select-none pointer-events-none cursor-default ${
                 !hasData 
                   ? 'surface-z1 border-standard text-role-secondary' 
                   : 'text-reward bg-reward-subtle border-reward-subtle'

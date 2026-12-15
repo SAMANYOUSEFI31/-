@@ -56,7 +56,7 @@ export const CompactEmptyCycleState: React.FC<CompactEmptyCycleStateProps> = ({
           ) : null}
         </div>
 
-        <div id="compact-empty-cycle-actions" className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2.5">
+        <div id="compact-empty-cycle-actions" className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2">
           <button
             id="compact-empty-cycle-create-btn"
             type="button"
@@ -71,7 +71,7 @@ export const CompactEmptyCycleState: React.FC<CompactEmptyCycleStateProps> = ({
               id="compact-empty-cycle-secondary-btn"
               type="button"
               onClick={secondaryAction.onClick}
-              className="btn-contract-secondary w-full sm:w-auto text-xs font-bold px-4 py-3 radius-control inline-flex items-center justify-center gap-1.5 focus-ring-tactical cursor-pointer"
+              className="btn-contract-secondary w-full sm:w-auto text-xs font-bold px-4 py-3 radius-control inline-flex items-center justify-center gap-2 focus-ring-tactical cursor-pointer"
             >
               <span>{secondaryAction.label}</span>
             </button>

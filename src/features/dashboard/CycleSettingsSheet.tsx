@@ -102,7 +102,7 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
         </div>
 
         <div className="px-5 py-4 space-y-5 overflow-y-auto overscroll-contain">
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <label htmlFor="cycle-settings-meaning" className="text-xs font-bold text-role-primary block">
               معنا یا چرایی چرخه
             </label>
@@ -116,7 +116,7 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
               rows={3}
               aria-invalid={Boolean(meaningError)}
               aria-describedby={meaningError ? 'cycle-settings-meaning-error' : undefined}
-              className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-control p-2.5 text-sm text-role-primary focus:outline-none resize-none leading-relaxed"
+              className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-control p-3 text-sm text-role-primary focus:outline-none resize-none leading-relaxed"
               style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
             />
             {meaningError && (
@@ -145,7 +145,7 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
             />
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <label htmlFor="cycle-settings-title-input" className="text-xs font-bold text-role-primary block">
               عنوان
             </label>
@@ -155,13 +155,13 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
               value={draft.title}
               maxLength={120}
               onChange={(e) => update({ title: e.target.value })}
-              className="w-full min-h-11 surface-z2 border-standard focus:border-standard focus-ring-neutral radius-control px-2.5 text-sm text-role-primary focus:outline-none"
+              className="w-full min-h-11 surface-z2 border-standard focus:border-standard focus-ring-neutral radius-control px-2 text-sm text-role-primary focus:outline-none"
               style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
             />
           </div>
 
           {onRequestEarlyEnd && canEndEarly ? (
-            <div className="space-y-1.5 pt-1">
+            <div className="space-y-2 pt-1">
               <h3 className="text-xs font-bold text-role-primary">پایان زودهنگام</h3>
               <p className="text-xs text-role-secondary leading-relaxed">
                 چرخه را امروز می‌بندی و به مرور پایان چرخه می‌روی.
@@ -178,7 +178,7 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
           ) : null}
         </div>
 
-        <div className="px-5 py-3.5 border-t border-standard surface-z3 flex items-center justify-start gap-2.5 shrink-0">
+        <div className="px-5 py-4 border-t border-standard surface-z3 flex items-center justify-start gap-2 shrink-0">
           <button
             type="submit"
             disabled={draft.targetTheme.trim().length === 0}

@@ -140,7 +140,7 @@ const classCss = [
 const definedClasses = new Set();
 for (const m of classCss.matchAll(/\.((?:[a-zA-Z_-]|\\:)(?:[\w-]|\\:)*)/g)) definedClasses.add(m[1].replace(/\\/g, ''));
 const utilities = new Set([...classCss.matchAll(/@utility\s+([\w-]+)/g)].map((m) => m[1]));
-const ROLE_CLASS = /(?<![\w:\[-])((?:[a-z-]+:)*)((?:bg|text|border|icon|fill|divide)-(?:brand|danger|success|info|reward|streak|resolved|warning|neutral|role|canvas)(?:-[\w-]+)?|(?:surface|radius|entity|btn-contract|focus-ring|layer)-[\w-]+|shadow-(?:raised|overlay|subtle|card|dropdown|tactical|elevated))(?![\w-])/g;
+const ROLE_CLASS = /(?<![\w:\[-])((?:[a-z-]+:)*)((?:bg|text|border|icon|fill|divide)-(?:brand|danger|success|info|reward|streak|resolved|warning|neutral|role|canvas|surface|card|accent|alert|obsidian|elevated|inner)(?:-[\w-]+)?|(?:surface|radius|entity|btn-contract|focus-ring|layer)-[\w-]+|option-contract|card-link-contract|row-contract|shadow-(?:raised|overlay|subtle|card|dropdown|tactical|elevated))(?![\w-])/g;
 for (const f of walk(path.join(root, 'src'), /\.tsx?$/)) {
   if (rel(f).startsWith('src/design-system/')) continue;
   fs.readFileSync(f, 'utf8').split('\n').forEach((line, i) => {

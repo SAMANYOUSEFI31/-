@@ -308,7 +308,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
             </h3>
             <p
               id="create-goal-description"
-              className="text-xs text-role-secondary mt-0.5 leading-relaxed text-right"
+              className="text-xs text-role-secondary mt-0.5 leading-relaxed text-start"
             >
               گام {toPersianDigits(step)} از {toPersianDigits(2)}
             </p>
@@ -373,7 +373,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                   {GOAL_PERIOD_PRESETS.map((days) => {
                     const active = preset === days;
                     return (
-                      <button
+                      <button aria-pressed={active}
                         key={days}
                         type="button"
                         role="radio"
@@ -382,26 +382,18 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                           setPreset(days);
                           setCustomEnd(endForPreset(startDate, days));
                         }}
-                        className={`min-h-11 px-3 py-2 radius-control-sm text-xs font-bold whitespace-nowrap border transition-colors focus-ring-tactical cursor-pointer ${
-                          active
-                            ? 'surface-z2 border-standard text-role-primary'
-                            : 'surface-z1 border-standard text-role-secondary'
-                        }`}
+                        className="option-contract min-h-11 px-3 py-2 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                       >
                         {toPersianDigits(days)} روز
                       </button>
                     );
                   })}
-                  <button
+                  <button aria-pressed={preset === 'custom'}
                     type="button"
                     role="radio"
                     aria-checked={preset === 'custom'}
                     onClick={() => setPreset('custom')}
-                    className={`min-h-11 px-3 py-2 radius-control-sm text-xs font-bold whitespace-nowrap border transition-colors focus-ring-tactical cursor-pointer ${
-                      preset === 'custom'
-                        ? 'surface-z2 border-standard text-role-primary'
-                        : 'surface-z1 border-standard text-role-secondary'
-                    }`}
+                    className="option-contract min-h-11 px-3 py-2 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                   >
                     سفارشی
                   </button>
@@ -461,7 +453,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                     <div
                       id="goal-parent"
                       role="status"
-                      className="w-full surface-z2 border-standard radius-control p-3 text-xs text-role-secondary leading-relaxed text-right"
+                      className="w-full surface-z2 border-standard radius-control p-3 text-xs text-role-secondary leading-relaxed text-start"
                     >
                       اول یک هدف ریشه بساز
                     </div>
@@ -555,7 +547,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                             {h.source === 'bank' ? 'از بانک' : 'سفارشی'}
                           </div>
                           {intentionLine ? (
-                            <p className="text-xs text-role-secondary leading-relaxed text-right mt-1">
+                            <p className="text-xs text-role-secondary leading-relaxed text-start mt-1">
                               {intentionLine}
                             </p>
                           ) : null}
@@ -620,7 +612,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
             </button>
           )}
           {step === 1 && title.trim().length < 2 ? (
-            <p className="w-full text-xs text-role-muted text-right leading-relaxed">
+            <p className="w-full text-xs text-role-muted text-start leading-relaxed">
               برای ادامه، عنوان هدف را بنویس.
             </p>
           ) : null}

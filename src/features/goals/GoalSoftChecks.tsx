@@ -51,18 +51,14 @@ export const GoalSoftChecks: React.FC<GoalSoftChecksProps> = ({
           const inputId = `${idPrefix}-${check.id}`;
           return (
             <li key={check.id}>
-              <button
+              <button aria-pressed={active}
                 type="button"
                 id={inputId}
                 role="checkbox"
                 aria-checked={active}
                 aria-describedby={`${inputId}-hint`}
                 onClick={() => toggle(check.id)}
-                className={`w-full min-h-11 px-3 py-3 radius-control text-start flex items-start gap-2 border transition-colors cursor-pointer focus-ring-tactical active:scale-[0.99] ${
-                  active
-                    ? 'surface-z1 border-standard text-role-primary'
-                    : 'surface-z1 border-standard text-role-secondary'
-                }`}
+                className="option-contract w-full min-h-11 px-3 py-3 text-start flex items-start gap-2 focus-ring-tactical"
               >
                 <span
                   className={`mt-0.5 w-4 h-4 shrink-0 radius-control-sm border transition-colors inline-flex items-center justify-center ${

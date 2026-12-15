@@ -45,7 +45,7 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
           </div>
         </div>
 
-        <p id="archives-unarchive-desc" className="text-xs text-role-secondary leading-relaxed surface-z0 border-standard radius-container p-3.5">
+        <p id="archives-unarchive-desc" className="text-xs text-role-secondary leading-relaxed surface-z0 border-standard radius-container p-4">
           چرخه <strong className="text-role-primary">«{currentCycle?.title}»</strong> دوباره برای ثبت و ویرایش روز باز می‌شود.
           {currentCycle?.endedEarlyAt && restoredEndDate ? (
             <> تاریخ پایان به {formatPersianDate(restoredEndDate, { short: true })} برمی‌گردد.</>
@@ -56,14 +56,14 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
           <button
             type="button"
             onClick={() => setShowUnarchiveConfirmModal(false)}
-            className="btn-contract-secondary px-3.5 py-2 min-h-11 radius-control text-xs font-bold focus-ring-tactical"
+            className="btn-contract-secondary px-4 py-2 min-h-11 radius-control text-xs font-bold focus-ring-tactical"
           >
             انصراف
           </button>
           <button
             type="button"
             onClick={handleConfirmUnarchive}
-            className="btn-contract-primary font-bold px-4 py-2 min-h-11 radius-control text-xs flex items-center gap-1.5 shadow-raised focus-ring-tactical"
+            className="btn-contract-primary font-bold px-4 py-2 min-h-11 radius-control text-xs flex items-center gap-2 shadow-raised focus-ring-tactical"
           >
             <Unlock className="w-3.5 h-3.5 text-role-muted" />
             <span>تأیید خروج</span>
@@ -96,7 +96,7 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
           </div>
         </div>
 
-        <p id="archives-delete-desc" className="text-xs text-role-secondary leading-relaxed surface-z0 border-standard radius-container p-3.5">
+        <p id="archives-delete-desc" className="text-xs text-role-secondary leading-relaxed surface-z0 border-standard radius-container p-4">
           چرخه <strong className="text-role-primary">«{currentCycle?.title}»</strong> همراه با روزهای ثبت‌شده، کالبدشکافی‌ها و مرورهای این چرخه برای همیشه حذف می‌شود.
         </p>
 
@@ -105,14 +105,14 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
             ref={deleteCancelRef}
             type="button"
             onClick={() => setShowDeleteConfirmModal(false)}
-            className="btn-contract-secondary px-3.5 py-2 min-h-11 radius-control text-xs font-bold focus-ring-tactical"
+            className="btn-contract-secondary px-4 py-2 min-h-11 radius-control text-xs font-bold focus-ring-tactical"
           >
             انصراف
           </button>
           <button
             type="button"
             onClick={handleConfirmDelete}
-            className="btn-contract-danger font-bold px-4 py-2 min-h-11 radius-control text-xs flex items-center gap-1.5 shadow-raised focus-ring-tactical"
+            className="btn-contract-danger font-bold px-4 py-2 min-h-11 radius-control text-xs flex items-center gap-2 shadow-raised focus-ring-tactical"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>حذف قطعی</span>

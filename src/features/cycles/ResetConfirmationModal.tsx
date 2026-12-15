@@ -59,20 +59,20 @@ export const ResetConfirmationModal: React.FC<ResetConfirmationModalProps> = ({
       <div className="p-5 sm:p-6 overflow-y-auto overscroll-contain flex-1 min-h-0">
         <div
           id="reset-confirmation-description"
-          className="text-xs text-role-secondary leading-relaxed surface-z2 border-standard radius-container p-4 text-right space-y-2"
+          className="text-xs text-role-secondary leading-relaxed surface-z2 border-standard radius-container p-4 text-start space-y-2"
         >
           <p>{isSignedIn ? RESET_EFFECT_COPY.signedIn : RESET_EFFECT_COPY.guest}</p>
           <p className="font-bold text-danger">{RESET_EFFECT_COPY.irreversible}</p>
         </div>
       </div>
 
-      <div className="p-4 sm:p-5 border-t border-standard surface-z3 flex items-center justify-start gap-2.5 shrink-0">
+      <div className="p-4 sm:p-5 border-t border-standard surface-z3 flex items-center justify-start gap-2 shrink-0">
         <button
           ref={cancelButtonRef}
           type="button"
           onClick={onClose}
           disabled={isBusy}
-          className="btn-contract-secondary px-4 py-2.5 min-h-11 radius-control text-xs font-bold focus-ring-tactical touch-manipulation"
+          className="btn-contract-secondary px-4 py-3 min-h-11 radius-control text-xs font-bold focus-ring-tactical touch-manipulation"
         >
           {RESET_EFFECT_COPY.cancel}
         </button>
@@ -82,7 +82,7 @@ export const ResetConfirmationModal: React.FC<ResetConfirmationModalProps> = ({
           onClick={onConfirm}
           disabled={isBusy}
           aria-busy={isBusy}
-          className="btn-contract-danger font-bold px-5 py-2.5 min-h-11 radius-control text-xs flex items-center gap-1.5 shadow-raised focus-ring-tactical touch-manipulation whitespace-nowrap"
+          className="btn-contract-danger font-bold px-5 py-3 min-h-11 radius-control text-xs flex items-center gap-2 shadow-raised focus-ring-tactical touch-manipulation whitespace-nowrap"
         >
           <RotateCcw className="w-4 h-4" />
           <span>{isBusy ? RESET_EFFECT_COPY.busy : RESET_EFFECT_COPY.confirm}</span>

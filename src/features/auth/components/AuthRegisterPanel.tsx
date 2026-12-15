@@ -56,7 +56,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                   {registerStep === 'request' ? (
                     <form onSubmit={handleRegisterRequestOtp} className="space-y-4">
                       <div>
-                        <label htmlFor="auth-register-phone" className="block text-xs font-bold text-role-secondary mb-1.5">
+                        <label htmlFor="auth-register-phone" className="block text-xs font-bold text-role-secondary mb-2">
                           شماره موبایل (جهت دریافت کد تایید)
                         </label>
                         <input
@@ -78,7 +78,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                       </div>
 
                       <div>
-                        <label htmlFor="auth-register-name" className="block text-xs font-bold text-role-secondary mb-1.5">
+                        <label htmlFor="auth-register-name" className="block text-xs font-bold text-role-secondary mb-2">
                           نام یا لقب سامورایی (اختیاری)
                         </label>
                         <input
@@ -101,7 +101,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                       <button
                         type="submit"
                         disabled={isLoading}
-                        className="btn-contract-mastery w-full min-h-11 font-bold text-sm py-3.5 radius-container shadow-raised flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
+                        className="btn-contract-mastery w-full min-h-11 font-bold text-sm py-4 radius-container shadow-raised flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
                       >
                         {isLoading ? (
                           <span className="w-5 h-5 border-2 border-current border-t-transparent radius-pill animate-spin motion-reduce:animate-none"></span>
@@ -119,7 +119,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                           onClick={() => {
                             switchTab('login');
                           }}
-                          className="text-xs text-role-secondary hover:text-role-primary transition-colors cursor-pointer"
+                          className="btn-contract-link is-quiet text-xs focus-ring-tactical"
                         >
                           قبلاً ثبت‌نام کرده‌اید؟ <span className="font-bold text-role-primary underline">وارد شوید</span>
                         </button>
@@ -129,7 +129,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                     <form onSubmit={handleRegisterVerifyOtp} className="space-y-4">
                       <div role="status" aria-live="polite" className="bg-success-subtle border border-success-subtle radius-container p-3 text-xs text-reward">
                         <div className="flex items-center justify-between mb-1">
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex items-center gap-2">
                             <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
                             <span className="font-bold">ارسال کد تایید به شماره:</span>
                           </div>
@@ -140,7 +140,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                               setErrorMessage('');
                               setErrorField(null);
                             }}
-                            className="text-xs text-role-primary underline cursor-pointer whitespace-nowrap"
+                            className="btn-contract-link text-xs whitespace-nowrap focus-ring-tactical"
                           >
                             تغییر شماره
                           </button>
@@ -159,7 +159,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                       </div>
 
                       <div>
-                        <div className="flex items-center justify-between mb-1.5">
+                        <div className="flex items-center justify-between mb-2">
                           <label htmlFor="auth-register-otp" className="block text-xs font-bold text-role-secondary">
                             کد تایید ۵ رقمی
                           </label>
@@ -172,7 +172,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                               type="button"
                               onClick={() => handleRegisterRequestOtp()}
                               disabled={isLoading}
-                              className="text-xs text-role-primary underline cursor-pointer whitespace-nowrap"
+                              className="btn-contract-link text-xs whitespace-nowrap focus-ring-tactical"
                             >
                               ارسال مجدد کد
                             </button>
@@ -194,7 +194,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                       </div>
 
                       <div>
-                        <label htmlFor="auth-register-password" className="block text-xs font-bold text-role-secondary mb-1.5">
+                        <label htmlFor="auth-register-password" className="block text-xs font-bold text-role-secondary mb-2">
                           تعیین رمز عبور (حداقل ۸ نویسه)
                         </label>
                         <div className="relative">
@@ -216,7 +216,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                             aria-label={showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
                             title={showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
                             aria-pressed={showPassword}
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-role-muted hover:text-role-primary transition p-1"
+                            className="btn-contract-icon absolute left-1 top-1/2 -translate-y-1/2 w-9 h-9 focus-ring-tactical"
                           >
                             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </button>
@@ -238,14 +238,14 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                             setErrorField(null);
                             setErrorMessage('');
                           }}
-                          className="btn-contract-secondary w-1/3 min-h-11 text-xs font-bold py-3.5 radius-container whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
+                          className="btn-contract-secondary w-1/3 min-h-11 text-xs font-bold py-4 radius-container whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
                         >
                           تغییر شماره
                         </button>
                         <button
                           type="submit"
                           disabled={isLoading}
-                          className="btn-contract-mastery w-2/3 min-h-11 font-bold text-sm py-3.5 radius-container shadow-raised flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
+                          className="btn-contract-mastery w-2/3 min-h-11 font-bold text-sm py-4 radius-container shadow-raised flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
                         >
                           {isLoading ? (
                             <span className="w-5 h-5 border-2 border-current border-t-transparent radius-pill animate-spin motion-reduce:animate-none"></span>

@@ -164,7 +164,7 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.98 }}
           transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed bottom-20 sm:bottom-24 md:bottom-6 right-3 left-3 sm:right-6 sm:left-auto sm:max-w-md layer-sticky surface-z1 border-standard radius-container p-3.5 sm:p-4 shadow-overlay pointer-events-auto select-none"
+          className="fixed bottom-20 sm:bottom-24 md:bottom-6 inset-x-3 sm:start-6 sm:end-auto sm:max-w-md layer-sticky surface-z1 border-standard radius-container p-4 shadow-overlay pointer-events-auto select-none"
           dir="rtl"
         >
           <div className="flex items-start gap-3">
@@ -182,14 +182,14 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({
                 <button
                   type="button"
                   onClick={handleDismiss}
-                  className="text-role-muted hover:text-role-primary hover:surface-z2 w-11 h-11 min-w-11 min-h-11 -my-2.5 -ml-2.5 inline-flex items-center justify-center radius-control-sm transition-colors focus-ring-tactical cursor-pointer touch-manipulation"
+                  className="btn-contract-icon w-9 h-9 focus-ring-tactical"
                   aria-label="بستن پیام نصب"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
 
-              <p className="text-xs text-role-secondary leading-relaxed mt-1 text-right">
+              <p className="text-xs text-role-secondary leading-relaxed mt-1 text-start">
                 برای تمرکز پیوسته، عملکرد سریع‌تر و دسترسی مستقیم به میدان نبرد، بوشیدو را نصب کنید.
               </p>
 
@@ -198,7 +198,7 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({
                 <button
                   type="button"
                   onClick={handleInstall}
-                  className="btn-contract-primary font-bold text-xs px-3.5 py-1.5 whitespace-nowrap inline-flex items-center justify-center gap-1.5 focus-ring-tactical shadow-raised touch-manipulation"
+                  className="btn-contract-primary font-bold text-xs px-4 py-2 whitespace-nowrap inline-flex items-center justify-center gap-2 focus-ring-tactical shadow-raised touch-manipulation"
                 >
                   <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>نصب / افزودن به صفحه اصلی</span>
@@ -207,7 +207,7 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({
                 <button
                   type="button"
                   onClick={handleDismiss}
-                  className="btn-contract-ghost text-xs px-3 py-1.5 whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical touch-manipulation"
+                  className="btn-contract-ghost text-xs px-3 py-2 whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical touch-manipulation"
                 >
                   بعداً
                 </button>

@@ -1984,7 +1984,7 @@ export default function App() {
         {/* Skip Link for direct keyboard navigation to main content */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:layer-skip-link focus:px-4 focus:py-2.5 focus:text-canvas-root focus:font-bold focus:text-xs focus:radius-control focus:shadow-raised focus-ring-tactical transition-none"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:layer-skip-link focus:px-4 focus:py-3 focus:text-canvas-root focus:font-bold focus:text-xs focus:radius-control focus:shadow-raised focus-ring-tactical transition-none"
         >
           پرش به محتوای اصلی
         </a>

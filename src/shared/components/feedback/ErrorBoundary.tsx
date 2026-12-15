@@ -93,7 +93,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 )}
               </div>
             ) : (
-              <div className="surface-z0 border-standard radius-container p-4 text-center space-y-1.5">
+              <div className="surface-z0 border-standard radius-container p-4 text-center space-y-2">
                 <p className="text-xs text-role-secondary leading-relaxed">
                   اطلاعات و رکوردهای شما در حافظه محلی ذخیره شده‌اند. با کلیک روی دکمه زیر، سامانه به‌صورت خودکار بازیابی می‌شود.
                 </p>

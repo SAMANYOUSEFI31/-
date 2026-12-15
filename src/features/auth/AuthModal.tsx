@@ -498,7 +498,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <h2 id="auth-title" className="text-base font-bold text-role-primary truncate">
                 {currentUser?.id ? 'پروفایل و حساب کاربری' : 'مرام‌نامه رزمندگان بوشیدو'}
               </h2>
-              <p id="auth-description" className="text-xs text-role-secondary leading-relaxed text-right">
+              <p id="auth-description" className="text-xs text-role-secondary leading-relaxed text-start">
                 احراز هویت پیامکی امن، ورود با شماره موبایل و رمز عبور
               </p>
             </div>
@@ -526,7 +526,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               tabIndex={activeTab === 'login' ? 0 : -1}
               onKeyDown={handleTabKeyDown}
               onClick={() => switchTab('login')}
-              className={`flex-1 min-h-11 py-2 radius-control text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${
+              className={`flex-1 min-h-11 py-2 radius-control text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${
                 activeTab === 'login'
                   ? 'btn-contract-mastery shadow-raised'
                   : 'btn-contract-secondary'
@@ -545,7 +545,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               tabIndex={activeTab === 'register' ? 0 : -1}
               onKeyDown={handleTabKeyDown}
               onClick={() => switchTab('register')}
-              className={`flex-1 min-h-11 py-2 radius-control text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${
+              className={`flex-1 min-h-11 py-2 radius-control text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${
                 activeTab === 'register'
                   ? 'btn-contract-mastery shadow-raised'
                   : 'btn-contract-secondary'
@@ -564,7 +564,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               tabIndex={activeTab === 'forgot' ? 0 : -1}
               onKeyDown={handleTabKeyDown}
               onClick={() => switchTab('forgot')}
-              className={`flex-1 min-h-11 py-2 radius-control text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${
+              className={`flex-1 min-h-11 py-2 radius-control text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${
                 activeTab === 'forgot'
                   ? 'btn-contract-mastery shadow-raised'
                   : 'btn-contract-secondary'
@@ -583,7 +583,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className="space-y-5">
               <div className="surface-z2 border-standard radius-container p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2">
                     <div className="w-10 h-10 radius-control surface-z3 flex items-center justify-center text-reward font-bold">
                       <User className="w-5 h-5" />
                     </div>
@@ -596,26 +596,26 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </div>
 
                   {currentUser.isVip ? (
-                    <span className="bg-reward-subtle text-reward text-xs font-bold px-2.5 py-1 radius-control flex items-center gap-1">
+                    <span className="bg-reward-subtle text-reward text-xs font-bold px-2 py-1 radius-control flex items-center gap-1">
                       <Crown className="w-3.5 h-3.5 text-reward" />
                       VIP
                     </span>
                   ) : (
-                    <span className="surface-z3 text-role-secondary text-xs px-2.5 py-1 radius-control-sm">
+                    <span className="surface-z3 text-role-secondary text-xs px-2 py-1 radius-control-sm">
                       رایگان
                     </span>
                   )}
                 </div>
 
                 <div className="pt-2 border-t border-subtle grid grid-cols-2 gap-2 text-xs">
-                  <div className="surface-z3 radius-control p-2.5 text-center">
+                  <div className="surface-z3 radius-control p-2 text-center">
                     <span className="text-xs text-role-muted block mb-0.5">وضعیت پایگاه داده</span>
                     <span className="text-success font-bold flex items-center justify-center gap-1">
                       <Database className="w-3.5 h-3.5 text-success" />
                       دیتابیس ابری
                     </span>
                   </div>
-                  <div className="surface-z3 radius-control p-2.5 text-center">
+                  <div className="surface-z3 radius-control p-2 text-center">
                     <span className="text-xs text-role-muted block mb-0.5">سطح دسترسی</span>
                     <span className="text-reward font-bold">
                       {currentUser.isAdmin ? 'فرمانده ارشد (مدیر)' : (currentUser.isVip ? 'سامورایی ویژه VIP' : 'کاربر عادی')}

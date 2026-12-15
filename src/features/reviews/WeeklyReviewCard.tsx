@@ -66,7 +66,7 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
       role="region"
       aria-labelledby="weekly-review-title"
       aria-describedby="weekly-review-description weekly-review-framing"
-      className="surface-z1 border-standard radius-container p-4 sm:p-4 text-role-primary shadow-raised"
+      className="surface-z1 border-standard radius-container p-4 text-role-primary shadow-raised"
       dir="rtl"
     >
       <div className="flex items-start gap-3">

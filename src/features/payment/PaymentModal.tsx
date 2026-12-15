@@ -205,7 +205,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           <div className="flex flex-col flex-1 overflow-hidden min-h-0">
             {/* Header */}
             <div className="p-4 sm:p-6 surface-z2 border-b border-standard flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-2.5 sm:gap-3">
+              <div className="flex items-center gap-2 sm:gap-3">
                 <div className="w-10 h-10 sm:w-12 sm:h-12 radius-control bg-reward-subtle text-reward border border-reward-subtle flex items-center justify-center shadow-raised shrink-0">
                   <Crown className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
@@ -236,7 +236,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               <div 
                 role="radiogroup" 
                 aria-label="انتخاب طرح اشتراک"
-                className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4"
+                className="grid grid-cols-1 sm:grid-cols-2 gap-4"
               >
                 {PLANS.map((plan, index) => {
                   const isSelected = selectedPlan.id === plan.id;
@@ -248,19 +248,19 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                       aria-checked={isSelected}
                       onClick={() => setSelectedPlan(plan)}
                       onKeyDown={(e) => handlePlanKeyDown(e, index)}
-                      className={`text-right w-full radius-container p-4 sm:p-5 border transition-colors cursor-pointer relative flex flex-col justify-between focus-ring-tactical touch-manipulation ${
+                      className={`text-start w-full radius-container p-4 sm:p-5 border transition-colors cursor-pointer relative flex flex-col justify-between focus-ring-tactical touch-manipulation ${
                         isSelected
                           ? 'bg-reward-subtle border-reward shadow-raised'
                           : 'surface-z2 hover:surface-z3 border-standard'
                       }`}
                     >
                       {plan.isPopular && (
-                        <div className="absolute -top-3 left-4 bg-reward-bold text-canvas-root text-xs font-bold px-2.5 py-0.5 radius-control-sm shadow-raised">
+                        <div className="absolute -top-3 left-4 bg-reward-bold text-canvas-root text-xs font-bold px-2 py-0.5 radius-control-sm shadow-raised">
                           {plan.badgeFa}
                         </div>
                       )}
 
-                      <div className="space-y-2.5 sm:space-y-3 w-full">
+                      <div className="space-y-2 sm:space-y-3 w-full">
                         <div className="flex items-center justify-between">
                           <span className="font-bold text-sm text-role-primary">{plan.title}</span>
                           <div className={`w-5 h-5 radius-pill border flex items-center justify-center shrink-0 transition-colors ${
@@ -277,9 +277,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                           <span className="text-xs text-role-secondary">تومان</span>
                         </div>
 
-                        <ul className="space-y-1.5 sm:space-y-2 pt-1 text-xs text-role-secondary">
+                        <ul className="space-y-2 pt-1 text-xs text-role-secondary">
                           {plan.features.map((feat, i) => (
-                            <li key={i} className="flex items-start gap-1.5 sm:gap-2">
+                            <li key={i} className="flex items-start gap-2">
                               <Check className="w-3.5 h-3.5 text-success shrink-0 mt-0.5" />
                               <span>{feat}</span>
                             </li>
@@ -312,12 +312,12 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             </div>
 
             {/* Pinned Action Footer */}
-            <div className="p-4 sm:p-6 surface-z2 border-t border-standard flex items-center justify-start gap-2.5 sm:gap-3 shrink-0">
+            <div className="p-4 sm:p-6 surface-z2 border-t border-standard flex items-center justify-start gap-2 sm:gap-3 shrink-0">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={isLoading}
-                className="btn-contract-secondary px-4 py-2.5 sm:px-5 sm:py-2.5 min-h-11 radius-container text-xs font-semibold touch-manipulation focus-ring-tactical"
+                className="btn-contract-secondary px-4 py-3 sm:px-5 min-h-11 radius-container text-xs font-semibold touch-manipulation focus-ring-tactical"
               >
                 انصراف
               </button>
@@ -326,7 +326,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 type="button"
                 onClick={handleStartPayment}
                 disabled={isLoading}
-                className="btn-contract-mastery text-sm px-5 py-2.5 sm:px-6 sm:py-3 min-h-11 radius-container flex items-center gap-2 shadow-raised focus-ring-tactical"
+                className="btn-contract-mastery text-sm px-5 py-3 sm:px-6 min-h-11 radius-container flex items-center gap-2 shadow-raised focus-ring-tactical"
               >
                 {isLoading ? (
                   <span className="flex items-center gap-2" aria-live="polite">
@@ -349,7 +349,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           <div className="flex flex-col flex-1 overflow-hidden min-h-0">
             {/* Simulator Header */}
             <div className="p-4 sm:p-5 surface-z2 border-b border-standard flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 <div className="w-9 h-9 radius-control bg-reward-subtle text-reward border border-reward-subtle flex items-center justify-center shrink-0">
                   <FlaskConical className="w-5 h-5" aria-hidden="true" />
                 </div>
@@ -382,11 +382,11 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             {/* Simulator Content */}
             <div className="p-4 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto overscroll-contain flex-1 min-h-0">
               <div className="surface-z2 border-standard radius-container p-4 sm:p-5 space-y-3">
-                <div className="flex items-center justify-between text-xs border-b border-standard pb-2.5">
+                <div className="flex items-center justify-between text-xs border-b border-standard pb-2">
                   <span className="text-role-secondary">بسته انتخابی:</span>
                   <span className="font-bold text-role-primary">{selectedPlan.title}</span>
                 </div>
-                <div className="flex items-center justify-between text-xs border-b border-standard pb-2.5">
+                <div className="flex items-center justify-between text-xs border-b border-standard pb-2">
                   <span className="text-role-secondary">مبلغ قابل تایید:</span>
                   <span className="font-bold font-mono text-success text-sm">{selectedPlan.formattedPrice} تومان</span>
                 </div>
@@ -396,7 +396,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 </div>
               </div>
 
-              <div className="surface-z2 radius-control p-3.5 text-xs text-role-secondary leading-relaxed">
+              <div className="surface-z2 radius-control p-4 text-xs text-role-secondary leading-relaxed">
                 <p>
                   این شبیه‌ساز تنها در محیط توسعه فعال است و هیچ‌گونه شماره کارت، رمز دوم یا کد اعتبارسنجی بانکی دریافت نمی‌کند. برای تکمیل چرخه و ارسال درخواست تایید به سرور، دکمه زیر را کلیک نمایید.
                 </p>
@@ -415,12 +415,12 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             </div>
 
             {/* Pinned Actions Footer */}
-            <div className="p-4 sm:p-6 surface-z2 border-t border-standard flex items-center justify-start gap-2.5 sm:gap-3 shrink-0">
+            <div className="p-4 sm:p-6 surface-z2 border-t border-standard flex items-center justify-start gap-2 sm:gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => setStep('plans')}
                 disabled={isLoading}
-                className="btn-contract-secondary px-4 py-2.5 min-h-11 radius-container text-xs font-semibold focus-ring-tactical touch-manipulation"
+                className="btn-contract-secondary px-4 py-3 min-h-11 radius-container text-xs font-semibold focus-ring-tactical touch-manipulation"
               >
                 انصراف و بازگشت
               </button>
@@ -429,7 +429,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 type="button"
                 onClick={handleVerifyPayment}
                 disabled={isLoading}
-                className="btn-contract-mastery text-sm px-6 py-2.5 min-h-11 radius-control flex items-center gap-2 shadow-raised focus-ring-tactical touch-manipulation"
+                className="btn-contract-mastery text-sm px-6 py-3 min-h-11 radius-control flex items-center gap-2 shadow-raised focus-ring-tactical touch-manipulation"
               >
                 {isLoading ? (
                   <span className="flex items-center gap-2" aria-live="polite">

@@ -33,7 +33,7 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
 }) => (
             <div className="space-y-4">
               <div className="surface-z1 border-standard radius-overlay p-5 sm:p-6 shadow-raised space-y-5">
-                <div className="flex items-center gap-3.5">
+                <div className="flex items-center gap-4">
                   <div className="w-10 h-10 radius-container surface-z2 flex items-center justify-center text-role-secondary shrink-0">
                     <User className="w-5 h-5 text-role-secondary" />
                   </div>
@@ -48,7 +48,7 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                 </div>
 
                 {/* Identity Card */}
-                <div className="surface-z2 border-standard radius-container p-4 space-y-2.5">
+                <div className="surface-z2 border-standard radius-container p-4 space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-role-secondary">نام / شناسه کاربری:</span>
                     <span className="font-bold text-role-primary">
@@ -65,7 +65,7 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
 
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-role-secondary">سطح دسترسی سامانه:</span>
-                    <span className={`font-bold flex items-center gap-1.5 ${
+                    <span className={`font-bold flex items-center gap-2 ${
                       userProfile.isVip ? 'text-reward' : 'text-role-muted'
                     }`}>
                       {userProfile.isVip ? (
@@ -97,14 +97,14 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                   )}
 
                   {!userProfile.isVip && (
-                    <p className="text-xs text-role-secondary leading-relaxed surface-z3 p-3 radius-control text-right mt-2">
+                    <p className="text-xs text-role-secondary leading-relaxed surface-z3 p-3 radius-control text-start mt-2">
                       چرخه، اهداف و بانک عادت برای همه رایگان است. اشتراک VIP دسترسی کامل به راهنمای اجرایی ماهانه را باز می‌کند.
                     </p>
                   )}
                 </div>
 
                 {/* Account Actions & Subscriptions */}
-                <div className="pt-2 space-y-2.5 relative z-10">
+                <div className="pt-2 space-y-2 relative z-10">
                   {/* VIP CTA */}
                   {userProfile.isVip ? (
                     <button
@@ -159,7 +159,7 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                           soundFX.playSlash();
                           onLogout();
                         }}
-                        className="btn-contract-secondary w-full text-role-muted hover:text-role-primary text-xs font-bold py-2.5 radius-container flex items-center justify-center gap-1.5 whitespace-nowrap focus-ring-tactical"
+                        className="btn-contract-secondary w-full text-role-muted hover:text-role-primary text-xs font-bold py-3 radius-container flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical"
                       >
                         <LogOut className="w-3.5 h-3.5" />
                         <span>خروج از حساب کاربری</span>
@@ -170,7 +170,7 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                       <button
                         type="button"
                         onClick={onOpenAuthModal}
-                        className="btn-contract-mastery w-full text-xs font-bold py-3 radius-container flex items-center justify-center gap-1.5 whitespace-nowrap shadow-raised focus-ring-tactical"
+                        className="btn-contract-mastery w-full text-xs font-bold py-3 radius-container flex items-center justify-center gap-2 whitespace-nowrap shadow-raised focus-ring-tactical"
                       >
                         <LogIn className="w-4 h-4 text-canvas-root" />
                         <span>ورود یا ایجاد حساب کاربری</span>

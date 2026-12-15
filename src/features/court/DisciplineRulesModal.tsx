@@ -57,8 +57,8 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
       panelClassName="overflow-hidden max-h-[90dvh]"
     >
         {/* Sticky Modal Header */}
-        <div className="px-4 sm:px-6 py-3.5 sm:py-4 surface-z3 border-b border-standard flex items-center justify-between shrink-0 sticky top-0 z-20 backdrop-blur-md">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div className="px-4 sm:px-6 py-4 surface-z3 border-b border-standard flex items-center justify-between shrink-0 sticky top-0 z-20 backdrop-blur-md">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <div className="w-10 h-10 radius-control surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
               <BookMarked className="w-5 h-5 text-role-secondary" />
             </div>
@@ -66,7 +66,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
               <h2 id="discipline-rules-title" className="font-bold text-base text-role-primary flex items-center gap-2 truncate">
                 آیین‌نامه و ۵ قانون دیسیپلین بوشیدو
               </h2>
-              <p id="discipline-rules-description" className="text-xs text-role-secondary leading-relaxed text-right">
+              <p id="discipline-rules-description" className="text-xs text-role-secondary leading-relaxed text-start">
                 پنج پایه، امتیاز استاندارد، و قانون زنجیره
               </p>
             </div>
@@ -96,7 +96,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
           </div>
 
           {/* 5 Pillars Accordion */}
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             <div className="flex items-center justify-between px-1">
               <span className="text-xs font-bold text-role-primary">
                 شرح و استانداردهای ۵ پایه انضباطی:
@@ -118,7 +118,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setExpandedKey(isExpanded ? null : item.key)}
-                    className="w-full p-3.5 sm:p-4 flex items-center justify-between gap-3 text-right hover:surface-z1 transition-colors cursor-pointer min-h-[52px] focus-ring-tactical"
+                    className="row-contract w-full p-4 flex items-center justify-between gap-3 text-start min-h-13 focus-ring-tactical"
                     aria-expanded={isExpanded}
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -132,7 +132,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
                             {item.titleFa}
                           </h3>
                         </div>
-                        <p className="text-xs text-role-secondary leading-relaxed text-right mt-0.5">
+                        <p className="text-xs text-role-secondary leading-relaxed text-start mt-0.5">
                           {item.subtitleFa}
                         </p>
                       </div>
@@ -144,7 +144,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
                   </button>
 
                   {isExpanded && (
-                    <div className="px-3.5 sm:px-4 pb-4 pt-1 space-y-3 text-xs border-t border-standard animate-in fade-in motion-reduce:animate-none">
+                    <div className="px-4 pb-4 pt-1 space-y-3 text-xs border-t border-standard animate-in fade-in motion-reduce:animate-none">
                       {/* Standard */}
                       <div className="surface-z3 p-3 radius-control space-y-1">
                         <span className="font-bold text-success text-xs block">معیار استاندارد اجرا:</span>
@@ -158,7 +158,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
                       </div>
 
                       {/* Traps and Tactical advice */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div className="surface-z3 p-3 radius-control space-y-1">
                           <span className="font-bold text-role-primary text-xs block">دام‌های رایج:</span>
                           <p className="text-role-secondary leading-relaxed">{item.commonPitfalls}</p>
@@ -176,7 +176,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
           </div>
 
           {/* Special Mission Philosophy & 90-Day Goal */}
-          <div className="surface-z2 border-standard radius-container p-4 space-y-2.5">
+          <div className="surface-z2 border-standard radius-container p-4 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Target className="w-4 h-4 text-reward shrink-0" />
@@ -191,33 +191,33 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
             <p className="text-xs text-role-secondary leading-relaxed">
               {BUSHIDO_SPECIAL_MISSION_GUIDE.howItWorks}
             </p>
-            <div className="surface-z3 p-2.5 radius-control text-xs text-role-secondary leading-relaxed">
+            <div className="surface-z3 p-2 radius-control text-xs text-role-secondary leading-relaxed">
               <span className="font-bold text-role-primary block mb-0.5">معیار ثبت:</span>
               {BUSHIDO_SPECIAL_MISSION_GUIDE.criteria}
             </div>
           </div>
 
           {/* 4 System Discipline Laws */}
-          <div className="space-y-2.5 pt-1">
+          <div className="space-y-2 pt-1">
             <span className="text-xs font-bold text-role-primary px-1 block">
               قوانین چهارگانه حاکم بر ثبت، امتیاز و زنجیره:
             </span>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {BUSHIDO_SYSTEM_RULES.map(rule => {
                 const IconComp = RULE_ICONS_MAP[rule.iconName] || ShieldCheck;
                 const colorClass = intentChipClass(rule.intent);
                 const iconColor = intentTextClass(rule.intent);
 
                 return (
-                  <div key={rule.id} className="surface-z2 border-standard radius-container p-3.5 space-y-1.5 flex flex-col justify-between">
-                    <div className="space-y-1.5">
+                  <div key={rule.id} className="surface-z2 border-standard radius-container p-4 space-y-2 flex flex-col justify-between">
+                    <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                           <IconComp className={`w-4 h-4 ${iconColor} shrink-0`} />
                           <span className="text-xs font-bold text-role-primary truncate">{rule.title}</span>
                         </div>
-                        <span className={`text-xs font-mono font-bold px-1.5 py-0.5 radius-pill border whitespace-nowrap shrink-0 ${colorClass}`}>
+                        <span className={`text-xs font-mono font-bold px-2 py-0.5 radius-pill border whitespace-nowrap shrink-0 ${colorClass}`}>
                           {rule.badge}
                         </span>
                       </div>
@@ -233,11 +233,11 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
         </div>
 
         {/* Sticky Modal Footer */}
-        <div className="px-4 sm:px-6 py-3.5 sm:py-4 surface-z3 border-t border-standard flex items-center justify-start gap-2.5 sm:gap-3 shrink-0 sticky bottom-0 z-20 backdrop-blur-md">
+        <div className="px-4 sm:px-6 py-4 surface-z3 border-t border-standard flex items-center justify-start gap-2 sm:gap-3 shrink-0 sticky bottom-0 z-20 backdrop-blur-md">
           <button
             type="button"
             onClick={onClose}
-            className="btn-contract-primary w-full sm:w-auto min-h-11 text-sm px-6 py-2.5 radius-control flex items-center justify-center gap-2 whitespace-nowrap shadow-raised focus-ring-tactical"
+            className="btn-contract-primary w-full sm:w-auto min-h-11 text-sm px-6 py-3 radius-control flex items-center justify-center gap-2 whitespace-nowrap shadow-raised focus-ring-tactical"
           >
             <ShieldCheck className="w-4 h-4 shrink-0" />
             <span>متوجه شدم</span>

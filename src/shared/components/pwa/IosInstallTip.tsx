@@ -83,7 +83,7 @@ export const IosInstallTip: React.FC<IosInstallTipProps> = ({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.98 }}
           transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed bottom-20 sm:bottom-24 md:bottom-6 right-3 left-3 sm:right-6 sm:left-auto sm:max-w-md layer-sticky surface-z1 border-standard radius-container p-3.5 sm:p-4 shadow-overlay pointer-events-auto select-none"
+          className="fixed bottom-20 sm:bottom-24 md:bottom-6 inset-x-3 sm:start-6 sm:end-auto sm:max-w-md layer-sticky surface-z1 border-standard radius-container p-4 shadow-overlay pointer-events-auto select-none"
           dir="rtl"
         >
           <div className="flex items-start gap-3">
@@ -101,7 +101,7 @@ export const IosInstallTip: React.FC<IosInstallTipProps> = ({
                 <button
                   type="button"
                   onClick={handleDismiss}
-                  className="text-role-muted hover:text-role-primary hover:surface-z2 w-11 h-11 min-w-11 min-h-11 -my-2.5 -ml-2.5 inline-flex items-center justify-center radius-control-sm transition-colors focus-ring-tactical cursor-pointer touch-manipulation"
+                  className="btn-contract-icon w-9 h-9 focus-ring-tactical"
                   aria-label="بستن راهنما"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -109,20 +109,20 @@ export const IosInstallTip: React.FC<IosInstallTipProps> = ({
               </div>
 
               {/* Short Persian Steps (honest guidance, not a fake install prompt) */}
-              <div className="mt-2 space-y-1.5 text-xs text-role-secondary leading-relaxed text-right">
+              <div className="mt-2 space-y-2 text-xs text-role-secondary leading-relaxed text-start">
                 <p className="text-role-muted">
                   برای استفاده تمام‌صفحه و دسترسی بدون حاشیه مرورگر:
                 </p>
                 <ol className="space-y-1 text-role-secondary list-none p-0 m-0">
-                  <li className="flex items-center gap-1.5">
+                  <li className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-text-muted shrink-0" aria-hidden="true" />
                     <span>در صورت لزوم، سامانه را در مرورگر <strong className="text-role-primary font-semibold">Safari</strong> باز کنید.</span>
                   </li>
-                  <li className="flex items-center gap-1.5">
+                  <li className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-text-muted shrink-0" aria-hidden="true" />
                     <span>دکمه <strong className="text-role-primary font-semibold">اشتراک‌گذاری (Share)</strong> در نوار ابزار را لمس کنید.</span>
                   </li>
-                  <li className="flex items-center gap-1.5">
+                  <li className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-text-muted shrink-0" aria-hidden="true" />
                     <span>گزینه <strong className="text-role-primary font-semibold">«افزودن به صفحه اصلی» (Add to Home Screen)</strong> را بزنید.</span>
                   </li>
@@ -130,11 +130,11 @@ export const IosInstallTip: React.FC<IosInstallTipProps> = ({
               </div>
 
               {/* Action Button: Dismiss only - NO fake install */}
-              <div className="flex items-center justify-end gap-2 mt-3.5 pt-1">
+              <div className="flex items-center justify-end gap-2 mt-4 pt-1">
                 <button
                   type="button"
                   onClick={handleDismiss}
-                  className="btn-contract-primary font-bold text-xs px-4 py-1.5 whitespace-nowrap inline-flex items-center justify-center gap-1.5 focus-ring-tactical shadow-raised touch-manipulation"
+                  className="btn-contract-primary font-bold text-xs px-4 py-2 whitespace-nowrap inline-flex items-center justify-center gap-2 focus-ring-tactical shadow-raised touch-manipulation"
                 >
                   <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>متوجه شدم</span>
