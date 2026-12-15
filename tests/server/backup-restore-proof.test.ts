@@ -48,7 +48,7 @@ import {
   RestoreComparisonReport,
   seedRealisticProductionData
 } from "../../scripts/restore-verify";
-import { EXPECTED_INCREMENTAL_MIGRATIONS } from "../../scripts/preflight-assessment";
+import { EXPECTED_INCREMENTAL_MIGRATIONS, REQUIRED_TABLES } from "../../scripts/preflight-assessment";
 
 function getLocalDbUrl(): string {
   if (process.env.TEST_DATABASE_URL) return process.env.TEST_DATABASE_URL;
@@ -632,8 +632,14 @@ describe("Phase 2C.2: Live Local PostgreSQL Backup & Restore Proof", () => {
 
     // 3. Row count parity
     assert.equal(report.rowCountParity.status, "MATCH", "Row counts must match exactly between source and restore");
-    assert.equal(report.rowCountParity.totalActual, 12, "Total seeded application rows must be 12");
-    assert.equal(report.rowCountParity.totalExpected, 12);
+    assert.equal(report.rowCountParity.totalActual, 24, "Total seeded application rows must be 24");
+    assert.equal(report.rowCountParity.totalExpected, 24);
+
+    // Every app table must be seeded: an empty table matches trivially and would hide data loss.
+    for (const table of REQUIRED_TABLES) {
+      const row = report.rowCountParity.perTable.find((p) => p.table === table);
+      assert.ok((row?.actual ?? 0) > 0, `Seed must put at least one row in ${table}`);
+    }
 
     const userCount = report.rowCountParity.perTable.find((p) => p.table === "User");
     assert.equal(userCount?.actual, 3);

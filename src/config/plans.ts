@@ -3,7 +3,9 @@ import { SubscriptionPlan } from '../types';
 /**
  * Authoritative plan definitions for Bushido.
  * Monthly guided program is the primary Offer (`bootcamp_monthly` id kept for billing continuity).
- * VIP Samurai plans remain for deeper OS extras; VIP also unlocks the monthly guide (union).
+ * VIP Samurai plans unlock the monthly guide for a longer term (union, offer.md §4.4).
+ * Feature lists may only name what the code actually grants: subscriptions never gate the core
+ * (ADR-004), so cycles, reviews, archive and autopsy are not plan features.
  */
 export const PLANS: readonly SubscriptionPlan[] = [
   {
@@ -37,11 +39,9 @@ export const PLANS: readonly SubscriptionPlan[] = [
     isPopular: false,
     tier: 'vip_samurai',
     features: [
-      'شامل دسترسی راهنمای ماهانه در مدت اعتبار VIP',
-      'دسترسی کامل به کالبدشکافی و بازنگری پایان چرخه',
-      'راهنمایی کوتاه مربی در نقاط کلیدی',
-      'تعریف و بایگانی نامحدود چرخه‌های ۹۰ روزه',
-      'پشتیبان‌گیری ابری و خروجی داده',
+      'دسترسی کامل به راهنمای اجرایی ماهانه در تمام ۹۰ روز',
+      'ثبت پیشرفت و همگام‌سازی ابری',
+      'کش آفلاین محتوا پس از فعال‌سازی',
     ],
   },
   {
@@ -56,9 +56,9 @@ export const PLANS: readonly SubscriptionPlan[] = [
     isPopular: false,
     tier: 'vip_samurai',
     features: [
-      'شامل امکانات پلن ۹۰ روزه و راهنمای ماهانه',
-      'دسترسی پیوسته به آرشیو در مدت اعتبار',
-      'اولویت در امکانات جدید',
+      'دسترسی کامل به راهنمای اجرایی ماهانه در تمام ۳۶۵ روز',
+      'ثبت پیشرفت و همگام‌سازی ابری',
+      'کش آفلاین محتوا پس از فعال‌سازی',
     ],
   },
 ] as const;

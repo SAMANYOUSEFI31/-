@@ -305,8 +305,9 @@ describe('M3-6 one name: no court words in shipped text', () => {
     }
     return out;
   }
-  it('src/ has no دیوان / دادگاه / قرارگاه / حکم outside comments', () => {
-    const hits = walk('src')
+  // server/ is scanned too: API messageFa strings reach the user (an «دیوان» survived there).
+  it('src/ and server/ have no دیوان / دادگاه / قرارگاه / حکم outside comments', () => {
+    const hits = [...walk('src'), ...walk('server')]
       .map((f) => ({ f, src: stripComments(read(f)) }))
       .filter(({ src }) => banned.test(src))
       .map(({ f }) => f);
