@@ -1,6 +1,6 @@
 # معماری اطلاعات، پوسته و سیستم طراحی تطبیقی (UX & Shell SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۳ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۴ (تأییدشده از `ADR-030`، `ADR-032`، `src/app/AppTabShell.tsx`، `src/app/AppModalHost.tsx`، `src/app/routing/routerUtils.ts` و `docs/current/flows/01-app-map.md`)
+> **آخرین هم‌ترازی با کد:** ۲۴ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۵ (تأییدشده از `ADR-030`، `ADR-032`، `ADR-033`، `src/app/AppTabShell.tsx`، `src/app/AppModalHost.tsx`، `src/app/routing/routerUtils.ts` و `docs/current/flows/01-app-map.md`)
 >
 > **منبع حقیقت برای:** ناوبری ۴مقصدی، شغل هر صفحه، پوستهٔ موبایل و دسکتاپ، ۸ وجه طراحی تطبیقی، زبان حرکت و اتصال به دیزاین‌سیستم.
 >
