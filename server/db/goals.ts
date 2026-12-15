@@ -292,7 +292,7 @@ export async function createGoal(userId: string, data: CreateGoalInput): Promise
         const authoritative = await prisma.goal.findUnique({ where: { id: targetId } });
         if (authoritative && authoritative.userId === userId) return mapGoal(authoritative);
       }
-      console.warn('[Database] Prisma createGoal failed, falling back to local store:', e);
+      throw e; // fail-closed: PostgreSQL is the only source while active (architecture.md §4)
     }
   }
 
@@ -387,26 +387,22 @@ export async function updateGoal(
   };
 
   if (isPrismaAvailable && prisma) {
-    try {
-      const row = await prisma.goal.update({
-        where: { id: goalId },
-        data: {
-          title: updated.title,
-          meaning: updated.meaning,
-          dimension: updated.dimension,
-          startDate: updated.startDate,
-          endDate: updated.endDate,
-          parentId: updated.parentId,
-          status: updated.status,
-          endedAt: updated.endedAt ? new Date(updated.endedAt) : null,
-          revision: updated.revision,
-          lastClientOperationId: updated.lastClientOperationId,
-        },
-      });
-      return mapGoal(row);
-    } catch (e) {
-      console.warn('[Database] Prisma updateGoal failed, falling back to local store:', e);
-    }
+    const row = await prisma.goal.update({
+      where: { id: goalId },
+      data: {
+        title: updated.title,
+        meaning: updated.meaning,
+        dimension: updated.dimension,
+        startDate: updated.startDate,
+        endDate: updated.endDate,
+        parentId: updated.parentId,
+        status: updated.status,
+        endedAt: updated.endedAt ? new Date(updated.endedAt) : null,
+        revision: updated.revision,
+        lastClientOperationId: updated.lastClientOperationId,
+      },
+    });
+    return mapGoal(row);
   }
 
   const idx = memoryStore.goals.findIndex((g) => g.id === goalId && g.userId === userId);
@@ -698,28 +694,24 @@ export async function updateGoalHabit(
   };
 
   if (isPrismaAvailable && prisma) {
-    try {
-      const row = await prisma.goalHabit.update({
-        where: { id: habitId },
-        data: {
-          title: updated.title,
-          doneDefinition: updated.doneDefinition,
-          minimumVersion: updated.minimumVersion,
-          dimension: updated.dimension,
-          intentionCue: updated.intentionCue,
-          intentionAction: updated.intentionAction,
-          intentionObstacle: updated.intentionObstacle,
-          intentionFallback: updated.intentionFallback,
-          daysOfWeek: updated.daysOfWeek,
-          archivedAt: updated.archivedAt ? new Date(updated.archivedAt) : null,
-          revision: updated.revision,
-          lastClientOperationId: updated.lastClientOperationId,
-        },
-      });
-      return mapHabit(row);
-    } catch (e) {
-      console.warn('[Database] Prisma updateGoalHabit failed, falling back:', e);
-    }
+    const row = await prisma.goalHabit.update({
+      where: { id: habitId },
+      data: {
+        title: updated.title,
+        doneDefinition: updated.doneDefinition,
+        minimumVersion: updated.minimumVersion,
+        dimension: updated.dimension,
+        intentionCue: updated.intentionCue,
+        intentionAction: updated.intentionAction,
+        intentionObstacle: updated.intentionObstacle,
+        intentionFallback: updated.intentionFallback,
+        daysOfWeek: updated.daysOfWeek,
+        archivedAt: updated.archivedAt ? new Date(updated.archivedAt) : null,
+        revision: updated.revision,
+        lastClientOperationId: updated.lastClientOperationId,
+      },
+    });
+    return mapHabit(row);
   }
 
   const idx = memoryStore.goalHabits.findIndex((h) => h.id === habitId && h.userId === userId);
@@ -827,19 +819,15 @@ export async function upsertGoalCheckin(
     };
 
     if (isPrismaAvailable && prisma) {
-      try {
-        const row = await prisma.goalCheckin.update({
-          where: { id: existing.id },
-          data: {
-            state: updated.state,
-            revision: updated.revision,
-            lastClientOperationId: updated.lastClientOperationId,
-          },
-        });
-        return mapCheckin(row);
-      } catch (e) {
-        console.warn('[Database] Prisma upsertGoalCheckin update failed:', e);
-      }
+      const row = await prisma.goalCheckin.update({
+        where: { id: existing.id },
+        data: {
+          state: updated.state,
+          revision: updated.revision,
+          lastClientOperationId: updated.lastClientOperationId,
+        },
+      });
+      return mapCheckin(row);
     }
 
     const idx = memoryStore.goalCheckins.findIndex((c) => c.id === existing.id);
@@ -884,7 +872,7 @@ export async function upsertGoalCheckin(
         });
         if (authoritative) return mapCheckin(authoritative);
       }
-      console.warn('[Database] Prisma upsertGoalCheckin create failed:', e);
+      throw e; // fail-closed: PostgreSQL is the only source while active (architecture.md §4)
     }
   }
 
@@ -914,20 +902,16 @@ export async function deleteGoalCheckin(
   let existing: DBGoalCheckin | null = null;
 
   if (isPrismaAvailable && prisma) {
-    try {
-      let row = null;
-      if (data.id) {
-        row = await prisma.goalCheckin.findFirst({ where: { id: data.id, userId } });
-      }
-      if (!row) {
-        row = await prisma.goalCheckin.findFirst({
-          where: { userId, goalHabitId: data.goalHabitId, date: data.date },
-        });
-      }
-      if (row) existing = mapCheckin(row);
-    } catch (e) {
-      console.warn('[Database] Prisma deleteGoalCheckin lookup failed:', e);
+    let row = null;
+    if (data.id) {
+      row = await prisma.goalCheckin.findFirst({ where: { id: data.id, userId } });
     }
+    if (!row) {
+      row = await prisma.goalCheckin.findFirst({
+        where: { userId, goalHabitId: data.goalHabitId, date: data.date },
+      });
+    }
+    if (row) existing = mapCheckin(row);
   }
 
   if (!existing) {
@@ -973,7 +957,7 @@ export async function deleteGoalCheckin(
       if (code === 'P2025') {
         return { deleted: false, missing: true, id: existing.id };
       }
-      console.warn('[Database] Prisma deleteGoalCheckin failed:', e);
+      throw e; // fail-closed: PostgreSQL is the only source while active (architecture.md §4)
     }
   }
 

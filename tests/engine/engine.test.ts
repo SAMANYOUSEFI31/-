@@ -285,8 +285,8 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       ];
 
       const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-08-01');
-      assert.ok(metrics.disciplineScore > 0);
-      assert.ok(metrics.disciplinePercentage >= 0 && metrics.disciplinePercentage <= 100);
+      assert.ok(metrics.disciplineScore !== null && metrics.disciplineScore > 0);
+      assert.ok(metrics.disciplinePercentage !== null && metrics.disciplinePercentage >= 0 && metrics.disciplinePercentage <= 100);
     });
 
     it('hands off globalLiveStreak to the next cycle, not cycle-local pureStreak alone', () => {

@@ -156,7 +156,7 @@ export async function createReview(
           return mapPrismaReview(authoritative);
         }
       }
-      console.warn('[Database] Prisma createReview failed, falling back to local store:', e);
+      throw e; // fail-closed: PostgreSQL is the only source while active (architecture.md §4)
     }
   }
 

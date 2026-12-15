@@ -11,7 +11,7 @@ import {
   SUPER_ADMIN_NAME,
   hashPassword,
   allowTestShortcuts,
-  isProduction
+  requiresDurableDatabase
 } from '../security.js';
 
 import * as usersModule from './users.js';
@@ -50,7 +50,7 @@ export function setPrismaState(client: any, available: boolean): void {
  * In dev/test: local file / memory persistence is acceptable.
  */
 export function isDatabaseReady(): boolean {
-  if (isProduction()) {
+  if (requiresDurableDatabase()) {
     return Boolean(isPrismaAvailable && prisma);
   }
   return true;
@@ -61,9 +61,9 @@ export function isDatabaseReady(): boolean {
  * Throws sanitized 503 SERVICE_UNAVAILABLE error in production if Prisma is down.
  */
 export function assertPersistenceAvailable(operationName?: string): void {
-  if (isProduction() && (!isPrismaAvailable || !prisma)) {
+  if (requiresDurableDatabase() && (!isPrismaAvailable || !prisma)) {
     const err: any = new Error(
-      `Database persistence unavailable in production${operationName ? ` (${operationName})` : ''}. Authoritative PostgreSQL datasource required.`
+      `Database persistence unavailable in a deployed environment${operationName ? ` (${operationName})` : ''}. Authoritative PostgreSQL datasource required.`
     );
     err.code = 'SERVICE_UNAVAILABLE';
     err.statusCode = 503;
@@ -169,7 +169,7 @@ export async function initializeDatabase(): Promise<void> {
       }
     }
   } else {
-    if (!isProduction()) {
+    if (!requiresDurableDatabase()) {
       console.log('[Database] Running in self-hosted persistent file/memory database mode.');
     }
   }
@@ -177,11 +177,10 @@ export async function initializeDatabase(): Promise<void> {
   // Fallback handling
   if (!isPrismaAvailable) {
     setPrismaState(null, false);
-    if (isProduction()) {
+    if (requiresDurableDatabase()) {
       // In production: NEVER silently fall back to memory or local JSON storage.
       throw new Error('Production database initialization failed: PostgreSQL datasource required.');
     }
-    try { baseLoadLocalStore(); } catch {}
     if (allowTestShortcuts()) {
       baseEnsureDefaultAdminAndUsers();
     }
@@ -198,7 +197,7 @@ export async function closeDatabase(): Promise<void> {
 }
 
 export function ensureDefaultAdminAndUsers(): void {
-  if (isProduction()) {
+  if (requiresDurableDatabase()) {
     return;
   }
   return baseEnsureDefaultAdminAndUsers();

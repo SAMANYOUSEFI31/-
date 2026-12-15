@@ -146,6 +146,7 @@ import { useAppModalWiring } from './app/useAppModalWiring';
 import { canEndCycleEarly } from './engine/cycleEnd';
 import { useAppCycleEnd } from './app/useAppCycleEnd';
 import { useAppShellRouting } from './app/useAppShellRouting';
+import { isDevBuild, shouldAttemptBootQuickLogin } from './app/bootAutoLogin';
 import { createKeyedLatestWriter } from './sync/keyedLatestWriter';
 
 /** Persian copy for the rare day-log write failures that cannot be absorbed (ADR-030 §1). */
@@ -634,8 +635,8 @@ export default function App() {
         let currentToken = authToken;
         const isExplicitLogout = safeGetSessionStorage('bushido_explicit_logout') === 'true';
 
-        // 1. If no token and not explicitly logged out, perform quick-login first so we only fetch cycles/logs once with proper auth
-        if (!currentToken && !isExplicitLogout) {
+        // 1. Dev build only (bootAutoLogin.ts): no token and no explicit logout → quick-login first
+        if (shouldAttemptBootQuickLogin({ isDevBuild: isDevBuild(), hasToken: Boolean(currentToken), explicitLogout: isExplicitLogout })) {
           try {
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 2500);

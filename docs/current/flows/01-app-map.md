@@ -89,7 +89,7 @@ flowchart TB
 ```mermaid
 flowchart TD
   OPEN(["باز کردن اپ"]) --> TOKEN{"توکن نشست ذخیره‌شده هست؟"}
-  TOKEN -- "نه، و خروج صریح نکرده" --> QL["تلاش خودکار quick-login (فقط dev/staging؛ در production همیشه رد)"]
+  TOKEN -- "نه، و خروج صریح نکرده" --> QL["تلاش خودکار quick-login (فقط بیلد توسعه؛ production و staging هرگز نمی‌فرستند)"]
   TOKEN -- "نه، خروج صریح کرده" --> GUEST["حالت مهمان"]
   QL -- "موفق" --> AUTH["واردشده"]
   QL -- "رد" --> GUEST
@@ -107,7 +107,7 @@ flowchart TD
   TOUR -- "نه" --> T["تور اول (یک بار)"]
 ```
 
-- quick-login خودکار در `src/App.tsx` (`syncBootData`) با `role: 'admin'` صدا زده می‌شود. سرور فقط وقتی قبول می‌کند که `isQuickLoginEnabled()` روشن باشد (`server/config/security.ts`)؛ در production همیشه خاموش است. ⚠️ روی main، در staging با `ALLOW_TEST_SHORTCUTS=true` پیش‌فرضش روشن است، یعنی هر بازدیدکنندهٔ staging خودکار ادمین می‌شود؛ PR #117 (باز) این را به `ENABLE_QUICK_LOGIN=true` گره می‌زند. جزئیات: ۰۷ §۵.
+- quick-login خودکار در `src/App.tsx` (`syncBootData`) با `role: 'admin'` فقط وقتی صدا زده می‌شود که `shouldAttemptBootQuickLogin` درست باشد، یعنی بیلد توسعهٔ Vite (`src/app/bootAutoLogin.ts`؛ فاز ۲A). سرور هم جداگانه فقط با `isQuickLoginEnabled()` قبول می‌کند (`server/config/security.ts`؛ production همیشه خاموش، staging فقط با `ENABLE_QUICK_LOGIN=true`). جزئیات: ۰۷ §۵.
 
 ## ۵) هدر
 

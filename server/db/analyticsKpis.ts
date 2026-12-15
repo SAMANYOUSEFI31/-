@@ -689,8 +689,8 @@ async function loadSnapshotPrisma(cutoffMs: number | null = null): Promise<Snaps
       })),
     };
   } catch (e) {
-    console.warn('[Database] Prisma loadSnapshot for KPIs failed, falling back to memory:', e);
-    return null;
+    // Fail-closed: an empty memory snapshot would show the admin zeros that look like real data.
+    throw e;
   }
 }
 

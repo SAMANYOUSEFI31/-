@@ -68,27 +68,23 @@ export async function createProductEvents(
   });
 
   if (isPrismaAvailable && prisma) {
-    try {
-      await prisma.productEvent.createMany({
-        data: prepared.map((row) => ({
-          id: row.id,
-          userId: row.userId,
-          name: row.name,
-          props: row.props,
-          clientTs: row.clientTs,
-          serverTs: row.serverTs,
-          sessionId: row.sessionId,
-          appVersion: row.appVersion,
-        })),
-      });
-      return prepared.map((row) => ({
-        ...row,
-        clientTs: row.clientTs.toISOString(),
-        serverTs: row.serverTs.toISOString(),
-      }));
-    } catch (e: unknown) {
-      console.warn('[Database] Prisma createProductEvents failed, falling back to local store:', e);
-    }
+    await prisma.productEvent.createMany({
+      data: prepared.map((row) => ({
+        id: row.id,
+        userId: row.userId,
+        name: row.name,
+        props: row.props,
+        clientTs: row.clientTs,
+        serverTs: row.serverTs,
+        sessionId: row.sessionId,
+        appVersion: row.appVersion,
+      })),
+    });
+    return prepared.map((row) => ({
+      ...row,
+      clientTs: row.clientTs.toISOString(),
+      serverTs: row.serverTs.toISOString(),
+    }));
   }
 
   if (!Array.isArray(memoryStore.productEvents)) {
@@ -117,16 +113,12 @@ export async function listProductEventsForUser(
   const capped = Math.max(1, Math.min(limit, 500));
 
   if (isPrismaAvailable && prisma) {
-    try {
-      const rows = await prisma.productEvent.findMany({
-        where: { userId },
-        orderBy: { serverTs: 'desc' },
-        take: capped,
-      });
-      return rows.map(mapPrismaEvent);
-    } catch (e: unknown) {
-      console.warn('[Database] Prisma listProductEventsForUser failed, falling back to local store:', e);
-    }
+    const rows = await prisma.productEvent.findMany({
+      where: { userId },
+      orderBy: { serverTs: 'desc' },
+      take: capped,
+    });
+    return rows.map(mapPrismaEvent);
   }
 
   if (!Array.isArray(memoryStore.productEvents)) return [];

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { SAMPLE_TITLE_MARKER } from '../../src/engine/sampleData.js';
+import { SAMPLE_TITLE_MARKER, sampleCycleIdForUser } from '../../src/engine/sampleData.js';
 import {
   SUPER_ADMIN_PHONE,
   SUPER_ADMIN_EMAIL,
@@ -432,7 +432,8 @@ export function seedUserData(userId: string): { cycle: DBCycle; logs: DBDailyLog
   const cycleEnd = addDays(cycleStart, 89);
 
   const starterCycle: DBCycle = {
-    id: newEntityId('cycle'),
+    // Reserved sample id (sampleData.ts): detection never depends on the title.
+    id: sampleCycleIdForUser(userId),
     userId,
     title: `چرخه ۱ ${SAMPLE_TITLE_MARKER} — پایه‌گذاری انضباط روزانه`,
     startDate: cycleStart,
