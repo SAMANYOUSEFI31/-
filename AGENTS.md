@@ -64,6 +64,7 @@ This is the canonical home of this rule for every agent (Claude, Cursor, Codex, 
    - `brand` (crimson): the one primary action per view; never a state, selection, focus or link.
    - Neutral: everything else, including selection (`bg-selected`), links (underline), focus ring, loaders, archived/locked notices, zero streak.
    - `warning` is deprecated (alias of `danger`); the guard rejects it in `src/`.
+   - **One interaction language (ADR-034):** every `<button>` outside `src/design-system/` uses a DS contract class (`btn-contract-*` incl. `-icon`/`-link`/`-inverse`, `option-contract`, `card-link-contract`, `row-contract`); every `input`/`textarea`/`select` uses `field-contract` (16px text, `aria-invalid` for errors). Spacing only on the 4px scale (no `*-1.5`/`*-2.5`/`*-3.5`). Money, counts, access levels and selectable options are neutral, never an intent color. Enforced by `tests/contracts/ds-patterns.test.ts`.
 8. **Discipline Holy Trinity & Universal Streak Invariance**:
    - All-time Hall of Records, current cycle metrics, and the hub status controls (compact top bar / rail) must share identical icon & intent: Streak (`Flame`, `streak`), Standard Days (`CheckCircle2`, `success`), Total Score (`Award`, `reward`). The warm trio (`danger`, `streak`, `reward`) always shows its fixed icon + a word.
 9. **Modal & Container Copy Contrast Rule**:
