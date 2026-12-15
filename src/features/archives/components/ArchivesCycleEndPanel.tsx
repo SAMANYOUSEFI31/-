@@ -5,6 +5,7 @@ import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { formatPersianDate } from '../../../shared/utils/dateUtils';
 import { resolveCycleLengthDays } from '../../../config/cycleConfig';
 
+import { Button } from '../../../design-system';
 export interface ArchivesCycleEndPanelProps {
   currentCycle: Cycle;
   metrics: CycleMetrics;
@@ -72,61 +73,61 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
 
       <div className="flex flex-wrap items-center gap-2 w-full">
         {isReviewDue ? (
-          <button
+          <Button variant="primary"
             id="archives-cycle-end-review-btn"
             type="button"
             onClick={onOpenReview}
-            className="btn-contract-primary flex-1 min-w-40 min-h-11 text-xs font-bold px-4 py-2 radius-control inline-flex items-center justify-center gap-2 focus-ring-tactical"
+            className="flex-1 min-w-40 min-h-11 text-xs font-bold px-4 py-2 radius-control inline-flex items-center justify-center gap-2 focus-ring-tactical"
           >
             <Flag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>مرور پایان چرخه</span>
-          </button>
+          </Button>
         ) : canViewReview ? (
-          <button
+          <Button variant="secondary"
             id="archives-cycle-end-review-view-btn"
             type="button"
             onClick={onOpenReview}
-            className="btn-contract-secondary flex-1 min-w-40 min-h-11 text-xs font-bold px-4 py-2 radius-control inline-flex items-center justify-center gap-2 focus-ring-tactical"
+            className="flex-1 min-w-40 min-h-11 text-xs font-bold px-4 py-2 radius-control inline-flex items-center justify-center gap-2 focus-ring-tactical"
           >
             <Flag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>مشاهدهٔ مرور</span>
-          </button>
+          </Button>
         ) : null}
-        <button
+        <Button variant="secondary"
           type="button"
           onClick={onOpenNewCycle}
-          className="btn-contract-secondary flex-1 min-w-40 min-h-11 text-xs font-bold px-3 py-2 radius-control inline-flex items-center justify-center gap-2 focus-ring-tactical"
+          className="flex-1 min-w-40 min-h-11 text-xs font-bold px-3 py-2 radius-control inline-flex items-center justify-center gap-2 focus-ring-tactical"
         >
           <Plus className="w-3.5 h-3.5 text-role-secondary shrink-0" aria-hidden="true" />
           <span>چرخهٔ تازه</span>
-        </button>
+        </Button>
       </div>
 
       {(currentCycle.isArchived || onDelete) && (
         <div className="w-full surface-z2 radius-container p-3 flex flex-col gap-2 text-xs">
           <div className="flex items-center gap-2 flex-wrap">
             {currentCycle.isArchived ? (
-              <button
+              <Button variant="secondary"
                 id="archives-unarchive-btn"
                 type="button"
                 onClick={onOpenUnarchive}
                 disabled={Boolean(unarchiveBlockedReason)}
                 aria-describedby={unarchiveBlockedReason ? 'archives-unarchive-blocked' : undefined}
-                className="btn-contract-secondary min-h-11 px-3 py-2 radius-control-sm font-bold inline-flex items-center gap-2 text-xs whitespace-nowrap focus-ring-tactical"
+                className="min-h-11 px-3 py-2 radius-control-sm font-bold inline-flex items-center gap-2 text-xs whitespace-nowrap focus-ring-tactical"
               >
                 <Unlock className="w-3.5 h-3.5 text-role-secondary" aria-hidden="true" />
                 <span>خروج از بایگانی</span>
-              </button>
+              </Button>
             ) : null}
             {onDelete ? (
-              <button
+              <Button variant="danger-subtle"
                 type="button"
                 onClick={onDelete}
-                className="btn-contract-danger-subtle min-h-11 px-2 py-2 radius-control-sm font-bold inline-flex items-center gap-1 text-xs whitespace-nowrap focus-ring-tactical"
+                className="min-h-11 px-2 py-2 radius-control-sm font-bold inline-flex items-center gap-1 text-xs whitespace-nowrap focus-ring-tactical"
               >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>حذف</span>
-              </button>
+              </Button>
             ) : null}
           </div>
           {unarchiveBlockedReason ? (

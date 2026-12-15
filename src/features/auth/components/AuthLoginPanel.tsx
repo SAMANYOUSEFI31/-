@@ -2,6 +2,7 @@ import React from 'react';
 import { Eye, EyeOff, AlertCircle, ArrowRight } from 'lucide-react';
 import type { AuthTab } from '../../../app/routing/authTabNavigation';
 
+import { Button, TextField } from '../../../design-system';
 export interface AuthLoginPanelProps {
   phoneNumber: string;
   setPhoneNumber: (v: string) => void;
@@ -40,7 +41,7 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                         شماره موبایل
                       </label>
                       <div className="relative">
-                        <input
+                        <TextField
                           id="auth-login-phone"
                           type="tel"
                           autoComplete="tel"
@@ -49,7 +50,7 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                           placeholder="۰۹۱۲۳۴۵۶۷۸۹"
                           aria-invalid={errorField === 'phone'}
                           aria-describedby={errorMessage ? "auth-login-error" : undefined}
-                          className="field-contract tracking-wider text-left font-mono"
+                          className="tracking-wider text-left font-mono"
                           dir="ltr"
                           autoFocus
                         />
@@ -61,19 +62,19 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                         <label htmlFor="auth-login-password" className="block text-xs font-bold text-role-secondary">
                           رمز عبور
                         </label>
-                        <button
+                        <Button variant="link"
                           type="button"
                           onClick={() => {
                             switchTab('forgot');
                             setForgotStep('request');
                           }}
-                          className="btn-contract-link text-xs whitespace-nowrap focus-ring-tactical"
+                          className="text-xs whitespace-nowrap focus-ring-tactical"
                         >
                           فراموشی رمز عبور؟
-                        </button>
+                        </Button>
                       </div>
                       <div className="relative" dir="ltr">
-                        <input
+                        <TextField
                           id="auth-login-password"
                           type={showPassword ? 'text' : 'password'}
                           autoComplete="current-password"
@@ -82,19 +83,19 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                           placeholder="رمز عبور خود را وارد نمایید"
                           aria-invalid={errorField === 'password'}
                           aria-describedby={errorMessage ? "auth-login-error" : undefined}
-                          className="field-contract ps-11"
+                          className="ps-11"
                           dir="ltr"
                         />
-                        <button
+                        <Button variant="icon"
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
                           aria-label={showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
                           title={showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
                           aria-pressed={showPassword}
-                          className="btn-contract-icon absolute start-1 top-1/2 -translate-y-1/2 w-9 h-9 focus-ring-tactical"
+                          className="absolute start-1 top-1/2 -translate-y-1/2 w-9 h-9 focus-ring-tactical"
                         >
                           {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                        </button>
+                        </Button>
                       </div>
                     </div>
 
@@ -105,10 +106,10 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                       </div>
                     )}
 
-                    <button
+                    <Button variant="mastery"
                       type="submit"
                       disabled={isLoading}
-                      className="btn-contract-mastery w-full min-h-11 font-bold text-sm py-4 radius-container shadow-raised flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
+                      className="w-full min-h-11 font-bold text-sm py-4 radius-container shadow-raised flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
                     >
                       {isLoading ? (
                         <span className="w-5 h-5 border-2 border-current border-t-transparent radius-pill animate-spin motion-reduce:animate-none"></span>
@@ -118,19 +119,19 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                           <ArrowRight className="w-4 h-4 rotate-180" />
                         </>
                       )}
-                    </button>
+                    </Button>
 
                     <div className="text-center pt-2">
-                      <button
+                      <Button variant="link"
                         type="button"
                         onClick={() => {
                           switchTab('register');
                           setRegisterStep('request');
                         }}
-                        className="btn-contract-link is-quiet text-xs focus-ring-tactical"
+                        className="is-quiet text-xs focus-ring-tactical"
                       >
                         حساب کاربری ندارید؟ <span className="font-bold text-role-primary underline">ثبت‌نام پیامکی کنید</span>
-                      </button>
+                      </Button>
                     </div>
                   </form>
                 </div>

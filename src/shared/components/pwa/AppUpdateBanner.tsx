@@ -8,6 +8,7 @@ import {
   type SwUpdateState
 } from '../../pwa/swUpdateManager';
 
+import { Button } from '../../../design-system';
 /**
  * Fallback notice only (ADR-028). Updates normally apply silently while the app
  * is in the background; this appears only when the app has stayed open and in
@@ -54,23 +55,23 @@ export const AppUpdateBanner: React.FC = () => {
               </p>
 
               <div className="flex items-center gap-2 mt-3">
-                <button
+                <Button variant="primary"
                   type="button"
                   onClick={handleApply}
                   data-testid="app-update-apply"
-                  className="btn-contract-primary font-bold text-xs min-h-11 px-4 py-2 whitespace-nowrap inline-flex items-center justify-center gap-2 focus-ring-tactical shadow-raised cursor-pointer active:scale-[0.98] touch-manipulation"
+                  className="font-bold text-xs min-h-11 px-4 py-2 whitespace-nowrap inline-flex items-center justify-center gap-2 focus-ring-tactical shadow-raised cursor-pointer active:scale-[0.98] touch-manipulation"
                 >
                   <RefreshCw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>بارگذاری دوباره</span>
-                </button>
-                <button
+                </Button>
+                <Button variant="ghost"
                   type="button"
                   onClick={dismissUpdateNotice}
                   data-testid="app-update-later"
-                  className="btn-contract-ghost text-xs min-h-11 px-3 py-2 whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical cursor-pointer touch-manipulation"
+                  className="text-xs min-h-11 px-3 py-2 whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical cursor-pointer touch-manipulation"
                 >
                   بعداً
-                </button>
+                </Button>
               </div>
             </div>
           </div>

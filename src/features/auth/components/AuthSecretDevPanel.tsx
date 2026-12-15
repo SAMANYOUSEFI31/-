@@ -1,6 +1,7 @@
 import React from 'react';
 import { Lock, ShieldCheck, User } from 'lucide-react';
 
+import { Button } from '../../../design-system';
 export interface AuthSecretDevPanelProps {
   isLoading: boolean;
   handleQuickLogin: (role: 'admin' | 'test_user') => void;
@@ -18,43 +19,43 @@ export const AuthSecretDevPanel: React.FC<AuthSecretDevPanelProps> = ({
                       <Lock className="w-3.5 h-3.5 text-info" />
                       دسترسی مدیریت و توسعه:
                     </span>
-                    <button
+                    <Button variant="secondary"
                       type="button"
                       onClick={() => {
                         setShowSecretDev(false);
                       }}
-                      className="btn-contract-secondary text-xs px-2 py-0.5 radius-control-sm whitespace-nowrap"
+                      className="text-xs px-2 py-0.5 radius-control-sm whitespace-nowrap"
                     >
                       مخفی‌سازی
-                    </button>
+                    </Button>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
-                    <button
+                    <Button variant="primary"
                       type="button"
                       onClick={() => handleQuickLogin('admin')}
                       disabled={isLoading}
-                      className="btn-contract-primary radius-control p-3 text-start text-xs focus-ring-tactical"
+                      className="radius-control p-3 text-start text-xs focus-ring-tactical"
                     >
                       <div className="flex items-center gap-2 font-bold text-role-primary">
                         <ShieldCheck className="w-3.5 h-3.5 text-role-primary" />
                         <span>ورود به عنوان مدیر</span>
                       </div>
                       <span className="text-xs text-role-secondary block mt-0.5">فرمانده ارشد (09375454050)</span>
-                    </button>
+                    </Button>
 
-                    <button
+                    <Button variant="secondary"
                       type="button"
                       onClick={() => handleQuickLogin('test_user')}
                       disabled={isLoading}
-                      className="btn-contract-secondary radius-control p-3 text-start text-xs focus-ring-tactical"
+                      className="radius-control p-3 text-start text-xs focus-ring-tactical"
                     >
                       <div className="flex items-center gap-2 font-bold text-role-primary">
                         <User className="w-3.5 h-3.5 text-info" />
                         <span>ورود کاربر تستی</span>
                       </div>
                       <span className="text-xs text-role-muted block mt-0.5">مشاهده از دید کاربر</span>
-                    </button>
+                    </Button>
                   </div>
                 </div>
 );

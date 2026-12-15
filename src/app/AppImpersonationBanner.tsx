@@ -3,6 +3,7 @@ import { Eye, ShieldCheck } from 'lucide-react';
 import { AdminUserItem } from '../types';
 import { PageContainer } from '../shared/components/layout/PageContainer';
 
+import { Button } from '../design-system';
 export interface AppImpersonationBannerProps {
   impersonatingUser: AdminUserItem;
   onExitImpersonation: () => void;
@@ -31,14 +32,14 @@ export function AppImpersonationBanner({
             {impersonatingUser.id}
           </span>
         </div>
-        <button
+        <Button variant="inverse"
           onClick={onExitImpersonation}
           type="button"
-          className="btn-contract-inverse min-h-9 font-bold text-xs px-4 py-2 inline-flex items-center gap-2 shrink-0 focus-ring-tactical"
+          className="min-h-9 font-bold text-xs px-4 py-2 inline-flex items-center gap-2 shrink-0 focus-ring-tactical"
         >
           <ShieldCheck className="w-4 h-4" />
           <span>بازگشت به حساب مدیریت</span>
-        </button>
+        </Button>
       </PageContainer>
     </div>
   );

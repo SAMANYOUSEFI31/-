@@ -23,6 +23,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 
+import { Button, OptionButton, TextArea, TextField } from '../../design-system';
 interface AutopsyModalProps {
   log: DailyLog;
   cycleTheme?: string;
@@ -197,15 +198,15 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
               </p>
             </div>
           </div>
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={onClose}
-            className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
+            className="w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
             title="بستن"
             aria-label="بستن"
           >
             <X className="w-5 h-5" />
-          </button>
+          </Button>
         </div>
 
         {hasMultipleDebts && (
@@ -219,15 +220,15 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
               {allUnresolvedLogs.map((item) => {
                 const isSelected = item.date === log.date;
                 return (
-                  <button
+                  <OptionButton
                     key={item.id || item.date}
                     type="button"
                     onClick={() => onSelectLog(item)}
                     aria-current={isSelected ? 'true' : undefined}
-                    className="option-contract min-h-11 px-3 py-2 text-xs font-bold whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical"
+                    className="min-h-11 px-3 py-2 text-xs font-bold whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical"
                   >
                     {formatPersianDate(item.date, { short: true })}
-                  </button>
+                  </OptionButton>
                 );
               })}
             </div>
@@ -257,12 +258,12 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                 {FAILURE_REASONS.map(r => {
                   const selected = reason === r.key;
                   return (
-                    <button
+                    <OptionButton
                       type="button"
                       key={r.key}
                       onClick={() => setReason(selected ? '' : r.key)}
                       aria-pressed={selected}
-                      className="option-contract min-h-13 p-3 text-start text-sm font-semibold flex items-start justify-between gap-2 focus-ring-tactical"
+                      className="min-h-13 p-3 text-start text-sm font-semibold flex items-start justify-between gap-2 focus-ring-tactical"
                     >
                       <div className="flex flex-col gap-0.5 text-start min-w-0 flex-1">
                         <span className="font-semibold leading-tight text-role-primary">{r.label}</span>
@@ -275,7 +276,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                       ) : (
                         <span className="w-4 h-4 radius-pill border border-standard surface-z3 shrink-0 mt-0.5" />
                       )}
-                    </button>
+                    </OptionButton>
                   );
                 })}
               </div>
@@ -289,17 +290,17 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                 {FAILURE_TIMES.map(t => {
                   const selected = time === t.key;
                   return (
-                    <button
+                    <OptionButton
                       type="button"
                       key={t.key}
                       onClick={() => setTime(selected ? '' : t.key)}
                       aria-pressed={selected}
-                      className="option-contract min-h-14 p-3 text-center text-xs font-semibold flex flex-col items-center justify-center gap-1 focus-ring-tactical"
+                      className="min-h-14 p-3 text-center text-xs font-semibold flex flex-col items-center justify-center gap-1 focus-ring-tactical"
                     >
                       <Clock className="w-3.5 h-3.5 mx-auto opacity-70 shrink-0" />
                       <span className="whitespace-nowrap font-semibold leading-none">{t.label}</span>
                       <span className="text-xs text-role-muted leading-none hidden sm:inline">{t.desc}</span>
-                    </button>
+                    </OptionButton>
                   );
                 })}
               </div>
@@ -311,12 +312,12 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                   <Brain className="w-5 h-5 text-info shrink-0" />
                   <span className="font-semibold text-sm text-role-primary">تحلیل هوشمند سنسی بوشیدو</span>
                 </div>
-                <button
+                <Button variant="secondary"
                   type="button"
                   onClick={handleAiAutopsy}
                   disabled={isLoadingAi}
                   aria-busy={isLoadingAi}
-                  className="btn-contract-secondary min-h-11 w-full sm:w-auto font-bold text-xs px-4 py-3 flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical"
+                  className="min-h-11 w-full sm:w-auto font-bold text-xs px-4 py-3 flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical"
                 >
                   {isLoadingAi ? (
                     <>
@@ -329,7 +330,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                       <span className="whitespace-nowrap">کالبدشکافی هوشمند سنسی (آنی و آفلاین)</span>
                     </>
                   )}
-                </button>
+                </Button>
               </div>
 
               <div role="status" aria-live="polite" className="sr-only">
@@ -352,13 +353,13 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
               <label htmlFor="autopsy-notes-input" className="block text-sm font-semibold text-role-primary mb-1">
                 {toPersianDigits(3)}. یادداشت (اختیاری)
               </label>
-              <textarea
+              <TextArea
                 id="autopsy-notes-input"
                 value={notes}
                 onChange={e => setNotes(e.target.value)}
                 placeholder="اگر می‌خواهید ریشه را بنویسید؛ می‌توانید خالی بگذارید."
                 rows={2}
-                className="field-contract"
+                
               />
             </div>
 
@@ -367,32 +368,32 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                 <Target className="w-4 h-4 text-success shrink-0" />
                 <span>{toPersianDigits(4)}. اقدام فردا (اختیاری)</span>
               </label>
-              <input
+              <TextField
                 id="autopsy-countermeasure-input"
                 type="text"
                 value={countermeasure}
                 onChange={e => setCountermeasure(e.target.value)}
                 placeholder="یک مانع مشخص برای حذف امشب — اختیاری"
-                className="field-contract"
+                
               />
             </div>
           </div>
 
           <div className="px-4 sm:px-6 py-4 surface-z3 border-t border-standard flex items-center justify-start gap-2 sm:gap-3 shrink-0 sticky bottom-0 z-20 backdrop-blur-md">
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={onClose}
-              className="btn-contract-ghost min-h-11 px-4 py-3 radius-control text-sm font-semibold whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical"
+              className="min-h-11 px-4 py-3 radius-control text-sm font-semibold whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical"
             >
               بعداً
-            </button>
-            <button
+            </Button>
+            <Button variant="primary"
               type="submit"
-              className="btn-contract-primary min-h-11 font-bold text-sm px-5 sm:px-6 py-3 radius-control flex items-center justify-center gap-2 shadow-raised whitespace-nowrap focus-ring-tactical"
+              className="min-h-11 font-bold text-sm px-5 sm:px-6 py-3 radius-control flex items-center justify-center gap-2 shadow-raised whitespace-nowrap focus-ring-tactical"
             >
               <ShieldCheck className="w-4 h-4 shrink-0" />
               <span className="whitespace-nowrap">بستن پرونده</span>
-            </button>
+            </Button>
           </div>
         </form>
       </motion.div>

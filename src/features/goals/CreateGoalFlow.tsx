@@ -33,6 +33,7 @@ import {
 import { GOAL_PERIOD_PRESETS, type GoalPeriodPreset } from './goalsLabels';
 import { isFeatureEnabled, type FeatureFlags } from '../../config/featureFlags';
 
+import { Button, OptionButton, SelectField, TextArea, TextField } from '../../design-system';
 export interface DraftGoalHabit {
   key: string;
   title: string;
@@ -314,14 +315,14 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
             </p>
           </div>
         </div>
-        <button
+        <Button variant="ghost"
           type="button"
           onClick={handleClose}
-          className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
+          className="w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
           aria-label="بستن"
         >
           <X className="w-5 h-5" />
-        </button>
+        </Button>
       </div>
 
       <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
@@ -338,12 +339,12 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                 <label htmlFor="goal-title-input" className="text-xs font-bold text-role-secondary block mb-2">
                   عنوان هدف
                 </label>
-                <input
+                <TextField
                   id="goal-title-input"
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="field-contract"
+                  
                   placeholder="مثلاً اتمام پیش‌نویس فصل اول"
                 />
               </div>
@@ -352,12 +353,12 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                 <label htmlFor="goal-meaning-input" className="text-xs font-bold text-role-secondary block mb-2">
                   {GOAL_WHY_LABEL_FA}
                 </label>
-                <textarea
+                <TextArea
                   id="goal-meaning-input"
                   value={meaning}
                   onChange={(e) => setMeaning(e.target.value)}
                   rows={2}
-                  className="field-contract"
+                  
                   placeholder="اختیاری؛ جدا از معنای چرخه"
                 />
               </div>
@@ -373,7 +374,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                   {GOAL_PERIOD_PRESETS.map((days) => {
                     const active = preset === days;
                     return (
-                      <button aria-pressed={active}
+                      <OptionButton aria-pressed={active}
                         key={days}
                         type="button"
                         role="radio"
@@ -382,21 +383,21 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                           setPreset(days);
                           setCustomEnd(endForPreset(startDate, days));
                         }}
-                        className="option-contract min-h-11 px-3 py-2 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+                        className="min-h-11 px-3 py-2 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                       >
                         {toPersianDigits(days)} روز
-                      </button>
+                      </OptionButton>
                     );
                   })}
-                  <button aria-pressed={preset === 'custom'}
+                  <OptionButton aria-pressed={preset === 'custom'}
                     type="button"
                     role="radio"
                     aria-checked={preset === 'custom'}
                     onClick={() => setPreset('custom')}
-                    className="option-contract min-h-11 px-3 py-2 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+                    className="min-h-11 px-3 py-2 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                   >
                     سفارشی
-                  </button>
+                  </OptionButton>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
@@ -436,11 +437,11 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                     هدف والد (اختیاری)
                   </label>
                   {rootParents.length > 0 ? (
-                    <select
+                    <SelectField
                       id="goal-parent"
                       value={effectiveParentId}
                       onChange={(e) => setParentId(e.target.value)}
-                      className="field-contract"
+                      
                     >
                       <option value="">بدون والد</option>
                       {rootParents.map((g) => (
@@ -448,7 +449,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                           {g.title}
                         </option>
                       ))}
-                    </select>
+                    </SelectField>
                   ) : (
                     <div
                       id="goal-parent"
@@ -487,30 +488,30 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                   onClose={() => setShowBank(false)}
                 />
               ) : bankOn ? (
-                <button
+                <Button variant="secondary"
                   type="button"
                   onClick={() => setShowBank(true)}
-                  className="btn-contract-secondary min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+                  className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                 >
                   باز کردن بانک عادت‌ها
-                </button>
+                </Button>
               ) : null}
 
               <div className="space-y-3 surface-z2 radius-container p-3 border-standard">
                 <span className="text-xs font-bold text-role-primary block">عادت سفارشی</span>
-                <input
+                <TextField
                   type="text"
                   value={customTitle}
                   onChange={(e) => setCustomTitle(e.target.value)}
                   placeholder="عنوان عادت"
-                  className="field-contract"
+                  
                 />
-                <input
+                <TextField
                   type="text"
                   value={customDone}
                   onChange={(e) => setCustomDone(e.target.value)}
                   placeholder="تعریف انجام‌شدن (اختیاری)"
-                  className="field-contract"
+                  
                 />
                 <ImplementationIntentionFields
                   value={customIntention}
@@ -519,13 +520,13 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                   compact
                 />
                 <WeekdayPicker value={customDays} onChange={setCustomDays} idPrefix="custom-habit" />
-                <button
+                <Button variant="secondary"
                   type="button"
                   onClick={addCustomHabit}
-                  className="btn-contract-secondary min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+                  className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                 >
                   افزودن عادت سفارشی
-                </button>
+                </Button>
               </div>
 
               <ul className="space-y-2">
@@ -552,13 +553,13 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                             </p>
                           ) : null}
                         </div>
-                        <button
+                        <Button variant="ghost"
                           type="button"
                           onClick={() => setHabits((prev) => prev.filter((x) => x.key !== h.key))}
-                          className="btn-contract-ghost min-h-11 px-2 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+                          className="min-h-11 px-2 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                         >
                           حذف
-                        </button>
+                        </Button>
                       </li>
                     );
                   })
@@ -576,40 +577,40 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
 
         <div className="px-5 sm:px-7 py-4 border-t border-standard flex flex-wrap items-center justify-end gap-2 shrink-0">
           {step === 2 ? (
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={() => setStep(1)}
-              className="btn-contract-ghost min-h-11 px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+              className="min-h-11 px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               بازگشت
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={handleClose}
-              className="btn-contract-ghost min-h-11 px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+              className="min-h-11 px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               انصراف
-            </button>
+            </Button>
           )}
           {step === 1 ? (
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={goStep2}
               disabled={title.trim().length < 2}
               aria-disabled={title.trim().length < 2}
-              className="btn-contract-secondary min-h-11 px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical disabled:opacity-60"
+              className="min-h-11 px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical disabled:opacity-60"
             >
               ادامه به عادت‌ها
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={finish}
-              className="btn-contract-secondary min-h-11 px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+              className="min-h-11 px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               افزودن هدف
-            </button>
+            </Button>
           )}
           {step === 1 && title.trim().length < 2 ? (
             <p className="w-full text-xs text-role-muted text-start leading-relaxed">

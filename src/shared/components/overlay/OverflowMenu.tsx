@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { MoreHorizontal } from 'lucide-react';
 import { pushModal, removeModal, isModalTopmost } from '../../hooks/modalStack';
 
+import { Button } from '../../../design-system';
 /**
  * Row overflow actions «⋯» (ADR-033, ds-gaps §7). A real menu: role="menu" / "menuitem",
  * focus moves into the menu, ArrowUp/ArrowDown/Home/End move, Escape closes and returns focus,
@@ -82,7 +83,7 @@ export function OverflowMenu({ label, items, triggerTestId, className = '' }: Ov
 
   return (
     <div className={`relative ${className}`.trim()}>
-      <button
+      <Button variant="ghost"
         ref={triggerRef}
         type="button"
         data-testid={triggerTestId}
@@ -90,14 +91,14 @@ export function OverflowMenu({ label, items, triggerTestId, className = '' }: Ov
           e.stopPropagation();
           setOpen((v) => !v);
         }}
-        className="btn-contract-ghost w-11 h-11 inline-flex items-center justify-center radius-control-sm focus-ring-tactical"
+        className="w-11 h-11 inline-flex items-center justify-center radius-control-sm focus-ring-tactical"
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
       >
         <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
-      </button>
+      </Button>
       {open ? (
         <div
           ref={menuRef}

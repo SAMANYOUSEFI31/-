@@ -22,6 +22,7 @@ import { BUSHIDO_HABITS_PHILOSOPHY, BUSHIDO_SYSTEM_RULES, BUSHIDO_SPECIAL_MISSIO
 import { HabitKey } from '../../types';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 
+import { Button, RowButton } from '../../design-system';
 interface DisciplineRulesModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -71,15 +72,15 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
               </p>
             </div>
           </div>
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={onClose}
-            className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
+            className="w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
             title="بستن"
             aria-label="بستن"
           >
             <X className="w-5 h-5" />
-          </button>
+          </Button>
         </div>
 
         {/* Scrollable Modal Content */}
@@ -115,10 +116,10 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
                   key={item.key}
                   className="surface-z2 border-standard radius-container overflow-hidden transition-colors"
                 >
-                  <button
+                  <RowButton
                     type="button"
                     onClick={() => setExpandedKey(isExpanded ? null : item.key)}
-                    className="row-contract w-full p-4 flex items-center justify-between gap-3 text-start min-h-13 focus-ring-tactical"
+                    className="w-full p-4 flex items-center justify-between gap-3 text-start min-h-13 focus-ring-tactical"
                     aria-expanded={isExpanded}
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -141,7 +142,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
                     <div className="shrink-0 text-role-muted">
                       {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                     </div>
-                  </button>
+                  </RowButton>
 
                   {isExpanded && (
                     <div className="px-4 pb-4 pt-1 space-y-3 text-xs border-t border-standard animate-in fade-in motion-reduce:animate-none">
@@ -234,14 +235,14 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
 
         {/* Sticky Modal Footer */}
         <div className="px-4 sm:px-6 py-4 surface-z3 border-t border-standard flex items-center justify-start gap-2 sm:gap-3 shrink-0 sticky bottom-0 z-20 backdrop-blur-md">
-          <button
+          <Button variant="primary"
             type="button"
             onClick={onClose}
-            className="btn-contract-primary w-full sm:w-auto min-h-11 text-sm px-6 py-3 radius-control flex items-center justify-center gap-2 whitespace-nowrap shadow-raised focus-ring-tactical"
+            className="w-full sm:w-auto min-h-11 text-sm px-6 py-3 radius-control flex items-center justify-center gap-2 whitespace-nowrap shadow-raised focus-ring-tactical"
           >
             <ShieldCheck className="w-4 h-4 shrink-0" />
             <span>متوجه شدم</span>
-          </button>
+          </Button>
         </div>
     </Dialog>
   );

@@ -33,6 +33,7 @@ import {
   BookOpen
 } from 'lucide-react';
 
+import { Button, OptionButton, RowButton, TextArea, TextField } from '../../design-system';
 const defaultCycleTitle = (days: number, ordinal: number) =>
   `چرخه نبرد ${toPersianDigits(days)} روزه (دوره ${toPersianDigits(ordinal)})`;
 
@@ -252,15 +253,15 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
               </div>
             </div>
 
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={onClose}
-              className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
+              className="w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
               title="بستن"
               aria-label="بستن"
             >
               <X className="w-5 h-5" />
-            </button>
+            </Button>
           </div>
 
           <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
@@ -276,14 +277,14 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   <div className="space-y-2 min-w-0">
                     <span className="leading-relaxed block">{overlapError}</span>
                     {onRequestEarlyEnd && overlapCycleId ? (
-                      <button
+                      <Button variant="secondary"
                         id="create-cycle-end-active-early-btn"
                         type="button"
                         onClick={() => onRequestEarlyEnd(overlapCycleId)}
-                        className="btn-contract-secondary min-h-11 px-3 radius-control-sm text-xs font-bold focus-ring-tactical"
+                        className="min-h-11 px-3 radius-control-sm text-xs font-bold focus-ring-tactical"
                       >
                         پایان زودهنگام
-                      </button>
+                      </Button>
                     ) : null}
                   </div>
                 </div>
@@ -296,7 +297,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                     {([90, 30] as const).map((days) => {
                       const active = effectiveLength === days;
                       return (
-                        <button
+                        <OptionButton
                           key={days}
                           type="button"
                           role="radio"
@@ -306,10 +307,10 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                             if (!titleTouched) setTitle(defaultCycleTitle(days, nonDemoCycles.length + 1));
                             if (overlapError) setOverlapError(null);
                           }}
-                          className="option-contract min-h-9 px-3 py-2 text-xs font-bold whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical"
+                          className="min-h-9 px-3 py-2 text-xs font-bold whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical"
                         >
                           {toPersianDigits(days)} روز
-                        </button>
+                        </OptionButton>
                       );
                     })}
                   </div>
@@ -326,7 +327,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                     ماموریت ویژه
                   </span>
                 </div>
-                <textarea
+                <TextArea
                   id="create-cycle-theme-input"
                   value={targetTheme}
                   onChange={e => {
@@ -338,7 +339,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   aria-invalid={Boolean(meaningError)}
                   aria-describedby={meaningError ? 'create-cycle-meaning-error create-cycle-theme-helper' : 'create-cycle-theme-helper'}
                   placeholder={`مثال: ${SAMPLE_MEANING_EXAMPLES[1]}`}
-                  className="field-contract"
+                  
                 />
                 {meaningError && (
                   <p id="create-cycle-meaning-error" role="alert" className="text-xs text-danger leading-relaxed text-start mt-1">
@@ -355,16 +356,16 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                       معنای چرخهٔ قبل (فقط مرجع؛ خودکار کپی نمی‌شود):
                     </p>
                     <p className="text-xs text-role-secondary leading-relaxed text-start">{referenceMeaning}</p>
-                    <button
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => {
                         setTargetTheme(referenceMeaning);
                         setMeaningError(null);
                       }}
-                      className="btn-contract-ghost min-h-9 text-xs font-bold px-3 py-2 radius-control-sm inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
+                      className="min-h-9 text-xs font-bold px-3 py-2 radius-control-sm inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
                     >
                       همین را ادامه می‌دهم
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
@@ -405,25 +406,25 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
               </div>
 
               <div id="create-cycle-details" className="surface-z2 border-standard radius-container">
-                <button
+                <RowButton
                   id="create-cycle-details-toggle"
                   type="button"
                   aria-expanded={detailsOpen}
                   aria-controls="create-cycle-details-panel"
                   onClick={() => setDetailsOpen((v) => !v)}
-                  className="row-contract w-full min-h-11 px-4 py-3 flex items-center justify-between gap-3 text-start focus-ring-tactical radius-container"
+                  className="w-full min-h-11 px-4 py-3 flex items-center justify-between gap-3 text-start focus-ring-tactical radius-container"
                 >
                   <span className="text-xs font-bold text-role-secondary">جزئیات</span>
                   <span className="text-xs text-role-muted truncate min-w-0">
                     {formatPersianDate(startDate)} تا {formatPersianDate(endDate)}
                   </span>
-                </button>
+                </RowButton>
                 <div id="create-cycle-details-panel" hidden={!detailsOpen} className="px-4 pb-4 space-y-4">
               <div>
                 <label htmlFor="create-cycle-title-input" className="text-xs font-bold text-role-secondary block mb-2">
                   عنوان چرخه نبرد:
                 </label>
-                <input
+                <TextField
                   id="create-cycle-title-input"
                   type="text"
                   value={title}
@@ -433,7 +434,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                     if (overlapError) setOverlapError(null);
                   }}
                   placeholder="مثال: چرخه اول — تنظیم خواب و کار عمیق"
-                  className="field-contract"
+                  
                 />
               </div>
 
@@ -479,7 +480,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   <ShieldCheck className="w-4 h-4 text-role-secondary shrink-0" />
                   <span className="truncate">چهار عادت اصلی + عادت پنجم + ماموریت ویژه.</span>
                 </div>
-                <button
+                <Button variant="link"
                   type="button"
                   onClick={() => {
                     if (onOpenDisciplineRules) {
@@ -488,31 +489,31 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                       setIsRulesModalOpen(true);
                     }
                   }}
-                  className="btn-contract-link text-xs font-bold shrink-0 whitespace-nowrap self-end sm:self-auto focus-ring-tactical"
+                  className="text-xs font-bold shrink-0 whitespace-nowrap self-end sm:self-auto focus-ring-tactical"
                 >
                   <BookOpen className="w-3.5 h-3.5 text-role-secondary shrink-0" />
                   <span>راهنمای کوتاه قوانین</span>
-                </button>
+                </Button>
               </div>
             </div>
 
             <div className="px-5 sm:px-7 py-4 surface-z3 border-t border-standard flex items-center justify-start gap-2 shrink-0">
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={onClose}
-                className="btn-contract-secondary px-4 py-3 min-h-11 radius-control text-xs font-bold touch-manipulation focus-ring-tactical"
+                className="px-4 py-3 min-h-11 radius-control text-xs font-bold touch-manipulation focus-ring-tactical"
               >
                 انصراف
-              </button>
-              <button
+              </Button>
+              <Button variant="primary"
                 id="create-cycle-submit-btn"
                 type="submit"
                 disabled={targetTheme.trim().length === 0}
-                className="btn-contract-primary disabled:opacity-50 disabled:cursor-not-allowed px-6 py-3 min-h-11 radius-control text-xs font-bold shadow-raised flex items-center gap-2 touch-manipulation focus-ring-tactical"
+                className="disabled:opacity-50 disabled:cursor-not-allowed px-6 py-3 min-h-11 radius-control text-xs font-bold shadow-raised flex items-center gap-2 touch-manipulation focus-ring-tactical"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>شروع چرخه</span>
-              </button>
+              </Button>
             </div>
           </form>
       </Dialog>

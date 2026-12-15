@@ -41,6 +41,7 @@ import {
   PERSIAN_WEEKDAY_SHORT,
 } from './goalsLabels';
 
+import { Button, TextArea, TextField } from '../../design-system';
 export interface GoalDetailViewProps {
   goal: Goal;
   parent?: Goal | null;
@@ -234,42 +235,42 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
   return (
     <div className="space-y-4 w-full" dir="rtl" id="goal-detail-view">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <button
+        <Button variant="ghost"
           type="button"
           onClick={onBack}
-          className="btn-contract-ghost min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
+          className="min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
         >
           <ArrowRight className="w-4 h-4" />
           بازگشت به فهرست
-        </button>
+        </Button>
         <div className="flex flex-wrap gap-2">
           {goal.status !== 'archived' ? (
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={() => onArchiveGoal(goal)}
-              className="btn-contract-ghost min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
+              className="min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
             >
               <Archive className="w-3.5 h-3.5" />
               بایگانی هدف
-            </button>
+            </Button>
           ) : onRestoreGoal ? (
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={() => onRestoreGoal(goal)}
-              className="btn-contract-ghost min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
+              className="min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
             >
               <ArchiveRestore className="w-3.5 h-3.5" />
               بازگرداندن
-            </button>
+            </Button>
           ) : null}
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={() => setEditing(true)}
-            className="btn-contract-secondary min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
+            className="min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
           >
             <Pencil className="w-3.5 h-3.5" />
             ویرایش هدف
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -316,13 +317,13 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             </span>
             عادت‌ها
           </h2>
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={() => setShowAddHabit(true)}
-            className="btn-contract-secondary min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+            className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
           >
             افزودن عادت
-          </button>
+          </Button>
         </div>
         <ul className="space-y-2">
           {goalHabits.length === 0 && goalPillars.length === 0 ? (
@@ -363,22 +364,22 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                   ) : null}
                   {otherGoals.length > 0 ? (
                     // Shared habit: detaching keeps it (and its history) for the other goals.
-                    <button
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => detachHabit(h)}
-                      className="btn-contract-ghost min-h-11 px-2 text-xs font-bold whitespace-nowrap inline-flex items-center gap-2 focus-ring-tactical"
+                      className="min-h-11 px-2 text-xs font-bold whitespace-nowrap inline-flex items-center gap-2 focus-ring-tactical"
                     >
                       <Unlink className="w-3.5 h-3.5" aria-hidden="true" />
                       جدا کردن از این هدف
-                    </button>
+                    </Button>
                   ) : (
-                    <button
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => archiveHabit(h)}
-                      className="btn-contract-ghost min-h-11 px-2 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+                      className="min-h-11 px-2 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                     >
                       بایگانی عادت
-                    </button>
+                    </Button>
                   )}
                 </li>
               );
@@ -394,14 +395,14 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                 پایهٔ خانه: پیشرفت از تیک خانه خوانده می‌شود؛ امتیاز خانه تغییری نمی‌کند.
               </p>
               {goalIsOpen ? (
-                <button
+                <Button variant="ghost"
                   type="button"
                   onClick={() => detachPillar(k)}
-                  className="btn-contract-ghost min-h-11 px-2 text-xs font-bold whitespace-nowrap inline-flex items-center gap-2 focus-ring-tactical"
+                  className="min-h-11 px-2 text-xs font-bold whitespace-nowrap inline-flex items-center gap-2 focus-ring-tactical"
                 >
                   <Unlink className="w-3.5 h-3.5" aria-hidden="true" />
                   جدا کردن از این هدف
-                </button>
+                </Button>
               ) : null}
             </li>
           ))}
@@ -463,39 +464,39 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           <label htmlFor="edit-goal-title-input" className="text-xs font-bold text-role-secondary block">
             عنوان هدف
           </label>
-          <input
+          <TextField
             id="edit-goal-title-input"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="field-contract"
+            
           />
           <label htmlFor="edit-goal-why-input" className="text-xs font-bold text-role-secondary block">
             {GOAL_WHY_LABEL_FA}
           </label>
-          <textarea
+          <TextArea
             id="edit-goal-why-input"
             value={meaning}
             onChange={(e) => setMeaning(e.target.value)}
             rows={2}
-            className="field-contract"
+            
           />
           <DimensionChips value={dimension} onChange={setDimension} />
           <div className="flex flex-wrap justify-end gap-2">
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={() => setEditing(false)}
-              className="btn-contract-ghost min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+              className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               انصراف
-            </button>
-            <button
+            </Button>
+            <Button variant="secondary"
               type="button"
               onClick={saveEdit}
               disabled={title.trim().length < 2}
-              className="btn-contract-secondary min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical disabled:opacity-60"
+              className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical disabled:opacity-60"
             >
               ذخیره تغییرات
-            </button>
+            </Button>
             {title.trim().length < 2 ? (
               <p className="w-full text-xs text-role-muted text-start leading-relaxed">
                 عنوان خالی ذخیره نمی‌شود.
@@ -539,17 +540,17 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             />
           ) : null}
           <div className="space-y-3 surface-z2 border-standard radius-container p-3">
-            <input
+            <TextField
               value={customTitle}
               onChange={(e) => setCustomTitle(e.target.value)}
               placeholder="عنوان سفارشی"
-              className="field-contract"
+              
             />
-            <input
+            <TextField
               value={customDone}
               onChange={(e) => setCustomDone(e.target.value)}
               placeholder="تعریف انجام‌شدن (اختیاری)"
-              className="field-contract"
+              
             />
             <ImplementationIntentionFields
               value={customIntention}
@@ -558,13 +559,13 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
               compact
             />
             <WeekdayPicker value={customDays} onChange={setCustomDays} />
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={addCustom}
-              className="btn-contract-secondary min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+              className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               افزودن سفارشی
-            </button>
+            </Button>
           </div>
         </div>
       </Dialog>

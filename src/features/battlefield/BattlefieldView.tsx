@@ -44,7 +44,7 @@ import {
   Rocket,
   Check
 } from 'lucide-react';
-import { InlineNotice, INLINE_NOTICE_ACTION_CLASS } from '../../shared/components/feedback/InlineNotice';
+import { InlineNotice, InlineNoticeAction } from '../../shared/components/feedback/InlineNotice';
 import { BattlefieldDayNavigator } from './components/BattlefieldDayNavigator';
 import { BattlefieldHabitCard } from './components/BattlefieldHabitCard';
 import { BattlefieldCoachBanner } from './components/BattlefieldCoachBanner';
@@ -61,6 +61,7 @@ import {
 } from './dueQueue';
 import { isSampleCycle } from '../../engine/sampleData';
 
+import { Button, TextArea } from '../../design-system';
 interface BattlefieldViewProps {
   currentCycle: Cycle | null;
   metrics?: CycleMetrics | null;
@@ -801,15 +802,15 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               icon={Compass}
               title={getRelativeDateLabel(selectedDate, logicalToday)}
               action={
-                <button
+                <InlineNoticeAction
                   id="battlefield-future-jump-today-btn"
                   type="button"
                   onClick={() => onSelectDate(logicalToday)}
-                  className={INLINE_NOTICE_ACTION_CLASS}
+                  
                 >
                   <Zap className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span className="leading-none">پرش به روز جاری</span>
-                </button>
+                </InlineNoticeAction>
               }
             >
               ثبت عملکردها صرفاً در روز موعود فعال خواهد شد. تمرکز دیسیپلین بر فتح روز جاری است.
@@ -821,15 +822,15 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               title={<>«{currentCycle.title}» از {formatPersianDate(currentCycle.startDate, { short: true })} شروع می‌شود</>}
               action={
                 isPast ? (
-                  <button
+                  <InlineNoticeAction
                     id="battlefield-before-start-jump-today-btn"
                     type="button"
                     onClick={() => onSelectDate(logicalToday)}
-                    className={INLINE_NOTICE_ACTION_CLASS}
+                    
                   >
                     <Zap className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span className="leading-none">پرش به روز جاری</span>
-                  </button>
+                  </InlineNoticeAction>
                 ) : null
               }
             >
@@ -841,15 +842,15 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               icon={Calendar}
               title={<>مشاهده تاریخچه ({getRelativeDateLabel(selectedDate, logicalToday)})</>}
               action={
-                <button
+                <InlineNoticeAction
                   id="battlefield-past-jump-today-btn"
                   type="button"
                   onClick={() => onSelectDate(logicalToday)}
-                  className={INLINE_NOTICE_ACTION_CLASS}
+                  
                 >
                   <Zap className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span className="leading-none">پرش به روز جاری</span>
-                </button>
+                </InlineNoticeAction>
               }
             />
           ) : isCycleArchived ? (
@@ -860,23 +861,23 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               title="این چرخه بایگانی شده است (فقط‌خواندنی)"
               action={
                 liveCycleElsewhere && onSelectCycle ? (
-                  <button
+                  <Button variant="primary"
                     id="battlefield-archived-go-live-cycle-btn"
                     type="button"
                     onClick={() => onSelectCycle(liveCycleElsewhere)}
-                    className="btn-contract-primary w-full sm:w-auto min-h-11 px-4 radius-control text-xs font-bold focus-ring-tactical whitespace-nowrap"
+                    className="w-full sm:w-auto min-h-11 px-4 radius-control text-xs font-bold focus-ring-tactical whitespace-nowrap"
                   >
                     رفتن به چرخهٔ فعال
-                  </button>
+                  </Button>
                 ) : !liveCycleElsewhere && onOpenCreateCycle ? (
-                  <button
+                  <Button variant="primary"
                     id="battlefield-archived-start-cycle-btn"
                     type="button"
                     onClick={onOpenCreateCycle}
-                    className="btn-contract-primary w-full sm:w-auto min-h-11 px-4 radius-control text-xs font-bold focus-ring-tactical whitespace-nowrap"
+                    className="w-full sm:w-auto min-h-11 px-4 radius-control text-xs font-bold focus-ring-tactical whitespace-nowrap"
                   >
                     شروع چرخه
-                  </button>
+                  </Button>
                 ) : null
               }
             >
@@ -1137,11 +1138,11 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   </div>
                 </div>
 
-                <button
+                <Button variant="secondary"
                   id="battlefield-autopsy-action-btn"
                   type="button"
                   onClick={() => onOpenAutopsy(currentActiveLog)}
-                  className="w-full sm:w-auto min-h-11 font-bold text-xs px-4 py-2 radius-control inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap focus-ring-tactical btn-contract-secondary"
+                  className="w-full sm:w-auto min-h-11 font-bold text-xs px-4 py-2 radius-control inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap focus-ring-tactical"
                 >
                   {hasFailureReason ? (
                     <ShieldCheck className="w-3.5 h-3.5 text-resolved" />
@@ -1149,7 +1150,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                     <Compass className="w-3.5 h-3.5 text-role-primary" />
                   )}
                   <span>{hasFailureReason ? 'مشاهده و ویرایش کالبدشکافی' : (isToday ? 'ثبت کالبدشکافی امروز' : 'مرور و بستن پرونده')}</span>
-                </button>
+                </Button>
               </div>
             );
           })()}
@@ -1194,7 +1195,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               </div>
             </div>
             
-            <textarea
+            <TextArea
               id="battlefield-daily-notes"
               ref={textareaRef}
               value={notesValue}
@@ -1209,7 +1210,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   : "موانع، پیروزی‌ها و مشاهدات ذهن در نبرد امروز را ثبت کنید..."
               }
               rows={2}
-              className="field-contract overflow-hidden"
+              className="overflow-hidden"
             />
           </div>
 

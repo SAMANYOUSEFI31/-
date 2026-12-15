@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Button, Card, Tag } from '../../design-system';
+import { Button, Card, Tag, TextArea } from '../../design-system';
 import { trackProductEvent } from '../../shared/analytics';
 import { NEXT_MOVE_PLAYBOOK, MissContextId, getNextMoveByContext } from './nextMovePlaybook';
 
@@ -65,8 +65,8 @@ export const NextMoveCard: React.FC<NextMoveCardProps> = ({ onAccept, onDismiss,
 
       <label className="body-sm" style={{ display: 'block', color: 'var(--text-subtle)' }}>
         مسیر خودت (اختیاری)
-        <textarea
-          className="field-contract"
+        <TextArea
+          
           value={custom}
           onChange={(e) => setCustom(e.target.value)}
           rows={2}

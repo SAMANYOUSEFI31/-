@@ -39,6 +39,7 @@
 @utility max-h-scroll-list { max-height: min(70vh, 40rem); }
 @utility max-w-viewport-gutter { max-width: calc(100vw - var(--space-6)); }
 @utility aspect-golden { aspect-ratio: 1.618 / 1; }
+@utility shadow-brand-glow { box-shadow: var(--shadow-brand-glow); }
 @utility transition-enter {
   transition-property: opacity, transform;
 }
@@ -164,14 +165,14 @@ svg {
 }
 
 .no-scrollbar {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .no-scrollbar::-webkit-scrollbar {
-  width: 0 !important;
-  height: 0 !important;
-  display: none !important;
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 @media (max-width: 1023px), (pointer: coarse) {

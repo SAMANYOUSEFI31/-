@@ -6,6 +6,7 @@ import { trackProductEvent } from '../../shared/analytics';
 import { Compass, X } from 'lucide-react';
 import { Disclosure } from '../../shared/components/layout/Disclosure';
 
+import { Button } from '../../design-system';
 export type MissedDayReviewVariant = 'incomplete' | 'unlogged';
 
 export interface MissedDayReviewCardProps {
@@ -106,36 +107,36 @@ export const MissedDayReviewCard: React.FC<MissedDayReviewCardProps> = ({
               </p>
             </div>
 
-            <button
+            <Button variant="ghost"
               id="battlefield-missed-day-review-dismiss-btn"
               type="button"
               onClick={() => {
                 if (isUnlogged) resolveUnlogged('later');
                 onDismiss();
               }}
-              className="btn-contract-ghost w-9 h-9 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
+              className="w-9 h-9 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
               title="بعداً"
               aria-label="بعداً این مرور را پنهان کن"
             >
               <X className="w-4 h-4" aria-hidden="true" />
-            </button>
+            </Button>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             {isUnlogged ? (
               <>
-                <button
+                <Button variant="secondary"
                   id="battlefield-unlogged-did-it-btn"
                   type="button"
                   onClick={() => {
                     resolveUnlogged('did_it');
                     onReview(primaryLog);
                   }}
-                  className="btn-contract-secondary min-h-9 text-xs font-bold px-3 py-2 radius-control-sm inline-flex items-center justify-center gap-2 shadow-raised focus-ring-tactical whitespace-nowrap"
+                  className="min-h-9 text-xs font-bold px-3 py-2 radius-control-sm inline-flex items-center justify-center gap-2 shadow-raised focus-ring-tactical whitespace-nowrap"
                 >
                   <span className="leading-none">انجام دادم، ثبت نکردم</span>
-                </button>
-                <button
+                </Button>
+                <Button variant="ghost"
                   id="battlefield-unlogged-absent-btn"
                   type="button"
                   onClick={() => {
@@ -143,43 +144,43 @@ export const MissedDayReviewCard: React.FC<MissedDayReviewCardProps> = ({
                     if (onMarkAbsent) onMarkAbsent(primaryLog);
                     else onDismiss();
                   }}
-                  className="btn-contract-ghost min-h-9 text-xs font-semibold px-3 py-2 radius-control-sm inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
+                  className="min-h-9 text-xs font-semibold px-3 py-2 radius-control-sm inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
                 >
                   نبودم
-                </button>
-                <button
+                </Button>
+                <Button variant="ghost"
                   id="battlefield-unlogged-later-btn"
                   type="button"
                   onClick={() => {
                     resolveUnlogged('later');
                     onDismiss();
                   }}
-                  className="btn-contract-ghost min-h-9 text-xs font-semibold px-3 py-2 radius-control-sm inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
+                  className="min-h-9 text-xs font-semibold px-3 py-2 radius-control-sm inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
                 >
                   بعداً
-                </button>
+                </Button>
               </>
             ) : (
               <>
-                <button
+                <Button variant="secondary"
                   id="battlefield-missed-day-review-open-btn"
                   type="button"
                   onClick={() => onReview(primaryLog)}
-                  className="btn-contract-secondary min-h-9 text-xs font-bold px-3 py-2 radius-control-sm inline-flex items-center justify-center gap-2 shadow-raised focus-ring-tactical whitespace-nowrap"
+                  className="min-h-9 text-xs font-bold px-3 py-2 radius-control-sm inline-flex items-center justify-center gap-2 shadow-raised focus-ring-tactical whitespace-nowrap"
                 >
                   <span className="leading-none">
                     {`مرور ${formatPersianDate(primaryLog.date, { short: true })}`}
                   </span>
-                </button>
+                </Button>
 
-                <button
+                <Button variant="ghost"
                   id="battlefield-missed-day-review-later-btn"
                   type="button"
                   onClick={onDismiss}
-                  className="btn-contract-ghost min-h-9 text-xs font-semibold px-3 py-2 radius-control-sm inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
+                  className="min-h-9 text-xs font-semibold px-3 py-2 radius-control-sm inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
                 >
                   بعداً
-                </button>
+                </Button>
               </>
             )}
           </div>

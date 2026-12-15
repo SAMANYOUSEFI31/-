@@ -4,6 +4,7 @@ import type { Cycle } from '../../types';
 import { formatPersianDate } from '../../shared/utils/dateUtils';
 import { CYCLE_END_REVIEW_COPY } from '../../config/reviewStrategicTurnCopy';
 
+import { Button } from '../../design-system';
 export interface CycleEndDueCardProps {
   cycle: Cycle;
   onOpen: () => void;
@@ -32,13 +33,13 @@ export const CycleEndDueCard: React.FC<CycleEndDueCardProps> = ({ cycle, onOpen 
           </p>
         </div>
       </div>
-      <button
+      <Button variant="primary"
         type="button"
         onClick={onOpen}
-        className="btn-contract-primary min-h-11 px-4 radius-control-sm text-xs font-bold whitespace-nowrap focus-ring-tactical"
+        className="min-h-11 px-4 radius-control-sm text-xs font-bold whitespace-nowrap focus-ring-tactical"
       >
         {CYCLE_END_REVIEW_COPY.titleFa}
-      </button>
+      </Button>
     </div>
   </div>
 );

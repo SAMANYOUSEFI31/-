@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Badge, Button, Card, EmptyState, Progress, Spinner } from '../../design-system';
+import { Alert, Badge, Button, Card, EmptyState, Progress, Spinner, TextArea } from '../../design-system';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import {
   BOOTCAMP_PROGRAM_V1,
@@ -259,11 +259,11 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
             <div className="space-y-3">
               <label className="body-sm" style={{ display: 'block', color: 'var(--text-subtle)' }}>
                 یادداشت کوتاه اجرا (اختیاری)
-                <textarea
+                <TextArea
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   rows={3}
-                  className="field-contract"
+                  
                   style={{ marginBlockStart: 'var(--stack-xs)' }}
                 />
               </label>

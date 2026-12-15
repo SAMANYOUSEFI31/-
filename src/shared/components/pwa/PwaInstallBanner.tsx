@@ -11,6 +11,7 @@ import {
   isPwaStandalone
 } from '../../../sync/storageUtils';
 
+import { Button } from '../../../design-system';
 export interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
   readonly userChoice: Promise<{
@@ -179,14 +180,14 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({
                 <h4 className="text-sm font-bold text-role-primary leading-tight">
                   افزودن به صفحه اصلی
                 </h4>
-                <button
+                <Button variant="icon"
                   type="button"
                   onClick={handleDismiss}
-                  className="btn-contract-icon w-9 h-9 focus-ring-tactical"
+                  className="w-9 h-9 focus-ring-tactical"
                   aria-label="بستن پیام نصب"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
+                </Button>
               </div>
 
               <p className="text-xs text-role-secondary leading-relaxed mt-1 text-start">
@@ -195,22 +196,22 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({
 
               {/* Action Buttons */}
               <div className="flex items-center gap-2 mt-3">
-                <button
+                <Button variant="primary"
                   type="button"
                   onClick={handleInstall}
-                  className="btn-contract-primary font-bold text-xs px-4 py-2 whitespace-nowrap inline-flex items-center justify-center gap-2 focus-ring-tactical shadow-raised touch-manipulation"
+                  className="font-bold text-xs px-4 py-2 whitespace-nowrap inline-flex items-center justify-center gap-2 focus-ring-tactical shadow-raised touch-manipulation"
                 >
                   <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>نصب / افزودن به صفحه اصلی</span>
-                </button>
+                </Button>
 
-                <button
+                <Button variant="ghost"
                   type="button"
                   onClick={handleDismiss}
-                  className="btn-contract-ghost text-xs px-3 py-2 whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical touch-manipulation"
+                  className="text-xs px-3 py-2 whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical touch-manipulation"
                 >
                   بعداً
-                </button>
+                </Button>
               </div>
             </div>
           </div>

@@ -54,12 +54,14 @@ describe('ADR-033 shared patterns', () => {
 });
 
 /**
- * ADR-034 — one interaction language. Every <button> outside the DS bridge reads a product contract that
- * mirrors a DS component (Button, IconButton, Link, SegmentedControl/Tag, Card, List row), or lives in a
- * shell/pattern component that is itself the contract. A new hand-styled button is a regression.
+ * ADR-034 + ADR-036 — one interaction language, one set of components. Pages never write a contract class:
+ * they render Button / OptionButton / RowButton / CardButton / ButtonLink / TextField / TextArea / SelectField
+ * from src/design-system. A raw <button> is allowed only in a shell/pattern component that is itself the
+ * contract. A new hand-styled button or a hand-written contract class is a regression.
  */
 describe('ADR-034 every button uses a DS contract', () => {
-  const CONTRACT = /btn-contract-|option-contract|card-link-contract|row-contract|entity-card-habit|bsh-btn|[A-Z_]+_CLASS\b/;
+  const CONTRACT = /entity-card-habit|bsh-btn|[A-Z_]+_CLASS\b/;
+  const RAW_CONTRACT_CLASS = /btn-contract-|option-contract|card-link-contract|row-contract|field-contract/;
   // Shell chrome and shared patterns: their own markup IS the contract (documented in DESIGN_SYSTEM.md §4).
   const PATTERN_FILES = new Set([
     'src/shared/components/layout/Navbar.tsx',
@@ -90,6 +92,15 @@ describe('ADR-034 every button uses a DS contract', () => {
     return s.slice(i);
   };
 
+  it('pages render DS components; the raw contract class lives only in src/design-system', () => {
+    const offenders: string[] = [];
+    for (const f of walk('src')) {
+      if (f.startsWith('src/design-system/') || f === 'src/features/payment/PaymentModal.tsx') continue;
+      if (RAW_CONTRACT_CLASS.test(read(f))) offenders.push(f);
+    }
+    assert.deepEqual(offenders, [], 'use Button / OptionButton / RowButton / CardButton / ButtonLink / TextField / TextArea / SelectField');
+  });
+
   it('no hand-styled <button> outside the pattern files', () => {
     const offenders: string[] = [];
     for (const f of walk('src')) {
@@ -103,7 +114,7 @@ describe('ADR-034 every button uses a DS contract', () => {
     assert.deepEqual(offenders, []);
   });
 
-  it('every text field reads the one field contract (DS TextField/Textarea/Select)', () => {
+  it('every text field is a DS TextField/TextArea/SelectField', () => {
     const offenders: string[] = [];
     for (const f of walk('src')) {
       if (f.startsWith('src/design-system/')) continue;
@@ -111,7 +122,7 @@ describe('ADR-034 every button uses a DS contract', () => {
       for (const m of s.matchAll(/<(input|textarea|select)\b/g)) {
         const attrs = tagAttrs(s, m.index! + m[0].length);
         if (/type="(checkbox|radio|hidden|file)"/.test(attrs)) continue;
-        if (!/field-contract/.test(attrs)) offenders.push(`${f}:${s.slice(0, m.index).split('\n').length}`);
+        offenders.push(`${f}:${s.slice(0, m.index).split('\n').length}`);
       }
     }
     assert.deepEqual(offenders, []);
@@ -121,8 +132,8 @@ describe('ADR-034 every button uses a DS contract', () => {
 
   it('a one-sided divider (border-t + border-standard) draws one side, not a box', () => {
     const css = read('src/styles/tokens.css');
-    assert.match(css, /:is\(\.border-standard, \.border-subtle, \.border-control\):is\(\.border-t, \.border-b, \.border-s, \.border-e, \.border-x, \.border-y\) \{ border-width: 0 !important; \}/);
-    assert.match(css, /:is\(\.border-t, \.border-y\) \{ border-block-start-width: var\(--border-width-thin\) !important; \}/);
+    assert.match(css, /:is\(\.border-standard, \.border-subtle, \.border-control\):is\(\.border-t, \.border-b, \.border-s, \.border-e, \.border-x, \.border-y\) \{ border-width: 0; \}/);
+    assert.match(css, /:is\(\.border-t, \.border-y\) \{ border-block-start-width: var\(--border-width-thin\); \}/);
   });
 
   it('a dialog never puts focus on an optional field when it opens', () => {
@@ -135,7 +146,7 @@ describe('ADR-034 every button uses a DS contract', () => {
     const css = read('src/styles/tokens.css');
     assert.match(css, /\.option-contract\[aria-pressed='true'\][\s\S]*?background-color: var\(--bg-selected\)/);
     for (const f of ['src/features/goals/DimensionChips.tsx', 'src/features/goals/WeekdayPicker.tsx', 'src/features/autopsy/AutopsyModal.tsx']) {
-      assert.match(read(f), /option-contract/, f);
+      assert.match(read(f), /<OptionButton/, f);
     }
   });
 });

@@ -20,6 +20,7 @@ import {
 import { soundFX } from '../../../utils/audioEffects';
 import { AdminDisciplineKpisPanel } from './AdminDisciplineKpisPanel';
 
+import { Button } from '../../../design-system';
 export type AnalyticsTimeRange = '7d' | '30d' | '90d' | '1y' | 'all';
 
 export interface MacroAnalytics {
@@ -93,30 +94,30 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <button
+                  <Button variant="secondary"
                     type="button"
                     onClick={() => handleExportComprehensiveCSV('users')}
-                    className="btn-contract-secondary min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical"
+                    className="min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical"
                     title="دانلود فایل اکسل کامل دیتابیس کاربران و رکوردها"
                   >
                     <FileSpreadsheet className="w-3.5 h-3.5 text-role-secondary" />
                     <span>خروجی اکسل کاربران</span>
-                  </button>
+                  </Button>
 
-                  <button
+                  <Button variant="secondary"
                     type="button"
                     onClick={() => handleExportComprehensiveCSV('subscriptions')}
-                    className="btn-contract-secondary min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical"
+                    className="min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical"
                     title="دانلود فایل اکسل تراکنش‌های مالی و درگاه بانکی"
                   >
                     <CreditCard className="w-3.5 h-3.5 text-role-secondary" />
                     <span>خروجی مالی</span>
-                  </button>
+                  </Button>
 
-                  <button
+                  <Button variant="secondary"
                     type="button"
                     onClick={handleCopyExecutiveSummary}
-                    className="btn-contract-secondary min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical"
+                    className="min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical"
                   >
                     {isCopiedReport ? (
                       <>
@@ -129,7 +130,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                         <span>کپی گزارش خلاصه</span>
                       </>
                     )}
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -148,21 +149,17 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                       { id: '1y', label: '۱ سال' },
                       { id: 'all', label: 'کل تاریخچه' }
                     ].map(t => (
-                      <button
+                      <Button
                         key={t.id}
                         type="button"
                         onClick={() => {
                           setAnalyticsTimeRange(t.id as any);
                           soundFX.playCheck();
                         }}
-                        className={`px-2 py-1 text-xs font-bold radius-control transition-colors cursor-pointer ${
-                          analyticsTimeRange === t.id
-                            ? 'btn-contract-secondary text-role-primary shadow-raised'
-                            : 'btn-contract-ghost text-role-secondary hover:text-role-primary'
-                        }`}
+                        variant={analyticsTimeRange === t.id ? 'secondary' : 'ghost'} className={`px-2 py-1 text-xs font-bold radius-control transition-colors cursor-pointer ${analyticsTimeRange === t.id ? 'text-role-primary shadow-raised' : 'text-role-secondary hover:text-role-primary'}`}
                       >
                         {t.label}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </div>

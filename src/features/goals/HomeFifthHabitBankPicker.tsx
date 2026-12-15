@@ -5,6 +5,7 @@ import type { HabitBankItem } from '../../data/habitBank';
 import { isFeatureEnabled, type FeatureFlags } from '../../config/featureFlags';
 import { Dialog } from '../../shared/components/overlay/Dialog';
 
+import { Button } from '../../design-system';
 export interface HomeFifthHabitBankPickerProps {
   featureFlags?: FeatureFlags | null;
   onPick: (item: HabitBankItem) => void;
@@ -25,14 +26,14 @@ export const HomeFifthHabitBankPicker: React.FC<HomeFifthHabitBankPickerProps> =
 
   return (
     <>
-      <button
+      <Button variant="ghost"
         type="button"
         onClick={() => setOpen(true)}
-        className="btn-contract-ghost min-h-9 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
+        className="min-h-9 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
       >
         <Library className="w-3.5 h-3.5" />
         انتخاب از بانک عادت‌ها
-      </button>
+      </Button>
       <Dialog
         open={open}
         onClose={() => setOpen(false)}

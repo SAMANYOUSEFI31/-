@@ -3,6 +3,7 @@ import { ShieldAlert, RotateCcw, RefreshCw, AlertTriangle, Home } from 'lucide-r
 import { clearUserLocalState, getActiveAccountId, safeRemoveLocalStorage } from '../../../sync/storageUtils';
 import { clearSessionToken } from '../../auth/sessionTokenStore';
 
+import { Button } from '../../../design-system';
 interface Props {
   children: ReactNode;
 }
@@ -102,25 +103,25 @@ export class ErrorBoundary extends Component<Props, State> {
 
             {/* Actions */}
             <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
-              <button
+              <Button variant="mastery"
                 type="button"
                 onClick={this.handleReload}
-                className="btn-contract-mastery w-full sm:flex-1 py-3 px-4 font-bold text-sm flex items-center justify-center gap-2 shadow-raised touch-manipulation focus-ring-tactical"
+                className="w-full sm:flex-1 py-3 px-4 font-bold text-sm flex items-center justify-center gap-2 shadow-raised touch-manipulation focus-ring-tactical"
                 title="بارگذاری مجدد بدون دستکاری و حذف داده‌های ثبت‌شده"
               >
                 <RefreshCw className="w-4 h-4" />
                 <span>بارگذاری مجدد (حفظ تمام داده‌ها)</span>
-              </button>
+              </Button>
 
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={this.handleResetLocal}
-                className="btn-contract-secondary w-full sm:w-auto py-3 px-4 text-xs font-bold flex items-center justify-center gap-2 shadow-raised touch-manipulation focus-ring-tactical"
+                className="w-full sm:w-auto py-3 px-4 text-xs font-bold flex items-center justify-center gap-2 shadow-raised touch-manipulation focus-ring-tactical"
                 title="پاکسازی کش محلی مرورگر و بازنشانی وضعیت اولیه"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>بازنشانی کامل حافظه موقت</span>
-              </button>
+              </Button>
             </div>
 
             {/* Footer notice */}

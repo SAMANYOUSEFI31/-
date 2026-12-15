@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
+import { Button } from '../../design-system';
 /** Reversible actions get Undo, not a confirm dialog (core rule). Visible ≥ 10 s. */
 export const UNDO_WINDOW_MS = 10_000;
 
@@ -46,16 +47,16 @@ export const UndoNotice: React.FC<{ notice: UndoNoticeState | null; onDone: () =
       className="fixed inset-x-3 bottom-24 sm:bottom-6 layer-toast mx-auto max-w-md surface-z3 border-standard radius-container shadow-raised p-3 flex items-center justify-between gap-3"
     >
       <span className="text-xs text-role-primary leading-relaxed text-start">{notice.message}</span>
-      <button
+      <Button variant="secondary"
         type="button"
         onClick={() => {
           notice.undo();
           onDone();
         }}
-        className="btn-contract-secondary min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+        className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
       >
         بازگردانی
-      </button>
+      </Button>
     </div>
   );
 };

@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { CustomHabitFields } from './CustomHabitFields';
 import { validateCustomHabitTitle } from './customHabitDefaults';
 
+import { Button } from '../../design-system';
 export interface CustomHabitPromptProps {
   isOpen: boolean;
   onDismiss: () => void;
@@ -67,15 +68,15 @@ export const CustomHabitPrompt: React.FC<CustomHabitPromptProps> = ({
             این یکی تعهد شخصی توست.
           </p>
         </div>
-        <button
+        <Button variant="ghost"
           type="button"
           onClick={onDismiss}
-          className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical cursor-pointer"
+          className="w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical cursor-pointer"
           aria-label="بستن پیشنهاد نام‌گذاری عادت پنجم"
           title="بستن"
         >
           <X className="w-4 h-4" />
-        </button>
+        </Button>
       </div>
 
       <div className="surface-z2 border-standard radius-container p-4">
@@ -96,20 +97,20 @@ export const CustomHabitPrompt: React.FC<CustomHabitPromptProps> = ({
       </div>
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-start gap-2">
-        <button
+        <Button variant="primary"
           type="button"
           onClick={handleSave}
-          className="btn-contract-primary px-4 py-3 min-h-11 radius-control text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
+          className="px-4 py-3 min-h-11 radius-control text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
         >
           ذخیره عادت پنجم
-        </button>
-        <button
+        </Button>
+        <Button variant="secondary"
           type="button"
           onClick={onDismiss}
-          className="btn-contract-secondary px-4 py-3 min-h-11 radius-control text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
+          className="px-4 py-3 min-h-11 radius-control text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
         >
           بعداً
-        </button>
+        </Button>
       </div>
     </aside>
   );

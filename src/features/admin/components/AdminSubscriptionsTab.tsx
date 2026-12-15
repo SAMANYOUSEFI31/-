@@ -12,6 +12,7 @@ import {
   CreditCard,
 } from 'lucide-react';
 
+import { Button } from '../../../design-system';
 export interface AdminSubscriptionsTabProps {
   subscriptions: AdminSubscriptionItem[];
   handleExportComprehensiveCSV: (type: 'users' | 'subscriptions') => void;
@@ -96,15 +97,15 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                   {toPersianDigits(subscriptions.length)} تراکنش ثبت‌شده در پایگاه داده
                 </span>
               </div>
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={() => handleExportComprehensiveCSV('subscriptions')}
-                className="btn-contract-secondary min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical"
+                className="min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical"
                 title="دانلود فایل اکسل تراکنش‌های مالی"
               >
                 <FileSpreadsheet className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>خروجی اکسل تراکنش‌ها</span>
-              </button>
+              </Button>
             </div>
 
             <div className="overflow-x-auto">

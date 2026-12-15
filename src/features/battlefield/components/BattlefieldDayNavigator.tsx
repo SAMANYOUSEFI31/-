@@ -3,6 +3,7 @@ import { ChevronRight, ChevronLeft, Clock } from 'lucide-react';
 import { formatPersianDate, getRelativeDateLabel } from '../../../shared/utils/dateUtils';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 
+import { Button } from '../../../design-system';
 export interface BattlefieldDayNavigatorProps {
   selectedDate: string;
   logicalToday: string;
@@ -25,11 +26,11 @@ export function BattlefieldDayNavigator({
       className="w-full surface-z1 border-standard radius-container p-3 sm:p-4 shadow-raised select-none space-y-2 sm:space-y-3"
     >
       <div id="battlefield-date-nav-main-row" className="flex items-center justify-between gap-2 sm:gap-4 w-full">
-        <button
+        <Button variant="secondary"
           id="battlefield-prev-day-btn"
           type="button"
           onClick={onPrevDay}
-          className="btn-contract-secondary min-h-11 min-w-11 h-11 sm:h-10 px-3 sm:px-4 radius-control inline-flex items-center justify-center gap-2 text-xs font-bold whitespace-nowrap shrink-0 shadow-raised focus-ring-tactical touch-manipulation"
+          className="min-h-11 min-w-11 h-11 sm:h-10 px-3 sm:px-4 radius-control inline-flex items-center justify-center gap-2 text-xs font-bold whitespace-nowrap shrink-0 shadow-raised focus-ring-tactical touch-manipulation"
           title="رفتن به روز قبل"
           aria-label="روز قبل"
         >
@@ -39,7 +40,7 @@ export function BattlefieldDayNavigator({
           <span id="battlefield-prev-day-label" className="hidden sm:inline whitespace-nowrap leading-none">
             روز قبل
           </span>
-        </button>
+        </Button>
 
         <div
           id="battlefield-date-center-col"
@@ -64,11 +65,11 @@ export function BattlefieldDayNavigator({
           </div>
         </div>
 
-        <button
+        <Button variant="secondary"
           id="battlefield-next-day-btn"
           type="button"
           onClick={onNextDay}
-          className="btn-contract-secondary min-h-11 min-w-11 h-11 sm:h-10 px-3 sm:px-4 radius-control inline-flex items-center justify-center gap-2 text-xs font-bold whitespace-nowrap shrink-0 shadow-raised focus-ring-tactical touch-manipulation"
+          className="min-h-11 min-w-11 h-11 sm:h-10 px-3 sm:px-4 radius-control inline-flex items-center justify-center gap-2 text-xs font-bold whitespace-nowrap shrink-0 shadow-raised focus-ring-tactical touch-manipulation"
           title="رفتن به روز بعد"
           aria-label="روز بعد"
         >
@@ -78,7 +79,7 @@ export function BattlefieldDayNavigator({
           <span id="battlefield-next-day-icon-wrap" className="inline-flex items-center justify-center shrink-0">
             <ChevronLeft className="w-4 h-4 text-role-muted" />
           </span>
-        </button>
+        </Button>
       </div>
 
       <div id="battlefield-cutoff-sub-bar" className="pt-1 sm:pt-2 flex items-center justify-center text-xs">

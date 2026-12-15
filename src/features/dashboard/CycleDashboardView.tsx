@@ -45,6 +45,7 @@ import { DashboardHeatmapTab } from './components/DashboardHeatmapTab';
 import { DashboardAnalyticsTab } from './components/DashboardAnalyticsTab';
 import { isSampleCycle } from '../../engine/sampleData';
 
+import { Button } from '../../design-system';
 interface CycleDashboardViewProps {
   currentCycle?: Cycle | null;
   metrics?: CycleMetrics | null;
@@ -246,39 +247,39 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                 )}
 
                 {cycleEndDue && (
-                  <button
+                  <Button variant="primary"
                     id="dashboard-cycle-end-review-btn"
                     type="button"
                     onClick={() => onOpenCycleEndReview(currentCycle.id)}
-                    className="btn-contract-primary min-h-8 text-xs font-bold px-3 py-1 radius-control-sm inline-flex items-center justify-center gap-2 shadow-raised focus-ring-tactical whitespace-nowrap cursor-pointer"
+                    className="min-h-8 text-xs font-bold px-3 py-1 radius-control-sm inline-flex items-center justify-center gap-2 shadow-raised focus-ring-tactical whitespace-nowrap cursor-pointer"
                   >
                     <Flag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span className="leading-none">مرور پایان چرخه</span>
-                  </button>
+                  </Button>
                 )}
 
                 {/* No «Demo» chip: the sticky sample bar already says it on every tab (one state, one place). */}
                 <div className="ms-auto flex items-center gap-2">
                   {onOpenCycleSettings && !isDemoCycle && !currentCycle.isArchived && (
-                    <button
+                    <Button variant="ghost"
                       id="dashboard-cycle-settings-btn"
                       type="button"
                       onClick={onOpenCycleSettings}
-                      className="btn-contract-ghost min-h-11 px-2 radius-control-sm inline-flex items-center gap-2 text-xs font-bold focus-ring-tactical whitespace-nowrap"
+                      className="min-h-11 px-2 radius-control-sm inline-flex items-center gap-2 text-xs font-bold focus-ring-tactical whitespace-nowrap"
                     >
                       <Settings2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>تنظیمات چرخه</span>
-                    </button>
+                    </Button>
                   )}
-                  <button
+                  <Button variant="ghost"
                     id="dashboard-all-cycles-btn"
                     type="button"
                     onClick={() => onNavigateTab('archives')}
-                    className="btn-contract-ghost min-h-11 px-2 radius-control-sm inline-flex items-center gap-2 text-xs font-bold focus-ring-tactical whitespace-nowrap"
+                    className="min-h-11 px-2 radius-control-sm inline-flex items-center gap-2 text-xs font-bold focus-ring-tactical whitespace-nowrap"
                   >
                     <Archive className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>همهٔ چرخه‌ها</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
 

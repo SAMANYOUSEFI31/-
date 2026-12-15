@@ -8,6 +8,7 @@ import {
 } from '../../utils/dateUtils';
 import { toPersianDigits } from '../../utils/numberUtils';
 
+import { SelectField } from '../../../design-system';
 /**
  * Jalali date picker (T5, owner decision 13): three native selects — day, month, year —
  * read right-to-left as «۲۲ آذر ۱۴۰۵». Value in and out stays ISO YYYY-MM-DD, so storage,
@@ -53,7 +54,7 @@ export const JalaliDateInput = forwardRef<HTMLSelectElement, JalaliDateInputProp
 
   return (
     <div className={`flex items-stretch gap-2 ${className}`} dir="rtl" role="group" aria-describedby={describedBy}>
-      <select
+      <SelectField
         ref={dayRef}
         id={id}
         aria-label="روز"
@@ -61,42 +62,42 @@ export const JalaliDateInput = forwardRef<HTMLSelectElement, JalaliDateInputProp
         value={jd}
         disabled={disabled}
         onChange={(e) => emit(jy, jm, Number(e.target.value))}
-        className={`field-contract w-18`}
+        className={`w-18`}
       >
         {days.map((d) => (
           <option key={d} value={d}>
             {toPersianDigits(d)}
           </option>
         ))}
-      </select>
-      <select
+      </SelectField>
+      <SelectField
         aria-label="ماه"
         aria-invalid={invalid || undefined}
         value={jm}
         disabled={disabled}
         onChange={(e) => emit(jy, Number(e.target.value), jd)}
-        className={`field-contract flex-1 min-w-0`}
+        className={`flex-1 min-w-0`}
       >
         {PERSIAN_MONTH_NAMES.map((name, i) => (
           <option key={name} value={i + 1}>
             {name}
           </option>
         ))}
-      </select>
-      <select
+      </SelectField>
+      <SelectField
         aria-label="سال"
         aria-invalid={invalid || undefined}
         value={jy}
         disabled={disabled}
         onChange={(e) => emit(Number(e.target.value), jm, jd)}
-        className={`field-contract w-22`}
+        className={`w-22`}
       >
         {years.map((y) => (
           <option key={y} value={y}>
             {toPersianDigits(y)}
           </option>
         ))}
-      </select>
+      </SelectField>
     </div>
   );
 });

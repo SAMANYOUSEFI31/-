@@ -7,6 +7,7 @@ import { REVIEW_CONFIG } from '../../config/reviewConfig';
 import { GOAL_END_REVIEW_COPY } from '../../config/reviewStrategicTurnCopy';
 import type { GoalSummaryCounts } from '../../engine/goalsEngine';
 
+import { Button, TextArea } from '../../design-system';
 export type GoalEndDecision = 'complete' | 'continue' | 'adjust' | 'stop';
 
 export interface GoalEndReviewCardProps {
@@ -92,66 +93,66 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
                 {copy.framingFa}
               </p>
             </div>
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={onDismissLater}
-              className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
+              className="w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
               title={copy.later.dismissTitleFa}
               aria-label={copy.later.dismissAriaFa}
             >
               <X className="w-4 h-4" aria-hidden="true" />
-            </button>
+            </Button>
           </div>
 
-          <textarea
+          <TextArea
             value={note}
             onChange={(e) => setNote(e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars))}
             rows={2}
             placeholder={copy.notePlaceholderFa}
-            className="field-contract"
+            
           />
 
           <div className="flex flex-col gap-2" data-action-row="strategic-turn">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={() => onDecide('complete', trimmedNote || undefined)}
-              className="btn-contract-secondary min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
+              className="min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
               <span className="text-xs font-bold whitespace-nowrap">{copy.complete.labelFa}</span>
               <span className="text-xs font-semibold text-role-secondary leading-relaxed">
                 {copy.complete.explanationFa}
               </span>
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               type="button"
               onClick={() => onDecide('continue', trimmedNote || undefined)}
-              className="btn-contract-ghost min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
+              className="min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
               <span className="text-xs font-semibold whitespace-nowrap">{copy.continue.labelFa}</span>
               <span className="text-xs font-semibold text-role-secondary leading-relaxed">
                 {copy.continue.explanationFa}
               </span>
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               type="button"
               onClick={() => onDecide('adjust', trimmedNote || undefined)}
-              className="btn-contract-ghost min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
+              className="min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
               <span className="text-xs font-semibold whitespace-nowrap">{copy.adjust.labelFa}</span>
               <span className="text-xs font-semibold text-role-secondary leading-relaxed">
                 {copy.adjust.explanationFa}
               </span>
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               type="button"
               onClick={() => onDecide('stop', trimmedNote || undefined)}
-              className="btn-contract-ghost min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
+              className="min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
               <span className="text-xs font-semibold whitespace-nowrap">{copy.end.labelFa}</span>
               <span className="text-xs font-semibold text-role-secondary leading-relaxed">
                 {copy.end.explanationFa}
               </span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>

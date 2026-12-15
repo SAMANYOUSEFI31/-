@@ -3,6 +3,7 @@ import { Eye } from 'lucide-react';
 import { FIRST_RUN_COPY } from '../../engine/firstRun';
 import { PageContainer } from '../../shared/components/layout/PageContainer';
 
+import { Button } from '../../design-system';
 export interface SampleModeBarProps {
   onStartReal: () => void;
 }
@@ -24,14 +25,14 @@ export const SampleModeBar: React.FC<SampleModeBarProps> = ({ onStartReal }) => 
         <Eye className="w-4 h-4 shrink-0" aria-hidden="true" />
         <span>{FIRST_RUN_COPY.sampleBar}</span>
       </span>
-      <button
+      <Button variant="primary"
         id="sample-mode-start-real-btn"
         type="button"
         onClick={onStartReal}
-        className="btn-contract-primary min-h-9 px-3 py-1 radius-control-sm text-xs font-bold whitespace-nowrap shrink-0 focus-ring-tactical touch-manipulation cursor-pointer"
+        className="min-h-9 px-3 py-1 radius-control-sm text-xs font-bold whitespace-nowrap shrink-0 focus-ring-tactical touch-manipulation cursor-pointer"
       >
         {FIRST_RUN_COPY.sampleBarAction}
-      </button>
+      </Button>
     </PageContainer>
   </div>
 );

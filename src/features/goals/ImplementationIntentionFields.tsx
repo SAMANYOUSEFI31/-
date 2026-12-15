@@ -7,6 +7,7 @@ import {
   type ImplementationIntentionSlots,
 } from './implementationIntention';
 
+import { TextField } from '../../design-system';
 export interface ImplementationIntentionFieldsProps {
   value: ImplementationIntentionSlots;
   onChange: (next: ImplementationIntentionSlots) => void;
@@ -53,56 +54,56 @@ export const ImplementationIntentionFields: React.FC<ImplementationIntentionFiel
           <label htmlFor={`${prefix}-cue`} className="text-xs text-role-muted block mb-1">
             محرک
           </label>
-          <input
+          <TextField
             id={`${prefix}-cue`}
             type="text"
             value={value.intentionCue ?? ''}
             maxLength={INTENTION_FIELD_MAX}
             onChange={(e) => setField('intentionCue', e.target.value)}
             placeholder="مثلاً پشت میز نشستی"
-            className="field-contract"
+            
           />
         </div>
         <div>
           <label htmlFor={`${prefix}-action`} className="text-xs text-role-muted block mb-1">
             اقدام
           </label>
-          <input
+          <TextField
             id={`${prefix}-action`}
             type="text"
             value={value.intentionAction ?? ''}
             maxLength={INTENTION_FIELD_MAX}
             onChange={(e) => setField('intentionAction', e.target.value)}
             placeholder="مثلاً تایمر را بزن"
-            className="field-contract"
+            
           />
         </div>
         <div>
           <label htmlFor={`${prefix}-obstacle`} className="text-xs text-role-muted block mb-1">
             مانع
           </label>
-          <input
+          <TextField
             id={`${prefix}-obstacle`}
             type="text"
             value={value.intentionObstacle ?? ''}
             maxLength={INTENTION_FIELD_MAX}
             onChange={(e) => setField('intentionObstacle', e.target.value)}
             placeholder="مثلاً پیام آمد"
-            className="field-contract"
+            
           />
         </div>
         <div>
           <label htmlFor={`${prefix}-fallback`} className="text-xs text-role-muted block mb-1">
             جایگزین
           </label>
-          <input
+          <TextField
             id={`${prefix}-fallback`}
             type="text"
             value={value.intentionFallback ?? ''}
             maxLength={INTENTION_FIELD_MAX}
             onChange={(e) => setField('intentionFallback', e.target.value)}
             placeholder="مثلاً یک دقیقه فقط فایل را باز کن"
-            className="field-contract"
+            
           />
         </div>
       </div>

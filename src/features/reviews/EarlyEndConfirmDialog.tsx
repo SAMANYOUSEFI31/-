@@ -3,6 +3,7 @@ import { Flag } from 'lucide-react';
 import type { Cycle } from '../../types';
 import { Dialog } from '../../shared/components/overlay/Dialog';
 
+import { Button } from '../../design-system';
 export interface EarlyEndConfirmDialogProps {
   open: boolean;
   cycle: Cycle | null;
@@ -45,21 +46,21 @@ export const EarlyEndConfirmDialog: React.FC<EarlyEndConfirmDialogProps> = ({ op
       </div>
 
       <div className="flex items-center justify-start gap-2 pt-1" dir="rtl">
-        <button
+        <Button variant="primary"
           type="button"
           onClick={onConfirm}
-          className="btn-contract-primary font-bold px-4 py-2 min-h-11 radius-control text-xs focus-ring-tactical"
+          className="font-bold px-4 py-2 min-h-11 radius-control text-xs focus-ring-tactical"
         >
           پایان چرخه
-        </button>
-        <button
+        </Button>
+        <Button variant="secondary"
           ref={cancelRef}
           type="button"
           onClick={onCancel}
-          className="btn-contract-secondary px-4 py-2 min-h-11 radius-control text-xs font-bold focus-ring-tactical"
+          className="px-4 py-2 min-h-11 radius-control text-xs font-bold focus-ring-tactical"
         >
           انصراف
-        </button>
+        </Button>
       </div>
     </Dialog>
   );
