@@ -6,6 +6,16 @@ import {
   ConcurrencyConflictError,
   PreconditionRequiredError
 } from './base.js';
+import { isDateBeforeCycleStart, LOG_BEFORE_CYCLE_START } from '../../src/engine/cycleDayRange.js';
+
+/** A day before the cycle's start does not belong to it (item 5, One Base with the battlefield). */
+function assertLogInsideCycleStart(cycle: { startDate: string }, date: string): void {
+  if (isDateBeforeCycleStart(cycle, date)) {
+    const err: any = new Error('Daily log date is before the cycle start');
+    err.code = LOG_BEFORE_CYCLE_START;
+    throw err;
+  }
+}
 
 export async function getUserDailyLogs(userId: string, cycleId?: string): Promise<DBDailyLog[]> {
   if (isPrismaAvailable && prisma) {
@@ -130,6 +140,7 @@ export async function upsertDailyLog(
       err.code = 'CYCLE_NOT_FOUND';
       throw err;
     }
+    assertLogInsideCycleStart(parentCycle, data.date);
 
     const existing = await prisma.dailyLog.findFirst({
       where: { userId, date: data.date }
@@ -281,6 +292,7 @@ export async function upsertDailyLog(
     err.code = 'CYCLE_NOT_FOUND';
     throw err;
   }
+  assertLogInsideCycleStart(parentCycle, data.date);
 
   const existingIdx = memoryStore.dailyLogs.findIndex(
     l => l.userId === userId && l.date === data.date
@@ -440,6 +452,7 @@ export async function updateDailyLog(
         err.code = 'CYCLE_NOT_FOUND';
         throw err;
       }
+      assertLogInsideCycleStart(parentCycle, existing.date);
       safeData.cycleId = data.cycleId;
     }
 
@@ -503,6 +516,7 @@ export async function updateDailyLog(
       err.code = 'CYCLE_NOT_FOUND';
       throw err;
     }
+    assertLogInsideCycleStart(parentCycle, existing.date);
     safeData.cycleId = data.cycleId;
   }
 

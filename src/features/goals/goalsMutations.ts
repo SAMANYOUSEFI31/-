@@ -297,6 +297,7 @@ export async function updateGoalHabitRemote(
   if (patch.intentionFallback !== undefined) apiBody.intentionFallback = patch.intentionFallback;
   if (patch.daysOfWeek !== undefined) apiBody.daysOfWeek = patch.daysOfWeek;
   if (patch.archivedAt !== undefined) apiBody.archivedAt = patch.archivedAt;
+  if (patch.archivedPeriods !== undefined) apiBody.archivedPeriods = patch.archivedPeriods;
 
   const queuePayload = { id: habit.id, ...apiBody };
 
@@ -418,6 +419,11 @@ export async function deleteGoalCheckinRemote(
   }
 }
 
+/** Client id for a new goal check-in (optimistic row and wire id are the same). */
+export function newGoalCheckinId(): string {
+  return makeClientId('gcheck');
+}
+
 export async function upsertGoalCheckinRemote(
   ctx: GoalsAuthContext,
   input: {
@@ -426,10 +432,12 @@ export async function upsertGoalCheckinRemote(
     date: string;
     state: 'done' | 'missed';
     existing?: GoalCheckin | null;
+    /** Optimistic callers pass the id they already showed locally. */
+    id?: string;
   }
 ): Promise<GoalCheckin> {
   const existing = input.existing;
-  const id = existing?.id || makeClientId('gcheck');
+  const id = existing?.id || input.id || makeClientId('gcheck');
   const apiBody: Record<string, unknown> = {
     id,
     clientOperationId: id,

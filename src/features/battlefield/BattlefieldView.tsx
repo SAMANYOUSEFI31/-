@@ -3,7 +3,8 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { motion, AnimatePresence } from 'motion/react';
 import { DailyLog, Cycle, CycleMetrics, HabitKey, Goal, GoalHabit, GoalCheckin } from '../../types';
 import { resolveFoundationHabits, computeDailyProperties } from '../../engine/bushidoCalculations';
-import { getLogicalTodayDate, addDaysToDate, getRelativeDateLabel } from '../../shared/utils/dateUtils';
+import { getLogicalTodayDate, addDaysToDate, getRelativeDateLabel, formatPersianDate } from '../../shared/utils/dateUtils';
+import { isDateBeforeCycleStart } from '../../engine/cycleDayRange';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
@@ -101,6 +102,7 @@ interface BattlefieldViewProps {
   onNavigateToGoals?: () => void;
   onToggleGoalHabitDone?: (habit: GoalHabit, date: string) => void;
   onMarkGoalHabitMissed?: (habit: GoalHabit, date: string) => void;
+  onClearGoalHabitMissed?: (habit: GoalHabit, date: string) => void;
   onGoalEndDecide?: (goal: Goal, decision: GoalEndDecision, note?: string) => void;
 }
 
@@ -133,6 +135,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   onNavigateToGoals,
   onToggleGoalHabitDone,
   onMarkGoalHabitMissed,
+  onClearGoalHabitMissed,
   onGoalEndDecide,
 }) => {
   const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
@@ -506,17 +509,30 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
           />
         ) : null}
         {goalsOn && goals.length > 0 ? (
+          <>
+          {/* Item 5: without a cycle, earlier days of a running goal stay reachable through the
+              same day navigator; there are no home pillars to lock here. */}
+          <BattlefieldDayNavigator
+            selectedDate={selectedDate}
+            logicalToday={logicalToday}
+            nightOwlCutoffHour={nightOwlCutoffHour}
+            onPrevDay={() => onSelectDate(addDaysToDate(selectedDate, -1))}
+            onNextDay={() => onSelectDate(addDaysToDate(selectedDate, 1))}
+          />
           <GoalsTodayBlock
             goals={goals}
             habits={goalHabits}
             checkins={goalCheckins}
             links={goalLinks?.links || []}
-            selectedDate={logicalToday}
+            selectedDate={selectedDate}
             today={logicalToday}
+            isLocked={isFuture}
             onToggleDone={(habit, date) => onToggleGoalHabitDone?.(habit, date)}
             onMarkMissed={(habit, date) => onMarkGoalHabitMissed?.(habit, date)}
+            onClearMissed={(habit, date) => onClearGoalHabitMissed?.(habit, date)}
             onOpenGoals={onNavigateToGoals}
           />
+          </>
         ) : null}
       </div>
     );
@@ -525,7 +541,9 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   // Incomplete past days no longer block today's toggles; only archive/future stay non-interactive.
   // After the cycle's last day nothing is logged into it (a log there would be orphaned).
   const isAfterCycleEnd = selectedDate > currentCycle.endDate;
-  const isPeriodLocked = isCycleArchived || isFuture || isAfterCycleEnd;
+  // A day before the cycle's start is not this cycle's day (item 5; server refuses it too).
+  const isBeforeCycleStart = isDateBeforeCycleStart(currentCycle, selectedDate);
+  const isPeriodLocked = isCycleArchived || isFuture || isAfterCycleEnd || isBeforeCycleStart;
   // ADR-027 §2: the sample is a read-only preview (no tick, note or review). Goal habits are the
   // user's own data, independent of the cycle, so their panel keeps only the period lock.
   const isLocked = isPeriodLocked || isDemoCyclePreview;
@@ -547,6 +565,36 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   const showCycleEndReview = dueLayer === 'cycle_end';
 
   const goalsEnabled = isFeatureEnabled(featureFlags, 'goals');
+
+  // ADR-023 §2: the next move is part of the missed-day step — folded inside that one card,
+  // never a second return card at the bottom of the battlefield (owner wave item 6).
+  const nextMoveSlot =
+    isMissedDayLayer(dueLayer) && !isCycleArchived && !isNextMoveClosed ? (
+      <NextMoveCard
+        embedded
+        onDismiss={() => {
+          safeSetLocalStorage(`${nextMoveKey}_dismissed`, '1');
+          setNextMoveClosedOn(logicalToday);
+        }}
+        onAccept={(move, contextId) => {
+          // Only a flag here: the move text lives in the day note (synced, deleted by
+          // reset); a text copy in localStorage outlived reset and logout.
+          void contextId;
+          safeSetLocalStorage(nextMoveKey, '1');
+          setNextMoveClosedOn(logicalToday);
+          if (activeLog) {
+            // Only the day note. Writing `countermeasure` here made today «مرورشده» (an
+            // autopsy field) while it was still in progress — docs/reference/09 D8.
+            onUpdateLog({
+              ...activeLog,
+              notes: activeLog.notes
+                ? `${activeLog.notes}\n\nحرکت بعدی: ${move}`
+                : `حرکت بعدی: ${move}`,
+            });
+          }
+        }}
+      />
+    ) : null;
 
   const toggleHabit = (key: HabitKey) => {
     if (isCycleArchived) {
@@ -779,6 +827,39 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                 </button>
               </div>
             </div>
+          ) : isBeforeCycleStart && !isCycleArchived ? (
+            <div
+              id="battlefield-before-start-banner"
+              role="status"
+              className="surface-z1 border-standard radius-card p-3 sm:p-4 text-role-primary shadow-subtle"
+            >
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4">
+                <div className="flex items-start gap-2 min-w-0">
+                  <div className="w-8 h-8 radius-component surface-z2 text-role-muted flex items-center justify-center shrink-0">
+                    <Lock className="w-4 h-4 text-role-muted" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="text-xs font-bold text-role-primary">
+                      «{currentCycle.title}» از {formatPersianDate(currentCycle.startDate, { short: true })} شروع می‌شود
+                    </p>
+                    <p className="text-micro text-zinc-300 leading-relaxed text-right">
+                      این روز جزو این چرخه نیست؛ پایه‌های خانه از روز شروع ثبت می‌شوند. عادت‌های اهداف همین روز پایین‌تر ثبت‌شدنی‌اند.
+                    </p>
+                  </div>
+                </div>
+                {isPast ? (
+                  <button
+                    id="battlefield-before-start-jump-today-btn"
+                    type="button"
+                    onClick={() => onSelectDate(logicalToday)}
+                    className="btn-contract-secondary w-full sm:w-auto h-8 font-bold text-xs px-3 radius-component inline-flex items-center justify-center gap-2 shadow-subtle shrink-0 whitespace-nowrap focus-ring-tactical"
+                  >
+                    <Zap className="w-3.5 h-3.5 text-role-muted shrink-0" />
+                    <span className="leading-none">پرش به روز جاری</span>
+                  </button>
+                ) : null}
+              </div>
+            </div>
           ) : isPast && !isCycleArchived ? (
             <div 
               id="battlefield-past-banner"
@@ -858,6 +939,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               onReview={onOpenAutopsy}
               onDismiss={dismissMissedDayReview}
               variant="incomplete"
+              nextMove={nextMoveSlot}
             />
           ) : showUnloggedReview ? (
             <MissedDayReviewCard
@@ -870,6 +952,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               }}
               onMarkAbsent={dismissUnloggedReview}
               onDismiss={dismissUnloggedReview}
+              nextMove={nextMoveSlot}
             />
           ) : showCycleEndReview && onOpenCycleEndReview ? (
             <CycleEndDueCard cycle={currentCycle} onOpen={onOpenCycleEndReview} />
@@ -1054,13 +1137,15 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               isLocked={isFuture}
               onToggleDone={(habit, date) => onToggleGoalHabitDone?.(habit, date)}
               onMarkMissed={(habit, date) => onMarkGoalHabitMissed?.(habit, date)}
+              onClearMissed={(habit, date) => onClearGoalHabitMissed?.(habit, date)}
               onOpenGoals={onNavigateToGoals}
             />
           ) : null}
 
           {/* 5. Failure & Autopsy Action Section (If Not Standard) */}
           {/* ADR-023 §1: today is «in progress» — no failure layer unless the user already recorded one. */}
-          {!computed.isStandard && !isFuture && !isDemoCyclePreview && (!isToday || computed.statusType === 'reviewed') && (() => {
+          {/* A day outside the cycle's range has no cycle day to review (item 5). */}
+          {!computed.isStandard && !isFuture && !isDemoCyclePreview && !isBeforeCycleStart && !isAfterCycleEnd && (!isToday || computed.statusType === 'reviewed') && (() => {
             const hasFailureReason = !!(currentActiveLog.failureReason && currentActiveLog.failureReason.trim() !== '');
             const hasCountermeasure = !!(currentActiveLog.countermeasure && currentActiveLog.countermeasure.trim() !== '');
             const hasAutopsy = computed.statusType === 'reviewed';
@@ -1178,32 +1263,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             />
           </div>
 
-          {/* ADR-023 §2: next move belongs to the missed-day step of the due queue. */}
-          {isMissedDayLayer(dueLayer) && !isCycleArchived && !isNextMoveClosed ? (
-            <NextMoveCard
-              onDismiss={() => {
-                safeSetLocalStorage(`${nextMoveKey}_dismissed`, '1');
-                setNextMoveClosedOn(logicalToday);
-              }}
-              onAccept={(move, contextId) => {
-                // Only a flag here: the move text lives in the day note (synced, deleted by
-                // reset); a text copy in localStorage outlived reset and logout.
-                void contextId;
-                safeSetLocalStorage(nextMoveKey, '1');
-                setNextMoveClosedOn(logicalToday);
-                if (activeLog) {
-                  // Only the day note. Writing `countermeasure` here made today «مرورشده» (an
-                  // autopsy field) while it was still in progress — docs/reference/09 D8.
-                  onUpdateLog({
-                    ...activeLog,
-                    notes: activeLog.notes
-                      ? `${activeLog.notes}\n\nحرکت بعدی: ${move}`
-                      : `حرکت بعدی: ${move}`,
-                  });
-                }
-              }}
-            />
-          ) : null}
           </div>
         </motion.div>
       </AnimatePresence>

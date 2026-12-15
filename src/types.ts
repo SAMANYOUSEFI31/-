@@ -184,6 +184,8 @@ export interface GoalHabit {
   /** JS getDay() 0-6 (D3). */
   daysOfWeek: number[];
   archivedAt?: string | null;
+  /** Archive history: [from, untilExclusive); untilExclusive null = archived now. */
+  archivedPeriods?: Array<{ from: string; untilExclusive: string | null }>;
   revision?: number;
   lastClientOperationId?: string | null;
   createdAt?: string;

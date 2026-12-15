@@ -6,13 +6,18 @@ import { NEXT_MOVE_PLAYBOOK, MissContextId, getNextMoveByContext } from './nextM
 export interface NextMoveCardProps {
   onAccept?: (move: string, contextId: MissContextId) => void;
   onDismiss?: () => void;
+  /**
+   * ADR-023 §2: the next move lives inside the missed-day card (one card at a time). Embedded =
+   * no own card frame or heading; the host card's disclosure carries the title.
+   */
+  embedded?: boolean;
 }
 
 /**
  * Detachable UX: shown after an incomplete standard day. Not required for core loop.
  * Emits return_next_move_* decision events (ids/enums only — never custom free text).
  */
-export const NextMoveCard: React.FC<NextMoveCardProps> = ({ onAccept, onDismiss }) => {
+export const NextMoveCard: React.FC<NextMoveCardProps> = ({ onAccept, onDismiss, embedded = false }) => {
   const [contextId, setContextId] = useState<MissContextId>('unknown');
   const [custom, setCustom] = useState('');
   const shownEmittedRef = useRef(false);
@@ -45,14 +50,8 @@ export const NextMoveCard: React.FC<NextMoveCardProps> = ({ onAccept, onDismiss 
     onDismiss?.();
   };
 
-  return (
-    <Card padding="lg" className="space-y-4" style={{ marginBlockStart: 'var(--stack-md)' }}>
-      <div>
-        <h3 className="heading-xs" style={{ color: 'var(--text-default)' }}>حرکت بعدی</h3>
-        <p className="body-sm" style={{ color: 'var(--text-subtle)', marginBlockStart: 'var(--stack-xs)' }}>
-          یک روز گذشته کامل نماند؛ برای امروز یک حرکت کوتاه انتخاب کن — بدون سخنرانی.
-        </p>
-      </div>
+  const body = (
+    <>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-sm)' }}>
         {NEXT_MOVE_PLAYBOOK.map((item) => (
@@ -97,6 +96,26 @@ export const NextMoveCard: React.FC<NextMoveCardProps> = ({ onAccept, onDismiss 
           رد کردن
         </Button>
       </div>
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <div className="space-y-4" data-testid="next-move-embedded">
+        {body}
+      </div>
+    );
+  }
+
+  return (
+    <Card padding="lg" className="space-y-4" style={{ marginBlockStart: 'var(--stack-md)' }}>
+      <div>
+        <h3 className="heading-xs" style={{ color: 'var(--text-default)' }}>حرکت بعدی</h3>
+        <p className="body-sm" style={{ color: 'var(--text-subtle)', marginBlockStart: 'var(--stack-xs)' }}>
+          یک روز گذشته کامل نماند؛ برای امروز یک حرکت کوتاه انتخاب کن — بدون سخنرانی.
+        </p>
+      </div>
+      {body}
     </Card>
   );
 };

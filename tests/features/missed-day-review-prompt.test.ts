@@ -77,7 +77,8 @@ describe('Missed-day optional review prompt', () => {
     assert.equal(content.includes('تا کالبدشکافی، ثبت امروز مجاز نیست'), false);
     assert.ok(
       // M4 (ADR-027 §2): the period lock is split out; the sample adds a read-only lock. Debt still never locks.
-      content.includes('const isPeriodLocked = isCycleArchived || isFuture || isAfterCycleEnd;') &&
+      // Owner wave 2026-12-15 item 5: a day before the cycle's start is locked too (a period lock).
+      content.includes('const isPeriodLocked = isCycleArchived || isFuture || isAfterCycleEnd || isBeforeCycleStart;') &&
         content.includes('const isLocked = isPeriodLocked || isDemoCyclePreview;'),
       'open debt must not lock habit toggles'
     );

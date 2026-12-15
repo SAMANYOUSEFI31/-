@@ -317,6 +317,9 @@ model GoalHabit {
   intentionFallback     String?
   daysOfWeek            Int[]         @default([0, 1, 2, 3, 4, 5, 6])
   archivedAt            DateTime?
+  /// Archive history [{from, untilExclusive}] (YYYY-MM-DD; untilExclusive null = archived now).
+  /// Days before an archive keep counting for the habit's goals.
+  archivedPeriods       Json          @default("[]")
   revision              Int           @default(1)
   lastClientOperationId String?
   checkins              GoalCheckin[]
