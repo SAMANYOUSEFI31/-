@@ -181,5 +181,12 @@
 
 ## Product analytics & Goals data (S1–S5)
 
-- `ProductEvent` rows cascade with user delete; clients honor `analyticsOptOut`. Inventory + human legal review flag: [`docs/security-notes.md`](./docs/security-notes.md).
+- `ProductEvent` rows cascade with user delete; clients honor `analyticsOptOut`. Events are never sent for signed-out visitors; the batch route requires auth and is rate-limited.
+- **HUMAN LEGAL / PRIVACY REVIEW REQUIRED:** the inventory below is technical only; the privacy policy / terms text has not been approved by a human yet.
+
+| Item | Where | Content | Removed with account |
+|---|---|---|---|
+| `ProductEvent` | PostgreSQL / memory-store | event name + props without free text + timestamps + optional sessionId/appVersion | Cascade on `userId` |
+| `User.analyticsOptOut` | User | opt-out preference (default false = on) | with User |
+| Client buffer | `localStorage` key `bushido_analytics_event_buffer_v1` | events queued for sending | cleared locally on reset / opt-out |
 - Goals / GoalHabit / GoalCheckin / Review cascade with account deletion; API hard-delete of goals is forbidden (archive only). See [`docs/current/data-retention.md`](./docs/current/data-retention.md) and [`docs/current/data-model.md`](./docs/current/data-model.md).

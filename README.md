@@ -148,7 +148,8 @@ npm run db:migrate:deploy
 - **تست، استقرار و عملیات دیتابیس:** [`docs/current/testing-ci.md`](./docs/current/testing-ci.md) · [`docs/current/deployment-pwa.md`](./docs/current/deployment-pwa.md) · [`docs/current/database-ops.md`](./docs/current/database-ops.md)
 - **سنجش و نگهداری داده:** [`docs/current/analytics-kpi.md`](./docs/current/analytics-kpi.md) · [`docs/current/data-retention.md`](./docs/current/data-retention.md)
 - **تصمیم‌ها و ADRها (۰۰۱ تا ۰۳۲):** [`docs/decisions/`](./docs/decisions/README.md)
-- **سیستم طراحی:** [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) · [`docs/design-system-usage.md`](./docs/design-system-usage.md)
+- **سیستم طراحی:** [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) · [`design-system/`](./design-system/README.md)
+- **مشارکت و گردش PR:** [`CONTRIBUTING.md`](./CONTRIBUTING.md)
 - **امنیت، قواعد عامل و بنچ‌مارک:** [`SECURITY.md`](./SECURITY.md) · [`AGENTS.md`](./AGENTS.md) · [`BENCHMARKS.md`](./BENCHMARKS.md)
 
 بررسی لینک اسناد: `npm run docs:check-links`

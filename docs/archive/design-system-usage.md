@@ -4,10 +4,10 @@
 
 | منبع | نقش |
 |---|---|
-| [`../DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md) | SSOT متنی ریشه |
-| [`../design-system/`](../design-system/) | بستهٔ کامل (اسناد ۱–۱۸، کامپوننت‌ها، assets) |
-| [`../AGENTS.md`](../AGENTS.md) | قواعد ادیت UI برای عامل‌ها |
-| [`../BENCHMARKS.md`](../BENCHMARKS.md) | لمس، حرکت، RTL |
+| [`../../DESIGN_SYSTEM.md`](../../DESIGN_SYSTEM.md) | SSOT متنی ریشه |
+| [`../../design-system/`](../../design-system/) | بستهٔ کامل (اسناد ۱–۱۸، کامپوننت‌ها، assets) |
+| [`../../AGENTS.md`](../../AGENTS.md) | قواعد ادیت UI برای عامل‌ها |
+| [`../../BENCHMARKS.md`](../../BENCHMARKS.md) | لمس، حرکت، RTL |
 | `src/styles/tokens.css` · `src/design-system/` | پل توکن در اپ |
 
 ## قواعد معنایی که در کد هم باید رعایت شود

@@ -3,7 +3,7 @@
 # گزارش بررسی امنیتی اپ بوشیدو (نهایی)
 
 **تاریخ شروع:** ۱۸ آذر ۱۴۰۵ / ۹ دسامبر ۲۰۲۶ (Asia/Tehran)  
-**آخرین به‌روزرسانی اسنپ‌شات ریپو:** ۲۰ آذر ۱۴۰۵ / ۱۰ دسامبر ۲۰۲۶ (Asia/Tehran) — هم‌تراز با `main` پس از #75 و اسناد [`../security-notes.md`](../security-notes.md) · [`../../SECURITY.md`](../../SECURITY.md)  
+**آخرین به‌روزرسانی اسنپ‌شات ریپو:** ۲۰ آذر ۱۴۰۵ / ۱۰ دسامبر ۲۰۲۶ (Asia/Tehran) — هم‌تراز با `main` پس از #75 و اسناد [`./security-notes.md`](./security-notes.md) · [`../../SECURITY.md`](../../SECURITY.md)  
 **ریپو:** `SAMANYOUSEFI31/-` — شاخه پایه: `main`  
 **قفل نسخه:** Prisma `6.4.0`، Express `4.x`، Node `22` (ADR-001 / ADR-002)
 
@@ -74,7 +74,7 @@
 2. CORS / Origin allowlist صریح‌تر برای محیط‌های staging
 3. `style-src` بدون `unsafe-inline` با nonce/hash در صورت امکان با React
 4. پالایش بیشتر لاگ‌های ماک/دیباگ SMS خارج از پروداکشن
-5. بازبینی حقوقی انسان برای `ProductEvent` / analytics — پرچم در [`../security-notes.md`](../security-notes.md) **باز**
+5. بازبینی حقوقی انسان برای `ProductEvent` / analytics — پرچم در [`./security-notes.md`](./security-notes.md) **باز**
 
 ---
 

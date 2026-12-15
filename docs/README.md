@@ -8,6 +8,7 @@
 2. **پوشهٔ** `docs/decisions/` دلیل تصمیم‌های قفل‌شده را نگه می‌دارد؛ پیش از پیشنهاد تغییر روی یک قانون موجود، اول [`owner-decisions.md`](./decisions/owner-decisions.md) را بخوانید.
 3. **پوشه‌های** `docs/plans/` **و** `docs/research/` طرح‌های ساخته‌نشده یا ورودی پژوهشی هستند، نه وضعیت فعلی کد.
 4. **پوشهٔ** `docs/archive/` فقط بایگانی تاریخی است و به‌طور پیش‌فرض نباید به‌عنوان منبع حقیقت خوانده شود.
+5. **در ریشهٔ** `docs/` **فقط همین** `README.md` **می‌ماند؛** هر سند تازه در یکی از پوشه‌ها قرار می‌گیرد و `npm run docs:check-links` فایل رها در ریشه را خطا می‌گیرد.
 
 ```mermaid
 flowchart TD
@@ -77,7 +78,7 @@ flowchart TD
 ## ۴. طراحی و دانش
 
 - **معماری کلان و لایهٔ صفحه:** [`design/macro-architecture.md`](./design/macro-architecture.md)، [`design/page-architecture.md`](./design/page-architecture.md) و بریف‌ها در [`design/briefs/`](./design/briefs/)
-- **موارد سلیقه‌ای (غیرقطعی):** [`taste-review.md`](./taste-review.md)
+- **موارد سلیقه‌ای (غیرقطعی):** [`decisions/taste-review.md`](./decisions/taste-review.md)
 - **پایگاه دانش (درس‌ها و چک‌لیست‌ها):** [`knowledge/`](./knowledge/)
 
 ## راستی‌آزمایی لینک‌ها

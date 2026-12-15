@@ -29,7 +29,7 @@
 | ط۶-b rename داخلی debt | **superseded** | ADR-020 / جاروی legacy بدون کاربر — rename انجام شد؛ پیشنهاد ط۶-b کهنه است |
 | ط۶-c فضای مرده میدان | **بسته (نقص نبود)** | |
 
-لینک‌های کمکی اسنپ‌شات: [`../design/information-architecture.md`](../design/information-architecture.md) · [`../research/design-direction-research.md`](../research/design-direction-research.md) · [`../product/workbook-ideas-evaluation.md`](../product/workbook-ideas-evaluation.md)
+لینک‌های کمکی اسنپ‌شات: [`../design/information-architecture.md`](../design/information-architecture.md) · [`../research/design-direction-research.md`](../research/design-direction-research.md) · [`../research/workbook-ideas-evaluation.md`](../research/workbook-ideas-evaluation.md)
 
 ---
 
@@ -337,7 +337,7 @@
 
 ## ط) ایده‌های دفترچهٔ ۷گامه هدف — باز برای تأیید سامان (۲۰ آذر ۱۴۰۵)
 
-منبع کامل: [`../product/workbook-ideas-evaluation.md`](../product/workbook-ideas-evaluation.md). فیچرها را پیاده نکنید تا اینجا تأیید شود. برند-سطح با شماست.
+منبع کامل: [`../research/workbook-ideas-evaluation.md`](../research/workbook-ideas-evaluation.md). فیچرها را پیاده نکنید تا اینجا تأیید شود. برند-سطح با شماست.
 
 ### ط۱) قالب قصد اجرا برای عادت هدف
 

@@ -53,6 +53,20 @@ for (const file of files) {
   }
 }
 
+// Rule: docs/ root holds only README.md; every other doc lives in a sub-folder.
+const DOCS_ROOT_ALLOWED_FILES = new Set(['README.md']);
+const docsRoot = path.join(root, 'docs');
+const strayDocs = fs.existsSync(docsRoot)
+  ? fs.readdirSync(docsRoot, { withFileTypes: true })
+      .filter((e) => e.isFile() && !DOCS_ROOT_ALLOWED_FILES.has(e.name))
+      .map((e) => `docs/${e.name}`)
+  : [];
+if (strayDocs.length) {
+  console.error(`docs:check-links failed: files in docs/ root (only README.md allowed; move them into a sub-folder):\n`);
+  for (const s of strayDocs) console.error(`  ${s}`);
+  process.exit(1);
+}
+
 if (broken.length) {
   console.error(`docs:check-links failed (${broken.length} broken):\n`);
   for (const b of broken) console.error(`  ${b}`);

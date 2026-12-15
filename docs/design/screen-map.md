@@ -1,7 +1,7 @@
 # نقشهٔ صفحه‌ها و حالت‌ها (D0 → تأیید D4)
 
 > هر صفحه/مسیر/لایه با هدف کاربر، ورودی، داده، نقش نواحی، وایرفریم ASCII در **۳۹۰** و **۱۴۴۰**، جدول پنج حالت، اقدام اصلی، کیبورد، فلگ، مسائل باز.  
-> واژگان و جریان‌ها: [`docs/product/definition.md`](../product/definition.md) · [`docs/current/flows/README.md`](../current/flows/README.md).  
+> واژگان و جریان‌ها: [`docs/current/product.md`](../current/product.md) · [`docs/current/flows/README.md`](../current/flows/README.md).  
 > اصول: [`principles.md`](./principles.md) · ریشه‌ها: [`roots.md`](./roots.md).  
 > تأیید هندسه D4: اسکرین‌های واقعی در `/opt/cursor/artifacts/d4/` · `misalign=0` · `overflow=0` در ۳۲۰/۳۹۰/۱۴۴۰/۱۹۲۰.
 
