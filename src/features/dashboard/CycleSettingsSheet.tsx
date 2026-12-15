@@ -116,11 +116,11 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
               rows={3}
               aria-invalid={Boolean(meaningError)}
               aria-describedby={meaningError ? 'cycle-settings-meaning-error' : undefined}
-              className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component p-2.5 text-sm text-role-primary focus:outline-none resize-none leading-relaxed"
+              className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-control p-2.5 text-sm text-role-primary focus:outline-none resize-none leading-relaxed"
               style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
             />
             {meaningError && (
-              <p id="cycle-settings-meaning-error" role="alert" className="text-micro text-alert leading-relaxed">
+              <p id="cycle-settings-meaning-error" role="alert" className="text-xs text-danger leading-relaxed">
                 {meaningError}
               </p>
             )}
@@ -155,7 +155,7 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
               value={draft.title}
               maxLength={120}
               onChange={(e) => update({ title: e.target.value })}
-              className="w-full min-h-11 surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component px-2.5 text-sm text-role-primary focus:outline-none"
+              className="w-full min-h-11 surface-z2 border-standard focus:border-standard focus-ring-neutral radius-control px-2.5 text-sm text-role-primary focus:outline-none"
               style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
             />
           </div>
@@ -163,14 +163,14 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
           {onRequestEarlyEnd && canEndEarly ? (
             <div className="space-y-1.5 pt-1">
               <h3 className="text-xs font-bold text-role-primary">پایان زودهنگام</h3>
-              <p className="text-micro text-role-secondary leading-relaxed">
+              <p className="text-xs text-role-secondary leading-relaxed">
                 چرخه را امروز می‌بندی و به مرور پایان چرخه می‌روی.
               </p>
               <button
                 id="cycle-settings-end-early-btn"
                 type="button"
                 onClick={() => onRequestEarlyEnd(cycle.id)}
-                className="btn-contract-secondary min-h-11 px-4 radius-control text-xs font-bold focus-ring-tactical"
+                className="btn-contract-secondary min-h-11 px-4 radius-control-sm text-xs font-bold focus-ring-tactical"
               >
                 پایان چرخه
               </button>
@@ -182,14 +182,14 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
           <button
             type="submit"
             disabled={draft.targetTheme.trim().length === 0}
-            className="btn-contract-primary min-h-11 px-5 radius-control text-sm font-bold focus-ring-tactical"
+            className="btn-contract-primary min-h-11 px-5 radius-control-sm text-sm font-bold focus-ring-tactical"
           >
             ذخیره
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="btn-contract-ghost min-h-11 px-4 radius-control text-sm focus-ring-tactical"
+            className="btn-contract-ghost min-h-11 px-4 radius-control-sm text-sm focus-ring-tactical"
           >
             انصراف
           </button>

@@ -771,28 +771,28 @@ export const AdminView: React.FC<AdminViewProps> = ({
     <div className="space-y-6 animate-in fade-in duration-200 w-full layout-view-wide" dir="rtl">
       
       {/* Top Header Card */}
-      <div className="surface-z1 border-standard radius-modal p-5 sm:p-7 shadow-subtle">
+      <div className="surface-z1 border-standard radius-overlay p-5 sm:p-7 shadow-raised">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 radius-component surface-z2 border-standard flex items-center justify-center text-role-primary shadow-subtle">
+            <div className="w-12 h-12 radius-control surface-z2 border-standard flex items-center justify-center text-role-primary shadow-raised">
               <ShieldCheck className="w-6 h-6 text-role-primary" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-2xl font-black text-role-primary tracking-tight">
+                <h1 className="text-2xl font-bold text-role-primary tracking-tight">
                   مدیریت کاربران
                 </h1>
-                <span className="surface-z2 text-role-secondary border-standard text-micro font-bold px-2 py-0.5 radius-badge">
+                <span className="surface-z2 text-role-secondary border-standard text-xs font-bold px-2 py-0.5 radius-control-sm">
                   پنل ادمین
                 </span>
                 {isCallerSuperAdmin ? (
-                  <span className="inline-flex items-center gap-1 bg-amber-subtle text-amber border border-amber/40 text-micro font-bold px-2.5 py-0.5 radius-badge shadow-subtle">
-                    <Crown className="w-3 h-3 text-amber" />
+                  <span className="inline-flex items-center gap-1 bg-reward-subtle text-reward border border-reward-subtle text-xs font-bold px-2.5 py-0.5 radius-control-sm shadow-raised">
+                    <Crown className="w-3 h-3 text-reward" />
                     <span>سطح دسترسی: سوپر ادمین (فرمانده کل)</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 bg-blue-subtle text-blue border border-blue/40 text-micro font-bold px-2.5 py-0.5 radius-badge shadow-subtle">
-                    <Shield className="w-3 h-3 text-blue" />
+                  <span className="inline-flex items-center gap-1 bg-info-subtle text-info border border-info-subtle text-xs font-bold px-2.5 py-0.5 radius-control-sm shadow-raised">
+                    <Shield className="w-3 h-3 text-info" />
                     <span>سطح دسترسی: مدیر عملیاتی (حفاظت از مدیران فعال است)</span>
                   </span>
                 )}
@@ -809,21 +809,21 @@ export const AdminView: React.FC<AdminViewProps> = ({
             {onBack && (
               <button
                 onClick={onBack}
-                className="btn-contract-secondary px-3.5 py-1.5 radius-component text-xs font-bold flex items-center gap-1.5 focus-ring-tactical"
+                className="btn-contract-secondary px-3.5 py-1.5 radius-control text-xs font-bold flex items-center gap-1.5 focus-ring-tactical"
               >
                 <span>بازگشت به تنظیمات</span>
               </button>
             )}
-            <div className="surface-z0 border-standard px-3 py-1.5 radius-component text-xs flex items-center gap-2 text-role-secondary">
-              <Server className="w-3.5 h-3.5 text-emerald" />
-              <span className="text-micro font-mono text-emerald">
+            <div className="surface-z0 border-standard px-3 py-1.5 radius-control text-xs flex items-center gap-2 text-role-secondary">
+              <Server className="w-3.5 h-3.5 text-success" />
+              <span className="text-xs font-mono text-success">
                 {stats?.databaseMode || 'PostgreSQL'}
               </span>
             </div>
             <button
               onClick={fetchAdminData}
               disabled={isLoading}
-              className="btn-contract-secondary px-3.5 py-1.5 radius-component text-xs font-bold flex items-center gap-1.5 focus-ring-tactical"
+              className="btn-contract-secondary px-3.5 py-1.5 radius-control text-xs font-bold flex items-center gap-1.5 focus-ring-tactical"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
               <span>به‌روزرسانی</span>
@@ -837,17 +837,17 @@ export const AdminView: React.FC<AdminViewProps> = ({
         <div
           role="alert"
           aria-live="assertive"
-          className="bg-alert-subtle border border-alert-subtle text-alert px-4 py-3 radius-card text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in"
+          className="bg-danger-subtle border border-danger-subtle text-danger px-4 py-3 radius-container text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in"
         >
           <div className="flex items-center gap-2">
-            <AlertOctagon className="w-4 h-4 text-alert shrink-0" aria-hidden="true" />
+            <AlertOctagon className="w-4 h-4 text-danger shrink-0" aria-hidden="true" />
             <span>{loadError}</span>
           </div>
           <button
             type="button"
             onClick={fetchAdminData}
             disabled={isLoading}
-            className="btn-contract-secondary px-3 py-1.5 radius-component text-xs font-bold whitespace-nowrap focus-ring-tactical"
+            className="btn-contract-secondary px-3 py-1.5 radius-control text-xs font-bold whitespace-nowrap focus-ring-tactical"
           >
             تلاش مجدد
           </button>
@@ -859,25 +859,25 @@ export const AdminView: React.FC<AdminViewProps> = ({
         <div
           role="status"
           aria-live="polite"
-          className={`px-4 py-3 radius-card text-xs flex items-center justify-between animate-in fade-in ${
-            actionTone === 'error'
-              ? 'bg-alert-subtle border border-alert-subtle text-alert'
-              : 'bg-emerald-subtle border border-emerald-subtle text-emerald'
+          className={`px-4 py-3 radius-container text-xs flex items-center justify-between animate-in fade-in ${
+ actionTone === 'error'
+              ? 'bg-danger-subtle border border-danger-subtle text-danger'
+              : 'bg-success-subtle border border-success-subtle text-success'
           }`}
         >
           <div className="flex items-center gap-2">
             {actionTone === 'error' ? (
-              <AlertOctagon className="w-4 h-4 text-alert shrink-0" aria-hidden="true" />
+              <AlertOctagon className="w-4 h-4 text-danger shrink-0" aria-hidden="true" />
             ) : (
-              <CheckCircle2 className="w-4 h-4 text-emerald shrink-0" aria-hidden="true" />
+              <CheckCircle2 className="w-4 h-4 text-success shrink-0" aria-hidden="true" />
             )}
             <span>{actionMessage}</span>
           </div>
           <button 
             type="button"
             onClick={() => setActionMessage(null)}
-            className={`btn-contract-ghost p-1 radius-control font-bold text-xs ${
-              actionTone === 'error' ? 'text-alert' : 'text-emerald'
+            className={`btn-contract-ghost p-1 radius-control-sm font-bold text-xs ${
+ actionTone === 'error' ? 'text-danger' : 'text-success'
             }`}
           >
             ✕
@@ -892,13 +892,13 @@ export const AdminView: React.FC<AdminViewProps> = ({
       {/* Overview Metric Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Total Users */}
-        <div className="surface-z1 border-standard radius-card p-4 sm:p-5 flex flex-col justify-between">
+        <div className="surface-z1 border-standard radius-container p-4 sm:p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between text-role-secondary text-xs">
             <span>کل جنگجویان ثبت‌شده</span>
             <Users className="w-4 h-4 text-role-muted" />
           </div>
           <div className="mt-3">
-            <span className="text-3xl font-black text-role-primary font-mono">
+            <span className="text-3xl font-bold text-role-primary font-mono">
               {toPersianDigits(stats?.totalUsers ?? users.length ?? 0)}
             </span>
             <span className="text-xs text-role-muted mr-1.5">کاربر</span>
@@ -906,47 +906,47 @@ export const AdminView: React.FC<AdminViewProps> = ({
         </div>
 
         {/* Total VIPs */}
-        <div className="surface-z1 border-standard radius-card p-4 sm:p-5 flex flex-col justify-between">
+        <div className="surface-z1 border-standard radius-container p-4 sm:p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between text-role-primary text-xs font-bold">
             <span>اشتراک‌های فعال VIP</span>
-            <Crown className="w-4 h-4 text-amber" />
+            <Crown className="w-4 h-4 text-reward" />
           </div>
           <div className="mt-3">
-            <span className="text-3xl font-black text-amber font-mono">
+            <span className="text-3xl font-bold text-reward font-mono">
               {toPersianDigits(stats?.totalVipUsers || users.filter(u => u.isVip).length || 0)}
             </span>
-            <span className="text-xs text-amber mr-1.5">سامورایی VIP</span>
+            <span className="text-xs text-reward mr-1.5">سامورایی VIP</span>
           </div>
         </div>
 
         {/* Revenue */}
-        <div className="surface-z1 border-standard radius-card p-4 sm:p-5 flex flex-col justify-between">
+        <div className="surface-z1 border-standard radius-container p-4 sm:p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between text-role-primary text-xs font-bold">
             <span>درآمد کل اشتراک‌ها</span>
-            <CreditCard className="w-4 h-4 text-emerald" />
+            <CreditCard className="w-4 h-4 text-success" />
           </div>
           <div className="mt-3">
-            <span className="text-2xl font-black text-emerald font-mono">
+            <span className="text-2xl font-bold text-success font-mono">
               {formatPersianToman(stats?.totalRevenueToman || 0)}
             </span>
           </div>
         </div>
 
         {/* Cycles & Logs */}
-        <div className="surface-z1 border-standard radius-card p-4 sm:p-5 flex flex-col justify-between">
+        <div className="surface-z1 border-standard radius-container p-4 sm:p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between text-role-secondary text-xs">
             <span>چرخه‌ها و روزهای ثبت‌شده</span>
             <Database className="w-4 h-4 text-role-muted" />
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-black text-role-primary font-mono">
+            <span className="text-2xl font-bold text-role-primary font-mono">
               {toPersianDigits(stats?.totalCycles ?? 0)}
             </span>
             <span className="text-xs text-role-muted">چرخه /</span>
             <span className="text-lg font-bold text-role-secondary font-mono">
               {toPersianDigits(stats?.totalDailyLogs ?? 0)}
             </span>
-            <span className="text-micro text-role-muted">روز نبرد</span>
+            <span className="text-xs text-role-muted">روز نبرد</span>
           </div>
         </div>
       </div>
@@ -1024,10 +1024,10 @@ export const AdminView: React.FC<AdminViewProps> = ({
       </div>
 
       {/* Diagnostic & Infrastructure Footer Bar */}
-      <div className="surface-z0 border-standard radius-card p-3 sm:p-4 text-xs flex flex-col sm:flex-row items-center justify-between gap-3 text-role-muted">
+      <div className="surface-z0 border-standard radius-container p-3 sm:p-4 text-xs flex flex-col sm:flex-row items-center justify-between gap-3 text-role-muted">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5">
-            <Server className="w-3.5 h-3.5 text-emerald" />
+            <Server className="w-3.5 h-3.5 text-success" />
             <span>پایگاه داده:</span>
             <span className="font-mono text-role-primary font-bold">{stats?.databaseMode || 'PostgreSQL'}</span>
           </div>
@@ -1039,7 +1039,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
           </div>
         </div>
 
-        <div className="text-micro text-role-muted">
+        <div className="text-xs text-role-muted">
           سیستم مدیریت هوشمند دیسیپلین بوشیدو • نگارش ۱.۰.۱
         </div>
       </div>

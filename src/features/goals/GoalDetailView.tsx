@@ -273,17 +273,17 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
         </div>
       </div>
 
-      <div className="surface-z1 border-standard radius-modal p-4 sm:p-5 shadow-subtle space-y-3">
+      <div className="surface-z1 border-standard radius-overlay p-4 sm:p-5 shadow-raised space-y-3">
         <div className="flex items-start gap-3">
-          <div className="w-12 h-12 radius-card surface-z2 border-standard flex items-center justify-center shrink-0">
-            <Target className="w-6 h-6 text-zinc-200" />
+          <div className="w-12 h-12 radius-container surface-z2 border-standard flex items-center justify-center shrink-0">
+            <Target className="w-6 h-6 text-role-primary" />
           </div>
           <div className="min-w-0 space-y-1">
-            <h1 className="text-lg font-black text-role-primary">{goal.title}</h1>
+            <h1 className="text-lg font-bold text-role-primary">{goal.title}</h1>
             {goal.meaning ? (
-              <p className="text-xs text-zinc-300 leading-relaxed text-right">{goal.meaning}</p>
+              <p className="text-xs text-role-secondary leading-relaxed text-right">{goal.meaning}</p>
             ) : null}
-            <div className="flex flex-wrap gap-2 text-micro text-role-muted">
+            <div className="flex flex-wrap gap-2 text-xs text-role-muted">
               <span className="whitespace-nowrap">{goalStatusLabelFa(goal.status)}</span>
               <span className="whitespace-nowrap">
                 {formatPersianDate(goal.startDate, { short: true })} —{' '}
@@ -299,9 +299,9 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           </div>
         </div>
 
-        <div className="surface-z2 radius-component p-3 space-y-2">
+        <div className="surface-z2 radius-control p-3 space-y-2">
           <GoalProgressLine progress={goalProgress(goal, summary, today)} />
-          <p className="text-micro text-role-muted leading-relaxed">
+          <p className="text-xs text-role-muted leading-relaxed">
             انجام {toPersianDigits(summary.done)}، نشد {toPersianDigits(summary.missed)}، ثبت‌نشده{' '}
             {toPersianDigits(summary.unlogged)} از {toPersianDigits(summary.expected)}
           </p>
@@ -311,8 +311,8 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
       <section className="space-y-2">
         <div className="flex items-center justify-between gap-2 px-1">
           <h2 className="text-sm font-bold text-role-primary inline-flex items-center gap-2 leading-none">
-            <span className="w-10 h-10 radius-component surface-z2 border-standard inline-flex items-center justify-center">
-              <Target className="w-5 h-5 text-zinc-300" />
+            <span className="w-10 h-10 radius-control surface-z2 border-standard inline-flex items-center justify-center">
+              <Target className="w-5 h-5 text-role-secondary" />
             </span>
             عادت‌ها
           </h2>
@@ -326,7 +326,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
         </div>
         <ul className="space-y-2">
           {goalHabits.length === 0 && goalPillars.length === 0 ? (
-            <li className="surface-z1 border-standard radius-card p-3 text-xs text-zinc-300 leading-relaxed">
+            <li className="surface-z1 border-standard radius-container p-3 text-xs text-role-secondary leading-relaxed">
               هنوز عادتی برای این هدف نیست.
             </li>
           ) : (
@@ -336,13 +336,13 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                 (g) => g.id !== goal.id
               );
               return (
-                <li key={h.id} className="surface-z1 border-standard radius-card p-3 space-y-2">
+                <li key={h.id} className="surface-z1 border-standard radius-container p-3 space-y-2">
                   <div className="font-bold text-sm text-role-primary">{h.title}</div>
                   {h.doneDefinition ? (
-                    <p className="text-micro text-zinc-300 leading-relaxed">{h.doneDefinition}</p>
+                    <p className="text-xs text-role-secondary leading-relaxed">{h.doneDefinition}</p>
                   ) : null}
                   {intentionLine ? (
-                    <p className="text-micro text-zinc-300 leading-relaxed text-right">
+                    <p className="text-xs text-role-secondary leading-relaxed text-right">
                       {intentionLine}
                     </p>
                   ) : null}
@@ -350,14 +350,14 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                     {(h.daysOfWeek?.length ? h.daysOfWeek : [0, 1, 2, 3, 4, 5, 6]).map((d) => (
                       <span
                         key={d}
-                        className="w-7 h-7 radius-control surface-z2 border-standard text-micro font-bold inline-flex items-center justify-center cursor-default select-none pointer-events-none"
+                        className="w-7 h-7 radius-control-sm surface-z2 border-standard text-xs font-bold inline-flex items-center justify-center cursor-default select-none pointer-events-none"
                       >
                         {PERSIAN_WEEKDAY_SHORT[d]}
                       </span>
                     ))}
                   </div>
                   {otherGoals.length > 0 ? (
-                    <p className="text-micro text-role-muted leading-relaxed text-start">
+                    <p className="text-xs text-role-muted leading-relaxed text-start">
                       اهداف دیگر: {otherGoals.map((g) => g.title).join('، ')}
                     </p>
                   ) : null}
@@ -366,7 +366,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                     <button
                       type="button"
                       onClick={() => detachHabit(h)}
-                      className="btn-contract-ghost min-h-11 px-2 text-micro font-bold whitespace-nowrap inline-flex items-center gap-2 focus-ring-tactical"
+                      className="btn-contract-ghost min-h-11 px-2 text-xs font-bold whitespace-nowrap inline-flex items-center gap-2 focus-ring-tactical"
                     >
                       <Unlink className="w-3.5 h-3.5" aria-hidden="true" />
                       جدا کردن از این هدف
@@ -375,7 +375,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                     <button
                       type="button"
                       onClick={() => archiveHabit(h)}
-                      className="btn-contract-ghost min-h-11 px-2 text-micro font-bold whitespace-nowrap focus-ring-tactical"
+                      className="btn-contract-ghost min-h-11 px-2 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                     >
                       بایگانی عادت
                     </button>
@@ -385,19 +385,19 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             })
           )}
           {goalPillars.map((k) => (
-            <li key={`pillar-${k}`} className="surface-z1 border-standard radius-card p-3 space-y-2">
+            <li key={`pillar-${k}`} className="surface-z1 border-standard radius-container p-3 space-y-2">
               <div className="inline-flex items-center gap-2 font-bold text-sm text-role-primary leading-none">
-                <Home className="w-4 h-4 text-zinc-300 shrink-0" aria-hidden="true" />
+                <Home className="w-4 h-4 text-role-secondary shrink-0" aria-hidden="true" />
                 {pillarTitle(k)}
               </div>
-              <p className="text-micro text-zinc-300 leading-relaxed text-start">
+              <p className="text-xs text-role-secondary leading-relaxed text-start">
                 پایهٔ خانه: پیشرفت از تیک خانه خوانده می‌شود؛ امتیاز خانه تغییری نمی‌کند.
               </p>
               {goalIsOpen ? (
                 <button
                   type="button"
                   onClick={() => detachPillar(k)}
-                  className="btn-contract-ghost min-h-11 px-2 text-micro font-bold whitespace-nowrap inline-flex items-center gap-2 focus-ring-tactical"
+                  className="btn-contract-ghost min-h-11 px-2 text-xs font-bold whitespace-nowrap inline-flex items-center gap-2 focus-ring-tactical"
                 >
                   <Unlink className="w-3.5 h-3.5" aria-hidden="true" />
                   جدا کردن از این هدف
@@ -410,7 +410,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
 
       <section className="space-y-2">
         <h2 className="text-sm font-bold text-role-primary px-1">تقویم وضعیت روزها</h2>
-        <div className="surface-z1 border-standard radius-card p-4">
+        <div className="surface-z1 border-standard radius-container p-4">
           <GoalDayKindCalendar goal={goal} tracks={tracks} today={today} />
         </div>
       </section>
@@ -420,7 +420,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           <h2 className="text-sm font-bold text-role-primary px-1">فرزندان</h2>
           <ul className="space-y-2">
             {children.map((c) => (
-              <li key={c.id} className="surface-z1 border-standard radius-card p-3 text-xs text-role-primary">
+              <li key={c.id} className="surface-z1 border-standard radius-container p-3 text-xs text-role-primary">
                 {c.title}
               </li>
             ))}
@@ -432,12 +432,12 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
         <h2 className="text-sm font-bold text-role-primary px-1">تاریخچهٔ مرور</h2>
         <ul className="space-y-2">
           {goalReviews.length === 0 ? (
-            <li className="surface-z1 border-standard radius-card p-3 text-xs text-zinc-300 leading-relaxed">
+            <li className="surface-z1 border-standard radius-container p-3 text-xs text-role-secondary leading-relaxed">
               هنوز مرور پایان هدفی ثبت نشده.
             </li>
           ) : (
             goalReviews.map((r) => (
-              <li key={r.id} className="surface-z1 border-standard radius-card p-3 text-xs text-zinc-300">
+              <li key={r.id} className="surface-z1 border-standard radius-container p-3 text-xs text-role-secondary">
                 تصمیم: {goalEndDecisionLabelFa(r.decision)}
                 {r.createdAt ? `، ${formatPersianDate(r.createdAt.slice(0, 10), { short: true })}` : ''}
               </li>
@@ -454,10 +454,10 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
         descriptionId="edit-goal-desc"
       >
         <div className="p-5 space-y-4" dir="rtl">
-          <h3 id="edit-goal-title" className="text-sm font-black text-role-primary">
+          <h3 id="edit-goal-title" className="text-sm font-bold text-role-primary">
             ویرایش هدف
           </h3>
-          <p id="edit-goal-desc" className="text-xs text-zinc-300 leading-relaxed text-right">
+          <p id="edit-goal-desc" className="text-xs text-role-secondary leading-relaxed text-right">
             عنوان و {GOAL_WHY_LABEL_FA} را به‌روز کن.
           </p>
           <label htmlFor="edit-goal-title-input" className="text-xs font-bold text-role-secondary block">
@@ -467,7 +467,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             id="edit-goal-title-input"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full surface-z2 border-standard radius-component p-3 text-sm focus-ring-neutral"
+            className="w-full surface-z2 border-standard radius-control p-3 text-sm focus-ring-neutral"
           />
           <label htmlFor="edit-goal-why-input" className="text-xs font-bold text-role-secondary block">
             {GOAL_WHY_LABEL_FA}
@@ -477,7 +477,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             value={meaning}
             onChange={(e) => setMeaning(e.target.value)}
             rows={2}
-            className="w-full surface-z2 border-standard radius-component p-3 text-sm focus-ring-neutral resize-none"
+            className="w-full surface-z2 border-standard radius-control p-3 text-sm focus-ring-neutral resize-none"
           />
           <DimensionChips value={dimension} onChange={setDimension} />
           <div className="flex flex-wrap justify-end gap-2">
@@ -497,7 +497,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
               ذخیره تغییرات
             </button>
             {title.trim().length < 2 ? (
-              <p className="w-full text-micro text-role-muted text-right leading-relaxed">
+              <p className="w-full text-xs text-role-muted text-right leading-relaxed">
                 عنوان خالی ذخیره نمی‌شود.
               </p>
             ) : null}
@@ -513,10 +513,10 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
         descriptionId="add-goal-habit-desc"
       >
         <div className="p-5 space-y-4" dir="rtl">
-          <h3 id="add-goal-habit-title" className="text-sm font-black text-role-primary">
+          <h3 id="add-goal-habit-title" className="text-sm font-bold text-role-primary">
             افزودن عادت به هدف
           </h3>
-          <p id="add-goal-habit-desc" className="text-xs text-zinc-300 leading-relaxed">
+          <p id="add-goal-habit-desc" className="text-xs text-role-secondary leading-relaxed">
             یکی از عادت‌های فعلی‌ات را وصل کن، یا از بانک یا به‌صورت سفارشی بساز.
           </p>
           <ExistingHabitsPicker
@@ -538,18 +538,18 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
               onPick={pickBank}
             />
           ) : null}
-          <div className="space-y-3 surface-z2 border-standard radius-card p-3">
+          <div className="space-y-3 surface-z2 border-standard radius-container p-3">
             <input
               value={customTitle}
               onChange={(e) => setCustomTitle(e.target.value)}
               placeholder="عنوان سفارشی"
-              className="w-full surface-z1 border-standard radius-component p-3 text-sm focus-ring-neutral"
+              className="w-full surface-z1 border-standard radius-control p-3 text-sm focus-ring-neutral"
             />
             <input
               value={customDone}
               onChange={(e) => setCustomDone(e.target.value)}
               placeholder="تعریف انجام‌شدن (اختیاری)"
-              className="w-full surface-z1 border-standard radius-component p-3 text-sm focus-ring-neutral"
+              className="w-full surface-z1 border-standard radius-control p-3 text-sm focus-ring-neutral"
             />
             <ImplementationIntentionFields
               value={customIntention}

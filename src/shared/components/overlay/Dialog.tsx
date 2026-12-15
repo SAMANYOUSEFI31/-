@@ -87,7 +87,7 @@ export const Dialog: React.FC<DialogProps> = ({
       {open ? (
         <motion.div
           key="bushido-dialog-layer"
-          className={`fixed inset-0 z-50 flex flex-col items-start sm:items-center justify-start sm:justify-center p-3 sm:p-4 pt-safe overscroll-contain overflow-y-auto modal-overlay-resilient ${className}`}
+          className={`fixed inset-0 layer-dialog flex flex-col items-start sm:items-center justify-start sm:justify-center p-3 sm:p-4 pt-safe overscroll-contain overflow-y-auto modal-overlay-resilient ${className}`}
           dir="rtl"
           initial={scrimMotion.initial}
           animate={scrimMotion.animate}
@@ -106,7 +106,7 @@ export const Dialog: React.FC<DialogProps> = ({
             aria-labelledby={titleId}
             aria-describedby={descriptionId}
             tabIndex={-1}
-            className={`relative surface-z3 border-standard radius-modal w-full ${SIZE_CLASS[size]} shadow-subtle my-auto focus:outline-none modal-dialog-resilient flex flex-col overflow-hidden ${panelClassName}`}
+            className={`relative surface-z3 border-standard radius-overlay w-full ${SIZE_CLASS[size]} shadow-raised my-auto focus:outline-none modal-dialog-resilient flex flex-col overflow-hidden ${panelClassName}`}
             initial={panelMotion.initial}
             animate={panelMotion.animate}
             exit={panelMotion.exit}

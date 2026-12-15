@@ -80,7 +80,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
       >
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <h3 className="font-bold text-sm text-role-primary inline-flex items-center gap-2 leading-none">
-            <Target className="w-4 h-4 text-zinc-300 shrink-0" aria-hidden="true" />
+            <Target className="w-4 h-4 text-role-secondary shrink-0" aria-hidden="true" />
             <span>اهداف امروز</span>
           </h3>
           {onOpenGoals ? (
@@ -93,7 +93,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
             </button>
           ) : null}
         </div>
-        <div className="surface-z1 border-standard radius-card p-4 text-xs text-zinc-300 leading-relaxed text-right">
+        <div className="surface-z1 border-standard radius-container p-4 text-xs text-role-secondary leading-relaxed text-right">
           برای این روز عادتی از اهداف فعال برنامه‌ریزی نشده. از «اهداف» یک هدف بساز یا عادت اضافه کن.
         </div>
       </div>
@@ -104,10 +104,10 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
     <div id="battlefield-goals-today" className="space-y-2 sm:space-y-3" dir="rtl">
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         <h3 className="font-bold text-sm text-role-primary inline-flex items-center gap-2 leading-none">
-          <Target className="w-4 h-4 text-zinc-300 shrink-0" aria-hidden="true" />
+          <Target className="w-4 h-4 text-role-secondary shrink-0" aria-hidden="true" />
           <span>اهداف امروز</span>
         </h3>
-        <span className="text-micro text-role-muted font-medium select-none pointer-events-none whitespace-nowrap">
+        <span className="text-xs text-role-muted font-semibold select-none pointer-events-none whitespace-nowrap">
           {toPersianDigits(items.length)} عادت
         </span>
       </div>
@@ -141,8 +141,8 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                     }
                   }}
                   className={`entity-card-habit w-full min-h-11 p-3 sm:p-4 text-start flex items-center justify-between gap-3 group focus-ring-tactical ${
-                    isDone
-                      ? 'is-checked-standard text-role-primary'
+ isDone
+ ? 'is-checked-standard text-role-primary'
                       : isMissed
                         ? 'text-role-secondary opacity-80'
                         : 'text-role-secondary'
@@ -151,8 +151,8 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                 >
                   <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                     <div
-                      className={`w-9 h-9 sm:w-10 sm:h-10 shrink-0 radius-component flex items-center justify-center transition-colors border-standard ${
-                        isDone ? 'surface-z2 text-zinc-100' : 'surface-z2 text-zinc-400'
+                      className={`w-9 h-9 sm:w-10 sm:h-10 shrink-0 radius-control flex items-center justify-center transition-colors border-standard ${
+ isDone ? 'surface-z2 text-role-primary' : 'surface-z2 text-role-secondary'
                       }`}
                     >
                       <Target className="w-5 h-5" aria-hidden="true" />
@@ -165,28 +165,28 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                         {habitGoals.map((g) => (
                           <span
                             key={g.id}
-                            className="text-micro text-role-secondary surface-z2 border-standard radius-control px-2 py-0.5 whitespace-nowrap cursor-default select-none pointer-events-none"
+                            className="text-xs text-role-secondary surface-z2 border-standard radius-control-sm px-2 py-0.5 whitespace-nowrap cursor-default select-none pointer-events-none"
                           >
                             {g.title}
                           </span>
                         ))}
                       </div>
                       {habit.doneDefinition ? (
-                        <p className="text-micro text-zinc-300 leading-relaxed text-right">
+                        <p className="text-xs text-role-secondary leading-relaxed text-right">
                           {habit.doneDefinition}
                         </p>
                       ) : null}
                       {isMissed ? (
-                        <p className="text-micro text-role-muted">وضعیت: نشد</p>
+                        <p className="text-xs text-role-muted">وضعیت: نشد</p>
                       ) : kind === 'unlogged' ? (
-                        <p className="text-micro text-role-muted">هنوز ثبت نشده</p>
+                        <p className="text-xs text-role-muted">هنوز ثبت نشده</p>
                       ) : null}
                     </div>
                   </div>
 
                   <div
                     className={`entity-stamp-target w-6 h-6 sm:w-7 sm:h-7 ${
-                      isDone ? 'is-checked-standard' : 'text-transparent group-hover:border-hover'
+ isDone ? 'is-checked-standard' : 'text-transparent group-hover:border-hover'
                     }`}
                   >
                     <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={2.5} />
@@ -201,7 +201,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                         e.stopPropagation();
                         setMenuHabitId(menuHabitId === habit.id ? null : habit.id);
                       }}
-                      className="btn-contract-ghost w-11 h-11 inline-flex items-center justify-center radius-control focus-ring-tactical"
+                      className="btn-contract-ghost w-11 h-11 inline-flex items-center justify-center radius-control-sm focus-ring-tactical"
                       aria-label="منوی عادت هدف"
                       aria-expanded={menuHabitId === habit.id}
                     >
@@ -219,7 +219,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                           else onMarkMissed(habit, selectedDate);
                           haptics.uncheckTap();
                         }}
-                        className="btn-contract-secondary min-h-11 px-3 text-micro font-bold whitespace-nowrap focus-ring-tactical"
+                        className="btn-contract-secondary min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                       >
                         {isMissed ? 'ثبت‌نشده' : 'نشد'}
                       </button>

@@ -15,11 +15,13 @@ describe('ADR-032 responsive system', () => {
     }
   });
 
-  it('UI type is fixed rem with an 11px floor; only display sizes are fluid', () => {
+  it('UI type is fixed rem with a 12px floor (ADR-033: text-xs); only display sizes are fluid', () => {
     const css = read('src/index.css');
-    assert.match(css, /--text-2xs:\s*0\.6875rem/);
+    assert.doesNotMatch(css, /--text-2xs/);
+    const tsx = execSync("git grep -nE '(^|[^a-zA-Z0-9-])text-(2xs|micro)([^a-zA-Z0-9-]|$)' -- 'src/*.tsx' || true").toString().trim();
+    assert.equal(tsx, '', `sub-floor text classes:\n${tsx}`);
     for (const k of ['2xl', '3xl', '4xl']) assert.match(css, new RegExp(`--text-${k}:\\s*clamp\\(`));
-    const hits = execSync("git grep -nE 'text-\\[(9|10|10\\.5|11)px\\]' -- 'src/*.tsx' || true").toString().trim();
+    const hits = execSync("git grep -nE 'text-\\[(9|10|10\\.5|11|11\\.5)px\\]' -- 'src/*.tsx' || true").toString().trim();
     assert.equal(hits, '', `sub-floor or arbitrary px text sizes:\n${hits}`);
   });
 

@@ -48,7 +48,7 @@ const RULES = [
   },
   {
     id: 'default_palette',
-    description: 'Default numbered palette where a semantic role exists (excl. AGENTS zinc allow)',
+    description: 'Default numbered palette — every color must be a DS role class (ADR-033, no exceptions)',
     re: /(?<![a-zA-Z-])(?:text|bg|border|from|to|via|ring|fill|stroke)-(?:amber|emerald|orange|red|rose|violet|purple|blue|sky|indigo|cyan|teal|lime|green|yellow|fuchsia|pink|slate|gray|neutral|stone|zinc)-\d{2,3}\b/g,
   },
   {
@@ -83,8 +83,8 @@ const RULES = [
   },
   {
     id: 'z_index',
-    description: 'Raw numeric / arbitrary z-index',
-    re: /(?<![a-zA-Z-])z-(?:\d+|\[\d+\])\b/g,
+    description: 'Global stacking must use layer-* (DS layer scale); only local z-0/z-10/z-20/-z-10 inside a component (ADR-033)',
+    re: /(?<![a-zA-Z-])z-(?:(?:[3-9]\d|\d{3,})\b|\[[^\]]+\])/g,
   },
   {
     id: 'outline_none',

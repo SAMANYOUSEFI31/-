@@ -22,14 +22,14 @@ export function BattlefieldDayNavigator({
   return (
     <div
       id="battlefield-date-navigator"
-      className="w-full surface-z1 border-standard radius-card p-3 sm:p-4 shadow-subtle select-none space-y-2 sm:space-y-3"
+      className="w-full surface-z1 border-standard radius-container p-3 sm:p-4 shadow-raised select-none space-y-2 sm:space-y-3"
     >
       <div id="battlefield-date-nav-main-row" className="flex items-center justify-between gap-2 sm:gap-4 w-full">
         <button
           id="battlefield-prev-day-btn"
           type="button"
           onClick={onPrevDay}
-          className="btn-contract-secondary min-h-11 min-w-11 h-11 sm:h-10 px-3 sm:px-4 radius-component inline-flex items-center justify-center gap-2 text-xs font-bold whitespace-nowrap shrink-0 shadow-subtle focus-ring-tactical touch-manipulation"
+          className="btn-contract-secondary min-h-11 min-w-11 h-11 sm:h-10 px-3 sm:px-4 radius-control inline-flex items-center justify-center gap-2 text-xs font-bold whitespace-nowrap shrink-0 shadow-raised focus-ring-tactical touch-manipulation"
           title="رفتن به روز قبل"
           aria-label="روز قبل"
         >
@@ -47,7 +47,7 @@ export function BattlefieldDayNavigator({
         >
           <div
             id="battlefield-relative-date-badge"
-            className="text-micro text-role-secondary font-semibold inline-flex items-center justify-center"
+            className="text-xs text-role-secondary font-semibold inline-flex items-center justify-center"
           >
             <span id="battlefield-relative-date-label" className="whitespace-nowrap">
               {getRelativeDateLabel(selectedDate, logicalToday)}
@@ -57,7 +57,7 @@ export function BattlefieldDayNavigator({
           <div id="battlefield-date-heading-container" className="inline-flex items-center justify-center">
             <h2
               id="battlefield-date-heading"
-              className="text-sm font-black text-role-primary tracking-tight font-mono whitespace-nowrap leading-none"
+              className="text-sm font-bold text-role-primary tracking-tight font-mono whitespace-nowrap leading-none"
             >
               {formatPersianDate(selectedDate, { withWeekday: true })}
             </h2>
@@ -68,7 +68,7 @@ export function BattlefieldDayNavigator({
           id="battlefield-next-day-btn"
           type="button"
           onClick={onNextDay}
-          className="btn-contract-secondary min-h-11 min-w-11 h-11 sm:h-10 px-3 sm:px-4 radius-component inline-flex items-center justify-center gap-2 text-xs font-bold whitespace-nowrap shrink-0 shadow-subtle focus-ring-tactical touch-manipulation"
+          className="btn-contract-secondary min-h-11 min-w-11 h-11 sm:h-10 px-3 sm:px-4 radius-control inline-flex items-center justify-center gap-2 text-xs font-bold whitespace-nowrap shrink-0 shadow-raised focus-ring-tactical touch-manipulation"
           title="رفتن به روز بعد"
           aria-label="روز بعد"
         >
@@ -81,10 +81,10 @@ export function BattlefieldDayNavigator({
         </button>
       </div>
 
-      <div id="battlefield-cutoff-sub-bar" className="pt-1 sm:pt-2 flex items-center justify-center text-micro">
+      <div id="battlefield-cutoff-sub-bar" className="pt-1 sm:pt-2 flex items-center justify-center text-xs">
         <div
           id="battlefield-cutoff-badge"
-          className="entity-telemetry-badge inline-flex items-center gap-2 font-medium shadow-subtle leading-none"
+          className="entity-telemetry-badge inline-flex items-center gap-2 font-semibold shadow-raised leading-none"
         >
           <span id="battlefield-cutoff-icon-wrap" className="inline-flex items-center justify-center shrink-0">
             <Clock className="w-3.5 h-3.5 text-role-muted" />

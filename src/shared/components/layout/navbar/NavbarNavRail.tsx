@@ -78,8 +78,8 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
     <LayoutGroup id="navRailGroup">
       <aside
         id="bushido-nav-rail"
-        className="bushido-nav-rail bushido-nav-rail--floating layout-rail fixed surface-shell border-subtle radius-modal shadow-dropdown p-2 flex flex-col gap-1 select-none"
-        style={{ zIndex: 'var(--z-sticky-header)' }}
+        className="bushido-nav-rail bushido-nav-rail--floating layout-rail fixed surface-shell border-subtle radius-overlay shadow-overlay p-2 flex flex-col gap-1 select-none"
+        style={{ zIndex: 'var(--layer-sticky)' }}
         data-size-class={sizeClass}
         data-rail-expanded={railExpanded ? 'true' : 'false'}
         dir="rtl"
@@ -92,7 +92,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
           {brand ? <div className={railExpanded ? 'flex-1 min-w-0' : 'w-full'}>{brand}</div> : null}
           <button
             type="button"
-            className="shrink-0 w-11 h-11 radius-component inline-flex items-center justify-center text-role-muted hover:text-role-primary hover:surface-z2 cursor-pointer touch-manipulation focus-ring-tactical transition-colors"
+            className="shrink-0 w-11 h-11 radius-control inline-flex items-center justify-center text-role-muted hover:text-role-primary hover:surface-z2 cursor-pointer touch-manipulation focus-ring-tactical transition-colors"
             aria-expanded={railExpanded}
             aria-controls="bushido-nav-rail"
             aria-label={railExpanded ? 'جمع کردن نوار ناوبری' : 'باز کردن نوار ناوبری'}
@@ -126,9 +126,9 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
                 aria-current={isActive ? 'page' : undefined}
                 title={tab.label}
                 aria-label={tab.label}
-                className={`relative w-full min-h-11 px-3 py-2 radius-component ${showFullLabel ? NAV_ITEM_ROW_CLASS : NAV_ITEM_ROW_CLASS.replace('justify-start', 'justify-center')} gap-3 cursor-pointer z-[var(--z-card)] transition-colors touch-manipulation focus-ring-tactical ${
+                className={`relative w-full min-h-11 px-3 py-2 radius-control ${showFullLabel ? NAV_ITEM_ROW_CLASS : NAV_ITEM_ROW_CLASS.replace('justify-start', 'justify-center')} gap-3 cursor-pointer z-10 transition-colors touch-manipulation focus-ring-tactical ${
                   isActive
-                    ? 'text-crimson font-bold'
+                    ? 'text-brand font-bold'
                     : 'text-role-secondary hover:text-role-primary'
                 }`}
               >
@@ -136,7 +136,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
                     <motion.div
                       layoutId={shouldReduceMotion ? undefined : 'railActiveTabIndicator'}
                       layout={shouldReduceMotion ? false : 'position'}
-                      className="absolute inset-0 radius-component surface-z2 border-none shadow-xs z-[-1] pointer-events-none"
+                      className="absolute inset-0 radius-control surface-z2 border-none shadow-raised -z-10 pointer-events-none"
                       transition={
                         shouldReduceMotion
                           ? { duration: 0 }
@@ -148,13 +148,13 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
                 <span className={`relative ${NAV_ITEM_ICON_BOX_CLASS}`}>
                   <Icon
                     className={`w-5 h-5 shrink-0 transition-colors motion-fast ${
-                      isActive ? 'text-crimson' : 'text-role-secondary'
+ isActive ? 'text-brand' : 'text-role-secondary'
                     }`}
                   />
                   {hasMilestoneAlert && !isActive && (
                     <>
                       <span
-                        className="w-2 h-2 radius-capsule bg-amber animate-pulse motion-reduce:animate-none absolute -top-0.5 -end-1 z-[var(--z-card-inner)] shadow-subtle"
+                        className="w-2 h-2 radius-pill bg-reward-bold animate-pulse motion-reduce:animate-none absolute -top-0.5 -end-1 z-20 shadow-raised"
                         aria-hidden="true"
                       />
                       <span className="sr-only">(نقطه عطف جدید در دسترس است)</span>
@@ -165,7 +165,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
                 {showFullLabel ? (
                   <span
                     className={`${NAV_ITEM_LABEL_CLASS} text-xs whitespace-nowrap transition-colors motion-fast ${
-                      isActive ? 'text-crimson font-black' : 'text-role-secondary font-semibold'
+ isActive ? 'text-brand font-bold' : 'text-role-secondary font-semibold'
                     }`}
                   >
                     {label}

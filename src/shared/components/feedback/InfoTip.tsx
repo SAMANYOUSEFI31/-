@@ -75,7 +75,7 @@ export function InfoTip({ children, label, className = '' }: InfoTipProps) {
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={() => setOpen((v) => !v)}
-        className={`relative inline-flex items-center justify-center w-6 h-6 radius-capsule text-role-muted hover:text-role-primary cursor-pointer focus-ring-tactical transition-colors hit-area-44 ${className}`}
+        className={`relative inline-flex items-center justify-center w-6 h-6 radius-pill text-role-muted hover:text-role-primary cursor-pointer focus-ring-tactical transition-colors hit-area-44 ${className}`}
       >
         <Info className="w-3.5 h-3.5" aria-hidden="true" />
       </button>
@@ -90,8 +90,8 @@ export function InfoTip({ children, label, className = '' }: InfoTipProps) {
                   role="note"
                   dir="rtl"
                   {...popoverMotion(reduced)}
-                  style={{ position: 'fixed', top: pos.top, left: pos.left, width: Math.min(PANEL_WIDTH, window.innerWidth - EDGE * 2), transformOrigin: pos.origin, zIndex: 'var(--z-toast)' }}
-                  className="surface-z3 border-subtle radius-component shadow-dropdown p-3 text-xs text-role-secondary leading-relaxed text-right"
+                  style={{ position: 'fixed', top: pos.top, left: pos.left, width: Math.min(PANEL_WIDTH, window.innerWidth - EDGE * 2), transformOrigin: pos.origin, zIndex: 'var(--layer-popover)' }}
+                  className="surface-z3 border-subtle radius-control shadow-overlay p-3 text-xs text-role-secondary leading-relaxed text-right"
                 >
                   {children}
                 </motion.div>

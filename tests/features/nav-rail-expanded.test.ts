@@ -48,11 +48,13 @@ describe('nav rail expanded (ADR-018)', () => {
     assert.doesNotMatch(css, /bushido-nav-rail__active-edge/);
   });
 
-  it('design-system and app bridge expose new shell tokens', () => {
+  it('design system exposes the shell tokens (product layer imports them, never copies them)', () => {
     const ds = fs.readFileSync(path.join(root, 'design-system/tokens.css'), 'utf8');
     const app = fs.readFileSync(path.join(root, 'src/styles/tokens.css'), 'utf8');
     const json = fs.readFileSync(path.join(root, 'design-system/tokens.json'), 'utf8');
-    for (const src of [ds, app]) {
+    assert.match(app, /@import "\.\.\/\.\.\/design-system\/tokens\.css"/);
+    assert.doesNotMatch(app, /--layout-shell-inset:/);
+    for (const src of [ds]) {
       assert.match(src, /--layout-shell-inset:\s*12px/);
       assert.match(src, /--layout-shell-gap:\s*12px/);
       assert.match(src, /--layout-side-panel-width:\s*17\.5rem/);

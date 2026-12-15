@@ -1,10 +1,7 @@
 {
   "version": 1,
   "description": "Explicit exceptions for scripts/check-design.mjs. Prefer role-based pattern allows over one-off lines. Bushido AGENTS/DESIGN_SYSTEM wins over generic logical-property bans when they conflict.",
-  "tokenSourceFiles": [
-    "src/styles/tokens.css",
-    "src/index.css"
-  ],
+  "tokenSourceFiles": [],
   "ruleAllowPatterns": {
     "arbitrary_tw": [
       {
@@ -28,10 +25,6 @@
         "reason": "Layout tokens via CSS variables"
       },
       {
-        "pattern": "z-\\[var\\(--z-[^\\]]+\\)\\]",
-        "reason": "Stacking via semantic --z-* tokens (avoids raw z-N)"
-      },
-      {
         "pattern": "border-\\[var\\(--[^\\]]+\\)\\]",
         "reason": "Border token via CSS variable"
       },
@@ -44,16 +37,12 @@
         "reason": "OTP / mono letter-spacing measured for auth panels"
       },
       {
-        "pattern": "rounded-t-\\[var\\(--radius-modal\\)\\]",
-        "reason": "Sheet top radius from modal token"
-      },
-      {
         "pattern": "active:scale-\\[[0-9.]+\\]",
         "reason": "Documented press scale affordance"
       },
       {
-        "pattern": "z-\\[-?\\d+\\]",
-        "reason": "Counted under z_index rule instead"
+        "pattern": "rounded(?:-[tbse]{1,2})?-\\[var\\(--radius-[^\\]]+\\)\\]",
+        "reason": "Single-edge DS radius token (e.g. sheet top corners) has no utility class"
       }
     ],
     "outline_none": [
@@ -82,12 +71,6 @@
       {
         "pattern": "text-left\\s+font-mono|font-mono[^\"'`\\n]*text-left|dir=[\"']ltr[\"'][^\"'`\\n]*text-left|text-left[^\"'`\\n]*dir=[\"']ltr[\"']",
         "reason": "LTR pockets (codes, phones, URLs) may keep physical text-left"
-      }
-    ],
-    "default_palette": [
-      {
-        "pattern": "(?:text|bg|border)-zinc-(?:100|200|300|400|800)\\b",
-        "reason": "AGENTS.md explicitly names zinc-100/200/300/400/800 as permitted neutrals"
       }
     ]
   },

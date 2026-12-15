@@ -1,4 +1,4 @@
-/* Bushido tokens (dark). Generated from tokens.json. */
+/* Bushido tokens (dark). GENERATED from tokens.json by scripts/build-tokens.mjs. Do not edit. */
 @font-face{font-family:'Vazirmatn';src:url('fonts/vazirmatn-arabic-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Vazirmatn';src:url('fonts/vazirmatn-arabic-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
 @font-face{font-family:'Vazirmatn';src:url('fonts/vazirmatn-arabic-700.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
@@ -12,12 +12,13 @@
 --neutral-300:#d4d4d8;
 --neutral-400:#a1a1aa;
 --neutral-350:#bdbdc7;
---neutral-450:#9c9ca6;
---neutral-500:#7d7d86;
+--neutral-450:#a3a3ad;
+--neutral-500:#84848d;
 --neutral-600:#52525b;
 --neutral-700:#3f3f46;
 --neutral-800:#27272a;
 --neutral-900:#18181b;
+--neutral-875:#1c1c21;
 --neutral-925:#121215;
 --neutral-950:#09090b;
 --crimson-50:#fff1f2;
@@ -31,17 +32,39 @@
 --crimson-800:#9f1239;
 --crimson-900:#881337;
 --crimson-950:#4c0519;
---vermilion-50:#fef3ee;
---vermilion-100:#fde4d9;
---vermilion-200:#fdcdb8;
---vermilion-300:#fea883;
---vermilion-400:#fe733e;
---vermilion-500:#f04801;
---vermilion-600:#d83201;
---vermilion-700:#b62502;
---vermilion-800:#9b1901;
---vermilion-900:#821a08;
---vermilion-950:#460902;
+--red-50:#fef2f2;
+--red-100:#fee2e2;
+--red-200:#fecaca;
+--red-300:#fca5a5;
+--red-400:#f87171;
+--red-500:#ef4444;
+--red-600:#dc2626;
+--red-700:#b91c1c;
+--red-800:#991b1b;
+--red-900:#7f1d1d;
+--red-950:#450a0a;
+--orange-50:#fff7ed;
+--orange-100:#ffedd5;
+--orange-200:#fed7aa;
+--orange-300:#fdba74;
+--orange-400:#fb923c;
+--orange-500:#f97316;
+--orange-600:#ea580c;
+--orange-700:#c2410c;
+--orange-800:#9a3412;
+--orange-900:#7c2d12;
+--orange-950:#431407;
+--purple-50:#faf5ff;
+--purple-100:#f3e8ff;
+--purple-200:#e9d5ff;
+--purple-300:#d8b4fe;
+--purple-400:#c084fc;
+--purple-500:#a855f7;
+--purple-600:#9333ea;
+--purple-700:#7e22ce;
+--purple-800:#6b21a8;
+--purple-900:#581c87;
+--purple-950:#3b0764;
 --amber-50:#fffbeb;
 --amber-100:#fef3c7;
 --amber-200:#fde68a;
@@ -85,26 +108,30 @@
 --crimson-a16:rgba(225,29,72,0.16);
 --crimson-a24:rgba(225,29,72,0.24);
 --crimson-a40:rgba(225,29,72,0.40);
---vermilion-a12:rgba(240,72,1,0.12);
---vermilion-a16:rgba(240,72,1,0.16);
---vermilion-a24:rgba(240,72,1,0.24);
---vermilion-a40:rgba(240,72,1,0.40);
+--red-a12:rgba(239,68,68,0.12);
+--red-a16:rgba(239,68,68,0.16);
+--red-a24:rgba(239,68,68,0.24);
+--orange-a12:rgba(249,115,22,0.12);
+--orange-a16:rgba(249,115,22,0.16);
+--orange-a24:rgba(249,115,22,0.24);
+--purple-a12:rgba(192,132,252,0.12);
+--purple-a16:rgba(192,132,252,0.16);
+--purple-a24:rgba(192,132,252,0.24);
 --amber-a12:rgba(251,191,36,0.12);
 --amber-a16:rgba(251,191,36,0.16);
 --amber-a24:rgba(251,191,36,0.24);
---amber-a40:rgba(251,191,36,0.40);
 --emerald-a12:rgba(52,211,153,0.12);
 --emerald-a16:rgba(52,211,153,0.16);
 --emerald-a24:rgba(52,211,153,0.24);
---emerald-a40:rgba(52,211,153,0.40);
 --sky-a12:rgba(56,189,248,0.12);
 --sky-a16:rgba(56,189,248,0.16);
 --sky-a24:rgba(56,189,248,0.24);
---sky-a40:rgba(56,189,248,0.40);
 --surface-page:var(--neutral-950);
 --surface-sunken:var(--neutral-950);
 --surface-raised:var(--neutral-925);
---surface-overlay:var(--neutral-900);
+--surface-nested:var(--neutral-900);
+--surface-overlay:var(--neutral-875);
+--surface-chrome:var(--neutral-950-a88);
 --bg-neutral-subtle:var(--white-a8);
 --bg-neutral-subtle-hover:var(--white-a12);
 --bg-neutral-subtle-pressed:var(--white-a16);
@@ -117,18 +144,18 @@
 --bg-brand-bold:var(--crimson-600);
 --bg-brand-bold-hover:var(--crimson-700);
 --bg-brand-bold-pressed:var(--crimson-800);
---bg-danger-subtle:var(--vermilion-a12);
---bg-danger-subtle-hover:var(--vermilion-a16);
---bg-danger-subtle-pressed:var(--vermilion-a24);
---bg-danger-bold:var(--vermilion-600);
---bg-danger-bold-hover:var(--vermilion-700);
---bg-danger-bold-pressed:var(--vermilion-800);
---bg-warning-subtle:var(--amber-a12);
---bg-warning-subtle-hover:var(--amber-a16);
---bg-warning-subtle-pressed:var(--amber-a24);
---bg-warning-bold:var(--amber-400);
---bg-warning-bold-hover:var(--amber-500);
---bg-warning-bold-pressed:var(--amber-600);
+--bg-danger-subtle:var(--red-a12);
+--bg-danger-subtle-hover:var(--red-a16);
+--bg-danger-subtle-pressed:var(--red-a24);
+--bg-danger-bold:var(--red-600);
+--bg-danger-bold-hover:var(--red-700);
+--bg-danger-bold-pressed:var(--red-800);
+--bg-warning-subtle:var(--bg-danger-subtle);
+--bg-warning-subtle-hover:var(--bg-danger-subtle-hover);
+--bg-warning-subtle-pressed:var(--bg-danger-subtle-pressed);
+--bg-warning-bold:var(--bg-danger-bold);
+--bg-warning-bold-hover:var(--bg-danger-bold-hover);
+--bg-warning-bold-pressed:var(--bg-danger-bold-pressed);
 --bg-success-subtle:var(--emerald-a12);
 --bg-success-subtle-hover:var(--emerald-a16);
 --bg-success-subtle-pressed:var(--emerald-a24);
@@ -141,6 +168,24 @@
 --bg-info-bold:var(--sky-400);
 --bg-info-bold-hover:var(--sky-500);
 --bg-info-bold-pressed:var(--sky-600);
+--bg-reward-subtle:var(--amber-a12);
+--bg-reward-subtle-hover:var(--amber-a16);
+--bg-reward-subtle-pressed:var(--amber-a24);
+--bg-reward-bold:var(--amber-400);
+--bg-reward-bold-hover:var(--amber-500);
+--bg-reward-bold-pressed:var(--amber-600);
+--bg-streak-subtle:var(--orange-a12);
+--bg-streak-subtle-hover:var(--orange-a16);
+--bg-streak-subtle-pressed:var(--orange-a24);
+--bg-streak-bold:var(--orange-400);
+--bg-streak-bold-hover:var(--orange-500);
+--bg-streak-bold-pressed:var(--orange-600);
+--bg-resolved-subtle:var(--purple-a12);
+--bg-resolved-subtle-hover:var(--purple-a16);
+--bg-resolved-subtle-pressed:var(--purple-a24);
+--bg-resolved-bold:var(--purple-600);
+--bg-resolved-bold-hover:var(--purple-700);
+--bg-resolved-bold-pressed:var(--purple-800);
 --bg-input:var(--neutral-900);
 --bg-selected:var(--white-a12);
 --bg-selected-hover:var(--white-a16);
@@ -156,25 +201,34 @@
 --text-on-neutral:var(--neutral-950);
 --text-link:var(--neutral-100);
 --text-link-hover:var(--white);
---text-brand:var(--crimson-400);
---text-danger:var(--vermilion-400);
---text-warning:var(--amber-300);
---text-success:var(--emerald-300);
---text-info:var(--sky-300);
+--text-brand:var(--crimson-300);
+--text-danger:var(--red-300);
+--text-warning:var(--text-danger);
+--text-success:var(--emerald-400);
+--text-info:var(--sky-400);
 --text-on-brand:var(--white);
 --text-on-danger:var(--white);
---text-on-warning:var(--neutral-950);
+--text-on-warning:var(--text-on-danger);
 --text-on-success:var(--neutral-950);
 --text-on-info:var(--neutral-950);
+--text-reward:var(--amber-400);
+--text-on-reward:var(--neutral-950);
+--text-streak:var(--orange-400);
+--text-on-streak:var(--neutral-950);
+--text-resolved:var(--purple-300);
+--text-on-resolved:var(--white);
 --icon-default:var(--neutral-100);
 --icon-subtle:var(--neutral-400);
 --icon-disabled:var(--neutral-600);
 --icon-on-neutral:var(--neutral-950);
 --icon-brand:var(--crimson-500);
---icon-danger:var(--vermilion-400);
---icon-warning:var(--amber-400);
+--icon-danger:var(--red-400);
+--icon-warning:var(--icon-danger);
 --icon-success:var(--emerald-400);
 --icon-info:var(--sky-400);
+--icon-reward:var(--amber-400);
+--icon-streak:var(--orange-400);
+--icon-resolved:var(--purple-400);
 --border-subtle:var(--white-a8);
 --border-default:var(--white-a12);
 --border-default-hover:var(--white-a16);
@@ -185,15 +239,21 @@
 --border-selected:var(--neutral-100);
 --border-disabled:var(--white-a8);
 --border-brand:var(--crimson-500);
---border-brand-subtle:var(--crimson-a40);
---border-danger:var(--vermilion-400);
---border-danger-subtle:var(--vermilion-a40);
---border-warning:var(--amber-400);
---border-warning-subtle:var(--amber-a40);
+--border-brand-subtle:var(--crimson-a24);
+--border-danger:var(--red-400);
+--border-danger-subtle:var(--red-a24);
+--border-warning:var(--border-danger);
+--border-warning-subtle:var(--border-danger-subtle);
 --border-success:var(--emerald-400);
---border-success-subtle:var(--emerald-a40);
+--border-success-subtle:var(--emerald-a24);
 --border-info:var(--sky-400);
---border-info-subtle:var(--sky-a40);
+--border-info-subtle:var(--sky-a24);
+--border-reward:var(--amber-400);
+--border-reward-subtle:var(--amber-a24);
+--border-streak:var(--orange-400);
+--border-streak-subtle:var(--orange-a24);
+--border-resolved:var(--purple-400);
+--border-resolved-subtle:var(--purple-a24);
 --bg-selection:var(--crimson-a40);
 --chart-categorical-1:var(--crimson-500);
 --chart-categorical-2:var(--amber-300);
@@ -340,6 +400,11 @@
 --grid-margin-sm:16px;
 --grid-margin-md:24px;
 --grid-margin-lg:32px;
+--ratio-square:1 / 1;
+--ratio-portrait:4 / 5;
+--ratio-video:16 / 9;
+--ratio-share:1200 / 630;
+--ratio-story:9 / 16;
 --layout-rail-width:4.5rem;
 --layout-rail-width-expanded:12rem;
 --layout-shell-max:1536px;
@@ -347,11 +412,6 @@
 --layout-shell-gap:12px;
 --layout-side-panel-width:17.5rem;
 --shadow-shell-float:0 4px 16px rgba(0,0,0,0.28);
---ratio-square:1 / 1;
---ratio-portrait:4 / 5;
---ratio-video:16 / 9;
---ratio-share:1200 / 630;
---ratio-story:9 / 16;
 --safe-top:env(safe-area-inset-top, 0px);
 --safe-bottom:env(safe-area-inset-bottom, 0px);
 --font-size-12:12px;
@@ -373,11 +433,11 @@
 --font-weight-bold:700;
 --letter-spacing-none:0;
 --letter-spacing-code:0.04em;
---font-sans:'Vazirmatn', 'Vazirmatn Latin', Tahoma, system-ui, -apple-system, 'Segoe UI', sans-serif;
+--font-sans:'Vazirmatn Variable', 'Vazirmatn', 'Vazirmatn Latin', Tahoma, system-ui, -apple-system, 'Segoe UI', sans-serif;
 --font-latin:'Vazirmatn Latin', 'Vazirmatn', Tahoma, system-ui, sans-serif;
 --font-mono:ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 }
-html{font-family:var(--font-family-sans);background:var(--surface-page);color:var(--text-default)}
+html{font-family:var(--font-sans);background:var(--surface-page);color:var(--text-default)}
 .display-lg{font-family:var(--font-sans);font-size:56px;line-height:1.25;font-weight:700;letter-spacing:0}
 .display-md{font-family:var(--font-sans);font-size:40px;line-height:1.25;font-weight:700;letter-spacing:0}
 .display-sm{font-family:var(--font-sans);font-size:30px;line-height:1.3;font-weight:700;letter-spacing:0}
@@ -394,7 +454,7 @@ html{font-family:var(--font-family-sans);background:var(--surface-page);color:va
 .label-lg{font-family:var(--font-sans);font-size:16px;line-height:1.5;font-weight:600;letter-spacing:0}
 .label-md{font-family:var(--font-sans);font-size:14px;line-height:1.5;font-weight:600;letter-spacing:0}
 .label-sm{font-family:var(--font-sans);font-size:12px;line-height:1.5;font-weight:600;letter-spacing:0}
-.numeric-xl{font-family:var(--font-sans);font-size:36px;line-height:1.2;font-weight:700;letter-spacing:0}
-.numeric-lg{font-family:var(--font-sans);font-size:30px;line-height:1.2;font-weight:700;letter-spacing:0}
-.numeric-md{font-family:var(--font-sans);font-size:24px;line-height:1.25;font-weight:700;letter-spacing:0}
-.code{font-family:var(--font-mono);font-size:14px;line-height:1.5;font-weight:600;letter-spacing:0.04em}
+.numeric-xl{font-family:var(--font-sans);font-size:36px;line-height:1.2;font-weight:700;letter-spacing:0;font-variant-numeric:tabular-nums}
+.numeric-lg{font-family:var(--font-sans);font-size:30px;line-height:1.2;font-weight:700;letter-spacing:0;font-variant-numeric:tabular-nums}
+.numeric-md{font-family:var(--font-sans);font-size:24px;line-height:1.25;font-weight:700;letter-spacing:0;font-variant-numeric:tabular-nums}
+.code{font-family:var(--font-mono);font-size:14px;line-height:1.5;font-weight:600;letter-spacing:0.04em;font-variant-numeric:tabular-nums}

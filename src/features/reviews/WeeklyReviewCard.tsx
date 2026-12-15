@@ -66,12 +66,12 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
       role="region"
       aria-labelledby="weekly-review-title"
       aria-describedby="weekly-review-description weekly-review-framing"
-      className="surface-z1 border-standard radius-card p-4 sm:p-4 text-role-primary shadow-subtle"
+      className="surface-z1 border-standard radius-container p-4 sm:p-4 text-role-primary shadow-raised"
       dir="rtl"
     >
       <div className="flex items-start gap-3">
-        <div className="w-9 h-9 radius-component surface-z2 text-zinc-300 border-standard flex items-center justify-center shrink-0">
-          <ClipboardList className="w-4 h-4 text-zinc-300" aria-hidden="true" />
+        <div className="w-9 h-9 radius-control surface-z2 text-role-secondary border-standard flex items-center justify-center shrink-0">
+          <ClipboardList className="w-4 h-4 text-role-secondary" aria-hidden="true" />
         </div>
 
         <div className="flex-1 min-w-0 space-y-2">
@@ -82,25 +82,25 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
               </h3>
               <p
                 id="weekly-review-description"
-                className="text-xs text-zinc-300 leading-relaxed"
+                className="text-xs text-role-secondary leading-relaxed"
               >
                 بازهٔ {formatPersianDate(periodStart, { short: true })} تا {formatPersianDate(periodEnd, { short: true })}: استاندارد{' '}
                 {toPersianDigits(counts.standard)}، ناقص {toPersianDigits(counts.incomplete)}،
                 ثبت‌نشده {toPersianDigits(counts.unlogged)}.
               </p>
               {meaningLine.trim() ? (
-                <p className="text-xs text-zinc-300 leading-relaxed">
+                <p className="text-xs text-role-secondary leading-relaxed">
                   معنا یا چرایی چرخه: {meaningLine.trim()}
                 </p>
               ) : null}
-              <p id="weekly-review-framing" className="text-xs text-zinc-300 leading-relaxed">
+              <p id="weekly-review-framing" className="text-xs text-role-secondary leading-relaxed">
                 {copy.framingFa}
               </p>
             </div>
             <button
               type="button"
               onClick={onLater}
-              className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-component shrink-0 touch-manipulation focus-ring-tactical"
+              className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
               title={copy.later.dismissTitleFa}
               aria-label={copy.later.dismissAriaFa}
             >
@@ -114,37 +114,37 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
             onChange={(e) => setNote(e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars))}
             rows={2}
             placeholder={copy.notePlaceholderFa}
-            className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component p-3 text-xs text-role-primary focus:outline-none transition-colors resize-none leading-relaxed"
+            className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-control p-3 text-xs text-role-primary focus:outline-none transition-colors resize-none leading-relaxed"
           />
 
           <div className="flex flex-col gap-2" data-action-row="strategic-turn">
             <button
               type="button"
               onClick={() => onContinue(trimmedNote || undefined)}
-              className="btn-contract-secondary min-h-11 w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
+              className="btn-contract-secondary min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
               <span className="text-xs font-bold whitespace-nowrap">{copy.continue.labelFa}</span>
-              <span className="text-micro font-medium text-zinc-300 leading-relaxed">
+              <span className="text-xs font-semibold text-role-secondary leading-relaxed">
                 {copy.continue.explanationFa}
               </span>
             </button>
             <button
               type="button"
               onClick={() => onAdjust(trimmedNote || undefined)}
-              className="btn-contract-ghost min-h-11 w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
+              className="btn-contract-ghost min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
-              <span className="text-xs font-medium whitespace-nowrap">{copy.adjust.labelFa}</span>
-              <span className="text-micro font-medium text-zinc-300 leading-relaxed">
+              <span className="text-xs font-semibold whitespace-nowrap">{copy.adjust.labelFa}</span>
+              <span className="text-xs font-semibold text-role-secondary leading-relaxed">
                 {copy.adjust.explanationFa}
               </span>
             </button>
             <button
               type="button"
               onClick={() => onEnd(trimmedNote || undefined)}
-              className="btn-contract-ghost min-h-11 w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
+              className="btn-contract-ghost min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
-              <span className="text-xs font-medium whitespace-nowrap">{copy.end.labelFa}</span>
-              <span className="text-micro font-medium text-zinc-300 leading-relaxed">
+              <span className="text-xs font-semibold whitespace-nowrap">{copy.end.labelFa}</span>
+              <span className="text-xs font-semibold text-role-secondary leading-relaxed">
                 {copy.end.explanationFa}
               </span>
             </button>

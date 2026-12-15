@@ -58,14 +58,14 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
         {/* Sticky Modal Header */}
         <div className="px-4 sm:px-6 py-3.5 sm:py-4 surface-z3 border-b border-standard flex items-center justify-between shrink-0 sticky top-0 z-20 backdrop-blur-md">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="w-10 h-10 radius-component surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
+            <div className="w-10 h-10 radius-control surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
               <BookMarked className="w-5 h-5 text-role-secondary" />
             </div>
             <div className="min-w-0">
               <h2 id="discipline-rules-title" className="font-bold text-base text-role-primary flex items-center gap-2 truncate">
                 آیین‌نامه و ۵ قانون دیسیپلین بوشیدو
               </h2>
-              <p id="discipline-rules-description" className="text-micro text-role-secondary leading-relaxed text-right">
+              <p id="discipline-rules-description" className="text-xs text-role-secondary leading-relaxed text-right">
                 پنج پایه، امتیاز استاندارد، و قانون زنجیره
               </p>
             </div>
@@ -73,7 +73,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-component shrink-0 touch-manipulation focus-ring-tactical"
+            className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
             title="بستن"
             aria-label="بستن"
           >
@@ -84,9 +84,9 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
         {/* Scrollable Modal Content */}
         <div className="overflow-y-auto p-4 sm:p-6 space-y-5 flex-1 overscroll-contain">
           {/* Core Philosophy Banner */}
-          <div className="surface-z2 border-standard radius-card p-4 space-y-2">
+          <div className="surface-z2 border-standard radius-container p-4 space-y-2">
             <div className="flex items-center gap-2 text-role-primary font-bold text-sm ">
-              <ShieldCheck className="w-4 h-4 text-emerald shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-success shrink-0" />
               <span>قانون اساسی: ۵ پایه روزانه برای روز استاندارد ({toPersianDigits(8)} از {toPersianDigits(10)})</span>
             </div>
             <p className="text-xs text-role-secondary leading-relaxed">
@@ -100,7 +100,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
               <span className="text-xs font-bold text-role-primary">
                 شرح و استانداردهای ۵ پایه انضباطی:
               </span>
-              <span className="text-micro text-role-muted">
+              <span className="text-xs text-role-muted">
                 (روی هر ستون ضربه بزنید)
               </span>
             </div>
@@ -112,7 +112,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
               return (
                 <div 
                   key={item.key}
-                  className="surface-z2 border-standard radius-card overflow-hidden transition-colors"
+                  className="surface-z2 border-standard radius-container overflow-hidden transition-colors"
                 >
                   <button
                     type="button"
@@ -121,17 +121,17 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
                     aria-expanded={isExpanded}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 radius-component surface-z3 border-standard flex items-center justify-center shrink-0 text-role-secondary">
+                      <div className="w-9 h-9 radius-control surface-z3 border-standard flex items-center justify-center shrink-0 text-role-secondary">
                         <IconComp className="w-4 h-4 text-role-secondary" />
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-micro font-mono text-role-muted">#{toPersianDigits(index + 1)}</span>
+                          <span className="text-xs font-mono text-role-muted">#{toPersianDigits(index + 1)}</span>
                           <h3 className="text-sm font-bold text-role-primary truncate">
                             {item.titleFa}
                           </h3>
                         </div>
-                        <p className="text-micro text-role-secondary leading-relaxed text-right mt-0.5">
+                        <p className="text-xs text-role-secondary leading-relaxed text-right mt-0.5">
                           {item.subtitleFa}
                         </p>
                       </div>
@@ -145,25 +145,25 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
                   {isExpanded && (
                     <div className="px-3.5 sm:px-4 pb-4 pt-1 space-y-3 text-xs border-t border-standard animate-in fade-in motion-reduce:animate-none">
                       {/* Standard */}
-                      <div className="surface-z3 p-3 radius-component space-y-1">
-                        <span className="font-bold text-emerald text-micro block">معیار استاندارد اجرا:</span>
+                      <div className="surface-z3 p-3 radius-control space-y-1">
+                        <span className="font-bold text-success text-xs block">معیار استاندارد اجرا:</span>
                         <p className="text-role-secondary leading-relaxed">{item.dailyStandard}</p>
                       </div>
 
                       {/* Why it matters */}
-                      <div className="surface-z3 p-3 radius-component space-y-1">
-                        <span className="font-bold text-amber text-micro block">چرا حیاتی است؟</span>
+                      <div className="surface-z3 p-3 radius-control space-y-1">
+                        <span className="font-bold text-reward text-xs block">چرا حیاتی است؟</span>
                         <p className="text-role-secondary leading-relaxed">{item.whyItMatters}</p>
                       </div>
 
                       {/* Traps and Tactical advice */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div className="surface-z3 p-3 radius-component space-y-1">
-                          <span className="font-bold text-rose text-micro block">دام‌های رایج:</span>
+                        <div className="surface-z3 p-3 radius-control space-y-1">
+                          <span className="font-bold text-brand text-xs block">دام‌های رایج:</span>
                           <p className="text-role-secondary leading-relaxed">{item.commonPitfalls}</p>
                         </div>
-                        <div className="surface-z3 p-3 radius-component space-y-1">
-                          <span className="font-bold text-blue text-micro block">قانون تاکتیکی پیروزی:</span>
+                        <div className="surface-z3 p-3 radius-control space-y-1">
+                          <span className="font-bold text-info text-xs block">قانون تاکتیکی پیروزی:</span>
                           <p className="text-role-secondary leading-relaxed">{item.tacticalAdvice}</p>
                         </div>
                       </div>
@@ -175,22 +175,22 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
           </div>
 
           {/* Special Mission Philosophy & 90-Day Goal */}
-          <div className="surface-z2 border-standard radius-card p-4 space-y-2.5">
+          <div className="surface-z2 border-standard radius-container p-4 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Target className="w-4 h-4 text-amber shrink-0" />
+                <Target className="w-4 h-4 text-reward shrink-0" />
                 <h3 className="text-sm font-bold text-role-primary">
                   {BUSHIDO_SPECIAL_MISSION_GUIDE.title}
                 </h3>
               </div>
-              <span className="bg-amber-subtle border border-amber-subtle text-amber text-micro font-bold px-2 py-0.5 radius-capsule whitespace-nowrap">
+              <span className="bg-reward-subtle border border-reward-subtle text-reward text-xs font-bold px-2 py-0.5 radius-pill whitespace-nowrap">
                 +{toPersianDigits(2)} امتیاز تسلط
               </span>
             </div>
             <p className="text-xs text-role-secondary leading-relaxed">
               {BUSHIDO_SPECIAL_MISSION_GUIDE.howItWorks}
             </p>
-            <div className="surface-z3 p-2.5 radius-component text-micro text-role-secondary leading-relaxed">
+            <div className="surface-z3 p-2.5 radius-control text-xs text-role-secondary leading-relaxed">
               <span className="font-bold text-role-primary block mb-0.5">معیار ثبت:</span>
               {BUSHIDO_SPECIAL_MISSION_GUIDE.criteria}
             </div>
@@ -206,29 +206,29 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
               {BUSHIDO_SYSTEM_RULES.map(rule => {
                 const IconComp = RULE_ICONS_MAP[rule.iconName] || ShieldCheck;
                 const colorClass = 
-                  rule.colorToken === 'emerald' ? 'text-emerald bg-emerald-subtle border-emerald-subtle' :
-                  rule.colorToken === 'amber' ? 'text-amber bg-amber-subtle border-amber-subtle' :
-                  rule.colorToken === 'alert' ? 'text-alert bg-alert-subtle border-alert' :
-                  'text-blue bg-blue-subtle border-blue';
+                  rule.colorToken === 'emerald' ? 'text-success bg-success-subtle border-success-subtle' :
+                  rule.colorToken === 'amber' ? 'text-reward bg-reward-subtle border-reward-subtle' :
+                  rule.colorToken === 'alert' ? 'text-danger bg-danger-subtle border-danger' :
+                  'text-info bg-info-subtle border-info';
                 const iconColor = 
-                  rule.colorToken === 'emerald' ? 'text-emerald' :
-                  rule.colorToken === 'amber' ? 'text-amber' :
-                  rule.colorToken === 'alert' ? 'text-alert' :
-                  'text-blue';
+                  rule.colorToken === 'emerald' ? 'text-success' :
+                  rule.colorToken === 'amber' ? 'text-reward' :
+                  rule.colorToken === 'alert' ? 'text-danger' :
+                  'text-info';
 
                 return (
-                  <div key={rule.id} className="surface-z2 border-standard radius-card p-3.5 space-y-1.5 flex flex-col justify-between">
+                  <div key={rule.id} className="surface-z2 border-standard radius-container p-3.5 space-y-1.5 flex flex-col justify-between">
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                           <IconComp className={`w-4 h-4 ${iconColor} shrink-0`} />
                           <span className="text-xs font-bold text-role-primary truncate">{rule.title}</span>
                         </div>
-                        <span className={`text-micro font-mono font-bold px-1.5 py-0.5 radius-capsule border whitespace-nowrap shrink-0 ${colorClass}`}>
+                        <span className={`text-xs font-mono font-bold px-1.5 py-0.5 radius-pill border whitespace-nowrap shrink-0 ${colorClass}`}>
                           {rule.badge}
                         </span>
                       </div>
-                      <p className="text-micro text-role-secondary leading-relaxed">
+                      <p className="text-xs text-role-secondary leading-relaxed">
                         {rule.description}
                       </p>
                     </div>
@@ -244,9 +244,9 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-contract-primary w-full sm:w-auto min-h-11 text-sm px-6 py-2.5 radius-component flex items-center justify-center gap-2 whitespace-nowrap shadow-subtle focus-ring-tactical"
+            className="btn-contract-primary w-full sm:w-auto min-h-11 text-sm px-6 py-2.5 radius-control flex items-center justify-center gap-2 whitespace-nowrap shadow-raised focus-ring-tactical"
           >
-            <ShieldCheck className="w-4 h-4 shrink-0 text-white" />
+            <ShieldCheck className="w-4 h-4 shrink-0" />
             <span>متوجه شدم</span>
           </button>
         </div>

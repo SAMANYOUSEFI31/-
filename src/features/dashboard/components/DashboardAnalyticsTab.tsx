@@ -50,10 +50,10 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
             {/* Friction Analysis & Critical Vulnerabilities (تحلیل اصطکاک و ریشه‌یابی کلان) */}
             <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4 items-stretch">
               {/* Vulnerability Radar */}
-              <div className="surface-z1 border-standard radius-modal p-5 sm:p-6 flex flex-col justify-between space-y-4">
+              <div className="surface-z1 border-standard radius-overlay p-5 sm:p-6 flex flex-col justify-between space-y-4">
                 <div className="flex-1 flex flex-col">
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="w-10 h-10 radius-card surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
+                    <div className="w-10 h-10 radius-container surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
                       <ShieldAlert className="w-5 h-5 text-role-secondary" />
                     </div>
                     <div>
@@ -67,8 +67,8 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                   </div>
 
                   {metrics.logsCount === 0 ? (
-                    <div className="surface-z2 border-standard radius-card p-6 text-center flex-1 flex flex-col items-center justify-center my-auto min-h-[140px]">
-                      <div className="w-10 h-10 radius-component surface-z3 flex items-center justify-center mx-auto text-role-secondary mb-2.5">
+                    <div className="surface-z2 border-standard radius-container p-6 text-center flex-1 flex flex-col items-center justify-center my-auto min-h-[140px]">
+                      <div className="w-10 h-10 radius-control surface-z3 flex items-center justify-center mx-auto text-role-secondary mb-2.5">
                         <BarChart3 className="w-5 h-5 text-role-secondary" />
                       </div>
                       <p className="text-sm font-bold text-role-primary">
@@ -79,8 +79,8 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                       </p>
                     </div>
                   ) : metrics.vulnerableHabits.length === 0 ? (
-                    <div className="surface-z2 border-standard radius-card p-6 text-center flex-1 flex flex-col items-center justify-center my-auto min-h-[140px]">
-                      <CheckCircle2 className="w-8 h-8 text-emerald mb-2" />
+                    <div className="surface-z2 border-standard radius-container p-6 text-center flex-1 flex flex-col items-center justify-center my-auto min-h-[140px]">
+                      <CheckCircle2 className="w-8 h-8 text-success mb-2" />
                       <p className="text-sm font-bold text-role-primary">
                         پایداری کامل پایه‌ها
                       </p>
@@ -91,11 +91,11 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                   ) : (
                     <div className="space-y-2.5">
                       {metrics.vulnerableHabits.map(v => (
-                        <div key={v.key} className="surface-z2 border-standard radius-card p-3.5 flex items-center justify-between gap-3">
+                        <div key={v.key} className="surface-z2 border-standard radius-container p-3.5 flex items-center justify-between gap-3">
                           <div className="min-w-0 flex-1">
                             <div className="font-bold text-sm text-role-primary flex items-center gap-2 flex-wrap">
                               <span>{v.titleFa}</span>
-                              <span className="text-xs bg-alert-subtle text-alert border border-alert-subtle px-2 py-0.5 radius-capsule font-mono">
+                              <span className="text-xs bg-danger-subtle text-danger border border-danger-subtle px-2 py-0.5 radius-pill font-mono">
                                 {toPersianDigits(v.ratePct)}٪ موفقیت
                               </span>
                             </div>
@@ -104,9 +104,9 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                             </p>
                           </div>
 
-                          <div className="w-24 surface-z0 h-2.5 radius-capsule overflow-hidden shrink-0 border-standard">
+                          <div className="w-24 surface-z0 h-2.5 radius-pill overflow-hidden shrink-0 border-standard">
                             <div 
-                              className="bg-alert h-full radius-capsule" 
+                              className="bg-danger-bold h-full radius-pill" 
                               style={{ width: `${v.ratePct}%` }}
                             />
                           </div>
@@ -118,10 +118,10 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
               </div>
 
               {/* Dominant Failure Patterns */}
-              <div className="surface-z1 border-standard radius-modal p-5 sm:p-6 flex flex-col justify-between space-y-4">
+              <div className="surface-z1 border-standard radius-overlay p-5 sm:p-6 flex flex-col justify-between space-y-4">
                 <div className="flex-1 flex flex-col">
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="w-10 h-10 radius-card surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
+                    <div className="w-10 h-10 radius-container surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
                       <Activity className="w-5 h-5 text-role-secondary" />
                     </div>
                     <div>
@@ -132,7 +132,7 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                   </div>
 
                   <div className="space-y-3 flex-1 flex flex-col justify-center">
-                    <div className="surface-z2 border-standard radius-card p-4">
+                    <div className="surface-z2 border-standard radius-container p-4">
                       <div className="text-xs text-role-secondary">غالب‌ترین دلیل افت در این چرخه:</div>
                       <div className="text-base font-semibold text-role-primary mt-1 flex items-center gap-2">
                         <AlertOctagon className="w-4 h-4 text-role-muted shrink-0" />
@@ -140,7 +140,7 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                       </div>
                     </div>
 
-                    <div className="surface-z2 border-standard radius-card p-4">
+                    <div className="surface-z2 border-standard radius-container p-4">
                       <div className="text-xs text-role-secondary">زمانی که بیشتر می‌لغزی:</div>
                       <div className="text-base font-semibold text-role-primary mt-1 flex items-center gap-2">
                         <Clock className="w-4 h-4 text-role-muted shrink-0" />

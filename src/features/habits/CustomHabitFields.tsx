@@ -51,7 +51,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
         </span>
       </div>
       {!compact && (
-        <p className="text-2xs text-role-muted leading-relaxed text-right">
+        <p className="text-xs text-role-muted leading-relaxed text-right">
           چهار عادت اصلی ثابت می‌مانند. عادت پنجم را خودت نام بگذار تا با زندگی و هدفت جور باشد.
         </p>
       )}
@@ -71,8 +71,8 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
                 onTitleChange(example.title);
                 onSubtitleChange(example.subtitle);
               }}
-              className={`btn-contract-secondary px-2.5 py-1.5 min-h-11 radius-component text-2xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer transition-colors ${
-                selected ? 'border-amber text-amber bg-amber-subtle' : ''
+              className={`btn-contract-secondary px-2.5 py-1.5 min-h-11 radius-control text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer transition-colors ${
+ selected ? 'border-reward text-reward bg-reward-subtle' : ''
               }`}
               aria-pressed={selected}
             >
@@ -86,7 +86,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
         <label htmlFor={`${prefix}-title`} className="text-xs font-bold text-role-secondary block mb-1.5">
           نام عادت پنجم
           {!required && (
-            <span className="text-role-muted font-medium mr-1">(اختیاری)</span>
+            <span className="text-role-muted font-semibold mr-1">(اختیاری)</span>
           )}
         </label>
         <input
@@ -100,14 +100,14 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
           aria-describedby={errorMessage ? `${prefix}-title-error` : undefined}
           placeholder={`مثال: ${FIFTH_HABIT_EXAMPLES[0].title}`}
           className={`w-full surface-z2 border ${
- errorMessage ? 'border-alert' : 'border-standard'
- } focus:border-standard focus-ring-neutral radius-component p-3 text-sm text-role-primary focus:outline-none transition-colors`}
+ errorMessage ? 'border-danger' : 'border-standard'
+ } focus:border-standard focus-ring-neutral radius-control p-3 text-sm text-role-primary focus:outline-none transition-colors`}
         />
         {errorMessage && (
           <p
             id={`${prefix}-title-error`}
             role="alert"
-            className="text-2xs text-alert mt-1.5 leading-relaxed text-right"
+            className="text-xs text-danger mt-1.5 leading-relaxed text-right"
           >
             {errorMessage}
           </p>
@@ -117,7 +117,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
       <div>
         <label htmlFor={`${prefix}-subtitle`} className="text-xs font-bold text-role-secondary block mb-1.5">
           معیار کوتاه اجرا
-          <span className="text-role-muted font-medium mr-1">(اختیاری)</span>
+          <span className="text-role-muted font-semibold mr-1">(اختیاری)</span>
         </label>
         <input
           id={`${prefix}-subtitle`}
@@ -126,7 +126,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
           onChange={(e) => onSubtitleChange(e.target.value)}
           maxLength={160}
           placeholder="مثال: هر روز قبل از ظهر، بدون بهانهٔ شب"
-          className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component p-3 text-sm text-role-primary focus:outline-none transition-colors"
+          className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-control p-3 text-sm text-role-primary focus:outline-none transition-colors"
         />
       </div>
 
@@ -136,7 +136,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
             <button
               type="button"
               onClick={onUseDefault}
-              className="btn-contract-ghost text-2xs font-bold px-2.5 py-1.5 min-h-11 radius-component whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
+              className="btn-contract-ghost text-xs font-bold px-2.5 py-1.5 min-h-11 radius-control whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
             >
               استفاده از پیش‌فرض
             </button>

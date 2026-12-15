@@ -49,7 +49,7 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                           placeholder="۰۹۱۲۳۴۵۶۷۸۹"
                           aria-invalid={errorField === 'phone'}
                           aria-describedby={errorMessage ? "auth-login-error" : undefined}
-                          className="w-full surface-z2 border-standard radius-card px-4 py-3 text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-focus-ring focus-ring-neutral transition tracking-wider text-left font-mono"
+                          className="w-full surface-z2 border-standard radius-container px-4 py-3 text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-focus-ring focus-ring-neutral transition tracking-wider text-left font-mono"
                           dir="ltr"
                           autoFocus
                         />
@@ -67,7 +67,7 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                             switchTab('forgot');
                             setForgotStep('request');
                           }}
-                          className="text-micro text-amber hover:underline cursor-pointer whitespace-nowrap"
+                          className="text-xs text-reward hover:underline cursor-pointer whitespace-nowrap"
                         >
                           فراموشی رمز عبور؟
                         </button>
@@ -82,7 +82,7 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                           placeholder="رمز عبور خود را وارد نمایید"
                           aria-invalid={errorField === 'password'}
                           aria-describedby={errorMessage ? "auth-login-error" : undefined}
-                          className="w-full surface-z2 border-standard radius-card pl-11 pr-4 py-3 text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-focus-ring focus-ring-neutral transition"
+                          className="w-full surface-z2 border-standard radius-container pl-11 pr-4 py-3 text-sm text-role-primary placeholder:text-role-muted focus:outline-none focus:border-focus-ring focus-ring-neutral transition"
                           dir="ltr"
                         />
                         <button
@@ -99,8 +99,8 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                     </div>
 
                     {errorMessage && (
-                      <div id="auth-login-error" role="alert" aria-live="assertive" className="bg-alert-subtle border border-alert-subtle radius-component p-3 text-xs text-role-primary flex items-center gap-2">
-                        <AlertCircle className="w-4 h-4 shrink-0 text-alert" />
+                      <div id="auth-login-error" role="alert" aria-live="assertive" className="bg-danger-subtle border border-danger-subtle radius-control p-3 text-xs text-role-primary flex items-center gap-2">
+                        <AlertCircle className="w-4 h-4 shrink-0 text-danger" />
                         <span>{errorMessage}</span>
                       </div>
                     )}
@@ -108,10 +108,10 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                     <button
                       type="submit"
                       disabled={isLoading}
-                      className="btn-contract-mastery w-full min-h-11 font-black text-sm py-3.5 radius-card shadow-subtle flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
+                      className="btn-contract-mastery w-full min-h-11 font-bold text-sm py-3.5 radius-container shadow-raised flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
                     >
                       {isLoading ? (
-                        <span className="w-5 h-5 border-2 border-canvas-root border-t-transparent radius-capsule animate-spin motion-reduce:animate-none"></span>
+                        <span className="w-5 h-5 border-2 border-current border-t-transparent radius-pill animate-spin motion-reduce:animate-none"></span>
                       ) : (
                         <>
                           <span>ورود به سامانه</span>
@@ -127,9 +127,9 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                           switchTab('register');
                           setRegisterStep('request');
                         }}
-                        className="text-xs text-role-secondary hover:text-amber transition-colors cursor-pointer"
+                        className="text-xs text-role-secondary hover:text-reward transition-colors cursor-pointer"
                       >
-                        حساب کاربری ندارید؟ <span className="font-bold text-amber underline">ثبت‌نام پیامکی کنید</span>
+                        حساب کاربری ندارید؟ <span className="font-bold text-reward underline">ثبت‌نام پیامکی کنید</span>
                       </button>
                     </div>
                   </form>

@@ -52,7 +52,7 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss, onPause, onResu
 
   return (
     <div
-      className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4 select-none"
+      className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 layer-toast flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4 select-none"
       dir="rtl"
     >
       <AnimatePresence mode="sync">
@@ -82,34 +82,34 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss, onPause, onResu
               onBlur={onResume}
               onTouchStart={onPause}
               onTouchEnd={onResume}
-              className={`pointer-events-auto w-full p-3.5 radius-card border backdrop-blur-xl shadow-subtle flex items-center justify-between gap-3 text-sm font-bold ${
+              className={`pointer-events-auto w-full p-3.5 radius-container border backdrop-blur-xl shadow-raised flex items-center justify-between gap-3 text-sm font-bold ${
  type === 'error'
- ? 'bg-alert-subtle border-alert-subtle text-role-primary'
+ ? 'bg-danger-subtle border-danger-subtle text-role-primary'
  : type === 'warning'
- ? 'bg-amber-subtle border-amber-subtle text-role-primary'
+ ? 'bg-reward-subtle border-reward-subtle text-role-primary'
  : type === 'info'
- ? 'bg-blue-subtle border-blue-subtle text-role-primary'
- : 'surface-z1 border-emerald-subtle text-role-primary'
+ ? 'bg-info-subtle border-info-subtle text-role-primary'
+ : 'surface-z1 border-success-subtle text-role-primary'
  }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 {type === 'error' && (
-                  <div className="w-7 h-7 radius-component bg-alert-subtle border border-alert-subtle flex items-center justify-center shrink-0 text-alert">
+                  <div className="w-7 h-7 radius-control bg-danger-subtle border border-danger-subtle flex items-center justify-center shrink-0 text-danger">
                     <AlertOctagon className="w-4 h-4" />
                   </div>
                 )}
                 {type === 'warning' && (
-                  <div className="w-7 h-7 radius-component bg-amber-subtle border border-amber-subtle flex items-center justify-center shrink-0 text-amber">
+                  <div className="w-7 h-7 radius-control bg-reward-subtle border border-reward-subtle flex items-center justify-center shrink-0 text-reward">
                     <AlertTriangle className="w-4 h-4" />
                   </div>
                 )}
                 {type === 'info' && (
-                  <div className="w-7 h-7 radius-component bg-blue-subtle border border-blue-subtle flex items-center justify-center shrink-0 text-blue">
+                  <div className="w-7 h-7 radius-control bg-info-subtle border border-info-subtle flex items-center justify-center shrink-0 text-info">
                     <Info className="w-4 h-4" />
                   </div>
                 )}
                 {type === 'success' && (
-                  <div className="w-7 h-7 radius-component bg-emerald-subtle border border-emerald-subtle flex items-center justify-center shrink-0 text-emerald">
+                  <div className="w-7 h-7 radius-control bg-success-subtle border border-success-subtle flex items-center justify-center shrink-0 text-success">
                     <CheckCircle2 className="w-4 h-4" />
                   </div>
                 )}
@@ -127,7 +127,7 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss, onPause, onResu
                       toast.action?.onClick();
                       onDismiss(toast.id);
                     }}
-                    className="btn-contract-mastery px-2.5 py-1 text-xs font-black shrink-0 whitespace-nowrap focus-ring-tactical"
+                    className="btn-contract-mastery px-2.5 py-1 text-xs font-bold shrink-0 whitespace-nowrap focus-ring-tactical"
                   >
                     {toast.action.label}
                   </button>
@@ -136,7 +136,7 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss, onPause, onResu
                 <button
                   type="button"
                   onClick={() => onDismiss(toast.id)}
-                  className="w-11 h-11 min-w-11 min-h-11 radius-control surface-z2 hover:surface-z3 text-role-secondary hover:text-role-primary flex items-center justify-center shrink-0 transition-colors cursor-pointer touch-manipulation focus-ring-tactical"
+                  className="w-11 h-11 min-w-11 min-h-11 radius-control-sm surface-z2 hover:surface-z3 text-role-secondary hover:text-role-primary flex items-center justify-center shrink-0 transition-colors cursor-pointer touch-manipulation focus-ring-tactical"
                   title="بستن اعلان"
                   aria-label="بستن اعلان"
                 >

@@ -280,7 +280,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
   return (
     <div 
       id="first-run-tour-container"
-      className="fixed inset-0 z-50 pointer-events-none select-none"
+      className="fixed inset-0 layer-dialog pointer-events-none select-none"
       dir="rtl"
       aria-label="راهنمای شروع نبرد بوشیدو"
       role="region"
@@ -292,7 +292,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
       */}
       {targetRect && (
         <svg 
-          className="fixed inset-0 w-full h-full pointer-events-none z-40 transition-opacity duration-300"
+          className="fixed inset-0 w-full h-full pointer-events-none z-0 transition-opacity duration-300"
           aria-hidden="true"
         >
           <defs>
@@ -314,7 +314,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
             y="0"
             width="100%"
             height="100%"
-            fill="rgba(0, 0, 0, 0.45)"
+            style={{ fill: 'var(--surface-page)', fillOpacity: 'var(--opacity-64)' }}
             mask="url(#tour-spotlight-mask)"
           />
         </svg>
@@ -331,7 +331,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
             width: `${targetRect.width + 12}px`,
             height: `${targetRect.height + 12}px`,
           }}
-          className="pointer-events-none z-45 border border-zinc-400/50 radius-modal shadow-[0_0_0_1px_rgba(39,39,42,0.8)] transition-[opacity,transform] duration-[var(--duration-slow)] ease-[var(--ease-enter)] motion-reduce:transition-none"
+          className="pointer-events-none z-10 border border-bold radius-overlay transition-[opacity,transform] duration-[var(--duration-slow)] ease-[var(--ease-enter)] motion-reduce:transition-none"
           aria-hidden="true"
         />
       )}
@@ -347,7 +347,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 6, scale: 0.98 }}
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="pointer-events-auto z-50 surface-z1 border-standard radius-modal p-4 sm:p-5 shadow-elevated space-y-3.5"
+          className="pointer-events-auto z-20 surface-z3 border-standard radius-overlay p-4 sm:p-5 shadow-overlay space-y-3.5"
           role="dialog"
           aria-modal="false"
           aria-labelledby="first-run-tour-title"
@@ -356,28 +356,28 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
           {/* Card Header */}
           <div className="flex items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 radius-component surface-z2 border-standard flex items-center justify-center text-crimson shrink-0">
-                <StepIcon className="w-4 h-4 text-crimson" />
+              <div className="w-8 h-8 radius-control surface-z2 border-standard flex items-center justify-center text-brand shrink-0">
+                <StepIcon className="w-4 h-4 text-brand" />
               </div>
               <div className="min-w-0">
                 <h3 id="first-run-tour-title" className="text-sm font-bold text-role-primary truncate">
                   {step.title}
                 </h3>
-                <span className="text-2xs text-crimson font-mono font-bold bg-crimson-subtle border border-crimson-subtle px-1.5 py-0.2 radius-capsule inline-block mt-0.5">
+                <span className="text-xs text-brand font-mono font-bold bg-brand-subtle border border-brand-subtle px-1.5 py-0.2 radius-pill inline-block mt-0.5">
                   {step.badge}
                 </span>
               </div>
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-2xs font-mono text-role-muted px-1">
+              <span className="text-xs font-mono text-role-muted px-1">
                 {toPersianDigits(currentStepIndex + 1)} از {toPersianDigits(TOUR_STEPS.length)}
               </span>
               <button
                 id="first-run-tour-close-btn"
                 type="button"
                 onClick={onSkip}
-                className="w-11 h-11 min-w-11 min-h-11 -my-2.5 -ml-2.5 radius-component flex items-center justify-center text-role-muted hover:text-role-primary hover:surface-z2 transition-colors cursor-pointer touch-manipulation focus-ring-tactical"
+                className="w-11 h-11 min-w-11 min-h-11 -my-2.5 -ml-2.5 radius-control flex items-center justify-center text-role-muted hover:text-role-primary hover:surface-z2 transition-colors cursor-pointer touch-manipulation focus-ring-tactical"
                 title="بستن راهنما"
                 aria-label="بستن راهنما"
               >
@@ -397,7 +397,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
               id="first-run-tour-skip-btn"
               type="button"
               onClick={onSkip}
-              className="text-xs font-medium text-role-secondary hover:text-role-primary px-2 py-1.5 radius-component cursor-pointer transition-colors whitespace-nowrap"
+              className="text-xs font-semibold text-role-secondary hover:text-role-primary px-2 py-1.5 radius-control cursor-pointer transition-colors whitespace-nowrap"
             >
               رد شدن
             </button>
@@ -407,9 +407,9 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
               {TOUR_STEPS.map((_, idx) => (
                 <div
                   key={idx}
-                  className={`radius-capsule transition-colors duration-300 ${
-                    idx === currentStepIndex 
-                      ? 'w-4 h-1.5 bg-crimson' 
+                  className={`radius-pill transition-colors duration-300 ${
+ idx === currentStepIndex 
+ ? 'w-4 h-1.5 bg-brand-bold' 
                       : 'w-1.5 h-1.5 surface-z3 border-standard'
                   }`}
                 />
@@ -423,7 +423,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
                   id="first-run-tour-prev-btn"
                   type="button"
                   onClick={handlePrev}
-                  className="btn-contract-secondary px-2.5 py-1.5 text-xs font-medium whitespace-nowrap"
+                  className="btn-contract-secondary px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap"
                 >
                   قبلی
                 </button>
@@ -434,7 +434,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
                 id="first-run-tour-next-btn"
                 type="button"
                 onClick={handleNext}
-                className="btn-contract-primary font-bold px-3.5 py-1.5 text-sm shadow-subtle whitespace-nowrap focus-ring-tactical inline-flex items-center gap-1.5"
+                className="btn-contract-primary font-bold px-3.5 py-1.5 text-sm shadow-raised whitespace-nowrap focus-ring-tactical inline-flex items-center gap-1.5"
               >
                 {isLastStep ? (
                   <>

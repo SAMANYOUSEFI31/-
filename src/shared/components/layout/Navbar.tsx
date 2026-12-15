@@ -289,13 +289,13 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                     top: railPopoverPos.top,
                     right: railPopoverPos.right,
                     maxHeight: railPopoverPos.maxHeight,
-                    zIndex: 'calc(var(--z-sticky-header) + 1)',
+                    zIndex: 'var(--layer-dropdown)',
                   }
                 : { transformOrigin: 'top right' }
             }
-            className={`${inRail ? 'flex flex-col' : 'absolute right-0 mt-2 z-50'} w-72 sm:w-80 max-w-[calc(100vw-1.5rem)] surface-z3 border-subtle radius-modal shadow-dropdown overflow-hidden`}
+            className={`${inRail ? 'flex flex-col' : 'absolute right-0 mt-2 z-20'} w-72 sm:w-80 max-w-[calc(100vw-1.5rem)] surface-z3 border-subtle radius-overlay shadow-overlay overflow-hidden`}
           >
-            <div className="px-3.5 py-2.5 text-2xs text-role-secondary font-bold border-b border-subtle flex items-center justify-between surface-z2">
+            <div className="px-3.5 py-2.5 text-xs text-role-secondary font-bold border-b border-subtle flex items-center justify-between surface-z2">
               <span>چرخه‌ها</span>
               <span className="text-role-muted font-mono">{toPersianDigits(cycles.length)}</span>
             </div>
@@ -312,8 +312,8 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                   return (
                     <div
                       key={c.id}
-                      className={`w-full p-1 min-h-11 flex items-center justify-between gap-1.5 transition radius-component ${
-                        isCurrent ? 'surface-z2' : 'hover:surface-z2'
+                      className={`w-full p-1 min-h-11 flex items-center justify-between gap-1.5 transition radius-control ${
+ isCurrent ? 'surface-z2' : 'hover:surface-z2'
                       }`}
                     >
                       {/* Native button for Cycle selection */}
@@ -327,14 +327,14 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                           cycleDropdownButtonRef.current?.focus();
                         }}
                         aria-current={isCurrent ? 'true' : undefined}
-                        className={`flex-1 min-h-[38px] px-2.5 py-1.5 text-xs radius-control flex items-center gap-2 text-right transition cursor-pointer touch-manipulation focus-ring-tactical ${
-                          isCurrent ? 'text-emerald font-bold surface-z2' : 'text-role-secondary hover:text-role-primary'
+                        className={`flex-1 min-h-[38px] px-2.5 py-1.5 text-xs radius-control-sm flex items-center gap-2 text-right transition cursor-pointer touch-manipulation focus-ring-tactical ${
+ isCurrent ? 'text-success font-bold surface-z2' : 'text-role-secondary hover:text-role-primary'
                         }`}
                       >
-                        <span className={`w-1.5 h-1.5 radius-capsule shrink-0 ${isCurrent ? 'bg-emerald' : 'bg-text-muted'}`} />
+                        <span className={`w-1.5 h-1.5 radius-pill shrink-0 ${isCurrent ? 'bg-success-bold' : 'bg-text-muted'}`} />
                         <span className="truncate flex-1">{c.title}</span>
                         {c.isArchived && (
-                          <span className="text-2xs surface-z1 text-role-muted px-1.5 py-0.5 radius-badge shrink-0">
+                          <span className="text-xs surface-z1 text-role-muted px-1.5 py-0.5 radius-control-sm shrink-0">
                             بایگانی
                           </span>
                         )}
@@ -348,16 +348,16 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                         <button
                           type="button"
                           onClick={(e) => handleDeleteCycleClick(e, c.id)}
-                          className={`p-2 min-h-[38px] min-w-[38px] radius-control text-xs shrink-0 flex items-center justify-center touch-manipulation focus-ring-tactical ${
-                            isConfirming 
-                              ? 'btn-contract-danger font-black px-2 py-1 shadow-subtle animate-pulse motion-reduce:animate-none' 
+                          className={`p-2 min-h-[38px] min-w-[38px] radius-control-sm text-xs shrink-0 flex items-center justify-center touch-manipulation focus-ring-tactical ${
+ isConfirming 
+ ? 'btn-contract-danger font-bold px-2 py-1 shadow-raised animate-pulse motion-reduce:animate-none' 
                               : 'btn-contract-danger-ghost'
                           }`}
                           aria-label={isConfirming ? `تایید حذف قطعی چرخه ${c.title}` : `حذف چرخه ${c.title}`}
                           title={isConfirming ? 'کلیک مجدد برای حذف قطعی' : 'حذف این چرخه'}
                         >
                           {isConfirming ? (
-                            <span className="text-2xs whitespace-nowrap leading-none">تایید حذف؟</span>
+                            <span className="text-xs whitespace-nowrap leading-none">تایید حذف؟</span>
                           ) : (
                             <Trash2 className="w-3.5 h-3.5" />
                           )}
@@ -378,7 +378,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                     setConfirmDeleteCycleId(null);
                     onOpenNewCycleModal();
                   }}
-                  className="btn-contract-primary w-full py-2.5 min-h-11 px-3 radius-component text-xs font-bold flex items-center justify-center gap-1.5 shadow-subtle touch-manipulation focus-ring-tactical"
+                  className="btn-contract-primary w-full py-2.5 min-h-11 px-3 radius-control text-xs font-bold flex items-center justify-center gap-1.5 shadow-raised touch-manipulation focus-ring-tactical"
                 >
                   <Plus className="w-4 h-4" />
                   <span>چرخهٔ تازه</span>
@@ -391,7 +391,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                   setConfirmDeleteCycleId(null);
                   onSelectTab('archives');
                 }}
-                className="btn-contract-secondary w-full py-2.5 min-h-11 px-3 radius-component text-xs font-bold flex items-center justify-center gap-1.5 touch-manipulation focus-ring-tactical"
+                className="btn-contract-secondary w-full py-2.5 min-h-11 px-3 radius-control text-xs font-bold flex items-center justify-center gap-1.5 touch-manipulation focus-ring-tactical"
               >
                 <Archive className="w-3.5 h-3.5 text-role-muted" />
                 <span>بایگانی چرخه‌ها</span>
@@ -402,7 +402,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
         </AnimatePresence>
   );
   const cycleSwitcher = (
-      <div className={`relative min-w-0 z-50 ${inRail ? 'w-full' : ''}`}>
+      <div className={`relative min-w-0 z-20 ${inRail ? 'w-full' : ''}`}>
         <button 
           ref={cycleDropdownButtonRef}
           type="button"
@@ -410,11 +410,11 @@ const NavbarComponent: React.FC<NavbarProps> = ({
           aria-expanded={isCycleDropdownOpen}
           aria-haspopup="true"
           aria-label={`انتخاب چرخه، چرخه فعلی: ${currentCycle ? currentCycle.title : 'تعریف نشده'}`}
-          className={`h-8 sm:h-9 hit-y-44 min-w-11 surface-z1 hover:surface-z2 active:surface-z3 border-subtle radius-component px-2 sm:px-2.5 text-xs text-role-primary inline-flex items-center gap-1 sm:gap-1.5 transition cursor-pointer shrink-0 touch-manipulation relative z-50 focus-ring-tactical ${
-            inRail ? 'w-full justify-center' : 'justify-center'
+          className={`h-8 sm:h-9 hit-y-44 min-w-11 surface-z1 hover:surface-z2 active:surface-z3 border-subtle radius-control px-2 sm:px-2.5 text-xs text-role-primary inline-flex items-center gap-1 sm:gap-1.5 transition cursor-pointer shrink-0 touch-manipulation relative z-10 focus-ring-tactical ${
+ inRail ? 'w-full justify-center' : 'justify-center'
           } ${inRail && railExpanded ? 'sm:justify-between' : ''}`}
         >
-          <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 radius-capsule shrink-0 ${currentCycle ? 'bg-emerald' : 'bg-amber'}`}></span>
+          <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 radius-pill shrink-0 ${currentCycle ? 'bg-success-bold' : 'bg-reward-bold'}`}></span>
           <span className="font-bold whitespace-nowrap text-xs ">
             {inRail && !railExpanded ? cycleNumberDisplay : cycleTitleDisplay}
           </span>
@@ -448,7 +448,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
       {isCycleDropdownOpen && (
         <div 
           ref={backdropRef}
-          className="fixed inset-0 z-40 surface-backdrop-dropdown backdrop-blur-[1px] select-none cursor-default touch-none"
+          className="fixed inset-0 layer-sticky surface-backdrop-dropdown select-none cursor-default touch-none"
           aria-hidden="true"
         />
       )}
@@ -457,8 +457,8 @@ const NavbarComponent: React.FC<NavbarProps> = ({
       {!showNavRail && (
       <header 
         id="top-hub-bar"
-        className="sticky top-0 z-40 surface-shell pt-safe select-none"
-        style={{ borderBottom: '1px solid var(--color-border-muted)' }}
+        className="sticky top-0 layer-sticky surface-shell pt-safe select-none"
+        style={{ borderBottom: '1px solid var(--border-subtle)' }}
         dir="rtl"
       >
         <div>
@@ -471,7 +471,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                 type="button"
                 onClick={() => handleTabClick('battlefield')}
                 aria-label="میدان نبرد - بازگشت به صفحه اصلی"
-                className="relative hit-y-44 min-w-11 inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer focus-ring-tactical radius-component text-start leading-none"
+                className="relative hit-y-44 min-w-11 inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer focus-ring-tactical radius-control text-start leading-none"
               >
                 {/* logo-min = 32px; clear-space handled by fixed hub height */}
                 <BushidoLogo
@@ -533,13 +533,13 @@ const NavbarComponent: React.FC<NavbarProps> = ({
               type="button"
               onClick={() => handleTabClick('battlefield')}
               aria-label="میدان نبرد - بازگشت به صفحه اصلی"
-              className={`h-11 w-full inline-flex items-center gap-2 px-2 cursor-pointer focus-ring-tactical radius-component leading-none ${
-                railExpanded ? 'justify-start' : 'justify-center'
+              className={`h-11 w-full inline-flex items-center gap-2 px-2 cursor-pointer focus-ring-tactical radius-control leading-none ${
+ railExpanded ? 'justify-start' : 'justify-center'
               }`}
             >
               <BushidoLogo variant="mark-white" size={28} className="h-7 shrink-0" decorative />
               {railExpanded ? (
-                <span className="font-black text-sm text-role-primary tracking-tight truncate">بوشیدو</span>
+                <span className="font-bold text-sm text-role-primary tracking-tight truncate">بوشیدو</span>
               ) : null}
             </button>
           }

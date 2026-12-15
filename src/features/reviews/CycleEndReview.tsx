@@ -92,7 +92,7 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
               در این {n(summary.totalDays)} روز، روزی ثبت نشد.
             </p>
           ) : (
-            <dl className="surface-z0 border-standard radius-card p-3.5 space-y-1.5 text-sm" aria-label={`${n(summary.totalDays)} روز`}>
+            <dl className="surface-z0 border-standard radius-container p-3.5 space-y-1.5 text-sm" aria-label={`${n(summary.totalDays)} روز`}>
               <div className="flex items-baseline justify-between gap-3 text-role-primary font-bold">
                 <dt>کل روزها</dt>
                 <dd className="tabular-nums">{n(summary.totalDays)}</dd>
@@ -131,7 +131,7 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
                 rows={2}
                 placeholder={copy.notePlaceholderFa}
                 aria-label={copy.notePlaceholderFa}
-                className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-component p-2.5 text-xs text-role-primary focus:outline-none resize-none leading-relaxed"
+                className="w-full surface-z2 border-standard focus:border-standard focus-ring-neutral radius-control p-2.5 text-xs text-role-primary focus:outline-none resize-none leading-relaxed"
                 style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
               />
               <div className="flex flex-col gap-1.5" data-action-row="cycle-end">
@@ -140,10 +140,10 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
                     key={opt.id}
                     type="button"
                     onClick={() => onDecide(cycle, opt.id, trimmedNote || undefined)}
-                    className={`${opt.id === 'continue' ? 'btn-contract-primary' : opt.id === 'adjust' ? 'btn-contract-secondary' : 'btn-contract-ghost'} min-h-11 w-full px-3 py-2 radius-control inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical`}
+                    className={`${opt.id === 'continue' ? 'btn-contract-primary' : opt.id === 'adjust' ? 'btn-contract-secondary' : 'btn-contract-ghost'} min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical`}
                   >
                     <span className="text-xs font-bold whitespace-nowrap">{opt.labelFa}</span>
-                    <span className="text-micro font-medium leading-relaxed opacity-90">{opt.explanationFa}</span>
+                    <span className="text-xs font-semibold leading-relaxed opacity-90">{opt.explanationFa}</span>
                   </button>
                 ))}
               </div>

@@ -215,28 +215,28 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
             <div className="space-y-3">
               {/* Top Row: Temporal Timeline Cluster (روز چند از ۹۰ + بازه تاریخ) followed by Status */}
               <div className="flex items-center gap-2 flex-wrap">
-                <div className="entity-telemetry-badge font-mono shrink-0 inline-flex items-center gap-1.5 shadow-subtle">
+                <div className="entity-telemetry-badge font-mono shrink-0 inline-flex items-center gap-1.5 shadow-raised">
                   <span className="font-bold text-role-primary">روز {toPersianDigits(metrics.elapsedDays)}</span>
                   <span className="text-role-muted">از</span>
                   <span className="font-bold text-role-secondary">{toPersianDigits(cycleSpanDays)}</span>
-                  <span className="text-role-muted text-micro">|</span>
-                  <span className="text-role-secondary text-micro font-sans">{formatPersianDate(currentCycle.startDate, { short: true })} تا {formatPersianDate(currentCycle.endDate, { short: true })}{currentCycle.endedEarlyAt ? ' (پایان زودهنگام)' : ''}</span>
+                  <span className="text-role-muted text-xs">|</span>
+                  <span className="text-role-secondary text-xs font-sans">{formatPersianDate(currentCycle.startDate, { short: true })} تا {formatPersianDate(currentCycle.endDate, { short: true })}{currentCycle.endedEarlyAt ? ' (پایان زودهنگام)' : ''}</span>
                 </div>
 
-                <div className={`entity-status-badge font-bold inline-flex items-center gap-1.5 shadow-subtle ${
-                  metrics.status === 'active'
-                    ? 'bg-orange-subtle border border-orange-subtle text-orange'
+                <div className={`entity-status-badge font-bold inline-flex items-center gap-1.5 shadow-raised ${
+ metrics.status === 'active'
+                    ? 'bg-streak-subtle border border-streak-subtle text-streak'
                     : metrics.status === 'ready_for_court'
-                    ? 'bg-amber-subtle border border-amber-subtle text-amber'
+                    ? 'bg-reward-subtle border border-reward-subtle text-reward'
                     : metrics.status === 'overlap_error'
-                    ? 'bg-alert-subtle border border-alert-subtle text-alert'
+                    ? 'bg-danger-subtle border border-danger-subtle text-danger'
                     : 'surface-z2 border-standard text-role-secondary'
                 }`}>
-                  {metrics.status === 'active' && <Flame className="w-3.5 h-3.5 text-orange shrink-0" />}
+                  {metrics.status === 'active' && <Flame className="w-3.5 h-3.5 text-streak shrink-0" />}
                   {metrics.status === 'upcoming' && <Clock className="w-3.5 h-3.5 text-role-muted shrink-0" />}
                   {metrics.status === 'archived' && <Archive className="w-3.5 h-3.5 text-role-muted shrink-0" />}
-                  {metrics.status === 'ready_for_court' && <Flag className="w-3.5 h-3.5 text-amber shrink-0" />}
-                  {metrics.status === 'overlap_error' && <AlertTriangle className="w-3.5 h-3.5 text-alert shrink-0" />}
+                  {metrics.status === 'ready_for_court' && <Flag className="w-3.5 h-3.5 text-reward shrink-0" />}
+                  {metrics.status === 'overlap_error' && <AlertTriangle className="w-3.5 h-3.5 text-danger shrink-0" />}
                   <span className="whitespace-nowrap leading-none">{metrics.statusLabelFa}</span>
                 </div>
 
@@ -245,7 +245,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                     id="dashboard-cycle-end-review-btn"
                     type="button"
                     onClick={() => onOpenCycleEndReview(currentCycle.id)}
-                    className="btn-contract-primary min-h-[32px] text-micro font-bold px-2.5 py-1 radius-control inline-flex items-center justify-center gap-1.5 shadow-subtle focus-ring-tactical whitespace-nowrap cursor-pointer"
+                    className="btn-contract-primary min-h-[32px] text-xs font-bold px-2.5 py-1 radius-control-sm inline-flex items-center justify-center gap-1.5 shadow-raised focus-ring-tactical whitespace-nowrap cursor-pointer"
                   >
                     <Flag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span className="leading-none">مرور پایان چرخه</span>
@@ -253,8 +253,8 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                 )}
 
                 {isDemoCycle && (
-                  <div className="entity-status-badge bg-amber-subtle border border-amber-subtle text-amber font-bold inline-flex items-center gap-1 shadow-subtle">
-                    <Sparkles className="w-3.5 h-3.5 text-amber shrink-0" />
+                  <div className="entity-status-badge bg-reward-subtle border border-reward-subtle text-reward font-bold inline-flex items-center gap-1 shadow-raised">
+                    <Sparkles className="w-3.5 h-3.5 text-reward shrink-0" />
                     <span className="whitespace-nowrap leading-none">داده‌های شبیه‌سازی (Demo)</span>
                   </div>
                 )}
@@ -265,7 +265,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                       id="dashboard-cycle-settings-btn"
                       type="button"
                       onClick={onOpenCycleSettings}
-                      className="btn-contract-ghost min-h-11 px-2.5 radius-control inline-flex items-center gap-1.5 text-micro font-bold focus-ring-tactical whitespace-nowrap"
+                      className="btn-contract-ghost min-h-11 px-2.5 radius-control-sm inline-flex items-center gap-1.5 text-xs font-bold focus-ring-tactical whitespace-nowrap"
                     >
                       <Settings2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>تنظیمات چرخه</span>
@@ -275,7 +275,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                     id="dashboard-all-cycles-btn"
                     type="button"
                     onClick={() => onNavigateTab('archives')}
-                    className="btn-contract-ghost min-h-11 px-2.5 radius-control inline-flex items-center gap-1.5 text-micro font-bold focus-ring-tactical whitespace-nowrap"
+                    className="btn-contract-ghost min-h-11 px-2.5 radius-control-sm inline-flex items-center gap-1.5 text-xs font-bold focus-ring-tactical whitespace-nowrap"
                   >
                     <Archive className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>همهٔ چرخه‌ها</span>
@@ -283,7 +283,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                 </div>
               </div>
 
-              <h1 className="text-3xl font-black text-role-primary tracking-tight">
+              <h1 className="text-3xl font-bold text-role-primary tracking-tight">
                 {currentCycle.title}
               </h1>
 
@@ -303,13 +303,13 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
 
               {/* Progress Bar for 90 Days */}
               <div className="space-y-1.5 pt-1">
-                <div className="flex items-center justify-between text-micro text-role-secondary font-mono">
+                <div className="flex items-center justify-between text-xs text-role-secondary font-mono">
                   <span>پیشروی تقویمی دوره</span>
                   <span>{toPersianDigits(elapsedPercentage)}٪ سپری شده</span>
                 </div>
-                <div className="w-full surface-z0 h-2 radius-capsule overflow-hidden border-standard">
+                <div className="w-full surface-z0 h-2 radius-pill overflow-hidden border-standard">
                   <div
-                    className="bg-rose h-full w-full origin-right radius-capsule transition-transform duration-[var(--duration-slow)] motion-reduce:transition-none"
+                    className="bg-brand-bold h-full w-full origin-right radius-pill transition-transform duration-[var(--duration-slow)] motion-reduce:transition-none"
                     style={{ transform: `scaleX(${Math.max(0, Math.min(1, elapsedPercentage / 100))})` }}
                   />
                 </div>
@@ -317,13 +317,13 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
             </div>
 
             {/* Coach Voice Banner */}
-            <div className="w-full surface-z2 radius-card p-3.5 sm:p-4 flex items-start gap-3 mt-1 shadow-subtle">
-              <div className="w-9 h-9 radius-component surface-z3 flex items-center justify-center text-role-secondary shrink-0">
+            <div className="w-full surface-z2 radius-container p-3.5 sm:p-4 flex items-start gap-3 mt-1 shadow-raised">
+              <div className="w-9 h-9 radius-control surface-z3 flex items-center justify-center text-role-secondary shrink-0">
                 <Compass className="w-4.5 h-4.5 text-role-secondary" />
               </div>
               <div className="flex-1 min-w-0">
-                <span className="text-micro font-bold text-role-secondary block">یادداشت کوتاه مربی:</span>
-                <p className="text-sm text-role-primary font-medium mt-0.5 leading-relaxed">
+                <span className="text-xs font-bold text-role-secondary block">یادداشت کوتاه مربی:</span>
+                <p className="text-sm text-role-primary font-semibold mt-0.5 leading-relaxed">
                   {metrics.coachMessage}
                 </p>
               </div>
@@ -333,33 +333,33 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
           {/* Live streak summary — discipline index UI shelved (see docs/shelved-ideas.md) */}
           <div 
             id="cycle-live-streak-card"
-            className="@2xl:col-span-4 entity-metric-card-nested p-3.5 sm:p-4 text-center flex flex-col items-center justify-center gap-2.5 shadow-subtle w-full max-w-[260px] mx-auto md:max-w-none md:w-full aspect-[1.618/1] sm:aspect-auto select-none pointer-events-none"
+            className="@2xl:col-span-4 entity-metric-card-nested p-3.5 sm:p-4 text-center flex flex-col items-center justify-center gap-2.5 shadow-raised w-full max-w-[260px] mx-auto md:max-w-none md:w-full aspect-[1.618/1] sm:aspect-auto select-none pointer-events-none"
           >
-            <div id="cycle-live-streak-header" className="text-micro text-role-secondary font-medium flex items-center justify-center gap-1.5 whitespace-nowrap">
+            <div id="cycle-live-streak-header" className="text-xs text-role-secondary font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap">
               <span id="cycle-live-streak-header-label">زنجیرهٔ کل</span>
               <span id="cycle-live-streak-header-icon-wrap" className="inline-flex items-center justify-center shrink-0">
-                <Flame className="w-3.5 h-3.5 text-orange" />
+                <Flame className="w-3.5 h-3.5 text-streak" />
               </span>
             </div>
 
-            <div id="cycle-live-streak-value" className="text-4xl font-black font-mono flex items-baseline justify-center gap-1 text-orange">
+            <div id="cycle-live-streak-value" className="text-4xl font-bold font-mono flex items-baseline justify-center gap-1 text-streak">
               <span id="cycle-live-streak-number" className="leading-none">{toPersianDigits(metrics.globalLiveStreak)}</span>
               <span id="cycle-live-streak-unit" className="text-xs font-semibold text-role-muted inline-flex items-center gap-0.5">روز</span>
             </div>
             
             <div id="cycle-live-streak-ribbon" className="flex items-center justify-center h-6 w-full">
               <div id="cycle-live-streak-status-badge" className={`entity-status-badge inline-flex items-center gap-1.5 ${
-                metrics.logsCount === 0
-                  ? 'surface-z3 text-role-secondary'
+ metrics.logsCount === 0
+ ? 'surface-z3 text-role-secondary'
                   : metrics.standardDaysCount > 0
-                  ? 'bg-emerald-subtle border border-emerald-subtle text-emerald'
-                  : 'bg-amber-subtle border border-amber-subtle text-amber'
+                  ? 'bg-success-subtle border border-success-subtle text-success'
+                  : 'bg-reward-subtle border border-reward-subtle text-reward'
               }`}>
                 <span id="cycle-live-streak-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
                   {metrics.logsCount === 0 ? (
                     <Clock className="w-3.5 h-3.5 text-role-muted" />
                   ) : (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-success" />
                   )}
                 </span>
                 <span id="cycle-live-streak-status-label" className="whitespace-nowrap leading-none">
@@ -370,7 +370,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
               </div>
             </div>
 
-            <p id="cycle-live-streak-caption" className="text-micro text-role-muted text-center leading-normal">
+            <p id="cycle-live-streak-caption" className="text-xs text-role-muted text-center leading-normal">
               فقط اجرای واقعی و پیوسته؛ بدون میان‌بر
             </p>
           </div>

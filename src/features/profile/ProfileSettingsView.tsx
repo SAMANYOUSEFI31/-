@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'motion/react';
 import { UserProfile, SystemSettings, HabitKey, Cycle } from '../../types';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { formatPersianDate, daysBetween } from '../../shared/utils/dateUtils';
-import { BUSHIDO_CRIMSON_THEME } from '../../shared/utils/themeUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { ResponsiveSubTabBar, SubTabItem } from '../../shared/components/layout/ResponsiveSubTabBar';
 import { CustomHabitFields } from '../habits/CustomHabitFields';
@@ -126,7 +125,6 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
   const [navDirection, setNavDirection] = useState<number>(0);
   const [expandedHabitKey, setExpandedHabitKey] = useState<HabitKey | string | null>('wakeUp');
 
-  const themeConfig = BUSHIDO_CRIMSON_THEME;
   const currentCutoff = userProfile.nightOwlCutoffHour ?? settings.nightOwlCutoffHour ?? 4;
 
   const SECTIONS_LIST: SettingsSection[] = ['account', 'settings', 'habits', 'support'];
@@ -239,19 +237,19 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
       dir="rtl"
     >
       {/* Level 1 Hero Section Header */}
-      <div className="w-full max-w-full surface-z1 border-standard radius-modal p-4 sm:p-5 shadow-subtle">
+      <div className="w-full max-w-full surface-z1 border-standard radius-overlay p-4 sm:p-5 shadow-raised">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div 
-              className="w-11 h-11 sm:w-12 sm:h-12 radius-card surface-z2 flex items-center justify-center text-role-secondary shadow-xs shrink-0 select-none pointer-events-none"
+              className="w-11 h-11 sm:w-12 sm:h-12 radius-container surface-z2 flex items-center justify-center text-role-secondary shadow-raised shrink-0 select-none pointer-events-none"
             >
               <Menu className="w-5 h-5 sm:w-6 sm:h-6 text-role-secondary" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-lg font-black text-role-primary">
+              <h1 className="text-lg font-bold text-role-primary">
                 مرکز تنظیمات و خدمات سامورایی
               </h1>
-              <p className="text-micro text-role-secondary mt-0.5 leading-relaxed">
+              <p className="text-xs text-role-secondary mt-0.5 leading-relaxed">
                 مدیریت حساب، اشتراک VIP، راهنمای عادات، پشتیبانی و پایگاه داده
               </p>
             </div>
@@ -259,12 +257,12 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
 
           {/* User Status Chip */}
           {userProfile.isVip ? (
-            <span className="bg-amber-subtle border border-amber-subtle text-amber px-3 py-1 radius-capsule text-xs font-black flex items-center gap-1.5 shadow-xs whitespace-nowrap shrink-0">
-              <Crown className="w-3.5 h-3.5 text-amber" />
+            <span className="bg-reward-subtle border border-reward-subtle text-reward px-3 py-1 radius-pill text-xs font-bold flex items-center gap-1.5 shadow-raised whitespace-nowrap shrink-0">
+              <Crown className="w-3.5 h-3.5 text-reward" />
               <span>VIP</span>
             </span>
           ) : (
-            <span className="surface-z2 text-role-muted px-2.5 py-1 radius-capsule text-xs font-bold whitespace-nowrap shrink-0">
+            <span className="surface-z2 text-role-muted px-2.5 py-1 radius-pill text-xs font-bold whitespace-nowrap shrink-0">
               طرح استاندارد
             </span>
           )}
@@ -275,12 +273,12 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
         <button
           type="button"
           onClick={onNavigateToGoals}
-          className="w-full min-h-11 surface-z1 border-standard radius-card px-3.5 py-3 shadow-subtle text-start cursor-pointer transition-colors hover:surface-z2 focus-ring-tactical"
+          className="w-full min-h-11 surface-z1 border-standard radius-container px-3.5 py-3 shadow-raised text-start cursor-pointer transition-colors hover:surface-z2 focus-ring-tactical"
           id="more-tab-goals-entry"
         >
           <div className="flex items-center gap-3">
             <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
-              <Target className="w-5 h-5 text-zinc-300" />
+              <Target className="w-5 h-5 text-role-secondary" />
             </span>
             <h2 className="text-sm font-bold text-role-primary leading-none">اهداف</h2>
           </div>
@@ -291,12 +289,12 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
         <button
           type="button"
           onClick={onNavigateToArchives}
-          className="w-full min-h-11 surface-z1 border-standard radius-card px-3.5 py-3 shadow-subtle text-start cursor-pointer transition-colors hover:surface-z2 focus-ring-tactical"
+          className="w-full min-h-11 surface-z1 border-standard radius-container px-3.5 py-3 shadow-raised text-start cursor-pointer transition-colors hover:surface-z2 focus-ring-tactical"
           id="more-tab-archives-entry"
         >
           <div className="flex items-center gap-3">
             <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
-              <Archive className="w-5 h-5 text-zinc-300" />
+              <Archive className="w-5 h-5 text-role-secondary" />
             </span>
             <h2 className="text-sm font-bold text-role-primary leading-none">سوابق چرخه‌ها</h2>
           </div>
@@ -307,16 +305,16 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
         <button
           type="button"
           onClick={onNavigateToBootcamp}
-          className="w-full surface-z1 border-standard radius-modal p-4 sm:p-5 shadow-subtle text-right cursor-pointer transition hover:surface-z2 focus-ring-tactical"
+          className="w-full surface-z1 border-standard radius-overlay p-4 sm:p-5 shadow-raised text-right cursor-pointer transition hover:surface-z2 focus-ring-tactical"
         >
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="text-base font-black text-role-primary">راهنمای انضباط ماهانه</h2>
-              <p className="text-micro text-role-secondary mt-0.5 leading-relaxed">
+              <h2 className="text-base font-bold text-role-primary">راهنمای انضباط ماهانه</h2>
+              <p className="text-xs text-role-secondary mt-0.5 leading-relaxed">
                 برنامهٔ اجرایی دیجیتال با اشتراک ماهانه — روز اول برای همه باز است
               </p>
             </div>
-            <span className="bg-crimson-subtle border border-crimson-subtle text-crimson px-2.5 py-1 radius-capsule text-micro font-black whitespace-nowrap shrink-0">
+            <span className="bg-brand-subtle border border-brand-subtle text-brand px-2.5 py-1 radius-pill text-xs font-bold whitespace-nowrap shrink-0">
               ماهانه
             </span>
           </div>
@@ -386,7 +384,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
       </AnimatePresence>
 
       <p
-        className="mt-6 mb-2 text-center text-micro font-mono text-role-muted select-none pointer-events-none cursor-default"
+        className="mt-6 mb-2 text-center text-xs font-mono text-role-muted select-none pointer-events-none cursor-default"
         dir="ltr"
         data-testid="bushido-build-stamp"
         title="شناسهٔ ساخت فعلی کلاینت"

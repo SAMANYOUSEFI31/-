@@ -43,9 +43,9 @@ export const UndoNotice: React.FC<{ notice: UndoNoticeState | null; onDone: () =
       aria-live="polite"
       dir="rtl"
       data-testid="goal-undo-notice"
-      className="fixed inset-x-3 bottom-24 sm:bottom-6 z-[var(--z-toast)] mx-auto max-w-md surface-z3 border-standard radius-card shadow-subtle p-3 flex items-center justify-between gap-3"
+      className="fixed inset-x-3 bottom-24 sm:bottom-6 layer-toast mx-auto max-w-md surface-z3 border-standard radius-container shadow-raised p-3 flex items-center justify-between gap-3"
     >
-      <span className="text-xs text-zinc-200 leading-relaxed text-start">{notice.message}</span>
+      <span className="text-xs text-role-primary leading-relaxed text-start">{notice.message}</span>
       <button
         type="button"
         onClick={() => {

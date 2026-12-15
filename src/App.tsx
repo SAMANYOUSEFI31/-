@@ -25,7 +25,6 @@ import { useAppReset } from './app/useAppReset';
 import { clearCreateCycleDraft, writeCreateCycleDraft } from './features/cycles/createCycleDraft';
 import { getLogicalTodayDate, addDaysToDate, resolveNightOwlCutoffHour } from './shared/utils/dateUtils';
 import { cycleEndDateFromStart, resolveCycleLengthDays, DEFAULT_CYCLE_LENGTH_DAYS } from './config/cycleConfig';
-import { applyAccentTheme } from './shared/utils/themeUtils';
 import { 
   loadStoredSystemState, 
   saveSystemStateDebounced, 
@@ -140,7 +139,6 @@ import {
   isFeatureEnabled,
   type FeatureFlags,
 } from './config/featureFlags';
-import './styles/tokens.css';
 import { useAppGoalsOrchestration } from './app/useAppGoalsOrchestration';
 import { useAppModalWiring } from './app/useAppModalWiring';
 import { canEndCycleEarly } from './engine/cycleEnd';
@@ -412,8 +410,6 @@ export default function App() {
   // Debounced non-blocking async persistence scoped to active account
   useEffect(() => {
     saveSystemStateDebounced(systemState, systemState.userProfile?.id, 350);
-    const theme = systemState.userProfile?.accentTheme || systemState.settings?.accentTheme || 'amber';
-    applyAccentTheme(theme);
   }, [systemState]);
 
   const activeAccountRef = useRef<string | null>(systemState.userProfile?.id || null);
@@ -1982,13 +1978,13 @@ export default function App() {
   return (
     <ErrorBoundary>
       <div
-        className="min-h-dvh surface-z0 text-role-primary flex flex-col w-full max-w-full selection:bg-amber selection:text-canvas-root"
+        className="min-h-dvh surface-z0 text-role-primary flex flex-col w-full max-w-full "
         data-size-class={sizeClass}
       >
         {/* Skip Link for direct keyboard navigation to main content */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:bg-amber focus:text-canvas-root focus:font-black focus:text-xs focus:radius-component focus:shadow-subtle focus-ring-tactical transition-none"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:layer-skip-link focus:px-4 focus:py-2.5 focus:text-canvas-root focus:font-bold focus:text-xs focus:radius-control focus:shadow-raised focus-ring-tactical transition-none"
         >
           پرش به محتوای اصلی
         </a>

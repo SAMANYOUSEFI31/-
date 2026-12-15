@@ -71,7 +71,7 @@ export const HabitBankPicker: React.FC<HabitBankPickerProps> = ({
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 space-y-1">
           <h3 className="text-sm font-bold text-role-primary">بانک عادت‌ها</h3>
-          <p className="text-xs text-zinc-300 leading-relaxed text-right">
+          <p className="text-xs text-role-secondary leading-relaxed text-right">
             انتخاب از کتابخانه؛ کپی می‌شود و بعداً با نسخهٔ بانک عوض نمی‌شود (نسخه{' '}
             {toPersianDigits(HABIT_BANK_VERSION)}).
           </p>
@@ -106,23 +106,23 @@ export const HabitBankPicker: React.FC<HabitBankPickerProps> = ({
                 <button
                   type="button"
                   onClick={() => onPick(item)}
-                  className={`w-full text-start surface-z2 border-standard radius-component p-3 cursor-pointer transition-colors focus-ring-tactical ${
-                    selected ? 'border-standard text-role-primary' : 'text-role-secondary hover:text-role-primary'
+                  className={`w-full text-start surface-z2 border-standard radius-control p-3 cursor-pointer transition-colors focus-ring-tactical ${
+ selected ? 'border-standard text-role-primary' : 'text-role-secondary hover:text-role-primary'
                   }`}
                 >
                   <div className="font-bold text-sm text-role-primary inline-flex items-center gap-2 max-w-full">
                     <span className="whitespace-nowrap truncate">{item.titleFa}</span>
                     {isIntentionTemplate ? (
-                      <span className="text-role-muted font-medium whitespace-nowrap shrink-0">
+                      <span className="text-role-muted font-semibold whitespace-nowrap shrink-0">
                         · قالب قصد اجرا
                       </span>
                     ) : null}
                   </div>
-                  <p className="text-micro text-zinc-300 leading-relaxed text-right mt-1">{item.doneFa}</p>
+                  <p className="text-xs text-role-secondary leading-relaxed text-right mt-1">{item.doneFa}</p>
                   {intentionLine ? (
-                    <p className="text-micro text-zinc-300 leading-relaxed text-right mt-1">{intentionLine}</p>
+                    <p className="text-xs text-role-secondary leading-relaxed text-right mt-1">{intentionLine}</p>
                   ) : null}
-                  <p className="text-micro text-role-muted mt-1">
+                  <p className="text-xs text-role-muted mt-1">
                     حداقل: {item.minimumFa}
                     {!everyDay ? ' · چندروز در هفته' : ''}
                   </p>

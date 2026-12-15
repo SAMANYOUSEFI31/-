@@ -797,11 +797,11 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
           {isFuture ? (
             <div 
               id="battlefield-future-banner"
-              className="surface-z1 border-standard radius-card p-4 sm:p-4 text-role-primary shadow-subtle backdrop-blur-md"
+              className="surface-z1 border-standard radius-container p-4 sm:p-4 text-role-primary shadow-raised backdrop-blur-md"
             >
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="flex items-start gap-3 min-w-0">
-                  <div className="w-9 h-9 radius-component surface-z2 text-role-secondary flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 radius-control surface-z2 text-role-secondary flex items-center justify-center shrink-0">
                     <Compass className="w-4 h-4 text-role-secondary" />
                   </div>
                   <div className="space-y-0.5 min-w-0">
@@ -810,7 +810,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                         {getRelativeDateLabel(selectedDate, logicalToday)}
                       </h3>
                     </div>
-                    <p className="text-micro text-role-secondary leading-relaxed">
+                    <p className="text-xs text-role-secondary leading-relaxed">
                       ثبت عملکردها صرفاً در روز موعود فعال خواهد شد. تمرکز دیسیپلین بر فتح روز جاری است.
                     </p>
                   </div>
@@ -820,7 +820,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   id="battlefield-future-jump-today-btn"
                   type="button"
                   onClick={() => onSelectDate(logicalToday)}
-                  className="btn-contract-secondary w-full sm:w-auto h-9 font-bold text-xs px-4 radius-component inline-flex items-center justify-center gap-2 shadow-subtle shrink-0 whitespace-nowrap focus-ring-tactical"
+                  className="btn-contract-secondary w-full sm:w-auto h-9 font-bold text-xs px-4 radius-control inline-flex items-center justify-center gap-2 shadow-raised shrink-0 whitespace-nowrap focus-ring-tactical"
                 >
                   <Zap className="w-3.5 h-3.5 text-role-muted shrink-0" />
                   <span className="leading-none">پرش به روز جاری</span>
@@ -831,18 +831,18 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             <div
               id="battlefield-before-start-banner"
               role="status"
-              className="surface-z1 border-standard radius-card p-3 sm:p-4 text-role-primary shadow-subtle"
+              className="surface-z1 border-standard radius-container p-3 sm:p-4 text-role-primary shadow-raised"
             >
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4">
                 <div className="flex items-start gap-2 min-w-0">
-                  <div className="w-8 h-8 radius-component surface-z2 text-role-muted flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 radius-control surface-z2 text-role-muted flex items-center justify-center shrink-0">
                     <Lock className="w-4 h-4 text-role-muted" aria-hidden="true" />
                   </div>
                   <div className="min-w-0 space-y-0.5">
                     <p className="text-xs font-bold text-role-primary">
                       «{currentCycle.title}» از {formatPersianDate(currentCycle.startDate, { short: true })} شروع می‌شود
                     </p>
-                    <p className="text-micro text-zinc-300 leading-relaxed text-right">
+                    <p className="text-xs text-role-secondary leading-relaxed text-right">
                       این روز جزو این چرخه نیست؛ پایه‌های خانه از روز شروع ثبت می‌شوند. عادت‌های اهداف همین روز پایین‌تر ثبت‌شدنی‌اند.
                     </p>
                   </div>
@@ -852,7 +852,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                     id="battlefield-before-start-jump-today-btn"
                     type="button"
                     onClick={() => onSelectDate(logicalToday)}
-                    className="btn-contract-secondary w-full sm:w-auto h-8 font-bold text-xs px-3 radius-component inline-flex items-center justify-center gap-2 shadow-subtle shrink-0 whitespace-nowrap focus-ring-tactical"
+                    className="btn-contract-secondary w-full sm:w-auto h-8 font-bold text-xs px-3 radius-control inline-flex items-center justify-center gap-2 shadow-raised shrink-0 whitespace-nowrap focus-ring-tactical"
                   >
                     <Zap className="w-3.5 h-3.5 text-role-muted shrink-0" />
                     <span className="leading-none">پرش به روز جاری</span>
@@ -863,11 +863,11 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
           ) : isPast && !isCycleArchived ? (
             <div 
               id="battlefield-past-banner"
-              className="surface-z1 border-standard radius-card p-3 sm:p-4 text-role-primary shadow-subtle"
+              className="surface-z1 border-standard radius-container p-3 sm:p-4 text-role-primary shadow-raised"
             >
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4">
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-8 h-8 radius-component surface-z2 text-role-muted flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 radius-control surface-z2 text-role-muted flex items-center justify-center shrink-0">
                     <Calendar className="w-4 h-4 text-role-muted" />
                   </div>
                   <div className="min-w-0">
@@ -883,7 +883,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   id="battlefield-past-jump-today-btn"
                   type="button"
                   onClick={() => onSelectDate(logicalToday)}
-                  className="btn-contract-secondary w-full sm:w-auto h-8 font-bold text-xs px-3 radius-component inline-flex items-center justify-center gap-2 shadow-subtle shrink-0 whitespace-nowrap focus-ring-tactical"
+                  className="btn-contract-secondary w-full sm:w-auto h-8 font-bold text-xs px-3 radius-control inline-flex items-center justify-center gap-2 shadow-raised shrink-0 whitespace-nowrap focus-ring-tactical"
                 >
                   <Zap className="w-3.5 h-3.5 text-role-muted shrink-0" />
                   <span className="leading-none">پرش به روز جاری</span>
@@ -893,18 +893,18 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
           ) : isCycleArchived ? (
             <div 
               id="battlefield-archived-banner"
-              className="bg-purple-subtle border border-purple-subtle radius-card p-4 text-role-primary shadow-subtle"
+              className="bg-resolved-subtle border border-resolved-subtle radius-container p-4 text-role-primary shadow-raised"
             >
               <div className="flex items-start gap-3">
-                <div className="w-9 h-9 radius-component bg-purple-subtle text-purple flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 radius-control bg-resolved-subtle text-resolved flex items-center justify-center shrink-0">
                   <Lock className="w-4 h-4" />
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center justify-between flex-wrap gap-2">
-                    <h3 className="text-sm font-bold text-purple">
+                    <h3 className="text-sm font-bold text-resolved">
                        این چرخه بایگانی شده است (فقط‌خواندنی)
                     </h3>
-                    <span className="text-micro bg-purple-subtle text-purple px-2 py-0.5 radius-control font-bold">
+                    <span className="text-xs bg-resolved-subtle text-resolved px-2 py-0.5 radius-control-sm font-bold">
                       سوابق قفل‌شده
                     </span>
                   </div>
@@ -916,7 +916,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                       id="battlefield-archived-go-live-cycle-btn"
                       type="button"
                       onClick={() => onSelectCycle(liveCycleElsewhere)}
-                      className="btn-contract-primary mt-3 min-h-11 px-4 radius-control text-xs font-bold focus-ring-tactical"
+                      className="btn-contract-primary mt-3 min-h-11 px-4 radius-control-sm text-xs font-bold focus-ring-tactical"
                     >
                       رفتن به چرخهٔ فعال
                     </button>
@@ -925,7 +925,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                       id="battlefield-archived-start-cycle-btn"
                       type="button"
                       onClick={onOpenCreateCycle}
-                      className="btn-contract-primary mt-3 min-h-11 px-4 radius-control text-xs font-bold focus-ring-tactical"
+                      className="btn-contract-primary mt-3 min-h-11 px-4 radius-control-sm text-xs font-bold focus-ring-tactical"
                     >
                       شروع چرخه
                     </button>
@@ -1089,22 +1089,22 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               disabled={isLocked}
               onClick={toggleSpecialMission}
               className={`entity-card-habit w-full min-h-11 p-3 sm:p-4 text-start flex items-center justify-between gap-3 group focus-ring-tactical ${
-                currentActiveLog.specialMission
-                  ? 'is-checked-mastery text-role-primary'
+ currentActiveLog.specialMission
+ ? 'is-checked-mastery text-role-primary'
                   : 'text-role-secondary'
               } ${isLocked ? 'is-locked' : ''}`}
             >
               <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-                <div className={`w-9 h-9 sm:w-10 sm:h-10 radius-component flex items-center justify-center shrink-0 transition-colors ${
-                  currentActiveLog.specialMission
-                    ? 'surface-z2 text-amber border border-amber-subtle'
+                <div className={`w-9 h-9 sm:w-10 sm:h-10 radius-control flex items-center justify-center shrink-0 transition-colors ${
+ currentActiveLog.specialMission
+ ? 'surface-z2 text-reward border border-reward-subtle'
                     : 'surface-z2 text-role-muted group-hover:text-role-primary border-standard'
                 }`}>
-                  <Target className={`w-5 h-5 ${currentActiveLog.specialMission ? 'text-amber' : 'text-role-muted group-hover:text-role-primary'}`} />
+                  <Target className={`w-5 h-5 ${currentActiveLog.specialMission ? 'text-reward' : 'text-role-muted group-hover:text-role-primary'}`} />
                 </div>
                 <div className="min-w-0 flex-1 space-y-0.5">
                   <span className="sr-only">ماموریت ویژه: </span>
-                  <p className="text-micro text-role-secondary leading-relaxed text-right">
+                  <p className="text-xs text-role-secondary leading-relaxed text-right">
                     {currentCycle?.targetTheme
                       ? (currentActiveLog.specialMission
                           ? `یک قدم هم‌راستا با «${currentCycle.targetTheme}» ثبت شد.`
@@ -1115,8 +1115,8 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               </div>
 
               <div className={`entity-stamp-target w-6 h-6 sm:w-7 sm:h-7 ${
-                currentActiveLog.specialMission
-                  ? 'is-checked-mastery'
+ currentActiveLog.specialMission
+ ? 'is-checked-mastery'
                   : 'text-transparent group-hover:border-hover'
               }`}>
                 <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-2" />
@@ -1155,22 +1155,22 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             return (
               <div 
                 id="battlefield-autopsy-section"
-                className={`border radius-card p-4 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 transition-colors shadow-subtle ${
-                  hasAutopsy
-                    ? 'bg-purple-subtle border-purple-subtle'
+                className={`border radius-container p-4 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 transition-colors shadow-raised ${
+ hasAutopsy
+ ? 'bg-resolved-subtle border-resolved-subtle'
                     : 'surface-z1 border-standard'
                 }`}
               >
                 <div className="flex items-start sm:items-center gap-3 min-w-0">
-                  <div className={`w-9 h-9 radius-component flex items-center justify-center shrink-0 ${
-                    hasAutopsy 
-                      ? 'surface-z2 text-purple border border-purple-subtle' 
+                  <div className={`w-9 h-9 radius-control flex items-center justify-center shrink-0 ${
+ hasAutopsy 
+ ? 'surface-z2 text-resolved border border-resolved-subtle' 
                       : 'surface-z2 text-role-muted border-standard'
                   }`}>
                     {hasAutopsy ? (
-                      <ShieldCheck className="w-4 h-4 text-purple" />
+                      <ShieldCheck className="w-4 h-4 text-resolved" />
                     ) : (
-                      <Compass className="w-4 h-4 text-zinc-300" />
+                      <Compass className="w-4 h-4 text-role-secondary" />
                     )}
                   </div>
                   <div className="min-w-0 space-y-0.5">
@@ -1179,7 +1179,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                         ? (hasFailureReason ? `پرونده بسته شد: ${cleanFailureReason}` : 'پرونده این روز بسته شد')
                         : (isToday ? 'کالبدشکافی امروز (اختیاری)' : 'مرور این روز (اختیاری)')}
                     </h4>
-                    <p className="text-micro text-zinc-300 leading-relaxed text-right">
+                    <p className="text-xs text-role-secondary leading-relaxed text-right">
                       {hasAutopsy
                         ? (hasCountermeasure ? `حرکت بعدی: ${cleanCountermeasure}` : 'پرونده بسته است؛ علت افت اختیاری بود.')
                         : 'اگر می‌خواهی یک مانع را علامت بزن؛ رد کردن هم مجاز است. بستن پرونده مهم‌تر از برچسب است.'}
@@ -1191,10 +1191,10 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   id="battlefield-autopsy-action-btn"
                   type="button"
                   onClick={() => onOpenAutopsy(currentActiveLog)}
-                  className="w-full sm:w-auto min-h-11 font-bold text-xs px-4 py-2 radius-component inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap focus-ring-tactical btn-contract-secondary"
+                  className="w-full sm:w-auto min-h-11 font-bold text-xs px-4 py-2 radius-control inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap focus-ring-tactical btn-contract-secondary"
                 >
                   {hasFailureReason ? (
-                    <ShieldCheck className="w-3.5 h-3.5 text-purple" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-resolved" />
                   ) : (
                     <Compass className="w-3.5 h-3.5 text-role-primary" />
                   )}
@@ -1211,19 +1211,19 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                 <FileText className="w-3.5 h-3.5 text-role-muted" />
                 <span>یادداشت و شفاف‌سازی روزانه</span>
               </label>
-              <div id="battlefield-notes-status-badge" className="flex items-center gap-2 text-micro">
+              <div id="battlefield-notes-status-badge" className="flex items-center gap-2 text-xs">
                 {isFuture ? (
-                  <span className="text-role-muted text-micro">
+                  <span className="text-role-muted text-xs">
                     در روز موعود فعال می‌شود
                   </span>
                 ) : isCycleArchived ? (
-                  <span className="text-purple text-micro font-medium">
+                  <span className="text-resolved text-xs font-semibold">
                     بایگانی (فقط‌خواندنی)
                   </span>
                 ) : (
                   <>
-                    <span className={`inline-flex items-center gap-1 font-medium transition-colors ${
-                      isSaved ? 'text-emerald' : 'text-amber'
+                    <span className={`inline-flex items-center gap-1 font-semibold transition-colors ${
+ isSaved ? 'text-success' : 'text-reward'
                     }`}>
                       {/* No «saved» claim for an empty note (expectation audit). */}
                       {notesValue && isSaved ? (
