@@ -14,6 +14,8 @@ export interface BattlefieldHabitCardProps {
   habit: HabitDef;
   isChecked: boolean;
   isLocked: boolean;
+  /** Locked only because this is the sample (ADR-027 §2): read-only, but shown at full legibility. */
+  isReadOnlyPreview?: boolean;
   onToggle: () => void;
 }
 
@@ -22,6 +24,7 @@ export function BattlefieldHabitCard({
   habit,
   isChecked,
   isLocked,
+  isReadOnlyPreview = false,
   onToggle
 }: BattlefieldHabitCardProps) {
   return (
@@ -32,7 +35,7 @@ export function BattlefieldHabitCard({
       onClick={onToggle}
       className={`entity-card-habit w-full min-h-11 p-3 sm:p-4 text-start flex items-center justify-between gap-3 group focus-ring-tactical ${
         isChecked ? 'is-checked-standard text-role-primary' : 'text-role-secondary'
-      } ${isLocked ? 'is-locked' : ''}`}
+      } ${isLocked ? (isReadOnlyPreview ? 'is-readonly' : 'is-locked') : ''}`}
     >
       <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
         <div

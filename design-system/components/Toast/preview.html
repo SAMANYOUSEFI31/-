@@ -10,7 +10,7 @@ const Cell=(cap,el)=>h('div',{className:'bsh-spec__cell'},el,h('span',{className
 const Stack=(...c)=>h('div',{className:'bsh-spec__stack'},...c);
 const {useState}=React;
 
-function Demo(){const t=B.useToast();return Row(h(B.Button,{variant:'secondary',size:'sm',onClick:()=>t.show({intent:'success',message:'تغییرات ذخیره شد.'})},'اعلان موفقیت'),h(B.Button,{variant:'secondary',size:'sm',onClick:()=>t.show({intent:'info',message:'مورد حذف شد.',action:{label:'بازگردانی',onClick:()=>{}}})},'اعلان با عمل'),h(B.Button,{variant:'secondary',size:'sm',onClick:()=>t.show({intent:'warning',message:'اتصال کند است.'})},'اعلان هشدار'),h(B.Button,{variant:'secondary',size:'sm',onClick:()=>t.show({intent:'danger',message:'ارسال ناموفق بود.'})},'اعلان خطا (تا بستن می‌ماند)'));}
+function Demo(){const t=B.useToast();return Row(h(B.Button,{variant:'secondary',size:'sm',onClick:()=>t.show({intent:'success',message:'تغییرات ذخیره شد.'})},'اعلان موفقیت'),h(B.Button,{variant:'secondary',size:'sm',onClick:()=>t.show({intent:'info',message:'مورد حذف شد.',action:{label:'بازگردانی',onClick:()=>{}}})},'اعلان با عمل'),h(B.Button,{variant:'secondary',size:'sm',onClick:()=>t.show({intent:'danger',message:'ارسال ناموفق بود.'})},'اعلان خطا (تا بستن می‌ماند)'));}
 function App(){return h(B.ToastProvider,null,h('div',{className:'bsh-spec',dir:'rtl'},
  Sec('ایستا',Stack(h(B.Toast,{intent:'success',onClose:()=>{}},'تغییرات ذخیره شد.'),h(B.Toast,{intent:'info',action:{label:'بازگردانی',onClick:()=>{}},onClose:()=>{}},'مورد حذف شد.'),h(B.Toast,{intent:'danger',onClose:()=>{}},'ارسال ناموفق بود.'))),
  Sec('زنده (۴ ثانیه؛ هاور یا فوکوس زمان را متوقف می‌کند؛ خطا و اعلان با عمل تا بستن می‌مانند)',h(Demo))));}

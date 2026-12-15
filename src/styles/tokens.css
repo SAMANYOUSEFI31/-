@@ -426,10 +426,17 @@
 .entity-card-habit:active { transform: scale(var(--scale-press)); }
 .entity-card-habit.is-checked-standard { border-color: var(--border-success-subtle) !important; }
 .entity-card-habit.is-checked-mastery { border-color: var(--border-reward-subtle) !important; }
-.entity-card-habit:disabled,
+/* Unavailable (future day, before start, archived) = DS disabled. The sample preview is read-only,
+ * not unavailable: it keeps full legibility (DS 10: disabled is for controls that cannot act now;
+ * a preview exists to be read) and only drops interaction. */
+.entity-card-habit:disabled:not(.is-readonly),
 .entity-card-habit.is-locked {
   opacity: var(--opacity-disabled) !important;
   cursor: not-allowed !important;
+  pointer-events: none !important;
+}
+.entity-card-habit.is-readonly {
+  cursor: default !important;
   pointer-events: none !important;
 }
 .entity-stamp-target {

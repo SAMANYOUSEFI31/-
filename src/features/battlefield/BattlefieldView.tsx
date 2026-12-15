@@ -1012,6 +1012,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   habit={h}
                   isChecked={Boolean(currentActiveLog[h.key])}
                   isLocked={isLocked}
+                  isReadOnlyPreview={!isPeriodLocked && isDemoCyclePreview}
                   onToggle={() => toggleHabit(h.key)}
                 />
               ))}
@@ -1041,7 +1042,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                 currentActiveLog.specialMission
                   ? 'is-checked-mastery text-role-primary'
                   : 'text-role-secondary'
-              } ${isLocked ? 'is-locked' : ''}`}
+              } ${isLocked ? (isPeriodLocked ? 'is-locked' : 'is-readonly') : ''}`}
             >
               <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                 <div className={`w-9 h-9 sm:w-10 sm:h-10 radius-control flex items-center justify-center shrink-0 transition-colors ${

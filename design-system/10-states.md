@@ -11,6 +11,7 @@
 | لمس | — | — | — | ناحیهٔ لمس ≥ ۴۴، حتی وقتی کنترل کوچک‌تر کشیده شده |
 | انتخاب‌شده | `bg-selected` (+ `bg-selected-hover`) | `border-selected` | `text-default` | همراه `aria-selected`، `aria-pressed` یا `aria-current` |
 | غیرفعال | `bg-disabled` | `border-disabled` | `text-disabled` | بدون هاور، `cursor: not-allowed` |
+| فقط‌خواندنی | مثل پیش‌فرض | مثل پیش‌فرض | مثل پیش‌فرض | بدون هاور و فشردن؛ خوانایی کامل. برای پیش‌نمایش و نمونه، نه «الان در دسترس نیست» |
 | در حال انجام | همان | همان | اسپینر | `aria-busy`؛ اندازه ثابت می‌ماند |
 | خطا | — | `border-danger` (۲px) | `text-danger` + آیکون | `aria-invalid` + `aria-describedby` |
 

@@ -13,7 +13,7 @@ const {useState}=React;
 function App(){const [open,setOpen]=useState(true);return h('div',{className:'bsh-spec',dir:'rtl'},
  Stack(h(B.Alert,{intent:'info',title:'به‌روزرسانی'},'نسخهٔ تازه در دسترس است.'),
   h(B.Alert,{intent:'success',title:'ذخیره شد'},'تغییرات ثبت شد.'),
-  h(B.Alert,{intent:'warning',title:'مهلت نزدیک است',action:h(B.Button,{size:'sm',variant:'secondary'},'ذخیره')},'تا پایان مهلت ۲ ساعت مانده.'),
+  
   open?h(B.Alert,{intent:'danger',title:'خطا در ذخیره',onClose:()=>setOpen(false)},'اتصال برقرار نشد. دوباره تلاش کن.'):h(B.Button,{size:'sm',variant:'ghost',onClick:()=>setOpen(true)},'نمایش دوبارهٔ هشدار خطا')));}
 
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));

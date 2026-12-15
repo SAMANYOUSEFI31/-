@@ -14,7 +14,7 @@ const N=['Check','X','Plus','Search','Bell','ChevronDown','ArrowLeft','Trash2','
 function App(){return h('div',{className:'bsh-spec',dir:'rtl'},
  Sec('مجموعه (lucide، ضخامت ۲)',Row(...N.map(n=>Cell(n,h('span',{style:{color:'var(--icon-default)'}},h(B.Icon,{name:n,size:'xl'})))))),
  Sec('اندازه‌ها',Row(...['xs','sm','md','lg','xl','2xl','3xl'].map(s=>Cell(s,h('span',{style:{color:'var(--icon-subtle)'}},h(B.Icon,{name:'Flame',size:s})))))),
- Sec('آیکون نیت‌ها (شکل متفاوت برای هر وضعیت)',Row(Cell('info',h('span',{style:{color:'var(--icon-info)'}},h(B.Icon,{name:'Info',size:'xl'}))),Cell('success',h('span',{style:{color:'var(--icon-success)'}},h(B.Icon,{name:'CircleCheck',size:'xl'}))),Cell('warning',h('span',{style:{color:'var(--icon-warning)'}},h(B.Icon,{name:'TriangleAlert',size:'xl'}))),Cell('danger',h('span',{style:{color:'var(--icon-danger)'}},h(B.Icon,{name:'OctagonAlert',size:'xl'}))))));}
+ Sec('آیکون نیت‌ها (شکل متفاوت برای هر وضعیت)',Row(Cell('info',h('span',{style:{color:'var(--icon-info)'}},h(B.Icon,{name:'Info',size:'xl'}))),Cell('success',h('span',{style:{color:'var(--icon-success)'}},h(B.Icon,{name:'CircleCheck',size:'xl'}))),Cell('danger',h('span',{style:{color:'var(--icon-danger)'}},h(B.Icon,{name:'OctagonAlert',size:'xl'}))),Cell('streak',h('span',{style:{color:'var(--icon-streak)'}},h(B.Icon,{name:'Flame',size:'xl'}))),Cell('reward',h('span',{style:{color:'var(--icon-reward)'}},h(B.Icon,{name:'Star',size:'xl'}))))));}
 
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 })();

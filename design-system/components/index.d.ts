@@ -1,7 +1,8 @@
 /* Bushido core components — props (documentation). All components render RTL-ready markup styled by bundle.css with semantic tokens. */
 import type { ReactNode, ButtonHTMLAttributes, InputHTMLAttributes } from 'react';
-type Intent = 'neutral' | 'brand' | 'info' | 'success' | 'warning' | 'danger';
-type StatusIntent = 'info' | 'success' | 'warning' | 'danger';
+/** v6 (ADR-033): seven intents. 'warning' is a deprecated alias of 'danger' (removed in 7.0). */
+type Intent = 'neutral' | 'brand' | 'info' | 'success' | 'danger' | 'reward' | 'streak' | 'resolved' | 'warning';
+type StatusIntent = 'info' | 'success' | 'danger' | 'warning';
 type IconName = 'Check' | 'X' | 'TriangleAlert' | 'OctagonAlert' | 'Info' | 'CircleCheck' | 'ChevronDown' | 'ChevronLeft' | 'ChevronRight' | 'LoaderCircle' | 'Minus' | 'ArrowLeft' | 'Plus' | 'Flame' | 'Search' | 'Trash2' | 'Bell' | 'House' | 'CalendarDays' | 'ChartColumn' | 'User' | 'Settings' | 'Ellipsis' | 'Copy' | 'Inbox' | 'Pencil' | 'Share2' | 'LogOut' | 'ExternalLink';
 /** Docs-only: renders a state statically. */
 type ForceState = 'hover' | 'active' | 'focus';
@@ -13,7 +14,7 @@ export interface BadgeProps { intent?: Intent; emphasis?: 'subtle' | 'bold'; ico
 export interface AvatarProps { name: string; src?: string; size?: 'xs' | 'sm' | 'md' | 'lg'; }
 export interface CardProps { padding?: 'md' | 'lg' | 'xl'; /** set automatically by href or onClick */ interactive?: boolean; href?: string; onClick?: (e: any) => void; selected?: boolean; forceState?: ForceState; children: ReactNode; }
 export interface StatProps { label: ReactNode; value: ReactNode; delta?: ReactNode; trend?: 'up' | 'down'; }
-export interface ProgressProps { value?: number; max?: number; label?: string; intent?: 'brand' | 'success' | 'warning' | 'neutral'; showValue?: boolean; indeterminate?: boolean; }
+export interface ProgressProps { value?: number; max?: number; label?: string; intent?: 'brand' | 'neutral' | 'success' | 'danger' | 'reward' | 'streak' | 'resolved' | 'warning'; showValue?: boolean; indeterminate?: boolean; }
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> { label?: ReactNode; hint?: ReactNode; error?: ReactNode; size?: 'sm' | 'md' | 'lg'; iconStart?: IconName; iconEnd?: IconName; forceState?: ForceState; }
 export interface CheckboxProps { label?: ReactNode; checked?: boolean; defaultChecked?: boolean; indeterminate?: boolean; disabled?: boolean; hint?: ReactNode; /** message text; sets aria-invalid and aria-describedby */ error?: ReactNode; onChange?: (e: any) => void; forceState?: ForceState; }
 export interface RadioGroupProps { legend?: ReactNode; name?: string; options: Array<{ value: string; label: ReactNode; disabled?: boolean }>; value?: string; defaultValue?: string; onChange?: (value: string) => void; orientation?: 'vertical' | 'horizontal'; required?: boolean; disabled?: boolean; hint?: ReactNode; error?: ReactNode; }
