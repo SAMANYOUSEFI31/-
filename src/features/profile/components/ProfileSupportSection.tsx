@@ -96,13 +96,6 @@ export const ProfileSupportSection: React.FC = () => (
                     </div>
                   ))}
                 </div>
-
-                <div className="surface-z2 p-4 radius-card flex items-start gap-3">
-                  <Info className="w-4 h-4 text-role-muted shrink-0 mt-0.5" />
-                  <p className="text-xs text-role-secondary leading-relaxed text-right">
-                    با ذخیرهٔ خروجی پشتیبان (تنظیمات ← خروجی داده‌ها) داده‌هایت همیشه نزد خودت می‌ماند.
-                  </p>
-                </div>
               </div>
             </div>
 );

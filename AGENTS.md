@@ -21,9 +21,9 @@
 3. **Temporal & RTL Layout Alignment**:
    - Strictly use "روز جاری نبرد" for today, "${n} روز بعد" for future, and "${n} روز قبل" for past.
    - Auxiliary action buttons ("پرش به روز جاری") must sit at the starting (right) edge in RTL layouts, and passive badges ("کات‌آف شبانه") must balance gracefully at the center/left.
-4. **Top Hub Bar Standardization**:
-   - All header controls (Brand mark, Cycle selector, Streak badge, VIP CTA, Incomplete-day alert, User button) share unified height: `h-8` on Mobile (< 640px) and `h-9` on Desktop (≥ 640px).
-   - VIP Upgrade CTA must remain accessible on mobile header (`h-8 px-2.5 bg-amber-500`).
+4. **App Shell: Compact Top Bar vs. Nav Rail** (ADR-030 §3, ADR-032; truth: `docs/current/ux-shell.md` §2):
+   - **Compact (< 768px)** only: a sticky top bar (`#top-hub-bar`) holds the status controls (Brand mark, Cycle selector, Streak badge, VIP CTA for non-VIPs, Incomplete-day alert, User/Admin button); primary destinations live in the bottom nav. These controls share one visual height, `h-8` (`sm:h-9`), and get a 44px touch target via `.hit-y-44`.
+   - **Medium (768–1023px) and Expanded (≥ 1024px)**: there is **no top header**. The hub moves into the side rail (`NavbarNavRail`): top = logo + collapse toggle, Cycle selector (menu via portal beside the rail), Streak; middle = tabs; foot = VIP, admin, account. Do not reintroduce a desktop top bar.
 5. **Affordance Matrix**:
    - Interactive buttons must use `cursor-pointer`, distinct solid or bordered background, and active scale animations.
    - Informative badges and chips must use `cursor-default select-none pointer-events-none` with subtle borders.
@@ -43,7 +43,7 @@
    - Violet (`purple-400` / `#c084fc`): Resolved autopsy cases (`ShieldCheck`).
    - Blue may remain as a primitive accent but is **not** a day-freeze / excused-pause product state (day freeze removed).
 8. **Discipline Holy Trinity & Universal Streak Invariance**:
-   - All-time Hall of Records, current cycle metrics, and Top Hub Bar must share identical icon & color tokens: Streak (`Flame` with `text-orange bg-orange-subtle border-orange-subtle`), Standard Days (`CheckCircle2` with `text-emerald`), and Total Score (`Award` with `text-amber`).
+   - All-time Hall of Records, current cycle metrics, and the hub status controls (compact top bar / rail) must share identical icon & color tokens: Streak (`Flame` with `text-orange bg-orange-subtle border-orange-subtle`), Standard Days (`CheckCircle2` with `text-emerald`), and Total Score (`Award` with `text-amber`).
    - User accent theme selection NEVER recolors the semantic Pure Streak flame.
 9. **Modal & Container Copy Contrast Rule**:
    - Multi-line body copy and explanatory descriptions must use neutral text (`text-zinc-300` / `text-slate-300`), NEVER saturated colored text. Saturated semantic colors are strictly reserved for icons, titles, metric badges, and status pills.

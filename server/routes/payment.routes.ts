@@ -49,7 +49,7 @@ export function registerPaymentRoutes(app: express.Express): void {
       if (!plan) {
         return res.status(400).json({
           code: 'INVALID_PLAN',
-          messageFa: 'طرح اشتراک انتخاب شده نامعتبر است. لطفاً یکی از طرح‌های معتبر دیوان را انتخاب نمایید.'
+          messageFa: 'طرح اشتراک انتخاب‌شده نامعتبر است. یکی از طرح‌های موجود را انتخاب کن.'
         });
       }
 

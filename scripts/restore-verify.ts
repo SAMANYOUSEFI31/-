@@ -11,8 +11,8 @@
  * 2. Ephemeral target database creation (bushido_restore_*).
  * 3. pg_restore execution without shell interpolation.
  * 4. Schema parity (tables, enums, critical columns).
- * 5. Constraint & Foreign Key integrity (5 ON DELETE CASCADE relationships).
- * 6. Index & Uniqueness contracts (5 critical unique contracts).
+ * 5. Constraint & Foreign Key integrity (every REQUIRED_FOREIGN_KEYS entry).
+ * 6. Index & Uniqueness contracts (every REQUIRED_UNIQUE_CONTRACTS entry).
  * 7. Migration history parity (_prisma_migrations records, checksums, timestamps).
  * 8. Exact row count match across all tables.
  * 9. Record-level deep data equality against source database (zero data loss proof).
@@ -246,6 +246,14 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
   dailyLogsCount: number;
   otpCodesCount: number;
   subscriptionsCount: number;
+  bootcampProgressCount: number;
+  productEventsCount: number;
+  reviewsCount: number;
+  goalsCount: number;
+  goalHabitsCount: number;
+  goalCheckinsCount: number;
+  goalHabitLinksCount: number;
+  goalPillarLinksCount: number;
   totalRows: number;
 }> {
   // User 1: Free User (Ronin)
@@ -432,12 +440,134 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
     }
   });
 
+  // Every table in REQUIRED_TABLES gets at least one row: an empty table matches trivially after
+  // restore and would hide data loss there. Json, Int[], nullable FK and self-relation columns are
+  // exercised on purpose because they are the ones most likely to round-trip wrong.
+  await prisma.bootcampProgress.create({
+    data: {
+      userId: u2.id,
+      programId: "monthly_guide_v1",
+      dayIndex: 1,
+      completed: true,
+      completedAt: new Date("2026-09-02T07:00:00Z"),
+      note: "درس روز اول خوانده شد"
+    }
+  });
+
+  await prisma.productEvent.create({
+    data: {
+      userId: u1.id,
+      name: "day_closed",
+      props: { score: 8, standard: true, pillars: ["wakeUp", "workout"] },
+      clientTs: new Date("2026-09-02T21:00:00Z"),
+      sessionId: "sess_restore_proof",
+      appVersion: "restore-proof"
+    }
+  });
+  await prisma.productEvent.create({
+    data: {
+      userId: null,
+      name: "app_opened",
+      props: {},
+      clientTs: new Date("2026-09-03T06:00:00Z")
+    }
+  });
+
+  const g1 = await prisma.goal.create({
+    data: {
+      userId: u2.id,
+      title: "آمادگی جسمانی پاییز",
+      meaning: "انرژی پایدار برای کار",
+      dimension: "health",
+      startDate: "2026-09-01",
+      endDate: "2026-11-29"
+    }
+  });
+  const g2 = await prisma.goal.create({
+    data: {
+      userId: u2.id,
+      parentId: g1.id,
+      title: "سه جلسه تمرین در هفته",
+      startDate: "2026-09-01",
+      endDate: "2026-09-30",
+      status: "completed",
+      endedAt: new Date("2026-09-30T20:00:00Z"),
+      revision: 2
+    }
+  });
+
+  const h1 = await prisma.goalHabit.create({
+    data: {
+      userId: u2.id,
+      title: "دویدن ۲۰ دقیقه",
+      doneDefinition: "۲۰ دقیقه بدون توقف",
+      minimumVersion: "۵ دقیقه",
+      intentionCue: "بعد از قهوهٔ صبح",
+      intentionAction: "کفش می‌پوشم",
+      daysOfWeek: [0, 2, 4]
+    }
+  });
+
+  await prisma.goalCheckin.create({
+    data: { userId: u2.id, goalHabitId: h1.id, date: "2026-09-02", state: "done" }
+  });
+  await prisma.goalCheckin.create({
+    data: { userId: u2.id, goalHabitId: h1.id, date: "2026-09-04", state: "missed" }
+  });
+
+  await prisma.goalHabitLink.create({
+    data: {
+      userId: u2.id,
+      goalId: g2.id,
+      goalHabitId: h1.id,
+      countFrom: "2026-09-10",
+      pastPeriods: [{ from: "2026-09-01", untilExclusive: "2026-09-05" }]
+    }
+  });
+
+  await prisma.goalPillarLink.create({
+    data: { userId: u2.id, goalId: g1.id, pillarKey: "workout", countFrom: "2026-09-01" }
+  });
+
+  await prisma.review.create({
+    data: {
+      userId: u2.id,
+      scope: "cycle_end",
+      cycleId: c2.id,
+      periodStart: "2026-09-01",
+      periodEnd: "2026-09-21",
+      decision: "continue",
+      note: "ریتم صبح حفظ شود"
+    }
+  });
+  await prisma.review.create({
+    data: {
+      userId: u2.id,
+      scope: "goal_end",
+      goalId: g2.id,
+      periodStart: "2026-09-01",
+      periodEnd: "2026-09-30",
+      decision: "complete"
+    }
+  });
+
   const usersCount = 3;
   const cyclesCount = 2;
   const dailyLogsCount = 3;
   const otpCodesCount = 2;
   const subscriptionsCount = 2;
-  const totalRows = usersCount + cyclesCount + dailyLogsCount + otpCodesCount + subscriptionsCount;
+  const bootcampProgressCount = 1;
+  const productEventsCount = 2;
+  const reviewsCount = 2;
+  const goalsCount = 2;
+  const goalHabitsCount = 1;
+  const goalCheckinsCount = 2;
+  const goalHabitLinksCount = 1;
+  const goalPillarLinksCount = 1;
+  const totalRows =
+    usersCount + cyclesCount + dailyLogsCount + otpCodesCount + subscriptionsCount +
+    bootcampProgressCount + productEventsCount + reviewsCount + goalsCount + goalHabitsCount +
+    goalCheckinsCount + goalHabitLinksCount + goalPillarLinksCount;
 
   return {
     usersCount,
@@ -445,6 +575,14 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
     dailyLogsCount,
     otpCodesCount,
     subscriptionsCount,
+    bootcampProgressCount,
+    productEventsCount,
+    reviewsCount,
+    goalsCount,
+    goalHabitsCount,
+    goalCheckinsCount,
+    goalHabitLinksCount,
+    goalPillarLinksCount,
     totalRows
   };
 }
@@ -1174,7 +1312,7 @@ async function main() {
     console.log(`✓ Table Parity:          ${report.tableParity.status} (${report.tableParity.foundTables.length}/${report.tableParity.expectedTables.length} tables verified)`);
     console.log(`✓ Enum Parity:           ${report.enumParity.status} (${report.enumParity.foundEnums.join(", ")})`);
     console.log(`✓ Foreign Key Parity:    ${report.foreignKeyParity.status} (${report.foreignKeyParity.verifiedCascadeFks}/${REQUIRED_FOREIGN_KEYS.length} ON DELETE CASCADE verified)`);
-    console.log(`✓ Unique Contract Parity:${report.uniqueContractParity.status} (${report.uniqueContractParity.verifiedContracts}/6 unique contracts verified)`);
+    console.log(`✓ Unique Contract Parity:${report.uniqueContractParity.status} (${report.uniqueContractParity.verifiedContracts}/${REQUIRED_UNIQUE_CONTRACTS.length} unique contracts verified)`);
     console.log(`✓ Migration Parity:      ${report.migrationParity.status} (${report.migrationParity.restoredCount} migrations applied)`);
     console.log("----------------------------------------------------------------");
     console.log(`✓ Row Count Parity:      ${report.rowCountParity.status}`);
