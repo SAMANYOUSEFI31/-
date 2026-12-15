@@ -101,6 +101,8 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
     );
   }
 
+  const cycleEndDue = Boolean(onOpenCycleEndReview) && isCycleEndReviewDue(currentCycle, reviews, logicalToday);
+
   // All-time highest streak and score records calculation
   const allTimeMaxStreak = Math.max(
     metrics.globalLiveStreak,
@@ -223,6 +225,8 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                   <span className="text-role-secondary text-xs font-sans">{formatPersianDate(currentCycle.startDate, { short: true })} تا {formatPersianDate(currentCycle.endDate, { short: true })}{currentCycle.endedEarlyAt ? ' (پایان زودهنگام)' : ''}</span>
                 </div>
 
+                {/* When the review is due its button carries the state: no second «ready» chip beside it (one state, one place). */}
+                {!(metrics.status === 'ready_for_court' && cycleEndDue) && (
                 <div className={`entity-status-badge font-bold inline-flex items-center gap-2 shadow-raised ${
                   metrics.status === 'active'
                     ? 'bg-success-subtle border border-success-subtle text-success'
@@ -239,8 +243,9 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                   {metrics.status === 'overlap_error' && <AlertTriangle className="w-3.5 h-3.5 text-danger shrink-0" />}
                   <span className="whitespace-nowrap leading-none">{metrics.statusLabelFa}</span>
                 </div>
+                )}
 
-                {onOpenCycleEndReview && isCycleEndReviewDue(currentCycle, reviews, logicalToday) && (
+                {cycleEndDue && (
                   <button
                     id="dashboard-cycle-end-review-btn"
                     type="button"

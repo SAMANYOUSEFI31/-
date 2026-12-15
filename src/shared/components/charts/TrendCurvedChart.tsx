@@ -234,10 +234,10 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
         <div className="surface-z2 radius-control p-3 flex flex-col justify-between">
           <div className="flex items-center justify-between text-xs text-role-secondary">
             <span>درآمد تحقق‌یافته</span>
-            <CreditCard className="w-3.5 h-3.5 text-success" />
+            <CreditCard className="w-3.5 h-3.5 text-role-muted" aria-hidden="true" />
           </div>
           <div className="mt-2">
-            <span className="text-lg font-bold text-success font-mono">
+            <span className="text-lg font-bold text-role-primary font-mono">
               {formatPersianToman(windowRevenue)}
             </span>
           </div>
@@ -463,7 +463,7 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
 
               <div className="flex items-center justify-between pt-1 text-role-muted text-xs">
                 <span>نرخ تبدیل این مقطع:</span>
-                <span className="font-mono font-bold text-success">
+                <span className="font-mono font-bold text-role-primary">
                   {toPersianDigits(activeBucket.conversionRate || 0)}٪
                 </span>
               </div>
@@ -479,7 +479,7 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
           <span>
             در بازه انتخابی ({timeRangeLabel})، نرخ تبدیل کلی{' '}
             <strong className="text-role-primary">{toPersianDigits(windowConversionRate)}٪</strong> با مجموع درآمد{' '}
-            <strong className="text-success">{formatPersianToman(windowRevenue)}</strong> و میانگین هر خرید{' '}
+            <strong className="text-role-primary">{formatPersianToman(windowRevenue)}</strong> و میانگین هر خرید{' '}
             <strong className="text-role-primary">{formatPersianToman(windowAOV)}</strong> ثبت گردیده است.
           </span>
         </div>
