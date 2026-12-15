@@ -233,8 +233,8 @@ describe('Phase 2C.6: Supply-Chain & Dependency Hardening Suite', () => {
   });
 
   describe('6. Roadmap & Documentation Invariants', () => {
-    test('RUNBOOK.md records exact roadmap statuses across all phases', () => {
-      const runbookContent = fs.readFileSync(path.join(rootDir, 'RUNBOOK.md'), 'utf8');
+    test('archived RUNBOOK.md (docs/archive/) records exact roadmap statuses across all phases', () => {
+      const runbookContent = fs.readFileSync(path.join(rootDir, 'docs/archive/RUNBOOK.md'), 'utf8');
 
       assert.ok(
         runbookContent.includes('CLOSED FOR CURRENT SCOPE'),

@@ -94,7 +94,7 @@
 |---|---|
 | `docs/glossary.md` | **new** — واژه‌نامهٔ محصول |
 | `docs/decisions/*` | **new** — فهرست واحد + ADR ۰۰۹–۰۱۵ + اسنپ‌شات product-decisions |
-| `docs/adr/008-goals-…` | **rename** از ۰۰۳-goals (رفع برخورد شماره) |
+| `docs/decisions/008-goals-…` | **rename** از ۰۰۳-goals (رفع برخورد شماره) |
 | `docs/research/competitor-gap-…` | **new** (پورت store) |
 | `docs/design/ui-ux-motion-spec.md` · `responsive-adaptive-spec.md` | **new** (پورت store) |
 | `DESIGN_SYSTEM.md` | **update** — حذف واژگان محصولی بدهی/فریز |

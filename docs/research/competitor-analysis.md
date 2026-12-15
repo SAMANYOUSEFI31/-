@@ -215,4 +215,4 @@
 | اعلان/ویجت | فقط طرح S6 | هنوز فاصله با عادت‌شکن‌های یادآور‌محور |
 
 شکاف جریان↔رقبا: [`competitor-gap-and-flow-integration.md`](./competitor-gap-and-flow-integration.md).  
-هویت و محدوده: [`../overview.md`](../overview.md) · [`../mvp-scope.md`](../mvp-scope.md).
+هویت و محدوده: [`../current/product.md`](../current/product.md) · [`../current/product.md`](../current/product.md).

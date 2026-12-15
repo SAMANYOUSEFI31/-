@@ -26,9 +26,9 @@
 
 - محصول/جریان: فارسی  
 - مرجع کد: اصطلاحات انگلیسی مجاز  
-- SSOT لحن: [`copy-guidelines.md`](./copy-guidelines.md)  
+- SSOT لحن: [`./current/glossary-copy.md`](./current/glossary-copy.md)  
 - قواعد عامل: [`../AGENTS.md`](../AGENTS.md)
 
 ## تصمیم‌های بزرگ
 
-قبل از تغییر رفتار پایدار، ADR کوتاه در [`adr/`](./adr/) اضافه یا به‌روز کنید.
+قبل از تغییر رفتار پایدار، ADR کوتاه در [`./decisions/`](./decisions/) اضافه یا به‌روز کنید.

@@ -2,7 +2,7 @@
 
 > لایهٔ `POST /api/events/batch` در **S1** پیاده شد (`server/routes/events.routes.ts` + `src/shared/analytics/`).  
 > KPIهای حلقهٔ انضباط در **S5** داخل تب analytics ادمین محاسبه می‌شوند: `GET /api/admin/discipline-kpis` · `server/db/analyticsKpis.ts` · `AdminDisciplineKpisPanel`.  
-> متریک‌های رشد/درآمد موجود: [`../ADMIN_METRICS_AND_LOGIC.md`](../ADMIN_METRICS_AND_LOGIC.md).  
+> متریک‌های رشد/درآمد موجود: [`./ADMIN_METRICS_AND_LOGIC.md`](./ADMIN_METRICS_AND_LOGIC.md).  
 > **بدون تب چهارم ادمین.**
 
 ## North Star
@@ -91,4 +91,4 @@
 
 ## حریم
 
-پیش‌فرض رویداد برای کاربران واردشده **روشن** است؛ کلید خروج در تنظیمات (`analyticsOptOut`) با یک خط آرام حریم. به‌روزرسانی متن حقوقی/حریم برای انسان علامت‌گذاری شده در [`DATA_RETENTION_AND_ACCOUNT_DELETION.md`](./DATA_RETENTION_AND_ACCOUNT_DELETION.md) و [`security-notes.md`](./security-notes.md).
+پیش‌فرض رویداد برای کاربران واردشده **روشن** است؛ کلید خروج در تنظیمات (`analyticsOptOut`) با یک خط آرام حریم. به‌روزرسانی متن حقوقی/حریم برای انسان علامت‌گذاری شده در [`DATA_RETENTION_AND_ACCOUNT_DELETION.md`](./DATA_RETENTION_AND_ACCOUNT_DELETION.md) و [`../security-notes.md`](../security-notes.md).

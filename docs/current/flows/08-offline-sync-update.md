@@ -2,7 +2,7 @@
 
 [← فهرست](./README.md)
 
-منبع: `src/sync/offlineQueue/*`، `src/sync/syncOrchestrator.ts`، `src/sync/syncReconciliation.ts`، `src/sync/storageCore.ts`، `src/features/goals/goalsMutations.ts`، `public/sw.js`، `src/shared/pwa/*`. جزئیات مهندسی صف در [`docs/offline-sync.md`](../offline-sync.md)؛ تصمیم به‌روزرسانی در [ADR-028](../decisions/028-silent-app-update.md).
+منبع: `src/sync/offlineQueue/*`، `src/sync/syncOrchestrator.ts`، `src/sync/syncReconciliation.ts`، `src/sync/storageCore.ts`، `src/features/goals/goalsMutations.ts`، `public/sw.js`، `src/shared/pwa/*`. جزئیات مهندسی صف در [`docs/offline-sync.md`](../offline-sync.md)؛ تصمیم به‌روزرسانی در [ADR-028](../../decisions/028-silent-app-update.md).
 
 ## ۰) خلاصه
 
@@ -10,7 +10,7 @@
 2. صف با برگشت اینترنت، ورود، بالا آمدن اپ و «تلاش مجدد» پخش می‌شود، به ترتیب و با قفل (دو تب هم‌زمان پخش نمی‌کنند).
 3. خطای شبکه و ۵xx و ۴۲۹ هرگز نوشته را دور نمی‌اندازد. فقط نوشته‌ای که سرور **هرگز** نمی‌پذیرد (نامعتبر، ممنوع، هدفش وجود ندارد، خراب) به **قرنطینه** می‌رود که روی دستگاه نگه داشته می‌شود.
 4. ۴۰۱ پخش را متوقف می‌کند ولی صف می‌ماند تا ورود دوباره.
-5. تب دیگر همین مرورگر بلافاصله و دستگاه دیگرِ باز حداکثر ۱۰ ثانیه بعد بدون رفرش تازه می‌شود ([ADR-031](../decisions/031-live-sync-tabs-devices.md)).
+5. تب دیگر همین مرورگر بلافاصله و دستگاه دیگرِ باز حداکثر ۱۰ ثانیه بعد بدون رفرش تازه می‌شود ([ADR-031](../../decisions/031-live-sync-tabs-devices.md)).
 6. نسخهٔ تازهٔ اپ **بی‌صدا** اعمال می‌شود: باز کردن تازه = آخرین نسخه؛ اپ باز فقط وقتی پنهان است و کاری نیمه‌تمام ندارد بارگذاری دوباره می‌شود.
 
 ## ۱) مسیر یک نوشتن

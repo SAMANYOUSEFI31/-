@@ -1,7 +1,7 @@
 # واژه‌نامهٔ محصول بوشیدو
 
-واژه‌نامهٔ **محصول/UX** (نه توکن‌های DS). توکن و اصطلاحات سیستم طراحی: [`../design-system/18-glossary.md`](../design-system/18-glossary.md).  
-واژگان ممنوع UI: [`design/glossary-banned.json`](./design/glossary-banned.json).  
+واژه‌نامهٔ **محصول/UX** (نه توکن‌های DS). توکن و اصطلاحات سیستم طراحی: [`../../design-system/18-glossary.md`](../../design-system/18-glossary.md).  
+واژگان ممنوع UI: [`design/glossary-banned.json`](../design/glossary-banned.json).  
 لحن: [`copy-guidelines.md`](./copy-guidelines.md).
 
 | مفهوم | واژهٔ معیار فارسی | شناسه/کد | یادداشت |
@@ -37,4 +37,4 @@
 | Day freeze | — | حذف‌شده | آبی فریز دیگر state نیست؛ enum `FROZEN` هم حذف شد (ADR-020) |
 | Debt (product) | — | حذف‌شده S2b | شناسه‌های داخلی هم به `incomplete` / `alert` منتقل شدند (ADR-020) |
 
-تصمیم‌های باز نام‌گذاری در [`decisions/product-decisions.store-snapshot-2026-12-10.md`](./decisions/product-decisions.store-snapshot-2026-12-10.md) و منبع زندهٔ store پیگیری می‌شوند.
+تصمیم‌های باز نام‌گذاری در [`../decisions/product-decisions.store-snapshot-2026-12-10.md`](../decisions/product-decisions.store-snapshot-2026-12-10.md) و منبع زندهٔ store پیگیری می‌شوند.

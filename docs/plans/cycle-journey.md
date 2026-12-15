@@ -1,6 +1,6 @@
 # طرح پیاده‌سازی سفر چرخه (خلاصه)
 
-منبع: Context `plans/cycle-journey.plan.md`. مشخصات: [`../cycle-journey-spec.md`](../cycle-journey-spec.md).
+منبع: Context `plans/cycle-journey.plan.md`. مشخصات: [`../archive/cycle-journey-spec.md`](../archive/cycle-journey-spec.md).
 
 ## برش‌های پیشنهادی (هنوز عمدتاً باز)
 

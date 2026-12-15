@@ -333,7 +333,7 @@ cascade موجود + جداول جدید در inventory retention (S1 flag بر�
 
 ### KPIهای مشتق (S5 روی کد) `[verified in code]`
 
-محاسبه: `server/db/analyticsKpis.ts` · نمایش: تب analytics · جدول tripwire کامل: [`../analytics-kpi.md`](../analytics-kpi.md).
+محاسبه: `server/db/analyticsKpis.ts` · نمایش: تب analytics · جدول tripwire کامل: [`../current/analytics-kpi.md`](../current/analytics-kpi.md).
 
 | متریک | تصمیم متبوع | tripwire |
 |---|---|---|

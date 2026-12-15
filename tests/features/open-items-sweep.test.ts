@@ -54,7 +54,7 @@ describe('Unused AI stubs are gone', () => {
     const src = read('server/routes/ai.routes.ts');
     assert.match(src, /'\/api\/ai\/autopsy'/);
     assert.doesNotMatch(src, /app\.post\('\/api\/ai\/(coach|verdict)'/);
-    assert.doesNotMatch(read('docs/api-reference.md'), /\/api\/ai\/(coach|verdict)/);
+    assert.doesNotMatch(read('docs/current/api.md'), /\/api\/ai\/(coach|verdict)/);
   });
 });
 

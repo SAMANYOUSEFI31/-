@@ -1,7 +1,7 @@
 # ADR-007 — مسیریابی Vercel با `?path=`
 
 - **وضعیت:** پذیرفته  
-- **جزئیات:** [`../API_ROUTING.md`](../API_ROUTING.md)
+- **جزئیات:** [`../current/api.md`](../current/api.md)
 
 ## زمینه
 

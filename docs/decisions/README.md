@@ -13,18 +13,18 @@
 | [product-decisions.store-snapshot-2026-12-10.md](./product-decisions.store-snapshot-2026-12-10.md) | اسنپ‌شات فقط‌خواندنی دفترچهٔ تصمیم |
 | **منبع زنده** | Project store: `…/docs/product-decisions.md` (خارج از گیت) |
 
-## ADRهای فنی در `docs/adr/`
+## ADRهای پایهٔ فنی (۰۰۱ تا ۰۰۸، این پوشه)
 
 | ID | عنوان |
 |---|---|
-| [001](../adr/001-prisma-hold-at-6.4.0.md) | قفل Prisma ۶.۴.۰ |
-| [002](../adr/002-node-22-lts.md) | Node 22 LTS |
-| [003](../adr/003-no-day-freeze.md) | حذف فریز روز |
-| [004](../adr/004-product-vs-offer.md) | Product ≠ Offer |
-| [005](../adr/005-offline-first.md) | Offline-first |
-| [006](../adr/006-optional-failure-reason.md) | دلیل شکست اختیاری |
-| [007](../adr/007-vercel-path-query-routing.md) | Vercel `?path=` |
-| [008](../adr/008-goals-hierarchy-and-events.md) | اهداف سلسله‌مراتبی + رویدادها |
+| [001](./001-prisma-hold-at-6.4.0.md) | قفل Prisma ۶.۴.۰ |
+| [002](./002-node-22-lts.md) | Node 22 LTS |
+| [003](./003-no-day-freeze.md) | حذف فریز روز |
+| [004](./004-product-vs-offer.md) | Product ≠ Offer |
+| [005](./005-offline-first.md) | Offline-first |
+| [006](./006-optional-failure-reason.md) | دلیل شکست اختیاری |
+| [007](./007-vercel-path-query-routing.md) | Vercel `?path=` |
+| [008](./008-goals-hierarchy-and-events.md) | اهداف سلسله‌مراتبی + رویدادها |
 
 ## ADRهای موج حلقه و کیفیت (این پوشه)
 
@@ -66,4 +66,4 @@
 - معماری اطلاعات: [`../design/information-architecture.md`](../design/information-architecture.md)
 - پژوهش جهت پوسته: [`../research/design-direction-research.md`](../research/design-direction-research.md)
 - ارزیابی ایده‌های دفترچه: [`../product/workbook-ideas-evaluation.md`](../product/workbook-ideas-evaluation.md)
-- واژه‌نامه: [`../glossary.md`](../glossary.md)
+- واژه‌نامه: [`../current/glossary-copy.md`](../current/glossary-copy.md)

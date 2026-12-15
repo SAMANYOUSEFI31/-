@@ -1,7 +1,7 @@
 # معماری فعلی
 
 > اسنپ‌شات هم‌تراز [`STATUS.md`](./STATUS.md) پس از S0–S5، D0–D4، و PWA #90 روی `main`.  
-> روایت مهاجرت تاریخی: [`ARCHITECTURE.md`](./ARCHITECTURE.md) (اعداد داخل آن ممکن است تاریخی باشند — این فایل را نقل قول کنید).
+> روایت مهاجرت تاریخی: [`../current/architecture.md`](../current/architecture.md) (اعداد داخل آن ممکن است تاریخی باشند — این فایل را نقل قول کنید).
 
 ## لایه‌ها
 
@@ -104,7 +104,7 @@ server/config/ · middleware/ · sms/ · payment/ · otp/ · bootcamp/
 - مسیرها مستقیماً روی `app` ثبت می‌شوند — [`API_ROUTING.md`](./API_ROUTING.md).  
 - مرجع مسیرها: [`api-reference.md`](./api-reference.md).  
 - مدل‌ها و مایگریشن: [`data-model.md`](./data-model.md).  
-- طرح آیندهٔ یکسان‌سازی Prisma/memory: [`plans/db-dual-backend-options.md`](./plans/db-dual-backend-options.md) (عمداً اجرا نشده — ADR در [`decisions/`](./decisions/)).
+- طرح آیندهٔ یکسان‌سازی Prisma/memory: [`../plans/db-dual-backend-options.md`](../plans/db-dual-backend-options.md) (عمداً اجرا نشده — ADR در [`../decisions/`](../decisions/)).
 
 ### خطاهای مخزن (D3)
 

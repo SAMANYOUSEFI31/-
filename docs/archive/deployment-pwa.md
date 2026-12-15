@@ -4,10 +4,10 @@
 
 - بیلد: `npm run build` → `vite` کلاینت + `esbuild` → `dist/server.cjs` + `prisma generate`
 - اجرا: `npm start` یا تابع serverless `api/index.js` روی Vercel
-- Rewriteها: [`../vercel.json`](../vercel.json) — API با `?path=`؛ SPA fallback به `index.html`
-- عملیات گسترده‌تر: [`../RUNBOOK.md`](../RUNBOOK.md)
+- Rewriteها: [`../vercel.json`](../../vercel.json) — API با `?path=`؛ SPA fallback به `index.html`
+- عملیات گسترده‌تر: [`./RUNBOOK.md`](./RUNBOOK.md)
 
-پیش‌نیاز پروداکشن (خلاصه): `JWT_SECRET` ≥۳۲، `DATABASE_URL` پایدار، میانبرهای تست خاموش — [`../SECURITY.md`](../SECURITY.md).
+پیش‌نیاز پروداکشن (خلاصه): `JWT_SECRET` ≥۳۲، `DATABASE_URL` پایدار، میانبرهای تست خاموش — [`../../SECURITY.md`](../../SECURITY.md).
 
 ## PWA
 
@@ -18,7 +18,7 @@
 | نصب | `PwaInstallBanner`, `IosInstallTip` |
 | به‌روزرسانی امن | `src/shared/pwa/swUpdateManager.ts`, `updateSafety.ts`, `updateSafetySignals.ts`, `AppUpdateBanner` |
 
-### مدل به‌روزرسانی: خاموش در لحظهٔ امن ([ADR-028](./decisions/028-silent-app-update.md))
+### مدل به‌روزرسانی: خاموش در لحظهٔ امن ([ADR-028](../decisions/028-silent-app-update.md))
 
 1. `sw.js` در هر بیلد با build id تازه مهر می‌خورد؛ `sw.js` و HTML بدون کش، HTML شبکه-اول ← باز کردن تازهٔ اپ همیشه آخرین نسخه است.
 2. بررسی: باز شدن، برگشت به اپ (≥۶۰ث فاصله)، هر ۱۵ دقیقه — `registration.update()` با `updateViaCache: 'none'`. نسخهٔ SW تنها منبع حقیقت است.

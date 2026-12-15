@@ -2,7 +2,7 @@
 
 # خلاصهٔ تصمیم‌های MVP بوشیدو
 
-**SSOT محدودهٔ فنی:** [`../mvp-scope.md`](../mvp-scope.md)  
+**SSOT محدودهٔ فنی:** [`../current/product.md`](../current/product.md)  
 **آخرین هم‌ترازی:** ۲۰ آذر ۱۴۰۵ / ۱۰ دسامبر ۲۰۲۶ (Asia/Tehran) با `main`
 
 ## هویت محصول
@@ -25,7 +25,7 @@
 | چک نرم فرم هدف | **shipped** — ADR-022 / W3 |
 | هویت ۲۱روزه / بوتکمپ | کپی ماهانه؛ idهای داخلی محفوظ؛ Product ≠ Offer (ADR-004) |
 | پل اپ ↔ بوتکمپ تلگرام | فقط [`../ideas-backlog.md`](../ideas-backlog.md) |
-| لحن UX | [`../copy-guidelines.md`](../copy-guidelines.md) |
+| لحن UX | [`../current/glossary-copy.md`](../current/glossary-copy.md) |
 | بدون کاربر فعال ⇒ بدون سازگاری legacy | ADR-020 |
 
 ## نام‌های کلیدی (Product Brief + guide10)

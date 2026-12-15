@@ -177,7 +177,7 @@ Grep پایه برای S2: `سحرخیز|Wake Up` (به‌علاوه مرور hi
 ## 9. Acceptance S0
 
 - [x] `docs/plans/goals-and-loop-closure.md`
-- [x] `docs/adr/008-goals-hierarchy-and-events.md`
+- [x] `docs/decisions/008-goals-hierarchy-and-events.md`
 - [x] `docs/product/definition.md` (A–H)
 - [x] `docs/product/code-structure-audit.md` (I)
 - [x] `docs/plans/arbitrary-values-register.md`

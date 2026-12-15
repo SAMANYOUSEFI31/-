@@ -1,108 +1,88 @@
-# اسناد بوشیدو (Bushido Discipline OS)
+# مستندات بوشیدو (Bushido Discipline OS)
 
-فهرست رسمی مستندات ریپو. زبان اسناد محصول/جریان: **فارسی**؛ اصطلاحات فنی کد می‌توانند انگلیسی بمانند.
+این فایل **تنها نقطهٔ ورود رسمی** به مستندات ریپو است. پیش از خواندن کد یا باز کردن بحث قدیمی، از جدول زیر دقیقاً به سند مربوط بروید.
 
-## شروع سریع
+## قواعد خواندن (برای انسان و عامل‌های هوش مصنوعی)
 
-| سند | برای چه کسی |
-|---|---|
-| [overview.md](./overview.md) | هویت محصول، برند sahandthegoat، محدوده MVP، حذف‌های عمدی |
-| [STATUS.md](./STATUS.md) | اسنپ‌شات ساختار کد و بخش‌های mid-refactor |
-| [mvp-scope.md](./mvp-scope.md) | قرارداد محدودهٔ پیاده‌سازی |
-| [reference/README.md](./reference/README.md) | **مرجع کامل رفتار فعلی محصول** (از روی کد): همهٔ فلوها و حالت‌ها، بخش‌به‌بخش و اتصال بخش‌ها |
-| [glossary.md](./glossary.md) | واژه‌نامهٔ محصول |
-| [../README.md](../README.md) | راه‌اندازی محلی، env، بیلد |
+1. **فقط پوشهٔ** `docs/current/` **و فایل‌های ریشه (**`README.md`**،** `AGENTS.md`**،** `SECURITY.md`**) بیانگر وضعیت فعلی محصول هستند.**
+2. **پوشهٔ** `docs/decisions/` دلیل تصمیم‌های قفل‌شده را نگه می‌دارد؛ پیش از پیشنهاد تغییر روی یک قانون موجود، اول [`owner-decisions.md`](./decisions/owner-decisions.md) را بخوانید.
+3. **پوشه‌های** `docs/plans/` **و** `docs/research/` طرح‌های ساخته‌نشده یا ورودی پژوهشی هستند، نه وضعیت فعلی کد.
+4. **پوشهٔ** `docs/archive/` فقط بایگانی تاریخی است و به‌طور پیش‌فرض نباید به‌عنوان منبع حقیقت خوانده شود.
 
-## تصمیم‌ها
+```mermaid
+flowchart TD
+    ROOT["docs/README.md (Entry Point)"]
+    CURR["docs/current/ (Live Truth)"]
+    DEC["docs/decisions/ (Why & ADRs)"]
+    PLAN["docs/plans/ (Future & Shelved)"]
+    RES["docs/research/ (Inputs)"]
+    ARC["docs/archive/ (Deprecated)"]
 
-| سند | موضوع |
-|---|---|
-| [decisions/README.md](./decisions/README.md) | **فهرست واحد** ADR فنی/طراحی/موج‌ها |
-| [decisions/product-decisions.store-snapshot-2026-12-10.md](./decisions/product-decisions.store-snapshot-2026-12-10.md) | اسنپ‌شات دفترچهٔ تصمیم (+ ذ/ض/ط؛ جدول تأیید/باز) |
-| [adr/](./adr/) | ADRهای پایه (Prisma، Node، فریز، offline، …، Goals=۰۰۸) |
+    ROOT --> CURR
+    ROOT --> DEC
+    ROOT --> PLAN
+    ROOT --> RES
+    ROOT -. "Do not read by default" .-> ARC
 
-## معماری و داده
+```
 
-| سند | موضوع |
-|---|---|
-| [architecture.md](./architecture.md) | لایه‌ها و نقشهٔ پوشهٔ فعلی (S3–D3) |
-| [ARCHITECTURE.md](./ARCHITECTURE.md) | تاریخچهٔ موج مهاجرت + هدف بلندمدت |
-| [data-model.md](./data-model.md) | Prisma، مدل‌ها، قوانین مایگریشن |
-| [api-reference.md](./api-reference.md) | مرجع مسیرهای `/api` (شامل Goals/Reviews/KPI) |
-| [API_ROUTING.md](./API_ROUTING.md) | قرارداد Vercel `?path=` |
-| [offline-sync.md](./offline-sync.md) | صف آفلاین و همگام‌سازی |
-| [auth-payment-bootcamp.md](./auth-payment-bootcamp.md) | احراز هویت، پرداخت، entitlement راهنما |
+## ۱. حقیقت زنده و فعلی (`docs/current/`)
 
-## محصول و جریان
+### محصول، فروش و تجربه کاربری
 
-| سند | موضوع |
-|---|---|
-| [product/definition.md](./product/definition.md) | تعریف محصول A–H |
-| [product/code-structure-audit.md](./product/code-structure-audit.md) | ممیزی ساختار کد |
-| [product/workbook-ideas-evaluation.md](./product/workbook-ideas-evaluation.md) | ارزیابی ایده‌های دفترچهٔ ۷گامه (بدون متن PDF) |
-| [product/bushido-mvp-summary.md](./product/bushido-mvp-summary.md) | خلاصهٔ MVP هم‌تراز `main` (مکمل mvp-scope) |
-| [flows.md](./flows.md) | آنبوردینگ، لاگ روزانه، کالبدشکافی، سفر چرخه |
-| [cycle-journey-spec.md](./cycle-journey-spec.md) | مشخصات مراحل Goal→Grow |
-| [cycle-feature-map.md](./cycle-feature-map.md) | نقشهٔ ویژگی روی مراحل |
-| [copy-guidelines.md](./copy-guidelines.md) | لحن و کپی UX |
-| [shelved-ideas.md](./shelved-ideas.md) | ایده‌های قفسه‌شده |
-| [ideas-backlog.md](./ideas-backlog.md) | بک‌لاگ آگاهانه |
+| سند                        | پاسخ به چه سؤالی؟                                                                     |
+| -------------------------- | ------------------------------------------------------------------------------------- |
+| [`current/product.md`](./current/product.md)       | هویت محصول، وعده، دو جهان خانه/اهداف، دامنهٔ MVP و حذف‌های عمدی                       |
+| [`current/offer.md`](./current/offer.md)         | لایهٔ Offer: راهنمای ماهانه، پلن‌های VIP، قیمت‌گذاری، دسترسی و قرارداد پرداخت         |
+| [`current/glossary-copy.md`](./current/glossary-copy.md) | واژه‌نامهٔ معیار، واژگان ممنوع UI، لحن و الگوهای کپی‌رایتینگ                          |
+| [`current/ux-shell.md`](./current/ux-shell.md)      | معماری اطلاعات، پوسته و ریل (ADR-030/032)، ۵ حالت نما و اتصال به دیزاین‌سیستم         |
+| [`current/flows/`](./current/flows/)           | رفتار زندهٔ تمام بخش‌ها از دید کاربر (میدان، چرخه، اهداف، مرورها، حساب، اثرات متقابل) |
 
-## طراحی
+### منطق هسته، داده و ارتباطات
 
-| سند | موضوع |
-|---|---|
-| [design/macro-architecture.md](./design/macro-architecture.md) | **معماری کلان، فلوهای سرتاسری، اتصال صفحه‌ها، تعیین تکلیف تصمیم‌های باز (M0)** |
-| [design/page-architecture.md](./design/page-architecture.md) | **لایهٔ صفحه‌ها: شغل هر صفحه، فلوهای داخلی، اتصال و فلوهای جاافتاده (P0)** |
-| [design/briefs/](./design/briefs/) | بریف‌های مستقل اجرای موج‌ها (P1، M2، M3، M4) |
-| [taste-review.md](./taste-review.md) | موارد سلیقه‌ای هم‌تراز (غیرقطعی) |
-| [knowledge/](./knowledge/) | دانش جهان‌شمول + درس‌های پروژه |
-| [design/screen-map.md](./design/screen-map.md) | نقشهٔ صفحه‌ها و حالت‌ها |
-| [design/information-architecture.md](./design/information-architecture.md) | معماری اطلاعات / مرز ماژول و ناوبری |
-| [design/principles.md](./design/principles.md) | اصول طراحی |
-| [design/roots.md](./design/roots.md) | رجیستر ریشهٔ نقص‌ها |
-| [design/audit-baseline.md](./design/audit-baseline.md) | خط پایهٔ `lint:design` |
-| [design/ui-ux-motion-spec.md](./design/ui-ux-motion-spec.md) | مشخصات حرکت/UX (پورت از store) |
-| [design/responsive-adaptive-spec.md](./design/responsive-adaptive-spec.md) | ریسپانسیو/adaptive (پورت از store) |
-| [design/screens.md](./design/screens.md) | اسکریپت اسکرین‌شات |
-| [design/glossary-banned.json](./design/glossary-banned.json) | واژگان ممنوع |
-| [design-system-usage.md](./design-system-usage.md) | مصرف DS و lint توکن |
-| [../DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) | SSOT بصری ریشه |
-| [../design-system/](../design-system/) | بستهٔ توکن/کامپوننت ۱–۱۸ |
-| [../BENCHMARKS.md](../BENCHMARKS.md) | بنچ‌مارک تعامل |
-| [../AGENTS.md](../AGENTS.md) | قواعد ادیت عامل‌ها |
+| سند                       | پاسخ به چه سؤالی؟                                                            |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| [`current/domain-rules.md`](./current/domain-rules.md) | فرمول امتیاز روز، زنجیره، پایان چرخه، قوانین پیوند هدف و پنجره‌های مرور      |
+| [`current/data-model.md`](./current/data-model.md)   | جداول Prisma، روابط، کلیدهای یکتا، ایندکس‌ها و زنجیرهٔ مایگریشن‌ها           |
+| [`current/api.md`](./current/api.md)          | فهرست کامل مسیرهای `/api/*`، کدهای خطا و قرارداد روتینگ Vercel (`?path=`)    |
+| [`current/offline-sync.md`](./current/offline-sync.md) | صف آفلاین، `revision`، تیک پشت‌سرهم، قرنطینه و همگام‌سازی زنده (ADR-030/031) |
 
-## سنجش، کیفیت، امنیت، استقرار
+### معماری، کیفیت، عملیات، سنجش و حاکمیت مستندات
 
-| سند | موضوع |
-|---|---|
-| [analytics-kpi.md](./analytics-kpi.md) | North Star، KPI، taxonomy رویداد |
-| [../ADMIN_METRICS_AND_LOGIC.md](../ADMIN_METRICS_AND_LOGIC.md) | فرمول‌های ادمین |
-| [../BUSINESS_LOGIC_AND_ENGINE.md](../BUSINESS_LOGIC_AND_ENGINE.md) | موتور امتیاز |
-| [testing.md](./testing.md) | دسته‌ها، اجرا، CI |
-| [deployment-pwa.md](./deployment-pwa.md) | استقرار و به‌روزرسانی PWA |
-| [security-notes.md](./security-notes.md) · [../SECURITY.md](../SECURITY.md) | امنیت |
-| [archive/security-review-report.md](./archive/security-review-report.md) | گزارش موج harden امنیتی (#65–#75) |
-| [archive/bug-hunt-report.md](./archive/bug-hunt-report.md) | گزارش شکار باگ عملکردی |
-| [archive/frontend-qa-report.md](./archive/frontend-qa-report.md) | گزارش QA فرانت BA-44 |
-| [../RUNBOOK.md](../RUNBOOK.md) | عملیات |
-| [DATA_RETENTION_AND_ACCOUNT_DELETION.md](./DATA_RETENTION_AND_ACCOUNT_DELETION.md) | نگهداری و حذف حساب |
-| [contributing.md](./contributing.md) | مشارکت و گردش PR |
+| سند                          | پاسخ به چه سؤالی؟                                                      |
+| ---------------------------- | ---------------------------------------------------------------------- |
+| [`current/architecture.md`](./current/architecture.md)    | توپولوژی ریپو، لایه‌ها، مرز کد مشترک، Dual-Backend و Feature Flags     |
+| [`current/testing-ci.md`](./current/testing-ci.md)      | دسته‌بندی تست‌ها، Design Ratchet، دستورات بررسی محلی و گیت‌های CI      |
+| [`current/deployment-pwa.md`](./current/deployment-pwa.md)  | استقرار Vercel/Staging، متغیرهای محیطی و مدل آپدیت خاموش PWA (ADR-028) |
+| [`current/database-ops.md`](./current/database-ops.md)    | حاکمیت مایگریشن، پرفلایت، فرآیند بکاپ/بازیابی و عیب‌یابی دیتابیس       |
+| [`current/analytics-kpi.md`](./current/analytics-kpi.md)   | North Star، جدول Tripwire، قرارداد `ProductEvent` و KPIهای پنل ادمین   |
+| [`current/data-retention.md`](./current/data-retention.md)  | موجودی داده، قرارداد قفل‌شدهٔ حذف حساب و بلاکر تصمیم مالی              |
+| [`current/docs-governance.md`](./current/docs-governance.md) | فلسفه و قواعد مستندسازی، معیار ساخت سند جدید و قالب ۵بخشی ثابت فایل‌ها |
 
-## تحقیق و طرح‌ها
+## ۲. اسناد ریشه و دیزاین‌سیستم
 
-| سند | موضوع |
-|---|---|
-| [research/competitor-analysis.md](./research/competitor-analysis.md) | تحلیل رقبا (+ به‌روزرسانی Goals/S2b) |
-| [research/competitor-gap-and-flow-integration.md](./research/competitor-gap-and-flow-integration.md) | شکاف رقبا↔جریان (پورت store) |
-| [research/cycle-length-research.md](./research/cycle-length-research.md) | پژوهش طول چرخه |
-| [research/design-direction-research.md](./research/design-direction-research.md) | پژوهش جهت‌گیری پوسته (docked/flat نهایی) |
-| [plans/](./plans/) | بازآرایی، سفر چرخه، اهداف، اعلان‌ها، dual-backend |
-| [INVENTORY.md](./INVENTORY.md) | طبقه‌بندی keep/update/merge/archive |
-| [archive/](./archive/) | اسناد مقطعی و منسوخ |
+- **راهنمای راه‌اندازی محلی:** [`../README.md`](../README.md) (پیش‌نیازها، `.env` و دستورات بیلد)
+- **قواعد ویرایش برای عامل‌ها:** [`../AGENTS.md`](../AGENTS.md) (خط‌قرمزهای اجرایی کد و UI)
+- **سیاست امنیتی:** [`../SECURITY.md`](../SECURITY.md) (ماتریس `APP_ENV`، Impersonation و زنجیرهٔ تأمین)
+- **سیستم طراحی:** [`../design-system/README.md`](../design-system/README.md) (بستهٔ توکن‌ها و کامپوننت‌ها)
 
-## بررسی لینک
+## ۳. تصمیم‌ها، طرح‌ها، پژوهش و بایگانی
 
-```bash
+- **دفتر تصمیم‌های مالک:** [`decisions/owner-decisions.md`](./decisions/owner-decisions.md)
+- **فهرست یکپارچهٔ ADRها:** [`decisions/README.md`](./decisions/README.md) (شامل `001` تا `032`)
+- **طرح‌های آینده و قفسه‌شده:** [`plans/`](./plans/)
+- **پژوهش‌ها:** [`research/`](./research/)
+- **بایگانی اسناد منسوخ:** [`archive/`](./archive/)
+
+## ۴. طراحی و دانش
+
+- **معماری کلان و لایهٔ صفحه:** [`design/macro-architecture.md`](./design/macro-architecture.md)، [`design/page-architecture.md`](./design/page-architecture.md) و بریف‌ها در [`design/briefs/`](./design/briefs/)
+- **موارد سلیقه‌ای (غیرقطعی):** [`taste-review.md`](./taste-review.md)
+- **پایگاه دانش (درس‌ها و چک‌لیست‌ها):** [`knowledge/`](./knowledge/)
+
+## راستی‌آزمایی لینک‌ها
+
+```
 npm run docs:check-links
+
 ```

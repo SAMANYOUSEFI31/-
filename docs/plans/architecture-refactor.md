@@ -27,4 +27,4 @@
 - بازنشستگی stubها
 - Prisma 7 / Express 5 اختیاری دیرتر
 
-اسنپ‌شات روزاانه برای نویسندگان docs: [`../STATUS.md`](../STATUS.md).
+اسنپ‌شات روزاانه برای نویسندگان docs: [`../archive/STATUS.md`](../archive/STATUS.md).
