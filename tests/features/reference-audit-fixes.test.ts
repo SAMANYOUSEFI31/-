@@ -188,7 +188,8 @@ describe('D12 archived goals stay reachable and restorable', () => {
 describe('D13 next-move card closes on accept or dismiss, keeps no text copy', () => {
   const src = read('src/features/battlefield/BattlefieldView.tsx');
   it('both buttons close it for the day', () => {
-    assert.match(src, /!isNextMoveClosed \? \(\s*<NextMoveCard\s*onDismiss=/);
+    // Owner wave 2026-12-15 item 6: embedded inside the missed-day card.
+    assert.match(src, /!isNextMoveClosed \? \(\s*<NextMoveCard\s*embedded\s*onDismiss=/);
     assert.match(src, /setNextMoveClosedOn\(logicalToday\)/);
   });
   it('localStorage keeps only a flag', () => {

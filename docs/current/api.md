@@ -1,6 +1,6 @@
 # قرارداد API و روتینگ سرور (API SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۳ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۴ (تأییدشده مستقیم از کل ۱۳ فایل `server/routes/*.ts`، `server.ts`، `api/index.js` و `server/middleware/security.ts`)
+> **آخرین هم‌ترازی با کد:** ۲۴ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۵ (تأییدشده مستقیم از کل ۱۳ فایل `server/routes/*.ts`، `server.ts`، `api/index.js` و `server/middleware/security.ts`)
 >
 > **منبع حقیقت برای:** فهرست کامل مسیرهای `/api/*`، سطح دسترسی، کدهای خطای استاندارد، محدودیت نرخ (Rate Limit) و قرارداد روتینگ Vercel (`?path=`).
 >
@@ -92,7 +92,7 @@ flowchart TD
 | `POST`                 | `/api/goals/:id/habits`              | کاربر  | ساخت عادت و پیوند به هدف (فلگ `habitBank` برای بانک)      |
 | `PATCH`                | `/api/goals/:goalId/habits/:habitId` | کاربر  | ویرایش عادت در بافت هدف                                   |
 | `GET`                  | `/api/goal-habits`                   | کاربر  | همهٔ عادت‌های مستقل کاربر (M2)                            |
-| `PATCH`                | `/api/goal-habits/:habitId`          | کاربر  | ویرایش یا بایگانی عادت مستقل (نیازمند `expectedRevision`) |
+| `PATCH`                | `/api/goal-habits/:habitId`          | کاربر  | ویرایش یا بایگانی عادت مستقل (نیازمند `expectedRevision`؛ بایگانی/بازگرداندن `archivedAt` و `archivedPeriods` را با هم می‌فرستد) |
 | `GET` / `PUT`          | `/api/goal-habit-links`              | کاربر  | دریافت یا ایجاد/بازگردانی پیوند عادت ↔ هدف                |
 | `POST`                 | `/api/goal-habit-links/unlink`       | کاربر  | جدا کردن عادت از هدف (تغییر وضعیت، بدون حذف ردیف)         |
 | `GET` / `PUT`          | `/api/goal-pillar-links`             | کاربر  | دریافت یا ایجاد پیوند فقط‌خواندنی هدف → پایهٔ خانه        |
@@ -139,5 +139,6 @@ flowchart TD
 - **اعتبارسنجی سروری تاریخ‌ها (فاز ۲A):**
   - `POST /api/cycles`: اگر بازه با چرخهٔ زندهٔ دیگری روز مشترک داشته باشد ← `400` با `code: 'CYCLE_OVERLAP'`؛ پایان پیش از شروع یا شناسهٔ رزروشدهٔ نمونه ← `400 VALIDATION_ERROR`. گزارهٔ تداخل همان `findOverlappingCycle` کلاینت است (One Base). تکرار همان ساخت (همان `id`/`clientOperationId`) تداخل نیست و همان چرخه برمی‌گردد. صف آفلاین `400` را قرنطینه می‌کند و دوباره نمی‌فرستد.
   - `POST /api/logs` (و نام‌های مستعار) و `POST|PUT /api/goal-checkins`: تاریخی که هنوز در **هیچ** منطقهٔ زمانی شروع نشده (بعد از تاریخ UTC+14) ← `400 VALIDATION_ERROR` با «ثبت برای روزی که هنوز نرسیده ممکن نیست.» (`server/utils/logDateWindow.ts`). سرور منطقهٔ زمانی دستگاه را نمی‌داند، پس این مرز عمداً گشاد است تا هیچ ثبت درستی رد نشود؛ جلوگیری دقیق از روز آینده همچنان در کلاینت است.
+  - `POST /api/logs` (و نام‌های مستعار) و `PUT /api/logs/:id` وقتی `cycleId` عوض می‌شود: تاریخی **پیش از `startDate` چرخه** ← `400` با `code: 'LOG_BEFORE_CYCLE_START'` و «این روز پیش از شروع چرخه است؛ پایه‌های خانه از روز شروع چرخه ثبت می‌شوند.» گزاره همان `isDateBeforeCycleStart` کلاینت است (`src/engine/cycleDayRange.ts`، One Base). بعد از پایان چرخه هنوز فقط در رابط قفل است (موج تثبیت ۲۰۲۶-۱۲-۱۵، بند ۵).
   - هنوز چک نمی‌شود: تداخل هنگام **خروج از بایگانی** یا تغییر تاریخ، بازهٔ ثبت روز نسبت به بازهٔ چرخه، و `inheritedStreak` (۰۹ §۴).
 - **مسیر حذف حساب کاربری:** هنوز هیچ اندپوینت عمومی برای حذف کامل حساب (`DELETE /api/account`) پیاده نشده و منتظر تصمیم مالی در `data-retention.md` است.

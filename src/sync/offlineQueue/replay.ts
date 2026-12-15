@@ -571,6 +571,7 @@ async function executeReplayLoop(
                 : {}),
               ...(p.daysOfWeek !== undefined ? { daysOfWeek: p.daysOfWeek } : {}),
               ...(p.archivedAt !== undefined ? { archivedAt: p.archivedAt } : {}),
+              ...(p.archivedPeriods !== undefined ? { archivedPeriods: p.archivedPeriods } : {}),
               ...(typeof expectedRev === 'number' && Number.isInteger(expectedRev) && expectedRev > 0
                 ? { expectedRevision: expectedRev }
                 : {}),

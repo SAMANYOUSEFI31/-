@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { toReviewRequestBody } from '../sync/reviewRequestBody';
 import type {
   Goal,
@@ -13,6 +13,7 @@ import {
   linkCountFromFor,
   nextLinkStateOnLink,
   nextLinkStateOnUnlink,
+  nextHabitArchiveState,
   resolveHabitLinks,
   type LinkStateFields,
 } from '../engine/goalsEngine';
@@ -24,6 +25,11 @@ import {
   updateGoalRemote,
   upsertGoalCheckinRemote,
   deleteGoalCheckinRemote,
+  newGoalCheckinId,
+  applyCheckinIntent,
+  findCheckin,
+  reconcileCheckin,
+  type GoalCheckinIntent,
   linkGoalHabitRemote,
   unlinkGoalHabitRemote,
   linkGoalPillarRemote,
@@ -276,8 +282,27 @@ export function useAppGoalsOrchestration(options: {
         const r = await linkGoalPillarRemote(goalsAuth, { goalId: created.id, pillarKey, countFrom });
         if (r.data) putLocalPillarLink(created.id, pillarKey, next, r.data);
       }
+      // «ادامه / تنظیم مسیر»: only now — the new period exists — the old goal closes and the
+      // goal-end review is saved. Cancel before this point changed nothing.
+      const follows = result.continues;
+      const predecessor = follows ? goals.find((g) => g.id === follows.goalId) : undefined;
+      if (follows && predecessor && (predecessor.status || 'active') === 'active') {
+        await handleCreateReview({
+          scope: 'goal_end',
+          goalId: predecessor.id,
+          periodStart: predecessor.startDate,
+          periodEnd: predecessor.endDate,
+          decision: follows.decision,
+          note: follows.note,
+        });
+        const closed = await updateGoalRemote(goalsAuth, predecessor, {
+          status: 'completed',
+          endedAt: new Date().toISOString(),
+        });
+        setGoals((prev) => prev.map((g) => (g.id === predecessor.id ? closed : g)));
+      }
     },
-    [goalsAuth, getToday, putLocalHabitLink, putLocalPillarLink]
+    [goals, goalsAuth, getToday, handleCreateReview, putLocalHabitLink, putLocalPillarLink]
   );
 
   const handleUpdateGoal = useCallback(
@@ -328,66 +353,92 @@ export function useAppGoalsOrchestration(options: {
 
   const handleUpdateGoalHabit = useCallback(
     async (habit: GoalHabit, patch: Partial<GoalHabit>) => {
-      const updated = await updateGoalHabitRemote(goalsAuth, habit, patch);
+      let next: Partial<GoalHabit> = patch;
+      if (patch.archivedAt !== undefined) {
+        // Archive / restore is a dated state: the past keeps counting (One Base: goalsEngine).
+        const archive = nextHabitArchiveState(
+          habit,
+          patch.archivedAt != null,
+          getToday(),
+          new Date().toISOString()
+        );
+        next = { ...patch };
+        delete next.archivedAt;
+        if (archive) Object.assign(next, archive);
+        if (Object.keys(next).length === 0) return;
+      }
+      const updated = await updateGoalHabitRemote(goalsAuth, habit, next);
       setGoalHabits((prev) => prev.map((h) => (h.id === habit.id ? updated : h)));
+    },
+    [goalsAuth, getToday]
+  );
+
+  // Latest check-ins for rapid taps (a closure copy would compute from a stale list).
+  const checkinsRef = useRef(goalCheckins);
+  checkinsRef.current = goalCheckins;
+
+  /**
+   * One write path for a goal-habit day (item 3): the UI changes at once (optimistic, like the
+   * home pillars), the request goes through the offline-safe mutation (queue on failure), and
+   * a late reply only lands if no newer tap replaced it.
+   */
+  const commitGoalCheckin = useCallback(
+    async (habit: GoalHabit, date: string, intent: GoalCheckinIntent) => {
+      const existing = findCheckin(checkinsRef.current, habit.id, date);
+      if (intent === 'clear' && !existing) return;
+      if (intent !== 'clear' && existing?.state === intent) return;
+      const id = existing?.id || newGoalCheckinId();
+      const optimistic = applyCheckinIntent(checkinsRef.current, habit.id, date, intent, id);
+      checkinsRef.current = optimistic;
+      setGoalCheckins(optimistic);
+
+      if (intent === 'clear') {
+        await deleteGoalCheckinRemote(goalsAuth, {
+          goalHabitId: habit.id,
+          goalId: habit.goalId || undefined,
+          date,
+          existing: existing!,
+        });
+        return;
+      }
+      const saved = await upsertGoalCheckinRemote(goalsAuth, {
+        goalHabitId: habit.id,
+        goalId: habit.goalId || undefined,
+        date,
+        state: intent,
+        existing,
+        id,
+      });
+      setGoalCheckins((prev) => {
+        const next = reconcileCheckin(prev, saved);
+        checkinsRef.current = next;
+        return next;
+      });
     },
     [goalsAuth]
   );
 
   const handleToggleGoalHabitDone = useCallback(
-    async (habit: GoalHabit, date: string) => {
-      const existing =
-        goalCheckins.find((c) => c.goalHabitId === habit.id && c.date === date) || null;
-
-      if (existing?.state === 'done') {
-        setGoalCheckins((prev) =>
-          prev.filter((c) => !(c.goalHabitId === habit.id && c.date === date))
-        );
-        await deleteGoalCheckinRemote(goalsAuth, {
-          goalHabitId: habit.id,
-          goalId: habit.goalId || undefined,
-          date,
-          existing,
-        });
-        return;
-      }
-
-      const saved = await upsertGoalCheckinRemote(goalsAuth, {
-        goalHabitId: habit.id,
-        goalId: habit.goalId || undefined,
-        date,
-        state: 'done',
-        existing: existing?.state === 'missed' ? existing : null,
-      });
-      setGoalCheckins((prev) => {
-        const without = prev.filter(
-          (c) => !(c.goalHabitId === habit.id && c.date === date)
-        );
-        return [...without, saved];
-      });
+    (habit: GoalHabit, date: string) => {
+      const existing = findCheckin(checkinsRef.current, habit.id, date);
+      return commitGoalCheckin(habit, date, existing?.state === 'done' ? 'clear' : 'done');
     },
-    [goalsAuth, goalCheckins]
+    [commitGoalCheckin]
   );
 
   const handleMarkGoalHabitMissed = useCallback(
-    async (habit: GoalHabit, date: string) => {
-      const existing =
-        goalCheckins.find((c) => c.goalHabitId === habit.id && c.date === date) || null;
-      const saved = await upsertGoalCheckinRemote(goalsAuth, {
-        goalHabitId: habit.id,
-        goalId: habit.goalId || undefined,
-        date,
-        state: 'missed',
-        existing,
-      });
-      setGoalCheckins((prev) => {
-        const without = prev.filter(
-          (c) => !(c.goalHabitId === habit.id && c.date === date)
-        );
-        return [...without, saved];
-      });
+    (habit: GoalHabit, date: string) => commitGoalCheckin(habit, date, 'missed'),
+    [commitGoalCheckin]
+  );
+
+  /** «نشد» → «ثبت‌نشده» directly (no detour through «انجام» with its success sound). */
+  const handleClearGoalHabitMissed = useCallback(
+    (habit: GoalHabit, date: string) => {
+      const existing = findCheckin(checkinsRef.current, habit.id, date);
+      if (existing?.state !== 'missed') return Promise.resolve();
+      return commitGoalCheckin(habit, date, 'clear');
     },
-    [goalsAuth, goalCheckins]
+    [commitGoalCheckin]
   );
 
   const handleGoalEndDecide = useCallback(
@@ -400,25 +451,26 @@ export function useAppGoalsOrchestration(options: {
             : decision === 'adjust'
               ? 'adjust'
               : 'stop';
-      await handleCreateReview({
-        scope: 'goal_end',
-        goalId: goal.id,
-        periodStart: goal.startDate,
-        periodEnd: goal.endDate,
-        decision: mapped,
-        note,
-      });
+      if (decision === 'complete' || decision === 'stop') {
+        await handleCreateReview({
+          scope: 'goal_end',
+          goalId: goal.id,
+          periodStart: goal.startDate,
+          periodEnd: goal.endDate,
+          decision: mapped,
+          note,
+        });
+      }
 
       if (decision === 'complete') {
         await handleUpdateGoal(goal, { status: 'completed', endedAt: new Date().toISOString() });
       } else if (decision === 'stop') {
         await handleUpdateGoal(goal, { status: 'stopped', endedAt: new Date().toISOString() });
       } else if (decision === 'continue' || decision === 'adjust') {
-        await handleUpdateGoal(goal, { status: 'completed', endedAt: new Date().toISOString() });
         // ADR-024 rule 6: a new period carries the links; no habit is rewritten.
-        // «ادامه» asks for a fresh title/why; «تنظیم مسیر» pre-fills them so the user edits
-        // before saving. Before, «تنظیم مسیر» left the goal active past its end with nothing
-        // due and no review — a dead end (docs/reference/09 D4).
+        // «ادامه» asks for a fresh title/why; «تنظیم مسیر» pre-fills them. Nothing is closed
+        // here: the old goal is completed (and the review saved) only when the new goal is
+        // saved — closing the form leaves everything as it was (Non-Destructive Recovery).
         const archivedIds = new Set(goalHabits.filter((h) => h.archivedAt).map((h) => h.id));
         const keep = decision === 'adjust';
         setContinueGoalDraft({
@@ -433,6 +485,7 @@ export function useAppGoalsOrchestration(options: {
           linkPillarKeys: goalPillarLinks
             .filter((l) => l.goalId === goal.id && !l.unlinkedAt)
             .map((l) => l.pillarKey),
+          continues: { goalId: goal.id, decision, note },
         });
         navigateTab('goals');
       }
@@ -462,6 +515,7 @@ export function useAppGoalsOrchestration(options: {
     handleUpdateGoalHabit,
     handleToggleGoalHabitDone,
     handleMarkGoalHabitMissed,
+    handleClearGoalHabitMissed,
     handleGoalEndDecide,
     handleLinkGoalHabit,
     handleUnlinkGoalHabit,

@@ -17,6 +17,8 @@ export interface GoalsTodayBlockProps {
   isLocked?: boolean;
   onToggleDone: (habit: GoalHabit, date: string) => void;
   onMarkMissed: (habit: GoalHabit, date: string) => void;
+  /** «نشد» → «ثبت‌نشده» directly from the «⋯» menu (no detour through «انجام»). */
+  onClearMissed?: (habit: GoalHabit, date: string) => void;
   onOpenGoals?: () => void;
 }
 
@@ -28,8 +30,8 @@ interface TodayItem {
 }
 
 /**
- * Battlefield «اهداف امروز»: one-tap done / undo; «نشد» via menu.
- * Sound/haptic only on done (not undo, not missed). Past-day silent.
+ * Battlefield «اهداف امروز»: one-tap done / undo; «نشد» via the «⋯» menu, and from «نشد»
+ * the same menu returns the day to «ثبت‌نشده». Sound only on done (not undo, missed or clear).
  */
 export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
   goals,
@@ -41,6 +43,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
   isLocked = false,
   onToggleDone,
   onMarkMissed,
+  onClearMissed,
   onOpenGoals,
 }) => {
   const [menuHabitId, setMenuHabitId] = useState<string | null>(null);
@@ -114,7 +117,8 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
           const isDone = kind === 'done';
           const isMissed = kind === 'missed';
           // The «⋯» menu sits at the card's end edge; reserve that edge so the tick stamp never sits under it.
-          const hasMenu = !isLocked && kind === 'unlogged';
+          const canClearMissed = isMissed && Boolean(onClearMissed);
+          const hasMenu = !isLocked && (kind === 'unlogged' || canClearMissed);
 
           return (
             <div key={habit.id} className="space-y-2">
@@ -206,15 +210,18 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                     {menuHabitId === habit.id ? (
                       <button
                         type="button"
+                        data-testid={isMissed ? 'goal-today-clear-missed' : 'goal-today-mark-missed'}
+                        aria-label={isMissed ? 'برگرداندن به ثبت‌نشده' : 'ثبت «نشد» برای این روز'}
                         onClick={(e) => {
                           e.stopPropagation();
                           setMenuHabitId(null);
-                          onMarkMissed(habit, selectedDate);
+                          if (isMissed) onClearMissed?.(habit, selectedDate);
+                          else onMarkMissed(habit, selectedDate);
                           haptics.uncheckTap();
                         }}
                         className="btn-contract-secondary min-h-11 px-3 text-micro font-bold whitespace-nowrap focus-ring-tactical"
                       >
-                        نشد
+                        {isMissed ? 'ثبت‌نشده' : 'نشد'}
                       </button>
                     ) : null}
                   </div>

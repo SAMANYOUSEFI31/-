@@ -333,7 +333,12 @@ describe('M3-7 weekly «پایان» is back and opens the early-end confirmatio
   });
   it('early-end confirmation names the effect and both buttons', () => {
     const src = read('src/features/reviews/EarlyEndConfirmDialog.tsx');
-    assert.match(src, /چرخه بایگانی می‌شود؛ روزهای باقی‌مانده ثبت‌نشده حساب نمی‌شوند؛ می‌توانی بلافاصله چرخهٔ تازه بسازی\./);
+    // Owner wave 2026-12-15 item 4: one promise = one truth. Today stays in this cycle, so a
+    // new cycle made now starts tomorrow; archive happens when the review is saved.
+    assert.match(src, /روزهای باقی‌مانده ثبت‌نشده حساب نمی‌شوند/);
+    assert.match(src, /با ذخیرهٔ مرور پایان، چرخه بایگانی می‌شود/);
+    assert.match(src, /از فردا شروع می‌شود/);
+    assert.doesNotMatch(src, /بلافاصله چرخهٔ تازه/);
     assert.match(src, /امروز آخرین روز این چرخه حساب می‌شود/);
     assert.match(src, /پایان چرخه/);
     assert.match(src, /انصراف/);

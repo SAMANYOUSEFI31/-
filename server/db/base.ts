@@ -219,6 +219,8 @@ export interface DBGoalHabit {
   intentionFallback?: string | null;
   daysOfWeek: number[];
   archivedAt?: string | null;
+  /** Archive history: [from, untilExclusive); untilExclusive null = archived now. */
+  archivedPeriods?: Array<{ from: string; untilExclusive: string | null }>;
   revision: number;
   lastClientOperationId?: string | null;
   createdAt: string;

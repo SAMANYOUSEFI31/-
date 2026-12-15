@@ -502,6 +502,21 @@ export const updateGoalHabitSchema = z
     intentionFallback: intentionSlotSchema,
     daysOfWeek: z.array(weekdaySchema).min(1).max(7).optional(),
     archivedAt: z.string().datetime().optional().nullable(),
+    // Archive history (YYYY-MM-DD; untilExclusive null = archived now). Shape-checked here.
+    archivedPeriods: z
+      .array(
+        z
+          .object({
+            from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+            untilExclusive: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+          })
+          .strict()
+          .refine((p) => p.untilExclusive == null || p.untilExclusive > p.from, {
+            message: 'بازهٔ بایگانی نامعتبر است.',
+          })
+      )
+      .max(200)
+      .optional(),
     expectedRevision: z.number().int().positive().optional(),
     revision: z.number().int().positive().optional(),
   })

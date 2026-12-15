@@ -247,6 +247,7 @@ export default function App() {
     handleUpdateGoalHabit,
     handleToggleGoalHabitDone,
     handleMarkGoalHabitMissed,
+    handleClearGoalHabitMissed,
     handleGoalEndDecide,
     handleLinkGoalHabit,
     handleUnlinkGoalHabit,
@@ -2074,6 +2075,7 @@ export default function App() {
           onUpdateGoalHabit={handleUpdateGoalHabit}
           onToggleGoalHabitDone={handleToggleGoalHabitDone}
           onMarkGoalHabitMissed={handleMarkGoalHabitMissed}
+          onClearGoalHabitMissed={handleClearGoalHabitMissed}
           onNavigateToGoals={() => navigateTab('goals')}
           onGoalEndDecide={handleGoalEndDecide}
           onDashboardSelectDate={handleDashboardSelectDate}

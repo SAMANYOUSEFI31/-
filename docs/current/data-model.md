@@ -1,6 +1,6 @@
 # مدل داده و قوانین پایگاه داده (Data Model SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۳ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۴ (تأییدشده مستقیم از `prisma/schema.prisma` و پوشهٔ `prisma/migrations/`)
+> **آخرین هم‌ترازی با کد:** ۲۴ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۵ (تأییدشده مستقیم از `prisma/schema.prisma` و پوشهٔ `prisma/migrations/`)
 >
 > **منبع حقیقت برای:** ساختار ۱۳ مدل و ۴ Enum پایگاه داده، روابط آبشاری (`Cascade`)، کلیدهای یکتا، ایندکس‌ها و فهرست کامل مایگریشن‌ها.
 >
@@ -98,6 +98,7 @@ erDiagram
         string title
         int[] daysOfWeek
         datetime archivedAt
+        json archivedPeriods "[{from, untilExclusive|null}]"
         int revision
     }
 
@@ -158,7 +159,7 @@ erDiagram
 | `ProductEvent`     | —                                    | `User → Cascade` (اختیاری)            | رویدادهای بدون متن آزاد؛ ایندکس روی `(name, serverTs)` و `(userId, serverTs)` |
 | `Review`           | —                                    | `User → Cascade`                      | `scope` (`weekly`|`goal_end`|`cycle_end`)؛ بدون FK مستقیم به `Cycle`/`Goal`   |
 | `Goal`             | —                                    | `User → Cascade`، `parent → SetNull`  | حذف سخت از API ممنوع (فقط `status='archived'`)                                |
-| `GoalHabit`        | —                                    | `User → Cascade`، `goal → SetNull`    | ستون `goalId` منسوخ (M2) و فقط برای سازگاری خواندنی نگه داشته شده             |
+| `GoalHabit`        | —                                    | `User → Cascade`، `goal → SetNull`    | ستون `goalId` منسوخ (M2) و فقط برای سازگاری خواندنی نگه داشته شده. `archivedAt` = وضعیت فعلی؛ `archivedPeriods` (JSON، پیش‌فرض `[]`) = تاریخچهٔ بایگانی: روزهای پیش از بایگانی در شمارش اهداف می‌مانند (مهاجرت `20261215_habit_archive_periods`) |
 | `GoalHabitLink`    | `(goalId, goalHabitId)`              | `User`، `Goal`، `GoalHabit → Cascade` | پیوند چند-به-چند با `pastPeriods` JSON؛ جدا کردن = تغییر وضعیت، نه حذف ردیف   |
 | `GoalPillarLink`   | `(goalId, pillarKey)`                | `User`، `Goal → Cascade`              | پیوند فقط‌خواندنی به ۵ پایهٔ خانه (`wakeUp`..`hardTask`)                      |
 | `GoalCheckin`      | `(goalHabitId, date)`                | `User`، `GoalHabit → Cascade`         | `state` = `done` | `missed`؛ نبود ردیف = ثبت‌نشده                             |

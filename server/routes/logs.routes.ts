@@ -53,6 +53,12 @@ export function registerLogsRoutes(app: express.Express): void {
           expectedRevision: error.expectedRevision
         });
       }
+      if (error?.code === 'LOG_BEFORE_CYCLE_START') {
+        return res.status(400).json({
+          code: 'LOG_BEFORE_CYCLE_START',
+          messageFa: 'این روز پیش از شروع چرخه است؛ پایه‌های خانه از روز شروع چرخه ثبت می‌شوند.'
+        });
+      }
       if (error?.code === 'CYCLE_NOT_FOUND' || error?.message?.includes('Cycle not found')) {
         return res.status(404).json({
           code: 'CYCLE_NOT_FOUND',
@@ -115,6 +121,12 @@ export function registerLogsRoutes(app: express.Express): void {
           entityId: error.entityId,
           currentRevision: error.currentRevision,
           expectedRevision: error.expectedRevision
+        });
+      }
+      if (error?.code === 'LOG_BEFORE_CYCLE_START') {
+        return res.status(400).json({
+          code: 'LOG_BEFORE_CYCLE_START',
+          messageFa: 'این روز پیش از شروع چرخه است؛ پایه‌های خانه از روز شروع چرخه ثبت می‌شوند.'
         });
       }
       if (error?.code === 'CYCLE_NOT_FOUND' || error?.message?.includes('Cycle not found')) {

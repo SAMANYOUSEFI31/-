@@ -1,9 +1,9 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { DailyLog } from '../../types';
 import { formatPersianDate } from '../../shared/utils/dateUtils';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { trackProductEvent } from '../../shared/analytics';
-import { Compass, X } from 'lucide-react';
+import { ChevronDown, Compass, X } from 'lucide-react';
 
 export type MissedDayReviewVariant = 'incomplete' | 'unlogged';
 
@@ -15,6 +15,11 @@ export interface MissedDayReviewCardProps {
   variant?: MissedDayReviewVariant;
   /** Unlogged: mark day as absent without creating a failure row. */
   onMarkAbsent?: (log: DailyLog) => void;
+  /**
+   * ADR-023 §2: the optional «حرکت بعدی» for today, folded inside this card (collapsed) so the
+   * battlefield never shows two return cards at once.
+   */
+  nextMove?: React.ReactNode;
 }
 
 /**
@@ -27,7 +32,9 @@ export const MissedDayReviewCard: React.FC<MissedDayReviewCardProps> = ({
   onDismiss,
   variant = 'incomplete',
   onMarkAbsent,
+  nextMove,
 }) => {
+  const [nextMoveOpen, setNextMoveOpen] = useState(false);
   const primaryLog = unresolvedLogs[0];
   const dayCount = unresolvedLogs.length;
   const isUnlogged = variant === 'unlogged';
@@ -176,6 +183,30 @@ export const MissedDayReviewCard: React.FC<MissedDayReviewCardProps> = ({
               </>
             )}
           </div>
+
+          {nextMove ? (
+            <div className="surface-z2 radius-component" data-testid="missed-day-next-move">
+              <button
+                id="battlefield-missed-day-next-move-toggle"
+                type="button"
+                onClick={() => setNextMoveOpen((v) => !v)}
+                aria-expanded={nextMoveOpen}
+                aria-controls="battlefield-missed-day-next-move-panel"
+                className="w-full min-h-11 px-3 inline-flex items-center justify-between gap-2 text-xs font-bold text-role-primary radius-component focus-ring-tactical cursor-pointer"
+              >
+                <span className="leading-none">یک حرکت کوتاه برای امروز (اختیاری)</span>
+                <ChevronDown
+                  className={`w-4 h-4 text-role-muted shrink-0 transition-transform ${nextMoveOpen ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
+              {nextMoveOpen ? (
+                <div id="battlefield-missed-day-next-move-panel" className="px-3 pb-3">
+                  {nextMove}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

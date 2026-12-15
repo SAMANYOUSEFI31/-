@@ -68,6 +68,11 @@ export interface CreateGoalFlowResult {
   linkHabitIds?: string[];
   /** M2: home pillars linked read-only (progress read from the home day). */
   linkPillarKeys?: HabitKey[];
+  /**
+   * «ادامه» / «تنظیم مسیر» on a goal-end review: the goal this new period follows. The old
+   * goal closes only when this new one is saved; closing the form changes nothing.
+   */
+  continues?: { goalId: string; decision: 'continue' | 'adjust'; note?: string } | null;
 }
 
 export interface CreateGoalFlowProps {
@@ -278,6 +283,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
       habits,
       linkHabitIds,
       linkPillarKeys,
+      continues: continueFrom?.continues ?? null,
     });
     onClose();
   };

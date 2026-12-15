@@ -40,8 +40,8 @@ export const EarlyEndConfirmDialog: React.FC<EarlyEndConfirmDialogProps> = ({ op
       </div>
 
       <div id="early-end-desc" className="space-y-2 text-xs text-role-secondary leading-relaxed surface-z0 border-standard radius-card p-4" dir="rtl">
-        <p>چرخه بایگانی می‌شود؛ روزهای باقی‌مانده ثبت‌نشده حساب نمی‌شوند؛ می‌توانی بلافاصله چرخهٔ تازه بسازی.</p>
-        <p>امروز آخرین روز این چرخه حساب می‌شود و با همین ثبت‌ها بسته می‌شود.</p>
+        <p>امروز آخرین روز این چرخه حساب می‌شود و با همین ثبت‌ها بسته می‌شود؛ روزهای باقی‌مانده ثبت‌نشده حساب نمی‌شوند. با ذخیرهٔ مرور پایان، چرخه بایگانی می‌شود.</p>
+        <p>چرخهٔ تازه را همین حالا می‌توانی بسازی؛ از فردا شروع می‌شود، چون هر روز فقط به یک چرخه تعلق دارد و امروز جزو همین چرخه است.</p>
       </div>
 
       <div className="flex items-center justify-start gap-2 pt-1" dir="rtl">

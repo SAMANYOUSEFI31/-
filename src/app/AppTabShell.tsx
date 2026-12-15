@@ -121,6 +121,7 @@ export interface AppTabShellProps {
   onUpdateGoalHabit?: (habit: GoalHabit, patch: Partial<GoalHabit>) => void;
   onToggleGoalHabitDone?: (habit: GoalHabit, date: string) => void;
   onMarkGoalHabitMissed?: (habit: GoalHabit, date: string) => void;
+  onClearGoalHabitMissed?: (habit: GoalHabit, date: string) => void;
   onNavigateToGoals?: () => void;
   onGoalEndDecide?: (
     goal: Goal,
@@ -197,6 +198,7 @@ export function AppTabShell({
   onUpdateGoalHabit,
   onToggleGoalHabitDone,
   onMarkGoalHabitMissed,
+  onClearGoalHabitMissed,
   onNavigateToGoals,
   onGoalEndDecide,
   onDashboardSelectDate,
@@ -273,6 +275,7 @@ export function AppTabShell({
               onNavigateToGoals={onNavigateToGoals}
               onToggleGoalHabitDone={onToggleGoalHabitDone}
               onMarkGoalHabitMissed={onMarkGoalHabitMissed}
+              onClearGoalHabitMissed={onClearGoalHabitMissed}
               onGoalEndDecide={onGoalEndDecide}
             />
           </motion.div>

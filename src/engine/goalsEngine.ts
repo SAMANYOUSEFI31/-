@@ -26,6 +26,17 @@ export interface GoalHabitLike {
   goalId?: string | null;
   daysOfWeek?: number[] | null;
   archivedAt?: string | Date | null;
+  /**
+   * Archive history (Radical Truth): each period is [from, untilExclusive); an open period
+   * (untilExclusive null) is the current archive. Days before an archive keep counting.
+   */
+  archivedPeriods?: HabitArchivePeriod[] | null;
+}
+
+/** One archive span of a habit. `untilExclusive` null = still archived. */
+export interface HabitArchivePeriod {
+  from: string;
+  untilExclusive: string | null;
 }
 
 export interface GoalCheckinLike {
@@ -147,17 +158,68 @@ export function validateGoalPlacement(input: ValidateGoalPlacementInput): GoalPl
   return issues;
 }
 
+// ---------------------------------------------------------------------------
+// Habit archive = a dated state, not a rewrite of the past (owner wave 2026-12-15, item 1).
+// ---------------------------------------------------------------------------
+
+type ArchiveFields = Pick<GoalHabitLike, 'archivedAt' | 'archivedPeriods'>;
+
+function archivePeriodsOf(habit: ArchiveFields): HabitArchivePeriod[] {
+  // `archivedAt` is the state; an open period without it is stale and ignored.
+  const periods = Array.isArray(habit.archivedPeriods)
+    ? habit.archivedPeriods.filter(
+        (p) => p && isValidYmd(p.from) && (p.untilExclusive != null || Boolean(habit.archivedAt))
+      )
+    : [];
+  if (habit.archivedAt && !periods.some((p) => p.untilExclusive == null)) {
+    // A row archived before periods existed: its archive starts on the archive timestamp's day.
+    const iso = habit.archivedAt instanceof Date ? habit.archivedAt.toISOString() : String(habit.archivedAt);
+    const from = iso.slice(0, 10);
+    if (isValidYmd(from)) periods.push({ from, untilExclusive: null });
+  }
+  return periods;
+}
+
+/** True when the habit was archived on `date` (archived days are never due). */
+export function isHabitArchivedOn(habit: ArchiveFields, date: string): boolean {
+  for (const p of archivePeriodsOf(habit)) {
+    if (date >= p.from && (p.untilExclusive == null || date < p.untilExclusive)) return true;
+  }
+  return false;
+}
+
+/**
+ * Next archive fields when the user archives (`archive = true`) or restores a habit on
+ * `today`. Archiving opens a period from today; restoring closes it at today, so the days it
+ * stayed archived never turn into «ثبت‌نشده». Archive + restore on the same day leaves no
+ * trace (Undo). Null = no change (already in that state).
+ */
+export function nextHabitArchiveState(
+  habit: ArchiveFields,
+  archive: boolean,
+  today: string,
+  nowIso: string
+): { archivedAt: string | null; archivedPeriods: HabitArchivePeriod[] } | null {
+  const isArchived = Boolean(habit.archivedAt);
+  if (archive === isArchived) return null;
+  const periods = archivePeriodsOf(habit).filter((p) => p.untilExclusive != null);
+  if (archive) {
+    return { archivedAt: nowIso, archivedPeriods: [...periods, { from: today, untilExclusive: null }] };
+  }
+  const open = archivePeriodsOf(habit).find((p) => p.untilExclusive == null);
+  if (open && today > open.from) periods.push({ from: open.from, untilExclusive: today });
+  return { archivedAt: null, archivedPeriods: periods };
+}
+
 export function goalHabitDayKind(
-  habit: Pick<GoalHabitLike, 'daysOfWeek' | 'archivedAt'>,
+  habit: Pick<GoalHabitLike, 'daysOfWeek' | 'archivedAt' | 'archivedPeriods'>,
   date: string,
   checkins: Pick<GoalCheckinLike, 'goalHabitId' | 'date' | 'state'>[],
   today: string,
   habitId?: string
 ): GoalHabitDayKind {
-  if (habit.archivedAt) {
-    // Archived habits do not expect ticks; treat as off for day-kind UI.
-    return 'off';
-  }
+  // Archived only from its archive day on; days before keep their real state.
+  if (isHabitArchivedOn(habit, date)) return 'off';
   if (date > today) return 'future';
   if (!isHabitScheduledOn(habit, date)) return 'off';
 
@@ -242,10 +304,9 @@ export function goalSummary(
   today: string
 ): GoalSummaryCounts {
   const tracks: GoalTrack[] = habits
-    .filter((h) => !h.archivedAt)
     .map((habit) => ({
       key: habit.id,
-      covers: (date: string) => isHabitScheduledOn(habit, date),
+      covers: (date: string) => isHabitScheduledOn(habit, date) && !isHabitArchivedOn(habit, date),
       kindOn: (date: string) => checkinKind(checkins, habit.id, date),
     }));
   return summarizeGoalTracks(goal, tracks, today);
@@ -360,12 +421,12 @@ export function resolveHabitLinks(
 
 /** Goals that make this habit due on `date` (active link, goal range, link period). */
 export function dueGoalsForHabitOn<G extends GoalLike>(
-  habit: Pick<GoalHabitLike, 'id' | 'daysOfWeek' | 'archivedAt'>,
+  habit: Pick<GoalHabitLike, 'id' | 'daysOfWeek' | 'archivedAt' | 'archivedPeriods'>,
   links: GoalHabitLinkLike[],
   goals: G[],
   date: string
 ): G[] {
-  if (habit.archivedAt) return [];
+  if (isHabitArchivedOn(habit, date)) return [];
   if (!isHabitScheduledOn(habit, date)) return [];
   const goalById = new Map(goals.map((g) => [g.id, g]));
   const out: G[] = [];
@@ -382,7 +443,7 @@ export function dueGoalsForHabitOn<G extends GoalLike>(
 
 /** ADR-024 rule 3 — the single due rule for goal habits. */
 export function isHabitDueOn(
-  habit: Pick<GoalHabitLike, 'id' | 'daysOfWeek' | 'archivedAt'>,
+  habit: Pick<GoalHabitLike, 'id' | 'daysOfWeek' | 'archivedAt' | 'archivedPeriods'>,
   links: GoalHabitLinkLike[],
   goals: GoalLike[],
   date: string
@@ -427,10 +488,11 @@ export function buildGoalTracks(
   for (const l of ctx.links) {
     if (l.goalId !== goal.id) continue;
     const habit = habitById.get(l.goalHabitId);
-    if (!habit || habit.archivedAt) continue;
+    if (!habit) continue;
     tracks.push({
       key: `habit:${habit.id}`,
-      covers: (date) => isHabitScheduledOn(habit, date) && linkCoversDate(l, date),
+      covers: (date) =>
+        isHabitScheduledOn(habit, date) && linkCoversDate(l, date) && !isHabitArchivedOn(habit, date),
       kindOn: (date) => checkinKind(ctx.checkins, habit.id, date),
     });
   }

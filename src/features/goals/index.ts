@@ -20,9 +20,12 @@ export {
   updateGoalHabitRemote,
   upsertGoalCheckinRemote,
   deleteGoalCheckinRemote,
+  newGoalCheckinId,
   linkGoalHabitRemote,
   unlinkGoalHabitRemote,
   linkGoalPillarRemote,
   unlinkGoalPillarRemote,
   fetchGoalsBundle,
 } from './goalsMutations';
+export { applyCheckinIntent, findCheckin, reconcileCheckin } from './goalCheckinState';
+export type { GoalCheckinIntent } from './goalCheckinState';

@@ -68,6 +68,7 @@ interface HabitRow {
   intentionFallback?: string | null;
   daysOfWeek?: unknown;
   archivedAt?: Date | string | null;
+  archivedPeriods?: unknown;
   revision?: number | null;
   lastClientOperationId?: string | null;
   createdAt: Date | string;
@@ -122,11 +123,21 @@ function mapHabit(row: HabitRow): DBGoalHabit {
     intentionFallback: row.intentionFallback ?? null,
     daysOfWeek: Array.isArray(row.daysOfWeek) ? row.daysOfWeek.map(Number) : [0, 1, 2, 3, 4, 5, 6],
     archivedAt: toIso(row.archivedAt),
+    archivedPeriods: toArchivePeriods(row.archivedPeriods),
     revision: row.revision ?? 1,
     lastClientOperationId: row.lastClientOperationId ?? null,
     createdAt: toIso(row.createdAt)!,
     updatedAt: toIso(row.updatedAt)!,
   };
+}
+
+type ArchivePeriod = { from: string; untilExclusive: string | null };
+
+function toArchivePeriods(raw: unknown): ArchivePeriod[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((p): p is ArchivePeriod => Boolean(p) && typeof (p as ArchivePeriod).from === 'string')
+    .map((p) => ({ from: p.from, untilExclusive: p.untilExclusive ?? null }));
 }
 
 function mapCheckin(row: CheckinRow): DBGoalCheckin {
@@ -571,6 +582,7 @@ export async function createGoalHabit(
     intentionFallback,
     daysOfWeek,
     archivedAt: null,
+    archivedPeriods: [],
     revision: 1,
     lastClientOperationId: data.clientOperationId ?? null,
     createdAt: now,
@@ -629,6 +641,7 @@ export interface UpdateGoalHabitInput {
   intentionFallback?: string | null;
   daysOfWeek?: number[];
   archivedAt?: string | null;
+  archivedPeriods?: ArchivePeriod[];
   expectedRevision?: number;
 }
 
@@ -688,6 +701,10 @@ export async function updateGoalHabit(
       data.daysOfWeek !== undefined ? data.daysOfWeek.map(Number) : current.daysOfWeek,
     archivedAt:
       data.archivedAt !== undefined ? data.archivedAt : current.archivedAt ?? null,
+    archivedPeriods:
+      data.archivedPeriods !== undefined
+        ? toArchivePeriods(data.archivedPeriods)
+        : toArchivePeriods(current.archivedPeriods),
     revision: current.revision + 1,
     lastClientOperationId: data.clientOperationId ?? current.lastClientOperationId ?? null,
     updatedAt: now,
@@ -707,6 +724,7 @@ export async function updateGoalHabit(
         intentionFallback: updated.intentionFallback,
         daysOfWeek: updated.daysOfWeek,
         archivedAt: updated.archivedAt ? new Date(updated.archivedAt) : null,
+        archivedPeriods: (updated.archivedPeriods || []) as unknown as object,
         revision: updated.revision,
         lastClientOperationId: updated.lastClientOperationId,
       },
