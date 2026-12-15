@@ -59,6 +59,7 @@ import { ProfileHabitsSection } from './components/ProfileHabitsSection';
 import { ProfileSupportSection } from './components/ProfileSupportSection';
 import { isFeatureEnabled } from '../../config/featureFlags';
 
+import { CardButton } from '../../design-system';
 interface ProfileSettingsViewProps {
   userProfile: UserProfile;
   settings: SystemSettings;
@@ -270,10 +271,10 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
       </div>
 
       {onNavigateToGoals && isFeatureEnabled(featureFlags, 'goals') && (
-        <button
+        <CardButton
           type="button"
           onClick={onNavigateToGoals}
-          className="card-link-contract w-full min-h-11 px-4 py-3 text-start focus-ring-tactical"
+          className="w-full min-h-11 px-4 py-3 text-start focus-ring-tactical"
           id="more-tab-goals-entry"
         >
           <div className="flex items-center gap-3">
@@ -282,14 +283,14 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
             </span>
             <h2 className="text-sm font-bold text-role-primary leading-none">اهداف</h2>
           </div>
-        </button>
+        </CardButton>
       )}
 
       {onNavigateToArchives && (
-        <button
+        <CardButton
           type="button"
           onClick={onNavigateToArchives}
-          className="card-link-contract w-full min-h-11 px-4 py-3 text-start focus-ring-tactical"
+          className="w-full min-h-11 px-4 py-3 text-start focus-ring-tactical"
           id="more-tab-archives-entry"
         >
           <div className="flex items-center gap-3">
@@ -298,14 +299,14 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
             </span>
             <h2 className="text-sm font-bold text-role-primary leading-none">سوابق چرخه‌ها</h2>
           </div>
-        </button>
+        </CardButton>
       )}
 
       {onNavigateToBootcamp && (
-        <button
+        <CardButton
           type="button"
           onClick={onNavigateToBootcamp}
-          className="card-link-contract w-full radius-overlay p-4 sm:p-5 text-start focus-ring-tactical"
+          className="w-full radius-overlay p-4 sm:p-5 text-start focus-ring-tactical"
         >
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
@@ -318,7 +319,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
               ماهانه
             </span>
           </div>
-        </button>
+        </CardButton>
       )}
 
       {/* Progressive Disclosure: Segmented Categorization Bar */}

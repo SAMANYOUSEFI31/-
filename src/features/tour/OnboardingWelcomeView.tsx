@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Eye, Sparkles } from 'lucide-react';
 import { FIRST_RUN_COPY, PROMISE_SENTENCE_FA } from '../../engine/firstRun';
 
+import { Button } from '../../design-system';
 export interface OnboardingWelcomeViewProps {
   /** «اول نمونه را ببین» only when a sample exists to look at. */
   canViewSample: boolean;
@@ -35,31 +36,31 @@ export const OnboardingWelcomeView: React.FC<OnboardingWelcomeViewProps> = ({
         <p className="text-sm font-bold tracking-tight text-role-secondary">بوشیدو</p>
         <h1
           id="first-run-promise-sentence"
-          className="text-2xl font-bold text-role-primary leading-[1.6] [unicode-bidi:plaintext]"
+          className="text-2xl font-bold text-role-primary leading-relaxed [unicode-bidi:plaintext]"
         >
           {PROMISE_SENTENCE_FA}
         </h1>
         <div className="flex flex-col gap-3">
-          <button
+          <Button variant="primary"
             ref={startRef}
             id="first-run-promise-start-btn"
             type="button"
             onClick={onStart}
-            className="btn-contract-primary w-full min-h-12 px-6 py-3 radius-control text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical touch-manipulation cursor-pointer"
+            className="w-full min-h-12 px-6 py-3 radius-control text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical touch-manipulation cursor-pointer"
           >
             <Sparkles className="w-4 h-4" />
             <span>{FIRST_RUN_COPY.start}</span>
-          </button>
+          </Button>
           {canViewSample ? (
-            <button
+            <Button variant="secondary"
               id="first-run-promise-sample-btn"
               type="button"
               onClick={onViewSample}
-              className="btn-contract-secondary w-full min-h-12 px-6 py-3 radius-control text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical touch-manipulation cursor-pointer"
+              className="w-full min-h-12 px-6 py-3 radius-control text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical touch-manipulation cursor-pointer"
             >
               <Eye className="w-4 h-4" />
               <span>{FIRST_RUN_COPY.viewSample}</span>
-            </button>
+            </Button>
           ) : null}
         </div>
       </div>

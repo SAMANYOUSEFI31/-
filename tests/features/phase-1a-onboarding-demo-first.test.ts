@@ -88,7 +88,7 @@ describe('Phase 1A: Demo-First TTV & Compact Empty State Contracts', () => {
       const fileContent = fs.readFileSync('src/features/cycles/CompactEmptyCycleState.tsx', 'utf-8');
 
       assert.ok(fileContent.includes('هنوز چرخه‌ای نیست'), 'Must display compact heading');
-      assert.ok(fileContent.includes('btn-contract-primary'), 'Must use btn-contract-primary token');
+      assert.ok(fileContent.includes('variant="primary"'), 'Must use the primary Button variant');
       assert.ok(fileContent.includes("buttonText = 'شروع چرخه'"), 'Must have single primary CTA');
       assert.ok(!fileContent.includes('عهدنامه'), 'No second name for the cycle');
 

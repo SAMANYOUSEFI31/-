@@ -7,6 +7,7 @@ import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
 
+import { Button } from '../../design-system';
 export interface GoalsTodayBlockProps {
   goals: Goal[];
   habits: GoalHabit[];
@@ -83,13 +84,13 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
             <span>اهداف امروز</span>
           </h3>
           {onOpenGoals ? (
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={onOpenGoals}
-              className="btn-contract-ghost min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+              className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               مدیریت اهداف
-            </button>
+            </Button>
           ) : null}
         </div>
         <div className="surface-z1 border-standard radius-container p-4 text-xs text-role-secondary leading-relaxed text-start">

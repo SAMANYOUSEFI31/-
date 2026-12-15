@@ -1,6 +1,7 @@
 import React from 'react';
 import { PERSIAN_WEEKDAY_SHORT, PERSIAN_WEEKDAY_FULL } from './goalsLabels';
 
+import { OptionButton } from '../../design-system';
 export interface WeekdayPickerProps {
   value: number[];
   onChange: (days: number[]) => void;
@@ -39,17 +40,17 @@ export const WeekdayPicker: React.FC<WeekdayPickerProps> = ({
       {order.map((day) => {
         const active = selected.has(day);
         return (
-          <button
+          <OptionButton
             key={day}
             type="button"
             aria-pressed={active}
             aria-label={PERSIAN_WEEKDAY_FULL[day]}
             title={PERSIAN_WEEKDAY_FULL[day]}
             onClick={() => toggle(day)}
-            className="option-contract w-9 h-9 min-w-9 min-h-9 text-xs font-bold inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
+            className="w-9 h-9 min-w-9 min-h-9 text-xs font-bold inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
           >
             {PERSIAN_WEEKDAY_SHORT[day]}
-          </button>
+          </OptionButton>
         );
       })}
     </div>

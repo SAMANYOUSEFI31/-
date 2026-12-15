@@ -5,6 +5,7 @@ import {
   Flame, Crown, ShieldCheck, User
 } from 'lucide-react';
 
+import { Button } from '../../../../design-system';
 export interface NavbarStatusControlsProps {
   [key: string]: any;
 }
@@ -35,15 +36,15 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
 
               {/* VIP Upgrade CTA (Only shown to non-VIPs as per rules) */}
               {!userProfile.isVip && (
-                <button
+                <Button variant="mastery"
                   type="button"
                   onClick={onOpenPaymentModal}
-                  className="btn-contract-mastery relative hit-y-44 h-8 sm:h-9 min-w-11 px-3 radius-control text-xs font-bold inline-flex items-center justify-center gap-1 sm:gap-2 shadow-raised shrink-0 touch-manipulation focus-ring-tactical"
+                  className="relative hit-y-44 h-8 sm:h-9 min-w-11 px-3 radius-control text-xs font-bold inline-flex items-center justify-center gap-1 sm:gap-2 shadow-raised shrink-0 touch-manipulation focus-ring-tactical"
                   title="ارتقا به حساب سامورایی ویژه"
                 >
                   <Crown className="w-3.5 h-3.5 text-canvas-root shrink-0" />
                   <span className="font-bold">VIP</span>
-                </button>
+                </Button>
               )}
 
               {/* User Profile / Auth Action */}

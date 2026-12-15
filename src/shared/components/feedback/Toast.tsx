@@ -7,6 +7,7 @@ import {
   enterTransition,
 } from '../../motion/presets';
 
+import { Button } from '../../../design-system';
 /** DS feedback intents only (ADR-033): error = action failed / data at risk (danger), info = FYI. */
 export type ToastType = 'success' | 'error' | 'info';
 
@@ -114,27 +115,27 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss, onPause, onResu
 
               <div className="flex items-center gap-2 shrink-0">
                 {toast.action && (
-                  <button
+                  <Button variant="mastery"
                     type="button"
                     onClick={() => {
                       toast.action?.onClick();
                       onDismiss(toast.id);
                     }}
-                    className="btn-contract-mastery px-2 py-1 text-xs font-bold shrink-0 whitespace-nowrap focus-ring-tactical"
+                    className="px-2 py-1 text-xs font-bold shrink-0 whitespace-nowrap focus-ring-tactical"
                   >
                     {toast.action.label}
-                  </button>
+                  </Button>
                 )}
 
-                <button
+                <Button variant="icon"
                   type="button"
                   onClick={() => onDismiss(toast.id)}
-                  className="btn-contract-icon w-11 h-11 min-w-11 min-h-11 focus-ring-tactical"
+                  className="w-11 h-11 min-w-11 min-h-11 focus-ring-tactical"
                   title="بستن اعلان"
                   aria-label="بستن اعلان"
                 >
                   <X className="w-4 h-4" />
-                </button>
+                </Button>
               </div>
             </motion.div>
           );

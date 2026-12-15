@@ -9,6 +9,7 @@ import {
   Calendar, FileBadge, Check, ChevronLeft
 } from 'lucide-react';
 
+import { Button, OptionButton, TextField } from '../../../design-system';
 export interface ArchivesLogsPanelProps {
   [key: string]: any;
 }
@@ -37,23 +38,23 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
           {/* Search Box with Clear Button */}
           <div className="relative w-full">
             <Search className="w-4 h-4 text-role-secondary absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
+            <TextField
               type="text"
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="جستجو در روز، تاریخ، امتیاز، وضعیت، عادات، علت شکست..."
-              className="field-contract ps-9 pe-9"
+              className="ps-9 pe-9"
             />
             {search.length > 0 && (
-              <button
+              <Button variant="icon"
                 type="button"
                 onClick={() => setSearch('')}
-                className="btn-contract-icon absolute inset-y-0 end-0 w-11 min-w-11 h-full focus-ring-tactical"
+                className="absolute inset-y-0 end-0 w-11 min-w-11 h-full focus-ring-tactical"
                 title="پاک کردن جستجو"
                 aria-label="پاک کردن جستجو"
               >
                 <X className="w-3.5 h-3.5" />
-              </button>
+              </Button>
             )}
           </div>
 
@@ -71,17 +72,17 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
             ].map(f => {
               const isActive = statusFilter === f.id;
               return (
-                <button aria-pressed={isActive}
+                <OptionButton aria-pressed={isActive}
                   key={f.id}
                   type="button"
                   onClick={() => {
                     soundFX.playCheck();
                     setStatusFilter(f.id);
                   }}
-                  className={`option-contract shrink-0 min-h-11 text-xs px-3 py-2 whitespace-nowrap leading-none focus-ring-tactical touch-manipulation ${isActive ? 'font-bold' : ''}`}
+                  className={`shrink-0 min-h-11 text-xs px-3 py-2 whitespace-nowrap leading-none focus-ring-tactical touch-manipulation ${isActive ? 'font-bold' : ''}`}
                 >
                   {f.label}
-                </button>
+                </OptionButton>
               );
             })}
           </div>
@@ -95,17 +96,17 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
               : `نمایش ${toPersianDigits(Math.min(7, filteredLogs.length))} روز اخیر از مجموع ${toPersianDigits(filteredLogs.length)} روز`}
           </span>
           {!showAllLogs && !search.trim() && statusFilter === 'all' && filteredLogs.length > 7 && (
-            <button
+            <Button variant="link"
               type="button"
               onClick={() => {
                 soundFX.playCheck();
                 setShowAllLogs(true);
               }}
-              className="btn-contract-link font-bold text-xs focus-ring-tactical"
+              className="font-bold text-xs focus-ring-tactical"
             >
               <span>نمایش همه ({toPersianDigits(filteredLogs.length)})</span>
               <ChevronDown className="w-3.5 h-3.5" />
-            </button>
+            </Button>
           )}
         </div>
 
@@ -132,9 +133,9 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                   >
                     {/* Top row: Date & Score & Status */}
                     <div className="flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
-                      <button type="button"
+                      <Button variant="link" type="button"
                         onClick={() => onSelectDate(l.date)}
-                        className="btn-contract-link font-bold text-xs text-start shrink-0 gap-2 focus-ring-tactical"
+                        className="font-bold text-xs text-start shrink-0 gap-2 focus-ring-tactical"
                       >
                         <Calendar className="w-3.5 h-3.5 text-role-muted shrink-0" />
                         <span className="whitespace-nowrap sm:hidden">{formatPersianDate(l.date, { short: true })}</span>
@@ -144,7 +145,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                             امروز
                           </span>
                         )}
-                      </button>
+                      </Button>
 
                       <div className="flex items-center gap-2 shrink-0">
                         <span className={`font-bold text-xs font-mono surface-z0 px-2 py-0.5 radius-control-sm border-standard shrink-0 whitespace-nowrap ${
@@ -200,7 +201,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                           </div>
                         ))}
 
-                        <span className="w-[1px] h-3.5 surface-z3 mx-0.5"></span>
+                        <span className="w-px h-3.5 surface-z3 mx-0.5"></span>
 
                         <div
                           className={`w-6 h-5 radius-control-sm flex items-center justify-center text-xs font-bold ${
@@ -210,7 +211,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                           }`}
                           title={`ماموریت ویژه: ${l.specialMission ? 'انجام شد (کمال تعهد)' : 'انجام نشد'}`}
                         >
-                          {l.specialMission ? <Check className="w-3 h-3 text-reward stroke-[2.5]" /> : '×'}
+                          {l.specialMission ? <Check className="w-3 h-3 text-reward" strokeWidth={2.5} /> : '×'}
                         </div>
                       </div>
                     </div>
@@ -238,21 +239,21 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
 
                     {/* Action Buttons */}
                     <div className="flex items-center justify-start gap-2 pt-0.5 flex-wrap">
-                      <button type="button"
+                      <Button variant="secondary" type="button"
                         onClick={() => onSelectDate(l.date)}
-                        className="btn-contract-secondary min-h-8 text-xs px-2 py-1 inline-flex items-center gap-1 whitespace-nowrap focus-ring-tactical"
+                        className="min-h-8 text-xs px-2 py-1 inline-flex items-center gap-1 whitespace-nowrap focus-ring-tactical"
                       >
                         <span>میدان نبرد</span>
                         <ChevronLeft className="w-3 h-3" />
-                      </button>
+                      </Button>
 
                       {(computed.needsAutopsy || l.failureReason) && (
-                        <button
+                        <Button variant="secondary"
                           onClick={() => onOpenAutopsy(l)}
-                          className="btn-contract-secondary text-xs font-bold px-2 py-1 radius-control-sm whitespace-nowrap"
+                          className="text-xs font-bold px-2 py-1 radius-control-sm whitespace-nowrap"
                         >
                           کالبدشکافی
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </div>
@@ -261,31 +262,31 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
 
               {/* 1-Click Expand Button on Mobile (< md) */}
               {!showAllLogs && !search.trim() && statusFilter === 'all' && filteredLogs.length > 7 && (
-                <button
+                <Button variant="secondary"
                   type="button"
                   onClick={() => {
                     soundFX.playCheck();
                     setShowAllLogs(true);
                   }}
-                  className="btn-contract-secondary w-full min-h-11 py-3 px-4 font-bold text-xs flex items-center justify-center gap-2 focus-ring-tactical"
+                  className="w-full min-h-11 py-3 px-4 font-bold text-xs flex items-center justify-center gap-2 focus-ring-tactical"
                 >
                   <span>نمایش کامل سوابق ({toPersianDigits(filteredLogs.length - 7)} روز دیگر)</span>
                   <ChevronDown className="w-4 h-4 text-role-secondary" />
-                </button>
+                </Button>
               )}
 
               {showAllLogs && !search.trim() && statusFilter === 'all' && filteredLogs.length > 7 && (
-                <button
+                <Button variant="ghost"
                   type="button"
                   onClick={() => {
                     soundFX.playCheck();
                     setShowAllLogs(false);
                   }}
-                  className="btn-contract-ghost w-full min-h-11 py-3 px-4 font-semibold text-xs flex items-center justify-center gap-2 focus-ring-tactical"
+                  className="w-full min-h-11 py-3 px-4 font-semibold text-xs flex items-center justify-center gap-2 focus-ring-tactical"
                 >
                   <span>بستن و نمایش ۷ روز اخیر</span>
                   <ChevronUp className="w-3.5 h-3.5" />
-                </button>
+                </Button>
               )}
             </>
           )}
@@ -303,7 +304,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
               role="region"
               aria-label="جدول سوابق روزانه — قابل اسکرول افقی"
             >
-            <table className="w-full min-w-[72rem] text-start text-xs">
+            <table className="w-full min-w-6xl text-start text-xs">
               <thead className="surface-z0 border-b border-standard text-role-secondary font-semibold select-none">
                 <tr>
                   <th className="p-4 whitespace-nowrap min-w-28 text-center">تاریخ روز</th>
@@ -331,9 +332,9 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                     return (
                       <tr key={l.id} className={`hover:surface-z2 transition ${isToday ? 'bg-selected' : ''}`}>
                         <td className="p-4 font-mono whitespace-nowrap align-middle text-center">
-                          <button
+                          <Button variant="link"
                             onClick={() => onSelectDate(l.date)}
-                            className="btn-contract-link font-bold justify-center gap-2 mx-auto focus-ring-tactical"
+                            className="font-bold justify-center gap-2 mx-auto focus-ring-tactical"
                           >
                             <Calendar className="w-3.5 h-3.5 text-role-muted shrink-0" />
                             <span>{formatPersianDate(l.date, { short: true })}</span>
@@ -342,7 +343,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                                 امروز
                               </span>
                             )}
-                          </button>
+                          </Button>
                         </td>
 
                         {/* 5 Habits Badges */}
@@ -423,7 +424,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                         </td>
 
                         {/* Failure Reason and Time */}
-                        <td className="p-4 text-xs text-role-secondary align-middle text-start max-w-[240px]">
+                        <td className="p-4 text-xs text-role-secondary align-middle text-start max-w-60">
                           {l.failureReason && l.failureReason.trim() !== '' ? (
                             <div className="space-y-2">
                               <p className="font-semibold text-role-primary leading-snug break-words">
@@ -442,9 +443,9 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
                         </td>
 
                         {/* Countermeasure / Strategy */}
-                        <td className="p-4 text-xs text-role-secondary align-middle text-start max-w-[240px]">
+                        <td className="p-4 text-xs text-role-secondary align-middle text-start max-w-60">
                           {(l.countermeasure && l.countermeasure.trim() !== '') || (l.autopsyNotes && l.autopsyNotes.trim() !== '') ? (
-                            <p className="leading-snug text-role-secondary break-words line-clamp-3 hover:line-clamp-none transition-[max-height] duration-[var(--duration-normal)]">
+                            <p className="leading-snug text-role-secondary break-words line-clamp-3 hover:line-clamp-none">
                               {(l.countermeasure && l.countermeasure.trim() !== '') ? l.countermeasure.trim() : l.autopsyNotes?.trim()}
                             </p>
                           ) : (
@@ -454,12 +455,12 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
 
                         {/* Action Button */}
                         <td className="p-4 whitespace-nowrap text-center align-middle">
-                          <button
+                          <Button variant="secondary"
                             onClick={() => onOpenAutopsy(l)}
-                            className="btn-contract-secondary text-xs font-bold px-2 py-1 radius-control-sm whitespace-nowrap"
+                            className="text-xs font-bold px-2 py-1 radius-control-sm whitespace-nowrap"
                           >
                             کالبدشکافی
-                          </button>
+                          </Button>
                         </td>
                       </tr>
                     );
@@ -472,33 +473,33 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
             {/* 1-Click Expand Button on Desktop (>= md) */}
             {!showAllLogs && !search.trim() && statusFilter === 'all' && filteredLogs.length > 14 && (
               <div className="p-3 surface-z0 border-t border-standard text-center">
-                <button
+                <Button variant="secondary"
                   type="button"
                   onClick={() => {
                     soundFX.playCheck();
                     setShowAllLogs(true);
                   }}
-                  className="btn-contract-secondary min-h-9 py-2 px-4 font-bold text-xs inline-flex items-center gap-2 focus-ring-tactical"
+                  className="min-h-9 py-2 px-4 font-bold text-xs inline-flex items-center gap-2 focus-ring-tactical"
                 >
                   <span>نمایش کامل همه سوابق جدول ({toPersianDigits(filteredLogs.length)} روز)</span>
                   <ChevronDown className="w-3.5 h-3.5 text-role-secondary" />
-                </button>
+                </Button>
               </div>
             )}
 
             {showAllLogs && !search.trim() && statusFilter === 'all' && filteredLogs.length > 14 && (
               <div className="p-2 surface-z0 border-t border-standard text-center">
-                <button
+                <Button variant="ghost"
                   type="button"
                   onClick={() => {
                     soundFX.playCheck();
                     setShowAllLogs(false);
                   }}
-                  className="btn-contract-ghost min-h-9 py-2 px-3 text-xs inline-flex items-center gap-1 focus-ring-tactical"
+                  className="min-h-9 py-2 px-3 text-xs inline-flex items-center gap-1 focus-ring-tactical"
                 >
                   <span>محدود کردن به ۱۴ روز اخیر</span>
                   <ChevronUp className="w-3.5 h-3.5" />
-                </button>
+                </Button>
               </div>
             )}
           </div>

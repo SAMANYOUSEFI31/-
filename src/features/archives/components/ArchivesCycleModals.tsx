@@ -3,6 +3,7 @@ import { Dialog } from '../../../shared/components/overlay/Dialog';
 import { Trash2, Unlock } from 'lucide-react';
 import { formatPersianDate } from '../../../shared/utils/dateUtils';
 
+import { Button } from '../../../design-system';
 export interface ArchivesCycleModalsProps {
   [key: string]: any;
 }
@@ -53,21 +54,21 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
         </p>
 
         <div className="flex items-center justify-start gap-2 pt-2">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={() => setShowUnarchiveConfirmModal(false)}
-            className="btn-contract-secondary px-4 py-2 min-h-11 radius-control text-xs font-bold focus-ring-tactical"
+            className="px-4 py-2 min-h-11 radius-control text-xs font-bold focus-ring-tactical"
           >
             انصراف
-          </button>
-          <button
+          </Button>
+          <Button variant="primary"
             type="button"
             onClick={handleConfirmUnarchive}
-            className="btn-contract-primary font-bold px-4 py-2 min-h-11 radius-control text-xs flex items-center gap-2 shadow-raised focus-ring-tactical"
+            className="font-bold px-4 py-2 min-h-11 radius-control text-xs flex items-center gap-2 shadow-raised focus-ring-tactical"
           >
             <Unlock className="w-3.5 h-3.5 text-role-muted" />
             <span>تأیید خروج</span>
-          </button>
+          </Button>
         </div>
       </Dialog>
 
@@ -101,22 +102,22 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
         </p>
 
         <div className="flex items-center justify-start gap-2 pt-2">
-          <button
+          <Button variant="secondary"
             ref={deleteCancelRef}
             type="button"
             onClick={() => setShowDeleteConfirmModal(false)}
-            className="btn-contract-secondary px-4 py-2 min-h-11 radius-control text-xs font-bold focus-ring-tactical"
+            className="px-4 py-2 min-h-11 radius-control text-xs font-bold focus-ring-tactical"
           >
             انصراف
-          </button>
-          <button
+          </Button>
+          <Button variant="danger"
             type="button"
             onClick={handleConfirmDelete}
-            className="btn-contract-danger font-bold px-4 py-2 min-h-11 radius-control text-xs flex items-center gap-2 shadow-raised focus-ring-tactical"
+            className="font-bold px-4 py-2 min-h-11 radius-control text-xs flex items-center gap-2 shadow-raised focus-ring-tactical"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>حذف قطعی</span>
-          </button>
+          </Button>
         </div>
       </Dialog>
     </>

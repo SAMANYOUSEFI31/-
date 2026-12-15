@@ -3,6 +3,7 @@ import { Eye, EyeOff, AlertCircle, ArrowRight, CheckCircle2 } from 'lucide-react
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import type { AuthTab } from '../../../app/routing/authTabNavigation';
 
+import { Button, TextField } from '../../../design-system';
 export interface AuthRegisterPanelProps {
   registerStep: 'request' | 'verify';
   setRegisterStep: (step: 'request' | 'verify') => void;
@@ -59,7 +60,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                         <label htmlFor="auth-register-phone" className="block text-xs font-bold text-role-secondary mb-2">
                           شماره موبایل (جهت دریافت کد تایید)
                         </label>
-                        <input
+                        <TextField
                           id="auth-register-phone"
                           type="tel"
                           autoComplete="tel"
@@ -68,7 +69,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                           placeholder="۰۹۱۲۳۴۵۶۷۸۹"
                           aria-invalid={errorField === 'phone'}
                           aria-describedby={errorMessage ? "auth-register-error" : undefined}
-                          className="field-contract tracking-wider text-left font-mono"
+                          className="tracking-wider text-left font-mono"
                           dir="ltr"
                           autoFocus
                         />
@@ -81,13 +82,13 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                         <label htmlFor="auth-register-name" className="block text-xs font-bold text-role-secondary mb-2">
                           نام یا لقب سامورایی (اختیاری)
                         </label>
-                        <input
+                        <TextField
                           id="auth-register-name"
                           type="text"
                           value={name}
                           onChange={e => setName(e.target.value)}
                           placeholder="مثال: سهراب یا نام شما"
-                          className="field-contract"
+                          
                         />
                       </div>
 
@@ -98,10 +99,10 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                         </div>
                       )}
 
-                      <button
+                      <Button variant="mastery"
                         type="submit"
                         disabled={isLoading}
-                        className="btn-contract-mastery w-full min-h-11 font-bold text-sm py-4 radius-container shadow-raised flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
+                        className="w-full min-h-11 font-bold text-sm py-4 radius-container shadow-raised flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
                       >
                         {isLoading ? (
                           <span className="w-5 h-5 border-2 border-current border-t-transparent radius-pill animate-spin motion-reduce:animate-none"></span>
@@ -111,18 +112,18 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                             <ArrowRight className="w-4 h-4 rotate-180" />
                           </>
                         )}
-                      </button>
+                      </Button>
 
                       <div className="text-center pt-2">
-                        <button
+                        <Button variant="link"
                           type="button"
                           onClick={() => {
                             switchTab('login');
                           }}
-                          className="btn-contract-link is-quiet text-xs focus-ring-tactical"
+                          className="is-quiet text-xs focus-ring-tactical"
                         >
                           قبلاً ثبت‌نام کرده‌اید؟ <span className="font-bold text-role-primary underline">وارد شوید</span>
-                        </button>
+                        </Button>
                       </div>
                     </form>
                   ) : (
@@ -133,17 +134,17 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                             <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
                             <span className="font-bold">ارسال کد تایید به شماره:</span>
                           </div>
-                          <button
+                          <Button variant="link"
                             type="button"
                             onClick={() => {
                               setRegisterStep('request');
                               setErrorMessage('');
                               setErrorField(null);
                             }}
-                            className="btn-contract-link text-xs whitespace-nowrap focus-ring-tactical"
+                            className="text-xs whitespace-nowrap focus-ring-tactical"
                           >
                             تغییر شماره
-                          </button>
+                          </Button>
                         </div>
                         <span className="font-mono text-info block text-left" dir="ltr">
                           {toPersianDigits(phoneNumber)}
@@ -168,17 +169,17 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                               ارسال مجدد تا {toPersianDigits(resendCooldown)} ثانیه
                             </span>
                           ) : (
-                            <button
+                            <Button variant="link"
                               type="button"
                               onClick={() => handleRegisterRequestOtp()}
                               disabled={isLoading}
-                              className="btn-contract-link text-xs whitespace-nowrap focus-ring-tactical"
+                              className="text-xs whitespace-nowrap focus-ring-tactical"
                             >
                               ارسال مجدد کد
-                            </button>
+                            </Button>
                           )}
                         </div>
-                        <input
+                        <TextField
                           id="auth-register-otp"
                           type="text"
                           maxLength={6}
@@ -187,7 +188,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                           placeholder="_____ "
                           aria-invalid={errorField === 'otp'}
                           aria-describedby={errorMessage ? "auth-register-verify-error" : undefined}
-                          className="field-contract text-center text-lg tracking-[0.4em] font-mono"
+                          className="text-center text-lg tracking-[0.4em] font-mono"
                           dir="ltr"
                           autoFocus
                         />
@@ -197,8 +198,8 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                         <label htmlFor="auth-register-password" className="block text-xs font-bold text-role-secondary mb-2">
                           تعیین رمز عبور (حداقل ۸ نویسه)
                         </label>
-                        <div className="relative">
-                          <input
+                        <div className="relative" dir="ltr">
+                          <TextField
                             id="auth-register-password"
                             type={showPassword ? 'text' : 'password'}
                             autoComplete="new-password"
@@ -207,19 +208,19 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                             placeholder="رمز عبور دلخواه خود را تعیین کنید"
                             aria-invalid={errorField === 'password'}
                             aria-describedby={errorMessage ? "auth-register-verify-error" : undefined}
-                            className="field-contract pl-11"
+                            className="ps-11"
                             dir="ltr"
                           />
-                          <button
+                          <Button variant="icon"
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
                             aria-label={showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
                             title={showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
                             aria-pressed={showPassword}
-                            className="btn-contract-icon absolute left-1 top-1/2 -translate-y-1/2 w-9 h-9 focus-ring-tactical"
+                            className="absolute start-1 top-1/2 -translate-y-1/2 w-9 h-9 focus-ring-tactical"
                           >
                             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                          </button>
+                          </Button>
                         </div>
                       </div>
 
@@ -231,28 +232,28 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                       )}
 
                       <div className="flex gap-2">
-                        <button
+                        <Button variant="secondary"
                           type="button"
                           onClick={() => {
                             setRegisterStep('request');
                             setErrorField(null);
                             setErrorMessage('');
                           }}
-                          className="btn-contract-secondary w-1/3 min-h-11 text-xs font-bold py-4 radius-container whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
+                          className="w-1/3 min-h-11 text-xs font-bold py-4 radius-container whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
                         >
                           تغییر شماره
-                        </button>
-                        <button
+                        </Button>
+                        <Button variant="mastery"
                           type="submit"
                           disabled={isLoading}
-                          className="btn-contract-mastery w-2/3 min-h-11 font-bold text-sm py-4 radius-container shadow-raised flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
+                          className="w-2/3 min-h-11 font-bold text-sm py-4 radius-container shadow-raised flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
                         >
                           {isLoading ? (
                             <span className="w-5 h-5 border-2 border-current border-t-transparent radius-pill animate-spin motion-reduce:animate-none"></span>
                           ) : (
                             <span>تکمیل ثبت‌نام و ورود</span>
                           )}
-                        </button>
+                        </Button>
                       </div>
                     </form>
                   )}

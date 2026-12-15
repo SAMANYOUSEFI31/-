@@ -33,6 +33,7 @@ import { prefersBottomNavigation, prefersNavigationRail } from '../../layout/win
 import { BushidoLogo } from '../brand/BushidoLogo';
 import { isFeatureEnabled, type FeatureFlags } from '../../../config/featureFlags';
 
+import { Button } from '../../../design-system';
 interface NavbarProps {
   activeTab: string;
   onSelectTab: (tab: string) => void;
@@ -293,7 +294,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                   }
                 : { transformOrigin: 'top right' }
             }
-            className={`${inRail ? 'flex flex-col' : 'absolute start-0 mt-2 z-20'} w-72 sm:w-80 max-w-[calc(100vw-1.5rem)] surface-z3 border-subtle radius-overlay shadow-overlay overflow-hidden`}
+            className={`${inRail ? 'flex flex-col' : 'absolute start-0 mt-2 z-20'} w-72 sm:w-80 max-w-viewport-gutter surface-z3 border-subtle radius-overlay shadow-overlay overflow-hidden`}
           >
             <div className="px-4 py-2 text-xs text-role-secondary font-bold border-b border-subtle flex items-center justify-between surface-z2">
               <span>چرخه‌ها</span>
@@ -345,14 +346,11 @@ const NavbarComponent: React.FC<NavbarProps> = ({
 
                       {/* Separate Delete Action - NOT nested inside Cycle button */}
                       {onDeleteCycle && (
-                        <button
+                        <Button
+                          variant={isConfirming ? 'danger' : 'danger-ghost'}
                           type="button"
                           onClick={(e) => handleDeleteCycleClick(e, c.id)}
-                          className={`p-2 min-h-11 min-w-11 radius-control-sm text-xs shrink-0 flex items-center justify-center touch-manipulation focus-ring-tactical ${
-                            isConfirming 
-                              ? 'btn-contract-danger font-bold px-2 py-1 shadow-raised animate-pulse motion-reduce:animate-none' 
-                              : 'btn-contract-danger-ghost'
-                          }`}
+                          className={`p-2 min-h-11 min-w-11 radius-control-sm text-xs shrink-0 flex items-center justify-center touch-manipulation focus-ring-tactical ${isConfirming ? 'font-bold px-2 py-1 shadow-raised animate-pulse motion-reduce:animate-none' : ''}`}
                           aria-label={isConfirming ? `تایید حذف قطعی چرخه ${c.title}` : `حذف چرخه ${c.title}`}
                           title={isConfirming ? 'کلیک مجدد برای حذف قطعی' : 'حذف این چرخه'}
                         >
@@ -361,7 +359,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                           ) : (
                             <Trash2 className="w-3.5 h-3.5" />
                           )}
-                        </button>
+                        </Button>
                       )}
                     </div>
                   );
@@ -371,31 +369,31 @@ const NavbarComponent: React.FC<NavbarProps> = ({
           
             <div className="p-2 border-t border-subtle space-y-2 surface-z2">
               {onOpenNewCycleModal && (
-                <button
+                <Button variant="primary"
                   type="button"
                   onClick={() => {
                     setIsCycleDropdownOpen(false);
                     setConfirmDeleteCycleId(null);
                     onOpenNewCycleModal();
                   }}
-                  className="btn-contract-primary w-full py-3 min-h-11 px-3 radius-control text-xs font-bold flex items-center justify-center gap-2 shadow-raised touch-manipulation focus-ring-tactical"
+                  className="w-full py-3 min-h-11 px-3 radius-control text-xs font-bold flex items-center justify-center gap-2 shadow-raised touch-manipulation focus-ring-tactical"
                 >
                   <Plus className="w-4 h-4" />
                   <span>چرخهٔ تازه</span>
-                </button>
+                </Button>
               )}
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={() => {
                   setIsCycleDropdownOpen(false);
                   setConfirmDeleteCycleId(null);
                   onSelectTab('archives');
                 }}
-                className="btn-contract-secondary w-full py-3 min-h-11 px-3 radius-control text-xs font-bold flex items-center justify-center gap-2 touch-manipulation focus-ring-tactical"
+                className="w-full py-3 min-h-11 px-3 radius-control text-xs font-bold flex items-center justify-center gap-2 touch-manipulation focus-ring-tactical"
               >
                 <Archive className="w-3.5 h-3.5 text-role-muted" />
                 <span>بایگانی چرخه‌ها</span>
-              </button>
+              </Button>
             </div>
           </motion.div>
         )}

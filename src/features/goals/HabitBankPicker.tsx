@@ -13,6 +13,7 @@ import { DimensionChips } from './DimensionChips';
 import { formatImplementationIntention } from './implementationIntention';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 
+import { Button, OptionButton } from '../../design-system';
 export type HabitBankPickerContext = 'goal_habit' | 'home_fifth';
 
 export interface HabitBankPickerProps {
@@ -77,13 +78,13 @@ export const HabitBankPicker: React.FC<HabitBankPickerProps> = ({
           </p>
         </div>
         {onClose ? (
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={onClose}
-            className="btn-contract-ghost min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+            className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
           >
             بستن
-          </button>
+          </Button>
         ) : null}
       </div>
 
@@ -103,10 +104,10 @@ export const HabitBankPicker: React.FC<HabitBankPickerProps> = ({
             const isIntentionTemplate = item.id === INTENTION_TEMPLATE_BANK_ID;
             return (
               <li key={item.id}>
-                <button aria-pressed={selected}
+                <OptionButton aria-pressed={selected}
                   type="button"
                   onClick={() => onPick(item)}
-                  className="option-contract w-full text-start p-3 focus-ring-tactical"
+                  className="w-full text-start p-3 focus-ring-tactical"
                 >
                   <div className="font-bold text-sm text-role-primary inline-flex items-center gap-2 max-w-full">
                     <span className="whitespace-nowrap truncate">{item.titleFa}</span>
@@ -124,7 +125,7 @@ export const HabitBankPicker: React.FC<HabitBankPickerProps> = ({
                     حداقل: {item.minimumFa}
                     {!everyDay ? ' · چندروز در هفته' : ''}
                   </p>
-                </button>
+                </OptionButton>
               </li>
             );
           })

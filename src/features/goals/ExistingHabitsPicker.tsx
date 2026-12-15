@@ -5,6 +5,7 @@ import type { GoalHabitLinkLike } from '../../engine/goalsEngine';
 import { FOUNDATION_HABITS } from '../../engine/bushidoCalculations';
 import { activeGoalsOfHabit } from './goalLinksModel';
 
+import { OptionButton } from '../../design-system';
 export interface ExistingHabitsPickerProps {
   /** Candidate habits (already filtered: not archived, not attached to this goal). */
   habits: GoalHabit[];
@@ -54,11 +55,11 @@ export const ExistingHabitsPicker: React.FC<ExistingHabitsPickerProps> = ({
           const others = activeGoalsOfHabit(h.id, links, goals);
           return (
             <li key={h.id}>
-              <button
+              <OptionButton
                 type="button"
                 aria-pressed={selected}
                 onClick={() => onToggleHabit(h.id)}
-                className="option-contract w-full min-h-11 p-3 flex items-center justify-between gap-2 text-start focus-ring-tactical"
+                className="w-full min-h-11 p-3 flex items-center justify-between gap-2 text-start focus-ring-tactical"
               >
                 <span className="min-w-0 space-y-0.5">
                   <span className="block text-xs font-bold text-role-primary">{h.title}</span>
@@ -76,7 +77,7 @@ export const ExistingHabitsPicker: React.FC<ExistingHabitsPickerProps> = ({
                 >
                   <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
                 </span>
-              </button>
+              </OptionButton>
             </li>
           );
         })}
@@ -84,11 +85,11 @@ export const ExistingHabitsPicker: React.FC<ExistingHabitsPickerProps> = ({
           const selected = selectedPillarKeys.includes(p.key);
           return (
             <li key={p.key}>
-              <button
+              <OptionButton
                 type="button"
                 aria-pressed={selected}
                 onClick={() => onTogglePillar(p.key)}
-                className="option-contract w-full min-h-11 p-3 flex items-center justify-between gap-2 text-start focus-ring-tactical"
+                className="w-full min-h-11 p-3 flex items-center justify-between gap-2 text-start focus-ring-tactical"
               >
                 <span className="min-w-0 space-y-0.5">
                   <span className="inline-flex items-center gap-2 text-xs font-bold text-role-primary leading-none">
@@ -105,7 +106,7 @@ export const ExistingHabitsPicker: React.FC<ExistingHabitsPickerProps> = ({
                 >
                   <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
                 </span>
-              </button>
+              </OptionButton>
             </li>
           );
         })}

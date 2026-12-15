@@ -9,6 +9,7 @@ import {
   isPwaStandalone
 } from '../../../sync/storageUtils';
 
+import { Button } from '../../../design-system';
 export interface IosInstallTipProps {
   ownerId?: string | null;
   hasSessionFirstValue?: boolean;
@@ -98,14 +99,14 @@ export const IosInstallTip: React.FC<IosInstallTipProps> = ({
                 <h4 className="text-sm font-bold text-role-primary leading-tight">
                   افزودن بوشیدو به صفحه اصلی (iOS)
                 </h4>
-                <button
+                <Button variant="icon"
                   type="button"
                   onClick={handleDismiss}
-                  className="btn-contract-icon w-9 h-9 focus-ring-tactical"
+                  className="w-9 h-9 focus-ring-tactical"
                   aria-label="بستن راهنما"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
+                </Button>
               </div>
 
               {/* Short Persian Steps (honest guidance, not a fake install prompt) */}
@@ -131,14 +132,14 @@ export const IosInstallTip: React.FC<IosInstallTipProps> = ({
 
               {/* Action Button: Dismiss only - NO fake install */}
               <div className="flex items-center justify-end gap-2 mt-4 pt-1">
-                <button
+                <Button variant="primary"
                   type="button"
                   onClick={handleDismiss}
-                  className="btn-contract-primary font-bold text-xs px-4 py-2 whitespace-nowrap inline-flex items-center justify-center gap-2 focus-ring-tactical shadow-raised touch-manipulation"
+                  className="font-bold text-xs px-4 py-2 whitespace-nowrap inline-flex items-center justify-center gap-2 focus-ring-tactical shadow-raised touch-manipulation"
                 >
                   <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>متوجه شدم</span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>

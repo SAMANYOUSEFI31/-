@@ -9,6 +9,7 @@ import { CYCLE_END_REVIEW_COPY } from '../../config/reviewStrategicTurnCopy';
 import { summarizeCycleEnd, type CycleEndDecision } from '../../engine/cycleEnd';
 import { trackProductEvent } from '../../shared/analytics';
 
+import { Button, TextArea } from '../../design-system';
 export interface CycleEndReviewProps {
   open: boolean;
   cycle: Cycle | null;
@@ -124,27 +125,27 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
             )
           ) : (
             <>
-              <textarea
+              <TextArea
                 id="cycle-end-review-note"
                 value={note}
                 onChange={(e) => setNote(e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars))}
                 rows={2}
                 placeholder={copy.notePlaceholderFa}
                 aria-label={copy.notePlaceholderFa}
-                className="field-contract"
+                
                 style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
               />
               <div className="flex flex-col gap-2" data-action-row="cycle-end">
                 {([copy.continue, copy.adjust, copy.stop] as const).map((opt) => (
-                  <button
+                  <Button
                     key={opt.id}
-                    type="button"
+                    variant={opt.id === 'continue' ? 'primary' : opt.id === 'adjust' ? 'secondary' : 'ghost'}
                     onClick={() => onDecide(cycle, opt.id, trimmedNote || undefined)}
-                    className={`${opt.id === 'continue' ? 'btn-contract-primary' : opt.id === 'adjust' ? 'btn-contract-secondary' : 'btn-contract-ghost'} min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical`}
+                    className={`min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical`}
                   >
                     <span className="text-xs font-bold whitespace-nowrap">{opt.labelFa}</span>
                     <span className="text-xs font-semibold leading-relaxed opacity-90">{opt.explanationFa}</span>
-                  </button>
+                  </Button>
                 ))}
               </div>
             </>

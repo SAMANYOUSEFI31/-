@@ -9,6 +9,7 @@ import { CustomHabitFields } from '../habits/CustomHabitFields';
 import { HomeFifthHabitBankPicker } from '../goals/HomeFifthHabitBankPicker';
 import { applyCycleSettings, draftFromCycle, type CycleSettingsDraft } from './cycleSettings';
 
+import { Button, TextArea, TextField } from '../../design-system';
 export interface CycleSettingsSheetProps {
   open: boolean;
   cycle: Cycle | null;
@@ -91,7 +92,7 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
       size="lg"
       titleId="cycle-settings-title"
     >
-      <form onSubmit={handleSave} className="flex flex-col max-h-[85dvh]" dir="rtl">
+      <form onSubmit={handleSave} className="flex flex-col min-h-0 max-h-full" dir="rtl">
         <div className="px-5 pt-5 pb-3 flex items-center gap-3 border-b border-subtle shrink-0">
           <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
             <Settings2 className="w-5 h-5 text-role-secondary" aria-hidden="true" />
@@ -106,7 +107,7 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
             <label htmlFor="cycle-settings-meaning" className="text-xs font-bold text-role-primary block">
               معنا یا چرایی چرخه
             </label>
-            <textarea
+            <TextArea
               id="cycle-settings-meaning"
               value={draft.targetTheme}
               onChange={(e) => {
@@ -116,7 +117,7 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
               rows={3}
               aria-invalid={Boolean(meaningError)}
               aria-describedby={meaningError ? 'cycle-settings-meaning-error' : undefined}
-              className="field-contract"
+              
               style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
             />
             {meaningError && (
@@ -149,13 +150,13 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
             <label htmlFor="cycle-settings-title-input" className="text-xs font-bold text-role-primary block">
               عنوان
             </label>
-            <input
+            <TextField
               id="cycle-settings-title-input"
               type="text"
               value={draft.title}
               maxLength={120}
               onChange={(e) => update({ title: e.target.value })}
-              className="field-contract"
+              
               style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
             />
           </div>
@@ -166,33 +167,33 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
               <p className="text-xs text-role-secondary leading-relaxed">
                 چرخه را امروز می‌بندی و به مرور پایان چرخه می‌روی.
               </p>
-              <button
+              <Button variant="secondary"
                 id="cycle-settings-end-early-btn"
                 type="button"
                 onClick={() => onRequestEarlyEnd(cycle.id)}
-                className="btn-contract-secondary min-h-11 px-4 radius-control-sm text-xs font-bold focus-ring-tactical"
+                className="min-h-11 px-4 radius-control-sm text-xs font-bold focus-ring-tactical"
               >
                 پایان چرخه
-              </button>
+              </Button>
             </div>
           ) : null}
         </div>
 
         <div className="px-5 py-4 border-t border-standard surface-z3 flex items-center justify-start gap-2 shrink-0">
-          <button
+          <Button variant="primary"
             type="submit"
             disabled={draft.targetTheme.trim().length === 0}
-            className="btn-contract-primary min-h-11 px-5 radius-control-sm text-sm font-bold focus-ring-tactical"
+            className="min-h-11 px-5 radius-control-sm text-sm font-bold focus-ring-tactical"
           >
             ذخیره
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost"
             type="button"
             onClick={onClose}
-            className="btn-contract-ghost min-h-11 px-4 radius-control-sm text-sm focus-ring-tactical"
+            className="min-h-11 px-4 radius-control-sm text-sm focus-ring-tactical"
           >
             انصراف
-          </button>
+          </Button>
         </div>
       </form>
     </Dialog>

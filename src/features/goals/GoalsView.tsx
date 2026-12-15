@@ -17,6 +17,7 @@ import { CreateGoalFlow, type CreateGoalFlowResult } from './CreateGoalFlow';
 import { GoalDetailView } from './GoalDetailView';
 import { dimensionLabelFa, goalStatusLabelFa } from './goalsLabels';
 
+import { Button, CardButton, RowButton } from '../../design-system';
 export type GoalsLoadState = 'loading' | 'ready' | 'error' | 'offline';
 
 export interface GoalsViewProps {
@@ -190,15 +191,15 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
               <h1 className="text-lg font-bold text-role-primary">اهداف</h1>
             </div>
           </div>
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={openCreate}
             disabled={loadState === 'loading'}
-            className="btn-contract-secondary min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical disabled:opacity-60"
+            className="min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical disabled:opacity-60"
           >
             <Plus className="w-4 h-4" />
             افزودن هدف
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -224,13 +225,13 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
           <div className="min-w-0 space-y-2">
             <p>آفلاین هستی؛ فهرست ذخیره‌شده را می‌بینی. تغییرات در صف همگام می‌مانند.</p>
             {onRetryLoad ? (
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={onRetryLoad}
-                className="btn-contract-secondary min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+                className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
               >
                 تلاش دوباره
-              </button>
+              </Button>
             ) : null}
           </div>
         </div>
@@ -244,13 +245,13 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
         >
           <p>بارگذاری اهداف ناموفق بود.</p>
           {onRetryLoad ? (
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={onRetryLoad}
-              className="btn-contract-secondary min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+              className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               تلاش دوباره
-            </button>
+            </Button>
           ) : null}
         </div>
       ) : null}
@@ -269,14 +270,14 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             <p className="text-xs text-role-secondary leading-relaxed text-start">
               یک هدف با بازهٔ مشخص بساز؛ عادت‌ها را از بانک یا سفارشی اضافه کن.
             </p>
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={openCreate}
-              className="btn-contract-secondary min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
+              className="min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
             >
               <Plus className="w-4 h-4" />
               افزودن هدف
-            </button>
+            </Button>
           </div>
         ) : (
           <ul className="space-y-2 sm:space-y-3" id="goals-state-list">
@@ -293,12 +294,12 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                 <li key={root.id} className="surface-z1 border-standard radius-container overflow-hidden">
                   <div className="p-4 flex items-start gap-2">
                     {kids.length > 0 ? (
-                      <button
+                      <Button variant="ghost"
                         type="button"
                         onClick={() =>
                           setExpanded((prev) => ({ ...prev, [root.id]: !isOpen }))
                         }
-                        className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 inline-flex items-center justify-center radius-control shrink-0 focus-ring-tactical"
+                        className="w-11 h-11 min-w-11 min-h-11 inline-flex items-center justify-center radius-control shrink-0 focus-ring-tactical"
                         aria-expanded={isOpen}
                         aria-label={isOpen ? 'بستن فرزندان' : 'باز کردن فرزندان'}
                       >
@@ -307,15 +308,15 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                         ) : (
                           <ChevronLeft className="w-4 h-4" />
                         )}
-                      </button>
+                      </Button>
                     ) : (
                       <span className="w-11 h-11 shrink-0" />
                     )}
 
-                    <button
+                    <RowButton
                       type="button"
                       onClick={() => setDetailId(root.id)}
-                      className="row-contract flex-1 min-w-0 text-start focus-ring-tactical radius-control"
+                      className="flex-1 min-w-0 text-start focus-ring-tactical radius-control"
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-bold text-sm text-role-primary truncate">
@@ -338,7 +339,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                           : ''}
                       </p>
                       <GoalProgressLine progress={goalProgress(root, counts, today)} className="mt-2" />
-                    </button>
+                    </RowButton>
                   </div>
 
                   {hierarchyOn && isOpen && kids.length > 0 ? (
@@ -348,10 +349,10 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                         const childDue = goalReviewDue(child, reviews, today);
                         return (
                           <li key={child.id}>
-                            <button
+                            <CardButton
                               type="button"
                               onClick={() => setDetailId(child.id)}
-                              className="card-link-contract is-nested w-full text-start radius-control p-3 min-h-11 focus-ring-tactical"
+                              className="is-nested w-full text-start radius-control p-3 min-h-11 focus-ring-tactical"
                             >
                               <div className="flex flex-wrap items-center gap-2">
                                 <span className="text-xs font-bold text-role-primary truncate">
@@ -364,7 +365,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                                 ) : null}
                               </div>
                               <GoalProgressLine progress={goalProgress(child, childCounts, today)} className="mt-2" />
-                            </button>
+                            </CardButton>
                           </li>
                         );
                       })}
@@ -393,20 +394,20 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-sm text-role-primary min-w-0">{h.title}</span>
                   {runningGoals.length > 0 ? (
-                    <button
+                    <Button variant="secondary"
                       type="button"
                       onClick={() => setLinkMenuHabitId(linkMenuHabitId === h.id ? null : h.id)}
                       aria-expanded={linkMenuHabitId === h.id}
-                      className="btn-contract-secondary min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+                      className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                     >
                       وصل به هدف
-                    </button>
+                    </Button>
                   ) : null}
                 </div>
                 {linkMenuHabitId === h.id ? (
                   <div className="flex flex-wrap gap-2">
                     {runningGoals.map((g) => (
-                      <button
+                      <Button variant="ghost"
                         key={g.id}
                         type="button"
                         onClick={() => {
@@ -416,10 +417,10 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                             goalLinks.onUnlinkHabit(g, h.id)
                           );
                         }}
-                        className="btn-contract-ghost min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+                        className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                       >
                         {g.title}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 ) : null}
@@ -431,30 +432,30 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
 
       {(loadState === 'ready' || loadState === 'offline') && archivedCount > 0 ? (
         <section className="space-y-2" id="goals-archived">
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={() => setShowArchived((v) => !v)}
             aria-expanded={showArchived}
-            className="btn-contract-ghost min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
+            className="min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
           >
             {showArchived ? <ChevronDown className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
             بایگانی‌شده ({toPersianDigits(archivedCount)})
-          </button>
+          </Button>
           {showArchived ? (
             <ul className="space-y-2">
               {archivedGoals.map((g) => (
                 <li key={g.id}>
-                  <button
+                  <CardButton
                     type="button"
                     onClick={() => setDetailId(g.id)}
-                    className="card-link-contract w-full text-start p-3 min-h-11 focus-ring-tactical"
+                    className="w-full text-start p-3 min-h-11 focus-ring-tactical"
                   >
                     <span className="text-xs font-bold text-role-primary">{g.title}</span>
                     <p className="text-xs text-role-muted mt-1">
                       {formatPersianDate(g.startDate, { short: true })} تا{' '}
                       {formatPersianDate(g.endDate, { short: true })}
                     </p>
-                  </button>
+                  </CardButton>
                 </li>
               ))}
               {archivedHabits.map((h) => (
@@ -463,7 +464,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                   className="surface-z1 border-standard radius-container p-3 flex items-center justify-between gap-2"
                 >
                   <span className="text-xs font-bold text-role-primary min-w-0">{h.title}</span>
-                  <button
+                  <Button variant="ghost"
                     type="button"
                     onClick={() => {
                       // Back as a live habit; it shows under «بدون هدف فعال» until re-linked.
@@ -473,10 +474,10 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                         onUpdateHabit(latest, { archivedAt: new Date().toISOString() });
                       });
                     }}
-                    className="btn-contract-ghost min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+                    className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                   >
                     بازگرداندن
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>

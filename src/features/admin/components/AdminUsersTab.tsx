@@ -13,6 +13,7 @@ import {
   Lock as LockIcon,
 } from 'lucide-react';
 
+import { Button, RowButton, SelectField, TextField } from '../../../design-system';
 export interface AdminUsersTabProps {
   currentUser: UserProfile;
   users: AdminUserItem[];
@@ -91,26 +92,26 @@ function UserAdminActions({
     return (
       <>
         {!isCurrentUser && (
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={() => handleToggleAdminStatus(user.id, true)}
             disabled={isUpdatingUser === user.id}
-            className="btn-contract-ghost text-autopsy hover:bg-danger-subtle px-2 py-1 radius-control-sm text-xs font-bold flex items-center gap-1 transition-colors"
+            className="text-autopsy hover:bg-danger-subtle px-2 py-1 radius-control-sm text-xs font-bold flex items-center gap-1 transition-colors"
             title="عزل این کاربر از مدیریت سامانه و بازگردانی به کاربر عادی"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-autopsy" />
             <span>عزل ادمین</span>
-          </button>
+          </Button>
         )}
-        <button
+        <Button variant="secondary"
           type="button"
           onClick={() => handleUpdateUserTier(user.id, 'vip_samurai', 90)}
           disabled={isUpdatingUser === user.id}
-          className="btn-contract-secondary text-reward px-2 py-1 radius-control-sm text-xs font-bold"
+          className="text-reward px-2 py-1 radius-control-sm text-xs font-bold"
           title="تمدید ۹۰ روزه اشتراک"
         >
           +۹۰ روز
-        </button>
+        </Button>
       </>
     );
   }
@@ -118,61 +119,61 @@ function UserAdminActions({
   return (
     <>
       {isCallerSuperAdmin && !isCurrentUser && (
-        <button
+        <Button variant="secondary"
           type="button"
           onClick={() => handleToggleAdminStatus(user.id, false)}
           disabled={isUpdatingUser === user.id}
-          className="btn-contract-secondary text-role-muted hover:text-role-primary px-2 py-1 radius-control-sm text-xs font-bold flex items-center gap-1 transition-colors"
+          className="text-role-muted hover:text-role-primary px-2 py-1 radius-control-sm text-xs font-bold flex items-center gap-1 transition-colors"
           title="ارتقای این کاربر به سطح دسترسی مدیر سامانه (Admin)"
         >
           <ShieldCheck className="w-3.5 h-3.5 text-role-muted" />
           <span>ارتقا ادمین</span>
-        </button>
+        </Button>
       )}
 
       {onImpersonateUser && !isCurrentUser && (
-        <button
+        <Button variant="secondary"
           type="button"
           onClick={() => onImpersonateUser(user)}
-          className="btn-contract-secondary text-info px-2 py-1 radius-control-sm text-xs font-bold flex items-center gap-1 focus-ring-tactical"
+          className="text-info px-2 py-1 radius-control-sm text-xs font-bold flex items-center gap-1 focus-ring-tactical"
           title="مشاهده سامانه از دید این کاربر"
         >
           <Eye className="w-3.5 h-3.5 text-info" />
           <span>دید کاربر</span>
-        </button>
+        </Button>
       )}
 
       {isVip ? (
         <>
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={() => handleUpdateUserTier(user.id, 'vip_samurai', 90)}
             disabled={isUpdatingUser === user.id}
-            className="btn-contract-secondary text-reward px-2 py-1 radius-control-sm text-xs font-bold"
+            className="text-reward px-2 py-1 radius-control-sm text-xs font-bold"
             title="تمدید ۹۰ روزه اشتراک"
           >
             +۹۰ روز
-          </button>
-          <button
+          </Button>
+          <Button variant="danger-ghost"
             type="button"
             onClick={() => handleUpdateUserTier(user.id, 'ronin_free')}
             disabled={isUpdatingUser === user.id}
-            className="btn-contract-danger-ghost px-2 py-1 radius-control-sm text-xs font-bold"
+            className="px-2 py-1 radius-control-sm text-xs font-bold"
             title="تنزل به حساب رایگان"
           >
             تنزل
-          </button>
+          </Button>
         </>
       ) : (
-        <button
+        <Button variant="mastery"
           type="button"
           onClick={() => handleUpdateUserTier(user.id, 'vip_samurai', 90)}
           disabled={isUpdatingUser === user.id}
-          className="btn-contract-mastery px-3 py-1 radius-control-sm text-xs font-bold shadow-raised flex items-center gap-1 focus-ring-tactical"
+          className="px-3 py-1 radius-control-sm text-xs font-bold shadow-raised flex items-center gap-1 focus-ring-tactical"
         >
           <Crown className="w-3 h-3 text-canvas-root" />
           <span>ارتقا VIP</span>
-        </button>
+        </Button>
       )}
     </>
   );
@@ -246,14 +247,14 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
             </p>
           </div>
 
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={() => setIsCreateUserOpen(!isCreateUserOpen)}
-            className="btn-contract-secondary font-bold text-xs px-4 py-2 radius-control flex items-center gap-2 shrink-0 shadow-raised focus-ring-tactical"
+            className="font-bold text-xs px-4 py-2 radius-control flex items-center gap-2 shrink-0 shadow-raised focus-ring-tactical"
           >
             <UserPlus className="w-4 h-4" />
             <span>{isCreateUserOpen ? 'بستن فرم ایجاد' : 'ایجاد حساب کاربری تست جدید'}</span>
-          </button>
+          </Button>
         </div>
 
         {isCreateUserOpen && (
@@ -263,37 +264,37 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
           >
             <div>
               <label className="block text-xs font-bold text-role-primary mb-1">نام جنگجو / کاربر</label>
-              <input
+              <TextField
                 type="text"
                 required
                 placeholder="مثال: رستم جنگجو"
                 value={newUserName}
                 onChange={(e) => setNewUserName(e.target.value)}
-                className="field-contract"
+                
               />
             </div>
 
             <div>
               <label className="block text-xs font-bold text-role-primary mb-1">ایمیل یا شماره موبایل</label>
-              <input
+              <TextField
                 type="text"
                 placeholder="0912... یا test@user.com"
                 value={newUserContact}
                 onChange={(e) => setNewUserContact(e.target.value)}
-                className="field-contract"
+                
               />
             </div>
 
             <div>
               <label className="block text-xs font-bold text-role-primary mb-1">نوع اشتراک اولیه</label>
-              <select
+              <SelectField
                 value={newUserTier}
                 onChange={(e) => setNewUserTier(e.target.value as 'free' | 'vip_samurai')}
-                className="field-contract cursor-pointer"
+                className="cursor-pointer"
               >
                 <option value="free">رونین عادی (رایگان)</option>
                 <option value="vip_samurai">سامورایی ویژه (VIP)</option>
-              </select>
+              </SelectField>
             </div>
 
             <div className="flex items-end gap-2">
@@ -314,13 +315,13 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                 </span>
               </label>
 
-              <button
+              <Button variant="primary"
                 type="submit"
                 disabled={isCreatingUser}
-                className="btn-contract-primary font-bold text-xs px-4 py-2 radius-control min-h-11 flex items-center justify-center shrink-0 focus-ring-tactical"
+                className="font-bold text-xs px-4 py-2 radius-control min-h-11 flex items-center justify-center shrink-0 focus-ring-tactical"
               >
                 {isCreatingUser ? 'در حال ثبت...' : 'ثبت کاربر'}
-              </button>
+              </Button>
             </div>
           </form>
         )}
@@ -329,55 +330,49 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
       {/* Filter and Search Bar */}
       <div className="surface-z1 border-standard radius-container p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
-          <input
+          <TextField
             type="text"
             placeholder="جستجو با نام، شماره یا ایمیل..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="field-contract ps-9"
+            className="ps-9"
           />
           <Search className="w-4 h-4 text-role-muted absolute start-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
         </div>
 
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-          <button
+          <Button
             type="button"
             onClick={() => setFilterTier('all')}
-            className={`px-3 py-2 radius-control-sm text-xs font-bold ${
-              filterTier === 'all' ? 'btn-contract-secondary text-role-primary' : 'btn-contract-ghost text-role-muted'
-            }`}
+            variant={filterTier === 'all' ? 'secondary' : 'ghost'} className={`px-3 py-2 radius-control-sm text-xs font-bold ${filterTier === 'all' ? 'text-role-primary' : 'text-role-muted'}`}
           >
             همه ({toPersianDigits(users.length)})
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={() => setFilterTier('vip')}
-            className={`px-3 py-2 radius-control-sm text-xs font-bold flex items-center gap-1 ${
-              filterTier === 'vip' ? 'btn-contract-secondary text-reward' : 'btn-contract-ghost text-role-muted'
-            }`}
+            variant={filterTier === 'vip' ? 'secondary' : 'ghost'} className={`px-3 py-2 radius-control-sm text-xs font-bold flex items-center gap-1 ${filterTier === 'vip' ? 'text-reward' : 'text-role-muted'}`}
           >
             <Crown className="w-3.5 h-3.5 text-reward" />
             <span>ویژه VIP ({toPersianDigits(users.filter((u) => u.isVip).length)})</span>
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={() => setFilterTier('free')}
-            className={`px-3 py-2 radius-control-sm text-xs font-bold ${
-              filterTier === 'free' ? 'btn-contract-secondary text-role-primary' : 'btn-contract-ghost text-role-muted'
-            }`}
+            variant={filterTier === 'free' ? 'secondary' : 'ghost'} className={`px-3 py-2 radius-control-sm text-xs font-bold ${filterTier === 'free' ? 'text-role-primary' : 'text-role-muted'}`}
           >
             رایگان ({toPersianDigits(users.filter((u) => !u.isVip).length)})
-          </button>
+          </Button>
 
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={() => handleExportComprehensiveCSV('users')}
-            className="btn-contract-secondary min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical ms-auto sm:ms-0"
+            className="min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical ms-auto sm:ms-0"
             title="دانلود فایل اکسل دیتابیس کاربران"
           >
             <FileSpreadsheet className="w-3.5 h-3.5" aria-hidden="true" />
             <span>خروجی اکسل</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -516,7 +511,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
             role="listbox"
             aria-label="فهرست کاربران"
           >
-            <div className="max-h-[min(70vh,40rem)] overflow-y-auto divide-y divide-subtle">
+            <div className="max-h-scroll-list overflow-y-auto divide-y divide-subtle">
               {filteredUsers.length === 0 ? (
                 <div className="m-4 surface-z2 border border-dashed border-standard radius-container p-6 text-center space-y-2">
                   <p className="text-sm font-bold text-role-primary">هیچ کاربری با این مشخصات یافت نشد</p>
@@ -529,13 +524,13 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                   const isSelected = user.id === selectedUserId;
                   const isCurrentUser = user.id === currentUser?.id;
                   return (
-                    <button
+                    <RowButton
                       key={user.id}
                       type="button"
                       role="option"
                       aria-selected={isSelected}
                       onClick={() => setSelectedUserId(user.id)}
-                      className="row-contract w-full text-start px-4 py-3 flex items-center gap-2 focus-ring-tactical"
+                      className="w-full text-start px-4 py-3 flex items-center gap-2 focus-ring-tactical"
                     >
                       <div className="w-8 h-8 shrink-0 radius-control-sm surface-z2 border-standard inline-flex items-center justify-center font-bold text-role-secondary leading-none">
                         {user.name ? user.name.slice(0, 1) : 'ب'}
@@ -554,7 +549,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                           {user.phoneNumber || user.email || user.id}
                         </p>
                       </div>
-                    </button>
+                    </RowButton>
                   );
                 })
               )}

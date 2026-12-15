@@ -1,16 +1,42 @@
 import React from 'react';
+import { Spinner } from './Spinner';
 
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'inverse' | 'danger' | 'danger-bold';
+/**
+ * Product button (ADR-036). One component for every <button> in the product; the look comes from the
+ * `btn-contract-*` classes in src/styles/tokens.css (same tokens as the DS Button).
+ *
+ * `size` gives the DS control scale. Leave it out when the call site lays the button out itself
+ * (full-width rows, icon squares, inline links): then only the variant look applies.
+ */
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'ghost'
+  | 'inverse'
+  | 'danger'
+  | 'danger-subtle'
+  | 'danger-ghost'
+  | 'mastery'
+  | 'icon'
+  | 'link';
+
+export interface ButtonProps extends React.ComponentPropsWithRef<'button'> {
+  variant?: ButtonVariant;
   size?: 'sm' | 'md' | 'lg';
   loading?: boolean;
   fullWidth?: boolean;
   glow?: boolean;
 }
 
+const SIZE_CLASS = {
+  sm: 'inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-9 px-3 label-md',
+  md: 'inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-11 px-4 label-md',
+  lg: 'inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-12 px-6 label-md',
+} as const;
+
 export const Button: React.FC<ButtonProps> = ({
   variant = 'secondary',
-  size = 'md',
+  size,
   loading = false,
   fullWidth = false,
   glow = false,
@@ -21,13 +47,10 @@ export const Button: React.FC<ButtonProps> = ({
   ...rest
 }) => {
   const classes = [
-    'bsh-btn',
-    `bsh-btn--${variant}`,
-    `bsh-btn--${size}`,
-    fullWidth ? 'bsh-btn--full' : '',
-    glow && variant === 'primary' ? 'bsh-btn--glow' : '',
-    loading ? 'is-loading' : '',
-    'label-md',
+    `btn-contract-${variant}`,
+    size ? SIZE_CLASS[size] : '',
+    fullWidth ? 'w-full' : '',
+    glow && variant === 'primary' ? 'shadow-brand-glow' : '',
     className,
   ]
     .filter(Boolean)
@@ -35,12 +58,8 @@ export const Button: React.FC<ButtonProps> = ({
 
   return (
     <button type={type} className={classes} disabled={disabled || loading} aria-busy={loading || undefined} {...rest}>
-      <span className="bsh-btn__content">{children}</span>
-      {loading ? (
-        <span className="bsh-btn__spin" aria-hidden="true">
-          <span className="bsh-spin" style={{ display: 'inline-block', inlineSize: '1em', blockSize: '1em', border: '2px solid currentColor', borderInlineEndColor: 'transparent', borderRadius: '9999px' }} />
-        </span>
-      ) : null}
+      {loading ? <Spinner size="sm" label="در حال انجام" /> : null}
+      {children}
     </button>
   );
 };

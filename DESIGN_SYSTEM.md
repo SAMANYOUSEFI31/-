@@ -44,6 +44,7 @@ design-system/tokens.json ──(npm run tokens:build)──▶ design-system/to
 | گردی | `radius-indicator` · `radius-control-sm` · `radius-control` · `radius-container` · `radius-overlay` · `radius-pill` | DS 06-shape |
 | سایه | `shadow-raised` · `shadow-overlay` | DS 07 |
 | لایه | `layer-raised` · `layer-sticky` · `layer-dropdown` · `layer-dialog` · `layer-popover` · `layer-toast` · `layer-skip-link` | DS 07 (نقش هرکدام همان‌جا) |
+| کامپوننت React (ADR-036) | صفحه‌ها فقط این‌ها را رندر می‌کنند، نه کلاس قرارداد را: `Button variant=…` · `OptionButton` · `RowButton` · `CardButton` · `ButtonLink` · `TextField` · `TextArea` · `SelectField` از `src/design-system` | پل React بالای کلاس‌های پایین |
 | دکمه | `btn-contract-primary` · `-secondary` · `-ghost` · `-inverse` · `-mastery` (reward) · `-danger` · `-danger-subtle` · `-danger-ghost` | DS 14 Button؛ ناحیهٔ لمس ۴۴ با `::after` |
 | دکمهٔ آیکونی و لینک | `btn-contract-icon` · `btn-contract-link` (`is-quiet` برای لینک کم‌رنگ) | DS IconButton · Link |
 | گزینه | `option-contract`: چیپ، انتخابگر روز، گزینهٔ رادیویی کارتی؛ انتخاب فقط از `aria-pressed`/`aria-checked`/`aria-current`/`aria-selected` یا `.is-selected` (خنثی) | DS SegmentedControl · Tag انتخابی |

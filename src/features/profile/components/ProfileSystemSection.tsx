@@ -9,7 +9,8 @@ import {
   Check,
   Moon,
   ShieldCheck,
-} from 'lucide-react'
+} from 'lucide-react';
+import { Button, OptionButton } from '../../../design-system';
 
 export interface ProfileSystemSectionProps {
   currentCutoff: number;
@@ -67,21 +68,21 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                     {cutoffHoursList.map(item => {
                       const isSelected = currentCutoff === item.hour;
                       return (
-                        <button aria-pressed={isSelected}
+                        <OptionButton aria-pressed={isSelected}
                           key={item.hour}
                           type="button"
                           onClick={() => handleSelectCutoffHour(item.hour)}
-                          className="option-contract px-4 py-3 min-h-11 text-xs font-bold flex items-center justify-between focus-ring-tactical"
+                          className="px-4 py-3 min-h-11 text-xs font-bold flex items-center justify-between focus-ring-tactical"
                         >
                           <span className="whitespace-nowrap">{item.label}</span>
                           {isSelected ? (
                             <span className="w-4 h-4 radius-pill bg-white text-canvas-root flex items-center justify-center font-bold shrink-0">
-                              <Check className="w-2.5 h-2.5 stroke-[3]" />
+                              <Check className="w-2.5 h-2.5" strokeWidth={3} />
                             </span>
                           ) : (
                             <span className="w-4 h-4 radius-pill border border-standard surface-z3 shrink-0" />
                           )}
-                        </button>
+                        </OptionButton>
                       );
                     })}
                   </div>
@@ -103,7 +104,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                     </div>
                   </div>
 
-                  <button aria-pressed={!analyticsOptOut}
+                  <OptionButton aria-pressed={!analyticsOptOut}
                     type="button"
                     role="switch"
                     aria-checked={!analyticsOptOut}
@@ -111,7 +112,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                       soundFX.playCheck();
                       onToggleAnalyticsOptOut(!analyticsOptOut);
                     }}
-                    className="option-contract w-full px-4 py-3 min-h-11 text-xs font-bold flex items-center justify-between focus-ring-tactical"
+                    className="w-full px-4 py-3 min-h-11 text-xs font-bold flex items-center justify-between focus-ring-tactical"
                   >
                     <span className="whitespace-nowrap">
                       {!analyticsOptOut ? 'ارسال رویدادها روشن است' : 'ارسال رویدادها خاموش است'}
@@ -124,9 +125,9 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                       }`}
                       aria-hidden
                     >
-                      {!analyticsOptOut ? <Check className="w-2.5 h-2.5 stroke-[3]" /> : null}
+                      {!analyticsOptOut ? <Check className="w-2.5 h-2.5" strokeWidth={3} /> : null}
                     </span>
-                  </button>
+                  </OptionButton>
                 </div>
 
                 {/* Sub-Card 4: Danger Zone */}
@@ -142,14 +143,14 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                     </div>
                   </div>
 
-                  <button
+                  <Button variant="danger-subtle"
                     type="button"
                     onClick={onResetData}
-                    className="btn-contract-danger-subtle font-bold px-4 py-3 radius-container text-xs flex items-center justify-center gap-2 whitespace-nowrap shrink-0 shadow-raised min-h-11 focus-ring-tactical"
+                    className="font-bold px-4 py-3 radius-container text-xs flex items-center justify-center gap-2 whitespace-nowrap shrink-0 shadow-raised min-h-11 focus-ring-tactical"
                   >
                     <RotateCcw className="w-4 h-4" />
                     <span>بازنشانی</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>

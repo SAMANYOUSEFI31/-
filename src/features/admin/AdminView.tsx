@@ -31,6 +31,7 @@ import { AdminAnalyticsTab } from './components/AdminAnalyticsTab';
 import { AdminUsersTab } from './components/AdminUsersTab';
 import { AdminSubscriptionsTab } from './components/AdminSubscriptionsTab';
 
+import { Button } from '../../design-system';
 interface AdminViewProps {
   currentUser: UserProfile;
   authToken?: string | null;
@@ -807,12 +808,12 @@ export const AdminView: React.FC<AdminViewProps> = ({
 
           <div className="flex items-center gap-2 w-full sm:w-auto">
             {onBack && (
-              <button
+              <Button variant="secondary"
                 onClick={onBack}
-                className="btn-contract-secondary px-4 py-2 radius-control text-xs font-bold flex items-center gap-2 focus-ring-tactical"
+                className="px-4 py-2 radius-control text-xs font-bold flex items-center gap-2 focus-ring-tactical"
               >
                 <span>بازگشت به تنظیمات</span>
-              </button>
+              </Button>
             )}
             <div className="surface-z0 border-standard px-3 py-2 radius-control text-xs flex items-center gap-2 text-role-secondary">
               <Server className="w-3.5 h-3.5 text-success" />
@@ -820,14 +821,14 @@ export const AdminView: React.FC<AdminViewProps> = ({
                 {stats?.databaseMode || 'PostgreSQL'}
               </span>
             </div>
-            <button
+            <Button variant="secondary"
               onClick={fetchAdminData}
               disabled={isLoading}
-              className="btn-contract-secondary px-4 py-2 radius-control text-xs font-bold flex items-center gap-2 focus-ring-tactical"
+              className="px-4 py-2 radius-control text-xs font-bold flex items-center gap-2 focus-ring-tactical"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
               <span>به‌روزرسانی</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -843,14 +844,14 @@ export const AdminView: React.FC<AdminViewProps> = ({
             <AlertOctagon className="w-4 h-4 text-danger shrink-0" aria-hidden="true" />
             <span>{loadError}</span>
           </div>
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={fetchAdminData}
             disabled={isLoading}
-            className="btn-contract-secondary px-3 py-2 radius-control text-xs font-bold whitespace-nowrap focus-ring-tactical"
+            className="px-3 py-2 radius-control text-xs font-bold whitespace-nowrap focus-ring-tactical"
           >
             تلاش مجدد
-          </button>
+          </Button>
         </div>
       )}
 
@@ -873,15 +874,15 @@ export const AdminView: React.FC<AdminViewProps> = ({
             )}
             <span>{actionMessage}</span>
           </div>
-          <button 
+          <Button variant="ghost" 
             type="button"
             onClick={() => setActionMessage(null)}
-            className={`btn-contract-ghost p-1 radius-control-sm font-bold text-xs ${
+            className={`p-1 radius-control-sm font-bold text-xs ${
               actionTone === 'error' ? 'text-danger' : 'text-success'
             }`}
           >
             ✕
-          </button>
+          </Button>
         </div>
       )}
 

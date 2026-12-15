@@ -6,6 +6,7 @@ import {
   validateCustomHabitTitle,
 } from './customHabitDefaults';
 
+import { Button, TextField } from '../../design-system';
 export interface CustomHabitFieldsProps {
   title: string;
   subtitle: string;
@@ -64,20 +65,20 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
         {FIFTH_HABIT_EXAMPLES.map((example) => {
           const selected = title.trim() === example.title;
           return (
-            <button
+            <Button variant="secondary"
               key={example.title}
               type="button"
               onClick={() => {
                 onTitleChange(example.title);
                 onSubtitleChange(example.subtitle);
               }}
-              className={`btn-contract-secondary px-2 py-2 min-h-11 radius-control text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer transition-colors ${
+              className={`px-2 py-2 min-h-11 radius-control text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer transition-colors ${
                 selected ? 'border-control text-role-primary bg-selected' : ''
               }`}
               aria-pressed={selected}
             >
               {example.title}
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -89,7 +90,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
             <span className="text-role-muted font-semibold ms-1">(اختیاری)</span>
           )}
         </label>
-        <input
+        <TextField
           id={`${prefix}-title`}
           type="text"
           value={title}
@@ -99,7 +100,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
           aria-invalid={Boolean(errorMessage)}
           aria-describedby={errorMessage ? `${prefix}-title-error` : undefined}
           placeholder={`مثال: ${FIFTH_HABIT_EXAMPLES[0].title}`}
-          className="field-contract"
+          
         />
         {errorMessage && (
           <p
@@ -117,27 +118,27 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
           معیار کوتاه اجرا
           <span className="text-role-muted font-semibold ms-1">(اختیاری)</span>
         </label>
-        <input
+        <TextField
           id={`${prefix}-subtitle`}
           type="text"
           value={subtitle}
           onChange={(e) => onSubtitleChange(e.target.value)}
           maxLength={160}
           placeholder="مثال: هر روز قبل از ظهر، بدون بهانهٔ شب"
-          className="field-contract"
+          
         />
       </div>
 
       {showSkipHint && (
         <div className="flex justify-end pt-0.5">
           {onUseDefault && (
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={onUseDefault}
-              className="btn-contract-ghost text-xs font-bold px-2 py-2 min-h-11 radius-control whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
+              className="text-xs font-bold px-2 py-2 min-h-11 radius-control whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
             >
               استفاده از پیش‌فرض
-            </button>
+            </Button>
           )}
         </div>
       )}

@@ -12,6 +12,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 
+import { Button } from '../../../design-system';
 export interface ProfileAccountSectionProps {
   userProfile: UserProfile;
   vipDaysRemaining: number | null;
@@ -107,40 +108,37 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                 <div className="pt-2 space-y-2 relative z-10">
                   {/* VIP CTA */}
                   {userProfile.isVip ? (
-                    <button
+                    <Button variant="mastery"
                       type="button"
                       onClick={onOpenPaymentModal}
-                      className="btn-contract-mastery w-full font-bold text-xs py-3 radius-container flex items-center justify-center gap-2 shadow-raised whitespace-nowrap focus-ring-tactical"
+                      className="w-full font-bold text-xs py-3 radius-container flex items-center justify-center gap-2 shadow-raised whitespace-nowrap focus-ring-tactical"
                     >
                       <Crown className="w-4 h-4 text-canvas-root" />
                       <span>تمدید اشتراک سامورایی ویژه (VIP)</span>
-                    </button>
+                    </Button>
                   ) : (
-                    <button
+                    <Button
+                      variant={isLoggedIn ? 'mastery' : 'secondary'}
                       type="button"
                       onClick={onOpenPaymentModal}
-                      className={`${
-                        isLoggedIn
-                          ? 'btn-contract-mastery font-bold shadow-raised'
-                          : 'btn-contract-secondary font-bold'
-                      } w-full text-xs py-3 radius-container flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical`}
+                      className={`${isLoggedIn ? 'shadow-raised' : ''} font-bold w-full text-xs py-3 radius-container flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical`}
                     >
                       <Crown className={`w-4 h-4 ${isLoggedIn ? 'text-canvas-root' : 'text-reward'}`} />
                       <span>ارتقا به حساب سامورایی ویژه (VIP)</span>
-                    </button>
+                    </Button>
                   )}
 
                   {/* Auth Action */}
                   {isLoggedIn ? (
                     <div className="space-y-2 pt-1">
                       {userProfile.isAdmin === true && (
-                        <button
+                        <Button variant="secondary"
                           type="button"
                           onClick={() => {
                             soundFX.playCheck();
                             onNavigateToAdmin();
                           }}
-                          className="btn-contract-secondary w-full text-xs font-bold py-3 radius-container flex items-center justify-center gap-2 whitespace-nowrap shadow-raised focus-ring-tactical"
+                          className="w-full text-xs font-bold py-3 radius-container flex items-center justify-center gap-2 whitespace-nowrap shadow-raised focus-ring-tactical"
                         >
                           <ShieldCheck className="w-4 h-4 text-role-secondary" />
                           <span>
@@ -150,31 +148,31 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                             </span>
                             )
                           </span>
-                        </button>
+                        </Button>
                       )}
 
-                      <button
+                      <Button variant="secondary"
                         type="button"
                         onClick={() => {
                           soundFX.playSlash();
                           onLogout();
                         }}
-                        className="btn-contract-secondary w-full text-role-muted hover:text-role-primary text-xs font-bold py-3 radius-container flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical"
+                        className="w-full text-role-muted hover:text-role-primary text-xs font-bold py-3 radius-container flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical"
                       >
                         <LogOut className="w-3.5 h-3.5" />
                         <span>خروج از حساب کاربری</span>
-                      </button>
+                      </Button>
                     </div>
                   ) : (
                     <div className="space-y-2 pt-1">
-                      <button
+                      <Button variant="mastery"
                         type="button"
                         onClick={onOpenAuthModal}
-                        className="btn-contract-mastery w-full text-xs font-bold py-3 radius-container flex items-center justify-center gap-2 whitespace-nowrap shadow-raised focus-ring-tactical"
+                        className="w-full text-xs font-bold py-3 radius-container flex items-center justify-center gap-2 whitespace-nowrap shadow-raised focus-ring-tactical"
                       >
                         <LogIn className="w-4 h-4 text-canvas-root" />
                         <span>ورود یا ایجاد حساب کاربری</span>
-                      </button>
+                      </Button>
                     </div>
                   )}
                 </div>

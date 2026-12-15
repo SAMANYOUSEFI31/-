@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 
+import { Button } from '../../design-system';
 export interface TourStep {
   id: string;
   targetId: string;
@@ -331,7 +332,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
             width: `${targetRect.width + 12}px`,
             height: `${targetRect.height + 12}px`,
           }}
-          className="pointer-events-none z-10 border border-bold radius-overlay transition-[opacity,transform] duration-[var(--duration-slow)] ease-[var(--ease-enter)] motion-reduce:transition-none"
+          className="pointer-events-none z-10 border border-bold radius-overlay transition-enter duration-[var(--duration-slow)] ease-[var(--ease-enter)] motion-reduce:transition-none"
           aria-hidden="true"
         />
       )}
@@ -373,16 +374,16 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
               <span className="text-xs font-mono text-role-muted px-1">
                 {toPersianDigits(currentStepIndex + 1)} از {toPersianDigits(TOUR_STEPS.length)}
               </span>
-              <button
+              <Button variant="icon"
                 id="first-run-tour-close-btn"
                 type="button"
                 onClick={onSkip}
-                className="btn-contract-icon w-9 h-9 focus-ring-tactical"
+                className="w-9 h-9 focus-ring-tactical"
                 title="بستن راهنما"
                 aria-label="بستن راهنما"
               >
                 <X className="w-3.5 h-3.5" />
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -393,14 +394,14 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
 
           {/* Card Footer & Controls */}
           <div className="flex items-center justify-between gap-2 pt-1 border-t border-subtle">
-            <button
+            <Button variant="ghost"
               id="first-run-tour-skip-btn"
               type="button"
               onClick={onSkip}
-              className="btn-contract-ghost min-h-9 text-xs font-semibold px-3 py-2 whitespace-nowrap focus-ring-tactical"
+              className="min-h-9 text-xs font-semibold px-3 py-2 whitespace-nowrap focus-ring-tactical"
             >
               رد شدن
-            </button>
+            </Button>
 
             {/* Step Dots */}
             <div className="flex items-center gap-2" aria-hidden="true">
@@ -419,22 +420,22 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
             {/* Navigation buttons */}
             <div className="flex items-center gap-2">
               {currentStepIndex > 0 && (
-                <button
+                <Button variant="secondary"
                   id="first-run-tour-prev-btn"
                   type="button"
                   onClick={handlePrev}
-                  className="btn-contract-secondary px-2 py-2 text-xs font-semibold whitespace-nowrap"
+                  className="px-2 py-2 text-xs font-semibold whitespace-nowrap"
                 >
                   قبلی
-                </button>
+                </Button>
               )}
 
-              <button
+              <Button variant="primary"
                 ref={nextBtnRef}
                 id="first-run-tour-next-btn"
                 type="button"
                 onClick={handleNext}
-                className="btn-contract-primary font-bold px-4 py-2 text-sm shadow-raised whitespace-nowrap focus-ring-tactical inline-flex items-center gap-2"
+                className="font-bold px-4 py-2 text-sm shadow-raised whitespace-nowrap focus-ring-tactical inline-flex items-center gap-2"
               >
                 {isLastStep ? (
                   <>
@@ -447,7 +448,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
                     <ArrowLeft className="w-3.5 h-3.5" />
                   </>
                 )}
-              </button>
+              </Button>
             </div>
           </div>
         </motion.div>

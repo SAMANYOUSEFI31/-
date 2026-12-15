@@ -28,6 +28,7 @@ import {
   Download,
 } from 'lucide-react';
 
+import { Button, CardButton, RowButton } from '../../../design-system';
 const HABIT_ICONS_MAP: Record<HabitKey, React.ComponentType<{ className?: string }>> = {
   wakeUp: Sun,
   workout: Dumbbell,
@@ -60,10 +61,10 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
 }) => (
             <div className="space-y-4">
               {currentCycle && onOpenCycleSettings ? (
-                <button
+                <CardButton
                   type="button"
                   onClick={onOpenCycleSettings}
-                  className="card-link-contract w-full min-h-11 px-4 py-3 text-start focus-ring-tactical"
+                  className="w-full min-h-11 px-4 py-3 text-start focus-ring-tactical"
                 >
                   <div className="flex items-center gap-3">
                     <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
@@ -76,7 +77,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                       <span className="block text-xs text-role-secondary mt-0.5">ویرایش در تنظیمات چرخه</span>
                     </div>
                   </div>
-                </button>
+                </CardButton>
               ) : null}
 
               <div className="surface-z1 border-standard radius-overlay p-5 sm:p-6 shadow-raised space-y-4">
@@ -107,12 +108,12 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                         key={item.key}
                         className="surface-z2 border-standard radius-container overflow-hidden transition"
                       >
-                        <button
+                        <RowButton
                           type="button"
                           onClick={() => {
                             setExpandedHabitKey(isExpanded ? null : item.key);
                           }}
-                          className="row-contract w-full p-4 flex items-center justify-between gap-3 text-start group min-h-11 focus-ring-tactical"
+                          className="w-full p-4 flex items-center justify-between gap-3 text-start group min-h-11 focus-ring-tactical"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <div className={`w-9 h-9 radius-control flex items-center justify-center shrink-0 border transition ${
@@ -135,7 +136,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                           <div className="shrink-0 text-role-muted">
                             {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                           </div>
-                        </button>
+                        </RowButton>
 
                         {isExpanded && (
                           <div className="px-4 pb-4 pt-1 space-y-3 text-xs border-t border-subtle">
@@ -273,15 +274,15 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                       مرور ۴ بخش کلیدی میدان نبرد: پایه‌ها، روز استاندارد، ماموریت ویژه و ناوبری
                     </p>
                   </div>
-                  <button
+                  <Button variant="secondary"
                     id="guide-replay-tour-btn"
                     type="button"
                     onClick={onReplayTour}
-                    className="btn-contract-secondary min-h-9 font-bold text-xs px-4 py-2 inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap focus-ring-tactical"
+                    className="min-h-9 font-bold text-xs px-4 py-2 inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap focus-ring-tactical"
                   >
                     <Compass className="w-4 h-4 text-role-secondary" />
                     <span>مشاهده مجدد راهنمای میدانی</span>
-                  </button>
+                  </Button>
                 </div>
               )}
 

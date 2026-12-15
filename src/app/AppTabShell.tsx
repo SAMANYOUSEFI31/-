@@ -227,7 +227,7 @@ export function AppTabShell({
     <main
       id="main-content"
       tabIndex={-1}
-      className={`flex-1 w-full min-w-0 outline-none layout-shell-main ${
+      className={`flex-1 w-full min-w-0 focus-container layout-shell-main ${
         compactChrome
           ? 'layout-clear-bottom-nav'
           : `pb-6 layout-main-offset-rail ${activeTab === 'admin' ? 'layout-main-offset-rail--wide' : ''}`

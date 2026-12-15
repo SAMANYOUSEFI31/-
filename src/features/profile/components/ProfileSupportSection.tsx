@@ -1,5 +1,6 @@
 import React from 'react';
 import { SUPPORT_CONTACT_CHANNELS } from '../../../data/moreTabData';
+import { ButtonLink } from '../../../design-system';
 import {
   Headphones,
   Send,
@@ -82,15 +83,15 @@ export const ProfileSupportSection: React.FC = () => (
                           {ch.value}
                         </div>
                         {ch.link && (
-                          <a
+                          <ButtonLink
                             href={ch.link}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="btn-contract-secondary w-full py-3 min-h-11 radius-container text-xs font-bold flex items-center justify-center gap-2 focus-ring-tactical"
+                            className="w-full py-3 min-h-11 radius-container text-xs font-bold flex items-center justify-center gap-2 focus-ring-tactical"
                           >
                             <span>{ch.actionLabel}</span>
                             <ExternalLink className="w-3 h-3 text-role-muted" />
-                          </a>
+                          </ButtonLink>
                         )}
                       </div>
                     </div>

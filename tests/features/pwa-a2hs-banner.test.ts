@@ -144,12 +144,12 @@ test('Bushido OS — Phase 3A: PWA A2HS Banner & First-Value Governance', async 
       'Must include exact Persian label: نصب / افزودن به صفحه اصلی'
     );
     assert.ok(
-      content.includes('btn-contract-primary'),
-      'Must use btn-contract-primary token for install action'
+      content.includes('variant="primary"'),
+      'Must use the primary Button variant for install action'
     );
     assert.ok(
-      content.includes('btn-contract-ghost'),
-      'Must use btn-contract-ghost token for dismiss action'
+      content.includes('variant="ghost"'),
+      'Must use the ghost Button variant for dismiss action'
     );
     assert.ok(
       content.includes('بعداً'),

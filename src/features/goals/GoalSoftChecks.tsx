@@ -8,6 +8,7 @@ import {
   type GoalSoftChecksState,
 } from '../../config/goalSoftChecksCopy';
 
+import { OptionButton } from '../../design-system';
 export interface GoalSoftChecksProps {
   value: GoalSoftChecksState;
   onChange: (next: GoalSoftChecksState) => void;
@@ -51,14 +52,14 @@ export const GoalSoftChecks: React.FC<GoalSoftChecksProps> = ({
           const inputId = `${idPrefix}-${check.id}`;
           return (
             <li key={check.id}>
-              <button aria-pressed={active}
+              <OptionButton aria-pressed={active}
                 type="button"
                 id={inputId}
                 role="checkbox"
                 aria-checked={active}
                 aria-describedby={`${inputId}-hint`}
                 onClick={() => toggle(check.id)}
-                className="option-contract w-full min-h-11 px-3 py-3 text-start flex items-start gap-2 focus-ring-tactical"
+                className="w-full min-h-11 px-3 py-3 text-start flex items-start gap-2 focus-ring-tactical"
               >
                 <span
                   className={`mt-0.5 w-4 h-4 shrink-0 radius-control-sm border transition-colors inline-flex items-center justify-center ${
@@ -81,7 +82,7 @@ export const GoalSoftChecks: React.FC<GoalSoftChecksProps> = ({
                     {check.hintFa}
                   </span>
                 </span>
-              </button>
+              </OptionButton>
             </li>
           );
         })}

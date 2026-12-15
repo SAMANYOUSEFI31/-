@@ -1,5 +1,6 @@
 import React from 'react';
 import type { LucideIcon } from 'lucide-react';
+import { Button, type ButtonProps } from '../../../design-system';
 
 /**
  * InlineNotice (ADR-033, ds-gaps §7): the one in-page banner for a state of the current view
@@ -63,5 +64,11 @@ export function InlineNotice({
 }
 
 /** The shared action button inside an InlineNotice (secondary, 44px target). */
-export const INLINE_NOTICE_ACTION_CLASS =
-  'btn-contract-secondary w-full sm:w-auto min-h-11 font-bold text-xs px-4 radius-control inline-flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical';
+export const InlineNoticeAction: React.FC<ButtonProps> = ({ className = '', ...rest }) => (
+  <Button
+    variant="secondary"
+    size="md"
+    className={`w-full sm:w-auto font-bold text-xs radius-control focus-ring-tactical ${className}`}
+    {...rest}
+  />
+);
