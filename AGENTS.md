@@ -4,10 +4,31 @@
 - Docs index: See `/docs/README.md`. Live product truth is only in `/docs/current/` (flows in `/docs/current/flows/`, ADRs in `/docs/decisions/`); `/docs/archive/` is history, not a source of truth.
 - Official Design System: See `/DESIGN_SYSTEM.md` for complete color tokens, affordance rules, icon sizing hierarchy, typography, and responsive standards.
 - Universal Benchmarks & AI Decision Protocol: See `/BENCHMARKS.md` for sound ergonomics, motion physics, and RTL balance rules.
-- Calculations, Metrics & Formulas Engine: See `/ADMIN_METRICS_AND_LOGIC.md` for complete mathematical logic, formulas, conversion funnels, cohorts, and discipline scoring algorithms.
+- Calculations, Metrics & Formulas: scoring rules live in `/docs/current/domain-rules.md`; KPIs, funnels and cohorts in `/docs/current/analytics-kpi.md`. (The old `ADMIN_METRICS_AND_LOGIC.md` is archived in `/docs/archive/`, not a source of truth.)
 
 ## Owner Decisions Log (standing rule)
 - Every choice the owner (Saman) makes, on a decision card or in conversation, is recorded the same day in [`docs/decisions/owner-decisions.md`](./docs/decisions/owner-decisions.md): date, topic, exact option label, decision, reason, rejected options, PR, and the ADR or doc that carries the detail. Update that ADR/doc too, in the same PR or a small docs PR. If no fitting doc exists, create one and link it from `docs/decisions/README.md`. Read the log before reopening any old question.
+
+## Docs-as-Code / SSOT (standing rule, owner 2026-12-15)
+This is the canonical home of this rule for every agent (Claude, Cursor, Codex, Copilot or any other tool) and every human. `CLAUDE.md` and `.cursor/rules/docs-as-code.mdc` only point here.
+
+1. **Docs are part of "done".** Before opening a PR or calling any task finished, update every source-of-truth doc the change affects, **in the same PR**. A PR that changes behavior, rules, decisions or plans without its docs is not finished.
+2. **One fact, one place.** Each fact lives in exactly one right doc; every other doc links to it instead of repeating it. Where a fact lives is defined in [`docs/current/docs-governance.md`](./docs/current/docs-governance.md) and the map in [`docs/README.md`](./docs/README.md).
+3. **A stale doc is a bug.** If you notice a doc that no longer matches the code or a decision, fix it in your PR (or, if out of scope, record it under that doc's "Open Questions" section). Never leave a known contradiction silent.
+4. **Where each kind of change goes:**
+
+   | What changed | Update |
+   | --- | --- |
+   | Code behavior, API, data model, CI, deployment | the matching doc in `docs/current/` (bump its "last aligned with code" date) |
+   | A decision by the owner (card or conversation) | a row in `docs/decisions/owner-decisions.md` + the ADR/doc that carries the detail (see the rule above) |
+   | A new or changed architectural/product decision | an ADR in `docs/decisions/` + its line in `docs/decisions/README.md` |
+   | A plan started, finished, dropped or re-scoped | its file in `docs/plans/` (mark done / move to `shelved-ideas.md`) |
+   | New research input, or research that a decision overturned | its file in `docs/research/` |
+   | Lessons, blind spots, checklists | `docs/knowledge/` |
+   | Agent rules themselves | this file only |
+
+5. **Before you push:** run `npm run docs:check-links`, and fill the docs checklist in [`.github/pull_request_template.md`](./.github/pull_request_template.md). If nothing needed updating, say why in the PR description.
+6. **CI reminder (non-blocking):** `scripts/check-docs-touched.mjs` warns on a PR that changes code (`src/`, `server/`, `api/`, `prisma/`, `server.ts`) without touching any doc. The warning is a prompt to check, not proof either way.
 
 ## Core Rules for All Future Edits
 1. **Typography & Layout**:

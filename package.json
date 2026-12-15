@@ -22,6 +22,7 @@
     "lint:design:write-baseline": "node scripts/check-design.mjs --write-baseline",
     "screens": "node scripts/screens.mjs",
     "docs:check-links": "node scripts/check-docs-links.mjs",
+    "docs:check-touched": "node scripts/check-docs-touched.mjs",
     "vercel-build": "npm run build",
     "test": "node scripts/run-tests.mjs"
   },

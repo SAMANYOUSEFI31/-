@@ -2,6 +2,8 @@
 
 قواعد عامل‌ها در [`AGENTS.md`](./AGENTS.md) است؛ این فایل فقط اشاره‌گر است.
 
+**یادآوری Docs-as-Code / SSOT:** پیش از PR یا پایان هر کار، هر سند منبع حقیقت متأثر (`docs/current/`، `docs/decisions/`، `docs/plans/`، `docs/research/`) را در همان PR به‌روز کن؛ سند عقب‌مانده باگ است. متن کامل و جدول «چه تغییری ← کدام سند»: [`AGENTS.md`](./AGENTS.md) بخش «Docs-as-Code / SSOT».
+
 نقطهٔ ورود مستندات: [`docs/README.md`](./docs/README.md). وضعیت فعلی محصول فقط در [`docs/current/`](./docs/current/) است؛ [`docs/archive/`](./docs/archive/) را به‌عنوان منبع حقیقت نخوان.
 
 پیش از هر کار طراحی/محصول بخوان:
