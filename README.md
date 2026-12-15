@@ -5,7 +5,7 @@
 > **رویکرد داده‌ها:** آفلاین‌محور (Offline-First) با ذخیره‌سازی فوری در `localStorage` و همگام‌سازی ابری  
 > **سیستم طراحی:** بستهٔ کامل در `/design-system` (توکن‌ها، کامپوننت‌ها، اسناد ۱–۱۸)
 
-**فهرست کامل مستندات:** [`docs/README.md`](./docs/README.md) · **وضعیت ساختار کد:** [`docs/STATUS.md`](./docs/STATUS.md) · **هویت محصول:** [`docs/overview.md`](./docs/overview.md)
+**فهرست کامل مستندات:** [`docs/README.md`](./docs/README.md) · **حقیقت زندهٔ محصول:** [`docs/current/`](./docs/current/) · **هویت محصول:** [`docs/current/product.md`](./docs/current/product.md)
 
 ---
 
@@ -53,8 +53,8 @@ npm run db:migrate:deploy
 - `/bootcamp` — راهنمای انضباط ماهانه (اشتراک ماهانه)
 - `/dashboard` — اتاق فرماندهی
 - `/more` — تنظیمات + ورود به راهنمای ماهانه
-- سند محدوده: [`docs/mvp-scope.md`](./docs/mvp-scope.md)
-- لحن UX: [`docs/copy-guidelines.md`](./docs/copy-guidelines.md)
+- سند محدوده: [`docs/current/product.md`](./docs/current/product.md)
+- لحن UX: [`docs/current/glossary-copy.md`](./docs/current/glossary-copy.md)
 
 ---
 
@@ -139,16 +139,17 @@ npm run db:migrate:deploy
 
 ## ۷. اسناد تکمیلی و راهنماهای مرجع
 
-فهرست نگهبانی‌شده: [`docs/README.md`](./docs/README.md)
+نقطهٔ ورود رسمی و تنها فهرست مستندات: [`docs/README.md`](./docs/README.md). وضعیت فعلی محصول فقط در [`docs/current/`](./docs/current/) است؛ [`docs/archive/`](./docs/archive/) منبع حقیقت نیست.
 
-- **معماری فعلی**: [`docs/architecture.md`](./docs/architecture.md) · تاریخچهٔ مهاجرت: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md)
-- **جریان‌های داخل اپ**: [`docs/flows.md`](./docs/flows.md)
-- **مرجع API**: [`docs/api-reference.md`](./docs/api-reference.md) · قرارداد Vercel: [`docs/API_ROUTING.md`](./docs/API_ROUTING.md)
-- **سیستم طراحی**: [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) · مصرف: [`docs/design-system-usage.md`](./docs/design-system-usage.md)
-- **بنچ‌مارک و قواعد عامل**: [`BENCHMARKS.md`](./BENCHMARKS.md) · [`AGENTS.md`](./AGENTS.md)
-- **موتور و متریک ادمین**: [`BUSINESS_LOGIC_AND_ENGINE.md`](./BUSINESS_LOGIC_AND_ENGINE.md) · [`ADMIN_METRICS_AND_LOGIC.md`](./ADMIN_METRICS_AND_LOGIC.md)
-- **امنیت / Runbook / نگهداری داده**: [`SECURITY.md`](./SECURITY.md) · [`RUNBOOK.md`](./RUNBOOK.md) · [`docs/DATA_RETENTION_AND_ACCOUNT_DELETION.md`](./docs/DATA_RETENTION_AND_ACCOUNT_DELETION.md)
-- **مشارکت و ADR**: [`docs/contributing.md`](./docs/contributing.md) · [`docs/adr/`](./docs/adr/)
+- **محصول و Offer:** [`docs/current/product.md`](./docs/current/product.md) · [`docs/current/offer.md`](./docs/current/offer.md)
+- **رفتار بخش‌ها از دید کاربر:** [`docs/current/flows/`](./docs/current/flows/README.md)
+- **قوانین دامنه (امتیاز، زنجیره، چرخه، اهداف):** [`docs/current/domain-rules.md`](./docs/current/domain-rules.md)
+- **معماری، داده و API:** [`docs/current/architecture.md`](./docs/current/architecture.md) · [`docs/current/data-model.md`](./docs/current/data-model.md) · [`docs/current/api.md`](./docs/current/api.md) · [`docs/current/offline-sync.md`](./docs/current/offline-sync.md)
+- **تست، استقرار و عملیات دیتابیس:** [`docs/current/testing-ci.md`](./docs/current/testing-ci.md) · [`docs/current/deployment-pwa.md`](./docs/current/deployment-pwa.md) · [`docs/current/database-ops.md`](./docs/current/database-ops.md)
+- **سنجش و نگهداری داده:** [`docs/current/analytics-kpi.md`](./docs/current/analytics-kpi.md) · [`docs/current/data-retention.md`](./docs/current/data-retention.md)
+- **تصمیم‌ها و ADRها (۰۰۱ تا ۰۳۲):** [`docs/decisions/`](./docs/decisions/README.md)
+- **سیستم طراحی:** [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) · [`docs/design-system-usage.md`](./docs/design-system-usage.md)
+- **امنیت، قواعد عامل و بنچ‌مارک:** [`SECURITY.md`](./SECURITY.md) · [`AGENTS.md`](./AGENTS.md) · [`BENCHMARKS.md`](./BENCHMARKS.md)
 
 بررسی لینک اسناد: `npm run docs:check-links`
 

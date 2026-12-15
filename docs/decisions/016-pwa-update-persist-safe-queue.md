@@ -2,7 +2,7 @@
 
 - **وضعیت:** پذیرفته (پس از مشاهدهٔ بنر گیرکرده روی لپ‌تاپ بعد از #90 / #94) — **جایگزین‌شده با [ADR-028](./028-silent-app-update.md)**
 - **تاریخ:** ۲۰ آذر ۱۴۰۵ / ۱۰ دسامبر ۲۰۲۶
-- **مرتبط:** [`010-pwa-update-self-heal.md`](./010-pwa-update-self-heal.md)، [`../deployment-pwa.md`](../deployment-pwa.md)
+- **مرتبط:** [`010-pwa-update-self-heal.md`](./010-pwa-update-self-heal.md)، [`../current/deployment-pwa.md`](../current/deployment-pwa.md)
 
 ## زمینه
 

@@ -126,7 +126,7 @@
 
 ## ۸. چارچوب امنیت حذف حساب و چرخه حیات داده‌ها (Data Retention & Account Deletion Contract)
 
-قرارداد جامع امنیت حذف حساب کاربری و نگهداری داده‌ها در سند [`docs/DATA_RETENTION_AND_ACCOUNT_DELETION.md`](./docs/DATA_RETENTION_AND_ACCOUNT_DELETION.md) تعریف و تثبیت شده است:
+قرارداد جامع امنیت حذف حساب کاربری و نگهداری داده‌ها در سند [`docs/current/data-retention.md`](./docs/current/data-retention.md) تعریف و تثبیت شده است:
 
 1. **احراز هویت مجدد الزامی (Mandatory Reauthentication):** درخواست حذف حساب نیازمند ارسال مجدد کلمه عبور معتبر یا کد چالش تایید شده OTP با هدف `ACCOUNT_DELETION` است.
 2. **ممنوعیت حذف از طریق نشست شبیه‌سازی (Impersonation Deletion Prohibited):** توکن‌های دارای پرچم `isImpersonated: true` اجازه حذف حساب کاربری هدف را ندارند (`403 IMPERSONATION_DELETION_FORBIDDEN`).
@@ -182,4 +182,4 @@
 ## Product analytics & Goals data (S1–S5)
 
 - `ProductEvent` rows cascade with user delete; clients honor `analyticsOptOut`. Inventory + human legal review flag: [`docs/security-notes.md`](./docs/security-notes.md).
-- Goals / GoalHabit / GoalCheckin / Review cascade with account deletion; API hard-delete of goals is forbidden (archive only). See [`docs/DATA_RETENTION_AND_ACCOUNT_DELETION.md`](./docs/DATA_RETENTION_AND_ACCOUNT_DELETION.md) and [`docs/data-model.md`](./docs/data-model.md).
+- Goals / GoalHabit / GoalCheckin / Review cascade with account deletion; API hard-delete of goals is forbidden (archive only). See [`docs/current/data-retention.md`](./docs/current/data-retention.md) and [`docs/current/data-model.md`](./docs/current/data-model.md).

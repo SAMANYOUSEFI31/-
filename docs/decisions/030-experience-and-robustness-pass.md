@@ -2,7 +2,7 @@
 
 - **وضعیت:** پذیرفته (سپرده به Claude، ۲۳ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۴، دفتر تصمیم ردیف ۲۲)
 - **جایگزین:** ADR-018 (پوستهٔ docked/flat با هاب بالا) و بخش «فاصله‌ها» و «سقف عرض» در `DESIGN_SYSTEM.md` §۱۰
-- **مراجع:** `/rules` حافظه (قانون ۴ متن، ۳ چگالی، ۵ Guard)، [ADR-017](./017-desktop-page-column-bugfix.md)، [ADR-018](./018-shell-docked-flat.md)، [مرجع ۰۳](../reference/03-battlefield-and-day.md)، [مرجع ۰۵](../reference/05-goals.md)، [مرجع ۰۸](../reference/08-offline-sync-update.md)
+- **مراجع:** `/rules` حافظه (قانون ۴ متن، ۳ چگالی، ۵ Guard)، [ADR-017](./017-desktop-page-column-bugfix.md)، [ADR-018](./018-shell-docked-flat.md)، [مرجع ۰۳](../current/flows/03-battlefield-and-day.md)، [مرجع ۰۵](../current/flows/05-goals.md)، [مرجع ۰۸](../current/flows/08-offline-sync-update.md)
 
 ## §۱ تیک‌زدن پشت‌سرهم بدون خطا
 

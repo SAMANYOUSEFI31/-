@@ -32,7 +32,7 @@
 | فریز روز / تعمیر مصنوعی زنجیره | حذف مسیر محصول؛ enum `DayStatus.FROZEN` فقط legacy unused |
 | اقتصاد جون / دونیت / جایزه | اجرا نمی‌شود؛ فقط یادداشت میراث در محتوای راهنما |
 | جریمهٔ اجباری / دلیل شکست اجباری | `failureReason` اختیاری؛ بستن کالبدشکافی را بلاک نمی‌کند |
-| امتیاز انضباط (شاخص phantom) در UI | قفسه‌شده — [`shelved-ideas.md`](./shelved-ideas.md) |
+| امتیاز انضباط (شاخص phantom) در UI | قفسه‌شده — [`../shelved-ideas.md`](../shelved-ideas.md) |
 | لیدربورد عمومی / اثبات ویدیویی به‌عنوان مرجع امتیاز | خارج MVP |
 
 ## حلقهٔ هسته
@@ -52,7 +52,7 @@
 - VIP Samurai — امکانات عمیق‌تر؛ **پیش‌فرض فعلی: VIP راهنمای ماهانه را هم باز می‌کند (union)**
 - Admin — سه تب analytics / users / subscriptions (KPI حلقه داخل analytics؛ بدون تب چهارم)
 
-جزئیات: [`auth-payment-bootcamp.md`](./auth-payment-bootcamp.md).
+جزئیات: [`../auth-payment-bootcamp.md`](../auth-payment-bootcamp.md).
 
 ## پشته فنی (واقعی)
 

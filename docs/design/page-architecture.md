@@ -1,6 +1,6 @@
 # لایهٔ صفحه‌ها: هدف، فلوهای داخلی و اتصال (موج P0)
 
-> **وضعیت (۲۰۲۶-۱۲-۱۴):** طراحی لایهٔ صفحه در موج P0. رفتار فعلی (پس از M3، M4 و [ADR-029](../decisions/029-reference-audit-fixes.md)) در [`../reference/`](../reference/README.md) است.
+> **وضعیت (۲۰۲۶-۱۲-۱۴):** طراحی لایهٔ صفحه در موج P0. رفتار فعلی (پس از M3، M4 و [ADR-029](../decisions/029-reference-audit-fixes.md)) در [`../current/flows/README.md`](../current/flows/README.md) است.
 
 | فیلد | مقدار |
 |---|---|

@@ -1,6 +1,6 @@
 # صف آفلاین و همگام‌سازی
 
-> مرجع رفتار از دید کاربر (چه می‌بیند، کی، و «تلاش مجدد»): [`reference/08-offline-sync-update.md`](./reference/08-offline-sync-update.md).
+> مرجع رفتار از دید کاربر (چه می‌بیند، کی، و «تلاش مجدد»): [`../current/flows/08-offline-sync-update.md`](../current/flows/08-offline-sync-update.md).
 
 منبع کد: `src/sync/` — `offlineQueue/{replayLock,queueState,replay}`، `directMutation/{helpers,dailyLogMutation,cycleMutations}`، به‌علاوه `syncOrchestrator.ts` / reconciliation / visibility.
 

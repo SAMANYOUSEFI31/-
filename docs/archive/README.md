@@ -1,13 +1,37 @@
 # بایگانی اسناد
 
-این پوشه محتوای **منسوخ، مقطعی، یا ادغام‌شده** را نگه می‌دارد تا تاریخچه از بین نرود. SSOT زنده در [`../README.md`](../README.md) است.
+این پوشه محتوای **منسوخ، مقطعی، یا ادغام‌شده** را نگه می‌دارد تا تاریخچه از بین نرود. **منبع حقیقت نیست.** حقیقت زنده فقط در [`../current/`](../current/) است و نقطهٔ ورود [`../README.md`](../README.md).
 
-| فایل | جایگزین زنده / نقش |
+## بایگانی‌شده در بازآرایی Docs-as-Code (۲۰۲۶-۱۲-۱۵)
+
+پیش از انتقال، هر فایل با کد فعلی و `docs/current/` مقایسه شد (No-Loss Audit) و قاعدهٔ زنده‌ای که جا مانده بود به سند جایگزین اضافه شد.
+
+| فایل | جایگزین زنده |
 |---|---|
-| `USER_JOURNEY_AND_UX.md` | [`../flows.md`](../flows.md) |
-| `COPYWRITING_AND_MICROCOPY_CATALOG.md` | [`../copy-guidelines.md`](../copy-guidelines.md) |
-| `project-reality-report.md` | [`../architecture.md`](../architecture.md) + [`../api-reference.md`](../api-reference.md) |
+| `BUSINESS_LOGIC_AND_ENGINE.md` (از ریشه) | [`../current/domain-rules.md`](../current/domain-rules.md) |
+| `ADMIN_METRICS_AND_LOGIC.md` (از ریشه) | [`../current/analytics-kpi.md`](../current/analytics-kpi.md) |
+| `RUNBOOK.md` (از ریشه) | [`../current/database-ops.md`](../current/database-ops.md) · [`../current/deployment-pwa.md`](../current/deployment-pwa.md) · [`../current/testing-ci.md`](../current/testing-ci.md) |
+| `flows.md` · `cycle-journey-spec.md` · `cycle-feature-map.md` | [`../current/flows/`](../current/flows/README.md) |
+| `STATUS.md` | [`../current/architecture.md`](../current/architecture.md) |
+| `overview.md` · `mvp-scope.md` | [`../current/product.md`](../current/product.md) · [`../current/offer.md`](../current/offer.md) |
+| `api-reference.md` · `API_ROUTING.md` | [`../current/api.md`](../current/api.md) |
+| `architecture.md` | [`../current/architecture.md`](../current/architecture.md) |
+| `data-model.md` | [`../current/data-model.md`](../current/data-model.md) |
+| `offline-sync.md` | [`../current/offline-sync.md`](../current/offline-sync.md) |
+| `testing.md` | [`../current/testing-ci.md`](../current/testing-ci.md) |
+| `analytics-kpi.md` | [`../current/analytics-kpi.md`](../current/analytics-kpi.md) |
+| `DATA_RETENTION_AND_ACCOUNT_DELETION.md` | [`../current/data-retention.md`](../current/data-retention.md) |
+| `deployment-pwa.md` · `deployment-testers.md` | [`../current/deployment-pwa.md`](../current/deployment-pwa.md) |
+| `glossary.md` · `copy-guidelines.md` | [`../current/glossary-copy.md`](../current/glossary-copy.md) |
+
+## بایگانی‌های قبلی
+
+| فایل | نقش |
+|---|---|
+| `USER_JOURNEY_AND_UX.md` | جایگزین زنده: [`../current/flows/`](../current/flows/README.md) |
+| `COPYWRITING_AND_MICROCOPY_CATALOG.md` | جایگزین زنده: [`../current/glossary-copy.md`](../current/glossary-copy.md) |
+| `project-reality-report.md` | جایگزین زنده: [`../current/architecture.md`](../current/architecture.md) + [`../current/api.md`](../current/api.md) |
 | ممیزی‌های TOKEN / A11Y / OPERATIONAL | وضعیت جاری کد + تست‌ها؛ نه سند زنده |
-| `security-review-report.md` | موج harden #65–#75؛ خلاصه زنده [`../security-notes.md`](../security-notes.md) |
+| `security-review-report.md` | موج harden #65–#75؛ خلاصهٔ زنده [`../security-notes.md`](../security-notes.md) |
 | `bug-hunt-report.md` | موج ۶ PR عملکردی؛ وضعیت یافته‌ها با `main` علامت خورده |
-| `frontend-qa-report.md` | موج BA-44 (#66–#78)؛ پوستهٔ فعلی = ADR-018 docked/flat |
+| `frontend-qa-report.md` | موج BA-44 (#66–#78)؛ پوستهٔ فعلی در [`../current/ux-shell.md`](../current/ux-shell.md) |

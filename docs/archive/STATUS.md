@@ -26,10 +26,10 @@
 
 | حوزه | وضعیت | یادداشت |
 |---|---|---|
-| Prisma ۷ | **عمداً معوق** | قفل روی ۶.۴.۰ — [`adr/001-prisma-hold-at-6.4.0.md`](./adr/001-prisma-hold-at-6.4.0.md) |
+| Prisma ۷ | **عمداً معوق** | قفل روی ۶.۴.۰ — [`../decisions/001-prisma-hold-at-6.4.0.md`](../decisions/001-prisma-hold-at-6.4.0.md) |
 | Express ۵ / Vite major | **عمداً معوق** | خارج از مسیر سبز فعلی |
 | Node ۲۴ | **عمداً معوق** | engines: `>=22 <23` |
-| اعلان/یادآور (S6) | **طراحی آمادهٔ تأیید؛ اجرا معوق** | ممیزی+طرح در [`plans/notifications.md`](./plans/notifications.md) — بدون کد/schema تا پاسخ سامان به بخش ج |
+| اعلان/یادآور (S6) | **طراحی آمادهٔ تأیید؛ اجرا معوق** | ممیزی+طرح در [`../plans/notifications.md`](../plans/notifications.md) — بدون کد/schema تا پاسخ سامان به بخش ج |
 | حذف بدهی (S2b / D9) | **انجام‌شده روی `main`** | بدون شمارنده/gate بدهی؛ حکم با `remainingDays===0`؛ واژگان UI = روز ناقص؛ قفل تیک بازنمی‌گردد |
 | جاروی legacy (بدون کاربر) | **PR #101** | ADR-020؛ حذف اثرانگشت معنا؛ rename `debt`/`burned_*` → `alert`/`incomplete`/`reviewed`؛ purge بدون adopt |
 
@@ -45,14 +45,14 @@
 | S4 Goals UI | انجام‌شده | `/goals` · اهداف امروز · bank pickers · goal_end |
 | S5 KPI + docs + undo | انجام‌شده روی `main` (#85) | `adminGetDisciplineKpis` · docs sync · `DELETE_GOAL_CHECKIN` |
 | W1 قصد اجرا روی عادت هدف | PR جاری | فیلدهای اختیاری `intention*` · قالب بانک `focus_if_then` · ADR-019 · بدون تغییر موتور امتیاز |
-| S6 اعلان‌ها (طراحی) | طرح روی `main` | [`plans/notifications.md`](./plans/notifications.md) — اجرا فقط پس از تأیید |
+| S6 اعلان‌ها (طراحی) | طرح روی `main` | [`../plans/notifications.md`](../plans/notifications.md) — اجرا فقط پس از تأیید |
 | PWA update gating / self-heal | انجام‌شده روی `main` (#90) | تشخیص نسخه روی open/resume؛ بنر پس از صف واقعی؛ `skipWaiting` self-heal — [`deployment-pwa.md`](./deployment-pwa.md) |
-| PWA update model A/B/D | جایگزین‌شده | [ADR-028](./decisions/028-silent-app-update.md) |
-| به‌روزرسانی خاموش در لحظهٔ امن | PR جاری | SW منتظر، اعمال هنگام پنهان بودن، اعلان فقط پس از ۳۰ دقیقه — [ADR-028](./decisions/028-silent-app-update.md) |
-| D0 نقشهٔ صفحه / اصول طراحی | انجام‌شده روی `main` (#87) | [`design/screen-map.md`](./design/screen-map.md) · [`design/principles.md`](./design/principles.md) · [`design/roots.md`](./design/roots.md) · [`design/audit-baseline.md`](./design/audit-baseline.md) |
-| D1 نگهبان مکانیکی / ratchet | انجام‌شده روی `main` (#88) | `npm run lint:design` · [`design/guards/baseline.json`](./design/guards/baseline.json) · alignment + glossary tests · [`design/screens.md`](./design/screens.md) اختیاری |
+| PWA update model A/B/D | جایگزین‌شده | [ADR-028](../decisions/028-silent-app-update.md) |
+| به‌روزرسانی خاموش در لحظهٔ امن | PR جاری | SW منتظر، اعمال هنگام پنهان بودن، اعلان فقط پس از ۳۰ دقیقه — [ADR-028](../decisions/028-silent-app-update.md) |
+| D0 نقشهٔ صفحه / اصول طراحی | انجام‌شده روی `main` (#87) | [`../design/screen-map.md`](../design/screen-map.md) · [`../design/principles.md`](../design/principles.md) · [`../design/roots.md`](../design/roots.md) · [`../design/audit-baseline.md`](../design/audit-baseline.md) |
+| D1 نگهبان مکانیکی / ratchet | انجام‌شده روی `main` (#88) | `npm run lint:design` · [`design/guards/baseline.json`](../design/guards/baseline.json) · alignment + glossary tests · [`../design/screens.md`](../design/screens.md) اختیاری |
 | D2 اصلاح UI یافته‌های ۱–۵ | انجام‌شده روی `main` (#89) | تب چهارم Goals · تک‌ستون میدان · جلالی CreateGoal · glossary · baseline ۲۸۰ |
-| D3 سخت‌سازی کیفیت کد | انجام‌شده روی `main` (#91) | typed `RepoError` · shrink App · KPI window+index · [`plans/db-dual-backend-options.md`](./plans/db-dual-backend-options.md) · finding 6/7 |
+| D3 سخت‌سازی کیفیت کد | انجام‌شده روی `main` (#91) | typed `RepoError` · shrink App · KPI window+index · [`../plans/db-dual-backend-options.md`](../plans/db-dual-backend-options.md) · finding 6/7 |
 | D4 تأیید نهایی + گزارش | PR جاری | گیت‌ها سبز · اسکرین ۳۲۰/۳۹۰/۱۴۴۰/۱۹۲۰ · baseline ۲۷۶ · leftovers فهرست‌شده |
 
 ### D4 — اضافات تأیید نهایی
@@ -97,7 +97,7 @@ tests/{contracts,engine,features,security,server,sync}/
 ```
 
 جزئیات نقشه: [`architecture.md`](./architecture.md)  
-طرح فازها: [`plans/architecture-refactor.md`](./plans/architecture-refactor.md)
+طرح فازها: [`../plans/architecture-refactor.md`](../plans/architecture-refactor.md)
 
 
 ## بستن شکاف اسناد (docs-only)

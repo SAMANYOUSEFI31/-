@@ -1,7 +1,7 @@
 # ADR-031 — به‌روزرسانی زنده بین تب‌ها و دستگاه‌ها
 
 - **وضعیت:** پذیرفته (سپرده به Claude، ۲۳ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۴، دفتر تصمیم ردیف ۲۳)
-- **بر پایهٔ:** [ADR-030 §۱](./030-experience-and-robustness-pass.md) (نویسندهٔ آخرین‌نیت)، [مرجع ۰۸](../reference/08-offline-sync-update.md)، [`docs/offline-sync.md`](../offline-sync.md)
+- **بر پایهٔ:** [ADR-030 §۱](./030-experience-and-robustness-pass.md) (نویسندهٔ آخرین‌نیت)، [مرجع ۰۸](../current/flows/08-offline-sync-update.md)، [`docs/current/offline-sync.md`](../current/offline-sync.md)
 
 ## نام این حوزه
 

@@ -124,4 +124,4 @@
 | POST | `/api/admin/impersonate` | admin |
 | POST | `/api/admin/impersonate/exit` · `/exit-impersonation` | نشست impersonation |
 
-بدون تب چهارم ادمین — KPI داخل analytics است. فرمول‌ها: [`../ADMIN_METRICS_AND_LOGIC.md`](../ADMIN_METRICS_AND_LOGIC.md) · [`analytics-kpi.md`](./analytics-kpi.md).
+بدون تب چهارم ادمین — KPI داخل analytics است. فرمول‌ها: [`./ADMIN_METRICS_AND_LOGIC.md`](./ADMIN_METRICS_AND_LOGIC.md) · [`analytics-kpi.md`](./analytics-kpi.md).

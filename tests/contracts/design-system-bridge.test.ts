@@ -37,10 +37,11 @@ describe('Design system vendoring & bridge', () => {
     assert.match(index, /export \{ Card \}/);
   });
 
-  it('documents MVP scope with product identity', () => {
-    const scope = fs.readFileSync(path.join(root, 'docs/mvp-scope.md'), 'utf8');
-    assert.match(scope, /## 0\. Product identity/);
-    assert.match(scope, /bootcamp_monthly/);
-    assert.match(scope, /Next Move after miss/);
+  it('documents MVP scope with product identity (docs/current/)', () => {
+    const product = fs.readFileSync(path.join(root, 'docs/current/product.md'), 'utf8');
+    const offer = fs.readFileSync(path.join(root, 'docs/current/offer.md'), 'utf8');
+    assert.match(product, /هویت محصول/);
+    assert.match(product, /Next Move/);
+    assert.match(offer, /bootcamp_monthly/);
   });
 });

@@ -9,17 +9,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const roots = [
-  path.join(root, 'docs'),
-  path.join(root, 'README.md'),
-  path.join(root, 'AGENTS.md'),
-  path.join(root, 'SECURITY.md'),
-  path.join(root, 'RUNBOOK.md'),
-  path.join(root, 'DESIGN_SYSTEM.md'),
-  path.join(root, 'BENCHMARKS.md'),
-  path.join(root, 'ADMIN_METRICS_AND_LOGIC.md'),
-  path.join(root, 'BUSINESS_LOGIC_AND_ENGINE.md'),
-];
+// Scan every Markdown file in the repo (docs/, root files, design-system/, …).
+const roots = [root];
+const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'android', 'ios', 'backups']);
 
 const LINK_RE = /\[([^\]]*)\]\(([^)]+)\)/g;
 const SKIP = /^(https?:|mailto:|tel:|#|\$\{)/i;
@@ -30,7 +22,7 @@ function collectMarkdown(entry, out = []) {
   if (st.isFile() && entry.endsWith('.md')) out.push(entry);
   else if (st.isDirectory()) {
     for (const name of fs.readdirSync(entry)) {
-      if (name === 'node_modules' || name === '.git') continue;
+      if (SKIP_DIRS.has(name)) continue;
       collectMarkdown(path.join(entry, name), out);
     }
   }

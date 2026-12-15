@@ -6,7 +6,7 @@
 **آخرین هم‌ترازی با `main`:** ۲۰ آذر ۱۴۰۵ / ۱۰ دسامبر ۲۰۲۶ (Asia/Tehran)  
 **وظیفه:** BA-44 · Frontend QA and visual polish  
 **پایهٔ بررسی اولیه:** `main` در `b6cb413` (پس از #55 و #63)  
-**مراجع به‌روز:** [`../../DESIGN_SYSTEM.md`](../../DESIGN_SYSTEM.md) · [`../../AGENTS.md`](../../AGENTS.md) · [`../design/ui-ux-motion-spec.md`](../design/ui-ux-motion-spec.md) · [`../design/responsive-adaptive-spec.md`](../design/responsive-adaptive-spec.md) · [`../copy-guidelines.md`](../copy-guidelines.md) · [`../decisions/018-shell-docked-flat.md`](../decisions/018-shell-docked-flat.md)
+**مراجع به‌روز:** [`../../DESIGN_SYSTEM.md`](../../DESIGN_SYSTEM.md) · [`../../AGENTS.md`](../../AGENTS.md) · [`../design/ui-ux-motion-spec.md`](../design/ui-ux-motion-spec.md) · [`../design/responsive-adaptive-spec.md`](../design/responsive-adaptive-spec.md) · [`./copy-guidelines.md`](./copy-guidelines.md) · [`../decisions/018-shell-docked-flat.md`](../decisions/018-shell-docked-flat.md)
 
 ---
 

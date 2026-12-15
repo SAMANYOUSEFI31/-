@@ -83,4 +83,4 @@ Memory-store: مجموعه‌های `productEvents`، `reviews`، `goals`، `goa
 
 ## لایهٔ خطا (D3)
 
-`server/db/errors.ts` — `RepoError` و زیرکلاس‌ها برای goals/reviews/events. طرح یکسان‌سازی کامل دو پشتیبان: [`plans/db-dual-backend-options.md`](./plans/db-dual-backend-options.md).
+`server/db/errors.ts` — `RepoError` و زیرکلاس‌ها برای goals/reviews/events. طرح یکسان‌سازی کامل دو پشتیبان: [`../plans/db-dual-backend-options.md`](../plans/db-dual-backend-options.md).

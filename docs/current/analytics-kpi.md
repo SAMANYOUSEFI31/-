@@ -1,0 +1,100 @@
+# آنالیتیکس، قرارداد رویدادها و KPIهای حلقهٔ انضباط (Analytics & KPI SSOT)
+
+> **آخرین هم‌ترازی با کد:** ۲۳ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۴ (تأییدشده مستقیم از `src/shared/analytics/buffer.ts`، `src/shared/analytics/emitter.ts`، `src/config/analyticsConfig.ts`، `server/routes/events.routes.ts`، `server/db/analyticsKpis.ts` و `docs/analytics-kpi.md`)
+>
+> **منبع حقیقت برای:** متریک ستارهٔ قطبی (North Star)، جدول Tripwire، قرارداد و کلاینت `ProductEvent` و ۱۲ KPI حلقهٔ انضباط در پنل ادمین.
+>
+> **آنچه در این سند نیست:** فرمول امتیاز روزانهٔ کاربر (`domain-rules.md`) و موجودی حقوقی حذف داده (`data-retention.md`).
+
+## ۱. قوانین نشکستنی (Invariants)
+
+1. **ممنوعیت مطلق متن آزاد در رویدادها (**`PII-Free`**):** مقادیر `props` در `ProductEvent` توسط `sanitizeProps` فیلتر می‌شوند و صرفاً شیء تخت از `boolean`، `number` (متناهی) یا رشتهٔ کوتاه (حداکثر ۶۴ کاراکتر) هستند؛ یادداشت‌های کاربر و داده‌های هویتی هرگز ارسال نمی‌شوند.
+2. **اول جدول، بعد رویداد (**`Derive-Before-Log`**):** هر متریکی که از جداول اصلی (`DailyLog`، `Goal`، `GoalCheckin`، `Review`) قابل محاسبه است، به‌صورت رویداد ثبت نمی‌شود.
+3. **احترام به حریم کاربر و مهمان:** برای کاربران مهمان هیچ رویدادی ارسال نمی‌شود. با فعال شدن `analyticsOptOut` بافر محلی بلافاصله پاک می‌شود و سرور نیز با وضعیت `204` رویداد را ذخیره نمی‌کند.
+4. **جدایی کامل از صف آفلاین و عدم پرتاب خطا:** کلاینت آنالیتیکس (`emitter.ts` و `buffer.ts`) هرگز وارد صف جهش‌های آفلاین (`offlineQueue`) نمی‌شود و هیچ خطایی به UI پرتاب نمی‌کند (`never throws`).
+5. **منطقهٔ زمانی ثابت و نمایش حجم نمونه (**`n`**):** تمام دسته‌بندی‌های ساعتی KPI بر مبنای `Asia/Tehran` محاسبه می‌شوند و همهٔ اعداد KPI همراه با حجم نمونه (`n`) گزارش می‌گردند.
+
+## ۲. وضعیت فعلی (Current State)
+
+### ستارهٔ قطبی (North Star) و ضد‌متریک
+
+- **ظرفیت اجرای پایدار:** در پنجرهٔ غلتان ۲۸ روزه، سهم کاربرانی که پس از حداقل یک لغزش از روز استاندارد، دوباره به روز استاندارد برمی‌گردند و حداقل ۳ روز ثبت در همان پنجره دارند.
+- **ضد‌متریک:** تیک زیاد بدون مواجههٔ صادق با روز ناقص، یا مسدود کردن هستهٔ محصول پشت paywall.
+
+### معماری خط لولهٔ رویدادها و KPIها
+
+```mermaid
+flowchart LR
+    APP["Client App (Signed-In & !analyticsOptOut)"]
+    BUF["buffer.ts (localStorage + RAM mirror, max 500, drop-oldest)"]
+    EMIT["emitter.ts (interval + visibilitychange:hidden + pagehide)"]
+    API["POST /api/events/batch (max 50/batch, 30 req/min)"]
+    PE[("ProductEvent Table")]
+    CORE[("Core Tables: User, DailyLog, Goal, GoalHabit, GoalCheckin, Review")]
+    KPI["computeDisciplineKpis (Asia/Tehran)"]
+    ADMIN["GET /api/admin/discipline-kpis?range=7d|30d|90d|1y|all"]
+
+    APP --> BUF --> EMIT --> API --> PE
+    PE --> KPI
+    CORE --> KPI
+    KPI --> ADMIN
+
+```
+
+### جزئیات کلاینت آنالیتیکس (`buffer.ts` و `emitter.ts`)
+
+- **کلیدهای** `localStorage`**:** `bushido_analytics_event_buffer_v1` (بافر)، `bushido_analytics_last_opened_at_v1` (آخرین باز شدن برای `app_opened`) و `bushido_analytics_session_id_v1` (شناسهٔ نشست). برای حالت Private مرورگر یا تست، آینهٔ حافظه (`memoryBuffer`) نگه داشته می‌شود.
+- **رفتار ارسال (**`flushAnalytics`**):** با قفل `flushInFlight` دسته‌ها را یکی‌یکی ارسال می‌کند؛ در صورت شکست شبکه/سرور دستهٔ ناموفق را دوباره به ابتدای بافر برمی‌گرداند و پاسخ `204` (opt-out) را به‌عنوان موفقیت تخلیهٔ بافر تلقی می‌کند.
+- **الگوی نام:** `snake_case` انگلیسی (`^[a-z]+(_[a-z0-9]+)+$`) با پیشوندهای مجاز `app_` · `review_` · `unlogged_` · `return_` · `goal_` · `bank_`.
+- **مجموعهٔ حداقلی رویدادهای فعال:** `app_opened`، `review_shown`، `unlogged_prompt_shown`، `unlogged_resolved`، `return_next_move_shown`، `return_next_move_accepted`، `return_next_move_dismissed`، `return_next_move_custom`، `goal_create_started`، `goal_create_abandoned` و `bank_opened`.
+
+### ۱۲ KPI حلقهٔ انضباط در تب Analytics ادمین (`server/db/analyticsKpis.ts`)
+
+| نام KPI                                | واحد / خروجی                       | منبع محاسبه                                | تصمیمی که اطلاع می‌دهد                 |
+| -------------------------------------- | ---------------------------------- | ------------------------------------------ | -------------------------------------- |
+| `time_to_first_tick`                   | میانه (ساعت)                       | `User` + `DailyLog`/`GoalCheckin`          | اصطکاک آنبوردینگ و فعال‌سازی واقعی     |
+| `ticks_in_first_7_days`                | میانه (تعداد)                      | همان                                       | آیا هفتهٔ اول عادت می‌سازد؟            |
+| `return_48h_after_miss`                | نرخ (`0..1`)                       | لاگ ۰پایه / `missed` ← تیک بعدی تا ۴۸ ساعت | کارایی مسیر بازگشت پس از لغزش          |
+| `review_decided_vs_shown`              | نرخ به تفکیک `weekly` / `goal_end` | `Review` تقسیم بر `review_shown`           | ساده‌سازی یا نگه داشتن کارت‌های مرور   |
+| `goals_per_active_user`                | میانگین                            | `Goal` (غیربایگانی)                        | آیا قابلیت اهداف ارزش دارد؟            |
+| `habits_per_goal`                      | میانه                              | `GoalHabitLink` (M2) + `Goal`              | آیا عادت‌های هدف خالی یا سنگین‌اند؟    |
+| `bank_vs_custom_ratio`                 | سهم بانک (`bankShare`)             | `GoalHabit.bankItemId`                     | کشف‌پذیری و کارایی بانک عادت           |
+| `goal_with_parent_rate`                | نرخ                                | `Goal.parentId`                            | آیا سلسله‌مراتب اهداف استفاده می‌شود؟  |
+| `unlogged_resolution_mix`              | شمارش (`edited`/`absent`/`later`)  | رویداد `unlogged_resolved`                 | ضرورت جریان بازیابی روز ثبت‌نشده       |
+| `goal_habit_vs_home_habit_tick_counts` | شمارش دوگانه                       | `GoalCheckin` در برابر `DailyLog`          | رقابت یا هم‌افزایی اهداف با خانه       |
+| `dimension_distribution`               | فراوانی بُعدها                     | `Goal`/`GoalHabit.dimension`               | اولویت محتوای بانک و کپی               |
+| `ticks_by_hour_bucket`                 | ۲۴ سطل ساعتی (`Asia/Tehran`)       | `createdAt`/`updatedAt` تیک‌ها             | درستی پیش‌فرض `nightOwlCutoffHour = 4` |
+
+### شاخص‌های کلان پنل ادمین (محاسبهٔ سمت کلاینت در `AdminView.tsx`)
+
+این شاخص‌ها جدا از ۱۲ KPI بالا، روی فهرست کاربران و تراکنش‌ها در مرورگر ادمین حساب می‌شوند. پنجره (`7d`/`30d`/`90d`/`1y`/`all`) غلتان است: $\text{now} - t \le \text{days}$.
+
+- **ثبت‌نام‌ها:** کاربرانی که `createdAt` در پنجره است. **VIPها:** همان کاربران با `isVip`. **نرخ تبدیل:** $\text{VIP}/\text{ثبت‌نام} \times 100$ با یک رقم اعشار (۰ اگر ثبت‌نامی نیست).
+- **درآمد:** جمع `amount` تراکنش‌های `SUCCESS` در پنجره. **AOV:** درآمد تقسیم بر تعداد آن تراکنش‌ها (اگر صفر بود، بر تعداد VIP؛ وگرنه ۰).
+- **کاربر فعال:** `logsCount > 0`. **کوهورت‌ها** بر اساس عمر حساب: ≤ ۷ روز، ۷ تا ۳۰، بیش از ۳۰؛ نرخ فعالیت هر کوهورت = درصد گرد شدهٔ کاربران فعال آن.
+- **شاخص چسبندگی:** درصد کاربرانی که `logsCount ≥ 3` دارند.
+- **تب اشتراک‌ها:** نرخ موفقیت درگاه = موفق / کل تراکنش‌ها (۱۰۰ اگر تراکنشی نیست).
+
+### جدول Tripwireهای موقت (تصمیم مالک #۸)
+
+بازبینی آستانه‌ها فقط پس از اتمام یک چرخهٔ ۳۰ روزه توسط اولین کوهورت یا رسیدن به ۱۰۰ کاربر فعال (هرکدام دیرتر) انجام می‌شود:
+
+- `core_blocked_by_paywall`: باید ≈ ۰ (در هر انتشار؛ نقض = رفع فوری).
+- `return_48h_after_miss`: فرضیهٔ موقت ≥ ۲۵٪.
+- `guide_paywall_view_rate`: فرضیهٔ موقت ≥ ۱۰٪.
+- `bootcamp_convert_rate`: فرضیهٔ موقت ≥ ۲٪ کوهورت اول.
+- سایر KPIها بدون آستانهٔ مطلق و بر اساس مقایسهٔ کوهورت/فلگ ارزیابی می‌شوند.
+
+## ۳. نقشه کد (Code Map)
+
+| بخش                                | مسیر کد                                                                            |
+| ---------------------------------- | ---------------------------------------------------------------------------------- |
+| تنظیمات و بافر/ارسال‌کنندهٔ کلاینت | `src/config/analyticsConfig.ts` · `src/shared/analytics/{buffer,emitter,types}.ts` |
+| مسیر دریافت دسته‌ای رویدادها       | `server/routes/events.routes.ts` · `server/db/events.ts`                           |
+| موتور محاسبهٔ ۱۲ KPI و مسیر ادمین  | `server/db/analyticsKpis.ts` · `server/routes/admin.routes.ts`                     |
+| پنل نمایش KPI در ادمین             | `src/features/admin/components/AdminDisciplineKpisPanel.tsx`                       |
+
+## ۴. موارد باز و فرض‌ها (Open Questions & Assumptions)
+
+- **تفسیر زمانی KPIها (**`createdAt` **در برابر** `date`**):** در `server/db/analyticsKpis.ts`، فیلتر پنجره و محاسبهٔ `return_48h_after_miss` بر اساس زمان ثبت رکورد (`createdAt`/`updatedAt`) انجام می‌شود نه تاریخ تقویمیِ خودِ لاگ.
+- **بازبینی حقوقی حریم خصوصی:** ثبت `ProductEvent` (با وجود بی‌متن بودن و وجود کلید `analyticsOptOut`) پیش از انتشار عمومی نیازمند درج در متن حریم خصوصی توسط انسان است.

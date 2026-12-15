@@ -38,7 +38,7 @@
 | `prisma/` | + S1/S2/S3 additive migrations | Prisma 6.4.0 |
 | `tests/{contracts,engine,features,security,server,sync}/` | Gates | + discipline-kpis, goals undo |
 
-Aligns with [`../STATUS.md`](../STATUS.md) / [`../architecture.md`](../architecture.md) `[verified in code]`.
+Aligns with [`../archive/STATUS.md`](../archive/STATUS.md) / [`../current/architecture.md`](../current/architecture.md) `[verified in code]`.
 
 ---
 

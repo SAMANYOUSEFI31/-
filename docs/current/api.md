@@ -1,0 +1,140 @@
+# قرارداد API و روتینگ سرور (API SSOT)
+
+> **آخرین هم‌ترازی با کد:** ۲۳ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۴ (تأییدشده مستقیم از کل ۱۳ فایل `server/routes/*.ts`، `server.ts`، `api/index.js` و `server/middleware/security.ts`)
+>
+> **منبع حقیقت برای:** فهرست کامل مسیرهای `/api/*`، سطح دسترسی، کدهای خطای استاندارد، محدودیت نرخ (Rate Limit) و قرارداد روتینگ Vercel (`?path=`).
+>
+> **آنچه در این سند نیست:** منطق صف آفلاین کلاینت (`offline-sync.md`)، جداول دیتابیس (`data-model.md`) و سیاست‌های امنیتی محیط‌ها (`../../SECURITY.md`).
+
+## ۱. قوانین نشکستنی (Invariants)
+
+1. **قرارداد روتینگ Vercel (**`ADR-007`**):** تمام درخواست‌های `/api/*` در Vercel به یک تابع Serverless واحد (`api/index.js`) با پارامتر `?path=$1` هدایت می‌شوند و `normalizeVercelUrl` مسیر اصلی را بازسازی می‌کند. مسیرها در Express مستقیماً روی `app` ثبت می‌شوند (نه Routerهای تودرتو).
+2. **پاسخ JSON یکپارچه برای مسیرهای ناشناخته:** هر مسیر ناشناخته زیر `/api/*` همیشه JSON با وضعیت `404` و کد `NOT_FOUND` برمی‌گرداند (هرگز HTML صفحهٔ SPA برنمی‌گرداند).
+3. **اعتبارسنجی سخت‌گیرانهٔ ورودی:** بدنهٔ درخواست‌ها با اسکیمای Zod (`server/utils/validation.ts`) اعتبارسنجی می‌شود و مسیرهای حساس با `.strict()` فیلدهای اضافی را رد می‌کنند؛ سقف بدنهٔ JSON برابر `256kb` است.
+4. **کنترل هم‌زمانی با** `expectedRevision`**:** ویرایش و حذف موجودیت‌های همگام‌سازی‌شده بدون `expectedRevision` با `428 PRECONDITION_REQUIRED` و در صورت عدم تطابق نسخه با `409 CONFLICT` رد می‌شود.
+5. **شناسهٔ ردیابی سرورمحور:** هر پاسخ سرور دارای هدر `X-Request-ID` با مقدار UUID یکتا است.
+
+## ۲. وضعیت فعلی (Current State)
+
+### چرخهٔ حیات درخواست در Vercel و Express
+
+```mermaid
+flowchart TD
+    REQ["Client Request: GET /api/health"]
+    EDGE["Vercel Edge (vercel.json): /api/(.*) -> /api?path=$1"]
+    WRAP["Serverless Wrapper (api/index.js): normalizeVercelUrl(req)"]
+    EXP["Express App (server.ts): RequestID -> SecurityHeaders -> RateLimit"]
+    ROUTE["Domain Route Handler (server/routes/*.routes.ts)"]
+    RES["JSON Response + X-Request-ID"]
+
+    REQ --> EDGE --> WRAP --> EXP --> ROUTE --> RES
+
+```
+
+### محدودیت‌های نرخ (Rate Limiting)
+
+| لایه                | مسیر پوشش                           | سقف مجاز                                          | دامنه                                   |
+| ------------------- | ----------------------------------- | ------------------------------------------------- | --------------------------------------- |
+| **عمومی API**       | `/api/*`                            | ۶۰۰ درخواست در دقیقه                              | بر اساس IP (`apiRateLimiter`)           |
+| **تلاش اعتبارنامه** | `POST /api/auth/*` (به‌جز `logout`) | ۴۰ در ۱۵ دقیقه (IP) + ۱۰ در ۱۵ دقیقه (IP + شناسه) | ترکیبی (`credentialAttemptRateLimiter`) |
+| **دستهٔ رویدادها**  | `POST /api/events/batch`            | ۳۰ درخواست در دقیقه                               | ترکیبی (`eventsBatchRateLimiter`)       |
+
+### فهرست کامل مسیرهای `/api/*`
+
+#### سلامت و آمادگی (`health.routes.ts`)
+
+| متد   | مسیر                                                  | دسترسی | کاربرد                                             |
+| ----- | ----------------------------------------------------- | ------ | -------------------------------------------------- |
+| `GET` | `/api` · `/api/`                                      | عمومی  | متادیتای سرویس و وضعیت آمادگی                      |
+| `GET` | `/api/health`                                         | عمومی  | پروب Liveness (`200` یا `503` در قطعی DB پروداکشن) |
+| `GET` | `/api/ready` · `/api/readiness` · `/api/health/ready` | عمومی  | پروب Readiness برای گیت ترافیک                     |
+| `GET` | `/api/admin/diagnostics`                              | ادمین  | رم، آپ‌تایم، قابلیت‌های امنیتی و درایور دیتابیس    |
+
+#### احراز هویت و نمایه (`auth.routes.ts`)
+
+| متد    | مسیر                                                    | دسترسی      | کاربرد                                                                |
+| ------ | ------------------------------------------------------- | ----------- | --------------------------------------------------------------------- |
+| `POST` | `/api/auth/register/request-otp` · `/register/send-otp` | عمومی       | گام ۱ ثبت‌نام: ارسال کد ۵ رقمی OTP                                    |
+| `POST` | `/api/auth/register/verify-otp` · `/api/auth/register`  | عمومی       | گام ۲ ثبت‌نام: تأیید کد، ساخت کاربر رایگان و صدور توکن                |
+| `POST` | `/api/auth/login`                                       | عمومی       | ورود با شماره موبایل + رمز (یا Super Admin)                           |
+| `POST` | `/api/auth/forgot-password`                             | عمومی       | گام ۱ بازیابی رمز (ضد شمارش کاربر / Anti-enumeration)                 |
+| `POST` | `/api/auth/reset-password`                              | عمومی       | گام ۲ بازیابی رمز + افزایش `tokenVersion` (ابطال نشست‌های قبلی)       |
+| `POST` | `/api/auth/send-otp`                                    | عمومی       | ارسال OTP فقط برای `PHONE_REGISTRATION` یا `PASSWORD_RESET`           |
+| `POST` | `/api/auth/verify-otp`                                  | منسوخ       | همیشه `400 DEPRECATED_ROUTE` برمی‌گرداند                              |
+| `POST` | `/api/auth/quick-login`                                 | غیرپروداکشن | ورود سریع تستی (در پروداکشن `403`)                                    |
+| `POST` | `/api/auth/logout`                                      | نشست        | پاک‌سازی کوکی نشست                                                    |
+| `GET`  | `/api/auth/me` · `/api/me`                              | کاربر       | پروفایل کاربر + `featureFlags` فعال محیط                              |
+| `PUT`  | `/api/auth/profile` · `/api/user/profile`               | کاربر       | ویرایش `name`، `nightOwlCutoffHour`، `accentTheme`، `analyticsOptOut` |
+
+#### چرخه‌ها و لاگ روزانه (`cycles.routes.ts` · `logs.routes.ts`)
+
+| متد      | مسیر                                                       | دسترسی | کاربرد                                                             |
+| -------- | ---------------------------------------------------------- | ------ | ------------------------------------------------------------------ |
+| `GET`    | `/api/cycles` · `/api/cycles/:id`                          | کاربر  | لیست یا جزئیات چرخه‌های کاربر                                      |
+| `POST`   | `/api/cycles`                                              | کاربر  | ساخت چرخه (ایدمپوتنت با `clientOperationId`)                       |
+| `PUT`    | `/api/cycles/:id`                                          | کاربر  | ویرایش چرخه / پایان زودهنگام (نیازمند `expectedRevision`)          |
+| `PUT`    | `/api/cycles/:id/archive` · `/restore`                     | کاربر  | بایگانی یا خروج از بایگانی (نیازمند `expectedRevision`)            |
+| `DELETE` | `/api/cycles/:id`                                          | کاربر  | حذف دائمی چرخه، لاگ‌ها و مرورهایش (نیازمند `expectedRevision`)     |
+| `GET`    | `/api/logs` · `/api/logs/:id` *(+* `/api/daily-logs`*)*    | کاربر  | دریافت لاگ‌های روزانه (فیلتر اختیاری `?cycleId=`)                  |
+| `POST`   | `/api/logs` · `/api/logs/upsert` *(+* `/api/daily-logs`*)* | کاربر  | ساخت یا به‌روزرسانی لاگ روزانه با `revision` و `clientOperationId` |
+| `PUT`    | `/api/logs/:id` *(+* `/api/daily-logs/:id`*)*              | کاربر  | ویرایش لاگ روزانه (نیازمند `expectedRevision`)                     |
+| `DELETE` | `/api/logs/:id` *(+* `/api/daily-logs/:id`*)*              | کاربر  | حذف لاگ روزانه (نیازمند `expectedRevision`)                        |
+
+#### اهداف، عادت‌ها، پیوندها و چک‌این (`goals.routes.ts` — پشت فلگ `goals`)
+
+| متد                    | مسیر                                 | دسترسی | کاربرد                                                    |
+| ---------------------- | ------------------------------------ | ------ | --------------------------------------------------------- |
+| `GET`                  | `/api/goals` · `/api/goals/:id`      | کاربر  | فهرست یا جزئیات اهداف                                     |
+| `POST`                 | `/api/goals`                         | کاربر  | ساخت هدف (فلگ `goalHierarchy` برای `parentId`)            |
+| `PATCH`                | `/api/goals/:id`                     | کاربر  | ویرایش هدف (نیازمند `expectedRevision`)                   |
+| `POST`                 | `/api/goals/:id/archive`             | کاربر  | بایگانی هدف (مسیر `DELETE` عمداً وجود ندارد)              |
+| `GET`                  | `/api/goals/:id/habits`              | کاربر  | عادت‌های پیوندخورده به یک هدف                             |
+| `POST`                 | `/api/goals/:id/habits`              | کاربر  | ساخت عادت و پیوند به هدف (فلگ `habitBank` برای بانک)      |
+| `PATCH`                | `/api/goals/:goalId/habits/:habitId` | کاربر  | ویرایش عادت در بافت هدف                                   |
+| `GET`                  | `/api/goal-habits`                   | کاربر  | همهٔ عادت‌های مستقل کاربر (M2)                            |
+| `PATCH`                | `/api/goal-habits/:habitId`          | کاربر  | ویرایش یا بایگانی عادت مستقل (نیازمند `expectedRevision`) |
+| `GET` / `PUT`          | `/api/goal-habit-links`              | کاربر  | دریافت یا ایجاد/بازگردانی پیوند عادت ↔ هدف                |
+| `POST`                 | `/api/goal-habit-links/unlink`       | کاربر  | جدا کردن عادت از هدف (تغییر وضعیت، بدون حذف ردیف)         |
+| `GET` / `PUT`          | `/api/goal-pillar-links`             | کاربر  | دریافت یا ایجاد پیوند فقط‌خواندنی هدف → پایهٔ خانه        |
+| `POST`                 | `/api/goal-pillar-links/unlink`      | کاربر  | جدا کردن پایهٔ خانه از هدف                                |
+| `GET` / `POST` / `PUT` | `/api/goal-checkins`                 | کاربر  | دریافت یا ثبت/ویرایش چک‌این (`done` / `missed`)           |
+| `DELETE`               | `/api/goal-checkins`                 | کاربر  | بازگرداندن تیک به ثبت‌نشده (Undo با `expectedRevision`)   |
+
+#### مرورها، رویدادها، همگام‌سازی، بازنشانی و کالبدشکافی
+
+| متد            | مسیر                                    | دسترسی | کاربرد                                                                           |
+| -------------- | --------------------------------------- | ------ | -------------------------------------------------------------------------------- |
+| `GET` / `POST` | `/api/reviews` · `GET /api/reviews/:id` | کاربر  | دریافت و ثبت مرور (`weekly` / `goal_end` / `cycle_end`)                          |
+| `POST`         | `/api/events/batch`                     | کاربر  | ارسال دسته‌ای `ProductEvent` (حداکثر ۵۰ رویداد؛ با `analyticsOptOut` پاسخ `204`) |
+| `GET`          | `/api/sync/cursor`                      | کاربر  | اثر انگشت داده‌های کاربر برای Live Sync (`Cache-Control: no-store`)              |
+| `POST`         | `/api/me/reset-data`                    | کاربر  | پاک‌سازی دائمی داده‌های تمرین روی سرور (نیازمند عبارت تأیید ثابت)                |
+| `POST`         | `/api/ai/autopsy`                       | کاربر  | تحلیل قاعده‌محور و محلی کالبدشکافی (بدون تماس به مدل بیرونی)                     |
+
+#### راهنمای ماهانه، پرداخت و مدیریت (`bootcamp` · `payment` · `admin`)
+
+| متد            | مسیر                                                                            | دسترسی          | کاربرد                                                   |
+| -------------- | ------------------------------------------------------------------------------- | --------------- | -------------------------------------------------------- |
+| `GET`          | `/api/bootcamp/program`                                                         | عمومی           | کاتالوگ درس‌های راهنمای ماهانه                           |
+| `GET` / `POST` | `/api/bootcamp/me` · `/api/bootcamp/progress`                                   | کاربر           | وضعیت دسترسی و ثبت پیشرفت درس‌ها                         |
+| `GET`          | `/api/plans` · `/api/payment/plans`                                             | عمومی           | کاتالوگ مرجع پلن‌ها                                      |
+| `POST`         | `/api/payment/request` · `/api/payment/verify`                                  | کاربر           | شروع و راستی‌آزمایی تراکنش پرداخت                        |
+| `GET`          | `/api/user/subscriptions` · `/api/subscriptions/my`                             | کاربر           | تاریخچهٔ اشتراک‌های کاربر                                |
+| `GET`          | `/api/admin/stats` · `/users` · `/role` · `/subscriptions` · `/discipline-kpis` | ادمین           | آمار، لیست کاربران، نقش، تراکنش‌ها و KPIهای حلقهٔ انضباط |
+| `PUT`          | `/api/admin/users/:id`                                                          | ادمین           | ویرایش نقش/اشتراک کاربر (با شیلد Super Admin)            |
+| `POST`         | `/api/admin/users/create-test`                                                  | ادمین (غیرپرود) | ساخت کاربر آزمایشی                                       |
+| `POST`         | `/api/admin/impersonate` · `/impersonate/exit` · `/exit-impersonation`          | ادمین           | ورود و خروج امن از حالت شبیه‌سازی کاربر                  |
+
+## ۳. نقشه کد (Code Map)
+
+| بخش                             | مسیر کد                                             |
+| ------------------------------- | --------------------------------------------------- |
+| هستهٔ سرور Express و میدل‌ویرها | `server.ts` · `server/middleware/security.ts`       |
+| رپر Serverless برای Vercel      | `api/index.js` · `vercel.json`                      |
+| ثبت‌کنندهٔ مرکزی مسیرها         | `server/routes/index.ts`                            |
+| اسکیماهای اعتبارسنجی Zod        | `server/utils/validation.ts`                        |
+| نگاشت خطاهای مخزن               | `server/db/errors.ts` · `server/routes/revision.ts` |
+
+## ۴. موارد باز و فرض‌ها (Open Questions & Assumptions)
+
+- **اعتبارسنجی سروری بازهٔ تاریخ‌ها:** سرور هنگام ساخت `Cycle` تداخل تقویمی را چک نمی‌کند و هنگام ثبت `DailyLog` یا `GoalCheckin` تاریخ آینده را رد نمی‌کند (فعلاً به اعتبارسنجی کلاینت تکیه شده است).
+- **مسیر حذف حساب کاربری:** هنوز هیچ اندپوینت عمومی برای حذف کامل حساب (`DELETE /api/account`) پیاده نشده و منتظر تصمیم مالی در `data-retention.md` است.

@@ -1,0 +1,202 @@
+# مدل داده و قوانین پایگاه داده (Data Model SSOT)
+
+> **آخرین هم‌ترازی با کد:** ۲۳ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۴ (تأییدشده مستقیم از `prisma/schema.prisma` و پوشهٔ `prisma/migrations/`)
+>
+> **منبع حقیقت برای:** ساختار ۱۳ مدل و ۴ Enum پایگاه داده، روابط آبشاری (`Cascade`)، کلیدهای یکتا، ایندکس‌ها و فهرست کامل مایگریشن‌ها.
+>
+> **آنچه در این سند نیست:** دستورات بکاپ/بازیابی و پرفلایت (`database-ops.md`)، قرارداد حقوقی حذف حساب (`data-retention.md`) و فرمول‌های موتور (`domain-rules.md`).
+
+## ۱. قوانین نشکستنی (Invariants)
+
+1. **قفل نسخهٔ Prisma (**`ADR-001`**):** نسخهٔ `prisma` و `@prisma/client` روی `6.4.0` قفل است (ارتقا به نسخهٔ ۷ فقط در PR مستقل؛ نادیده‌گرفتن در `.github/dependabot.yml`).
+2. **ممنوعیت مطلق تغییر خودکار Schema در بیلد:** در فرآیند `build` و CI فقط `prisma generate` اجرا می‌شود؛ اجرای `prisma db push --accept-data-loss` اکیداً ممنوع است.
+3. **مالکیت داده‌ای سخت‌گیرانه:** تمام جداول دامنه به `userId` متصل‌اند و در سطح دیتابیس دارای `onDelete: Cascade` به `User` هستند.
+4. **کنترل هم‌زمانی خوش‌بینانه (**`revision`**):** تمام موجودیت‌های همگام‌سازی‌شده (`Cycle`، `DailyLog`، `BootcampProgress`، `Review`، `Goal`، `GoalHabit`، `GoalCheckin`، `GoalHabitLink`، `GoalPillarLink`) ستون `revision` (پیش‌فرض ۱) دارند.
+5. **فرمت تاریخ‌ها:** تمام تاریخ‌های تقویمی دامنه به‌صورت رشتهٔ `YYYY-MM-DD` میلادی ذخیره می‌شوند و فقط در لایهٔ نمایش به جلالی تبدیل می‌شوند.
+
+## ۲. وضعیت فعلی (Current State)
+
+### نمودار روابط موجودیت‌ها (ER Diagram)
+
+```mermaid
+erDiagram
+    User ||--o{ Cycle : owns
+    User ||--o{ DailyLog : owns
+    Cycle ||--o{ DailyLog : contains
+    User ||--o{ OtpCode : owns
+    User ||--o{ Subscription : owns
+    User ||--o{ BootcampProgress : owns
+    User ||--o{ ProductEvent : emits
+    User ||--o{ Review : writes
+    User ||--o{ Goal : owns
+    Goal ||--o{ Goal : parent_of
+    User ||--o{ GoalHabit : owns
+    Goal ||--o{ GoalHabitLink : links
+    GoalHabit ||--o{ GoalHabitLink : linked_in
+    Goal ||--o{ GoalPillarLink : reads_pillar
+    GoalHabit ||--o{ GoalCheckin : tracked_by
+
+    User {
+        string id PK
+        string email UK
+        string phoneNumber UK
+        UserRole role
+        string tier
+        boolean isVip
+        boolean isAdmin
+        int tokenVersion
+        int nightOwlCutoffHour
+        boolean analyticsOptOut
+    }
+
+    Cycle {
+        string id PK
+        string userId FK
+        string startDate
+        string endDate
+        int lengthDays
+        string targetTheme
+        string customHabitTitle
+        int inheritedStreak
+        string plannedEndDate
+        datetime endedEarlyAt
+        boolean isArchived
+        int revision
+    }
+
+    DailyLog {
+        string id PK
+        string userId FK
+        string cycleId FK
+        string date
+        DayStatus status
+        boolean wakeUp
+        boolean workout
+        boolean study
+        boolean journal
+        boolean hardTask
+        boolean specialMission
+        int revision
+        string lastClientOperationId
+    }
+
+    Goal {
+        string id PK
+        string userId FK
+        string parentId FK
+        string title
+        string startDate
+        string endDate
+        string status
+        int revision
+    }
+
+    GoalHabit {
+        string id PK
+        string userId FK
+        string goalId "DEPRECATED"
+        string title
+        int[] daysOfWeek
+        datetime archivedAt
+        int revision
+    }
+
+    GoalHabitLink {
+        string id PK
+        string userId FK
+        string goalId FK
+        string goalHabitId FK
+        string countFrom
+        datetime unlinkedAt
+        string unlinkedOn
+        json pastPeriods
+        int revision
+    }
+
+    GoalPillarLink {
+        string id PK
+        string userId FK
+        string goalId FK
+        string pillarKey
+        string countFrom
+        datetime unlinkedAt
+        json pastPeriods
+        int revision
+    }
+
+    GoalCheckin {
+        string id PK
+        string userId FK
+        string goalHabitId FK
+        string date
+        string state
+        int revision
+    }
+
+    Review {
+        string id PK
+        string userId FK
+        string scope
+        string cycleId
+        string goalId
+        string decision
+        int revision
+    }
+
+```
+
+### جدول خلاصهٔ ۱۳ مدل و قیدهای یکتا
+
+| مدل                | کلید یکتا (`@@unique`)               | رفتار حذف (`onDelete`)                | نکات کلیدی                                                                    |
+| ------------------ | ------------------------------------ | ------------------------------------- | ----------------------------------------------------------------------------- |
+| `User`             | `email`، `phoneNumber`               | ریشهٔ آبشاری                          | دارای `tokenVersion` برای ابطال سراسری نشست و `analyticsOptOut`               |
+| `Cycle`            | —                                    | `User → Cascade`                      | دارای `lengthDays` (۳۰|۹۰)، `plannedEndDate` و `endedEarlyAt`                 |
+| `DailyLog`         | `(cycleId, date)` و `(userId, date)` | `User` و `Cycle → Cascade`            | هر تاریخ فقط مال یک چرخه؛ `DayStatus` فقط `STANDARD` | `INCOMPLETE`           |
+| `OtpCode`          | —                                    | `User → Cascade` (اختیاری)            | چالش ۵ رقمی با سقف ۵ تلاش و `purpose`                                         |
+| `Subscription`     | `authority`                          | `User → Cascade`                      | وضعیت `PENDING` | `SUCCESS` | `FAILED` (تغییر Cascade مسدود تا تصمیم مالی)    |
+| `BootcampProgress` | `(userId, programId, dayIndex)`      | `User → Cascade`                      | پیشرفت درس‌های راهنمای ماهانه با `revision` و idempotency                     |
+| `ProductEvent`     | —                                    | `User → Cascade` (اختیاری)            | رویدادهای بدون متن آزاد؛ ایندکس روی `(name, serverTs)` و `(userId, serverTs)` |
+| `Review`           | —                                    | `User → Cascade`                      | `scope` (`weekly`|`goal_end`|`cycle_end`)؛ بدون FK مستقیم به `Cycle`/`Goal`   |
+| `Goal`             | —                                    | `User → Cascade`، `parent → SetNull`  | حذف سخت از API ممنوع (فقط `status='archived'`)                                |
+| `GoalHabit`        | —                                    | `User → Cascade`، `goal → SetNull`    | ستون `goalId` منسوخ (M2) و فقط برای سازگاری خواندنی نگه داشته شده             |
+| `GoalHabitLink`    | `(goalId, goalHabitId)`              | `User`، `Goal`، `GoalHabit → Cascade` | پیوند چند-به-چند با `pastPeriods` JSON؛ جدا کردن = تغییر وضعیت، نه حذف ردیف   |
+| `GoalPillarLink`   | `(goalId, pillarKey)`                | `User`، `Goal → Cascade`              | پیوند فقط‌خواندنی به ۵ پایهٔ خانه (`wakeUp`..`hardTask`)                      |
+| `GoalCheckin`      | `(goalHabitId, date)`                | `User`، `GoalHabit → Cascade`         | `state` = `done` | `missed`؛ نبود ردیف = ثبت‌نشده                             |
+
+### Enumهای فعال در اسکیما
+
+- `UserRole`**:** `FREE` | `VIP` | `ADMIN`
+- `UserTier`**:** `FREE` | `VIP` | `MASTER`
+- `DayStatus`**:** `STANDARD` | `INCOMPLETE` *(مقادیر قدیمی* `FROZEN` *و* `BURNED` *حذف شده‌اند)*
+- `SubscriptionStatus`**:** `PENDING` | `SUCCESS` | `FAILED`
+
+### زنجیرهٔ ۱۳ مایگریشن موجود (`prisma/migrations/`)
+
+1. `20260901_initial_baseline`
+2. `20260903_phase2b_otp_persistence`
+3. `20260905_phase4_concurrency_tokens`
+4. `20260905_phase4b_durable_idempotency`
+5. `20260906_bootcamp_entitlement_and_progress`
+6. `20260907_cycle_custom_habit`
+7. `20261210_s1_product_events_analytics_opt_out`
+8. `20261210_s2_cycle_length_meaning_review`
+9. `20261210_s3_goals_habits_checkins`
+10. `20261210_w1_habit_implementation_intention`
+11. `20261210_x_legacy_cleanup_terminology`
+12. `20261211_m2_habit_goal_links`
+13. `20261211_z_m3_cycle_early_end`
+
+## ۳. نقشه کد (Code Map)
+
+| بخش                                       | مسیر کد                                                                                                  |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| اسکیمای اصلی و مایگریشن‌ها                | `prisma/schema.prisma` · `prisma/migrations/`                                                            |
+| نقطهٔ ورود دیتابیس و Fail-Closed پروداکشن | `server/db/index.ts` · `server/db/base.ts`                                                               |
+| خطاهای تایپ‌شدهٔ مخزن (`RepoError`)       | `server/db/errors.ts`                                                                                    |
+| ماژول‌های CRUD به تفکیک دامنه             | `server/db/{users,cycles,logs,goals,goalLinks,reviews,subscriptions,otp,events,resetData,syncCursor}.ts` |
+
+## ۴. موارد باز و فرض‌ها (Open Questions & Assumptions)
+
+- **حذف ستون منسوخ** `GoalHabit.goalId`**:** این ستون در M2 منسوخ شده و قرار است یک انتشار بعد حذف شود.
+- **طرح یکسان‌سازی Dual-Backend (**`Prisma` **در برابر** `memoryStore`**):** در حال حاضر هر عملیات در `server/db/*` دو بار پیاده‌سازی شده و یکسان‌سازی آن عمداً معوق است (`ADR-012`، `plans/db-dual-backend-options.md`).
+- **تأثیر حذف** `Cycle` **روی** `Review`**:** چون `Review.cycleId` کلید خارجی ندارد، پاک‌سازی مرورهای یک چرخه هنگام حذف چرخه به‌صورت دستی درون تراکنش `deleteCycle` در `server/db/cycles.ts` انجام می‌شود.
