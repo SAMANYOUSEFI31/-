@@ -336,7 +336,7 @@ export function AppTabShell({
         {(activeTab === 'archives' || activeTab === 'database' || activeTab === 'court') && (
           <motion.div key="archives" {...pageMotion} className="w-full">
             <Suspense
-              fallback={<ViewLoadingSkeleton title="در حال فراخوانی تاریخچه و بایگانی چرخه‌ها..." />}
+              fallback={<ViewLoadingSkeleton title="در حال بارگذاری سوابق..." />}
             >
               <ArchivesView
                 cycles={cycles}

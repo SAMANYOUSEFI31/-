@@ -20,14 +20,17 @@ export interface NavbarMobileNavProps {
 
 function isCanonicalActive(activeTab: string, tabId: string): boolean {
   if (tabId === 'dashboard') {
-    return activeTab === 'dashboard' || activeTab === 'cycle' || activeTab === 'court' || activeTab === 'database';
+    return activeTab === 'dashboard' || activeTab === 'cycle';
   }
   if (tabId === 'profile') {
     return (
       activeTab === 'profile' ||
       activeTab === 'settings' ||
       activeTab === 'habits' ||
-      activeTab === 'support'
+      activeTab === 'support' ||
+      activeTab === 'archives' ||
+      activeTab === 'court' ||
+      activeTab === 'database'
     );
   }
   if (tabId === 'goals') {

@@ -392,7 +392,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                 className="w-full py-3 min-h-11 px-3 radius-control text-xs font-bold flex items-center justify-center gap-2 touch-manipulation focus-ring-tactical"
               >
                 <Archive className="w-3.5 h-3.5 text-role-muted" />
-                <span>بایگانی چرخه‌ها</span>
+                <span>سوابق چرخه‌ها</span>
               </Button>
             </div>
           </motion.div>
