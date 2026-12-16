@@ -72,7 +72,6 @@ describe('ADR-034 every button uses a DS contract', () => {
     'src/shared/components/layout/navbar/NavbarStatusControls.tsx',
     'src/shared/components/overlay/OverflowMenu.tsx',
     'src/shared/components/feedback/InfoTip.tsx',
-    'src/shared/components/charts/TacticalHeatmap90.tsx',
     // Plan cards: pricing/VIP surface is owner-only (red line); styled in place, not migrated.
     'src/features/payment/PaymentModal.tsx',
   ]);

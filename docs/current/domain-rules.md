@@ -1,6 +1,6 @@
 # قوانین خالص دامنه و موتورهای منطقی (Domain Rules SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۵ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۶ (تأییدشده مستقیم از `src/engine/bushidoCalculations.ts`، `cycleEnd.ts`، `cycleSelection.ts`، `goalsEngine.ts`، `reviewEngine.ts`، `firstRun.ts`، `sampleData.ts` و `incompleteAutopsy.ts`)
+> **آخرین هم‌ترازی با کد:** ۲۵ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۶ (یادداشت مربی فرمان از سطح انضباط نمی‌خواند؛ تأییدشده از `src/engine/bushidoCalculations.ts`، `cycleEnd.ts`، `cycleSelection.ts`، `goalsEngine.ts`، `reviewEngine.ts`، `firstRun.ts`، `sampleData.ts` و `incompleteAutopsy.ts`)
 >
 > **منبع حقیقت برای:** فرمول‌های ریاضی امتیاز روز، الگوریتم زنجیره، ماشین حالت چرخه و روز، قوانین جایگذاری و پیوند اهداف، و پنجره‌های مرور.
 >
@@ -87,7 +87,7 @@ $$\text{executionPercent} = \begin{cases} \text{null} & \text{if } \text{expecte
 
 ### ۲.۶. شاخص انضباط و مخرج شبح (محاسبه می‌شود، در UI نمایش داده نمی‌شود)
 
-`computeCycleMetrics` در `bushidoCalculations.ts` هنوز این شاخص را حساب می‌کند (نمایشش در UI قفسه‌شده است؛ ← [`product.md`](./product.md)):
+`computeCycleMetrics` در `bushidoCalculations.ts` هنوز این شاخص را حساب می‌کند (نمایشش در UI قفسه‌شده است و یادداشت مربی فرمان هم از `disciplineLevel` نمی‌خواند؛ متن مربی در [`flows/04-cycle-lifecycle.md`](./flows/04-cycle-lifecycle.md)؛ ← [`product.md`](./product.md)):
 
 - **روزهای ارزیابی‌شده:** برای چرخهٔ فعال $\text{evaluated} = \text{elapsedDays} - 1 + \mathbb{I}(\text{امروز کامل})$؛ امروز وقتی کامل است که استاندارد باشد یا کالبدشکافی داشته باشد.
 - **دسته‌ها:** $n_1$ استاندارد، $n_3$ مرورشده با ۰ پایه، $n_4$ ناقص با ۱ تا ۴ پایه، $n_5$ ناقص با ۰ پایه، و $\text{missing} = \text{evaluated} - \text{تعداد ردیف‌های معتبر}$.

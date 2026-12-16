@@ -616,12 +616,17 @@ export function computeCycleMetrics(
     coachMessage = 'آغاز چرخه │ هنوز روز کاملی ثبت نشده؛ ارزیابی از اولین روز بسته شروع می‌شود.';
   } else if (isCourtReady) {
     coachMessage = 'دورهٔ چرخه تمام شد │ مرور پایان چرخه آماده است.';
-  } else if (disciplineLevel === 'بحران تعهد') {
-    coachMessage = 'بحران دیسیپلین │ امتیاز انضباط به پایین‌ترین سطح رسیده است. سریعاً به میدان نبرد برگردید!';
-  } else if (incompleteDaysCount > 0 && disciplineLevel !== 'انضباط آهنین') {
-    coachMessage = 'دارای پتانسیل جهش │ با تمرکز بیشتر می‌توانید به انضباط آهنین برسید.';
   } else {
-    coachMessage = `انضباط آهنین │ این سطح از تعهد و دیسیپلین را تا پایان چرخه ${toPersianDigits(lengthDays)} روزه حفظ کن.`;
+    // Cycle fact only. The shelved discipline rank stays in the engine and is not spoken.
+    // Returning to today's execution is the battlefield due card's job, not this note.
+    const parts = [`${toPersianDigits(standardDaysCount)} روز استاندارد`];
+    if (incompleteDaysCount > 0) {
+      parts.push(`${toPersianDigits(incompleteDaysCount)} روز ناقص`);
+    }
+    if (unloggedDaysCount > 0) {
+      parts.push(`${toPersianDigits(unloggedDaysCount)} روز ثبت‌نشده`);
+    }
+    coachMessage = `جمع این چرخه │ ${parts.join('، ')}.`;
   }
 
   return {
