@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, Plus, Target, WifiOff } from 'lucide-react';
 import type { Goal, GoalCheckin, GoalHabit, Review } from '../../types';
 import { goalLinkedSummary, goalProgress, goalReviewDue, rootLinkedSummary } from '../../engine/goalsEngine';
@@ -15,6 +15,10 @@ import { formatPersianDate, getLogicalTodayDate } from '../../shared/utils/dateU
 import { isFeatureEnabled, type FeatureFlags } from '../../config/featureFlags';
 import { CreateGoalFlow, type CreateGoalFlowResult } from './CreateGoalFlow';
 import { GoalDetailView } from './GoalDetailView';
+import { GoalEndReviewSlot } from './GoalEndReviewSlot';
+import { type GoalEndDecision } from './GoalEndReviewCard';
+import { firstUnsnoozedDueGoal } from './goalEndReview';
+import { useGoalEndSnooze } from './useGoalEndSnooze';
 import { dimensionLabelFa, goalStatusLabelFa } from './goalsLabels';
 
 import { Button, CardButton, RowButton } from '../../design-system';
@@ -43,6 +47,8 @@ export interface GoalsViewProps {
   /** Account before real data (owner-decisions row 17): signed out, «افزودن هدف» opens sign-in. */
   isSignedIn?: boolean;
   onRequireAccount?: () => void;
+  /** Goal-end decision on this tab when a goal is due (same handler as the battlefield queue). */
+  onGoalEndDecide?: (goal: Goal, decision: GoalEndDecision, note?: string) => void;
 }
 
 export const GoalsView: React.FC<GoalsViewProps> = ({
@@ -65,11 +71,20 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   onContinueDraftConsumed,
   isSignedIn = true,
   onRequireAccount,
+  onGoalEndDecide,
 }) => {
   const today = getLogicalTodayDate(nightOwlCutoffHour);
+  const { snoozes: goalEndSnoozes, snooze: snoozeGoalEnd } = useGoalEndSnooze();
   const hierarchyOn = isFeatureEnabled(featureFlags, 'goalHierarchy');
   const [createOpen, setCreateOpen] = useState(Boolean(continueDraft));
   const [detailId, setDetailId] = useState<string | null>(initialDetailGoalId);
+
+  // «ادامه» / «تنظیم مسیر» sets the draft while this view is already mounted (the card lives here).
+  useEffect(() => {
+    if (!continueDraft) return;
+    setDetailId(null);
+    setCreateOpen(true);
+  }, [continueDraft]);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   const activeOrRecent = useMemo(
@@ -104,6 +119,11 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   const ctx = useMemo(
     () => goalLinkContext(habits, checkins, goalLinks, goals),
     [habits, checkins, goalLinks, goals]
+  );
+
+  const dueGoal = useMemo(
+    () => firstUnsnoozedDueGoal(goals, reviews, today, goalEndSnoozes, Date.now()),
+    [goals, reviews, today, goalEndSnoozes]
   );
 
   /** «بدون هدف فعال» (ADR-024 rule 4): kept, never deleted, one tap to re-link. */
@@ -167,6 +187,9 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
         }}
         onAddHabit={onAddHabit}
         onUpdateHabit={onUpdateHabit}
+        onGoalEndDecide={onGoalEndDecide}
+        goalEndSnoozes={goalEndSnoozes}
+        onSnoozeGoalEnd={snoozeGoalEnd}
       />
     );
   }
@@ -254,6 +277,21 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             </Button>
           ) : null}
         </div>
+      ) : null}
+
+      {dueGoal && (loadState === 'ready' || loadState === 'offline') ? (
+        <GoalEndReviewSlot
+          goal={dueGoal}
+          goals={goals}
+          reviews={reviews}
+          ctx={ctx}
+          today={today}
+          snoozes={goalEndSnoozes}
+          nowMs={Date.now()}
+          onDecide={onGoalEndDecide}
+          onSnooze={snoozeGoalEnd}
+          regionId="goals-end-review"
+        />
       ) : null}
 
       {loadState === 'ready' || loadState === 'offline' ? (

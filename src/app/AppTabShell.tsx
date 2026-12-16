@@ -303,6 +303,7 @@ export function AppTabShell({
                 onUpdateHabit={onUpdateGoalHabit || (() => {})}
                 continueDraft={continueGoalDraft}
                 onContinueDraftConsumed={onContinueGoalDraftConsumed}
+                onGoalEndDecide={onGoalEndDecide}
               />
             </Suspense>
           </motion.div>
