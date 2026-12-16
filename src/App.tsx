@@ -79,7 +79,7 @@ import {
 import {
   deriveIncompleteUnresolvedLogs,
   convertVirtualIncompleteLogForMutation
-} from './features/autopsy/incompleteAutopsyUtils';
+} from './engine/incompleteAutopsy';
 import { reconcileBootState } from './sync/syncReconciliation';
 import { emitSyncDiagnostic } from './sync/syncDiagnostics';
 import { 

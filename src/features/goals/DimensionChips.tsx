@@ -31,7 +31,7 @@ export const DimensionChips: React.FC<DimensionChipsProps> = ({
       {options.map((opt) => {
         const active = (value || '') === opt.id;
         return (
-          <OptionButton aria-pressed={active}
+          <OptionButton
             key={opt.id || 'none'}
             type="button"
             role="radio"

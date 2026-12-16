@@ -1,6 +1,6 @@
 # قوانین خالص دامنه و موتورهای منطقی (Domain Rules SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۴ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۵ (تأییدشده مستقیم از `src/engine/bushidoCalculations.ts`، `cycleEnd.ts`، `cycleSelection.ts`، `goalsEngine.ts`، `reviewEngine.ts`، `firstRun.ts` و `sampleData.ts`)
+> **آخرین هم‌ترازی با کد:** ۲۵ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۶ (تأییدشده مستقیم از `src/engine/bushidoCalculations.ts`، `cycleEnd.ts`، `cycleSelection.ts`، `goalsEngine.ts`، `reviewEngine.ts`، `firstRun.ts`، `sampleData.ts` و `incompleteAutopsy.ts`)
 >
 > **منبع حقیقت برای:** فرمول‌های ریاضی امتیاز روز، الگوریتم زنجیره، ماشین حالت چرخه و روز، قوانین جایگذاری و پیوند اهداف، و پنجره‌های مرور.
 >
@@ -120,4 +120,5 @@ $$\text{executionPercent} = \begin{cases} \text{null} & \text{if } \text{expecte
 
 - ~~روز صفر در `disciplineScore`~~ — **حل‌شده در فاز ۲A:** وقتی `evaluatedDays === 0`، `disciplineScore` و `disciplinePercentage` برابر `null` و `disciplineLevel` برابر «بدون ارزیابی» است (نه ۱۰۰٪ ساختگی و نه «بحران تعهد» ساختگی؛ سکوت موفقیت خوانده نمی‌شود).
 - ~~تشخیص چرخهٔ نمونه با عنوان~~ — **حل‌شده در فاز ۲A:** نمونه فقط با شناسهٔ رزروشده شناخته می‌شود: `cycle-1` (کلاینت) یا `sample-cycle-<userId>` (seed حافظهٔ سرور). عنوان متن کاربر است و هیچ تصمیمی نمی‌گیرد؛ سرور ساخت چرخه با شناسهٔ رزروشده را با `400` رد می‌کند. ستون بولی لازم نشد، چون شناسهٔ رزروشده همان‌قدر ساختاری است و مهاجرت نمی‌خواهد.
-- ~~نقض وابستگی در `cycleEnd.ts`~~ — **حل‌شده ۲۰۲۶-۱۲-۱۵:** منطق روزهای ناقص به `src/engine/incompleteAutopsy.ts` رفت؛ `engine/` دیگر از `features/` ایمپورت نمی‌کند (تست ایستا در `tests/server/stabilization-server-kpis.test.ts`). `src/features/autopsy/incompleteAutopsyUtils.ts` فقط یک re-export موقت برای `App.tsx` و `BattlefieldView.tsx` است و با جابه‌جایی آن دو ایمپورت حذف می‌شود.
+- ~~نقض وابستگی در `cycleEnd.ts`~~ — **حل‌شده ۲۰۲۶-۱۲-۱۵:** منطق روزهای ناقص به `src/engine/incompleteAutopsy.ts` رفت؛ `engine/` دیگر از `features/` ایمپورت نمی‌کند (تست ایستا در `tests/server/stabilization-server-kpis.test.ts`).
+- ~~پل موقت `incompleteAutopsyUtils.ts`~~ — **حذف‌شده ۲۰۲۶-۱۲-۱۶:** `App.tsx` و `BattlefieldView.tsx` مستقیم از `src/engine/incompleteAutopsy` ایمپورت می‌کنند؛ فایل پل حذف شد.

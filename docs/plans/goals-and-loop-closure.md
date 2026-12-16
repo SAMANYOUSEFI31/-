@@ -15,7 +15,7 @@
 | عادت پنجم = اسلات `hardTask` با `Cycle.customHabitTitle/Subtitle` | `[verified in code]` | schema + `resolveFoundationHabits` |
 | `endDate = start + 89` (۹۰ روز) در چند جا هاردکد | `[verified in code]` | بخش ۲ این سند |
 | `targetTheme` اختیاری؛ پیش‌فرض پنهان وقتی خالی | `[verified in code]` | `CreateCycleModal.tsx`, `ArchivesView.tsx`, `bushidoCalculations` empty-cycle seed |
-| روز بدون ردیف → virtual log، بدهی/غیرفعال | `[verified in code]` | `computeCycleMetrics` + `isVirtual` در `incompleteAutopsyUtils.ts`؛ tooltip هیتمپ «ثبت نشده» |
+| روز بدون ردیف → virtual log، بدهی/غیرفعال | `[verified in code]` | `computeCycleMetrics` + `isVirtual` در `src/engine/incompleteAutopsy.ts`؛ tooltip هیتمپ «ثبت نشده» |
 | قفل رفتاری بدهی حذف شده؛ امروز با بدهی باز هم تیک می‌خورد | `[verified in code]` | `bushidoCalculations.ts` «today is never locked»؛ `BattlefieldView` «Incomplete past days no longer block» |
 | docs هنوز قفل بدهی را توصیف می‌کنند | `[claimed in docs only]` vs code | `flows.md`, `cycle-journey-spec.md`, `mvp-scope.md`, `overview.md` |
 | قفل بدهی عمداً حذف شده؛ بازنگردد | `[decided: D9 path]` + تأیید Saman ۲۰۲۶-۱۲-۱۰ | پرامپت §1 |
@@ -45,7 +45,7 @@
 | `src/engine/bushidoCalculations.ts` | `addDaysToDate(..., 89)`؛ `elapsedDays`/`remainingDays` با سقف ۹۰ | هستهٔ موتور |
 | `src/features/cycles/CreateCycleModal.tsx` | endDate +۸۹؛ UI «۹۰ روز» | ساخت چرخه |
 | `src/features/archives/ArchivesView.tsx` | +۸۹ overlap؛ `elapsedDays >= 90` | بایگانی/چرخه جدید |
-| `src/features/autopsy/incompleteAutopsyUtils.ts` | fallback end = start+۸۹ | کالبدشکافی |
+| `src/engine/incompleteAutopsy.ts` | fallback end = start+۸۹ | کالبدشکافی |
 | `src/context/BushidoContext.tsx` | +۸۹ create/resolve | context |
 | `src/App.tsx` | +۸۹ create/resolve | shell |
 | `src/utils/cycleValidation.ts` | +۸۹ overlap | اعتبارسنجی |

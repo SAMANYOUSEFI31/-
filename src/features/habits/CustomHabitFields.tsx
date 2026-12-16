@@ -6,7 +6,7 @@ import {
   validateCustomHabitTitle,
 } from './customHabitDefaults';
 
-import { Button, TextField } from '../../design-system';
+import { Button, OptionButton, TextField } from '../../design-system';
 export interface CustomHabitFieldsProps {
   title: string;
   subtitle: string;
@@ -59,26 +59,25 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
 
       <div
         className="flex flex-wrap gap-2"
-        role="group"
+        role="radiogroup"
         aria-label="نمونه‌های عادت پنجم"
       >
         {FIFTH_HABIT_EXAMPLES.map((example) => {
           const selected = title.trim() === example.title;
           return (
-            <Button variant="secondary"
+            <OptionButton
               key={example.title}
               type="button"
+              role="radio"
+              aria-checked={selected}
               onClick={() => {
                 onTitleChange(example.title);
                 onSubtitleChange(example.subtitle);
               }}
-              className={`px-2 py-2 min-h-11 radius-control text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer transition-colors ${
-                selected ? 'border-control text-role-primary bg-selected' : ''
-              }`}
-              aria-pressed={selected}
+              className="px-2 py-2 min-h-11 text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical"
             >
               {example.title}
-            </Button>
+            </OptionButton>
           );
         })}
       </div>

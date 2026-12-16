@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronRight, ChevronLeft, Clock } from 'lucide-react';
+import { ChevronRight, ChevronLeft, Clock, Zap } from 'lucide-react';
 import { formatPersianDate, getRelativeDateLabel } from '../../../shared/utils/dateUtils';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 
@@ -10,6 +10,8 @@ export interface BattlefieldDayNavigatorProps {
   nightOwlCutoffHour: number;
   onPrevDay: () => void;
   onNextDay: () => void;
+  /** When set and selectedDate ≠ today, shows «پرش به روز جاری» at the start edge (AGENTS §3). */
+  onJumpToToday?: () => void;
 }
 
 /** Date hub: prev/next day controls, relative label, and nightly cutoff badge. */
@@ -18,8 +20,11 @@ export function BattlefieldDayNavigator({
   logicalToday,
   nightOwlCutoffHour,
   onPrevDay,
-  onNextDay
+  onNextDay,
+  onJumpToToday,
 }: BattlefieldDayNavigatorProps) {
+  const showJumpToToday = Boolean(onJumpToToday) && selectedDate !== logicalToday;
+
   return (
     <div
       id="battlefield-date-navigator"
@@ -82,10 +87,29 @@ export function BattlefieldDayNavigator({
         </Button>
       </div>
 
-      <div id="battlefield-cutoff-sub-bar" className="pt-1 sm:pt-2 flex items-center justify-center text-xs">
+      <div
+        id="battlefield-cutoff-sub-bar"
+        className={`pt-1 sm:pt-2 flex items-center gap-2 text-xs ${
+          showJumpToToday ? 'justify-between' : 'justify-center'
+        }`}
+      >
+        {showJumpToToday ? (
+          <Button
+            variant="secondary"
+            id="battlefield-navigator-jump-today-btn"
+            type="button"
+            onClick={onJumpToToday}
+            className="min-h-11 px-3 radius-control inline-flex items-center justify-center gap-2 text-xs font-bold whitespace-nowrap shrink-0 shadow-raised focus-ring-tactical touch-manipulation"
+          >
+            <Zap className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span className="leading-none">پرش به روز جاری</span>
+          </Button>
+        ) : null}
         <div
           id="battlefield-cutoff-badge"
-          className="entity-telemetry-badge inline-flex items-center gap-2 font-semibold shadow-raised leading-none"
+          className={`entity-telemetry-badge inline-flex items-center gap-2 font-semibold shadow-raised leading-none ${
+            showJumpToToday ? 'ms-auto' : ''
+          }`}
         >
           <span id="battlefield-cutoff-icon-wrap" className="inline-flex items-center justify-center shrink-0">
             <Clock className="w-3.5 h-3.5 text-role-muted" />

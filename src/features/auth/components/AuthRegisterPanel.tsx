@@ -128,11 +128,11 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                     </form>
                   ) : (
                     <form onSubmit={handleRegisterVerifyOtp} className="space-y-4">
-                      <div role="status" aria-live="polite" className="bg-success-subtle border border-success-subtle radius-container p-3 text-xs text-reward">
+                      <div role="status" aria-live="polite" className="bg-success-subtle border border-success-subtle radius-container p-3 text-xs text-role-primary">
                         <div className="flex items-center justify-between mb-1">
                           <div className="flex items-center gap-2">
                             <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
-                            <span className="font-bold">ارسال کد تایید به شماره:</span>
+                            <span className="font-bold text-success">ارسال کد تایید به شماره:</span>
                           </div>
                           <Button variant="link"
                             type="button"
@@ -146,13 +146,13 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                             تغییر شماره
                           </Button>
                         </div>
-                        <span className="font-mono text-info block text-left" dir="ltr">
+                        <span className="font-mono text-role-secondary block text-left" dir="ltr">
                           {toPersianDigits(phoneNumber)}
                         </span>
                         {debugOtp && (
-                          <div className="mt-2 pt-2 border-t border-reward-subtle flex items-center justify-between text-xs">
-                            <span className="text-reward">کد تایید پیامکی (محیط آزمایشی):</span>
-                            <span className="font-mono font-bold text-info surface-z2 px-2 py-0.5 radius-control-sm">
+                          <div className="mt-2 pt-2 border-t border-success-subtle flex items-center justify-between text-xs">
+                            <span className="text-role-secondary">کد تایید پیامکی (محیط آزمایشی):</span>
+                            <span className="font-mono font-bold text-role-primary surface-z2 px-2 py-0.5 radius-control-sm">
                               {toPersianDigits(debugOtp)}
                             </span>
                           </div>

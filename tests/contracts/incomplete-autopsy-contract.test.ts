@@ -1,5 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Cycle, DailyLog } from '../../src/types.js';
 import {
   getCycleIncompleteCandidateDateRange,
@@ -14,7 +17,21 @@ import {
 } from '../../src/sync/directMutationUtils.js';
 import { addDaysToDate } from '../../src/shared/utils/dateUtils.js';
 
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+
 describe('Debt Autopsy Flow & Invariants Verification', () => {
+  it('callers import engine/incompleteAutopsy directly; features bridge is gone', () => {
+    assert.equal(
+      fs.existsSync(path.join(root, 'src/features/autopsy/incompleteAutopsyUtils.ts')),
+      false
+    );
+    for (const f of ['src/App.tsx', 'src/features/battlefield/BattlefieldView.tsx']) {
+      const src = fs.readFileSync(path.join(root, f), 'utf8');
+      assert.match(src, /from ['"].*engine\/incompleteAutopsy['"]/);
+      assert.doesNotMatch(src, /incompleteAutopsyUtils/);
+    }
+  });
+
   const sampleCycle: Cycle = {
     id: 'cycle-alpha',
     userId: 'user-1',

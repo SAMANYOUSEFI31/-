@@ -149,4 +149,35 @@ describe('ADR-034 every button uses a DS contract', () => {
       assert.match(read(f), /<OptionButton/, f);
     }
   });
+
+  it('radio/checkbox OptionButtons use aria-checked only (no aria-pressed)', () => {
+    for (const f of [
+      'src/features/goals/CreateGoalFlow.tsx',
+      'src/features/goals/DimensionChips.tsx',
+      'src/features/goals/GoalSoftChecks.tsx',
+      'src/features/habits/CustomHabitFields.tsx',
+    ]) {
+      const src = read(f);
+      assert.match(src, /role="(?:radio|checkbox)"/, f);
+      assert.match(src, /aria-checked=\{/, f);
+      assert.doesNotMatch(src, /aria-pressed=\{/, `${f} must not set aria-pressed on radio/checkbox`);
+    }
+  });
+
+  it('OTP send-status boxes use a single success intent (no reward/info mix)', () => {
+    for (const f of [
+      'src/features/auth/components/AuthForgotPanel.tsx',
+      'src/features/auth/components/AuthRegisterPanel.tsx',
+    ]) {
+      const src = read(f);
+      assert.match(src, /bg-success-subtle border border-success-subtle/, f);
+      assert.match(src, /text-success/, f);
+      assert.doesNotMatch(src, /border-reward-subtle/, f);
+      assert.doesNotMatch(
+        src,
+        /bg-success-subtle[\s\S]{0,800}text-info/,
+        `${f} must not mix success box with text-info`
+      );
+    }
+  });
 });
