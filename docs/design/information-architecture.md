@@ -3,7 +3,7 @@
 # معماری اطلاعات بوشیدو (IA) — قبل از PRهای محتوای صفحه
 
 **تاریخ:** ۱۹ آذر ۱۴۰۵ (Asia/Tehran)  
-**وضعیت:** پیشنهادی برای تأیید سامان — **مسدودکنندهٔ PRهای محتوا**؛ مسدودکنندهٔ PR پوسته (شل) نیست.  
+**وضعیت:** ذ۱ تا ذ۶ در ۲۵ آذر ۱۴۰۵ (۲۰۲۶-۱۲-۱۶) قفل شد (دفتر مالک). بقیهٔ این سند پیشنهاد معماری است و مسدودکنندهٔ پوسته نیست.  
 **محدوده:** ساختار ماژول/صفحه/ناوبری/پایدار در برابر زمینه‌ای. بدون تغییر قوانین امتیاز، فلگ، Prisma یا موتور در اپ.  
 **مراجع:** [`../current/product.md`](../current/product.md) · [`./roots.md`](./roots.md) · [`./screen-map.md`](./screen-map.md) · [`../decisions/product-decisions.store-snapshot-2026-12-10.md`](../decisions/product-decisions.store-snapshot-2026-12-10.md) · [`../plans/goals-and-loop-closure.md`](../plans/goals-and-loop-closure.md) · [`../plans/notifications.md`](../plans/notifications.md) · [`../current/analytics-kpi.md`](../current/analytics-kpi.md) · [`../research/design-direction-research.md`](../research/design-direction-research.md) · [ADR-018](../decisions/018-shell-docked-flat.md) پوسته
 
@@ -250,11 +250,11 @@ Feature flags
 
 ---
 
-## ۱۰) تصمیم‌های محصولی نیازمند تأیید سامان
+## ۱۰) تصمیم‌های ذ — قفل‌شده (۲۵ آذر ۱۴۰۵)
 
-جزئیات گزینه‌ها در [`../decisions/product-decisions.store-snapshot-2026-12-10.md`](../decisions/product-decisions.store-snapshot-2026-12-10.md) بخش **ذ) معماری اطلاعات** ثبت شد. خلاصه:
+پیشنهادهای جدول همان انتخاب قفل‌شده است (ذ۱ ج، ذ۲ ب، ذ۳ ب، ذ۴ الف، ذ۵ الف، ذ۶ الف). ترتیب صف و لینک «همهٔ اهداف» در [`../current/flows/03-battlefield-and-day.md`](../current/flows/03-battlefield-and-day.md). ردیف دفتر: [`../decisions/owner-decisions.md`](../decisions/owner-decisions.md).
 
-| # | موضوع | پیشنهاد عامل |
+| # | موضوع | قفل |
 |---|---|---|
 | ذ۱ | بایگانی تب اصلی شود یا زیر بیشتر/فرمان بماند؟ | بماند ثانویه؛ میانبر از فرمان |
 | ذ۲ | آیا میدان اجازهٔ هیچ sidePanel تله‌متری دارد؟ | خیر در v1 محتوا؛ فقط اسلات خالی پوسته |

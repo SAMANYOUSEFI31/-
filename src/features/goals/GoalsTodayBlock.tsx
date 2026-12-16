@@ -32,9 +32,44 @@ interface TodayItem {
 }
 
 /**
- * Battlefield «اهداف امروز»: one-tap done / undo; «نشد» via the «⋯» menu, and from «نشد»
+ * Battlefield «اهداف امروز» (owner ذ۶): due habits for the selected day, plus a link to the
+ * Goals tab. Not a goal tree. One-tap done / undo; «نشد» via the «⋯» menu, and from «نشد»
  * the same menu returns the day to «ثبت‌نشده». Sound only on done (not undo, missed or clear).
  */
+function GoalsTodayHeading({
+  count,
+  onOpenGoals,
+}: {
+  count: number | null;
+  onOpenGoals?: () => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+      <h3 className="font-bold text-sm text-role-primary inline-flex items-center gap-2 leading-none">
+        <Target className="w-4 h-4 text-role-secondary shrink-0" aria-hidden="true" />
+        <span>اهداف امروز</span>
+      </h3>
+      <div className="inline-flex items-center gap-2">
+        {count !== null ? (
+          <span className="text-xs text-role-muted font-semibold select-none pointer-events-none whitespace-nowrap">
+            {toPersianDigits(count)} عادت
+          </span>
+        ) : null}
+        {onOpenGoals ? (
+          <Button
+            variant="ghost"
+            type="button"
+            onClick={onOpenGoals}
+            className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
+          >
+            همهٔ اهداف
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
   goals,
   habits,
@@ -78,21 +113,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
         className="space-y-2 sm:space-y-3"
         dir="rtl"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-          <h3 className="font-bold text-sm text-role-primary inline-flex items-center gap-2 leading-none">
-            <Target className="w-4 h-4 text-role-secondary shrink-0" aria-hidden="true" />
-            <span>اهداف امروز</span>
-          </h3>
-          {onOpenGoals ? (
-            <Button variant="ghost"
-              type="button"
-              onClick={onOpenGoals}
-              className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
-            >
-              مدیریت اهداف
-            </Button>
-          ) : null}
-        </div>
+        <GoalsTodayHeading count={null} onOpenGoals={onOpenGoals} />
         <div className="surface-z1 border-standard radius-container p-4 text-xs text-role-secondary leading-relaxed text-start">
           برای این روز عادتی از اهداف فعال برنامه‌ریزی نشده. از «اهداف» یک هدف بساز یا عادت اضافه کن.
         </div>
@@ -102,15 +123,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
 
   return (
     <div id="battlefield-goals-today" className="space-y-2 sm:space-y-3" dir="rtl">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-        <h3 className="font-bold text-sm text-role-primary inline-flex items-center gap-2 leading-none">
-          <Target className="w-4 h-4 text-role-secondary shrink-0" aria-hidden="true" />
-          <span>اهداف امروز</span>
-        </h3>
-        <span className="text-xs text-role-muted font-semibold select-none pointer-events-none whitespace-nowrap">
-          {toPersianDigits(items.length)} عادت
-        </span>
-      </div>
+      <GoalsTodayHeading count={items.length} onOpenGoals={onOpenGoals} />
 
       <div className="flex flex-col gap-2 sm:gap-3 w-full">
         {items.map(({ habit, goals: habitGoals, kind }) => {
