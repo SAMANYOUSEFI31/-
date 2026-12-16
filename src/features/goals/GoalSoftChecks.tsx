@@ -52,7 +52,7 @@ export const GoalSoftChecks: React.FC<GoalSoftChecksProps> = ({
           const inputId = `${idPrefix}-${check.id}`;
           return (
             <li key={check.id}>
-              <OptionButton aria-pressed={active}
+              <OptionButton
                 type="button"
                 id={inputId}
                 role="checkbox"

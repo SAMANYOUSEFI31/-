@@ -13,7 +13,7 @@ import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
 import { CustomHabitPrompt } from '../habits/CustomHabitPrompt';
 import { NextMoveCard } from '../return-path/NextMoveCard';
 import { MissedDayReviewCard } from '../autopsy/MissedDayReviewCard';
-import { deriveIncompleteUnresolvedLogs } from '../autopsy/incompleteAutopsyUtils';
+import { deriveIncompleteUnresolvedLogs } from '../../engine/incompleteAutopsy';
 import { deriveUnloggedDays } from '../autopsy/unloggedDayUtils';
 import { WeeklyReviewCard } from '../reviews/WeeklyReviewCard';
 import { CycleEndDueCard } from '../reviews/CycleEndDueCard';
@@ -520,6 +520,9 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             nightOwlCutoffHour={nightOwlCutoffHour}
             onPrevDay={() => onSelectDate(addDaysToDate(selectedDate, -1))}
             onNextDay={() => onSelectDate(addDaysToDate(selectedDate, 1))}
+            onJumpToToday={
+              selectedDate !== logicalToday ? () => onSelectDate(logicalToday) : undefined
+            }
           />
           <GoalsTodayBlock
             goals={goals}

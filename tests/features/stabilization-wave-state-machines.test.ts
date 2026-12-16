@@ -158,6 +158,10 @@ describe('item 5 — home pillars locked before the cycle start; goals stay logg
     const noCycle = bf.slice(bf.indexOf('if (!currentCycle || !metrics)'), bf.indexOf('const isAfterCycleEnd'));
     assert.match(noCycle, /<BattlefieldDayNavigator/);
     assert.match(noCycle, /selectedDate=\{selectedDate\}/);
+    assert.match(noCycle, /onJumpToToday=/);
+    const nav = read('src/features/battlefield/components/BattlefieldDayNavigator.tsx');
+    assert.match(nav, /battlefield-navigator-jump-today-btn/);
+    assert.match(nav, /پرش به روز جاری/);
   });
 });
 

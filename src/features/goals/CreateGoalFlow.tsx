@@ -374,7 +374,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                   {GOAL_PERIOD_PRESETS.map((days) => {
                     const active = preset === days;
                     return (
-                      <OptionButton aria-pressed={active}
+                      <OptionButton
                         key={days}
                         type="button"
                         role="radio"
@@ -389,7 +389,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                       </OptionButton>
                     );
                   })}
-                  <OptionButton aria-pressed={preset === 'custom'}
+                  <OptionButton
                     type="button"
                     role="radio"
                     aria-checked={preset === 'custom'}
