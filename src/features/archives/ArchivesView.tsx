@@ -1,14 +1,21 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { DailyLog, Cycle, CycleMetrics, Review } from '../../types';
-import { computeDailyProperties } from '../../engine/bushidoCalculations';
-import { formatPersianDate, getLogicalTodayDate, daysBetween } from '../../shared/utils/dateUtils';
-import { toPersianDigits, toEnglishDigits, normalizeSearchText } from '../../shared/utils/numberUtils';
+import { formatPersianDate, getLogicalTodayDate } from '../../shared/utils/dateUtils';
 import { soundFX } from '../../utils/audioEffects';
+import { Button } from '../../design-system';
 import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
 import { ArchivesCycleEndPanel } from './components/ArchivesCycleEndPanel';
 import { ArchivesLogsPanel } from './components/ArchivesLogsPanel';
 import { ArchivesCycleModals } from './components/ArchivesCycleModals';
 import { findCycleEndReview, isCycleEndReviewAvailable, resolveUnarchive } from '../../engine/cycleEnd';
+import {
+  buildArchiveLedger,
+  countArchiveLedger,
+  filterArchiveRows,
+  queryAsksForToday,
+  type ArchiveStatusFilter,
+} from './archiveLedger';
 
 interface ArchivesViewProps {
   cycles: Cycle[];
@@ -40,29 +47,44 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   onSelectDate,
   onOpenAutopsy,
   onOpenCreateCycle,
-  onOpenCycleEndReview
+  onOpenCycleEndReview,
 }) => {
   const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<ArchiveStatusFilter>('all');
   const [showAllLogs, setShowAllLogs] = useState(false);
 
-  // Modals state
   const [showDeleteConfirmModal, setShowDeleteConfirmModal] = useState(false);
   const [showUnarchiveConfirmModal, setShowUnarchiveConfirmModal] = useState(false);
   const [archiveNotice, setArchiveNotice] = useState<string | null>(null);
 
-  const handleOpenNewCycleModal = () => {
-    soundFX.playCheck();
-    onOpenCreateCycle();
-  };
+  const ledger = useMemo(
+    () => (currentCycle ? buildArchiveLedger(currentCycle, logs, logicalToday) : []),
+    [currentCycle, logs, logicalToday]
+  );
+  const counts = useMemo(() => countArchiveLedger(ledger), [ledger]);
+  const visibleRows = useMemo(
+    () =>
+      currentCycle
+        ? filterArchiveRows(ledger, logs, statusFilter, search, currentCycle.startDate)
+        : [],
+    [currentCycle, ledger, logs, statusFilter, search]
+  );
 
-  // Guard against No Active Cycle / Empty State
   if (!currentCycle || !metrics) {
     return (
-      <div className="space-y-6 animate-in fade-in motion-reduce:animate-none duration-200" dir="rtl">
+      <div className="space-y-4 animate-in fade-in motion-reduce:animate-none duration-200" dir="rtl">
+        <header className="space-y-1">
+          <h1 className="text-lg font-bold text-role-primary">سوابق</h1>
+          <p className="text-xs text-role-secondary leading-relaxed">
+            روزهای گذشته و بستن پروندهٔ چرخه، بعد از ساخت چرخه اینجا می‌مانند.
+          </p>
+        </header>
         <CompactEmptyCycleState
-          onOpenCreateCycle={handleOpenNewCycleModal}
+          title="هنوز سابقه‌ای نیست"
+          description="یک چرخه بساز. ثبت امروز روی میدان می‌ماند و روزهای گذشته‌اش بعداً اینجا می‌آیند."
+          buttonText="شروع چرخه"
+          onOpenCreateCycle={onOpenCreateCycle}
         />
       </div>
     );
@@ -72,7 +94,6 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   const isReviewDue = isCycleEndReviewAvailable(currentCycle, logicalToday) && !savedReview;
   const canViewReview = Boolean(savedReview) || Boolean(currentCycle.isArchived);
 
-  // Unarchive is a state rule (ADR-023 §4): restore the planned end unless it would overlap.
   const unarchive = currentCycle.isArchived ? resolveUnarchive(currentCycle, cycles) : null;
   const unarchiveConflict = unarchive && 'conflict' in unarchive ? unarchive.conflict : null;
   const restoredCycle = unarchive && 'next' in unarchive ? unarchive.next : null;
@@ -100,180 +121,64 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
     setShowDeleteConfirmModal(false);
   };
 
-  // High-Precision Comprehensive Search Engine for Bushido Daily Logs
-  const matchLogWithQuery = (log: DailyLog, computed: ReturnType<typeof computeDailyProperties>, query: string): boolean => {
-    if (!query.trim()) return true;
-    const rawQ = query.trim();
-    const qNorm = normalizeSearchText(rawQ);
-    const qDigitsEn = toEnglishDigits(qNorm);
-    const qDigitsFa = toPersianDigits(qDigitsEn);
-
-    // 1. Day number calculation within current cycle (e.g., "روز ۱۵", "15", "۱۵", "روز اول")
-    const dayNumber = Math.max(1, daysBetween(currentCycle.startDate, log.date) + 1);
-    const dayNumberStrEn = String(dayNumber);
-    const dayNumberStrFa = toPersianDigits(dayNumber);
-
-    if (
-      qDigitsEn === dayNumberStrEn || 
-      qNorm === `روز ${dayNumberStrEn}` || 
-      qNorm === `روز ${dayNumberStrFa}` ||
-      qNorm.includes(`روز ${dayNumberStrEn}`) ||
-      qNorm.includes(`روز ${dayNumberStrFa}`)
-    ) {
-      return true;
-    }
-
-    // 2. Dates (Persian full with weekday, short, and ISO Gregorian)
-    const persianFull = normalizeSearchText(formatPersianDate(log.date, { withWeekday: true }));
-    const persianShort = normalizeSearchText(formatPersianDate(log.date));
-    const rawIso = log.date.toLowerCase();
-
-    if (persianFull.includes(qNorm) || persianShort.includes(qNorm) || rawIso.includes(qDigitsEn)) {
-      return true;
-    }
-
-    // 3. Temporal relative words ("امروز", "دیروز", "روز جاری")
-    if (qNorm === 'امروز' || qNorm === 'روز جاری' || qNorm === 'today') {
-      if (log.date === logicalToday) return true;
-    }
-    if (qNorm === 'دیروز' || qNorm === 'yesterday') {
-      if (daysBetween(log.date, logicalToday) === 1) return true;
-    }
-
-    // 4. Status types & Persian keywords
-    if (
-      (qNorm.includes('استاندارد') || qNorm.includes('کامل') || qNorm.includes('تعهد') || qNorm.includes('پیروزی') || qNorm.includes('standard')) && 
-      (computed.isStandard || computed.statusType === 'standard')
-    ) return true;
-
-    if (
-      (qNorm.includes('سوخته') ||
-        qNorm.includes('شکست') ||
-        qNorm.includes('ناقص') ||
-        qNorm.includes('unresolved') ||
-        qNorm.includes('incomplete')) &&
-      computed.statusType === 'incomplete'
-    )
-      return true;
-
-    if (
-      (qNorm.includes('کالبدشکافی') || qNorm.includes('حل شده') || qNorm.includes('حل‌') || qNorm.includes('تحلیل') || qNorm.includes('resolved') || qNorm.includes('autopsy')) && 
-      computed.statusType === 'reviewed'
-    ) return true;
-
-    // 5. Score matching (e.g. "۱۰", "10", "امتیاز ۱۰", "۱۰ از ۱۰", "10/10")
-    const scoreEn = String(computed.score);
-    const scoreFa = toPersianDigits(computed.score);
-    if (
-      qDigitsEn === scoreEn ||
-      qNorm === `امتیاز ${scoreEn}` ||
-      qNorm === `امتیاز ${scoreFa}` ||
-      qNorm === `${scoreEn} از ۱۰` ||
-      qNorm === `${scoreFa} از ۱۰` ||
-      qNorm === `${scoreEn}/10` ||
-      qNorm === `${scoreFa}/10` ||
-      (computed.score === 10 && (qNorm.includes('کمال') || qNorm.includes('شاهکار') || qNorm.includes('۱۰ از ۱۰') || qNorm.includes('10/10')))
-    ) {
-      return true;
-    }
-
-    // 6. Foundation habits & special mission keywords
-    if (
-      (qNorm.includes('سحر') || qNorm.includes('بیدار') || qNorm.includes('صبح') || qNorm.includes('wakeup')) &&
-      log.wakeUp
-    ) return true;
-
-    if (
-      (qNorm.includes('ورزش') || qNorm.includes('تمرین') || qNorm.includes('باشگاه') || qNorm.includes('workout')) &&
-      log.workout
-    ) return true;
-
-    if (
-      (qNorm.includes('مطالعه') || qNorm.includes('کتاب') || qNorm.includes('study') || qNorm.includes('reading')) &&
-      log.study
-    ) return true;
-
-    if (
-      (qNorm.includes('ژورنال') || qNorm.includes('یادداشت') || qNorm.includes('دفتر') || qNorm.includes('journal')) &&
-      log.journal
-    ) return true;
-
-    if (
-      (qNorm.includes('عادت پنجم') || qNorm.includes('کار سخت') || qNorm.includes('تسک') || qNorm.includes('عمیق') || qNorm.includes('پروژه') || qNorm.includes('hard')) &&
-      log.hardTask
-    ) return true;
-
-    if (
-      (qNorm.includes('ماموریت') || qNorm.includes('ویژه') || qNorm.includes('special') || qNorm.includes('mission')) &&
-      log.specialMission
-    ) return true;
-
-    // 7. Textual fields (Notes, Failure reasons, Countermeasures, Failure times, Autopsy notes)
-    const normReason = normalizeSearchText(log.failureReason);
-    const normNotes = normalizeSearchText(log.notes);
-    const normCountermeasure = normalizeSearchText(log.countermeasure);
-    const normAutopsy = normalizeSearchText(log.autopsyNotes);
-    const normTime = normalizeSearchText(log.failureTime);
-
-    if (
-      normReason.includes(qNorm) ||
-      normNotes.includes(qNorm) ||
-      normCountermeasure.includes(qNorm) ||
-      normAutopsy.includes(qNorm) ||
-      normTime.includes(qNorm)
-    ) {
-      return true;
-    }
-
-    return false;
+  const openAutopsy = (rowId: string) => {
+    const log = logs.find((item) => item.id === rowId);
+    if (log) onOpenAutopsy(log);
   };
 
-  const filteredLogs = logs
-    .filter(l => l.cycleId === currentCycle.id || (l.date >= currentCycle.startDate && l.date <= currentCycle.endDate))
-    .filter(l => {
-      const computed = computeDailyProperties(l, logs, logicalToday);
-      if (statusFilter !== 'all' && computed.statusType !== statusFilter) return false;
-      return matchLogWithQuery(l, computed, search);
-    })
-    .sort((a, b) => b.date.localeCompare(a.date));
-
   return (
-    <div className="space-y-4 animate-in fade-in duration-200 touch-pan-y w-full select-none" dir="rtl">
-      
-      <div
-        id="archives-adaptive-layout"
-        className="grid grid-cols-1 gap-4"
-      >
-        <div id="archives-cycle-column" className="min-w-0">
-          <ArchivesCycleEndPanel
-            currentCycle={currentCycle}
-            metrics={metrics}
-            isReviewDue={isReviewDue && Boolean(onOpenCycleEndReview)}
-            canViewReview={canViewReview && Boolean(onOpenCycleEndReview)}
-            unarchiveBlockedReason={unarchiveBlockedReason}
-            notice={archiveNotice}
-            onOpenReview={() => onOpenCycleEndReview?.(currentCycle.id)}
-            onOpenNewCycle={handleOpenNewCycleModal}
-            onOpenUnarchive={() => setShowUnarchiveConfirmModal(true)}
-            onDelete={onDeleteCycle ? () => setShowDeleteConfirmModal(true) : undefined}
-          />
-        </div>
+    <div id="archives-adaptive-layout" className="space-y-4 animate-in fade-in duration-200 touch-pan-y w-full select-none" dir="rtl">
+      <header className="space-y-1">
+        <h1 className="text-lg font-bold text-role-primary">سوابق</h1>
+        <p className="text-xs text-role-secondary leading-relaxed">
+          روزهای گذشتهٔ این چرخه، با نام وضعیت هر روز. ثبت امروز در میدان است.
+        </p>
+      </header>
 
-        <div id="archives-logs-column" className="min-w-0">
-          <ArchivesLogsPanel
-            filteredLogs={filteredLogs}
-            logicalToday={logicalToday}
-            logs={logs}
-            onOpenAutopsy={onOpenAutopsy}
-            onSelectDate={onSelectDate}
-            search={search}
-            setSearch={setSearch}
-            setShowAllLogs={setShowAllLogs}
-            setStatusFilter={setStatusFilter}
-            showAllLogs={showAllLogs}
-            statusFilter={statusFilter}
-          />
-        </div>
+      <ArchivesCycleEndPanel
+        currentCycle={currentCycle}
+        counts={counts}
+        pastDayCount={ledger.length}
+        isReviewDue={isReviewDue && Boolean(onOpenCycleEndReview)}
+        canViewReview={canViewReview && Boolean(onOpenCycleEndReview)}
+        unarchiveBlockedReason={unarchiveBlockedReason}
+        notice={archiveNotice}
+        onOpenReview={() => onOpenCycleEndReview?.(currentCycle.id)}
+        onOpenUnarchive={() => setShowUnarchiveConfirmModal(true)}
+        onDelete={onDeleteCycle ? () => setShowDeleteConfirmModal(true) : undefined}
+      />
+
+      <ArchivesLogsPanel
+        rows={visibleRows}
+        totalPast={ledger.length}
+        search={search}
+        statusFilter={statusFilter}
+        showAllLogs={showAllLogs}
+        todayQuery={queryAsksForToday(search)}
+        onSearch={(value) => {
+          setSearch(value);
+          if (value.trim()) setShowAllLogs(true);
+        }}
+        onStatusFilter={(filter) => {
+          setStatusFilter(filter);
+          if (filter !== 'all') setShowAllLogs(true);
+        }}
+        onToggleShowAll={setShowAllLogs}
+        onSelectDate={onSelectDate}
+        onOpenAutopsy={(row) => openAutopsy(row.id)}
+      />
+
+      <div className="flex justify-start">
+        <Button
+          variant="ghost"
+          id="archives-new-cycle-btn"
+          type="button"
+          onClick={onOpenCreateCycle}
+          className="min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
+        >
+          <Plus className="w-4 h-4 text-role-secondary shrink-0" aria-hidden="true" />
+          <span>چرخهٔ تازه</span>
+        </Button>
       </div>
 
       <ArchivesCycleModals
@@ -286,7 +191,6 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
         showDeleteConfirmModal={showDeleteConfirmModal}
         showUnarchiveConfirmModal={showUnarchiveConfirmModal}
       />
-
     </div>
   );
 };

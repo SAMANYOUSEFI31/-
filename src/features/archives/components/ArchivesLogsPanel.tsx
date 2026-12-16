@@ -1,510 +1,246 @@
 import React from 'react';
-import { toPersianDigits } from '../../../shared/utils/numberUtils';
-import { formatPersianDate } from '../../../shared/utils/dateUtils';
-import { soundFX } from '../../../utils/audioEffects';
-import { computeDailyProperties } from '../../../engine/bushidoCalculations';
-import {
-  Search, X, ChevronDown, ChevronUp, CheckCircle2, AlertOctagon, Flame, Award, Target,
-  Sun, Dumbbell, BookOpen, PenTool, Briefcase, Clock, AlertTriangle,
-  Calendar, FileBadge, Check, ChevronLeft
-} from 'lucide-react';
-
+import { Award, AlertOctagon, CheckCircle2, ChevronDown, ChevronUp, Search, ShieldCheck, X } from 'lucide-react';
 import { Button, OptionButton, TextField } from '../../../design-system';
+import { formatPersianDate } from '../../../shared/utils/dateUtils';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import {
+  ARCHIVE_STATUS_FILTERS,
+  type ArchiveDayKind,
+  type ArchiveDayRow,
+  type ArchiveStatusFilter,
+} from '../archiveLedger';
+
 export interface ArchivesLogsPanelProps {
-  [key: string]: any;
+  rows: ArchiveDayRow[];
+  totalPast: number;
+  search: string;
+  statusFilter: ArchiveStatusFilter;
+  showAllLogs: boolean;
+  /** The query asked for today, which this page does not list. */
+  todayQuery: boolean;
+  onSearch: (value: string) => void;
+  onStatusFilter: (filter: ArchiveStatusFilter) => void;
+  onToggleShowAll: (show: boolean) => void;
+  onSelectDate: (date: string) => void;
+  onOpenAutopsy: (row: ArchiveDayRow) => void;
 }
 
-export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = (props) => {
-  const {
-    filteredLogs,
-    logicalToday,
-    logs,
-    onOpenAutopsy,
-    onSelectDate,
-    search,
-    setSearch,
-    setShowAllLogs,
-    setStatusFilter,
-    showAllLogs,
-    statusFilter
-  } = props;
+const COLLAPSED_COUNT = 7;
+
+function StatusPill({ kind, label }: { kind: ArchiveDayKind; label: string }) {
+  const tone =
+    kind === 'mastery'
+      ? 'bg-reward-subtle border-reward-subtle text-reward'
+      : kind === 'standard'
+        ? 'bg-success-subtle border-success-subtle text-success'
+        : kind === 'incomplete'
+          ? 'bg-danger-subtle border-danger-subtle text-danger'
+          : kind === 'reviewed'
+            ? 'bg-resolved-subtle border-resolved-subtle text-resolved'
+            : 'surface-z2 border-standard text-role-secondary';
 
   return (
-    <>
-      {/* 2. Archives Table & Mobile Card View */}
-      <div className="space-y-3 sm:space-y-4">
-        {/* Controls: Search & Filter Tabs */}
-        <div className="surface-z1 border-standard radius-container p-3 sm:p-4 flex flex-col gap-2 sm:gap-3 shadow-raised">
-          {/* Search Box with Clear Button */}
-          <div className="relative w-full">
-            <Search className="w-4 h-4 text-role-secondary absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <TextField
-              type="text"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="جستجو در روز، تاریخ، امتیاز، وضعیت، عادات، علت شکست..."
-              className="ps-9 pe-9"
-            />
-            {search.length > 0 && (
-              <Button variant="icon"
-                type="button"
-                onClick={() => setSearch('')}
-                className="absolute inset-y-0 end-0 w-11 min-w-11 h-full focus-ring-tactical"
-                title="پاک کردن جستجو"
-                aria-label="پاک کردن جستجو"
-              >
-                <X className="w-3.5 h-3.5" />
-              </Button>
-            )}
-          </div>
+    <span
+      className={`entity-status-badge border ${tone}`}
+    >
+      {kind === 'mastery' ? <Award className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> : null}
+      {kind === 'standard' ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> : null}
+      {kind === 'incomplete' ? <AlertOctagon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> : null}
+      {kind === 'reviewed' ? <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> : null}
+      <span className="whitespace-nowrap leading-none">{label}</span>
+    </span>
+  );
+}
 
-          {/* Filter pills wrap — no clipped horizontal strip */}
-          <div
-            role="toolbar"
-            aria-label="فیلتر وضعیت روز"
-            className="flex flex-wrap items-center gap-2 w-full"
-          >
-            {[
-              { id: 'all', label: 'همه' },
-              { id: 'standard', label: 'تعهد کامل' },
-              { id: 'incomplete', label: 'روز ناقص' },
-              { id: 'reviewed', label: 'مرور‌شده' }
-            ].map(f => {
-              const isActive = statusFilter === f.id;
-              return (
-                <OptionButton aria-pressed={isActive}
-                  key={f.id}
-                  type="button"
-                  onClick={() => {
-                    soundFX.playCheck();
-                    setStatusFilter(f.id);
-                  }}
-                  className={`shrink-0 min-h-11 text-xs px-3 py-2 whitespace-nowrap leading-none focus-ring-tactical touch-manipulation ${isActive ? 'font-bold' : ''}`}
-                >
-                  {f.label}
-                </OptionButton>
-              );
-            })}
-          </div>
-        </div>
+function ArchiveEmpty({ title, description }: { title: string; description: string }) {
+  return (
+    <div className="surface-z1 border-standard radius-container p-6 text-center space-y-2">
+      <p className="text-sm font-bold text-role-primary">{title}</p>
+      <p className="text-xs text-role-secondary leading-relaxed">{description}</p>
+    </div>
+  );
+}
 
-        {/* Count summary & 7-Day View Notice */}
-        <div className="px-1 text-xs text-role-secondary flex items-center justify-between">
-          <span>
-            {search.trim() || statusFilter !== 'all' || showAllLogs || filteredLogs.length <= 7
-              ? `نمایش ${toPersianDigits(filteredLogs.length)} رکورد در این چرخه`
-              : `نمایش ${toPersianDigits(Math.min(7, filteredLogs.length))} روز اخیر از مجموع ${toPersianDigits(filteredLogs.length)} روز`}
-          </span>
-          {!showAllLogs && !search.trim() && statusFilter === 'all' && filteredLogs.length > 7 && (
-            <Button variant="link"
+/**
+ * Search, labeled day status, and the past-day list.
+ * Habit ticks stay on the battlefield; this list never renders them.
+ */
+export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = ({
+  rows,
+  totalPast,
+  search,
+  statusFilter,
+  showAllLogs,
+  todayQuery,
+  onSearch,
+  onStatusFilter,
+  onToggleShowAll,
+  onSelectDate,
+  onOpenAutopsy,
+}) => {
+  const narrowed = search.trim() !== '' || statusFilter !== 'all';
+  const visible = showAllLogs || narrowed ? rows : rows.slice(0, COLLAPSED_COUNT);
+  const hiddenCount = rows.length - visible.length;
+
+  return (
+    <div id="archives-logs" className="space-y-3">
+      <div className="surface-z1 border-standard radius-container p-4 flex flex-col gap-3 shadow-raised">
+        <div className="relative w-full">
+          <Search className="w-4 h-4 text-role-secondary absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <TextField
+            type="text"
+            value={search}
+            onChange={(event) => onSearch(event.target.value)}
+            placeholder="جستجو در تاریخ، وضعیت، امتیاز یا یادداشت"
+            className="ps-9 pe-9"
+            aria-label="جستجو در سوابق"
+          />
+          {search.length > 0 ? (
+            <Button
+              variant="icon"
               type="button"
-              onClick={() => {
-                soundFX.playCheck();
-                setShowAllLogs(true);
-              }}
-              className="font-bold text-xs focus-ring-tactical"
+              onClick={() => onSearch('')}
+              className="absolute inset-y-0 end-0 w-11 min-w-11 h-full focus-ring-tactical"
+              title="پاک کردن جستجو"
+              aria-label="پاک کردن جستجو"
             >
-              <span>نمایش همه ({toPersianDigits(filteredLogs.length)})</span>
-              <ChevronDown className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" />
             </Button>
-          )}
+          ) : null}
         </div>
 
-        {/* 1. Mobile Card View (< md) */}
-        <div className="block md:hidden space-y-2 w-full max-w-full">
-          {filteredLogs.length === 0 ? (
-            <div className="surface-z1 border-standard radius-container p-6 text-center text-role-muted text-xs">
-              هیچ رکوردی مطابق جستجو و فیلتر جاری یافت نشد.
-            </div>
-          ) : (
-            <>
-              {(showAllLogs || search.trim() !== '' || statusFilter !== 'all' ? filteredLogs : filteredLogs.slice(0, 7)).map(l => {
-                const computed = computeDailyProperties(l, logs, logicalToday);
-                const isToday = l.date === logicalToday;
-
-                return (
-                  <div
-                    key={l.id}
-                    className={`surface-z1 border radius-container p-3 sm:p-4 space-y-2 shadow-raised transition ${
-                      isToday 
-                        ? 'border-control bg-selected' 
-                        : 'border-standard'
-                    }`}
-                  >
-                    {/* Top row: Date & Score & Status */}
-                    <div className="flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
-                      <Button variant="link" type="button"
-                        onClick={() => onSelectDate(l.date)}
-                        className="font-bold text-xs text-start shrink-0 gap-2 focus-ring-tactical"
-                      >
-                        <Calendar className="w-3.5 h-3.5 text-role-muted shrink-0" />
-                        <span className="whitespace-nowrap sm:hidden">{formatPersianDate(l.date, { short: true })}</span>
-                        <span className="whitespace-nowrap hidden sm:inline">{formatPersianDate(l.date, { withWeekday: true })}</span>
-                        {isToday && (
-                          <span className="surface-z3 text-role-primary text-xs px-2 py-0.5 radius-control-sm font-bold whitespace-nowrap">
-                            امروز
-                          </span>
-                        )}
-                      </Button>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className={`font-bold text-xs font-mono surface-z0 px-2 py-0.5 radius-control-sm border-standard shrink-0 whitespace-nowrap ${
-                          computed.score === 10
-                            ? 'text-reward font-bold'
-                            : computed.isStandard
-                            ? 'text-success font-bold'
-                            : 'text-role-secondary'
-                        }`}>
-                          {toPersianDigits(computed.score)} / ۱۰
-                        </span>
-
-                        <span className={`h-6 px-2 radius-control-sm text-xs font-bold border inline-flex items-center gap-1 shadow-raised select-none pointer-events-none cursor-default shrink-0 whitespace-nowrap ${
-                          computed.statusType === 'standard'
-                            ? 'bg-success-subtle border-success-subtle text-success'
-                            : computed.statusType === 'reviewed'
-                            ? 'surface-z2 border-standard text-role-secondary'
-                            : 'bg-danger-subtle border-danger-subtle text-danger animate-pulse'
-                        }`}>
-                          {computed.statusType === 'standard' && <CheckCircle2 className="w-3 h-3" />}
-                          {computed.statusType === 'reviewed' && <FileBadge className="w-3 h-3 text-role-muted" />}
-                          {computed.statusType === 'incomplete' && <AlertTriangle className="w-3 h-3" />}
-                          <span>
-                            {computed.statusType === 'standard' && 'تعهد کامل'}
-                            {computed.statusType === 'reviewed' && 'حل‌شده'}
-                            {computed.statusType === 'incomplete' && 'روز ناقص'}
-                          </span>
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Habits & Special Mission Row */}
-                    <div className="surface-z0 p-2 radius-control border-standard flex items-center justify-between flex-wrap gap-2">
-                      <span className="text-xs text-role-secondary font-bold">۵ پایه و ماموریت:</span>
-                      <div className="flex items-center gap-1">
-                        {[
-                          { k: 'wakeUp', title: 'تنظیم خواب', done: l.wakeUp },
-                          { k: 'workout', title: 'ورزش روزانه', done: l.workout },
-                          { k: 'study', title: 'مطالعه', done: l.study },
-                          { k: 'journal', title: 'ژورنال', done: l.journal },
-                          { k: 'hardTask', title: 'عادت پنجم', done: l.hardTask }
-                        ].map(h => (
-                          <div
-                            key={h.k}
-                            className={`w-5 h-5 radius-control-sm flex items-center justify-center text-xs font-bold ${
-                              h.done
-                                ? 'bg-success-subtle text-success border border-success-subtle'
-                                : 'surface-z2 text-role-muted border-standard'
-                            }`}
-                            title={`${h.title}: ${h.done ? 'انجام شد' : 'انجام نشد'}`}
-                          >
-                            {h.done ? '✓' : '×'}
-                          </div>
-                        ))}
-
-                        <span className="w-px h-3.5 surface-z3 mx-0.5"></span>
-
-                        <div
-                          className={`w-6 h-5 radius-control-sm flex items-center justify-center text-xs font-bold ${
-                            l.specialMission
-                              ? 'bg-reward-subtle text-reward border border-reward-subtle shadow-raised'
-                              : 'surface-z2 text-role-muted border-standard'
-                          }`}
-                          title={`ماموریت ویژه: ${l.specialMission ? 'انجام شد (کمال تعهد)' : 'انجام نشد'}`}
-                        >
-                          {l.specialMission ? <Check className="w-3 h-3 text-reward" strokeWidth={2.5} /> : '×'}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Failure / Autopsy details (Strict Ghost Elements Cleanse) */}
-                    {((l.failureReason && l.failureReason.trim() !== '') || (l.countermeasure && l.countermeasure.trim() !== '') || (l.autopsyNotes && l.autopsyNotes.trim() !== '')) && (
-                      <div className="surface-z0 p-2 radius-control border-standard space-y-1 text-xs">
-                        {l.failureReason && l.failureReason.trim() !== '' && (
-                          <div className="text-danger">
-                            <span className="font-bold text-role-secondary">ریشه شکست: </span>
-                            <span>{l.failureReason.trim()}</span>
-                            {l.failureTime && l.failureTime.trim() !== '' && (
-                              <span className="text-role-muted ms-1">({toPersianDigits(l.failureTime.trim())})</span>
-                            )}
-                          </div>
-                        )}
-                        {((l.countermeasure && l.countermeasure.trim() !== '') || (l.autopsyNotes && l.autopsyNotes.trim() !== '')) && (
-                          <div className="text-role-primary">
-                            <span className="font-bold text-role-secondary">پادزهر: </span>
-                            <span>{(l.countermeasure && l.countermeasure.trim() !== '') ? l.countermeasure.trim() : l.autopsyNotes?.trim()}</span>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Action Buttons */}
-                    <div className="flex items-center justify-start gap-2 pt-0.5 flex-wrap">
-                      <Button variant="secondary" type="button"
-                        onClick={() => onSelectDate(l.date)}
-                        className="min-h-8 text-xs px-2 py-1 inline-flex items-center gap-1 whitespace-nowrap focus-ring-tactical"
-                      >
-                        <span>میدان نبرد</span>
-                        <ChevronLeft className="w-3 h-3" />
-                      </Button>
-
-                      {(computed.needsAutopsy || l.failureReason) && (
-                        <Button variant="secondary"
-                          onClick={() => onOpenAutopsy(l)}
-                          className="text-xs font-bold px-2 py-1 radius-control-sm whitespace-nowrap"
-                        >
-                          کالبدشکافی
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-
-              {/* 1-Click Expand Button on Mobile (< md) */}
-              {!showAllLogs && !search.trim() && statusFilter === 'all' && filteredLogs.length > 7 && (
-                <Button variant="secondary"
-                  type="button"
-                  onClick={() => {
-                    soundFX.playCheck();
-                    setShowAllLogs(true);
-                  }}
-                  className="w-full min-h-11 py-3 px-4 font-bold text-xs flex items-center justify-center gap-2 focus-ring-tactical"
-                >
-                  <span>نمایش کامل سوابق ({toPersianDigits(filteredLogs.length - 7)} روز دیگر)</span>
-                  <ChevronDown className="w-4 h-4 text-role-secondary" />
-                </Button>
-              )}
-
-              {showAllLogs && !search.trim() && statusFilter === 'all' && filteredLogs.length > 7 && (
-                <Button variant="ghost"
-                  type="button"
-                  onClick={() => {
-                    soundFX.playCheck();
-                    setShowAllLogs(false);
-                  }}
-                  className="w-full min-h-11 py-3 px-4 font-semibold text-xs flex items-center justify-center gap-2 focus-ring-tactical"
-                >
-                  <span>بستن و نمایش ۷ روز اخیر</span>
-                  <ChevronUp className="w-3.5 h-3.5" />
-                </Button>
-              )}
-            </>
-          )}
-        </div>
-
-        {/* 2. Desktop Table View (>= md) */}
-        <div className="hidden md:block space-y-2">
-          <p className="px-1 text-xs text-role-secondary leading-relaxed text-start">
-            برای دیدن ستون‌های علت، پادزهر و اقدام، جدول را افقی بکشید.
-          </p>
-          <div className="surface-z1 border-standard radius-overlay shadow-raised relative">
-            <div
-              className="overflow-x-auto overscroll-x-contain touch-pan-x"
-              tabIndex={0}
-              role="region"
-              aria-label="جدول سوابق روزانه — قابل اسکرول افقی"
-            >
-            <table className="w-full min-w-6xl text-start text-xs">
-              <thead className="surface-z0 border-b border-standard text-role-secondary font-semibold select-none">
-                <tr>
-                  <th className="p-4 whitespace-nowrap min-w-28 text-center">تاریخ روز</th>
-                  <th className="p-4 whitespace-nowrap min-w-33 text-center">۵ پایه تعهد</th>
-                  <th className="p-4 whitespace-nowrap min-w-23 text-center">ماموریت ویژه</th>
-                  <th className="p-4 whitespace-nowrap min-w-20 text-center">امتیاز</th>
-                  <th className="p-4 whitespace-nowrap min-w-33 text-center">وضعیت روز</th>
-                  <th className="p-4 min-w-50 text-start">علت و زمان شکست</th>
-                  <th className="p-4 min-w-50 text-start">پادزهر و استراتژی فردا</th>
-                  <th className="p-4 whitespace-nowrap min-w-23 text-center">اقدام</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-subtle text-role-primary">
-                {filteredLogs.length === 0 ? (
-                  <tr>
-                    <td colSpan={8} className="p-8 text-center text-role-muted">
-                      هیچ رکوردی مطابق جستجو و فیلتر جاری یافت نشد.
-                    </td>
-                  </tr>
-                ) : (
-                  (showAllLogs || search.trim() !== '' || statusFilter !== 'all' ? filteredLogs : filteredLogs.slice(0, 14)).map(l => {
-                    const computed = computeDailyProperties(l, logs, logicalToday);
-                    const isToday = l.date === logicalToday;
-
-                    return (
-                      <tr key={l.id} className={`hover:surface-z2 transition ${isToday ? 'bg-selected' : ''}`}>
-                        <td className="p-4 font-mono whitespace-nowrap align-middle text-center">
-                          <Button variant="link"
-                            onClick={() => onSelectDate(l.date)}
-                            className="font-bold justify-center gap-2 mx-auto focus-ring-tactical"
-                          >
-                            <Calendar className="w-3.5 h-3.5 text-role-muted shrink-0" />
-                            <span>{formatPersianDate(l.date, { short: true })}</span>
-                            {isToday && (
-                              <span className="text-xs surface-z3 text-role-primary px-2 py-0.5 radius-control-sm font-sans">
-                                امروز
-                              </span>
-                            )}
-                          </Button>
-                        </td>
-
-                        {/* 5 Habits Badges */}
-                        <td className="p-4 whitespace-nowrap align-middle text-center">
-                          <div className="flex items-center justify-center gap-1">
-                            {[
-                              { k: 'wakeUp', title: 'تنظیم خواب', done: l.wakeUp },
-                              { k: 'workout', title: 'ورزش روزانه', done: l.workout },
-                              { k: 'study', title: 'مطالعه', done: l.study },
-                              { k: 'journal', title: 'ژورنال', done: l.journal },
-                              { k: 'hardTask', title: 'عادت پنجم', done: l.hardTask }
-                            ].map(h => (
-                              <span
-                                key={h.k}
-                                title={`${h.title}: ${h.done ? 'انجام شد' : 'انجام نشد'}`}
-                                className={`w-5 h-5 radius-control-sm flex items-center justify-center text-xs font-bold ${
-                                  h.done 
-                                    ? 'bg-success-subtle text-success border border-success-subtle' 
-                                    : 'surface-z2 text-role-muted border-standard'
-                                }`}
-                              >
-                                {h.done ? '✓' : '×'}
-                              </span>
-                            ))}
-                          </div>
-                        </td>
-
-                        {/* Special Mission */}
-                        <td className="p-4 whitespace-nowrap align-middle text-center">
-                          {l.specialMission ? (
-                            <span 
-                              title="ماموریت ویژه: انجام شد (کمال تعهد)"
-                              className="w-5 h-5 radius-control-sm bg-reward-subtle text-reward border border-reward-subtle inline-flex items-center justify-center font-bold text-xs shadow-raised mx-auto"
-                            >
-                              ✓
-                            </span>
-                          ) : (
-                            <span 
-                              title="ماموریت ویژه: انجام نشد"
-                              className="w-5 h-5 radius-control-sm surface-z2 text-role-muted border-standard inline-flex items-center justify-center text-xs font-bold mx-auto"
-                            >
-                              ×
-                            </span>
-                          )}
-                        </td>
-
-                        {/* Score Column */}
-                        <td className={`p-4 whitespace-nowrap font-mono align-middle text-center ${
-                          computed.score === 10
-                            ? 'text-reward font-bold'
-                            : computed.isStandard
-                            ? 'text-success font-bold'
-                            : 'text-role-secondary font-semibold'
-                        }`}>
-                          {toPersianDigits(computed.score)} / ۱۰
-                        </td>
-
-                        {/* Status Badge */}
-                        <td className="p-4 whitespace-nowrap align-middle text-center">
-                          <div className="flex items-center justify-center">
-                            <span className={`w-28 h-7 justify-center px-2 py-0.5 radius-control-sm text-xs font-bold border inline-flex items-center gap-2 shadow-raised text-center select-none pointer-events-none cursor-default ${
-                              computed.statusType === 'standard'
-                                ? 'bg-success-subtle border-success-subtle text-success'
-                                : computed.statusType === 'reviewed'
-                                ? 'surface-z2 border-standard text-role-secondary'
-                                : 'bg-danger-subtle border-danger-subtle text-danger animate-pulse'
-                            }`}>
-                              {computed.statusType === 'standard' && <CheckCircle2 className="w-3.5 h-3.5" />}
-                              {computed.statusType === 'reviewed' && <FileBadge className="w-3.5 h-3.5 text-role-muted" />}
-                              {computed.statusType === 'incomplete' && <AlertTriangle className="w-3.5 h-3.5" />}
-                              <span>
-                                {computed.statusType === 'standard' && 'تعهد کامل'}
-                                {computed.statusType === 'reviewed' && 'حل‌شده'}
-                                {computed.statusType === 'incomplete' && 'روز ناقص'}
-                              </span>
-                            </span>
-                          </div>
-                        </td>
-
-                        {/* Failure Reason and Time */}
-                        <td className="p-4 text-xs text-role-secondary align-middle text-start max-w-60">
-                          {l.failureReason && l.failureReason.trim() !== '' ? (
-                            <div className="space-y-2">
-                              <p className="font-semibold text-role-primary leading-snug break-words">
-                                {l.failureReason.trim()}
-                              </p>
-                              {l.failureTime && l.failureTime.trim() !== '' && (
-                                <div className="inline-flex items-center gap-1 text-xs surface-z2 px-2 py-0.5 radius-control-sm border-standard text-role-muted font-mono">
-                                  <Clock className="w-3 h-3 text-role-muted" />
-                                  <span>زمان: {toPersianDigits(l.failureTime.trim())}</span>
-                                </div>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="text-role-muted block text-start select-none">—</span>
-                          )}
-                        </td>
-
-                        {/* Countermeasure / Strategy */}
-                        <td className="p-4 text-xs text-role-secondary align-middle text-start max-w-60">
-                          {(l.countermeasure && l.countermeasure.trim() !== '') || (l.autopsyNotes && l.autopsyNotes.trim() !== '') ? (
-                            <p className="leading-snug text-role-secondary break-words line-clamp-3 hover:line-clamp-none">
-                              {(l.countermeasure && l.countermeasure.trim() !== '') ? l.countermeasure.trim() : l.autopsyNotes?.trim()}
-                            </p>
-                          ) : (
-                            <span className="text-role-muted block text-start select-none">—</span>
-                          )}
-                        </td>
-
-                        {/* Action Button */}
-                        <td className="p-4 whitespace-nowrap text-center align-middle">
-                          <Button variant="secondary"
-                            onClick={() => onOpenAutopsy(l)}
-                            className="text-xs font-bold px-2 py-1 radius-control-sm whitespace-nowrap"
-                          >
-                            کالبدشکافی
-                          </Button>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-            </div>
-
-            {/* 1-Click Expand Button on Desktop (>= md) */}
-            {!showAllLogs && !search.trim() && statusFilter === 'all' && filteredLogs.length > 14 && (
-              <div className="p-3 surface-z0 border-t border-standard text-center">
-                <Button variant="secondary"
-                  type="button"
-                  onClick={() => {
-                    soundFX.playCheck();
-                    setShowAllLogs(true);
-                  }}
-                  className="min-h-9 py-2 px-4 font-bold text-xs inline-flex items-center gap-2 focus-ring-tactical"
-                >
-                  <span>نمایش کامل همه سوابق جدول ({toPersianDigits(filteredLogs.length)} روز)</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-role-secondary" />
-                </Button>
-              </div>
-            )}
-
-            {showAllLogs && !search.trim() && statusFilter === 'all' && filteredLogs.length > 14 && (
-              <div className="p-2 surface-z0 border-t border-standard text-center">
-                <Button variant="ghost"
-                  type="button"
-                  onClick={() => {
-                    soundFX.playCheck();
-                    setShowAllLogs(false);
-                  }}
-                  className="min-h-9 py-2 px-3 text-xs inline-flex items-center gap-1 focus-ring-tactical"
-                >
-                  <span>محدود کردن به ۱۴ روز اخیر</span>
-                  <ChevronUp className="w-3.5 h-3.5" />
-                </Button>
-              </div>
-            )}
-          </div>
+        <div role="toolbar" aria-label="فیلتر وضعیت روز" className="flex flex-wrap items-center gap-2 w-full">
+          {ARCHIVE_STATUS_FILTERS.map((filter) => {
+            const isActive = statusFilter === filter.id;
+            return (
+              <OptionButton
+                aria-pressed={isActive}
+                key={filter.id}
+                type="button"
+                onClick={() => onStatusFilter(filter.id)}
+                className={`shrink-0 min-h-11 text-xs px-3 py-2 whitespace-nowrap leading-none focus-ring-tactical touch-manipulation ${isActive ? 'font-bold' : ''}`}
+              >
+                {filter.label}
+              </OptionButton>
+            );
+          })}
         </div>
       </div>
-    </>
+
+      <p className="px-1 text-xs text-role-secondary leading-relaxed">
+        {narrowed || showAllLogs || rows.length <= COLLAPSED_COUNT
+          ? `نمایش ${toPersianDigits(rows.length)} روز گذشته از ${toPersianDigits(totalPast)}`
+          : `نمایش ${toPersianDigits(visible.length)} روز اخیر از ${toPersianDigits(rows.length)} روز گذشته`}
+      </p>
+
+      {rows.length === 0 ? (
+        <ArchiveEmpty
+          title={todayQuery ? 'ثبت امروز در میدان است' : totalPast === 0 ? 'هنوز روز گذشته‌ای نیست' : 'روزی با این فیلتر پیدا نشد'}
+          description={
+            todayQuery
+              ? 'سوابق فقط روزهای گذشته را نشان می‌دهد. تیک امروز روی میدان است.'
+              : totalPast === 0
+                ? 'وقتی امروز بگذرد، وضعیت همان روز اینجا می‌ماند. تا آن وقت چیزی برای بستن نیست.'
+                : 'جستجو یا فیلتر را عوض کن. وضعیت هر روز با نام خودش آمده، نه فقط با رنگ.'
+          }
+        />
+      ) : (
+        <div className="space-y-2">
+          {visible.map((row) => (
+            <article
+              key={row.id}
+              className="surface-z1 border-standard radius-container p-4 space-y-3 shadow-raised"
+            >
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <Button
+                  variant="link"
+                  type="button"
+                  onClick={() => onSelectDate(row.date)}
+                  className="font-bold text-xs text-start gap-2 focus-ring-tactical whitespace-nowrap"
+                >
+                  <span>{formatPersianDate(row.date, { withWeekday: true })}</span>
+                </Button>
+                <StatusPill kind={row.kind} label={row.label} />
+              </div>
+
+              {row.kind === 'unlogged' ? (
+                <p className="text-xs text-role-secondary leading-relaxed">
+                  برای این روز ثبتی نیست. هنوز نمی‌دانیم انجام شده یا نه.
+                </p>
+              ) : (
+                <p className="text-xs text-role-secondary leading-relaxed">
+                  {`${toPersianDigits(row.habitsCount)} از ۵ پایه`}
+                  {row.mission && row.kind !== 'mastery' ? ' · ماموریت ویژه' : ''}
+                  {` · ${toPersianDigits(row.score)} از ۱۰`}
+                </p>
+              )}
+
+              {row.note || row.antidote ? (
+                <div className="surface-z2 radius-control p-3 space-y-2">
+                  {row.note ? (
+                    <p className="text-xs text-role-secondary leading-relaxed">
+                      <span className="font-bold text-role-primary">یادداشت: </span>
+                      {row.note}
+                      {row.failureTime ? ` (${toPersianDigits(row.failureTime)})` : ''}
+                    </p>
+                  ) : null}
+                  {row.antidote ? (
+                    <p className="text-xs text-role-secondary leading-relaxed">
+                      <span className="font-bold text-role-primary">اقدام بعد: </span>
+                      {row.antidote}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+
+              <div className="flex items-center justify-start gap-2 flex-wrap">
+                <Button
+                  variant="secondary"
+                  type="button"
+                  onClick={() => onSelectDate(row.date)}
+                  className="min-h-11 text-xs px-3 whitespace-nowrap focus-ring-tactical"
+                >
+                  دیدن روز
+                </Button>
+                {row.canOpenAutopsy ? (
+                  <Button
+                    variant="secondary"
+                    type="button"
+                    onClick={() => onOpenAutopsy(row)}
+                    className="min-h-11 text-xs font-bold px-3 whitespace-nowrap focus-ring-tactical"
+                  >
+                    {row.kind === 'reviewed' ? 'دیدن کالبدشکافی' : 'کالبدشکافی'}
+                  </Button>
+                ) : null}
+              </div>
+            </article>
+          ))}
+
+          {!narrowed && hiddenCount > 0 ? (
+            <Button
+              variant="secondary"
+              type="button"
+              onClick={() => onToggleShowAll(true)}
+              className="w-full min-h-11 px-4 font-bold text-xs inline-flex items-center justify-center gap-2 focus-ring-tactical whitespace-nowrap"
+            >
+              <span>{`نمایش همه (${toPersianDigits(rows.length)})`}</span>
+              <ChevronDown className="w-4 h-4 text-role-secondary" aria-hidden="true" />
+            </Button>
+          ) : null}
+
+          {!narrowed && showAllLogs && rows.length > COLLAPSED_COUNT ? (
+            <Button
+              variant="ghost"
+              type="button"
+              onClick={() => onToggleShowAll(false)}
+              className="w-full min-h-11 px-4 text-xs inline-flex items-center justify-center gap-2 focus-ring-tactical whitespace-nowrap"
+            >
+              <span>فقط ۷ روز اخیر</span>
+              <ChevronUp className="w-4 h-4" aria-hidden="true" />
+            </Button>
+          ) : null}
+        </div>
+      )}
+    </div>
   );
 };
