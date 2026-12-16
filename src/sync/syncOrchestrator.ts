@@ -59,6 +59,8 @@ export interface SyncRunOutcome {
   runId?: string;
 }
 
+export type ItemFailureCallback = (item: OfflineQueueItem, error?: unknown) => void;
+
 export interface SyncRequest {
   trigger: SyncTrigger;
   targetOwnerId?: string | null;
@@ -68,6 +70,7 @@ export interface SyncRequest {
   replayExecutor?: (options: ReplayOptions) => Promise<ReplayResult>;
   isOnlineResolver?: () => boolean;
   onItemSuccess?: (item: OfflineQueueItem) => void;
+  onItemFailure?: ItemFailureCallback;
   onResult?: (outcome: SyncRunOutcome) => void;
   diagnosticSink?: SyncDiagnosticSink;
 }
@@ -77,6 +80,7 @@ export interface SyncOrchestratorConfig {
   replayExecutor?: (options: ReplayOptions) => Promise<ReplayResult>;
   isOnlineResolver?: () => boolean;
   defaultItemSuccessCallback?: (item: OfflineQueueItem) => void;
+  defaultItemFailureCallback?: ItemFailureCallback;
   defaultResultCallback?: (outcome: SyncRunOutcome) => void;
   diagnosticSink?: SyncDiagnosticSink;
 }
@@ -91,6 +95,7 @@ interface ActiveRunState {
   currentActiveAccountResolver: () => string | null;
   replayExecutor: (options: ReplayOptions) => Promise<ReplayResult>;
   itemSuccessCallbacks: Set<(item: OfflineQueueItem) => void>;
+  itemFailureCallbacks: Set<ItemFailureCallback>;
   resultCallbacks: Set<(outcome: SyncRunOutcome) => void>;
   promise: Promise<SyncRunOutcome>;
 }
@@ -103,6 +108,7 @@ interface PendingTrailingState {
   currentActiveAccountResolver: () => string | null;
   replayExecutor: (options: ReplayOptions) => Promise<ReplayResult>;
   itemSuccessCallbacks: Set<(item: OfflineQueueItem) => void>;
+  itemFailureCallbacks: Set<ItemFailureCallback>;
   resultCallbacks: Set<(outcome: SyncRunOutcome) => void>;
   deferredResolvers: Array<(outcome: SyncRunOutcome) => void>;
   diagnosticSink: SyncDiagnosticSink;
@@ -273,6 +279,14 @@ export class SyncOrchestrator {
       itemCbs.add(request.onItemSuccess);
     }
 
+    const failCbs = new Set<ItemFailureCallback>();
+    if (this.config.defaultItemFailureCallback) {
+      failCbs.add(this.config.defaultItemFailureCallback);
+    }
+    if (request.onItemFailure) {
+      failCbs.add(request.onItemFailure);
+    }
+
     const resCbs = new Set<(outcome: SyncRunOutcome) => void>();
     if (this.config.defaultResultCallback) {
       resCbs.add(this.config.defaultResultCallback);
@@ -296,6 +310,7 @@ export class SyncOrchestrator {
           currentActiveAccountResolver: activeResolver,
           replayExecutor,
           itemSuccessCallbacks: itemCbs,
+          itemFailureCallbacks: failCbs,
           resultCallbacks: resCbs,
           deferredResolvers: [resolver],
           diagnosticSink: sink
@@ -324,6 +339,9 @@ export class SyncOrchestrator {
         this.pendingTrailing.triggers.add(request.trigger);
         if (request.onItemSuccess) {
           this.pendingTrailing.itemSuccessCallbacks.add(request.onItemSuccess);
+        }
+        if (request.onItemFailure) {
+          this.pendingTrailing.itemFailureCallbacks.add(request.onItemFailure);
         }
         if (request.onResult) {
           this.pendingTrailing.resultCallbacks.add(request.onResult);
@@ -384,6 +402,7 @@ export class SyncOrchestrator {
           currentActiveAccountResolver: activeResolver,
           replayExecutor,
           itemSuccessCallbacks: itemCbs,
+          itemFailureCallbacks: failCbs,
           resultCallbacks: resCbs,
           deferredResolvers: [resolver],
           diagnosticSink: sink
@@ -417,6 +436,7 @@ export class SyncOrchestrator {
       currentActiveAccountResolver: activeResolver,
       replayExecutor,
       itemSuccessCallbacks: itemCbs,
+      itemFailureCallbacks: failCbs,
       resultCallbacks: resCbs
     }, sink);
   }
@@ -430,6 +450,7 @@ export class SyncOrchestrator {
       currentActiveAccountResolver: () => string | null;
       replayExecutor: (options: ReplayOptions) => Promise<ReplayResult>;
       itemSuccessCallbacks: Set<(item: OfflineQueueItem) => void>;
+      itemFailureCallbacks: Set<ItemFailureCallback>;
       resultCallbacks: Set<(outcome: SyncRunOutcome) => void>;
     },
     sink: SyncDiagnosticSink
@@ -473,6 +494,7 @@ export class SyncOrchestrator {
       currentActiveAccountResolver: runSpec.currentActiveAccountResolver,
       replayExecutor: runSpec.replayExecutor,
       itemSuccessCallbacks: runSpec.itemSuccessCallbacks,
+      itemFailureCallbacks: runSpec.itemFailureCallbacks,
       resultCallbacks: runSpec.resultCallbacks,
       promise
     };
@@ -489,6 +511,7 @@ export class SyncOrchestrator {
       currentActiveAccountResolver: () => string | null;
       replayExecutor: (options: ReplayOptions) => Promise<ReplayResult>;
       itemSuccessCallbacks: Set<(item: OfflineQueueItem) => void>;
+      itemFailureCallbacks: Set<ItemFailureCallback>;
       resultCallbacks: Set<(outcome: SyncRunOutcome) => void>;
     },
     runId: string,
@@ -541,6 +564,19 @@ export class SyncOrchestrator {
       }
     };
 
+    const wrappedOnItemFailure = (item: OfflineQueueItem, error?: unknown) => {
+      const activeNow = normalizeQueueOwner(runSpec.currentActiveAccountResolver());
+      if (activeNow === runSpec.ownerId && !isGuestQueueOwner(activeNow)) {
+        for (const cb of runSpec.itemFailureCallbacks) {
+          try {
+            cb(item, error);
+          } catch (err) {
+            console.error('[SyncOrchestrator] Error in onItemFailure callback:', err);
+          }
+        }
+      }
+    };
+
     try {
       const replayResult = await runSpec.replayExecutor({
         activeAccountId: runSpec.ownerId,
@@ -548,7 +584,8 @@ export class SyncOrchestrator {
         force: runSpec.force,
         respectBackoff: !runSpec.force,
         getCurrentActiveAccountId: () => runSpec.currentActiveAccountResolver(),
-        onItemSuccess: wrappedOnItemSuccess
+        onItemSuccess: wrappedOnItemSuccess,
+        onItemFailure: wrappedOnItemFailure
       });
 
       // Identity revalidation after replay execution finishes
@@ -818,6 +855,7 @@ export class SyncOrchestrator {
       currentActiveAccountResolver: pending.currentActiveAccountResolver,
       replayExecutor: pending.replayExecutor,
       itemSuccessCallbacks: pending.itemSuccessCallbacks,
+      itemFailureCallbacks: pending.itemFailureCallbacks,
       resultCallbacks: pending.resultCallbacks
     }, sink);
 

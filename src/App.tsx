@@ -146,15 +146,12 @@ import { useAppCycleEnd } from './app/useAppCycleEnd';
 import { useAppShellRouting } from './app/useAppShellRouting';
 import { isDevBuild, shouldAttemptBootQuickLogin } from './app/bootAutoLogin';
 import { createKeyedLatestWriter } from './sync/keyedLatestWriter';
-
-/** Persian copy for the rare day-log write failures that cannot be absorbed (ADR-030 §1). */
-const LOG_WRITE_COPY = {
-  storageFailed: 'این دستگاه جای ذخیره ندارد؛ تیک ثبت نشد.',
-  retry: 'ثبت این روز هماهنگ نشد؛ دوباره بزن.',
-  otherDevice: 'این روز روی دستگاه دیگری هم تغییر کرد؛ وضعیت تازه آمد.',
-  missing: 'این روز یا چرخه‌اش دیگر وجود ندارد.',
-  rejected: 'این تغییر پذیرفته نشد.',
-} as const;
+import {
+  buildLiveMergeProtection,
+  LOG_WRITE_COPY,
+  REPLAY_QUARANTINE_COPY,
+  useReplayQuarantineNotices,
+} from './app/replayQuarantine';
 import {
   hydrateGoalsBundle,
   resolveGoalsLoadStateAfterFailure,
@@ -517,6 +514,10 @@ export default function App() {
     }
   }, []);
 
+  const { onItemFailure: handleAppItemFailure, flushAfterSync, remoteRefetchRef } = useReplayQuarantineNotices({
+    activeAccountRef, setSystemState, latestLogsRef, showAppToastRef,
+  });
+
   const handleAppItemSuccess = useCallback((item: OfflineQueueItem, serverResult?: any) => {
     if (!verifyActiveAccount(activeAccountRef.current, item.ownerId)) {
       return;
@@ -536,6 +537,8 @@ export default function App() {
   }, []);
 
   const handleAppSyncResult = useCallback((outcome: SyncRunOutcome) => {
+    flushAfterSync(outcome.ownerId);
+
     // 401 mid-replay: prompt re-auth; queue items stay durable for post-login replay.
     if (shouldSurfaceAuthFailure(outcome)) {
       surfaceSessionExpiredRef.current();
@@ -570,7 +573,7 @@ export default function App() {
         }
       );
     }
-  }, [checkAndOfferQueueRepair]);
+  }, [checkAndOfferQueueRepair, flushAfterSync]);
 
   const syncOrchestratorRef = useRef<SyncOrchestrator | null>(null);
   if (!syncOrchestratorRef.current) {
@@ -579,6 +582,7 @@ export default function App() {
       currentActiveAccountResolver: () => activeAccountRef.current,
       isOnlineResolver: () => typeof navigator === 'undefined' || navigator.onLine,
       defaultItemSuccessCallback: handleAppItemSuccess,
+      defaultItemFailureCallback: handleAppItemFailure,
       defaultResultCallback: handleAppSyncResult
     });
   }
@@ -600,9 +604,10 @@ export default function App() {
       force,
       currentActiveAccountResolver: () => activeAccountRef.current,
       onItemSuccess: handleAppItemSuccess,
+      onItemFailure: handleAppItemFailure,
       onResult: handleAppSyncResult
     });
-  }, [syncOrchestrator, handleAppItemSuccess, handleAppSyncResult]);
+  }, [syncOrchestrator, handleAppItemSuccess, handleAppItemFailure, handleAppSyncResult]);
 
   useEffect(() => {
     requestSyncRef.current = requestSync;
@@ -857,9 +862,6 @@ export default function App() {
 
   // Remote pull on visibility is for multi-device catch-up, not realtime.
   // Live sync (ADR-031) forces the same pull when another tab or device changed data.
-  const remoteRefetchRef = useRef<(force?: boolean) => Promise<VisibilityRefetchOutcome>>(
-    async () => ({ status: 'SKIPPED_IN_FLIGHT' })
-  );
   useEffect(() => {
     const handleVisibilityRefetch = (force = false) => {
       return performVisibilityRefetch({
@@ -878,11 +880,15 @@ export default function App() {
           const { cycles: reconciledCycles, logs: reconciledLogs, userProfile: reconciledProfile, nextActiveCycleId } = reconciled;
           if (reconciledProfile || reconciledCycles !== null || reconciledLogs !== null) {
             setSystemState(prev => {
+              const writesInFlight = getRuntimeInFlightCount() > 0
+                || inFlightLogMutationsRef.current > 0
+                || logWriterRef.current.activeKeyCount() > 0 || getDataWritesInFlight() > 0;
+              const protection = buildLiveMergeProtection(targetOwnerId, writesInFlight);
               const nextCycles = reconciledCycles !== null
-                ? safeMergeReconciledCycles(prev.cycles, reconciledCycles)
+                ? safeMergeReconciledCycles(prev.cycles, reconciledCycles, protection)
                 : prev.cycles;
               const nextLogs = reconciledLogs !== null
-                ? safeMergeReconciledLogs(prev.logs, reconciledLogs)
+                ? safeMergeReconciledLogs(prev.logs, reconciledLogs, protection)
                 : prev.logs;
               latestLogsRef.current = nextLogs;
               return {
@@ -1164,7 +1170,7 @@ export default function App() {
           cycles: rollbackOptimisticCycleUpdate(prev.cycles, updatedCycle.id, previousConfirmedSnapshot)
         };
       });
-      showAppToast('اطلاعات چرخه تغییر کرده بود؛ در حال دریافت آخرین وضعیت...', 'error');
+      showAppToast(REPLAY_QUARANTINE_COPY.cycleChanged, 'error');
       requestSync('MANUAL_FORCE', ownerId, authToken, true);
       return;
     }
@@ -1338,7 +1344,7 @@ export default function App() {
         setActiveCycleId(cycleId);
       }
       restoreDeletedReviews();
-      showAppToast('اطلاعات چرخه تغییر کرده بود؛ در حال دریافت آخرین وضعیت...', 'error');
+      showAppToast(REPLAY_QUARANTINE_COPY.cycleChanged, 'error');
       requestSync('MANUAL_FORCE', ownerId, authToken, true);
       return;
     }
