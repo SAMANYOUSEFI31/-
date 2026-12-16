@@ -695,7 +695,7 @@ async function executeReplayLoop(
           quarantineQueueItems([{ ...item, classification: 'UNKNOWN_MUTATION' }], `UNKNOWN_MUTATION: Unknown mutation type: ${(item as any).type}`, initialOwner);
           removeReplayedQueueItems(initialOwner, [item.id]);
           failedCount++;
-          options.onItemFailure?.(item, new Error(`Unknown mutation type: ${(item as any).type}`));
+          options.onItemFailure?.({ ...item, classification: 'UNKNOWN_MUTATION' }, new Error(`Unknown mutation type: ${(item as any).type}`));
           continue;
         }
       }
@@ -883,7 +883,7 @@ async function executeReplayLoop(
         quarantineQueueItems([{ ...item, classification: 'FORBIDDEN' }], 'HTTP 403 Forbidden - permission denied', initialOwner);
         removeReplayedQueueItems(initialOwner, [item.id, ...dependentDeletes]);
         failedCount++;
-        options.onItemFailure?.(item, new Error('HTTP 403 Forbidden'));
+        options.onItemFailure?.({ ...item, classification: 'FORBIDDEN' }, new Error('HTTP 403 Forbidden'));
         return {
           syncedCount,
           failedCount,
@@ -992,7 +992,7 @@ async function executeReplayLoop(
         quarantineQueueItems([{ ...item, classification: 'VALIDATION_ERROR' }], `HTTP ${res.status} Validation Error`, initialOwner);
         removeReplayedQueueItems(initialOwner, [item.id, ...dependentDeletes]);
         failedCount++;
-        options.onItemFailure?.(item, new Error(`HTTP ${res.status} Validation Error`));
+        options.onItemFailure?.({ ...item, classification: 'VALIDATION_ERROR' }, new Error(`HTTP ${res.status} Validation Error`));
         continue;
       }
 
@@ -1001,7 +1001,7 @@ async function executeReplayLoop(
         quarantineQueueItems([{ ...item, classification: 'ENTITY_MISSING' }], `HTTP 404 Entity Missing for ${item.type}`, initialOwner);
         removeReplayedQueueItems(initialOwner, [item.id]);
         failedCount++;
-        options.onItemFailure?.(item, new Error(`HTTP 404 Entity Missing`));
+        options.onItemFailure?.({ ...item, classification: 'ENTITY_MISSING' }, new Error(`HTTP 404 Entity Missing`));
         continue;
       }
 

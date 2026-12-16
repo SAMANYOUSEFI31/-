@@ -406,17 +406,115 @@ export function verifyActiveAccount(
 }
 
 /**
- * Merges authoritative reconciled logs with local active state while strictly protecting
- * any local logs marked with isSynced: false (pending optimistic writes or in-flight mutations)
- * from being clobbered by older server snapshots or race conditions.
+ * Live reconcile protection. Pass this from the visibility/live pull.
+ * An unsynced local row is kept only when its key is still in the offline queue,
+ * or when a write is in flight and its key is not yet knowable.
+ * Omitting the argument keeps every unsynced row (callers that have not classified the queue).
+ */
+export interface MergeProtection {
+  pendingLogDates?: ReadonlySet<string>;
+  pendingCycleIds?: ReadonlySet<string>;
+  protectAllUnsynced?: boolean;
+}
+
+/** Sentences already used for a day or cycle write the server will not keep. */
+export const REPLAY_QUARANTINE_COPY = {
+  otherDevice: 'این روز روی دستگاه دیگری هم تغییر کرد؛ وضعیت تازه آمد.',
+  missing: 'این روز یا چرخه‌اش دیگر وجود ندارد.',
+  rejected: 'این تغییر پذیرفته نشد.',
+  cycleChanged: 'اطلاعات چرخه تغییر کرده بود؛ در حال دریافت آخرین وضعیت...',
+} as const;
+
+export type ReplayQuarantineNotice = keyof typeof REPLAY_QUARANTINE_COPY;
+
+const QUARANTINED_REPLAY_CLASSIFICATIONS = new Set([
+  'CONFLICT_DEFERRED',
+  'PRECONDITION_REQUIRED',
+  'ENTITY_MISSING',
+  'VALIDATION_ERROR',
+  'FORBIDDEN',
+  'UNKNOWN_MUTATION',
+]);
+
+export function pendingLogDatesFromQueue(queue: Array<{ type: string; payload?: { date?: unknown } | null }>): Set<string> {
+  const dates = new Set<string>();
+  for (const item of queue) {
+    if (item.type !== 'UPDATE_LOG') continue;
+    const date = item.payload?.date;
+    if (typeof date === 'string' && date.length > 0) dates.add(date);
+  }
+  return dates;
+}
+
+export function pendingCycleIdsFromQueue(queue: Array<{ type: string; payload?: { id?: unknown } | string | null }>): Set<string> {
+  const ids = new Set<string>();
+  for (const item of queue) {
+    if (item.type !== 'UPDATE_CYCLE' && item.type !== 'CREATE_CYCLE') continue;
+    const id = typeof item.payload === 'string' ? item.payload : item.payload?.id;
+    if (typeof id === 'string' && id.length > 0) ids.add(id);
+  }
+  return ids;
+}
+
+/**
+ * What the open page should do after replay moves an item out of the queue into quarantine.
+ * Retryable failures (network, 5xx, 429, 401) return a null notice: the tick stays, the queue keeps it.
+ * 404 on a day drops that optimistic day immediately. 409/428 wait for the server snapshot.
+ */
+export function replayQuarantineOutcome(item: {
+  type: string;
+  classification?: string;
+  payload?: { date?: unknown } | string | null;
+}): { notice: ReplayQuarantineNotice | null; dropLogDate: string | null } {
+  if (!item.classification || !QUARANTINED_REPLAY_CLASSIFICATIONS.has(item.classification)) {
+    return { notice: null, dropLogDate: null };
+  }
+  const dropLogDate = item.type === 'UPDATE_LOG' && item.payload && typeof item.payload === 'object'
+    && typeof item.payload.date === 'string' && item.payload.date.length > 0
+    ? item.payload.date
+    : null;
+
+  if (item.classification === 'ENTITY_MISSING') {
+    return { notice: 'missing', dropLogDate };
+  }
+  if (item.classification === 'CONFLICT_DEFERRED' || item.classification === 'PRECONDITION_REQUIRED') {
+    if (item.type === 'UPDATE_LOG') return { notice: 'otherDevice', dropLogDate: null };
+    if (item.type === 'UPDATE_CYCLE' || item.type === 'CREATE_CYCLE' || item.type === 'DELETE_CYCLE') {
+      return { notice: 'cycleChanged', dropLogDate: null };
+    }
+    return { notice: null, dropLogDate: null };
+  }
+  if (item.type === 'UPDATE_LOG' || item.type === 'UPDATE_CYCLE' || item.type === 'CREATE_CYCLE' || item.type === 'DELETE_CYCLE') {
+    return { notice: 'rejected', dropLogDate: null };
+  }
+  return { notice: null, dropLogDate: null };
+}
+
+function unsyncedRowIsProtected(
+  key: string,
+  pending: ReadonlySet<string> | undefined,
+  protection: MergeProtection | undefined
+): boolean {
+  if (!protection) return true;
+  if (protection.protectAllUnsynced) return true;
+  if (!pending) return true;
+  return pending.has(key);
+}
+
+/**
+ * Merges authoritative reconciled logs with local active state.
+ * Unsynced logs still in the offline queue (or an in-flight write) stay.
+ * An unsynced log whose queue item was quarantined yields to the server snapshot,
+ * including when the server no longer has that day.
  */
 export function safeMergeReconciledLogs(
   currentLogs: DailyLog[],
-  incomingReconciledLogs: DailyLog[]
+  incomingReconciledLogs: DailyLog[],
+  protection?: MergeProtection
 ): DailyLog[] {
   const merged: DailyLog[] = incomingReconciledLogs.map(l => ({ ...l }));
   for (const localLog of currentLogs) {
-    if (localLog.isSynced === false) {
+    if (localLog.isSynced === false && unsyncedRowIsProtected(localLog.date, protection?.pendingLogDates, protection)) {
       const idx = merged.findIndex(m => m.date === localLog.date);
       if (idx >= 0) {
         const incoming = merged[idx];
@@ -438,16 +536,17 @@ export function safeMergeReconciledLogs(
 }
 
 /**
- * Merges authoritative reconciled cycles with local active state while strictly protecting
- * any local cycles marked with isSynced: false from being clobbered by older server snapshots.
+ * Merges authoritative reconciled cycles with local active state.
+ * Same rule as logs: only a cycle still queued or in flight is kept over the server.
  */
 export function safeMergeReconciledCycles(
   currentCycles: Cycle[],
-  incomingReconciledCycles: Cycle[]
+  incomingReconciledCycles: Cycle[],
+  protection?: MergeProtection
 ): Cycle[] {
   const merged: Cycle[] = incomingReconciledCycles.map(c => ({ ...c }));
   for (const localCycle of currentCycles) {
-    if (localCycle.isSynced === false) {
+    if (localCycle.isSynced === false && unsyncedRowIsProtected(localCycle.id, protection?.pendingCycleIds, protection)) {
       const idx = merged.findIndex(c => c.id === localCycle.id);
       if (idx >= 0) {
         const incoming = merged[idx];
