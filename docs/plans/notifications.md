@@ -48,6 +48,7 @@
 - Toast / بنر اکشن ادمین (`AdminView` «Action Notification Message») — UI درون‌برنامه‌ای، نه push. `[verified in code]`
 - بنر نصب PWA و بنر آپدیت — مجوز نصب/آپدیت، نه یادآور تعهد. `[verified in code]`
 - صدای تیک عادت — فقط commitment عمدی؛ مرور تاریخ بی‌صدا (AGENTS). اعلان بیرونی هم نباید برای browse پخش شود. `[decided: AGENTS]`
+- بنر یادآور روی میدان نبرد — جای v1 فقط تنظیمات/نمایه است (ذ۵ الف). `[decided: owner-decisions]`
 
 ---
 

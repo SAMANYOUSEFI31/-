@@ -95,7 +95,7 @@ describe('M1-2 one due layer, never on sample data (ADR-023 §2–3)', () => {
 
   it('keeps the fixed priority: incomplete → unlogged → goal end → weekly', () => {
     assert.equal(resolveDueLayer({ ...base, hasMissedIncomplete: true, hasMissedUnlogged: true }), 'missed_incomplete');
-    assert.equal(resolveDueLayer({ ...base, hasMissedUnlogged: true, hasWeeklyDue: true }), 'missed_unlogged');
+    assert.equal(resolveDueLayer({ ...base, hasMissedUnlogged: true, hasWeeklyDue: true, hasGoalEndDue: true }), 'missed_unlogged');
     assert.equal(resolveDueLayer({ ...base, hasWeeklyDue: true, hasGoalEndDue: true }), 'goal_end');
     assert.equal(resolveDueLayer({ ...base, hasWeeklyDue: true }), 'weekly');
   });

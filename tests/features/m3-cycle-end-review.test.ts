@@ -80,12 +80,17 @@ const baseInput: DueLayerInput = {
   hasCycleEndDue: false,
 };
 
-describe('M3-1 due queue: cycle_end sits between missed day and goal end', () => {
-  it('cycle_end outranks goal_end and weekly', () => {
+describe('M3-1 due queue: cycle_end is the rest tier, after weekly and goal end (ذ۳)', () => {
+  it('goal end and weekly outrank cycle_end', () => {
     assert.equal(
       resolveDueLayer({ ...baseInput, hasCycleEndDue: true, hasGoalEndDue: true, hasWeeklyDue: true }),
-      'cycle_end'
+      'goal_end'
     );
+    assert.equal(
+      resolveDueLayer({ ...baseInput, hasCycleEndDue: true, hasWeeklyDue: true }),
+      'weekly'
+    );
+    assert.equal(resolveDueLayer({ ...baseInput, hasCycleEndDue: true }), 'cycle_end');
   });
   it('a missed day still comes first', () => {
     assert.equal(resolveDueLayer({ ...baseInput, hasCycleEndDue: true, hasMissedUnlogged: true }), 'missed_unlogged');

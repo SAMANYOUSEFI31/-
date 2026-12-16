@@ -1,6 +1,7 @@
 /**
- * Single due-layer queue on the Battlefield (ADR-023 §2).
- * At most one action layer at a time, fixed priority; never on sample data.
+ * Single due-layer queue on the Battlefield (ADR-023 §2, owner ذ۳).
+ * At most one action layer at a time, never on sample data.
+ * Tiers: return (yesterday incomplete, then unlogged) → review (goal end, then weekly) → rest (cycle end).
  */
 import { addDaysToDate } from '../../shared/utils/dateUtils';
 
@@ -31,9 +32,9 @@ export function resolveDueLayer(input: DueLayerInput): DueLayer | null {
   if (!input.isToday || input.isSample) return null;
   if (input.hasMissedIncomplete) return 'missed_incomplete';
   if (input.hasMissedUnlogged) return 'missed_unlogged';
-  if (input.hasCycleEndDue) return 'cycle_end';
   if (input.hasGoalEndDue) return 'goal_end';
   if (input.hasWeeklyDue) return 'weekly';
+  if (input.hasCycleEndDue) return 'cycle_end';
   return null;
 }
 
