@@ -322,7 +322,6 @@ export function AppTabShell({
                 cycles={cycles}
                 nightOwlCutoffHour={nightOwlCutoffHour}
                 allTimeSettings={dashboardAllTimeSettings}
-                onSelectDate={onDashboardSelectDate}
                 onNavigateTab={onDashboardNavigateTab}
                 onOpenCreateCycle={onOpenCreateCycle}
                 onOpenCycleSettings={onOpenCycleSettings}

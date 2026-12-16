@@ -57,7 +57,6 @@ interface CycleDashboardViewProps {
     allTimeMaxScore?: number;
     allTimeMaxStandardDays?: number;
   };
-  onSelectDate: (date: string) => void;
   onNavigateTab: (tab: string) => void;
   onOpenCreateCycle?: () => void;
   /** Opens the current-cycle settings sheet (ADR-026 §2). */
@@ -76,7 +75,6 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
   cycles = [],
   nightOwlCutoffHour = 4,
   allTimeSettings,
-  onSelectDate,
   onNavigateTab,
   onOpenCreateCycle,
   onOpenCycleSettings,
@@ -402,7 +400,6 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
             metrics={metrics}
             navDirection={navDirection}
             nightOwlCutoffHour={nightOwlCutoffHour}
-            onSelectDate={onSelectDate}
           />
         )}
 

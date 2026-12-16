@@ -13,15 +13,13 @@ interface TacticalHeatmap90Props {
   metrics?: CycleMetrics | null;
   logs: DailyLog[];
   nightOwlCutoffHour?: number;
-  onSelectDate: (date: string) => void;
 }
 
 const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
   currentCycle,
   metrics,
   logs,
-  nightOwlCutoffHour = 4,
-  onSelectDate
+  nightOwlCutoffHour = 4
 }) => {
   const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
   const dayCount = resolveCycleLengthDays(currentCycle);
@@ -47,7 +45,7 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
       const isPast = dateStr < logicalToday;
       const isFuture = dateStr > logicalToday;
 
-      let bgClass = 'surface-z1 text-role-muted border-standard border-hover hover:text-role-secondary';
+      let bgClass = 'surface-z1 text-role-muted border-standard';
       let title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): بدون داده`;
 
       if (isToday) {
@@ -116,7 +114,7 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
               </span>
             </div>
             <p id="tactical-heatmap-description" className="text-xs text-role-secondary mt-0.5 sm:mt-1 leading-relaxed">
-              نمای سراسری و تعاملی کل چرخه {toPersianDigits(dayCount)} روزه در یک کادر یکپارچه؛ انتخاب هر خانه برای پرش به روز نبرد
+              وضعیت هر روز این چرخه در یک نما
             </p>
           </div>
         </div>
@@ -152,18 +150,23 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
 
       {/* Unified 90-Cell Tactical Grid */}
       <div id="tactical-heatmap-grid-wrap" className="w-full max-w-full surface-z2 radius-container p-2 sm:p-4 md:p-5 overflow-hidden touch-pan-y">
-        <div id="tactical-heatmap-grid" className="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-15 lg:grid-cols-18 gap-1 sm:gap-2 w-full">
+        <div
+          id="tactical-heatmap-grid"
+          role="group"
+          aria-label="وضعیت روزهای این چرخه"
+          className="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-15 lg:grid-cols-18 gap-1 sm:gap-2 w-full"
+        >
           {allDays.map(cell => (
-            <button
+            <div
               id={`tactical-heatmap-cell-${cell.dayNumber}`}
               key={cell.dayNumber}
-              type="button"
-              onClick={() => onSelectDate(cell.dateStr)}
+              role="img"
+              aria-label={cell.title}
               title={cell.title}
-              className={`min-h-11 h-10 sm:h-11 md:h-12 w-full min-w-0 radius-control-sm border text-sm font-mono flex flex-col items-center justify-center transition-colors duration-[var(--duration-fast)] motion-reduce:transition-none hover:brightness-110 active:brightness-95 cursor-pointer touch-manipulation select-none focus-ring-tactical ${cell.bgClass}`}
+              className={`min-h-11 h-10 sm:h-11 md:h-12 w-full min-w-0 radius-control-sm border text-sm font-mono flex flex-col items-center justify-center cursor-default select-none ${cell.bgClass}`}
             >
               <span className="leading-none">{cell.dayNumberPersian}</span>
-            </button>
+            </div>
           ))}
         </div>
       </div>
