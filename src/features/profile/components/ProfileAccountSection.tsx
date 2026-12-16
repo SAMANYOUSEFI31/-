@@ -6,10 +6,8 @@ import { soundFX } from '../../../utils/audioEffects';
 import {
   User,
   Crown,
-  ShieldCheck,
   LogIn,
   LogOut,
-  CheckCircle2,
 } from 'lucide-react';
 
 import { Button } from '../../../design-system';
@@ -19,7 +17,6 @@ export interface ProfileAccountSectionProps {
   onOpenPaymentModal: () => void;
   onOpenAuthModal: () => void;
   onLogout: () => void;
-  onNavigateToAdmin: () => void;
   isLoggedIn: boolean;
 }
 
@@ -29,7 +26,6 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
   onOpenPaymentModal,
   onOpenAuthModal,
   onLogout,
-  onNavigateToAdmin,
   isLoggedIn,
 }) => (
             <div className="space-y-4">
@@ -131,26 +127,6 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                   {/* Auth Action */}
                   {isLoggedIn ? (
                     <div className="space-y-2 pt-1">
-                      {userProfile.isAdmin === true && (
-                        <Button variant="secondary"
-                          type="button"
-                          onClick={() => {
-                            soundFX.playCheck();
-                            onNavigateToAdmin();
-                          }}
-                          className="w-full text-xs font-bold py-3 radius-container flex items-center justify-center gap-2 whitespace-nowrap shadow-raised focus-ring-tactical"
-                        >
-                          <ShieldCheck className="w-4 h-4 text-role-secondary" />
-                          <span>
-                            پنل مدیریت سامانه (
-                            <span dir="ltr" className="font-mono">
-                              /admin
-                            </span>
-                            )
-                          </span>
-                        </Button>
-                      )}
-
                       <Button variant="secondary"
                         type="button"
                         onClick={() => {

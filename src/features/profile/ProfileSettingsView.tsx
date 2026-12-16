@@ -60,6 +60,35 @@ import { ProfileSupportSection } from './components/ProfileSupportSection';
 import { isFeatureEnabled } from '../../config/featureFlags';
 
 import { CardButton } from '../../design-system';
+
+function MoreGatewayLink({
+  id,
+  label,
+  icon: Icon,
+  onClick,
+}: {
+  id: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  onClick: () => void;
+}) {
+  return (
+    <CardButton
+      type="button"
+      onClick={onClick}
+      className="w-full min-h-11 px-4 py-3 text-start focus-ring-tactical"
+      id={id}
+    >
+      <span className="flex items-center gap-3">
+        <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
+          <Icon className="w-5 h-5 text-role-secondary" />
+        </span>
+        <span className="text-sm font-bold text-role-primary leading-none whitespace-nowrap">{label}</span>
+      </span>
+    </CardButton>
+  );
+}
+
 interface ProfileSettingsViewProps {
   userProfile: UserProfile;
   settings: SystemSettings;
@@ -248,10 +277,10 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
             </div>
             <div className="min-w-0">
               <h1 className="text-lg font-bold text-role-primary">
-                مرکز تنظیمات و خدمات سامورایی
+                بیشتر
               </h1>
-              <p className="text-xs text-role-secondary mt-0.5 leading-relaxed">
-                مدیریت حساب، اشتراک VIP، راهنمای عادات، پشتیبانی و پایگاه داده
+              <p className="text-xs text-role-secondary mt-1 leading-relaxed text-start">
+                حساب، تنظیمات، و درگاه سوابق، راهنما و مدیریت
               </p>
             </div>
           </div>
@@ -270,57 +299,22 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
         </div>
       </div>
 
-      {onNavigateToGoals && isFeatureEnabled(featureFlags, 'goals') && (
-        <CardButton
-          type="button"
-          onClick={onNavigateToGoals}
-          className="w-full min-h-11 px-4 py-3 text-start focus-ring-tactical"
-          id="more-tab-goals-entry"
-        >
-          <div className="flex items-center gap-3">
-            <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
-              <Target className="w-5 h-5 text-role-secondary" />
-            </span>
-            <h2 className="text-sm font-bold text-role-primary leading-none">اهداف</h2>
-          </div>
-        </CardButton>
-      )}
-
-      {onNavigateToArchives && (
-        <CardButton
-          type="button"
-          onClick={onNavigateToArchives}
-          className="w-full min-h-11 px-4 py-3 text-start focus-ring-tactical"
-          id="more-tab-archives-entry"
-        >
-          <div className="flex items-center gap-3">
-            <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
-              <Archive className="w-5 h-5 text-role-secondary" />
-            </span>
-            <h2 className="text-sm font-bold text-role-primary leading-none">سوابق چرخه‌ها</h2>
-          </div>
-        </CardButton>
-      )}
-
-      {onNavigateToBootcamp && (
-        <CardButton
-          type="button"
-          onClick={onNavigateToBootcamp}
-          className="w-full radius-overlay p-4 sm:p-5 text-start focus-ring-tactical"
-        >
-          <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <h2 className="text-base font-bold text-role-primary">راهنمای انضباط ماهانه</h2>
-              <p className="text-xs text-role-secondary mt-0.5 leading-relaxed">
-                برنامهٔ اجرایی دیجیتال با اشتراک ماهانه — روز اول برای همه باز است
-              </p>
-            </div>
-            <span className="surface-z2 border-subtle text-role-secondary px-2 py-1 radius-pill text-xs font-bold whitespace-nowrap shrink-0">
-              ماهانه
-            </span>
-          </div>
-        </CardButton>
-      )}
+      {(onNavigateToGoals && isFeatureEnabled(featureFlags, 'goals')) || onNavigateToArchives || onNavigateToBootcamp || userProfile.isAdmin === true ? (
+        <nav aria-label="درگاه‌ها" className="flex flex-col gap-2">
+          {onNavigateToGoals && isFeatureEnabled(featureFlags, 'goals') && (
+            <MoreGatewayLink id="more-tab-goals-entry" label="اهداف" icon={Target} onClick={onNavigateToGoals} />
+          )}
+          {onNavigateToArchives && (
+            <MoreGatewayLink id="more-tab-archives-entry" label="سوابق چرخه‌ها" icon={Archive} onClick={onNavigateToArchives} />
+          )}
+          {onNavigateToBootcamp && (
+            <MoreGatewayLink id="more-tab-bootcamp-entry" label="راهنمای انضباط" icon={BookOpen} onClick={onNavigateToBootcamp} />
+          )}
+          {userProfile.isAdmin === true && (
+            <MoreGatewayLink id="more-tab-admin-entry" label="مدیریت" icon={ShieldCheck} onClick={onNavigateToAdmin} />
+          )}
+        </nav>
+      ) : null}
 
       {/* Progressive Disclosure: Segmented Categorization Bar */}
       <ResponsiveSubTabBar<SettingsSection>
@@ -349,7 +343,6 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
               onOpenPaymentModal={onOpenPaymentModal}
               onOpenAuthModal={onOpenAuthModal}
               onLogout={onLogout}
-              onNavigateToAdmin={onNavigateToAdmin}
             />
           )}
 
