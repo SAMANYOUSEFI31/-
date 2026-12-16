@@ -2,6 +2,9 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Archive, ArchiveRestore, ArrowRight, Home, Pencil, Target, Unlink } from 'lucide-react';
 import type { Goal, GoalCheckin, GoalHabit, HabitKey, Review } from '../../types';
 import { buildGoalTracks, goalProgress, summarizeGoalTracks } from '../../engine/goalsEngine';
+import type { GoalEndSnoozes } from '../battlefield/dueQueue';
+import { GoalEndReviewSlot } from './GoalEndReviewSlot';
+import type { GoalEndDecision } from './GoalEndReviewCard';
 import { GoalProgressLine } from './GoalProgressLine';
 import { FOUNDATION_HABITS } from '../../engine/bushidoCalculations';
 import {
@@ -77,6 +80,10 @@ export interface GoalDetailViewProps {
     }
   ) => void;
   onUpdateHabit: (habit: GoalHabit, patch: Partial<GoalHabit>) => void;
+  /** Present when this goal's end review is the Goals tab's job. */
+  onGoalEndDecide?: (goal: Goal, decision: GoalEndDecision, note?: string) => void;
+  goalEndSnoozes?: GoalEndSnoozes;
+  onSnoozeGoalEnd?: (goalId: string) => void;
 }
 
 const EMPTY_INTENTION: ImplementationIntentionSlots = {
@@ -103,6 +110,9 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
   onRestoreGoal,
   onAddHabit,
   onUpdateHabit,
+  onGoalEndDecide,
+  goalEndSnoozes = {},
+  onSnoozeGoalEnd,
 }) => {
   const today = getLogicalTodayDate(nightOwlCutoffHour);
   const bankOn = isFeatureEnabled(featureFlags, 'habitBank');
@@ -274,6 +284,21 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
         </div>
       </div>
 
+      {onSnoozeGoalEnd ? (
+        <GoalEndReviewSlot
+          goal={goal}
+          goals={goalsForLinks}
+          reviews={reviews}
+          ctx={ctx}
+          today={today}
+          snoozes={goalEndSnoozes}
+          nowMs={Date.now()}
+          onDecide={onGoalEndDecide}
+          onSnooze={onSnoozeGoalEnd}
+          regionId="goals-detail-end-review"
+        />
+      ) : null}
+
       <div className="surface-z1 border-standard radius-overlay p-4 sm:p-5 shadow-raised space-y-3">
         <div className="flex items-start gap-3">
           <div className="w-12 h-12 radius-container surface-z2 border-standard flex items-center justify-center shrink-0">
@@ -336,9 +361,24 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
               const otherGoals = activeGoalsOfHabit(h.id, ctx.links, goalsForLinks).filter(
                 (g) => g.id !== goal.id
               );
+              const checkinCounts = summarizeGoalTracks(
+                goal,
+                tracks.filter((t) => t.key === `habit:${h.id}`),
+                today
+              );
               return (
                 <li key={h.id} className="surface-z1 border-standard radius-container p-3 space-y-2">
                   <div className="font-bold text-sm text-role-primary">{h.title}</div>
+                  {checkinCounts.expected > 0 ? (
+                    <p
+                      className="text-xs text-role-secondary leading-relaxed text-start"
+                      id={`goal-habit-checkins-${h.id}`}
+                    >
+                      چک‌این: انجام {toPersianDigits(checkinCounts.done)}، نشد{' '}
+                      {toPersianDigits(checkinCounts.missed)}، ثبت‌نشده{' '}
+                      {toPersianDigits(checkinCounts.unlogged)}
+                    </p>
+                  ) : null}
                   {h.doneDefinition ? (
                     <p className="text-xs text-role-secondary leading-relaxed">{h.doneDefinition}</p>
                   ) : null}

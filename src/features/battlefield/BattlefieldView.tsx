@@ -20,6 +20,7 @@ import { CycleEndDueCard } from '../reviews/CycleEndDueCard';
 import { isCycleEndReviewDue, findLiveCycleOtherThan } from '../../engine/cycleEnd';
 import { GoalsTodayBlock } from '../goals/GoalsTodayBlock';
 import { GoalEndReviewCard, type GoalEndDecision } from '../goals/GoalEndReviewCard';
+import { useGoalEndSnooze } from '../goals/useGoalEndSnooze';
 import { findDueWeeklyWindow } from '../../engine/reviewEngine';
 import { goalReviewDue, goalLinkedSummary } from '../../engine/goalsEngine';
 import { goalLinkContext, type GoalLinksModel } from '../goals/goalLinksModel';
@@ -53,11 +54,7 @@ import {
   resolveDueLayer,
   isMissedDayLayer,
   onlyYesterday,
-  GOAL_END_SNOOZE_KEY,
-  parseGoalEndSnoozes,
   isGoalEndSnoozed,
-  snoozeGoalEnd,
-  type GoalEndSnoozes,
 } from './dueQueue';
 import { isSampleCycle } from '../../engine/sampleData';
 
@@ -421,10 +418,8 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     return findDueWeeklyWindow(currentCycle, reviews, logicalToday, weeklySnoozeUntil);
   }, [currentCycle, featureFlags, reviews, logicalToday, weeklySnoozeUntil]);
 
-  // «بعداً» on a goal-end review hides it for 24 hours (was: forever — docs/reference/09 D3).
-  const [goalEndSnoozes, setGoalEndSnoozes] = useState<GoalEndSnoozes>(() =>
-    parseGoalEndSnoozes(safeGetLocalStorage(GOAL_END_SNOOZE_KEY))
-  );
+  // «بعداً» hides the card for 24 hours on this device, including the Goals tab (09 D3).
+  const { snoozes: goalEndSnoozes, snooze: snoozeGoalEnd } = useGoalEndSnooze();
 
   const dueGoalEnd = useMemo(() => {
     if (!isFeatureEnabled(featureFlags, 'goals')) return null;
@@ -503,11 +498,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             counts={dueGoalEndCounts}
             childOutcomes={dueGoalEndChildren}
             onDecide={(decision, note) => onGoalEndDecide?.(dueGoalEnd, decision, note)}
-            onDismissLater={() => {
-              const next = snoozeGoalEnd(goalEndSnoozes, dueGoalEnd.id, Date.now());
-              setGoalEndSnoozes(next);
-              safeSetLocalStorage(GOAL_END_SNOOZE_KEY, JSON.stringify(next));
-            }}
+            onDismissLater={() => snoozeGoalEnd(dueGoalEnd.id)}
           />
         ) : null}
         {goalsOn && goals.length > 0 ? (
@@ -961,11 +952,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               onDecide={(decision, note) => {
                 onGoalEndDecide?.(dueGoalEnd, decision, note);
               }}
-              onDismissLater={() => {
-                const next = snoozeGoalEnd(goalEndSnoozes, dueGoalEnd.id, Date.now());
-                setGoalEndSnoozes(next);
-                safeSetLocalStorage(GOAL_END_SNOOZE_KEY, JSON.stringify(next));
-              }}
+              onDismissLater={() => snoozeGoalEnd(dueGoalEnd.id)}
             />
           ) : null}
 

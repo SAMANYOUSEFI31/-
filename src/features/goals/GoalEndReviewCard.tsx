@@ -11,6 +11,8 @@ import { Button, TextArea } from '../../design-system';
 export type GoalEndDecision = 'complete' | 'continue' | 'adjust' | 'stop';
 
 export interface GoalEndReviewCardProps {
+  /** Defaults to the battlefield id so the queue card stays addressable. */
+  id?: string;
   goalId: string;
   goalTitle: string;
   periodStart: string;
@@ -26,6 +28,7 @@ export interface GoalEndReviewCardProps {
  * Strategic-turn copy: ادامه / تنظیم مسیر / پایان (+ تمام شد for honest completion).
  */
 export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
+  id = 'battlefield-goal-end-review-card',
   goalId,
   goalTitle,
   periodStart,
@@ -55,7 +58,7 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
 
   return (
     <div
-      id="battlefield-goal-end-review-card"
+      id={id}
       role="region"
       aria-labelledby="goal-end-review-title"
       aria-describedby="goal-end-review-framing"
