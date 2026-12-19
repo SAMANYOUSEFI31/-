@@ -335,7 +335,6 @@ export interface UserProfile {
   /** Prepaid Bootcamp monthly entitlement expiry (ISO). VIP also unlocks Bootcamp while active. */
   bootcampExpiresAt?: string;
   paymentRefId?: string;
-  activeCycleLimit: number;
   nightOwlCutoffHour?: number;
   accentTheme?: AccentTheme;
   /** When true, product analytics events are not sent (D1). Default false = events on. */

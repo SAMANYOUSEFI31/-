@@ -1185,7 +1185,6 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       tier: 'free' as const,
       vipSince: '2026-01-01T00:00:00.000Z',
       vipExpiresAt: null,
-      activeCycleLimit: 1,
       createdAt: new Date().toISOString()
     };
 

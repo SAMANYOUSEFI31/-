@@ -33,23 +33,15 @@ export interface ReconciledBootState {
 }
 
 /**
- * Server-authoritative profile, entitlement, and identity fields that
- * CANNOT be overridden or elevated by pending client mutations.
+ * The only profile fields a pending client mutation may change (the same set
+ * `updateProfileSchema` accepts on the server). Identity, role and entitlement
+ * fields stay server-authoritative.
  */
-const IMMUTABLE_PROFILE_FIELDS = new Set([
-  'id',
-  'isAdmin',
-  'isVip',
-  'tier',
-  'vipSince',
-  'vipExpiresAt',
-  'paymentRefId',
-  'activeCycleLimit',
-  'tokenVersion',
-  'email',
-  'phoneNumber',
-  'createdAt',
-  'updatedAt'
+const EDITABLE_PROFILE_FIELDS = new Set([
+  'name',
+  'nightOwlCutoffHour',
+  'accentTheme',
+  'analyticsOptOut'
 ]);
 
 /**
@@ -303,7 +295,7 @@ export function reconcileBootState(input: ReconcileBootStateInput): ReconciledBo
         if (profilePayload && typeof profilePayload === 'object' && workingProfile) {
           const safePayload: Record<string, any> = {};
           for (const [key, val] of Object.entries(profilePayload)) {
-            if (!IMMUTABLE_PROFILE_FIELDS.has(key) && val !== undefined) {
+            if (EDITABLE_PROFILE_FIELDS.has(key) && val !== undefined) {
               safePayload[key] = val;
             }
           }

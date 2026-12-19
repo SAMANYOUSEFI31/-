@@ -124,7 +124,6 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       tier: 'free',
       isVip: false,
       isAdmin: false,
-      activeCycleLimit: 1
     };
 
     it('11. Tampered authenticated Local Storage cannot elevate isAdmin', () => {
@@ -165,7 +164,7 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       assert.equal(loaded.userProfile.vipExpiresAt, undefined);
     });
 
-    it('13. Tampered stored Tier and activeCycleLimit do not replace trusted baseline values', () => {
+    it('13. Tampered stored tier is reset and unknown fields are dropped', () => {
       const tamperedStorage = {
         cycles: [],
         logs: [],
@@ -182,7 +181,7 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       const loaded = loadStoredSystemState('auth-user-normal');
 
       assert.equal(loaded.userProfile.tier, 'free');
-      assert.equal(loaded.userProfile.activeCycleLimit, 1);
+      assert.equal((loaded.userProfile as any).activeCycleLimit, undefined);
     });
 
     it('14. Tampered payment, tokenVersion, email and phone fields are ignored', () => {
@@ -233,7 +232,7 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       assert.equal(loaded.userProfile.isAdmin, false);
       assert.equal(loaded.userProfile.isVip, false);
       assert.equal(loaded.userProfile.tier, 'free');
-      assert.equal(loaded.userProfile.activeCycleLimit, 1);
+      assert.equal((loaded.userProfile as any).activeCycleLimit, undefined);
       assert.equal(loaded.userProfile.paymentRefId, undefined);
     });
 
@@ -294,7 +293,6 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
         tier: 'free',
         isVip: false,
         isAdmin: false,
-        activeCycleLimit: 1
       };
 
       const { freshState, activeCycleId } = resetAccountState(sampleUser);

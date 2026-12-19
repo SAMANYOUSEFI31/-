@@ -321,7 +321,6 @@ describe('Phase 2C.5: Operational-Failure Invariant Audit Suite', () => {
       tier: 'free' as const,
       vipSince: null,
       vipExpiresAt: null,
-      activeCycleLimit: 1,
       createdAt: new Date().toISOString()
     };
 

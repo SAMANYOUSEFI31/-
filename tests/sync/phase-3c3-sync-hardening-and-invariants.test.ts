@@ -71,7 +71,6 @@ function createSampleProfile(overrides: Partial<UserProfile> = {}): UserProfile 
     tier: 'free',
     isVip: false,
     isAdmin: false,
-    activeCycleLimit: 1,
     accentTheme: 'amber',
     nightOwlCutoffHour: 4,
     ...overrides
@@ -641,7 +640,6 @@ describe('Phase 3C.3: Sync Hardening, Edge Scenarios & Invariant Validation', ()
         tier: 'free',
         isVip: false,
         isAdmin: false,
-        activeCycleLimit: 1
       });
 
       const escalationMutation: OfflineQueueItem = {
@@ -683,7 +681,7 @@ describe('Phase 3C.3: Sync Hardening, Edge Scenarios & Invariant Validation', ()
       assert.equal(out.userProfile.isAdmin, false);
       assert.equal(out.userProfile.isVip, false);
       assert.equal(out.userProfile.tier, 'free');
-      assert.equal(out.userProfile.activeCycleLimit, 1);
+      assert.equal((out.userProfile as any).activeCycleLimit, undefined);
       assert.equal(out.userProfile.paymentRefId, undefined);
       assert.equal(out.userProfile.vipSince, undefined);
       assert.equal(out.userProfile.vipExpiresAt, undefined);

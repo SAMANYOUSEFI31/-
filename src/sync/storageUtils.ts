@@ -856,9 +856,9 @@ export function recoverSystemState(
     sanitizedProfile.isAdmin = Boolean(defaultProfile.isAdmin);
     sanitizedProfile.isVip = Boolean(defaultProfile.isVip);
     sanitizedProfile.tier = defaultProfile.tier || 'free';
-    sanitizedProfile.activeCycleLimit = typeof defaultProfile.activeCycleLimit === 'number' ? defaultProfile.activeCycleLimit : 1;
     sanitizedProfile.vipSince = defaultProfile.vipSince;
     sanitizedProfile.vipExpiresAt = defaultProfile.vipExpiresAt;
+    sanitizedProfile.bootcampExpiresAt = defaultProfile.bootcampExpiresAt;
     sanitizedProfile.paymentRefId = defaultProfile.paymentRefId;
     sanitizedProfile.email = defaultProfile.email;
     sanitizedProfile.phoneNumber = defaultProfile.phoneNumber;

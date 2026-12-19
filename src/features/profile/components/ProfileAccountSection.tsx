@@ -1,20 +1,13 @@
 import React from 'react';
 import { UserProfile } from '../../../../shared/types';
-import { toPersianDigits } from '../../../../shared/utils/numberUtils';
-import { formatPersianDate } from '../../../../shared/utils/dateUtils';
 import { soundFX } from '../../../utils/audioEffects';
-import {
-  User,
-  Crown,
-  LogIn,
-  LogOut,
-} from 'lucide-react';
+import { User, LogIn, LogOut } from 'lucide-react';
 
 import { Button } from '../../../design-system';
 import { DeleteAccountPanel } from '../DeleteAccountPanel';
+import { SubscriptionPanel } from './SubscriptionPanel';
 export interface ProfileAccountSectionProps {
   userProfile: UserProfile;
-  vipDaysRemaining: number | null;
   onOpenPaymentModal: () => void;
   onOpenAuthModal: () => void;
   onLogout: () => void;
@@ -25,7 +18,6 @@ export interface ProfileAccountSectionProps {
 
 export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
   userProfile,
-  vipDaysRemaining,
   onOpenPaymentModal,
   onOpenAuthModal,
   onLogout,
@@ -41,10 +33,10 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="text-base font-bold text-role-primary">
-                      پروفایل و اشتراک سامورایی
+                      پروفایل و اشتراک
                     </h3>
                     <p className="text-xs text-role-secondary mt-0.5 leading-relaxed">
-                      مشخصات هویتی و وضعیت فعال بودن قابلیت‌های ویژه
+                      مشخصات حساب و وضعیت اشتراک راهنما
                     </p>
                   </div>
                 </div>
@@ -64,71 +56,12 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                       {userProfile.phoneNumber || userProfile.email || 'حساب کاربری مهمان (لوکال)'}
                     </span>
                   </div>
-
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-role-secondary">سطح دسترسی سامانه:</span>
-                    <span className={`font-bold flex items-center gap-2 ${
-                      userProfile.isVip ? 'text-reward' : 'text-role-muted'
-                    }`}>
-                      {userProfile.isVip ? (
-                        <>
-                          <Crown className="w-3.5 h-3.5" />
-                          <span>اشتراک سامورایی ویژه (VIP)</span>
-                        </>
-                      ) : (
-                        <span>طرح استاندارد (پایه)</span>
-                      )}
-                    </span>
-                  </div>
-
-                  {userProfile.isVip && (
-                    <>
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-role-secondary">تاریخ انقضای اشتراک:</span>
-                        <span className="font-mono text-role-primary">
-                          {userProfile.vipExpiresAt ? formatPersianDate(userProfile.vipExpiresAt.split('T')[0]) : 'نامحدود'}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-role-secondary">اعتبار باقی‌مانده:</span>
-                        <span className="font-bold text-success">
-                          {toPersianDigits(vipDaysRemaining)} روز
-                        </span>
-                      </div>
-                    </>
-                  )}
-
-                  {!userProfile.isVip && (
-                    <p className="text-xs text-role-secondary leading-relaxed surface-z3 p-3 radius-control text-start mt-2">
-                      چرخه، اهداف و بانک عادت برای همه رایگان است. اشتراک VIP دسترسی کامل به راهنمای اجرایی ماهانه را باز می‌کند.
-                    </p>
-                  )}
                 </div>
 
-                {/* Account Actions & Subscriptions */}
-                <div className="pt-2 space-y-2 relative z-10">
-                  {/* VIP CTA */}
-                  {userProfile.isVip ? (
-                    <Button variant="mastery"
-                      type="button"
-                      onClick={onOpenPaymentModal}
-                      className="w-full font-bold text-xs py-3 radius-container flex items-center justify-center gap-2 shadow-raised whitespace-nowrap focus-ring-tactical"
-                    >
-                      <Crown className="w-4 h-4 text-canvas-root" />
-                      <span>تمدید اشتراک سامورایی ویژه (VIP)</span>
-                    </Button>
-                  ) : (
-                    <Button
-                      variant={isLoggedIn ? 'mastery' : 'secondary'}
-                      type="button"
-                      onClick={onOpenPaymentModal}
-                      className={`${isLoggedIn ? 'shadow-raised' : ''} font-bold w-full text-xs py-3 radius-container flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical`}
-                    >
-                      <Crown className={`w-4 h-4 ${isLoggedIn ? 'text-canvas-root' : 'text-reward'}`} />
-                      <span>ارتقا به حساب سامورایی ویژه (VIP)</span>
-                    </Button>
-                  )}
+                <SubscriptionPanel userProfile={userProfile} onOpenPaymentModal={onOpenPaymentModal} />
 
+                {/* Account Actions */}
+                <div className="pt-2 space-y-2 relative z-10">
                   {/* Auth Action */}
                   {isLoggedIn ? (
                     <div className="space-y-2 pt-1">

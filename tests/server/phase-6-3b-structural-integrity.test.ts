@@ -556,7 +556,7 @@ describe('Phase 6.3B: Structural State Integrity and Corruption Recovery', () =>
       assert.equal(state.userProfile.isAdmin, false);
       assert.equal(state.userProfile.isVip, false);
       assert.equal(state.userProfile.tier, 'free');
-      assert.equal(state.userProfile.activeCycleLimit, 1);
+      assert.equal((state.userProfile as any).activeCycleLimit, undefined);
       assert.equal(state.userProfile.paymentRefId, baseUser.paymentRefId);
       assert.equal(state.userProfile.email, baseUser.email);
     });

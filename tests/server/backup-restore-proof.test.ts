@@ -92,7 +92,7 @@ function createMockValidReport(): RestoreComparisonReport {
       status: "MATCH"
     },
     foreignKeyParity: {
-      verifiedCascadeFks: 19, // +5 link FKs (M2)
+      verifiedCascadeFks: 18, // +5 link FKs (M2), -1 GoalHabit.goalId (wave 5)
       missingFks: [],
       status: "MATCH"
     },
@@ -619,7 +619,7 @@ describe("Phase 2C.2: Live Local PostgreSQL Backup & Restore Proof", () => {
     assert.equal(report.tableParity.foundTables.length, 14);
     assert.equal(report.enumParity.status, "MATCH", "All 4 enums must exist in restored DB");
     assert.equal(report.foreignKeyParity.status, "MATCH", "All required FKs (CASCADE + SET NULL) must be verified");
-    assert.equal(report.foreignKeyParity.verifiedCascadeFks, 19);
+    assert.equal(report.foreignKeyParity.verifiedCascadeFks, 18);
     assert.ok(
       REQUIRED_FOREIGN_KEYS.some(
         (fk) => fk.table === "Subscription" && fk.column === "userId" && fk.deleteRule === "SET NULL"

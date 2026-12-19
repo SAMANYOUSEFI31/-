@@ -206,7 +206,6 @@ export function validateAuthoritativePaymentResponse(
   }
 
   // Construct validated UserProfile without invented values:
-  // Strictly preserve user's own activeCycleLimit, do NOT inject activeCycleLimit: 99
   const validatedUser: UserProfile = {
     ...currentUserProfile,
     id: serverUser.id,
@@ -218,11 +217,7 @@ export function validateAuthoritativePaymentResponse(
     vipSince: grantsVip ? serverUser.vipSince : undefined,
     vipExpiresAt: grantsVip ? serverUser.vipExpiresAt : undefined,
     bootcampExpiresAt: typeof serverUser.bootcampExpiresAt === 'string' ? serverUser.bootcampExpiresAt : undefined,
-    paymentRefId: serverUser.paymentRefId,
-    // Active cycle limit is preserved from authoritative server or existing profile, NEVER 99
-    activeCycleLimit: typeof serverUser.activeCycleLimit === 'number'
-      ? serverUser.activeCycleLimit
-      : currentUserProfile.activeCycleLimit
+    paymentRefId: serverUser.paymentRefId
   };
 
   const receipt: AuthoritativePaymentReceipt = {

@@ -229,7 +229,7 @@ describe('8c. markSubscriptionFailed never downgrades a SUCCESS that lands mid-f
 // Item 9 — KPI honesty (analytics-kpi.md)
 // ---------------------------------------------------------------------------
 describe('9. KPIs: backfilled rows do not distort hour buckets or the return rate', () => {
-  const emptySnapshot = (): KpiSnapshot => ({ users: [], logs: [], goals: [], habits: [], checkins: [], reviews: [], events: [] });
+  const emptySnapshot = (): KpiSnapshot => ({ users: [], logs: [], goals: [], habits: [], links: [], checkins: [], reviews: [], events: [] });
   const log = (id: string, userId: string, date: string, createdAt: string, ticks: boolean) => ({
     id, userId, date, wakeUp: ticks, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
     createdAt, updatedAt: createdAt,

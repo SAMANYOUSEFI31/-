@@ -76,7 +76,6 @@ describe('Bushido Storage & Seed Preservation', () => {
           tier: 'free',
           isVip: false,
           isAdmin: false,
-          activeCycleLimit: 1
         }
       };
 
@@ -122,7 +121,6 @@ describe('Bushido Storage & Seed Preservation', () => {
           tier: 'free',
           isVip: false,
           isAdmin: false,
-          activeCycleLimit: 1
         }
       };
       storageMock[STORAGE_KEY] = JSON.stringify(emptyState);
@@ -303,7 +301,6 @@ describe('Bushido Storage & Seed Preservation', () => {
           tier: 'free',
           isVip: false,
           isAdmin: false,
-          activeCycleLimit: 1
         }
       });
 

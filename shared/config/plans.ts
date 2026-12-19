@@ -1,11 +1,13 @@
 import { SubscriptionPlan } from '../types';
+import { GUIDE_LANDING_DAYS } from '../offer/entitlement';
+import { toPersianDigits } from '../utils/numberUtils';
 
 /**
  * Authoritative plan definitions for Bushido.
- * Monthly guided program is the primary Offer (`bootcamp_monthly` id kept for billing continuity).
- * VIP Samurai plans unlock the monthly guide for a longer term (union, offer.md §4.4).
- * Feature lists may only name what the code actually grants: subscriptions never gate the core
- * (ADR-004), so cycles, reviews, archive and autopsy are not plan features.
+ * The monthly guide is the primary Offer. VIP Samurai plans unlock the same guide for a longer
+ * term (union, offer.md §4.4). Feature lists may only name what the code actually grants:
+ * subscriptions never gate the core (ADR-004), so logging, cycles, sync, reviews, history and
+ * export are never plan features. Every plan is prepaid with manual renewal.
  */
 export const PLANS: readonly SubscriptionPlan[] = [
   {
@@ -20,11 +22,10 @@ export const PLANS: readonly SubscriptionPlan[] = [
     isPopular: true,
     tier: 'bootcamp',
     features: [
-      'دسترسی کامل به راهنمای اجرایی ماهانه',
-      'ثبت پیشرفت و همگام‌سازی ابری',
-      'کش آفلاین محتوا پس از فعال‌سازی',
-      'مرجع قوانین و استاندارد اجرا',
-      '۳ روز مهلت مطالعه پس از پایان اشتراک',
+      'دسترسی کامل به درس‌های راهنمای اجرایی',
+      'علامت خواندن درس‌ها',
+      'خواندن آفلاین درس‌ها پس از فعال‌سازی',
+      `${toPersianDigits(GUIDE_LANDING_DAYS)} روز خواندن درس‌ها پس از پایان اشتراک`,
     ],
   },
   {
@@ -39,15 +40,15 @@ export const PLANS: readonly SubscriptionPlan[] = [
     isPopular: false,
     tier: 'vip_samurai',
     features: [
-      'دسترسی کامل به راهنمای اجرایی ماهانه در تمام ۹۰ روز',
-      'ثبت پیشرفت و همگام‌سازی ابری',
-      'کش آفلاین محتوا پس از فعال‌سازی',
+      'دسترسی کامل به درس‌های راهنمای اجرایی در تمام ۹۰ روز',
+      'علامت خواندن درس‌ها',
+      'خواندن آفلاین درس‌ها پس از فعال‌سازی',
     ],
   },
   {
     id: 'samurai_annual',
     title: 'عضویت سالانه بوشیدو',
-    titleFa: 'اشتراک سالانه (۴ چرخه ۹۰ روزه)',
+    titleFa: 'اشتراک سالانه (۳۶۵ روز)',
     priceToman: 590000,
     formattedPrice: '۵۹۰,۰۰۰',
     durationMonths: 12,
@@ -56,9 +57,9 @@ export const PLANS: readonly SubscriptionPlan[] = [
     isPopular: false,
     tier: 'vip_samurai',
     features: [
-      'دسترسی کامل به راهنمای اجرایی ماهانه در تمام ۳۶۵ روز',
-      'ثبت پیشرفت و همگام‌سازی ابری',
-      'کش آفلاین محتوا پس از فعال‌سازی',
+      'دسترسی کامل به درس‌های راهنمای اجرایی در تمام ۳۶۵ روز',
+      'علامت خواندن درس‌ها',
+      'خواندن آفلاین درس‌ها پس از فعال‌سازی',
     ],
   },
 ] as const;

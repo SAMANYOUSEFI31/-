@@ -188,8 +188,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         isAdmin: Boolean(data.user.isAdmin),
         vipSince: data.user.vipSince,
         vipExpiresAt: data.user.vipExpiresAt,
-        paymentRefId: data.user.paymentRefId,
-        activeCycleLimit: data.user.isVip ? 999 : 1
+        paymentRefId: data.user.paymentRefId
       };
 
       haptics.standardDaySuccess();
@@ -301,8 +300,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         isAdmin: Boolean(data.user.isAdmin),
         vipSince: data.user.vipSince,
         vipExpiresAt: data.user.vipExpiresAt,
-        paymentRefId: data.user.paymentRefId,
-        activeCycleLimit: data.user.isVip ? 999 : 1
+        paymentRefId: data.user.paymentRefId
       };
 
       haptics.standardDaySuccess();
@@ -412,8 +410,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         isAdmin: Boolean(data.user.isAdmin),
         vipSince: data.user.vipSince,
         vipExpiresAt: data.user.vipExpiresAt,
-        paymentRefId: data.user.paymentRefId,
-        activeCycleLimit: data.user.isVip ? 999 : 1
+        paymentRefId: data.user.paymentRefId
       };
 
       haptics.standardDaySuccess();
@@ -452,8 +449,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           isAdmin: Boolean(data.user.isAdmin),
           vipSince: data.user.vipSince,
           vipExpiresAt: data.user.vipExpiresAt,
-          paymentRefId: data.user.paymentRefId,
-          activeCycleLimit: data.user.isVip ? 999 : 1
+          paymentRefId: data.user.paymentRefId
         };
 
         onAuthSuccess(data.token, userProfile);

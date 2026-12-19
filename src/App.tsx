@@ -2028,6 +2028,7 @@ export default function App() {
           }}
           goalsLoadState={goalsLoadState}
           selectedDate={selectedDate}
+          logicalToday={logicalToday}
           nightOwlCutoffHour={nightOwlCutoffHour}
           featureFlags={featureFlags}
           ownerId={systemState.userProfile?.id || null}

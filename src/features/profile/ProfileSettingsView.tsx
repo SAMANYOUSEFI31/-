@@ -2,7 +2,6 @@ import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { UserProfile, SystemSettings, HabitKey, Cycle, DailyLog } from '../../../shared/types';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
-import { formatPersianDate, daysBetween } from '../../../shared/utils/dateUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { ResponsiveSubTabBar, SubTabItem } from '../../shared/components/layout/ResponsiveSubTabBar';
 import { CustomHabitFields } from '../habits/CustomHabitFields';
@@ -58,6 +57,7 @@ import { ProfileSystemSection } from './components/ProfileSystemSection';
 import { ProfileHabitsSection } from './components/ProfileHabitsSection';
 import { ProfileSupportSection } from './components/ProfileSupportSection';
 import { isFeatureEnabled } from '../../../shared/config/featureFlags';
+import { resolveOfferStatus } from '../../../shared/offer/entitlement';
 
 import { CardButton } from '../../design-system';
 
@@ -166,6 +166,11 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
   const [expandedHabitKey, setExpandedHabitKey] = useState<HabitKey | string | null>('wakeUp');
 
   const currentCutoff = userProfile.nightOwlCutoffHour ?? settings.nightOwlCutoffHour ?? 4;
+  const offerPlan = resolveOfferStatus({
+    isVip: userProfile.isVip,
+    vipExpiresAt: userProfile.vipExpiresAt ?? null,
+    bootcampExpiresAt: userProfile.bootcampExpiresAt ?? null,
+  }).plan;
 
   const SECTIONS_LIST: SettingsSection[] = ['account', 'settings', 'habits', 'support'];
 
@@ -247,13 +252,6 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
 
   const isLoggedIn = !!userProfile.id && userProfile.id !== 'guest' && !!(userProfile.phoneNumber || userProfile.email);
 
-  let vipDaysRemaining = 0;
-  if (userProfile.isVip && userProfile.vipExpiresAt) {
-    const todayStr = new Date().toISOString().split('T')[0];
-    const expiryStr = userProfile.vipExpiresAt.split('T')[0];
-    vipDaysRemaining = Math.max(0, daysBetween(todayStr, expiryStr));
-  }
-
   const cutoffHoursList = [
     { hour: 2, label: `تا ${toPersianDigits(2)}:۰۰ بامداد` },
     { hour: 3, label: `تا ${toPersianDigits(3)}:۰۰ بامداد` },
@@ -296,14 +294,14 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
           </div>
 
           {/* User Status Chip */}
-          {userProfile.isVip ? (
-            <span className="bg-reward-subtle border border-reward-subtle text-reward px-3 py-1 radius-pill text-xs font-bold flex items-center gap-2 shadow-raised whitespace-nowrap shrink-0">
+          {offerPlan === 'vip' ? (
+            <span className="bg-reward-subtle border border-reward-subtle text-reward px-3 py-1 radius-pill text-xs font-bold flex items-center gap-2 shadow-raised whitespace-nowrap shrink-0 cursor-default select-none pointer-events-none">
               <Crown className="w-3.5 h-3.5 text-reward" />
               <span>VIP</span>
             </span>
           ) : (
-            <span className="surface-z2 text-role-muted px-2 py-1 radius-pill text-xs font-bold whitespace-nowrap shrink-0">
-              طرح استاندارد
+            <span className="surface-z2 text-role-muted px-2 py-1 radius-pill text-xs font-bold whitespace-nowrap shrink-0 cursor-default select-none pointer-events-none">
+              {offerPlan === 'guide' ? 'راهنمای ماهانه' : 'طرح رایگان'}
             </span>
           )}
         </div>
@@ -348,7 +346,6 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
           {activeSection === 'account' && (
             <ProfileAccountSection
               userProfile={userProfile}
-              vipDaysRemaining={vipDaysRemaining}
               isLoggedIn={isLoggedIn}
               onOpenPaymentModal={onOpenPaymentModal}
               onOpenAuthModal={onOpenAuthModal}

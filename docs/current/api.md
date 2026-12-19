@@ -116,7 +116,7 @@ flowchart TD
 | متد            | مسیر                                                                            | دسترسی          | کاربرد                                                   |
 | -------------- | ------------------------------------------------------------------------------- | --------------- | -------------------------------------------------------- |
 | `GET`          | `/api/bootcamp/program`                                                         | عمومی           | کاتالوگ درس‌های راهنمای ماهانه                           |
-| `GET` / `POST` | `/api/bootcamp/me` · `/api/bootcamp/progress`                                   | کاربر           | وضعیت دسترسی و ثبت پیشرفت درس‌ها                         |
+| `GET` / `POST` | `/api/bootcamp/me` · `/api/bootcamp/progress`                                   | کاربر           | `me`: `offer` (خروجی `resolveOfferStatus`) و پیشرفت · `progress`: علامت خواندن درس، فقط با دسترسی `full`؛ وگرنه `403 GUIDE_LOCKED`، برنامهٔ ناشناخته `400 INVALID_PROGRAM` |
 | `GET`          | `/api/plans` · `/api/payment/plans`                                             | عمومی           | کاتالوگ مرجع پلن‌ها                                      |
 | `POST`         | `/api/payment/request` · `/api/payment/verify`                                  | کاربر           | شروع و راستی‌آزمایی تراکنش پرداخت؛ `tier` و `user` پاسخ فقط از کاربر سرور می‌آیند (مقدار ساختگی ندارد) |
 | `GET`          | `/api/user/subscriptions` · `/api/subscriptions/my`                             | کاربر           | تاریخچهٔ اشتراک‌های کاربر                                |

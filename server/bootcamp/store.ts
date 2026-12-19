@@ -6,11 +6,8 @@ import {
 } from '../db/base.js';
 import { findUserById } from '../db/index.js';
 import { requiresDurableDatabase } from '../config/security.js';
-import {
-  resolveBootcampEntitlement,
-  BOOTCAMP_MONTHLY_PLAN_ID,
-} from '../../shared/offer/entitlement.js';
-import { getBootcampProgram } from '../../shared/offer/guideProgram.js';
+import { resolveOfferStatus, BOOTCAMP_MONTHLY_PLAN_ID } from '../../shared/offer/entitlement.js';
+import { getGuideProgram } from '../../shared/offer/guideProgram.js';
 import { calculateRenewalExpiration } from '../payment/renewal.js';
 import { isBootcampPlan } from '../../shared/config/plans.js';
 
@@ -30,17 +27,17 @@ export function mapPrismaBootcampProgress(row: any): DBBootcampProgress {
   };
 }
 
-export async function getBootcampEntitlementForUser(userId: string) {
+export async function getGuideOfferForUser(userId: string) {
   const user = await findUserById(userId);
   if (!user) return null;
   return {
     user,
-    entitlement: resolveBootcampEntitlement({
+    offer: resolveOfferStatus({
       isVip: user.isVip,
       vipExpiresAt: user.vipExpiresAt,
       bootcampExpiresAt: user.bootcampExpiresAt,
     }),
-    program: getBootcampProgram(),
+    program: getGuideProgram(),
   };
 }
 

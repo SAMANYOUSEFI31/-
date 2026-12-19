@@ -39,7 +39,6 @@ function createSampleProfile(overrides: Partial<UserProfile> = {}): UserProfile 
     tier: 'free',
     isVip: false,
     isAdmin: false,
-    activeCycleLimit: 1,
     accentTheme: 'amber',
     nightOwlCutoffHour: 4,
     ...overrides
@@ -446,7 +445,6 @@ describe('Phase 3C.2: Safe Boot Reconciliation with Pending Offline Mutations', 
         tier: 'free',
         isVip: false,
         isAdmin: false,
-        activeCycleLimit: 1,
         accentTheme: 'amber'
       });
 
@@ -494,7 +492,7 @@ describe('Phase 3C.2: Safe Boot Reconciliation with Pending Offline Mutations', 
       assert.equal(result.userProfile.isAdmin, false, 'isAdmin cannot be elevated by pending mutation');
       assert.equal(result.userProfile.isVip, false, 'isVip cannot be elevated by pending mutation');
       assert.equal(result.userProfile.tier, 'free', 'tier cannot be elevated by pending mutation');
-      assert.equal(result.userProfile.activeCycleLimit, 1, 'activeCycleLimit cannot be elevated by pending mutation');
+      assert.equal((result.userProfile as any).activeCycleLimit, undefined, 'unknown fields cannot ride in on a pending mutation');
       assert.equal(result.userProfile.paymentRefId, undefined);
       assert.equal(result.userProfile.vipSince, undefined);
       assert.equal(result.userProfile.vipExpiresAt, undefined);

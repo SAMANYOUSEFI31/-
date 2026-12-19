@@ -69,6 +69,7 @@ export interface AppTabShellProps {
   goalsLoadState?: 'loading' | 'ready' | 'error' | 'offline';
   onRetryGoalsLoad?: () => void;
   selectedDate: string;
+  logicalToday: string;
   nightOwlCutoffHour: number;
   featureFlags?: FeatureFlags | null;
   ownerId?: string | null;
@@ -171,6 +172,7 @@ export function AppTabShell({
   goalsLoadState = 'ready',
   onRetryGoalsLoad,
   selectedDate,
+  logicalToday,
   nightOwlCutoffHour,
   featureFlags = null,
   ownerId = null,
@@ -402,7 +404,13 @@ export function AppTabShell({
                 isVip={Boolean(userProfile?.isVip)}
                 vipExpiresAt={userProfile?.vipExpiresAt ?? null}
                 bootcampExpiresAt={userProfile?.bootcampExpiresAt ?? null}
+                cycle={currentCycle && !isSampleCycle(currentCycle) && !currentCycle.isArchived ? currentCycle : null}
+                logicalToday={logicalToday}
                 onOpenPayment={onOpenPaymentModal}
+                onLogToday={() => {
+                  onSelectDate(logicalToday);
+                  onDashboardNavigateTab('battlefield');
+                }}
               />
             </Suspense>
           </motion.div>

@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { FOUNDATION_HABITS, resolveFoundationHabits } from '../../shared/engine/bushidoCalculations.js';
-import { getBootcampProgram } from '../../shared/offer/guideProgram.js';
+import { getGuideProgram } from '../../shared/offer/guideProgram.js';
 import { PLANS } from '../../shared/config/plans.js';
 
 describe('Custom habit (5th foundation slot)', () => {
@@ -31,7 +31,7 @@ describe('Custom habit (5th foundation slot)', () => {
 
 describe('Digital product identity vs Telegram bootcamp length', () => {
   it('exposes data-driven lesson count without 21-day marketing title', () => {
-    const program = getBootcampProgram();
+    const program = getGuideProgram();
     assert.equal(program.durationDays, program.days.length);
     assert.doesNotMatch(program.title, /۲۱/);
     assert.match(program.subtitle, /ماهانه/);

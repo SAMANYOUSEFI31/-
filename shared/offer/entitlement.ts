@@ -1,25 +1,55 @@
 /**
- * Bootcamp access gating — Product (Discipline OS) stays usable free;
- * full curriculum is the monthly Offer. VIP union unlock is the default
- * (see docs/mvp-scope.md open questions).
+ * Offer status — one helper for every place that shows or enforces a paid plan
+ * (server guide routes, the guide view, the subscription panel).
+ *
+ * The Product core (logging, cycles, goals, reviews, history, export, sync) never asks this
+ * module anything: no subscription state may gate it (ADR-004, offer.md §1).
  */
 
-export const BOOTCAMP_GRACE_DAYS = 3;
 export const BOOTCAMP_MONTHLY_PLAN_ID = 'bootcamp_monthly';
 
-export interface BootcampEntitlementInput {
-  isVip?: boolean;
+/**
+ * After the guide ends, every lesson stays readable for this many days (soft landing);
+ * marking lessons read closes. Working default inside the 14–30 day band; the final
+ * length is an owner decision (offer.md §4).
+ */
+export const GUIDE_LANDING_DAYS = 14;
+
+/** The subscription panel starts its in-app renewal reminder at this many days left. */
+export const RENEWAL_REMINDER_DAYS = 7;
+
+const DAY_MS = 86400000;
+
+/** Which paid plan is active now. */
+export type OfferPlan = 'vip' | 'guide' | 'none';
+
+/**
+ * Guide access:
+ * - `full`: every lesson readable, lessons can be marked read;
+ * - `landing`: every lesson still readable for GUIDE_LANDING_DAYS after the end, marking closed;
+ * - `preview`: only preview lessons (day 1) and the rules.
+ */
+export type GuideAccess = 'full' | 'landing' | 'preview';
+
+export interface OfferStatusInput {
+  isVip?: boolean | null;
   vipExpiresAt?: string | Date | null;
   bootcampExpiresAt?: string | Date | null;
   now?: Date;
 }
 
-export interface BootcampEntitlementResult {
-  entitled: boolean;
-  reason: 'vip' | 'bootcamp_subscription' | 'grace' | 'none';
-  expiresAt: string | null;
-  inGrace: boolean;
-  previewOnly: boolean;
+export interface OfferStatus {
+  plan: OfferPlan;
+  /** End of the active plan; when nothing is active, end of the last guide access (or null). */
+  endsAt: string | null;
+  /** Whole days until `endsAt` while a plan is active (rounded up), else null. */
+  daysLeft: number | null;
+  /** Active plan with RENEWAL_REMINDER_DAYS or fewer days left. */
+  endingSoon: boolean;
+  guide: GuideAccess;
+  /** Last day of the soft landing (only while `guide === 'landing'`). */
+  landingEndsAt: string | null;
+  landingDaysLeft: number | null;
 }
 
 function toTime(value: string | Date | null | undefined): number | null {
@@ -28,54 +58,66 @@ function toTime(value: string | Date | null | undefined): number | null {
   return Number.isFinite(t) ? t : null;
 }
 
-export function resolveBootcampEntitlement(input: BootcampEntitlementInput): BootcampEntitlementResult {
-  const now = input.now ?? new Date();
-  const nowMs = now.getTime();
-  const graceMs = BOOTCAMP_GRACE_DAYS * 86400000;
+function daysUntil(targetMs: number, nowMs: number): number {
+  return Math.max(0, Math.ceil((targetMs - nowMs) / DAY_MS));
+}
 
+export function resolveOfferStatus(input: OfferStatusInput): OfferStatus {
+  const nowMs = (input.now ?? new Date()).getTime();
   const vipExp = toTime(input.vipExpiresAt);
+  const bootExp = toTime(input.bootcampExpiresAt);
   const vipActive = Boolean(input.isVip) && (vipExp === null || vipExp > nowMs);
+  const guideActive = bootExp !== null && bootExp > nowMs;
+
   if (vipActive) {
     return {
-      entitled: true,
-      reason: 'vip',
-      expiresAt: vipExp ? new Date(vipExp).toISOString() : null,
-      inGrace: false,
-      previewOnly: false,
+      plan: 'vip',
+      endsAt: vipExp === null ? null : new Date(vipExp).toISOString(),
+      daysLeft: vipExp === null ? null : daysUntil(vipExp, nowMs),
+      endingSoon: vipExp !== null && daysUntil(vipExp, nowMs) <= RENEWAL_REMINDER_DAYS,
+      guide: 'full',
+      landingEndsAt: null,
+      landingDaysLeft: null,
     };
   }
 
-  const bootExp = toTime(input.bootcampExpiresAt);
-  if (bootExp !== null && bootExp > nowMs) {
+  if (guideActive) {
+    const left = daysUntil(bootExp, nowMs);
     return {
-      entitled: true,
-      reason: 'bootcamp_subscription',
-      expiresAt: new Date(bootExp).toISOString(),
-      inGrace: false,
-      previewOnly: false,
+      plan: 'guide',
+      endsAt: new Date(bootExp).toISOString(),
+      daysLeft: left,
+      endingSoon: left <= RENEWAL_REMINDER_DAYS,
+      guide: 'full',
+      landingEndsAt: null,
+      landingDaysLeft: null,
     };
   }
 
-  if (bootExp !== null && bootExp + graceMs > nowMs) {
-    return {
-      entitled: true,
-      reason: 'grace',
-      expiresAt: new Date(bootExp).toISOString(),
-      inGrace: true,
-      previewOnly: false,
-    };
-  }
+  // Nothing active: the landing starts from the last moment guide access existed
+  // (a VIP plan always carried the guide with it).
+  const ends = [bootExp, Boolean(input.isVip) ? vipExp : null].filter((t): t is number => t !== null);
+  const lastEnd = ends.length ? Math.max(...ends) : null;
+  const landingEnd = lastEnd === null ? null : lastEnd + GUIDE_LANDING_DAYS * DAY_MS;
+  const inLanding = landingEnd !== null && landingEnd > nowMs;
 
   return {
-    entitled: false,
-    reason: 'none',
-    expiresAt: bootExp ? new Date(bootExp).toISOString() : null,
-    inGrace: false,
-    previewOnly: true,
+    plan: 'none',
+    endsAt: lastEnd === null ? null : new Date(lastEnd).toISOString(),
+    daysLeft: null,
+    endingSoon: false,
+    guide: inLanding ? 'landing' : 'preview',
+    landingEndsAt: inLanding ? new Date(landingEnd).toISOString() : null,
+    landingDaysLeft: inLanding ? daysUntil(landingEnd, nowMs) : null,
   };
 }
 
-export function canAccessBootcampDay(dayIndex: number, entitled: boolean, isPreviewDay = false): boolean {
-  if (entitled) return true;
-  return isPreviewDay || dayIndex === 1;
+/** Lesson reading: full and landing read every lesson; preview reads only preview lessons. */
+export function canReadGuideDay(access: GuideAccess, isPreviewDay: boolean): boolean {
+  return access !== 'preview' || isPreviewDay;
+}
+
+/** Marking a lesson read is open only while a plan is active (server enforces the same). */
+export function canMarkGuideLessons(access: GuideAccess): boolean {
+  return access === 'full';
 }

@@ -1,10 +1,10 @@
 /**
  * Digitized guided curriculum (Offer layer).
  * Lesson count is data-driven from `days.length` — not a product identity claim.
- * Discipline OS (Battlefield) remains the Product core; this is monthly-subscription content.
+ * Discipline OS (Battlefield) remains the Product core; reading a lesson never logs a day.
  */
 
-export type BootcampHabitFocus =
+export type GuideHabitFocus =
   | 'wakeUp'
   | 'workout'
   | 'study'
@@ -14,17 +14,17 @@ export type BootcampHabitFocus =
   | 'hardTask'
   | 'review';
 
-export interface BootcampDayContent {
+export interface GuideDayContent {
   dayIndex: number;
   title: string;
   summary: string;
   body: string;
   checklist: string[];
-  habitFocus: BootcampHabitFocus[];
+  habitFocus: GuideHabitFocus[];
   isPreview?: boolean;
 }
 
-export interface BootcampProgramContent {
+export interface GuideProgramContent {
   id: string;
   slug: string;
   title: string;
@@ -33,8 +33,7 @@ export interface BootcampProgramContent {
   version: string;
   rulesOverview: string[];
   scoringSummary: string[];
-  livesSummary: string[];
-  days: BootcampDayContent[];
+  days: GuideDayContent[];
 }
 
 const CORE_CHECKLIST = [
@@ -48,9 +47,9 @@ function day(
   title: string,
   summary: string,
   extra: string,
-  habitFocus: BootcampHabitFocus[] = ['wakeUp', 'workout', 'study', 'journal'],
+  habitFocus: GuideHabitFocus[] = ['wakeUp', 'workout', 'study', 'journal'],
   isPreview = false
-): BootcampDayContent {
+): GuideDayContent {
   return {
     dayIndex,
     title,
@@ -62,7 +61,7 @@ function day(
   };
 }
 
-const DAYS: BootcampDayContent[] = [
+const DAYS: GuideDayContent[] = [
   day(1, 'شروع شفاف', 'چارچوب شخصی‌ات را روشن کن: تنظیم خواب، عادت پنجم، و هدف ماهانه.', 'عادت پنجم را هنگام ساخت چرخه (یا در تنظیمات) نام‌گذاری کن. یک هدف قابل‌اندازه‌گیری برای این ماه بنویس.', ['wakeUp', 'workout', 'study', 'journal', 'fifthHabit'], true),
   day(2, 'ریتم بیداری', 'ثبات ساعت بیداری مهم‌تر از شدت یک روز است.', 'گزارش بیداری را نزدیک ساعت اعلام‌شده ثبت کن. مدت خواب تقریبی هم کافی است.'),
   day(3, 'حداقل ورزش معتبر', 'حداقل ۳۰ دقیقه فعالیت متناسب با توان بدنی؛ روز سبک هم اگر معیار را پر کند معتبر است.', 'نوع و مدت را شفاف بنویس.'),
@@ -86,9 +85,8 @@ const DAYS: BootcampDayContent[] = [
   day(21, 'مرور و ادامه', 'این یک ایستگاه مرور است، نه پایان محصول.', 'عادت‌های اصلی را ببند و تصمیم بگیر چه چیزی را در ماه بعد نگه می‌داری.', ['wakeUp', 'workout', 'study', 'journal', 'specialMission', 'review']),
 ];
 
-export const BOOTCAMP_PROGRAM_V1: BootcampProgramContent = {
-  // Stable id kept for progress/offline cache continuity (migration-safe).
-  id: 'bootcamp-21-v1',
+export const GUIDE_PROGRAM: GuideProgramContent = {
+  id: 'guide-v1',
   slug: 'bushido-monthly-guide',
   title: 'راهنمای انضباط بوشیدو',
   subtitle: 'برنامهٔ اجرایی دیجیتال با اشتراک ماهانه',
@@ -105,18 +103,23 @@ export const BOOTCAMP_PROGRAM_V1: BootcampProgramContent = {
     'امتیاز روزانه فقط بازتاب اجرای واقعی عادت‌هاست.',
     'روز استاندارد: پنج پایهٔ میدان نبرد.',
     'کمال تعهد: پایه‌ها + ماموریت ویژه هم‌راستا با معنای چرخه.',
-    'اقتصاد جون / دونیت گروهی تلگرام بخشی از این محصول نیست.',
-  ],
-  livesSummary: [
-    'هر اشاره به جون/حذف گروهی فقط میراث راهنمای تلگرام است و در اپ اجرا نمی‌شود.',
   ],
   days: DAYS,
 };
 
-export function getBootcampProgram(): BootcampProgramContent {
-  return BOOTCAMP_PROGRAM_V1;
+export function getGuideProgram(): GuideProgramContent {
+  return GUIDE_PROGRAM;
 }
 
-export function getBootcampDay(dayIndex: number): BootcampDayContent | null {
-  return BOOTCAMP_PROGRAM_V1.days.find((d) => d.dayIndex === dayIndex) ?? null;
+export function getGuideDay(dayIndex: number): GuideDayContent | null {
+  return GUIDE_PROGRAM.days.find((d) => d.dayIndex === dayIndex) ?? null;
+}
+
+/**
+ * Bridge to the cycle: the lesson that matches today's day in the active cycle.
+ * `null` before the cycle starts or after the last lesson (the cycle keeps going without it).
+ */
+export function guideDayForCycleDay(cycleDay: number, program: GuideProgramContent = GUIDE_PROGRAM): number | null {
+  if (!Number.isInteger(cycleDay) || cycleDay < 1 || cycleDay > program.durationDays) return null;
+  return cycleDay;
 }

@@ -22,8 +22,6 @@ import {
 } from './storageUtils';
 
 const BOOTCAMP_PROGRESS_KEY = 'bushido_bootcamp_progress_cache_v1';
-const BOOTCAMP_ENTITLEMENT_KEY = 'bushido_bootcamp_entitlement_cache_v1';
-const BOOTCAMP_QUEUE_KEY = 'bushido_offline_queue_v1';
 
 const SESSION_PRIVATE_PREFIXES = [
   'bushido_weekly_snooze_',
@@ -81,8 +79,6 @@ export function wipeAccountScopedLocalData(userId?: string | null): void {
   clearCreateCycleDraft(ownerId);
 
   safeRemoveLocalStorage(BOOTCAMP_PROGRESS_KEY);
-  safeRemoveLocalStorage(BOOTCAMP_ENTITLEMENT_KEY);
-  safeRemoveLocalStorage(BOOTCAMP_QUEUE_KEY);
   safeRemoveLocalStorage(GOAL_END_SNOOZE_KEY);
   removePrefixedKeys(SESSION_PRIVATE_PREFIXES);
 }

@@ -76,14 +76,12 @@ describe('Wave 1.5 blind spots', () => {
       tier: 'free',
       isVip: false,
       isAdmin: false,
-      activeCycleLimit: 1,
     });
     writeStateDirect(state, ownerId);
     storageMock[getScopedOfflineQueueKey(ownerId)] = '[]';
     storageMock[getScopedQuarantineKey(ownerId)] = '[]';
     storageMock[getScopedStorageKey(null)] = '{"guest":true}';
     storageMock['bushido_bootcamp_progress_cache_v1'] = '[]';
-    storageMock['bushido_bootcamp_entitlement_cache_v1'] = '{}';
     storageMock['bushido_weekly_snooze_cycle-1'] = 'later';
     storageMock['bushido_next_move_2026-12-20'] = '1';
 
@@ -93,7 +91,6 @@ describe('Wave 1.5 blind spots', () => {
     assert.equal(storageMock[getScopedOfflineQueueKey(ownerId)], undefined);
     assert.equal(storageMock[getScopedQuarantineKey(ownerId)], undefined);
     assert.equal(storageMock['bushido_bootcamp_progress_cache_v1'], undefined);
-    assert.equal(storageMock['bushido_bootcamp_entitlement_cache_v1'], undefined);
     assert.equal(storageMock['bushido_weekly_snooze_cycle-1'], undefined);
     assert.equal(storageMock['bushido_next_move_2026-12-20'], undefined);
     assert.equal(storageMock[getScopedStorageKey(null)], '{"guest":true}');
