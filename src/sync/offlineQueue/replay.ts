@@ -44,6 +44,8 @@ import {
   quarantineQueueItems,
   recordClientConflict,
   parseSafeConflictDetails,
+  conflictEntityTypeForMutation,
+  quarantineItemAndDependents,
 } from './queueState';
 
 export interface ReplayOptions {
@@ -207,6 +209,33 @@ export function isValidCycleResponse(serverCycle: any, targetId: string): boolea
     typeof serverCycle.endDate === 'string';
 }
 
+function readPositiveRevision(entity: any): number | null {
+  return entity &&
+    typeof entity.revision === 'number' &&
+    Number.isInteger(entity.revision) &&
+    entity.revision > 0
+    ? entity.revision
+    : null;
+}
+
+function unwrapRevisionedEntity(resJson: any, nestedKeys: string[]): any {
+  if (!resJson || typeof resJson !== 'object') return null;
+  for (const key of nestedKeys) {
+    if (resJson[key] && typeof resJson[key] === 'object') return resJson[key];
+  }
+  return resJson;
+}
+
+function conflictEntityIdForItem(item: OfflineQueueItem): string {
+  const payload = item.payload;
+  if (item.type === 'UPDATE_LOG') return payload?.date || item.id;
+  if (item.type === 'UPSERT_GOAL_CHECKIN' || item.type === 'DELETE_GOAL_CHECKIN') {
+    if (payload?.goalHabitId && payload?.date) return `${payload.goalHabitId}:${payload.date}`;
+  }
+  if (typeof payload === 'string' && payload) return payload;
+  return payload?.id || payload?.goalHabitId || payload?.date || item.id;
+}
+
 /**
  * Synchronizes server-confirmed entities and deletions from replay directly into
  * the account's local storage partition without exposing unsynced or unconfirmed state.
@@ -245,13 +274,78 @@ export function syncConfirmedEntitiesToLocalStorage(
     }
 
     if (Array.isArray(parsed?.logs)) {
-      parsed.logs = parsed.logs.map((l: any) => {
+      parsed.logs = parsed.logs.filter((l: any) => {
+        if (l?.cycleId && confirmedEntities.has(`CYCLE_DELETED:${l.cycleId}`)) {
+          changed = true;
+          return false;
+        }
+        return true;
+      }).map((l: any) => {
         const key = `DAILY_LOG:${l.date}`;
         if (confirmedEntities.has(key)) {
           changed = true;
           return { ...l, ...confirmedEntities.get(key), isSynced: true };
         }
         return l;
+      });
+    }
+
+    if (Array.isArray(parsed?.goals)) {
+      parsed.goals = parsed.goals.filter((g: any) => {
+        if (confirmedEntities.has(`GOAL_DELETED:${g.id}`)) {
+          changed = true;
+          return false;
+        }
+        return true;
+      }).map((g: any) => {
+        const key = `GOAL:${g.id}`;
+        if (confirmedEntities.has(key)) {
+          changed = true;
+          return { ...g, ...confirmedEntities.get(key), isSynced: true };
+        }
+        return g;
+      });
+    }
+
+    if (Array.isArray(parsed?.goalHabits)) {
+      parsed.goalHabits = parsed.goalHabits.filter((h: any) => {
+        if (confirmedEntities.has(`GOAL_HABIT_DELETED:${h.id}`)) {
+          changed = true;
+          return false;
+        }
+        if (h?.goalId && confirmedEntities.has(`GOAL_DELETED:${h.goalId}`)) {
+          changed = true;
+          return false;
+        }
+        return true;
+      }).map((h: any) => {
+        const key = `GOAL_HABIT:${h.id}`;
+        if (confirmedEntities.has(key)) {
+          changed = true;
+          return { ...h, ...confirmedEntities.get(key), isSynced: true };
+        }
+        return h;
+      });
+    }
+
+    if (Array.isArray(parsed?.goalCheckins)) {
+      parsed.goalCheckins = parsed.goalCheckins.filter((c: any) => {
+        if (confirmedEntities.has(`GOAL_CHECKIN_DELETED:${c.goalHabitId}:${c.date}`)) {
+          changed = true;
+          return false;
+        }
+        if (c?.goalHabitId && confirmedEntities.has(`GOAL_HABIT_DELETED:${c.goalHabitId}`)) {
+          changed = true;
+          return false;
+        }
+        return true;
+      }).map((c: any) => {
+        const key = `GOAL_CHECKIN:${c.goalHabitId}:${c.date}`;
+        if (confirmedEntities.has(key)) {
+          changed = true;
+          return { ...c, ...confirmedEntities.get(key), isSynced: true };
+        }
+        return c;
       });
     }
 
@@ -836,6 +930,47 @@ async function executeReplayLoop(
           if (cycleId) {
             confirmedEntities.set(`CYCLE_DELETED:${cycleId}`, true);
           }
+        } else if (
+          item.type === 'CREATE_GOAL' ||
+          item.type === 'UPDATE_GOAL' ||
+          item.type === 'ARCHIVE_GOAL'
+        ) {
+          const targetId =
+            item.type === 'ARCHIVE_GOAL'
+              ? (typeof item.payload === 'string' ? item.payload : item.payload?.id)
+              : (item.payload?.id || item.id);
+          const serverGoal = unwrapRevisionedEntity(resJson, ['goal']);
+          const revision = readPositiveRevision(serverGoal);
+          if (targetId && revision) {
+            const goalKey = `GOAL:${targetId}`;
+            confirmedRevisions.set(goalKey, revision);
+            confirmedEntities.set(goalKey, { ...serverGoal, id: serverGoal.id || targetId, isSynced: true });
+          }
+        } else if (item.type === 'CREATE_GOAL_HABIT' || item.type === 'UPDATE_GOAL_HABIT') {
+          const targetId = item.payload?.id || item.id;
+          const serverHabit = unwrapRevisionedEntity(resJson, ['habit', 'goalHabit']);
+          const revision = readPositiveRevision(serverHabit);
+          if (targetId && revision) {
+            const habitKey = `GOAL_HABIT:${targetId}`;
+            confirmedRevisions.set(habitKey, revision);
+            confirmedEntities.set(habitKey, { ...serverHabit, id: serverHabit.id || targetId, isSynced: true });
+          }
+        } else if (item.type === 'UPSERT_GOAL_CHECKIN') {
+          const p = item.payload || {};
+          const serverCheckin = unwrapRevisionedEntity(resJson, ['checkin', 'goalCheckin']);
+          const revision = readPositiveRevision(serverCheckin);
+          const habitId = serverCheckin?.goalHabitId || p.goalHabitId;
+          const date = serverCheckin?.date || p.date;
+          if (habitId && date && revision) {
+            const checkinKey = `GOAL_CHECKIN:${habitId}:${date}`;
+            confirmedRevisions.set(checkinKey, revision);
+            confirmedEntities.set(checkinKey, {
+              ...serverCheckin,
+              goalHabitId: habitId,
+              date,
+              isSynced: true,
+            });
+          }
         } else if (item.type === 'DELETE_GOAL_CHECKIN') {
           const p = item.payload || {};
           if (p.goalHabitId && p.date) {
@@ -876,12 +1011,12 @@ async function executeReplayLoop(
 
       // Branch 3: FORBIDDEN (403) -> Stops replay, marks item as action-required/quarantine
       if (classification === 'FORBIDDEN') {
-        const dependentDeletes = getOfflineQueue(initialOwner).filter(qItem =>
-          qItem.type === 'DELETE_CYCLE' && qItem.parentOperationId === item.id
-        ).map(qItem => qItem.id);
-
-        quarantineQueueItems([{ ...item, classification: 'FORBIDDEN' }], 'HTTP 403 Forbidden - permission denied', initialOwner);
-        removeReplayedQueueItems(initialOwner, [item.id, ...dependentDeletes]);
+        quarantineItemAndDependents(
+          initialOwner,
+          item,
+          'FORBIDDEN',
+          'HTTP 403 Forbidden - permission denied'
+        );
         failedCount++;
         options.onItemFailure?.({ ...item, classification: 'FORBIDDEN' }, new Error('HTTP 403 Forbidden'));
         return {
@@ -907,8 +1042,8 @@ async function executeReplayLoop(
         const parsedConflict = parseSafeConflictDetails(
           409,
           conflictDetails,
-          item.type === 'UPDATE_LOG' ? 'DAILY_LOG' : (item.type.includes('CYCLE') ? 'CYCLE' : item.type),
-          item.payload?.id || item.payload?.date || item.id
+          conflictEntityTypeForMutation(item.type),
+          conflictEntityIdForItem(item)
         );
 
         const conflictMeta = recordClientConflict(initialOwner, {
@@ -952,8 +1087,8 @@ async function executeReplayLoop(
         const parsedConflict = parseSafeConflictDetails(
           428,
           preconditionDetails,
-          item.type === 'UPDATE_LOG' ? 'DAILY_LOG' : (item.type.includes('CYCLE') ? 'CYCLE' : item.type),
-          item.payload?.id || item.payload?.date || item.id
+          conflictEntityTypeForMutation(item.type),
+          conflictEntityIdForItem(item)
         );
 
         const conflictMeta = recordClientConflict(initialOwner, {
@@ -985,12 +1120,12 @@ async function executeReplayLoop(
 
       // Branch 5: VALIDATION_ERROR (400, 422) -> Non-retryable validation failures quarantined immediately
       if (classification === 'VALIDATION_ERROR') {
-        const dependentDeletes = getOfflineQueue(initialOwner).filter(qItem =>
-          qItem.type === 'DELETE_CYCLE' && qItem.parentOperationId === item.id
-        ).map(qItem => qItem.id);
-
-        quarantineQueueItems([{ ...item, classification: 'VALIDATION_ERROR' }], `HTTP ${res.status} Validation Error`, initialOwner);
-        removeReplayedQueueItems(initialOwner, [item.id, ...dependentDeletes]);
+        quarantineItemAndDependents(
+          initialOwner,
+          item,
+          'VALIDATION_ERROR',
+          `HTTP ${res.status} Validation Error`
+        );
         failedCount++;
         options.onItemFailure?.({ ...item, classification: 'VALIDATION_ERROR' }, new Error(`HTTP ${res.status} Validation Error`));
         continue;
@@ -998,8 +1133,12 @@ async function executeReplayLoop(
 
       // Branch 6: ENTITY_MISSING (non-delete 404) -> Target missing, non-retryable
       if (classification === 'ENTITY_MISSING') {
-        quarantineQueueItems([{ ...item, classification: 'ENTITY_MISSING' }], `HTTP 404 Entity Missing for ${item.type}`, initialOwner);
-        removeReplayedQueueItems(initialOwner, [item.id]);
+        quarantineItemAndDependents(
+          initialOwner,
+          item,
+          'ENTITY_MISSING',
+          `HTTP 404 Entity Missing for ${item.type}`
+        );
         failedCount++;
         options.onItemFailure?.({ ...item, classification: 'ENTITY_MISSING' }, new Error(`HTTP 404 Entity Missing`));
         continue;

@@ -1,6 +1,6 @@
 # صف آفلاین، کنترل هم‌زمانی و همگام‌سازی زنده (Offline & Sync SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۸ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۹ (تأییدشده از `src/App.tsx`، `src/sync/directMutation/helpers.ts`، `src/sync/offlineQueue/replay.ts`، `src/app/useLiveSync.ts`، `server/routes/sync.routes.ts`، `server/db/goals.ts`، `docs/current/flows/08-offline-sync-update.md` و `ADR-030` / `ADR-031`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده از `src/App.tsx`، `src/sync/directMutation/helpers.ts`، `src/sync/offlineQueue/replay.ts`، `src/sync/offlineQueue/queueState.ts`، `src/app/useLiveSync.ts`، `server/routes/sync.routes.ts`، `server/db/goals.ts`، `docs/current/flows/08-offline-sync-update.md` و `ADR-030` / `ADR-031`)
 >
 > **منبع حقیقت برای:** معماری Offline-First، صف پیش‌نویس (`write-ahead`)، مدیریت تیک‌های پشت‌سرهم، قرنطینه، آشتی داده (Reconciliation) و همگام‌سازی زنده بین تب‌ها و دستگاه‌ها.
 >
@@ -33,8 +33,10 @@ stateDiagram-v2
 
 - **چه چیزهایی وارد صف می‌شوند:** ثبت و ویرایش روز (`DailyLog`)، ساخت/ویرایش/حذف چرخه، مرورها (`weekly`/`goal_end`/`cycle_end`)، کل عملیات اهداف (`CREATE_GOAL`، `UPDATE_GOAL`، `ARCHIVE_GOAL`، `CREATE_GOAL_HABIT`، `UPDATE_GOAL_HABIT`، `UPSERT_GOAL_CHECKIN`، `DELETE_GOAL_CHECKIN`، پیوندها)، پروفایل و پیشرفت راهنمای ماهانه.
 - **چه چیزهایی هرگز وارد صف نمی‌شوند:** بازنشانی داده‌ها (`POST /api/me/reset-data`)، ورود/ثبت‌نام و پرداخت.
-- **قواعد ویژهٔ اهداف در صف:** ترتیب وابستگی `Goal ← Habit ← Checkin` با `parentOperationId` حفظ می‌شود. بایگانی هدفی که هنوز به سرور نرسیده، زیرشاخهٔ در انتظار آن را بدون ارسال هرس می‌کند. `DELETE_GOAL_CHECKIN` در صورت `404` سرور ایدمپوتنت موفق تلقی می‌شود. سرور ویرایش/حذف هدف، عادت و چک‌این را با شرط اتمیک `revision` می‌نویسد؛ دو پخش هم‌زمان با یک `expectedRevision` یکی `409` می‌گیرد. تکرار `CREATE_GOAL` / `CREATE_GOAL_HABIT` پیش از سقف محصول همان رکورد را برمی‌گرداند (جزئیات مسیر در [`api.md`](./api.md)).
-- **قفل پخش و فشرده‌سازی:** `acquireReplayLock` با heartbeat مانع پخش هم‌زمان دو تب می‌شود. چند تغییر پشت‌سرهم روی یک `dedupKey` فشرده می‌شوند (بدون دست زدن به آیتم `InFlight`).
+- **قواعد ویژهٔ اهداف در صف:** ترتیب وابستگی `Goal ← Habit ← Checkin` با `parentOperationId` حفظ می‌شود. بایگانی هدفی که هنوز به سرور نرسیده، زیرشاخهٔ در انتظار آن را بدون ارسال هرس می‌کند. `DELETE_GOAL_CHECKIN` در صورت `404` سرور ایدمپوتنت موفق تلقی می‌شود. سرور ویرایش/حذف هدف، عادت و چک‌این را با شرط اتمیک `revision` می‌نویسد؛ دو پخش هم‌زمان با یک `expectedRevision` یکی `409` می‌گیرد. تکرار `CREATE_GOAL` / `CREATE_GOAL_HABIT` پیش از سقف محصول همان رکورد را برمی‌گرداند (جزئیات مسیر در [`api.md`](./api.md)). پس از موفقیت پخش، `revision` تأییدشدهٔ `GOAL` / `GOAL_HABIT` / `GOAL_CHECKIN` در همان دور نگه داشته می‌شود تا جهش زنجیره‌ای بعدی همان موجودیت با نسخهٔ کهنه `409`/`428` نگیرد.
+- **پاک‌سازی کش محلی پس از حذف تأییدشده:** `CYCLE_DELETED` هم چرخه و هم لاگ‌های همان `cycleId` را از وضعیت محلی برمی‌دارد. `GOAL_CHECKIN_DELETED` چک‌این متناظر را حذف می‌کند. اگر آرایه‌های هدف در همان بلاب باشند، `GOAL_DELETED` / `GOAL_HABIT_DELETED` هم اعمال می‌شوند.
+- **قرنطینهٔ آبشاری:** شکست دائمی `400`/`403`/`404` آیتم و همهٔ فرزندان و نوه‌های `parentOperationId` را قرنطینه می‌کند. `409`/`428` و خطای موقت شبکه این آبشار را اجرا نمی‌کنند. `parseSafeConflictDetails` نوع موجودیت `GOAL`، `GOAL_HABIT`، `GOAL_CHECKIN` و `USER_PROFILE` را جدا از `CYCLE` ثبت می‌کند.
+- **قفل پخش و فشرده‌سازی:** `acquireReplayLock` با heartbeat مانع پخش هم‌زمان دو تب می‌شود. چند تغییر پشت‌سرهم روی یک `dedupKey` فشرده می‌شوند (بدون دست زدن به آیتم `InFlight`). اگر `DELETE_CYCLE` در صف باشد، `UPDATE_LOG` / `UPDATE_CYCLE` بعدی همان چرخه دور ریخته می‌شود و write-ahead آن را خطای ذخیره‌سازی حساب نمی‌کند. فشرده‌سازی `UPDATE_GOAL` / `UPDATE_GOAL_HABIT` فیلدهای قبلی را نگه می‌دارد، `undefined` را نادیده می‌گیرد و `null` صریح را حفظ می‌کند. `DELETE_CYCLE` مقدار `CREATE_REVIEW` همان چرخه را هم هرس می‌کند.
 
 ### همگام‌سازی زنده بین تب‌ها و دستگاه‌ها (`ADR-031`)
 

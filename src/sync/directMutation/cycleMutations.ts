@@ -15,6 +15,7 @@ import {
   classifyReplayResponse,
   shouldQueueOfflineMutation,
   quarantineQueueItems,
+  quarantineItemAndDependents,
 } from '../offlineQueueUtils';
 
 import {
@@ -250,17 +251,12 @@ export async function executeDirectCreateCycleMutation(
       }
 
       if (classification === 'FORBIDDEN') {
-        const currentQueueForCleanup = getOfflineQueue(ownerId);
-        const dependentDeletes = currentQueueForCleanup.filter(item =>
-          item.type === 'DELETE_CYCLE' && item.parentOperationId === queueItem.id
-        ).map(item => item.id);
-
-        quarantineQueueItems(
-          [{ ...queueItem, inFlight: false, classification: 'FORBIDDEN' }],
-          'HTTP 403 Forbidden - permission denied',
-          ownerId
+        quarantineItemAndDependents(
+          ownerId,
+          { ...queueItem, inFlight: false },
+          'FORBIDDEN',
+          'HTTP 403 Forbidden - permission denied'
         );
-        removeReplayedQueueItems(ownerId, [queueItem.id, ...dependentDeletes]);
         return {
           status: 'FORBIDDEN',
           statusCode: 403,
@@ -269,17 +265,12 @@ export async function executeDirectCreateCycleMutation(
       }
 
       if (classification === 'VALIDATION_ERROR') {
-        const currentQueueForCleanup = getOfflineQueue(ownerId);
-        const dependentDeletes = currentQueueForCleanup.filter(item =>
-          item.type === 'DELETE_CYCLE' && item.parentOperationId === queueItem.id
-        ).map(item => item.id);
-
-        quarantineQueueItems(
-          [{ ...queueItem, inFlight: false, classification: 'VALIDATION_ERROR' }],
-          `HTTP ${res.status} Validation Error`,
-          ownerId
+        quarantineItemAndDependents(
+          ownerId,
+          { ...queueItem, inFlight: false },
+          'VALIDATION_ERROR',
+          `HTTP ${res.status} Validation Error`
         );
-        removeReplayedQueueItems(ownerId, [queueItem.id, ...dependentDeletes]);
         return {
           status: 'VALIDATION_ERROR',
           statusCode: res.status,
@@ -558,12 +549,12 @@ export async function executeDirectUpdateCycleMutation(
       }
 
       if (classification === 'FORBIDDEN') {
-        quarantineQueueItems(
-          [{ ...queueItem, inFlight: false, classification: 'FORBIDDEN' }],
-          'HTTP 403 Forbidden - permission denied',
-          ownerId
+        quarantineItemAndDependents(
+          ownerId,
+          { ...queueItem, inFlight: false },
+          'FORBIDDEN',
+          'HTTP 403 Forbidden - permission denied'
         );
-        removeReplayedQueueItems(ownerId, [queueItem.id]);
         return {
           status: 'FORBIDDEN',
           statusCode: 403,
@@ -572,12 +563,12 @@ export async function executeDirectUpdateCycleMutation(
       }
 
       if (classification === 'ENTITY_MISSING') {
-        quarantineQueueItems(
-          [{ ...queueItem, inFlight: false, classification: 'ENTITY_MISSING' }],
-          'HTTP 404 Entity Missing for UPDATE_CYCLE',
-          ownerId
+        quarantineItemAndDependents(
+          ownerId,
+          { ...queueItem, inFlight: false },
+          'ENTITY_MISSING',
+          'HTTP 404 Entity Missing for UPDATE_CYCLE'
         );
-        removeReplayedQueueItems(ownerId, [queueItem.id]);
         return {
           status: 'ENTITY_MISSING',
           statusCode: 404,
@@ -586,12 +577,12 @@ export async function executeDirectUpdateCycleMutation(
       }
 
       if (classification === 'VALIDATION_ERROR') {
-        quarantineQueueItems(
-          [{ ...queueItem, inFlight: false, classification: 'VALIDATION_ERROR' }],
-          `HTTP ${res.status} Validation Error`,
-          ownerId
+        quarantineItemAndDependents(
+          ownerId,
+          { ...queueItem, inFlight: false },
+          'VALIDATION_ERROR',
+          `HTTP ${res.status} Validation Error`
         );
-        removeReplayedQueueItems(ownerId, [queueItem.id]);
         return {
           status: 'VALIDATION_ERROR',
           statusCode: res.status,
@@ -820,12 +811,12 @@ export async function executeDirectDeleteCycleMutation(
       }
 
       if (classification === 'FORBIDDEN') {
-        quarantineQueueItems(
-          [{ ...queueItem, inFlight: false, classification: 'FORBIDDEN' }],
-          'HTTP 403 Forbidden - permission denied',
-          ownerId
+        quarantineItemAndDependents(
+          ownerId,
+          { ...queueItem, inFlight: false },
+          'FORBIDDEN',
+          'HTTP 403 Forbidden - permission denied'
         );
-        removeReplayedQueueItems(ownerId, [queueItem.id]);
         return {
           status: 'FORBIDDEN',
           statusCode: 403,
@@ -834,12 +825,12 @@ export async function executeDirectDeleteCycleMutation(
       }
 
       if (classification === 'VALIDATION_ERROR') {
-        quarantineQueueItems(
-          [{ ...queueItem, inFlight: false, classification: 'VALIDATION_ERROR' }],
-          `HTTP ${res.status} Validation Error`,
-          ownerId
+        quarantineItemAndDependents(
+          ownerId,
+          { ...queueItem, inFlight: false },
+          'VALIDATION_ERROR',
+          `HTTP ${res.status} Validation Error`
         );
-        removeReplayedQueueItems(ownerId, [queueItem.id]);
         return {
           status: 'VALIDATION_ERROR',
           statusCode: res.status,

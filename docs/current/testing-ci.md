@@ -1,6 +1,6 @@
 # راهنمای تست، لینت طراحی و گیت‌های CI (Testing & CI SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۸ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۹ (تأییدشده مستقیم از `.github/workflows/ci.yml`، `package.json` (اسکریپت‌های `tokens:*`)، `ADR-033`، `SECURITY.md §9`، `ADR-030` / `ADR-032`، `tests/security/wave-1-1-hardening.test.ts` و `tests/server/wave-1-2-goals-concurrency.test.ts`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از `.github/workflows/ci.yml`، `package.json` (اسکریپت‌های `tokens:*`)، `ADR-033`، `SECURITY.md §9`، `ADR-030` / `ADR-032`، `tests/security/wave-1-1-hardening.test.ts`، `tests/server/wave-1-2-goals-concurrency.test.ts` و `tests/sync/wave-1-3-offline-queue.test.ts`)
 >
 > **منبع حقیقت برای:** ساختار پوشهٔ تست‌ها، دستورات راستی‌آزمایی محلی، سیستم Design Ratchet و ۱۰ گام اجباری خط لولهٔ CI.
 >
@@ -40,7 +40,7 @@
 | `tests/features/`  | UI/شل، اهداف، PWA، ادمین، تور، واژگان ممنوع و اصلاحات D1–D14        | ۵۶                   |
 | `tests/security/`  | احراز هویت، Impersonation و مرزهای دسترسی                           | ۸                    |
 | `tests/server/`    | مسیرهای API، KPIها، `RepoError`، رپر Vercel و دیتابیس               | ۲۸                   |
-| `tests/sync/`      | صف آفلاین، Replay، Reconciliation، `keyedLatestWriter` و `liveSync` | ۲۵                   |
+| `tests/sync/`      | صف آفلاین، Replay، Reconciliation، `keyedLatestWriter` و `liveSync` | ۲۶                   |
 
 ### خط لولهٔ اجباری CI (`.github/workflows/ci.yml`)
 
@@ -85,6 +85,7 @@ flowchart TD
 | دسترسی راهنما (entitlement) | `tests/contracts/bootcamp-entitlement.test.ts` |
 | اهداف و Undo چک‌این | `tests/server/goals-api.test.ts` · `tests/sync/offline-goals-queue.test.ts` · `tests/features/goals-fetch-bundle.test.ts` |
 | قفل اتمیک اهداف موج ۱.۲ (۴۰۹ هم‌زمان، Retry پیش از سقف، miss پریزما) | `tests/server/wave-1-2-goals-concurrency.test.ts` |
+| صف آفلاین موج ۱.۳ (revision زنجیره‌ای هدف، پاک‌سازی کش حذف، کمپکشن، قرنطینهٔ آبشاری) | `tests/sync/wave-1-3-offline-queue.test.ts` |
 | خطاهای تایپ‌شدهٔ مخزن | `tests/server/repo-errors.test.ts` |
 | سخت‌سازی موج ۱.۱ (سانسور لاگ، ریت‌لیمیت، Fail-Closed، تاریخ) | `tests/security/wave-1-1-hardening.test.ts` |
 | KPI انضباط | `tests/server/discipline-kpis.test.ts` |
