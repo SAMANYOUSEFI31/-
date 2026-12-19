@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { DailyLog, Cycle, CycleMetrics } from '../../../types';
-import { addDaysToDate, formatPersianDate, getLogicalTodayDate } from '../../utils/dateUtils';
+import { addDaysToDate, formatPersianDate } from '../../utils/dateUtils';
+import { openLogicalTodayDate } from '../../utils/logicalDayLock';
 import { computeDailyProperties } from '../../../engine/bushidoCalculations';
 import { toPersianDigits } from '../../utils/numberUtils';
 import { resolveCycleLengthDays } from '../../../config/cycleConfig';
@@ -21,7 +22,7 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
   logs,
   nightOwlCutoffHour = 4
 }) => {
-  const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
+  const logicalToday = openLogicalTodayDate(nightOwlCutoffHour);
   const dayCount = resolveCycleLengthDays(currentCycle);
 
   // Create O(1) date-indexed lookup map for fast lookups across lengthDays cells

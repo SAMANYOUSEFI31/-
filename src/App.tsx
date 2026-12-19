@@ -23,7 +23,8 @@ import { pickDefaultCycleId } from './engine/cycleSelection';
 import { isSampleReadOnly } from './engine/firstRun';
 import { useAppReset } from './app/useAppReset';
 import { clearCreateCycleDraft, writeCreateCycleDraft } from './features/cycles/createCycleDraft';
-import { getLogicalTodayDate, addDaysToDate, resolveNightOwlCutoffHour } from './shared/utils/dateUtils';
+import { addDaysToDate, resolveNightOwlCutoffHour } from './shared/utils/dateUtils';
+import { openLogicalTodayDate } from './shared/utils/logicalDayLock';
 import { makeClientCycleId } from './shared/utils/clientCycleId';
 import { cycleEndDateFromStart, resolveCycleLengthDays, DEFAULT_CYCLE_LENGTH_DAYS } from './config/cycleConfig';
 import { 
@@ -186,10 +187,10 @@ export default function App() {
   });
 
   const [activeCycleId, setActiveCycleId] = useState<string>(() => pickDefaultCycleId(systemState.cycles,
-    getLogicalTodayDate(resolveNightOwlCutoffHour(systemState.userProfile, systemState.settings))));
+    openLogicalTodayDate(resolveNightOwlCutoffHour(systemState.userProfile, systemState.settings))));
 
   const [selectedDate, setSelectedDate] = useState<string>(() =>
-    getLogicalTodayDate(
+    openLogicalTodayDate(
       resolveNightOwlCutoffHour(systemState.userProfile, systemState.settings)
     )
   );
@@ -252,7 +253,7 @@ export default function App() {
     authToken,
     navigateTab,
     getToday: () =>
-      getLogicalTodayDate(resolveNightOwlCutoffHour(systemState.userProfile, systemState.settings)),
+      openLogicalTodayDate(resolveNightOwlCutoffHour(systemState.userProfile, systemState.settings)),
   });
 
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -952,7 +953,19 @@ export default function App() {
     [systemState.userProfile?.nightOwlCutoffHour, systemState.settings?.nightOwlCutoffHour]
   );
 
-  const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
+  const [clockTick, setClockTick] = useState(0);
+  useEffect(() => {
+    const bump = () => setClockTick((n) => n + 1);
+    document.addEventListener('visibilitychange', bump);
+    window.addEventListener('focus', bump);
+    return () => {
+      document.removeEventListener('visibilitychange', bump);
+      window.removeEventListener('focus', bump);
+    };
+  }, []);
+
+  const logicalToday = openLogicalTodayDate(nightOwlCutoffHour);
+  void clockTick;
 
   const emptyMetrics = useMemo(() => createEmptyCycleMetrics(), []);
 
@@ -1277,7 +1290,7 @@ export default function App() {
         logs: remainingLogs
       }));
       if (activeCycleId === cycleId) {
-        const today = getLogicalTodayDate(
+        const today = openLogicalTodayDate(
           resolveNightOwlCutoffHour(systemState.userProfile, systemState.settings)
         );
         setActiveCycleId(pickDefaultCycleId(remainingCycles, today) || remainingCycles[0].id);
@@ -1657,7 +1670,7 @@ export default function App() {
     applyFreshState: useCallback((freshState: SystemState, nextActiveCycleId: string) => {
       setSystemState(freshState);
       setActiveCycleId(nextActiveCycleId);
-      setSelectedDate(getLogicalTodayDate(resolveNightOwlCutoffHour(freshState.userProfile, freshState.settings)));
+      setSelectedDate(openLogicalTodayDate(resolveNightOwlCutoffHour(freshState.userProfile, freshState.settings)));
     }, []),
     clearInMemoryRecords: useCallback(() => {
       setReviews([]);

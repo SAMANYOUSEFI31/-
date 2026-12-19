@@ -2,7 +2,8 @@ import React, { useState, useRef, Suspense } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Cycle, CycleMetrics, DailyLog, Review } from '../../types';
 import { isCycleEndReviewDue } from '../../engine/cycleEnd';
-import { addDaysToDate, getLogicalTodayDate, formatPersianDate } from '../../shared/utils/dateUtils';
+import { addDaysToDate, formatPersianDate } from '../../shared/utils/dateUtils';
+import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { resolveCycleLengthDays } from '../../config/cycleConfig';
 import { ResponsiveSubTabBar, SubTabItem } from '../../shared/components/layout/ResponsiveSubTabBar';
@@ -84,7 +85,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
   const [activeSubTab, setActiveSubTab] = useState<DashboardSubTab>('overview');
   const [navDirection, setNavDirection] = useState<number>(0);
   const touchStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
-  const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
+  const logicalToday = openLogicalTodayDate(nightOwlCutoffHour);
 
   if (!currentCycle || !metrics) {
     return (

@@ -690,6 +690,7 @@ async function executeReplayLoop(
               goalHabitId: p.goalHabitId,
               date: p.date,
               state: p.state,
+              ...(typeof p.timeZone === 'string' ? { timeZone: p.timeZone } : {}),
               ...(typeof expectedRev === 'number' && Number.isInteger(expectedRev) && expectedRev > 0
                 ? { expectedRevision: expectedRev }
                 : {}),

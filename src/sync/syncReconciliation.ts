@@ -1,7 +1,7 @@
 import type { Cycle, DailyLog, UserProfile, OfflineQueueItem } from '../types';
 import { resolveBackendSyncDecision } from './storageUtils';
 import { pickDefaultCycleId } from '../engine/cycleSelection';
-import { getLogicalTodayDate } from '../shared/utils/dateUtils';
+import { openLogicalTodayDate } from '../shared/utils/logicalDayLock';
 import { normalizeQueueOwner, isGuestQueueOwner, isDevelopmentEnvironment } from './storageCore';
 import {
   emitSyncDiagnostic,
@@ -396,7 +396,7 @@ export function reconcileBootState(input: ReconcileBootStateInput): ReconciledBo
     if (nextActiveCycleId && workingCycles.some(c => c.id === nextActiveCycleId)) {
       resolvedActiveCycleId = nextActiveCycleId;
     } else {
-      resolvedActiveCycleId = pickDefaultCycleId(workingCycles, getLogicalTodayDate()) || workingCycles[0].id;
+      resolvedActiveCycleId = pickDefaultCycleId(workingCycles, openLogicalTodayDate()) || workingCycles[0].id;
     }
   }
 

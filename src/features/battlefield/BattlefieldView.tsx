@@ -3,7 +3,11 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { motion, AnimatePresence } from 'motion/react';
 import { DailyLog, Cycle, CycleMetrics, HabitKey, Goal, GoalHabit, GoalCheckin } from '../../types';
 import { resolveFoundationHabits, computeDailyProperties } from '../../engine/bushidoCalculations';
-import { getLogicalTodayDate, addDaysToDate, getRelativeDateLabel, formatPersianDate } from '../../shared/utils/dateUtils';
+import { addDaysToDate, getRelativeDateLabel, formatPersianDate } from '../../shared/utils/dateUtils';
+import {
+  confirmTimeZoneShift,
+  resolveOpenLogicalToday,
+} from '../../shared/utils/logicalDayLock';
 import { isDateBeforeCycleStart } from '../../engine/cycleDayRange';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
@@ -137,7 +141,10 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   onClearGoalHabitMissed,
   onGoalEndDecide,
 }) => {
-  const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
+  const [logicalDayEpoch, setLogicalDayEpoch] = useState(0);
+  const openDay = resolveOpenLogicalToday(nightOwlCutoffHour);
+  const logicalToday = openDay.logicalToday;
+  void logicalDayEpoch;
   const isToday = selectedDate === logicalToday;
   const isCycleArchived = !!currentCycle?.isArchived;
   const liveCycleElsewhere = isCycleArchived
@@ -778,6 +785,30 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
         onNextDay={() => navigateDate(addDaysToDate(selectedDate, 1), 1)}
       />
 
+      {openDay.timezoneShift ? (
+        <InlineNotice
+          id="battlefield-timezone-shift-banner"
+          icon={Compass}
+          title="منطقهٔ زمانی عوض شد"
+          tone="info"
+          action={
+            <InlineNoticeAction
+              id="battlefield-timezone-shift-confirm-btn"
+              type="button"
+              onClick={() => {
+                const nextToday = confirmTimeZoneShift(nightOwlCutoffHour);
+                setLogicalDayEpoch((n) => n + 1);
+                onSelectDate(nextToday);
+              }}
+            >
+              <span className="leading-none">پذیرش روز جاری تازه</span>
+            </InlineNoticeAction>
+          }
+        >
+          روز جاری همان تاریخ قفل‌شده می‌ماند. تاریخچه با منطقهٔ تازه بازنویسی نمی‌شود.
+        </InlineNotice>
+      ) : null}
+
       {/* 1.5. Dynamic Day Content with Directional Micro-Slide */}
       <div className="w-full max-w-full overflow-hidden">
         <AnimatePresence mode="wait" initial={false}>
@@ -834,7 +865,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             <InlineNotice
               id="battlefield-past-banner"
               icon={Calendar}
-              title={<>مشاهده تاریخچه ({getRelativeDateLabel(selectedDate, logicalToday)})</>}
+              title="ثبت با تأخیر"
               action={
                 <InlineNoticeAction
                   id="battlefield-past-jump-today-btn"
@@ -846,7 +877,9 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   <span className="leading-none">پرش به روز جاری</span>
                 </InlineNoticeAction>
               }
-            />
+            >
+              {getRelativeDateLabel(selectedDate, logicalToday)}. این روز هنوز قابل ثبت است.
+            </InlineNotice>
           ) : isCycleArchived ? (
             // Archived = read-only, a neutral fact (not «resolved» purple); the state is said once.
             <InlineNotice

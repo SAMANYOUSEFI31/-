@@ -11,7 +11,8 @@ import {
 } from './goalLinksModel';
 import { UndoNotice, useUndoNotice } from './UndoNotice';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
-import { formatPersianDate, getLogicalTodayDate } from '../../shared/utils/dateUtils';
+import { formatPersianDate } from '../../shared/utils/dateUtils';
+import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
 import { isFeatureEnabled, type FeatureFlags } from '../../config/featureFlags';
 import { CreateGoalFlow, type CreateGoalFlowResult } from './CreateGoalFlow';
 import { GoalDetailView } from './GoalDetailView';
@@ -73,7 +74,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   onRequireAccount,
   onGoalEndDecide,
 }) => {
-  const today = getLogicalTodayDate(nightOwlCutoffHour);
+  const today = openLogicalTodayDate(nightOwlCutoffHour);
   const { snoozes: goalEndSnoozes, snooze: snoozeGoalEnd } = useGoalEndSnooze();
   const hierarchyOn = isFeatureEnabled(featureFlags, 'goalHierarchy');
   const [createOpen, setCreateOpen] = useState(Boolean(continueDraft));

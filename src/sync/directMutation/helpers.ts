@@ -11,6 +11,7 @@
 
 
 import { Cycle, DailyLog, OfflineQueueItem } from '../../types';
+import { getDeviceTimeZone } from '../../shared/utils/dateUtils';
 import {
   normalizeQueueOwner,
   isValidLogResponse,
@@ -245,6 +246,7 @@ export function prepareDirectLogPayload(
     delete payload.isVirtual;
     delete payload.expectedRevision;
     delete payload.revision;
+    payload.timeZone = getDeviceTimeZone();
     return {
       payload,
       expectedRevision: undefined,
@@ -267,6 +269,7 @@ export function prepareDirectLogPayload(
     delete payload.isVirtual;
     delete payload.expectedRevision;
     delete payload.revision;
+    payload.timeZone = getDeviceTimeZone();
     return { payload, isExisting: false, isValid: true };
   }
 
@@ -283,6 +286,7 @@ export function prepareDirectLogPayload(
   // The precondition is expectedRevision alone; a stale `revision` copied from the local log
   // would contradict it (server 400 «revision و expectedRevision متفاوت»).
   delete payload.revision;
+  payload.timeZone = getDeviceTimeZone();
 
   return {
     payload,

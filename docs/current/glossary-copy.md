@@ -1,6 +1,6 @@
 # واژه‌نامهٔ معیار و راهنمای لحن و کپی (Glossary & Copy SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده از `src/engine/deterministicSensei.ts`، `src/config/reviewStrategicTurnCopy.ts`، `src/config/goalSoftChecksCopy.ts` و `src/engine/firstRun.ts`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده از `src/engine/deterministicSensei.ts`، `src/config/reviewStrategicTurnCopy.ts`، `src/config/goalSoftChecksCopy.ts`، `src/engine/firstRun.ts` و بنر ثبت دیرهنگام میدان)
 >
 > **منبع حقیقت برای:** نام‌گذاری رسمی مفاهیم در رابط کاربری، واژگان ممنوع، لحن برند و الگوهای کپی فارسی.
 >
@@ -35,6 +35,7 @@
 | **زنجیرهٔ این چرخه**         | Pure streak              | `pureStreak`                    | روزهای استاندارد پیاپی در چرخهٔ جاری (رنگ نارنجی / Flame)     |
 | **زنجیرهٔ کل**               | Global live streak       | `globalLiveStreak`              | زنجیرهٔ ارثی + زنجیرهٔ این چرخه                               |
 | **کات‌آف شبانه**             | Night-owl cutoff         | `nightOwlCutoffHour`            | ساعت مرز روز منطقی (پیش‌فرض ۴ بامداد)                         |
+| **ثبت با تأخیر**             | Late log                 | بنر روز گذشته در میدان          | ثبت روز گذشته پس از بسته‌شدن آن روز منطقی؛ زمان جعلی نشان داده نمی‌شود |
 | **هدف**                      | Goal                     | `Goal`                          | تعهد دوره‌ای جدا از امتیاز خانه (حداکثر ۹۰ روز، عمق ≤ ۲)      |
 | **چرایی این بازه (اختیاری)** | Goal meaning             | `Goal.meaning`                  | چرایی اختصاصی یک هدف                                          |
 | **عادت هدف**                 | Goal habit               | `GoalHabit`                     | رفتار مستقل قابل پیوند چند-به-چند به اهداف                    |

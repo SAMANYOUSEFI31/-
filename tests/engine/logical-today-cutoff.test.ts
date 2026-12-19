@@ -80,14 +80,14 @@ describe('Night-owl logical today cutoff wiring', () => {
       );
 
       assert.match(app, /resolveNightOwlCutoffHour\(/);
-      assert.match(app, /getLogicalTodayDate\(nightOwlCutoffHour\)/);
+      assert.match(app, /openLogicalTodayDate\(nightOwlCutoffHour\)/);
       assert.doesNotMatch(app, /const logicalToday = getLogicalTodayDate\(\)/);
 
-      assert.match(battlefield, /getLogicalTodayDate\(nightOwlCutoffHour\)/);
-      assert.match(dashboard, /getLogicalTodayDate\(nightOwlCutoffHour\)/);
-      assert.match(archives, /getLogicalTodayDate\(nightOwlCutoffHour\)/);
-      assert.match(createCycle, /getLogicalTodayDate\(nightOwlCutoffHour\)/);
-      assert.match(heatmap, /getLogicalTodayDate\(nightOwlCutoffHour\)/);
+      assert.match(battlefield, /resolveOpenLogicalToday\(nightOwlCutoffHour\)/);
+      assert.match(dashboard, /openLogicalTodayDate\(nightOwlCutoffHour\)/);
+      assert.match(archives, /openLogicalTodayDate\(nightOwlCutoffHour\)/);
+      assert.match(createCycle, /openLogicalTodayDate\(nightOwlCutoffHour\)/);
+      assert.match(heatmap, /openLogicalTodayDate\(nightOwlCutoffHour\)/);
     });
   });
 });

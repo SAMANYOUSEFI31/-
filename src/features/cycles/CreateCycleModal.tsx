@@ -1,7 +1,8 @@
 import React, { useMemo, useState, useRef, useEffect } from 'react';
 import { JalaliDateInput } from '../../shared/components/form/JalaliDateInput';
 import { CreateCycleInput, Cycle } from '../../types';
-import { getLogicalTodayDate, formatPersianDate } from '../../shared/utils/dateUtils';
+import { formatPersianDate } from '../../shared/utils/dateUtils';
+import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
@@ -71,7 +72,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   const startDateInputRef = useRef<HTMLSelectElement>(null);
   const allowThirty = isFeatureEnabled(featureFlags, 'cycleLength30');
 
-  const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
+  const logicalToday = openLogicalTodayDate(nightOwlCutoffHour);
   const nonDemoCycles = existingCycles.filter(c => !isSampleCycle(c));
   
   const [lengthDays, setLengthDays] = useState<CycleLengthDays>(DEFAULT_CYCLE_LENGTH_DAYS);
@@ -110,7 +111,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     setTitle(draftTitle ?? defaultCycleTitle(days, nonDemoCycles.length + 1));
     setTitleTouched(Boolean(draftTitle));
     // ADR-026 §3: never pre-fill a date that collides with an active cycle.
-    setStartDate(draft?.startDate || defaultCycleStartDate(existingCycles, getLogicalTodayDate(nightOwlCutoffHour), days));
+    setStartDate(draft?.startDate || defaultCycleStartDate(existingCycles, openLogicalTodayDate(nightOwlCutoffHour), days));
     setStartTouched(Boolean(draft?.startDate));
     setTargetTheme(source?.targetTheme ?? '');
     setCustomHabitTitle(source?.customHabitTitle ?? '');
@@ -201,7 +202,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
           resolveCycleLengthDays(overlappingCycle)
         );
       setOverlapCycleId(
-        canEndCycleEarly(overlappingCycle, getLogicalTodayDate(nightOwlCutoffHour)) ? overlappingCycle.id : null
+        canEndCycleEarly(overlappingCycle, openLogicalTodayDate(nightOwlCutoffHour)) ? overlappingCycle.id : null
       );
       setOverlapError(
         `تداخل تقویمی: بازه زمانی این چرخه (${formatPersianDate(proposedStart)} تا ${formatPersianDate(proposedEnd)}) با چرخه «${overlappingCycle.title}» (${formatPersianDate(overlappingCycle.startDate)} تا ${formatPersianDate(peerEnd)}) تداخل دارد.`

@@ -6,6 +6,7 @@ import { Request, Response, NextFunction } from 'express';
 import { toEnglishDigits } from '../security';
 import { normalizePhoneNumber } from './phone';
 import { isFutureLogDate, FUTURE_LOG_DATE_MESSAGE_FA } from './logDateWindow';
+import { isValidIanaTimeZone } from '../../src/shared/utils/dateUtils.js';
 import { ANALYTICS_CONFIG } from '../../src/config/analyticsConfig.js';
 
 /**
@@ -66,6 +67,26 @@ export const dateStringSchema = z
 const loggableDateSchema = dateStringSchema.refine((d) => !isFutureLogDate(d), {
   message: FUTURE_LOG_DATE_MESSAGE_FA,
 });
+
+const optionalIanaTimeZoneSchema = z
+  .string()
+  .max(80)
+  .refine(isValidIanaTimeZone, { message: 'منطقهٔ زمانی باید شناسهٔ IANA معتبر باشد.' })
+  .optional();
+
+function rejectFutureDateInClientZone(
+  data: { date?: string; timeZone?: string },
+  ctx: z.RefinementCtx
+): void {
+  if (!data.date || !data.timeZone) return;
+  if (isFutureLogDate(data.date, Date.now(), data.timeZone)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: FUTURE_LOG_DATE_MESSAGE_FA,
+      path: ['date'],
+    });
+  }
+}
 
 /**
  * Exact five-digit OTP format validator
@@ -323,6 +344,7 @@ export const upsertDailyLogSchema = z.object({
   clientOperationId: z.string().max(120).optional(),
   cycleId: z.string().min(1, { message: 'شناسه چرخه الزامی است.' }),
   date: loggableDateSchema,
+  timeZone: optionalIanaTimeZoneSchema,
   wakeUp: z.boolean().default(false),
   workout: z.boolean().default(false),
   study: z.boolean().default(false),
@@ -346,10 +368,11 @@ export const upsertDailyLogSchema = z.object({
       path: ['expectedRevision']
     });
   }
+  rejectFutureDateInClientZone(data, ctx);
 })
 .transform((data) => {
   const expectedRevision = data.expectedRevision ?? data.revision;
-  const { revision, ...rest } = data;
+  const { revision, timeZone: _timeZone, ...rest } = data;
   return {
     ...rest,
     ...(expectedRevision !== undefined ? { expectedRevision } : {})
@@ -616,6 +639,7 @@ export const upsertGoalCheckinSchema = z
     state: z.enum(['done', 'missed'], {
       errorMap: () => ({ message: 'وضعیت چک‌این باید done یا missed باشد.' }),
     }),
+    timeZone: optionalIanaTimeZoneSchema,
     expectedRevision: z.number().int().positive().optional(),
     revision: z.number().int().positive().optional(),
   })
@@ -632,10 +656,11 @@ export const upsertGoalCheckinSchema = z
         path: ['expectedRevision'],
       });
     }
+    rejectFutureDateInClientZone(data, ctx);
   })
   .transform((data) => {
     const expectedRevision = data.expectedRevision ?? data.revision;
-    const { revision, ...rest } = data;
+    const { revision, timeZone: _timeZone, ...rest } = data;
     return {
       ...rest,
       ...(expectedRevision !== undefined ? { expectedRevision } : {}),

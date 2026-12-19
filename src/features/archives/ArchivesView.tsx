@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { DailyLog, Cycle, CycleMetrics, Review } from '../../types';
-import { formatPersianDate, getLogicalTodayDate } from '../../shared/utils/dateUtils';
+import { formatPersianDate } from '../../shared/utils/dateUtils';
+import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
 import { soundFX } from '../../utils/audioEffects';
 import { Button } from '../../design-system';
 import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
@@ -49,7 +50,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   onOpenCreateCycle,
   onOpenCycleEndReview,
 }) => {
-  const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
+  const logicalToday = openLogicalTodayDate(nightOwlCutoffHour);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<ArchiveStatusFilter>('all');
   const [showAllLogs, setShowAllLogs] = useState(false);

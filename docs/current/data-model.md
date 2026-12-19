@@ -1,6 +1,6 @@
 # مدل داده و قوانین پایگاه داده (Data Model SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/`، `server/utils/validation.ts` و `src/shared/utils/clientCycleId.ts`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/`، `server/utils/validation.ts`، `src/shared/utils/clientCycleId.ts` و قفل مدنی `DailyLog.date`)
 >
 > **منبع حقیقت برای:** ساختار ۱۳ مدل و ۴ Enum پایگاه داده، روابط آبشاری (`Cascade`)، کلیدهای یکتا، ایندکس‌ها و فهرست کامل مایگریشن‌ها.
 >
@@ -12,7 +12,7 @@
 2. **ممنوعیت مطلق تغییر خودکار Schema در بیلد:** در فرآیند `build` و CI فقط `prisma generate` اجرا می‌شود؛ اجرای `prisma db push --accept-data-loss` اکیداً ممنوع است.
 3. **مالکیت داده‌ای سخت‌گیرانه:** تمام جداول دامنه به `userId` متصل‌اند و در سطح دیتابیس دارای `onDelete: Cascade` به `User` هستند.
 4. **کنترل هم‌زمانی خوش‌بینانه (**`revision`**):** تمام موجودیت‌های همگام‌سازی‌شده (`Cycle`، `DailyLog`، `BootcampProgress`، `Review`، `Goal`، `GoalHabit`، `GoalCheckin`، `GoalHabitLink`، `GoalPillarLink`) ستون `revision` (پیش‌فرض ۱) دارند.
-5. **فرمت تاریخ‌ها:** تمام تاریخ‌های تقویمی دامنه به‌صورت رشتهٔ `YYYY-MM-DD` میلادی ذخیره می‌شوند و فقط در لایهٔ نمایش به جلالی تبدیل می‌شوند. لایهٔ Zod (`dateStringSchema`) روز نامعتبر تقویم مثل `2026-02-31` را رد می‌کند.
+5. **فرمت تاریخ‌ها:** تمام تاریخ‌های تقویمی دامنه به‌صورت رشتهٔ `YYYY-MM-DD` میلادی ذخیره می‌شوند و فقط در لایهٔ نمایش به جلالی تبدیل می‌شوند. لایهٔ Zod (`dateStringSchema`) روز نامعتبر تقویم مثل `2026-02-31` را رد می‌کند. `DailyLog.date` تاریخ مدنی قفل‌شده است، نه timestamp که با منطقهٔ تازه دوباره خوانده شود. پنج ستون حسابرسی زمان اضافه نشد؛ `createdAt`/`updatedAt` برای زمان سرور کافی است و `date` حقیقت روز می‌ماند.
 
 ## ۲. وضعیت فعلی (Current State)
 
@@ -152,7 +152,7 @@ erDiagram
 | ------------------ | ------------------------------------ | ------------------------------------- | ----------------------------------------------------------------------------- |
 | `User`             | `email`، `phoneNumber`               | ریشهٔ آبشاری                          | دارای `tokenVersion` برای ابطال سراسری نشست و `analyticsOptOut`               |
 | `Cycle`            | —                                    | `User → Cascade`                      | دارای `lengthDays` (۳۰|۹۰)، `plannedEndDate` و `endedEarlyAt`. شناسهٔ ساخت کلاینت `cycle-` به‌اضافهٔ UUID است، نه فقط `Date.now()` |
-| `DailyLog`         | `(cycleId, date)` و `(userId, date)` | `User` و `Cycle → Cascade`            | هر تاریخ فقط مال یک چرخه؛ `DayStatus` فقط `STANDARD` | `INCOMPLETE`           |
+| `DailyLog`         | `(cycleId, date)` و `(userId, date)` | `User` و `Cycle → Cascade`            | `date` رشتهٔ مدنی قفل‌شدهٔ `YYYY-MM-DD` است؛ هر تاریخ فقط مال یک چرخه؛ `DayStatus` فقط `STANDARD` | `INCOMPLETE` |
 | `OtpCode`          | —                                    | `User → Cascade` (اختیاری)            | چالش ۵ رقمی با سقف ۵ تلاش و `purpose`                                         |
 | `Subscription`     | `authority`                          | `User → Cascade`                      | وضعیت `PENDING` | `SUCCESS` | `FAILED` (تغییر Cascade مسدود تا تصمیم مالی)    |
 | `BootcampProgress` | `(userId, programId, dayIndex)`      | `User → Cascade`                      | پیشرفت درس‌های راهنمای ماهانه با `revision` و idempotency                     |

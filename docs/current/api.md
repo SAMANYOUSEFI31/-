@@ -1,6 +1,6 @@
 # قرارداد API و روتینگ سرور (API SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از کل ۱۲ فایل `server/routes/*.routes.ts`، `server.ts`، `api/index.js`، `server/middleware/security.ts`، `server/utils/validation.ts` و `server/db/goals.ts`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از کل ۱۲ فایل `server/routes/*.routes.ts`، `server.ts`، `api/index.js`، `server/middleware/security.ts`، `server/utils/validation.ts`، `server/utils/logDateWindow.ts` و `server/db/goals.ts`)
 >
 > **منبع حقیقت برای:** فهرست کامل مسیرهای `/api/*`، سطح دسترسی، کدهای خطای استاندارد، محدودیت نرخ (Rate Limit) و قرارداد روتینگ Vercel (`?path=`).
 >
@@ -138,7 +138,7 @@ flowchart TD
 - **اعتبارسنجی سروری تاریخ‌ها (فاز ۲A):**
   - `POST /api/cycles`: اگر بازه با چرخهٔ زندهٔ دیگری روز مشترک داشته باشد ← `400` با `code: 'CYCLE_OVERLAP'`؛ پایان پیش از شروع یا شناسهٔ رزروشدهٔ نمونه ← `400 VALIDATION_ERROR`. گزارهٔ تداخل همان `findOverlappingCycle` کلاینت است (One Base). تکرار همان ساخت (همان `id`/`clientOperationId`) تداخل نیست و همان چرخه برمی‌گردد. صف آفلاین `400` را قرنطینه می‌کند و دوباره نمی‌فرستد.
   - `POST /api/goals` و `POST /api/goals/:id/habits`: تکرار همان ساخت (همان `id`/`clientOperationId`) پیش از `assertWithinLimit` بررسی می‌شود و رکورد ساخته‌شده را برمی‌گرداند، حتی اگر سقف آزمایشی پر باشد.
-  - `POST /api/logs` (و نام‌های مستعار) و `POST|PUT /api/goal-checkins`: تاریخی که هنوز در **هیچ** منطقهٔ زمانی شروع نشده (بعد از تاریخ UTC+14) ← `400 VALIDATION_ERROR` با «ثبت برای روزی که هنوز نرسیده ممکن نیست.» (`server/utils/logDateWindow.ts`). سرور منطقهٔ زمانی دستگاه را نمی‌داند، پس این مرز عمداً گشاد است تا هیچ ثبت درستی رد نشود؛ جلوگیری دقیق از روز آینده همچنان در کلاینت است.
+  - `POST /api/logs` (و نام‌های مستعار) و `POST|PUT /api/goal-checkins`: اگر بدنه `timeZone` معتبر IANA داشته باشد، تاریخی بعد از امروز مدنی همان منطقه ← `400 VALIDATION_ERROR` با «ثبت برای روزی که هنوز نرسیده ممکن نیست.» امروز صادق `Asia/Tehran` پذیرفته می‌شود. بدون `timeZone` مرز پشتیبان تاریخ مدنی `Pacific/Kiritimati` است (قواعد IANA، نه تفریق ثابت ۲۴ ساعت). `timeZone` ذخیره نمی‌شود. روز گذشته به‌خاطر پنجرهٔ ۴۸ ساعته رد نمی‌شود (`server/utils/logDateWindow.ts`).
   - `POST /api/logs` (و نام‌های مستعار) و `PUT /api/logs/:id` وقتی `cycleId` عوض می‌شود: تاریخی **پیش از `startDate` چرخه** ← `400` با `code: 'LOG_BEFORE_CYCLE_START'` و «این روز پیش از شروع چرخه است؛ پایه‌های خانه از روز شروع چرخه ثبت می‌شوند.» گزاره همان `isDateBeforeCycleStart` کلاینت است (`src/engine/cycleDayRange.ts`، One Base). بعد از پایان چرخه هنوز فقط در رابط قفل است (موج تثبیت ۲۰۲۶-۱۲-۱۵، بند ۵).
   - `PUT /api/cycles/:id` و `PUT /api/cycles/:id/restore` (از ۲۰۲۶-۱۲-۱۵): اگر چرخه دوباره زنده شود (خروج از بایگانی) یا بازه‌اش بزرگ‌تر شود (شروع زودتر، پایان دیرتر، بازگرداندن پایان برنامه‌ریزی‌شده) و با چرخهٔ زندهٔ دیگری روز مشترک پیدا کند ← `400 CYCLE_OVERLAP` و هیچ تغییری ذخیره نمی‌شود. کوتاه کردن و بایگانی هرگز چک نمی‌شوند تا تداخل قدیمی هیچ‌وقت جلوی پایان دادن را نگیرد (`assertCycleUpdateRangeAllowed` در `server/db/cycles.ts`، همان `findOverlappingCycle`).
   - هنوز چک نمی‌شود: بازهٔ ثبت روز **بعد از پایان** چرخه (پیش از شروع از ۲۰۲۶-۱۲-۱۵ رد می‌شود)، و `inheritedStreak` (۰۹ §۴).

@@ -15,6 +15,7 @@ import type {
 } from '../../types';
 import { enqueueOfflineMutation } from '../../sync/offlineQueue/queueState';
 import { shouldQueueOfflineMutation } from '../../sync/storageCore';
+import { getDeviceTimeZone } from '../../shared/utils/dateUtils';
 
 export interface GoalsAuthContext {
   ownerId?: string | null;
@@ -444,6 +445,7 @@ export async function upsertGoalCheckinRemote(
     goalHabitId: input.goalHabitId,
     date: input.date,
     state: input.state,
+    timeZone: getDeviceTimeZone(),
   };
   if (existing) {
     apiBody.expectedRevision = existing.revision ?? 1;

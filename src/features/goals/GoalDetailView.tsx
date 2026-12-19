@@ -19,7 +19,8 @@ import { ExistingHabitsPicker } from './ExistingHabitsPicker';
 import { UndoNotice, useUndoNotice } from './UndoNotice';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { goalEndDecisionLabelFa } from '../../config/reviewStrategicTurnCopy';
-import { formatPersianDate, getLogicalTodayDate } from '../../shared/utils/dateUtils';
+import { formatPersianDate } from '../../shared/utils/dateUtils';
+import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
 import { Dialog } from '../../shared/components/overlay/Dialog';
 import {
   HABIT_BANK_VERSION,
@@ -114,7 +115,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
   goalEndSnoozes = {},
   onSnoozeGoalEnd,
 }) => {
-  const today = getLogicalTodayDate(nightOwlCutoffHour);
+  const today = openLogicalTodayDate(nightOwlCutoffHour);
   const bankOn = isFeatureEnabled(featureFlags, 'habitBank');
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(goal.title);

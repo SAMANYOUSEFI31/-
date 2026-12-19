@@ -36,21 +36,82 @@ export function resolveNightOwlCutoffHour(
   return clampNightOwlCutoffHour(candidate, fallback);
 }
 
+/** Device IANA time zone, or UTC when the runtime cannot resolve one. */
+export function getDeviceTimeZone(): string {
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return zone && isValidIanaTimeZone(zone) ? zone : 'UTC';
+  } catch {
+    return 'UTC';
+  }
+}
+
+/** True when `timeZone` is an IANA identifier the runtime can format. */
+export function isValidIanaTimeZone(timeZone: unknown): timeZone is string {
+  if (typeof timeZone !== 'string' || timeZone.length < 1 || timeZone.length > 80) return false;
+  try {
+    Intl.DateTimeFormat('en-US', { timeZone }).format(new Date());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function zonedDateTimeParts(
+  now: Date,
+  timeZone: string
+): { date: string; hour: number } | null {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: 'numeric',
+      hourCycle: 'h23',
+    }).formatToParts(now);
+    const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value;
+    const year = get('year');
+    const month = get('month');
+    const day = get('day');
+    let hour = Number(get('hour'));
+    if (!year || !month || !day || !Number.isFinite(hour)) return null;
+    if (hour === 24) hour = 0;
+    return { date: `${year}-${month}-${day}`, hour };
+  } catch {
+    return null;
+  }
+}
+
+/** Civil YYYY-MM-DD of `now` in an IANA zone. DST follows the zone rules, not a 24-hour offset. */
+export function civilDateInTimeZone(now: Date, timeZone: string): string {
+  const parts = zonedDateTimeParts(now, timeZone);
+  if (parts) return parts.date;
+  return formatDateISO(now);
+}
+
+/** Hour 0–23 of `now` in an IANA zone. */
+export function hourInTimeZone(now: Date, timeZone: string): number {
+  const parts = zonedDateTimeParts(now, timeZone);
+  if (parts) return parts.hour;
+  return now.getHours();
+}
+
 /**
  * Returns the logical battle date string (YYYY-MM-DD).
  * For night owls: before cutoffHour (e.g. 04:00 AM), it counts as the previous calendar day.
- * Implemented deterministically using local calendar date arithmetic.
- * Pass `now` in tests to pin the wall-clock boundary.
+ * Uses IANA zone rules for the civil date and hour. Pass `now` and `timeZone` in tests.
  */
-export function getLogicalTodayDate(cutoffHour = 4, now: Date = new Date()): string {
+export function getLogicalTodayDate(
+  cutoffHour = 4,
+  now: Date = new Date(),
+  timeZone: string = getDeviceTimeZone()
+): string {
   const hour = clampNightOwlCutoffHour(cutoffHour, 4);
-  const currentHour = now.getHours();
-
-  const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  if (currentHour < hour) {
-    targetDate.setDate(targetDate.getDate() - 1);
-  }
-  return formatDateISO(targetDate);
+  const zone = isValidIanaTimeZone(timeZone) ? timeZone : getDeviceTimeZone();
+  const civil = civilDateInTimeZone(now, zone);
+  const currentHour = hourInTimeZone(now, zone);
+  return currentHour < hour ? addDaysToDate(civil, -1) : civil;
 }
 
 /**

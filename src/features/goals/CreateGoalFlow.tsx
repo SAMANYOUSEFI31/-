@@ -3,7 +3,8 @@ import { JalaliDateInput } from '../../shared/components/form/JalaliDateInput';
 import { Target, X } from 'lucide-react';
 import { Dialog } from '../../shared/components/overlay/Dialog';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
-import { addDaysToDate, getLogicalTodayDate } from '../../shared/utils/dateUtils';
+import { addDaysToDate } from '../../shared/utils/dateUtils';
+import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
 import { GOAL_WHY_LABEL_FA } from './goalsLabels';
 import { validateGoalPlacement } from '../../engine/goalsEngine';
 import {
@@ -110,7 +111,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
   continueFrom = null,
   nightOwlCutoffHour = 4,
 }) => {
-  const today = getLogicalTodayDate(nightOwlCutoffHour);
+  const today = openLogicalTodayDate(nightOwlCutoffHour);
   const hierarchyOn = isFeatureEnabled(featureFlags, 'goalHierarchy');
   const bankOn = isFeatureEnabled(featureFlags, 'habitBank');
 

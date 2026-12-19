@@ -267,7 +267,7 @@ describe('2A-4 server rejects overlapping cycles', () => {
 describe('2A-4 future log dates are refused server-side', () => {
   const now = Date.parse('2026-12-15T09:00:00Z');
 
-  it('latest loggable date is the UTC+14 calendar date', () => {
+  it('latest loggable date is the Pacific/Kiritimati civil date', () => {
     assert.equal(latestLoggableDate(now), '2026-12-15');
     assert.equal(latestLoggableDate(Date.parse('2026-12-15T10:00:00Z')), '2026-12-16');
     assert.equal(isFutureLogDate('2026-12-15', now), false);
