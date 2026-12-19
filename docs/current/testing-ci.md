@@ -1,6 +1,6 @@
 # راهنمای تست، لینت طراحی و گیت‌های CI (Testing & CI SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۴ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۵ (تأییدشده مستقیم از `.github/workflows/ci.yml`، `package.json` (اسکریپت‌های `tokens:*`)، `ADR-033`، `docs/testing.md`، `SECURITY.md §9` و `ADR-030` / `ADR-032`)
+> **آخرین هم‌ترازی با کد:** ۲۸ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۹ (تأییدشده مستقیم از `.github/workflows/ci.yml`، `package.json` (اسکریپت‌های `tokens:*`)، `ADR-033`، `SECURITY.md §9`، `ADR-030` / `ADR-032` و `tests/security/wave-1-1-hardening.test.ts`)
 >
 > **منبع حقیقت برای:** ساختار پوشهٔ تست‌ها، دستورات راستی‌آزمایی محلی، سیستم Design Ratchet و ۱۰ گام اجباری خط لولهٔ CI.
 >
@@ -38,7 +38,7 @@
 | `tests/contracts/` | قراردادهای دامنه، کالبدشکافی، ریسپانسیو و اینواریانت‌ها             | ۱۲                   |
 | `tests/engine/`    | موتور امتیاز، طول چرخه، `goalsEngine` و `goalProgress`              | ۹                    |
 | `tests/features/`  | UI/شل، اهداف، PWA، ادمین، تور، واژگان ممنوع و اصلاحات D1–D14        | ۳۸                   |
-| `tests/security/`  | احراز هویت، Impersonation و مرزهای دسترسی                           | ۷                    |
+| `tests/security/`  | احراز هویت، Impersonation و مرزهای دسترسی                           | ۸                    |
 | `tests/server/`    | مسیرهای API، KPIها، `RepoError`، رپر Vercel و دیتابیس               | ۱۸                   |
 | `tests/sync/`      | صف آفلاین، Replay، Reconciliation، `keyedLatestWriter` و `liveSync` | ۲۱                   |
 
@@ -85,6 +85,7 @@ flowchart TD
 | دسترسی راهنما (entitlement) | `tests/contracts/bootcamp-entitlement.test.ts` |
 | اهداف و Undo چک‌این | `tests/server/goals-api.test.ts` · `tests/sync/offline-goals-queue.test.ts` · `tests/features/goals-fetch-bundle.test.ts` |
 | خطاهای تایپ‌شدهٔ مخزن | `tests/server/repo-errors.test.ts` |
+| سخت‌سازی موج ۱.۱ (سانسور لاگ، ریت‌لیمیت، Fail-Closed، تاریخ) | `tests/security/wave-1-1-hardening.test.ts` |
 | KPI انضباط | `tests/server/discipline-kpis.test.ts` |
 | واژگان ممنوع UI | `tests/features/glossary-banned-words.test.ts` |
 | به‌روزرسانی PWA | `tests/features/pwa-auto-update.test.ts` (+ `scripts/pwa-two-build-repro.mjs`) |

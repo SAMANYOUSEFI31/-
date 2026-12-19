@@ -220,6 +220,12 @@ describe('Security: passwordHash must never leave the API boundary', () => {
           updatedAt: '2026-01-01T00:00:00.000Z'
         }
       ];
+      setPrismaState({
+        user: {
+          findUnique: async ({ where }: { where: { id: string } }) =>
+            memoryStore.users.find((u) => u.id === where.id) || null,
+        },
+      } as any, true);
 
       const adminToken = generateToken({
         userId: adminId,

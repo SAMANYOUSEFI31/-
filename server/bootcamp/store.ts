@@ -4,7 +4,7 @@ import {
   memoryStore,
   DBBootcampProgress,
 } from '../db/base.js';
-import { findUserById } from '../db/users.js';
+import { findUserById } from '../db/index.js';
 import {
   resolveBootcampEntitlement,
   BOOTCAMP_MONTHLY_PLAN_ID,

@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { Request, Response, NextFunction } from 'express';
 import { getAppEnvironment, isProduction, isStaging, allowTestShortcuts, isPublicProduction } from '../config/security.js';
+import { normalizePhoneNumber } from '../utils/phone.js';
 
 declare global {
   namespace Express {
@@ -89,13 +90,14 @@ function resolveClientIp(req: Request): string {
   return req.ip || req.socket.remoteAddress || 'unknown-ip';
 }
 
-function resolveClientIdentifier(req: Request): string {
+export function resolveClientIdentifier(req: Request): string {
   const body = req.body && typeof req.body === 'object' ? req.body : null;
   if (body) {
     const fromBody =
       body.phoneNumber || body.identifier || body.username || body.phone || body.email;
     if (fromBody !== undefined && fromBody !== null && String(fromBody).trim()) {
-      return String(fromBody).trim().toLowerCase();
+      const raw = String(fromBody).trim();
+      return normalizePhoneNumber(raw) ?? raw.toLowerCase();
     }
   }
   const user = (req as Request & { user?: { userId?: string; id?: string } }).user;
@@ -371,7 +373,10 @@ function sanitizeErrorName(rawName: any): string {
  * In production: returns a generic safe message
  * In dev/test/staging: redacts secrets, passwords, tokens, connection strings, and OTP codes
  */
-function sanitizeErrorMessage(rawMessage: any, env: string): string {
+const SENSITIVE_LOG_KEY =
+  'password|pass|secret|token|authorization|cookie|apiKey|api_key|merchantId|otpCode|otp_code|otp';
+
+export function sanitizeErrorMessage(rawMessage: any, env: string): string {
   if (env === 'production') {
     return 'An internal server error occurred.';
   }
@@ -405,8 +410,21 @@ function sanitizeErrorMessage(rawMessage: any, env: string): string {
   sanitized = sanitized.replace(/Bearer\s+[A-Za-z0-9._~+/-]+=*/gi, 'Bearer [REDACTED_TOKEN]');
   sanitized = sanitized.replace(/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+/g, '[REDACTED_JWT]');
 
-  // Redact key=value or header: value sensitive patterns
-  sanitized = sanitized.replace(/(?:password|pass|secret|token|authorization|cookie|apiKey|merchantId|otpCode|otp_code)\s*[:=]\s*([^\s,;]+)/gi, '$1=[REDACTED]');
+  // JSON: "token": "value" — keep the key, drop the secret
+  sanitized = sanitized.replace(
+    new RegExp(`"(${SENSITIVE_LOG_KEY})"\\s*:\\s*"[^"]*"`, 'gi'),
+    '"$1":"[REDACTED]"'
+  );
+
+  // key=value, header: value, and query-string secrets — capture the key, not the value.
+  // Leave an already-redacted Bearer marker intact.
+  sanitized = sanitized.replace(
+    new RegExp(`\\b(${SENSITIVE_LOG_KEY})\\b\\s*[:=]\\s*(Bearer\\b[^\\s,;&]*|[^\\s,;&]+)`, 'gi'),
+    (match, key: string, value: string) => {
+      if (/^Bearer$/i.test(value)) return match;
+      return `${key}=[REDACTED]`;
+    }
+  );
 
   // Redact labeled OTP / PIN digits
   sanitized = sanitized.replace(/(?:otp|code|pin)\s*[:=]?\s*(\d{5,6})/gi, 'otp:[REDACTED_OTP]');

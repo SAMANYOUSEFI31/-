@@ -1,6 +1,6 @@
 # قرارداد API و روتینگ سرور (API SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۴ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۵ (تأییدشده مستقیم از کل ۱۳ فایل `server/routes/*.ts`، `server.ts`، `api/index.js` و `server/middleware/security.ts`)
+> **آخرین هم‌ترازی با کد:** ۲۸ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۹ (تأییدشده مستقیم از کل ۱۳ فایل `server/routes/*.ts`، `server.ts`، `api/index.js`، `server/middleware/security.ts` و `server/utils/validation.ts`)
 >
 > **منبع حقیقت برای:** فهرست کامل مسیرهای `/api/*`، سطح دسترسی، کدهای خطای استاندارد، محدودیت نرخ (Rate Limit) و قرارداد روتینگ Vercel (`?path=`).
 >
@@ -10,7 +10,7 @@
 
 1. **قرارداد روتینگ Vercel (**`ADR-007`**):** تمام درخواست‌های `/api/*` در Vercel به یک تابع Serverless واحد (`api/index.js`) با پارامتر `?path=$1` هدایت می‌شوند و `normalizeVercelUrl` مسیر اصلی را بازسازی می‌کند. مسیرها در Express مستقیماً روی `app` ثبت می‌شوند (نه Routerهای تودرتو).
 2. **پاسخ JSON یکپارچه برای مسیرهای ناشناخته:** هر مسیر ناشناخته زیر `/api/*` همیشه JSON با وضعیت `404` و کد `NOT_FOUND` برمی‌گرداند (هرگز HTML صفحهٔ SPA برنمی‌گرداند).
-3. **اعتبارسنجی سخت‌گیرانهٔ ورودی:** بدنهٔ درخواست‌ها با اسکیمای Zod (`server/utils/validation.ts`) اعتبارسنجی می‌شود و مسیرهای حساس با `.strict()` فیلدهای اضافی را رد می‌کنند؛ سقف بدنهٔ JSON برابر `256kb` است.
+3. **اعتبارسنجی سخت‌گیرانهٔ ورودی:** بدنهٔ درخواست‌ها با اسکیمای Zod (`server/utils/validation.ts`) اعتبارسنجی می‌شود و مسیرهای حساس با `.strict()` فیلدهای اضافی را رد می‌کنند؛ سقف بدنهٔ JSON برابر `256kb` است. تاریخ `YYYY-MM-DD` باید روز تقویمی واقعی باشد (`2026-02-31` رد می‌شود). `PUT /api/admin/users/:id` و `POST /api/auth/send-otp` هم اسکیمای بسته دارند.
 4. **کنترل هم‌زمانی با** `expectedRevision`**:** ویرایش و حذف موجودیت‌های همگام‌سازی‌شده بدون `expectedRevision` با `428 PRECONDITION_REQUIRED` و در صورت عدم تطابق نسخه با `409 CONFLICT` رد می‌شود.
 5. **شناسهٔ ردیابی سرورمحور:** هر پاسخ سرور دارای هدر `X-Request-ID` با مقدار UUID یکتا است.
 
@@ -36,7 +36,7 @@ flowchart TD
 | لایه                | مسیر پوشش                           | سقف مجاز                                          | دامنه                                   |
 | ------------------- | ----------------------------------- | ------------------------------------------------- | --------------------------------------- |
 | **عمومی API**       | `/api/*`                            | ۶۰۰ درخواست در دقیقه                              | بر اساس IP (`apiRateLimiter`)           |
-| **تلاش اعتبارنامه** | `POST /api/auth/*` (به‌جز `logout`) | ۴۰ در ۱۵ دقیقه (IP) + ۱۰ در ۱۵ دقیقه (IP + شناسه) | ترکیبی (`credentialAttemptRateLimiter`) |
+| **تلاش اعتبارنامه** | `POST /api/auth/*` (به‌جز `logout`) | ۴۰ در ۱۵ دقیقه (IP) + ۱۰ در ۱۵ دقیقه (IP + شناسه) | ترکیبی (`credentialAttemptRateLimiter`)؛ شماره موبایل پیش از ساخت باکت با `normalizePhoneNumber` یکسان می‌شود |
 | **دستهٔ رویدادها**  | `POST /api/events/batch`            | ۳۰ درخواست در دقیقه                               | ترکیبی (`eventsBatchRateLimiter`)       |
 
 ### فهرست کامل مسیرهای `/api/*`
@@ -58,10 +58,10 @@ flowchart TD
 | `POST` | `/api/auth/register/verify-otp` · `/api/auth/register`  | عمومی       | گام ۲ ثبت‌نام: تأیید کد، ساخت کاربر رایگان و صدور توکن                |
 | `POST` | `/api/auth/login`                                       | عمومی       | ورود با شماره موبایل + رمز (یا Super Admin)                           |
 | `POST` | `/api/auth/forgot-password`                             | عمومی       | گام ۱ بازیابی رمز (ضد شمارش کاربر / Anti-enumeration)                 |
-| `POST` | `/api/auth/reset-password`                              | عمومی       | گام ۲ بازیابی رمز + افزایش `tokenVersion` (ابطال نشست‌های قبلی)       |
-| `POST` | `/api/auth/send-otp`                                    | عمومی       | ارسال OTP فقط برای `PHONE_REGISTRATION` یا `PASSWORD_RESET`           |
+| `POST` | `/api/auth/reset-password`                              | عمومی       | گام ۲ بازیابی رمز + افزایش `tokenVersion`؛ OTP فقط پس از پیدا شدن کاربر و ثبت رمز مصرف می‌شود |
+| `POST` | `/api/auth/send-otp`                                    | عمومی       | ارسال OTP فقط برای `PHONE_REGISTRATION` یا `PASSWORD_RESET` (Zod)     |
 | `POST` | `/api/auth/verify-otp`                                  | منسوخ       | همیشه `400 DEPRECATED_ROUTE` برمی‌گرداند                              |
-| `POST` | `/api/auth/quick-login`                                 | غیرپروداکشن | ورود سریع تستی (در پروداکشن `403`)                                    |
+| `POST` | `/api/auth/quick-login`                                 | غیرپروداکشن | ورود سریع تستی (در پروداکشن `403`)؛ توکن `tokenVersion` کاربر را دارد |
 | `POST` | `/api/auth/logout`                                      | نشست        | پاک‌سازی کوکی نشست                                                    |
 | `GET`  | `/api/auth/me` · `/api/me`                              | کاربر       | پروفایل کاربر + `featureFlags` فعال محیط                              |
 | `PUT`  | `/api/auth/profile` · `/api/user/profile`               | کاربر       | ویرایش `name`، `nightOwlCutoffHour`، `accentTheme`، `analyticsOptOut` |
@@ -72,7 +72,7 @@ flowchart TD
 | -------- | ---------------------------------------------------------- | ------ | ------------------------------------------------------------------ |
 | `GET`    | `/api/cycles` · `/api/cycles/:id`                          | کاربر  | لیست یا جزئیات چرخه‌های کاربر                                      |
 | `POST`   | `/api/cycles`                                              | کاربر  | ساخت چرخه (ایدمپوتنت با `clientOperationId`)                       |
-| `PUT`    | `/api/cycles/:id`                                          | کاربر  | ویرایش چرخه / پایان زودهنگام (نیازمند `expectedRevision`)          |
+| `PUT`    | `/api/cycles/:id`                                          | کاربر  | ویرایش چرخه / پایان زودهنگام (نیازمند `expectedRevision`)؛ فیلد `verdict` پذیرفته نمی‌شود |
 | `PUT`    | `/api/cycles/:id/archive` · `/restore`                     | کاربر  | بایگانی یا خروج از بایگانی (نیازمند `expectedRevision`)            |
 | `DELETE` | `/api/cycles/:id`                                          | کاربر  | حذف دائمی چرخه، لاگ‌ها و مرورهایش (نیازمند `expectedRevision`)     |
 | `GET`    | `/api/logs` · `/api/logs/:id` *(+* `/api/daily-logs`*)*    | کاربر  | دریافت لاگ‌های روزانه (فیلتر اختیاری `?cycleId=`)                  |
@@ -120,8 +120,8 @@ flowchart TD
 | `POST`         | `/api/payment/request` · `/api/payment/verify`                                  | کاربر           | شروع و راستی‌آزمایی تراکنش پرداخت                        |
 | `GET`          | `/api/user/subscriptions` · `/api/subscriptions/my`                             | کاربر           | تاریخچهٔ اشتراک‌های کاربر                                |
 | `GET`          | `/api/admin/stats` · `/users` · `/role` · `/subscriptions` · `/discipline-kpis` | ادمین           | آمار، لیست کاربران، نقش، تراکنش‌ها و KPIهای حلقهٔ انضباط |
-| `PUT`          | `/api/admin/users/:id`                                                          | ادمین           | ویرایش نقش/اشتراک کاربر (با شیلد Super Admin)            |
-| `POST`         | `/api/admin/users/create-test`                                                  | ادمین (غیرپرود) | ساخت کاربر آزمایشی                                       |
+| `PUT`          | `/api/admin/users/:id`                                                          | ادمین           | ویرایش نقش/اشتراک کاربر (Zod: `tier`، `name`، `daysExtension` متناهی؛ شیلد Super Admin) |
+| `POST`         | `/api/admin/users/create-test`                                                  | ادمین (غیرپرود) | ساخت کاربر آزمایشی؛ توکن `tokenVersion` کاربر را دارد    |
 | `POST`         | `/api/admin/impersonate` · `/impersonate/exit` · `/exit-impersonation`          | ادمین           | ورود و خروج امن از حالت شبیه‌سازی کاربر                  |
 
 ## ۳. نقشه کد (Code Map)

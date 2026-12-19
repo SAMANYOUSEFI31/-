@@ -431,7 +431,12 @@ export async function listProductEventsForUser(...args: Parameters<typeof events
   return eventsModule.listProductEventsForUser(...args);
 }
 
-export const deleteProductEventsForUser = eventsModule.deleteProductEventsForUser;
+export async function deleteProductEventsForUser(
+  ...args: Parameters<typeof eventsModule.deleteProductEventsForUser>
+) {
+  assertPersistenceAvailable('deleteProductEventsForUser');
+  return eventsModule.deleteProductEventsForUser(...args);
+}
 
 // Reviews (Home weekly in S2)
 export async function getUserReviews(...args: Parameters<typeof reviewsModule.getUserReviews>) {
@@ -449,7 +454,12 @@ export async function createReview(...args: Parameters<typeof reviewsModule.crea
   return reviewsModule.createReview(...args);
 }
 
-export const deleteReviewsForUser = reviewsModule.deleteReviewsForUser;
+export async function deleteReviewsForUser(
+  ...args: Parameters<typeof reviewsModule.deleteReviewsForUser>
+) {
+  assertPersistenceAvailable('deleteReviewsForUser');
+  return reviewsModule.deleteReviewsForUser(...args);
+}
 
 // Goals (S3)
 export async function getUserGoals(...args: Parameters<typeof goalsModule.getUserGoals>) {
@@ -518,7 +528,19 @@ export async function deleteGoalCheckin(
   return goalsModule.deleteGoalCheckin(...args);
 }
 
-export const deleteGoalsForUser = goalsModule.deleteGoalsForUser;
+export async function deleteGoalsForUser(
+  ...args: Parameters<typeof goalsModule.deleteGoalsForUser>
+) {
+  assertPersistenceAvailable('deleteGoalsForUser');
+  return goalsModule.deleteGoalsForUser(...args);
+}
+
+export async function deleteGoalLinksForUser(
+  ...args: Parameters<typeof goalLinksModule.deleteGoalLinksForUser>
+) {
+  assertPersistenceAvailable('deleteGoalLinksForUser');
+  return goalLinksModule.deleteGoalLinksForUser(...args);
+}
 
 // Goals M2 (ADR-024): independent habits + links
 export async function getUserGoalHabits(...args: Parameters<typeof goalsModule.getUserGoalHabits>) {

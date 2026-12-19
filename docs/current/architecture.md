@@ -1,6 +1,6 @@
 # معماری سیستم، توپولوژی ریپو و Feature Flags (Architecture SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۳ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۴ (تأییدشده از `server.ts`، `api/index.js`، `server/db/*`، `server/routes/*`، `src/App.tsx`، `src/config/featureFlags.ts` و درخت فایل‌های ریپو)
+> **آخرین هم‌ترازی با کد:** ۲۸ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۹ (تأییدشده از `server.ts`، `api/index.js`، `server/db.ts`، `server/db/*`، `server/auth.ts`، `server/routes/*`، `src/App.tsx`، `src/config/featureFlags.ts` و درخت فایل‌های ریپو)
 >
 > **منبع حقیقت برای:** ساختار پوشه‌ها، لایه‌های معماری فرانت‌اند و بک‌اند، الگوی Dual-Backend، مرز کد مشترک و پرچم‌های ویژگی (`Feature Flags`).
 >
@@ -9,7 +9,7 @@
 ## ۱. قوانین نشکستنی (Invariants)
 
 1. **جدایی هستهٔ خالص از لایهٔ نمایش و زیرساخت:** قوانین محاسباتی و دامنه در `src/engine/*` بدون وابستگی به React، DOM یا Express نوشته می‌شوند تا کلاینت و سرور یک منبع حقیقت واحد داشته باشند (One Base).
-2. **Fail-Closed برای دیتابیس:** هر جا `requiresDurableDatabase()` درست است (`NODE_ENV=production` مثل هر استقرار Vercel، یا `APP_ENV` برابر `production`/`staging`/نامعتبر؛ `server/config/security.ts`)، نبود اتصال PostgreSQL/Prisma هرگز به `memoryStore` سقوط نمی‌کند و عملیات با `503 SERVICE_UNAVAILABLE` متوقف می‌شود. وقتی Prisma فعال است، در **هر** محیطی تنها منبع است: خطای Prisma بالا می‌رود و «پیدا نشد» در Prisma یعنی پیدا نشد (هیچ جست‌وجو یا نوشتن موازی در `memoryStore`؛ فاز ۲A).
+2. **Fail-Closed برای دیتابیس:** هر جا `requiresDurableDatabase()` درست است (`NODE_ENV=production` مثل هر استقرار Vercel، یا `APP_ENV` برابر `production`/`staging`/نامعتبر؛ `server/config/security.ts`)، نبود اتصال PostgreSQL/Prisma هرگز به `memoryStore` سقوط نمی‌کند و عملیات با `503 SERVICE_UNAVAILABLE` متوقف می‌شود. وقتی Prisma فعال است، در **هر** محیطی تنها منبع است: خطای Prisma بالا می‌رود و «پیدا نشد» در Prisma یعنی پیدا نشد (هیچ جست‌وجو یا نوشتن موازی در `memoryStore`؛ فاز ۲A). میان‌افزار احراز هویت (`server/auth.ts`) فقط `findUserById` پیچیده‌شده در `server/db/index.ts` را صدا می‌زند؛ قطع دیتابیس در این مسیر `503` است نه `401`، تا نشست کاربر پاک نشود. بشکهٔ `server/db.ts` عمداً ماژول‌های دامنه را بدون پیچیدن دوباره صادر می‌کند تا حلقهٔ بارگذاری `auth → db → index → security` ساخته نشود. توابع حذف `deleteProductEventsForUser`، `deleteReviewsForUser`، `deleteGoalsForUser` و `deleteGoalLinksForUser` هم همان `assertPersistenceAvailable` را دارند.
 3. **حذف کامل فایل JSON محلی (**`ADR-027 §6`**):** سرور هیچ فایل JSON محلی (`bushido_local_db.json`) روی دیسک نمی‌خواند و نمی‌نویسد؛ `memoryStore` صرفاً برای توسعه و تست بدون دیتابیس است و در هر راه‌اندازی خالی شروع می‌شود.
 4. **مرجعیت سرور برای پرچم‌های ویژگی:** کلاینت وضعیت نهایی `FeatureFlags` را از `GET /api/auth/me` دریافت می‌کند و سرور روی مسیرهای محافظت‌شده (اهداف، مرورها، رویدادها) در صورت خاموش بودن فلگ، پاسخ `403 FEATURE_DISABLED` برمی‌گرداند.
 5. **عدم تکثیر تب در پنل مدیریت:** پنل ادمین (`/admin`) محدود به ۳ تب (`analytics`، `users`، `subscriptions`) است و KPIهای جدید داخل همان تب تحلیل اضافه می‌شوند.

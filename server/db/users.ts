@@ -350,8 +350,9 @@ export async function adminUpdateUser(
   }
 
   const nowStr = new Date().toISOString();
+  const { daysExtension, ...userFields } = data;
   const updatePayload: Partial<DBUser> = {
-    ...data,
+    ...userFields,
     updatedAt: nowStr
   };
 

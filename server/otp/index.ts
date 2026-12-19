@@ -8,7 +8,7 @@ import {
   createOtpRecord,
   updateOtpRecord,
   removeOtpRecord
-} from '../db/otp.js';
+} from '../db/index.js';
 import { normalizePhoneNumber } from '../utils/phone.js';
 import { sendOtpSms, OTP_PURPOSES, type OtpPurposeType } from '../sms/index.js';
 import {

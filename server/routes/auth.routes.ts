@@ -33,7 +33,8 @@ import {
   forgotPasswordRequestOtpSchema,
   resetPasswordWithOtpSchema,
   loginSchema,
-  updateProfileSchema
+  updateProfileSchema,
+  sendOtpSchema
 } from '../utils/validation.js';
 import { normalizePhoneNumber, maskPhoneNumber } from '../utils/phone.js';
 import { toPublicUser } from '../utils/publicUser.js';
@@ -402,7 +403,8 @@ export function registerAuthRoutes(app: express.Express): void {
       const verifyRes = await verifyOtpChallenge({
         phoneNumber: canonicalPhone,
         code: String(code || ''),
-        purpose: 'PASSWORD_RESET'
+        purpose: 'PASSWORD_RESET',
+        consume: false
       });
 
       if (!verifyRes.success) {
@@ -430,6 +432,10 @@ export function registerAuthRoutes(app: express.Express): void {
         tokenVersion: nextTokenVersion
       });
 
+      if (verifyRes.challengeId) {
+        await consumeOtpChallenge(verifyRes.challengeId);
+      }
+
       // Issue new session token bearing the incremented tokenVersion
       const token = generateToken({
         userId: user.id,
@@ -454,7 +460,7 @@ export function registerAuthRoutes(app: express.Express): void {
   });
 
   // 6. Send OTP (Restricted Purpose-Specific Adapter - No generic auto-auth)
-  app.post('/api/auth/send-otp', async (req, res, next) => {
+  app.post('/api/auth/send-otp', validateBody(sendOtpSchema), async (req, res, next) => {
     try {
       const rawId = req.body.phoneNumber || req.body.identifier || '';
       const purpose = req.body.purpose;
@@ -576,7 +582,8 @@ export function registerAuthRoutes(app: express.Express): void {
         phoneNumber: user.phoneNumber,
         isVip: user.isVip,
         tier: user.tier,
-        isAdmin: Boolean(user.isAdmin)
+        isAdmin: Boolean(user.isAdmin),
+        tokenVersion: user.tokenVersion ?? 0
       });
 
       setAuthCookie(res, token);
