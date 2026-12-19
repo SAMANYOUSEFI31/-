@@ -30,6 +30,11 @@ const SESSION_PRIVATE_PREFIXES = [
   'bushido_next_move_',
   'bushido_custom_habit_prompt_dismissed',
   MISSED_DAY_REVIEW_DISMISSAL_PREFIX,
+  'bushido_dataset_generation_',
+  'bushido_tick_trace_',
+  'bushido_note_conflict_',
+  'bushido_draft:',
+  'bushido_offline_queue_idb_migrated_',
 ] as const;
 
 function listLocalStorageKeys(): string[] {

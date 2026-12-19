@@ -92,26 +92,23 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
   // ===========================================================================
   // 2. EXPORT FUNCTIONALITY & PRIVACY FILTERING
   // ===========================================================================
-  describe('2. JSON export removed (owner decision 8, ADR-027 §6)', () => {
-    // The narrowed export DTO tests (5–10) were retired with the export itself:
-    // Saman chose «همه حذف شود» — no JSON download, no JSON backup path anywhere.
+  describe('2. Free offline JSON/CSV export restored (five-wave 2.3; decision 8 overturned for user export)', () => {
     const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
 
-    it('5. storageUtils no longer builds an export payload', () => {
+    it('5. storageUtils still does not own export; the free helper lives in dataExport', () => {
       assert.equal((storageUtils as Record<string, unknown>).buildExportPayload, undefined);
+      const src = read('src/sync/dataExport.ts');
+      assert.match(src, /buildExportPayload/);
+      assert.match(src, /buildLogsCsv/);
     });
 
-    it('6. no JSON download or export prop remains in the app surface', () => {
-      for (const rel of [
-        'src/App.tsx',
-        'src/app/AppTabShell.tsx',
-        'src/features/profile/ProfileSettingsView.tsx',
-        'src/features/profile/components/ProfileSystemSection.tsx',
-      ]) {
-        const src = read(rel);
-        assert.ok(!src.includes('bushido-discipline-backup'), `${rel} still downloads a JSON backup`);
-        assert.ok(!/onExportData|exportData\b|buildExportPayload/.test(src), `${rel} still wires an export`);
-      }
+    it('6. settings expose free JSON and CSV export and never gate it on VIP', () => {
+      const src = read('src/features/profile/components/ProfileSystemSection.tsx');
+      assert.match(src, /خروجی JSON/);
+      assert.match(src, /خروجی CSV/);
+      assert.match(src, /buildExportPayload/);
+      assert.doesNotMatch(src, /isVip/);
+      assert.ok(!src.includes('bushido-discipline-backup'));
     });
   });
 

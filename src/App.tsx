@@ -22,6 +22,9 @@ import { isSampleCycle, clearSampleRecords } from './engine/sampleData';
 import { pickDefaultCycleId } from './engine/cycleSelection';
 import { isSampleReadOnly } from './engine/firstRun';
 import { useAppReset } from './app/useAppReset';
+import { writeDatasetGeneration } from './sync/datasetGeneration';
+import { hydrateQueueFromIndexedDb } from './sync/offlineQueue/queueIdb';
+import { recordTickChangeTrace, recordNoteConflict, notesDiffer } from './sync/conflictIntent';
 import { clearCreateCycleDraft, writeCreateCycleDraft } from './features/cycles/createCycleDraft';
 import { addDaysToDate, resolveNightOwlCutoffHour } from './shared/utils/dateUtils';
 import { openLogicalTodayDate } from './shared/utils/logicalDayLock';
@@ -390,6 +393,12 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    const ownerId = systemState.userProfile?.id;
+    if (!ownerId) return;
+    void hydrateQueueFromIndexedDb(ownerId);
+  }, [systemState.userProfile?.id]);
+
   const handleSelectDate = useCallback((newDate: string) => {
     setSelectedDate(newDate);
 
@@ -699,7 +708,9 @@ export default function App() {
                 isVip: Boolean(userData.user.isVip),
                 isAdmin: Boolean(userData.user.isAdmin),
                 analyticsOptOut: Boolean(userData.user.analyticsOptOut),
+                datasetGeneration: typeof userData.user.datasetGeneration === 'number' ? userData.user.datasetGeneration : 1,
               };
+              writeDatasetGeneration(userData.user.id, userData.user.datasetGeneration ?? 1);
             }
           } else if (userRes.status === 401) {
             clearSessionToken();
@@ -1109,7 +1120,19 @@ export default function App() {
         // Everything below is a real rejection. A newer tap for the same day will resend the
         // full state, so only the newest one rolls back and speaks.
         if (!isLatest()) return;
-        rollbackTo(logChainBaselineRef.current.get(key) ?? null);
+        const baseline = logChainBaselineRef.current.get(key) ?? null;
+        if (result.status === 'CONFLICT' || result.status === 'INVALID_PRECONDITION') {
+          recordTickChangeTrace(ownerId, updatedLog.date, { ...updatedLog });
+          if (notesDiffer(updatedLog.notes, baseline?.notes)) {
+            recordNoteConflict(ownerId, {
+              entity: 'daily-notes',
+              entityId: updatedLog.date,
+              localText: String(updatedLog.notes ?? ''),
+              serverText: String(baseline?.notes ?? ''),
+            });
+          }
+        }
+        rollbackTo(baseline);
 
         if (result.status === 'STORAGE_WRITE_FAILED') {
           showAppToast(LOG_WRITE_COPY.storageFailed, 'error');

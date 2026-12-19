@@ -200,7 +200,8 @@ export const EXPECTED_INCREMENTAL_MIGRATIONS = [
   "20261210_x_legacy_cleanup_terminology",
   "20261211_m2_habit_goal_links",
   "20261211_z_m3_cycle_early_end",
-  "20261215_habit_archive_periods"
+  "20261215_habit_archive_periods",
+  "20261220_wave2_generation_deletion"
 ];
 
 function arraysEqual(a: string[], b: string[]): boolean {

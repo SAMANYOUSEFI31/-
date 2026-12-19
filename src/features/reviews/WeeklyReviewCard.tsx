@@ -7,6 +7,9 @@ import { trackProductEvent } from '../../shared/analytics';
 import { ClipboardList, X } from 'lucide-react';
 
 import { Button, TextArea } from '../../design-system';
+import { NoteConflictChoice } from '../battlefield/NoteConflictChoice';
+import { clearNoteConflict, readNoteConflict } from '../../sync/conflictIntent';
+import { markFormDirty, readNamespacedDraft, writeNamespacedDraft } from '../../shared/pwa/formDrafts';
 export interface WeeklyReviewCounts {
   standard: number;
   incomplete: number;
@@ -15,6 +18,7 @@ export interface WeeklyReviewCounts {
 
 export interface WeeklyReviewCardProps {
   cycleId: string;
+  ownerId?: string | null;
   periodStart: string;
   periodEnd: string;
   meaningLine: string;
@@ -33,6 +37,7 @@ export interface WeeklyReviewCardProps {
  */
 export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
   cycleId,
+  ownerId = null,
   periodStart,
   periodEnd,
   meaningLine,
@@ -42,7 +47,10 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
   onEnd,
   onLater,
 }) => {
-  const [note, setNote] = useState('');
+  const draftId = `weekly-review:${cycleId}:${periodStart}`;
+  const [note, setNote] = useState(() => readNamespacedDraft(ownerId, draftId) || '');
+  const conflictId = `${cycleId}:${periodStart}`;
+  const [noteConflict, setNoteConflict] = useState(() => readNoteConflict(ownerId, 'review-note', conflictId));
   const shownRef = useRef(false);
 
   useEffect(() => {
@@ -109,19 +117,45 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
             </Button>
           </div>
 
+          {noteConflict ? (
+            <NoteConflictChoice
+              conflict={noteConflict}
+              onKeepLocal={() => {
+                setNote(noteConflict.localText);
+                writeNamespacedDraft(ownerId, draftId, noteConflict.localText);
+                clearNoteConflict(ownerId, 'review-note', conflictId);
+                setNoteConflict(null);
+              }}
+              onKeepServer={() => {
+                setNote(noteConflict.serverText);
+                writeNamespacedDraft(ownerId, draftId, '');
+                clearNoteConflict(ownerId, 'review-note', conflictId);
+                setNoteConflict(null);
+                markFormDirty(draftId, false);
+              }}
+            />
+          ) : null}
           <TextArea
             id="weekly-review-note"
             value={note}
-            onChange={(e) => setNote(e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars))}
+            onChange={(e) => {
+              const next = e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars);
+              setNote(next);
+              writeNamespacedDraft(ownerId, draftId, next);
+              markFormDirty(draftId, next.trim().length > 0);
+            }}
             rows={2}
             placeholder={copy.notePlaceholderFa}
-            
           />
 
           <div className="flex flex-col gap-2" data-action-row="strategic-turn">
             <Button variant="secondary"
               type="button"
-              onClick={() => onContinue(trimmedNote || undefined)}
+              onClick={() => {
+                markFormDirty(draftId, false);
+                writeNamespacedDraft(ownerId, draftId, '');
+                onContinue(trimmedNote || undefined);
+              }}
               className="min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
               <span className="text-xs font-bold whitespace-nowrap">{copy.continue.labelFa}</span>
@@ -131,7 +165,11 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
             </Button>
             <Button variant="ghost"
               type="button"
-              onClick={() => onAdjust(trimmedNote || undefined)}
+              onClick={() => {
+                markFormDirty(draftId, false);
+                writeNamespacedDraft(ownerId, draftId, '');
+                onAdjust(trimmedNote || undefined);
+              }}
               className="min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
               <span className="text-xs font-semibold whitespace-nowrap">{copy.adjust.labelFa}</span>
@@ -141,7 +179,10 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
             </Button>
             <Button variant="ghost"
               type="button"
-              onClick={() => onEnd(trimmedNote || undefined)}
+              onClick={() => {
+                markFormDirty(draftId, false);
+                onEnd(trimmedNote || undefined);
+              }}
               className="min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
               <span className="text-xs font-semibold whitespace-nowrap">{copy.end.labelFa}</span>

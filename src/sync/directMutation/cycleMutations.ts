@@ -25,6 +25,7 @@ import {
   verifyActiveAccount,
   safeMergeReconciledCycles,
 } from './helpers';
+import { applyStaleDatasetGeneration, datasetGenerationHeaders } from '../datasetGeneration';
 export interface ExecuteDirectCreateCycleMutationParams {
   newCycle: Cycle;
   ownerId: string | null | undefined;
@@ -141,10 +142,10 @@ export async function executeDirectCreateCycleMutation(
   try {
     const res = await activeFetch('/api/cycles', {
       method: 'POST',
-      headers: {
+      headers: datasetGenerationHeaders(ownerId, {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${authToken}`
-      },
+      }),
       body: JSON.stringify(requestBody)
     });
 
@@ -282,6 +283,7 @@ export async function executeDirectCreateCycleMutation(
         removeReplayedQueueItems(ownerId, [queueItem.id]);
 
         const conflictJson = await res.json().catch(() => null);
+        applyStaleDatasetGeneration(ownerId, conflictJson);
         const parsedConflict = parseSafeConflictDetails(res.status, conflictJson, 'CYCLE', newCycle.id);
         recordClientConflict(ownerId, {
           mutationType: 'CREATE_CYCLE',
@@ -460,10 +462,10 @@ export async function executeDirectUpdateCycleMutation(
   try {
     const res = await activeFetch(`/api/cycles/${updatedCycle.id}`, {
       method: 'PUT',
-      headers: {
+      headers: datasetGenerationHeaders(ownerId, {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${authToken}`
-      },
+      }),
       body: JSON.stringify(requestBody)
     });
 

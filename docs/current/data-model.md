@@ -2,7 +2,7 @@
 
 > **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/`، `server/utils/validation.ts`، `src/shared/utils/clientCycleId.ts` و قفل مدنی `DailyLog.date`)
 >
-> **منبع حقیقت برای:** ساختار ۱۳ مدل و ۴ Enum پایگاه داده، روابط آبشاری (`Cascade`)، کلیدهای یکتا، ایندکس‌ها و فهرست کامل مایگریشن‌ها.
+> **منبع حقیقت برای:** ساختار ۱۳ مدل و ۴ Enum پایگاه داده، روابط حذف (`Cascade` / `SetNull`)، کلیدهای یکتا، ایندکس‌ها و فهرست کامل مایگریشن‌ها.
 >
 > **آنچه در این سند نیست:** دستورات بکاپ/بازیابی و پرفلایت (`database-ops.md`)، قرارداد حقوقی حذف حساب (`data-retention.md`) و فرمول‌های موتور (`domain-rules.md`).
 
@@ -10,7 +10,7 @@
 
 1. **قفل نسخهٔ Prisma (**`ADR-001`**):** نسخهٔ `prisma` و `@prisma/client` روی `6.4.0` قفل است (ارتقا به نسخهٔ ۷ فقط در PR مستقل؛ نادیده‌گرفتن در `.github/dependabot.yml`).
 2. **ممنوعیت مطلق تغییر خودکار Schema در بیلد:** در فرآیند `build` و CI فقط `prisma generate` اجرا می‌شود؛ اجرای `prisma db push --accept-data-loss` اکیداً ممنوع است.
-3. **مالکیت داده‌ای سخت‌گیرانه:** تمام جداول دامنه به `userId` متصل‌اند و در سطح دیتابیس دارای `onDelete: Cascade` به `User` هستند.
+3. **مالکیت داده‌ای سخت‌گیرانه:** جداول تمرین به `userId` متصل‌اند و `onDelete: Cascade` به `User` دارند. `Subscription.userId` پس از حذف حساب nullable است و `onDelete: SetNull` دارد تا سابقهٔ مالی ناشناس بماند. `User.datasetGeneration` با بازنشانی زیاد می‌شود.
 4. **کنترل هم‌زمانی خوش‌بینانه (**`revision`**):** تمام موجودیت‌های همگام‌سازی‌شده (`Cycle`، `DailyLog`، `BootcampProgress`، `Review`، `Goal`، `GoalHabit`، `GoalCheckin`، `GoalHabitLink`، `GoalPillarLink`) ستون `revision` (پیش‌فرض ۱) دارند.
 5. **فرمت تاریخ‌ها:** تمام تاریخ‌های تقویمی دامنه به‌صورت رشتهٔ `YYYY-MM-DD` میلادی ذخیره می‌شوند و فقط در لایهٔ نمایش به جلالی تبدیل می‌شوند. لایهٔ Zod (`dateStringSchema`) روز نامعتبر تقویم مثل `2026-02-31` را رد می‌کند. `DailyLog.date` تاریخ مدنی قفل‌شده است، نه timestamp که با منطقهٔ تازه دوباره خوانده شود. پنج ستون حسابرسی زمان اضافه نشد؛ `createdAt`/`updatedAt` برای زمان سرور کافی است و `date` حقیقت روز می‌ماند.
 
@@ -47,6 +47,7 @@ erDiagram
         int tokenVersion
         int nightOwlCutoffHour
         boolean analyticsOptOut
+        int datasetGeneration
     }
 
     Cycle {
@@ -150,11 +151,11 @@ erDiagram
 
 | مدل                | کلید یکتا (`@@unique`)               | رفتار حذف (`onDelete`)                | نکات کلیدی                                                                    |
 | ------------------ | ------------------------------------ | ------------------------------------- | ----------------------------------------------------------------------------- |
-| `User`             | `email`، `phoneNumber`               | ریشهٔ آبشاری                          | دارای `tokenVersion` برای ابطال سراسری نشست و `analyticsOptOut`               |
+| `User`             | `email`، `phoneNumber`               | ریشهٔ آبشاری                          | دارای `tokenVersion`، `analyticsOptOut` و `datasetGeneration` (پیش‌فرض ۱)     |
 | `Cycle`            | —                                    | `User → Cascade`                      | دارای `lengthDays` (۳۰|۹۰)، `plannedEndDate` و `endedEarlyAt`. شناسهٔ ساخت کلاینت `cycle-` به‌اضافهٔ UUID است، نه فقط `Date.now()` |
 | `DailyLog`         | `(cycleId, date)` و `(userId, date)` | `User` و `Cycle → Cascade`            | `date` رشتهٔ مدنی قفل‌شدهٔ `YYYY-MM-DD` است؛ هر تاریخ فقط مال یک چرخه؛ `DayStatus` فقط `STANDARD` | `INCOMPLETE` |
 | `OtpCode`          | —                                    | `User → Cascade` (اختیاری)            | چالش ۵ رقمی با سقف ۵ تلاش و `purpose`                                         |
-| `Subscription`     | `authority`                          | `User → Cascade`                      | وضعیت `PENDING` | `SUCCESS` | `FAILED` (تغییر Cascade مسدود تا تصمیم مالی)    |
+| `Subscription`     | `authority`                          | `User → SetNull`                      | `userId` پس از حذف حساب nullable؛ `anonymizedAt`؛ وضعیت `PENDING` | `SUCCESS` | `FAILED` |
 | `BootcampProgress` | `(userId, programId, dayIndex)`      | `User → Cascade`                      | پیشرفت درس‌های راهنمای ماهانه با `revision` و idempotency                     |
 | `ProductEvent`     | —                                    | `User → Cascade` (اختیاری)            | رویدادهای بدون متن آزاد؛ ایندکس روی `(name, serverTs)` و `(userId, serverTs)` |
 | `Review`           | —                                    | `User → Cascade`                      | `scope` (`weekly`|`goal_end`|`cycle_end`)؛ بدون FK مستقیم به `Cycle`/`Goal`   |
@@ -171,7 +172,7 @@ erDiagram
 - `DayStatus`**:** `STANDARD` | `INCOMPLETE` *(مقادیر قدیمی* `FROZEN` *و* `BURNED` *حذف شده‌اند)*
 - `SubscriptionStatus`**:** `PENDING` | `SUCCESS` | `FAILED`
 
-### زنجیرهٔ ۱۳ مایگریشن موجود (`prisma/migrations/`)
+### زنجیرهٔ ۱۵ مایگریشن موجود (`prisma/migrations/`)
 
 1. `20260901_initial_baseline`
 2. `20260903_phase2b_otp_persistence`
@@ -186,6 +187,8 @@ erDiagram
 11. `20261210_x_legacy_cleanup_terminology`
 12. `20261211_m2_habit_goal_links`
 13. `20261211_z_m3_cycle_early_end`
+14. `20261215_habit_archive_periods`
+15. `20261220_wave2_generation_deletion`
 
 ## ۳. نقشه کد (Code Map)
 

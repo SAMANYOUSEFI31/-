@@ -16,6 +16,7 @@ import type {
 import { enqueueOfflineMutation } from '../../sync/offlineQueue/queueState';
 import { shouldQueueOfflineMutation } from '../../sync/storageCore';
 import { getDeviceTimeZone } from '../../shared/utils/dateUtils';
+import { datasetGenerationHeaders } from '../../sync/datasetGeneration';
 
 export interface GoalsAuthContext {
   ownerId?: string | null;
@@ -54,6 +55,7 @@ async function postOrQueue<T>(
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${ctx.authToken}`,
+        'X-Dataset-Generation': String(datasetGenerationHeaders(ctx.ownerId)['X-Dataset-Generation']),
       },
       body: JSON.stringify(payload),
     });
@@ -153,6 +155,7 @@ export async function updateGoalRemote(
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${ctx.authToken}`,
+        'X-Dataset-Generation': String(datasetGenerationHeaders(ctx.ownerId)['X-Dataset-Generation']),
       },
       body: JSON.stringify(apiBody),
     });
@@ -263,6 +266,7 @@ export async function createGoalHabitRemote(
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${ctx.authToken}`,
+        'X-Dataset-Generation': String(datasetGenerationHeaders(ctx.ownerId)['X-Dataset-Generation']),
       },
       body: JSON.stringify(apiBody),
     });
@@ -326,6 +330,7 @@ export async function updateGoalHabitRemote(
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${ctx.authToken}`,
+        'X-Dataset-Generation': String(datasetGenerationHeaders(ctx.ownerId)['X-Dataset-Generation']),
       },
       body: JSON.stringify(apiBody),
     });
@@ -388,6 +393,7 @@ export async function deleteGoalCheckinRemote(
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${ctx.authToken}`,
+        'X-Dataset-Generation': String(datasetGenerationHeaders(ctx.ownerId)['X-Dataset-Generation']),
       },
       body: JSON.stringify(apiBody),
     });
@@ -489,6 +495,7 @@ export async function upsertGoalCheckinRemote(
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${ctx.authToken}`,
+        'X-Dataset-Generation': String(datasetGenerationHeaders(ctx.ownerId)['X-Dataset-Generation']),
       },
       body: JSON.stringify(wireBody),
     });

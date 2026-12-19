@@ -328,14 +328,15 @@ export function computeDisciplineKpis(
   const habitsCountByGoal = new Map<string, number>();
   if (snapshot.links) {
     // M2 (ADR-024): a shared habit counts once for every goal it is attached to.
-    const live = new Set(habitsInWindow.map((h) => h.id));
+    // Count every live (non-archived) linked habit, including habits created before the window.
+    const live = new Set(snapshot.habits.filter((h) => !h.archivedAt).map((h) => h.id));
     for (const l of snapshot.links) {
       if (l.unlinkedAt || !live.has(l.goalHabitId)) continue;
       habitsCountByGoal.set(l.goalId, (habitsCountByGoal.get(l.goalId) || 0) + 1);
     }
   } else {
-    for (const h of habitsInWindow) {
-      if (!h.goalId) continue;
+    for (const h of snapshot.habits) {
+      if (h.archivedAt || !h.goalId) continue;
       habitsCountByGoal.set(h.goalId, (habitsCountByGoal.get(h.goalId) || 0) + 1);
     }
   }
@@ -635,7 +636,7 @@ async function loadSnapshotPrisma(cutoffMs: number | null = null): Promise<Snaps
         },
       }),
       prisma.goalHabit.findMany({
-        where: gte ? { createdAt: gte } : undefined,
+        where: undefined,
         select: {
           id: true,
           userId: true,
@@ -822,7 +823,7 @@ function loadSnapshotMemory(cutoffMs: number | null = null): Snapshot {
     users: full.users.filter((u) => inWindow(u.createdAt, cutoffMs)),
     logs: full.logs.filter((l) => inWindow(l.createdAt, cutoffMs)),
     goals: full.goals.filter((g) => inWindow(g.createdAt, cutoffMs)),
-    habits: full.habits.filter((h) => inWindow(h.createdAt, cutoffMs)),
+    habits: full.habits,
     checkins: full.checkins.filter((c) => inWindow(c.createdAt, cutoffMs)),
     reviews: full.reviews.filter((r) => inWindow(r.createdAt, cutoffMs)),
     links: full.links,

@@ -9,8 +9,15 @@ import {
   Check,
   Moon,
   ShieldCheck,
+  Download,
 } from 'lucide-react';
 import { Button, OptionButton } from '../../../design-system';
+import type { Cycle, DailyLog } from '../../../types';
+import {
+  buildExportPayload,
+  downloadCsvExport,
+  downloadJsonExport,
+} from '../../../sync/dataExport';
 
 export interface ProfileSystemSectionProps {
   currentCutoff: number;
@@ -20,6 +27,10 @@ export interface ProfileSystemSectionProps {
   onToggleAnalyticsOptOut: (next: boolean) => void;
   onResetData: () => void;
   showNotice: (msg: string) => void;
+  cycles?: Cycle[];
+  logs?: DailyLog[];
+  reviews?: unknown[];
+  goals?: unknown[];
 }
 
 export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
@@ -30,6 +41,10 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
   onToggleAnalyticsOptOut,
   onResetData,
   showNotice,
+  cycles = [],
+  logs = [],
+  reviews = [],
+  goals = [],
 }) => (
             <div className="space-y-4">
               <div className="surface-z1 border-standard radius-overlay p-5 sm:p-6 shadow-raised space-y-6">
@@ -128,6 +143,44 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                       {!analyticsOptOut ? <Check className="w-2.5 h-2.5" strokeWidth={3} /> : null}
                     </span>
                   </OptionButton>
+                </div>
+
+                <div className="surface-z2 border-standard radius-container p-4 sm:p-5 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 radius-control surface-z3 flex items-center justify-center text-role-secondary shrink-0">
+                      <Download className="w-4 h-4 text-role-secondary" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-sm font-bold text-role-primary">خروجی داده‌ها</h4>
+                      <p className="text-xs text-role-secondary mt-0.5 leading-relaxed text-start">
+                        خروجی JSON و CSV رایگان است و بدون اینترنت هم از دادهٔ همین دستگاه ساخته می‌شود.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      variant="secondary"
+                      type="button"
+                      className="whitespace-nowrap min-h-11"
+                      onClick={() => {
+                        downloadJsonExport(buildExportPayload({ cycles, logs, reviews, goals }));
+                        showNotice('خروجی JSON آماده شد.');
+                      }}
+                    >
+                      خروجی JSON
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      type="button"
+                      className="whitespace-nowrap min-h-11"
+                      onClick={() => {
+                        downloadCsvExport(logs);
+                        showNotice('خروجی CSV آماده شد.');
+                      }}
+                    >
+                      خروجی CSV
+                    </Button>
+                  </div>
                 </div>
 
                 {/* Sub-Card 4: Danger Zone */}

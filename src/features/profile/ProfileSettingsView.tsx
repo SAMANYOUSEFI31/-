@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { UserProfile, SystemSettings, HabitKey, Cycle } from '../../types';
+import { UserProfile, SystemSettings, HabitKey, Cycle, DailyLog } from '../../types';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 import { formatPersianDate, daysBetween } from '../../shared/utils/dateUtils';
 import { soundFX } from '../../utils/audioEffects';
@@ -112,6 +112,11 @@ interface ProfileSettingsViewProps {
   onReplayTour?: () => void;
   /** Unified app toast — replaces the local floating success banner */
   onShowToast?: (message: string, type?: 'success' | 'error' | 'info') => void;
+  cycles?: Cycle[];
+  logs?: DailyLog[];
+  reviews?: unknown[];
+  goals?: unknown[];
+  authToken?: string | null;
 }
 
 type SettingsSection = 'account' | 'settings' | 'habits' | 'support';
@@ -149,7 +154,12 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
   onOpenCycleSettings,
   featureFlags = null,
   onReplayTour,
-  onShowToast
+  onShowToast,
+  cycles = [],
+  logs = [],
+  reviews = [],
+  goals = [],
+  authToken = null,
 }) => {
   const [activeSection, setActiveSection] = useState<SettingsSection>('account');
   const [navDirection, setNavDirection] = useState<number>(0);
@@ -343,6 +353,8 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
               onOpenPaymentModal={onOpenPaymentModal}
               onOpenAuthModal={onOpenAuthModal}
               onLogout={onLogout}
+              authToken={authToken}
+              onShowToast={onShowToast}
             />
           )}
 
@@ -356,6 +368,10 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
               onToggleAnalyticsOptOut={handleToggleAnalyticsOptOut}
               onResetData={onResetData}
               showNotice={showNotice}
+              cycles={cycles}
+              logs={logs}
+              reviews={reviews}
+              goals={goals}
             />
           )}
 

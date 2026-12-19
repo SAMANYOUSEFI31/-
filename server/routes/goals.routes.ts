@@ -36,6 +36,7 @@ import {
   unlinkGoalPillarSchema,
 } from '../utils/validation.js';
 import { resolveFeatureFlags } from '../../src/config/featureFlags.js';
+import { rejectStaleDatasetGeneration } from '../utils/datasetGeneration.js';
 
 function requireGoalsFlag(res: Response): boolean {
   const flags = resolveFeatureFlags(process.env);
@@ -178,6 +179,7 @@ export function registerGoalsRoutes(app: Express): void {
       try {
         if (!requireGoalsFlag(res)) return;
         if (!requireHierarchyFlag(res, req.body.parentId)) return;
+        if (await rejectStaleDatasetGeneration(req, res)) return;
         const created = await createGoal(req.user!.userId, req.body);
         return res.status(201).json(created);
       } catch (error) {
@@ -256,6 +258,7 @@ export function registerGoalsRoutes(app: Express): void {
       try {
         if (!requireGoalsFlag(res)) return;
         if (!requireHabitBankFlag(res, Boolean(req.body.bankItemId))) return;
+        if (await rejectStaleDatasetGeneration(req, res)) return;
         const created = await createGoalHabit(req.user!.userId, req.params.id, req.body);
         return res.status(201).json(created);
       } catch (error) {
@@ -338,6 +341,7 @@ export function registerGoalsRoutes(app: Express): void {
     async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
       try {
         if (!requireGoalsFlag(res)) return;
+        if (await rejectStaleDatasetGeneration(req, res)) return;
         return res.json(await linkGoalHabit(req.user!.userId, req.body));
       } catch (error) {
         return sendGoalError(res, error, next);
@@ -379,6 +383,7 @@ export function registerGoalsRoutes(app: Express): void {
     async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
       try {
         if (!requireGoalsFlag(res)) return;
+        if (await rejectStaleDatasetGeneration(req, res)) return;
         return res.json(await linkGoalPillar(req.user!.userId, req.body));
       } catch (error) {
         return sendGoalError(res, error, next);
@@ -426,6 +431,7 @@ export function registerGoalsRoutes(app: Express): void {
     async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
       try {
         if (!requireGoalsFlag(res)) return;
+        if (await rejectStaleDatasetGeneration(req, res)) return;
         const row = await upsertGoalCheckin(req.user!.userId, req.body);
         return res.status(201).json(row);
       } catch (error) {
@@ -441,6 +447,7 @@ export function registerGoalsRoutes(app: Express): void {
     async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
       try {
         if (!requireGoalsFlag(res)) return;
+        if (await rejectStaleDatasetGeneration(req, res)) return;
         const row = await upsertGoalCheckin(req.user!.userId, req.body);
         return res.json(row);
       } catch (error) {

@@ -46,6 +46,7 @@ function mapPrismaUser(user: any): DBUser {
     ...user,
     tokenVersion: user.tokenVersion !== undefined && user.tokenVersion !== null ? user.tokenVersion : 0,
     analyticsOptOut: Boolean(user.analyticsOptOut),
+    datasetGeneration: typeof user.datasetGeneration === 'number' ? user.datasetGeneration : 1,
     vipSince: user.vipSince instanceof Date ? user.vipSince.toISOString() : user.vipSince,
     vipExpiresAt: user.vipExpiresAt instanceof Date ? user.vipExpiresAt.toISOString() : user.vipExpiresAt,
     bootcampExpiresAt: user.bootcampExpiresAt instanceof Date ? user.bootcampExpiresAt.toISOString() : (user.bootcampExpiresAt ?? null),
@@ -170,6 +171,7 @@ export async function createUser(data: {
     nightOwlCutoffHour: 4,
     accentTheme: 'amber',
     analyticsOptOut: false,
+    datasetGeneration: 1,
     vipSince: isVip ? now : null,
     vipExpiresAt: isVip ? new Date(Date.now() + 365 * 86400000).toISOString() : null,
     paymentRefId: null,
@@ -192,6 +194,7 @@ export async function createUser(data: {
         tokenVersion: newUser.tokenVersion,
         nightOwlCutoffHour: newUser.nightOwlCutoffHour,
         accentTheme: newUser.accentTheme,
+        datasetGeneration: 1,
         vipSince: newUser.vipSince ? new Date(newUser.vipSince) : null,
         vipExpiresAt: newUser.vipExpiresAt ? new Date(newUser.vipExpiresAt) : null,
         paymentRefId: newUser.paymentRefId

@@ -384,6 +384,11 @@ export function AppTabShell({
                 featureFlags={featureFlags}
                 onReplayTour={onReplayTour}
                 onShowToast={onShowToast}
+                cycles={cycles}
+                logs={logs}
+                reviews={reviews}
+                goals={goals}
+                authToken={authToken}
               />
             </Suspense>
           </motion.div>

@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { toReviewRequestBody } from '../sync/reviewRequestBody';
+import { datasetGenerationHeaders } from '../sync/datasetGeneration';
 import type {
   Goal,
   GoalCheckin,
@@ -216,10 +217,10 @@ export function useAppGoalsOrchestration(options: {
       try {
         const res = await fetch('/api/reviews', {
           method: 'POST',
-          headers: {
+          headers: datasetGenerationHeaders(ownerId, {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${authToken}`,
-          },
+          }),
           body: JSON.stringify(toReviewRequestBody(newReview)),
         });
         if (!res.ok) {

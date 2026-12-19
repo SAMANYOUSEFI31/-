@@ -1,5 +1,6 @@
 import { getRuntimeInFlightCount } from '../../sync/offlineQueueUtils';
 import { isAnyOverlayOpen } from '../hooks/useBodyScrollLock';
+import { hasDirtyForm, isExportInProgress } from './formDrafts';
 
 /**
  * "Is it safe to reload the app shell right now?" — the single gate the update
@@ -16,7 +17,7 @@ import { isAnyOverlayOpen } from '../hooks/useBodyScrollLock';
 
 const EDITABLE_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 
-export type UpdateBlocker = 'in-flight' | 'form-input' | 'overlay-open';
+export type UpdateBlocker = 'in-flight' | 'form-input' | 'overlay-open' | 'dirty-form' | 'export';
 
 /** True when focus is inside a form control or contenteditable field. */
 export function hasActiveFormInput(
@@ -48,6 +49,8 @@ export function getUpdateSafetySnapshot(
   if (inFlight) blockers.push('in-flight');
   if (hasActiveFormInput(doc)) blockers.push('form-input');
   if (isAnyOverlayOpen()) blockers.push('overlay-open');
+  if (hasDirtyForm()) blockers.push('dirty-form');
+  if (isExportInProgress()) blockers.push('export');
   return { safe: blockers.length === 0, blockers };
 }
 

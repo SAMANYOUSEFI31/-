@@ -111,6 +111,7 @@ export interface DBUser {
   nightOwlCutoffHour?: number;
   accentTheme?: string;
   analyticsOptOut?: boolean;
+  datasetGeneration?: number;
   vipSince?: string | null;
   vipExpiresAt?: string | null;
   bootcampExpiresAt?: string | null;
@@ -362,7 +363,7 @@ export type DBSubscriptionStatus = 'PENDING' | 'SUCCESS' | 'FAILED';
 
 export interface DBSubscription {
   id: string;
-  userId: string;
+  userId: string | null;
   planId: string;
   amount: number;
   authority: string;
@@ -371,6 +372,7 @@ export interface DBSubscription {
   status: DBSubscriptionStatus;
   description?: string | null;
   expiresAt?: string | null;
+  anonymizedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }

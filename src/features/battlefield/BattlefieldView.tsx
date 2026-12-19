@@ -63,6 +63,17 @@ import {
 import { isSampleCycle } from '../../engine/sampleData';
 
 import { Button, TextArea } from '../../design-system';
+import { NoteConflictChoice } from './NoteConflictChoice';
+import {
+  clearNoteConflict,
+  readNoteConflict,
+  readTickChangeTrace,
+} from '../../sync/conflictIntent';
+import {
+  markFormDirty,
+  readNamespacedDraft,
+  writeNamespacedDraft,
+} from '../../shared/pwa/formDrafts';
 interface BattlefieldViewProps {
   currentCycle: Cycle | null;
   metrics?: CycleMetrics | null;
@@ -204,6 +215,10 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   // Local state for smooth, real-time typing in notes without UI stutter
   const [notesValue, setNotesValue] = useState(activeLog?.notes || '');
   const [isSaved, setIsSaved] = useState(true);
+  const [noteConflict, setNoteConflict] = useState(() =>
+    readNoteConflict(ownerId, 'daily-notes', selectedDate)
+  );
+  const tickTrace = readTickChangeTrace(ownerId, selectedDate);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Local optimistic state for zero-latency synchronous habit check toggles
@@ -282,9 +297,22 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
       latestActiveLogRef.current = activeLog;
       setOptimisticLog(null);
     } else if (isSaved && notesValue !== (activeLog?.notes || '')) {
-      setNotesValue(activeLog?.notes || '');
+      const pendingConflict = readNoteConflict(ownerId, 'daily-notes', selectedDate);
+      if (pendingConflict) {
+        setNoteConflict(pendingConflict);
+        setNotesValue(pendingConflict.localText);
+      } else {
+        const draft = readNamespacedDraft(ownerId, `daily-notes:${selectedDate}`);
+        if (draft && draft !== (activeLog?.notes || '')) {
+          setNotesValue(draft);
+          setIsSaved(false);
+        } else {
+          setNotesValue(activeLog?.notes || '');
+        }
+      }
     }
-  }, [selectedDate, activeLog?.notes, isSaved, flushPendingNotes, activeLog]);
+    setNoteConflict(readNoteConflict(ownerId, 'daily-notes', selectedDate));
+  }, [selectedDate, activeLog?.notes, isSaved, flushPendingNotes, activeLog, ownerId]);
 
   // Auto-resize textarea height to fit content naturally without awkward drag scroll
   useEffect(() => {
@@ -303,7 +331,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
 
   // Debounced auto-save to global store
   useEffect(() => {
-    if (isCycleArchived || isFuture || isSaved) return;
+    if (isCycleArchived || isFuture || isSaved || noteConflict) return;
 
     const timer = setTimeout(() => {
       const currentActiveLog = (latestActiveLogRef.current && latestActiveLogRef.current.date === selectedDate)
@@ -317,11 +345,13 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
         latestActiveLogRef.current = updated;
         onUpdateLogRef.current(updated);
         setIsSaved(true);
+        markFormDirty(`battlefield-notes:${selectedDate}`, false);
+        writeNamespacedDraft(ownerId, `daily-notes:${selectedDate}`, '');
       }
     }, 450);
 
     return () => clearTimeout(timer);
-  }, [notesValue, isSaved, isCycleArchived, isFuture, selectedDate, activeLog]);
+  }, [notesValue, isSaved, isCycleArchived, isFuture, selectedDate, activeLog, noteConflict, ownerId]);
 
   // Track navigation direction for directional slide animation (1: next, -1: prev)
   const [navDirection, setNavDirection] = useState<number>(0);
@@ -699,6 +729,8 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   const handleNotesChange = (val: string) => {
     if (isLocked) return;
     setNotesValue(val);
+    writeNamespacedDraft(ownerId, `daily-notes:${selectedDate}`, val);
+    markFormDirty(`battlefield-notes:${selectedDate}`, val !== (activeLog?.notes || ''));
     if (isSaved) {
       setIsSaved(false);
     }
@@ -936,6 +968,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
           ) : showWeeklyReview && dueWeeklyWindow ? (
             <WeeklyReviewCard
               cycleId={currentCycle.id}
+              ownerId={ownerId}
               periodStart={dueWeeklyWindow.periodStart}
               periodEnd={dueWeeklyWindow.periodEnd}
               meaningLine={currentCycle.targetTheme || ''}
@@ -1218,6 +1251,33 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               </div>
             </div>
             
+            {tickTrace ? (
+              <p className="text-xs text-role-secondary leading-relaxed text-start">
+                آخرین تغییر تو روی این روز نگه داشته شد؛ وضعیت فعلی از سرور آمده است.
+              </p>
+            ) : null}
+            {noteConflict ? (
+              <NoteConflictChoice
+                conflict={noteConflict}
+                onKeepLocal={() => {
+                  const currentActiveLog = latestActiveLogRef.current || activeLog;
+                  if (currentActiveLog) {
+                    const updated = { ...currentActiveLog, notes: noteConflict.localText };
+                    latestActiveLogRef.current = updated;
+                    setNotesValue(noteConflict.localText);
+                    onUpdateLog(updated);
+                  }
+                  clearNoteConflict(ownerId, 'daily-notes', selectedDate);
+                  setNoteConflict(null);
+                }}
+                onKeepServer={() => {
+                  setNotesValue(noteConflict.serverText);
+                  clearNoteConflict(ownerId, 'daily-notes', selectedDate);
+                  setNoteConflict(null);
+                  markFormDirty(`battlefield-notes:${selectedDate}`, false);
+                }}
+              />
+            ) : null}
             <TextArea
               id="battlefield-daily-notes"
               ref={textareaRef}

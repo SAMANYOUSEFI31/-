@@ -932,6 +932,19 @@ export const unlinkGoalPillarSchema = z
 
 /** ADR-027 §5: the reset body must carry this exact phrase, so no stray call can wipe data. */
 export { RESET_DATA_CONFIRM_PHRASE };
+export const deleteAccountSchema = z
+  .object({
+    confirm: z.literal('DELETE_ACCOUNT', {
+      errorMap: () => ({ message: 'عبارت تأیید حذف حساب نادرست است.' }),
+    }),
+    password: z.string().min(1).max(200).optional(),
+    otpCode: z.string().min(4).max(12).optional(),
+  })
+  .strict({ message: 'فیلدهای اضافی در بدنه درخواست مجاز نیست.' })
+  .refine((val) => Boolean(val.password || val.otpCode), {
+    message: 'برای حذف حساب رمز یا کد تأیید لازم است.',
+  });
+
 export const resetDataSchema = z.object({
   confirm: z.literal(RESET_DATA_CONFIRM_PHRASE),
 }).strict();

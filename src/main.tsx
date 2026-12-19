@@ -1,6 +1,7 @@
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App';
+import { DeleteAccountPage } from './features/profile/DeleteAccountPage';
 import { ErrorBoundary } from './shared/components/feedback/ErrorBoundary';
 import { applyBuildStampToDocument, APP_BUILD_ID } from './shared/pwa/appBuildInfo';
 import { initServiceWorkerUpdates } from './shared/pwa/swUpdateManager';
@@ -20,10 +21,13 @@ if (typeof window !== 'undefined') {
   installDataWriteObserver();
 }
 
+const isDeleteAccountPage =
+  typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/delete-account';
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
-      <App />
+      {isDeleteAccountPage ? <DeleteAccountPage /> : <App />}
     </ErrorBoundary>
   </StrictMode>,
 );

@@ -61,6 +61,8 @@ model User {
   accentTheme        String         @default("amber")
   /// When true, product analytics events are not accepted or stored for this user (D1).
   analyticsOptOut    Boolean        @default(false)
+  /// Incremented on training-data reset so a second device cannot replay queued CREATE_* from the previous generation.
+  datasetGeneration  Int            @default(1)
   
   cycles             Cycle[]
   dailyLogs          DailyLog[]
@@ -185,20 +187,22 @@ model OtpCode {
 }
 
 model Subscription {
-  id          String             @id @default(cuid())
-  userId      String
-  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  planId      String
-  amount      Int
-  authority   String             @unique
-  refId       String?
-  cardPan     String?
-  status      SubscriptionStatus @default(PENDING)
-  description String?
-  expiresAt   DateTime?
+  id           String             @id @default(cuid())
+  /// Nullable after account deletion: financial rows stay, detached from the deleted user.
+  userId       String?
+  user         User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  planId       String
+  amount       Int
+  authority    String             @unique
+  refId        String?
+  cardPan      String?
+  status       SubscriptionStatus @default(PENDING)
+  description  String?
+  expiresAt    DateTime?
+  anonymizedAt DateTime?
   
-  createdAt   DateTime           @default(now())
-  updatedAt   DateTime           @updatedAt
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
 
   @@index([userId])
   @@index([authority])

@@ -3,6 +3,7 @@ import { authMiddleware, AuthenticatedRequest } from '../auth.js';
 import { createReview, getUserReviews, getReviewById, getGoalById } from '../db/index.js';
 import { validateBody, createReviewSchema } from '../utils/validation.js';
 import { resolveFeatureFlags } from '../../src/config/featureFlags.js';
+import { rejectStaleDatasetGeneration } from '../utils/datasetGeneration.js';
 
 function reviewsAccessAllowed(scope?: string): { ok: boolean; messageFa: string } {
   const flags = resolveFeatureFlags(process.env);
@@ -81,6 +82,7 @@ export function registerReviewsRoutes(app: Express): void {
     validateBody(createReviewSchema),
     async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
       try {
+        if (await rejectStaleDatasetGeneration(req, res)) return;
         const access = reviewsAccessAllowed(req.body.scope);
         if (!access.ok) {
           return res.status(403).json({

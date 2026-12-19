@@ -19,6 +19,7 @@ import {
   LEGACY_OFFLINE_QUEUE_KEY,
   shouldQueueOfflineMutation
 } from '../storageCore';
+import { persistQueueToIndexedDb, clearIndexedDbQueue } from './queueIdb';
 
 import {
   OFFLINE_QUARANTINE_PREFIX,
@@ -351,6 +352,8 @@ export function saveOfflineQueue(ownerId: string | null | undefined, queue: Offl
       ok = false;
     }
   }
+  // Dual-write: IndexedDB is the durable target; localStorage stays until counts match.
+  void persistQueueToIndexedDb(normOwner, cleanItems);
   return ok;
 }
 
@@ -1523,6 +1526,7 @@ export function clearOfflineQueue(ownerId?: string | null): void {
   const normOwner = normalizeQueueOwner(ownerId);
   const key = getScopedOfflineQueueKey(normOwner);
   safeRemoveLocalStorage(key);
+  void clearIndexedDbQueue(normOwner);
   for (const flightKey of runtimeInFlightOperations) {
     if (flightKey.startsWith(`${normOwner}:`)) {
       runtimeInFlightOperations.delete(flightKey);

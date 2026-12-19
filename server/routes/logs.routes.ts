@@ -18,6 +18,7 @@ import {
   updateDailyLogSchema
 } from '../utils/validation.js';
 import { parseExpectedRevision } from './revision.js';
+import { rejectStaleDatasetGeneration } from '../utils/datasetGeneration.js';
 
 /**
  * Daily-log write-ahead routes (/api/logs and /api/daily-logs aliases).
@@ -31,6 +32,7 @@ export function registerLogsRoutes(app: express.Express): void {
   const handleUpsertDailyLog = async (req: AuthenticatedRequest, res: express.Response, next: express.NextFunction) => {
     try {
       const userId = req.user!.userId;
+      if (await rejectStaleDatasetGeneration(req, res)) return;
       const expectedRevision = parseExpectedRevision(req);
       const log = await upsertDailyLog(userId, req.body, expectedRevision);
       res.json({ log, success: true });

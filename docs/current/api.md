@@ -1,6 +1,6 @@
 # قرارداد API و روتینگ سرور (API SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از کل ۱۲ فایل `server/routes/*.routes.ts`، `server.ts`، `api/index.js`، `server/middleware/security.ts`، `server/utils/validation.ts`، `server/utils/logDateWindow.ts` و `server/db/goals.ts`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از فایل‌های `server/routes/*.routes.ts`، `server.ts`، `api/index.js`، `server/middleware/security.ts`، `server/utils/validation.ts`، `server/utils/logDateWindow.ts` و `server/db/goals.ts`)
 >
 > **منبع حقیقت برای:** فهرست کامل مسیرهای `/api/*`، سطح دسترسی، کدهای خطای استاندارد، محدودیت نرخ (Rate Limit) و قرارداد روتینگ Vercel (`?path=`).
 >
@@ -107,7 +107,9 @@ flowchart TD
 | `GET` / `POST` | `/api/reviews` · `GET /api/reviews/:id` | کاربر  | دریافت و ثبت مرور (`weekly` / `goal_end` / `cycle_end`)                          |
 | `POST`         | `/api/events/batch`                     | کاربر  | ارسال دسته‌ای `ProductEvent` (حداکثر ۵۰ رویداد؛ با `analyticsOptOut` پاسخ `204`) |
 | `GET`          | `/api/sync/cursor`                      | کاربر  | اثر انگشت داده‌های کاربر برای Live Sync (`Cache-Control: no-store`)              |
-| `POST`         | `/api/me/reset-data`                    | کاربر  | پاک‌سازی دائمی داده‌های تمرین روی سرور (نیازمند عبارت تأیید ثابت)                |
+| `POST`         | `/api/me/reset-data`                    | کاربر  | پاک‌سازی دائمی داده‌های تمرین؛ `datasetGeneration` یکی زیاد می‌شود                |
+| `POST`         | `/api/me/delete-account/send-otp`       | کاربر  | ارسال OTP حذف حساب (`ACCOUNT_DELETION`)                                          |
+| `POST`         | `/api/me/delete-account`                | کاربر  | حذف حساب پس از رمز یا OTP؛ اشتراک ناشناس می‌ماند                                  |
 
 #### راهنمای ماهانه، پرداخت و مدیریت (`bootcamp` · `payment` · `admin`)
 
@@ -142,4 +144,5 @@ flowchart TD
   - `POST /api/logs` (و نام‌های مستعار) و `PUT /api/logs/:id` وقتی `cycleId` عوض می‌شود: تاریخی **پیش از `startDate` چرخه** ← `400` با `code: 'LOG_BEFORE_CYCLE_START'` و «این روز پیش از شروع چرخه است؛ پایه‌های خانه از روز شروع چرخه ثبت می‌شوند.» گزاره همان `isDateBeforeCycleStart` کلاینت است (`src/engine/cycleDayRange.ts`، One Base). بعد از پایان چرخه هنوز فقط در رابط قفل است (موج تثبیت ۲۰۲۶-۱۲-۱۵، بند ۵).
   - `PUT /api/cycles/:id` و `PUT /api/cycles/:id/restore` (از ۲۰۲۶-۱۲-۱۵): اگر چرخه دوباره زنده شود (خروج از بایگانی) یا بازه‌اش بزرگ‌تر شود (شروع زودتر، پایان دیرتر، بازگرداندن پایان برنامه‌ریزی‌شده) و با چرخهٔ زندهٔ دیگری روز مشترک پیدا کند ← `400 CYCLE_OVERLAP` و هیچ تغییری ذخیره نمی‌شود. کوتاه کردن و بایگانی هرگز چک نمی‌شوند تا تداخل قدیمی هیچ‌وقت جلوی پایان دادن را نگیرد (`assertCycleUpdateRangeAllowed` در `server/db/cycles.ts`، همان `findOverlappingCycle`).
   - هنوز چک نمی‌شود: بازهٔ ثبت روز **بعد از پایان** چرخه (پیش از شروع از ۲۰۲۶-۱۲-۱۵ رد می‌شود)، و `inheritedStreak` (۰۹ §۴).
-- **مسیر حذف حساب کاربری:** هنوز هیچ اندپوینت عمومی برای حذف کامل حساب (`DELETE /api/account`) پیاده نشده و منتظر تصمیم مالی در `data-retention.md` است.
+- **نسل داده:** ساخت چرخه، upsert روز، ساخت هدف/عادت/پیوند، چک‌این و ثبت مرور هدر `X-Dataset-Generation` را با نسل فعلی کاربر مقایسه می‌کنند. نسل کهنه ← `409 DATASET_GENERATION_STALE`. نبود هدر = نسل ۱.
+- **حذف حساب:** `POST /api/me/delete-account` جزئیات در [`data-retention.md`](./data-retention.md).

@@ -330,6 +330,8 @@ export interface UserProfile {
   accentTheme?: AccentTheme;
   /** When true, product analytics events are not sent (D1). Default false = events on. */
   analyticsOptOut?: boolean;
+  /** Server dataset generation; queued CREATE_* from an older generation is rejected after reset. */
+  datasetGeneration?: number;
 }
 
 export interface AuthState {

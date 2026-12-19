@@ -22,6 +22,7 @@ import {
   verifyActiveAccount,
   safeMergeReconciledLogs,
 } from './helpers';
+import { applyStaleDatasetGeneration, datasetGenerationHeaders } from '../datasetGeneration';
 export interface ExecuteDirectDailyLogMutationParams {
   updatedLog: DailyLog;
   existingLog: DailyLog | null | undefined;
@@ -150,10 +151,10 @@ export async function executeDirectDailyLogMutation(
   try {
     const res = await activeFetch('/api/logs', {
       method: 'POST',
-      headers: {
+      headers: datasetGenerationHeaders(ownerId, {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${authToken}`
-      },
+      }),
       body: JSON.stringify(requestBody)
     });
 
@@ -280,6 +281,7 @@ export async function executeDirectDailyLogMutation(
         removeReplayedQueueItems(ownerId, [queueItem.id]);
 
         const conflictJson = await res.json().catch(() => null);
+        applyStaleDatasetGeneration(ownerId, conflictJson);
         const parsedConflict = parseSafeConflictDetails(res.status, conflictJson, 'DAILY_LOG', updatedLog.date);
         recordClientConflict(ownerId, {
           mutationType: 'UPDATE_LOG',

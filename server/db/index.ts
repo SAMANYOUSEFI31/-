@@ -600,6 +600,8 @@ export async function resetUserTrainingData(...args: Parameters<typeof resetData
   return resetDataModule.resetUserTrainingData(...args);
 }
 
+export { deleteUserAccount } from './deleteAccount.js';
+
 // Live sync cursor (ADR-031)
 export const SYNC_CURSOR_TABLES = syncCursorModule.SYNC_CURSOR_TABLES;
 export async function getUserSyncCursor(...args: Parameters<typeof syncCursorModule.getUserSyncCursor>) {

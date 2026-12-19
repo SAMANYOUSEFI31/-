@@ -22,7 +22,9 @@ export const RESET_DATA_TABLES = [
 /** Tables a reset deliberately keeps (with the reason in ADR-027 §5). */
 export const RESET_KEPT_TABLES = ['users', 'subscriptions', 'otpCodes', 'bootcampProgress', 'productEvents'] as const;
 
-export type ResetDataCounts = Record<(typeof RESET_DATA_TABLES)[number], number>;
+export type ResetDataCounts = Record<(typeof RESET_DATA_TABLES)[number], number> & {
+  datasetGeneration: number;
+};
 
 export async function resetUserTrainingData(userId: string): Promise<ResetDataCounts> {
   if (!userId) throw new Error('resetUserTrainingData requires a userId');
@@ -38,17 +40,37 @@ export async function resetUserTrainingData(userId: string): Promise<ResetDataCo
       const reviews = (await tx.review.deleteMany(where)).count;
       const dailyLogs = (await tx.dailyLog.deleteMany(where)).count;
       const cycles = (await tx.cycle.deleteMany(where)).count;
-      return { goalCheckins, goalHabitLinks, goalPillarLinks, goalHabits, goals, reviews, dailyLogs, cycles };
+      const user = await tx.user.update({
+        where: { id: userId },
+        data: { datasetGeneration: { increment: 1 } },
+        select: { datasetGeneration: true },
+      });
+      return {
+        goalCheckins,
+        goalHabitLinks,
+        goalPillarLinks,
+        goalHabits,
+        goals,
+        reviews,
+        dailyLogs,
+        cycles,
+        datasetGeneration: user.datasetGeneration,
+      };
     });
   }
 
-  const counts = {} as ResetDataCounts;
+  const counts = { datasetGeneration: 1 } as ResetDataCounts;
   const store = memoryStore as unknown as Record<string, Array<{ userId?: string | null }>>;
   for (const table of RESET_DATA_TABLES) {
     const rows = Array.isArray(store[table]) ? store[table] : [];
     const kept = rows.filter((row) => row.userId !== userId);
     counts[table] = rows.length - kept.length;
     store[table] = kept;
+  }
+  const user = memoryStore.users.find((u) => u.id === userId);
+  if (user) {
+    user.datasetGeneration = (user.datasetGeneration ?? 1) + 1;
+    counts.datasetGeneration = user.datasetGeneration;
   }
   return counts;
 }

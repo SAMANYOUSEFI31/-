@@ -1,8 +1,8 @@
 # سیاست نگهداری داده و قرارداد حذف حساب (Data Retention & Deletion SSOT)
 
-> **آخرین هم‌ترازی با کد و اسناد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (بر پایهٔ `SECURITY.md`، `prisma/schema.prisma`، `server/routes/account.routes.ts`، `src/sync/logoutWipe.ts` و `src/App.tsx`)
+> **آخرین هم‌ترازی با کد و اسناد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (بر پایهٔ `SECURITY.md`، `prisma/schema.prisma`، `server/routes/account.routes.ts`، `server/db/deleteAccount.ts`، `src/sync/logoutWipe.ts`، `src/features/profile/DeleteAccountPanel.tsx` و `src/App.tsx`)
 >
-> **وضعیت فاز:** قرارداد فنی تدوین‌شده در `Phase 2C.4A` · پیاده‌سازی حذف حساب به دلیل نیاز به تصمیم مالی/حقوقی در وضعیت معوق/مسدود است (`Phase 2C.4B–D DEFERRED`).
+> **وضعیت فاز:** حذف حساب پیاده شده است. بلاکر اشتراک با جدا کردن و ناشناس‌سازی ردیف مالی حل شد.
 >
 > **آنچه در این سند نیست:** بازنشانی داده‌های تمرین با حفظ حساب (`flows/07-first-run-account-reset.md`) و رویه‌های بکاپ/بازیابی دیتابیس (`database-ops.md`).
 
@@ -14,19 +14,19 @@
 4. **احراز هویت مجدد الزامی:** حذف حساب غیرقابل‌بازگشت است و نیازمند تأیید مجدد هویت (رمز عبور معتبر یا چالش OTP تأییدشده برای هدف `ACCOUNT_DELETION`) است.
 5. **ممنوعیت حذف در Impersonation و برای Super Admin:** نشست‌های شبیه‌سازی‌شده (`isImpersonated`) و حساب‌های مدیریت ارشد نباید از مسیر عمومی حذف حساب قابل حذف باشند.
 6. **اتمیک بودن و رفتار Fail-Closed با پاک‌سازی کلاینت:** عملیات حذف دیتابیس باید در یک تراکنش واحد انجام شود و در صورت بروز خطا بدون تغییر ناقص برگردد. پس از موفقیت (`200 OK`)، کلاینت باید حافظهٔ محلی، صف آفلاین و قرنطینهٔ مربوط را پاک کند تا از بازگشت یا احیای داده‌ها جلوگیری شود.
-7. **عدم تغییر** `Subscription` **پیش از تصمیم مالی:** رابطهٔ فعلی `onDelete: Cascade` روی `Subscription` در `prisma/schema.prisma` تا زمان ثبت تصمیم رسمی مالی/حقوقی نباید تغییر کند.
+7. **سوابق مالی پس از حذف حساب:** `Subscription.userId` پس از حذف حساب `null` می‌شود (`onDelete: SetNull`). `cardPan` و `description` پاک می‌شوند و `anonymizedAt` ثبت می‌شود. مبلغ، وضعیت و `authority` برای حسابرسی می‌مانند.
 
 ## ۲. وضعیت فعلی (Current State)
 
 ### وضعیت واقعی در کد و اسناد مرجع
 
-- **مسیر عمومی حذف حساب در کد فعلی وجود ندارد.** تنها فراخوانی `deleteUser` که در `server/routes/auth.routes.ts` دیده شده، مربوط به جبران خطای داخلی هنگام ثبت‌نام در صورت شکست نهایی‌سازی OTP است.
+- **حذف حساب زنده است:** `POST /api/me/delete-account` با احراز هویت مجدد (رمز یا OTP با هدف `ACCOUNT_DELETION`). ارسال کد: `POST /api/me/delete-account/send-otp`. رابط داخل برنامه در «بیشتر ← حساب» و صفحهٔ وب `/delete-account`.
 - در `prisma/schema.prisma` روابط کاربری به `User` دارای `onDelete: Cascade` هستند و در `server/db/users.ts` تابع `purgeUserOwnedCollections` پاک‌سازی مجموعه‌های وابسته به کاربر را در حافظهٔ محلی پوشش می‌دهد.
 - با توجه به هم‌ترازی با کد و تصمیم‌های ثبت‌شده، وضعیت `DayStatus` در اسکیما `STANDARD` و `INCOMPLETE` است و کد OTP پنج‌رقمی با اعتبار ۱۸۰ ثانیه و سقف ۵ تلاش است.
 
 ```mermaid
 flowchart TD
-    REQ["Future Account Deletion Request"] --> AUTH{"Authenticated Session?"}
+    REQ["Account Deletion Request"] --> AUTH{"Authenticated Session?"}
     AUTH -- "No" --> E401["Reject (401)"]
     AUTH -- "Yes" --> IMP{"Impersonated or Protected Super Admin?"}
     IMP -- "Yes" --> E403["Reject (403 Forbidden)"]
@@ -47,7 +47,7 @@ flowchart TD
 | **کدهای OTP و پیشرفت راهنما (**`BootcampProgress`**)** | PostgreSQL    | `DELETE`               | حذف کامل آبشاری.                                                |
 | **رویدادهای محصولی (**`ProductEvent`**)**              | PostgreSQL    | `DELETE`               | حذف کامل آبشاری.                                                |
 | **حافظهٔ کلاینت، صف آفلاین و قرنطینه**                 | Browser / PWA | `DELETE`               | پاک‌سازی کامل داده‌های محلی حساب و جلوگیری از پخش مجدد صف.      |
-| **سوابق اشتراک و پرداخت (**`Subscription`**)**         | PostgreSQL    | `NEEDS LEGAL DECISION` | **بلاکر صریح:** نیازمند تصمیم مالی/مالیاتی پیش از پیاده‌سازی.   |
+| **سوابق اشتراک و پرداخت (**`Subscription`**)**         | PostgreSQL    | `ANONYMIZE`            | جدا از کاربر؛ PAN و توضیح پاک؛ مبلغ و وضعیت برای حسابرسی می‌ماند. |
 | **لاگ‌های حسابرسی بدون PII (**`server/audit.ts`**)**   | لاگ سرور      | `RETAIN`               | نگهداری برای ممیزی امنیتی (بدون نام، شماره، رمز یا توکن).       |
 | **بکاپ‌های سرد دیتابیس (**`pg_dump`**)**               | آرشیو آفلاین  | `RETAIN`               | بدون تغییر گذشته‌نگر؛ خروج طبیعی طبق دورهٔ نگهداری بکاپ‌ها.     |
 
@@ -58,11 +58,12 @@ flowchart TD
 | اسکیما و روابط آبشاری دیتابیس            | `prisma/schema.prisma`                                                                  |
 | پاک‌سازی مجموعه‌های کاربر در حافظهٔ محلی | `server/db/users.ts` (`purgeUserOwnedCollections`)                                      |
 | بازنشانی داده‌های تمرین (با حفظ حساب)    | `server/routes/account.routes.ts` · `server/db/resetData.ts` · `src/app/useAppReset.ts` |
+| حذف حساب، احراز مجدد و پاک‌سازی محلی     | `server/db/deleteAccount.ts` · `src/features/profile/DeleteAccountPanel.tsx` · `DeleteAccountPage.tsx` |
 | پاک‌سازی پارتیشن محلی هنگام خروج صریح   | `src/sync/logoutWipe.ts` · `src/App.tsx` (`handleLogout`) |
 | لاگ حسابرسی رویدادها                     | `server/audit.ts`                                                                       |
 
 ## ۴. موارد باز، بلاکر تصمیم مالی و فازهای آتی (Open Questions & Future Scope)
 
-1. **بلاکر تصمیم مالی/حقوقی برای** `Subscription`**:** به دلیل الزامات مالیاتی و حسابرسی درگاه پرداخت، تصمیم‌گیری دربارهٔ مدت نگهداری و نحوهٔ برخورد با سوابق اشتراک (ناشناس‌سازی، Soft-Delete، جدا کردن رابطه بدون حذف تاریخچه، یا حذف آبشاری فعلی) هنوز باز است.
-2. **فازهای پیاده‌سازی** `2C.4B–D`**:** طراحی اندپوینت حذف حساب، پاک‌سازی کامل کلاینت و تست سرتاسری عدم احیای دادهٔ آفلاین پس از رفع بلاکر مالی در دستور کار قرار می‌گیرد.
-3. **بازبینی حقوقی متن حریم خصوصی:** ثبت رویدادهای `ProductEvent` و کلید `analyticsOptOut` پیش از انتشار عمومی نیازمند بازبینی متن حریم خصوصی توسط انسان است.
+1. **مدت نگهداری ردیف مالی ناشناس:** ناشناس‌سازی انجام شده؛ مدت نگهداری قانونی هنوز بازبینی انسانی می‌خواهد.
+2. **بازبینی حقوقی متن حریم خصوصی:** ثبت رویدادهای `ProductEvent` و کلید `analyticsOptOut` پیش از انتشار عمومی نیازمند بازبینی متن حریم خصوصی توسط انسان است.
+3. **خروجی رایگان:** خروجی JSON و CSV از دادهٔ محلی، بدون پی‌وال، در `docs/current/product.md` و تنظیمات است.

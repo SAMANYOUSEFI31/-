@@ -57,7 +57,7 @@ flowchart LR
 | `return_48h_after_miss`                | نرخ (`0..1`)                       | روز `D` با لاگ ۰پایه / `missed` ← هر تیک با `date` = `D+1` یا `D+2` (قاعده در §۲.۱) | کارایی مسیر بازگشت پس از لغزش          |
 | `review_decided_vs_shown`              | نرخ به تفکیک `weekly` / `goal_end` | `Review` تقسیم بر `review_shown`           | ساده‌سازی یا نگه داشتن کارت‌های مرور   |
 | `goals_per_active_user`                | میانگین                            | `Goal` (غیربایگانی)                        | آیا قابلیت اهداف ارزش دارد؟            |
-| `habits_per_goal`                      | میانه                              | `GoalHabitLink` (M2) + `Goal`              | آیا عادت‌های هدف خالی یا سنگین‌اند؟    |
+| `habits_per_goal`                      | میانه                              | پیوند زنده به عادت غیربایگانی، حتی اگر عادت پیش از پنجره ساخته شده باشد | آیا عادت‌های هدف خالی یا سنگین‌اند؟    |
 | `bank_vs_custom_ratio`                 | سهم بانک (`bankShare`)             | `GoalHabit.bankItemId`                     | کشف‌پذیری و کارایی بانک عادت           |
 | `goal_with_parent_rate`                | نرخ                                | `Goal.parentId`                            | آیا سلسله‌مراتب اهداف استفاده می‌شود؟  |
 | `unlogged_resolution_mix`              | شمارش (`edited`/`absent`/`later`)  | رویداد `unlogged_resolved`                 | ضرورت جریان بازیابی روز ثبت‌نشده       |
@@ -102,6 +102,7 @@ flowchart LR
 | مسیر دریافت دسته‌ای رویدادها       | `server/routes/events.routes.ts` · `server/db/events.ts`                           |
 | نگاشت کاربر و حفظ `analyticsOptOut` | `server/db/users.ts` · `server/db/subscriptions.ts`                                |
 | موتور محاسبهٔ ۱۲ KPI و مسیر ادمین  | `server/db/analyticsKpis.ts` · `server/routes/admin.routes.ts`                     |
+| نمای کلی ادمین (امروز تهران و جمع درآمد) | `server/db/subscriptions.ts` (`adminGetOverviewStats`)                         |
 | پنل نمایش KPI در ادمین             | `src/features/admin/components/AdminDisciplineKpisPanel.tsx`                       |
 
 ## ۴. موارد باز و فرض‌ها (Open Questions & Assumptions)

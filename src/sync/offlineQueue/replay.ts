@@ -20,6 +20,8 @@ import {
   LEGACY_OFFLINE_QUEUE_KEY,
   shouldQueueOfflineMutation
 } from '../storageCore';
+import { applyStaleDatasetGeneration, readDatasetGeneration } from '../datasetGeneration';
+import { recordTickChangeTrace, recordNoteConflict, notesDiffer } from '../conflictIntent';
 
 import {
   MAX_REPLAY_RETRIES,
@@ -797,7 +799,8 @@ async function executeReplayLoop(
 
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${options.authToken}`
+        'Authorization': `Bearer ${options.authToken}`,
+        'X-Dataset-Generation': String(readDatasetGeneration(initialOwner))
       };
 
       let res: any;
@@ -1039,6 +1042,33 @@ async function executeReplayLoop(
             conflictDetails = await res.json();
           }
         } catch {}
+
+        applyStaleDatasetGeneration(initialOwner, conflictDetails);
+        if (item.type === 'UPDATE_LOG' && item.payload && typeof item.payload === 'object') {
+          const date = String(item.payload.date || '');
+          if (date) recordTickChangeTrace(initialOwner, date, { ...item.payload });
+          const serverNotes = conflictDetails?.serverEntity?.notes ?? conflictDetails?.current?.notes ?? '';
+          if (notesDiffer(item.payload.notes, serverNotes)) {
+            recordNoteConflict(initialOwner, {
+              entity: 'daily-notes',
+              entityId: date,
+              localText: String(item.payload.notes ?? ''),
+              serverText: String(serverNotes ?? ''),
+            });
+          }
+        }
+        if (item.type === 'CREATE_REVIEW' && item.payload && typeof item.payload === 'object') {
+          const localNote = String(item.payload.note ?? '');
+          const serverNote = String(conflictDetails?.serverEntity?.note ?? conflictDetails?.current?.note ?? '');
+          if (notesDiffer(localNote, serverNote) && localNote) {
+            recordNoteConflict(initialOwner, {
+              entity: 'review-note',
+              entityId: String(item.payload.periodStart ? `${item.payload.cycleId || ''}:${item.payload.periodStart}` : (item.payload.id || 'review')),
+              localText: localNote,
+              serverText: serverNote,
+            });
+          }
+        }
 
         const parsedConflict = parseSafeConflictDetails(
           409,

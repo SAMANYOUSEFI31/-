@@ -18,7 +18,7 @@ import { isBootcampPlan } from '../../src/config/plans.js';
 export function mapPrismaSubscription(item: any): DBSubscription {
   return {
     id: item.id,
-    userId: item.userId,
+    userId: item.userId ?? null,
     planId: item.planId,
     amount: item.amount,
     authority: item.authority,
@@ -27,6 +27,7 @@ export function mapPrismaSubscription(item: any): DBSubscription {
     status: (item.status ? String(item.status).toUpperCase() : 'PENDING') as DBSubscriptionStatus,
     description: item.description ?? null,
     expiresAt: item.expiresAt instanceof Date ? item.expiresAt.toISOString() : (item.expiresAt ?? null),
+    anonymizedAt: item.anonymizedAt instanceof Date ? item.anonymizedAt.toISOString() : (item.anonymizedAt ?? null),
     createdAt: item.createdAt instanceof Date ? item.createdAt.toISOString() : (item.createdAt ?? new Date().toISOString()),
     updatedAt: item.updatedAt instanceof Date ? item.updatedAt.toISOString() : (item.updatedAt ?? new Date().toISOString())
   };
@@ -50,6 +51,7 @@ export function mapPrismaUser(u: any): DBUser {
     nightOwlCutoffHour: u.nightOwlCutoffHour ?? 4,
     accentTheme: u.accentTheme ?? 'amber',
     analyticsOptOut: Boolean(u.analyticsOptOut),
+    datasetGeneration: typeof u.datasetGeneration === 'number' ? u.datasetGeneration : 1,
     createdAt: u.createdAt instanceof Date ? u.createdAt.toISOString() : (u.createdAt ?? new Date().toISOString()),
     updatedAt: u.updatedAt instanceof Date ? u.updatedAt.toISOString() : (u.updatedAt ?? new Date().toISOString())
   };
@@ -477,20 +479,25 @@ export async function adminGetOverviewStats(): Promise<{
   totalLogs: number;
   activeCycles: number;
 }> {
-  const todayIso = new Date().toISOString().split('T')[0];
+  const todayIso = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Tehran',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
 
   if (isPrismaAvailable && prisma) {
-    const [totalUsers, vipUsers, logsToday, completedSubs, totalLogs, activeCycles] = await Promise.all([
+    const [totalUsers, vipUsers, logsToday, revenueAgg, totalLogs, activeCycles] = await Promise.all([
       prisma.user.count(),
       prisma.user.count({ where: { isVip: true } }),
       prisma.dailyLog.findMany({ where: { date: todayIso }, select: { userId: true } }),
-      prisma.subscription.findMany({ where: { status: 'SUCCESS' }, select: { amount: true } }),
+      prisma.subscription.aggregate({ where: { status: 'SUCCESS' }, _sum: { amount: true } }),
       prisma.dailyLog.count(),
       prisma.cycle.count({ where: { isArchived: false } })
     ]);
 
     const activeUserIds = new Set(logsToday.map((l: any) => l.userId));
-    const totalRevenueToman = completedSubs.reduce((acc: number, curr: any) => acc + (curr.amount || 0), 0);
+    const totalRevenueToman = revenueAgg._sum.amount || 0;
 
     return {
       totalUsers,
@@ -505,6 +512,7 @@ export async function adminGetOverviewStats(): Promise<{
   const users = memoryStore.users;
   const vipUsers = users.filter(u => u.isVip).length;
   const logsToday = memoryStore.dailyLogs.filter(l => l.date === todayIso);
+  // todayIso is already Asia/Tehran civil date
   const activeUserIds = new Set(logsToday.map(l => l.userId));
   const completedSubs = memoryStore.subscriptions.filter(
     s => (s.status ? String(s.status).toUpperCase() : '') === 'SUCCESS'

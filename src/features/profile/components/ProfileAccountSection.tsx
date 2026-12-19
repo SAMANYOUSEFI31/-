@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 
 import { Button } from '../../../design-system';
+import { DeleteAccountPanel } from '../DeleteAccountPanel';
 export interface ProfileAccountSectionProps {
   userProfile: UserProfile;
   vipDaysRemaining: number | null;
@@ -18,6 +19,8 @@ export interface ProfileAccountSectionProps {
   onOpenAuthModal: () => void;
   onLogout: () => void;
   isLoggedIn: boolean;
+  authToken?: string | null;
+  onShowToast?: (message: string, type?: 'success' | 'error' | 'info') => void;
 }
 
 export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
@@ -27,6 +30,8 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
   onOpenAuthModal,
   onLogout,
   isLoggedIn,
+  authToken = null,
+  onShowToast,
 }) => (
             <div className="space-y-4">
               <div className="surface-z1 border-standard radius-overlay p-5 sm:p-6 shadow-raised space-y-5">
@@ -138,6 +143,12 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                         <LogOut className="w-3.5 h-3.5" />
                         <span>خروج از حساب کاربری</span>
                       </Button>
+                      <DeleteAccountPanel
+                        authToken={authToken}
+                        ownerId={userProfile.id}
+                        onDeleted={onLogout}
+                        onShowToast={onShowToast}
+                      />
                     </div>
                   ) : (
                     <div className="space-y-2 pt-1">

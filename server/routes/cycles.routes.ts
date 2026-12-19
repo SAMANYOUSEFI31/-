@@ -21,6 +21,7 @@ import {
 } from '../utils/validation.js';
 import { parseExpectedRevision } from './revision.js';
 import { isRepoError } from '../db/errors.js';
+import { rejectStaleDatasetGeneration } from '../utils/datasetGeneration.js';
 
 /**
  * Cycle CRUD routes.
@@ -59,6 +60,7 @@ export function registerCyclesRoutes(app: express.Express): void {
   app.post('/api/cycles', authMiddleware, validateBody(createCycleSchema), async (req: AuthenticatedRequest, res, next) => {
     try {
       const userId = req.user!.userId;
+      if (await rejectStaleDatasetGeneration(req, res)) return;
       const targetId = req.body.id || (req.body.clientOperationId ? `cyc_${userId}_${req.body.clientOperationId}` : undefined);
       if (targetId) {
         const existing = await getCycleById(userId, targetId);
