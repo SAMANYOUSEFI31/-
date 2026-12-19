@@ -1,6 +1,6 @@
 # مدل داده و قوانین پایگاه داده (Data Model SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۸ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۹ (تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/` و `server/utils/validation.ts`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/`، `server/utils/validation.ts` و `src/shared/utils/clientCycleId.ts`)
 >
 > **منبع حقیقت برای:** ساختار ۱۳ مدل و ۴ Enum پایگاه داده، روابط آبشاری (`Cascade`)، کلیدهای یکتا، ایندکس‌ها و فهرست کامل مایگریشن‌ها.
 >
@@ -151,7 +151,7 @@ erDiagram
 | مدل                | کلید یکتا (`@@unique`)               | رفتار حذف (`onDelete`)                | نکات کلیدی                                                                    |
 | ------------------ | ------------------------------------ | ------------------------------------- | ----------------------------------------------------------------------------- |
 | `User`             | `email`، `phoneNumber`               | ریشهٔ آبشاری                          | دارای `tokenVersion` برای ابطال سراسری نشست و `analyticsOptOut`               |
-| `Cycle`            | —                                    | `User → Cascade`                      | دارای `lengthDays` (۳۰|۹۰)، `plannedEndDate` و `endedEarlyAt`                 |
+| `Cycle`            | —                                    | `User → Cascade`                      | دارای `lengthDays` (۳۰|۹۰)، `plannedEndDate` و `endedEarlyAt`. شناسهٔ ساخت کلاینت `cycle-` به‌اضافهٔ UUID است، نه فقط `Date.now()` |
 | `DailyLog`         | `(cycleId, date)` و `(userId, date)` | `User` و `Cycle → Cascade`            | هر تاریخ فقط مال یک چرخه؛ `DayStatus` فقط `STANDARD` | `INCOMPLETE`           |
 | `OtpCode`          | —                                    | `User → Cascade` (اختیاری)            | چالش ۵ رقمی با سقف ۵ تلاش و `purpose`                                         |
 | `Subscription`     | `authority`                          | `User → Cascade`                      | وضعیت `PENDING` | `SUCCESS` | `FAILED` (تغییر Cascade مسدود تا تصمیم مالی)    |

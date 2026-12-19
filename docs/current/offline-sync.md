@@ -32,6 +32,7 @@ stateDiagram-v2
 ```
 
 - **چه چیزهایی وارد صف می‌شوند:** ثبت و ویرایش روز (`DailyLog`)، ساخت/ویرایش/حذف چرخه، مرورها (`weekly`/`goal_end`/`cycle_end`)، کل عملیات اهداف (`CREATE_GOAL`، `UPDATE_GOAL`، `ARCHIVE_GOAL`، `CREATE_GOAL_HABIT`، `UPDATE_GOAL_HABIT`، `UPSERT_GOAL_CHECKIN`، `DELETE_GOAL_CHECKIN`، پیوندها)، پروفایل و پیشرفت راهنمای ماهانه.
+- **خطای پروفایل آنلاین:** `PUT /api/user/profile` اگر `401` بدهد نمایهٔ خوش‌بین برمی‌گردد و نشست منقضی اعلام می‌شود. `400` هم برمی‌گردد و پیام رد نشان داده می‌شود. هیچ‌کدام صف آفلاین یا پیام نبود اینترنت نمی‌سازند. `409`/`428` مثل قبل تعارض ثبت می‌کنند. خطای شبکه و بقیهٔ پاسخ‌های غیرموفق همچنان می‌توانند در صف بمانند.
 - **چه چیزهایی هرگز وارد صف نمی‌شوند:** بازنشانی داده‌ها (`POST /api/me/reset-data`)، ورود/ثبت‌نام و پرداخت.
 - **قواعد ویژهٔ اهداف در صف:** ترتیب وابستگی `Goal ← Habit ← Checkin` با `parentOperationId` حفظ می‌شود. بایگانی هدفی که هنوز به سرور نرسیده، زیرشاخهٔ در انتظار آن را بدون ارسال هرس می‌کند. `DELETE_GOAL_CHECKIN` در صورت `404` سرور ایدمپوتنت موفق تلقی می‌شود. سرور ویرایش/حذف هدف، عادت و چک‌این را با شرط اتمیک `revision` می‌نویسد؛ دو پخش هم‌زمان با یک `expectedRevision` یکی `409` می‌گیرد. تکرار `CREATE_GOAL` / `CREATE_GOAL_HABIT` پیش از سقف محصول همان رکورد را برمی‌گرداند (جزئیات مسیر در [`api.md`](./api.md)). پس از موفقیت پخش، `revision` تأییدشدهٔ `GOAL` / `GOAL_HABIT` / `GOAL_CHECKIN` در همان دور نگه داشته می‌شود تا جهش زنجیره‌ای بعدی همان موجودیت با نسخهٔ کهنه `409`/`428` نگیرد.
 - **پاک‌سازی کش محلی پس از حذف تأییدشده:** `CYCLE_DELETED` هم چرخه و هم لاگ‌های همان `cycleId` را از وضعیت محلی برمی‌دارد. `GOAL_CHECKIN_DELETED` چک‌این متناظر را حذف می‌کند. اگر آرایه‌های هدف در همان بلاب باشند، `GOAL_DELETED` / `GOAL_HABIT_DELETED` هم اعمال می‌شوند.
@@ -73,6 +74,7 @@ flowchart TD
 | همگام‌سازی زنده (BroadcastChannel + Cursor) | `src/sync/liveSync.ts` · `src/app/useLiveSync.ts` · `server/routes/sync.routes.ts` · `server/db/syncCursor.ts` |
 | ذخیره‌سازی محلی و بازیابی هنگام بازگشت تب   | `src/sync/storageCore.ts` · `src/sync/storageUtils.ts` · `src/sync/visibilitySyncUtils.ts`                     |
 | جهش‌های اهداف                               | `src/features/goals/goalsMutations.ts`                                                                         |
+| جهش نمایه، موفقیت پرداخت و تازه‌سازی پروفایل | `src/app/useAppProfileActions.ts`                                                                              |
 
 ## ۴. موارد باز و فرض‌ها (Open Questions & Assumptions)
 

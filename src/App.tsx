@@ -24,6 +24,7 @@ import { isSampleReadOnly } from './engine/firstRun';
 import { useAppReset } from './app/useAppReset';
 import { clearCreateCycleDraft, writeCreateCycleDraft } from './features/cycles/createCycleDraft';
 import { getLogicalTodayDate, addDaysToDate, resolveNightOwlCutoffHour } from './shared/utils/dateUtils';
+import { makeClientCycleId } from './shared/utils/clientCycleId';
 import { cycleEndDateFromStart, resolveCycleLengthDays, DEFAULT_CYCLE_LENGTH_DAYS } from './config/cycleConfig';
 import { 
   loadStoredSystemState, 
@@ -45,15 +46,11 @@ import {
   safeRemoveSessionStorage,
   resolveBackendSyncDecision,
   migrateLegacyGlobalQueue,
-  enqueueOfflineMutation,
   normalizeQueueOwner,
-  isGuestQueueOwner,
-  shouldQueueOfflineMutation
+  isGuestQueueOwner
 } from './sync/storageUtils';
 import {
   getOfflineQueue,
-  parseSafeConflictDetails,
-  recordClientConflict,
   getRuntimeInFlightCount,
   getUnreplayableQueueItems,
   retryFailedQueueItems
@@ -144,6 +141,7 @@ import { useAppModalWiring } from './app/useAppModalWiring';
 import { canEndCycleEarly } from './engine/cycleEnd';
 import { useAppCycleEnd } from './app/useAppCycleEnd';
 import { useAppShellRouting } from './app/useAppShellRouting';
+import { useAppProfileActions } from './app/useAppProfileActions';
 import { isDevBuild, shouldAttemptBootQuickLogin } from './app/bootAutoLogin';
 import { createKeyedLatestWriter } from './sync/keyedLatestWriter';
 import {
@@ -675,8 +673,8 @@ export default function App() {
         // 2. Fetch User Profile, Cycles, and Logs CONCURRENTLY in parallel (Promise.all)
         const [userRes, cyclesRes, logsRes] = await Promise.all([
           currentToken ? fetch('/api/auth/me', { headers }).catch(() => null) : Promise.resolve(null),
-          fetch('/api/cycles', { headers }).catch(() => null),
-          fetch('/api/logs', { headers }).catch(() => null)
+          currentToken ? fetch('/api/cycles', { headers }).catch(() => null) : Promise.resolve(null),
+          currentToken ? fetch('/api/logs', { headers }).catch(() => null) : Promise.resolve(null)
         ]);
 
         if (isCancelled) return;
@@ -1424,77 +1422,19 @@ export default function App() {
     }
   }, [authToken, activeCycleId, systemState.cycles, systemState.logs, reviews, setReviews, systemState.userProfile?.id, showAppToast, requestSync, surfaceSessionExpired]);
 
-  const handleUpdateUserProfile = useCallback(async (updatedProfile: UserProfile) => {
-    const previousProfile = systemState.userProfile ? { ...systemState.userProfile } : null;
-
-    setSystemState(prev => ({
-      ...prev,
-      userProfile: updatedProfile
-    }));
-
-    const ownerId = systemState.userProfile?.id;
-    const initialOwner = ownerId;
-    const guard = shouldQueueOfflineMutation({ ownerId, authToken });
-    if (!guard.canSendToServer && !guard.shouldQueue) {
-      return;
-    }
-
-    if (guard.shouldQueue) {
-      enqueueOfflineMutation(ownerId, { type: 'UPDATE_PROFILE', payload: updatedProfile });
-      return;
-    }
-
-    try {
-      const res = await fetch('/api/user/profile', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${authToken}`
-        },
-        body: JSON.stringify(updatedProfile)
-      });
-
-      // Post-fetch Account Switch Verification before applying result
-      if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) {
-        return;
-      }
-
-      if (res.ok) {
-        // Profile updated successfully
-      } else if (res.status === 409 || res.status === 428) {
-        const conflictJson = await res.json().catch(() => null);
-        const parsedConflict = parseSafeConflictDetails(res.status, conflictJson, 'USER_PROFILE', updatedProfile.id);
-        recordClientConflict(ownerId, {
-          mutationType: 'UPDATE_PROFILE',
-          entityType: parsedConflict.entityType,
-          entityId: parsedConflict.entityId,
-          conflictType: parsedConflict.conflictType,
-          statusCode: parsedConflict.statusCode,
-          messageFa: parsedConflict.messageFa,
-          clientPayload: updatedProfile
-        });
-
-        // Rollback profile on conflict
-        setSystemState(prev => {
-          if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return prev;
-          return {
-            ...prev,
-            userProfile: previousProfile || prev.userProfile
-          };
-        });
-
-        showAppToast(parsedConflict.messageFa, 'error');
-        requestSync('NETWORK_ONLINE', ownerId, authToken, true);
-      } else {
-        enqueueOfflineMutation(ownerId, { type: 'UPDATE_PROFILE', payload: updatedProfile });
-        showAppToast('اینترنت در دسترس نیست؛ تغییرات نمایه روی دستگاه ذخیره شد.', 'info');
-      }
-    } catch (e) {
-      console.warn('Failed to sync user profile:', e);
-      enqueueOfflineMutation(ownerId, { type: 'UPDATE_PROFILE', payload: updatedProfile });
-      showAppToast('ارسال به سرور انجام نشد؛ تغییرات نمایه روی دستگاه ذخیره مانده است.', 'info');
-    }
-  }, [authToken, systemState.userProfile, showAppToast, requestSync]);
+  const {
+    handleUpdateUserProfile,
+    handleUpgradeSuccess,
+    handleRefreshUserProfile,
+  } = useAppProfileActions({
+    authToken,
+    userProfile: systemState.userProfile,
+    setSystemState,
+    activeAccountRef,
+    showAppToast,
+    requestSync,
+    surfaceSessionExpired,
+  });
 
   const {
     earlyEndCycle,
@@ -1553,7 +1493,7 @@ export default function App() {
     clearCreateCycleDraft(draftOwner);
 
     const newCycle: Cycle = {
-      id: `cycle-${Date.now()}`,
+      id: makeClientCycleId(),
       title,
       startDate,
       endDate: cycleEndDateFromStart(startDate, lengthDays),
@@ -2099,31 +2039,7 @@ export default function App() {
           onShowToast={showAppToast}
           onNavigateBackFromAdmin={() => navigateTab('profile')}
           onImpersonateUser={handleImpersonateUser}
-          onRefreshUserProfile={() => {
-            if (authToken) {
-              fetch('/api/auth/me', {
-                headers: {
-                  'Content-Type': 'application/json',
-                  'Authorization': `Bearer ${authToken}`
-                }
-              })
-                .then(r => r.json())
-                .then(data => {
-                  if (data?.user) {
-                    setSystemState(prev => ({
-                      ...prev,
-                      userProfile: {
-                        ...prev.userProfile,
-                        ...data.user,
-                        isVip: !!data.user.isVip,
-                        isAdmin: !!data.user.isAdmin
-                      }
-                    }));
-                  }
-                })
-                .catch(console.error);
-            }
-          }}
+          onRefreshUserProfile={handleRefreshUserProfile}
         />
 
         <Toast toasts={toasts} onDismiss={dismissToast} onPause={pauseToast} onResume={resumeToast} />
@@ -2156,7 +2072,7 @@ export default function App() {
           onSaveAutopsyLog={handleUpdateLog}
           onCloseAutopsy={() => setAutopsyTargetLog(null)}
           onClosePayment={() => setIsPaymentModalOpen(false)}
-          onUpgradeSuccess={handleUpdateUserProfile}
+          onUpgradeSuccess={handleUpgradeSuccess}
           // AuthModal calls onClose right after onAuthSuccess; the ref is already set then.
           onCloseAuth={() => handleCloseAuth(Boolean(authTokenRef.current))}
           onAuthSuccess={handleAuthSuccess}

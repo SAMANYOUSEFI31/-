@@ -49,6 +49,7 @@ export function mapPrismaUser(u: any): DBUser {
     paymentRefId: u.paymentRefId ?? null,
     nightOwlCutoffHour: u.nightOwlCutoffHour ?? 4,
     accentTheme: u.accentTheme ?? 'amber',
+    analyticsOptOut: Boolean(u.analyticsOptOut),
     createdAt: u.createdAt instanceof Date ? u.createdAt.toISOString() : (u.createdAt ?? new Date().toISOString()),
     updatedAt: u.updatedAt instanceof Date ? u.updatedAt.toISOString() : (u.updatedAt ?? new Date().toISOString())
   };

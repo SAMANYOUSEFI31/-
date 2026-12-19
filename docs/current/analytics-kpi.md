@@ -1,6 +1,6 @@
 # آنالیتیکس، قرارداد رویدادها و KPIهای حلقهٔ انضباط (Analytics & KPI SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۴ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۵ (تأییدشده مستقیم از `src/shared/analytics/buffer.ts`، `src/shared/analytics/emitter.ts`، `src/config/analyticsConfig.ts`، `server/routes/events.routes.ts`، `server/db/analyticsKpis.ts` و `docs/analytics-kpi.md`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از `src/shared/analytics/buffer.ts`، `src/shared/analytics/emitter.ts`، `src/config/analyticsConfig.ts`، `server/routes/events.routes.ts`، `server/db/analyticsKpis.ts`، `server/db/users.ts` و `server/db/subscriptions.ts`)
 >
 > **منبع حقیقت برای:** متریک ستارهٔ قطبی (North Star)، جدول Tripwire، قرارداد و کلاینت `ProductEvent` و ۱۲ KPI حلقهٔ انضباط در پنل ادمین.
 >
@@ -10,7 +10,7 @@
 
 1. **ممنوعیت مطلق متن آزاد در رویدادها (**`PII-Free`**):** مقادیر `props` در `ProductEvent` توسط `sanitizeProps` فیلتر می‌شوند و صرفاً شیء تخت از `boolean`، `number` (متناهی) یا رشتهٔ کوتاه (حداکثر ۶۴ کاراکتر) هستند؛ یادداشت‌های کاربر و داده‌های هویتی هرگز ارسال نمی‌شوند.
 2. **اول جدول، بعد رویداد (**`Derive-Before-Log`**):** هر متریکی که از جداول اصلی (`DailyLog`، `Goal`، `GoalCheckin`، `Review`) قابل محاسبه است، به‌صورت رویداد ثبت نمی‌شود.
-3. **احترام به حریم کاربر و مهمان:** برای کاربران مهمان هیچ رویدادی ارسال نمی‌شود. با فعال شدن `analyticsOptOut` بافر محلی بلافاصله پاک می‌شود و سرور نیز با وضعیت `204` رویداد را ذخیره نمی‌کند.
+3. **احترام به حریم کاربر و مهمان:** برای کاربران مهمان هیچ رویدادی ارسال نمی‌شود. با فعال شدن `analyticsOptOut` بافر محلی بلافاصله پاک می‌شود و سرور نیز با وضعیت `204` رویداد را ذخیره نمی‌کند. نگاشت کاربر در `server/db/users.ts` و `server/db/subscriptions.ts` هر دو `analyticsOptOut` را نگه می‌دارند تا پاسخ پرداخت یا مسیر اشتراک این ترجیح را حذف نکند.
 4. **جدایی کامل از صف آفلاین و عدم پرتاب خطا:** کلاینت آنالیتیکس (`emitter.ts` و `buffer.ts`) هرگز وارد صف جهش‌های آفلاین (`offlineQueue`) نمی‌شود و هیچ خطایی به UI پرتاب نمی‌کند (`never throws`).
 5. **منطقهٔ زمانی ثابت و نمایش حجم نمونه (**`n`**):** تمام دسته‌بندی‌های ساعتی KPI بر مبنای `Asia/Tehran` محاسبه می‌شوند و همهٔ اعداد KPI همراه با حجم نمونه (`n`) گزارش می‌گردند.
 
@@ -100,6 +100,7 @@ flowchart LR
 | ---------------------------------- | ---------------------------------------------------------------------------------- |
 | تنظیمات و بافر/ارسال‌کنندهٔ کلاینت | `src/config/analyticsConfig.ts` · `src/shared/analytics/{buffer,emitter,types}.ts` |
 | مسیر دریافت دسته‌ای رویدادها       | `server/routes/events.routes.ts` · `server/db/events.ts`                           |
+| نگاشت کاربر و حفظ `analyticsOptOut` | `server/db/users.ts` · `server/db/subscriptions.ts`                                |
 | موتور محاسبهٔ ۱۲ KPI و مسیر ادمین  | `server/db/analyticsKpis.ts` · `server/routes/admin.routes.ts`                     |
 | پنل نمایش KPI در ادمین             | `src/features/admin/components/AdminDisciplineKpisPanel.tsx`                       |
 

@@ -2,7 +2,7 @@
 
 [← فهرست](./README.md)
 
-منبع: `src/engine/firstRun.ts`، `src/engine/sampleData.ts`، `src/app/useAppModalWiring.ts`، `src/features/auth/AuthModal.tsx`، `server/routes/auth.routes.ts`، `server/otp/index.ts`، `server/config/security.ts`، `src/app/useAppReset.ts`، `server/db/resetData.ts`، `src/sync/impersonationUtils.ts`، `src/config/plans.ts`، `src/features/bootcamp/entitlement.ts`، ADR-027.
+منبع: `src/engine/firstRun.ts`، `src/engine/sampleData.ts`، `src/app/useAppModalWiring.ts`، `src/features/auth/AuthModal.tsx`، `server/routes/auth.routes.ts`، `server/otp/index.ts`، `server/config/security.ts`، `src/app/useAppReset.ts`، `src/app/useAppProfileActions.ts`، `server/db/resetData.ts`، `src/sync/impersonationUtils.ts`، `src/config/plans.ts`، `src/features/bootcamp/entitlement.ts`، `src/App.tsx`، ADR-027.
 
 ## ۰) خلاصه
 
@@ -68,7 +68,7 @@ sequenceDiagram
 | ورود | `POST /api/auth/login` | شماره + رمز. ورود با ایمیل پشتیبانی نمی‌شود (`EMAIL_LOGIN_NOT_SUPPORTED`). خطا: `INVALID_CREDENTIALS` |
 | فراموشی رمز | `POST /api/auth/forgot-password` ← `POST /api/auth/reset-password` | همان قاعدهٔ کد؛ رمز تازه ≥ ۸ |
 | خروج | `POST /api/auth/logout` | توکن و کوکی پاک، پرچم «خروج صریح» در sessionStorage تا ورود خودکار آزمایشی دوباره رخ ندهد |
-| پروفایل | `GET /api/auth/me`، `PUT /api/auth/profile` | — |
+| پروفایل | `GET /api/auth/me`، `PUT /api/auth/profile` | تازه‌سازی نمایه فقط با `res.ok` اعمال می‌شود و اگر حساب عوض شده باشد (`verifyActiveAccount`) دور ریخته می‌شود. `401` نشست را تمام می‌کند |
 
 **محیط‌ها** (`server/config/security.ts`):
 
@@ -140,6 +140,7 @@ sequenceDiagram
 - دسترسی به راهنما پس از پایان، ۳ روز مهلت دارد (`BOOTCAMP_GRACE_DAYS`).
 - ❓ طرح ماهانه از طرح ۹۰ روزه گران‌تر است؛ در کد عمدی بودنش ثبت نشده (۰۹ §۴).
 - پرداخت در production از درگاه واقعی و در محیط‌های دیگر شبیه‌سازی‌شده است.
+- پس از تأیید پرداخت، نمایهٔ سرور فقط در وضعیت محلی می‌نشیند؛ `PUT /api/user/profile` جداگانه زده نمی‌شود.
 
 ## ۶) مدیریت (فقط ادمین)
 

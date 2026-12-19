@@ -2,7 +2,7 @@
 
 [← فهرست](./README.md)
 
-منبع: `src/features/cycles/CreateCycleModal.tsx`، `src/utils/cycleValidation.ts`، `src/engine/cycleEnd.ts`، `src/app/useAppCycleEnd.ts`، `src/features/dashboard/CycleSettingsSheet.tsx`، `src/features/archives/*`، `src/engine/cycleSelection.ts`.
+منبع: `src/features/cycles/CreateCycleModal.tsx`، `src/utils/cycleValidation.ts`، `src/engine/cycleEnd.ts`، `src/app/useAppCycleEnd.ts`، `src/features/dashboard/CycleSettingsSheet.tsx`، `src/features/archives/*`، `src/engine/cycleSelection.ts`، `src/shared/utils/clientCycleId.ts`.
 
 ## ۰) خلاصه
 
@@ -71,6 +71,7 @@ flowchart TD
 ```
 
 - **پیش‌نویس** فرم (`createCycleDraft.ts`) با بستن فرم، باز شدن ورود، خطای 401 یا برگشت سرور از بین نمی‌رود؛ فقط ساخت موفق پاکش می‌کند. برای هر حساب جداست.
+- شناسهٔ چرخهٔ تازه در کلاینت `cycle-` به‌اضافهٔ UUID است (`makeClientCycleId`)، تا دو ساخت در یک میلی‌ثانیه برخورد نکنند.
 - سرور (`server/db/cycles.ts`) از فاز ۲A هنگام **ساخت** چرخه همان گزارهٔ تداخل کلاینت را اجرا می‌کند و بازهٔ متداخل را با `400 CYCLE_OVERLAP` رد می‌کند؛ ولی `inheritedStreak` را همان‌طور که کلاینت فرستاده ذخیره می‌کند و تداخل هنگام خروج از بایگانی را هنوز فقط کلاینت چک می‌کند (۰۹ §۴).
 - شروع در گذشته: روزهای گذشتهٔ بازه بلافاصله «ثبت‌نشده»اند و دیروز کارت می‌گیرد؛ کاربر می‌تواند با پیمایش آن‌ها را پر کند.
 - شروع در آینده: چرخه «آینده» است؛ میدان روی آن روزهای آینده را قفل نشان می‌دهد. ❓ اجرا نشد که کاربر در فاصلهٔ امروز تا شروع چه می‌بیند (بسته به چرخهٔ دیده‌شده).

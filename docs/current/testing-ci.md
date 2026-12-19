@@ -1,6 +1,6 @@
 # راهنمای تست، لینت طراحی و گیت‌های CI (Testing & CI SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از `.github/workflows/ci.yml`، `package.json` (اسکریپت‌های `tokens:*`)، `ADR-033`، `SECURITY.md §9`، `ADR-030` / `ADR-032`، `tests/security/wave-1-1-hardening.test.ts`، `tests/server/wave-1-2-goals-concurrency.test.ts` و `tests/sync/wave-1-3-offline-queue.test.ts`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از `.github/workflows/ci.yml`، `package.json` (اسکریپت‌های `tokens:*`)، `ADR-033`، `SECURITY.md §9`، `ADR-030` / `ADR-032`، `tests/security/wave-1-1-hardening.test.ts`، `tests/server/wave-1-2-goals-concurrency.test.ts`، `tests/sync/wave-1-3-offline-queue.test.ts` و `tests/features/wave-1-4-client-stability.test.ts`)
 >
 > **منبع حقیقت برای:** ساختار پوشهٔ تست‌ها، دستورات راستی‌آزمایی محلی، سیستم Design Ratchet و ۱۰ گام اجباری خط لولهٔ CI.
 >
@@ -86,6 +86,7 @@ flowchart TD
 | اهداف و Undo چک‌این | `tests/server/goals-api.test.ts` · `tests/sync/offline-goals-queue.test.ts` · `tests/features/goals-fetch-bundle.test.ts` |
 | قفل اتمیک اهداف موج ۱.۲ (۴۰۹ هم‌زمان، Retry پیش از سقف، miss پریزما) | `tests/server/wave-1-2-goals-concurrency.test.ts` |
 | صف آفلاین موج ۱.۳ (revision زنجیره‌ای هدف، پاک‌سازی کش حذف، کمپکشن، قرنطینهٔ آبشاری) | `tests/sync/wave-1-3-offline-queue.test.ts` |
+| پایداری کلاینت موج ۱.۴ (`analyticsOptOut`، پرداخت محلی، ۴۰۱/۴۰۰ پروفایل، بوت مهمان، تازه‌سازی نمایه، شناسهٔ چرخه) | `tests/features/wave-1-4-client-stability.test.ts` |
 | خطاهای تایپ‌شدهٔ مخزن | `tests/server/repo-errors.test.ts` |
 | سخت‌سازی موج ۱.۱ (سانسور لاگ، ریت‌لیمیت، Fail-Closed، تاریخ) | `tests/security/wave-1-1-hardening.test.ts` |
 | KPI انضباط | `tests/server/discipline-kpis.test.ts` |

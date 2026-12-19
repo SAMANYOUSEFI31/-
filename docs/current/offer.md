@@ -1,6 +1,6 @@
 # لایهٔ فروش، اشتراک و دسترسی (Offer SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۳ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۴ (تأییدشده از `src/config/plans.ts`، `server/routes/payment.routes.ts`، `server/routes/bootcamp.routes.ts`، `server/payment/*` و `server/db/subscriptions.ts`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده از `src/config/plans.ts`، `server/routes/payment.routes.ts`، `server/routes/bootcamp.routes.ts`، `server/payment/*`، `server/db/subscriptions.ts` و `src/App.tsx`)
 >
 > **منبع حقیقت برای:** تفکیک Offer از Product، کاتالوگ پلن‌ها و قیمت‌ها، منطق دسترسی راهنمای ماهانه/VIP و قرارداد تجاری پرداخت.
 >
@@ -62,6 +62,7 @@ stateDiagram-v2
 - **محیط‌های غیراصیل:** در `development` و `test` (و در `staging` فقط با فعال بودن میانبرها)، `ProviderNeutralSimulatorAdapter` فعال است.
 - **مرز مالکیت و شواهد:** مالکیت تراکنش هنگام `verify` چک می‌شود (کاربر فقط می‌تواند تراکنش خودش را تأیید کند) و وجود `refId` معتبر از درگاه برای فعال‌سازی دسترسی الزامی است.
 - **آفلاین:** پرداخت فقط آنلاین انجام می‌شود و هرگز وارد صف آفلاین نمی‌شود.
+- **پس از تأیید سرور:** کلاینت نمایهٔ برگشتی را فقط در وضعیت محلی می‌نشاند و `PUT /api/user/profile` اضافه نمی‌زند.
 
 ## ۳. نقشه کد (Code Map)
 
@@ -71,7 +72,7 @@ stateDiagram-v2
 | روت‌های پرداخت و راهنمای ماهانه           | `server/routes/payment.routes.ts` · `server/routes/bootcamp.routes.ts`             |
 | آداپتور، ماشین وضعیت و منطق تمدید         | `server/payment/adapter.ts` · `transitions.ts` · `renewal.ts` · `types.ts`         |
 | تراکنش اتمیک اشتراک و اعمال دسترسی        | `server/db/subscriptions.ts` · `server/bootcamp/store.ts`                          |
-| رابط کاربری پرداخت و راهنمای ماهانه       | `src/features/payment/PaymentModal.tsx` · `src/features/bootcamp/BootcampView.tsx` |
+| رابط کاربری پرداخت و راهنمای ماهانه       | `src/features/payment/PaymentModal.tsx` · `src/features/bootcamp/BootcampView.tsx` · `src/app/useAppProfileActions.ts` |
 | محاسبهٔ دسترسی و کش آفلاین راهنما         | `src/features/bootcamp/entitlement.ts` · `bootcampOfflineCache.ts`                 |
 | محتوای برنامه (نام فایل میراثی)           | `src/features/bootcamp/content/guide21.ts`                                         |
 
