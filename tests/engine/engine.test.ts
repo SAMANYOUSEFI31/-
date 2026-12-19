@@ -9,6 +9,7 @@ import {
   resolveInheritedStreakForNewCycle
 } from '../../shared/engine/bushidoCalculations.js';
 import { DailyLog, Cycle } from '../../shared/types.js';
+import { readAppShellSource } from '../contracts/appShellSource';
 
 describe('Bushido Discipline Engine - Pure Functions', () => {
   const logicalToday = '2026-09-01';
@@ -339,7 +340,7 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
   describe('New-cycle streak handoff wiring', () => {
     it('App.tsx hands off from the cycle that ended the day before the new start (09 D10)', () => {
       const root = process.cwd();
-      const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+      const app = readAppShellSource();
       assert.match(app, /resolveInheritedStreakForStart\(systemState\.cycles, systemState\.logs, startDate, logicalToday\)/);
       assert.doesNotMatch(app, /inheritedStreak:\s*cycleMetrics\?\.pureStreak/);
     });

@@ -27,7 +27,6 @@ export const ACTIVE_ACCOUNT_KEY = 'bushido_active_account_id';
 export const GUEST_USER_ID = '__guest__';
 export const GUEST_QUEUE_OWNER = 'guest';
 export const OFFLINE_QUEUE_PREFIX = 'bushido_offline_queue_';
-export const LEGACY_OFFLINE_QUEUE_KEY = 'bushido_offline_queue';
 export const STATE_RECOVERY_PREFIX = 'bushido_recovery_';
 
 /**

@@ -27,6 +27,7 @@ import {
 import { RESET_EFFECT_COPY } from '../../src/features/cycles/ResetConfirmationModal.js';
 import { RESET_DATA_CONFIRM_PHRASE as CLIENT_PHRASE } from '../../shared/config/resetData.js';
 import { RESET_DATA_CONFIRM_PHRASE as SERVER_PHRASE } from '../../server/utils/validation.js';
+import { readAppShellSource } from '../contracts/appShellSource';
 
 const root = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -114,7 +115,7 @@ describe('M4-4 sample is read-only with a fixed «شروع واقعی» bar', ()
   });
 
   it('App refuses any log write into the sample (defense behind the view lock)', () => {
-    const app = read('src/App.tsx');
+    const app = readAppShellSource();
     const i = app.indexOf('const handleUpdateLog = useCallback(async (incomingLog: DailyLog) => {');
     assert.ok(i > 0);
     assert.match(app.slice(i, i + 400), /isSampleReadOnly\(/);
@@ -173,7 +174,7 @@ describe('M4-5 create-cycle: minimal form, draft survives close / sign-in / roll
     assert.match(modal, /readCreateCycleDraft\(draftOwnerId\)/);
     assert.match(modal, /writeCreateCycleDraft\(draftOwnerId,/);
     assert.ok(!modal.includes('clearCreateCycleDraft'), 'closing the form must not drop the draft');
-    const app = read('src/App.tsx');
+    const app = readAppShellSource();
     assert.match(app, /clearCreateCycleDraft\(draftOwner\)/);
     const rollback = app.slice(app.indexOf('const doRollback = () => {'));
     assert.match(rollback.slice(0, 400), /writeCreateCycleDraft\(draftOwner,/);

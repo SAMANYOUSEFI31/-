@@ -7,6 +7,7 @@ import {
   assertReconciliationInvariant
 } from '../../src/sync/syncReconciliation.js';
 import { Cycle, DailyLog, UserProfile, OfflineQueueItem } from '../../shared/types.js';
+import { readAppShellSource } from '../contracts/appShellSource';
 
 function createSampleCycle(overrides: Partial<Cycle> = {}): Cycle {
   return {
@@ -704,7 +705,7 @@ describe('Phase 3C.2: Safe Boot Reconciliation with Pending Offline Mutations', 
 
   describe('6. Production App Wiring & Source Contract Invariants', () => {
     it('App.tsx loads active owner queue, reconciles boot state, revalidates active account, and routes replay through SyncOrchestrator', () => {
-      const appContent = fs.readFileSync('src/App.tsx', 'utf-8');
+      const appContent = readAppShellSource();
 
       // 1. App.tsx imports and calls reconcileBootState
       assert.ok(

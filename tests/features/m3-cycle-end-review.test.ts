@@ -28,6 +28,7 @@ import {
   CYCLE_END_REVIEW_COPY,
 } from '../../shared/config/reviewStrategicTurnCopy.js';
 import type { Cycle, DailyLog, Review } from '../../shared/types.js';
+import { readAppShellSource } from '../contracts/appShellSource';
 
 const root = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -274,7 +275,7 @@ describe('M3-5 review decision → destination', () => {
     assert.equal(CYCLE_END_REVIEW_COPY.stop.labelFa, 'فعلاً نه');
   });
   it('App saves Review scope cycle_end, archives the cycle and routes by decision', () => {
-    assert.match(read('src/App.tsx'), /useAppCycleEnd\(/);
+    assert.match(readAppShellSource(), /useAppCycleEnd\(/);
     const app = read('src/app/useAppCycleEnd.ts');
     assert.match(app, /scope: 'cycle_end'/);
     assert.match(app, /cycleEndDestination\(/);
@@ -393,7 +394,7 @@ describe('M3-9 delete cycle leaves no trace', () => {
     assert.match(del, /memoryStore\.reviews\s*=\s*memoryStore\.reviews\.filter/);
   });
   it('client drops the cycle reviews locally', () => {
-    assert.match(read('src/App.tsx'), /setReviews\(\(prev\) => prev\.filter\(\(r\) => r\.cycleId !== cycleId\)\)/);
+    assert.match(readAppShellSource(), /setReviews\(\(prev\) => prev\.filter\(\(r\) => r\.cycleId !== cycleId\)\)/);
   });
   it('delete text names exactly what is removed', () => {
     const src = read('src/features/archives/components/ArchivesCycleModals.tsx');

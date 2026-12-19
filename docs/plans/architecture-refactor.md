@@ -20,7 +20,7 @@
 
 - دسته‌بندی پوشه‌ای `tests/`
 - dedupe security/config سرور
-- slim کردن `App.tsx`
+- slim کردن `App.tsx`: **بخش اصلی انجام شد (موج ۵، ۲۰۲۶-۱۲-۲۰)**؛ بوت/همگام، نوشتن روز، جهش‌های چرخه و توست به هوک‌های `src/app/` رفتند (۲۱۵۴ → حدود ۱۰۸۰ خط). باقی‌مانده: گروه‌بندی حدود ۵۰ پراپ `AppTabShell`/`AppModalHost` ([`architecture.md`](../current/architecture.md) §۴ بند ۶).
 - تجزیهٔ Battlefield
 - facadeهای Context
 - ماژول داخلی sync

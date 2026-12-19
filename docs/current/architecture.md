@@ -88,7 +88,7 @@ flowchart TD
 
 | بخش                                           | مسیر کد                                    |
 | --------------------------------------------- | ------------------------------------------ |
-| نقطهٔ ورود فرانت‌اند و هماهنگ‌کنندهٔ اصلی     | `src/main.tsx` · `src/App.tsx`             |
+| نقطهٔ ورود فرانت‌اند و هماهنگ‌کنندهٔ اصلی     | `src/main.tsx` · `src/App.tsx` · هوک‌های `src/app/` (`useAppBootSync`، `useAppLogActions`، `useAppCycleActions`، `useAppToasts`، …) |
 | نقطهٔ ورود سرور و رپر Vercel                  | `server.ts` · `api/index.js`               |
 | مدیریت Dual-Backend و اتصال Prisma            | `server/db/index.ts` · `server/db/base.ts` |
 | سیاست محیط‌ها (`APP_ENV`) و قابلیت‌های امنیتی | `server/config/security.ts`                |
@@ -102,5 +102,5 @@ flowchart TD
 3. ~~شیلد `isMaster` فقط روی `memoryStore`~~ — **حل‌شده:** `updateUser` کاربر را از منبع فعال می‌خواند و هر دو شیلد از یک تابع `isMasterUser` استفاده می‌کنند.
 4. ~~فراخوانی `baseLoadLocalStore()`~~ — **حذف شد.**
 5. ~~ناهماهنگی `isProduction()` و `isPublicProduction()`~~ — **حل‌شده با یک گزارهٔ واحد** `requiresDurableDatabase()` (اصل ۲ بالا). جایگزینی صرف با `isPublicProduction()` عمداً انجام نشد: staging روی Vercel (`NODE_ENV=production`, `APP_ENV=staging`) آن‌وقت بی‌صدا روی حافظه می‌افتاد و دادهٔ تسترها گم می‌شد.
-6. **تورم فایل** `src/App.tsx` **(۸۳.۹ KB):** با وجود استخراج چند هوک به `src/app/`، فایل اصلی همچنان مدیریت احراز هویت، بوت و جهش‌های لاگ/چرخه را نگه داشته و حدود ۵۰ پراپ به `AppTabShell` و `AppModalHost` پاس می‌دهد (فاز ۲D در نقشه راه).
+6. **تورم فایل** `src/App.tsx` **(موج ۵: از ۲۱۵۴ به حدود ۱۰۸۰ خط):** بوت و همگام (`useAppBootSync`)، نوشتن روز (`useAppLogActions`)، جهش‌های چرخه (`useAppCycleActions`) و توست‌ها (`useAppToasts`) به `src/app/` رفتند و رفتارشان دست نخورد. `App.tsx` هنوز وضعیت ریشه، ورود/خروج و جانشینی ادمین را نگه می‌دارد و حدود ۵۰ پراپ به `AppTabShell` و `AppModalHost` پاس می‌دهد؛ گروه‌بندی پراپ‌ها قدم بعدی است. تست‌های سیم‌کشی متن `App.tsx` به‌اضافهٔ `src/app/` را با `tests/contracts/appShellSource.ts` می‌خوانند و `tests/features/app-goals-decompose.test.ts` سقف ۱۲۰۰ خط را نگه می‌دارد.
 7. ~~درخواست خودکار `quick-login` در بوت پروداکشن~~ — **حل‌شده در فاز ۲A:** فقط در بیلد توسعهٔ Vite (`import.meta.env.DEV`) فرستاده می‌شود (`src/app/bootAutoLogin.ts`)؛ هیچ بیلد production یا staging آن را نمی‌فرستد. دکمه‌های دستی ورود سریع همچنان با `isQuickLoginEnabled()` سرور کنترل می‌شوند.

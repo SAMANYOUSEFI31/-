@@ -13,6 +13,7 @@ import {
   snoozeGoalEnd,
 } from '../../src/features/battlefield/dueQueue';
 import { GOAL_END_REVIEW_COPY } from '../../shared/config/reviewStrategicTurnCopy';
+import { readAppShellSource } from '../contracts/appShellSource';
 
 const read = (p: string) => fs.readFileSync(path.resolve(process.cwd(), p), 'utf8');
 
@@ -57,8 +58,8 @@ describe('D1 default cycle = the live one, not the oldest', () => {
     assert.equal(pickDefaultCycleId([], today), '');
   });
   it('is wired at boot, after sync and after deleting the viewed cycle', () => {
-    assert.match(read('src/App.tsx'), /useState<string>\(\(\) => pickDefaultCycleId\(/);
-    assert.match(read('src/App.tsx'), /setActiveCycleId\(pickDefaultCycleId\(remainingCycles, today\)/);
+    assert.match(readAppShellSource(), /useState<string>\(\(\) => pickDefaultCycleId\(/);
+    assert.match(readAppShellSource(), /setActiveCycleId\(pickDefaultCycleId\(remainingCycles, today\)/);
     assert.match(read('src/sync/storageUtils.ts'), /pickDefaultCycleId\(apiCycles/);
     assert.match(read('src/sync/storageUtils.ts'), /pickDefaultCycleId\(\s*loadedState\.cycles/);
     assert.match(read('src/sync/syncReconciliation.ts'), /pickDefaultCycleId\(workingCycles/);
@@ -131,7 +132,7 @@ describe('D7 unlogged-day card', () => {
 
 describe('D9 one path for permanent cycle delete', () => {
   it('the header menu gets no delete handler', () => {
-    const app = read('src/App.tsx');
+    const app = readAppShellSource();
     const nav = app.slice(app.indexOf('<Navbar'), app.indexOf('/>', app.indexOf('<Navbar')));
     assert.doesNotMatch(nav, /onDeleteCycle=/);
   });

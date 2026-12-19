@@ -17,7 +17,6 @@ import {
   safeRemoveLocalStorage,
   GUEST_QUEUE_OWNER,
   OFFLINE_QUEUE_PREFIX,
-  LEGACY_OFFLINE_QUEUE_KEY,
   shouldQueueOfflineMutation
 } from '../storageCore';
 import { applyStaleDatasetGeneration, readDatasetGeneration } from '../datasetGeneration';

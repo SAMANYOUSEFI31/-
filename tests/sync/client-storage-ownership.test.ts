@@ -581,14 +581,4 @@ describe('Phase 3A: Client Local Ownership & Partition Isolation Contract', () =
       assert.equal(state.userProfile.id, GUEST_USER_PROFILE.id);
     });
   });
-
-  // ===========================================================================
-  // 6. PHASE 3B HANDOFF: OFFLINE QUEUE STATUS DOCUMENTATION
-  // ===========================================================================
-  describe('6. Phase 3B Handoff Status: Global Offline Queue Awareness', () => {
-    it('acknowledges OFFLINE_QUEUE_KEY operates globally in Phase 3A and must be scoped in Phase 3B', () => {
-      const OFFLINE_QUEUE_KEY = 'bushido_offline_queue';
-      assert.equal(OFFLINE_QUEUE_KEY, 'bushido_offline_queue');
-    });
-  });
 });

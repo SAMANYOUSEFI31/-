@@ -14,151 +14,71 @@ import {
   UserProfile,
   AdminUserItem,
   OfflineQueueItem,
-  SystemState,
+  SystemState
 } from '../shared/types';
-import { createInitialSystemState, GUEST_USER_PROFILE } from './data/initialData';
-import { computeCycleMetrics, createEmptyCycleMetrics, computeDailyProperties, resolveInheritedStreakForStart } from '../shared/engine/bushidoCalculations';
-import { isSampleCycle, clearSampleRecords } from '../shared/engine/sampleData';
+import { computeCycleMetrics, createEmptyCycleMetrics } from '../shared/engine/bushidoCalculations';
+import { isSampleCycle } from '../shared/engine/sampleData';
 import { pickDefaultCycleId } from '../shared/engine/cycleSelection';
-import { isSampleReadOnly } from '../shared/engine/firstRun';
 import { useAppReset } from './app/useAppReset';
-import { writeDatasetGeneration } from './sync/datasetGeneration';
 import { hydrateQueueFromIndexedDb } from './sync/offlineQueue/queueIdb';
-import { recordTickChangeTrace, recordNoteConflict, notesDiffer } from './sync/conflictIntent';
-import { clearCreateCycleDraft, writeCreateCycleDraft } from './features/cycles/createCycleDraft';
-import { addDaysToDate, resolveNightOwlCutoffHour } from '../shared/utils/dateUtils';
+import { resolveNightOwlCutoffHour } from '../shared/utils/dateUtils';
 import { openLogicalTodayDate } from './shared/utils/logicalDayLock';
-import { makeClientCycleId } from '../shared/utils/clientCycleId';
-import { cycleEndDateFromStart, resolveCycleLengthDays, DEFAULT_CYCLE_LENGTH_DAYS } from '../shared/config/cycleConfig';
-import { 
-  loadStoredSystemState, 
-  saveSystemStateDebounced, 
-  flushPendingStorageSave, 
-  cancelPendingStorageSave,
-  getScopedStorageKey,
-  getScopedDemoConsumedKey,
+import { cycleEndDateFromStart, resolveCycleLengthDays } from '../shared/config/cycleConfig';
+import {
+  loadStoredSystemState,
+  saveSystemStateDebounced,
   getActiveAccountId,
-  setActiveAccountId,
   normalizeUserId,
   transitionAccountState,
-  resetAccountState,
-  safeGetLocalStorage,
-  safeSetLocalStorage,
-  safeRemoveLocalStorage,
   safeGetSessionStorage,
   safeSetSessionStorage,
-  safeRemoveSessionStorage,
-  resolveBackendSyncDecision,
-  migrateLegacyGlobalQueue,
-  normalizeQueueOwner,
-  isGuestQueueOwner
+  safeRemoveSessionStorage
 } from './sync/storageUtils';
+import { getUnreplayableQueueItems, retryFailedQueueItems } from './sync/offlineQueueUtils';
+import { verifyActiveAccount, applyReplayItemToActiveState } from './sync/directMutationUtils';
+import { deriveIncompleteUnresolvedLogs } from '../shared/engine/incompleteAutopsy';
 import {
-  getOfflineQueue,
-  getRuntimeInFlightCount,
-  getUnreplayableQueueItems,
-  retryFailedQueueItems
-} from './sync/offlineQueueUtils';
-import {
-  applyOptimisticLogUpdate,
-  rollbackOptimisticLogUpdate,
-  applyOptimisticCycleUpdate,
-  rollbackOptimisticCycleUpdate,
-  rollbackOptimisticCycleDelete,
-  rollbackOptimisticCycleCreate,
-  prepareDirectLogPayload,
-  prepareDirectCyclePayload,
-  verifyActiveAccount,
-  safeMergeReconciledLogs,
-  safeMergeReconciledCycles,
-  applyReplayItemToActiveState,
-  executeDirectDailyLogMutation,
-  executeDirectCreateCycleMutation,
-  executeDirectUpdateCycleMutation,
-  executeDirectDeleteCycleMutation
-} from './sync/directMutationUtils';
-import {
-  deriveIncompleteUnresolvedLogs,
-  convertVirtualIncompleteLogForMutation
-} from '../shared/engine/incompleteAutopsy';
-import { reconcileBootState } from './sync/syncReconciliation';
-import { emitSyncDiagnostic } from './sync/syncDiagnostics';
-import { 
-  createSyncOrchestrator, 
-  SyncTrigger, 
+  createSyncOrchestrator,
+  SyncTrigger,
   SyncOrchestrator,
-  SyncRunOutcome,
-  bindBootAuthAndRequestSync
+  SyncRunOutcome
 } from './sync/syncOrchestrator';
-import {
-  AUTH_SESSION_EXPIRED_MESSAGE_FA,
-  shouldSurfaceAuthFailure,
-  isAuthRequiredMutationStatus
-} from './sync/authFailureSurfacing';
-import {
-  performVisibilityRefetch,
-  setupVisibilityRefetchListeners,
-  type VisibilityRefetchOutcome
-} from './sync/visibilitySyncUtils';
-import { getDataWritesInFlight } from './sync/liveSync';
+import { AUTH_SESSION_EXPIRED_MESSAGE_FA, shouldSurfaceAuthFailure } from './sync/authFailureSurfacing';
 import { useLiveSync } from './app/useLiveSync';
 import {
   IMPERSONATOR_TOKEN_KEY,
-  IMPERSONATING_USER_KEY,
   validateAdminTokenForExit,
   processExitImpersonationOutcome,
-  buildExitImpersonationSuccessState,
-  buildExitImpersonationRevokedState,
   executeLogoutDuringImpersonation
 } from './sync/impersonationUtils';
 import { Navbar } from './shared/components/layout/Navbar';
-import { markFirstValueAchieved } from './sync/storageUtils';
 import { wipeAccountScopedLocalData } from './sync/logoutWipe';
 import { ErrorBoundary } from './shared/components/feedback/ErrorBoundary';
 import { useBodyScrollLock } from './shared/hooks/useBodyScrollLock';
 import { useWindowSizeClass } from './shared/hooks/useWindowSizeClass';
 import { prefersBottomNavigation } from './shared/layout/windowSizeClass';
-import { Toast, ToastItem, ToastType } from './shared/components/feedback/Toast';
-import { resolveToastDuration, remainingAfterPause } from './shared/components/feedback/toastTiming';
+import { Toast } from './shared/components/feedback/Toast';
+import { useAppToasts } from './app/useAppToasts';
+import { useAppLogActions } from './app/useAppLogActions';
+import { useAppCycleActions } from './app/useAppCycleActions';
+import { useAppBootSync } from './app/useAppBootSync';
 import { toPersianDigits } from '../shared/utils/numberUtils';
 import { resolveTabFromPath, getPathForTab, shouldPushTab } from './app/routing/routerUtils';
 import { AppImpersonationBanner } from './app/AppImpersonationBanner';
 import { AppTabShell } from './app/AppTabShell';
 import { AppModalHost } from './app/AppModalHost';
 import { useAppKeyboardShortcuts } from './shared/hooks/useAppKeyboardShortcuts';
-import {
-  readSessionToken,
-  writeSessionToken,
-  clearSessionToken
-} from './shared/auth/sessionTokenStore';
-import {
-  configureAnalytics,
-  emitAppOpenedIfNeeded,
-  flushAnalytics,
-} from './shared/analytics';
-import {
-  getClientBootFeatureFlags,
-  isFeatureEnabled,
-  type FeatureFlags,
-} from '../shared/config/featureFlags';
+import { readSessionToken, writeSessionToken, clearSessionToken } from './shared/auth/sessionTokenStore';
+import { configureAnalytics, emitAppOpenedIfNeeded, flushAnalytics } from './shared/analytics';
+import { getClientBootFeatureFlags, isFeatureEnabled, type FeatureFlags } from '../shared/config/featureFlags';
 import { useAppGoalsOrchestration } from './app/useAppGoalsOrchestration';
 import { useAppModalWiring } from './app/useAppModalWiring';
 import { canEndCycleEarly } from '../shared/engine/cycleEnd';
 import { useAppCycleEnd } from './app/useAppCycleEnd';
 import { useAppShellRouting } from './app/useAppShellRouting';
 import { useAppProfileActions } from './app/useAppProfileActions';
-import { isDevBuild, shouldAttemptBootQuickLogin } from './app/bootAutoLogin';
-import { createKeyedLatestWriter } from './sync/keyedLatestWriter';
-import {
-  buildLiveMergeProtection,
-  LOG_WRITE_COPY,
-  REPLAY_QUARANTINE_COPY,
-  useReplayQuarantineNotices,
-} from './app/replayQuarantine';
-import {
-  hydrateGoalsBundle,
-  resolveGoalsLoadStateAfterFailure,
-} from './app/goalsLoadHelpers';
+import { useReplayQuarantineNotices } from './app/replayQuarantine';
+
 
 export default function App() {
   const [authToken, setAuthToken] = useState<string | null>(() => {
@@ -259,8 +179,7 @@ export default function App() {
       openLogicalTodayDate(resolveNightOwlCutoffHour(systemState.userProfile, systemState.settings)),
   });
 
-  const [toasts, setToasts] = useState<ToastItem[]>([]);
-  const toastTimeoutRef = useRef<NodeJS.Timeout | number | null>(null);
+  const { toasts, showAppToast, pauseToast, resumeToast, dismissToast } = useAppToasts();
 
   const currentOwnerId = authToken ? (systemState.userProfile?.id || getActiveAccountId()) : null;
 
@@ -326,72 +245,6 @@ export default function App() {
       systemState.userProfile?.isAdmin || systemState.userProfile?.isSuperAdmin
     ),
   });
-
-  // Toast timer: pausable (hover / focus / touch / hidden tab) — core-rules §4.
-  const toastRemainingRef = useRef(0);
-  const toastStartedAtRef = useRef(0);
-  const toastActiveIdRef = useRef<string | null>(null);
-
-  const scheduleToastExpiry = useCallback((id: string, ms: number) => {
-    if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current as NodeJS.Timeout);
-    toastActiveIdRef.current = id;
-    toastRemainingRef.current = ms;
-    toastStartedAtRef.current = Date.now();
-    toastTimeoutRef.current = setTimeout(() => {
-      setToasts(prev => prev.filter(t => t.id !== id));
-      toastTimeoutRef.current = null;
-      toastActiveIdRef.current = null;
-    }, ms);
-  }, []);
-
-  const showAppToast = useCallback((
-    msg: string,
-    type: ToastType = 'success',
-    duration?: number,
-    action?: { label: string; onClick: () => void }
-  ) => {
-    const id = `toast-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
-    const ms = resolveToastDuration(duration, Boolean(action));
-    setToasts([{ id, message: msg, type, duration: ms, action }]);
-    scheduleToastExpiry(id, ms);
-  }, [scheduleToastExpiry]);
-
-  const pauseToast = useCallback(() => {
-    if (!toastTimeoutRef.current || !toastActiveIdRef.current) return;
-    clearTimeout(toastTimeoutRef.current as NodeJS.Timeout);
-    toastTimeoutRef.current = null;
-    toastRemainingRef.current = remainingAfterPause(
-      toastRemainingRef.current,
-      toastStartedAtRef.current,
-      Date.now()
-    );
-  }, []);
-
-  const resumeToast = useCallback(() => {
-    const id = toastActiveIdRef.current;
-    if (!id || toastTimeoutRef.current) return;
-    scheduleToastExpiry(id, Math.max(toastRemainingRef.current, 1000));
-  }, [scheduleToastExpiry]);
-
-  const dismissToast = useCallback((id: string) => {
-    if (toastTimeoutRef.current) {
-      clearTimeout(toastTimeoutRef.current as NodeJS.Timeout);
-      toastTimeoutRef.current = null;
-    }
-    toastActiveIdRef.current = null;
-    setToasts(prev => prev.filter(t => t.id !== id));
-  }, []);
-
-  // Cleanup toast timer on unmount
-  useEffect(() => {
-    migrateLegacyGlobalQueue();
-    return () => {
-      if (toastTimeoutRef.current) {
-        clearTimeout(toastTimeoutRef.current as NodeJS.Timeout);
-        toastTimeoutRef.current = null;
-      }
-    };
-  }, []);
 
   useEffect(() => {
     const ownerId = systemState.userProfile?.id;
@@ -492,17 +345,6 @@ export default function App() {
     latestLogsRef.current = systemState.logs;
   }, [systemState.logs]);
 
-  // ADR-030 §1: serial, latest-intent day-log writer (one request per owner:date at a time)
-  const logWriterRef = useRef(createKeyedLatestWriter());
-  // Last server-confirmed revision per owner:date, read synchronously by the next queued tap
-  const confirmedLogRevisionRef = useRef<Map<string, number>>(new Map());
-  // Rollback target per owner:date while a tap chain is running (last server-confirmed state)
-  const logChainBaselineRef = useRef<Map<string, DailyLog | null>>(new Map());
-  // Active in-flight local habit mutation counter to coordinate with visibility refetch
-  const inFlightLogMutationsRef = useRef<number>(0);
-
-  const lastRemotePullTimestampRef = useRef<number>(0);
-  const isVisibilityRefetchInFlightRef = useRef<boolean>(false);
   const requestSyncRef = useRef<((trigger: SyncTrigger, targetOwnerId?: string | null, targetToken?: string | null, force?: boolean) => Promise<SyncRunOutcome>) | null>(null);
 
   const checkAndOfferQueueRepair = useCallback((ownerId?: string | null) => {
@@ -622,333 +464,41 @@ export default function App() {
     requestSyncRef.current = requestSync;
   }, [requestSync]);
 
-  useEffect(() => {
-    let onlineTimer: any = null;
-    const handleOnline = () => {
-      if (onlineTimer) clearTimeout(onlineTimer);
-      onlineTimer = setTimeout(() => {
-        requestSync('NETWORK_ONLINE');
-      }, 300);
-    };
-    window.addEventListener('online', handleOnline);
-    return () => {
-      if (onlineTimer) clearTimeout(onlineTimer);
-      window.removeEventListener('online', handleOnline);
-    };
-  }, [requestSync]);
+  const { handleUpdateLog, isLogWriteBusy } = useAppLogActions({
+    systemState,
+    activeCycleId,
+    authToken,
+    setSystemState,
+    latestLogsRef,
+    activeAccountRef,
+    setHasSessionFirstValue,
+    showAppToast,
+    requestSync,
+    surfaceSessionExpired,
+  });
 
-  // Fetch user profile and backend data on mount or token change (parallelized without duplicate waterfalls)
-  useEffect(() => {
-    let isCancelled = false;
-
-    const syncBootData = async () => {
-      try {
-        let currentToken = authToken;
-        const isExplicitLogout = safeGetSessionStorage('bushido_explicit_logout') === 'true';
-
-        // 1. Dev build only (bootAutoLogin.ts): no token and no explicit logout → quick-login first
-        if (shouldAttemptBootQuickLogin({ isDevBuild: isDevBuild(), hasToken: Boolean(currentToken), explicitLogout: isExplicitLogout })) {
-          try {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 2500);
-            const res = await fetch('/api/auth/quick-login', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ role: 'admin' }),
-              signal: controller.signal
-            });
-            clearTimeout(timeoutId);
-            if (res.ok) {
-              const data = await res.json();
-              if (data.token && data.user) {
-                currentToken = data.token;
-                writeSessionToken(data.token);
-                setActiveAccountId(data.user.id);
-                activeAccountRef.current = data.user.id;
-                authTokenRef.current = data.token;
-                setAuthToken(data.token);
-              }
-            }
-          } catch (err) {
-            console.warn('Auto admin login fallback (running locally):', err);
-          }
-        }
-
-        if (isCancelled) return;
-
-        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-        if (currentToken) {
-          headers['Authorization'] = `Bearer ${currentToken}`;
-        }
-
-        // 2. Fetch User Profile, Cycles, and Logs CONCURRENTLY in parallel (Promise.all)
-        const [userRes, cyclesRes, logsRes] = await Promise.all([
-          currentToken ? fetch('/api/auth/me', { headers }).catch(() => null) : Promise.resolve(null),
-          currentToken ? fetch('/api/cycles', { headers }).catch(() => null) : Promise.resolve(null),
-          currentToken ? fetch('/api/logs', { headers }).catch(() => null) : Promise.resolve(null)
-        ]);
-
-        if (isCancelled) return;
-
-        let fetchedUserProfile: Partial<UserProfile> | null = null;
-        let bootFeatureFlags: FeatureFlags = featureFlags;
-        if (userRes) {
-          if (userRes.ok) {
-            const userData = await userRes.json();
-            if (userData?.user) {
-              setActiveAccountId(userData.user.id);
-              activeAccountRef.current = userData.user.id;
-              authTokenRef.current = currentToken;
-              if (userData.featureFlags && typeof userData.featureFlags === 'object') {
-                bootFeatureFlags = userData.featureFlags as FeatureFlags;
-                setFeatureFlags(bootFeatureFlags);
-              }
-              fetchedUserProfile = {
-                ...userData.user,
-                isVip: Boolean(userData.user.isVip),
-                isAdmin: Boolean(userData.user.isAdmin),
-                analyticsOptOut: Boolean(userData.user.analyticsOptOut),
-                datasetGeneration: typeof userData.user.datasetGeneration === 'number' ? userData.user.datasetGeneration : 1,
-              };
-              writeDatasetGeneration(userData.user.id, userData.user.datasetGeneration ?? 1);
-            }
-          } else if (userRes.status === 401) {
-            clearSessionToken();
-            setActiveAccountId(null);
-            activeAccountRef.current = null;
-            authTokenRef.current = null;
-            setAuthToken(null);
-            // Local cycles/logs stay until re-auth reconciles; surface expired session.
-            setIsAuthModalOpen(true);
-            showAppToastRef.current(AUTH_SESSION_EXPIRED_MESSAGE_FA, 'error', 7000, {
-              label: 'ورود',
-              onClick: () => setIsAuthModalOpen(true)
-            });
-          }
-        }
-
-        let apiCycles: Cycle[] | null = null;
-        if (cyclesRes && cyclesRes.ok) {
-          const cyclesData = await cyclesRes.json();
-          const cyclesList = Array.isArray(cyclesData) ? cyclesData : (cyclesData?.cycles || []);
-          if (Array.isArray(cyclesList)) {
-            apiCycles = cyclesList;
-          }
-        }
-
-        let apiLogs: DailyLog[] | null = null;
-        if (logsRes && logsRes.ok) {
-          const logsData = await logsRes.json();
-          const logsList = Array.isArray(logsData) ? logsData : (logsData?.logs || []);
-          if (Array.isArray(logsList)) {
-            apiLogs = logsList;
-          }
-        }
-
-        // Reviews + Goals (S2/S4) — best-effort; flags gate server responses.
-        if (currentToken && !isCancelled) {
-          try {
-            const reviewHeaders: Record<string, string> = {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${currentToken}`,
-            };
-            const reviewsRes = await fetch('/api/reviews', { headers: reviewHeaders }).catch(() => null);
-            if (reviewsRes && reviewsRes.ok) {
-              const reviewsData = await reviewsRes.json();
-              const list = Array.isArray(reviewsData) ? reviewsData : reviewsData?.reviews || [];
-              if (Array.isArray(list)) setReviews(list);
-            }
-            if (isFeatureEnabled(bootFeatureFlags, 'goals')) {
-              try {
-                await hydrateGoalsBundle(currentToken, goalsSetters, {
-                  isCancelled: () => isCancelled,
-                });
-              } catch (goalsErr) {
-                console.warn('Goals boot fetch failed:', goalsErr);
-                if (!isCancelled) {
-                  setGoalsLoadState(resolveGoalsLoadStateAfterFailure());
-                }
-              }
-            }
-          } catch (err) {
-            console.warn('Goals/reviews boot fetch skipped:', err);
-          }
-        }
-
-
-        if (isCancelled) return;
-
-        const activeUserId = fetchedUserProfile?.id || (currentToken ? getActiveAccountId() : null);
-        const scopedDemoKey = getScopedDemoConsumedKey(activeUserId);
-        const isDemoConsumed = safeGetLocalStorage(scopedDemoKey) === 'true';
-
-        // Load only the active owner's offline queue
-        const ownerQueue = activeUserId && !isGuestQueueOwner(activeUserId)
-          ? getOfflineQueue(activeUserId)
-          : [];
-
-        // Safe Boot Reconciliation with Pending Offline Mutations
-        const reconciled = reconcileBootState({
-          authenticatedOwnerId: activeUserId,
-          remoteCycles: apiCycles,
-          remoteLogs: apiLogs,
-          remoteUserProfile: fetchedUserProfile,
-          currentLocalState: {
-            cycles: systemState.cycles,
-            logs: systemState.logs,
-            userProfile: systemState.userProfile
-          },
-          pendingQueue: ownerQueue,
-          isDemoConsumed
-        });
-
-        if (isCancelled) return;
-
-        // Revalidate active identity before committing state (prevent stale boot commitment)
-        const currentActiveOwner = normalizeQueueOwner(activeAccountRef.current);
-        if (activeUserId && currentActiveOwner !== normalizeQueueOwner(activeUserId)) {
-          emitSyncDiagnostic({
-            eventType: 'RECONCILIATION_DISCARDED_STALE',
-            timestamp: Date.now(),
-            outcomeStatus: 'DISCARDED_STALE',
-            errorCategory: 'ACCOUNT_CHANGE',
-            safeReason: 'ACCOUNT_CHANGED'
-          });
-          console.warn(`[SyncReconciliation] Discarding boot hydration for ${activeUserId}; active account changed to ${currentActiveOwner}`);
-          return;
-        }
-
-        if (reconciled.shouldMarkDemoConsumed) {
-          safeSetLocalStorage(scopedDemoKey, 'true');
-        }
-
-        const { cycles: reconciledCycles, logs: reconciledLogs, userProfile: reconciledProfile, nextActiveCycleId } = reconciled;
-
-        // 3. Batch apply all state updates simultaneously to avoid cascading re-renders
-        if (reconciledProfile || reconciledCycles !== null || reconciledLogs !== null) {
-          setSystemState(prev => ({
-            ...prev,
-            userProfile: reconciledProfile ? { ...prev.userProfile, ...reconciledProfile } : prev.userProfile,
-            cycles: reconciledCycles !== null ? reconciledCycles : prev.cycles,
-            logs: reconciledLogs !== null ? reconciledLogs : prev.logs
-          }));
-
-          if (nextActiveCycleId) {
-            setActiveCycleId(prev => {
-              if (!prev || (reconciledCycles && !reconciledCycles.some(c => c.id === prev))) {
-                return nextActiveCycleId!;
-              }
-              return prev;
-            });
-          }
-        }
-
-        // Replay identity binding: Replay starts after verified auth identity from /api/auth/me
-        if (fetchedUserProfile?.id && currentToken) {
-          lastRemotePullTimestampRef.current = Date.now();
-          bindBootAuthAndRequestSync({
-            verifiedUserId: fetchedUserProfile.id,
-            verifiedToken: currentToken,
-            activeAccountRef,
-            authTokenRef,
-            setActiveAccountId,
-            requestSync
-          });
-        }
-
-        if (fetchedUserProfile?.id) {
-          checkAndOfferQueueRepair(fetchedUserProfile.id);
-        }
-      } catch (err) {
-        console.warn('Backend sync warning (running in offline/local fallback):', err);
-      }
-    };
-
-    syncBootData();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [authToken, requestSync, goalsSetters]);
-
-  // Remote pull on visibility is for multi-device catch-up, not realtime.
-  // Live sync (ADR-031) forces the same pull when another tab or device changed data.
-  useEffect(() => {
-    const handleVisibilityRefetch = (force = false) => {
-      return performVisibilityRefetch({
-        throttleMs: force ? 0 : undefined,
-        getCurrentActiveOwnerId: () => activeAccountRef.current,
-        getCurrentAuthToken: () => authTokenRef.current || readSessionToken(),
-        getCurrentLocalState: () => ({
-          cycles: systemStateRef.current.cycles,
-          logs: systemStateRef.current.logs,
-          userProfile: systemStateRef.current.userProfile
-        }),
-        onApplyReconciledState: (reconciled, targetOwnerId) => {
-          if (!verifyActiveAccount(activeAccountRef.current, targetOwnerId)) {
-            return;
-          }
-          const { cycles: reconciledCycles, logs: reconciledLogs, userProfile: reconciledProfile, nextActiveCycleId } = reconciled;
-          if (reconciledProfile || reconciledCycles !== null || reconciledLogs !== null) {
-            setSystemState(prev => {
-              const writesInFlight = getRuntimeInFlightCount() > 0
-                || inFlightLogMutationsRef.current > 0
-                || logWriterRef.current.activeKeyCount() > 0 || getDataWritesInFlight() > 0;
-              const protection = buildLiveMergeProtection(targetOwnerId, writesInFlight);
-              const nextCycles = reconciledCycles !== null
-                ? safeMergeReconciledCycles(prev.cycles, reconciledCycles, protection)
-                : prev.cycles;
-              const nextLogs = reconciledLogs !== null
-                ? safeMergeReconciledLogs(prev.logs, reconciledLogs, protection)
-                : prev.logs;
-              latestLogsRef.current = nextLogs;
-              return {
-                ...prev,
-                userProfile: reconciledProfile ? { ...prev.userProfile, ...reconciledProfile } : prev.userProfile,
-                cycles: nextCycles,
-                logs: nextLogs
-              };
-            });
-
-            if (nextActiveCycleId) {
-              setActiveCycleId(prev => {
-                if (!prev || (reconciledCycles && !reconciledCycles.some(c => c.id === prev))) {
-                  return nextActiveCycleId!;
-                }
-                return prev;
-              });
-            }
-          }
-        },
-        requestSyncReplay: async (ownerId, token) => {
-          const queue = getOfflineQueue(ownerId);
-          if (queue.length > 0) {
-            await requestSync('NETWORK_ONLINE', ownerId, token);
-          }
-        },
-        getLastPullTimestamp: () => lastRemotePullTimestampRef.current,
-        setLastPullTimestamp: (ts) => {
-          lastRemotePullTimestampRef.current = ts;
-        },
-        isInFlight: () => isVisibilityRefetchInFlightRef.current,
-        setIsInFlight: (val) => {
-          isVisibilityRefetchInFlightRef.current = val;
-        },
-        hasInFlightMutations: () =>
-          getRuntimeInFlightCount() > 0 ||
-          inFlightLogMutationsRef.current > 0 ||
-          logWriterRef.current.activeKeyCount() > 0 ||
-          getDataWritesInFlight() > 0
-      });
-    };
-    remoteRefetchRef.current = handleVisibilityRefetch;
-
-    const cleanup = setupVisibilityRefetchListeners({
-      onTriggerRefetch: () => handleVisibilityRefetch(false)
-    });
-
-    return cleanup;
-  }, [requestSync]);
+  const { lastRemotePullTimestampRef } = useAppBootSync({
+    authToken,
+    setAuthToken,
+    authTokenRef,
+    activeAccountRef,
+    featureFlags,
+    setFeatureFlags,
+    systemState,
+    systemStateRef,
+    setSystemState,
+    latestLogsRef,
+    setActiveCycleId,
+    setReviews,
+    goalsSetters,
+    setGoalsLoadState,
+    setIsAuthModalOpen,
+    showAppToastRef,
+    requestSync,
+    checkAndOfferQueueRepair,
+    isLogWriteBusy,
+    remoteRefetchRef,
+  });
 
   // ADR-031: live updates from other tabs and devices.
   useLiveSync({
@@ -990,474 +540,25 @@ export default function App() {
     return deriveIncompleteUnresolvedLogs(currentCycle, systemState.logs, logicalToday);
   }, [currentCycle, systemState.logs, logicalToday]);
 
-  const handleUpdateLog = useCallback(async (incomingLog: DailyLog) => {
-    // ADR-027 §2: nothing is ever written into the sample (defense behind the view lock).
-    if (isSampleReadOnly(systemState.cycles.find((c) => c.id === (incomingLog.cycleId || activeCycleId)))) return;
-
-    // Phase 3A: Detect user-driven habit tick for first-value PWA install milestone
-    const hasAnyHabitTicked = Boolean(
-      incomingLog.wakeUp ||
-      incomingLog.workout ||
-      incomingLog.study ||
-      incomingLog.journal ||
-      incomingLog.hardTask ||
-      incomingLog.specialMission
-    );
-    if (hasAnyHabitTicked) {
-      setHasSessionFirstValue(true);
-      markFirstValueAchieved(systemState.userProfile?.id);
-    }
-
-    const currentLogs = latestLogsRef.current || systemState.logs;
-    // Convert virtual placeholder into established DailyLog mutation input before state update or mutation
-    const updatedLog = convertVirtualIncompleteLogForMutation(incomingLog, activeCycleId, currentLogs);
-    const tapSnapshot = currentLogs.find(l => l.date === updatedLog.date) || null;
-
-    const ownerId = systemState.userProfile?.id;
-    const initialOwner = ownerId;
-    const key = `${normalizeQueueOwner(ownerId)}:${updatedLog.date}`;
-
-    // Optimistic UI first: the tap is reflected immediately, whatever the network does.
-    setSystemState(prev => {
-      const { nextLogs } = applyOptimisticLogUpdate(prev.logs, updatedLog);
-      latestLogsRef.current = nextLogs;
-      return { ...prev, logs: nextLogs };
-    });
-
-    const rollbackTo = (baseline: DailyLog | null) => {
-      setSystemState(prev => {
-        if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return prev;
-        const nextLogs = rollbackOptimisticLogUpdate(prev.logs, updatedLog.date, baseline);
-        latestLogsRef.current = nextLogs;
-        return { ...prev, logs: nextLogs };
-      });
-    };
-
-    inFlightLogMutationsRef.current += 1;
-    try {
-      // ADR-030 §1: one request per day at a time; every tap carries the full day state, so a
-      // waiting tap that is no longer the newest is skipped (the newest one sends everything).
-      await logWriterRef.current.submit(key, async ({ isLatest, startedChain }) => {
-        if (startedChain) {
-          logChainBaselineRef.current.set(key, tapSnapshot ? { ...tapSnapshot } : null);
-        }
-        if (!isLatest()) return;
-
-        const send = () => {
-          const baseline = logChainBaselineRef.current.get(key) ?? null;
-          const knownRevision = confirmedLogRevisionRef.current.get(key) ?? baseline?.revision;
-          const existingLog = baseline || knownRevision
-            ? { ...(baseline || updatedLog), revision: knownRevision }
-            : null;
-          return executeDirectDailyLogMutation({
-            updatedLog,
-            existingLog,
-            ownerId,
-            authToken,
-            activeCycleId,
-            activeAccountRef
-          });
-        };
-
-        let result = await send();
-
-        // Single-user conflict (e.g. a stale revision after a background refetch): the newest tap is
-        // the user's intent, so adopt the server revision and send it once more.
-        if (
-          result.status === 'CONFLICT' &&
-          isLatest() &&
-          typeof result.conflictDetails?.currentRevision === 'number' &&
-          result.conflictDetails.currentRevision > 0
-        ) {
-          confirmedLogRevisionRef.current.set(key, result.conflictDetails.currentRevision);
-          result = await send();
-        }
-
-        if (result.status === 'IGNORED_NO_AUTH_NO_QUEUE' || result.status === 'QUEUED_OFFLINE' || result.status === 'ACCOUNT_SWITCHED') {
-          return;
-        }
-
-        if (result.status === 'SUCCESS') {
-          const serverLog = result.serverLog;
-          confirmedLogRevisionRef.current.set(key, serverLog.revision);
-          logChainBaselineRef.current.set(key, { ...updatedLog, ...serverLog, isSynced: true });
-          const stillLatest = isLatest() && !result.hasNewerIntent;
-          setSystemState(prev => {
-            if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return prev;
-            const nextLogs = prev.logs.map(l => {
-              if (l.date !== updatedLog.date) return l;
-              return stillLatest
-                ? { ...l, ...serverLog, isSynced: true }
-                : { ...l, revision: serverLog.revision, isSynced: false };
-            });
-            latestLogsRef.current = nextLogs;
-            return { ...prev, logs: nextLogs };
-          });
-          if (result.hasNewerIntent) {
-            // An older offline intent for this day is still queued: let the replay deliver it.
-            requestSync('NETWORK_ONLINE', ownerId, authToken);
-          }
-          return;
-        }
-
-        if (result.status === 'INVALID_SUCCESS_RESPONSE') {
-          console.warn('[DailyLog Mutation] Invalid success response, state remains unconfirmed:', result.errorMsg);
-          return;
-        }
-
-        if (isAuthRequiredMutationStatus(result.status)) {
-          console.warn('[DailyLog Mutation] Auth required, mutation preserved in queue for re-auth:', result);
-          surfaceSessionExpired();
-          return;
-        }
-
-        if (result.status === 'RATE_LIMITED' || result.status === 'SERVER_RETRYABLE' || result.status === 'NETWORK_ERROR') {
-          // Kept in the durable queue and retried automatically; the tap stays on screen.
-          console.warn('[DailyLog Mutation] Preserved in durable write-ahead queue for retry:', result);
-          return;
-        }
-
-        // Everything below is a real rejection. A newer tap for the same day will resend the
-        // full state, so only the newest one rolls back and speaks.
-        if (!isLatest()) return;
-        const baseline = logChainBaselineRef.current.get(key) ?? null;
-        if (result.status === 'CONFLICT' || result.status === 'INVALID_PRECONDITION') {
-          recordTickChangeTrace(ownerId, updatedLog.date, { ...updatedLog });
-          if (notesDiffer(updatedLog.notes, baseline?.notes)) {
-            recordNoteConflict(ownerId, {
-              entity: 'daily-notes',
-              entityId: updatedLog.date,
-              localText: String(updatedLog.notes ?? ''),
-              serverText: String(baseline?.notes ?? ''),
-            });
-          }
-        }
-        rollbackTo(baseline);
-
-        if (result.status === 'STORAGE_WRITE_FAILED') {
-          showAppToast(LOG_WRITE_COPY.storageFailed, 'error');
-          return;
-        }
-        if (result.status === 'INVALID_PRECONDITION') {
-          showAppToast(LOG_WRITE_COPY.retry, 'error');
-          requestSync('MANUAL_FORCE', ownerId, authToken, true);
-          return;
-        }
-        if (result.status === 'CONFLICT') {
-          showAppToast(LOG_WRITE_COPY.otherDevice, 'error');
-          requestSync('NETWORK_ONLINE', ownerId, authToken, true);
-          return;
-        }
-        // FORBIDDEN / VALIDATION_ERROR / ENTITY_MISSING
-        showAppToast(result.status === 'ENTITY_MISSING' ? LOG_WRITE_COPY.missing : LOG_WRITE_COPY.rejected, 'error');
-        console.warn('[DailyLog Mutation] Non-retryable error, quarantined and rolled back:', result);
-      });
-    } finally {
-      inFlightLogMutationsRef.current = Math.max(0, inFlightLogMutationsRef.current - 1);
-      if (inFlightLogMutationsRef.current === 0) {
-        logChainBaselineRef.current.clear();
-      }
-    }
-  }, [authToken, activeCycleId, systemState.cycles, systemState.logs, systemState.userProfile?.id, showAppToast, requestSync, surfaceSessionExpired]);
-
-  const handleUpdateCycle = useCallback(async (updatedCycle: Cycle) => {
-    // 1. Capture confirmed baseline before mutation for truthful rollback
-    const existingCycle = systemState.cycles.find(c => c.id === updatedCycle.id) || null;
-    const previousConfirmedSnapshot = existingCycle ? { ...existingCycle } : null;
-
-    setSystemState(prev => ({
-      ...prev,
-      cycles: applyOptimisticCycleUpdate(prev.cycles, updatedCycle).nextCycles
-    }));
-
-    const ownerId = systemState.userProfile?.id;
-    const initialOwner = ownerId;
-
-    const result = await executeDirectUpdateCycleMutation({
-      updatedCycle,
-      existingCycle,
-      ownerId,
-      authToken,
-      activeAccountRef
-    });
-
-    if (result.status === 'IGNORED_NO_AUTH_NO_QUEUE') {
-      return;
-    }
-
-    if (result.status === 'STORAGE_WRITE_FAILED') {
-      setSystemState(prev => {
-        if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return prev;
-        return {
-          ...prev,
-          cycles: rollbackOptimisticCycleUpdate(prev.cycles, updatedCycle.id, previousConfirmedSnapshot)
-        };
-      });
-      showAppToast(result.messageFa, 'error');
-      return;
-    }
-
-    if (result.status === 'INVALID_PRECONDITION') {
-      setSystemState(prev => {
-        if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return prev;
-        return {
-          ...prev,
-          cycles: rollbackOptimisticCycleUpdate(prev.cycles, updatedCycle.id, previousConfirmedSnapshot)
-        };
-      });
-      showAppToast(REPLAY_QUARANTINE_COPY.cycleChanged, 'error');
-      requestSync('MANUAL_FORCE', ownerId, authToken, true);
-      return;
-    }
-
-    if (result.status === 'QUEUED_OFFLINE') {
-      return;
-    }
-
-    if (result.status === 'ACCOUNT_SWITCHED') {
-      return;
-    }
-
-    if (result.status === 'SUCCESS') {
-      setSystemState(prev => {
-        if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return prev;
-        if (result.hasNewerIntent) {
-          return prev;
-        }
-        return {
-          ...prev,
-          cycles: prev.cycles.map(c => c.id === updatedCycle.id ? { ...c, ...result.serverCycle, isSynced: true } : c)
-        };
-      });
-      if (result.hasNewerIntent) {
-        requestSync('NETWORK_ONLINE', ownerId, authToken);
-      }
-      return;
-    }
-
-    if (result.status === 'CONFLICT') {
-      setSystemState(prev => {
-        if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return prev;
-        return {
-          ...prev,
-          cycles: rollbackOptimisticCycleUpdate(prev.cycles, updatedCycle.id, previousConfirmedSnapshot)
-        };
-      });
-      showAppToast(result.conflictDetails.messageFa, 'error');
-      requestSync('NETWORK_ONLINE', ownerId, authToken, true);
-      return;
-    }
-
-    if (result.status === 'INVALID_SUCCESS_RESPONSE') {
-      console.warn('[Cycle Mutation] Invalid success response, state remains unconfirmed:', result.errorMsg);
-      return;
-    }
-
-    if (result.status === 'FORBIDDEN' || result.status === 'VALIDATION_ERROR' || result.status === 'ENTITY_MISSING') {
-      setSystemState(prev => {
-        if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return prev;
-        return {
-          ...prev,
-          cycles: rollbackOptimisticCycleUpdate(prev.cycles, updatedCycle.id, previousConfirmedSnapshot)
-        };
-      });
-      console.warn('[Cycle Mutation] Non-retryable error, quarantined and rolled back:', result);
-      return;
-    }
-
-    if (isAuthRequiredMutationStatus(result.status)) {
-      console.warn('[Cycle Mutation] Auth required, mutation preserved in queue for re-auth:', result);
-      surfaceSessionExpired();
-      return;
-    }
-
-    if (result.status === 'RATE_LIMITED' || result.status === 'SERVER_RETRYABLE' || result.status === 'NETWORK_ERROR') {
-      console.warn('[Cycle Mutation] Preserved in durable write-ahead queue for retry:', result);
-      return;
-    }
-  }, [authToken, systemState.cycles, systemState.userProfile?.id, showAppToast, requestSync, surfaceSessionExpired]);
-
-  const handleDeleteCycle = useCallback(async (cycleId: string) => {
-    // Explicit deletion permanently marks starter demo as consumed to prevent re-seeding
-    const scopedDemoKey = getScopedDemoConsumedKey(systemState.userProfile?.id);
-    safeSetLocalStorage(scopedDemoKey, 'true');
-
-    const targetCycle = systemState.cycles.find(c => c.id === cycleId) || null;
-    const targetLogs = systemState.logs.filter(l => l.cycleId === cycleId);
-    // Permanent delete leaves no trace: the cycle's reviews go with it (server deletes them too).
-    const targetReviews = reviews.filter(r => r.cycleId === cycleId);
-    setReviews((prev) => prev.filter((r) => r.cycleId !== cycleId));
-    const restoreDeletedReviews = () =>
-      setReviews((prev) => [...prev, ...targetReviews.filter((t) => !prev.some((p) => p.id === t.id))]);
-    const previousActiveCycleId = activeCycleId;
-
-    const ownerId = systemState.userProfile?.id;
-    const initialOwner = ownerId;
-
-    // 1. Calculate remaining cycles first
-    const remainingCycles = systemState.cycles.filter(c => c.id !== cycleId);
-    const remainingLogs = systemState.logs.filter(l => l.cycleId !== cycleId);
-
-    if (remainingCycles.length === 0) {
-      // When deleting the only remaining cycle, cleanly enter zero-cycle state
-      setSystemState(prev => ({
-        ...prev,
-        cycles: [],
-        logs: []
-      }));
-      setActiveCycleId('');
-    } else {
-      setSystemState(prev => ({
-        ...prev,
-        cycles: remainingCycles,
-        logs: remainingLogs
-      }));
-      if (activeCycleId === cycleId) {
-        const today = openLogicalTodayDate(
-          resolveNightOwlCutoffHour(systemState.userProfile, systemState.settings)
-        );
-        setActiveCycleId(pickDefaultCycleId(remainingCycles, today) || remainingCycles[0].id);
-        setSelectedDate(today);
-      }
-    }
-
-    const result = await executeDirectDeleteCycleMutation({
-      cycleId,
-      existingCycle: targetCycle,
-      ownerId,
-      authToken,
-      activeAccountRef
-    });
-
-    if (result.status === 'IGNORED_NO_AUTH_NO_QUEUE') {
-      // Unauthenticated / guest state: show success toast directly
-      showAppToast(remainingCycles.length === 0 ? 'چرخه با موفقیت حذف شد. می‌توانید چرخه جدیدی تعریف کنید.' : 'چرخه مورد نظر با موفقیت حذف شد.', 'success');
-      return;
-    }
-
-    if (result.status === 'STORAGE_WRITE_FAILED') {
-      setSystemState(prev => {
-        if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return prev;
-        const { nextCycles, nextLogs } = rollbackOptimisticCycleDelete(
-          prev.cycles,
-          prev.logs,
-          cycleId,
-          targetCycle,
-          targetLogs
-        );
-        return {
-          ...prev,
-          cycles: nextCycles,
-          logs: nextLogs
-        };
-      });
-      if (previousActiveCycleId === cycleId) {
-        setActiveCycleId(cycleId);
-      }
-      restoreDeletedReviews();
-      showAppToast(result.messageFa, 'error');
-      return;
-    }
-
-    if (result.status === 'INVALID_PRECONDITION') {
-      setSystemState(prev => {
-        if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return prev;
-        const { nextCycles, nextLogs } = rollbackOptimisticCycleDelete(
-          prev.cycles,
-          prev.logs,
-          cycleId,
-          targetCycle,
-          targetLogs
-        );
-        return {
-          ...prev,
-          cycles: nextCycles,
-          logs: nextLogs
-        };
-      });
-      if (previousActiveCycleId === cycleId) {
-        setActiveCycleId(cycleId);
-      }
-      restoreDeletedReviews();
-      showAppToast(REPLAY_QUARANTINE_COPY.cycleChanged, 'error');
-      requestSync('MANUAL_FORCE', ownerId, authToken, true);
-      return;
-    }
-
-    if (result.status === 'QUEUED_OFFLINE') {
-      showAppToast('اینترنت در دسترس نیست؛ حذف چرخه روی دستگاه ثبت شد.', 'info');
-      return;
-    }
-
-    if (result.status === 'ACCOUNT_SWITCHED') {
-      return;
-    }
-
-    if (result.status === 'SUCCESS') {
-      showAppToast(remainingCycles.length === 0 ? 'چرخه با موفقیت حذف شد. می‌توانید چرخه جدیدی تعریف کنید.' : 'چرخه مورد نظر با موفقیت حذف شد.', 'success');
-      return;
-    }
-
-    if (result.status === 'CONFLICT') {
-      setSystemState(prev => {
-        if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return prev;
-        const { nextCycles, nextLogs } = rollbackOptimisticCycleDelete(
-          prev.cycles,
-          prev.logs,
-          cycleId,
-          targetCycle,
-          targetLogs
-        );
-        return {
-          ...prev,
-          cycles: nextCycles,
-          logs: nextLogs
-        };
-      });
-      if (previousActiveCycleId === cycleId) {
-        setActiveCycleId(cycleId);
-      }
-      restoreDeletedReviews();
-      showAppToast(result.conflictDetails.messageFa || 'این چرخه در دستگاه دیگری تغییر کرده بود؛ اطلاعات آن بازگردانده شد.', 'error');
-      requestSync('NETWORK_ONLINE', ownerId, authToken, true);
-      return;
-    }
-
-    if (result.status === 'FORBIDDEN' || result.status === 'VALIDATION_ERROR' || result.status === 'ENTITY_MISSING') {
-      setSystemState(prev => {
-        if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return prev;
-        const { nextCycles, nextLogs } = rollbackOptimisticCycleDelete(
-          prev.cycles,
-          prev.logs,
-          cycleId,
-          targetCycle,
-          targetLogs
-        );
-        return {
-          ...prev,
-          cycles: nextCycles,
-          logs: nextLogs
-        };
-      });
-      if (previousActiveCycleId === cycleId) {
-        setActiveCycleId(cycleId);
-      }
-      restoreDeletedReviews();
-      console.warn('[Delete Cycle Mutation] Non-retryable error, quarantined and rolled back:', result);
-      return;
-    }
-
-    if (isAuthRequiredMutationStatus(result.status)) {
-      console.warn('[Delete Cycle Mutation] Auth required, mutation preserved in queue for re-auth:', result);
-      surfaceSessionExpired();
-      return;
-    }
-
-    if (result.status === 'RATE_LIMITED' || result.status === 'SERVER_RETRYABLE' || result.status === 'NETWORK_ERROR') {
-      showAppToast('ارسال به سرور انجام نشد؛ حذف چرخه روی دستگاه ذخیره مانده است.', 'info');
-      return;
-    }
-  }, [authToken, activeCycleId, systemState.cycles, systemState.logs, reviews, setReviews, systemState.userProfile?.id, showAppToast, requestSync, surfaceSessionExpired]);
+  const { handleUpdateCycle, handleDeleteCycle, handleCreateNewCycle } = useAppCycleActions({
+    systemState,
+    setSystemState,
+    activeCycleId,
+    setActiveCycleId,
+    selectedDate,
+    setSelectedDate,
+    activeTab,
+    navigateTab,
+    logicalToday,
+    currentOwnerId,
+    authToken,
+    activeAccountRef,
+    reviews,
+    setReviews,
+    showAppToast,
+    requestSync,
+    surfaceSessionExpired,
+  });
 
   const {
     handleUpdateUserProfile,
@@ -1498,182 +599,6 @@ export default function App() {
       setSelectedDate(logicalToday);
     },
   });
-
-  const handleCreateNewCycle = useCallback(async (input: {
-    title: string;
-    startDate: string;
-    targetTheme: string;
-    lengthDays?: number;
-    meaningSource?: string;
-    customHabitTitle?: string;
-    customHabitSubtitle?: string;
-    customHabitBankId?: string | null;
-  }) => {
-    const { title, startDate, targetTheme, customHabitTitle, customHabitSubtitle, customHabitBankId } = input;
-    const lengthDays = input.lengthDays === 30 ? 30 : DEFAULT_CYCLE_LENGTH_DAYS;
-    const meaningSource = 'user';
-    const ownerId = systemState.userProfile?.id;
-    const initialOwner = ownerId;
-    const scopedDemoKey = getScopedDemoConsumedKey(initialOwner);
-    const previousDemoConsumed = safeGetLocalStorage(scopedDemoKey);
-    
-    // Capture baseline synchronously from current render state before optimistic transition
-    const previousCyclesSnapshot: Cycle[] = systemState.cycles.map(c => ({ ...c }));
-    const previousLogsSnapshot: DailyLog[] = systemState.logs.map(l => ({ ...l }));
-    const previousActiveCycleId = activeCycleId;
-    const previousSelectedDate = selectedDate;
-    const previousActiveTab = activeTab;
-
-    safeSetLocalStorage(scopedDemoKey, 'true');
-    // ADR-027 §4: the draft goes only when the cycle exists; a rollback puts it back.
-    const draftOwner = currentOwnerId;
-    clearCreateCycleDraft(draftOwner);
-
-    const newCycle: Cycle = {
-      id: makeClientCycleId(),
-      title,
-      startDate,
-      endDate: cycleEndDateFromStart(startDate, lengthDays),
-      targetTheme,
-      lengthDays,
-      meaningSource,
-      customHabitTitle: customHabitTitle?.trim() || undefined,
-      customHabitSubtitle: customHabitSubtitle?.trim() || undefined,
-      customHabitBankId: customHabitBankId || null,
-      inheritedStreak: resolveInheritedStreakForStart(systemState.cycles, systemState.logs, startDate, logicalToday),
-      isArchived: false,
-      reportRead: false
-    };
-
-    setSystemState(prev => {
-      // Filter out starter demo cycle & logs so user starts on clean slate (ADR-023 §3).
-      const sampleCycleIds = new Set(prev.cycles.filter(isSampleCycle).map(c => c.id));
-      const nonDemoCycles = prev.cycles.filter(c => !sampleCycleIds.has(c.id));
-      const nonDemoLogs = prev.logs.filter(l => !l.cycleId || !sampleCycleIds.has(l.cycleId));
-      // Records seeded with the sample state belong to the sample, not to this user.
-      const hadOnlySample = prev.cycles.length > 0 && nonDemoCycles.length === 0;
-      return {
-        ...prev,
-        settings: hadOnlySample && prev.settings ? clearSampleRecords(prev.settings) : prev.settings,
-        cycles: [...nonDemoCycles, newCycle],
-        logs: nonDemoLogs
-      };
-    });
-    
-    setActiveCycleId(newCycle.id);
-    setSelectedDate(startDate);
-    navigateTab('battlefield');
-
-    const result = await executeDirectCreateCycleMutation({
-      newCycle,
-      ownerId,
-      authToken,
-      activeAccountRef
-    });
-
-    const doRollback = () => {
-      if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return;
-      writeCreateCycleDraft(draftOwner, { ...input, title, startDate, customHabitTitle: customHabitTitle || '', customHabitSubtitle: customHabitSubtitle || '', customHabitBankId: customHabitBankId || null });
-
-      if (previousDemoConsumed === null) {
-        safeRemoveLocalStorage(scopedDemoKey);
-      } else {
-        safeSetLocalStorage(scopedDemoKey, previousDemoConsumed);
-      }
-
-      setSystemState(prev => {
-        const { nextCycles, nextLogs } = rollbackOptimisticCycleCreate(
-          prev.cycles,
-          prev.logs,
-          newCycle.id,
-          previousCyclesSnapshot,
-          previousLogsSnapshot
-        );
-        return {
-          ...prev,
-          cycles: nextCycles,
-          logs: nextLogs
-        };
-      });
-
-      setActiveCycleId(previousActiveCycleId);
-      setSelectedDate(previousSelectedDate);
-      navigateTab(previousActiveTab, { replace: true });
-    };
-
-    if (result.status === 'IGNORED_NO_AUTH_NO_QUEUE') {
-      showAppToast('چرخه جدید با موفقیت ایجاد شد.', 'success');
-      return;
-    }
-
-    if (result.status === 'STORAGE_WRITE_FAILED') {
-      doRollback();
-      showAppToast(result.messageFa, 'error');
-      return;
-    }
-
-    if (result.status === 'INVALID_PRECONDITION') {
-      doRollback();
-      showAppToast(result.messageFa, 'error');
-      return;
-    }
-
-    if (result.status === 'QUEUED_OFFLINE') {
-      showAppToast('اینترنت در دسترس نیست؛ چرخه جدید روی دستگاه ذخیره شد.', 'info');
-      return;
-    }
-
-    if (result.status === 'ACCOUNT_SWITCHED') {
-      return;
-    }
-
-    if (result.status === 'SUCCESS') {
-      setSystemState(prev => {
-        if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return prev;
-        if (result.hasNewerIntent) {
-          return prev;
-        }
-        return {
-          ...prev,
-          cycles: prev.cycles.map(c => c.id === newCycle.id ? { ...c, ...result.serverCycle, isSynced: true } : c)
-        };
-      });
-      showAppToast('چرخه جدید با موفقیت ایجاد شد.', 'success');
-      if (result.hasNewerIntent) {
-        requestSync('NETWORK_ONLINE', ownerId, authToken);
-      }
-      return;
-    }
-
-    if (result.status === 'CONFLICT') {
-      doRollback();
-      showAppToast(result.conflictDetails.messageFa, 'error');
-      requestSync('NETWORK_ONLINE', ownerId, authToken, true);
-      return;
-    }
-
-    if (result.status === 'INVALID_SUCCESS_RESPONSE') {
-      console.warn('[Create Cycle Mutation] Invalid success response, state remains unconfirmed:', result.errorMsg);
-      return;
-    }
-
-    if (result.status === 'FORBIDDEN' || result.status === 'VALIDATION_ERROR' || result.status === 'ENTITY_MISSING') {
-      doRollback();
-      console.warn('[Create Cycle Mutation] Non-retryable error, quarantined and rolled back:', result);
-      return;
-    }
-
-    if (isAuthRequiredMutationStatus(result.status)) {
-      console.warn('[Create Cycle Mutation] Auth required, mutation preserved in queue for re-auth:', result);
-      surfaceSessionExpired();
-      return;
-    }
-
-    if (result.status === 'RATE_LIMITED' || result.status === 'SERVER_RETRYABLE' || result.status === 'NETWORK_ERROR') {
-      showAppToast('ارسال به سرور انجام نشد؛ چرخه جدید روی دستگاه ذخیره مانده است.', 'info');
-      return;
-    }
-  }, [authToken, currentOwnerId, logicalToday, systemState.userProfile?.id, systemState.cycles, systemState.logs, activeCycleId, selectedDate, activeTab, showAppToast, requestSync, surfaceSessionExpired]);
 
   const handleUpdateSettings = useCallback(async (updatedSettings: SystemSettings) => {
     setSystemState(prev => ({

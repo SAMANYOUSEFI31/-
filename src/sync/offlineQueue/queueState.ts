@@ -16,7 +16,6 @@ import {
   safeRemoveLocalStorage,
   GUEST_QUEUE_OWNER,
   OFFLINE_QUEUE_PREFIX,
-  LEGACY_OFFLINE_QUEUE_KEY,
   shouldQueueOfflineMutation
 } from '../storageCore';
 import { persistQueueToIndexedDb, clearIndexedDbQueue } from './queueIdb';
@@ -2148,17 +2147,4 @@ export function clearClientConflicts(ownerId?: string | null): void {
   } else {
     safeRemoveLocalStorage(quarantineKey);
   }
-}
-
-
-/**
- * Purges residual unscoped offline queue key (`bushido_offline_queue`).
- * No adopt/migrate path — app has no active users requiring old-queue salvage.
- * Kept as `migrateLegacyGlobalQueue` export name only where callers still invoke boot purge.
- */
-export function migrateLegacyGlobalQueue(): { migratedCount: number; quarantinedCount: number } {
-  const raw = safeGetLocalStorage(LEGACY_OFFLINE_QUEUE_KEY);
-  if (!raw) return { migratedCount: 0, quarantinedCount: 0 };
-  safeRemoveLocalStorage(LEGACY_OFFLINE_QUEUE_KEY);
-  return { migratedCount: 0, quarantinedCount: 0 };
 }

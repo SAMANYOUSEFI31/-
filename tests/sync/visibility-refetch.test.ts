@@ -15,6 +15,7 @@ import {
 } from '../../src/sync/offlineQueueUtils.js';
 import { ReconciledBootState } from '../../src/sync/syncReconciliation.js';
 import { Cycle, DailyLog, UserProfile } from '../../shared/types.js';
+import { readAppShellSource } from '../contracts/appShellSource';
 
 describe('Visibility-Based Remote Refetch for Multi-Device Catch-Up', () => {
   const mockStorage: Record<string, string> = {};
@@ -320,7 +321,7 @@ describe('Visibility-Based Remote Refetch for Multi-Device Catch-Up', () => {
 
   describe('6. Production Code-Base Wiring Invariants', () => {
     it('App.tsx contains authoritative visibility refetch wiring and architectural comment', () => {
-      const appContent = fs.readFileSync('src/App.tsx', 'utf-8');
+      const appContent = readAppShellSource();
 
       // 1. Mandatory comment
       assert.ok(

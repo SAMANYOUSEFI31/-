@@ -9,7 +9,6 @@ import {
   removeReplayedQueueItems,
   recordQueueItemFailure,
   replayAccountOfflineQueue,
-  migrateLegacyGlobalQueue,
   quarantineQueueItems,
   getQuarantinedItems,
   clearQuarantine,
@@ -17,11 +16,11 @@ import {
   isGuestQueueOwner,
   normalizeQueueOwner,
   OFFLINE_QUEUE_PREFIX,
-  LEGACY_OFFLINE_QUEUE_KEY,
   OFFLINE_QUARANTINE_KEY
 } from '../../src/sync/offlineQueueUtils.js';
 import { shouldQueueOfflineMutation } from '../../src/sync/storageCore.js';
 import { OfflineQueueItem } from '../../shared/types.js';
+import { readAppShellSource } from '../contracts/appShellSource';
 
 describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => {
   const storageMock: Record<string, string> = {};
@@ -384,48 +383,6 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
       assert.equal(adminQueue.length, 0, 'Admin queue must remain pristine during impersonation');
       assert.equal(targetQueue.length, 1, 'Target user queue must hold the mutation');
       assert.equal(targetQueue[0].ownerId, targetUserId);
-    });
-  });
-
-  // ===========================================================================
-  // 5. LEGACY GLOBAL QUEUE MIGRATION & QUARANTINE
-  // ===========================================================================
-  describe('5. Residual Global Queue Purge (no adopt)', () => {
-    it('purges unscoped global queue without migrating or quarantining items', () => {
-      const legacyItems = [
-        {
-          id: 'item-valid-1',
-          ownerId: 'user-gamma',
-          type: 'UPDATE_LOG',
-          payload: { date: '1405-05-01', score: 8 },
-          timestamp: Date.now()
-        },
-        {
-          id: 'item-ambiguous-no-owner',
-          type: 'UPDATE_LOG',
-          payload: { date: '1405-05-02', score: 10 },
-          timestamp: Date.now()
-        }
-      ];
-
-      storageMock[LEGACY_OFFLINE_QUEUE_KEY] = JSON.stringify(legacyItems);
-      clearQuarantine();
-
-      const result = migrateLegacyGlobalQueue();
-
-      assert.equal(result.migratedCount, 0);
-      assert.equal(result.quarantinedCount, 0);
-      assert.equal(getOfflineQueue('user-gamma').length, 0);
-      assert.equal(getQuarantinedItems().length, 0);
-      assert.equal(storageMock[LEGACY_OFFLINE_QUEUE_KEY], undefined);
-    });
-
-    it('safely handles missing or corrupted residual data without error', () => {
-      storageMock[LEGACY_OFFLINE_QUEUE_KEY] = 'INVALID_JSON_@@##';
-      const result = migrateLegacyGlobalQueue();
-      assert.equal(result.migratedCount, 0);
-      assert.equal(result.quarantinedCount, 0);
-      assert.equal(storageMock[LEGACY_OFFLINE_QUEUE_KEY], undefined);
     });
   });
 
@@ -1100,30 +1057,6 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
       assert.equal(q2[0].ownerId, user2);
     });
 
-    it('Scenario 17: residual global queue purge is idempotent and never adopts into scoped queues', () => {
-      const targetUser = 'user-idempotent';
-      clearOfflineQueue(targetUser);
-
-      storageMock[LEGACY_OFFLINE_QUEUE_KEY] = JSON.stringify([
-        {
-          id: 'item-mig-1',
-          ownerId: targetUser,
-          type: 'UPDATE_LOG',
-          payload: { date: '1405-06-01' }
-        }
-      ]);
-
-      const firstRun = migrateLegacyGlobalQueue();
-      assert.equal(firstRun.migratedCount, 0);
-      assert.equal(getOfflineQueue(targetUser).length, 0);
-      assert.equal(storageMock[LEGACY_OFFLINE_QUEUE_KEY], undefined);
-
-      const secondRun = migrateLegacyGlobalQueue();
-      assert.equal(secondRun.migratedCount, 0);
-      assert.equal(secondRun.quarantinedCount, 0);
-      assert.equal(getOfflineQueue(targetUser).length, 0);
-    });
-
     it('Scenario 18: Quarantined data never replays automatically', async () => {
       const owner = 'user-quarantine-never-replays';
       clearOfflineQueue(owner);
@@ -1173,10 +1106,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
 
     it('Scenario 20: The production runtime (App.tsx) has authoritative online listener and migration', async () => {
       const fs = await import('node:fs');
-      const appContent = fs.readFileSync('src/App.tsx', 'utf-8');
-
-      // App.tsx invokes migrateLegacyGlobalQueue on mount
-      assert.ok(appContent.includes('migrateLegacyGlobalQueue();'), 'App.tsx calls migrateLegacyGlobalQueue on mount');
+      const appContent = readAppShellSource();
 
       // App.tsx registers the authoritative browser online listener
       assert.ok(appContent.includes("window.addEventListener('online'"), 'App.tsx registers online listener');

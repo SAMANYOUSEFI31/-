@@ -12,6 +12,7 @@ import {
 } from '../../src/sync/syncOrchestrator.js';
 import { ReplayOptions, ReplayResult } from '../../src/sync/offlineQueueUtils.js';
 import { OfflineQueueItem } from '../../shared/types.js';
+import { readAppShellSource } from '../contracts/appShellSource';
 
 function createDeferred<T>() {
   let resolve!: (value: T) => void;
@@ -663,7 +664,7 @@ describe('Phase 3C.1: Single Sync Orchestrator and Trigger Ownership', () => {
 
   describe('4. Production Wiring & App.tsx Source-Contract Invariants', () => {
     it('App.tsx routes all 6 verified triggers through requestSync orchestrator gateway', () => {
-      const appContent = fs.readFileSync('src/App.tsx', 'utf-8');
+      const appContent = readAppShellSource();
 
       // 1. All 6 triggers exist as closed vocabulary in App.tsx
       assert.ok(

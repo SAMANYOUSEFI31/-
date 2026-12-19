@@ -31,6 +31,7 @@ import {
 } from '../../shared/engine/sampleData.js';
 import { seedUserData } from '../../server/db/base.js';
 import type { Cycle } from '../../shared/types.js';
+import { readAppShellSource } from '../contracts/appShellSource';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -56,7 +57,7 @@ describe('2A-1 boot quick-login is a dev-build convenience only', () => {
   });
 
   it('App.tsx boot path sends quick-login only behind shouldAttemptBootQuickLogin', () => {
-    const src = read('src/App.tsx');
+    const src = readAppShellSource();
     const boot = src.slice(src.indexOf('const syncBootData'), src.indexOf("fetch('/api/auth/me'"));
     assert.match(boot, /shouldAttemptBootQuickLogin\(\{ isDevBuild: isDevBuild\(\)/);
     assert.doesNotMatch(boot, /if \(!currentToken && !isExplicitLogout\)/);

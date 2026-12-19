@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { mapPrismaUser } from '../../server/db/subscriptions.js';
 import { makeClientCycleId } from '../../shared/utils/clientCycleId.js';
+import { readAppShellSource } from '../contracts/appShellSource';
 
 function readSrc(rel: string): string {
   return fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
@@ -44,7 +45,7 @@ describe('Wave 1.4 client stability', () => {
   });
 
   describe('App.tsx and profile actions wiring', () => {
-    const app = readSrc('src/App.tsx');
+    const app = readAppShellSource();
     const profile = readSrc('src/app/useAppProfileActions.ts');
 
     it('skips guest boot calls to /api/cycles and /api/logs when token is empty', () => {
