@@ -64,6 +64,7 @@ flowchart TD
 
 - **راهنمای راه‌اندازی محلی:** [`../README.md`](../README.md) (پیش‌نیازها، `.env` و دستورات بیلد)
 - **قواعد ویرایش برای عامل‌ها:** [`../AGENTS.md`](../AGENTS.md) (خط‌قرمزهای اجرایی کد و UI)
+- **کف قابل‌اندازه‌گیری در برابر سلیقه:** [`../BENCHMARKS.md`](../BENCHMARKS.md) (لینک به SSOT موجود؛ مقدار رنگ مال دیزاین‌سیستم است)
 - **سیاست امنیتی:** [`../SECURITY.md`](../SECURITY.md) (ماتریس `APP_ENV`، Impersonation و زنجیرهٔ تأمین)
 - **سیستم طراحی:** [`../design-system/README.md`](../design-system/README.md) (تنها منبع مقدار و قاعده: `tokens.json`، بخش‌های ۰۱–۱۸، مشخصات قابل‌حمل برای Claude Design) · استفاده در اپ: [`../DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md)
 

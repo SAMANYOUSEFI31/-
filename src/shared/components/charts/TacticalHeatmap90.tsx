@@ -48,21 +48,25 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
 
       let bgClass = 'surface-z1 text-role-muted border-standard';
       let title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): بدون داده`;
+      let mark = '';
 
       if (isToday) {
         if (computed && computed.statusType === 'standard') {
           if (computed.score === 10) {
             bgClass = 'bg-reward-subtle text-reward border-2 border-reward ring-1  font-bold shadow-raised z-10';
             title = `روز ${toPersianDigits(dayNumber)} (امروز): کمال تعهد ۱۰ از ۱۰ (۵ پایه + ماموریت ویژه)`;
+            mark = 'ک';
           } else {
             bgClass = 'bg-success-subtle text-success border-2 border-success ring-1  font-bold shadow-raised z-10';
             title = `روز ${toPersianDigits(dayNumber)} (امروز): روز استاندارد ۸ از ۱۰ (۵ پایه کامل)`;
+            mark = 'ا';
           }
         } else {
           // Today in progress (high contrast surface with clean crisp 2px amber border, no black offset gap)
           const habitsDone = computed ? computed.habitsCount : 0;
           bgClass = 'surface-z3 text-role-primary border-2 border-reward ring-1  font-bold z-10 shadow-raised';
           title = `روز ${toPersianDigits(dayNumber)} (امروز نبرد جاری): در حال اجرا (${toPersianDigits(habitsDone)} از ۵ پایه)`;
+          mark = 'ج';
         }
       } else if (computed) {
         if (computed.statusType === 'standard') {
@@ -70,24 +74,30 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
             // 10/10 Gold / Amber Mastery Day
             bgClass = 'bg-reward-subtle text-reward border-reward-subtle font-bold shadow-raised';
             title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): کمال تعهد ۱۰ از ۱۰ (۵ پایه + ماموریت ویژه)`;
+            mark = 'ک';
           } else {
             // 8/10 Emerald Standard Day
             bgClass = 'bg-success-subtle text-success border-success-subtle font-bold shadow-raised';
             title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): روز استاندارد ۸ از ۱۰ (۵ پایه کامل)`;
+            mark = 'ا';
           }
         } else if (computed.l1Truth === 'unlogged' || computed.statusType === 'unlogged') {
           bgClass = 'surface-z0 text-role-muted border-subtle';
           title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): ثبت‌نشده`;
+          mark = 'ث';
         } else if (computed.statusType === 'incomplete') {
           bgClass = 'bg-danger-subtle text-danger border-danger-subtle font-bold shadow-raised';
           title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): روز ناقص (کالبدشکافی اختیاری)`;
+          mark = 'ن';
         } else {
           bgClass = 'bg-resolved-subtle text-resolved border-resolved-subtle font-semibold';
           title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): روز ناقص مرور‌شده (کالبدشکافی)`;
+          mark = 'م';
         }
       } else if (isPast) {
         bgClass = 'surface-z0 text-role-muted border-subtle';
         title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): ثبت‌نشده`;
+        mark = 'ث';
       }
 
       return {
@@ -95,7 +105,8 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
         dateStr,
         dayNumberPersian: toPersianDigits(dayNumber),
         bgClass,
-        title
+        title,
+        mark
       };
     });
   }, [currentCycle, dayCount, logsByDate, logs, logicalToday]);
@@ -127,23 +138,27 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
         <div id="tactical-heatmap-legend" className="flex items-center gap-2 text-xs text-role-secondary flex-wrap">
           <div className="inline-flex items-center gap-2 surface-z2 px-2 py-1 radius-pill text-role-secondary select-none pointer-events-none whitespace-nowrap">
             <span className="w-2.5 h-2.5 radius-pill bg-reward-subtle border border-reward-subtle shrink-0"></span>
-            <span className="whitespace-nowrap leading-none">کمال ۱۰/۱۰</span>
+            <span className="whitespace-nowrap leading-none">ک کمال ۱۰/۱۰</span>
           </div>
           <div className="inline-flex items-center gap-2 surface-z2 px-2 py-1 radius-pill text-role-secondary select-none pointer-events-none whitespace-nowrap">
             <span className="w-2.5 h-2.5 radius-pill bg-success-subtle border border-success-subtle shrink-0"></span>
-            <span className="whitespace-nowrap leading-none">استاندارد ۸/۱۰</span>
+            <span className="whitespace-nowrap leading-none">ا استاندارد ۸/۱۰</span>
           </div>
           <div className="inline-flex items-center gap-2 surface-z2 px-2 py-1 radius-pill text-role-primary select-none pointer-events-none whitespace-nowrap">
             <span className="w-2.5 h-2.5 radius-pill surface-z3 border border-reward ring-1 shrink-0"></span>
-            <span className="whitespace-nowrap leading-none">امروز جاری</span>
+            <span className="whitespace-nowrap leading-none">ج امروز جاری</span>
           </div>
           <div className="inline-flex items-center gap-2 surface-z2 px-2 py-1 radius-pill text-role-secondary select-none pointer-events-none whitespace-nowrap">
             <span className="w-2.5 h-2.5 radius-pill bg-danger-subtle border border-danger-subtle shrink-0"></span>
-            <span className="whitespace-nowrap leading-none">روز ناقص</span>
+            <span className="whitespace-nowrap leading-none">ن روز ناقص</span>
           </div>
           <div className="inline-flex items-center gap-2 surface-z2 px-2 py-1 radius-pill text-role-secondary select-none pointer-events-none whitespace-nowrap">
             <span className="w-2.5 h-2.5 radius-pill bg-resolved-subtle border border-resolved-subtle shrink-0"></span>
-            <span className="whitespace-nowrap leading-none">مرور‌شده</span>
+            <span className="whitespace-nowrap leading-none">م مرور‌شده</span>
+          </div>
+          <div className="inline-flex items-center gap-2 surface-z2 px-2 py-1 radius-pill text-role-muted select-none pointer-events-none whitespace-nowrap">
+            <span className="w-2.5 h-2.5 radius-pill surface-z0 border border-subtle shrink-0"></span>
+            <span className="whitespace-nowrap leading-none">ث ثبت‌نشده</span>
           </div>
           <div className="inline-flex items-center gap-2 surface-z2 px-2 py-1 radius-pill text-role-muted select-none pointer-events-none whitespace-nowrap">
             <span className="w-2.5 h-2.5 radius-pill surface-z1 border border-subtle shrink-0"></span>
@@ -170,6 +185,9 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
               className={`min-h-11 h-10 sm:h-11 md:h-12 w-full min-w-0 radius-control-sm border text-sm font-mono flex flex-col items-center justify-center cursor-default select-none ${cell.bgClass}`}
             >
               <span className="leading-none">{cell.dayNumberPersian}</span>
+              {cell.mark ? (
+                <span className="leading-none text-xs" aria-hidden="true">{cell.mark}</span>
+              ) : null}
             </div>
           ))}
         </div>

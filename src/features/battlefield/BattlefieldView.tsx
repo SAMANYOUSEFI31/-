@@ -79,6 +79,10 @@ import {
   readNamespacedDraft,
   writeNamespacedDraft,
 } from '../../shared/pwa/formDrafts';
+import { UndoNotice, useUndoNotice } from '../goals/UndoNotice';
+import { isAnyOverlayOpen } from '../../shared/hooks/useBodyScrollLock';
+import { resolveBattlefieldArrowDayDelta } from './dayNavKeyboard';
+import { isVirtualIncompletePlaceholder } from '../../engine/incompleteAutopsy';
 interface BattlefieldViewProps {
   currentCycle: Cycle | null;
   metrics?: CycleMetrics | null;
@@ -218,6 +222,20 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
 
   // Local optimistic state for zero-latency synchronous habit check toggles
   const [optimisticLog, setOptimisticLog] = useState<DailyLog | null>(null);
+  const undo = useUndoNotice();
+  const [isOnline, setIsOnline] = useState(
+    typeof navigator === 'undefined' ? true : navigator.onLine
+  );
+
+  useEffect(() => {
+    const syncOnline = () => setIsOnline(navigator.onLine);
+    window.addEventListener('online', syncOnline);
+    window.addEventListener('offline', syncOnline);
+    return () => {
+      window.removeEventListener('online', syncOnline);
+      window.removeEventListener('offline', syncOnline);
+    };
+  }, []);
 
   // Keep latest notes, activeLog, and handler in refs to guarantee zero data-loss on rapid unmount / date switch / rapid habit taps
   const latestNotesRef = useRef(notesValue);
@@ -263,12 +281,30 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   const isFutureRef = useRef(isFuture);
   isFutureRef.current = isFuture;
 
-  // Flush any pending note changes immediately
+  // Date the in-memory notes belong to. Declared before flush so a day change
+  // writes the pending text onto that day, not the destination day.
+  const lastSyncDateRef = useRef(selectedDate);
+  const logsRef = useRef(logs);
+  logsRef.current = logs;
+  const currentCycleRef = useRef(currentCycle);
+  currentCycleRef.current = currentCycle;
+  const logicalTodayRef = useRef(logicalToday);
+  logicalTodayRef.current = logicalToday;
+  const isDemoCyclePreviewRef = useRef(isDemoCyclePreview);
+  isDemoCyclePreviewRef.current = isDemoCyclePreview;
+
+  // Flush any pending note changes immediately onto the day they were typed.
   const flushPendingNotes = useCallback(() => {
-    const currentActiveLog = (latestActiveLogRef.current && latestActiveLogRef.current.date === selectedDate)
+    const notesDate = lastSyncDateRef.current;
+    const cycle = currentCycleRef.current;
+    if (!notesDate || !cycle || isCycleArchivedRef.current || isDemoCyclePreviewRef.current) return;
+    if (notesDate > logicalTodayRef.current) return;
+    if (notesDate > cycle.endDate || isDateBeforeCycleStart(cycle, notesDate)) return;
+
+    const found = logsRef.current.find(l => l.date === notesDate);
+    const currentActiveLog = (latestActiveLogRef.current && latestActiveLogRef.current.date === notesDate)
       ? latestActiveLogRef.current
-      : activeLog;
-    if (!currentActiveLog || isCycleArchivedRef.current || isFutureRef.current) return;
+      : found ?? createVirtualIncompletePlaceholder(cycle.id, notesDate);
     const currentVal = latestNotesRef.current;
     if (currentVal !== (currentActiveLog.notes || '')) {
       const updated: DailyLog = {
@@ -279,10 +315,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
       onUpdateLogRef.current(updated);
       setIsSaved(true);
     }
-  }, [selectedDate, activeLog]);
-
-  // Sync with selected date changes while flushing any unsaved pending edits from the previous date
-  const lastSyncDateRef = useRef(selectedDate);
+  }, []);
   useEffect(() => {
     if (lastSyncDateRef.current !== selectedDate) {
       flushPendingNotes();
@@ -509,6 +542,19 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     return { standard, incomplete, unlogged };
   }, [dueWeeklyWindow, logs, logicalToday, currentCycle?.id, pendingLogDates, cycleStartDate]);
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (isAnyOverlayOpen()) return;
+      const delta = resolveBattlefieldArrowDayDelta(event, 'rtl');
+      if (delta == null) return;
+      event.preventDefault();
+      setNavDirection(delta);
+      onSelectDate(addDaysToDate(selectedDate, delta));
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onSelectDate, selectedDate]);
+
   // 1. Guard against No Active Cycle / Compact Empty State (Phase 1A)
   // (Placed AFTER all hooks to strictly adhere to React Rules of Hooks)
   if (!currentCycle || !metrics) {
@@ -680,6 +726,12 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     }
 
     onUpdateLog(updated);
+    const previous = { ...baseLog };
+    undo.show(nextVal ? 'پایه ثبت شد.' : 'تیک پایه برداشته شد.', () => {
+      latestActiveLogRef.current = previous;
+      setOptimisticLog(isVirtualIncompletePlaceholder(previous) ? null : previous);
+      onUpdateLog(previous);
+    });
   };
 
   const toggleSpecialMission = () => {
@@ -719,6 +771,12 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     }
 
     onUpdateLog(updated);
+    const previous = { ...baseLog };
+    undo.show(nextVal ? 'ماموریت ویژه ثبت شد.' : 'تیک ماموریت برداشته شد.', () => {
+      latestActiveLogRef.current = previous;
+      setOptimisticLog(isVirtualIncompletePlaceholder(previous) ? null : previous);
+      onUpdateLog(previous);
+    });
   };
 
   const handleNotesChange = (val: string) => {
@@ -811,6 +869,24 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
         onPrevDay={() => navigateDate(addDaysToDate(selectedDate, -1), -1)}
         onNextDay={() => navigateDate(addDaysToDate(selectedDate, 1), 1)}
       />
+
+      {!isOnline ? (
+        <p
+          id="battlefield-offline-status"
+          role="status"
+          className="text-xs text-role-secondary leading-relaxed text-start px-1"
+        >
+          آفلاین هستی؛ ثبت روی این دستگاه می‌ماند و بعد همگام می‌شود.
+        </p>
+      ) : !isDemoCyclePreview && (pendingLogDates.has(selectedDate) || currentActiveLog.isSynced === false) ? (
+        <p
+          id="battlefield-local-save-status"
+          role="status"
+          className="text-xs text-role-secondary leading-relaxed text-start px-1"
+        >
+          روی این دستگاه ذخیره شد؛ هنوز همگام نشده است.
+        </p>
+      ) : null}
 
       {openDay.timezoneShift ? (
         <InlineNotice
@@ -1106,6 +1182,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               id="battlefield-special-mission-card"
               type="button"
               disabled={isLocked}
+              aria-pressed={Boolean(currentActiveLog.specialMission)}
               onClick={toggleSpecialMission}
               className={`entity-card-habit w-full min-h-11 p-3 sm:p-4 text-start flex items-center justify-between gap-3 group focus-ring-tactical ${
                 currentActiveLog.specialMission
@@ -1239,6 +1316,16 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   <span className="text-role-muted text-xs font-semibold">
                     بایگانی (فقط‌خواندنی)
                   </span>
+                ) : isDemoCyclePreview ? (
+                  <>
+                    <span className="text-role-muted text-xs font-semibold">
+                      نمونه (فقط‌خواندنی)
+                    </span>
+                    {notesValue ? <span className="text-role-muted">|</span> : null}
+                    <span className="text-role-muted font-mono">
+                      {notesValue ? `${toPersianDigits(notesValue.length)} کاراکتر` : 'اختیاری'}
+                    </span>
+                  </>
                 ) : (
                   <>
                     <span className={`inline-flex items-center gap-1 font-semibold transition-colors ${
@@ -1248,7 +1335,11 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                       {notesValue && isSaved ? (
                         <>
                           <Check className="w-3 h-3" />
-                          <span>ذخیره شد</span>
+                          <span>
+                            {pendingLogDates.has(selectedDate) || currentActiveLog.isSynced === false
+                              ? 'روی این دستگاه ذخیره شد'
+                              : 'همگام شد'}
+                          </span>
                         </>
                       ) : !isSaved ? (
                         <span>در حال ذخیره...</span>
@@ -1313,6 +1404,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
         </motion.div>
       </AnimatePresence>
       </div>
+      <UndoNotice notice={undo.notice} onDone={undo.clear} />
     </div>
   );
 };

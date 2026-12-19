@@ -32,6 +32,7 @@ export function BattlefieldHabitCard({
       id={`battlefield-habit-card-${habit.key}`}
       type="button"
       disabled={isLocked}
+      aria-pressed={isChecked}
       onClick={onToggle}
       className={`entity-card-habit w-full min-h-11 p-3 sm:p-4 text-start flex items-center justify-between gap-3 group focus-ring-tactical ${
         isChecked ? 'is-checked-standard text-role-primary' : 'text-role-secondary'

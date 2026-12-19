@@ -378,7 +378,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
                 id="first-run-tour-close-btn"
                 type="button"
                 onClick={onSkip}
-                className="w-9 h-9 focus-ring-tactical"
+                className="w-11 h-11 min-w-11 min-h-11 focus-ring-tactical"
                 title="بستن راهنما"
                 aria-label="بستن راهنما"
               >

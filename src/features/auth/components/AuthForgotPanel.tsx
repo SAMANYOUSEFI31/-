@@ -200,7 +200,7 @@ export const AuthForgotPanel: React.FC<AuthForgotPanelProps> = ({
                             aria-label={showNewPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
                             title={showNewPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
                             aria-pressed={showNewPassword}
-                            className="absolute start-1 top-1/2 -translate-y-1/2 w-9 h-9 focus-ring-tactical"
+                            className="absolute start-1 top-1/2 -translate-y-1/2 w-9 h-9 hit-area-44 focus-ring-tactical"
                           >
                             {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </Button>

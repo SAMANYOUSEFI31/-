@@ -183,7 +183,7 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({
                 <Button variant="icon"
                   type="button"
                   onClick={handleDismiss}
-                  className="w-9 h-9 focus-ring-tactical"
+                  className="w-11 h-11 min-w-11 min-h-11 focus-ring-tactical"
                   aria-label="بستن پیام نصب"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -191,7 +191,7 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({
               </div>
 
               <p className="text-xs text-role-secondary leading-relaxed mt-1 text-start">
-                برای تمرکز پیوسته، عملکرد سریع‌تر و دسترسی مستقیم به میدان نبرد، بوشیدو را نصب کنید.
+                برای دسترسی مستقیم به میدان نبرد، بوشیدو را به صفحهٔ اصلی اضافه کنید. نصب در تب Safari یادآور آفلاین نمی‌فرستد.
               </p>
 
               {/* Action Buttons */}

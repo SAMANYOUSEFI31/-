@@ -114,7 +114,7 @@ export const MissedDayReviewCard: React.FC<MissedDayReviewCardProps> = ({
                 if (isUnlogged) resolveUnlogged('later');
                 onDismiss();
               }}
-              className="w-9 h-9 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
+              className="w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
               title="بعداً"
               aria-label="بعداً این مرور را پنهان کن"
             >

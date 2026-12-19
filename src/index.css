@@ -53,6 +53,8 @@ html, body, #root {
 html {
   color-scheme: dark;
   scroll-behavior: smooth;
+  scroll-padding-top: var(--header-offset-mobile, 4rem);
+  scroll-padding-bottom: calc(5.5rem + var(--safe-area-bottom, 0px));
   overscroll-behavior-x: none;
   overscroll-behavior-y: auto;
   scrollbar-gutter: stable;

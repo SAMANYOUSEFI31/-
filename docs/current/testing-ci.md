@@ -1,6 +1,6 @@
 # راهنمای تست، لینت طراحی و گیت‌های CI (Testing & CI SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از `.github/workflows/ci.yml`، `package.json`، و `tests/engine/wave-3-l1-truth.test.ts`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از `.github/workflows/ci.yml`، `package.json`، `tests/engine/wave-3-l1-truth.test.ts` و `tests/features/wave-4-ux-a11y.test.ts`)
 >
 > **منبع حقیقت برای:** ساختار پوشهٔ تست‌ها، دستورات راستی‌آزمایی محلی، سیستم Design Ratchet و ۱۰ گام اجباری خط لولهٔ CI.
 >
@@ -37,7 +37,7 @@
 | ------------------ | ------------------------------------------------------------------- | -------------------- |
 | `tests/contracts/` | قراردادهای دامنه، کالبدشکافی، ریسپانسیو و اینواریانت‌ها             | ۱۷                   |
 | `tests/engine/`    | موتور امتیاز، طول چرخه، `goalsEngine`، `goalProgress`، روز مدنی قفل‌شده و حقیقت L1 | ۱۳                   |
-| `tests/features/`  | UI/شل، اهداف، PWA، ادمین، تور، واژگان ممنوع و اصلاحات D1–D14        | ۵۶                   |
+| `tests/features/`  | UI/شل، اهداف، PWA، ادمین، تور، واژگان ممنوع، اصلاحات D1–D14 و کف موج ۴ | ۵۷                   |
 | `tests/security/`  | احراز هویت، Impersonation و مرزهای دسترسی                           | ۸                    |
 | `tests/server/`    | مسیرهای API، KPIها، `RepoError`، رپر Vercel و دیتابیس               | ۲۸                   |
 | `tests/sync/`      | صف آفلاین، Replay، Reconciliation، `keyedLatestWriter` و `liveSync` | ۲۶                   |

@@ -9,7 +9,13 @@ export const ViewLoadingSkeleton: React.FC<ViewLoadingSkeletonProps> = ({
   title = 'در حال فراخوانی پایگاه داده و ماژول‌های بوشیدو...' 
 }) => {
   return (
-    <div className="w-full max-w-5xl mx-auto py-12 px-4 space-y-6 animate-pulse" dir="rtl">
+    <div
+      className="w-full max-w-5xl mx-auto py-12 px-4 space-y-6 animate-pulse"
+      dir="rtl"
+      role="status"
+      aria-busy="true"
+      aria-live="polite"
+    >
       {/* Header skeleton */}
       <div className="surface-z1 border-standard radius-container p-4 sm:p-6 flex items-center justify-between">
         <div className="space-y-2">

@@ -29,7 +29,7 @@ export interface ButtonProps extends React.ComponentPropsWithRef<'button'> {
 }
 
 const SIZE_CLASS = {
-  sm: 'inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-9 px-3 label-md',
+  sm: 'inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-11 px-3 label-md',
   md: 'inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-11 px-4 label-md',
   lg: 'inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-12 px-6 label-md',
 } as const;

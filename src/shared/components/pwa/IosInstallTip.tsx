@@ -102,7 +102,7 @@ export const IosInstallTip: React.FC<IosInstallTipProps> = ({
                 <Button variant="icon"
                   type="button"
                   onClick={handleDismiss}
-                  className="w-9 h-9 focus-ring-tactical"
+                  className="w-11 h-11 min-w-11 min-h-11 focus-ring-tactical"
                   aria-label="بستن راهنما"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -112,7 +112,7 @@ export const IosInstallTip: React.FC<IosInstallTipProps> = ({
               {/* Short Persian Steps (honest guidance, not a fake install prompt) */}
               <div className="mt-2 space-y-2 text-xs text-role-secondary leading-relaxed text-start">
                 <p className="text-role-muted">
-                  برای استفاده تمام‌صفحه و دسترسی بدون حاشیه مرورگر:
+                  برای استفاده تمام‌صفحه و دسترسی بدون حاشیه مرورگر. این کار یادآور آفلاین در تب Safari نمی‌سازد:
                 </p>
                 <ol className="space-y-1 text-role-secondary list-none p-0 m-0">
                   <li className="flex items-center gap-2">
