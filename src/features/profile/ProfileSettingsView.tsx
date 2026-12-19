@@ -1,8 +1,8 @@
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { UserProfile, SystemSettings, HabitKey, Cycle, DailyLog } from '../../types';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
-import { formatPersianDate, daysBetween } from '../../shared/utils/dateUtils';
+import { UserProfile, SystemSettings, HabitKey, Cycle, DailyLog } from '../../../shared/types';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { formatPersianDate, daysBetween } from '../../../shared/utils/dateUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { ResponsiveSubTabBar, SubTabItem } from '../../shared/components/layout/ResponsiveSubTabBar';
 import { CustomHabitFields } from '../habits/CustomHabitFields';
@@ -57,7 +57,7 @@ import { ProfileAccountSection } from './components/ProfileAccountSection';
 import { ProfileSystemSection } from './components/ProfileSystemSection';
 import { ProfileHabitsSection } from './components/ProfileHabitsSection';
 import { ProfileSupportSection } from './components/ProfileSupportSection';
-import { isFeatureEnabled } from '../../config/featureFlags';
+import { isFeatureEnabled } from '../../../shared/config/featureFlags';
 
 import { CardButton } from '../../design-system';
 
@@ -108,7 +108,7 @@ interface ProfileSettingsViewProps {
   onNavigateToArchives?: () => void;
   /** Opens the current-cycle settings sheet (ADR-026 §2). */
   onOpenCycleSettings?: () => void;
-  featureFlags?: import('../../config/featureFlags').FeatureFlags | null;
+  featureFlags?: import('../../../shared/config/featureFlags').FeatureFlags | null;
   onReplayTour?: () => void;
   /** Unified app toast — replaces the local floating success banner */
   onShowToast?: (message: string, type?: 'success' | 'error' | 'info') => void;

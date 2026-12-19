@@ -11,7 +11,7 @@ import {
   resetAccountState
 } from '../../src/sync/storageUtils.js';
 import { GUEST_USER_PROFILE, createInitialSystemState } from '../../src/data/initialData.js';
-import { SystemState, UserProfile } from '../../src/types.js';
+import { SystemState, UserProfile } from '../../shared/types.js';
 
 describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
   const storageMock: Record<string, string> = {};

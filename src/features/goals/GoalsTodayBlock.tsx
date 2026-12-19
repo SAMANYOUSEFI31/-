@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react';
 import { Check, Target } from 'lucide-react';
 import { OverflowMenu } from '../../shared/components/overlay/OverflowMenu';
-import type { Goal, GoalCheckin, GoalHabit, GoalHabitLink } from '../../types';
-import { dueGoalsForHabitOn, goalHabitDayKind, resolveHabitLinks } from '../../engine/goalsEngine';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
+import type { Goal, GoalCheckin, GoalHabit, GoalHabitLink } from '../../../shared/types';
+import { dueGoalsForHabitOn, goalHabitDayKind, resolveHabitLinks } from '../../../shared/engine/goalsEngine';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
 

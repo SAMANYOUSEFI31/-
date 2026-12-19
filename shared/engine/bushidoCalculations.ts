@@ -9,13 +9,13 @@ import {
   CycleStatusType,
   L1DayTruth,
 } from '../types';
-import { addDaysToDate, daysBetween, getLogicalTodayDate } from '../shared/utils/dateUtils';
+import { addDaysToDate, daysBetween, getLogicalTodayDate } from '../utils/dateUtils';
 import {
   cycleEndDateFromStart,
   DEFAULT_CYCLE_LENGTH_DAYS,
   resolveCycleLengthDays,
 } from '../config/cycleConfig';
-import { toPersianDigits } from '../shared/utils/numberUtils';
+import { toPersianDigits } from '../utils/numberUtils';
 import { isSampleCycle } from './sampleData';
 
 /** Presentation-only missing row. Unlogged is not a stored DayStatus. */

@@ -2,17 +2,17 @@
  * Unlogged (no DailyLog row) ≠ incomplete helpers for Home (S2 §5.2).
  */
 
-import type { Cycle, DailyLog } from '../../types';
-import { addDaysToDate } from '../../shared/utils/dateUtils';
+import type { Cycle, DailyLog } from '../../../shared/types';
+import { addDaysToDate } from '../../../shared/utils/dateUtils';
 import {
   cycleEndDateFromStart,
   resolveCycleLengthDays,
-} from '../../config/cycleConfig';
+} from '../../../shared/config/cycleConfig';
 import {
   createVirtualIncompletePlaceholder,
   getCycleIncompleteCandidateDateRange,
   isVirtualIncompletePlaceholder,
-} from '../../engine/incompleteAutopsy';
+} from '../../../shared/engine/incompleteAutopsy';
 
 export function createUnloggedPlaceholder(cycleId: string, date: string): DailyLog {
   return createVirtualIncompletePlaceholder(cycleId, date);

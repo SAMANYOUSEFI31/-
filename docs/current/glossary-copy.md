@@ -1,6 +1,6 @@
 # واژه‌نامهٔ معیار و راهنمای لحن و کپی (Glossary & Copy SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده از `src/engine/deterministicSensei.ts`، `src/config/reviewStrategicTurnCopy.ts`، `src/config/goalSoftChecksCopy.ts`، `src/engine/firstRun.ts` و بنر ثبت دیرهنگام میدان)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده از `shared/engine/deterministicSensei.ts`، `shared/config/reviewStrategicTurnCopy.ts`، `shared/config/goalSoftChecksCopy.ts`، `shared/engine/firstRun.ts` و بنر ثبت دیرهنگام میدان)
 >
 > **منبع حقیقت برای:** نام‌گذاری رسمی مفاهیم در رابط کاربری، واژگان ممنوع، لحن برند و الگوهای کپی فارسی.
 >
@@ -88,13 +88,13 @@
 | بخش                                 | مسیر کد                                                          |
 | ----------------------------------- | ---------------------------------------------------------------- |
 | واژگان ممنوع برای گیت خودکار        | `docs/design/glossary-banned.json`                               |
-| جملهٔ وعده و کپی ورود اول           | `src/engine/firstRun.ts`                                         |
-| کپی دوربرگردان راهبردی و مرورها     | `src/config/reviewStrategicTurnCopy.ts`                          |
-| کپی سه پرسش کوتاه ساخت هدف          | `src/config/goalSoftChecksCopy.ts`                               |
-| تبدیل اعداد به فارسی                | `src/shared/utils/numberUtils.ts`                                |
+| جملهٔ وعده و کپی ورود اول           | `shared/engine/firstRun.ts`                                         |
+| کپی دوربرگردان راهبردی و مرورها     | `shared/config/reviewStrategicTurnCopy.ts`                          |
+| کپی سه پرسش کوتاه ساخت هدف          | `shared/config/goalSoftChecksCopy.ts`                               |
+| تبدیل اعداد به فارسی                | `shared/utils/numberUtils.ts`                                |
 | تست‌های محافظ واژگان و حذف «دادگاه» | `tests/features/m3-cycle-end-review.test.ts` · `tests/features/` |
 
 ## ۴. موارد باز و فرض‌ها (Open Questions & Assumptions)
 
 - **لحن نظامی/سامورایی (**`T8`**):** تصمیم نهایی دربارهٔ حفظ یا نرم‌تر کردن واژگانی مثل «نبرد»، «فرمان» و «سامورایی» در سطوح بازگشت و مرور هنوز باز است.
-- ~~کپی کالبدشکافی در سرور~~ — **حذف‌شده در موج ۱.۵:** مسیر `/api/ai/autopsy` و فایل `server/routes/ai.routes.ts` برداشته شد. متن کالبدشکافی فقط از `src/engine/deterministicSensei.ts` در کلاینت ساخته می‌شود.
+- ~~کپی کالبدشکافی در سرور~~ — **حذف‌شده در موج ۱.۵:** مسیر `/api/ai/autopsy` و فایل `server/routes/ai.routes.ts` برداشته شد. متن کالبدشکافی فقط از `shared/engine/deterministicSensei.ts` در کلاینت ساخته می‌شود.

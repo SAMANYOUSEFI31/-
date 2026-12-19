@@ -10,8 +10,8 @@
  */
 
 
-import { Cycle, DailyLog, OfflineQueueItem } from '../../types';
-import { getDeviceTimeZone } from '../../shared/utils/dateUtils';
+import { Cycle, DailyLog, OfflineQueueItem } from '../../../shared/types';
+import { getDeviceTimeZone } from '../../../shared/utils/dateUtils';
 import {
   normalizeQueueOwner,
   isValidLogResponse,

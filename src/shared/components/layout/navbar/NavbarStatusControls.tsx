@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence, LayoutGroup, useReducedMotion } from 'motion/react';
-import { toPersianDigits } from '../../../utils/numberUtils';
+import { toPersianDigits } from '../../../../../shared/utils/numberUtils';
 import {
   Flame, Crown, ShieldCheck, User
 } from 'lucide-react';

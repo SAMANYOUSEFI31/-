@@ -133,7 +133,7 @@ flowchart TD
 
 ## ۷) پرچم‌های ویژگی
 
-منبع: `src/config/featureFlags.ts`. در dev/test همه روشن‌اند؛ در production/staging هم همه روشن‌اند (`PRODUCTION_DEFAULT_OFF_FLAGS` خالی است) مگر متغیر `FEATURE_FLAG_*` صریحاً `false` باشد.
+منبع: `shared/config/featureFlags.ts`. در dev/test همه روشن‌اند؛ در production/staging هم همه روشن‌اند (`PRODUCTION_DEFAULT_OFF_FLAGS` خالی است) مگر متغیر `FEATURE_FLAG_*` صریحاً `false` باشد.
 
 | پرچم | اگر خاموش شود |
 |---|---|

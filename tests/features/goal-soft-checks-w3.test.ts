@@ -10,7 +10,7 @@ import {
   GOAL_SOFT_CHECKS_ORDERED,
   GOAL_SOFT_CHECKS_SECTION_LABEL_FA,
   createEmptyGoalSoftChecksState,
-} from '../../src/config/goalSoftChecksCopy.js';
+} from '../../shared/config/goalSoftChecksCopy.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 

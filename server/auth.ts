@@ -26,7 +26,7 @@ import {
   DUMMY_PASSWORD_HASH,
   type SecurityCapabilities,
   type AppEnvironment
-} from './security';
+} from './config/security.js';
 import {
   extractAuthToken,
   isCookieMutationOriginAllowed

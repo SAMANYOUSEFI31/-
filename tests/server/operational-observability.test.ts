@@ -14,7 +14,7 @@ import {
   isStaging,
   allowTestShortcuts,
   isOtpDebugEnabled
-} from '../../server/security.js';
+} from '../../server/config/security.js';
 
 describe('Phase: Operational Observability Baseline Contracts', () => {
   let server: http.Server;

@@ -20,8 +20,8 @@ import {
   writeSessionToken,
   clearSessionToken
 } from '../shared/auth/sessionTokenStore';
-import { toPersianDigits } from '../shared/utils/numberUtils';
-import type { SystemState, UserSubscriptionTier } from '../types';
+import { toPersianDigits } from '../../shared/utils/numberUtils';
+import type { SystemState, UserSubscriptionTier } from '../../shared/types';
 
 export const IMPERSONATOR_TOKEN_KEY = 'bushido_impersonator_token';
 export const IMPERSONATING_USER_KEY = 'bushido_impersonating_user';

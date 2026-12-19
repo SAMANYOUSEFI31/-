@@ -1,8 +1,8 @@
 import type { GoalLinksModel } from '../features/goals/goalLinksModel';
-import { isSampleCycle } from '../engine/sampleData';
+import { isSampleCycle } from '../../shared/engine/sampleData';
 import { SampleModeBar } from '../features/tour/SampleModeBar';
 import React, { Suspense } from 'react';
-import type { EarlyEndRequest } from '../engine/cycleEnd';
+import type { EarlyEndRequest } from '../../shared/engine/cycleEnd';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   AdminUserItem,
@@ -16,13 +16,13 @@ import {
   Review,
   SystemSettings,
   UserProfile
-} from '../types';
+} from '../../shared/types';
 import { BattlefieldView } from '../features/battlefield/BattlefieldView';
 import { ViewLoadingSkeleton } from '../shared/components/feedback/ViewLoadingSkeleton';
 import { PageContainer } from '../shared/components/layout/PageContainer';
 import type { MotionTransition } from '../shared/motion/presets';
-import type { FeatureFlags } from '../config/featureFlags';
-import { isFeatureEnabled } from '../config/featureFlags';
+import type { FeatureFlags } from '../../shared/config/featureFlags';
+import { isFeatureEnabled } from '../../shared/config/featureFlags';
 import type { CreateGoalFlowResult } from '../features/goals';
 
 const CycleDashboardView = React.lazy(() =>

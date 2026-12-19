@@ -8,8 +8,8 @@ import {
   getPathForTab,
 } from '../../src/app/routing/routerUtils.js';
 import { resolveDocumentTitle } from '../../src/shared/pwa/documentTitle.js';
-import { resolveFeatureFlags } from '../../src/config/featureFlags.js';
-import { goalReviewDue } from '../../src/engine/goalsEngine.js';
+import { resolveFeatureFlags } from '../../shared/config/featureFlags.js';
+import { goalReviewDue } from '../../shared/engine/goalsEngine.js';
 
 const root = process.cwd();
 

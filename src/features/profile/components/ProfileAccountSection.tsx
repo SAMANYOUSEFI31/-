@@ -1,7 +1,7 @@
 import React from 'react';
-import { UserProfile } from '../../../types';
-import { toPersianDigits } from '../../../shared/utils/numberUtils';
-import { formatPersianDate } from '../../../shared/utils/dateUtils';
+import { UserProfile } from '../../../../shared/types';
+import { toPersianDigits } from '../../../../shared/utils/numberUtils';
+import { formatPersianDate } from '../../../../shared/utils/dateUtils';
 import { soundFX } from '../../../utils/audioEffects';
 import {
   User,

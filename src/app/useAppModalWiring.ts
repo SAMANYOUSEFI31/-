@@ -6,9 +6,9 @@ import {
   promiseSeenStorageKey,
   shouldAutoOpenTour,
   shouldShowPromiseScreen,
-} from '../engine/firstRun';
-import type { Cycle, DailyLog } from '../types';
-import type { CreateCyclePrefill, EarlyEndRequest } from '../engine/cycleEnd';
+} from '../../shared/engine/firstRun';
+import type { Cycle, DailyLog } from '../../shared/types';
+import type { CreateCyclePrefill, EarlyEndRequest } from '../../shared/engine/cycleEnd';
 import {
   getActiveAccountId,
   isTourSeen,

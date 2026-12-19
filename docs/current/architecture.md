@@ -1,6 +1,6 @@
 # معماری سیستم، توپولوژی ریپو و Feature Flags (Architecture SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (موتور: حقیقت L1، نرخ پایبندی، بازگشت آرام؛ تأییدشده از `src/engine/*`، `server.ts`، `api/index.js`، `server/db.ts`، `server/db/*`، `server/auth.ts`، `server/routes/*`، `src/App.tsx` و `src/config/featureFlags.ts`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (موتور: حقیقت L1، نرخ پایبندی، بازگشت آرام؛ موج ۵: لایهٔ ریشهٔ `shared/` و حذف شیم‌های ریشهٔ `server/`؛ تأییدشده از `shared/*`، `server.ts`، `api/index.js`، `server/db/*`، `server/auth.ts`، `server/routes/*`، `src/App.tsx` و `shared/config/featureFlags.ts`)
 >
 > **منبع حقیقت برای:** ساختار پوشه‌ها، لایه‌های معماری فرانت‌اند و بک‌اند، الگوی Dual-Backend، مرز کد مشترک و پرچم‌های ویژگی (`Feature Flags`).
 >
@@ -8,11 +8,12 @@
 
 ## ۱. قوانین نشکستنی (Invariants)
 
-1. **جدایی هستهٔ خالص از لایهٔ نمایش و زیرساخت:** قوانین محاسباتی و دامنه در `src/engine/*` بدون وابستگی به React، DOM یا Express نوشته می‌شوند تا کلاینت و سرور یک منبع حقیقت واحد داشته باشند (One Base).
-2. **Fail-Closed برای دیتابیس:** هر جا `requiresDurableDatabase()` درست است (`NODE_ENV=production` مثل هر استقرار Vercel، یا `APP_ENV` برابر `production`/`staging`/نامعتبر؛ `server/config/security.ts`)، نبود اتصال PostgreSQL/Prisma هرگز به `memoryStore` سقوط نمی‌کند و عملیات با `503 SERVICE_UNAVAILABLE` متوقف می‌شود. وقتی Prisma فعال است، در **هر** محیطی تنها منبع است: خطای Prisma بالا می‌رود و «پیدا نشد» در Prisma یعنی پیدا نشد (هیچ جست‌وجو یا نوشتن موازی در `memoryStore`؛ فاز ۲A). `deleteGoalCheckin` هم اگر Prisma ردیف را پیدا نکند همان «پیدا نشد» را برمی‌گرداند و به `memoryStore.goalCheckins` نمی‌افتد. میان‌افزار احراز هویت (`server/auth.ts`) فقط `findUserById` پیچیده‌شده در `server/db/index.ts` را صدا می‌زند؛ قطع دیتابیس در این مسیر `503` است نه `401`، تا نشست کاربر پاک نشود. بشکهٔ `server/db.ts` عمداً ماژول‌های دامنه را بدون پیچیدن دوباره صادر می‌کند تا حلقهٔ بارگذاری `auth → db → index → security` ساخته نشود. توابع حذف `deleteProductEventsForUser`، `deleteReviewsForUser`، `deleteGoalsForUser` و `deleteGoalLinksForUser` هم همان `assertPersistenceAvailable` را دارند. پیشرفت راهنما (`listBootcampProgress` / `upsertBootcampProgress`) و اسنپ‌شات KPI (`loadDisciplineKpiSnapshot`) هم در محیط ماندگار بدون Prisma به `503` می‌روند و به حافظه نمی‌افتند.
+1. **جدایی هستهٔ خالص از لایهٔ نمایش و زیرساخت:** قوانین محاسباتی و دامنه در `shared/engine/*` بدون وابستگی به React، DOM یا Express نوشته می‌شوند تا کلاینت و سرور یک منبع حقیقت واحد داشته باشند (One Base).
+2. **Fail-Closed برای دیتابیس:** هر جا `requiresDurableDatabase()` درست است (`NODE_ENV=production` مثل هر استقرار Vercel، یا `APP_ENV` برابر `production`/`staging`/نامعتبر؛ `server/config/security.ts`)، نبود اتصال PostgreSQL/Prisma هرگز به `memoryStore` سقوط نمی‌کند و عملیات با `503 SERVICE_UNAVAILABLE` متوقف می‌شود. وقتی Prisma فعال است، در **هر** محیطی تنها منبع است: خطای Prisma بالا می‌رود و «پیدا نشد» در Prisma یعنی پیدا نشد (هیچ جست‌وجو یا نوشتن موازی در `memoryStore`؛ فاز ۲A). `deleteGoalCheckin` هم اگر Prisma ردیف را پیدا نکند همان «پیدا نشد» را برمی‌گرداند و به `memoryStore.goalCheckins` نمی‌افتد. میان‌افزار احراز هویت (`server/auth.ts`) فقط `findUserById` پیچیده‌شده در `server/db/index.ts` را صدا می‌زند؛ قطع دیتابیس در این مسیر `503` است نه `401`، تا نشست کاربر پاک نشود. توابع حذف `deleteProductEventsForUser`، `deleteReviewsForUser`، `deleteGoalsForUser` و `deleteGoalLinksForUser` هم همان `assertPersistenceAvailable` را دارند. پیشرفت راهنما (`listBootcampProgress` / `upsertBootcampProgress`) و اسنپ‌شات KPI (`loadDisciplineKpiSnapshot`) هم در محیط ماندگار بدون Prisma به `503` می‌روند و به حافظه نمی‌افتند.
 3. **حذف کامل فایل JSON محلی (**`ADR-027 §6`**):** سرور هیچ فایل JSON محلی (`bushido_local_db.json`) روی دیسک نمی‌خواند و نمی‌نویسد؛ `memoryStore` صرفاً برای توسعه و تست بدون دیتابیس است و در هر راه‌اندازی خالی شروع می‌شود.
 4. **مرجعیت سرور برای پرچم‌های ویژگی:** کلاینت وضعیت نهایی `FeatureFlags` را از `GET /api/auth/me` دریافت می‌کند و سرور روی مسیرهای محافظت‌شده (اهداف، مرورها، رویدادها) در صورت خاموش بودن فلگ، پاسخ `403 FEATURE_DISABLED` برمی‌گرداند. بوت مهمان وقتی توکن خالی است `/api/auth/me`، `/api/cycles` و `/api/logs` را صدا نمی‌زند.
-5. **عدم تکثیر تب در پنل مدیریت:** پنل ادمین (`/admin`) محدود به ۳ تب (`analytics`، `users`، `subscriptions`) است و KPIهای جدید داخل همان تب تحلیل اضافه می‌شوند.
+5. **وابستگی یک‌طرفه با لایهٔ ریشهٔ `shared/` (موج ۵.۳):** کد دامنهٔ مشترک کلاینت و سرور (`shared/engine/*`، `shared/config/*`، `shared/utils/*`، `shared/data/habitBank.ts`، `shared/offer/*`، `shared/types.ts`) در پوشهٔ ریشهٔ `shared/` است. `shared/` هیچ چیزی از `src/` یا `server/` و هیچ وابستگی UI (React، motion، آیکون، `localStorage`/DOM) نمی‌گیرد؛ `server/`، `server.ts` و `api/` هیچ ایمپورتی از `src/` ندارند؛ `src/` هیچ ایمپورتی از `server/` ندارد. حالت دستگاه (مثل قفل روز باز `src/shared/utils/logicalDayLock.ts`) در `src/` می‌ماند. شیم‌های سازگاری ریشهٔ `server/db.ts`، `server/plans.ts` و `server/security.ts` حذف شدند؛ مصرف‌کننده‌ها مستقیم از `server/config/security.ts`، `server/config/plans.ts` و `server/db/*` می‌خوانند. گارد: `tests/contracts/shared-layer-boundary.test.ts` · `tests/server/server-config-dedupe.test.ts`.
+6. **عدم تکثیر تب در پنل مدیریت:** پنل ادمین (`/admin`) محدود به ۳ تب (`analytics`، `users`، `subscriptions`) است و KPIهای جدید داخل همان تب تحلیل اضافه می‌شوند.
 
 ## ۲. وضعیت فعلی (Current State)
 
@@ -23,7 +24,7 @@ flowchart TD
     subgraph CLIENT["Client SPA / PWA (React + Vite)"]
         SHELL["App Shell (src/App.tsx, src/app/*)"]
         FEAT["Feature Slices (src/features/* - 16 domains)"]
-        ENG["Pure Domain Engine (src/engine/*)"]
+        ENG["Shared Domain Layer (shared/* — engine, config, offer, types)"]
         SYNC["Offline-First & Live Sync (src/sync/*)"]
         UI["Shared UI & Design System (src/shared/*, src/design-system/*)"]
         SHELL --> FEAT
@@ -37,6 +38,7 @@ flowchart TD
         MW["Security & Rate Limit Middleware"]
         ROUTES["12 Modular Route Clusters (server/routes/*)"]
         DB["Dual-Backend Data Layer (server/db/*)"]
+        DB --> ENG
         ADAPT["Provider-Neutral Adapters (payment / otp)"]
         WRAP --> MW --> ROUTES
         ROUTES --> DB
@@ -60,14 +62,16 @@ flowchart TD
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `src/app/`                            | میزبان تب‌ها (`AppTabShell`)، میزبان مودال‌ها (`AppModalHost`)، روتر تاریخچه (`routing/`) و هوک‌های هماهنگ‌کننده (`useAppGoalsOrchestration`، `useAppCycleEnd`، `useAppReset`، `useLiveSync`، `useAppProfileActions`).                                                         |
 | `src/features/`                       | ۱۶ برش دامنهٔ مستقل (`battlefield`، `goals`، `dashboard`، `archives`، `autopsy`، `reviews`، `cycles`، `habits`، `return-path`، `tour`، `auth`، `profile`، `payment`، `bootcamp`، `admin`، `court`) با بارگذاری تنبل (`React.lazy`) برای تب‌های ثانویه. |
-| `src/engine/`                         | موتورهای خالص محاسباتی بدون وابستگی به UI (امتیاز، حقیقت L1، نرخ پایبندی، زنجیره، چرخه، اهداف، مرورها، ورود اول، بازگشت آرام، نمونه و مربی محلی).                                                                                                      |
+| `shared/engine/`                         | موتورهای خالص محاسباتی بدون وابستگی به UI (امتیاز، حقیقت L1، نرخ پایبندی، زنجیره، چرخه، اهداف، مرورها، ورود اول، بازگشت آرام، نمونه و مربی محلی).                                                                                                      |
 | `src/sync/`                           | لایهٔ Offline-First شامل صف `write-ahead`، قفل پخش، `keyedLatestWriter`، آشتی داده و همگام‌سازی زنده.                                                                                                                                                  |
-| `src/config/` **و** `src/data/`       | تنظیمات مرکزی (پلن‌ها، فلگ‌ها، سقف‌ها، کپی مرورها، آنالیتیکس) و داده‌های ثابت (بانک عادت).                                                                                                                                                             |
+| `shared/config/` **و** `shared/data/`    | تنظیمات مرکزی (پلن‌ها، فلگ‌ها، سقف‌ها، کپی مرورها، آنالیتیکس) و بانک عادت؛ مشترک کلاینت و سرور.                                                                                                                                                         |
+| `shared/offer/` · `shared/utils/` · `shared/types.ts` | منطق دسترسی Offer و محتوای راهنما، ابزار تاریخ/رقم خالص، و تایپ‌های دامنه.                                                                                                                                                                       |
+| `src/data/`                           | دادهٔ ثابت فقط-کلاینت (حالت اولیه، فهرست «بیشتر»).                                                                                                                                                                                                      |
 | `server/routes/`                      | ۱۲ فایل روت ماژولار که مستقیماً روی `app` ثبت می‌شوند (`health`، `auth`، `events`، `reviews`، `goals`، `account`، `sync`، `cycles`، `logs`، `bootcamp`، `payment`، `admin`). مسیر `/api/ai/autopsy` حذف شد؛ کالبدشکافی فقط محلی است. |
 | `server/db/`                          | لایهٔ دسترسی داده با پشتیبانی دوگانه (Prisma + `memoryStore`) و خطاهای تایپ‌شده (`RepoError`).                                                                                                                                                         |
 | `server/payment/` **و** `server/otp/` | آداپتورهای خنثی برای جداسازی ارائه‌دهندگان بیرونی از هستهٔ برنامه.                                                                                                                                                                                     |
 
-### پرچم‌های ویژگی (`src/config/featureFlags.ts`)
+### پرچم‌های ویژگی (`shared/config/featureFlags.ts`)
 
 در محیط‌های توسعه/تست همهٔ فلگ‌ها روشن‌اند. در پروداکشن و استیجینگ نیز پس از موج S4 همهٔ فلگ‌ها به‌طور پیش‌فرض روشن هستند (`PRODUCTION_DEFAULT_OFF_FLAGS` خالی است) و تنها با مقدار صریح `false` در متغیر محیطی خاموش می‌شوند:
 
@@ -88,11 +92,12 @@ flowchart TD
 | نقطهٔ ورود سرور و رپر Vercel                  | `server.ts` · `api/index.js`               |
 | مدیریت Dual-Backend و اتصال Prisma            | `server/db/index.ts` · `server/db/base.ts` |
 | سیاست محیط‌ها (`APP_ENV`) و قابلیت‌های امنیتی | `server/config/security.ts`                |
-| تعریف و ارزیابی Feature Flags                 | `src/config/featureFlags.ts`               |
+| تعریف و ارزیابی Feature Flags                 | `shared/config/featureFlags.ts`            |
+| لایهٔ مشترک دامنه (کلاینت + سرور)             | `shared/*`                                 |
 
 ## ۴. موارد باز و بدهی‌های معماری کشف‌شده (Open Questions & Technical Debt)
 
-1. **وابستگی معکوس** `server/` **به** `src/`**:** چندین فایل بک‌اند (`cycles.ts`، `goals.ts`، `goalLinks.ts`، `subscriptions.ts`، `validation.ts`) مستقیماً از `../../src/engine/*` و `../../src/config/*` ایمپورت می‌کنند. انتقال کد مشترک به یک پوشهٔ مستقل `shared/` در ریشه، مرز بیلد را تمیز می‌کند.
+1. ~~وابستگی معکوس `server/` به `src/`~~ — **حل‌شده در موج ۵.۳:** کد مشترک به پوشهٔ ریشهٔ `shared/` رفت و گارد `tests/contracts/shared-layer-boundary.test.ts` صفر ایمپورت معکوس را قفل می‌کند (اصل ۵ بالا).
 2. ~~سقوط خاموش به `memoryStore` هنگام خطای Prisma~~ — **حل‌شده در فاز ۲A:** در `users`، `goals`، `reviews`، `otp`، `events` و KPIهای ادمین خطای Prisma بالا می‌رود و هیچ کپی/جست‌وجوی موازی در `memoryStore` نیست (OTP دیگر در حافظه آینه نمی‌شود؛ روی serverless نسخهٔ حافظه می‌توانست چالشِ مصرف‌شده در نمونهٔ دیگر را دوباره بپذیرد). نشت باقی‌ماندهٔ `deleteGoalCheckin` (جست‌وجوی حافظه پس از miss در Prisma) در موج ۱.۲ بسته شد. حفرهٔ پیشرفت راهنما و اسنپ‌شات KPI در موج ۱.۵ بسته شد. تست: `tests/server/phase-2a-fail-closed-and-guards.test.ts` · `tests/server/wave-1-2-goals-concurrency.test.ts` · `tests/features/wave-1-5-blind-spots.test.ts`.
 3. ~~شیلد `isMaster` فقط روی `memoryStore`~~ — **حل‌شده:** `updateUser` کاربر را از منبع فعال می‌خواند و هر دو شیلد از یک تابع `isMasterUser` استفاده می‌کنند.
 4. ~~فراخوانی `baseLoadLocalStore()`~~ — **حذف شد.**

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Check, Sun, Dumbbell, BookOpen, PenTool, Briefcase } from 'lucide-react';
-import { HabitDef, HabitKey } from '../../../types';
+import { HabitDef, HabitKey } from '../../../../shared/types';
 
 const HABIT_ICONS: Record<HabitKey, React.ReactNode> = {
   wakeUp: <Sun className="w-5 h-5" />,

@@ -12,7 +12,7 @@ import {
   hashPassword,
   allowTestShortcuts,
   requiresDurableDatabase
-} from '../security.js';
+} from '../config/security.js';
 
 import * as usersModule from './users.js';
 import * as cyclesModule from './cycles.js';

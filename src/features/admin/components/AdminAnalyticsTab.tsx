@@ -1,6 +1,6 @@
 import React from 'react';
-import { AdminUserItem, AdminOverviewStats, DisciplineKpis } from '../../../types';
-import { toPersianDigits, formatPersianToman } from '../../../shared/utils/numberUtils';
+import { AdminUserItem, AdminOverviewStats, DisciplineKpis } from '../../../../shared/types';
+import { toPersianDigits, formatPersianToman } from '../../../../shared/utils/numberUtils';
 import { TrendCurvedChart, AnalyticsBucket } from '../../../shared/components/charts/TrendCurvedChart';
 import {
   TrendingUp,

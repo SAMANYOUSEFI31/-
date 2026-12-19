@@ -1,6 +1,6 @@
 import React from 'react';
 import { Eye } from 'lucide-react';
-import { FIRST_RUN_COPY } from '../../engine/firstRun';
+import { FIRST_RUN_COPY } from '../../../shared/engine/firstRun';
 import { PageContainer } from '../../shared/components/layout/PageContainer';
 
 import { Button } from '../../design-system';

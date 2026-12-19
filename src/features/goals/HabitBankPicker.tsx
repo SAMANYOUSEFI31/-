@@ -7,11 +7,11 @@ import {
   resolveHabitDaysOfWeek,
   type HabitBankItem,
   type HabitDimensionId,
-} from '../../data/habitBank';
+} from '../../../shared/data/habitBank';
 import { trackProductEvent } from '../../shared/analytics';
 import { DimensionChips } from './DimensionChips';
 import { formatImplementationIntention } from './implementationIntention';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
 
 import { Button, OptionButton } from '../../design-system';
 export type HabitBankPickerContext = 'goal_habit' | 'home_fifth';

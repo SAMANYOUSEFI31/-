@@ -1,6 +1,6 @@
 import React from 'react';
 import { DIMENSION_CHIP_OPTIONS } from './goalsLabels';
-import type { HabitDimensionId } from '../../data/habitBank';
+import type { HabitDimensionId } from '../../../shared/data/habitBank';
 
 import { OptionButton } from '../../design-system';
 export interface DimensionChipsProps {

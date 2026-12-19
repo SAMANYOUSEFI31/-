@@ -6,13 +6,13 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { pickDefaultCycleId } from '../../src/engine/cycleSelection';
+import { pickDefaultCycleId } from '../../shared/engine/cycleSelection';
 import {
   isGoalEndSnoozed,
   parseGoalEndSnoozes,
   snoozeGoalEnd,
 } from '../../src/features/battlefield/dueQueue';
-import { GOAL_END_REVIEW_COPY } from '../../src/config/reviewStrategicTurnCopy';
+import { GOAL_END_REVIEW_COPY } from '../../shared/config/reviewStrategicTurnCopy';
 
 const read = (p: string) => fs.readFileSync(path.resolve(process.cwd(), p), 'utf8');
 
@@ -138,7 +138,7 @@ describe('D9 one path for permanent cycle delete', () => {
 });
 
 describe('D10 inherited streak only across consecutive days', async () => {
-  const { resolveInheritedStreakForStart } = await import('../../src/engine/bushidoCalculations');
+  const { resolveInheritedStreakForStart } = await import('../../shared/engine/bushidoCalculations');
   const prev = { ...cyc('p', '2026-03-01', '2026-03-03'), lengthDays: 30, inheritedStreak: 4, rules: [], reportRead: true, targetTheme: 'x', meaningSource: 'user' } as any;
   const full = (date: string) => ({
     id: `l-${date}`, cycleId: 'p', date,

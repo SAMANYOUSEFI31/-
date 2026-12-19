@@ -2,7 +2,7 @@ import type { Express, Response, NextFunction } from 'express';
 import { authMiddleware, AuthenticatedRequest } from '../auth.js';
 import { createReview, getUserReviews, getReviewById, getGoalById } from '../db/index.js';
 import { validateBody, createReviewSchema } from '../utils/validation.js';
-import { resolveFeatureFlags } from '../../src/config/featureFlags.js';
+import { resolveFeatureFlags } from '../../shared/config/featureFlags.js';
 import { rejectStaleDatasetGeneration } from '../utils/datasetGeneration.js';
 
 function reviewsAccessAllowed(scope?: string): { ok: boolean; messageFa: string } {

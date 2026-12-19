@@ -24,7 +24,7 @@ import {
   getQuarantinedItems,
   clearQuarantine
 } from '../../src/sync/offlineQueueUtils.js';
-import { Cycle } from '../../src/types.js';
+import { Cycle } from '../../shared/types.js';
 
 test('Phase 6.1B Cycle Mutation Reliability & Lifecycle Contracts', async (t) => {
   const userId = 'user_phase6_1b_cycles';

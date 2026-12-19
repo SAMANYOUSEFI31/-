@@ -9,7 +9,7 @@ import type {
   GoalPillarLink,
   HabitKey,
   Review,
-} from '../types';
+} from '../../shared/types';
 import {
   linkCountFromFor,
   nextLinkStateOnLink,
@@ -17,7 +17,7 @@ import {
   nextHabitArchiveState,
   resolveHabitLinks,
   type LinkStateFields,
-} from '../engine/goalsEngine';
+} from '../../shared/engine/goalsEngine';
 import {
   archiveGoalRemote,
   createGoalHabitRemote,

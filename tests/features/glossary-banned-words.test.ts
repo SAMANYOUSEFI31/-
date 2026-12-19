@@ -36,7 +36,7 @@ function walkSrc(dir = path.join(root, 'src'), out: string[] = []): string[] {
 
 describe('Glossary banned / ambiguous UI words (D2, principle 18)', () => {
   const glossary = JSON.parse(fs.readFileSync(glossaryPath, 'utf8')) as Glossary;
-  const files = walkSrc();
+  const files = [...walkSrc(), ...walkSrc(path.join(root, 'shared'))];
 
   it('loads glossary-banned.json with debt + meaning/why entries', () => {
     const ids = new Set(glossary.bannedPhrases.map((b) => b.id));

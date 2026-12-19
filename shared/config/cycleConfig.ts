@@ -3,7 +3,7 @@
  * source: working default / decided (prompt §2.1, §5.1; Saman #4 heatmap = lengthDays cells)
  */
 
-import { addDaysToDate, daysBetween } from '../shared/utils/dateUtils';
+import { addDaysToDate, daysBetween } from '../utils/dateUtils';
 
 export const DEFAULT_CYCLE_LENGTH_DAYS = 90;
 export const ALLOWED_CYCLE_LENGTH_DAYS = [30, 90] as const;

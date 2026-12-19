@@ -27,7 +27,7 @@ import {
   saveOfflineQueue,
   enqueueOfflineMutation
 } from '../../src/sync/offlineQueueUtils.js';
-import { Cycle, DailyLog } from '../../src/types.js';
+import { Cycle, DailyLog } from '../../shared/types.js';
 
 test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revision Integrity', async (t) => {
   const userId = 'user_phase4a_test_owner';

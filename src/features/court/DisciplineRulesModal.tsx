@@ -19,8 +19,8 @@ import {
 } from 'lucide-react';
 import { Dialog } from '../../shared/components/overlay/Dialog';
 import { BUSHIDO_HABITS_PHILOSOPHY, BUSHIDO_SYSTEM_RULES, BUSHIDO_SPECIAL_MISSION_GUIDE } from '../../data/moreTabData';
-import { HabitKey } from '../../types';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
+import { HabitKey } from '../../../shared/types';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
 
 import { Button, RowButton } from '../../design-system';
 interface DisciplineRulesModalProps {

@@ -1,6 +1,6 @@
 import React from 'react';
-import type { GoalProgress } from '../../engine/goalsEngine';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
+import type { GoalProgress } from '../../../shared/engine/goalsEngine';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
 
 /**
  * ADR-030 §4: one line of goal progress — execution of what was expected so far, and

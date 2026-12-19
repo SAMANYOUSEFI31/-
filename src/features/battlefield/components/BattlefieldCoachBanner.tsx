@@ -1,7 +1,7 @@
 import React from 'react';
 import { Flame } from 'lucide-react';
-import { DailyComputed } from '../../../types';
-import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { DailyComputed } from '../../../../shared/types';
+import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 
 export interface BattlefieldCoachBannerProps {
   computed: DailyComputed;

@@ -1,6 +1,6 @@
 # آنالیتیکس، قرارداد رویدادها و KPIهای حلقهٔ انضباط (Analytics & KPI SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از `src/shared/analytics/buffer.ts`، `src/shared/analytics/emitter.ts`، `src/config/analyticsConfig.ts`، `server/routes/events.routes.ts`، `server/db/analyticsKpis.ts`، `server/db/users.ts` و `server/db/subscriptions.ts`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از `src/shared/analytics/buffer.ts`، `src/shared/analytics/emitter.ts`، `shared/config/analyticsConfig.ts`، `server/routes/events.routes.ts`، `server/db/analyticsKpis.ts`، `server/db/users.ts` و `server/db/subscriptions.ts`)
 >
 > **منبع حقیقت برای:** متریک ستارهٔ قطبی (North Star)، جدول Tripwire، قرارداد و کلاینت `ProductEvent` و ۱۲ KPI حلقهٔ انضباط در پنل ادمین.
 >
@@ -98,7 +98,7 @@ flowchart LR
 
 | بخش                                | مسیر کد                                                                            |
 | ---------------------------------- | ---------------------------------------------------------------------------------- |
-| تنظیمات و بافر/ارسال‌کنندهٔ کلاینت | `src/config/analyticsConfig.ts` · `src/shared/analytics/{buffer,emitter,types}.ts` |
+| تنظیمات و بافر/ارسال‌کنندهٔ کلاینت | `shared/config/analyticsConfig.ts` · `src/shared/analytics/{buffer,emitter,types}.ts` |
 | مسیر دریافت دسته‌ای رویدادها       | `server/routes/events.routes.ts` · `server/db/events.ts`                           |
 | نگاشت کاربر و حفظ `analyticsOptOut` | `server/db/users.ts` · `server/db/subscriptions.ts`                                |
 | موتور محاسبهٔ ۱۲ KPI و مسیر ادمین  | `server/db/analyticsKpis.ts` · `server/routes/admin.routes.ts`                     |

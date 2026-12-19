@@ -10,7 +10,7 @@ import {
   Check, 
   X 
 } from 'lucide-react';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
 
 import { Button } from '../../design-system';
 export interface TourStep {

@@ -7,7 +7,7 @@ import {
   INTENTION_TEMPLATE_BANK_ID,
   HABIT_BANK,
   getHabitBankItem,
-} from '../../src/data/habitBank.js';
+} from '../../shared/data/habitBank.js';
 import {
   formatImplementationIntention,
   hasAnyIntention,

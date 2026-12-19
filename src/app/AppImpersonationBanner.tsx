@@ -1,6 +1,6 @@
 import React from 'react';
 import { Eye, ShieldCheck } from 'lucide-react';
-import { AdminUserItem } from '../types';
+import { AdminUserItem } from '../../shared/types';
 import { PageContainer } from '../shared/components/layout/PageContainer';
 
 import { Button } from '../design-system';

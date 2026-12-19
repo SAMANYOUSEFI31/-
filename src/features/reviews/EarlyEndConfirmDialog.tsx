@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { Flag } from 'lucide-react';
-import type { Cycle } from '../../types';
+import type { Cycle } from '../../../shared/types';
 import { Dialog } from '../../shared/components/overlay/Dialog';
 
 import { Button } from '../../design-system';

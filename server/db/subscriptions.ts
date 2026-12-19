@@ -10,7 +10,7 @@ import {
 import { findUserById } from './users.js';
 import { getPlanById } from '../config/plans.js';
 import { applyPlanEntitlementsToUser } from '../bootcamp/store.js';
-import { isBootcampPlan } from '../../src/config/plans.js';
+import { isBootcampPlan } from '../../shared/config/plans.js';
 
 // -------------------------------------------------------------
 // Helper Mappers

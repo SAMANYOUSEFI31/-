@@ -22,7 +22,7 @@ import {
   ACTIVE_ACCOUNT_KEY
 } from '../../src/sync/storageUtils.js';
 import { GUEST_USER_PROFILE, createInitialSystemState, createEmptySystemState } from '../../src/data/initialData.js';
-import { Cycle, DailyLog, SystemState, UserProfile } from '../../src/types.js';
+import { Cycle, DailyLog, SystemState, UserProfile } from '../../shared/types.js';
 
 describe('Phase 3A: Client Local Ownership & Partition Isolation Contract', () => {
   const storageMock: Record<string, string> = {};

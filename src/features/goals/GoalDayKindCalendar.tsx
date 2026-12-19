@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
-import type { Goal } from '../../types';
-import { addDaysToDate, formatPersianDate, isoToJalali } from '../../shared/utils/dateUtils';
-import type { GoalHabitDayKind, GoalTrack } from '../../engine/goalsEngine';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
+import type { Goal } from '../../../shared/types';
+import { addDaysToDate, formatPersianDate, isoToJalali } from '../../../shared/utils/dateUtils';
+import type { GoalHabitDayKind, GoalTrack } from '../../../shared/engine/goalsEngine';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { dayKindLabelFa, PERSIAN_WEEKDAY_SHORT } from './goalsLabels';
 
 export interface GoalDayKindCalendarProps {

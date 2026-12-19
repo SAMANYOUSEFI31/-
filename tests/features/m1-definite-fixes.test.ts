@@ -6,14 +6,14 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { computeCycleMetrics, resolveInheritedStreakForNewCycle } from '../../src/engine/bushidoCalculations.js';
-import { goalSummary } from '../../src/engine/goalsEngine.js';
+import { computeCycleMetrics, resolveInheritedStreakForNewCycle } from '../../shared/engine/bushidoCalculations.js';
+import { goalSummary } from '../../shared/engine/goalsEngine.js';
 import {
   isSampleCycle,
   clearSampleRecords,
-} from '../../src/engine/sampleData.js';
+} from '../../shared/engine/sampleData.js';
 import { resolveDueLayer } from '../../src/features/battlefield/dueQueue.js';
-import type { Cycle, SystemSettings } from '../../src/types.js';
+import type { Cycle, SystemSettings } from '../../shared/types.js';
 
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
 

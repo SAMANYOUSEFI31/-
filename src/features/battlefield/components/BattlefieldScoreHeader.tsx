@@ -1,7 +1,7 @@
 import React from 'react';
 import { Swords, ShieldCheck, Compass, Clock, AlertTriangle } from 'lucide-react';
-import { DailyComputed } from '../../../types';
-import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { DailyComputed } from '../../../../shared/types';
+import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 
 export interface BattlefieldScoreHeaderProps {
   computed: DailyComputed;

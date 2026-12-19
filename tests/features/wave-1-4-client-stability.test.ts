@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { mapPrismaUser } from '../../server/db/subscriptions.js';
-import { makeClientCycleId } from '../../src/shared/utils/clientCycleId.js';
+import { makeClientCycleId } from '../../shared/utils/clientCycleId.js';
 
 function readSrc(rel: string): string {
   return fs.readFileSync(path.join(process.cwd(), rel), 'utf8');

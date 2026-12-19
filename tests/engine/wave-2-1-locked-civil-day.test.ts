@@ -6,7 +6,7 @@ import {
   addDaysToDate,
   civilDateInTimeZone,
   getLogicalTodayDate,
-} from '../../src/shared/utils/dateUtils.js';
+} from '../../shared/utils/dateUtils.js';
 import {
   confirmTimeZoneShift,
   resetOpenLogicalDayLock,
@@ -31,7 +31,7 @@ describe('Wave 2.1 locked civil day', () => {
     const schema = read('prisma/schema.prisma');
     assert.match(schema, /model DailyLog \{[\s\S]*date\s+String/);
     assert.doesNotMatch(schema, /timezoneAtLog|occurredAt|recordedAt|dayStartOffset|effectiveCivilDate/);
-    const types = read('src/types.ts');
+    const types = read('shared/types.ts');
     assert.match(types, /date: string; \/\/ YYYY-MM-DD/);
   });
 
@@ -139,7 +139,7 @@ describe('Wave 2.1 locked civil day', () => {
   });
 
   it('does not mark an unlogged day missed or an incomplete day completed', () => {
-    const engine = read('src/engine/bushidoCalculations.ts');
+    const engine = read('shared/engine/bushidoCalculations.ts');
     assert.match(engine, /isVirtual/);
     const rules = read('docs/current/domain-rules.md');
     assert.match(rules, /ثبت‌نشده/);

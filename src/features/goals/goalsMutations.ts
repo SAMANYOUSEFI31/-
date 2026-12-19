@@ -12,10 +12,10 @@ import type {
   GoalPillarLink,
   HabitKey,
   OfflineMutationType,
-} from '../../types';
+} from '../../../shared/types';
 import { enqueueOfflineMutation } from '../../sync/offlineQueue/queueState';
 import { shouldQueueOfflineMutation } from '../../sync/storageCore';
-import { getDeviceTimeZone } from '../../shared/utils/dateUtils';
+import { getDeviceTimeZone } from '../../../shared/utils/dateUtils';
 import { datasetGenerationHeaders } from '../../sync/datasetGeneration';
 
 export interface GoalsAuthContext {

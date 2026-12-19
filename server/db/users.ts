@@ -11,7 +11,7 @@ import {
   SUPER_ADMIN_EMAIL,
   isSuperAdminIdentifier,
   allowTestShortcuts
-} from '../security';
+} from '../config/security.js';
 import { normalizePhoneNumber } from '../utils/phone';
 
 export function normalizeIdentifier(val: string): string {

@@ -11,7 +11,7 @@ import {
   assertSyncInvariant
 } from '../../src/sync/syncOrchestrator.js';
 import { ReplayOptions, ReplayResult } from '../../src/sync/offlineQueueUtils.js';
-import { OfflineQueueItem } from '../../src/types.js';
+import { OfflineQueueItem } from '../../shared/types.js';
 
 function createDeferred<T>() {
   let resolve!: (value: T) => void;

@@ -15,7 +15,7 @@ import {
   resetRuntimeInFlightState
 } from '../../src/sync/offlineQueueUtils.js';
 import { getClientConflicts, clearClientConflicts } from '../../src/sync/offlineQueueUtils.js';
-import { DailyLog } from '../../src/types.js';
+import { DailyLog } from '../../shared/types.js';
 
 test('Phase 6.1A DailyLog Write-Ahead Durability & Lifecycle Contracts', async (t) => {
   const userId = 'user_phase6_1a_durability';

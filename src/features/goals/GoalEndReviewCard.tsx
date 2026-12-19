@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ClipboardList, X } from 'lucide-react';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
-import { formatPersianDate } from '../../shared/utils/dateUtils';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { formatPersianDate } from '../../../shared/utils/dateUtils';
 import { trackProductEvent } from '../../shared/analytics';
-import { REVIEW_CONFIG } from '../../config/reviewConfig';
-import { GOAL_END_REVIEW_COPY } from '../../config/reviewStrategicTurnCopy';
-import type { GoalSummaryCounts } from '../../engine/goalsEngine';
+import { REVIEW_CONFIG } from '../../../shared/config/reviewConfig';
+import { GOAL_END_REVIEW_COPY } from '../../../shared/config/reviewStrategicTurnCopy';
+import type { GoalSummaryCounts } from '../../../shared/engine/goalsEngine';
 
 import { Button, TextArea } from '../../design-system';
 export type GoalEndDecision = 'complete' | 'continue' | 'adjust' | 'stop';

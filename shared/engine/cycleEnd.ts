@@ -10,11 +10,11 @@
  * - Unarchive restores the planned end only when no active cycle overlaps the restored range.
  */
 import type { Cycle, DailyLog, Review } from '../types';
-import { addDaysToDate } from '../shared/utils/dateUtils';
+import { addDaysToDate } from '../utils/dateUtils';
 import { computeDailyProperties } from './bushidoCalculations';
 import { isSampleCycle } from './sampleData';
 import { isVirtualIncompletePlaceholder } from './incompleteAutopsy';
-import { findOverlappingCycle } from '../utils/cycleValidation';
+import { findOverlappingCycle } from './cycleValidation';
 import { resolveCycleLengthDays } from '../config/cycleConfig';
 
 type CycleRange = Pick<Cycle, 'startDate' | 'endDate'> & { plannedEndDate?: string | null };

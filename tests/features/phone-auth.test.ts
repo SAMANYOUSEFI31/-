@@ -47,7 +47,7 @@ import {
   SUPER_ADMIN_PHONE,
   SUPER_ADMIN_EMAIL,
   SUPER_ADMIN_PASS
-} from '../../server/security.js';
+} from '../../server/config/security.js';
 import {
   registerRequestOtpSchema,
   registerVerifyOtpSchema,

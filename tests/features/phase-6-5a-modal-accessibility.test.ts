@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
-import { validateCycleDates, findOverlappingCycle } from '../../src/utils/cycleValidation.ts';
+import { validateCycleDates, findOverlappingCycle } from '../../shared/engine/cycleValidation.ts';
 import {
   shouldBlockEscape,
   handleEscapeKey,
@@ -19,7 +19,7 @@ import {
   AUTH_TABS,
   AuthTab
 } from '../../src/app/routing/authTabNavigation.ts';
-import { Cycle } from '../../src/types.ts';
+import { Cycle } from '../../shared/types.ts';
 
 describe('Phase 6.5A: Modal Accessibility & Cycle Overlap Invariant Verification', () => {
   describe('Cycle Overlap Non-Negotiable Contract', () => {

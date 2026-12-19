@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import {
   computeCycleMetrics,
   computeDailyProperties,
-} from '../../src/engine/bushidoCalculations.js';
-import { createVirtualIncompletePlaceholder } from '../../src/engine/incompleteAutopsy.js';
+} from '../../shared/engine/bushidoCalculations.js';
+import { createVirtualIncompletePlaceholder } from '../../shared/engine/incompleteAutopsy.js';
 import {
   absenceBandFromGapDays,
   daysSinceLastHomeLog,
   returnNoticeFa,
-} from '../../src/engine/returnAbsence.js';
-import { DEFAULT_CYCLE_LENGTH_DAYS } from '../../src/config/cycleConfig.js';
-import type { Cycle, DailyLog } from '../../src/types.js';
+} from '../../shared/engine/returnAbsence.js';
+import { DEFAULT_CYCLE_LENGTH_DAYS } from '../../shared/config/cycleConfig.js';
+import type { Cycle, DailyLog } from '../../shared/types.js';
 
 const cycle: Cycle = {
   id: 'c-wave3',

@@ -8,8 +8,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { computeCycleMetrics } from '../../src/engine/bushidoCalculations.js';
-import type { Cycle, DailyLog } from '../../src/types.js';
+import { computeCycleMetrics } from '../../shared/engine/bushidoCalculations.js';
+import type { Cycle, DailyLog } from '../../shared/types.js';
 
 const root = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');

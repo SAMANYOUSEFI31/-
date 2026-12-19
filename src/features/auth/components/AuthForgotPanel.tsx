@@ -1,6 +1,6 @@
 import React from 'react';
 import { Eye, EyeOff, AlertCircle, ArrowRight, CheckCircle2 } from 'lucide-react';
-import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import type { AuthTab } from '../../../app/routing/authTabNavigation';
 
 import { Button, TextField } from '../../../design-system';

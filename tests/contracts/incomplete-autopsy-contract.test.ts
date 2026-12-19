@@ -3,19 +3,19 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Cycle, DailyLog } from '../../src/types.js';
+import { Cycle, DailyLog } from '../../shared/types.js';
 import {
   getCycleIncompleteCandidateDateRange,
   createVirtualIncompletePlaceholder,
   isVirtualIncompletePlaceholder,
   convertVirtualIncompleteLogForMutation,
   deriveIncompleteUnresolvedLogs
-} from '../../src/engine/incompleteAutopsy.js';
+} from '../../shared/engine/incompleteAutopsy.js';
 import {
   prepareDirectLogPayload,
   applyOptimisticLogUpdate
 } from '../../src/sync/directMutationUtils.js';
-import { addDaysToDate } from '../../src/shared/utils/dateUtils.js';
+import { addDaysToDate } from '../../shared/utils/dateUtils.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 

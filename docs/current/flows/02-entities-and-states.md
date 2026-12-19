@@ -6,7 +6,7 @@
 
 1. دو جهان جدا هست: **خانه** (چرخه + روز + پنج پایه + امتیاز + زنجیره) و **اهداف** (هدف + عادت + ثبت عادت). اهداف هیچ اثری روی امتیاز و زنجیرهٔ خانه ندارند؛ فقط می‌توانند پایه‌های خانه را **بخوانند**.
 2. «حالت» بیشتر موجودیت‌ها ذخیره نمی‌شود بلکه **از تاریخ امروز و چند فیلد محاسبه می‌شود** (مثلاً «آمادهٔ مرور پایان چرخه» یا «ثبت‌نشده»). پس با گذشت زمان، حالت بدون هیچ نوشتنی عوض می‌شود.
-3. «امروز» یعنی **روز منطقی**: پیش از ساعت کات‌آف (پیش‌فرض ۴ بامداد) هنوز دیروز است (`getLogicalTodayDate` در `src/shared/utils/dateUtils.ts`).
+3. «امروز» یعنی **روز منطقی**: پیش از ساعت کات‌آف (پیش‌فرض ۴ بامداد) هنوز دیروز است (`getLogicalTodayDate` در `shared/utils/dateUtils.ts`).
 4. همهٔ تاریخ‌ها رشتهٔ `YYYY-MM-DD` میلادی‌اند و در UI جلالی نشان داده می‌شوند.
 5. هر جدول به `userId` محدود است؛ حذف کاربر همه را آبشاری پاک می‌کند (ولی مسیر حذف حساب برای کاربر وجود ندارد، ۰۹).
 
@@ -95,7 +95,7 @@ erDiagram
 
 ## ۲) چرخه (`Cycle`)
 
-منبع: `computeCycleMetrics` در `src/engine/bushidoCalculations.ts`، `src/engine/cycleEnd.ts`.
+منبع: `computeCycleMetrics` در `shared/engine/bushidoCalculations.ts`، `shared/engine/cycleEnd.ts`.
 
 حالت چرخه ذخیره نمی‌شود؛ هر بار از این ترتیب محاسبه می‌شود (اولین شرط درست برنده است):
 
@@ -176,7 +176,7 @@ stateDiagram-v2
 
 ## ۴) هدف (`Goal`)
 
-منبع: `src/engine/goalsEngine.ts`، `src/app/useAppGoalsOrchestration.ts`، `src/features/goals/*`. جزئیات کامل در [۰۵](./05-goals.md).
+منبع: `shared/engine/goalsEngine.ts`، `src/app/useAppGoalsOrchestration.ts`، `src/features/goals/*`. جزئیات کامل در [۰۵](./05-goals.md).
 
 ```mermaid
 stateDiagram-v2

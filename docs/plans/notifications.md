@@ -35,7 +35,7 @@
 | ایمیل تراکنشی یادآور نیست | `[verified in code]` | `User.email` فیلد هویت/ادمین است؛ فرستنده‌ای برای reminder وجود ندارد |
 | زمان‌بندی سرور/cron نیست | `[verified in code]` | `vercel.json` بدون کلید `crons`؛ هیچ route زمان‌بندی‌شده |
 | هاستینگ = Vercel serverless | `[verified in code]` | `api/index.js` + `vercel.json` rewrites؛ `docs/deployment-pwa.md` |
-| مرز روز منطقی = کات‌آف محلی | `[verified in code]` | `getLogicalTodayDate(cutoffHour)` در `src/shared/utils/dateUtils.ts` با `Date` محلی مرورگر |
+| مرز روز منطقی = کات‌آف محلی | `[verified in code]` | `getLogicalTodayDate(cutoffHour)` در `shared/utils/dateUtils.ts` با `Date` محلی مرورگر |
 | `User.nightOwlCutoffHour` پیش‌فرض ۴ | `[verified in code]` + `[decided: D8]` | schema + Settings؛ KPI ساعتی با `Asia/Tehran` هاردکد (`server/db/analyticsKpis.ts`) |
 | فیلد timezone روی User نیست | `[verified in code]` | schema؛ فرض عملیاتی فعلی ایران‌محور |
 | `analyticsOptOut` و فلگ `analyticsEvents` | `[verified in code]` + `[decided: D1]` | schema · emitter · `/api/events/batch` |
@@ -244,7 +244,7 @@
 |---|---|---|---|
 | `reminders` | `FEATURE_FLAG_REMINDERS` | **OFF** تا تأیید + پیاده‌سازی | مخفی کردن UI تنظیمات یادآور؛ کرون no-op؛ داده دست‌نخورده `[proposal]` |
 
-الگوی موجود: `src/config/featureFlags.ts` + `/api/me`. `[verified in code]`
+الگوی موجود: `shared/config/featureFlags.ts` + `/api/me`. `[verified in code]`
 
 ### ۸.۲ رویدادها (حداقل؛ فقط آنچه جدول نمی‌گوید)
 
@@ -320,8 +320,8 @@
 | `server/routes/reminders.routes.ts` | preferences + subscription CRUD |
 | `server/routes/cron.routes.ts` | tick محافظت‌شده |
 | `server/db/reminders.ts` | Prisma + memory |
-| `src/config/featureFlags.ts` | کلید `reminders` |
-| `src/config/analyticsConfig.ts` | پیشوند `reminder_` |
+| `shared/config/featureFlags.ts` | کلید `reminders` |
+| `shared/config/analyticsConfig.ts` | پیشوند `reminder_` |
 | `tests/server` / `tests/security` | پوشش قراردادها |
 
 بدون mass-move (D12).

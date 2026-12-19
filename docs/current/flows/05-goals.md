@@ -2,7 +2,7 @@
 
 [← فهرست](./README.md)
 
-منبع: `src/engine/goalsEngine.ts` (همهٔ قاعده‌ها)، `src/features/goals/*` (رابط)، `src/app/useAppGoalsOrchestration.ts` (عمل‌ها)، `server/db/goals.ts` و `server/routes/goals.routes.ts` (سرور)، ADR-023، ADR-024.
+منبع: `shared/engine/goalsEngine.ts` (همهٔ قاعده‌ها)، `src/features/goals/*` (رابط)، `src/app/useAppGoalsOrchestration.ts` (عمل‌ها)، `server/db/goals.ts` و `server/routes/goals.routes.ts` (سرور)، ADR-023، ADR-024.
 
 ## ۰) خلاصه در ده خط
 

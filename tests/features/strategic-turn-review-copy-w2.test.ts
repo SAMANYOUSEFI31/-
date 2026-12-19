@@ -10,7 +10,7 @@ import {
   STRATEGIC_TURN_OPTIONS,
   STRATEGIC_TURN_OPTIONS_ORDERED,
   WEEKLY_REVIEW_COPY,
-} from '../../src/config/reviewStrategicTurnCopy.js';
+} from '../../shared/config/reviewStrategicTurnCopy.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -95,7 +95,7 @@ describe('PR-W2 strategic turn review copy', () => {
   });
 
   it('does not alter reviewEngine decision math', () => {
-    const engine = readSrc('src/engine/reviewEngine.ts');
+    const engine = readSrc('shared/engine/reviewEngine.ts');
     assert.match(engine, /decision !== 'later'/);
     assert.doesNotMatch(engine, /reviewStrategicTurnCopy/);
   });

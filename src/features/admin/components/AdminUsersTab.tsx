@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { AdminUserItem, UserProfile } from '../../../types';
-import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { AdminUserItem, UserProfile } from '../../../../shared/types';
+import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import { useWindowSizeClass } from '../../../shared/hooks/useWindowSizeClass';
 import {
   UserPlus,

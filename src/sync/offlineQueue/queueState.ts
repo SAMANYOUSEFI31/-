@@ -4,7 +4,7 @@ import {
   ReplayFailureClassification,
   ConflictType,
   ClientConflictMetadata
-} from '../../types';
+} from '../../../shared/types';
 import {
   normalizeUserId,
   normalizeQueueOwner,

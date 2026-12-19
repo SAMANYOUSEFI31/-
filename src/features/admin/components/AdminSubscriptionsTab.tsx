@@ -1,6 +1,6 @@
 import React from 'react';
-import { AdminSubscriptionItem } from '../../../types';
-import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { AdminSubscriptionItem } from '../../../../shared/types';
+import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import {
   Coins,
   Download,

@@ -3,7 +3,7 @@
  * localStorage stays the synchronous source until IndexedDB counts match.
  * The old queue is not deleted until that match is confirmed.
  */
-import type { OfflineQueueItem } from '../../types';
+import type { OfflineQueueItem } from '../../../shared/types';
 import { getScopedOfflineQueueKey, normalizeQueueOwner, safeGetLocalStorage, safeSetLocalStorage } from '../storageCore';
 
 const DB_NAME = 'bushido-offline-queue-v1';

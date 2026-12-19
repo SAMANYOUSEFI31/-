@@ -1,4 +1,4 @@
-import { OfflineMutationType, ReplayFailureClassification } from '../../types';
+import { OfflineMutationType, ReplayFailureClassification } from '../../../shared/types';
 import {
   normalizeQueueOwner,
   safeGetLocalStorage,

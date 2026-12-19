@@ -4,7 +4,7 @@
  */
 import { prisma, isPrismaAvailable, memoryStore } from './base.js';
 import { findUserById, isMasterUser } from './users.js';
-import { verifyPassword } from '../security.js';
+import { verifyPassword } from '../config/security.js';
 import { verifyOtpChallenge } from '../otp/index.js';
 
 export type DeleteAccountInput = {

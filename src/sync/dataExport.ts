@@ -1,4 +1,4 @@
-import type { Cycle, DailyLog, SystemState } from '../types';
+import type { Cycle, DailyLog, SystemState } from '../../shared/types';
 import { setExportInProgress } from '../shared/pwa/formDrafts';
 
 export type ExportPayload = {

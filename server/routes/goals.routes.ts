@@ -35,7 +35,7 @@ import {
   linkGoalPillarSchema,
   unlinkGoalPillarSchema,
 } from '../utils/validation.js';
-import { resolveFeatureFlags } from '../../src/config/featureFlags.js';
+import { resolveFeatureFlags } from '../../shared/config/featureFlags.js';
 import { rejectStaleDatasetGeneration } from '../utils/datasetGeneration.js';
 
 function requireGoalsFlag(res: Response): boolean {

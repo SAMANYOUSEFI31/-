@@ -1,4 +1,4 @@
-import { HabitKey } from '../types';
+import { HabitKey } from '../../shared/types';
 
 export interface HabitPhilosophy {
   key: HabitKey;

@@ -14,7 +14,7 @@ import {
   clearFailedQueueItems,
   retryFailedQueueItems
 } from '../../src/sync/offlineQueueUtils.js';
-import { DailyLog } from '../../src/types.js';
+import { DailyLog } from '../../shared/types.js';
 
 test('Rapid Habit Toggles & PWA Deployment Caching Test Suite', async (t) => {
   const dummyOwner = 'user_habit_toggle_test';

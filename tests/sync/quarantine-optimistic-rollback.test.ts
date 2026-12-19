@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import type { DailyLog, OfflineQueueItem } from '../../src/types.js';
+import type { DailyLog, OfflineQueueItem } from '../../shared/types.js';
 import {
   enqueueOfflineMutation,
   getOfflineQueue,

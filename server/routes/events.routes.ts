@@ -3,7 +3,7 @@ import { authMiddleware, AuthenticatedRequest } from '../auth.js';
 import { createRateLimiter } from '../middleware/security.js';
 import { findUserById, createProductEvents } from '../db/index.js';
 import { validateBody, eventsBatchSchema } from '../utils/validation.js';
-import { resolveFeatureFlags } from '../../src/config/featureFlags.js';
+import { resolveFeatureFlags } from '../../shared/config/featureFlags.js';
 
 /**
  * Rate limit for event batch ingest.

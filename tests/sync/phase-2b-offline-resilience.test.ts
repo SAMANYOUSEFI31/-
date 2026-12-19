@@ -24,7 +24,7 @@ import {
   getDailyLogByDate,
   createCycle
 } from '../../server/db/index.js';
-import { DailyLog, Cycle } from '../../src/types.js';
+import { DailyLog, Cycle } from '../../shared/types.js';
 
 describe('Phase 2B: Short Offline Resilience for Daily Logs', () => {
   const mockStorage: Record<string, string> = {};

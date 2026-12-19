@@ -22,7 +22,7 @@
 | فیلدها | title؛ meaning اختیاری؛ dimension tag اختیاری؛ start/end؛ status؛ ۰+ عادت | `[decided]` |
 | دوره | preset ۷/۳۰/۹۰ یا end سفارشی؛ max ۹۰ روز (end ≤ start+۸۹) | `[decided]` |
 | سلسله‌مراتب | یک والد؛ عمق ≤۲؛ بدون many-to-many در v1 | `[decided]` |
-| سقف تعداد | پیش‌فرض نامحدود؛ سقف در `src/config/limits.ts` اگر set شود | `[decided]` |
+| سقف تعداد | پیش‌فرض نامحدود؛ سقف در `shared/config/limits.ts` اگر set شود | `[decided]` |
 | حذف | فقط archive از API؛ hard-delete فقط cascade حذف حساب | `[decided: D7]` |
 | روز عادت هدف | done / missed / unlogged / off / future | `[decided]` |
 | بانک عادت | کپی هنگام انتخاب (`bankItemId`, `bankVersion`)؛ custom همیشه مجاز | `[decided: §2.3]` |

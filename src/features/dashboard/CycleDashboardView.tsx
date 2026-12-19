@@ -1,11 +1,11 @@
 import React, { useState, useRef, Suspense } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Cycle, CycleMetrics, DailyLog, Review } from '../../types';
-import { isCycleEndReviewDue } from '../../engine/cycleEnd';
-import { addDaysToDate, formatPersianDate } from '../../shared/utils/dateUtils';
+import { Cycle, CycleMetrics, DailyLog, Review } from '../../../shared/types';
+import { isCycleEndReviewDue } from '../../../shared/engine/cycleEnd';
+import { addDaysToDate, formatPersianDate } from '../../../shared/utils/dateUtils';
 import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
-import { resolveCycleLengthDays } from '../../config/cycleConfig';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { resolveCycleLengthDays } from '../../../shared/config/cycleConfig';
 import { ResponsiveSubTabBar, SubTabItem } from '../../shared/components/layout/ResponsiveSubTabBar';
 import { ChartLoadingFallback } from '../../shared/components/charts/ChartLoadingFallback';
 import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
@@ -43,7 +43,7 @@ import {
 import { DashboardOverviewTab } from './components/DashboardOverviewTab';
 import { DashboardHeatmapTab } from './components/DashboardHeatmapTab';
 import { DashboardAnalyticsTab } from './components/DashboardAnalyticsTab';
-import { isSampleCycle } from '../../engine/sampleData';
+import { isSampleCycle } from '../../../shared/engine/sampleData';
 
 import { Button } from '../../design-system';
 interface CycleDashboardViewProps {

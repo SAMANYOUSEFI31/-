@@ -1,7 +1,7 @@
 import React from 'react';
 import { Activity, BarChart3 } from 'lucide-react';
-import { toPersianDigits } from '../../../shared/utils/numberUtils';
-import type { DisciplineKpis } from '../../../types';
+import { toPersianDigits } from '../../../../shared/utils/numberUtils';
+import type { DisciplineKpis } from '../../../../shared/types';
 
 export interface AdminDisciplineKpisPanelProps {
   kpis: DisciplineKpis | null;

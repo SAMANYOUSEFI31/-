@@ -1,8 +1,8 @@
 import React from 'react';
 import { Flag } from 'lucide-react';
-import type { Cycle } from '../../types';
-import { formatPersianDate } from '../../shared/utils/dateUtils';
-import { CYCLE_END_REVIEW_COPY } from '../../config/reviewStrategicTurnCopy';
+import type { Cycle } from '../../../shared/types';
+import { formatPersianDate } from '../../../shared/utils/dateUtils';
+import { CYCLE_END_REVIEW_COPY } from '../../../shared/config/reviewStrategicTurnCopy';
 
 import { Button } from '../../design-system';
 export interface CycleEndDueCardProps {

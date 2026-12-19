@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { resolveFeatureFlags } from '../../src/config/featureFlags.js';
+import { resolveFeatureFlags } from '../../shared/config/featureFlags.js';
 import { classifyReplayResponse } from '../../src/sync/offlineQueue/replayLock.js';
 
 const root = process.cwd();

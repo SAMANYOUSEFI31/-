@@ -1,9 +1,9 @@
 import React from 'react';
 import { AlertOctagon, Award, CheckCircle2, Flag, Lock as LockIcon, ShieldCheck, Trash2, Unlock } from 'lucide-react';
-import type { Cycle } from '../../../types';
-import { toPersianDigits } from '../../../shared/utils/numberUtils';
-import { formatPersianDate } from '../../../shared/utils/dateUtils';
-import { resolveCycleLengthDays } from '../../../config/cycleConfig';
+import type { Cycle } from '../../../../shared/types';
+import { toPersianDigits } from '../../../../shared/utils/numberUtils';
+import { formatPersianDate } from '../../../../shared/utils/dateUtils';
+import { resolveCycleLengthDays } from '../../../../shared/config/cycleConfig';
 import type { ArchiveLedgerCounts } from '../archiveLedger';
 import { Button } from '../../../design-system';
 

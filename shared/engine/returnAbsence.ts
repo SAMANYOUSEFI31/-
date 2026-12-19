@@ -3,7 +3,7 @@
  * Cycle-end review is never skipped. Archive is never cleared.
  */
 import type { Cycle, DailyLog } from '../types';
-import { daysBetween } from '../shared/utils/dateUtils';
+import { daysBetween } from '../utils/dateUtils';
 import { isUnloggedPresentationLog } from './bushidoCalculations';
 import { isSampleCycle } from './sampleData';
 

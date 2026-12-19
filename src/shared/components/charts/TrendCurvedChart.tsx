@@ -1,5 +1,5 @@
 import React, { useState, useRef, useMemo } from 'react';
-import { toPersianDigits, formatPersianToman } from '../../utils/numberUtils';
+import { toPersianDigits, formatPersianToman } from '../../../../shared/utils/numberUtils';
 import { Crown, Users, TrendingUp, Sparkles, CreditCard, Flame } from 'lucide-react';
 
 /** Series colors read DS roles (ADR-033): VIP = reward, signups = neutral ink. SVG uses style, not attributes, so var() resolves. */

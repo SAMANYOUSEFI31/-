@@ -1,16 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Badge, Button, Card, EmptyState, Progress, Spinner, TextArea } from '../../design-system';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import {
   BOOTCAMP_PROGRAM_V1,
   BootcampDayContent,
   getBootcampProgram,
-} from './content/guide21';
+} from '../../../shared/offer/guideProgram';
 import {
   BOOTCAMP_MONTHLY_PLAN_ID,
   canAccessBootcampDay,
   resolveBootcampEntitlement,
-} from './entitlement';
+} from '../../../shared/offer/entitlement';
 import {
   cacheBootcampEntitlement,
   cacheBootcampProgram,

@@ -6,9 +6,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { findLiveCycleOtherThan } from '../../src/engine/cycleEnd.js';
-import { goalEndDecisionLabelFa } from '../../src/config/reviewStrategicTurnCopy.js';
-import type { Cycle } from '../../src/types.js';
+import { findLiveCycleOtherThan } from '../../shared/engine/cycleEnd.js';
+import { goalEndDecisionLabelFa } from '../../shared/config/reviewStrategicTurnCopy.js';
+import type { Cycle } from '../../shared/types.js';
 
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
 
@@ -99,7 +99,7 @@ describe('«فعلاً نه» has one meaning (owner decision 9)', () => {
       assert.equal(src.includes('فعلاً نه'), false, `${rel} still says «فعلاً نه»`);
       assert.ok(src.includes('بعداً'));
     }
-    assert.match(read('src/config/reviewStrategicTurnCopy.ts'), /labelFa: 'فعلاً نه'/);
+    assert.match(read('shared/config/reviewStrategicTurnCopy.ts'), /labelFa: 'فعلاً نه'/);
   });
 });
 
@@ -137,7 +137,7 @@ describe('Due queue (macro §3.5): step 1 is yesterday only, weekly has no backl
 
 describe('Account before real data (owner-decisions row 17)', () => {
   it('resolveAccountGate: signed out shows sign-in, signed in shows the form, no request shows nothing', async () => {
-    const { resolveAccountGate } = await import('../../src/engine/firstRun.js');
+    const { resolveAccountGate } = await import('../../shared/engine/firstRun.js');
     assert.deepEqual(resolveAccountGate({ requested: false, signedIn: false }), { showAuth: false, showForm: false });
     assert.deepEqual(resolveAccountGate({ requested: true, signedIn: false }), { showAuth: true, showForm: false });
     assert.deepEqual(resolveAccountGate({ requested: true, signedIn: true }), { showAuth: false, showForm: true });

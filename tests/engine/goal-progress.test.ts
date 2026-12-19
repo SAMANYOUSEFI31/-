@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { goalProgress } from '../../src/engine/goalsEngine';
+import { goalProgress } from '../../shared/engine/goalsEngine';
 
 const goal = { startDate: '2026-12-01', endDate: '2026-12-30' };
 

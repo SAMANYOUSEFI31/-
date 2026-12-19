@@ -2,20 +2,20 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { JalaliDateInput } from '../../shared/components/form/JalaliDateInput';
 import { Target, X } from 'lucide-react';
 import { Dialog } from '../../shared/components/overlay/Dialog';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
-import { addDaysToDate } from '../../shared/utils/dateUtils';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { addDaysToDate } from '../../../shared/utils/dateUtils';
 import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
 import { GOAL_WHY_LABEL_FA } from './goalsLabels';
-import { validateGoalPlacement } from '../../engine/goalsEngine';
+import { validateGoalPlacement } from '../../../shared/engine/goalsEngine';
 import {
   HABIT_BANK_VERSION,
   type HabitBankItem,
   type HabitDimensionId,
-} from '../../data/habitBank';
+} from '../../../shared/data/habitBank';
 import { trackProductEvent } from '../../shared/analytics';
-import type { Goal, GoalHabit, HabitKey } from '../../types';
-import type { GoalHabitLinkLike } from '../../engine/goalsEngine';
-import { FOUNDATION_HABITS } from '../../engine/bushidoCalculations';
+import type { Goal, GoalHabit, HabitKey } from '../../../shared/types';
+import type { GoalHabitLinkLike } from '../../../shared/engine/goalsEngine';
+import { FOUNDATION_HABITS } from '../../../shared/engine/bushidoCalculations';
 import { ExistingHabitsPicker } from './ExistingHabitsPicker';
 import { DimensionChips } from './DimensionChips';
 import { HabitBankPicker } from './HabitBankPicker';
@@ -30,9 +30,9 @@ import { GoalSoftChecks } from './GoalSoftChecks';
 import {
   createEmptyGoalSoftChecksState,
   type GoalSoftChecksState,
-} from '../../config/goalSoftChecksCopy';
+} from '../../../shared/config/goalSoftChecksCopy';
 import { GOAL_PERIOD_PRESETS, type GoalPeriodPreset } from './goalsLabels';
-import { isFeatureEnabled, type FeatureFlags } from '../../config/featureFlags';
+import { isFeatureEnabled, type FeatureFlags } from '../../../shared/config/featureFlags';
 
 import { Button, OptionButton, SelectField, TextArea, TextField } from '../../design-system';
 export interface DraftGoalHabit {

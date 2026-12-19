@@ -13,9 +13,9 @@ export const GOAL_WHY_LABEL_FA = 'چرایی این بازه (اختیاری)';
 /** Home/cycle meaning label (documented here so Goals never reuse it). */
 export const CYCLE_MEANING_LABEL_FA = 'معنا یا چرایی چرخه';
 
-import type { HabitDimensionId } from '../../data/habitBank';
-import { DIMENSIONS } from '../../data/habitBank';
-import type { GoalHabitDayKind } from '../../engine/goalsEngine';
+import type { HabitDimensionId } from '../../../shared/data/habitBank';
+import { DIMENSIONS } from '../../../shared/data/habitBank';
+import type { GoalHabitDayKind } from '../../../shared/engine/goalsEngine';
 
 /** JS getDay() 0–6 → Persian short names (D3). */
 export const PERSIAN_WEEKDAY_SHORT: readonly string[] = [

@@ -43,7 +43,7 @@ import {
   getScopedDemoConsumedKey,
   resolveBackendSyncDecision
 } from '../../src/sync/storageUtils.js';
-import { DailyLog, Cycle } from '../../src/types.js';
+import { DailyLog, Cycle } from '../../shared/types.js';
 
 describe('Phase 0A: Sync, Habit, Visibility & Seed Safety-Net Suite', () => {
   const testOwner = 'usr_phase0a_test_owner';

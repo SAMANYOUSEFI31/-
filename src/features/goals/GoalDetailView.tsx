@@ -1,12 +1,12 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Archive, ArchiveRestore, ArrowRight, Home, Pencil, Target, Unlink } from 'lucide-react';
-import type { Goal, GoalCheckin, GoalHabit, HabitKey, Review } from '../../types';
-import { buildGoalTracks, goalProgress, summarizeGoalTracks } from '../../engine/goalsEngine';
+import type { Goal, GoalCheckin, GoalHabit, HabitKey, Review } from '../../../shared/types';
+import { buildGoalTracks, goalProgress, summarizeGoalTracks } from '../../../shared/engine/goalsEngine';
 import type { GoalEndSnoozes } from '../battlefield/dueQueue';
 import { GoalEndReviewSlot } from './GoalEndReviewSlot';
 import type { GoalEndDecision } from './GoalEndReviewCard';
 import { GoalProgressLine } from './GoalProgressLine';
-import { FOUNDATION_HABITS } from '../../engine/bushidoCalculations';
+import { FOUNDATION_HABITS } from '../../../shared/engine/bushidoCalculations';
 import {
   EMPTY_GOAL_LINKS,
   activeGoalsOfHabit,
@@ -17,17 +17,17 @@ import {
 } from './goalLinksModel';
 import { ExistingHabitsPicker } from './ExistingHabitsPicker';
 import { UndoNotice, useUndoNotice } from './UndoNotice';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
-import { goalEndDecisionLabelFa } from '../../config/reviewStrategicTurnCopy';
-import { formatPersianDate } from '../../shared/utils/dateUtils';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { goalEndDecisionLabelFa } from '../../../shared/config/reviewStrategicTurnCopy';
+import { formatPersianDate } from '../../../shared/utils/dateUtils';
 import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
 import { Dialog } from '../../shared/components/overlay/Dialog';
 import {
   HABIT_BANK_VERSION,
   type HabitBankItem,
   type HabitDimensionId,
-} from '../../data/habitBank';
-import { isFeatureEnabled, type FeatureFlags } from '../../config/featureFlags';
+} from '../../../shared/data/habitBank';
+import { isFeatureEnabled, type FeatureFlags } from '../../../shared/config/featureFlags';
 import { DimensionChips } from './DimensionChips';
 import { GoalDayKindCalendar } from './GoalDayKindCalendar';
 import { HabitBankPicker } from './HabitBankPicker';

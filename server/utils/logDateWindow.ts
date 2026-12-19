@@ -13,7 +13,7 @@
 import {
   civilDateInTimeZone,
   isValidIanaTimeZone,
-} from '../../src/shared/utils/dateUtils.js';
+} from '../../shared/utils/dateUtils.js';
 
 export const EARTH_MAX_TIME_ZONE = 'Pacific/Kiritimati';
 export const IRAN_TIME_ZONE = 'Asia/Tehran';

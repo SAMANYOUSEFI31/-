@@ -2,7 +2,7 @@
 
 [← فهرست](./README.md)
 
-منبع: `src/engine/reviewEngine.ts`، `src/engine/cycleEnd.ts`، `src/features/reviews/*`، `src/features/autopsy/*`، `src/features/return-path/*`، `src/features/battlefield/dueQueue.ts`، `src/config/reviewConfig.ts`، `src/config/reviewStrategicTurnCopy.ts`.
+منبع: `shared/engine/reviewEngine.ts`، `shared/engine/cycleEnd.ts`، `src/features/reviews/*`، `src/features/autopsy/*`، `src/features/return-path/*`، `src/features/battlefield/dueQueue.ts`، `shared/config/reviewConfig.ts`، `shared/config/reviewStrategicTurnCopy.ts`.
 
 ## ۰) خلاصه
 

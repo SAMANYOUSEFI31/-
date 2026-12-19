@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { Dialog } from '../../../shared/components/overlay/Dialog';
 import { Trash2, Unlock } from 'lucide-react';
-import { formatPersianDate } from '../../../shared/utils/dateUtils';
+import { formatPersianDate } from '../../../../shared/utils/dateUtils';
 
 import { Button } from '../../../design-system';
 export interface ArchivesCycleModalsProps {

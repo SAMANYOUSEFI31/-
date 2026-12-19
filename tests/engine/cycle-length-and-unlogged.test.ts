@@ -1,18 +1,18 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeCycleMetrics } from '../../src/engine/bushidoCalculations.js';
+import { computeCycleMetrics } from '../../shared/engine/bushidoCalculations.js';
 import {
   cycleEndDateFromStart,
   resolveCycleLengthDays,
-} from '../../src/config/cycleConfig.js';
+} from '../../shared/config/cycleConfig.js';
 import {
   findDueWeeklyWindow,
   listWeeklyWindowsForCycle,
   weeklyReviewDue,
-} from '../../src/engine/reviewEngine.js';
-import { deriveIncompleteUnresolvedLogs } from '../../src/engine/incompleteAutopsy.js';
+} from '../../shared/engine/reviewEngine.js';
+import { deriveIncompleteUnresolvedLogs } from '../../shared/engine/incompleteAutopsy.js';
 import { deriveUnloggedDays } from '../../src/features/autopsy/unloggedDayUtils.js';
-import type { Cycle, DailyLog, Review } from '../../src/types.js';
+import type { Cycle, DailyLog, Review } from '../../shared/types.js';
 
 describe('S2 cycle lengthDays (30 / 90)', () => {
   it('resolves lengthDays and endDate span for 30 and 90', () => {

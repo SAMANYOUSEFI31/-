@@ -1,7 +1,7 @@
 import { Cycle } from '../types';
-import { addDaysToDate } from '../shared/utils/dateUtils';
+import { addDaysToDate } from '../utils/dateUtils';
 import { cycleEndDateFromStart, resolveCycleLengthDays } from '../config/cycleConfig';
-import { isSampleCycle } from '../engine/sampleData';
+import { isSampleCycle } from './sampleData';
 
 /**
  * Validates whether a proposed cycle date range overlaps with any existing
@@ -10,7 +10,7 @@ import { isSampleCycle } from '../engine/sampleData';
  * proposedStart <= existingEnd && proposedEnd >= existingStart
  *
  * Exclusion contracts:
- * - Demo: isSampleCycle (src/engine/sampleData.ts — One Base)
+ * - Demo: isSampleCycle (shared/engine/sampleData.ts — One Base)
  * - Archived: isArchived === true (finished battles do not block a new active range),
  *   except a cycle that ended early (endedEarlyAt): its last day is the day it ended,
  *   whose log belongs to it, so a new cycle starts the day after (ADR-023 §4).

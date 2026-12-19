@@ -1,7 +1,7 @@
 import React from 'react';
 import { intentChipClass, intentTextClass } from '../../../shared/ui/intent';
-import { HabitKey, Cycle } from '../../../types';
-import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { HabitKey, Cycle } from '../../../../shared/types';
+import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import {
   BUSHIDO_HABITS_PHILOSOPHY,
   BUSHIDO_SYSTEM_RULES,

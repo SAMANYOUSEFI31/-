@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, Plus, Target, WifiOff } from 'lucide-react';
-import type { Goal, GoalCheckin, GoalHabit, Review } from '../../types';
-import { goalLinkedSummary, goalProgress, goalReviewDue, rootLinkedSummary } from '../../engine/goalsEngine';
+import type { Goal, GoalCheckin, GoalHabit, Review } from '../../../shared/types';
+import { goalLinkedSummary, goalProgress, goalReviewDue, rootLinkedSummary } from '../../../shared/engine/goalsEngine';
 import { GoalProgressLine } from './GoalProgressLine';
 import {
   EMPTY_GOAL_LINKS,
@@ -10,10 +10,10 @@ import {
   type GoalLinksModel,
 } from './goalLinksModel';
 import { UndoNotice, useUndoNotice } from './UndoNotice';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
-import { formatPersianDate } from '../../shared/utils/dateUtils';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { formatPersianDate } from '../../../shared/utils/dateUtils';
 import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
-import { isFeatureEnabled, type FeatureFlags } from '../../config/featureFlags';
+import { isFeatureEnabled, type FeatureFlags } from '../../../shared/config/featureFlags';
 import { CreateGoalFlow, type CreateGoalFlowResult } from './CreateGoalFlow';
 import { GoalDetailView } from './GoalDetailView';
 import { GoalEndReviewSlot } from './GoalEndReviewSlot';

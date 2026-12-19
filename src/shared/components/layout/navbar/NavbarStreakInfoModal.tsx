@@ -1,6 +1,6 @@
 import React from 'react';
 import { Dialog } from '../../overlay/Dialog';
-import { toPersianDigits } from '../../../utils/numberUtils';
+import { toPersianDigits } from '../../../../../shared/utils/numberUtils';
 import { Flame, X } from 'lucide-react';
 
 import { Button } from '../../../../design-system';

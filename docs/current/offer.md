@@ -1,6 +1,6 @@
 # لایهٔ فروش، اشتراک و دسترسی (Offer SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده از `src/config/plans.ts`، `server/routes/payment.routes.ts`، `server/routes/bootcamp.routes.ts`، `server/payment/*`، `server/db/subscriptions.ts` و `src/App.tsx`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده از `shared/config/plans.ts`، `server/routes/payment.routes.ts`، `server/routes/bootcamp.routes.ts`، `server/payment/*`، `server/db/subscriptions.ts` و `src/App.tsx`)
 >
 > **منبع حقیقت برای:** تفکیک Offer از Product، کاتالوگ پلن‌ها و قیمت‌ها، منطق دسترسی راهنمای ماهانه/VIP و قرارداد تجاری پرداخت.
 >
@@ -20,7 +20,7 @@
 
 ## ۲. وضعیت فعلی (Current State)
 
-### کاتالوگ پلن‌های فعال در کد (`src/config/plans.ts`)
+### کاتالوگ پلن‌های فعال در کد (`shared/config/plans.ts`)
 
 | شناسهٔ پلن (`planId`) | عنوان در کد                                   | رده (`tier`)  | مدت     | قیمت فعلی در کد (تومان) |
 | --------------------- | --------------------------------------------- | ------------- | ------- | ----------------------- |
@@ -68,17 +68,17 @@ stateDiagram-v2
 
 | بخش                                       | مسیر کد                                                                            |
 | ----------------------------------------- | ---------------------------------------------------------------------------------- |
-| کاتالوگ پلن‌ها (منبع مشترک کلاینت و سرور) | `src/config/plans.ts` · `server/config/plans.ts`                                   |
+| کاتالوگ پلن‌ها (منبع مشترک کلاینت و سرور) | `shared/config/plans.ts` · `server/config/plans.ts`                                   |
 | روت‌های پرداخت و راهنمای ماهانه           | `server/routes/payment.routes.ts` · `server/routes/bootcamp.routes.ts`             |
 | آداپتور، ماشین وضعیت و منطق تمدید         | `server/payment/adapter.ts` · `transitions.ts` · `renewal.ts` · `types.ts`         |
 | تراکنش اتمیک اشتراک و اعمال دسترسی        | `server/db/subscriptions.ts` · `server/bootcamp/store.ts`                          |
 | رابط کاربری پرداخت و راهنمای ماهانه       | `src/features/payment/PaymentModal.tsx` · `src/features/bootcamp/BootcampView.tsx` · `src/app/useAppProfileActions.ts` |
-| محاسبهٔ دسترسی و کش آفلاین راهنما         | `src/features/bootcamp/entitlement.ts` · `bootcampOfflineCache.ts`                 |
-| محتوای برنامه (نام فایل میراثی)           | `src/features/bootcamp/content/guide21.ts`                                         |
+| محاسبهٔ دسترسی و کش آفلاین راهنما         | `shared/offer/entitlement.ts` · `bootcampOfflineCache.ts`                 |
+| محتوای برنامه (نام فایل میراثی)           | `shared/offer/guideProgram.ts`                                         |
 
 ## ۴. موارد باز، فرض‌ها و ناهماهنگی‌های کشف‌شده (Open Questions & Discrepancies)
 
-1. **ناهمخوانی قیمت‌گذاری (نیاز به تصمیم فوری مالک):** در کد فعلی (`src/config/plans.ts`)، پلن ۳۰ روزهٔ راهنما (`bootcamp_monthly` = ۲۴۹٬۰۰۰ تومان) از پلن ۹۰ روزهٔ VIP (`samurai_90days` = ۱۹۹٬۰۰۰ تومان) گران‌تر است، در حالی که پلن VIP خودش راهنمای ماهانه را هم برای ۹۰ روز باز می‌کند.
+1. **ناهمخوانی قیمت‌گذاری (نیاز به تصمیم فوری مالک):** در کد فعلی (`shared/config/plans.ts`)، پلن ۳۰ روزهٔ راهنما (`bootcamp_monthly` = ۲۴۹٬۰۰۰ تومان) از پلن ۹۰ روزهٔ VIP (`samurai_90days` = ۱۹۹٬۰۰۰ تومان) گران‌تر است، در حالی که پلن VIP خودش راهنمای ماهانه را هم برای ۹۰ روز باز می‌کند.
 2. **فهرست امکانات VIP (حل‌شده، دفتر تصمیم ردیف ۲۷):** امکانات `samurai_90days` و `samurai_annual` فقط چیزی را می‌گویند که کد واقعاً می‌دهد: راهنمای ماهانه در کل مدت، ثبت پیشرفت و کش آفلاین. ادعاهای «بایگانی نامحدود»، «خروجی داده»، «کالبدشکافی و مرور پایان چرخه»، «آرشیو» و «اولویت در امکانات جدید» از فهرست VIP برداشته شد چون هسته هرگز قفل نیست (`ADR-004`). خروجی JSON/CSV رایگان است و مال هسته است، نه VIP. تست `tests/features/phase-2b-copy-truth.test.ts` جلوی برگشتشان را می‌گیرد. پیامد: تفاوت VIP با ماهانه حالا فقط مدت است، که مسئلهٔ قیمت بند ۱ را روشن‌تر می‌کند.
 3. **واژهٔ «دیوان» در پیام `INVALID_PLAN` (حل‌شده):** پیام اصلاح شد و تست M3-6 حالا `server/` را هم می‌گردد.
 4. **سیاست Union در برابر SKU جدا:** پیش‌فرض فعلی این است که VIP دسترسی راهنمای ماهانه را هم باز کند؛ این تصمیم هنوز در وضعیت «پیش‌فرض غیرمسدودکننده» است و تأیید نهایی مالک را می‌خواهد.

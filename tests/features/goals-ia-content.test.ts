@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { firstUnsnoozedDueGoal } from '../../src/features/goals/goalEndReview.js';
 import { snoozeGoalEnd } from '../../src/features/battlefield/dueQueue.js';
-import type { Goal, Review } from '../../src/types.js';
+import type { Goal, Review } from '../../shared/types.js';
 
 const root = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');

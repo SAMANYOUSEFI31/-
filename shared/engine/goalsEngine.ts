@@ -3,7 +3,7 @@
  * source: decided (prompt §5.4–5.5 / §2.2)
  */
 
-import { daysBetween } from '../shared/utils/dateUtils';
+import { daysBetween } from '../utils/dateUtils';
 
 /** Max inclusive span: end = start + 89 → 90 calendar days. source: decided (prompt §2.2) */
 export const GOAL_MAX_DURATION_DAYS_EXCLUSIVE = 89;

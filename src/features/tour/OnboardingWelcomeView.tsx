@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Eye, Sparkles } from 'lucide-react';
-import { FIRST_RUN_COPY, PROMISE_SENTENCE_FA } from '../../engine/firstRun';
+import { FIRST_RUN_COPY, PROMISE_SENTENCE_FA } from '../../../shared/engine/firstRun';
 
 import { Button } from '../../design-system';
 export interface OnboardingWelcomeViewProps {

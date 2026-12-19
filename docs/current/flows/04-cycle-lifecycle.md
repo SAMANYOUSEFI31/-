@@ -2,7 +2,7 @@
 
 [← فهرست](./README.md)
 
-منبع: `src/features/cycles/CreateCycleModal.tsx`، `src/utils/cycleValidation.ts`، `src/engine/cycleEnd.ts`، `src/app/useAppCycleEnd.ts`، `src/features/dashboard/CycleSettingsSheet.tsx`، `src/features/archives/*`، `src/engine/cycleSelection.ts`، `src/shared/utils/clientCycleId.ts`.
+منبع: `src/features/cycles/CreateCycleModal.tsx`، `shared/engine/cycleValidation.ts`، `shared/engine/cycleEnd.ts`، `src/app/useAppCycleEnd.ts`، `src/features/dashboard/CycleSettingsSheet.tsx`، `src/features/archives/*`، `shared/engine/cycleSelection.ts`، `shared/utils/clientCycleId.ts`.
 
 ## ۰) خلاصه
 
@@ -176,7 +176,7 @@ stateDiagram-v2
 
 ## ۸) کدام چرخه «دیده» می‌شود
 
-`pickDefaultCycleId` در `src/engine/cycleSelection.ts` (از این PR، ۰۹ D1). هنگام باز شدن اپ، پس از ورود/همگام‌سازی، و پس از حذف چرخهٔ دیده‌شده:
+`pickDefaultCycleId` در `shared/engine/cycleSelection.ts` (از این PR، ۰۹ D1). هنگام باز شدن اپ، پس از ورود/همگام‌سازی، و پس از حذف چرخهٔ دیده‌شده:
 
 1. چرخهٔ واقعی بایگانی‌نشده‌ای که امروز را پوشش می‌دهد؛
 2. چرخهٔ بایگانی‌نشدهٔ تمام‌شده‌ای که منتظر مرور پایان است (جدیدترین)؛

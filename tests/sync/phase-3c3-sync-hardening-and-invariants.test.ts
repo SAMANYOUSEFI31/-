@@ -16,7 +16,7 @@ import {
   assertReconciliationInvariant
 } from '../../src/sync/syncReconciliation.js';
 import { ReplayOptions, ReplayResult } from '../../src/sync/offlineQueueUtils.js';
-import { Cycle, DailyLog, UserProfile, OfflineQueueItem } from '../../src/types.js';
+import { Cycle, DailyLog, UserProfile, OfflineQueueItem } from '../../shared/types.js';
 
 function createDeferred<T>() {
   let resolve!: (value: T) => void;

@@ -18,8 +18,8 @@ import {
   DBProductEvent,
   DBUser,
 } from './base.js';
-import { requiresDurableDatabase } from '../security.js';
-import { addDaysToDate } from '../../src/shared/utils/dateUtils.js';
+import { requiresDurableDatabase } from '../config/security.js';
+import { addDaysToDate } from '../../shared/utils/dateUtils.js';
 
 export const KPI_TIMEZONE = 'Asia/Tehran';
 /** Product default logical-day cutoff (types.ts nightOwlCutoffHour); the hour KPI tests it. */

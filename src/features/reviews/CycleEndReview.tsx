@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Flag } from 'lucide-react';
-import type { Cycle, DailyLog, Review } from '../../types';
+import type { Cycle, DailyLog, Review } from '../../../shared/types';
 import { Dialog } from '../../shared/components/overlay/Dialog';
-import { formatPersianDate } from '../../shared/utils/dateUtils';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
-import { REVIEW_CONFIG } from '../../config/reviewConfig';
-import { CYCLE_END_REVIEW_COPY } from '../../config/reviewStrategicTurnCopy';
-import { summarizeCycleEnd, type CycleEndDecision } from '../../engine/cycleEnd';
+import { formatPersianDate } from '../../../shared/utils/dateUtils';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { REVIEW_CONFIG } from '../../../shared/config/reviewConfig';
+import { CYCLE_END_REVIEW_COPY } from '../../../shared/config/reviewStrategicTurnCopy';
+import { summarizeCycleEnd, type CycleEndDecision } from '../../../shared/engine/cycleEnd';
 import { trackProductEvent } from '../../shared/analytics';
 
 import { Button, TextArea } from '../../design-system';

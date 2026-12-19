@@ -22,15 +22,15 @@ import { requiresDurableDatabase } from '../../server/config/security.js';
 import { upsertDailyLogSchema, upsertGoalCheckinSchema } from '../../server/utils/validation.js';
 import { latestLoggableDate, isFutureLogDate } from '../../server/utils/logDateWindow.js';
 import { shouldAttemptBootQuickLogin, isDevBuild } from '../../src/app/bootAutoLogin.js';
-import { computeCycleMetrics, createEmptyCycleMetrics } from '../../src/engine/bushidoCalculations.js';
+import { computeCycleMetrics, createEmptyCycleMetrics } from '../../shared/engine/bushidoCalculations.js';
 import {
   isSampleCycle,
   isReservedSampleCycleId,
   sampleCycleIdForUser,
   SAMPLE_CYCLE_ID,
-} from '../../src/engine/sampleData.js';
+} from '../../shared/engine/sampleData.js';
 import { seedUserData } from '../../server/db/base.js';
-import type { Cycle } from '../../src/types.js';
+import type { Cycle } from '../../shared/types.js';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -225,7 +225,7 @@ describe('2A-3 sample cycle is detected by reserved id, never by title', () => {
   });
 
   it('sampleData.ts no longer reads the title', () => {
-    const src = read('src/engine/sampleData.ts');
+    const src = read('shared/engine/sampleData.ts');
     const fn = src.slice(src.indexOf('export function isSampleCycle'), src.indexOf('export function clearSampleRecords'));
     assert.doesNotMatch(fn, /cycle\.title|SAMPLE_TITLE_MARKER/);
   });

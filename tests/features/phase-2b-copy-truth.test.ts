@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { PLANS } from '../../src/config/plans.js';
+import { PLANS } from '../../shared/config/plans.js';
 
 const root = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -23,7 +23,7 @@ describe('Phase 2B: shipped copy only claims what the product does', () => {
   });
 
   it('autopsy engine keeps only the live function and uses glossary wording', () => {
-    const src = read('src/engine/deterministicSensei.ts');
+    const src = read('shared/engine/deterministicSensei.ts');
     assert.doesNotMatch(src, /DeterministicCourtResult|getDeterministicSenseiAdvice/);
     assert.doesNotMatch(src, /کار سخت|نرخ انضباط/);
   });

@@ -21,7 +21,7 @@ import {
   OFFLINE_QUARANTINE_KEY
 } from '../../src/sync/offlineQueueUtils.js';
 import { shouldQueueOfflineMutation } from '../../src/sync/storageCore.js';
-import { OfflineQueueItem } from '../../src/types.js';
+import { OfflineQueueItem } from '../../shared/types.js';
 
 describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => {
   const storageMock: Record<string, string> = {};

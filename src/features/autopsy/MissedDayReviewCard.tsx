@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import { DailyLog } from '../../types';
-import { formatPersianDate } from '../../shared/utils/dateUtils';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
+import { DailyLog } from '../../../shared/types';
+import { formatPersianDate } from '../../../shared/utils/dateUtils';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { trackProductEvent } from '../../shared/analytics';
 import { Compass, X } from 'lucide-react';
 import { Disclosure } from '../../shared/components/layout/Disclosure';

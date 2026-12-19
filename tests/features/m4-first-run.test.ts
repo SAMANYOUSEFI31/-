@@ -16,7 +16,7 @@ import {
   shouldShowPromiseScreen,
   shouldAutoOpenTour,
   isSampleReadOnly,
-} from '../../src/engine/firstRun.js';
+} from '../../shared/engine/firstRun.js';
 import {
   readCreateCycleDraft,
   writeCreateCycleDraft,
@@ -25,7 +25,7 @@ import {
   createCycleDraftKey,
 } from '../../src/features/cycles/createCycleDraft.js';
 import { RESET_EFFECT_COPY } from '../../src/features/cycles/ResetConfirmationModal.js';
-import { RESET_DATA_CONFIRM_PHRASE as CLIENT_PHRASE } from '../../src/config/resetData.js';
+import { RESET_DATA_CONFIRM_PHRASE as CLIENT_PHRASE } from '../../shared/config/resetData.js';
 import { RESET_DATA_CONFIRM_PHRASE as SERVER_PHRASE } from '../../server/utils/validation.js';
 
 const root = process.cwd();
@@ -47,7 +47,7 @@ const real = { id: 'cycle-real', title: 'چرخه من' };
 describe('M4-1 sample detection lives only in sampleData.ts (One Base)', () => {
   it('no other file hard-codes the sample id or title marker', () => {
     const offenders: string[] = [];
-    for (const file of [...walk('src'), ...walk('server')]) {
+    for (const file of [...walk('src'), ...walk('shared'), ...walk('server')]) {
       if (file.endsWith(path.join('engine', 'sampleData.ts'))) continue;
       const src = stripComments(read(file));
       if (/['"`]cycle-1['"`]/.test(src) || src.includes('(نمونه)')) offenders.push(file);
@@ -214,7 +214,7 @@ describe('M4-7 no dead end without an active cycle', () => {
   it('empty state always offers «شروع چرخه»; no second name for the cycle anywhere', () => {
     const empty = read('src/features/cycles/CompactEmptyCycleState.tsx');
     assert.match(empty, /buttonText = 'شروع چرخه'/);
-    const offenders = walk('src').filter((f) => read(f).includes('عهدنامه'));
+    const offenders = [...walk('src'), ...walk('shared')].filter((f) => read(f).includes('عهدنامه'));
     assert.deepEqual(offenders, []);
   });
 });

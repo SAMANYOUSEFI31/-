@@ -15,7 +15,7 @@
 | عادت پنجم = اسلات `hardTask` با `Cycle.customHabitTitle/Subtitle` | `[verified in code]` | schema + `resolveFoundationHabits` |
 | `endDate = start + 89` (۹۰ روز) در چند جا هاردکد | `[verified in code]` | بخش ۲ این سند |
 | `targetTheme` اختیاری؛ پیش‌فرض پنهان وقتی خالی | `[verified in code]` | `CreateCycleModal.tsx`, `ArchivesView.tsx`, `bushidoCalculations` empty-cycle seed |
-| روز بدون ردیف → virtual log، بدهی/غیرفعال | `[verified in code]` | `computeCycleMetrics` + `isVirtual` در `src/engine/incompleteAutopsy.ts`؛ tooltip هیتمپ «ثبت نشده» |
+| روز بدون ردیف → virtual log، بدهی/غیرفعال | `[verified in code]` | `computeCycleMetrics` + `isVirtual` در `shared/engine/incompleteAutopsy.ts`؛ tooltip هیتمپ «ثبت نشده» |
 | قفل رفتاری بدهی حذف شده؛ امروز با بدهی باز هم تیک می‌خورد | `[verified in code]` | `bushidoCalculations.ts` «today is never locked»؛ `BattlefieldView` «Incomplete past days no longer block» |
 | docs هنوز قفل بدهی را توصیف می‌کنند | `[claimed in docs only]` vs code | `flows.md`, `cycle-journey-spec.md`, `mvp-scope.md`, `overview.md` |
 | قفل بدهی عمداً حذف شده؛ بازنگردد | `[decided: D9 path]` + تأیید Saman ۲۰۲۶-۱۲-۱۰ | پرامپت §1 |
@@ -42,23 +42,23 @@
 
 | فایل | کاربرد | یادداشت |
 |---|---|---|
-| `src/engine/bushidoCalculations.ts` | `addDaysToDate(..., 89)`؛ `elapsedDays`/`remainingDays` با سقف ۹۰ | هستهٔ موتور |
+| `shared/engine/bushidoCalculations.ts` | `addDaysToDate(..., 89)`؛ `elapsedDays`/`remainingDays` با سقف ۹۰ | هستهٔ موتور |
 | `src/features/cycles/CreateCycleModal.tsx` | endDate +۸۹؛ UI «۹۰ روز» | ساخت چرخه |
 | `src/features/archives/ArchivesView.tsx` | +۸۹ overlap؛ `elapsedDays >= 90` | بایگانی/چرخه جدید |
-| `src/engine/incompleteAutopsy.ts` | fallback end = start+۸۹ | کالبدشکافی |
+| `shared/engine/incompleteAutopsy.ts` | fallback end = start+۸۹ | کالبدشکافی |
 | `src/context/BushidoContext.tsx` | +۸۹ create/resolve | context |
 | `src/App.tsx` | +۸۹ create/resolve | shell |
-| `src/utils/cycleValidation.ts` | +۸۹ overlap | اعتبارسنجی |
+| `shared/engine/cycleValidation.ts` | +۸۹ overlap | اعتبارسنجی |
 | `src/data/initialData.ts` | +۸۹ دمو | seed کلاینت |
 | `src/shared/components/charts/TacticalHeatmap90.tsx` | `length: 90` | هیتمپ |
 | `src/shared/components/charts/ChartLoadingFallback.tsx` | اسکلت ۹۰ سلول | UI |
 | `src/features/dashboard/CycleDashboardView.tsx` | `/ 90` درصد پیشرفت | داشبورد |
 | `src/features/court/BushidoCourtView.tsx` | `logsCount \|\| 90` | دیوان |
 | `src/features/archives/ArchivesView.tsx` | `logsCount \|\| 90` | حکم |
-| `src/types.ts` | کامنت start+۸۹ | نوع |
-| `src/config/plans.ts` | `durationDays: 90` پلن VIP | **پلن اشتراک** — جدا از `Cycle.lengthDays` |
+| `shared/types.ts` | کامنت start+۸۹ | نوع |
+| `shared/config/plans.ts` | `durationDays: 90` پلن VIP | **پلن اشتراک** — جدا از `Cycle.lengthDays` |
 | `src/features/admin/*` | تمدید VIP ۹۰ روز؛ فیلتر analytics `90d` | ادمین — جدا از طول چرخه محصول |
-| `src/shared/utils/dateUtils.ts` | آرایهٔ روز ژولیوسی شامل ۹۰ | **تقویم** — دست نزن |
+| `shared/utils/dateUtils.ts` | آرایهٔ روز ژولیوسی شامل ۹۰ | **تقویم** — دست نزن |
 
 جایگزینی هدف (S2): همهٔ موارد مرتبط با طول **چرخهٔ محصول** → `cycle.lengthDays` (پیش‌فرض ۹۰؛ انتخاب ۳۰|۹۰). `[decided]`
 
@@ -140,14 +140,14 @@ User-facing و seed (S2؛ کلید DB `wakeUp` پایدار می‌ماند):
 
 | مسیر | نوع |
 |---|---|
-| `src/engine/deterministicSensei.ts` | کپی مربی («سحرخیزی») |
+| `shared/engine/deterministicSensei.ts` | کپی مربی («سحرخیزی») |
 | `src/features/cycles/CreateCycleModal.tsx` | دو placeholder |
 | `src/data/initialData.ts` | targetTheme دمو |
 | `server/db/base.ts` | seed targetTheme |
-| `src/engine/bushidoCalculations.ts` | empty-cycle default theme |
+| `shared/engine/bushidoCalculations.ts` | empty-cycle default theme |
 | `src/features/archives/ArchivesView.tsx` | در صورت matching جستجو/کپی |
-| `src/engine/deterministicSensei.ts` | پاسخ/عبارات کالبدشکافی محلی |
-| `src/types.ts` | کامنت نمونه |
+| `shared/engine/deterministicSensei.ts` | پاسخ/عبارات کالبدشکافی محلی |
+| `shared/types.ts` | کامنت نمونه |
 | `docs/API_ROUTING.md` | مثال سحرخیزی / Wake Up |
 | `BUSINESS_LOGIC_AND_ENGINE.md`, `BENCHMARKS.md`, `ADMIN_METRICS_AND_LOGIC.md`, `DESIGN_SYSTEM.md` | docs زنده با «سحرخیزی» |
 | `tests/engine/engine.test.ts`, `tests/contracts/api-routing-contracts.test.ts` | fixture/rules |

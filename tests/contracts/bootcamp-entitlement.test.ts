@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {
   canAccessBootcampDay,
   resolveBootcampEntitlement,
-} from '../../src/features/bootcamp/entitlement.js';
-import { getBootcampProgram, getBootcampDay } from '../../src/features/bootcamp/content/guide21.js';
+} from '../../shared/offer/entitlement.js';
+import { getBootcampProgram, getBootcampDay } from '../../shared/offer/guideProgram.js';
 import { getNextMoveByContext, NEXT_MOVE_PLAYBOOK } from '../../src/features/return-path/nextMovePlaybook.js';
-import { getPlanById, isBootcampPlan, PLANS } from '../../src/config/plans.js';
+import { getPlanById, isBootcampPlan, PLANS } from '../../shared/config/plans.js';
 import { applyPlanEntitlementsToUser } from '../../server/bootcamp/store.js';
 
 describe('Bootcamp MVP: entitlement, content, plans', () => {

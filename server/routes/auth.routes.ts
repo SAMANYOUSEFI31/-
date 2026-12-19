@@ -25,7 +25,7 @@ import {
   DUMMY_PASSWORD_HASH,
   allowTestShortcuts,
   isQuickLoginEnabled
-} from '../security.js';
+} from '../config/security.js';
 import {
   validateBody,
   registerRequestOtpSchema,
@@ -40,7 +40,7 @@ import { normalizePhoneNumber, maskPhoneNumber } from '../utils/phone.js';
 import { toPublicUser } from '../utils/publicUser.js';
 import { setAuthCookie, clearAuthCookie } from '../utils/authCookie.js';
 import { createOtpChallenge, verifyOtpChallenge, consumeOtpChallenge } from '../otp/index.js';
-import { resolveFeatureFlags } from '../../src/config/featureFlags.js';
+import { resolveFeatureFlags } from '../../shared/config/featureFlags.js';
 
 export function registerAuthRoutes(app: express.Express): void {
   /* =========================================================================

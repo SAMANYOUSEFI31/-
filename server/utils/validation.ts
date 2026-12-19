@@ -1,13 +1,13 @@
-import { RESET_DATA_CONFIRM_PHRASE } from '../../src/config/resetData.js';
+import { RESET_DATA_CONFIRM_PHRASE } from '../../shared/config/resetData.js';
 // Zod 4.6.7+ clears the high-severity advisory; keep Zod 3 APIs via the
 // compatibility entry so Persian required_error / flatten contracts stay intact.
 import { z, ZodSchema } from 'zod/v3';
 import { Request, Response, NextFunction } from 'express';
-import { toEnglishDigits } from '../security';
+import { toEnglishDigits } from '../config/security.js';
 import { normalizePhoneNumber } from './phone';
 import { isFutureLogDate, FUTURE_LOG_DATE_MESSAGE_FA } from './logDateWindow';
-import { isValidIanaTimeZone } from '../../src/shared/utils/dateUtils.js';
-import { ANALYTICS_CONFIG } from '../../src/config/analyticsConfig.js';
+import { isValidIanaTimeZone } from '../../shared/utils/dateUtils.js';
+import { ANALYTICS_CONFIG } from '../../shared/config/analyticsConfig.js';
 
 /**
  * تابع کمکی پاک‌سازی و تبدیل اعداد فارسی/عربی به انگلیسی

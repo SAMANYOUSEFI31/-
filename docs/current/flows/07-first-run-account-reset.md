@@ -2,7 +2,7 @@
 
 [← فهرست](./README.md)
 
-منبع: `src/engine/firstRun.ts`، `src/engine/sampleData.ts`، `src/app/useAppModalWiring.ts`، `src/features/auth/AuthModal.tsx`، `server/routes/auth.routes.ts`، `server/otp/index.ts`، `server/config/security.ts`، `src/app/useAppReset.ts`، `src/app/useAppProfileActions.ts`، `server/db/resetData.ts`، `src/sync/impersonationUtils.ts`، `src/config/plans.ts`، `src/features/bootcamp/entitlement.ts`، `src/App.tsx`، `src/sync/logoutWipe.ts`، ADR-027.
+منبع: `shared/engine/firstRun.ts`، `shared/engine/sampleData.ts`، `src/app/useAppModalWiring.ts`، `src/features/auth/AuthModal.tsx`، `server/routes/auth.routes.ts`، `server/otp/index.ts`، `server/config/security.ts`، `src/app/useAppReset.ts`، `src/app/useAppProfileActions.ts`، `server/db/resetData.ts`، `src/sync/impersonationUtils.ts`، `shared/config/plans.ts`، `shared/offer/entitlement.ts`، `src/App.tsx`، `src/sync/logoutWipe.ts`، ADR-027.
 
 ## ۰) خلاصه
 

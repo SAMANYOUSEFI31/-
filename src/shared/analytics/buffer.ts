@@ -1,4 +1,4 @@
-import { ANALYTICS_CONFIG } from '../../config/analyticsConfig';
+import { ANALYTICS_CONFIG } from '../../../shared/config/analyticsConfig';
 import {
   safeGetLocalStorage,
   safeSetLocalStorage,

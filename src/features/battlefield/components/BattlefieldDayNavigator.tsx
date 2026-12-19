@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChevronRight, ChevronLeft, Clock, Zap } from 'lucide-react';
-import { formatPersianDate, getRelativeDateLabel } from '../../../shared/utils/dateUtils';
-import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { formatPersianDate, getRelativeDateLabel } from '../../../../shared/utils/dateUtils';
+import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 
 import { Button } from '../../../design-system';
 export interface BattlefieldDayNavigatorProps {

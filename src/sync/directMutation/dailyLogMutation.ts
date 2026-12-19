@@ -1,4 +1,4 @@
-import { DailyLog, OfflineQueueItem } from '../../types';
+import { DailyLog, OfflineQueueItem } from '../../../shared/types';
 import {
   normalizeQueueOwner,
   isValidLogResponse,

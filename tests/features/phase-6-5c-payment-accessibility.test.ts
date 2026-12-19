@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
 import { handleEscapeKey, shouldBlockEscape, trapTabKey } from '../../src/shared/hooks/useModalAccessibility';
-import { PLANS } from '../../src/config/plans';
+import { PLANS } from '../../shared/config/plans';
 
 describe('Phase 6.5C: Payment Modal Accessibility Verification', () => {
   const paymentModalPath = path.join(process.cwd(), 'src/features/payment/PaymentModal.tsx');

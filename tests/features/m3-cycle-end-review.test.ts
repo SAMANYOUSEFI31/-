@@ -18,16 +18,16 @@ import {
   isAllowedCycleEndDate,
   cycleEndDestination,
   continuePrefillFromCycle,
-} from '../../src/engine/cycleEnd.js';
-import { computeCycleMetrics } from '../../src/engine/bushidoCalculations.js';
-import { findOverlappingCycle, defaultCycleStartDate } from '../../src/utils/cycleValidation.js';
+} from '../../shared/engine/cycleEnd.js';
+import { computeCycleMetrics } from '../../shared/engine/bushidoCalculations.js';
+import { findOverlappingCycle, defaultCycleStartDate } from '../../shared/engine/cycleValidation.js';
 import { toReviewRequestBody } from '../../src/sync/reviewRequestBody.js';
 import { createReviewSchema, updateCycleSchema } from '../../server/utils/validation.js';
 import {
   WEEKLY_REVIEW_COPY,
   CYCLE_END_REVIEW_COPY,
-} from '../../src/config/reviewStrategicTurnCopy.js';
-import type { Cycle, DailyLog, Review } from '../../src/types.js';
+} from '../../shared/config/reviewStrategicTurnCopy.js';
+import type { Cycle, DailyLog, Review } from '../../shared/types.js';
 
 const root = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -311,8 +311,8 @@ describe('M3-6 one name: no court words in shipped text', () => {
     return out;
   }
   // server/ is scanned too: API messageFa strings reach the user (an «دیوان» survived there).
-  it('src/ and server/ have no دیوان / دادگاه / قرارگاه / حکم outside comments', () => {
-    const hits = [...walk('src'), ...walk('server')]
+  it('src/, shared/ and server/ have no دیوان / دادگاه / قرارگاه / حکم outside comments', () => {
+    const hits = [...walk('src'), ...walk('shared'), ...walk('server')]
       .map((f) => ({ f, src: stripComments(read(f)) }))
       .filter(({ src }) => banned.test(src))
       .map(({ f }) => f);

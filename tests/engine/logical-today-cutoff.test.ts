@@ -8,7 +8,7 @@ import {
   getLogicalTodayDate,
   formatDateISO,
   addDaysToDate
-} from '../../src/shared/utils/dateUtils.js';
+} from '../../shared/utils/dateUtils.js';
 
 describe('Night-owl logical today cutoff wiring', () => {
   describe('resolveNightOwlCutoffHour', () => {

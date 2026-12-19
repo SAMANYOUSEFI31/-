@@ -3,7 +3,7 @@ import { authMiddleware, AuthenticatedRequest } from '../auth.js';
 import { resetUserTrainingData, findUserById, deleteUserAccount } from '../db/index.js';
 import { validateBody, resetDataSchema, deleteAccountSchema } from '../utils/validation.js';
 import { createOtpChallenge } from '../otp/index.js';
-import { isOtpDebugEnabled } from '../security.js';
+import { isOtpDebugEnabled } from '../config/security.js';
 
 /**
  * ADR-027 §5: POST /api/me/reset-data permanently deletes the signed-in user's cycles, days,

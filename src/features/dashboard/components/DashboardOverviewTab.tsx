@@ -1,8 +1,8 @@
 import React, { Suspense } from 'react';
 import { motion } from 'motion/react';
-import { Cycle, CycleMetrics, DailyLog } from '../../../types';
-import { toPersianDigits } from '../../../shared/utils/numberUtils';
-import { formatPersianDate } from '../../../shared/utils/dateUtils';
+import { Cycle, CycleMetrics, DailyLog } from '../../../../shared/types';
+import { toPersianDigits } from '../../../../shared/utils/numberUtils';
+import { formatPersianDate } from '../../../../shared/utils/dateUtils';
 import { ChartLoadingFallback } from '../../../shared/components/charts/ChartLoadingFallback';
 import {
   Flame, CheckCircle2, Award, AlertOctagon, ShieldCheck, AlertTriangle,

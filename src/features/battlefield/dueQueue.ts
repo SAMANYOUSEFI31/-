@@ -3,7 +3,7 @@
  * At most one action layer at a time, never on sample data.
  * Tiers: return (yesterday incomplete, then unlogged) → review (goal end, then weekly) → rest (cycle end).
  */
-import { addDaysToDate } from '../../shared/utils/dateUtils';
+import { addDaysToDate } from '../../../shared/utils/dateUtils';
 
 /**
  * Step 1 of the queue is about **yesterday** only (macro §3.5, F6): «دیروز: ۳ از ۵» or

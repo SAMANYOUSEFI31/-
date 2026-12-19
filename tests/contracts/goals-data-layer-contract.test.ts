@@ -9,8 +9,8 @@ import {
   REQUIRED_UNIQUE_CONTRACTS,
   EXPECTED_INCREMENTAL_MIGRATIONS,
 } from '../../scripts/preflight-assessment.ts';
-import { PRODUCTION_DEFAULT_OFF_FLAGS, resolveFeatureFlags } from '../../src/config/featureFlags.js';
-import { HABIT_BANK_VERSION, DIMENSIONS, HABIT_BANK } from '../../src/data/habitBank.js';
+import { PRODUCTION_DEFAULT_OFF_FLAGS, resolveFeatureFlags } from '../../shared/config/featureFlags.js';
+import { HABIT_BANK_VERSION, DIMENSIONS, HABIT_BANK } from '../../shared/data/habitBank.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -66,8 +66,8 @@ describe('S3 Goals data-layer contracts', () => {
     assert.match(fs.readFileSync(w1, 'utf8'), /intentionCue/);
     assert.equal(fs.existsSync(path.join(root, 'server/db/goals.ts')), true);
     assert.equal(fs.existsSync(path.join(root, 'server/routes/goals.routes.ts')), true);
-    assert.equal(fs.existsSync(path.join(root, 'src/engine/goalsEngine.ts')), true);
-    assert.equal(fs.existsSync(path.join(root, 'src/data/habitBank.ts')), true);
+    assert.equal(fs.existsSync(path.join(root, 'shared/engine/goalsEngine.ts')), true);
+    assert.equal(fs.existsSync(path.join(root, 'shared/data/habitBank.ts')), true);
   });
 
   it('routes are mounted; S4 ships goals flags ON in production (still env-overridable)', () => {
@@ -101,7 +101,7 @@ describe('S3 Goals data-layer contracts', () => {
   });
 
   it('offline mutation types include Goals family', () => {
-    const types = fs.readFileSync(path.join(root, 'src/types.ts'), 'utf8');
+    const types = fs.readFileSync(path.join(root, 'shared/types.ts'), 'utf8');
     for (const t of [
       'CREATE_GOAL',
       'UPDATE_GOAL',

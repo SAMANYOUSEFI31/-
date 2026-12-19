@@ -1,4 +1,4 @@
-import type { Review } from '../types';
+import type { Review } from '../../shared/types';
 
 /**
  * POST /api/reviews body: only the contract fields. The server schema is strict, so

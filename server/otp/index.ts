@@ -15,7 +15,7 @@ import {
   getJwtSecret,
   toEnglishDigits,
   isOtpDebugEnabled
-} from '../security.js';
+} from '../config/security.js';
 
 export { OTP_PURPOSES };
 export type { OtpPurposeType };

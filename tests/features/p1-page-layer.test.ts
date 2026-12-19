@@ -6,10 +6,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { defaultCycleStartDate } from '../../src/utils/cycleValidation.js';
+import { defaultCycleStartDate } from '../../shared/engine/cycleValidation.js';
 import { applyCycleSettings } from '../../src/features/dashboard/cycleSettings.js';
 import { isModalTopmost, pushModal, removeModal } from '../../src/shared/hooks/modalStack.js';
-import type { Cycle } from '../../src/types.js';
+import type { Cycle } from '../../shared/types.js';
 
 const root = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -31,7 +31,7 @@ function listSources(dir: string): string[] {
   return out;
 }
 
-const UI_DIRS = ['src/features', 'src/shared', 'src/engine', 'src/data', 'src/config'];
+const UI_DIRS = ['src/features', 'src/shared', 'shared/engine', 'src/data', 'shared/config'];
 
 describe('P1-1 glossary: one concept, one name (ADR-026 §1)', () => {
   const banned: Array<[RegExp, string]> = [
@@ -226,7 +226,7 @@ describe('P1-11/12/13/14 labels keep their promise', () => {
 
 describe('P1 same-class sweep: sample detection has one base', () => {
   it('no copied «(نمونه)» / cycle-1 heuristic outside sampleData.ts', () => {
-    for (const file of ['src/utils/cycleValidation.ts', 'src/app/useAppModalWiring.ts', 'src/features/cycles/CreateCycleModal.tsx', 'src/App.tsx']) {
+    for (const file of ['shared/engine/cycleValidation.ts', 'src/app/useAppModalWiring.ts', 'src/features/cycles/CreateCycleModal.tsx', 'src/App.tsx']) {
       const src = stripComments(read(file));
       assert.doesNotMatch(src, /'\(نمونه\)'|'cycle-1'/, file);
     }

@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
-import { formatPersianDate } from '../../shared/utils/dateUtils';
-import { REVIEW_CONFIG } from '../../config/reviewConfig';
-import { WEEKLY_REVIEW_COPY } from '../../config/reviewStrategicTurnCopy';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { formatPersianDate } from '../../../shared/utils/dateUtils';
+import { REVIEW_CONFIG } from '../../../shared/config/reviewConfig';
+import { WEEKLY_REVIEW_COPY } from '../../../shared/config/reviewStrategicTurnCopy';
 import { trackProductEvent } from '../../shared/analytics';
 import { ClipboardList, X } from 'lucide-react';
 

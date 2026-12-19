@@ -18,7 +18,7 @@ import { generateToken, hashPassword } from '../../server/auth.js';
 import { clearRateLimitStore } from '../../server/middleware/security.js';
 import { app } from '../../server.js';
 import { createGoalSchema } from '../../server/utils/validation.js';
-import { PRODUCT_LIMITS } from '../../src/config/limits.js';
+import { PRODUCT_LIMITS } from '../../shared/config/limits.js';
 
 describe('S3 Goals API + memory db + flag gating', () => {
   const originalEnv = { ...process.env };

@@ -2,7 +2,7 @@ import {
   getDeviceTimeZone,
   getLogicalTodayDate,
   isValidIanaTimeZone,
-} from './dateUtils';
+} from '../../../shared/utils/dateUtils';
 
 const LOCK_KEY = 'bushido_open_logical_day';
 

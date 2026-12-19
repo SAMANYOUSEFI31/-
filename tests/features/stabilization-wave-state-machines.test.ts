@@ -13,10 +13,10 @@ import {
   isHabitArchivedOn,
   nextHabitArchiveState,
   summarizeGoalTracks,
-} from '../../src/engine/goalsEngine';
+} from '../../shared/engine/goalsEngine';
 import { applyCheckinIntent, reconcileCheckin } from '../../src/features/goals/goalCheckinState';
-import { isDateBeforeCycleStart } from '../../src/engine/cycleDayRange';
-import type { GoalCheckin } from '../../src/types';
+import { isDateBeforeCycleStart } from '../../shared/engine/cycleDayRange';
+import type { GoalCheckin } from '../../shared/types';
 
 const read = (p: string) => fs.readFileSync(path.resolve(process.cwd(), p), 'utf8');
 

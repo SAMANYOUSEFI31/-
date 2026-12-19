@@ -16,7 +16,7 @@ import {
   performVisibilityRefetch,
   defaultVisibilityCoordinator
 } from '../../src/sync/visibilitySyncUtils.js';
-import { DailyLog, Cycle } from '../../src/types.js';
+import { DailyLog, Cycle } from '../../shared/types.js';
 
 describe('Phase 2A: Habit Tick Stability & Visibility Hardening', () => {
   const mockStorage: Record<string, string> = {};

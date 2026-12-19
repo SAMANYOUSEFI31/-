@@ -20,7 +20,7 @@ import {
   generateToken,
   verifyToken,
   isSuperAdminIdentifier
-} from '../../server/security.js';
+} from '../../server/config/security.js';
 import {
   MockSmsProvider,
   clearSmsHistory,

@@ -1,4 +1,4 @@
-import { UserProfile, UserSubscriptionTier } from '../../types';
+import { UserProfile, UserSubscriptionTier } from '../../../shared/types';
 
 export const RECOGNIZED_TIERS = ['free', 'ronin_free', 'vip_samurai', 'daimyo_master', 'shogun_elite'] as const;
 export type RecognizedTier = (typeof RECOGNIZED_TIERS)[number];

@@ -20,7 +20,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { PrismaClient } from '@prisma/client';
-import { goalSummary, goalLinkedSummary } from '../../src/engine/goalsEngine.js';
+import { goalSummary, goalLinkedSummary } from '../../shared/engine/goalsEngine.js';
 
 const ROOT = process.cwd();
 const M2 = '20261211_m2_habit_goal_links';

@@ -1,6 +1,6 @@
 # قوانین خالص دامنه و موتورهای منطقی (Domain Rules SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (L1 سه‌حقیقته، نرخ پایبندی چرخه، بازگشت آرام؛ تأییدشده از `src/engine/bushidoCalculations.ts`، `returnAbsence.ts`، `cycleEnd.ts`، `firstRun.ts` و `incompleteAutopsy.ts`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (L1 سه‌حقیقته، نرخ پایبندی چرخه، بازگشت آرام؛ تأییدشده از `shared/engine/bushidoCalculations.ts`، `returnAbsence.ts`، `cycleEnd.ts`، `firstRun.ts` و `incompleteAutopsy.ts`)
 >
 > **منبع حقیقت برای:** فرمول‌های ریاضی امتیاز روز، الگوریتم زنجیره، ماشین حالت چرخه و روز، قوانین جایگذاری و پیوند اهداف، و پنجره‌های مرور.
 >
@@ -8,7 +8,7 @@
 
 ## ۱. قوانین نشکستنی (Invariants)
 
-1. **منبع واحد کلاینت و سرور (One Base):** تمام قوانین خالص دامنه در `src/engine/*` بدون وابستگی به React/DOM نوشته می‌شوند تا محاسبات کلاینت و اعتبارسنجی سرور هم‌راستا بمانند.
+1. **منبع واحد کلاینت و سرور (One Base):** تمام قوانین خالص دامنه در `shared/engine/*` بدون وابستگی به React/DOM نوشته می‌شوند تا محاسبات کلاینت و اعتبارسنجی سرور هم‌راستا بمانند.
 2. **روز منطقی (Logical Today):** «امروز» بر اساس ساعت کات‌آف شبانه (`nightOwlCutoffHour`، پیش‌فرض ۴ بامداد) و قواعد IANA منطقهٔ دستگاه محاسبه می‌شود؛ پیش از ساعت کات‌آف هنوز روز قبل محسوب می‌شود. `DailyLog.date` رشتهٔ مدنی `YYYY-MM-DD` قفل‌شده است و با عوض شدن منطقهٔ زمانی دوباره تفسیر نمی‌شود. تغییر کات‌آف تاریخ روزهای بسته‌شده را بازنویسی نمی‌کند. اگر منطقهٔ دستگاه عوض شود، روز جاری باز تا تأیید کاربر همان تاریخ منطقی قبلی می‌ماند (`logicalDayLock.ts`). ثبت روز گذشتهٔ داخل چرخهٔ بایگانی‌نشده باز است؛ پنجرهٔ ۴۸ ساعته بسته نمی‌شود. روز ثبت‌نشده «نشد» نمی‌شود و روز ناقص «کامل» نمی‌شود.
 3. **حقیقت L1 روز خانه:** `completed` فقط وقتی هر پنج پایه تیک خورده باشد؛ `missed` فقط وقتی ردیف واقعی هست و روز گذشته کمتر از پنج پایه است؛ `unlogged` فقط وقتی ردیف واقعی نیست. امروزِ در جریان `open` است. این سه حقیقت از وجود ردیف و قاعدهٔ تکمیل زنده مشتق می‌شوند و در اسکیما enum سه‌مقداری بسته نیستند. `NOT_SCHEDULED` فقط برای عادت هدف با `daysOfWeek` است (`kind === 'off'`)، نه برای پنج پایهٔ خانه.
 4. **امروزِ در جریان هرگز شکست نیست (**`ADR-023 §1`**):** روز جاری تا پیش از عبور از کات‌آف، در هیچ شمارشی (نه خانه و نه اهداف) «ناقص» یا «ثبت‌نشده» شمرده نمی‌شود.
@@ -105,20 +105,20 @@ $$\text{executionPercent} = \begin{cases} \text{null} & \text{if } \text{expecte
 
 | موتور / قانون                                | مسیر کد                             |
 | -------------------------------------------- | ----------------------------------- |
-| امتیاز روز، حقیقت L1، نرخ پایبندی و متریک‌های چرخه | `src/engine/bushidoCalculations.ts` |
-| پایان چرخه، پایان زودهنگام و خروج از بایگانی | `src/engine/cycleEnd.ts`            |
-| انتخاب چرخهٔ پیش‌فرض                         | `src/engine/cycleSelection.ts`      |
-| قوانین اهداف، پیوندها، شمارش و پیشرفت        | `src/engine/goalsEngine.ts`         |
-| پنجره‌های مرور هفتگی                         | `src/engine/reviewEngine.ts`        |
-| ورود اول و دروازهٔ حساب                      | `src/engine/firstRun.ts`            |
-| تشخیص و پاک‌سازی دادهٔ نمونه                 | `src/engine/sampleData.ts`          |
-| مربی قاعده‌محور محلی                         | `src/engine/deterministicSensei.ts` |
-| روز منطقی IANA و قفل سفر                     | `src/shared/utils/dateUtils.ts` · `src/shared/utils/logicalDayLock.ts` |
-| بازگشت آرام پس از غیبت                       | `src/engine/returnAbsence.ts` |
+| امتیاز روز، حقیقت L1، نرخ پایبندی و متریک‌های چرخه | `shared/engine/bushidoCalculations.ts` |
+| پایان چرخه، پایان زودهنگام و خروج از بایگانی | `shared/engine/cycleEnd.ts`            |
+| انتخاب چرخهٔ پیش‌فرض                         | `shared/engine/cycleSelection.ts`      |
+| قوانین اهداف، پیوندها، شمارش و پیشرفت        | `shared/engine/goalsEngine.ts`         |
+| پنجره‌های مرور هفتگی                         | `shared/engine/reviewEngine.ts`        |
+| ورود اول و دروازهٔ حساب                      | `shared/engine/firstRun.ts`            |
+| تشخیص و پاک‌سازی دادهٔ نمونه                 | `shared/engine/sampleData.ts`          |
+| مربی قاعده‌محور محلی                         | `shared/engine/deterministicSensei.ts` |
+| روز منطقی IANA و قفل سفر                     | `shared/utils/dateUtils.ts` · `src/shared/utils/logicalDayLock.ts` |
+| بازگشت آرام پس از غیبت                       | `shared/engine/returnAbsence.ts` |
 
 ## ۴. موارد باز و فرض‌ها (Open Questions & Assumptions)
 
 - ~~روز صفر در `disciplineScore`~~ — **حذف‌شده در موج ۱.۵:** فیلدهای `disciplineScore` / `disciplinePercentage` / `disciplineLevel` و فرمول مخرج شبح از موتور برداشته شدند. `evaluatedDays` برای نرخ نمای کلی ماند.
 - ~~تشخیص چرخهٔ نمونه با عنوان~~ — **حل‌شده در فاز ۲A:** نمونه فقط با شناسهٔ رزروشده شناخته می‌شود: `cycle-1` (کلاینت) یا `sample-cycle-<userId>` (seed حافظهٔ سرور). عنوان متن کاربر است و هیچ تصمیمی نمی‌گیرد؛ سرور ساخت چرخه با شناسهٔ رزروشده را با `400` رد می‌کند. ستون بولی لازم نشد، چون شناسهٔ رزروشده همان‌قدر ساختاری است و مهاجرت نمی‌خواهد.
-- ~~نقض وابستگی در `cycleEnd.ts`~~ — **حل‌شده ۲۰۲۶-۱۲-۱۵:** منطق روزهای ناقص به `src/engine/incompleteAutopsy.ts` رفت؛ `engine/` دیگر از `features/` ایمپورت نمی‌کند (تست ایستا در `tests/server/stabilization-server-kpis.test.ts`).
-- ~~پل موقت `incompleteAutopsyUtils.ts`~~ — **حذف‌شده ۲۰۲۶-۱۲-۱۶:** `App.tsx` و `BattlefieldView.tsx` مستقیم از `src/engine/incompleteAutopsy` ایمپورت می‌کنند؛ فایل پل حذف شد.
+- ~~نقض وابستگی در `cycleEnd.ts`~~ — **حل‌شده ۲۰۲۶-۱۲-۱۵:** منطق روزهای ناقص به `shared/engine/incompleteAutopsy.ts` رفت؛ `engine/` دیگر از `features/` ایمپورت نمی‌کند (تست ایستا در `tests/server/stabilization-server-kpis.test.ts`).
+- ~~پل موقت `incompleteAutopsyUtils.ts`~~ — **حذف‌شده ۲۰۲۶-۱۲-۱۶:** `App.tsx` و `BattlefieldView.tsx` مستقیم از `shared/engine/incompleteAutopsy` ایمپورت می‌کنند؛ فایل پل حذف شد.

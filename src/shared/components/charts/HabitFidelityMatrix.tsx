@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
-import { DailyLog, Cycle, CycleMetrics } from '../../../types';
-import { resolveFoundationHabits } from '../../../engine/bushidoCalculations';
-import { toPersianDigits } from '../../utils/numberUtils';
+import { DailyLog, Cycle, CycleMetrics } from '../../../../shared/types';
+import { resolveFoundationHabits } from '../../../../shared/engine/bushidoCalculations';
+import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import { 
   Sun, 
   Dumbbell, 

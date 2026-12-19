@@ -25,7 +25,7 @@ import {
   MAX_DIAGNOSTIC_RECORDS
 } from '../../src/sync/syncDiagnostics.js';
 import { ReplayOptions, ReplayResult } from '../../src/sync/offlineQueueUtils.js';
-import { OfflineQueueItem, Cycle, DailyLog, UserProfile } from '../../src/types.js';
+import { OfflineQueueItem, Cycle, DailyLog, UserProfile } from '../../shared/types.js';
 
 function createDeferred<T>() {
   let resolve!: (value: T) => void;

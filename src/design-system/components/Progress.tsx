@@ -1,5 +1,5 @@
 import React from 'react';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
 
 export interface ProgressProps {
   value?: number;

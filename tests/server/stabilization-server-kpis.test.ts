@@ -24,7 +24,7 @@ import {
   isLiveWrite,
   type KpiSnapshot,
 } from '../../server/db/analyticsKpis.js';
-import { getDeterministicAutopsy } from '../../src/engine/deterministicSensei.js';
+import { getDeterministicAutopsy } from '../../shared/engine/deterministicSensei.js';
 import { generateToken } from '../../server/auth.js';
 import { app } from '../../server.js';
 
@@ -181,15 +181,15 @@ describe('8a. autopsy: one rule set, and the action follows the stated reason', 
 });
 
 describe('8b. layering and dead code', () => {
-  it('src/engine never imports from src/features', () => {
-    for (const f of listFiles('src/engine')) {
+  it('shared/engine never imports from src/features', () => {
+    for (const f of listFiles('shared/engine')) {
       assert.doesNotMatch(read(f), /from\s+['"][^'"]*features\//, f);
     }
   });
 
   it('needsIntervention is gone from types and engine', () => {
-    assert.doesNotMatch(read('src/types.ts'), /needsIntervention/);
-    assert.doesNotMatch(read('src/engine/bushidoCalculations.ts'), /needsIntervention/);
+    assert.doesNotMatch(read('shared/types.ts'), /needsIntervention/);
+    assert.doesNotMatch(read('shared/engine/bushidoCalculations.ts'), /needsIntervention/);
   });
 });
 

@@ -2,8 +2,8 @@ import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { popoverMotion } from '../../motion/presets';
-import { Cycle, CycleMetrics, SystemSettings, UserProfile } from '../../../types';
-import { toPersianDigits } from '../../utils/numberUtils';
+import { Cycle, CycleMetrics, SystemSettings, UserProfile } from '../../../../shared/types';
+import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import { haptics } from '../../../utils/haptics';
 import { soundFX } from '../../../utils/audioEffects';
 import { 
@@ -31,7 +31,7 @@ import { useWindowSizeClass } from '../../hooks/useWindowSizeClass';
 import { useNavRailExpanded } from '../../hooks/useNavRailExpanded';
 import { prefersBottomNavigation, prefersNavigationRail } from '../../layout/windowSizeClass';
 import { BushidoLogo } from '../brand/BushidoLogo';
-import { isFeatureEnabled, type FeatureFlags } from '../../../config/featureFlags';
+import { isFeatureEnabled, type FeatureFlags } from '../../../../shared/config/featureFlags';
 
 import { Button } from '../../../design-system';
 interface NavbarProps {

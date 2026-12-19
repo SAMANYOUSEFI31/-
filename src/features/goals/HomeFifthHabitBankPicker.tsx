@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Library } from 'lucide-react';
 import { HabitBankPicker } from './HabitBankPicker';
-import type { HabitBankItem } from '../../data/habitBank';
-import { isFeatureEnabled, type FeatureFlags } from '../../config/featureFlags';
+import type { HabitBankItem } from '../../../shared/data/habitBank';
+import { isFeatureEnabled, type FeatureFlags } from '../../../shared/config/featureFlags';
 import { Dialog } from '../../shared/components/overlay/Dialog';
 
 import { Button } from '../../design-system';

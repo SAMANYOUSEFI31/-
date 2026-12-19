@@ -1,4 +1,4 @@
-import { toEnglishDigits } from '../security.js';
+import { toEnglishDigits } from '../config/security.js';
 
 /**
  * Iranian Mobile Phone Number Normalization & Validation Utility

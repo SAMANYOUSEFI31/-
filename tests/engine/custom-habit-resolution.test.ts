@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { FOUNDATION_HABITS, resolveFoundationHabits } from '../../src/engine/bushidoCalculations.js';
-import { getBootcampProgram } from '../../src/features/bootcamp/content/guide21.js';
-import { PLANS } from '../../src/config/plans.js';
+import { FOUNDATION_HABITS, resolveFoundationHabits } from '../../shared/engine/bushidoCalculations.js';
+import { getBootcampProgram } from '../../shared/offer/guideProgram.js';
+import { PLANS } from '../../shared/config/plans.js';
 
 describe('Custom habit (5th foundation slot)', () => {
   it('keeps default hardTask labels when cycle has no custom habit', () => {

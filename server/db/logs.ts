@@ -6,7 +6,7 @@ import {
   ConcurrencyConflictError,
   PreconditionRequiredError
 } from './base.js';
-import { isDateBeforeCycleStart, LOG_BEFORE_CYCLE_START } from '../../src/engine/cycleDayRange.js';
+import { isDateBeforeCycleStart, LOG_BEFORE_CYCLE_START } from '../../shared/engine/cycleDayRange.js';
 
 /** A day before the cycle's start does not belong to it (item 5, One Base with the battlefield). */
 function assertLogInsideCycleStart(cycle: { startDate: string }, date: string): void {

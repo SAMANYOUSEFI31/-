@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useReducedMotion } from 'motion/react';
-import { UserProfile, SubscriptionPlan } from '../../types';
-import { PLANS } from '../../config/plans';
+import { UserProfile, SubscriptionPlan } from '../../../shared/types';
+import { PLANS } from '../../../shared/config/plans';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
 import { Dialog } from '../../shared/components/overlay/Dialog';

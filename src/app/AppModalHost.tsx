@@ -1,10 +1,10 @@
 import React from 'react';
 import { AnimatePresence } from 'motion/react';
-import { CreateCycleInput, Cycle, DailyLog, Review, UserProfile } from '../types';
-import type { CreateCyclePrefill, CycleEndDecision } from '../engine/cycleEnd';
+import { CreateCycleInput, Cycle, DailyLog, Review, UserProfile } from '../../shared/types';
+import type { CreateCyclePrefill, CycleEndDecision } from '../../shared/engine/cycleEnd';
 import { EarlyEndConfirmDialog } from '../features/reviews/EarlyEndConfirmDialog';
 import { CycleEndReview } from '../features/reviews/CycleEndReview';
-import type { FeatureFlags } from '../config/featureFlags';
+import type { FeatureFlags } from '../../shared/config/featureFlags';
 import { AutopsyModal } from '../features/autopsy/AutopsyModal';
 import { PaymentModal } from '../features/payment/PaymentModal';
 import { AuthModal } from '../features/auth/AuthModal';

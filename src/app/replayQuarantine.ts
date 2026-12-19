@@ -1,5 +1,5 @@
 import { useCallback, useRef, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
-import type { DailyLog, OfflineQueueItem, SystemState } from '../types';
+import type { DailyLog, OfflineQueueItem, SystemState } from '../../shared/types';
 import type { ToastType } from '../shared/components/feedback/Toast';
 import { getOfflineQueue } from '../sync/offlineQueueUtils';
 import {

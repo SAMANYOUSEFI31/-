@@ -7,8 +7,8 @@ import {
   computeCycleMetrics, 
   createEmptyCycleMetrics,
   resolveInheritedStreakForNewCycle
-} from '../../src/engine/bushidoCalculations.js';
-import { DailyLog, Cycle } from '../../src/types.js';
+} from '../../shared/engine/bushidoCalculations.js';
+import { DailyLog, Cycle } from '../../shared/types.js';
 
 describe('Bushido Discipline Engine - Pure Functions', () => {
   const logicalToday = '2026-09-01';
@@ -498,8 +498,8 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
 
     it('engine and types no longer declare isLockedDueToPastDebt', () => {
       const root = process.cwd();
-      const engine = fs.readFileSync(path.join(root, 'src/engine/bushidoCalculations.ts'), 'utf8');
-      const types = fs.readFileSync(path.join(root, 'src/types.ts'), 'utf8');
+      const engine = fs.readFileSync(path.join(root, 'shared/engine/bushidoCalculations.ts'), 'utf8');
+      const types = fs.readFileSync(path.join(root, 'shared/types.ts'), 'utf8');
       assert.doesNotMatch(engine, /isLockedDueToPastDebt/);
       assert.doesNotMatch(types, /isLockedDueToPastDebt/);
     });

@@ -35,7 +35,7 @@ import {
   getSecurityCapabilities,
   SUPER_ADMIN_EMAIL,
   SUPER_ADMIN_PHONE
-} from '../../server/security.js';
+} from '../../server/config/security.js';
 
 describe('Phase 1 Core Compliance & Acceptance Criteria Verification', () => {
   const originalEnv = { ...process.env };

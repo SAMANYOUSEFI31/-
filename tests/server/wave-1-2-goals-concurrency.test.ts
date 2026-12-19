@@ -13,7 +13,7 @@ import {
   getGoalHabitById,
   getUserGoalCheckins,
 } from '../../server/db/index.js';
-import { PRODUCT_LIMITS } from '../../src/config/limits.js';
+import { PRODUCT_LIMITS } from '../../shared/config/limits.js';
 
 const userId = 'user-wave-12-goals';
 

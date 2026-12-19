@@ -6,9 +6,9 @@ import {
   UserProfile,
   AdminSubTab,
   DisciplineKpis,
-} from '../../types';
-import { toPersianDigits, formatPersianToman } from '../../shared/utils/numberUtils';
-import { formatPersianDate } from '../../shared/utils/dateUtils';
+} from '../../../shared/types';
+import { toPersianDigits, formatPersianToman } from '../../../shared/utils/numberUtils';
+import { formatPersianDate } from '../../../shared/utils/dateUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { readSessionToken } from '../../shared/auth/sessionTokenStore';
 import { ResponsiveSubTabBar, SubTabItem } from '../../shared/components/layout/ResponsiveSubTabBar';

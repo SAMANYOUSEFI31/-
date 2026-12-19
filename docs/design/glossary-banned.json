@@ -59,7 +59,7 @@
   ],
   "proposedGoalWhyLabel": "چرایی این بازه (اختیاری)",
   "notes": [
-    "guide21 «نمایش بدهی» is Persian verb «بدهی» (you give), not the product debt concept — not banned here.",
+    "guide content «نمایش بدهی» is Persian verb «بدهی» (you give), not the product debt concept — not banned here.",
     "Internal identifiers (incomplete, border-alert, bg-alert-subtle) stay; user-facing «بدهی» product alias removed from Archives search."
   ]
 }

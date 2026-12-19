@@ -1,4 +1,4 @@
-import { Cycle, OfflineQueueItem } from '../../types';
+import { Cycle, OfflineQueueItem } from '../../../shared/types';
 import {
   normalizeQueueOwner,
   isValidCycleResponse,

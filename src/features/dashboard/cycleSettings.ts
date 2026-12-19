@@ -1,4 +1,4 @@
-import type { Cycle } from '../../types';
+import type { Cycle } from '../../../shared/types';
 
 export interface CycleSettingsDraft {
   title: string;

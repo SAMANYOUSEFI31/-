@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { resolveTabFromPath } from './routing/routerUtils';
-import { isFeatureEnabled, type FeatureFlags } from '../config/featureFlags';
+import { isFeatureEnabled, type FeatureFlags } from '../../shared/config/featureFlags';
 import { useDocumentTitle } from '../shared/hooks/useDocumentTitle';
 
 /**

@@ -6,7 +6,7 @@ import {
   GOAL_SOFT_CHECKS_SECTION_LABEL_FA,
   type GoalSoftCheckId,
   type GoalSoftChecksState,
-} from '../../config/goalSoftChecksCopy';
+} from '../../../shared/config/goalSoftChecksCopy';
 
 import { OptionButton } from '../../design-system';
 export interface GoalSoftChecksProps {

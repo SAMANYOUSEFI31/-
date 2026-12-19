@@ -1,5 +1,5 @@
 import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
-import type { SystemState, UserProfile } from '../types';
+import type { SystemState, UserProfile } from '../../shared/types';
 import type { ToastType } from '../shared/components/feedback/Toast';
 import type { SyncTrigger } from '../sync/syncOrchestrator';
 import {

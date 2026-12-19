@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react';
-import type { SystemState } from '../types';
+import type { SystemState } from '../../shared/types';
 import { resetAccountState, safeRemoveLocalStorage } from '../sync/storageUtils';
-import { RESET_DATA_CONFIRM_PHRASE, RESET_DATA_ENDPOINT } from '../config/resetData';
+import { RESET_DATA_CONFIRM_PHRASE, RESET_DATA_ENDPOINT } from '../../shared/config/resetData';
 import { clearCreateCycleDraft } from '../features/cycles/createCycleDraft';
-import { promiseSeenStorageKey } from '../engine/firstRun';
+import { promiseSeenStorageKey } from '../../shared/engine/firstRun';
 import { writeDatasetGeneration } from '../sync/datasetGeneration';
 
 type ToastFn = (message: string, type?: 'success' | 'error' | 'info') => void;

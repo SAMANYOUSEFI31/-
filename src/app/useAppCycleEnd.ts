@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import type { Cycle, Review } from '../types';
+import type { Cycle, Review } from '../../shared/types';
 import {
   applyEarlyEnd,
   canEndCycleEarly,
@@ -9,7 +9,7 @@ import {
   type CreateCyclePrefill,
   type CycleEndDecision,
   type EarlyEndRequest,
-} from '../engine/cycleEnd';
+} from '../../shared/engine/cycleEnd';
 
 type CreateReviewInput = {
   scope: string;

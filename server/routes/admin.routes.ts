@@ -21,7 +21,7 @@ import {
   SUPER_ADMIN_EMAIL,
   isSuperAdminIdentifier,
   allowTestShortcuts
-} from '../security.js';
+} from '../config/security.js';
 import { toPublicUser, toPublicUsers } from '../utils/publicUser.js';
 import { clearAuthCookie, setAuthCookie } from '../utils/authCookie.js';
 import { validateBody, adminUpdateUserSchema } from '../utils/validation.js';

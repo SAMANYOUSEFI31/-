@@ -18,7 +18,7 @@ import {
   resetAccountState
 } from '../../src/sync/storageUtils';
 import { createInitialSystemState, createEmptySystemState, GUEST_USER_PROFILE } from '../../src/data/initialData';
-import { Cycle, DailyLog, SystemState, UserProfile } from '../../src/types';
+import { Cycle, DailyLog, SystemState, UserProfile } from '../../shared/types';
 
 describe('Phase 6.3B: Structural State Integrity and Corruption Recovery', () => {
   let storageMock: Record<string, string> = {};

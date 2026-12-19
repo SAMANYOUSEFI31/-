@@ -1,5 +1,5 @@
 import { safeGetLocalStorage, safeSetLocalStorage } from '../../sync/storageUtils';
-import type { BootcampProgramContent } from './content/guide21';
+import type { BootcampProgramContent } from '../../../shared/offer/guideProgram';
 
 const PROGRAM_KEY = 'bushido_bootcamp_program_cache_v1';
 const PROGRESS_KEY = 'bushido_bootcamp_progress_cache_v1';

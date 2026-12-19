@@ -8,7 +8,7 @@ import {
   isoToJalali,
   jalaliToIso,
   jalaliMonthLength,
-} from '../../src/shared/utils/dateUtils.js';
+} from '../../shared/utils/dateUtils.js';
 
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
 

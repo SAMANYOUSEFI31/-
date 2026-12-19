@@ -31,7 +31,7 @@ import {
   REPLAY_LOCK_HEARTBEAT_INTERVAL_MS,
   ReplayTimingDependencies
 } from '../../src/sync/offlineQueueUtils.js';
-import { OfflineQueueItem, ReplayFailureClassification } from '../../src/types.js';
+import { OfflineQueueItem, ReplayFailureClassification } from '../../shared/types.js';
 
 interface ScheduledInterval {
   id: number;

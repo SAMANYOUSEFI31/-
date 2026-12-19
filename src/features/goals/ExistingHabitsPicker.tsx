@@ -1,8 +1,8 @@
 import React from 'react';
 import { Check, Home } from 'lucide-react';
-import type { Goal, GoalHabit, HabitKey } from '../../types';
-import type { GoalHabitLinkLike } from '../../engine/goalsEngine';
-import { FOUNDATION_HABITS } from '../../engine/bushidoCalculations';
+import type { Goal, GoalHabit, HabitKey } from '../../../shared/types';
+import type { GoalHabitLinkLike } from '../../../shared/engine/goalsEngine';
+import { FOUNDATION_HABITS } from '../../../shared/engine/bushidoCalculations';
 import { activeGoalsOfHabit } from './goalLinksModel';
 
 import { OptionButton } from '../../design-system';

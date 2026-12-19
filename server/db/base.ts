@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { SAMPLE_TITLE_MARKER, sampleCycleIdForUser } from '../../src/engine/sampleData.js';
+import { SAMPLE_TITLE_MARKER, sampleCycleIdForUser } from '../../shared/engine/sampleData.js';
 import {
   SUPER_ADMIN_PHONE,
   SUPER_ADMIN_EMAIL,
@@ -8,7 +8,7 @@ import {
   isSuperAdminIdentifier,
   hashPassword,
   allowTestShortcuts
-} from '../security.js';
+} from '../config/security.js';
 
 // Prisma client state management (shared across all db modules)
 export let prisma: any = null;

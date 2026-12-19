@@ -137,8 +137,8 @@ describe('Wave 1.5 blind spots', () => {
 
   it('unused autopsy route and shelved discipline math are gone', () => {
     assert.equal(fs.existsSync(path.join(process.cwd(), 'server/routes/ai.routes.ts')), false);
-    assert.doesNotMatch(read('src/engine/bushidoCalculations.ts'), /disciplineScore|disciplineLevel|phantom_denominator/);
-    assert.doesNotMatch(read('src/types.ts'), /disciplineScore|disciplineLevel|DisciplineLevel/);
+    assert.doesNotMatch(read('shared/engine/bushidoCalculations.ts'), /disciplineScore|disciplineLevel|phantom_denominator/);
+    assert.doesNotMatch(read('shared/types.ts'), /disciplineScore|disciplineLevel|DisciplineLevel/);
     assert.match(read('src/features/autopsy/AutopsyModal.tsx'), /getDeterministicAutopsy/);
   });
 });

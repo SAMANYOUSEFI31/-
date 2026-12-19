@@ -16,14 +16,14 @@ import {
   ValidationError,
   isPrismaUniqueConflict,
 } from './errors.js';
-import { validateGoalPlacement, isLinkActive } from '../../src/engine/goalsEngine.js';
+import { validateGoalPlacement, isLinkActive } from '../../shared/engine/goalsEngine.js';
 import { linkGoalHabit, getUserGoalHabitLinks, deleteGoalLinksForUser } from './goalLinks.js';
 import {
   PRODUCT_LIMITS,
   ProductLimits,
   assertWithinLimit,
-} from '../../src/config/limits.js';
-import { HABIT_BANK_VERSION, getHabitBankItem, resolveHabitDaysOfWeek } from '../../src/data/habitBank.js';
+} from '../../shared/config/limits.js';
+import { HABIT_BANK_VERSION, getHabitBankItem, resolveHabitDaysOfWeek } from '../../shared/data/habitBank.js';
 
 function isoNow(): string {
   return new Date().toISOString();

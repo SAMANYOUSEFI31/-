@@ -8,9 +8,9 @@ import {
   rootSummary,
   weekdayForDate,
   GOAL_MAX_DURATION_DAYS_EXCLUSIVE,
-} from '../../src/engine/goalsEngine.js';
-import { HABIT_BANK, HABIT_BANK_VERSION, DIMENSIONS, listEveryDayHabitBankItems } from '../../src/data/habitBank.js';
-import { PRODUCT_LIMITS, assertWithinLimit, isWithinLimit } from '../../src/config/limits.js';
+} from '../../shared/engine/goalsEngine.js';
+import { HABIT_BANK, HABIT_BANK_VERSION, DIMENSIONS, listEveryDayHabitBankItems } from '../../shared/data/habitBank.js';
+import { PRODUCT_LIMITS, assertWithinLimit, isWithinLimit } from '../../shared/config/limits.js';
 
 describe('S3 goalsEngine + habitBank + limits', () => {
   it('rejects duration > 89 days between start and end', () => {

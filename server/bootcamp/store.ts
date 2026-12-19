@@ -5,14 +5,14 @@ import {
   DBBootcampProgress,
 } from '../db/base.js';
 import { findUserById } from '../db/index.js';
-import { requiresDurableDatabase } from '../security.js';
+import { requiresDurableDatabase } from '../config/security.js';
 import {
   resolveBootcampEntitlement,
   BOOTCAMP_MONTHLY_PLAN_ID,
-} from '../../src/features/bootcamp/entitlement.js';
-import { getBootcampProgram } from '../../src/features/bootcamp/content/guide21.js';
+} from '../../shared/offer/entitlement.js';
+import { getBootcampProgram } from '../../shared/offer/guideProgram.js';
 import { calculateRenewalExpiration } from '../payment/renewal.js';
-import { isBootcampPlan } from '../../src/config/plans.js';
+import { isBootcampPlan } from '../../shared/config/plans.js';
 
 export function mapPrismaBootcampProgress(row: any): DBBootcampProgress {
   return {

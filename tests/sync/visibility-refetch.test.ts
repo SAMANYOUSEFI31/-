@@ -14,7 +14,7 @@ import {
   saveOfflineQueue
 } from '../../src/sync/offlineQueueUtils.js';
 import { ReconciledBootState } from '../../src/sync/syncReconciliation.js';
-import { Cycle, DailyLog, UserProfile } from '../../src/types.js';
+import { Cycle, DailyLog, UserProfile } from '../../shared/types.js';
 
 describe('Visibility-Based Remote Refetch for Multi-Device Catch-Up', () => {
   const mockStorage: Record<string, string> = {};

@@ -4,7 +4,7 @@
  * source: decided (Saman #6 / prompt §5.3)
  */
 
-import { addDaysToDate, daysBetween } from '../shared/utils/dateUtils';
+import { addDaysToDate, daysBetween } from '../utils/dateUtils';
 import { REVIEW_CONFIG } from '../config/reviewConfig';
 import { resolveCycleLengthDays, cycleEndDateFromStart } from '../config/cycleConfig';
 import type { Cycle, Review } from '../types';

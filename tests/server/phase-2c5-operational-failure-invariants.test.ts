@@ -68,7 +68,7 @@ import {
   classifySafeError,
   classifyReplayFailureToSafeCategory
 } from '../../src/sync/syncDiagnostics.js';
-import { DailyLog } from '../../src/types.js';
+import { DailyLog } from '../../shared/types.js';
 
 describe('Phase 2C.5: Operational-Failure Invariant Audit Suite', () => {
   const mockStorage: Record<string, string> = {};

@@ -1,7 +1,7 @@
-import { Cycle, DailyLog, SystemSettings, UserProfile } from '../types';
-import { SAMPLE_CYCLE_ID, SAMPLE_TITLE_MARKER } from '../engine/sampleData';
-import { addDaysToDate, formatDateISO, getLogicalTodayDate } from '../shared/utils/dateUtils';
-import { SAMPLE_MEANING_EXAMPLES } from '../config/cycleConfig';
+import { Cycle, DailyLog, SystemSettings, UserProfile } from '../../shared/types';
+import { SAMPLE_CYCLE_ID, SAMPLE_TITLE_MARKER } from '../../shared/engine/sampleData';
+import { addDaysToDate, formatDateISO, getLogicalTodayDate } from '../../shared/utils/dateUtils';
+import { SAMPLE_MEANING_EXAMPLES } from '../../shared/config/cycleConfig';
 
 export const GUEST_USER_PROFILE: UserProfile = {
   id: '',

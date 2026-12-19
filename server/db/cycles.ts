@@ -9,10 +9,10 @@ import {
   newEntityId,
 } from './base.js';
 import { ValidationError } from './errors.js';
-import { isAllowedCycleEndDate } from '../../src/engine/cycleEnd.js';
-import { findOverlappingCycle } from '../../src/utils/cycleValidation.js';
-import { isReservedSampleCycleId } from '../../src/engine/sampleData.js';
-import type { Cycle } from '../../src/types.js';
+import { isAllowedCycleEndDate } from '../../shared/engine/cycleEnd.js';
+import { findOverlappingCycle } from '../../shared/engine/cycleValidation.js';
+import { isReservedSampleCycleId } from '../../shared/engine/sampleData.js';
+import type { Cycle } from '../../shared/types.js';
 
 /**
  * Product rule (domain-rules.md, ADR-026 §3): two live cycles may not share a calendar day.

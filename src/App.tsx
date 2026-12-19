@@ -15,21 +15,21 @@ import {
   AdminUserItem,
   OfflineQueueItem,
   SystemState,
-} from './types';
+} from '../shared/types';
 import { createInitialSystemState, GUEST_USER_PROFILE } from './data/initialData';
-import { computeCycleMetrics, createEmptyCycleMetrics, computeDailyProperties, resolveInheritedStreakForStart } from './engine/bushidoCalculations';
-import { isSampleCycle, clearSampleRecords } from './engine/sampleData';
-import { pickDefaultCycleId } from './engine/cycleSelection';
-import { isSampleReadOnly } from './engine/firstRun';
+import { computeCycleMetrics, createEmptyCycleMetrics, computeDailyProperties, resolveInheritedStreakForStart } from '../shared/engine/bushidoCalculations';
+import { isSampleCycle, clearSampleRecords } from '../shared/engine/sampleData';
+import { pickDefaultCycleId } from '../shared/engine/cycleSelection';
+import { isSampleReadOnly } from '../shared/engine/firstRun';
 import { useAppReset } from './app/useAppReset';
 import { writeDatasetGeneration } from './sync/datasetGeneration';
 import { hydrateQueueFromIndexedDb } from './sync/offlineQueue/queueIdb';
 import { recordTickChangeTrace, recordNoteConflict, notesDiffer } from './sync/conflictIntent';
 import { clearCreateCycleDraft, writeCreateCycleDraft } from './features/cycles/createCycleDraft';
-import { addDaysToDate, resolveNightOwlCutoffHour } from './shared/utils/dateUtils';
+import { addDaysToDate, resolveNightOwlCutoffHour } from '../shared/utils/dateUtils';
 import { openLogicalTodayDate } from './shared/utils/logicalDayLock';
-import { makeClientCycleId } from './shared/utils/clientCycleId';
-import { cycleEndDateFromStart, resolveCycleLengthDays, DEFAULT_CYCLE_LENGTH_DAYS } from './config/cycleConfig';
+import { makeClientCycleId } from '../shared/utils/clientCycleId';
+import { cycleEndDateFromStart, resolveCycleLengthDays, DEFAULT_CYCLE_LENGTH_DAYS } from '../shared/config/cycleConfig';
 import { 
   loadStoredSystemState, 
   saveSystemStateDebounced, 
@@ -80,7 +80,7 @@ import {
 import {
   deriveIncompleteUnresolvedLogs,
   convertVirtualIncompleteLogForMutation
-} from './engine/incompleteAutopsy';
+} from '../shared/engine/incompleteAutopsy';
 import { reconcileBootState } from './sync/syncReconciliation';
 import { emitSyncDiagnostic } from './sync/syncDiagnostics';
 import { 
@@ -120,7 +120,7 @@ import { useWindowSizeClass } from './shared/hooks/useWindowSizeClass';
 import { prefersBottomNavigation } from './shared/layout/windowSizeClass';
 import { Toast, ToastItem, ToastType } from './shared/components/feedback/Toast';
 import { resolveToastDuration, remainingAfterPause } from './shared/components/feedback/toastTiming';
-import { toPersianDigits } from './shared/utils/numberUtils';
+import { toPersianDigits } from '../shared/utils/numberUtils';
 import { resolveTabFromPath, getPathForTab, shouldPushTab } from './app/routing/routerUtils';
 import { AppImpersonationBanner } from './app/AppImpersonationBanner';
 import { AppTabShell } from './app/AppTabShell';
@@ -140,10 +140,10 @@ import {
   getClientBootFeatureFlags,
   isFeatureEnabled,
   type FeatureFlags,
-} from './config/featureFlags';
+} from '../shared/config/featureFlags';
 import { useAppGoalsOrchestration } from './app/useAppGoalsOrchestration';
 import { useAppModalWiring } from './app/useAppModalWiring';
-import { canEndCycleEarly } from './engine/cycleEnd';
+import { canEndCycleEarly } from '../shared/engine/cycleEnd';
 import { useAppCycleEnd } from './app/useAppCycleEnd';
 import { useAppShellRouting } from './app/useAppShellRouting';
 import { useAppProfileActions } from './app/useAppProfileActions';

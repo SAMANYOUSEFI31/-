@@ -16,7 +16,7 @@ import {
   loadAnalyticsBuffer,
   clearAnalyticsBuffer,
 } from '../../src/shared/analytics/index.js';
-import { resolveFeatureFlags } from '../../src/config/featureFlags.js';
+import { resolveFeatureFlags } from '../../shared/config/featureFlags.js';
 
 describe('Security: product events validation, rate limit, guest, emitter safety', () => {
   const originalEnv = { ...process.env };

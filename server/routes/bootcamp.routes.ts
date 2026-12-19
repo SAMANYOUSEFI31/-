@@ -13,7 +13,7 @@ export function registerBootcampRoutes(app: express.Express): void {
    * ========================================================================= */
   app.get('/api/bootcamp/program', async (_req, res, next) => {
     try {
-      const { getBootcampProgram } = await import('../../src/features/bootcamp/content/guide21.js');
+      const { getBootcampProgram } = await import('../../shared/offer/guideProgram.js');
       res.json({ success: true, program: getBootcampProgram() });
     } catch (error) {
       next(error);

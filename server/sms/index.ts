@@ -5,7 +5,7 @@ import {
   allowTestShortcuts,
   isOtpDebugEnabled,
   isMockOtpEnabled
-} from '../security.js';
+} from '../config/security.js';
 
 export const OTP_PURPOSES = {
   PHONE_REGISTRATION: 'PHONE_REGISTRATION',

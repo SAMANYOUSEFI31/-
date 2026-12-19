@@ -5,7 +5,7 @@
  * person can recover unsynced work after signing in again.
  */
 import { clearCreateCycleDraft } from '../features/cycles/createCycleDraft';
-import { promiseSeenStorageKey } from '../engine/firstRun';
+import { promiseSeenStorageKey } from '../../shared/engine/firstRun';
 import { GOAL_END_SNOOZE_KEY } from '../features/battlefield/dueQueue';
 import { MISSED_DAY_REVIEW_DISMISSAL_PREFIX } from '../features/autopsy/missedDayReviewDismissal';
 import {

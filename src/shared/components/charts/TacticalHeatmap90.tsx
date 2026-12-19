@@ -1,10 +1,10 @@
 import React, { useMemo } from 'react';
-import { DailyLog, Cycle, CycleMetrics } from '../../../types';
-import { addDaysToDate, formatPersianDate } from '../../utils/dateUtils';
+import { DailyLog, Cycle, CycleMetrics } from '../../../../shared/types';
+import { addDaysToDate, formatPersianDate } from '../../../../shared/utils/dateUtils';
 import { openLogicalTodayDate } from '../../utils/logicalDayLock';
-import { computeDailyProperties } from '../../../engine/bushidoCalculations';
-import { toPersianDigits } from '../../utils/numberUtils';
-import { resolveCycleLengthDays } from '../../../config/cycleConfig';
+import { computeDailyProperties } from '../../../../shared/engine/bushidoCalculations';
+import { toPersianDigits } from '../../../../shared/utils/numberUtils';
+import { resolveCycleLengthDays } from '../../../../shared/config/cycleConfig';
 import { 
   Calendar
 } from 'lucide-react';

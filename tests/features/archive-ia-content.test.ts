@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Cycle, DailyLog } from '../../src/types.js';
+import type { Cycle, DailyLog } from '../../shared/types.js';
 import {
   buildArchiveLedger,
   countArchiveLedger,

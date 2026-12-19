@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Settings2 } from 'lucide-react';
-import type { Cycle } from '../../types';
-import type { FeatureFlags } from '../../config/featureFlags';
-import { isValidCycleMeaning, MEANING_MIN_NON_SPACE_CHARS } from '../../config/cycleConfig';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
+import type { Cycle } from '../../../shared/types';
+import type { FeatureFlags } from '../../../shared/config/featureFlags';
+import { isValidCycleMeaning, MEANING_MIN_NON_SPACE_CHARS } from '../../../shared/config/cycleConfig';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { Dialog } from '../../shared/components/overlay/Dialog';
 import { CustomHabitFields } from '../habits/CustomHabitFields';
 import { HomeFifthHabitBankPicker } from '../goals/HomeFifthHabitBankPicker';

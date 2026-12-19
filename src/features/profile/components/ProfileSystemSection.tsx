@@ -1,5 +1,5 @@
 import React from 'react';
-import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import { soundFX } from '../../../utils/audioEffects';
 import {
   Settings,
@@ -12,7 +12,7 @@ import {
   Download,
 } from 'lucide-react';
 import { Button, OptionButton } from '../../../design-system';
-import type { Cycle, DailyLog } from '../../../types';
+import type { Cycle, DailyLog } from '../../../../shared/types';
 import {
   buildExportPayload,
   downloadCsvExport,

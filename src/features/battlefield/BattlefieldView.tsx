@@ -1,15 +1,15 @@
 import { InfoTip } from '../../shared/components/feedback/InfoTip';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { DailyLog, Cycle, CycleMetrics, HabitKey, Goal, GoalHabit, GoalCheckin } from '../../types';
-import { resolveFoundationHabits, computeDailyProperties } from '../../engine/bushidoCalculations';
-import { addDaysToDate, getRelativeDateLabel, formatPersianDate } from '../../shared/utils/dateUtils';
+import { DailyLog, Cycle, CycleMetrics, HabitKey, Goal, GoalHabit, GoalCheckin } from '../../../shared/types';
+import { resolveFoundationHabits, computeDailyProperties } from '../../../shared/engine/bushidoCalculations';
+import { addDaysToDate, getRelativeDateLabel, formatPersianDate } from '../../../shared/utils/dateUtils';
 import {
   confirmTimeZoneShift,
   resolveOpenLogicalToday,
 } from '../../shared/utils/logicalDayLock';
-import { isDateBeforeCycleStart } from '../../engine/cycleDayRange';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
+import { isDateBeforeCycleStart } from '../../../shared/engine/cycleDayRange';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
 import { safeGetLocalStorage, safeSetLocalStorage } from '../../sync/storageUtils';
@@ -17,26 +17,26 @@ import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
 import { CustomHabitPrompt } from '../habits/CustomHabitPrompt';
 import { NextMoveCard } from '../return-path/NextMoveCard';
 import { MissedDayReviewCard } from '../autopsy/MissedDayReviewCard';
-import { createVirtualIncompletePlaceholder, deriveIncompleteUnresolvedLogs } from '../../engine/incompleteAutopsy';
+import { createVirtualIncompletePlaceholder, deriveIncompleteUnresolvedLogs } from '../../../shared/engine/incompleteAutopsy';
 import { deriveUnloggedDays } from '../autopsy/unloggedDayUtils';
 import { WeeklyReviewCard } from '../reviews/WeeklyReviewCard';
 import { CycleEndDueCard } from '../reviews/CycleEndDueCard';
-import { isCycleEndReviewDue, findLiveCycleOtherThan } from '../../engine/cycleEnd';
+import { isCycleEndReviewDue, findLiveCycleOtherThan } from '../../../shared/engine/cycleEnd';
 import { GoalsTodayBlock } from '../goals/GoalsTodayBlock';
 import { GoalEndReviewCard, type GoalEndDecision } from '../goals/GoalEndReviewCard';
 import { useGoalEndSnooze } from '../goals/useGoalEndSnooze';
-import { findDueWeeklyWindow } from '../../engine/reviewEngine';
+import { findDueWeeklyWindow } from '../../../shared/engine/reviewEngine';
 import {
   absenceBandFromGapDays,
   daysSinceLastHomeLog,
   returnNoticeFa,
-} from '../../engine/returnAbsence';
-import { goalReviewDue, goalLinkedSummary } from '../../engine/goalsEngine';
+} from '../../../shared/engine/returnAbsence';
+import { goalReviewDue, goalLinkedSummary } from '../../../shared/engine/goalsEngine';
 import { goalLinkContext, type GoalLinksModel } from '../goals/goalLinksModel';
-import { REVIEW_CONFIG } from '../../config/reviewConfig';
+import { REVIEW_CONFIG } from '../../../shared/config/reviewConfig';
 import { getOfflineQueue } from '../../sync/offlineQueue/queueState';
-import { isFeatureEnabled, type FeatureFlags } from '../../config/featureFlags';
-import type { Review } from '../../types';
+import { isFeatureEnabled, type FeatureFlags } from '../../../shared/config/featureFlags';
+import type { Review } from '../../../shared/types';
 import {
   isMissedDayReviewDismissed,
   rememberMissedDayReviewDismissal,
@@ -65,7 +65,7 @@ import {
   onlyYesterday,
   isGoalEndSnoozed,
 } from './dueQueue';
-import { isSampleCycle } from '../../engine/sampleData';
+import { isSampleCycle } from '../../../shared/engine/sampleData';
 
 import { Button, TextArea } from '../../design-system';
 import { NoteConflictChoice } from './NoteConflictChoice';
@@ -82,7 +82,7 @@ import {
 import { UndoNotice, useUndoNotice } from '../goals/UndoNotice';
 import { isAnyOverlayOpen } from '../../shared/hooks/useBodyScrollLock';
 import { resolveBattlefieldArrowDayDelta } from './dayNavKeyboard';
-import { isVirtualIncompletePlaceholder } from '../../engine/incompleteAutopsy';
+import { isVirtualIncompletePlaceholder } from '../../../shared/engine/incompleteAutopsy';
 interface BattlefieldViewProps {
   currentCycle: Cycle | null;
   metrics?: CycleMetrics | null;
