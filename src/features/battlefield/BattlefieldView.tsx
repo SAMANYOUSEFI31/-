@@ -502,8 +502,8 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
         links: goalLinks?.links || [],
         pillarLinks: goalLinks?.pillarLinks || [],
         pillarLogs: logs,
-      }, goals),
-    [goalHabits, goalCheckins, goalLinks, logs, goals]
+      }),
+    [goalHabits, goalCheckins, goalLinks, logs]
   );
 
   const dueGoalEndCounts = useMemo(() => {

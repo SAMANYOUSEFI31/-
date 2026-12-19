@@ -1,6 +1,6 @@
 # مدل داده و قوانین پایگاه داده (Data Model SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (L1 مشتق است و در اسکیما enum سه‌مقداری نیست؛ تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/`، `server/utils/validation.ts`، `shared/utils/clientCycleId.ts` و قفل مدنی `DailyLog.date`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (موج ۵: حذف `GoalHabit.goalId`؛ L1 مشتق است و در اسکیما enum سه‌مقداری نیست؛ تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/`، `server/utils/validation.ts`، `shared/utils/clientCycleId.ts` و قفل مدنی `DailyLog.date`)
 >
 > **منبع حقیقت برای:** ساختار ۱۳ مدل و ۴ Enum پایگاه داده، روابط حذف (`Cascade` / `SetNull`)، کلیدهای یکتا، ایندکس‌ها و فهرست کامل مایگریشن‌ها.
 >
@@ -96,7 +96,6 @@ erDiagram
     GoalHabit {
         string id PK
         string userId FK
-        string goalId "DEPRECATED"
         string title
         int[] daysOfWeek
         datetime archivedAt
@@ -161,7 +160,7 @@ erDiagram
 | `ProductEvent`     | —                                    | `User → Cascade` (اختیاری)            | رویدادهای بدون متن آزاد؛ ایندکس روی `(name, serverTs)` و `(userId, serverTs)` |
 | `Review`           | —                                    | `User → Cascade`                      | `scope` (`weekly`|`goal_end`|`cycle_end`)؛ بدون FK مستقیم به `Cycle`/`Goal`   |
 | `Goal`             | —                                    | `User → Cascade`، `parent → SetNull`  | حذف سخت از API ممنوع (فقط `status='archived'`)                                |
-| `GoalHabit`        | —                                    | `User → Cascade`، `goal → SetNull`    | ستون `goalId` منسوخ (M2) و فقط برای سازگاری خواندنی نگه داشته شده. `archivedAt` = وضعیت فعلی؛ `archivedPeriods` (JSON، پیش‌فرض `[]`) = تاریخچهٔ بایگانی: روزهای پیش از بایگانی در شمارش اهداف می‌مانند (مهاجرت `20261215_habit_archive_periods`) |
+| `GoalHabit`        | —                                    | `User → Cascade`                      | عادت مستقل است و ستون هدف ندارد؛ هدف فقط از راه `GoalHabitLink` به عادت می‌رسد (ستون قدیمی `goalId` در مهاجرت `20261220_wave5_drop_goalhabit_goalid` حذف شد؛ پیش از حذف، هر جفت بی‌پیوند همان‌طور که M2 می‌ساخت پیوند گرفت). `archivedAt` = وضعیت فعلی؛ `archivedPeriods` (JSON، پیش‌فرض `[]`) = تاریخچهٔ بایگانی: روزهای پیش از بایگانی در شمارش اهداف می‌مانند (مهاجرت `20261215_habit_archive_periods`) |
 | `GoalHabitLink`    | `(goalId, goalHabitId)`              | `User`، `Goal`، `GoalHabit → Cascade` | پیوند چند-به-چند با `pastPeriods` JSON؛ جدا کردن = تغییر وضعیت، نه حذف ردیف   |
 | `GoalPillarLink`   | `(goalId, pillarKey)`                | `User`، `Goal → Cascade`              | پیوند فقط‌خواندنی به ۵ پایهٔ خانه (`wakeUp`..`hardTask`)                      |
 | `GoalCheckin`      | `(goalHabitId, date)`                | `User`، `GoalHabit → Cascade`         | `state` = `done` | `missed`؛ نبود ردیف = ثبت‌نشده                             |
@@ -190,6 +189,7 @@ erDiagram
 13. `20261211_z_m3_cycle_early_end`
 14. `20261215_habit_archive_periods`
 15. `20261220_wave2_generation_deletion`
+16. `20261220_wave5_drop_goalhabit_goalid`
 
 ## ۳. نقشه کد (Code Map)
 
@@ -202,6 +202,5 @@ erDiagram
 
 ## ۴. موارد باز و فرض‌ها (Open Questions & Assumptions)
 
-- **حذف ستون منسوخ** `GoalHabit.goalId`**:** این ستون در M2 منسوخ شده و قرار است یک انتشار بعد حذف شود.
 - **طرح یکسان‌سازی Dual-Backend (**`Prisma` **در برابر** `memoryStore`**):** در حال حاضر هر عملیات در `server/db/*` دو بار پیاده‌سازی شده و یکسان‌سازی آن عمداً معوق است (`ADR-012`، `plans/db-dual-backend-options.md`).
 - **تأثیر حذف** `Cycle` **روی** `Review`**:** چون `Review.cycleId` کلید خارجی ندارد، پاک‌سازی مرورهای یک چرخه هنگام حذف چرخه به‌صورت دستی درون تراکنش `deleteCycle` در `server/db/cycles.ts` انجام می‌شود.

@@ -55,7 +55,6 @@ interface GoalRow {
 interface HabitRow {
   id: string;
   userId: string;
-  goalId?: string | null;
   title: string;
   doneDefinition?: string | null;
   minimumVersion?: string | null;
@@ -110,7 +109,6 @@ function mapHabit(row: HabitRow): DBGoalHabit {
   return {
     id: row.id,
     userId: row.userId,
-    goalId: row.goalId ?? null,
     title: row.title,
     doneDefinition: row.doneDefinition ?? null,
     minimumVersion: row.minimumVersion ?? null,
@@ -490,14 +488,11 @@ export async function getUserGoalHabits(userId: string): Promise<DBGoalHabit[]> 
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
-/**
- * Habits linked to a goal (any link state) plus legacy rows whose origin goalId is this goal.
- * Legacy route GET /api/goals/:id/habits keeps working for cached clients.
- */
+/** Habits linked to a goal (any link state). */
 export async function getGoalHabits(userId: string, goalId: string): Promise<DBGoalHabit[]> {
   const [habits, links] = await Promise.all([getUserGoalHabits(userId), getUserGoalHabitLinks(userId)]);
   const linked = new Set(links.filter((l) => l.goalId === goalId).map((l) => l.goalHabitId));
-  return habits.filter((h) => linked.has(h.id) || h.goalId === goalId);
+  return habits.filter((h) => linked.has(h.id));
 }
 
 export async function getGoalHabitById(
@@ -533,8 +528,8 @@ export interface CreateGoalHabitInput {
 }
 
 /**
- * Create an independent habit and link it to `goalId` (M2). goalId on the habit row is
- * deprecated and never written. Idempotent by id/clientOperationId (habit and link).
+ * Create an independent habit and link it to `goalId` (M2). The habit row has no goal of its
+ * own; goals reach it only through links. Idempotent by id/clientOperationId (habit and link).
  */
 export async function createGoalHabit(
   userId: string,
@@ -604,7 +599,6 @@ export async function createGoalHabit(
   const newHabit: DBGoalHabit = {
     id: targetId || newEntityId('ghabit'),
     userId,
-    goalId: null,
     title,
     doneDefinition,
     minimumVersion,

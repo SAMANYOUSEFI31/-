@@ -315,10 +315,6 @@ export function syncConfirmedEntitiesToLocalStorage(
           changed = true;
           return false;
         }
-        if (h?.goalId && confirmedEntities.has(`GOAL_DELETED:${h.goalId}`)) {
-          changed = true;
-          return false;
-        }
         return true;
       }).map((h: any) => {
         const key = `GOAL_HABIT:${h.id}`;

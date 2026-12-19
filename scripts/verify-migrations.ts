@@ -396,7 +396,7 @@ async function main() {
     if (!hasColumn("Goal", "endDate")) throw new Error("Missing Goal.endDate");
     if (!hasColumn("Goal", "status")) throw new Error("Missing Goal.status");
     if (!hasColumn("Goal", "revision")) throw new Error("Missing Goal.revision");
-    if (!hasColumn("GoalHabit", "goalId")) throw new Error("Missing GoalHabit.goalId");
+    if (hasColumn("GoalHabit", "goalId")) throw new Error("GoalHabit.goalId must be dropped (wave 5, ADR-024)");
     if (!hasColumn("GoalHabit", "daysOfWeek")) throw new Error("Missing GoalHabit.daysOfWeek");
     if (!hasColumn("GoalHabit", "intentionCue")) throw new Error("Missing GoalHabit.intentionCue");
     if (!hasColumn("GoalHabit", "intentionAction")) throw new Error("Missing GoalHabit.intentionAction");
@@ -448,7 +448,6 @@ async function main() {
       { table: "Goal", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
       { table: "Goal", column: "parentId", foreignTable: "Goal", foreignColumn: "id", deleteRule: "SET NULL" },
       { table: "GoalHabit", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
-      { table: "GoalHabit", column: "goalId", foreignTable: "Goal", foreignColumn: "id", deleteRule: "SET NULL" },
       { table: "GoalCheckin", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
       { table: "GoalCheckin", column: "goalHabitId", foreignTable: "GoalHabit", foreignColumn: "id", deleteRule: "CASCADE" },
       { table: "GoalHabitLink", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },

@@ -244,7 +244,6 @@ export async function createGoalHabitRemote(
   const { countFrom: _countFrom, ...habitFields } = apiBody as typeof apiBody & { countFrom?: string };
   const local: GoalHabit = {
     ...habitFields,
-    goalId: null,
     revision: 1,
     isSynced: false,
   };

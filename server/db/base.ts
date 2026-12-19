@@ -205,8 +205,6 @@ export interface DBGoal {
 export interface DBGoalHabit {
   id: string;
   userId: string;
-  /** DEPRECATED (M2 / ADR-024): origin goal of pre-M2 rows; read only, never written. */
-  goalId?: string | null;
   title: string;
   doneDefinition?: string | null;
   minimumVersion?: string | null;

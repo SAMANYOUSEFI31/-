@@ -118,7 +118,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   }, [activeOrRecent]);
 
   const ctx = useMemo(
-    () => goalLinkContext(habits, checkins, goalLinks, goals),
+    () => goalLinkContext(habits, checkins, goalLinks),
     [habits, checkins, goalLinks, goals]
   );
 

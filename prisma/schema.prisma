@@ -286,7 +286,6 @@ model Goal {
   endedAt               DateTime?
   revision              Int          @default(1)
   lastClientOperationId String?
-  habits                GoalHabit[]
   habitLinks            GoalHabitLink[]
   pillarLinks           GoalPillarLink[]
   createdAt             DateTime     @default(now())
@@ -303,10 +302,6 @@ model GoalHabit {
   id                    String        @id @default(cuid())
   userId                String
   user                  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// DEPRECATED (M2): origin goal of pre-M2 rows. Read only, never written; dropped one release later.
-  /// SetNull: removing a goal must never delete a habit another goal shares.
-  goalId                String?
-  goal                  Goal?         @relation(fields: [goalId], references: [id], onDelete: SetNull)
   title                 String
   doneDefinition        String?
   minimumVersion        String?
@@ -331,7 +326,7 @@ model GoalHabit {
   createdAt             DateTime      @default(now())
   updatedAt             DateTime      @updatedAt
 
-  @@index([userId, goalId])
+  @@index([userId])
   @@index([id, userId, revision])
 }
 

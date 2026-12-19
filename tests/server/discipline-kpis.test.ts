@@ -114,7 +114,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
           {
             id: 'h1',
             userId: 'u1',
-            goalId: 'g1',
             bankItemId: 'walk_30',
             dimension: 'body',
             archivedAt: null,
@@ -123,7 +122,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
           {
             id: 'h2',
             userId: 'u1',
-            goalId: 'g2',
             bankItemId: null,
             dimension: 'mind',
             archivedAt: null,
@@ -158,6 +156,10 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
             createdAt: '2026-12-05T08:00:00.000Z',
             updatedAt: '2026-12-05T08:00:00.000Z',
           },
+        ],
+        links: [
+          { goalId: 'g1', goalHabitId: 'h1', unlinkedAt: null },
+          { goalId: 'g2', goalHabitId: 'h2', unlinkedAt: null },
         ],
         reviews: [
           {
@@ -324,6 +326,7 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
       goals: [],
       habits: [],
       checkins: [],
+      links: [],
       reviews: [],
       events: [],
     };
@@ -383,12 +386,12 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
       snapshot.habits.push({
         id: `h-${i}`,
         userId: uid,
-        goalId: `g-${i}`,
         bankItemId: i % 2 === 0 ? 'bank-1' : null,
         dimension: 'body',
         archivedAt: null,
         createdAt,
       });
+      snapshot.links.push({ goalId: `g-${i}`, goalHabitId: `h-${i}`, unlinkedAt: null });
       snapshot.checkins.push({
         id: `c-${i}`,
         userId: uid,

@@ -191,7 +191,9 @@ export function computeDisciplineKpisLegacy(
   // --- habits_per_goal median ---
   const habitCounts: number[] = [];
   for (const g of goalsInWindow) {
-    const count = habitsInWindow.filter((h) => h.goalId === g.id).length;
+    const count = habitsInWindow.filter((h) =>
+      snapshot.links.some((l) => !l.unlinkedAt && l.goalId === g.id && l.goalHabitId === h.id)
+    ).length;
     habitCounts.push(count);
   }
 

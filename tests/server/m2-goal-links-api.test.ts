@@ -97,7 +97,7 @@ describe('M2 links API (memory backend)', () => {
 
   it('creating a habit under a goal makes an independent habit + one link (countFrom = goal start)', async () => {
     const { weight, habit } = await twoGoalsOneHabit();
-    assert.equal(habit.goalId ?? null, null, 'goalId is deprecated and never written');
+    assert.equal('goalId' in habit, false, 'a habit has no origin goal; goals reach it only via links');
     const links = await api(A, '/api/goal-habit-links');
     assert.equal(links.status, 200);
     assert.equal(links.body.length, 1);
@@ -284,7 +284,7 @@ describe('M2 admin KPI — habits_per_goal counts links', () => {
           { id: 'g1', userId: 'u1', parentId: null, dimension: null, status: 'active', createdAt: at },
           { id: 'g2', userId: 'u1', parentId: null, dimension: null, status: 'active', createdAt: at },
         ],
-        habits: [{ id: 'h1', userId: 'u1', goalId: null, bankItemId: null, dimension: null, archivedAt: null, createdAt: at }],
+        habits: [{ id: 'h1', userId: 'u1', bankItemId: null, dimension: null, archivedAt: null, createdAt: at }],
         checkins: [],
         reviews: [],
         links: [

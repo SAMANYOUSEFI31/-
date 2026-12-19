@@ -39,7 +39,7 @@
 نحوهٔ نمایش Today و رفتار بایگانی در Griply از منبع عمومی معلوم نشد؛ قواعد ۲–۳ از اصول اولیه آمده‌اند.
 
 ## اجرا (M2، ۲۰ آذر ۱۴۰۵)
-- **مدل:** `GoalHabitLink` و `GoalPillarLink` (هر دو با `userId`، Cascade روی User/Goal/GoalHabit؛ unique روی `(goalId, goalHabitId)` و `(goalId, pillarKey)`). فیلدها: `countFrom` (اولین روز شمرده‌شده)، `unlinkedAt`/`unlinkedOn` (وضعیت و پایان انحصاری)، `pastPeriods` (بازه‌های قبلی). `GoalHabit.goalId` nullable و `ON DELETE SET NULL` شد؛ منسوخ است و برای عادت تازه نوشته نمی‌شود.
+- **مدل:** `GoalHabitLink` و `GoalPillarLink` (هر دو با `userId`، Cascade روی User/Goal/GoalHabit؛ unique روی `(goalId, goalHabitId)` و `(goalId, pillarKey)`). فیلدها: `countFrom` (اولین روز شمرده‌شده)، `unlinkedAt`/`unlinkedOn` (وضعیت و پایان انحصاری)، `pastPeriods` (بازه‌های قبلی). `GoalHabit.goalId` در M2 nullable و `ON DELETE SET NULL` شد و دیگر نوشته نشد؛ در موج ۵ (مهاجرت `20261220_wave5_drop_goalhabit_goalid`) پس از پیوند دادن هر جفت جامانده، کامل حذف شد و سنتز پیوند برای ردیف قدیمی (`resolveHabitLinks`) هم از موتور برداشته شد.
 - **مهاجرت:** `20261211_m2_habit_goal_links` افزودنی و idempotent؛ برای هر عادت قدیمی یک پیوند با `countFrom = Goal.startDate` (فقط وقتی `userId` عادت و هدف یکی است). تست روی Postgres واقعی: ردیف‌ها بی‌تغییر، خلاصهٔ هر هدف پیش و پس از مهاجرت برابر، اجرای دوباره بی‌اثر.
 - **⚖ قضاوت‌ها (انحراف از متن بریف، با دلیل):**
   1. شروع شمارش با `countFrom` (روز) نه `createdAt` (زمان): پیوند ساخته‌شده همراه هدف از شروع هدف می‌شمارد؛ پیوند بعدی از `max(شروع هدف، امروز)` (`linkCountFromFor`). روزهای پیش از پیوند هرگز «ثبت‌نشده» نمی‌شوند.

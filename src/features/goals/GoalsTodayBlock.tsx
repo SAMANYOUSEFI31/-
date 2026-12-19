@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Check, Target } from 'lucide-react';
 import { OverflowMenu } from '../../shared/components/overlay/OverflowMenu';
 import type { Goal, GoalCheckin, GoalHabit, GoalHabitLink } from '../../../shared/types';
-import { dueGoalsForHabitOn, goalHabitDayKind, resolveHabitLinks } from '../../../shared/engine/goalsEngine';
+import { dueGoalsForHabitOn, goalHabitDayKind } from '../../../shared/engine/goalsEngine';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
@@ -84,11 +84,10 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
   onOpenGoals,
 }) => {
   const items = useMemo(() => {
-    const resolved = resolveHabitLinks(habits, links, goals);
     const out: TodayItem[] = [];
     for (const habit of habits) {
       // One Base: the single due rule (active link + goal range + link period + weekday).
-      const dueGoals = dueGoalsForHabitOn(habit, resolved, goals, selectedDate);
+      const dueGoals = dueGoalsForHabitOn(habit, links, goals, selectedDate);
       if (dueGoals.length === 0) continue;
       const kind = goalHabitDayKind(habit, selectedDate, checkins, today, habit.id);
       if (kind === 'off' || kind === 'future') continue;

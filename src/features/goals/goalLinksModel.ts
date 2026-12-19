@@ -13,7 +13,6 @@ import type {
 } from '../../../shared/types';
 import {
   isLinkActive,
-  resolveHabitLinks,
   type GoalLinkContext,
   type GoalHabitLinkLike,
   type GoalPillarLogLike,
@@ -45,14 +44,12 @@ export const EMPTY_GOAL_LINKS: GoalLinksModel = {
 export function goalLinkContext(
   habits: GoalHabit[],
   checkins: GoalCheckin[],
-  model: Pick<GoalLinksModel, 'links' | 'pillarLinks' | 'pillarLogs'>,
-  /** Pass goals to resolve un-migrated legacy habits (goalId, no link row) safely. */
-  goals?: Goal[]
+  model: Pick<GoalLinksModel, 'links' | 'pillarLinks' | 'pillarLogs'>
 ): GoalLinkContext {
   return {
     habits,
     checkins,
-    links: goals ? resolveHabitLinks(habits, model.links, goals) : model.links,
+    links: model.links,
     pillarLinks: model.pillarLinks,
     pillarLogs: model.pillarLogs as ReadonlyArray<GoalPillarLogLike>,
   };

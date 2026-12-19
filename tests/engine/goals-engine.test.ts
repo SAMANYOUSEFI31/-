@@ -66,7 +66,7 @@ describe('S3 goalsEngine + habitBank + limits', () => {
   });
 
   it('goalHabitDayKind returns done|missed|unlogged|off|future', () => {
-    const habit = { id: 'h1', goalId: 'g1', daysOfWeek: [1, 3, 5] }; // Mon Wed Fri
+    const habit = { id: 'h1', daysOfWeek: [1, 3, 5] }; // Mon Wed Fri
     // 2026-01-05 is Monday
     assert.equal(weekdayForDate('2026-01-05'), 1);
     assert.equal(
@@ -84,7 +84,7 @@ describe('S3 goalsEngine + habitBank + limits', () => {
 
   it('goalSummary counts only expected/done/missed/unlogged (no percent score)', () => {
     const goal = { startDate: '2026-01-05', endDate: '2026-01-07' };
-    const habits = [{ id: 'h1', goalId: 'g1', daysOfWeek: [0, 1, 2, 3, 4, 5, 6] }];
+    const habits = [{ id: 'h1', daysOfWeek: [0, 1, 2, 3, 4, 5, 6] }];
     const checkins = [
       { goalHabitId: 'h1', date: '2026-01-05', state: 'done' },
       { goalHabitId: 'h1', date: '2026-01-06', state: 'missed' },

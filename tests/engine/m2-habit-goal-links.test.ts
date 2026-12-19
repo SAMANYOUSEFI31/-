@@ -9,7 +9,6 @@ import {
   goalLinkedSummary,
   isHabitDueOn,
   dueGoalsForHabitOn,
-  resolveHabitLinks,
   linkCoversDate,
   linkCountFromFor,
   type GoalHabitLinkLike,
@@ -149,7 +148,7 @@ describe('M2 engine — home pillar link (read-only)', () => {
 
 describe('M2 engine — legacy data equivalence (migration snapshot)', () => {
   it('a migrated one-habit-one-goal link gives the same summary as before', () => {
-    const legacyHabit = { id: 'h1', goalId: weight.id, daysOfWeek: [0, 2, 4], archivedAt: null };
+    const legacyHabit = { id: 'h1', daysOfWeek: [0, 2, 4], archivedAt: null };
     const checkins = [
       { goalHabitId: 'h1', date: '2026-03-01', state: 'done' },
       { goalHabitId: 'h1', date: '2026-03-03', state: 'missed' },
@@ -161,16 +160,6 @@ describe('M2 engine — legacy data equivalence (migration snapshot)', () => {
     const migrated = [{ goalId: weight.id, goalHabitId: 'h1', countFrom: weight.startDate, unlinkedAt: null }];
     const after = goalLinkedSummary(weight, { habits: [legacyHabit], checkins, links: migrated }, today);
     assert.deepEqual(after, before);
-  });
-
-  it('resolveHabitLinks synthesizes a link only for un-migrated legacy rows', () => {
-    const legacyHabit = { id: 'h1', goalId: weight.id, daysOfWeek: EVERY_DAY, archivedAt: null };
-    const synthesized = resolveHabitLinks([legacyHabit], [], [weight]);
-    assert.equal(synthesized.length, 1);
-    assert.equal(synthesized[0].countFrom, weight.startDate);
-    // A real row (even unlinked) wins; nothing is resurrected.
-    const real = [{ goalId: weight.id, goalHabitId: 'h1', countFrom: '2026-03-05', unlinkedAt: 'x', unlinkedOn: '2026-03-06' }];
-    assert.deepEqual(resolveHabitLinks([legacyHabit], real, [weight]), real);
   });
 });
 

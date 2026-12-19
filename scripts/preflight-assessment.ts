@@ -140,7 +140,6 @@ export const REQUIRED_CRITICAL_COLUMNS = [
   { table: "Goal", column: "endDate" },
   { table: "Goal", column: "status" },
   { table: "Goal", column: "revision" },
-  { table: "GoalHabit", column: "goalId" },
   { table: "GoalHabit", column: "daysOfWeek" },
   { table: "GoalHabit", column: "intentionCue" },
   { table: "GoalHabit", column: "intentionAction" },
@@ -165,7 +164,6 @@ export const REQUIRED_FOREIGN_KEYS: ForeignKeyContract[] = [
   { table: "Goal", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
   { table: "Goal", column: "parentId", foreignTable: "Goal", foreignColumn: "id", deleteRule: "SET NULL" },
   { table: "GoalHabit", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
-  { table: "GoalHabit", column: "goalId", foreignTable: "Goal", foreignColumn: "id", deleteRule: "SET NULL" },
   { table: "GoalCheckin", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
   { table: "GoalCheckin", column: "goalHabitId", foreignTable: "GoalHabit", foreignColumn: "id", deleteRule: "CASCADE" },
   { table: "GoalHabitLink", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
@@ -203,7 +201,8 @@ export const EXPECTED_INCREMENTAL_MIGRATIONS = [
   "20261211_m2_habit_goal_links",
   "20261211_z_m3_cycle_early_end",
   "20261215_habit_archive_periods",
-  "20261220_wave2_generation_deletion"
+  "20261220_wave2_generation_deletion",
+  "20261220_wave5_drop_goalhabit_goalid"
 ];
 
 function arraysEqual(a: string[], b: string[]): boolean {

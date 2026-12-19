@@ -109,15 +109,15 @@ export interface KpiSnapshot {
   goals: Pick<DBGoal, 'id' | 'userId' | 'parentId' | 'dimension' | 'status' | 'createdAt'>[];
   habits: Pick<
     DBGoalHabit,
-    'id' | 'userId' | 'goalId' | 'bankItemId' | 'dimension' | 'archivedAt' | 'createdAt'
+    'id' | 'userId' | 'bankItemId' | 'dimension' | 'archivedAt' | 'createdAt'
   >[];
   checkins: Pick<
     DBGoalCheckin,
     'id' | 'userId' | 'goalHabitId' | 'date' | 'state' | 'createdAt' | 'updatedAt'
   >[];
   reviews: Pick<DBReview, 'id' | 'userId' | 'scope' | 'decision' | 'createdAt'>[];
-  /** M2: habit ↔ goal links. When present, habits_per_goal counts attached links (not goalId). */
-  links?: Array<{ goalId: string; goalHabitId: string; unlinkedAt: string | null }>;
+  /** M2 (ADR-024): habit ↔ goal links; habits_per_goal counts attached links. */
+  links: Array<{ goalId: string; goalHabitId: string; unlinkedAt: string | null }>;
   events: Pick<DBProductEvent, 'id' | 'userId' | 'name' | 'props' | 'clientTs' | 'serverTs'>[];
 }
 
@@ -326,18 +326,13 @@ export function computeDisciplineKpis(
   const logsByUser = groupByUserId(snapshot.logs);
   const checkinsByUser = groupByUserId(snapshot.checkins);
   const habitsCountByGoal = new Map<string, number>();
-  if (snapshot.links) {
+  {
     // M2 (ADR-024): a shared habit counts once for every goal it is attached to.
     // Count every live (non-archived) linked habit, including habits created before the window.
     const live = new Set(snapshot.habits.filter((h) => !h.archivedAt).map((h) => h.id));
     for (const l of snapshot.links) {
       if (l.unlinkedAt || !live.has(l.goalHabitId)) continue;
       habitsCountByGoal.set(l.goalId, (habitsCountByGoal.get(l.goalId) || 0) + 1);
-    }
-  } else {
-    for (const h of snapshot.habits) {
-      if (h.archivedAt || !h.goalId) continue;
-      habitsCountByGoal.set(h.goalId, (habitsCountByGoal.get(h.goalId) || 0) + 1);
     }
   }
 
@@ -710,7 +705,6 @@ async function loadSnapshotPrisma(cutoffMs: number | null = null): Promise<Snaps
       habits: habits.map((h) => ({
         id: h.id,
         userId: h.userId,
-        goalId: h.goalId,
         bankItemId: h.bankItemId,
         dimension: h.dimension,
         archivedAt: h.archivedAt ? toIso(h.archivedAt) : null,
@@ -782,7 +776,6 @@ function loadSnapshotMemory(cutoffMs: number | null = null): Snapshot {
     habits: (memoryStore.goalHabits || []).map((h) => ({
       id: h.id,
       userId: h.userId,
-      goalId: h.goalId,
       bankItemId: h.bankItemId,
       dimension: h.dimension,
       archivedAt: h.archivedAt ?? null,

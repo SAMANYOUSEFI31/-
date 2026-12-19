@@ -162,8 +162,6 @@ export interface Goal {
 export interface GoalHabit {
   id: string;
   userId?: string;
-  /** DEPRECATED (M2 / ADR-024): origin goal of pre-M2 rows. Goals reach habits via links. */
-  goalId?: string | null;
   title: string;
   doneDefinition?: string | null;
   minimumVersion?: string | null;

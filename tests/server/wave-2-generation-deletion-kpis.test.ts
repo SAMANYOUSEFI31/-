@@ -170,7 +170,7 @@ describe('Wave 2 generation, deletion, KPI, telemetry', () => {
       users: [{ id: 'u1', createdAt: new Date(now - 40 * 86400000).toISOString() }],
       logs: [],
       goals: [{ id: 'g1', userId: 'u1', parentId: null, dimension: null, status: 'active', createdAt: new Date(now - 2 * 86400000).toISOString() }],
-      habits: [{ id: 'h-old', userId: 'u1', goalId: null, bankItemId: null, dimension: null, archivedAt: null, createdAt: new Date(now - 40 * 86400000).toISOString() }],
+      habits: [{ id: 'h-old', userId: 'u1', bankItemId: null, dimension: null, archivedAt: null, createdAt: new Date(now - 40 * 86400000).toISOString() }],
       links: [{ goalId: 'g1', goalHabitId: 'h-old', unlinkedAt: null }],
       checkins: [],
       reviews: [],

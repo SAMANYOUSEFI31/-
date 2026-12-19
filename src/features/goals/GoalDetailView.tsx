@@ -135,8 +135,8 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
     [allGoals, goal]
   );
   const ctx = useMemo(
-    () => goalLinkContext(habits, checkins, goalLinks, goalsForLinks),
-    [habits, checkins, goalLinks, goalsForLinks]
+    () => goalLinkContext(habits, checkins, goalLinks),
+    [habits, checkins, goalLinks]
   );
   const goalHabits = useMemo(
     () => attachedHabitsOfGoal(goal.id, habits, ctx.links),

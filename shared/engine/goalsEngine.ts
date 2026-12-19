@@ -22,8 +22,6 @@ export interface GoalLike {
 
 export interface GoalHabitLike {
   id: string;
-  /** Deprecated origin goal (M2/ADR-024): read for legacy rows only; links are the truth. */
-  goalId?: string | null;
   daysOfWeek?: number[] | null;
   archivedAt?: string | Date | null;
   /**
@@ -389,34 +387,6 @@ export function linkCountFromFor(
 ): string {
   if (opts?.withGoalCreation) return goal.startDate;
   return today > goal.startDate ? today : goal.startDate;
-}
-
-/**
- * Link rows to use. A legacy habit (goalId set) without any link row for that goal gets a
- * synthesized link from the goal start — exactly the pre-M2 meaning. Real rows always win.
- */
-export function resolveHabitLinks(
-  habits: Array<Pick<GoalHabitLike, 'id' | 'goalId'>>,
-  links: GoalHabitLinkLike[],
-  goals: Array<Pick<GoalLike, 'id' | 'startDate'>>
-): GoalHabitLinkLike[] {
-  const known = new Set(links.map((l) => `${l.goalId}::${l.goalHabitId}`));
-  const goalById = new Map(goals.map((g) => [g.id, g]));
-  const synthesized: GoalHabitLinkLike[] = [];
-  for (const h of habits) {
-    if (!h.goalId || known.has(`${h.goalId}::${h.id}`)) continue;
-    const goal = goalById.get(h.goalId);
-    if (!goal) continue;
-    synthesized.push({
-      goalId: h.goalId,
-      goalHabitId: h.id,
-      countFrom: goal.startDate,
-      unlinkedAt: null,
-      unlinkedOn: null,
-      pastPeriods: [],
-    });
-  }
-  return synthesized.length ? [...links, ...synthesized] : links;
 }
 
 /** Goals that make this habit due on `date` (active link, goal range, link period). */

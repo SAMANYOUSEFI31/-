@@ -15,7 +15,6 @@ import {
   nextLinkStateOnLink,
   nextLinkStateOnUnlink,
   nextHabitArchiveState,
-  resolveHabitLinks,
   type LinkStateFields,
 } from '../../shared/engine/goalsEngine';
 import {
@@ -62,7 +61,7 @@ export function useAppGoalsOrchestration(options: {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [goalHabits, setGoalHabits] = useState<GoalHabit[]>([]);
   const [goalCheckins, setGoalCheckins] = useState<GoalCheckin[]>([]);
-  const [rawGoalHabitLinks, setGoalHabitLinks] = useState<GoalHabitLink[]>([]);
+  const [goalHabitLinks, setGoalHabitLinks] = useState<GoalHabitLink[]>([]);
   const [goalPillarLinks, setGoalPillarLinks] = useState<GoalPillarLink[]>([]);
   const [goalsLoadState, setGoalsLoadState] = useState<GoalsLoadState>('ready');
   const [continueGoalDraft, setContinueGoalDraft] = useState<Partial<CreateGoalFlowResult> | null>(
@@ -87,12 +86,6 @@ export function useAppGoalsOrchestration(options: {
       setGoalsLoadState,
     }),
     []
-  );
-
-  /** Real link rows + synthesized links for un-migrated legacy habits (never resurrects). */
-  const goalHabitLinks = useMemo(
-    () => resolveHabitLinks(goalHabits, rawGoalHabitLinks, goals) as GoalHabitLink[],
-    [goalHabits, rawGoalHabitLinks, goals]
   );
 
   const putLocalHabitLink = useCallback(
@@ -396,7 +389,6 @@ export function useAppGoalsOrchestration(options: {
       if (intent === 'clear') {
         await deleteGoalCheckinRemote(goalsAuth, {
           goalHabitId: habit.id,
-          goalId: habit.goalId || undefined,
           date,
           existing: existing!,
         });
@@ -404,7 +396,6 @@ export function useAppGoalsOrchestration(options: {
       }
       const saved = await upsertGoalCheckinRemote(goalsAuth, {
         goalHabitId: habit.id,
-        goalId: habit.goalId || undefined,
         date,
         state: intent,
         existing,
