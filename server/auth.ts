@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { findUserById } from './db';
+import { findUserById } from './db/index.js';
 import { logImpersonationAudit } from './audit';
 import {
   generateToken,
@@ -80,6 +80,11 @@ export interface AuthenticatedRequest extends Request {
   user?: AuthUserPayload;
 }
 
+function isPersistenceUnavailable(err: unknown): boolean {
+  const e = err as { code?: string; statusCode?: number; status?: number } | null;
+  return e?.code === 'SERVICE_UNAVAILABLE' || e?.statusCode === 503 || e?.status === 503;
+}
+
 function rejectUnsafeCookieOrigin(req: Request, res: Response, source: string | null): boolean {
   if (source !== 'cookie') return false;
   if (isCookieMutationOriginAllowed(req)) return false;
@@ -153,6 +158,9 @@ export async function authMiddleware(
 
     next();
   } catch (err) {
+    if (isPersistenceUnavailable(err)) {
+      return next(err);
+    }
     console.error('Auth middleware error:', err);
     res.status(401).json({
       code: 'AUTH_ERROR',
@@ -245,6 +253,9 @@ export async function adminMiddleware(
 
     next();
   } catch (err) {
+    if (isPersistenceUnavailable(err)) {
+      return next(err);
+    }
     console.error('Admin middleware error:', err);
     res.status(401).json({
       code: 'AUTH_ERROR',
@@ -333,6 +344,9 @@ export async function superAdminMiddleware(
 
     next();
   } catch (err) {
+    if (isPersistenceUnavailable(err)) {
+      return next(err);
+    }
     console.error('Super Admin middleware error:', err);
     res.status(401).json({
       code: 'AUTH_ERROR',
@@ -373,8 +387,11 @@ export async function optionalAuthMiddleware(
         }
       }
     }
-  } catch {
-    // optional
+  } catch (err) {
+    if (isPersistenceUnavailable(err)) {
+      return next(err);
+    }
+    // optional auth: ignore non-persistence failures
   }
   next();
 }

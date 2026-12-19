@@ -24,6 +24,7 @@ import {
 } from '../security.js';
 import { toPublicUser, toPublicUsers } from '../utils/publicUser.js';
 import { clearAuthCookie, setAuthCookie } from '../utils/authCookie.js';
+import { validateBody, adminUpdateUserSchema } from '../utils/validation.js';
 /**
  * Admin telemetry, RBAC mutations, and impersonation controls.
  */
@@ -87,7 +88,7 @@ export function registerAdminRoutes(app: express.Express): void {
     }
   });
 
-  app.put('/api/admin/users/:id', adminMiddleware, async (req: AuthenticatedRequest, res, next) => {
+  app.put('/api/admin/users/:id', adminMiddleware, validateBody(adminUpdateUserSchema), async (req: AuthenticatedRequest, res, next) => {
     try {
       const userId = req.params.id;
       const { tier, isVip, isAdmin, name, daysExtension } = req.body;
@@ -143,7 +144,7 @@ export function registerAdminRoutes(app: express.Express): void {
         isVip: typeof isVip === 'boolean' ? isVip : (tier ? tier === 'vip_samurai' : undefined),
         isAdmin: typeof isAdmin === 'boolean' ? isAdmin : undefined,
         name,
-        daysExtension: Number(daysExtension) || undefined
+        daysExtension: typeof daysExtension === 'number' ? daysExtension : undefined
       });
 
       res.json({ 
@@ -195,7 +196,8 @@ export function registerAdminRoutes(app: express.Express): void {
         phoneNumber: user.phoneNumber,
         isVip: user.isVip,
         tier: user.tier,
-        isAdmin: Boolean(user.isAdmin)
+        isAdmin: Boolean(user.isAdmin),
+        tokenVersion: user.tokenVersion ?? 0
       });
 
       res.json({ 
@@ -407,6 +409,13 @@ export function registerAdminRoutes(app: express.Express): void {
         result: 'failure',
         errorCode: 'INTERNAL_ERROR'
       });
+      const persistErr = error as { code?: string; statusCode?: number };
+      if (persistErr?.code === 'SERVICE_UNAVAILABLE' || persistErr?.statusCode === 503) {
+        return res.status(503).json({
+          code: 'SERVICE_UNAVAILABLE',
+          messageFa: 'سرویس پایگاه داده در دسترس نیست. لطفاً دقایقی دیگر مجدداً تلاش نمایید.'
+        });
+      }
       res.status(500).json({ code: 'INTERNAL_ERROR', messageFa: 'خطای سرور در خروج از شبیه‌سازی.' });
     }
   });

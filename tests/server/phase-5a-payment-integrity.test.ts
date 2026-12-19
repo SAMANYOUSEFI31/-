@@ -81,6 +81,15 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
     }
   });
 
+  function stubPrismaAuthUsers(): void {
+    setPrismaState({
+      user: {
+        findUnique: async ({ where }: { where: { id: string } }) =>
+          memoryStore.users.find((u) => u.id === where.id) || null,
+      },
+    } as any, true);
+  }
+
   beforeEach(() => {
     setPaymentAdapterOverride(null);
     setPrismaState(null, false);
@@ -1121,6 +1130,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
         process.env.NODE_ENV = 'production';
         process.env.ALLOW_TEST_SHORTCUTS = 'false';
         process.env.JWT_SECRET = 'a-super-secret-production-key-that-is-at-least-32-chars!';
+        stubPrismaAuthUsers();
 
         const adapter = getPaymentAdapter();
         assert.equal(adapter, null);
@@ -1531,6 +1541,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       process.env.NODE_ENV = 'production';
       process.env.ALLOW_TEST_SHORTCUTS = 'true';
       setPaymentAdapterOverride(null);
+      stubPrismaAuthUsers();
 
       const res = await fetch(`${baseUrl}/api/payment/request`, {
         method: 'POST',
@@ -1595,6 +1606,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       process.env.NODE_ENV = 'production';
       process.env.ALLOW_TEST_SHORTCUTS = 'true';
       setPaymentAdapterOverride(null);
+      stubPrismaAuthUsers();
 
       // Attempting to initiate payment via request endpoint in production fails closed
       const res = await fetch(`${baseUrl}/api/payment/request`, {

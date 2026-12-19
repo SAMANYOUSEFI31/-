@@ -296,7 +296,6 @@ export async function updateCycle(
   if (Array.isArray(data.rules)) safeData.rules = data.rules;
   if (typeof data.isArchived === 'boolean') safeData.isArchived = data.isArchived;
   if (typeof data.reportRead === 'boolean') safeData.reportRead = data.reportRead;
-  if (data.verdict !== undefined) safeData.verdict = data.verdict;
   if (data.plannedEndDate !== undefined) {
     safeData.plannedEndDate = typeof data.plannedEndDate === 'string' ? data.plannedEndDate : null;
   }

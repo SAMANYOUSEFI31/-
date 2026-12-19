@@ -32,17 +32,32 @@ export const iranianPhoneSchema = z
   });
 
 /**
- * Standard date string format validator (YYYY-MM-DD)
- * تبدیل خودکار اعداد فارسی در تاریخ و اعتبارسنجی فرمت
+ * True when YYYY-MM-DD is a real Gregorian calendar day (rejects 2026-02-31).
  */
-const dateStringSchema = z
+export function isRealCalendarDate(ymd: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return false;
+  const year = Number(ymd.slice(0, 4));
+  const month = Number(ymd.slice(5, 7));
+  const day = Number(ymd.slice(8, 10));
+  const utc = new Date(Date.UTC(year, month - 1, day));
+  return utc.getUTCFullYear() === year && utc.getUTCMonth() === month - 1 && utc.getUTCDate() === day;
+}
+
+/**
+ * Standard date string format validator (YYYY-MM-DD)
+ * تبدیل خودکار اعداد فارسی در تاریخ و اعتبارسنجی فرمت و روز تقویمی واقعی
+ */
+export const dateStringSchema = z
   .string()
   .transform(cleanDigits)
   .pipe(
     z.string().regex(/^\d{4}-\d{2}-\d{2}$/, {
       message: 'فرمت تاریخ باید به صورت YYYY-MM-DD باشد.',
     })
-  );
+  )
+  .refine(isRealCalendarDate, {
+    message: 'تاریخ واردشده در تقویم معتبر نیست.',
+  });
 
 /**
  * A day the user can log (DailyLog / GoalCheckin): valid format AND not a future day anywhere
@@ -112,6 +127,56 @@ export const resetPasswordWithOtpSchema = z
     phoneNumber: iranianPhoneSchema,
     code: fiveDigitOtpSchema,
     newPassword: passwordSchema,
+  })
+  .strict({ message: 'فیلدهای اضافی در بدنه درخواست مجاز نیست.' });
+
+/**
+ * POST /api/auth/send-otp — purpose-bound OTP dispatch.
+ */
+export const sendOtpSchema = z
+  .object({
+    phoneNumber: z.string().optional(),
+    identifier: z.string().optional(),
+    purpose: z.enum(['PHONE_REGISTRATION', 'PASSWORD_RESET'], {
+      errorMap: () => ({
+        message: 'ارسال کد تایید فقط برای مقاصد PHONE_REGISTRATION یا PASSWORD_RESET مجاز است.',
+      }),
+    }),
+  })
+  .strict({ message: 'فیلدهای اضافی در بدنه درخواست مجاز نیست.' })
+  .transform((val, ctx) => {
+    const normalized = normalizePhoneNumber(val.phoneNumber || val.identifier || '');
+    if (!normalized) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'فرمت شماره موبایل نامعتبر است. نمونه صحیح: ۰۹۱۲۳۴۵۶۷۸۹',
+      });
+      return z.NEVER;
+    }
+    return { phoneNumber: normalized, purpose: val.purpose };
+  });
+
+const adminUserTierSchema = z.enum(
+  ['free', 'ronin_free', 'bootcamp', 'vip_samurai', 'daimyo_master', 'shogun_elite'],
+  { errorMap: () => ({ message: 'سطح اشتراک نامعتبر است.' }) }
+);
+
+/**
+ * PUT /api/admin/users/:id — closed admin mutation body.
+ */
+export const adminUpdateUserSchema = z
+  .object({
+    tier: adminUserTierSchema.optional(),
+    isVip: z.boolean().optional(),
+    isAdmin: z.boolean().optional(),
+    name: z.string().max(80, { message: 'نام کاربری حداکثر می‌تواند ۸۰ کاراکتر باشد.' }).optional(),
+    daysExtension: z
+      .number({ invalid_type_error: 'تمدید روز باید عدد باشد.' })
+      .finite({ message: 'تمدید روز باید عدد متناهی باشد.' })
+      .int({ message: 'تمدید روز باید عدد صحیح باشد.' })
+      .min(0, { message: 'تمدید روز نمی‌تواند منفی باشد.' })
+      .max(3650, { message: 'تمدید روز حداکثر ۳۶۵۰ روز است.' })
+      .optional(),
   })
   .strict({ message: 'فیلدهای اضافی در بدنه درخواست مجاز نیست.' });
 
@@ -229,7 +294,6 @@ export const updateCycleSchema = z.object({
   endedEarlyAt: z.string().datetime({ offset: true }).optional().nullable(),
   isArchived: z.boolean().optional(),
   reportRead: z.boolean().optional(),
-  verdict: z.any().optional(),
   expectedRevision: z.number().int().positive().optional(),
   revision: z.number().int().positive().optional(),
 })
@@ -507,8 +571,8 @@ export const updateGoalHabitSchema = z
       .array(
         z
           .object({
-            from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-            untilExclusive: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+            from: dateStringSchema,
+            untilExclusive: dateStringSchema.nullable(),
           })
           .strict()
           .refine((p) => p.untilExclusive == null || p.untilExclusive > p.from, {
