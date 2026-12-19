@@ -1,6 +1,6 @@
 # صف آفلاین، کنترل هم‌زمانی و همگام‌سازی زنده (Offline & Sync SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۵ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۶ (تأییدشده از `src/App.tsx`، `src/sync/directMutation/helpers.ts`، `src/sync/offlineQueue/replay.ts`، `src/app/useLiveSync.ts`، `server/routes/sync.routes.ts`، `docs/current/flows/08-offline-sync-update.md` و `ADR-030` / `ADR-031`)
+> **آخرین هم‌ترازی با کد:** ۲۸ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۹ (تأییدشده از `src/App.tsx`، `src/sync/directMutation/helpers.ts`، `src/sync/offlineQueue/replay.ts`، `src/app/useLiveSync.ts`، `server/routes/sync.routes.ts`، `server/db/goals.ts`، `docs/current/flows/08-offline-sync-update.md` و `ADR-030` / `ADR-031`)
 >
 > **منبع حقیقت برای:** معماری Offline-First، صف پیش‌نویس (`write-ahead`)، مدیریت تیک‌های پشت‌سرهم، قرنطینه، آشتی داده (Reconciliation) و همگام‌سازی زنده بین تب‌ها و دستگاه‌ها.
 >
@@ -33,7 +33,7 @@ stateDiagram-v2
 
 - **چه چیزهایی وارد صف می‌شوند:** ثبت و ویرایش روز (`DailyLog`)، ساخت/ویرایش/حذف چرخه، مرورها (`weekly`/`goal_end`/`cycle_end`)، کل عملیات اهداف (`CREATE_GOAL`، `UPDATE_GOAL`، `ARCHIVE_GOAL`، `CREATE_GOAL_HABIT`، `UPDATE_GOAL_HABIT`، `UPSERT_GOAL_CHECKIN`، `DELETE_GOAL_CHECKIN`، پیوندها)، پروفایل و پیشرفت راهنمای ماهانه.
 - **چه چیزهایی هرگز وارد صف نمی‌شوند:** بازنشانی داده‌ها (`POST /api/me/reset-data`)، ورود/ثبت‌نام و پرداخت.
-- **قواعد ویژهٔ اهداف در صف:** ترتیب وابستگی `Goal ← Habit ← Checkin` با `parentOperationId` حفظ می‌شود. بایگانی هدفی که هنوز به سرور نرسیده، زیرشاخهٔ در انتظار آن را بدون ارسال هرس می‌کند. `DELETE_GOAL_CHECKIN` در صورت `404` سرور ایدمپوتنت موفق تلقی می‌شود.
+- **قواعد ویژهٔ اهداف در صف:** ترتیب وابستگی `Goal ← Habit ← Checkin` با `parentOperationId` حفظ می‌شود. بایگانی هدفی که هنوز به سرور نرسیده، زیرشاخهٔ در انتظار آن را بدون ارسال هرس می‌کند. `DELETE_GOAL_CHECKIN` در صورت `404` سرور ایدمپوتنت موفق تلقی می‌شود. سرور ویرایش/حذف هدف، عادت و چک‌این را با شرط اتمیک `revision` می‌نویسد؛ دو پخش هم‌زمان با یک `expectedRevision` یکی `409` می‌گیرد. تکرار `CREATE_GOAL` / `CREATE_GOAL_HABIT` پیش از سقف محصول همان رکورد را برمی‌گرداند (جزئیات مسیر در [`api.md`](./api.md)).
 - **قفل پخش و فشرده‌سازی:** `acquireReplayLock` با heartbeat مانع پخش هم‌زمان دو تب می‌شود. چند تغییر پشت‌سرهم روی یک `dedupKey` فشرده می‌شوند (بدون دست زدن به آیتم `InFlight`).
 
 ### همگام‌سازی زنده بین تب‌ها و دستگاه‌ها (`ADR-031`)
