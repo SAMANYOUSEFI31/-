@@ -153,3 +153,56 @@ describe('Return-path differentiator (detachable)', () => {
     assert.match(move.nextMoveFa, /عادت|دقیق/);
   });
 });
+
+describe('Guide path simulation: purchase on cycle day 1 through day 45', () => {
+  const program = getGuideProgram();
+  const start = new Date('2027-01-01T12:00:00.000Z');
+  const at = (cycleDay: number) => new Date(start.getTime() + (cycleDay - 1) * DAY);
+  const bought = applyPlanEntitlementsToUser(
+    { isVip: false, tier: 'free', bootcampExpiresAt: null },
+    'bootcamp_monthly',
+    30,
+    'bootcamp',
+    'ref-sim',
+    at(1)
+  );
+  const offerOn = (cycleDay: number, user: { isVip: boolean; vipExpiresAt?: string | null; bootcampExpiresAt?: string | null } = bought) =>
+    resolveOfferStatus({ ...user, now: at(cycleDay) });
+
+  it('suggests the lesson for cycle days 1..21, then reports the program finished while the cycle goes on', () => {
+    for (let d = 1; d <= 90; d++) {
+      assert.equal(guideDayForCycleDay(d, program), d <= program.durationDays ? d : null, `cycle day ${d}`);
+    }
+  });
+
+  it('days 1..30: full guide; the manual-renewal reminder only in the last 7 days', () => {
+    for (let d = 1; d <= 30; d++) {
+      const offer = offerOn(d);
+      assert.equal(offer.plan, 'guide', `day ${d}`);
+      assert.equal(offer.guide, 'full', `day ${d}`);
+      assert.equal(offer.daysLeft, 31 - d, `day ${d}`);
+      assert.equal(offer.endingSoon, 31 - d <= RENEWAL_REMINDER_DAYS, `day ${d}`);
+    }
+  });
+
+  it('day 31..44: read-only landing; day 45: preview', () => {
+    for (let d = 31; d < 31 + GUIDE_LANDING_DAYS; d++) {
+      const offer = offerOn(d);
+      assert.equal(offer.plan, 'none', `day ${d}`);
+      assert.equal(offer.guide, 'landing', `day ${d}`);
+      assert.equal(offer.landingDaysLeft, 31 + GUIDE_LANDING_DAYS - d, `day ${d}`);
+      assert.equal(canReadGuideDay(offer.guide, false), true);
+      assert.equal(canMarkGuideLessons(offer.guide), false);
+    }
+    const after = offerOn(31 + GUIDE_LANDING_DAYS);
+    assert.equal(after.guide, 'preview');
+    assert.equal(canReadGuideDay(after.guide, false), false);
+    assert.equal(canReadGuideDay(after.guide, true), true);
+  });
+
+  it('manual renewal inside the reminder window extends from the current end, with no landing gap', () => {
+    const renewed = applyPlanEntitlementsToUser(bought, 'bootcamp_monthly', 30, 'bootcamp', 'ref-sim-2', at(28));
+    for (let d = 28; d <= 60; d++) assert.equal(offerOn(d, renewed).guide, 'full', `day ${d}`);
+    assert.equal(offerOn(61, renewed).guide, 'landing');
+  });
+});
