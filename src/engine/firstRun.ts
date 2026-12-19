@@ -37,9 +37,12 @@ export function shouldShowPromiseScreen(input: {
   return !input.promiseSeen && !hasRealCycle(input.cycles);
 }
 
-/** Automatic tour: once, and only after the first real cycle (never on the sample). */
-export function shouldAutoOpenTour(input: { cycles: readonly CycleLike[]; tourSeen: boolean }): boolean {
-  return !input.tourSeen && hasRealCycle(input.cycles);
+/**
+ * Wave 3: first tick is the first real action. The tour stays available from
+ * settings and never auto-opens over day zero.
+ */
+export function shouldAutoOpenTour(_input: { cycles: readonly CycleLike[]; tourSeen: boolean }): boolean {
+  return false;
 }
 
 /** The sample is a read-only preview: no tick, note or review is written into it. */

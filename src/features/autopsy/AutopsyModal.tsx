@@ -13,9 +13,6 @@ import { useBodyScrollLock } from '../../shared/hooks/useBodyScrollLock';
 import { useModalAccessibility } from '../../shared/hooks/useModalAccessibility';
 import { 
   X, 
-  Sparkles, 
-  Clock, 
-  Brain, 
   Target, 
   Loader2,
   ListOrdered,
@@ -38,12 +35,6 @@ const FAILURE_REASONS: { key: FailureReason; label: string; desc: string }[] = [
   { key: 'بی‌برنامه بودم', label: 'بی‌برنامه بودم', desc: 'ندانستن اولویت‌ها و تسک بعدی' },
   { key: 'نیمه‌کاره رها کردم', label: 'نیمه‌کاره رها کردم', desc: 'خستگی یا کمال‌گرایی منفی در میانه کار' },
   { key: 'دلایل شخصی', label: 'دلایل شخصی', desc: 'شرایط بیرونی یا رویداد غیرمنتظره' }
-];
-
-const FAILURE_TIMES: { key: FailureTime; label: string; desc: string }[] = [
-  { key: 'اول روز', label: 'اول روز', desc: 'اینرسی و شروع دیرهنگام' },
-  { key: 'وسط روز', label: 'وسط روز', desc: 'افت انرژی بعدازظهر' },
-  { key: 'آخر روز', label: 'آخر روز', desc: 'به تعویق انداختن به شب' }
 ];
 
 export const AutopsyModal: React.FC<AutopsyModalProps> = ({
@@ -117,9 +108,6 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
         }
         if (localResult.countermeasure && !countermeasure) {
           setCountermeasure(localResult.countermeasure);
-        }
-        if (localResult.psychologicalTrap) {
-          setNotes(prev => prev ? `${prev}\n\n[تله شناختی]: ${localResult.psychologicalTrap}` : `[تله شناختی]: ${localResult.psychologicalTrap}`);
         }
       }
 
@@ -282,36 +270,9 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
               </div>
             </div>
 
-            <div role="group" aria-labelledby="autopsy-time-group-label">
-              <span id="autopsy-time-group-label" className="block text-sm font-semibold text-role-primary mb-2">
-                {toPersianDigits(2)}. بازهٔ زمانی افت (اختیاری)
-              </span>
-              <div className="grid grid-cols-3 gap-2">
-                {FAILURE_TIMES.map(t => {
-                  const selected = time === t.key;
-                  return (
-                    <OptionButton
-                      type="button"
-                      key={t.key}
-                      onClick={() => setTime(selected ? '' : t.key)}
-                      aria-pressed={selected}
-                      className="min-h-14 p-3 text-center text-xs font-semibold flex flex-col items-center justify-center gap-1 focus-ring-tactical"
-                    >
-                      <Clock className="w-3.5 h-3.5 mx-auto opacity-70 shrink-0" />
-                      <span className="whitespace-nowrap font-semibold leading-none">{t.label}</span>
-                      <span className="text-xs text-role-muted leading-none hidden sm:inline">{t.desc}</span>
-                    </OptionButton>
-                  );
-                })}
-              </div>
-            </div>
-
             <div className="surface-z2 border-standard radius-container p-4 space-y-2">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <Brain className="w-5 h-5 text-info shrink-0" />
-                  <span className="font-semibold text-sm text-role-primary">تحلیل هوشمند سنسی بوشیدو</span>
-                </div>
+                <span className="font-semibold text-sm text-role-primary">پیشنهاد یک اقدام (اختیاری)</span>
                 <Button variant="secondary"
                   type="button"
                   onClick={handleAiAutopsy}
@@ -322,36 +283,32 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                   {isLoadingAi ? (
                     <>
                       <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0" />
-                      <span className="whitespace-nowrap">در حال کالبدشکافی...</span>
+                      <span className="whitespace-nowrap">در حال پیشنهاد...</span>
                     </>
                   ) : (
-                    <>
-                      <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                      <span className="whitespace-nowrap">کالبدشکافی هوشمند سنسی (آنی و آفلاین)</span>
-                    </>
+                    <span className="whitespace-nowrap">یک اقدام کوتاه پیشنهاد بده</span>
                   )}
                 </Button>
               </div>
 
               <div role="status" aria-live="polite" className="sr-only">
-                {isLoadingAi ? 'در حال کالبدشکافی هوشمند و تحلیل وضعیت روز...' : (aiFeedback ? 'تحلیل هوشمند سنسی ثبت شد.' : '')}
+                {isLoadingAi ? 'در حال ساخت پیشنهاد قاعده‌محور...' : (aiFeedback ? 'پیشنهاد ثبت شد.' : '')}
               </div>
 
               {aiFeedback ? (
                 <div className="mt-2 text-xs text-role-secondary leading-relaxed surface-z2 p-3 radius-control border-standard break-words">
-                  <p className="font-semibold text-info mb-1">تشخیص روانی سنسی:</p>
                   {aiFeedback}
                 </div>
               ) : (
                 <p className="text-xs text-role-muted leading-relaxed">
-                  در صورت تمایل، برای پیشنهاد پادزهر عملی دکمه بالا را بزنید — اجباری نیست.
+                  پیشنهاد قاعده‌محور و محلی است. اجباری نیست و دربارهٔ شخص داوری نمی‌کند.
                 </p>
               )}
             </div>
 
             <div>
               <label htmlFor="autopsy-notes-input" className="block text-sm font-semibold text-role-primary mb-1">
-                {toPersianDigits(3)}. یادداشت (اختیاری)
+                {toPersianDigits(2)}. یادداشت (اختیاری)
               </label>
               <TextArea
                 id="autopsy-notes-input"
@@ -366,7 +323,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
             <div>
               <label htmlFor="autopsy-countermeasure-input" className="block text-sm font-semibold text-role-primary mb-1 flex items-center gap-2">
                 <Target className="w-4 h-4 text-success shrink-0" />
-                <span>{toPersianDigits(4)}. اقدام فردا (اختیاری)</span>
+                <span>{toPersianDigits(3)}. اقدام فردا (اختیاری)</span>
               </label>
               <TextField
                 id="autopsy-countermeasure-input"

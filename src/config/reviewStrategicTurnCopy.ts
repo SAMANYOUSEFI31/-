@@ -137,6 +137,9 @@ export const CYCLE_END_REVIEW_COPY = {
     explanationFa: 'چرخه بایگانی می‌شود و فعلاً چرخهٔ تازه‌ای نمی‌سازی.',
   },
   notePlaceholderFa: 'یادداشت کوتاه (اختیاری)',
+  questionHappenedFa: 'چه اتفاقی افتاد؟ (اختیاری)',
+  questionControlFa: 'چه چیزی در اختیارم بود؟ (اختیاری)',
+  questionChangeFa: 'یک تغییر مشخص برای چرخهٔ بعد چیست؟ (اختیاری)',
 } as const;
 
 /** Guilt / shame fragments that must not appear in strategic-turn copy. */

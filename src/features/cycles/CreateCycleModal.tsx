@@ -249,7 +249,9 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   <span>شروع چرخه {toPersianDigits(effectiveLength)} روزه</span>
                 </h3>
                 <p id="create-cycle-description" className="text-xs text-role-secondary mt-0.5 leading-relaxed text-start">
-                  معنا یا چرایی چرخه، عادت پنجم و ریتم روزانه را روشن کن
+                  {prefill
+                    ? 'معنا و عادت پنجم از چرخهٔ قبل آمده؛ پیش از ساخت می‌توانی عوض کنی. روز خانه استاندارد جعلی نمی‌شود.'
+                    : 'معنا یا چرایی چرخه، عادت پنجم و ریتم روزانه را روشن کن'}
                 </p>
               </div>
             </div>

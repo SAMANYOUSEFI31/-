@@ -100,6 +100,21 @@ function ScoreStatusBadge({
       </div>
     );
   }
+  if (computed.l1Truth === 'unlogged' || computed.statusType === 'unlogged') {
+    return (
+      <div
+        id="battlefield-score-status-badge"
+        className="entity-status-badge surface-z2 border-standard text-role-secondary inline-flex items-center gap-2"
+      >
+        <span id="battlefield-score-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
+          <Compass className="w-3.5 h-3.5 text-role-muted" />
+        </span>
+        <span id="battlefield-score-status-label" className="whitespace-nowrap leading-none">
+          ثبت‌نشده
+        </span>
+      </div>
+    );
+  }
   return (
     <div
       id="battlefield-score-status-badge"

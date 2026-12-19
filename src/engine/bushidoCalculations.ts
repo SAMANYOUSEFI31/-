@@ -6,7 +6,8 @@ import {
   HabitDef, 
   VulnerableHabit, 
   DayStatusType, 
-  CycleStatusType 
+  CycleStatusType,
+  L1DayTruth,
 } from '../types';
 import { addDaysToDate, daysBetween, getLogicalTodayDate } from '../shared/utils/dateUtils';
 import {
@@ -16,6 +17,14 @@ import {
 } from '../config/cycleConfig';
 import { toPersianDigits } from '../shared/utils/numberUtils';
 import { isSampleCycle } from './sampleData';
+
+/** Presentation-only missing row. Unlogged is not a stored DayStatus. */
+export function isUnloggedPresentationLog(
+  log: { id?: string; isVirtual?: boolean } | null | undefined
+): boolean {
+  if (!log) return false;
+  return Boolean(log.isVirtual || (typeof log.id === 'string' && log.id.startsWith('virtual-')));
+}
 
 /** Optional autopsy fields — any engagement marks the incomplete day as reviewed (violet). */
 export function hasAutopsyRecord(log: DailyLog): boolean {
@@ -125,6 +134,9 @@ export function createEmptyCycleMetrics(): CycleMetrics {
     incompleteDaysCount: 0,
     totalScore: 0,
     evaluatedDays: 0,
+    eligibleDaysCount: 0,
+    cycleAdherenceRate: null,
+    returnAfterMissDays: null,
     pureStreak: 0,
     maxPureStreak: 0,
     inheritedStreak: 0,
@@ -191,33 +203,51 @@ export function computeDailyProperties(
   logicalToday: string = getLogicalTodayDate(),
   cycleStartDate?: string
 ): DailyComputed {
-  const habitsCount = [
-    log.wakeUp,
-    log.workout,
-    log.study,
-    log.journal,
-    log.hardTask
-  ].filter(Boolean).length;
+  const isUnlogged = isUnloggedPresentationLog(log);
+  const habitsCount = isUnlogged
+    ? 0
+    : [
+        log.wakeUp,
+        log.workout,
+        log.study,
+        log.journal,
+        log.hardTask
+      ].filter(Boolean).length;
 
-  const isStandard = habitsCount === 5;
-  const missionScore = log.specialMission ? 2 : 0;
+  const isStandard = !isUnlogged && habitsCount === 5;
+  const missionScore = !isUnlogged && log.specialMission ? 2 : 0;
   const bonusScore = isStandard ? 3 : 0;
   const score = Math.min(10, habitsCount + missionScore + bonusScore);
 
-  // Legacy status keys kept for DB/API compatibility (S2b D9):
-  // incomplete → incomplete (no debt product state)
-  // reviewed → incomplete + reviewed (violet)
+  // L1 truth is derived from row presence + live completion. Schema stays open
+  // for a later additive pause or floor; this function does not persist L1.
+  let l1Truth: L1DayTruth;
+  if (log.date > logicalToday) {
+    l1Truth = 'open';
+  } else if (log.date === logicalToday) {
+    l1Truth = isStandard ? 'completed' : 'open';
+  } else if (isUnlogged) {
+    l1Truth = 'unlogged';
+  } else if (isStandard) {
+    l1Truth = 'completed';
+  } else {
+    l1Truth = 'missed';
+  }
+
+  // L2 display. Unlogged is never incomplete/missed. Incomplete is never standard.
   let statusType: DayStatusType;
-  if (isStandard) {
+  if (l1Truth === 'unlogged') {
+    statusType = 'unlogged';
+  } else if (isStandard) {
     statusType = 'standard';
-  } else if (hasAutopsyRecord(log)) {
+  } else if (!isUnlogged && hasAutopsyRecord(log)) {
     statusType = 'reviewed';
   } else {
     statusType = 'incomplete';
   }
 
-  // Optional autopsy invitation on past incomplete days (no count, no pressure).
-  const needsAutopsy = log.date < logicalToday && !isStandard && statusType === 'incomplete';
+  // Optional autopsy invitation on past missed days only (no count, no pressure).
+  const needsAutopsy = l1Truth === 'missed' && statusType === 'incomplete';
 
   // allCycleLogs / cycleStartDate remain in the signature for call-site compatibility.
   void allCycleLogs;
@@ -235,7 +265,9 @@ export function computeDailyProperties(
       coachStatusLabel = `${toPersianDigits(diff)} روز تا این تاریخ باقی است. تمرکز بر روز جاری است.`;
     }
   } else if (log.date < logicalToday) {
-    if (isStandard) {
+    if (l1Truth === 'unlogged') {
+      coachStatusLabel = 'این روز ثبت نشده؛ هنوز مشخص نیست.';
+    } else if (isStandard) {
       coachStatusLabel = 'روز استاندارد تثبیت شد' + smTag;
     } else if (statusType === 'incomplete') {
       coachStatusLabel = 'روز ناقص؛ کالبدشکافی اختیاری است.';
@@ -267,6 +299,7 @@ export function computeDailyProperties(
     habitsCount,
     score,
     statusType,
+    l1Truth,
     needsAutopsy,
     coachStatusLabel,
     displayScore,
@@ -390,8 +423,7 @@ export function computeCycleMetrics(
   // Closed-day ledger metrics: only past days (date < logicalToday).
   const isPastBattleDay = (date: string) => date < logicalToday;
   
-  const isUnloggedLog = (log: DailyLog) =>
-    Boolean(log.isVirtual || (typeof log.id === 'string' && log.id.startsWith('virtual-')));
+  const isUnloggedLog = (log: DailyLog) => isUnloggedPresentationLog(log);
 
   // Incomplete past days without optional autopsy review — never a product-debt gate.
   const incompleteUnresolvedCount = computedList.filter(
@@ -435,6 +467,22 @@ export function computeCycleMetrics(
 
   const raw_elapsed = (status === 'active') ? (elapsedDays - 1 + (isTodayCompleted ? 1 : 0)) : elapsedDays;
   const evaluated_days = Math.max(0, raw_elapsed);
+  const eligibleDaysCount = evaluated_days;
+  const cycleAdherenceRate =
+    eligibleDaysCount > 0 ? standardDaysCount / eligibleDaysCount : null;
+
+  let returnAfterMissDays: number | null = null;
+  let pendingReturnFrom: string | null = null;
+  for (const item of computedList
+    .filter((c) => c.log.date < logicalToday || (c.log.date === logicalToday && c.computed.l1Truth === 'completed'))
+    .sort((a, b) => a.log.date.localeCompare(b.log.date))) {
+    if (item.computed.l1Truth === 'missed' || item.computed.l1Truth === 'unlogged') {
+      pendingReturnFrom = item.log.date;
+    } else if (item.computed.l1Truth === 'completed' && pendingReturnFrom) {
+      returnAfterMissDays = daysBetween(pendingReturnFrom, item.log.date);
+      pendingReturnFrom = null;
+    }
+  }
 
   // Pure Streak & Max Pure Streak calculation (OCR Page 36 & 53)
   // Walk logs in chronological order up to today
@@ -484,7 +532,7 @@ export function computeCycleMetrics(
   let currIncompleteRun = 0;
 
   pastAndTodayLogs.forEach(item => {
-    if (item.computed.statusType === 'incomplete' || item.computed.statusType === 'reviewed') {
+    if (item.computed.l1Truth === 'missed') {
       currFailureRun += 1;
       if (currFailureRun > maxFailureRun) maxFailureRun = currFailureRun;
     } else {
@@ -588,6 +636,9 @@ export function computeCycleMetrics(
     status,
     statusLabelFa,
     evaluatedDays: evaluated_days,
+    eligibleDaysCount,
+    cycleAdherenceRate,
+    returnAfterMissDays,
     elapsedDays,
     remainingDays,
     logsCount,

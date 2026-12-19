@@ -75,6 +75,9 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
             bgClass = 'bg-success-subtle text-success border-success-subtle font-bold shadow-raised';
             title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): روز استاندارد ۸ از ۱۰ (۵ پایه کامل)`;
           }
+        } else if (computed.l1Truth === 'unlogged' || computed.statusType === 'unlogged') {
+          bgClass = 'surface-z0 text-role-muted border-subtle';
+          title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): ثبت‌نشده`;
         } else if (computed.statusType === 'incomplete') {
           bgClass = 'bg-danger-subtle text-danger border-danger-subtle font-bold shadow-raised';
           title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): روز ناقص (کالبدشکافی اختیاری)`;

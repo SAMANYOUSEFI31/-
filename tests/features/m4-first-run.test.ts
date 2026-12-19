@@ -1,6 +1,6 @@
 /**
  * M4 — first run (ADR-027, brief docs/design/briefs/M4.md): promise screen, read-only sample,
- * tour after the first real cycle, minimal create-cycle with a persisted draft, no auth wall,
+ * tour does not auto-open on day zero, minimal create-cycle with a persisted draft, no auth wall,
  * real reset. Static guards target the goal (not pixels); pure functions are tested directly.
  */
 import { describe, it, beforeEach } from 'node:test';
@@ -86,11 +86,11 @@ describe('M4-2 promise screen (ADR-027 §1, owner decisions 4 and 5)', () => {
   });
 });
 
-describe('M4-3 tour opens after the first real cycle, never on the sample', () => {
+describe('M4-3 tour does not auto-open, including after the first real cycle', () => {
   it('pure gate', () => {
     assert.equal(shouldAutoOpenTour({ cycles: [sample], tourSeen: false }), false);
     assert.equal(shouldAutoOpenTour({ cycles: [], tourSeen: false }), false);
-    assert.equal(shouldAutoOpenTour({ cycles: [sample, real], tourSeen: false }), true);
+    assert.equal(shouldAutoOpenTour({ cycles: [sample, real], tourSeen: false }), false);
     assert.equal(shouldAutoOpenTour({ cycles: [real], tourSeen: true }), false);
   });
 
@@ -105,7 +105,7 @@ describe('M4-4 sample is read-only with a fixed «شروع واقعی» bar', ()
   it('no tick, note or failure layer on the sample', () => {
     const bf = read('src/features/battlefield/BattlefieldView.tsx');
     assert.match(bf, /const isLocked = isPeriodLocked \|\| isDemoCyclePreview;/);
-    assert.match(bf, /!computed\.isStandard && !isFuture && !isDemoCyclePreview/);
+    assert.match(bf, /!computed\.isStandard && computed\.l1Truth !== 'unlogged' && !isFuture && !isDemoCyclePreview/);
     assert.match(bf, /id="battlefield-daily-notes"[\s\S]{0,300}disabled=\{isLocked\}/, 'notes are locked too');
     assert.ok(!bf.includes('battlefield-demo-banner'), 'the dismissible banner is gone');
     assert.ok(!bf.includes('bushido_demo_banner_dismissed'));

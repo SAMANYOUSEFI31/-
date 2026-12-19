@@ -25,7 +25,11 @@ export type FailureTime =
 export type DayStatusType = 
   | 'standard'          // تعهد کامل | پایه‌ها اجرا شد
   | 'incomplete' // روز ناقص بدون مرور (legacy key; S2b: not debt)
-  | 'reviewed';  // روز ناقص مرور‌شده (کالبدشکافی؛ بنفش)
+  | 'reviewed'  // روز ناقص مرور‌شده (کالبدشکافی؛ بنفش)
+  | 'unlogged'; // گذشته بدون ردیف واقعی — L2؛ L1 = unlogged
+
+/** L1 day truth. Derived; never stored as a closed 3-value enum. */
+export type L1DayTruth = 'completed' | 'missed' | 'unlogged' | 'open';
 
 export type CycleStatusType = 
   | 'active'            // ⚡ چرخه فعال
@@ -274,6 +278,12 @@ export interface CycleMetrics {
   totalScore: number;
   /** Closed days used by overview rates; 0 = no rate may be shown (ADR-023 §5). */
   evaluatedDays: number;
+  /** Eligible closed days: the adherence denominator. Unlogged days stay in this count. */
+  eligibleDaysCount: number;
+  /** standardDaysCount / eligibleDaysCount; null when no eligible day exists. */
+  cycleAdherenceRate: number | null;
+  /** Days from the latest miss/unlogged until the next completed day; null if none. */
+  returnAfterMissDays: number | null;
   
   // Streaks
   pureStreak: number;            // خالص این چرخه
@@ -300,6 +310,8 @@ export interface DailyComputed {
   habitsCount: number;
   score: number;
   statusType: DayStatusType;
+  /** L1: completed / missed / unlogged stay separate. Today in progress is open. */
+  l1Truth: L1DayTruth;
   needsAutopsy: boolean;
   coachStatusLabel: string;
   displayScore: string;

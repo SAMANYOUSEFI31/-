@@ -19,7 +19,6 @@ const TacticalHeatmap90 = React.lazy(() =>
 );
 import { 
   ShieldCheck, 
-  Flame, 
   AlertOctagon, 
   Award, 
   Calendar, 
@@ -335,16 +334,25 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
             className="@2xl:col-span-4 entity-metric-card-nested p-4 text-center flex flex-col items-center justify-center gap-2 shadow-raised w-full max-w-65 mx-auto md:max-w-none md:w-full aspect-golden sm:aspect-auto select-none pointer-events-none"
           >
             <div id="cycle-live-streak-header" className="text-xs text-role-secondary font-semibold flex items-center justify-center gap-2 whitespace-nowrap">
-              <span id="cycle-live-streak-header-label">زنجیرهٔ کل</span>
+              <span id="cycle-live-streak-header-label">نرخ پایبندی چرخه</span>
               <span id="cycle-live-streak-header-icon-wrap" className="inline-flex items-center justify-center shrink-0">
-                <Flame className="w-3.5 h-3.5 text-streak" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-success" />
               </span>
             </div>
 
-            <div id="cycle-live-streak-value" className="text-4xl font-bold font-mono flex items-baseline justify-center gap-1 text-streak">
-              <span id="cycle-live-streak-number" className="leading-none">{toPersianDigits(metrics.globalLiveStreak)}</span>
-              <span id="cycle-live-streak-unit" className="text-xs font-semibold text-role-muted inline-flex items-center gap-0.5">روز</span>
+            <div id="cycle-live-streak-value" className="text-4xl font-bold font-mono flex items-baseline justify-center gap-1 text-success">
+              <span id="cycle-live-streak-number" className="leading-none">
+                {metrics.cycleAdherenceRate == null
+                  ? '—'
+                  : toPersianDigits(Math.round(metrics.cycleAdherenceRate * 100))}
+              </span>
+              <span id="cycle-live-streak-unit" className="text-xs font-semibold text-role-muted inline-flex items-center gap-0.5">
+                {metrics.cycleAdherenceRate == null ? '' : '٪'}
+              </span>
             </div>
+            <p className="text-xs text-role-secondary leading-relaxed text-center">
+              زنجیرهٔ کل فرعی: {toPersianDigits(metrics.globalLiveStreak)} روز
+            </p>
             
             <div id="cycle-live-streak-ribbon" className="flex items-center justify-center h-6 w-full">
               <div id="cycle-live-streak-status-badge" className={`entity-status-badge inline-flex items-center gap-2 ${

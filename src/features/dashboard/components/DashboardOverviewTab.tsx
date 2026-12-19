@@ -49,19 +49,23 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
               </div>
             ) : (
             <div className="grid grid-cols-2 @xl:grid-cols-3 gap-3">
-              {/* Streak Card (Tactical Orange) */}
-              <div className="entity-metric-card p-4 min-h-28 flex flex-col justify-between">
+              {/* Primary: cycle adherence. Unlogged stays in the denominator, never as missed. */}
+              <div className="entity-metric-card p-4 min-h-28 flex flex-col justify-between col-span-2 @xl:col-span-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-role-secondary">زنجیرهٔ این چرخه</span>
-                  <div className="w-7 h-7 radius-control bg-streak-subtle border border-streak-subtle flex items-center justify-center shrink-0">
-                    <Flame className="w-4 h-4 text-streak" />
+                  <span className="text-xs text-role-secondary">نرخ پایبندی چرخه</span>
+                  <div className="w-7 h-7 radius-control bg-success-subtle flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-4 h-4 text-success" />
                   </div>
                 </div>
-                <div className="text-2xl font-bold font-mono text-streak leading-none my-1">
-                  {toPersianDigits(metrics.pureStreak)} <span className="text-xs text-role-muted font-normal">روز</span>
+                <div className="text-2xl font-bold font-mono text-success leading-none my-1">
+                  {metrics.cycleAdherenceRate == null
+                    ? '—'
+                    : `${toPersianDigits(Math.round(metrics.cycleAdherenceRate * 100))}٪`}
                 </div>
                 <p className="text-xs text-role-secondary leading-tight text-start">
-                  سقف دوره: {toPersianDigits(metrics.maxPureStreak)} روز
+                  {metrics.eligibleDaysCount > 0
+                    ? `${toPersianDigits(metrics.standardDaysCount)} روز استاندارد از ${toPersianDigits(metrics.eligibleDaysCount)} روز واجد شرایط`
+                    : 'هنوز روز واجد شرایطی نیست'}
                 </p>
               </div>
 
@@ -74,12 +78,10 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                   </div>
                 </div>
                 <div className="text-2xl font-bold font-mono text-success leading-none my-1">
-                  {toPersianDigits(metrics.standardDaysCount)} <span className="text-xs text-role-muted font-normal">/ {toPersianDigits(metrics.logsCount)}</span>
+                  {toPersianDigits(metrics.standardDaysCount)} <span className="text-xs text-role-muted font-normal">روز</span>
                 </div>
                 <p className="text-xs text-role-secondary leading-tight text-start">
-                  {metrics.logsCount > 0
-                    ? `نرخ موفقیت: ${toPersianDigits(Math.round((metrics.standardDaysCount / metrics.logsCount) * 100))}٪`
-                    : 'هنوز روزی ثبت نشده'}
+                  یک لغزش این شمار را صفر نمی‌کند
                 </p>
               </div>
 
@@ -128,6 +130,25 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                 </div>
                 <p className="text-xs text-role-secondary leading-tight text-start">
                   کالبدشکافی اختیاری بسته‌شده
+                </p>
+              </div>
+
+              {/* Secondary streak — calculation stays honest; display is not the primary index. */}
+              <div className="entity-metric-card p-4 min-h-28 flex flex-col justify-between">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-role-secondary">زنجیرهٔ این چرخه</span>
+                  <div className="w-7 h-7 radius-control bg-streak-subtle border border-streak-subtle flex items-center justify-center shrink-0">
+                    <Flame className="w-4 h-4 text-streak" />
+                  </div>
+                </div>
+                <div className="text-2xl font-bold font-mono text-streak leading-none my-1">
+                  {toPersianDigits(metrics.pureStreak)} <span className="text-xs text-role-muted font-normal">روز</span>
+                </div>
+                <p className="text-xs text-role-secondary leading-tight text-start">
+                  فرعی؛ سقف دوره: {toPersianDigits(metrics.maxPureStreak)} روز
+                  {metrics.returnAfterMissDays != null
+                    ? ` · بازگشت پس از لغزش: ${toPersianDigits(metrics.returnAfterMissDays)} روز`
+                    : ''}
                 </p>
               </div>
 

@@ -1,6 +1,6 @@
 # راهنمای تست، لینت طراحی و گیت‌های CI (Testing & CI SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از `.github/workflows/ci.yml`، `package.json` (اسکریپت‌های `tokens:*`)، `ADR-033`، `SECURITY.md §9`، `ADR-030` / `ADR-032`، `tests/security/wave-1-1-hardening.test.ts`، `tests/server/wave-1-2-goals-concurrency.test.ts`، `tests/sync/wave-1-3-offline-queue.test.ts`، `tests/features/wave-1-4-client-stability.test.ts`، `tests/features/wave-1-5-blind-spots.test.ts` و `tests/engine/wave-2-1-locked-civil-day.test.ts`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از `.github/workflows/ci.yml`، `package.json`، و `tests/engine/wave-3-l1-truth.test.ts`)
 >
 > **منبع حقیقت برای:** ساختار پوشهٔ تست‌ها، دستورات راستی‌آزمایی محلی، سیستم Design Ratchet و ۱۰ گام اجباری خط لولهٔ CI.
 >
@@ -36,7 +36,7 @@
 | پوشه               | حوزهٔ پوشش                                                          | تعداد تقریبی فایل‌ها |
 | ------------------ | ------------------------------------------------------------------- | -------------------- |
 | `tests/contracts/` | قراردادهای دامنه، کالبدشکافی، ریسپانسیو و اینواریانت‌ها             | ۱۷                   |
-| `tests/engine/`    | موتور امتیاز، طول چرخه، `goalsEngine`، `goalProgress` و روز مدنی قفل‌شده | ۱۲                   |
+| `tests/engine/`    | موتور امتیاز، طول چرخه، `goalsEngine`، `goalProgress`، روز مدنی قفل‌شده و حقیقت L1 | ۱۳                   |
 | `tests/features/`  | UI/شل، اهداف، PWA، ادمین، تور، واژگان ممنوع و اصلاحات D1–D14        | ۵۶                   |
 | `tests/security/`  | احراز هویت، Impersonation و مرزهای دسترسی                           | ۸                    |
 | `tests/server/`    | مسیرهای API، KPIها، `RepoError`، رپر Vercel و دیتابیس               | ۲۸                   |

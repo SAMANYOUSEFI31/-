@@ -16,7 +16,7 @@ Ideas removed from the live product surface but intentionally documented so we c
 
 ### What remains in code
 - Wave 1.5 removed `disciplineScore`, `disciplinePercentage`, `disciplineLevel`, and the phantom-denominator math from `computeCycleMetrics`.
-- `evaluatedDays` remains for overview rates. Dashboard still shows live Pure Streak + standard-day count.
+- `evaluatedDays` remains for overview rates. Dashboard primary metric is cycle adherence; Pure Streak is secondary.
 - The command-room coach note does not name these ranks (2026-12-16).
 
 ### What would need to be true to bring it back
@@ -29,4 +29,7 @@ Ideas removed from the live product surface but intentionally documented so we c
 
 ## Related notes
 - Day freeze: removed earlier; do not revive without a separate product decision.
+- PAUSED (simple pause, no quota, no history rewrite): parked in 2C. L1 stays derived so a later additive pause would not need a destructive migration.
+- SKIPPED / EXCUSED quota: not in code; do not build.
+- Floor vs Target: parked in 2C. Do not close L1 into a stored three-value enum.
 - Jun / lives / donate pots: not product mechanics; see `docs/ideas-backlog.md` only as Telegram heritage context.

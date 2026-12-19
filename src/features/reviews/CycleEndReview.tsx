@@ -41,11 +41,17 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
   onDecide,
 }) => {
   const [note, setNote] = useState('');
+  const [happened, setHappened] = useState('');
+  const [control, setControl] = useState('');
+  const [change, setChange] = useState('');
   const readOnly = Boolean(savedReview) || Boolean(cycle?.isArchived);
 
   useEffect(() => {
     if (!open) return;
     setNote('');
+    setHappened('');
+    setControl('');
+    setChange('');
     if (!readOnly) {
       trackProductEvent({ name: 'review_shown', props: { scope: 'cycle_end', cycle_id_present: true } });
     }
@@ -58,7 +64,11 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
 
   if (!cycle || !summary) return null;
   const copy = CYCLE_END_REVIEW_COPY;
-  const trimmedNote = note.trim().slice(0, REVIEW_CONFIG.noteMaxChars);
+  const composedNote = [happened.trim(), control.trim(), change.trim(), note.trim()]
+    .filter(Boolean)
+    .join('\n')
+    .slice(0, REVIEW_CONFIG.noteMaxChars);
+  const trimmedNote = composedNote;
   const n = (v: number) => toPersianDigits(v);
 
   const rows: { label: string; value: number; sub?: boolean }[] = [
@@ -125,6 +135,33 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
             )
           ) : (
             <>
+              <TextArea
+                id="cycle-end-review-happened"
+                value={happened}
+                onChange={(e) => setHappened(e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars))}
+                rows={2}
+                placeholder={copy.questionHappenedFa}
+                aria-label={copy.questionHappenedFa}
+                style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
+              />
+              <TextArea
+                id="cycle-end-review-control"
+                value={control}
+                onChange={(e) => setControl(e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars))}
+                rows={2}
+                placeholder={copy.questionControlFa}
+                aria-label={copy.questionControlFa}
+                style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
+              />
+              <TextArea
+                id="cycle-end-review-change"
+                value={change}
+                onChange={(e) => setChange(e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars))}
+                rows={2}
+                placeholder={copy.questionChangeFa}
+                aria-label={copy.questionChangeFa}
+                style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
+              />
               <TextArea
                 id="cycle-end-review-note"
                 value={note}

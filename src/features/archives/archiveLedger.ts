@@ -83,7 +83,7 @@ function blankDay(cycleId: string, date: string): DailyLog {
 
 function kindFor(log: DailyLog, score: number, statusType: string): ArchiveDayKind {
   const unlogged = !log.isSyncing && isVirtualIncompletePlaceholder(log);
-  if (unlogged) return 'unlogged';
+  if (unlogged || statusType === 'unlogged') return 'unlogged';
   if (score === 10) return 'mastery';
   if (statusType === 'standard') return 'standard';
   if (statusType === 'reviewed') return 'reviewed';

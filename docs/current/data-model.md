@@ -1,6 +1,6 @@
 # مدل داده و قوانین پایگاه داده (Data Model SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/`، `server/utils/validation.ts`، `src/shared/utils/clientCycleId.ts` و قفل مدنی `DailyLog.date`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (L1 مشتق است و در اسکیما enum سه‌مقداری نیست؛ تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/`، `server/utils/validation.ts`، `src/shared/utils/clientCycleId.ts` و قفل مدنی `DailyLog.date`)
 >
 > **منبع حقیقت برای:** ساختار ۱۳ مدل و ۴ Enum پایگاه داده، روابط حذف (`Cascade` / `SetNull`)، کلیدهای یکتا، ایندکس‌ها و فهرست کامل مایگریشن‌ها.
 >
@@ -13,6 +13,7 @@
 3. **مالکیت داده‌ای سخت‌گیرانه:** جداول تمرین به `userId` متصل‌اند و `onDelete: Cascade` به `User` دارند. `Subscription.userId` پس از حذف حساب nullable است و `onDelete: SetNull` دارد تا سابقهٔ مالی ناشناس بماند. `User.datasetGeneration` با بازنشانی زیاد می‌شود.
 4. **کنترل هم‌زمانی خوش‌بینانه (**`revision`**):** تمام موجودیت‌های همگام‌سازی‌شده (`Cycle`، `DailyLog`، `BootcampProgress`، `Review`، `Goal`، `GoalHabit`، `GoalCheckin`، `GoalHabitLink`، `GoalPillarLink`) ستون `revision` (پیش‌فرض ۱) دارند.
 5. **فرمت تاریخ‌ها:** تمام تاریخ‌های تقویمی دامنه به‌صورت رشتهٔ `YYYY-MM-DD` میلادی ذخیره می‌شوند و فقط در لایهٔ نمایش به جلالی تبدیل می‌شوند. لایهٔ Zod (`dateStringSchema`) روز نامعتبر تقویم مثل `2026-02-31` را رد می‌کند. `DailyLog.date` تاریخ مدنی قفل‌شده است، نه timestamp که با منطقهٔ تازه دوباره خوانده شود. پنج ستون حسابرسی زمان اضافه نشد؛ `createdAt`/`updatedAt` برای زمان سرور کافی است و `date` حقیقت روز می‌ماند.
+6. **حقیقت L1 روز خانه ذخیرهٔ بسته نیست:** `DayStatus` فقط `STANDARD` | `INCOMPLETE` می‌ماند. `completed` / `missed` / `unlogged` از وجود ردیف و قاعدهٔ تکمیل زنده مشتق می‌شوند. نبود ردیف = ثبت‌نشده. ستون مکث یا کف در موج ۳ اضافه نشد تا افزودن بعدی مهاجرت مخرب نخواهد.
 
 ## ۲. وضعیت فعلی (Current State)
 
@@ -169,7 +170,7 @@ erDiagram
 
 - `UserRole`**:** `FREE` | `VIP` | `ADMIN`
 - `UserTier`**:** `FREE` | `VIP` | `MASTER`
-- `DayStatus`**:** `STANDARD` | `INCOMPLETE` *(مقادیر قدیمی* `FROZEN` *و* `BURNED` *حذف شده‌اند)*
+- `DayStatus`**:** `STANDARD` | `INCOMPLETE` *(مقادیر قدیمی* `FROZEN` *و* `BURNED` *حذف شده‌اند؛ ثبت‌نشده مقدار ذخیره‌شده نیست)*
 - `SubscriptionStatus`**:** `PENDING` | `SUCCESS` | `FAILED`
 
 ### زنجیرهٔ ۱۵ مایگریشن موجود (`prisma/migrations/`)

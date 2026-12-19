@@ -60,7 +60,7 @@ describe('M1-1 day in progress is not a failure (ADR-023 §1)', () => {
     const src = read('src/features/battlefield/BattlefieldView.tsx');
     // M4 (ADR-027 §2) adds `!isDemoCyclePreview` — the sample shows no failure layer either.
     // Owner wave 2026-12-15 item 5: no cycle-day review outside the cycle's range either.
-    assert.match(src, /!computed\.isStandard && !isFuture && !isDemoCyclePreview && !isBeforeCycleStart && !isAfterCycleEnd && \(!isToday \|\| computed\.statusType === 'reviewed'\)/);
+    assert.match(src, /!computed\.isStandard && computed\.l1Truth !== 'unlogged' && !isFuture && !isDemoCyclePreview && !isBeforeCycleStart && !isAfterCycleEnd && \(!isToday \|\| computed\.statusType === 'reviewed'\)/);
   });
 
   it('NextMove is bound to the missed-day queue step, not to any non-standard today', () => {

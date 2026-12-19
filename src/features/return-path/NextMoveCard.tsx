@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Button, Card, Tag, TextArea } from '../../design-system';
+import { Button, Card, Tag } from '../../design-system';
 import { trackProductEvent } from '../../shared/analytics';
 import { NEXT_MOVE_PLAYBOOK, MissContextId, getNextMoveByContext } from './nextMovePlaybook';
 
@@ -19,11 +19,10 @@ export interface NextMoveCardProps {
  */
 export const NextMoveCard: React.FC<NextMoveCardProps> = ({ onAccept, onDismiss, embedded = false }) => {
   const [contextId, setContextId] = useState<MissContextId>('unknown');
-  const [custom, setCustom] = useState('');
   const shownEmittedRef = useRef(false);
   const suggestion = getNextMoveByContext(contextId);
-  const finalMove = custom.trim() || suggestion.nextMoveFa;
-  const usedCustom = Boolean(custom.trim());
+  const finalMove = suggestion.nextMoveFa;
+  const usedCustom = false;
 
   useEffect(() => {
     if (shownEmittedRef.current) return;
@@ -62,18 +61,6 @@ export const NextMoveCard: React.FC<NextMoveCardProps> = ({ onAccept, onDismiss,
       </div>
 
       <p className="body-md" style={{ color: 'var(--text-default)' }}>{suggestion.nextMoveFa}</p>
-
-      <label className="body-sm" style={{ display: 'block', color: 'var(--text-subtle)' }}>
-        مسیر خودت (اختیاری)
-        <TextArea
-          
-          value={custom}
-          onChange={(e) => setCustom(e.target.value)}
-          rows={2}
-          placeholder="اگر مسیر دیگری داری بنویس…"
-          style={{ marginBlockStart: 'var(--stack-xs)' }}
-        />
-      </label>
 
       <div style={{ display: 'flex', gap: 'var(--inline-sm)', flexWrap: 'wrap' }}>
         <Button

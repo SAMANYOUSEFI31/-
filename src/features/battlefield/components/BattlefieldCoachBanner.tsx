@@ -43,7 +43,7 @@ export function BattlefieldCoachBanner({
               ? 'surface-z2 border-standard text-role-secondary font-semibold'
               : computed.isStandard
                 ? 'bg-streak-subtle border-streak-subtle text-streak font-bold'
-                : isToday
+                : isToday || computed.l1Truth === 'unlogged'
                   ? 'surface-z2 border-standard text-role-secondary'
                   : 'bg-danger-subtle border-danger-subtle text-danger font-bold'
           }`}
@@ -56,9 +56,9 @@ export function BattlefieldCoachBanner({
               className={`w-3.5 h-3.5 shrink-0 ${
                 isFuture
                   ? 'text-role-muted'
-                  : computed.isStandard
+                    : computed.isStandard
                     ? 'text-streak fill-streak-subtle'
-                    : isToday
+                    : isToday || computed.l1Truth === 'unlogged'
                       ? 'text-role-muted'
                       : 'text-danger'
               }`}
@@ -71,7 +71,9 @@ export function BattlefieldCoachBanner({
                 ? 'زنجیره حفظ شد'
                 : isToday
                   ? 'حفظ زنجیره با ۵ پایه'
-                  : 'شکست زنجیره'}
+                  : computed.l1Truth === 'unlogged'
+                    ? 'ثبت‌نشده'
+                    : 'زنجیره این روز قطع شد'}
           </span>
         </div>
       </div>

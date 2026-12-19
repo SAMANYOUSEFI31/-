@@ -51,7 +51,7 @@ export function useAppModalWiring(options: {
     return shouldAutoOpenTour({ cycles, tourSeen: isTourSeen(ownerId) });
   });
 
-  // ADR-027 §3: the automatic tour opens once, after the first real cycle — never on the sample.
+  // Wave 3: tour does not auto-open. Replay from settings still works.
   useEffect(() => {
     if (shouldAutoOpenTour({ cycles, tourSeen: isTourSeen(currentOwnerId) })) {
       setIsTourOpen(true);

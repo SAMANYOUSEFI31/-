@@ -1,6 +1,6 @@
 # معماری سیستم، توپولوژی ریپو و Feature Flags (Architecture SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده از `server.ts`، `api/index.js`، `server/db.ts`، `server/db/*` از جمله `server/db/goals.ts`، `server/auth.ts`، `server/routes/*`، `src/App.tsx`، `src/config/featureFlags.ts` و درخت فایل‌های ریپو)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (موتور: حقیقت L1، نرخ پایبندی، بازگشت آرام؛ تأییدشده از `src/engine/*`، `server.ts`، `api/index.js`، `server/db.ts`، `server/db/*`، `server/auth.ts`، `server/routes/*`، `src/App.tsx` و `src/config/featureFlags.ts`)
 >
 > **منبع حقیقت برای:** ساختار پوشه‌ها، لایه‌های معماری فرانت‌اند و بک‌اند، الگوی Dual-Backend، مرز کد مشترک و پرچم‌های ویژگی (`Feature Flags`).
 >
@@ -60,7 +60,7 @@ flowchart TD
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `src/app/`                            | میزبان تب‌ها (`AppTabShell`)، میزبان مودال‌ها (`AppModalHost`)، روتر تاریخچه (`routing/`) و هوک‌های هماهنگ‌کننده (`useAppGoalsOrchestration`، `useAppCycleEnd`، `useAppReset`، `useLiveSync`، `useAppProfileActions`).                                                         |
 | `src/features/`                       | ۱۶ برش دامنهٔ مستقل (`battlefield`، `goals`، `dashboard`، `archives`، `autopsy`، `reviews`، `cycles`، `habits`، `return-path`، `tour`، `auth`، `profile`، `payment`، `bootcamp`، `admin`، `court`) با بارگذاری تنبل (`React.lazy`) برای تب‌های ثانویه. |
-| `src/engine/`                         | موتورهای خالص محاسباتی بدون وابستگی به UI (امتیاز، زنجیره، چرخه، اهداف، مرورها، ورود اول، نمونه و مربی محلی).                                                                                                                                          |
+| `src/engine/`                         | موتورهای خالص محاسباتی بدون وابستگی به UI (امتیاز، حقیقت L1، نرخ پایبندی، زنجیره، چرخه، اهداف، مرورها، ورود اول، بازگشت آرام، نمونه و مربی محلی).                                                                                                      |
 | `src/sync/`                           | لایهٔ Offline-First شامل صف `write-ahead`، قفل پخش، `keyedLatestWriter`، آشتی داده و همگام‌سازی زنده.                                                                                                                                                  |
 | `src/config/` **و** `src/data/`       | تنظیمات مرکزی (پلن‌ها، فلگ‌ها، سقف‌ها، کپی مرورها، آنالیتیکس) و داده‌های ثابت (بانک عادت).                                                                                                                                                             |
 | `server/routes/`                      | ۱۲ فایل روت ماژولار که مستقیماً روی `app` ثبت می‌شوند (`health`، `auth`، `events`، `reviews`، `goals`، `account`، `sync`، `cycles`، `logs`، `bootcamp`، `payment`، `admin`). مسیر `/api/ai/autopsy` حذف شد؛ کالبدشکافی فقط محلی است. |

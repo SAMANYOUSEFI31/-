@@ -17,7 +17,7 @@ import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
 import { CustomHabitPrompt } from '../habits/CustomHabitPrompt';
 import { NextMoveCard } from '../return-path/NextMoveCard';
 import { MissedDayReviewCard } from '../autopsy/MissedDayReviewCard';
-import { deriveIncompleteUnresolvedLogs } from '../../engine/incompleteAutopsy';
+import { createVirtualIncompletePlaceholder, deriveIncompleteUnresolvedLogs } from '../../engine/incompleteAutopsy';
 import { deriveUnloggedDays } from '../autopsy/unloggedDayUtils';
 import { WeeklyReviewCard } from '../reviews/WeeklyReviewCard';
 import { CycleEndDueCard } from '../reviews/CycleEndDueCard';
@@ -26,6 +26,11 @@ import { GoalsTodayBlock } from '../goals/GoalsTodayBlock';
 import { GoalEndReviewCard, type GoalEndDecision } from '../goals/GoalEndReviewCard';
 import { useGoalEndSnooze } from '../goals/useGoalEndSnooze';
 import { findDueWeeklyWindow } from '../../engine/reviewEngine';
+import {
+  absenceBandFromGapDays,
+  daysSinceLastHomeLog,
+  returnNoticeFa,
+} from '../../engine/returnAbsence';
 import { goalReviewDue, goalLinkedSummary } from '../../engine/goalsEngine';
 import { goalLinkContext, type GoalLinksModel } from '../goals/goalLinksModel';
 import { REVIEW_CONFIG } from '../../config/reviewConfig';
@@ -198,18 +203,8 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   const activeLog: DailyLog = useMemo(() => {
     const found = logs.find(l => l.date === selectedDate);
     if (found) return found;
-    return {
-      id: `log-${selectedDate}`,
-      cycleId: currentCycle?.id || '',
-      date: selectedDate,
-      createdAt: new Date().toISOString(),
-      wakeUp: false,
-      workout: false,
-      study: false,
-      journal: false,
-      hardTask: false,
-      specialMission: false
-    };
+    // Missing row stays unlogged. Do not invent a real empty DailyLog.
+    return createVirtualIncompletePlaceholder(currentCycle?.id || '', selectedDate);
   }, [logs, selectedDate, currentCycle?.id]);
 
   // Local state for smooth, real-time typing in notes without UI stutter
@@ -1022,6 +1017,23 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             />
           ) : null}
 
+          {isToday && !isDemoCyclePreview && currentCycle ? (() => {
+            const gap = daysSinceLastHomeLog(currentCycle, logs, logicalToday);
+            const notice = returnNoticeFa(
+              absenceBandFromGapDays(gap),
+              Boolean(currentCycle.endedEarlyAt) || logicalToday > currentCycle.endDate
+            );
+            if (!notice) return null;
+            return (
+              <p
+                id="battlefield-return-notice"
+                className="text-xs text-role-secondary leading-relaxed text-start"
+              >
+                {notice}
+              </p>
+            );
+          })() : null}
+
           {/* Same column as day navigator / banners above — no nested start-aligned hollow. */}
           <div
             id="battlefield-day-adaptive-layout"
@@ -1152,7 +1164,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
           {/* 5. Failure & Autopsy Action Section (If Not Standard) */}
           {/* ADR-023 §1: today is «in progress» — no failure layer unless the user already recorded one. */}
           {/* A day outside the cycle's range has no cycle day to review (item 5). */}
-          {!computed.isStandard && !isFuture && !isDemoCyclePreview && !isBeforeCycleStart && !isAfterCycleEnd && (!isToday || computed.statusType === 'reviewed') && (() => {
+          {!computed.isStandard && computed.l1Truth !== 'unlogged' && !isFuture && !isDemoCyclePreview && !isBeforeCycleStart && !isAfterCycleEnd && (!isToday || computed.statusType === 'reviewed') && (() => {
             const hasFailureReason = !!(currentActiveLog.failureReason && currentActiveLog.failureReason.trim() !== '');
             const hasCountermeasure = !!(currentActiveLog.countermeasure && currentActiveLog.countermeasure.trim() !== '');
             const hasAutopsy = computed.statusType === 'reviewed';
