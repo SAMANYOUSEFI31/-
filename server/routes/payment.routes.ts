@@ -143,7 +143,7 @@ export function registerPaymentRoutes(app: express.Express): void {
           authority: existingSub.authority,
           amount: existingSub.amount,
           messageFa: 'این تراکنش قبلاً با موفقیت ثبت و تایید شده است.',
-          tier: user?.tier || 'vip_samurai',
+          tier: user?.tier,
           subscription: existingSub,
           user: user ? toPublicUser(user) : undefined
         });
@@ -251,7 +251,7 @@ export function registerPaymentRoutes(app: express.Express): void {
         authority: completed.authority,
         amount: completed.amount,
         messageFa: 'تراکنش با موفقیت تایید شد و حساب شما ارتقا یافت.',
-        tier: completed.user?.tier || 'vip_samurai',
+        tier: completed.user?.tier,
         subscription: {
           ...completed,
           user: completed.user ? toPublicUser(completed.user) : completed.user

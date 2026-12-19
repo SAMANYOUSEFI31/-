@@ -14,20 +14,6 @@ export const GUEST_USER_PROFILE: UserProfile = {
   activeCycleLimit: 1
 };
 
-export const DEFAULT_ADMIN_USER_PROFILE: UserProfile = {
-  id: 'admin-master-001',
-  name: 'فرمانده ارشد سامورایی (مدیر)',
-  email: 'admin@bushido.app',
-  phoneNumber: '09375454050',
-  tier: 'vip_samurai',
-  isVip: true,
-  isAdmin: true,
-  vipSince: new Date(Date.now() - 25 * 86400000).toISOString(),
-  vipExpiresAt: new Date(Date.now() + 65 * 86400000).toISOString(),
-  paymentRefId: 'REF-78942150',
-  activeCycleLimit: 99
-};
-
 export function createInitialSystemState(customProfile?: UserProfile): {
   cycles: Cycle[];
   logs: DailyLog[];

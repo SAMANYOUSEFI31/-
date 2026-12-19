@@ -178,7 +178,7 @@ export const sendOtpSchema = z
   });
 
 const adminUserTierSchema = z.enum(
-  ['free', 'ronin_free', 'bootcamp', 'vip_samurai', 'daimyo_master', 'shogun_elite'],
+  ['free', 'bootcamp', 'vip_samurai'],
   { errorMap: () => ({ message: 'سطح اشتراک نامعتبر است.' }) }
 );
 

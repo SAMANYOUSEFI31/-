@@ -41,7 +41,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
     userId: userAId,
     phoneNumber: '09121111111',
     isVip: false,
-    tier: 'ronin_free',
+    tier: 'free',
     isAdmin: false,
     tokenVersion: 0
   });
@@ -50,7 +50,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
     userId: userBId,
     phoneNumber: '09122222222',
     isVip: false,
-    tier: 'ronin_free',
+    tier: 'free',
     isAdmin: false,
     tokenVersion: 0
   });
@@ -100,7 +100,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
         phoneNumber: '09121111111',
         name: 'جنگجو الف',
         email: 'alpha@bushido.app',
-        tier: 'ronin_free',
+        tier: 'free',
         isVip: false,
         isAdmin: false,
         tokenVersion: 0,
@@ -116,7 +116,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
         phoneNumber: '09122222222',
         name: 'جنگجو ب',
         email: 'beta@bushido.app',
-        tier: 'ronin_free',
+        tier: 'free',
         isVip: false,
         isAdmin: false,
         tokenVersion: 0,
@@ -255,7 +255,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       // User in database must not have changed
       const user = await findUserById(userAId);
       assert.equal(user?.isVip, false);
-      assert.equal(user?.tier, 'ronin_free');
+      assert.equal(user?.tier, 'free');
     });
 
     it('A08. Client-supplied amount cannot override server Plan price', async () => {
@@ -352,10 +352,10 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
         /Prisma transaction rollback/
       );
 
-      // Memory user must remain ronin_free / non-VIP
+      // Memory user must remain free / non-VIP
       const user = memoryStore.users.find(u => u.id === userAId);
       assert.equal(user?.isVip, false);
-      assert.equal(user?.tier, 'ronin_free');
+      assert.equal(user?.tier, 'free');
     });
 
     it('B04. Prisma not-found remains not-found', async () => {
@@ -433,7 +433,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
                 id: userAId,
                 name: 'جنگجو الف',
                 isVip: false,
-                tier: 'ronin_free',
+                tier: 'free',
                 vipSince: null,
                 vipExpiresAt: null
               }),
@@ -624,7 +624,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
                 id: userAId,
                 name: 'جنگجو',
                 isVip: false,
-                tier: 'ronin_free',
+                tier: 'free',
                 vipSince: null,
                 vipExpiresAt: null
               }),
@@ -1140,7 +1140,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
           userId: userAId,
           phoneNumber: '09121111111',
           isVip: false,
-          tier: 'ronin_free',
+          tier: 'free',
           isAdmin: false,
           tokenVersion: 0
         });
@@ -1182,7 +1182,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       name: 'سامورایی تست',
       phoneNumber: '09121111111',
       isVip: false,
-      tier: 'ronin_free' as const,
+      tier: 'free' as const,
       vipSince: '2026-01-01T00:00:00.000Z',
       vipExpiresAt: null,
       activeCycleLimit: 1,
@@ -1373,7 +1373,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
               userId: userAId,
               authority: 'AUTH_CP_A06',
               refId: 'REF_CP_A06',
-              amount: 199000
+              amount: 199000,
+              updatedAt: '2026-09-06T15:45:00.000Z'
             },
             user: {
               id: userAId,
@@ -1396,12 +1397,13 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       assert.equal(res.validatedUser.vipSince, validServerVipSince);
     });
 
-    it('A07. Receipt date derives only from validated Server vipSince', () => {
-      const testVipSince = '2026-09-06T15:45:00.000Z';
+    it('A07. Receipt date is the server completion time of this payment, not vipSince', () => {
+      const testVipSince = '2025-01-01T08:00:00.000Z';
+      const completedAt = '2026-09-06T15:45:00.000Z';
       const expectedFormattedDate = new Intl.DateTimeFormat('fa-IR', {
         dateStyle: 'long',
         timeStyle: 'short'
-      }).format(new Date(testVipSince));
+      }).format(new Date(completedAt));
 
       const res = validateAuthoritativePaymentResponse(
         {
@@ -1412,7 +1414,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
               userId: userAId,
               authority: 'AUTH_CP_A07',
               refId: 'REF_CP_A07',
-              amount: 199000
+              amount: 199000,
+              updatedAt: completedAt
             },
             user: {
               id: userAId,
@@ -1433,6 +1436,90 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       assert.equal(res.valid, true);
       assert.ok(res.receipt);
       assert.equal(res.receipt.date, expectedFormattedDate);
+    });
+
+    it('A07b. A guide-only plan is valid without VIP: isVip stays false, bootcampExpiresAt comes from the server', () => {
+      const guideUntil = new Date(Date.now() + 30 * 86400000).toISOString();
+      const res = validateAuthoritativePaymentResponse(
+        {
+          data: {
+            status: 100,
+            subscription: {
+              status: 'SUCCESS',
+              userId: userAId,
+              authority: 'AUTH_CP_A07B',
+              refId: 'REF_CP_A07B',
+              amount: 249000,
+              updatedAt: '2026-09-06T15:45:00.000Z'
+            },
+            user: {
+              id: userAId,
+              isVip: false,
+              tier: 'bootcamp',
+              vipSince: null,
+              vipExpiresAt: null,
+              bootcampExpiresAt: guideUntil,
+              paymentRefId: 'REF_CP_A07B'
+            },
+            refId: 'REF_CP_A07B'
+          },
+          currentUserId: userAId,
+          expectedAuthority: 'AUTH_CP_A07B'
+        },
+        baseClientUser
+      );
+      assert.equal(res.valid, true);
+      assert.equal(res.validatedUser?.isVip, false);
+      assert.equal(res.validatedUser?.tier, 'bootcamp');
+      assert.equal(res.validatedUser?.bootcampExpiresAt, guideUntil);
+    });
+
+    it('A07c. A response that grants neither VIP nor the guide is rejected', () => {
+      const res = validateAuthoritativePaymentResponse(
+        {
+          data: {
+            status: 100,
+            subscription: {
+              status: 'SUCCESS',
+              userId: userAId,
+              authority: 'AUTH_CP_A07C',
+              refId: 'REF_CP_A07C',
+              amount: 249000,
+              updatedAt: '2026-09-06T15:45:00.000Z'
+            },
+            user: {
+              id: userAId,
+              isVip: false,
+              tier: 'free',
+              bootcampExpiresAt: '2020-01-01T00:00:00.000Z',
+              paymentRefId: 'REF_CP_A07C'
+            },
+            refId: 'REF_CP_A07C'
+          },
+          currentUserId: userAId,
+          expectedAuthority: 'AUTH_CP_A07C'
+        },
+        baseClientUser
+      );
+      assert.equal(res.valid, false);
+      assert.equal(res.errorCode, 'NO_ENTITLEMENT_GRANTED');
+    });
+
+    it('A07d. Legacy tier names are not recognized', () => {
+      const res = validateAuthoritativePaymentResponse(
+        {
+          data: {
+            status: 100,
+            subscription: { status: 'SUCCESS', userId: userAId, authority: 'AUTH_CP_A07D', refId: 'REF_CP_A07D', amount: 1, updatedAt: '2026-09-06T15:45:00.000Z' },
+            user: { id: userAId, isVip: true, tier: 'daimyo_master', vipSince: validServerVipSince, vipExpiresAt: validFutureExpiresAt, paymentRefId: 'REF_CP_A07D' },
+            refId: 'REF_CP_A07D'
+          },
+          currentUserId: userAId,
+          expectedAuthority: 'AUTH_CP_A07D'
+        },
+        baseClientUser
+      );
+      assert.equal(res.errorCode, 'INVALID_USER_TIER');
     });
 
     it('A08. Invalid vipSince prevents validatedUser and receipt creation', () => {
@@ -1915,7 +2002,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
 
       const user = await findUserById(userAId);
       assert.equal(user?.isVip, false);
-      assert.equal(user?.tier, 'ronin_free');
+      assert.equal(user?.tier, 'free');
     });
 
     it('C08. No exception changes vipSince or vipExpiresAt', async () => {

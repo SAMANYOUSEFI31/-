@@ -49,7 +49,7 @@ model User {
   name               String?
   passwordHash       String?
   role               UserRole       @default(FREE)
-  tier               String         @default("ronin_free") // ronin_free | vip_samurai | daimyo_master
+  tier               String         @default("free") // free | bootcamp | vip_samurai
   isVip              Boolean        @default(false)
   vipSince           DateTime?
   vipExpiresAt       DateTime?

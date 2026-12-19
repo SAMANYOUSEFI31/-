@@ -396,7 +396,7 @@ export function registerAdminRoutes(app: express.Express): void {
           email: adminUser.email,
           phoneNumber: adminUser.phoneNumber,
           tier: adminUser.tier,
-          isVip: true,
+          isVip: Boolean(adminUser.isVip),
           isAdmin: true
         },
         messageFa: 'خروج از شبیه‌سازی با موفقیت انجام شد.'

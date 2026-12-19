@@ -37,7 +37,7 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
       phoneNumber: '+989123334455',
       name: 'سامورایی تستی',
       role: 'FREE',
-      tier: 'ronin_free',
+      tier: 'free',
       isVip: false,
       vipSince: null,
       vipExpiresAt: null,
@@ -203,7 +203,7 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
     // Assert: user does not become VIP
     const user = await findUserById(testUserId);
     assert.equal(user?.isVip, false);
-    assert.equal(user?.tier, 'ronin_free');
+    assert.equal(user?.tier, 'free');
 
     // Assert: revenue does not include failed transaction
     const stats = await adminGetOverviewStats();
@@ -466,7 +466,7 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
           phoneNumber: '+989121111111',
           name: 'آلیس سامورایی',
           role: 'FREE',
-          tier: 'ronin_free',
+          tier: 'free',
           isVip: false,
           vipSince: null,
           vipExpiresAt: null,
@@ -482,7 +482,7 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
           phoneNumber: '+989122222222',
           name: 'باب رونین',
           role: 'FREE',
-          tier: 'ronin_free',
+          tier: 'free',
           isVip: false,
           vipSince: null,
           vipExpiresAt: null,
@@ -577,7 +577,7 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
       const bobProfile = await findUserById(userBId);
       assert.ok(bobProfile);
       assert.equal(bobProfile.isVip, false);
-      assert.equal(bobProfile.tier, 'ronin_free');
+      assert.equal(bobProfile.tier, 'free');
       assert.equal(bobProfile.vipSince, null);
       assert.equal(bobProfile.vipExpiresAt, null);
       assert.equal(bobProfile.paymentRefId, null);

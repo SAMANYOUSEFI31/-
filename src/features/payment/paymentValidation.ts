@@ -1,7 +1,10 @@
 import { UserProfile, UserSubscriptionTier } from '../../../shared/types';
 
-export const RECOGNIZED_TIERS = ['free', 'ronin_free', 'vip_samurai', 'daimyo_master', 'shogun_elite'] as const;
-export type RecognizedTier = (typeof RECOGNIZED_TIERS)[number];
+export const RECOGNIZED_TIERS: readonly UserSubscriptionTier[] = ['free', 'bootcamp', 'vip_samurai'];
+
+function isFutureIso(value: unknown): value is string {
+  return typeof value === 'string' && !isNaN(Date.parse(value)) && Date.parse(value) > Date.now();
+}
 
 export interface AuthoritativePaymentValidationParams {
   data: any;
@@ -26,8 +29,9 @@ export interface AuthoritativePaymentValidationResult {
 
 /**
  * Validates that the payment verification response contains a valid, authoritative server user and subscription result.
- * Strictly prevents client-generated entitlement fallbacks (no invented tier, no hardcoded vip_samurai,
- * no invented dates, no activeCycleLimit: 99, no fallback refId).
+ * Plan-aware: a guide-only plan grants `bootcampExpiresAt` and leaves `isVip` false; a VIP plan grants
+ * `isVip` + VIP dates. Every entitlement field comes from the server response, never from the client
+ * (no invented tier, no hardcoded isVip, no invented dates, no fallback refId).
  */
 export function validateAuthoritativePaymentResponse(
   params: AuthoritativePaymentValidationParams,
@@ -73,18 +77,8 @@ export function validateAuthoritativePaymentResponse(
     };
   }
 
-  // 4. user.isVip must be true
-  if (serverUser.isVip !== true) {
-    return {
-      valid: false,
-      errorCode: 'USER_NOT_VIP',
-      errorMessageFa: 'وضعیت کاربری توسط سرور ارتقا نیافته است.'
-    };
-  }
-
-  // 5. user.tier must be a recognized application tier
-  const isRecognizedTier = RECOGNIZED_TIERS.includes(serverUser.tier);
-  if (!isRecognizedTier) {
+  // 4. user.tier must be a recognized application tier
+  if (!RECOGNIZED_TIERS.includes(serverUser.tier)) {
     return {
       valid: false,
       errorCode: 'INVALID_USER_TIER',
@@ -92,40 +86,51 @@ export function validateAuthoritativePaymentResponse(
     };
   }
 
-  // 6. user.vipSince must be a non-empty string and parse as a valid date
-  if (
-    !serverUser.vipSince ||
-    typeof serverUser.vipSince !== 'string' ||
-    serverUser.vipSince.trim() === '' ||
-    isNaN(Date.parse(serverUser.vipSince))
-  ) {
+  // 5. The server must have granted something: VIP (with its dates) or the guide (bootcampExpiresAt).
+  const grantsVip = serverUser.isVip === true;
+  const grantsGuide = isFutureIso(serverUser.bootcampExpiresAt);
+  if (!grantsVip && !grantsGuide) {
     return {
       valid: false,
-      errorCode: 'INVALID_VIP_SINCE',
-      errorMessageFa: 'تاریخ شروع اشتراک توسط سرور ارسال نشده یا نامعتبر است.'
+      errorCode: 'NO_ENTITLEMENT_GRANTED',
+      errorMessageFa: 'سرور دسترسی تازه‌ای برای این پرداخت ثبت نکرده است.'
     };
   }
-  const validatedVipSince = serverUser.vipSince;
 
-  // 7. user.vipExpiresAt must be a valid future date string
-  if (
-    !serverUser.vipExpiresAt ||
-    typeof serverUser.vipExpiresAt !== 'string' ||
-    isNaN(Date.parse(serverUser.vipExpiresAt))
-  ) {
-    return {
-      valid: false,
-      errorCode: 'INVALID_VIP_EXPIRES_AT',
-      errorMessageFa: 'تاریخ انقضای اشتراک نامعتبر است.'
-    };
-  }
-  const expiresAtMs = Date.parse(serverUser.vipExpiresAt);
-  if (expiresAtMs <= Date.now()) {
-    return {
-      valid: false,
-      errorCode: 'EXPIRED_VIP_DATE',
-      errorMessageFa: 'تاریخ انقضای اشتراک در آینده قرار ندارد.'
-    };
+  if (grantsVip) {
+    // 6. VIP grants need a valid vipSince
+    if (
+      !serverUser.vipSince ||
+      typeof serverUser.vipSince !== 'string' ||
+      serverUser.vipSince.trim() === '' ||
+      isNaN(Date.parse(serverUser.vipSince))
+    ) {
+      return {
+        valid: false,
+        errorCode: 'INVALID_VIP_SINCE',
+        errorMessageFa: 'تاریخ شروع اشتراک توسط سرور ارسال نشده یا نامعتبر است.'
+      };
+    }
+
+    // 7. VIP grants need a valid future vipExpiresAt
+    if (
+      !serverUser.vipExpiresAt ||
+      typeof serverUser.vipExpiresAt !== 'string' ||
+      isNaN(Date.parse(serverUser.vipExpiresAt))
+    ) {
+      return {
+        valid: false,
+        errorCode: 'INVALID_VIP_EXPIRES_AT',
+        errorMessageFa: 'تاریخ انقضای اشتراک نامعتبر است.'
+      };
+    }
+    if (Date.parse(serverUser.vipExpiresAt) <= Date.now()) {
+      return {
+        valid: false,
+        errorCode: 'EXPIRED_VIP_DATE',
+        errorMessageFa: 'تاریخ انقضای اشتراک در آینده قرار ندارد.'
+      };
+    }
   }
 
   // 8. user.paymentRefId must be a non-empty string
@@ -188,6 +193,18 @@ export function validateAuthoritativePaymentResponse(
     };
   }
 
+  // The receipt shows when the server completed this payment, not when VIP first started.
+  const paidAt = [serverSub.updatedAt, serverSub.createdAt].find(
+    (v) => typeof v === 'string' && !isNaN(Date.parse(v))
+  );
+  if (!paidAt) {
+    return {
+      valid: false,
+      errorCode: 'MISSING_PAYMENT_DATE',
+      errorMessageFa: 'زمان ثبت تراکنش در پاسخ سرور نیست.'
+    };
+  }
+
   // Construct validated UserProfile without invented values:
   // Strictly preserve user's own activeCycleLimit, do NOT inject activeCycleLimit: 99
   const validatedUser: UserProfile = {
@@ -196,10 +213,11 @@ export function validateAuthoritativePaymentResponse(
     name: typeof serverUser.name === 'string' ? serverUser.name : currentUserProfile.name,
     email: typeof serverUser.email === 'string' ? serverUser.email : currentUserProfile.email,
     phoneNumber: typeof serverUser.phoneNumber === 'string' ? serverUser.phoneNumber : currentUserProfile.phoneNumber,
-    isVip: true,
+    isVip: grantsVip,
     tier: serverUser.tier as UserSubscriptionTier,
-    vipSince: validatedVipSince,
-    vipExpiresAt: serverUser.vipExpiresAt,
+    vipSince: grantsVip ? serverUser.vipSince : undefined,
+    vipExpiresAt: grantsVip ? serverUser.vipExpiresAt : undefined,
+    bootcampExpiresAt: typeof serverUser.bootcampExpiresAt === 'string' ? serverUser.bootcampExpiresAt : undefined,
     paymentRefId: serverUser.paymentRefId,
     // Active cycle limit is preserved from authoritative server or existing profile, NEVER 99
     activeCycleLimit: typeof serverUser.activeCycleLimit === 'number'
@@ -210,7 +228,7 @@ export function validateAuthoritativePaymentResponse(
   const receipt: AuthoritativePaymentReceipt = {
     refId: confirmedRefId,
     cardPan: serverSub.cardPan || data.cardPan || undefined,
-    date: new Intl.DateTimeFormat('fa-IR', { dateStyle: 'long', timeStyle: 'short' }).format(new Date(validatedVipSince)),
+    date: new Intl.DateTimeFormat('fa-IR', { dateStyle: 'long', timeStyle: 'short' }).format(new Date(paidAt)),
     amount
   };
 

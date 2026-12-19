@@ -118,10 +118,10 @@ flowchart TD
 | `GET`          | `/api/bootcamp/program`                                                         | عمومی           | کاتالوگ درس‌های راهنمای ماهانه                           |
 | `GET` / `POST` | `/api/bootcamp/me` · `/api/bootcamp/progress`                                   | کاربر           | وضعیت دسترسی و ثبت پیشرفت درس‌ها                         |
 | `GET`          | `/api/plans` · `/api/payment/plans`                                             | عمومی           | کاتالوگ مرجع پلن‌ها                                      |
-| `POST`         | `/api/payment/request` · `/api/payment/verify`                                  | کاربر           | شروع و راستی‌آزمایی تراکنش پرداخت                        |
+| `POST`         | `/api/payment/request` · `/api/payment/verify`                                  | کاربر           | شروع و راستی‌آزمایی تراکنش پرداخت؛ `tier` و `user` پاسخ فقط از کاربر سرور می‌آیند (مقدار ساختگی ندارد) |
 | `GET`          | `/api/user/subscriptions` · `/api/subscriptions/my`                             | کاربر           | تاریخچهٔ اشتراک‌های کاربر                                |
 | `GET`          | `/api/admin/stats` · `/users` · `/role` · `/subscriptions` · `/discipline-kpis` | ادمین           | آمار، لیست کاربران، نقش، تراکنش‌ها و KPIهای حلقهٔ انضباط |
-| `PUT`          | `/api/admin/users/:id`                                                          | ادمین           | ویرایش نقش/اشتراک کاربر (Zod: `tier`، `name`، `daysExtension` متناهی؛ شیلد Super Admin) |
+| `PUT`          | `/api/admin/users/:id`                                                          | ادمین           | ویرایش نقش/اشتراک کاربر (Zod: `tier` فقط `free` · `bootcamp` · `vip_samurai`، `name`، `daysExtension` متناهی؛ شیلد Super Admin) |
 | `POST`         | `/api/admin/users/create-test`                                                  | ادمین (غیرپرود) | ساخت کاربر آزمایشی؛ توکن `tokenVersion` کاربر را دارد    |
 | `POST`         | `/api/admin/impersonate` · `/impersonate/exit` · `/exit-impersonation`          | ادمین           | ورود و خروج امن از حالت شبیه‌سازی کاربر                  |
 

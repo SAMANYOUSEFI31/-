@@ -190,6 +190,7 @@ erDiagram
 14. `20261215_habit_archive_periods`
 15. `20261220_wave2_generation_deletion`
 16. `20261220_wave5_drop_goalhabit_goalid`
+17. `20261220_wave5_free_tier_default`
 
 ## ۳. نقشه کد (Code Map)
 

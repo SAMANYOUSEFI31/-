@@ -236,7 +236,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
     }
   };
 
-  const handleUpdateUserTier = async (userId: string, targetTier: 'vip_samurai' | 'ronin_free', daysExtension = 90) => {
+  const handleUpdateUserTier = async (userId: string, targetTier: 'vip_samurai' | 'free', daysExtension = 90) => {
     setIsUpdatingUser(userId);
     setActionMessage(null);
     try {

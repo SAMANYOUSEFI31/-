@@ -318,7 +318,7 @@ describe('Phase 2C.5: Operational-Failure Invariant Audit Suite', () => {
       name: 'Samurai',
       phoneNumber: '09121112233',
       isVip: false,
-      tier: 'ronin_free' as const,
+      tier: 'free' as const,
       vipSince: null,
       vipExpiresAt: null,
       activeCycleLimit: 1,

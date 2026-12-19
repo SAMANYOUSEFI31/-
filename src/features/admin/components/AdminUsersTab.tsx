@@ -37,7 +37,7 @@ export interface AdminUsersTabProps {
   isUpdatingUser: string | null;
   handleCreateTestUser: (e: React.FormEvent) => void;
   handleExportComprehensiveCSV: (type: 'users' | 'subscriptions') => void;
-  handleUpdateUserTier: (userId: string, targetTier: 'vip_samurai' | 'ronin_free', daysExtension?: number) => void;
+  handleUpdateUserTier: (userId: string, targetTier: 'vip_samurai' | 'free', daysExtension?: number) => void;
   handleToggleAdminStatus: (userId: string, currentAdminStatus: boolean) => void;
   onImpersonateUser?: (user: AdminUserItem) => void;
 }
@@ -156,7 +156,7 @@ function UserAdminActions({
           </Button>
           <Button variant="danger-ghost"
             type="button"
-            onClick={() => handleUpdateUserTier(user.id, 'ronin_free')}
+            onClick={() => handleUpdateUserTier(user.id, 'free')}
             disabled={isUpdatingUser === user.id}
             className="px-2 py-1 radius-control-sm text-xs font-bold"
             title="تنزل به حساب رایگان"
