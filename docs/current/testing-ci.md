@@ -82,6 +82,7 @@ flowchart TD
 | --- | --- |
 | مسیر Vercel یا export سرور | `tests/contracts/vercel-export-contract.test.ts` · `tests/contracts/api-routing-contracts.test.ts` |
 | کالبدشکافی و روز ناقص | `tests/contracts/incomplete-autopsy-contract.test.ts` |
+| یک منبع زمان اجرا برای نشان و آیکون | `tests/contracts/brand-assets-single-source.test.ts` |
 | وضعیت اشتراک، فرود نرم و پل راهنما · قفل‌نشدن هسته | `tests/contracts/bootcamp-entitlement.test.ts` · `tests/server/wave-5-guide-routes.test.ts` · `tests/contracts/core-never-gated.test.ts` |
 | اهداف و Undo چک‌این | `tests/server/goals-api.test.ts` · `tests/sync/offline-goals-queue.test.ts` · `tests/features/goals-fetch-bundle.test.ts` |
 | قفل اتمیک اهداف موج ۱.۲ (۴۰۹ هم‌زمان، Retry پیش از سقف، miss پریزما) | `tests/server/wave-1-2-goals-concurrency.test.ts` |

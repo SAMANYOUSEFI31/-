@@ -90,6 +90,7 @@ flowchart TD
 | --------------------------------------------- | ------------------------------------------ |
 | نقطهٔ ورود فرانت‌اند و هماهنگ‌کنندهٔ اصلی     | `src/main.tsx` · `src/App.tsx` · هوک‌های `src/app/` (`useAppBootSync`، `useAppLogActions`، `useAppCycleActions`، `useAppToasts`، …) |
 | نقطهٔ ورود سرور و رپر Vercel                  | `server.ts` · `api/index.js`               |
+| دارایی برند و قلم زمان اجرا                   | `public/brand/` · `public/icon-*` · `@fontsource-variable/vazirmatn` (کپی‌های بستهٔ طراحی در `design-system/` سرو نمی‌شوند؛ [`01-brand.md`](../../design-system/01-brand.md)، [`04-typography.md`](../../design-system/04-typography.md)) |
 | مدیریت Dual-Backend و اتصال Prisma            | `server/db/index.ts` · `server/db/base.ts` |
 | سیاست محیط‌ها (`APP_ENV`) و قابلیت‌های امنیتی | `server/config/security.ts`                |
 | تعریف و ارزیابی Feature Flags                 | `shared/config/featureFlags.ts`            |
