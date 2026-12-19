@@ -88,10 +88,14 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
   }, [cycle, logicalToday]);
   const todaysLesson = cycleDay ? guideDayForCycleDay(cycleDay.day, program) : null;
 
-  const [selectedDay, setSelectedDay] = useState<number>(() => {
-    const lesson = todaysLesson ? program.days.find((d) => d.dayIndex === todaysLesson) : undefined;
-    return lesson && canReadGuideDay(offer.guide, Boolean(lesson.isPreview)) ? lesson.dayIndex : 1;
-  });
+  const [pickedDay, setPickedDay] = useState<number | null>(null);
+  const todaysLessonEntry = todaysLesson ? program.days.find((d) => d.dayIndex === todaysLesson) : undefined;
+  const defaultDay =
+    todaysLessonEntry && canReadGuideDay(offer.guide, Boolean(todaysLessonEntry.isPreview))
+      ? todaysLessonEntry.dayIndex
+      : 1;
+  // The cycle and server access arrive after mount; until the user picks a day, follow today's lesson.
+  const selectedDay = pickedDay ?? defaultDay;
 
   const loadReadMap = useCallback(() => {
     const next: Record<number, boolean> = {};
@@ -206,7 +210,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
       <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="heading-md text-role-primary">{program.title}</h1>
-          <Badge intent={offer.guide === 'full' ? 'success' : 'neutral'}>{statusBadge(offer)}</Badge>
+          <Badge intent="neutral">{statusBadge(offer)}</Badge>
           {offline ? <Badge intent="info">آفلاین</Badge> : null}
         </div>
         <p className="body-md text-role-secondary leading-relaxed text-start">{program.subtitle}</p>
@@ -253,7 +257,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
             </Button>
           ) : null}
           {todaysLesson && selectedDay !== todaysLesson ? (
-            <Button variant="secondary" size="md" onClick={() => setSelectedDay(todaysLesson)}>
+            <Button variant="secondary" size="md" onClick={() => setPickedDay(todaysLesson)}>
               رفتن به درس امروز
             </Button>
           ) : null}
@@ -316,7 +320,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
                 aria-pressed={selectedDay === d.dayIndex}
                 aria-label={`روز ${toPersianDigits(d.dayIndex)}: ${d.title}${read ? '، خوانده‌شده' : ''}${locked ? '، قفل' : ''}${isToday ? '، درس امروز' : ''}`}
                 disabled={locked}
-                onClick={() => setSelectedDay(d.dayIndex)}
+                onClick={() => setPickedDay(d.dayIndex)}
                 className={`min-w-12 min-h-11 px-3 inline-flex items-center justify-center gap-1 leading-none whitespace-nowrap shrink-0 ${isToday ? 'underline underline-offset-4' : ''}`}
               >
                 <span>{toPersianDigits(d.dayIndex)}</span>
