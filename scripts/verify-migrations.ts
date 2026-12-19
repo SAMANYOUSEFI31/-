@@ -376,12 +376,14 @@ async function main() {
 
     if (!hasColumn("User", "tokenVersion")) throw new Error("Missing User.tokenVersion");
     if (!hasColumn("User", "analyticsOptOut")) throw new Error("Missing User.analyticsOptOut");
+    if (!hasColumn("User", "datasetGeneration")) throw new Error("Missing User.datasetGeneration");
     if (!hasColumn("Cycle", "revision")) throw new Error("Missing Cycle.revision");
     if (!hasColumn("DailyLog", "revision")) throw new Error("Missing DailyLog.revision");
     if (!hasColumn("DailyLog", "lastClientOperationId")) throw new Error("Missing DailyLog.lastClientOperationId");
     if (!hasColumn("OtpCode", "purpose")) throw new Error("Missing OtpCode.purpose");
     if (!hasColumn("OtpCode", "codeHash")) throw new Error("Missing OtpCode.codeHash");
     if (!hasColumn("Subscription", "authority")) throw new Error("Missing Subscription.authority");
+    if (!hasColumn("Subscription", "anonymizedAt")) throw new Error("Missing Subscription.anonymizedAt");
     if (!hasColumn("ProductEvent", "name")) throw new Error("Missing ProductEvent.name");
     if (!hasColumn("ProductEvent", "props")) throw new Error("Missing ProductEvent.props");
     if (!hasColumn("ProductEvent", "clientTs")) throw new Error("Missing ProductEvent.clientTs");
@@ -439,7 +441,7 @@ async function main() {
       { table: "DailyLog", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
       { table: "DailyLog", column: "cycleId", foreignTable: "Cycle", foreignColumn: "id", deleteRule: "CASCADE" },
       { table: "OtpCode", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
-      { table: "Subscription", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
+      { table: "Subscription", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "SET NULL" },
       { table: "BootcampProgress", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
       { table: "ProductEvent", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
       { table: "Review", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
@@ -716,6 +718,7 @@ async function main() {
     const remainingSubs = await prisma.subscription.count({ where: { userId: synthUserIdA } });
     const remainingEvents = await prisma.productEvent.count({ where: { userId: synthUserIdA } });
     const remainingReviews = await prisma.review.count({ where: { userId: synthUserIdA } });
+    const detachedSub = await prisma.subscription.findUnique({ where: { authority: synthAuthKey } });
 
     if (
       remainingCycles !== 0 ||
@@ -729,7 +732,10 @@ async function main() {
         `Cascade delete failure: Remaining records found after user deletion (Cycles: ${remainingCycles}, Logs: ${remainingLogs}, Otps: ${remainingOtps}, Subs: ${remainingSubs}, Events: ${remainingEvents}, Reviews: ${remainingReviews})`
       );
     }
-    console.log(`  ✓ Cascade deletion verified: All child records deleted upon user deletion.`);
+    if (!detachedSub || detachedSub.userId !== null) {
+      throw new Error("Subscription.userId must SET NULL after user deletion so the financial row remains detached.");
+    }
+    console.log(`  ✓ Cascade deletion verified: practice records deleted; Subscription.userId set null.`);
 
     await prisma.$disconnect();
 

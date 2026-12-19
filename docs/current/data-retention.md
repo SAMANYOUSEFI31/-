@@ -21,7 +21,7 @@
 ### وضعیت واقعی در کد و اسناد مرجع
 
 - **حذف حساب زنده است:** `POST /api/me/delete-account` با احراز هویت مجدد (رمز یا OTP با هدف `ACCOUNT_DELETION`). ارسال کد: `POST /api/me/delete-account/send-otp`. رابط داخل برنامه در «بیشتر ← حساب» و صفحهٔ وب `/delete-account`.
-- در `prisma/schema.prisma` روابط کاربری به `User` دارای `onDelete: Cascade` هستند و در `server/db/users.ts` تابع `purgeUserOwnedCollections` پاک‌سازی مجموعه‌های وابسته به کاربر را در حافظهٔ محلی پوشش می‌دهد.
+- در `prisma/schema.prisma` روابط تمرین به `User` دارای `onDelete: Cascade` هستند. `Subscription.userId` پس از حذف حساب `onDelete: SetNull` دارد. در `server/db/users.ts` تابع `purgeUserOwnedCollections` پاک‌سازی مجموعه‌های وابسته به کاربر را در حافظهٔ محلی پوشش می‌دهد.
 - با توجه به هم‌ترازی با کد و تصمیم‌های ثبت‌شده، وضعیت `DayStatus` در اسکیما `STANDARD` و `INCOMPLETE` است و کد OTP پنج‌رقمی با اعتبار ۱۸۰ ثانیه و سقف ۵ تلاش است.
 
 ```mermaid

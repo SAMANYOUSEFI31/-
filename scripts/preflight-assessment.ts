@@ -118,6 +118,7 @@ export const REQUIRED_ENUMS = [
 export const REQUIRED_CRITICAL_COLUMNS = [
   { table: "User", column: "tokenVersion" },
   { table: "User", column: "analyticsOptOut" },
+  { table: "User", column: "datasetGeneration" },
   { table: "Cycle", column: "revision" },
   { table: "Cycle", column: "customHabitTitle" },
   { table: "Cycle", column: "customHabitSubtitle" },
@@ -126,6 +127,7 @@ export const REQUIRED_CRITICAL_COLUMNS = [
   { table: "OtpCode", column: "purpose" },
   { table: "OtpCode", column: "codeHash" },
   { table: "Subscription", column: "authority" },
+  { table: "Subscription", column: "anonymizedAt" },
   { table: "ProductEvent", column: "name" },
   { table: "ProductEvent", column: "props" },
   { table: "ProductEvent", column: "clientTs" },
@@ -156,7 +158,7 @@ export const REQUIRED_FOREIGN_KEYS: ForeignKeyContract[] = [
   { table: "DailyLog", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
   { table: "DailyLog", column: "cycleId", foreignTable: "Cycle", foreignColumn: "id", deleteRule: "CASCADE" },
   { table: "OtpCode", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
-  { table: "Subscription", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
+  { table: "Subscription", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "SET NULL" },
   { table: "BootcampProgress", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
   { table: "ProductEvent", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
   { table: "Review", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
@@ -367,7 +369,7 @@ export function evaluatePreflightAssessment(input: PreflightAssessmentInput): Pr
     blockers.push(`Missing critical columns: ${missingColumns.join(", ")}`);
   }
   if (missingForeignKeys.length > 0) {
-    blockers.push(`Missing or non-CASCADE foreign keys: ${missingForeignKeys.join(", ")}`);
+    blockers.push(`Missing or mismatched foreign keys: ${missingForeignKeys.join(", ")}`);
   }
   if (missingUniqueContracts.length > 0) {
     blockers.push(`Missing or mismatched unique contracts: ${missingUniqueContracts.join(", ")}`);

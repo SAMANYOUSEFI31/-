@@ -24,7 +24,7 @@ erDiagram
     User ||--o{ DailyLog : owns
     Cycle ||--o{ DailyLog : contains
     User ||--o{ OtpCode : owns
-    User ||--o{ Subscription : owns
+    User |o--o{ Subscription : owns
     User ||--o{ BootcampProgress : owns
     User ||--o{ ProductEvent : emits
     User ||--o{ Review : writes

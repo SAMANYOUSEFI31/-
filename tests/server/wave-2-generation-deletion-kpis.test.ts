@@ -2,6 +2,8 @@ import { describe, it, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { memoryStore, setPrismaState, createUser, computeDisciplineKpis } from '../../server/db/index.js';
+import { REQUIRED_FOREIGN_KEYS } from '../../scripts/preflight-assessment.js';
+import { adminGetOverviewStats } from '../../server/db/subscriptions.js';
 import { generateToken, hashPassword } from '../../server/auth.js';
 import { RESET_DATA_CONFIRM_PHRASE } from '../../server/utils/validation.js';
 import { app } from '../../server.js';
@@ -154,6 +156,14 @@ describe('Wave 2 generation, deletion, KPI, telemetry', () => {
     assert.ok(sub?.anonymizedAt);
   });
 
+  it('preflight requires Subscription.userId SET NULL so backup restore can keep detached financial rows', () => {
+    assert.ok(
+      REQUIRED_FOREIGN_KEYS.some(
+        (fk) => fk.table === 'Subscription' && fk.column === 'userId' && fk.deleteRule === 'SET NULL'
+      )
+    );
+  });
+
   it('counts live habits linked to a goal even when the habit was created before the window', () => {
     const now = Date.now();
     const snapshot: KpiSnapshot = {
@@ -171,7 +181,6 @@ describe('Wave 2 generation, deletion, KPI, telemetry', () => {
   });
 
   it('admin overview uses Tehran civil today and SUCCESS revenue aggregate on memory path', async () => {
-    const { adminGetOverviewStats } = await import('../../server/db/subscriptions.js');
     memoryStore.dailyLogs = [{ date: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(new Date()), userId: 'u-today' } as any];
     memoryStore.subscriptions = [
       { status: 'SUCCESS', amount: 1000 },

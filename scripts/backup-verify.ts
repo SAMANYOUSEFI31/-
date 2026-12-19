@@ -104,7 +104,7 @@ export async function assertBackupPreflight(prisma: PrismaClient, databaseUrl: s
     blockers.push(`Failed to query pg_type for enums: ${(err as Error).message}`);
   }
 
-  // 3. Check all five exact foreign keys exist with CASCADE
+  // 3. Check required foreign keys exist with the contract delete rule (CASCADE or SET NULL)
   try {
     interface FkRow {
       table_name: string;

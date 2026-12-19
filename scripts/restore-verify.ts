@@ -18,7 +18,7 @@
  * 9. Record-level deep data equality against source database (zero data loss proof).
  * 10. Preflight inspection pass (ALREADY_BASELINED, ZERO_DRIFT, 0 blockers).
  * 11. Schema drift detection pass (prisma migrate diff exits with 0).
- * 12. Behavioral validation (P2002 uniqueness checks and Cascade delete behavior).
+ * 12. Behavioral validation (P2002 uniqueness checks, Cascade delete, and Subscription SET NULL).
  * 13. Guaranteed clean teardown of ephemeral database.
  */
 
@@ -855,7 +855,7 @@ export async function runRestoreVerification(
     const missingEnums = REQUIRED_ENUMS.filter((e) => !foundEnums.includes(e));
     const enumParityStatus = missingEnums.length === 0 ? "MATCH" : "MISMATCH";
 
-    // 9. Inspect foreign keys with CASCADE
+    // 9. Inspect required foreign keys (CASCADE for practice data, SET NULL for Subscription.userId)
     interface FkRow {
       table_name: string;
       column_name: string;
@@ -1165,14 +1165,24 @@ export async function runRestoreVerification(
           date: "2030-01-01"
         }
       });
+      const cascadeSub = await restoredPrisma.subscription.create({
+        data: {
+          userId: cascadeUser.id,
+          planId: "vip_monthly",
+          amount: 150000,
+          authority: "A-RESTORE-SETNULL-TEST",
+          status: "PENDING"
+        }
+      });
 
       // Delete user
       await restoredPrisma.user.delete({ where: { id: cascadeUser.id } });
 
       const remainingCycle = await restoredPrisma.cycle.findUnique({ where: { id: cascadeCycle.id } });
       const remainingLogs = await restoredPrisma.dailyLog.findMany({ where: { cycleId: cascadeCycle.id } });
+      const remainingSub = await restoredPrisma.subscription.findUnique({ where: { id: cascadeSub.id } });
 
-      if (!remainingCycle && remainingLogs.length === 0) {
+      if (!remainingCycle && remainingLogs.length === 0 && remainingSub && remainingSub.userId === null) {
         cascadeDeleteActive = true;
       }
     } catch {}
@@ -1311,7 +1321,7 @@ async function main() {
     console.log("----------------------------------------------------------------");
     console.log(`✓ Table Parity:          ${report.tableParity.status} (${report.tableParity.foundTables.length}/${report.tableParity.expectedTables.length} tables verified)`);
     console.log(`✓ Enum Parity:           ${report.enumParity.status} (${report.enumParity.foundEnums.join(", ")})`);
-    console.log(`✓ Foreign Key Parity:    ${report.foreignKeyParity.status} (${report.foreignKeyParity.verifiedCascadeFks}/${REQUIRED_FOREIGN_KEYS.length} ON DELETE CASCADE verified)`);
+    console.log(`✓ Foreign Key Parity:    ${report.foreignKeyParity.status} (${report.foreignKeyParity.verifiedCascadeFks}/${REQUIRED_FOREIGN_KEYS.length} required delete rules verified)`);
     console.log(`✓ Unique Contract Parity:${report.uniqueContractParity.status} (${report.uniqueContractParity.verifiedContracts}/${REQUIRED_UNIQUE_CONTRACTS.length} unique contracts verified)`);
     console.log(`✓ Migration Parity:      ${report.migrationParity.status} (${report.migrationParity.restoredCount} migrations applied)`);
     console.log("----------------------------------------------------------------");
