@@ -171,6 +171,24 @@ function placementError(issues: { code: string; message: string }[]) {
   });
 }
 
+function revisionOf(row: { revision?: number | null } | null | undefined): number {
+  return row?.revision ?? 1;
+}
+
+function throwRevisionConflict(
+  entityType: 'GOAL' | 'GOAL_HABIT' | 'GOAL_CHECKIN',
+  entityId: string,
+  expectedRevision: number,
+  currentRevision: number
+): never {
+  throw new ConcurrencyConflictError({
+    entityType,
+    entityId,
+    currentRevision,
+    expectedRevision,
+  });
+}
+
 export async function getUserGoals(userId: string): Promise<DBGoal[]> {
   ensureMemoryCollections();
   if (isPrismaAvailable && prisma) {
@@ -211,16 +229,6 @@ export interface CreateGoalInput {
 
 export async function createGoal(userId: string, data: CreateGoalInput): Promise<DBGoal> {
   ensureMemoryCollections();
-  const existing = await getUserGoals(userId);
-  const limits = data.limits ?? PRODUCT_LIMITS;
-
-  assertWithinLimit('maxGoals', existing.length + 1, limits);
-  if (!data.parentId) {
-    const activeRoots = existing.filter(
-      (g) => !g.parentId && g.status === 'active'
-    ).length;
-    assertWithinLimit('maxActiveRootGoals', activeRoots + 1, limits);
-  }
 
   const targetId =
     data.id ||
@@ -241,6 +249,17 @@ export async function createGoal(userId: string, data: CreateGoalInput): Promise
         throw new CollisionError('GOAL_ID_COLLISION', 'Goal ID collision');
       }
     }
+  }
+
+  const existing = await getUserGoals(userId);
+  const limits = data.limits ?? PRODUCT_LIMITS;
+
+  assertWithinLimit('maxGoals', existing.length + 1, limits);
+  if (!data.parentId) {
+    const activeRoots = existing.filter(
+      (g) => !g.parentId && g.status === 'active'
+    ).length;
+    assertWithinLimit('maxActiveRootGoals', activeRoots + 1, limits);
   }
 
   const provisionalId = targetId || newEntityId('goal');
@@ -398,8 +417,8 @@ export async function updateGoal(
   };
 
   if (isPrismaAvailable && prisma) {
-    const row = await prisma.goal.update({
-      where: { id: goalId },
+    const result = await prisma.goal.updateMany({
+      where: { id: goalId, userId, revision: data.expectedRevision },
       data: {
         title: updated.title,
         meaning: updated.meaning,
@@ -409,10 +428,22 @@ export async function updateGoal(
         parentId: updated.parentId,
         status: updated.status,
         endedAt: updated.endedAt ? new Date(updated.endedAt) : null,
-        revision: updated.revision,
+        revision: { increment: 1 },
         lastClientOperationId: updated.lastClientOperationId,
+        updatedAt: new Date(updated.updatedAt),
       },
     });
+    if (result.count === 0) {
+      const latest = await prisma.goal.findFirst({ where: { id: goalId, userId } });
+      if (!latest) {
+        throw new NotFoundError('Goal not found');
+      }
+      throwRevisionConflict('GOAL', goalId, data.expectedRevision, revisionOf(latest));
+    }
+    const row = await prisma.goal.findFirst({ where: { id: goalId, userId } });
+    if (!row) {
+      throw new NotFoundError('Goal not found');
+    }
     return mapGoal(row);
   }
 
@@ -420,8 +451,13 @@ export async function updateGoal(
   if (idx < 0) {
     throw new NotFoundError('Goal not found');
   }
-  memoryStore.goals[idx] = updated;
-  return { ...updated };
+  const liveRevision = revisionOf(memoryStore.goals[idx]);
+  if (liveRevision !== data.expectedRevision) {
+    throwRevisionConflict('GOAL', goalId, data.expectedRevision, liveRevision);
+  }
+  const committed: DBGoal = { ...updated, revision: liveRevision + 1 };
+  memoryStore.goals[idx] = committed;
+  return { ...committed };
 }
 
 /** Archive only (D7). Never hard-deletes. */
@@ -511,6 +547,18 @@ export async function createGoalHabit(
     throw new NotFoundError('Goal not found');
   }
 
+  const targetId =
+    data.id ||
+    (data.clientOperationId ? `ghabit_${userId}_${data.clientOperationId}` : undefined);
+  const countFrom = data.countFrom || goal.startDate;
+  if (targetId) {
+    const prior = await getGoalHabitById(userId, targetId);
+    if (prior) {
+      await linkGoalHabit(userId, { goalId, goalHabitId: prior.id, countFrom, clientOperationId: data.clientOperationId });
+      return prior;
+    }
+  }
+
   const activeLinks = (await getUserGoalHabitLinks(userId)).filter(
     (l) => l.goalId === goalId && isLinkActive(l, goal)
   );
@@ -550,19 +598,6 @@ export async function createGoalHabit(
 
   if (!title) {
     throw new ValidationError('Habit title required');
-  }
-
-  const targetId =
-    data.id ||
-    (data.clientOperationId ? `ghabit_${userId}_${data.clientOperationId}` : undefined);
-
-  const countFrom = data.countFrom || goal.startDate;
-  if (targetId) {
-    const prior = await getGoalHabitById(userId, targetId);
-    if (prior) {
-      await linkGoalHabit(userId, { goalId, goalHabitId: prior.id, countFrom, clientOperationId: data.clientOperationId });
-      return prior;
-    }
   }
 
   const now = isoNow();
@@ -711,8 +746,8 @@ export async function updateGoalHabit(
   };
 
   if (isPrismaAvailable && prisma) {
-    const row = await prisma.goalHabit.update({
-      where: { id: habitId },
+    const result = await prisma.goalHabit.updateMany({
+      where: { id: habitId, userId, revision: data.expectedRevision },
       data: {
         title: updated.title,
         doneDefinition: updated.doneDefinition,
@@ -725,10 +760,22 @@ export async function updateGoalHabit(
         daysOfWeek: updated.daysOfWeek,
         archivedAt: updated.archivedAt ? new Date(updated.archivedAt) : null,
         archivedPeriods: (updated.archivedPeriods || []) as unknown as object,
-        revision: updated.revision,
+        revision: { increment: 1 },
         lastClientOperationId: updated.lastClientOperationId,
+        updatedAt: new Date(updated.updatedAt),
       },
     });
+    if (result.count === 0) {
+      const latest = await prisma.goalHabit.findFirst({ where: { id: habitId, userId } });
+      if (!latest) {
+        throw new NotFoundError('Goal habit not found');
+      }
+      throwRevisionConflict('GOAL_HABIT', habitId, data.expectedRevision, revisionOf(latest));
+    }
+    const row = await prisma.goalHabit.findFirst({ where: { id: habitId, userId } });
+    if (!row) {
+      throw new NotFoundError('Goal habit not found');
+    }
     return mapHabit(row);
   }
 
@@ -736,8 +783,13 @@ export async function updateGoalHabit(
   if (idx < 0) {
     throw new NotFoundError('Goal habit not found');
   }
-  memoryStore.goalHabits[idx] = updated;
-  return { ...updated };
+  const liveRevision = revisionOf(memoryStore.goalHabits[idx]);
+  if (liveRevision !== data.expectedRevision) {
+    throwRevisionConflict('GOAL_HABIT', habitId, data.expectedRevision, liveRevision);
+  }
+  const committed: DBGoalHabit = { ...updated, revision: liveRevision + 1 };
+  memoryStore.goalHabits[idx] = committed;
+  return { ...committed };
 }
 
 export async function getUserGoalCheckins(
@@ -837,20 +889,49 @@ export async function upsertGoalCheckin(
     };
 
     if (isPrismaAvailable && prisma) {
-      const row = await prisma.goalCheckin.update({
-        where: { id: existing.id },
+      const result = await prisma.goalCheckin.updateMany({
+        where: { id: existing.id, userId, revision: data.expectedRevision },
         data: {
           state: updated.state,
-          revision: updated.revision,
+          revision: { increment: 1 },
           lastClientOperationId: updated.lastClientOperationId,
+          updatedAt: new Date(updated.updatedAt),
         },
       });
+      if (result.count === 0) {
+        const latest = await prisma.goalCheckin.findFirst({
+          where: { id: existing.id, userId },
+        });
+        if (!latest) {
+          throw new NotFoundError('Goal checkin not found');
+        }
+        throwRevisionConflict(
+          'GOAL_CHECKIN',
+          existing.id,
+          data.expectedRevision,
+          revisionOf(latest)
+        );
+      }
+      const row = await prisma.goalCheckin.findFirst({
+        where: { id: existing.id, userId },
+      });
+      if (!row) {
+        throw new NotFoundError('Goal checkin not found');
+      }
       return mapCheckin(row);
     }
 
-    const idx = memoryStore.goalCheckins.findIndex((c) => c.id === existing.id);
-    if (idx >= 0) memoryStore.goalCheckins[idx] = updated;
-    return { ...updated };
+    const idx = memoryStore.goalCheckins.findIndex((c) => c.id === existing.id && c.userId === userId);
+    if (idx < 0) {
+      throw new NotFoundError('Goal checkin not found');
+    }
+    const liveRevision = revisionOf(memoryStore.goalCheckins[idx]);
+    if (liveRevision !== data.expectedRevision) {
+      throwRevisionConflict('GOAL_CHECKIN', existing.id, data.expectedRevision, liveRevision);
+    }
+    const committed: DBGoalCheckin = { ...updated, revision: liveRevision + 1 };
+    memoryStore.goalCheckins[idx] = committed;
+    return { ...committed };
   }
 
   const now = isoNow();
@@ -929,10 +1010,12 @@ export async function deleteGoalCheckin(
         where: { userId, goalHabitId: data.goalHabitId, date: data.date },
       });
     }
-    if (row) existing = mapCheckin(row);
-  }
-
-  if (!existing) {
+    if (!row) {
+      // Prisma is the only source while active: a miss stays a miss.
+      return { deleted: false, missing: true };
+    }
+    existing = mapCheckin(row);
+  } else {
     if (data.id) {
       existing =
         memoryStore.goalCheckins.find((c) => c.id === data.id && c.userId === userId) || null;
@@ -944,10 +1027,13 @@ export async function deleteGoalCheckin(
       });
       existing = list[0] || null;
     }
+    if (!existing) {
+      // Idempotent undo: already unlogged on server / other device.
+      return { deleted: false, missing: true };
+    }
   }
 
   if (!existing) {
-    // Idempotent undo: already unlogged on server / other device.
     return { deleted: false, missing: true };
   }
 
@@ -967,24 +1053,38 @@ export async function deleteGoalCheckin(
   }
 
   if (isPrismaAvailable && prisma) {
-    try {
-      await prisma.goalCheckin.delete({ where: { id: existing.id } });
-      return { deleted: true, missing: false, id: existing.id, revision: existing.revision };
-    } catch (e: unknown) {
-      const code = e && typeof e === 'object' ? (e as { code?: unknown }).code : undefined;
-      if (code === 'P2025') {
+    const result = await prisma.goalCheckin.deleteMany({
+      where: { id: existing.id, userId, revision: data.expectedRevision },
+    });
+    if (result.count === 0) {
+      const current = await prisma.goalCheckin.findFirst({
+        where: { id: existing.id, userId },
+      });
+      if (!current) {
         return { deleted: false, missing: true, id: existing.id };
       }
-      throw e; // fail-closed: PostgreSQL is the only source while active (architecture.md §4)
+      throwRevisionConflict(
+        'GOAL_CHECKIN',
+        existing.id,
+        data.expectedRevision,
+        revisionOf(current)
+      );
     }
-  }
-
-  const before = memoryStore.goalCheckins.length;
-  memoryStore.goalCheckins = memoryStore.goalCheckins.filter((c) => c.id !== existing!.id);
-  if (memoryStore.goalCheckins.length < before) {
     return { deleted: true, missing: false, id: existing.id, revision: existing.revision };
   }
-  return { deleted: false, missing: true, id: existing.id };
+
+  const idx = memoryStore.goalCheckins.findIndex(
+    (c) => c.id === existing.id && c.userId === userId
+  );
+  if (idx < 0) {
+    return { deleted: false, missing: true, id: existing.id };
+  }
+  const liveRevision = revisionOf(memoryStore.goalCheckins[idx]);
+  if (liveRevision !== data.expectedRevision) {
+    throwRevisionConflict('GOAL_CHECKIN', existing.id, data.expectedRevision, liveRevision);
+  }
+  memoryStore.goalCheckins.splice(idx, 1);
+  return { deleted: true, missing: false, id: existing.id, revision: existing.revision };
 }
 
 /** Memory-store cascade helper used by deleteUser fallback. */
