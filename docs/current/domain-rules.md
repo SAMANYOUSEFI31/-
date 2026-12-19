@@ -1,6 +1,6 @@
 # قوانین خالص دامنه و موتورهای منطقی (Domain Rules SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۵ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۶ (یادداشت مربی فرمان از سطح انضباط نمی‌خواند؛ تأییدشده از `src/engine/bushidoCalculations.ts`، `cycleEnd.ts`، `cycleSelection.ts`، `goalsEngine.ts`، `reviewEngine.ts`، `firstRun.ts`، `sampleData.ts` و `incompleteAutopsy.ts`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (شاخص انضباط و مخرج شبح از موتور حذف شد؛ تأییدشده از `src/engine/bushidoCalculations.ts`، `cycleEnd.ts`، `cycleSelection.ts`، `goalsEngine.ts`، `reviewEngine.ts`، `firstRun.ts`، `sampleData.ts` و `incompleteAutopsy.ts`)
 >
 > **منبع حقیقت برای:** فرمول‌های ریاضی امتیاز روز، الگوریتم زنجیره، ماشین حالت چرخه و روز، قوانین جایگذاری و پیوند اهداف، و پنجره‌های مرور.
 >
@@ -85,14 +85,9 @@ $$\text{executionPercent} = \begin{cases} \text{null} & \text{if } \text{expecte
 - **مرور هفتگی:** پنجره‌های غلتان ۷ روزه از شروع چرخه (`[start + 7k, start + 7k + 6]`). فقط **آخرین** پنجرهٔ تمام‌شده (`logicalToday > periodEnd`) که مرور کامل ندارد سررسید می‌شود (بدون انباشت هفته‌های قدیمی). مهلت «بعداً» = ۲۴ ساعت.
 - **مرور پایان هدف (**`goalReviewDue`**):** هدف `active` با `endDate < today` و بدون مرور `goal_end` (جز `later`).
 
-### ۲.۶. شاخص انضباط و مخرج شبح (محاسبه می‌شود، در UI نمایش داده نمی‌شود)
+### ۲.۶. روزهای ارزیابی‌شده
 
-`computeCycleMetrics` در `bushidoCalculations.ts` هنوز این شاخص را حساب می‌کند (نمایشش در UI قفسه‌شده است و یادداشت مربی فرمان هم از `disciplineLevel` نمی‌خواند؛ متن مربی در [`flows/04-cycle-lifecycle.md`](./flows/04-cycle-lifecycle.md)؛ ← [`product.md`](./product.md)):
-
-- **روزهای ارزیابی‌شده:** برای چرخهٔ فعال $\text{evaluated} = \text{elapsedDays} - 1 + \mathbb{I}(\text{امروز کامل})$؛ امروز وقتی کامل است که استاندارد باشد یا کالبدشکافی داشته باشد.
-- **دسته‌ها:** $n_1$ استاندارد، $n_3$ مرورشده با ۰ پایه، $n_4$ ناقص با ۱ تا ۴ پایه، $n_5$ ناقص با ۰ پایه، و $\text{missing} = \text{evaluated} - \text{تعداد ردیف‌های معتبر}$.
-- **فرمول:** $P = \text{evaluated} + 0.2\,n_3 + 1.5\,n_4 + 3\,(n_5 + \text{missing})$ و $D = \text{clamp}_{[0,1]}(n_1 / P)$.
-- **سطح‌ها:** $D \ge 0.8$ «انضباط آهنین»، $\ge 0.6$ «انضباط پایدار»، $\ge 0.4$ «انضباط ناپایدار»، کمتر «بحران تعهد» (چرخهٔ آینده: «آینده»).
+`evaluatedDays` در `computeCycleMetrics` برای نرخ‌های نمای کلی می‌ماند. برای چرخهٔ فعال $\text{evaluated} = \text{elapsedDays} - 1 + \mathbb{I}(\text{امروز کامل})$؛ امروز وقتی کامل است که استاندارد باشد یا کالبدشکافی داشته باشد. شاخص قفسه‌شدهٔ انضباط و مخرج شبح دیگر محاسبه نمی‌شود ([`../plans/shelved-ideas.md`](../plans/shelved-ideas.md)).
 
 ### ۲.۷. تحلیل محلی کالبدشکافی (`getDeterministicAutopsy`)
 
@@ -118,7 +113,7 @@ $$\text{executionPercent} = \begin{cases} \text{null} & \text{if } \text{expecte
 
 ## ۴. موارد باز و فرض‌ها (Open Questions & Assumptions)
 
-- ~~روز صفر در `disciplineScore`~~ — **حل‌شده در فاز ۲A:** وقتی `evaluatedDays === 0`، `disciplineScore` و `disciplinePercentage` برابر `null` و `disciplineLevel` برابر «بدون ارزیابی» است (نه ۱۰۰٪ ساختگی و نه «بحران تعهد» ساختگی؛ سکوت موفقیت خوانده نمی‌شود).
+- ~~روز صفر در `disciplineScore`~~ — **حذف‌شده در موج ۱.۵:** فیلدهای `disciplineScore` / `disciplinePercentage` / `disciplineLevel` و فرمول مخرج شبح از موتور برداشته شدند. `evaluatedDays` برای نرخ نمای کلی ماند.
 - ~~تشخیص چرخهٔ نمونه با عنوان~~ — **حل‌شده در فاز ۲A:** نمونه فقط با شناسهٔ رزروشده شناخته می‌شود: `cycle-1` (کلاینت) یا `sample-cycle-<userId>` (seed حافظهٔ سرور). عنوان متن کاربر است و هیچ تصمیمی نمی‌گیرد؛ سرور ساخت چرخه با شناسهٔ رزروشده را با `400` رد می‌کند. ستون بولی لازم نشد، چون شناسهٔ رزروشده همان‌قدر ساختاری است و مهاجرت نمی‌خواهد.
 - ~~نقض وابستگی در `cycleEnd.ts`~~ — **حل‌شده ۲۰۲۶-۱۲-۱۵:** منطق روزهای ناقص به `src/engine/incompleteAutopsy.ts` رفت؛ `engine/` دیگر از `features/` ایمپورت نمی‌کند (تست ایستا در `tests/server/stabilization-server-kpis.test.ts`).
 - ~~پل موقت `incompleteAutopsyUtils.ts`~~ — **حذف‌شده ۲۰۲۶-۱۲-۱۶:** `App.tsx` و `BattlefieldView.tsx` مستقیم از `src/engine/incompleteAutopsy` ایمپورت می‌کنند؛ فایل پل حذف شد.

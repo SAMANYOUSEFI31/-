@@ -146,7 +146,7 @@ User-facing و seed (S2؛ کلید DB `wakeUp` پایدار می‌ماند):
 | `server/db/base.ts` | seed targetTheme |
 | `src/engine/bushidoCalculations.ts` | empty-cycle default theme |
 | `src/features/archives/ArchivesView.tsx` | در صورت matching جستجو/کپی |
-| `server/routes/ai.routes.ts` | پاسخ/عبارات مربی |
+| `src/engine/deterministicSensei.ts` | پاسخ/عبارات کالبدشکافی محلی |
 | `src/types.ts` | کامنت نمونه |
 | `docs/API_ROUTING.md` | مثال سحرخیزی / Wake Up |
 | `BUSINESS_LOGIC_AND_ENGINE.md`, `BENCHMARKS.md`, `ADMIN_METRICS_AND_LOGIC.md`, `DESIGN_SYSTEM.md` | docs زنده با «سحرخیزی» |

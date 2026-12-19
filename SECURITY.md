@@ -119,10 +119,9 @@
 
 ## ۷. بدهی امنیتی موکول‌شده به فازهای آتی (Deferred Security & Release Hardening Debt)
 
-- **ذخیره‌سازی توکن حامل در حافظه جاوااسکریپت (JavaScript-Accessible Bearer-Token Storage):**
-  - **وضعیت فعلی:** توکن‌های احراز هویت و شبیه‌سازی در `localStorage` و `sessionStorage` نگهداری می‌شوند که در دسترس جاوااسکریپت کلاینت قرار دارد.
-  - **ریسک مرتبط:** در صورت بروز آسیب‌پذیری احتمالی تزریق اسکریپت (XSS)، امکان دستیابی به توکن احراز هویت وجود دارد.
-  - **برنامه ارتقا در فاز سخت‌سازی:** مهاجرت به کوکی‌های امن سرورمحور با پرچم‌های `HttpOnly`, `Secure`, `SameSite=Strict` به همراه محافظت ضد جعل درخواست (CSRF Token / Origin Verification) برای حذف کامل دسترسی مستقیم اسکریپت به توکن‌های سشن.
+- **نشست دوگانه کوکی و Bearer:**
+  - **وضعیت فعلی:** سرور کوکی `bushido_session` را با `HttpOnly` و `SameSite=Strict` می‌فرستد و در production/staging پرچم `Secure` هم دارد (`server/utils/authCookie.ts`). کلاینت توکن را در حافظه و `sessionStorage` نگه می‌دارد، نه `localStorage` (`src/shared/auth/sessionTokenStore.ts`). جهش با کوکی بدون Origin/Referer مجاز رد می‌شود.
+  - **ریسک باقی:** توکن Bearer هنوز برای پخش آفلاین و شبیه‌سازی در دسترس جاوااسکریپت است.
 
 ---
 

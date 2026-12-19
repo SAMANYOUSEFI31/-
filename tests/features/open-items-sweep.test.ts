@@ -50,11 +50,10 @@ describe('Archived-cycle banner does not offer «شروع چرخه» while anoth
 });
 
 describe('Unused AI stubs are gone', () => {
-  it('server registers only the autopsy AI route (coach/verdict had no client and invented grades)', () => {
-    const src = read('server/routes/ai.routes.ts');
-    assert.match(src, /'\/api\/ai\/autopsy'/);
-    assert.doesNotMatch(src, /app\.post\('\/api\/ai\/(coach|verdict)'/);
-    assert.doesNotMatch(read('docs/current/api.md'), /\/api\/ai\/(coach|verdict)/);
+  it('server registers no AI routes (coach/verdict/autopsy had no live client)', () => {
+    assert.doesNotMatch(read('server/routes/index.ts'), /registerAiRoutes|\/api\/ai\//);
+    assert.doesNotMatch(read('docs/current/api.md'), /\/api\/ai\/(coach|verdict|autopsy)/);
+    assert.match(read('src/features/autopsy/AutopsyModal.tsx'), /getDeterministicAutopsy/);
   });
 });
 

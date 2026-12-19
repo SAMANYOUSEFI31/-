@@ -3,7 +3,6 @@ import { registerHealthRoutes } from './health.routes.js';
 import { registerAuthRoutes } from './auth.routes.js';
 import { registerCyclesRoutes } from './cycles.routes.js';
 import { registerLogsRoutes } from './logs.routes.js';
-import { registerAiRoutes } from './ai.routes.js';
 import { registerBootcampRoutes } from './bootcamp.routes.js';
 import { registerPaymentRoutes } from './payment.routes.js';
 import { registerAdminRoutes } from './admin.routes.js';
@@ -29,7 +28,6 @@ export function mountApiRoutes(app: Express): void {
   registerSyncRoutes(app);
   registerCyclesRoutes(app);
   registerLogsRoutes(app);
-  registerAiRoutes(app);
   registerBootcampRoutes(app);
   registerPaymentRoutes(app);
   registerAdminRoutes(app);

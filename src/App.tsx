@@ -109,6 +109,7 @@ import {
 } from './sync/impersonationUtils';
 import { Navbar } from './shared/components/layout/Navbar';
 import { markFirstValueAchieved } from './sync/storageUtils';
+import { wipeAccountScopedLocalData } from './sync/logoutWipe';
 import { ErrorBoundary } from './shared/components/feedback/ErrorBoundary';
 import { useBodyScrollLock } from './shared/hooks/useBodyScrollLock';
 import { useWindowSizeClass } from './shared/hooks/useWindowSizeClass';
@@ -1862,6 +1863,7 @@ export default function App() {
   };
 
   const handleLogout = () => {
+    const outgoingOwnerId = normalizeUserId(systemState.userProfile?.id);
     void flushAnalytics();
     configureAnalytics({
       isAuthenticated: false,
@@ -1876,6 +1878,7 @@ export default function App() {
     clearSessionToken();
     void fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
     const transition = executeLogoutDuringImpersonation(systemState);
+    wipeAccountScopedLocalData(outgoingOwnerId);
     setAuthToken(null);
     setImpersonatingUser(null);
     setImpersonatorAdminToken(null);

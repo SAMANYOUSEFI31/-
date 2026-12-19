@@ -181,26 +181,25 @@ describe('2A-3 day zero has no discipline verdict', () => {
     reportRead: false,
   } as Cycle;
 
-  it('evaluatedDays 0 → score and percentage null (never a fake 100%), level «بدون ارزیابی»', () => {
+  it('evaluatedDays 0 → no closed-day rate yet', () => {
     const m = computeCycleMetrics(cycle, [], [cycle], '2026-12-15');
     assert.equal(m.evaluatedDays, 0);
-    assert.equal(m.disciplineScore, null);
-    assert.equal(m.disciplinePercentage, null);
-    assert.equal(m.disciplineLevel, 'بدون ارزیابی');
+    assert.equal('disciplineScore' in m, false);
+    assert.equal('disciplinePercentage' in m, false);
+    assert.equal('disciplineLevel' in m, false);
     assert.equal('needsIntervention' in m, false); // dead field removed (2026-12-15)
   });
 
-  it('the empty-metrics placeholder carries no verdict either', () => {
+  it('the empty-metrics placeholder carries no shelved discipline fields', () => {
     const m = createEmptyCycleMetrics();
-    assert.equal(m.disciplineScore, null);
-    assert.equal(m.disciplinePercentage, null);
-    assert.equal(m.disciplineLevel, 'بدون ارزیابی');
+    assert.equal(m.evaluatedDays, 0);
+    assert.equal('disciplineScore' in m, false);
+    assert.equal('disciplineLevel' in m, false);
   });
 
-  it('once a day is closed the score is a number again', () => {
+  it('once a day is closed evaluatedDays is positive', () => {
     const m = computeCycleMetrics(cycle, [], [cycle], '2026-12-17');
     assert.ok(m.evaluatedDays > 0);
-    assert.equal(typeof m.disciplineScore, 'number');
   });
 });
 

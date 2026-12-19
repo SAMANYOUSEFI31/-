@@ -18,6 +18,7 @@ import {
   DBProductEvent,
   DBUser,
 } from './base.js';
+import { requiresDurableDatabase } from '../security.js';
 import { addDaysToDate } from '../../src/shared/utils/dateUtils.js';
 
 export const KPI_TIMEZONE = 'Asia/Tehran';
@@ -849,6 +850,14 @@ export async function loadDisciplineKpiSnapshot(
   const rangeDays = rangeToDays(range);
   const cutoffMs = rangeDays === null ? null : nowMs - rangeDays * MS_DAY;
   const started = Date.now();
+  if (requiresDurableDatabase() && (!isPrismaAvailable || !prisma)) {
+    const err: any = new Error(
+      'Database persistence unavailable in a deployed environment (loadDisciplineKpiSnapshot). Authoritative PostgreSQL datasource required.'
+    );
+    err.code = 'SERVICE_UNAVAILABLE';
+    err.statusCode = 503;
+    throw err;
+  }
   const fromPrisma = await loadSnapshotPrisma(cutoffMs);
   const snapshot = fromPrisma || loadSnapshotMemory(cutoffMs);
   return {

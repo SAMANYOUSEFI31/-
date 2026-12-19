@@ -18,7 +18,7 @@
 | Mastery = 10/10 with mission | same | `unknown` | Stretch | engine + UI | **keep** |
 | Vulnerable habit if ratePct < 70 | `bushidoCalculations` (~OCR comment) | `copied` (OCR page note) / unverified | Surface weak pillars | metrics.vulnerableHabits | **keep** until measured; label working default |
 | Discipline level bands (e.g. پایدار ۶۰–۷۹٪) | engine + ADMIN/BUSINESS docs | `unknown` / docs claim OCR | Coach + admin labels | compare doc vs code constants | audit in S2b/S5; shelved index UI stays shelved |
-| Sensei / court grade thresholds (e.g. ≥85 → A+) | `deterministicSensei.ts`, `ai.routes.ts` | `unknown` | Verdict colour | unit snapshots | **keep** pending coach audit D11 |
+| Sensei / court grade thresholds (e.g. ≥85 → A+) | `deterministicSensei.ts` | `unknown` | Verdict colour | unit snapshots | **keep** pending coach audit D11 |
 
 ---
 

@@ -5,6 +5,7 @@ import {
   DBBootcampProgress,
 } from '../db/base.js';
 import { findUserById } from '../db/index.js';
+import { requiresDurableDatabase } from '../security.js';
 import {
   resolveBootcampEntitlement,
   BOOTCAMP_MONTHLY_PLAN_ID,
@@ -43,7 +44,19 @@ export async function getBootcampEntitlementForUser(userId: string) {
   };
 }
 
+function assertBootcampPersistence(operationName: string): void {
+  if (requiresDurableDatabase() && (!isPrismaAvailable || !prisma)) {
+    const err: any = new Error(
+      `Database persistence unavailable in a deployed environment (${operationName}). Authoritative PostgreSQL datasource required.`
+    );
+    err.code = 'SERVICE_UNAVAILABLE';
+    err.statusCode = 503;
+    throw err;
+  }
+}
+
 export async function listBootcampProgress(userId: string, programId: string): Promise<DBBootcampProgress[]> {
+  assertBootcampPersistence('listBootcampProgress');
   if (isPrismaAvailable && prisma) {
     const rows = await prisma.bootcampProgress.findMany({
       where: { userId, programId },
@@ -67,6 +80,7 @@ export async function upsertBootcampProgress(input: {
   revision?: number;
   lastClientOperationId?: string | null;
 }): Promise<DBBootcampProgress> {
+  assertBootcampPersistence('upsertBootcampProgress');
   const now = new Date();
   const nowIso = now.toISOString();
 

@@ -5,7 +5,6 @@ import {
   DailyComputed, 
   HabitDef, 
   VulnerableHabit, 
-  DisciplineLevel, 
   DayStatusType, 
   CycleStatusType 
 } from '../types';
@@ -125,9 +124,6 @@ export function createEmptyCycleMetrics(): CycleMetrics {
     unloggedDaysCount: 0,
     incompleteDaysCount: 0,
     totalScore: 0,
-    disciplineScore: null,
-    disciplinePercentage: null,
-    disciplineLevel: 'بدون ارزیابی',
     evaluatedDays: 0,
     pureStreak: 0,
     maxPureStreak: 0,
@@ -432,55 +428,13 @@ export function computeCycleMetrics(
 
   const totalScore = computedList.reduce((acc, curr) => acc + curr.computed.score, 0);
 
-  // Discipline Score & Phantom Denominator (Pages 46-47)
   const todayLog = computedList.find(c => c.log.date === logicalToday);
   const isTodayCompleted = todayLog
     ? (todayLog.computed.isStandard || hasAutopsyRecord(todayLog.log))
     : false;
 
-  const validLogs = computedList.filter(c => 
-    c.log.date <= logicalToday && (c.log.date < logicalToday || isTodayCompleted)
-  );
-
   const raw_elapsed = (status === 'active') ? (elapsedDays - 1 + (isTodayCompleted ? 1 : 0)) : elapsedDays;
   const evaluated_days = Math.max(0, raw_elapsed);
-
-  const n1 = validLogs.filter(c => c.computed.statusType === 'standard').length;
-  const n2 = validLogs.filter(c => c.computed.statusType === 'reviewed' && c.computed.habitsCount > 0).length;
-  const n3 = validLogs.filter(c => c.computed.statusType === 'reviewed' && c.computed.habitsCount === 0).length;
-  const n4 = validLogs.filter(c => c.computed.statusType === 'incomplete' && c.computed.habitsCount > 0).length;
-  const n5 = validLogs.filter(c => c.computed.statusType === 'incomplete' && c.computed.habitsCount === 0).length;
-
-  const active_valid_count = validLogs.length;
-  const missing_days = Math.max(0, evaluated_days - active_valid_count);
-
-  const phantom_denominator = evaluated_days + (0.2 * n3) + (1.5 * n4) + (3.0 * (n5 + missing_days));
-  
-  // Day zero (no closed day): no verdict at all — null, never 1.0 (a fake 100%) and never 0
-  // (a fake «بحران تعهد»). Silence must not read as success (ADR-023 §5, gate 2).
-  const disciplineScore: number | null =
-    evaluated_days > 0 && phantom_denominator > 0
-      ? Math.max(0, Math.min(1, n1 / phantom_denominator))
-      : null;
-  const disciplinePercentage: number | null =
-    disciplineScore === null ? null : Math.round(disciplineScore * 100);
-
-  let disciplineLevel: DisciplineLevel = 'انضباط آهنین';
-  if (status === 'upcoming') {
-    disciplineLevel = 'آینده';
-  } else if (status === 'overlap_error') {
-    disciplineLevel = 'خطای ساختار';
-  } else if (disciplineScore === null) {
-    disciplineLevel = 'بدون ارزیابی';
-  } else if (disciplineScore >= 0.8) {
-    disciplineLevel = 'انضباط آهنین';
-  } else if (disciplineScore >= 0.6) {
-    disciplineLevel = 'انضباط پایدار';
-  } else if (disciplineScore >= 0.4) {
-    disciplineLevel = 'انضباط ناپایدار';
-  } else {
-    disciplineLevel = 'بحران تعهد';
-  }
 
   // Pure Streak & Max Pure Streak calculation (OCR Page 36 & 53)
   // Walk logs in chronological order up to today
@@ -644,9 +598,6 @@ export function computeCycleMetrics(
     unloggedDaysCount,
     incompleteDaysCount,
     totalScore,
-    disciplineScore,
-    disciplinePercentage,
-    disciplineLevel,
     pureStreak: currentPureStreak,
     maxPureStreak,
     inheritedStreak,

@@ -172,14 +172,11 @@ describe('8a. autopsy: one rule set, and the action follows the stated reason', 
     }
   });
 
-  it('the server route delegates to the engine (no second copy, no «فونداسیون»)', () => {
-    const route = read('server/routes/ai.routes.ts');
-    assert.match(route, /getDeterministicAutopsy/);
-    assert.doesNotMatch(route, /فونداسیون|psychologicalTrap:\s*'/);
-  });
-
-  it('the client no longer posts autopsy notes to the server for an unused answer', () => {
+  it('the unused /api/ai/autopsy route is gone; local autopsy stays on the client', () => {
+    assert.equal(fs.existsSync(path.join(process.cwd(), 'server/routes/ai.routes.ts')), false);
+    assert.doesNotMatch(read('server/routes/index.ts'), /registerAiRoutes|ai\.routes/);
     assert.doesNotMatch(read('src/features/autopsy/AutopsyModal.tsx'), /\/api\/ai\/autopsy/);
+    assert.match(read('src/features/autopsy/AutopsyModal.tsx'), /getDeterministicAutopsy/);
   });
 });
 

@@ -34,16 +34,6 @@ export type CycleStatusType =
   | 'archived'          // 📦 بایگانی شده
   | 'overlap_error';    // ⚠️ تداخل تقویمی
 
-export type DisciplineLevel = 
-  | 'انضباط آهنین'
-  | 'انضباط پایدار'
-  | 'انضباط ناپایدار'
-  | 'بحران تعهد'
-  | 'آینده'
-  | 'خطای ساختار'
-  /** No closed day yet (evaluatedDays = 0): no verdict may be computed or shown. */
-  | 'بدون ارزیابی';
-
 export interface DailyLog {
   id: string;
   cycleId: string;
@@ -282,12 +272,7 @@ export interface CycleMetrics {
   /** Past real non-standard days (honest incomplete; reviewed or not). */
   incompleteDaysCount: number;
   totalScore: number;
-  /** 0 to 1; null while evaluatedDays = 0 (day zero has no verdict, never a fake 100%). */
-  disciplineScore: number | null;
-  /** 0 to 100; null exactly when disciplineScore is null. */
-  disciplinePercentage: number | null;
-  disciplineLevel: DisciplineLevel;
-  /** Closed days the discipline score is based on; 0 = no verdict may be shown (ADR-023 §5). */
+  /** Closed days used by overview rates; 0 = no rate may be shown (ADR-023 §5). */
   evaluatedDays: number;
   
   // Streaks

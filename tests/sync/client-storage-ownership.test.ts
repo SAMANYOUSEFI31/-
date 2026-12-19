@@ -300,7 +300,7 @@ describe('Phase 3A: Client Local Ownership & Partition Isolation Contract', () =
       assert.equal(loadedA.cycles[0].id, 'cycle-a-live');
     });
 
-    it('Scenario 3: user A -> logout -> guest (persists user A, loads clean guest, clears ACTIVE_ACCOUNT_KEY)', () => {
+    it('Scenario 3: account transition to guest persists user A (explicit logout wipe is separate)', () => {
       const userAState: SystemState = {
         cycles: [{ id: 'cycle-a-persisted', title: 'چرخه ماندگار آلفا', startDate: '2026-09-01', endDate: '2026-11-29', targetTheme: 'amber', isArchived: false, reportRead: false, inheritedStreak: 8 }],
         logs: [],

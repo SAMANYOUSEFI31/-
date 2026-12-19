@@ -1,6 +1,6 @@
 # واژه‌نامهٔ معیار و راهنمای لحن و کپی (Glossary & Copy SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۳ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۴ (تأییدشده از `docs/glossary.md`، `docs/copy-guidelines.md`، `src/config/reviewStrategicTurnCopy.ts`، `src/config/goalSoftChecksCopy.ts` و `src/engine/firstRun.ts`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده از `src/engine/deterministicSensei.ts`، `src/config/reviewStrategicTurnCopy.ts`، `src/config/goalSoftChecksCopy.ts` و `src/engine/firstRun.ts`)
 >
 > **منبع حقیقت برای:** نام‌گذاری رسمی مفاهیم در رابط کاربری، واژگان ممنوع، لحن برند و الگوهای کپی فارسی.
 >
@@ -95,4 +95,4 @@
 ## ۴. موارد باز و فرض‌ها (Open Questions & Assumptions)
 
 - **لحن نظامی/سامورایی (**`T8`**):** تصمیم نهایی دربارهٔ حفظ یا نرم‌تر کردن واژگانی مثل «نبرد»، «فرمان» و «سامورایی» در سطوح بازگشت و مرور هنوز باز است.
-- **کپی کالبدشکافی در سرور:** `server/routes/ai.routes.ts` نسخهٔ دوم متن کالبدشکافی را دارد (با «فونداسیون»)؛ کلاینت پاسخش را نمایش نمی‌دهد (فقط درخواست بی‌پاسخ می‌فرستد) ولی تکرار متن، قاعدهٔ One Base را نقض می‌کند و باید تصمیم گرفته شود که مسیر حذف شود یا از همان تابع `src/engine/deterministicSensei.ts` بخواند.
+- ~~کپی کالبدشکافی در سرور~~ — **حذف‌شده در موج ۱.۵:** مسیر `/api/ai/autopsy` و فایل `server/routes/ai.routes.ts` برداشته شد. متن کالبدشکافی فقط از `src/engine/deterministicSensei.ts` در کلاینت ساخته می‌شود.

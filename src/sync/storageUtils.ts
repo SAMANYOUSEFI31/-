@@ -3,7 +3,7 @@ import { SAMPLE_CYCLE_ID } from '../engine/sampleData';
 import { pickDefaultCycleId } from '../engine/cycleSelection';
 import { getLogicalTodayDate, resolveNightOwlCutoffHour } from '../shared/utils/dateUtils';
 import { createInitialSystemState, createEmptySystemState, GUEST_USER_PROFILE } from '../data/initialData';
-import { clearOfflineQueue } from './offlineQueueUtils';
+import { clearOfflineQueue, clearQuarantine } from './offlineQueueUtils';
 import {
   safeGetLocalStorage,
   safeSetLocalStorage,
@@ -661,10 +661,12 @@ export function resetAccountState(currentUserProfile?: UserProfile | null): { fr
   safeRemoveLocalStorage(scopedDemoKey);
   clearStoredStateRecoveryMetadata(ownerId);
   clearOfflineQueue(ownerId);
+  clearQuarantine(ownerId);
   if (!ownerId) {
     safeRemoveLocalStorage(LEGACY_DEMO_CONSUMED_KEY);
     safeRemoveLocalStorage(LEGACY_STORAGE_KEY);
     clearOfflineQueue(null);
+    clearQuarantine(null);
   }
 
   // 3. Create fresh initial state
@@ -1055,11 +1057,13 @@ export function clearUserLocalState(userId?: string | null): void {
   safeRemoveLocalStorage(scopedDemoKey);
   clearStoredStateRecoveryMetadata(normId);
   clearOfflineQueue(normId);
+  clearQuarantine(normId);
   if (!normId) {
     safeRemoveLocalStorage(LEGACY_STORAGE_KEY);
     safeRemoveLocalStorage(LEGACY_DEMO_CONSUMED_KEY);
     clearStoredStateRecoveryMetadata(null);
     clearOfflineQueue(null);
+    clearQuarantine(null);
   }
 }
 

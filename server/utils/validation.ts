@@ -716,17 +716,6 @@ export const updateDailyLogSchema = z.object({
 });
 
 /**
- * Failure Autopsy Submission Schema
- */
-export const autopsySchema = z.object({
-  date: dateStringSchema,
-  missedHabits: z.array(z.string()).optional().default([]),
-  failureReason: z.string().max(500).optional().default(''),
-  failureTime: z.string().max(100).optional().default(''),
-  userNotes: z.string().max(2000).optional().default(''),
-});
-
-/**
  * User Profile Update Schema (Phase 3A.3 Allow-List)
  * Allows ONLY safe, client-editable preferences:
  * - name (string, max 80)

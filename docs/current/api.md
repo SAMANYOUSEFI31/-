@@ -1,6 +1,6 @@
 # قرارداد API و روتینگ سرور (API SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۸ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۹ (تأییدشده مستقیم از کل ۱۳ فایل `server/routes/*.ts`، `server.ts`، `api/index.js`، `server/middleware/security.ts`، `server/utils/validation.ts` و `server/db/goals.ts`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از کل ۱۲ فایل `server/routes/*.routes.ts`، `server.ts`، `api/index.js`، `server/middleware/security.ts`، `server/utils/validation.ts` و `server/db/goals.ts`)
 >
 > **منبع حقیقت برای:** فهرست کامل مسیرهای `/api/*`، سطح دسترسی، کدهای خطای استاندارد، محدودیت نرخ (Rate Limit) و قرارداد روتینگ Vercel (`?path=`).
 >
@@ -62,7 +62,7 @@ flowchart TD
 | `POST` | `/api/auth/send-otp`                                    | عمومی       | ارسال OTP فقط برای `PHONE_REGISTRATION` یا `PASSWORD_RESET` (Zod)     |
 | `POST` | `/api/auth/verify-otp`                                  | منسوخ       | همیشه `400 DEPRECATED_ROUTE` برمی‌گرداند                              |
 | `POST` | `/api/auth/quick-login`                                 | غیرپروداکشن | ورود سریع تستی (در پروداکشن `403`)؛ توکن `tokenVersion` کاربر را دارد |
-| `POST` | `/api/auth/logout`                                      | نشست        | پاک‌سازی کوکی نشست                                                    |
+| `POST` | `/api/auth/logout`                                      | نشست        | پاک‌سازی کوکی نشست؛ کلاینت در خروج صریح پارتیشن محلی همان حساب را هم پاک می‌کند |
 | `GET`  | `/api/auth/me` · `/api/me`                              | کاربر       | پروفایل کاربر + `featureFlags` فعال محیط                              |
 | `PUT`  | `/api/auth/profile` · `/api/user/profile`               | کاربر       | ویرایش `name`، `nightOwlCutoffHour`، `accentTheme`، `analyticsOptOut` |
 
@@ -100,7 +100,7 @@ flowchart TD
 | `GET` / `POST` / `PUT` | `/api/goal-checkins`                 | کاربر  | دریافت یا ثبت/ویرایش چک‌این (`done` / `missed`)           |
 | `DELETE`               | `/api/goal-checkins`                 | کاربر  | بازگرداندن تیک به ثبت‌نشده (Undo با `expectedRevision`)   |
 
-#### مرورها، رویدادها، همگام‌سازی، بازنشانی و کالبدشکافی
+#### مرورها، رویدادها، همگام‌سازی و بازنشانی
 
 | متد            | مسیر                                    | دسترسی | کاربرد                                                                           |
 | -------------- | --------------------------------------- | ------ | -------------------------------------------------------------------------------- |
@@ -108,7 +108,6 @@ flowchart TD
 | `POST`         | `/api/events/batch`                     | کاربر  | ارسال دسته‌ای `ProductEvent` (حداکثر ۵۰ رویداد؛ با `analyticsOptOut` پاسخ `204`) |
 | `GET`          | `/api/sync/cursor`                      | کاربر  | اثر انگشت داده‌های کاربر برای Live Sync (`Cache-Control: no-store`)              |
 | `POST`         | `/api/me/reset-data`                    | کاربر  | پاک‌سازی دائمی داده‌های تمرین روی سرور (نیازمند عبارت تأیید ثابت)                |
-| `POST`         | `/api/ai/autopsy`                       | کاربر  | سازگاری عقب‌رو: همان `getDeterministicAutopsy` موتور (One Base). کلاینت فعلی صدایش نمی‌زند (از ۲۰۲۶-۱۲-۱۵) |
 
 #### راهنمای ماهانه، پرداخت و مدیریت (`bootcamp` · `payment` · `admin`)
 

@@ -273,22 +273,6 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       assert.equal(metrics.maxPureStreak, 1);
     });
 
-    it('correctly calculates discipline score and phantom denominator', () => {
-      const logs: DailyLog[] = [
-        {
-          id: 'l-1',
-          cycleId: cycle.id,
-          date: '2026-08-01',
-          createdAt: '',
-          wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false
-        }
-      ];
-
-      const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-08-01');
-      assert.ok(metrics.disciplineScore !== null && metrics.disciplineScore > 0);
-      assert.ok(metrics.disciplinePercentage !== null && metrics.disciplinePercentage >= 0 && metrics.disciplinePercentage <= 100);
-    });
-
     it('hands off globalLiveStreak to the next cycle, not cycle-local pureStreak alone', () => {
       const logs: DailyLog[] = [
         {
@@ -388,7 +372,7 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       const metrics = computeCycleMetrics(active, [], [active, archivedPeer], '2026-09-10');
       assert.equal(metrics.status, 'active');
       assert.notEqual(metrics.status, 'overlap_error');
-      assert.notEqual(metrics.disciplineLevel, 'خطای ساختار');
+      assert.notEqual(metrics.statusLabelFa, 'تداخل تقویمی چرخه');
     });
 
     it('still marks overlap_error when overlapping another non-archived cycle', () => {
@@ -406,7 +390,6 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       const metrics = computeCycleMetrics(active, [], [active, otherActive], '2026-09-10');
       assert.equal(metrics.status, 'overlap_error');
       assert.equal(metrics.statusLabelFa, 'تداخل تقویمی چرخه');
-      assert.equal(metrics.disciplineLevel, 'خطای ساختار');
     });
   });
 
