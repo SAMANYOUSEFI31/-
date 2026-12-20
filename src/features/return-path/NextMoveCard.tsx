@@ -85,7 +85,7 @@ export const NextMoveCard: React.FC<NextMoveCardProps> = ({ onAccept, onDismiss,
   }
 
   return (
-    <Card padding="lg" className="space-y-4" style={{ marginBlockStart: 'var(--stack-md)' }}>
+    <Card className="space-y-4 mt-4">
       <div>
         <h3 className="heading-xs" style={{ color: 'var(--text-default)' }}>حرکت بعدی</h3>
         <p className="body-sm" style={{ color: 'var(--text-subtle)', marginBlockStart: 'var(--stack-xs)' }}>

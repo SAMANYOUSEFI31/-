@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { intentChipClass, intentTextClass } from '../../shared/ui/intent';
+import { intentTextClass } from '../../shared/ui/intent';
 import { 
   X, 
   BookMarked, 
@@ -22,7 +22,7 @@ import { BUSHIDO_HABITS_PHILOSOPHY, BUSHIDO_SYSTEM_RULES, BUSHIDO_SPECIAL_MISSIO
 import { HabitKey } from '../../../shared/types';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 
-import { Button, RowButton } from '../../design-system';
+import { Button, RowButton, Badge, Card } from '../../design-system';
 interface DisciplineRulesModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -58,9 +58,9 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
       panelClassName="overflow-hidden"
     >
         {/* Sticky Modal Header */}
-        <div className="px-4 sm:px-6 py-4 surface-z3 border-b border-standard flex items-center justify-between shrink-0 sticky top-0 z-20 backdrop-blur-md">
+        <div className="ds-panel-header">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <div className="w-10 h-10 radius-control surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
+            <div className="ds-section-icon">
               <BookMarked className="w-5 h-5 text-role-secondary" />
             </div>
             <div className="min-w-0">
@@ -72,10 +72,10 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
               </p>
             </div>
           </div>
-          <Button variant="ghost"
+          <Button variant="icon"
             type="button"
             onClick={onClose}
-            className="w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
+            className="shrink-0"
             title="بستن"
             aria-label="بستن"
           >
@@ -84,9 +84,9 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
         </div>
 
         {/* Scrollable Modal Content */}
-        <div className="overflow-y-auto p-4 sm:p-6 space-y-5 flex-1 overscroll-contain">
+        <div className="ds-panel-body flex-1 space-y-4">
           {/* Core Philosophy Banner */}
-          <div className="surface-z2 border-standard radius-container p-4 space-y-2">
+          <Card nested className="space-y-2">
             <div className="flex items-center gap-2 text-role-primary font-bold text-sm ">
               <ShieldCheck className="w-4 h-4 text-success shrink-0" />
               <span>قانون اساسی: ۵ پایه روزانه برای روز استاندارد ({toPersianDigits(8)} از {toPersianDigits(10)})</span>
@@ -94,7 +94,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
             <p className="text-xs text-role-secondary leading-relaxed">
               پنج تیک پایه در روز = امتیاز استاندارد ({toPersianDigits(8)} از {toPersianDigits(10)}). کمتر از این یعنی روز ناقص؛ زنجیره فقط با استاندارد حفظ می‌شود.
             </p>
-          </div>
+          </Card>
 
           {/* 5 Pillars Accordion */}
           <div className="space-y-2">
@@ -112,14 +112,14 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
               const isExpanded = expandedKey === item.key;
 
               return (
-                <div 
+                <Card nested
                   key={item.key}
-                  className="surface-z2 border-standard radius-container overflow-hidden transition-colors"
+                  className="overflow-hidden"
                 >
                   <RowButton
                     type="button"
                     onClick={() => setExpandedKey(isExpanded ? null : item.key)}
-                    className="w-full p-4 flex items-center justify-between gap-3 text-start min-h-13 focus-ring-tactical"
+                    className="w-full"
                     aria-expanded={isExpanded}
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -171,13 +171,13 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
                       </div>
                     </div>
                   )}
-                </div>
+                </Card>
               );
             })}
           </div>
 
           {/* Special Mission Philosophy & 90-Day Goal */}
-          <div className="surface-z2 border-standard radius-container p-4 space-y-2">
+          <Card nested className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Target className="w-4 h-4 text-reward shrink-0" />
@@ -185,9 +185,9 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
                   {BUSHIDO_SPECIAL_MISSION_GUIDE.title}
                 </h3>
               </div>
-              <span className="bg-reward-subtle border border-reward-subtle text-reward text-xs font-bold px-2 py-0.5 radius-pill whitespace-nowrap">
+              <Badge intent="reward">
                 +{toPersianDigits(2)} امتیاز تسلط
-              </span>
+              </Badge>
             </div>
             <p className="text-xs text-role-secondary leading-relaxed">
               {BUSHIDO_SPECIAL_MISSION_GUIDE.howItWorks}
@@ -196,7 +196,7 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
               <span className="font-bold text-role-primary block mb-0.5">معیار ثبت:</span>
               {BUSHIDO_SPECIAL_MISSION_GUIDE.criteria}
             </div>
-          </div>
+          </Card>
 
           {/* 4 System Discipline Laws */}
           <div className="space-y-2 pt-1">
@@ -207,26 +207,26 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {BUSHIDO_SYSTEM_RULES.map(rule => {
                 const IconComp = RULE_ICONS_MAP[rule.iconName] || ShieldCheck;
-                const colorClass = intentChipClass(rule.intent);
+
                 const iconColor = intentTextClass(rule.intent);
 
                 return (
-                  <div key={rule.id} className="surface-z2 border-standard radius-container p-4 space-y-2 flex flex-col justify-between">
+                  <Card nested key={rule.id} className="space-y-2 flex flex-col justify-between">
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                           <IconComp className={`w-4 h-4 ${iconColor} shrink-0`} />
                           <span className="text-xs font-bold text-role-primary truncate">{rule.title}</span>
                         </div>
-                        <span className={`text-xs font-mono font-bold px-2 py-0.5 radius-pill border whitespace-nowrap shrink-0 ${colorClass}`}>
+                        <Badge intent={rule.intent}>
                           {rule.badge}
-                        </span>
+                        </Badge>
                       </div>
                       <p className="text-xs text-role-secondary leading-relaxed">
                         {rule.description}
                       </p>
                     </div>
-                  </div>
+                  </Card>
                 );
               })}
             </div>
@@ -234,11 +234,11 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
         </div>
 
         {/* Sticky Modal Footer */}
-        <div className="px-4 sm:px-6 py-4 surface-z3 border-t border-standard flex items-center justify-start gap-2 sm:gap-3 shrink-0 sticky bottom-0 z-20 backdrop-blur-md">
+        <div className="ds-panel-actions">
           <Button variant="primary"
             type="button"
             onClick={onClose}
-            className="w-full sm:w-auto min-h-11 text-sm px-6 py-3 radius-control flex items-center justify-center gap-2 whitespace-nowrap shadow-raised focus-ring-tactical"
+            className="w-full sm:w-auto"
           >
             <ShieldCheck className="w-4 h-4 shrink-0" />
             <span>متوجه شدم</span>

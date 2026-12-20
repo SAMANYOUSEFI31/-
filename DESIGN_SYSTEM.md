@@ -52,7 +52,7 @@ design-system/tokens.json ──(npm run tokens:build)──▶ design-system/to
 | فیلد | `field-contract` برای هر `input`/`textarea`/`select`: متن ۱۶px (بی‌زوم iOS)، خطا با `aria-invalid`، ابزار چیدمان روی آن کار می‌کند | DS TextField · Textarea · Select |
 | فوکوس | `focus-ring-neutral` · `focus-ring-tactical` | border-focus (خنثی) |
 | عدد | `font-mono` | Vazirmatn + `tabular-nums` (نه قلم تک‌فاصله) |
-| موجودیت | `entity-hero-panel` · `entity-metric-card` · `entity-card-habit` · `entity-stamp-target` · `entity-status-badge` · … | ترکیب سطح + کادر + گردی برای کارت‌های تکرارشونده |
+| سطح و بازخورد | `Card` · `Badge` · `EmptyState` · `Spinner` | [نقش و حالت](./design-system/14-components.md#یک-نقش-یک-فرم-در-اپ) و [تراکم](./design-system/09-layout.md) |
 
 هر `<button>` و هر فیلد بیرون از پل DS باید یکی از قراردادهای بالا را داشته باشد (ADR-034؛ تست `ds-patterns`). رنگ معنایی فقط برای وضعیت است: مبلغ، شمارش، سطح دسترسی و گزینهٔ قابل‌انتخاب خنثی‌اند.
 
@@ -60,7 +60,7 @@ design-system/tokens.json ──(npm run tokens:build)──▶ design-system/to
 
 ## ۴. الگوهای مشترک
 - `OverflowMenu` برای «⋯» ردیف، `InlineNotice` برای وضعیت نما، `Disclosure` برای بخش بازشونده. قرارداد هرکدام: [design-system/14-components.md](./design-system/14-components.md#الگوهای-محصول-بوشیدو-بیرون-از-۳۷-کامپوننت).
-- کامپوننت‌های React سیستم از طریق پل [`src/design-system/`](./src/design-system/) در دسترس‌اند؛ صفحه‌های تازه اول از پل استفاده کنند. مهاجرت صفحه‌های قدیمی به پل بدهی ثبت‌شده است (ADR-033 §ی).
+- قراردادها فقط از پل [`src/design-system/`](./src/design-system/) می‌آیند؛ هندسه در `patterns.css` و حالت‌ها در `src/styles/tokens.css` هستند. صفحه از جمله پرداخت فقط جای کنترل را می‌چیند؛ برای تغییرِ یک نقش، خود پل را تغییر بده ([ADR-037](./docs/decisions/037-native-responsive-design-language.md)).
 
 ## ۵. قواعد چیدمان و حالت در اپ
 - یک ستون محتوا (`--layout-page-max`)، فاصلهٔ سیال کناره، Container Query برای کارت‌ها (ADR-030، ADR-032؛ جزئیات در [docs/current/ux-shell.md](./docs/current/ux-shell.md)).
@@ -76,6 +76,6 @@ design-system/tokens.json ──(npm run tokens:build)──▶ design-system/to
 |---|---|
 | `npm run lint:design-tokens` | منبع واحد، کنتراست ۸۰۰ جفت، رنگ خام و بازتعریف ممنوع، `var()` بی‌تعریف، نام `warning` منسوخ، کلاس نقشی بی‌تعریف یا با پسوند شفافیت |
 | `npm run lint:design` | ratchet الگوهای ممنوع با پایهٔ [`docs/design/guards/baseline.json`](./docs/design/guards/baseline.json)؛ پوشه‌های پاک‌شده صفر |
-| `tests/contracts/design-tokens-system.test.ts` · `ds-patterns.test.ts` · `responsive-system.test.ts` | همان قراردادها در `npm test` |
+| `tests/contracts/design-tokens-system.test.ts` · `ds-patterns.test.ts` · `responsive-system.test.ts` · `window-size-class.test.ts` · `design-language.test.ts` | در `npm test`؛ از جمله تطابق شکست‌های CSS و رفتار، و منع پوستهٔ محلی در JSX |
 
 بدهی‌های ثبت‌شده (باقی ویژگی‌های فیزیکی، `!important`، مهاجرت کد به پل React؛ نیم‌پله و دکمه/فیلد دست‌ساز در ADR-034 بسته شد): [ADR-033 §ی](./docs/decisions/033-design-system-v6-single-source.md) و [docs/design/ds-gaps.md](./docs/design/ds-gaps.md).

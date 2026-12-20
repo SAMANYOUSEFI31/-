@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { CustomHabitFields } from './CustomHabitFields';
 import { validateCustomHabitTitle } from './customHabitDefaults';
 
-import { Button } from '../../design-system';
+import { Button, Card } from '../../design-system';
 export interface CustomHabitPromptProps {
   isOpen: boolean;
   onDismiss: () => void;
@@ -45,9 +45,9 @@ export const CustomHabitPrompt: React.FC<CustomHabitPromptProps> = ({
   };
 
   return (
-    <aside
+    <Card as="aside"
       id="custom-habit-prompt"
-      className="surface-z1 border-standard radius-container p-4 sm:p-5 shadow-raised space-y-3 animate-in fade-in motion-reduce:animate-none"
+      className="space-y-3"
       dir="rtl"
       role="region"
       aria-labelledby="custom-habit-prompt-title"
@@ -68,10 +68,10 @@ export const CustomHabitPrompt: React.FC<CustomHabitPromptProps> = ({
             این یکی تعهد شخصی توست.
           </p>
         </div>
-        <Button variant="ghost"
+        <Button variant="icon"
           type="button"
           onClick={onDismiss}
-          className="w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical cursor-pointer"
+          className="shrink-0"
           aria-label="بستن پیشنهاد نام‌گذاری عادت پنجم"
           title="بستن"
         >
@@ -79,7 +79,7 @@ export const CustomHabitPrompt: React.FC<CustomHabitPromptProps> = ({
         </Button>
       </div>
 
-      <div className="surface-z2 border-standard radius-container p-4">
+      <Card nested>
         <CustomHabitFields
           idPrefix="battlefield-habit-prompt"
           title={title}
@@ -90,28 +90,26 @@ export const CustomHabitPrompt: React.FC<CustomHabitPromptProps> = ({
           onUseDefault={handleDefault}
         />
         {attempted && titleError && (
-          <p role="alert" className="text-xs text-danger mt-2 leading-relaxed">
+          <p role="alert" className="ds-field-error">
             {titleError}
           </p>
         )}
-      </div>
+      </Card>
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-start gap-2">
         <Button variant="primary"
           type="button"
           onClick={handleSave}
-          className="px-4 py-3 min-h-11 radius-control text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
         >
           ذخیره عادت پنجم
         </Button>
         <Button variant="secondary"
           type="button"
           onClick={onDismiss}
-          className="px-4 py-3 min-h-11 radius-control text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
         >
           بعداً
         </Button>
       </div>
-    </aside>
+    </Card>
   );
 };

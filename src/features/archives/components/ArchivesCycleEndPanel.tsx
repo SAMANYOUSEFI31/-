@@ -5,7 +5,7 @@ import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import { formatPersianDate } from '../../../../shared/utils/dateUtils';
 import { resolveCycleLengthDays } from '../../../../shared/config/cycleConfig';
 import type { ArchiveLedgerCounts } from '../archiveLedger';
-import { Button } from '../../../design-system';
+import { Button, Card, Badge } from '../../../design-system';
 
 export interface ArchivesCycleEndPanelProps {
   currentCycle: Cycle;
@@ -28,15 +28,15 @@ function CountBadge({
   icon,
   text,
 }: {
-  tone: string;
+  tone: 'neutral' | 'success' | 'reward' | 'danger' | 'resolved';
   icon: React.ReactNode;
   text: string;
 }) {
   return (
-    <span className={`entity-status-badge border ${tone}`}>
+    <Badge intent={tone}>
       {icon}
       <span className="whitespace-nowrap leading-none">{text}</span>
-    </span>
+    </Badge>
   );
 }
 
@@ -61,7 +61,7 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
   const waiting = !isReviewDue && !canViewReview;
 
   return (
-    <div className="w-full surface-z1 border-standard radius-container p-4 sm:p-6 shadow-raised space-y-4" dir="rtl">
+    <Card className="w-full space-y-4" dir="rtl">
       <div className="flex items-start gap-3 min-w-0">
         <div className="w-10 h-10 radius-container surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
           <Flag className="w-5 h-5 text-role-secondary" aria-hidden="true" />
@@ -72,10 +72,10 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
               {currentCycle.title}
             </h2>
             {currentCycle.isArchived ? (
-              <span className="entity-status-badge border surface-z2 border-standard text-role-secondary">
+              <Badge>
                 <LockIcon className="w-3.5 h-3.5 text-role-muted" aria-hidden="true" />
                 <span className="whitespace-nowrap leading-none">بایگانی‌شده</span>
-              </span>
+              </Badge>
             ) : null}
           </div>
           <p className="text-xs text-role-secondary mt-1 leading-relaxed">
@@ -90,35 +90,35 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
         <div className="flex flex-wrap items-center gap-2" aria-label="جمع روزهای گذشته">
           {counts.standard > 0 ? (
             <CountBadge
-              tone="bg-success-subtle border-success-subtle text-success"
+              tone="success"
               icon={<CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
               text={`${toPersianDigits(counts.standard)} روز استاندارد`}
             />
           ) : null}
           {counts.mastery > 0 ? (
             <CountBadge
-              tone="bg-reward-subtle border-reward-subtle text-reward"
+              tone="reward"
               icon={<Award className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
               text={`${toPersianDigits(counts.mastery)} کمال تعهد`}
             />
           ) : null}
           {counts.incomplete > 0 ? (
             <CountBadge
-              tone="bg-danger-subtle border-danger-subtle text-danger"
+              tone="danger"
               icon={<AlertOctagon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
               text={`${toPersianDigits(counts.incomplete)} روز ناقص`}
             />
           ) : null}
           {counts.reviewed > 0 ? (
             <CountBadge
-              tone="bg-resolved-subtle border-resolved-subtle text-resolved"
+              tone="resolved"
               icon={<ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
               text={`${toPersianDigits(counts.reviewed)} مرورشده`}
             />
           ) : null}
           {counts.unlogged > 0 ? (
             <CountBadge
-              tone="surface-z2 border-standard text-role-secondary"
+              tone="neutral"
               icon={null}
               text={`${toPersianDigits(counts.unlogged)} ثبت‌نشده`}
             />
@@ -138,7 +138,7 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
           id="archives-cycle-end-review-btn"
           type="button"
           onClick={onOpenReview}
-          className="w-full min-h-11 text-xs font-bold px-4 radius-control inline-flex items-center justify-center gap-2 focus-ring-tactical whitespace-nowrap"
+          className="w-full"
         >
           <Flag className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>مرور پایان چرخه</span>
@@ -149,7 +149,7 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
           id="archives-cycle-end-review-view-btn"
           type="button"
           onClick={onOpenReview}
-          className="w-full min-h-11 text-xs font-bold px-4 radius-control inline-flex items-center justify-center gap-2 focus-ring-tactical whitespace-nowrap"
+          className="w-full"
         >
           <Flag className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>مشاهدهٔ مرور</span>
@@ -167,7 +167,6 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
                 onClick={onOpenUnarchive}
                 disabled={Boolean(unarchiveBlockedReason)}
                 aria-describedby={unarchiveBlockedReason ? 'archives-unarchive-blocked' : undefined}
-                className="min-h-11 px-3 radius-control-sm font-bold inline-flex items-center gap-2 text-xs whitespace-nowrap focus-ring-tactical"
               >
                 <Unlock className="w-4 h-4 text-role-secondary" aria-hidden="true" />
                 <span>خروج از بایگانی</span>
@@ -178,7 +177,6 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
                 variant="danger-subtle"
                 type="button"
                 onClick={onDelete}
-                className="min-h-11 px-3 radius-control-sm font-bold inline-flex items-center gap-2 text-xs whitespace-nowrap focus-ring-tactical"
               >
                 <Trash2 className="w-4 h-4" aria-hidden="true" />
                 <span>حذف</span>
@@ -199,6 +197,6 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
           <span>{notice}</span>
         </div>
       ) : null}
-    </div>
+    </Card>
   );
 };

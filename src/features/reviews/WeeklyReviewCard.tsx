@@ -6,7 +6,7 @@ import { WEEKLY_REVIEW_COPY } from '../../../shared/config/reviewStrategicTurnCo
 import { trackProductEvent } from '../../shared/analytics';
 import { ClipboardList, X } from 'lucide-react';
 
-import { Button, TextArea } from '../../design-system';
+import { Button, TextArea, Card, RowButton } from '../../design-system';
 import { NoteConflictChoice } from '../battlefield/NoteConflictChoice';
 import { clearNoteConflict, readNoteConflict } from '../../sync/conflictIntent';
 import { markFormDirty, readNamespacedDraft, writeNamespacedDraft } from '../../shared/pwa/formDrafts';
@@ -70,12 +70,12 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
   const copy = WEEKLY_REVIEW_COPY;
 
   return (
-    <div
+    <Card
       id="battlefield-weekly-review-card"
       role="region"
       aria-labelledby="weekly-review-title"
       aria-describedby="weekly-review-description weekly-review-framing"
-      className="surface-z1 border-standard radius-container p-4 text-role-primary shadow-raised"
+      className="text-role-primary"
       dir="rtl"
     >
       <div className="flex items-start gap-3">
@@ -106,10 +106,10 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
                 {copy.framingFa}
               </p>
             </div>
-            <Button variant="ghost"
+            <Button variant="icon"
               type="button"
               onClick={onLater}
-              className="w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
+              className="shrink-0"
               title={copy.later.dismissTitleFa}
               aria-label={copy.later.dismissAriaFa}
             >
@@ -149,50 +149,47 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
           />
 
           <div className="flex flex-col gap-2" data-action-row="strategic-turn">
-            <Button variant="secondary"
+            <RowButton layout="detail"
               type="button"
               onClick={() => {
                 markFormDirty(draftId, false);
                 writeNamespacedDraft(ownerId, draftId, '');
                 onContinue(trimmedNote || undefined);
               }}
-              className="min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
               <span className="text-xs font-bold whitespace-nowrap">{copy.continue.labelFa}</span>
               <span className="text-xs font-semibold text-role-secondary leading-relaxed">
                 {copy.continue.explanationFa}
               </span>
-            </Button>
-            <Button variant="ghost"
+            </RowButton>
+            <RowButton layout="detail"
               type="button"
               onClick={() => {
                 markFormDirty(draftId, false);
                 writeNamespacedDraft(ownerId, draftId, '');
                 onAdjust(trimmedNote || undefined);
               }}
-              className="min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
               <span className="text-xs font-semibold whitespace-nowrap">{copy.adjust.labelFa}</span>
               <span className="text-xs font-semibold text-role-secondary leading-relaxed">
                 {copy.adjust.explanationFa}
               </span>
-            </Button>
-            <Button variant="ghost"
+            </RowButton>
+            <RowButton layout="detail"
               type="button"
               onClick={() => {
                 markFormDirty(draftId, false);
                 onEnd(trimmedNote || undefined);
               }}
-              className="min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
               <span className="text-xs font-semibold whitespace-nowrap">{copy.end.labelFa}</span>
               <span className="text-xs font-semibold text-role-secondary leading-relaxed">
                 {copy.end.explanationFa}
               </span>
-            </Button>
+            </RowButton>
           </div>
         </div>
       </div>
-    </div>
+    </Card>
   );
 };

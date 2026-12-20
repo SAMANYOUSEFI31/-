@@ -1,50 +1,24 @@
 import React from 'react';
 
-export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
-  padding?: 'md' | 'lg' | 'xl';
-  interactive?: boolean;
-  selected?: boolean;
+export interface CardProps extends Omit<React.HTMLAttributes<HTMLElement>, 'onClick'> {
+  as?: 'div' | 'aside' | 'article' | 'li' | 'section';
+  /** A flush card contains rows/table cells that already own their insets. */
+  flush?: boolean;
+  nested?: boolean;
+  layout?: 'metric' | 'copy' | 'placeholder';
 }
 
+/** Non-interactive surface. Use CardButton for an action, not a div with a click handler. */
 export const Card: React.FC<CardProps> = ({
-  padding = 'lg',
-  interactive = false,
-  selected = false,
+  as: Element = 'div',
+  flush = false,
+  nested = false,
+  layout,
   className = '',
-  children,
-  onClick,
   ...rest
-}) => {
-  const isInteractive = interactive || typeof onClick === 'function';
-  const classes = [
-    'bsh-card',
-    `bsh-card--pad-${padding}`,
-    isInteractive ? 'bsh-card--interactive' : '',
-    selected ? 'is-selected' : '',
-    className,
-  ]
-    .filter(Boolean)
-    .join(' ');
-
-  return (
-    <div
-      className={classes}
-      role={isInteractive ? 'button' : undefined}
-      tabIndex={isInteractive ? 0 : undefined}
-      onClick={onClick}
-      onKeyDown={
-        isInteractive
-          ? (e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onClick?.(e as unknown as React.MouseEvent<HTMLDivElement>);
-              }
-            }
-          : undefined
-      }
-      {...rest}
-    >
-      {children}
-    </div>
-  );
-};
+}) => (
+  <Element
+    className={['ds-card', flush && 'ds-card-flush', nested && 'ds-card-nested', layout && `ds-card-${layout}`, className].filter(Boolean).join(' ')}
+    {...rest}
+  />
+);

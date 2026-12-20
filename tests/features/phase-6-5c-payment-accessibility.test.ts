@@ -204,14 +204,12 @@ describe('Phase 6.5C: Payment Modal Accessibility Verification', () => {
         dialogPrimitive.includes('dialogMotion(reduced)'),
         'Dialog must use restrained dialogMotion preset'
       );
-      assert.ok(
-        paymentModalContent.includes('useReducedMotion()'),
-        'PaymentModal must call useReducedMotion for spinner gating'
-      );
-      assert.ok(
-        paymentModalContent.includes("shouldReduceMotion ? '' : 'animate-spin'"),
-        'Must suppress spinner rotation when shouldReduceMotion is active'
-      );
+      assert.equal(paymentModalContent.match(/loading=\{isLoading\}/g)?.length, 2);
+      const bridge = fs.readFileSync(path.join(process.cwd(), 'src/design-system/components/Button.tsx'), 'utf8');
+      const css = fs.readFileSync(path.join(process.cwd(), 'src/design-system/patterns.css'), 'utf8');
+      assert.match(bridge, /loading \? [^\n]*<Spinner/);
+      assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.ds-spinner\.bsh-spin \{ animation: none; \}/);
+      assert.doesNotMatch(paymentModalContent, /animate-spin/);
     });
 
     it('preserves LTR direction for authority, refId, cardPan, and date values', () => {

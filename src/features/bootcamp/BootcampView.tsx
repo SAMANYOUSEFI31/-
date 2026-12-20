@@ -206,17 +206,17 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
   }
 
   return (
-    <div className="w-full space-y-4" dir="rtl">
+    <div className="w-full ds-page-stack" dir="rtl">
       <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="heading-md text-role-primary">{program.title}</h1>
+          <h1 className="ds-page-title">{program.title}</h1>
           <Badge intent="neutral">{statusBadge(offer)}</Badge>
           {offline ? <Badge intent="info">آفلاین</Badge> : null}
         </div>
         <p className="body-md text-role-secondary leading-relaxed text-start">{program.subtitle}</p>
       </header>
 
-      <Card padding="lg" className="space-y-3">
+      <Card className="space-y-3">
         <div className="flex items-start gap-3">
           <div className="w-8 h-8 shrink-0 radius-control surface-z2 flex items-center justify-center">
             <Swords className="w-4 h-4 text-role-secondary" aria-hidden />
@@ -252,12 +252,12 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
         </div>
         <div className="flex flex-wrap gap-2">
           {onLogToday ? (
-            <Button variant="primary" size="md" onClick={onLogToday}>
+            <Button variant="primary" onClick={onLogToday}>
               {cycleDay ? 'ثبت امروز در میدان' : 'رفتن به میدان'}
             </Button>
           ) : null}
           {todaysLesson && selectedDay !== todaysLesson ? (
-            <Button variant="secondary" size="md" onClick={() => setPickedDay(todaysLesson)}>
+            <Button variant="secondary" onClick={() => setPickedDay(todaysLesson)}>
               رفتن به درس امروز
             </Button>
           ) : null}
@@ -270,7 +270,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
           پیش‌پرداخت با تمدید دستی و بدون برداشت خودکار.
           {onOpenPayment ? (
             <div className="pt-3">
-              <Button variant="secondary" size="sm" onClick={onOpenPayment}>
+              <Button variant="secondary" onClick={onOpenPayment}>
                 مشاهدهٔ اشتراک راهنما
               </Button>
             </div>
@@ -284,7 +284,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
           می‌مانند؛ علامت خواندن بسته است. ثبت روزانه و همهٔ داده‌هایت دست‌نخورده می‌ماند.
           {onOpenPayment ? (
             <div className="pt-3">
-              <Button variant="secondary" size="sm" onClick={onOpenPayment}>
+              <Button variant="secondary" onClick={onOpenPayment}>
                 تمدید دستی
               </Button>
             </div>
@@ -299,7 +299,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
         </Alert>
       ) : null}
 
-      <Card padding="lg">
+      <Card>
         <Progress
           label={`درس‌های خوانده‌شده (${toPersianDigits(readCount)} از ${toPersianDigits(program.durationDays)})`}
           value={readCount}
@@ -308,7 +308,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
         />
       </Card>
 
-      <Card padding="md">
+      <Card>
         <div className="flex gap-2 overflow-x-auto py-1" role="group" aria-label="درس‌های راهنما">
           {program.days.map((d) => {
             const locked = !canReadGuideDay(offer.guide, Boolean(d.isPreview));
@@ -321,7 +321,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
                 aria-label={`روز ${toPersianDigits(d.dayIndex)}: ${d.title}${read ? '، خوانده‌شده' : ''}${locked ? '، قفل' : ''}${isToday ? '، درس امروز' : ''}`}
                 disabled={locked}
                 onClick={() => setPickedDay(d.dayIndex)}
-                className={`min-w-12 min-h-11 px-3 inline-flex items-center justify-center gap-1 leading-none whitespace-nowrap shrink-0 ${isToday ? 'underline underline-offset-4' : ''}`}
+                className={isToday ? 'underline underline-offset-4 shrink-0' : 'shrink-0'}
               >
                 <span>{toPersianDigits(d.dayIndex)}</span>
                 {read ? <Check className="w-3.5 h-3.5" aria-hidden /> : null}
@@ -333,7 +333,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
       </Card>
 
       {day && canRead ? (
-        <Card padding="xl" className="space-y-4">
+        <Card className="space-y-4">
           <div className="space-y-1">
             <p className="caption text-role-muted">روز {toPersianDigits(day.dayIndex)}</p>
             <h2 className="heading-sm text-role-primary">{day.title}</h2>
@@ -352,7 +352,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
                 <span>یادداشت کوتاه دربارهٔ درس (اختیاری)</span>
                 <TextArea value={note} onChange={(e) => setNote(e.target.value)} rows={3} className="w-full" />
               </label>
-              <Button variant="secondary" size="md" onClick={markLessonRead} disabled={Boolean(readMap[day.dayIndex])}>
+              <Button variant="secondary" onClick={markLessonRead} disabled={Boolean(readMap[day.dayIndex])}>
                 {readMap[day.dayIndex] ? 'این درس خوانده شده' : 'این درس را خواندم'}
               </Button>
             </div>
@@ -364,7 +364,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
           description="درس روز اول و قوانین راهنما برای همه باز است."
           action={
             onOpenPayment ? (
-              <Button variant="secondary" size="md" onClick={onOpenPayment}>
+              <Button variant="secondary" onClick={onOpenPayment}>
                 مشاهدهٔ اشتراک راهنما
               </Button>
             ) : undefined
@@ -372,7 +372,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
         />
       )}
 
-      <Card padding="lg" className="space-y-3">
+      <Card className="space-y-3">
         <h3 className="text-sm font-bold text-role-primary inline-flex items-center gap-2 leading-none">
           <BookOpen className="w-4 h-4 text-role-secondary" aria-hidden />
           قوانین راهنما

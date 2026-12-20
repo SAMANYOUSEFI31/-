@@ -1,3 +1,4 @@
+import { Card } from '../../../design-system';
 import React, { useState, useRef, useMemo } from 'react';
 import { toPersianDigits, formatPersianToman } from '../../../../shared/utils/numberUtils';
 import { Crown, Users, TrendingUp, Sparkles, CreditCard, Flame } from 'lucide-react';
@@ -169,7 +170,7 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
   const activeBucket = hoveredIndex !== null && buckets[hoveredIndex] ? buckets[hoveredIndex] : null;
 
   return (
-    <div className="surface-z1 border-standard radius-container p-4 sm:p-5 space-y-4 shadow-raised relative overflow-hidden">
+    <Card className="space-y-4 relative overflow-hidden">
       {/* Header & Integrated Macro Window Metrics (Seamless, no divider cuts) */}
       <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
@@ -429,7 +430,7 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
               transform: 'translateX(-50%)',
               top: '8px'
             }}
-            className="absolute z-20 pointer-events-none surface-z2 border-standard radius-container px-4 py-2 shadow-overlay text-xs backdrop-blur-md animate-in fade-in motion-reduce:animate-none duration-[var(--duration-fast)] min-w-48"
+            className="absolute z-20 pointer-events-none ds-menu text-xs backdrop-blur-md animate-in fade-in motion-reduce:animate-none duration-[var(--duration-fast)] min-w-48"
           >
             <div className="flex items-center justify-between pb-2 mb-2 border-b border-subtle font-bold text-role-primary">
               <span>{activeBucket.label}</span>
@@ -487,6 +488,6 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
           مبنا: تقویم هجری شمسی و لاگ‌های دیتابیس
         </span>
       </div>
-    </div>
+    </Card>
   );
 };

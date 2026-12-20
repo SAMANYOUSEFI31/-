@@ -81,7 +81,6 @@ export const HabitBankPicker: React.FC<HabitBankPickerProps> = ({
           <Button variant="ghost"
             type="button"
             onClick={onClose}
-            className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
           >
             بستن
           </Button>
@@ -104,10 +103,10 @@ export const HabitBankPicker: React.FC<HabitBankPickerProps> = ({
             const isIntentionTemplate = item.id === INTENTION_TEMPLATE_BANK_ID;
             return (
               <li key={item.id}>
-                <OptionButton aria-pressed={selected}
+                <OptionButton layout="tile" aria-pressed={selected}
                   type="button"
                   onClick={() => onPick(item)}
-                  className="w-full text-start p-3 focus-ring-tactical"
+                  className="w-full"
                 >
                   <div className="font-bold text-sm text-role-primary inline-flex items-center gap-2 max-w-full">
                     <span className="whitespace-nowrap truncate">{item.titleFa}</span>

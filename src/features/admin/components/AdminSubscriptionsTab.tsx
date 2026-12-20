@@ -12,7 +12,7 @@ import {
   CreditCard,
 } from 'lucide-react';
 
-import { Button } from '../../../design-system';
+import { Button, Card, EmptyState } from '../../../design-system';
 export interface AdminSubscriptionsTabProps {
   subscriptions: AdminSubscriptionItem[];
   handleExportComprehensiveCSV: (type: 'users' | 'subscriptions') => void;
@@ -32,7 +32,7 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
 
             return (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="surface-z1 border-standard radius-container p-4 flex flex-col justify-between shadow-raised">
+                <Card className="flex flex-col justify-between">
                   <div className="flex items-center justify-between text-xs text-role-secondary">
                     <span>مجموع درآمد واریزی</span>
                     <Coins className="w-4 h-4 text-role-secondary" aria-hidden="true" />
@@ -43,9 +43,9 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                     </span>
                     <span className="text-xs text-role-muted ms-2">تومان</span>
                   </div>
-                </div>
+                </Card>
 
-                <div className="surface-z1 border-standard radius-container p-4 flex flex-col justify-between shadow-raised">
+                <Card className="flex flex-col justify-between">
                   <div className="flex items-center justify-between text-xs text-role-secondary">
                     <span>تراکنش‌های موفق</span>
                     <CheckCircle2 className="w-4 h-4 text-success" />
@@ -56,9 +56,9 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                     </span>
                     <span className="text-xs text-role-muted ms-2">از {toPersianDigits(subscriptions.length)} تراکنش</span>
                   </div>
-                </div>
+                </Card>
 
-                <div className="surface-z1 border-standard radius-container p-4 flex flex-col justify-between shadow-raised">
+                <Card className="flex flex-col justify-between">
                   <div className="flex items-center justify-between text-xs text-role-secondary">
                     <span>نرخ موفقیت درگاه</span>
                     <Activity className="w-4 h-4 text-role-muted" />
@@ -69,9 +69,9 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                     </span>
                     <span className="text-xs text-role-muted ms-2">پرداخت موفق</span>
                   </div>
-                </div>
+                </Card>
 
-                <div className="surface-z1 border-standard radius-container p-4 flex flex-col justify-between shadow-raised">
+                <Card className="flex flex-col justify-between">
                   <div className="flex items-center justify-between text-xs text-role-secondary">
                     <span>میانگین ارزش سفارش</span>
                     <CreditCard className="w-4 h-4 text-role-muted" />
@@ -82,12 +82,12 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                     </span>
                     <span className="text-xs text-role-muted ms-2">تومان</span>
                   </div>
-                </div>
+                </Card>
               </div>
             );
           })()}
 
-          <div className="surface-z1 border-standard radius-container overflow-hidden shadow-raised">
+          <Card flush>
             <div className="p-4 surface-z0 border-b border-standard flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>
                 <span className="font-bold text-xs text-role-primary block">
@@ -100,7 +100,6 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
               <Button variant="secondary"
                 type="button"
                 onClick={() => handleExportComprehensiveCSV('subscriptions')}
-                className="min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical"
                 title="دانلود فایل اکسل تراکنش‌های مالی"
               >
                 <FileSpreadsheet className="w-3.5 h-3.5" aria-hidden="true" />
@@ -125,12 +124,7 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                   {subscriptions.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-8 px-4 font-sans">
-                        <div className="surface-z2 border border-dashed border-standard radius-container p-6 text-center space-y-2">
-                          <p className="text-sm font-bold text-role-primary">هنوز تراکنشی ثبت نشده</p>
-                          <p className="text-xs text-role-muted leading-relaxed">
-                            پس از خرید اشتراک، تراکنش‌های درگاه اینجا ظاهر می‌شود.
-                          </p>
-                        </div>
+                        <EmptyState embedded title="هنوز تراکنشی ثبت نشده" description="پس از خرید اشتراک، تراکنش‌های درگاه اینجا ظاهر می‌شود." />
                       </td>
                     </tr>
                   ) : (
@@ -178,6 +172,6 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                 </tbody>
               </table>
             </div>
-          </div>
+          </Card>
         </div>
 );

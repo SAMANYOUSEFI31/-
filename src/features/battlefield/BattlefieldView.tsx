@@ -67,7 +67,7 @@ import {
 } from './dueQueue';
 import { isSampleCycle } from '../../../shared/engine/sampleData';
 
-import { Button, TextArea } from '../../design-system';
+import { Button, TextArea, Card } from '../../design-system';
 import { NoteConflictChoice } from './NoteConflictChoice';
 import {
   clearNoteConflict,
@@ -562,7 +562,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     // today's goal habits and answer a due goal-end review (docs/reference/09 D2).
     const goalsOn = isFeatureEnabled(featureFlags, 'goals');
     return (
-      <div className="space-y-4 w-full" dir="rtl">
+      <div className="ds-page-stack w-full" dir="rtl">
         <CompactEmptyCycleState
           onOpenCreateCycle={onOpenCreateCycle || onNavigateToArchives || (() => {})}
           onNavigateToHabitsGuide={onNavigateToHabitsGuide || (() => {})}
@@ -842,7 +842,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   return (
     <div 
       id="battlefield-view-root"
-      className="space-y-4 touch-pan-y w-full select-none"
+      className="ds-page-stack touch-pan-y w-full select-none"
       dir="rtl"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
@@ -921,7 +921,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: navDirection !== 0 ? (navDirection > 0 ? 12 : -12) : 0 }}
             transition={{ duration: 0.15, ease: [0.2, 0, 0, 1] }}
-            className="space-y-4 w-full max-w-full"
+            className="ds-page-stack w-full max-w-full"
           >
           {/* 2. Lock & Information Banners with Contextual Jump Action */}
           {isFuture ? (
@@ -995,7 +995,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                     id="battlefield-archived-go-live-cycle-btn"
                     type="button"
                     onClick={() => onSelectCycle(liveCycleElsewhere)}
-                    className="w-full sm:w-auto min-h-11 px-4 radius-control text-xs font-bold focus-ring-tactical whitespace-nowrap"
+                    className="w-full sm:w-auto"
                   >
                     رفتن به چرخهٔ فعال
                   </Button>
@@ -1004,7 +1004,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                     id="battlefield-archived-start-cycle-btn"
                     type="button"
                     onClick={onOpenCreateCycle}
-                    className="w-full sm:w-auto min-h-11 px-4 radius-control text-xs font-bold focus-ring-tactical whitespace-nowrap"
+                    className="w-full sm:w-auto"
                   >
                     شروع چرخه
                   </Button>
@@ -1125,9 +1125,9 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             />
           </div>
 
-          <div
+          <Card
             id="battlefield-hero-panel"
-            className="entity-hero-panel w-full max-w-full p-4 sm:p-5 relative overflow-hidden"
+            className="w-full max-w-full relative overflow-hidden"
           >
             <div id="battlefield-hero-main-layout" className="flex flex-col gap-4 sm:gap-6">
               <BattlefieldCoachBanner
@@ -1136,7 +1136,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                 isToday={isToday}
               />
             </div>
-          </div>
+          </Card>
 
           {/* 4. Section A: The 5 Foundation Habits */}
           <div id="battlefield-foundation-section" className="space-y-2 sm:space-y-3">
@@ -1287,7 +1287,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   id="battlefield-autopsy-action-btn"
                   type="button"
                   onClick={() => onOpenAutopsy(currentActiveLog)}
-                  className="w-full sm:w-auto min-h-11 font-bold text-xs px-4 py-2 radius-control inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap focus-ring-tactical"
+                  className="w-full sm:w-auto shrink-0"
                 >
                   {hasFailureReason ? (
                     <ShieldCheck className="w-3.5 h-3.5 text-resolved" />

@@ -5,8 +5,8 @@ import { Spinner } from './Spinner';
  * Product button (ADR-036). One component for every <button> in the product; the look comes from the
  * `btn-contract-*` classes in src/styles/tokens.css (same tokens as the DS Button).
  *
- * `size` gives the DS control scale. Leave it out when the call site lays the button out itself
- * (full-width rows, icon squares, inline links): then only the variant look applies.
+ * The responsive profile owns dimensions. A page may position or stretch an action,
+ * but never choose its padding, elevation, type or pressed state.
  */
 export type ButtonVariant =
   | 'primary'
@@ -22,44 +22,36 @@ export type ButtonVariant =
 
 export interface ButtonProps extends React.ComponentPropsWithRef<'button'> {
   variant?: ButtonVariant;
-  size?: 'sm' | 'md' | 'lg';
   loading?: boolean;
   fullWidth?: boolean;
-  glow?: boolean;
+  /** The compact VIP control lives alongside the other status controls. */
+  placement?: 'hub';
 }
 
-const SIZE_CLASS = {
-  sm: 'inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-11 px-3 label-md',
-  md: 'inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-11 px-4 label-md',
-  lg: 'inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-12 px-6 label-md',
-} as const;
+export function actionClass(variant: ButtonVariant, className = '') {
+  return `btn-contract-${variant} ds-action focus-ring-tactical ${className}`.trim();
+}
 
 export const Button: React.FC<ButtonProps> = ({
   variant = 'secondary',
-  size,
+  placement,
   loading = false,
   fullWidth = false,
-  glow = false,
   className = '',
   disabled,
   children,
   type = 'button',
   ...rest
 }) => {
-  const classes = [
-    `btn-contract-${variant}`,
-    size ? SIZE_CLASS[size] : '',
-    fullWidth ? 'w-full' : '',
-    glow && variant === 'primary' ? 'shadow-brand-glow' : '',
+  const classes = actionClass(variant, [
+    fullWidth && 'w-full',
+    placement === 'hub' && variant === 'mastery' && 'layout-hub-control hit-y-44',
     className,
-  ]
-    .filter(Boolean)
-    .join(' ');
-
+  ].filter(Boolean).join(' '));
   return (
-    <button type={type} className={classes} disabled={disabled || loading} aria-busy={loading || undefined} {...rest}>
-      {loading ? <Spinner size="sm" label="در حال انجام" /> : null}
-      {children}
+    <button type={type} className={classes} disabled={disabled || loading} {...rest} aria-busy={loading || rest['aria-busy']}>
+      <span className="ds-action-content">{children}</span>
+      {loading ? <span className="ds-action-busy"><Spinner size="sm" label="در حال انجام" /></span> : null}
     </button>
   );
 };

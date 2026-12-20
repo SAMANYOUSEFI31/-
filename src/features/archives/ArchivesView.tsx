@@ -74,9 +74,9 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
 
   if (!currentCycle || !metrics) {
     return (
-      <div className="space-y-4 animate-in fade-in motion-reduce:animate-none duration-200" dir="rtl">
+      <div className="ds-page-stack animate-in fade-in motion-reduce:animate-none duration-200" dir="rtl">
         <header className="space-y-1">
-          <h1 className="text-lg font-bold text-role-primary">سوابق</h1>
+          <h1 className="ds-page-title">سوابق</h1>
           <p className="text-xs text-role-secondary leading-relaxed">
             روزهای گذشته و بستن پروندهٔ چرخه، بعد از ساخت چرخه اینجا می‌مانند.
           </p>
@@ -128,9 +128,9 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   };
 
   return (
-    <div id="archives-adaptive-layout" className="space-y-4 animate-in fade-in duration-200 touch-pan-y w-full select-none" dir="rtl">
+    <div id="archives-adaptive-layout" className="ds-page-stack animate-in fade-in duration-200 touch-pan-y w-full select-none" dir="rtl">
       <header className="space-y-1">
-        <h1 className="text-lg font-bold text-role-primary">سوابق</h1>
+        <h1 className="ds-page-title">سوابق</h1>
         <p className="text-xs text-role-secondary leading-relaxed">
           روزهای گذشتهٔ این چرخه، با نام وضعیت هر روز. ثبت امروز در میدان است.
         </p>
@@ -175,7 +175,6 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
           id="archives-new-cycle-btn"
           type="button"
           onClick={onOpenCreateCycle}
-          className="min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
         >
           <Plus className="w-4 h-4 text-role-secondary shrink-0" aria-hidden="true" />
           <span>چرخهٔ تازه</span>

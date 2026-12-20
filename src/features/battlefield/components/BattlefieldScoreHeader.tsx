@@ -1,3 +1,4 @@
+import { Card, Badge } from '../../../design-system';
 import React from 'react';
 import { Swords, ShieldCheck, Compass, Clock, AlertTriangle } from 'lucide-react';
 import { DailyComputed } from '../../../../shared/types';
@@ -27,106 +28,85 @@ function ScoreStatusBadge({
 }) {
   if (computed.score === 10) {
     return (
-      <div
-        id="battlefield-score-status-badge"
-        className="entity-status-badge bg-reward-subtle text-reward border border-reward-subtle inline-flex items-center gap-2"
-      >
+      <Badge intent="reward" id="battlefield-score-status-badge">
         <span id="battlefield-score-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
           <Swords className="w-3.5 h-3.5 text-reward" />
         </span>
         <span id="battlefield-score-status-label" className="whitespace-nowrap leading-none">
           کمال تعهد
         </span>
-      </div>
+      </Badge>
     );
   }
   if (computed.isStandard) {
     return (
-      <div
-        id="battlefield-score-status-badge"
-        className="entity-status-badge bg-success-subtle text-success border border-success-subtle inline-flex items-center gap-2"
-      >
+      <Badge intent="success" id="battlefield-score-status-badge">
         <span id="battlefield-score-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
           <ShieldCheck className="w-3.5 h-3.5 text-success" />
         </span>
         <span id="battlefield-score-status-label" className="whitespace-nowrap leading-none">
           روز استاندارد
         </span>
-      </div>
+      </Badge>
     );
   }
   if (computed.statusType === 'reviewed') {
     return (
-      <div
-        id="battlefield-score-status-badge"
-        className="entity-status-badge bg-resolved-subtle text-resolved border border-resolved-subtle inline-flex items-center gap-2"
-      >
+      <Badge intent="resolved" id="battlefield-score-status-badge">
         <span id="battlefield-score-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
           <ShieldCheck className="w-3.5 h-3.5 text-resolved" />
         </span>
         <span id="battlefield-score-status-label" className="whitespace-nowrap leading-none">
           پرونده مختومه
         </span>
-      </div>
+      </Badge>
     );
   }
   if (isFuture) {
     return (
-      <div
-        id="battlefield-score-status-badge"
-        className="entity-status-badge surface-z3 text-role-secondary inline-flex items-center gap-2"
-      >
+      <Badge id="battlefield-score-status-badge">
         <span id="battlefield-score-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
           <Compass className="w-3.5 h-3.5 text-role-muted" />
         </span>
         <span id="battlefield-score-status-label" className="whitespace-nowrap leading-none">
           روز آینده
         </span>
-      </div>
+      </Badge>
     );
   }
   if (isToday) {
     return (
-      <div
-        id="battlefield-score-status-badge"
-        className="entity-status-badge surface-z2 border-standard text-role-secondary inline-flex items-center gap-2"
-      >
+      <Badge id="battlefield-score-status-badge">
         <span id="battlefield-score-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
           <Clock className="w-3.5 h-3.5 text-role-muted" />
         </span>
         <span id="battlefield-score-status-label" className="whitespace-nowrap leading-none">
           در جریان اجرای نبرد
         </span>
-      </div>
+      </Badge>
     );
   }
   if (computed.l1Truth === 'unlogged' || computed.statusType === 'unlogged') {
     return (
-      <div
-        id="battlefield-score-status-badge"
-        className="entity-status-badge surface-z2 border-standard text-role-secondary inline-flex items-center gap-2"
-      >
+      <Badge id="battlefield-score-status-badge">
         <span id="battlefield-score-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
           <Compass className="w-3.5 h-3.5 text-role-muted" />
         </span>
         <span id="battlefield-score-status-label" className="whitespace-nowrap leading-none">
           ثبت‌نشده
         </span>
-      </div>
+      </Badge>
     );
   }
   return (
-    <div
-      id="battlefield-score-status-badge"
-      className="entity-status-badge bg-danger-subtle text-danger border border-danger-subtle inline-flex items-center gap-2"
-    >
+    <Badge intent="danger" id="battlefield-score-status-badge">
       <span id="battlefield-score-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
         <AlertTriangle className="w-3.5 h-3.5 text-danger" />
       </span>
       <span id="battlefield-score-status-label" className="whitespace-nowrap leading-none">
         روز ناقص
       </span>
-    </div>
+    </Badge>
   );
 }
 
@@ -167,10 +147,10 @@ export function BattlefieldScoreHeader({
 }: BattlefieldScoreHeaderProps) {
   if (variant === 'strip') {
     return (
-      <div
+      <Card
         id="battlefield-score-card"
         data-score-variant="strip"
-        className={`w-full surface-z1 border-standard radius-container p-3 sm:p-4 shadow-raised flex flex-col gap-2 ${className}`.trim()}
+        className={`w-full flex flex-col gap-2 ${className}`.trim()}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="inline-flex items-baseline gap-2 min-w-0">
@@ -209,15 +189,15 @@ export function BattlefieldScoreHeader({
           </div>
         </div>
         <ScoreGauge computed={computed} />
-      </div>
+      </Card>
     );
   }
 
   return (
-    <div
+    <Card nested
       id="battlefield-score-card"
       data-score-variant="card"
-      className={`entity-metric-card-nested w-full max-w-xs mx-auto md:max-w-none md:w-56 shrink-0 p-4 flex flex-col items-center justify-center gap-2 text-center shadow-raised ${className}`.trim()}
+      className={`w-full max-w-xs mx-auto md:max-w-none md:w-56 shrink-0 flex flex-col items-center justify-center gap-2 text-center ${className}`.trim()}
     >
       <div
         id="battlefield-score-header"
@@ -258,6 +238,6 @@ export function BattlefieldScoreHeader({
       </div>
 
       <ScoreGauge computed={computed} />
-    </div>
+    </Card>
   );
 }

@@ -33,7 +33,7 @@ export const OnboardingWelcomeView: React.FC<OnboardingWelcomeViewProps> = ({
       dir="rtl"
     >
       <div className="w-full max-w-md text-center space-y-8 animate-in fade-in motion-reduce:animate-none duration-300">
-        <p className="text-sm font-bold tracking-tight text-role-secondary">بوشیدو</p>
+        <p className="text-sm font-bold text-role-secondary">بوشیدو</p>
         <h1
           id="first-run-promise-sentence"
           className="text-2xl font-bold text-role-primary leading-relaxed [unicode-bidi:plaintext]"
@@ -46,7 +46,7 @@ export const OnboardingWelcomeView: React.FC<OnboardingWelcomeViewProps> = ({
             id="first-run-promise-start-btn"
             type="button"
             onClick={onStart}
-            className="w-full min-h-12 px-6 py-3 radius-control text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical touch-manipulation cursor-pointer"
+            className="w-full"
           >
             <Sparkles className="w-4 h-4" />
             <span>{FIRST_RUN_COPY.start}</span>
@@ -56,7 +56,7 @@ export const OnboardingWelcomeView: React.FC<OnboardingWelcomeViewProps> = ({
               id="first-run-promise-sample-btn"
               type="button"
               onClick={onViewSample}
-              className="w-full min-h-12 px-6 py-3 radius-control text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical touch-manipulation cursor-pointer"
+              className="w-full"
             >
               <Eye className="w-4 h-4" />
               <span>{FIRST_RUN_COPY.viewSample}</span>

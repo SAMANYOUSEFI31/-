@@ -99,7 +99,7 @@ export const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ userProfil
         </p>
       </div>
 
-      <Button variant="secondary" size="md" fullWidth onClick={onOpenPaymentModal}>
+      <Button variant="secondary" fullWidth onClick={onOpenPaymentModal}>
         {active || offer.guide === 'landing' ? 'تمدید دستی' : 'مشاهدهٔ اشتراک‌ها'}
       </Button>
     </section>

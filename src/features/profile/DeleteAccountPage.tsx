@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, TextField } from '../../design-system';
+import { Button, TextField, Card } from '../../design-system';
 import { clearSessionToken, readSessionToken, writeSessionToken } from '../../shared/auth/sessionTokenStore';
 import { wipeAccountScopedLocalData } from '../../sync/logoutWipe';
 import { DeleteAccountPanel } from './DeleteAccountPanel';
@@ -36,8 +36,8 @@ export function DeleteAccountPage() {
 
   return (
     <main className="min-h-screen surface-z0 p-6">
-      <div className="max-w-lg mx-auto surface-z1 border-standard radius-overlay p-6 space-y-4">
-        <h1 className="text-base font-bold text-role-primary">حذف حساب بوشیدو</h1>
+      <Card className="max-w-lg mx-auto space-y-4">
+        <h1 className="ds-page-title">حذف حساب بوشیدو</h1>
         <p className="text-xs text-role-secondary leading-relaxed text-start">
           این صفحه همان حذف درون‌برنامه‌ای است. پس از ورود، رمز یا کد تأیید لازم است.
         </p>
@@ -46,7 +46,7 @@ export function DeleteAccountPage() {
             <TextField id="delete-page-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="شماره موبایل" />
             <TextField id="delete-page-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="رمز عبور" />
             {loginError ? <p className="text-xs text-role-secondary">{loginError}</p> : null}
-            <Button variant="primary" type="button" onClick={() => void login()} className="whitespace-nowrap min-h-11">
+            <Button variant="primary" type="button" onClick={() => void login()}>
               ورود
             </Button>
           </div>
@@ -62,7 +62,7 @@ export function DeleteAccountPage() {
             }}
           />
         )}
-      </div>
+      </Card>
     </main>
   );
 }

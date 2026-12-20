@@ -29,7 +29,6 @@ export const HomeFifthHabitBankPicker: React.FC<HomeFifthHabitBankPickerProps> =
       <Button variant="ghost"
         type="button"
         onClick={() => setOpen(true)}
-        className="min-h-9 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
       >
         <Library className="w-3.5 h-3.5" />
         انتخاب از بانک عادت‌ها

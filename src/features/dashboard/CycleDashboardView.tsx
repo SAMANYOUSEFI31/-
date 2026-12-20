@@ -45,7 +45,7 @@ import { DashboardHeatmapTab } from './components/DashboardHeatmapTab';
 import { DashboardAnalyticsTab } from './components/DashboardAnalyticsTab';
 import { isSampleCycle } from '../../../shared/engine/sampleData';
 
-import { Button } from '../../design-system';
+import { Button, Card, Badge } from '../../design-system';
 interface CycleDashboardViewProps {
   currentCycle?: Cycle | null;
   metrics?: CycleMetrics | null;
@@ -203,45 +203,37 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
 
   return (
     <div 
-      className="space-y-4 touch-pan-y w-full select-none" 
+      className="ds-page-stack touch-pan-y w-full select-none"
       dir="rtl"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
       {/* 1. Cycle Hero Header (Obsidian Design System Alignment) */}
-      <div className="entity-hero-panel w-full max-w-full p-4 sm:p-5 relative overflow-hidden">
+      <Card className="w-full max-w-full relative overflow-hidden">
         <div className="grid grid-cols-1 @2xl:grid-cols-12 gap-4 items-stretch">
           {/* Main Info Column — medium+ two-pane hero */}
           <div className="@2xl:col-span-8 flex flex-col justify-between space-y-3 sm:space-y-4">
             <div className="space-y-3">
               {/* Top Row: Temporal Timeline Cluster (روز چند از ۹۰ + بازه تاریخ) followed by Status */}
               <div className="flex items-center gap-2 flex-wrap">
-                <div className="entity-telemetry-badge font-mono shrink-0 inline-flex items-center gap-2 shadow-raised">
+                <Badge>
                   <span className="font-bold text-role-primary">روز {toPersianDigits(metrics.elapsedDays)}</span>
                   <span className="text-role-muted">از</span>
                   <span className="font-bold text-role-secondary">{toPersianDigits(cycleSpanDays)}</span>
                   <span className="text-role-muted text-xs">|</span>
                   <span className="text-role-secondary text-xs font-sans">{formatPersianDate(currentCycle.startDate, { short: true })} تا {formatPersianDate(currentCycle.endDate, { short: true })}{currentCycle.endedEarlyAt ? ' (پایان زودهنگام)' : ''}</span>
-                </div>
+                </Badge>
 
                 {/* When the review is due its button carries the state: no second «ready» chip beside it (one state, one place). */}
                 {!(metrics.status === 'ready_for_court' && cycleEndDue) && (
-                <div className={`entity-status-badge font-bold inline-flex items-center gap-2 shadow-raised ${
-                  metrics.status === 'active'
-                    ? 'bg-success-subtle border border-success-subtle text-success'
-                    : metrics.status === 'ready_for_court'
-                    ? 'bg-info-subtle border border-info-subtle text-info'
-                    : metrics.status === 'overlap_error'
-                    ? 'bg-danger-subtle border border-danger-subtle text-danger'
-                    : 'surface-z2 border-standard text-role-secondary'
-                }`}>
+                <Badge intent={metrics.status === 'active' ? 'success' : metrics.status === 'ready_for_court' ? 'info' : metrics.status === 'overlap_error' ? 'danger' : 'neutral'}>
                   {metrics.status === 'active' && <CircleDot className="w-3.5 h-3.5 text-success shrink-0" />}
                   {metrics.status === 'upcoming' && <Clock className="w-3.5 h-3.5 text-role-muted shrink-0" />}
                   {metrics.status === 'archived' && <Archive className="w-3.5 h-3.5 text-role-muted shrink-0" />}
                   {metrics.status === 'ready_for_court' && <Flag className="w-3.5 h-3.5 text-info shrink-0" />}
                   {metrics.status === 'overlap_error' && <AlertTriangle className="w-3.5 h-3.5 text-danger shrink-0" />}
                   <span className="whitespace-nowrap leading-none">{metrics.statusLabelFa}</span>
-                </div>
+                </Badge>
                 )}
 
                 {cycleEndDue && (
@@ -249,7 +241,6 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                     id="dashboard-cycle-end-review-btn"
                     type="button"
                     onClick={() => onOpenCycleEndReview(currentCycle.id)}
-                    className="min-h-11 text-xs font-bold px-3 py-1 radius-control-sm inline-flex items-center justify-center gap-2 shadow-raised focus-ring-tactical whitespace-nowrap cursor-pointer"
                   >
                     <Flag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span className="leading-none">مرور پایان چرخه</span>
@@ -263,7 +254,6 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                       id="dashboard-cycle-settings-btn"
                       type="button"
                       onClick={onOpenCycleSettings}
-                      className="min-h-11 px-2 radius-control-sm inline-flex items-center gap-2 text-xs font-bold focus-ring-tactical whitespace-nowrap"
                     >
                       <Settings2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>تنظیمات چرخه</span>
@@ -273,7 +263,6 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                     id="dashboard-all-cycles-btn"
                     type="button"
                     onClick={() => onNavigateTab('archives')}
-                    className="min-h-11 px-2 radius-control-sm inline-flex items-center gap-2 text-xs font-bold focus-ring-tactical whitespace-nowrap"
                   >
                     <Archive className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>همهٔ چرخه‌ها</span>
@@ -281,7 +270,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                 </div>
               </div>
 
-              <h1 className="text-3xl font-bold text-role-primary tracking-tight">
+              <h1 className="ds-page-title">
                 {currentCycle.title}
               </h1>
 
@@ -329,9 +318,9 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
           </div>
 
           {/* Live streak summary — discipline index UI shelved (see docs/shelved-ideas.md) */}
-          <div 
+          <Card nested
             id="cycle-live-streak-card"
-            className="@2xl:col-span-4 entity-metric-card-nested p-4 text-center flex flex-col items-center justify-center gap-2 shadow-raised w-full max-w-65 mx-auto md:max-w-none md:w-full aspect-golden sm:aspect-auto select-none pointer-events-none"
+            className="@2xl:col-span-4 text-center flex flex-col items-center justify-center gap-2 w-full max-w-65 mx-auto md:max-w-none md:w-full aspect-golden sm:aspect-auto select-none pointer-events-none"
           >
             <div id="cycle-live-streak-header" className="text-xs text-role-secondary font-semibold flex items-center justify-center gap-2 whitespace-nowrap">
               <span id="cycle-live-streak-header-label">نرخ پایبندی چرخه</span>
@@ -355,11 +344,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
             </p>
             
             <div id="cycle-live-streak-ribbon" className="flex items-center justify-center h-6 w-full">
-              <div id="cycle-live-streak-status-badge" className={`entity-status-badge inline-flex items-center gap-2 ${
-                metrics.standardDaysCount > 0
-                  ? 'bg-success-subtle border border-success-subtle text-success'
-                  : 'surface-z3 text-role-secondary'
-              }`}>
+              <Badge intent={metrics.standardDaysCount > 0 ? 'success' : 'neutral'} id="cycle-live-streak-status-badge" >
                 <span id="cycle-live-streak-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
                   {metrics.standardDaysCount === 0 ? (
                     <Clock className="w-3.5 h-3.5 text-role-muted" />
@@ -372,15 +357,15 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                     ? 'هنوز روزی ثبت نشده'
                     : `${toPersianDigits(metrics.standardDaysCount)} روز استاندارد`}
                 </span>
-              </div>
+              </Badge>
             </div>
 
             <p id="cycle-live-streak-caption" className="text-xs text-role-muted text-center leading-normal">
               فقط اجرای واقعی و پیوسته؛ بدون میان‌بر
             </p>
-          </div>
+          </Card>
         </div>
-      </div>
+      </Card>
 
       {/* 2. Progressive Disclosure Sub-Segmented Navigation Control with Spring layoutId Indicator */}
       <ResponsiveSubTabBar<DashboardSubTab>

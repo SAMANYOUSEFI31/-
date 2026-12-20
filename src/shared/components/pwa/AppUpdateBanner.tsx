@@ -38,7 +38,7 @@ export const AppUpdateBanner: React.FC = () => {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 16, scale: 0.98 }}
           transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed bottom-20 sm:bottom-24 md:bottom-6 inset-x-3 sm:start-6 sm:end-auto sm:max-w-md layer-sticky surface-z1 border-standard radius-container p-4 shadow-overlay pointer-events-auto select-none"
+          className="ds-floating-notice fixed layer-sticky pointer-events-auto select-none"
           dir="rtl"
         >
           <div className="flex items-start gap-3">
@@ -59,7 +59,6 @@ export const AppUpdateBanner: React.FC = () => {
                   type="button"
                   onClick={handleApply}
                   data-testid="app-update-apply"
-                  className="font-bold text-xs min-h-11 px-4 py-2 whitespace-nowrap inline-flex items-center justify-center gap-2 focus-ring-tactical shadow-raised cursor-pointer active:scale-[0.98] touch-manipulation"
                 >
                   <RefreshCw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>بارگذاری دوباره</span>
@@ -68,7 +67,6 @@ export const AppUpdateBanner: React.FC = () => {
                   type="button"
                   onClick={dismissUpdateNotice}
                   data-testid="app-update-later"
-                  className="text-xs min-h-11 px-3 py-2 whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical cursor-pointer touch-manipulation"
                 >
                   بعداً
                 </Button>

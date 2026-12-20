@@ -34,7 +34,7 @@ import {
   BookOpen
 } from 'lucide-react';
 
-import { Button, OptionButton, RowButton, TextArea, TextField } from '../../design-system';
+import { Button, OptionButton, RowButton, TextArea, TextField, Badge, Card } from '../../design-system';
 const defaultCycleTitle = (days: number, ordinal: number) =>
   `چرخه نبرد ${toPersianDigits(days)} روزه (دوره ${toPersianDigits(ordinal)})`;
 
@@ -239,7 +239,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
         descriptionId="create-cycle-description"
         panelClassName="overflow-hidden"
       >
-          <div className="px-5 sm:px-7 py-4 border-b border-standard flex items-center justify-between surface-z3 shrink-0 relative">
+          <div className="ds-panel-header">
             <div className="flex items-center gap-4 ps-1 min-w-0">
               <div className="w-12 h-12 radius-control surface-z2 border-standard flex items-center justify-center text-role-primary shrink-0 shadow-raised">
                 <Swords className="w-6 h-6" />
@@ -256,10 +256,10 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
               </div>
             </div>
 
-            <Button variant="ghost"
+            <Button variant="icon"
               type="button"
               onClick={onClose}
-              className="w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
+              className="shrink-0"
               title="بستن"
               aria-label="بستن"
             >
@@ -268,13 +268,13 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
           </div>
 
           <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
-            <div className="p-5 sm:p-7 space-y-4 sm:space-y-5 overflow-y-auto overscroll-contain flex-1 min-h-0">
+            <div className="ds-panel-body flex-1 space-y-4">
               {overlapError && (
                 <div 
                   id="create-cycle-overlap-error"
                   role="alert" 
                   aria-live="assertive"
-                  className="bg-danger-subtle border border-danger-subtle text-danger radius-container p-4 text-xs font-semibold flex items-start gap-2"
+                  className="ds-form-error"
                 >
                   <span className="inline-flex h-[1lh] shrink-0 items-center"><AlertTriangle className="w-4 h-4 text-danger" aria-hidden="true" /></span>
                   <div className="space-y-2 min-w-0">
@@ -284,7 +284,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                         id="create-cycle-end-active-early-btn"
                         type="button"
                         onClick={() => onRequestEarlyEnd(overlapCycleId)}
-                        className="min-h-11 px-3 radius-control-sm text-xs font-bold focus-ring-tactical"
                       >
                         پایان زودهنگام
                       </Button>
@@ -310,7 +309,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                             if (!titleTouched) setTitle(defaultCycleTitle(days, nonDemoCycles.length + 1));
                             if (overlapError) setOverlapError(null);
                           }}
-                          className="min-h-9 px-3 py-2 text-xs font-bold whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical"
                         >
                           {toPersianDigits(days)} روز
                         </OptionButton>
@@ -326,9 +324,9 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                     <Target className="w-3.5 h-3.5 text-role-secondary" />
                     <span>معنا یا چرایی چرخه</span>
                   </label>
-                  <span className="text-xs text-reward font-bold bg-reward-subtle border border-reward-subtle px-2 py-0.5 radius-pill whitespace-nowrap cursor-default select-none pointer-events-none">
+                  <Badge intent="reward">
                     ماموریت ویژه
-                  </span>
+                  </Badge>
                 </div>
                 <TextArea
                   id="create-cycle-theme-input"
@@ -345,7 +343,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   
                 />
                 {meaningError && (
-                  <p id="create-cycle-meaning-error" role="alert" className="text-xs text-danger leading-relaxed text-start mt-1">
+                  <p id="create-cycle-meaning-error" role="alert" className="ds-field-error">
                     {meaningError}
                   </p>
                 )}
@@ -354,7 +352,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                 </span>
 
                 {referenceMeaning && (
-                  <div className="mt-2 surface-z2 border-standard radius-container p-3 space-y-2">
+                  <Card nested className="mt-2 space-y-2">
                     <p className="text-xs text-role-secondary leading-relaxed text-start">
                       معنای چرخهٔ قبل (فقط مرجع؛ خودکار کپی نمی‌شود):
                     </p>
@@ -365,15 +363,14 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                         setTargetTheme(referenceMeaning);
                         setMeaningError(null);
                       }}
-                      className="min-h-9 text-xs font-bold px-3 py-2 radius-control-sm inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
                     >
                       همین را ادامه می‌دهم
                     </Button>
-                  </div>
+                  </Card>
                 )}
               </div>
 
-              <div className="surface-z2 border-standard radius-container p-4 space-y-2">
+              <Card nested className="space-y-2">
                 <CustomHabitFields
                   idPrefix="create-cycle-habit"
                   title={customHabitTitle}
@@ -402,20 +399,20 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   }}
                 />
                 {habitError && (
-                  <p role="alert" className="text-xs text-danger leading-relaxed text-start">
+                  <p role="alert" className="ds-field-error">
                     {habitError}
                   </p>
                 )}
-              </div>
+              </Card>
 
-              <div id="create-cycle-details" className="surface-z2 border-standard radius-container">
+              <Card nested id="create-cycle-details" >
                 <RowButton
                   id="create-cycle-details-toggle"
                   type="button"
                   aria-expanded={detailsOpen}
                   aria-controls="create-cycle-details-panel"
                   onClick={() => setDetailsOpen((v) => !v)}
-                  className="w-full min-h-11 px-4 py-3 flex items-center justify-between gap-3 text-start focus-ring-tactical radius-container"
+                  className="w-full"
                 >
                   <span className="text-xs font-bold text-role-secondary">جزئیات</span>
                   <span className="text-xs text-role-muted truncate min-w-0">
@@ -476,9 +473,9 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
               </div>
 
                 </div>
-              </div>
+              </Card>
 
-              <div className="surface-z2 border-standard radius-container p-3 text-xs text-role-secondary flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <Card nested layout="copy" className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2 select-none pointer-events-none min-w-0">
                   <ShieldCheck className="w-4 h-4 text-role-secondary shrink-0" />
                   <span className="truncate">چهار عادت اصلی + عادت پنجم + ماموریت ویژه.</span>
@@ -492,19 +489,18 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                       setIsRulesModalOpen(true);
                     }
                   }}
-                  className="text-xs font-bold shrink-0 whitespace-nowrap self-end sm:self-auto focus-ring-tactical"
+                  className="shrink-0"
                 >
                   <BookOpen className="w-3.5 h-3.5 text-role-secondary shrink-0" />
                   <span>راهنمای کوتاه قوانین</span>
                 </Button>
-              </div>
+              </Card>
             </div>
 
-            <div className="px-5 sm:px-7 py-4 surface-z3 border-t border-standard flex items-center justify-start gap-2 shrink-0">
+            <div className="ds-panel-actions">
               <Button variant="secondary"
                 type="button"
                 onClick={onClose}
-                className="px-4 py-3 min-h-11 radius-control text-xs font-bold touch-manipulation focus-ring-tactical"
               >
                 انصراف
               </Button>
@@ -512,7 +508,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                 id="create-cycle-submit-btn"
                 type="submit"
                 disabled={targetTheme.trim().length === 0}
-                className="disabled:opacity-50 disabled:cursor-not-allowed px-6 py-3 min-h-11 radius-control text-xs font-bold shadow-raised flex items-center gap-2 touch-manipulation focus-ring-tactical"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>شروع چرخه</span>

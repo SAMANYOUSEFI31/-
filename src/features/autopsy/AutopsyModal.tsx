@@ -14,13 +14,12 @@ import { useModalAccessibility } from '../../shared/hooks/useModalAccessibility'
 import { 
   X, 
   Target, 
-  Loader2,
   ListOrdered,
   Check,
   ShieldCheck
 } from 'lucide-react';
 
-import { Button, OptionButton, TextArea, TextField } from '../../design-system';
+import { Button, OptionButton, TextArea, TextField, Card } from '../../design-system';
 interface AutopsyModalProps {
   log: DailyLog;
   cycleTheme?: string;
@@ -168,11 +167,11 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
         aria-busy={isLoadingAi}
         tabIndex={-1}
         {...dialogMotion(Boolean(shouldReduceMotion))}
-        className="my-auto modal-dialog-resilient w-full max-w-2xl surface-z3 border-standard radius-overlay text-role-primary shadow-raised flex flex-col overflow-hidden focus-container"
+        className="my-auto modal-dialog-resilient w-full max-w-2xl ds-panel text-role-primary flex flex-col overflow-hidden focus-container"
         dir="rtl"
         onClick={stopDialogPropagation}
       >
-        <div className="px-4 sm:px-6 py-4 surface-z3 border-b border-standard flex items-center justify-between shrink-0 sticky top-0 z-20 backdrop-blur-md">
+        <div className="ds-panel-header">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <div className="w-10 h-10 radius-control flex items-center justify-center shrink-0 surface-z2 text-role-secondary border-standard">
               <ShieldCheck className="w-5 h-5 text-role-secondary" />
@@ -186,10 +185,10 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
               </p>
             </div>
           </div>
-          <Button variant="ghost"
+          <Button variant="icon"
             type="button"
             onClick={onClose}
-            className="w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
+            className="shrink-0"
             title="بستن"
             aria-label="بستن"
           >
@@ -213,7 +212,6 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                     type="button"
                     onClick={() => onSelectLog(item)}
                     aria-current={isSelected ? 'true' : undefined}
-                    className="min-h-11 px-3 py-2 text-xs font-bold whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical"
                   >
                     {formatPersianDate(item.date, { short: true })}
                   </OptionButton>
@@ -224,7 +222,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
         )}
 
         <form onSubmit={handleSave} className="flex flex-col flex-1 overflow-hidden min-h-0">
-          <div className="overflow-y-auto p-4 sm:p-6 space-y-4 sm:space-y-5 flex-1 overscroll-contain">
+          <div className="ds-panel-body flex-1 space-y-4">
             {missedHabits.length > 0 && (
               <div className="surface-z2 border border-danger-subtle radius-control p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <span className="text-xs text-role-muted font-semibold shrink-0">عادت‌های بر زمین مانده:</span>
@@ -246,12 +244,11 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                 {FAILURE_REASONS.map(r => {
                   const selected = reason === r.key;
                   return (
-                    <OptionButton
+                    <OptionButton layout="tile"
                       type="button"
                       key={r.key}
                       onClick={() => setReason(selected ? '' : r.key)}
                       aria-pressed={selected}
-                      className="min-h-13 p-3 text-start text-sm font-semibold flex items-start justify-between gap-2 focus-ring-tactical"
                     >
                       <div className="flex flex-col gap-0.5 text-start min-w-0 flex-1">
                         <span className="font-semibold leading-tight text-role-primary">{r.label}</span>
@@ -270,24 +267,16 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
               </div>
             </div>
 
-            <div className="surface-z2 border-standard radius-container p-4 space-y-2">
+            <Card nested className="space-y-2">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <span className="font-semibold text-sm text-role-primary">پیشنهاد یک اقدام (اختیاری)</span>
                 <Button variant="secondary"
                   type="button"
                   onClick={handleAiAutopsy}
-                  disabled={isLoadingAi}
-                  aria-busy={isLoadingAi}
-                  className="min-h-11 w-full sm:w-auto font-bold text-xs px-4 py-3 flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical"
+                  loading={isLoadingAi}
+                  className="w-full sm:w-auto"
                 >
-                  {isLoadingAi ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0" />
-                      <span className="whitespace-nowrap">در حال پیشنهاد...</span>
-                    </>
-                  ) : (
-                    <span className="whitespace-nowrap">یک اقدام کوتاه پیشنهاد بده</span>
-                  )}
+                  <span className="whitespace-nowrap">یک اقدام کوتاه پیشنهاد بده</span>
                 </Button>
               </div>
 
@@ -304,7 +293,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                   پیشنهاد قاعده‌محور و محلی است. اجباری نیست و دربارهٔ شخص داوری نمی‌کند.
                 </p>
               )}
-            </div>
+            </Card>
 
             <div>
               <label htmlFor="autopsy-notes-input" className="block text-sm font-semibold text-role-primary mb-1">
@@ -336,17 +325,15 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
             </div>
           </div>
 
-          <div className="px-4 sm:px-6 py-4 surface-z3 border-t border-standard flex items-center justify-start gap-2 sm:gap-3 shrink-0 sticky bottom-0 z-20 backdrop-blur-md">
+          <div className="ds-panel-actions">
             <Button variant="ghost"
               type="button"
               onClick={onClose}
-              className="min-h-11 px-4 py-3 radius-control text-sm font-semibold whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical"
             >
               بعداً
             </Button>
             <Button variant="primary"
               type="submit"
-              className="min-h-11 font-bold text-sm px-5 sm:px-6 py-3 radius-control flex items-center justify-center gap-2 shadow-raised whitespace-nowrap focus-ring-tactical"
             >
               <ShieldCheck className="w-4 h-4 shrink-0" />
               <span className="whitespace-nowrap">بستن پرونده</span>

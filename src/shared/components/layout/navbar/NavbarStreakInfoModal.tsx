@@ -19,12 +19,12 @@ export const NavbarStreakInfoModal: React.FC<NavbarStreakInfoModalProps> = ({
     size="sm"
     titleId="streak-info-modal-title"
     descriptionId="streak-info-modal-desc"
-    panelClassName="p-5 sm:p-6 space-y-4 overflow-hidden"
+    panelClassName="ds-panel-body space-y-4"
   >
-    <Button variant="ghost"
+    <Button variant="icon"
       type="button"
       onClick={() => setShowStreakInfo(false)}
-      className="absolute top-3 end-3 w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
+      className="absolute top-3 end-3 shrink-0"
       title="بستن"
       aria-label="بستن"
     >
@@ -44,7 +44,7 @@ export const NavbarStreakInfoModal: React.FC<NavbarStreakInfoModalProps> = ({
     <Button variant="primary"
       type="button"
       onClick={() => setShowStreakInfo(false)}
-      className="w-full min-h-11 radius-control font-bold text-sm shadow-raised focus-ring-tactical touch-manipulation shrink-0"
+      className="w-full shrink-0"
     >
       متوجه شدم
     </Button>

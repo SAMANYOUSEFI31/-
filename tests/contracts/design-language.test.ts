@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { describe, it } from 'node:test';
+import ts from 'typescript';
+
+const read = (file: string) => fs.readFileSync(file, 'utf8');
+const bridge = new Set([
+  'Button', 'ButtonLink', 'CardButton', 'RowButton', 'OptionButton',
+  'Card', 'Badge', 'TextField', 'SelectField', 'TextArea',
+]);
+const fields = new Set(['TextField', 'TextArea', 'SelectField']);
+const skin = /(?:^|[\s:'"`])(?:radius-|rounded|bg-|surface-|shadow-|ring-|border(?:-|\s)|outline-|active:|disabled:|hover:|transition|animate-|motion-|focus-ring-|p[xy]?-\d|h-\d|min-h-|max-h-|text-(?:xs|sm|base|lg|xl|\dxl))/;
+
+/** Look at JSX attributes (including conditional strings), not whole lines or nested labels. */
+function inspect(source: string, file: string) {
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const problems: string[] = [];
+  function visit(node: ts.Node) {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const tag = node.tagName.getText(tree);
+      const attrs = new Map(node.attributes.properties.filter(ts.isJsxAttribute)
+        .map(attr => [attr.name.getText(tree), attr.initializer?.getText(tree) ?? '']));
+      const cls = attrs.get('className') ?? '';
+      const flag = (message: string) => {
+        const line = tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1;
+        problems.push(`${file}:${line} <${tag}> ${message}`);
+      };
+      if (bridge.has(tag)) {
+        if (skin.test(cls) || (!['Card', 'Badge'].includes(tag) && /\b(?:font-(?:bold|semibold|normal)|gap-\d|px-|py-)/.test(cls))) {
+          flag(`visual override: ${cls}`);
+        }
+        if (!fields.has(tag) && attrs.has('style')) flag('inline styles');
+        if (tag === 'Button' && (attrs.has('size') || attrs.has('glow'))) flag('local sizing/elevation');
+        if (tag === 'Button' && attrs.has('placement') && !file.endsWith('/NavbarStatusControls.tsx')) flag('hub-only placement');
+      }
+      if (/\bsurface-z1\b/.test(cls) && /\bradius-(?:container|overlay)\b/.test(cls)
+        && /\bborder-standard\b/.test(cls) && !cls.includes('${')) flag('use Card');
+      if (/\banimate-spin\b/.test(cls)) flag('use Spinner or Button loading');
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(tree);
+  return problems;
+}
+
+describe('Product design language', () => {
+  it('detects local styles even when conditional, without mistaking layout or children for overrides', () => {
+    const sample = `<><Button className={on ? 'w-full shadow-raised' : 'w-full'} />
+      <Card className="p-4" /><OptionButton className="hover:bg-selected" />
+      <Button className="w-full sm:w-auto"><span className="text-sm" /></Button></>`;
+    assert.equal(inspect(sample, 'sample.tsx').length, 3);
+  });
+
+  it('every screen uses DS-owned geometry and interaction states, including payment', () => {
+    const files = fs.readdirSync('src', { recursive: true, encoding: 'utf8' })
+      .filter(file => file.endsWith('.tsx') && !file.startsWith('design-system/'));
+    assert.ok(files.includes('features/payment/PaymentModal.tsx'));
+    assert.deepEqual(files.flatMap(file => inspect(read(`src/${file}`), file)), []);
+  });
+
+  it('the bridge supplies focus, loading without layout shift, disabled and error states', () => {
+    const css = read('src/design-system/patterns.css');
+    const button = read('src/design-system/components/Button.tsx');
+    assert.match(button, /ds-action focus-ring-tactical/);
+    assert.match(button, /disabled=\{disabled \|\| loading\}/);
+    assert.match(button, /aria-busy=\{loading/);
+    assert.match(css, /\.ds-action-busy\s*\{[^}]*position: absolute/);
+    assert.match(css, /:has\(\.ds-action-busy\) \.ds-action-content \{ opacity: 0/);
+    assert.match(css, /\.ds-floating-notice\s*\{[^}]*inset-block-end: var\(--dock-clearance\)/);
+    assert.match(read('src/styles/tokens.css'), /\.field-contract\[aria-invalid='true'\] \{[^}]*box-shadow: inset/);
+  });
+});

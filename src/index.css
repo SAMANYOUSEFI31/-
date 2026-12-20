@@ -12,12 +12,16 @@
    * Only display sizes (2xl+) are fluid, between a 360px phone and a 1024px window.
    */
   /* Persian needs room for dots and tall ascenders (W3C ALREQ): small UI text gets the DS label line-height. */
+  --text-xs: var(--type-ui-meta);
+  --text-sm: var(--type-ui-label);
+  --text-base: var(--type-ui-body);
+  --text-lg: var(--type-ui-page);
   --text-xs--line-height: var(--line-height-normal);
   --text-sm--line-height: var(--line-height-normal);
-  --text-2xl: clamp(1.25rem, 1.0455rem + 0.9091vw, 1.5rem);
-  --text-3xl: clamp(1.5rem, 1.1932rem + 1.3636vw, 1.875rem);
-  --text-4xl: clamp(1.75rem, 1.3409rem + 1.8182vw, 2.25rem);
-  --text-5xl: clamp(2rem, 1.1818rem + 3.6364vw, 3rem);
+  --text-2xl: var(--type-display-2xl);
+  --text-3xl: var(--type-display-3xl);
+  --text-4xl: var(--type-display-4xl);
+  --text-5xl: var(--type-display-5xl);
 }
 
 /*
@@ -39,7 +43,6 @@
 @utility max-h-scroll-list { max-height: min(70vh, 40rem); }
 @utility max-w-viewport-gutter { max-width: calc(100vw - var(--space-6)); }
 @utility aspect-golden { aspect-ratio: 1.618 / 1; }
-@utility shadow-brand-glow { box-shadow: var(--shadow-brand-glow); }
 @utility transition-enter {
   transition-property: opacity, transform;
 }
@@ -53,14 +56,22 @@ html, body, #root {
 html {
   color-scheme: dark;
   scroll-behavior: smooth;
-  scroll-padding-top: var(--header-offset-mobile, 4rem);
-  scroll-padding-bottom: calc(5.5rem + var(--safe-area-bottom, 0px));
+  scroll-padding-top: calc(var(--header-offset-mobile) + var(--sample-bar-offset, 0px) + var(--space-1));
+  scroll-padding-bottom: var(--dock-clearance);
   overscroll-behavior-x: none;
   overscroll-behavior-y: auto;
   scrollbar-gutter: stable;
   touch-action: manipulation;
   width: 100%;
   max-width: 100%;
+}
+
+html[data-shell-chrome='docked'] {
+  scroll-padding-bottom: calc(var(--safe-area-bottom) + var(--stack-md));
+}
+
+html:has(#sample-mode-bar) {
+  --sample-bar-offset: calc(var(--layout-action-size) + 2 * var(--inset-xs) + var(--border-width-thin));
 }
 
 body {

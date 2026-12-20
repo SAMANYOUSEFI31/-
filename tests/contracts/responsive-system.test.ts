@@ -20,7 +20,10 @@ describe('ADR-032 responsive system', () => {
     assert.doesNotMatch(css, /--text-2xs/);
     const tsx = execSync("git grep -nE '(^|[^a-zA-Z0-9-])text-(2xs|micro)([^a-zA-Z0-9-]|$)' -- 'src/*.tsx' || true").toString().trim();
     assert.equal(tsx, '', `sub-floor text classes:\n${tsx}`);
-    for (const k of ['2xl', '3xl', '4xl']) assert.match(css, new RegExp(`--text-${k}:\\s*clamp\\(`));
+    for (const k of ['2xl', '3xl', '4xl', '5xl']) {
+      assert.ok(css.includes(`--text-${k}: var(--type-display-${k})`));
+      assert.ok(read('design-system/tokens.css').includes(`--type-display-${k}:clamp(`));
+    }
     const hits = execSync("git grep -nE 'text-\\[(9|10|10\\.5|11|11\\.5)px\\]' -- 'src/*.tsx' || true").toString().trim();
     assert.equal(hits, '', `sub-floor or arbitrary px text sizes:\n${hits}`);
   });
@@ -40,14 +43,36 @@ describe('ADR-032 responsive system', () => {
   });
 
   it('page gutter is one fluid token, not breakpoint steps', () => {
-    assert.match(read('src/styles/tokens.css'), /--layout-page-gutter:\s*clamp\(/);
+    assert.match(read('design-system/tokens.css'), /--layout-page-gutter:\s*clamp\(/);
     assert.match(read('src/shared/components/layout/PageContainer.tsx'), /main: 'layout-page-gutter'/);
   });
 
   it('compact header controls keep a 44px touch target', () => {
     assert.match(read('src/shared/components/layout/layoutPrimitives.css'), /\.hit-y-44::before\s*\{[^}]*top:\s*calc\(50% - 22px\)/s);
     const status = read('src/shared/components/layout/navbar/NavbarStatusControls.tsx');
-    assert.doesNotMatch(status.replace(/relative hit-y-44 h-8/g, ''), /\bh-8 sm:h-9\b/);
+    assert.equal(status.match(/relative hit-y-44 layout-hub-control/g)?.length, 3);
+    assert.match(status, /placement="hub"/);
+  });
+
+  it('generates phone, tablet and desktop roles, resetting short touch landscape as a unit', () => {
+    const css = read('design-system/tokens.css');
+    const profiles = new Map<string, string>();
+    for (const block of css.matchAll(/@media ([^{]+)\{:root\{([^}]+)\}\}/g)) {
+      profiles.set(block[1], block[2]);
+    }
+    const roles = JSON.parse(read('design-system/tokens.json')).layout.tokens;
+    const limits = Object.fromEntries(roles.map(({ name, value }) => [name, value]));
+    assert.equal(limits['breakpoint-phone'], '360px');
+    assert.equal(limits['breakpoint-phone-wide'], '412px');
+    const landscape = profiles.get('(pointer:coarse) and (orientation:landscape) and (max-height:500px)');
+    for (const { name, at } of roles.filter(t => t.at)) {
+      for (const key of Object.keys(at)) {
+        assert.ok(profiles.get(`(min-width:${limits[key]})`)?.includes(`--${name}:`), `${name} at ${key}`);
+      }
+      assert.ok(landscape?.includes(`--${name}:`), name);
+    }
+    assert.match(read('src/index.css'), /scroll-padding-bottom: var\(--dock-clearance\)/);
+    assert.match(read('src/shared/components/layout/layoutPrimitives.css'), /padding-block-end: var\(--dock-clearance\)/);
   });
 
   it('cycle popover in the rail is portalled beside the rail, not inside its scroll box', () => {

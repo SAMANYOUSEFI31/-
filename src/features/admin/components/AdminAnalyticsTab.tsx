@@ -20,7 +20,7 @@ import {
 import { soundFX } from '../../../utils/audioEffects';
 import { AdminDisciplineKpisPanel } from './AdminDisciplineKpisPanel';
 
-import { Button } from '../../../design-system';
+import { Button, Card, OptionButton, EmptyState } from '../../../design-system';
 export type AnalyticsTimeRange = '7d' | '30d' | '90d' | '1y' | 'all';
 
 export interface MacroAnalytics {
@@ -77,10 +77,10 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
 }) => (
           <div className="space-y-4 animate-in fade-in duration-200">
             {/* Executive Growth & Revenue Banner */}
-            <div className="surface-z1 border-standard radius-container p-4 sm:p-5 shadow-raised space-y-4">
+            <Card className="space-y-4">
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 radius-control surface-z2 border-standard flex items-center justify-center text-role-primary shrink-0">
+                  <div className="ds-section-icon">
                     <TrendingUp className="w-5 h-5" />
                   </div>
                   <div>
@@ -97,7 +97,6 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   <Button variant="secondary"
                     type="button"
                     onClick={() => handleExportComprehensiveCSV('users')}
-                    className="min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical"
                     title="دانلود فایل اکسل کامل دیتابیس کاربران و رکوردها"
                   >
                     <FileSpreadsheet className="w-3.5 h-3.5 text-role-secondary" />
@@ -107,7 +106,6 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   <Button variant="secondary"
                     type="button"
                     onClick={() => handleExportComprehensiveCSV('subscriptions')}
-                    className="min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical"
                     title="دانلود فایل اکسل تراکنش‌های مالی و درگاه بانکی"
                   >
                     <CreditCard className="w-3.5 h-3.5 text-role-secondary" />
@@ -117,7 +115,6 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   <Button variant="secondary"
                     type="button"
                     onClick={handleCopyExecutiveSummary}
-                    className="min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical"
                   >
                     {isCopiedReport ? (
                       <>
@@ -149,17 +146,17 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                       { id: '1y', label: '۱ سال' },
                       { id: 'all', label: 'کل تاریخچه' }
                     ].map(t => (
-                      <Button
+                      <OptionButton layout="tab"
                         key={t.id}
                         type="button"
                         onClick={() => {
                           setAnalyticsTimeRange(t.id as any);
                           soundFX.playCheck();
                         }}
-                        variant={analyticsTimeRange === t.id ? 'secondary' : 'ghost'} className={`px-2 py-1 text-xs font-bold radius-control transition-colors cursor-pointer ${analyticsTimeRange === t.id ? 'text-role-primary shadow-raised' : 'text-role-secondary hover:text-role-primary'}`}
+                        aria-pressed={analyticsTimeRange === t.id}
                       >
                         {t.label}
-                      </Button>
+                      </OptionButton>
                     ))}
                   </div>
                 </div>
@@ -175,16 +172,10 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   </span>
                 </div>
               </div>
-            </div>
+            </Card>
 
             {users.length === 0 ? (
-              <div className="surface-z1 border border-dashed border-standard radius-container p-8 text-center space-y-2">
-                <BarChart3 className="w-8 h-8 text-role-muted mx-auto" aria-hidden="true" />
-                <h3 className="font-bold text-sm text-role-primary">هنوز داده‌ای برای تحلیل نیست</h3>
-                <p className="text-xs text-role-muted leading-relaxed max-w-md mx-auto">
-                  پس از ثبت‌نام یا همگام‌سازی کاربران، قیف تبدیل و روند رشد اینجا ظاهر می‌شود.
-                </p>
-              </div>
+              <EmptyState icon={<BarChart3 />} title="هنوز داده‌ای برای تحلیل نیست" description="پس از ثبت‌نام یا همگام‌سازی کاربران، قیف تبدیل و روند رشد اینجا ظاهر می‌شود." />
             ) : (
             <>
             {/* Continuous Spline Curved Area Chart: Replaces Old Rectangular Bar Chart & wireframe boxes */}
@@ -207,7 +198,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
             {/* Funnel & Cohorts Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {/* Conversion Funnel */}
-              <div className="surface-z1 border-standard radius-container p-4 sm:p-5 flex flex-col justify-between shadow-raised space-y-4">
+              <Card className="flex flex-col justify-between space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Layers className="w-4 h-4 text-role-secondary" />
@@ -289,10 +280,10 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                     {formatPersianToman(stats?.totalRevenueToman || 0)}
                   </span>
                 </div>
-              </div>
+              </Card>
 
               {/* Cohort Lifecycle & Retention */}
-              <div className="surface-z1 border-standard radius-container p-4 sm:p-5 flex flex-col justify-between shadow-raised space-y-4">
+              <Card className="flex flex-col justify-between space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <PieChart className="w-4 h-4 text-role-secondary" />
@@ -366,7 +357,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                     )}٪ دارای عادت پایدار (۳+ روز)
                   </span>
                 </div>
-              </div>
+              </Card>
             </div>
 
             <AdminDisciplineKpisPanel
@@ -376,7 +367,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
             />
 
             {/* Retention & Product Health Indicators */}
-            <div className="surface-z1 border-standard radius-container p-4 sm:p-5 shadow-raised space-y-4">
+            <Card className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Activity className="w-4 h-4 text-role-secondary" />
@@ -439,7 +430,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   </div>
                 </div>
               </div>
-            </div>
+            </Card>
             </>
             )}
           </div>

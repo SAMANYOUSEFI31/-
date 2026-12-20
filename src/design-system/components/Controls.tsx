@@ -1,5 +1,5 @@
 import React from 'react';
-import type { ButtonVariant } from './Button';
+import { actionClass, type ButtonVariant } from './Button';
 
 /**
  * Product controls (ADR-036): thin bridges over the contract classes in src/styles/tokens.css.
@@ -13,18 +13,22 @@ function join(...parts: Array<string | undefined | false>): string {
 type ButtonAttrs = React.ComponentPropsWithRef<'button'>;
 
 /** Pick-one / pick-many control. State comes from aria-pressed | aria-checked | aria-current | aria-selected. */
-export const OptionButton: React.FC<ButtonAttrs> = ({ className, type = 'button', ...rest }) => (
-  <button type={type} className={join('option-contract', className)} {...rest} />
+export const OptionButton: React.FC<ButtonAttrs & { layout?: 'chip' | 'tile' | 'day' | 'tab' }> = ({
+  layout = 'chip', className, type = 'button', ...rest
+}) => (
+  <button type={type} className={join('option-contract focus-ring-tactical', `ds-option-${layout}`, className)} {...rest} />
 );
 
 /** Full-width list row that acts as a button. */
-export const RowButton: React.FC<ButtonAttrs> = ({ className, type = 'button', ...rest }) => (
-  <button type={type} className={join('row-contract', className)} {...rest} />
+export const RowButton: React.FC<ButtonAttrs & { layout?: 'row' | 'detail' | 'inline' | 'menu'; tone?: 'default' | 'danger' }> = ({
+  layout = 'row', tone, className, type = 'button', ...rest
+}) => (
+  <button type={type} className={join('row-contract focus-ring-tactical', `ds-row-${layout}`, tone === 'danger' && 'text-danger', className)} {...rest} />
 );
 
 /** Card-shaped button (opens a detail or a sheet). */
-export const CardButton: React.FC<ButtonAttrs> = ({ className, type = 'button', ...rest }) => (
-  <button type={type} className={join('card-link-contract', className)} {...rest} />
+export const CardButton: React.FC<ButtonAttrs & { nested?: boolean }> = ({ nested, className, type = 'button', ...rest }) => (
+  <button type={type} className={join('card-link-contract focus-ring-tactical', nested && 'is-nested', className)} {...rest} />
 );
 
 /** Text field: 16px text (no iOS zoom), DS height, focus ring. */
@@ -45,4 +49,4 @@ export const ButtonLink: React.FC<React.ComponentPropsWithRef<'a'> & { variant?:
   variant = 'secondary',
   className,
   ...rest
-}) => <a className={join(`btn-contract-${variant}`, className)} {...rest} />;
+}) => <a className={actionClass(variant, className)} {...rest} />;

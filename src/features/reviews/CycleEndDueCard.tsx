@@ -4,7 +4,7 @@ import type { Cycle } from '../../../shared/types';
 import { formatPersianDate } from '../../../shared/utils/dateUtils';
 import { CYCLE_END_REVIEW_COPY } from '../../../shared/config/reviewStrategicTurnCopy';
 
-import { Button } from '../../design-system';
+import { Button, Card } from '../../design-system';
 export interface CycleEndDueCardProps {
   cycle: Cycle;
   onOpen: () => void;
@@ -12,11 +12,11 @@ export interface CycleEndDueCardProps {
 
 /** Battlefield due layer «پایان چرخه» (ADR-023 §2, priority 2). Opens the cycle-end review. */
 export const CycleEndDueCard: React.FC<CycleEndDueCardProps> = ({ cycle, onOpen }) => (
-  <div
+  <Card
     id="battlefield-cycle-end-card"
     role="region"
     aria-labelledby="cycle-end-due-title"
-    className="surface-z1 border-standard radius-container p-4 text-role-primary shadow-raised"
+    className="text-role-primary"
     dir="rtl"
   >
     <div className="flex flex-col sm:flex-row sm:items-center gap-3">
@@ -36,10 +36,9 @@ export const CycleEndDueCard: React.FC<CycleEndDueCardProps> = ({ cycle, onOpen 
       <Button variant="primary"
         type="button"
         onClick={onOpen}
-        className="min-h-11 px-4 radius-control-sm text-xs font-bold whitespace-nowrap focus-ring-tactical"
       >
         {CYCLE_END_REVIEW_COPY.titleFa}
       </Button>
     </div>
-  </div>
+  </Card>
 );

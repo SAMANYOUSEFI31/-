@@ -1,5 +1,6 @@
+import { Card, Spinner } from '../../../design-system';
 import React from 'react';
-import { Loader2, LayoutDashboard, Grid3X3, BarChart3 } from 'lucide-react';
+import { LayoutDashboard, Grid3X3, BarChart3 } from 'lucide-react';
 
 interface ChartLoadingFallbackProps {
   title?: string;
@@ -13,16 +14,17 @@ export const ChartLoadingFallback: React.FC<ChartLoadingFallbackProps> = ({
   type = 'heatmap'
 }) => {
   return (
-    <div 
-      className="surface-z1 border-standard radius-container p-5 sm:p-7 space-y-4 animate-pulse motion-reduce:animate-none select-none"
+    <Card
+      className="space-y-4 select-none"
       dir="rtl"
       role="status"
+      aria-busy="true"
       aria-live="polite"
     >
       {/* Header skeleton */}
-      <div className="flex items-center justify-between gap-3 pb-3 border-b border-standard">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 radius-container surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 flex-1 min-w-0">
+          <div className="ds-section-icon">
             {type === 'heatmap' ? (
               <Grid3X3 className="w-5 h-5 text-role-secondary" />
             ) : type === 'matrix' ? (
@@ -31,14 +33,14 @@ export const ChartLoadingFallback: React.FC<ChartLoadingFallbackProps> = ({
               <LayoutDashboard className="w-5 h-5 text-role-secondary" />
             )}
           </div>
-          <div className="space-y-2">
-            <div className="h-5 w-48 surface-z2 radius-control-sm" />
-            <div className="h-3 w-64 surface-z2 opacity-60 radius-indicator" />
+          <div className="space-y-2 flex-1 min-w-0">
+            <div className="h-5 w-48 max-w-full surface-z2 radius-control-sm" />
+            <div className="h-3 w-64 max-w-full surface-z2 opacity-60 radius-indicator" />
           </div>
         </div>
 
         <div className="flex items-center gap-2 text-xs text-role-muted font-bold">
-          <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none text-role-muted" aria-hidden />
+          <Spinner size="sm" />
           <span className="hidden sm:inline font-mono text-xs">{title}</span>
           <span className="sr-only">{subtitle}</span>
         </div>
@@ -59,21 +61,21 @@ export const ChartLoadingFallback: React.FC<ChartLoadingFallbackProps> = ({
       ) : type === 'matrix' ? (
         <div className="space-y-3">
           {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className="surface-z2 border-standard radius-container p-4 flex items-center justify-between gap-3">
+            <Card nested key={i} className="flex items-center justify-between gap-3">
               <div className="space-y-2 flex-1">
                 <div className="h-4 w-32 surface-z3 radius-control-sm" />
                 <div className="h-3 w-20 surface-z3 opacity-60 radius-indicator" />
               </div>
               <div className="w-28 h-3 surface-z0 radius-pill border-standard" />
-            </div>
+            </Card>
           ))}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="surface-z2 border-standard radius-container p-5 h-44" />
-          <div className="surface-z2 border-standard radius-container p-5 h-44" />
+          <Card nested layout="placeholder" />
+          <Card nested layout="placeholder" />
         </div>
       )}
-    </div>
+    </Card>
   );
 };

@@ -74,7 +74,6 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
                 onTitleChange(example.title);
                 onSubtitleChange(example.subtitle);
               }}
-              className="px-2 py-2 min-h-11 text-xs font-bold whitespace-nowrap touch-manipulation focus-ring-tactical"
             >
               {example.title}
             </OptionButton>
@@ -105,7 +104,7 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
           <p
             id={`${prefix}-title-error`}
             role="alert"
-            className="text-xs text-danger mt-2 leading-relaxed text-start"
+            className="ds-field-error"
           >
             {errorMessage}
           </p>
@@ -134,7 +133,6 @@ export const CustomHabitFields: React.FC<CustomHabitFieldsProps> = ({
             <Button variant="ghost"
               type="button"
               onClick={onUseDefault}
-              className="text-xs font-bold px-2 py-2 min-h-11 radius-control whitespace-nowrap touch-manipulation focus-ring-tactical cursor-pointer"
             >
               استفاده از پیش‌فرض
             </Button>

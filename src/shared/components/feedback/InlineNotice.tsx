@@ -64,11 +64,6 @@ export function InlineNotice({
 }
 
 /** The shared action button inside an InlineNotice (secondary, 44px target). */
-export const InlineNoticeAction: React.FC<ButtonProps> = ({ className = '', ...rest }) => (
-  <Button
-    variant="secondary"
-    size="md"
-    className={`w-full sm:w-auto font-bold text-xs radius-control focus-ring-tactical ${className}`}
-    {...rest}
-  />
+export const InlineNoticeAction: React.FC<Omit<ButtonProps, 'className' | 'style' | 'variant' | 'placement'>> = (props) => (
+  <Button variant="secondary" className="w-full sm:w-auto" {...props} />
 );

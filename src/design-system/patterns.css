@@ -1,0 +1,275 @@
+/*
+ * Geometry for the React bridge. Variants and state colors live in the
+ * product token contracts. Screen code owns placement only (ADR-036).
+ */
+.ds-action,
+.option-contract,
+.row-contract,
+.card-link-contract {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--inline-sm);
+  min-block-size: var(--layout-action-size);
+  min-inline-size: var(--touch-target-min);
+  padding-inline: var(--layout-action-inset);
+  font-size: var(--type-ui-label);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-normal);
+  touch-action: manipulation;
+}
+.ds-action {
+  white-space: nowrap;
+  box-shadow: none;
+}
+.ds-action-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+}
+.ds-action-content > svg,
+.ds-action > svg,
+.option-contract > svg,
+.ds-badge > svg {
+  flex-shrink: 0;
+  inline-size: var(--icon-md);
+  block-size: var(--icon-md);
+}
+.ds-action.layout-hub-control {
+  min-block-size: var(--layout-hub-control);
+  padding-inline: var(--inset-sm);
+  gap: var(--inline-xs);
+  font-size: var(--type-ui-meta);
+}
+.ds-action.btn-contract-icon {
+  padding: 0;
+  inline-size: var(--touch-target-min);
+  min-block-size: var(--touch-target-min);
+}
+.btn-contract-icon .ds-action-content > svg {
+  inline-size: var(--icon-lg);
+  block-size: var(--icon-lg);
+}
+.ds-action.btn-contract-link {
+  padding: 0;
+  min-inline-size: 0;
+  font-size: var(--type-ui-meta);
+  gap: var(--inline-xs);
+}
+.ds-action:has(.ds-action-busy) { cursor: progress; }
+.ds-action:has(.ds-action-busy) .ds-action-content { opacity: 0; }
+.ds-action-busy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.ds-option-chip, .ds-option-day, .ds-option-tab {
+  white-space: nowrap;
+  padding-inline: var(--inset-md);
+  min-block-size: var(--control-md);
+  font-size: var(--type-ui-meta);
+}
+.ds-option-day { inline-size: var(--control-md); padding: 0; }
+.ds-option-tab { padding-inline: var(--inset-sm); gap: var(--inline-xs); }
+.ds-choice-indicator {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--indicator-size);
+  block-size: var(--indicator-size);
+  border: var(--border-width-thin) solid var(--border-input);
+  border-radius: var(--radius-pill);
+  transition: background-color var(--duration-fast) var(--ease-move);
+}
+.option-contract[aria-checked='true'] .ds-choice-indicator {
+  background: var(--bg-neutral-bold);
+  color: var(--text-on-neutral);
+  border-color: var(--border-selected);
+}
+.ds-choice-indicator > svg { inline-size: var(--icon-sm); block-size: var(--icon-sm); }
+@container (inline-size < 22rem) {
+  .ds-option-tab { padding-inline: var(--inset-xs); }
+  .ds-option-tab > svg { display: none; }
+}
+.ds-option-tile, .row-contract, .card-link-contract {
+  text-align: start;
+  min-block-size: var(--control-lg);
+  justify-content: space-between;
+  padding: var(--inset-md);
+  gap: var(--inline-md);
+  font-weight: var(--font-weight-semibold);
+}
+.row-contract, .card-link-contract { inline-size: 100%; }
+.row-contract { border-radius: var(--radius-control); }
+.ds-row-inline { padding: 0; inline-size: auto; justify-content: flex-start; }
+.ds-row-menu { min-block-size: var(--control-md); padding-block: var(--inset-sm); white-space: nowrap; }
+.row-contract.ds-row-detail {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--stack-xs);
+  background-color: var(--surface-nested);
+}
+.ds-row-detail > :last-child { color: var(--text-subtle); font-weight: var(--font-weight-regular); }
+.card-link-contract { display: block; }
+.row-contract:disabled, .card-link-contract:disabled {
+  cursor: not-allowed;
+  color: var(--text-disabled);
+  opacity: var(--opacity-disabled);
+}
+
+.ds-card, .card-link-contract {
+  padding: var(--layout-card-inset);
+  background: var(--surface-raised);
+  border: var(--border-width-thin) solid var(--border-subtle);
+  border-radius: var(--radius-container);
+}
+.ds-card-nested, .card-link-contract.is-nested {
+  padding: var(--inset-md);
+  background: var(--surface-nested);
+  border: none;
+  border-radius: var(--radius-control);
+}
+.ds-card-flush { padding: 0; overflow: hidden; }
+.ds-card-metric { min-block-size: calc(var(--space-24) + var(--stack-md)); }
+.ds-card-placeholder { min-block-size: calc(var(--space-40) + var(--stack-md)); }
+.ds-card-copy {
+  font-size: var(--type-ui-label);
+  color: var(--text-subtle);
+  line-height: var(--line-height-relaxed);
+  text-align: start;
+}
+.ds-badge {
+  justify-content: center;
+  font-size: var(--type-ui-meta);
+  line-height: var(--line-height-normal);
+  font-weight: var(--font-weight-semibold);
+  user-select: none;
+  cursor: default;
+  pointer-events: none;
+}
+.ds-spinner {
+  display: inline-block;
+  flex: none;
+  inline-size: var(--spinner-size);
+  block-size: var(--spinner-size);
+  border: var(--border-width-thick) solid var(--border-bold);
+  border-inline-end-color: var(--icon-default);
+  border-radius: var(--radius-pill);
+}
+.ds-spinner-sm { --spinner-size: var(--icon-md); }
+.ds-spinner-md { --spinner-size: var(--icon-xl); }
+.ds-spinner-lg { --spinner-size: var(--icon-2xl); }
+.ds-spinner-xl { --spinner-size: var(--icon-3xl); }
+
+.ds-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--stack-md);
+  padding: var(--stack-lg) var(--layout-card-inset);
+}
+.ds-empty-copy { max-inline-size: var(--layout-prose-measure); }
+.ds-empty-copy > :not(:first-child) { margin-block-start: var(--stack-sm); }
+.ds-empty-copy p { font-size: var(--type-ui-label); line-height: var(--line-height-relaxed); color: var(--text-subtle); }
+.ds-field-error {
+  color: var(--text-danger);
+  font-size: var(--type-ui-meta);
+  line-height: var(--line-height-relaxed);
+  text-align: start;
+}
+.ds-form-error {
+  display: flex;
+  align-items: center;
+  gap: var(--inline-sm);
+  background-color: var(--bg-danger-subtle);
+  border: var(--border-width-thin) solid var(--border-danger-subtle);
+  border-radius: var(--radius-control);
+  padding: var(--inset-md);
+  color: var(--text-subtle);
+  font-size: var(--type-ui-label);
+  line-height: var(--line-height-relaxed);
+}
+.ds-panel {
+  container-type: inline-size;
+  background-color: var(--surface-overlay);
+  border: var(--border-width-thin) solid var(--border-subtle);
+  border-radius: var(--radius-overlay);
+  box-shadow: var(--shadow-overlay);
+}
+.ds-panel-header, .ds-panel-body, .ds-panel-actions { padding: var(--layout-panel-inset); }
+.ds-panel-header, .ds-panel-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--inline-sm);
+  background-color: var(--surface-nested);
+}
+.ds-panel-header { justify-content: space-between; }
+.ds-panel-tabs {
+  display: flex;
+  gap: var(--inline-xs);
+  padding: var(--inset-sm) var(--layout-panel-inset);
+  background-color: var(--surface-nested);
+}
+.ds-panel-actions { flex-wrap: wrap; }
+@container (inline-size < 26rem) {
+  .ds-panel-actions > .ds-action { flex: 1 1 auto; }
+}
+.ds-panel-body { overflow-y: auto; min-block-size: 0; overscroll-behavior: contain; }
+.ds-sheet { max-block-size: 90dvh; }
+html[data-size-class='compact'] .ds-sheet {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  padding-block-end: var(--safe-bottom);
+}
+.ds-menu {
+  border-radius: var(--radius-control);
+  background-color: var(--surface-overlay);
+  border: var(--border-width-thin) solid var(--border-subtle);
+  box-shadow: var(--shadow-overlay);
+  padding: var(--inset-xs);
+}
+.ds-floating-notice {
+  inset-block-end: var(--dock-clearance);
+  inset-inline: var(--layout-page-gutter);
+  max-inline-size: var(--overlay-width-sm);
+  padding: var(--layout-card-inset);
+  background-color: var(--surface-raised);
+  border: var(--border-width-thin) solid var(--border-subtle);
+  border-radius: var(--radius-container);
+  box-shadow: var(--shadow-overlay);
+}
+html[data-shell-chrome='docked'] .ds-floating-notice {
+  inset-block-end: calc(var(--safe-area-bottom) + var(--stack-md));
+  inset-inline-start: calc(var(--layout-rail-current) + 2 * var(--layout-rail-inset));
+}
+.ds-page-stack > :not([hidden]) ~ :not([hidden]) { margin-block-start: var(--layout-section-gap); }
+.ds-page-title { font-size: var(--type-ui-page); line-height: var(--line-height-normal); font-weight: var(--font-weight-bold); }
+.ds-section-title { font-size: var(--type-ui-body); line-height: var(--line-height-normal); font-weight: var(--font-weight-bold); }
+.ds-section-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: var(--icon-subtle);
+  background-color: var(--surface-nested);
+  inline-size: var(--space-10);
+  block-size: var(--space-10);
+  border-radius: var(--radius-control);
+}
+.ds-section-icon > svg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-action, .option-contract, .row-contract, .card-link-contract {
+    transition: none;
+    scale: none;
+  }
+  .ds-action:active:not(:disabled):not(.is-disabled),
+  .option-contract:active:not(:disabled),
+  .card-link-contract:active:not(:disabled) { transform: none; }
+  .ds-spinner.bsh-spin { animation: none; }
+}

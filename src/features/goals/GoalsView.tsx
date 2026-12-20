@@ -22,7 +22,7 @@ import { firstUnsnoozedDueGoal } from './goalEndReview';
 import { useGoalEndSnooze } from './useGoalEndSnooze';
 import { dimensionLabelFa, goalStatusLabelFa } from './goalsLabels';
 
-import { Button, CardButton, RowButton } from '../../design-system';
+import { Button, CardButton, RowButton, Card, Badge, EmptyState, Spinner } from '../../design-system';
 export type GoalsLoadState = 'loading' | 'ready' | 'error' | 'offline';
 
 export interface GoalsViewProps {
@@ -203,44 +203,43 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
     setCreateOpen(true);
   };
 
+  const isEmpty = (loadState === 'ready' || loadState === 'offline') && roots.length === 0;
+  const addGoal = (
+    <Button variant="primary" onClick={openCreate} disabled={loadState === 'loading'}>
+      <Plus aria-hidden="true" />
+      افزودن هدف
+    </Button>
+  );
   return (
-    <div className="space-y-4 w-full" dir="rtl" id="goals-view">
-      <div className="surface-z1 border-standard radius-overlay p-4 sm:p-5 shadow-raised">
+    <div className="ds-page-stack w-full" dir="rtl" id="goals-view">
+      <Card>
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 sm:w-12 sm:h-12 radius-container surface-z2 border-standard flex items-center justify-center shrink-0">
-              <Target className="w-5 h-5 sm:w-6 sm:h-6 text-role-primary" />
+            <div className="ds-section-icon">
+              <Target aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-lg font-bold text-role-primary">اهداف</h1>
+              <h1 className="ds-page-title">اهداف</h1>
             </div>
           </div>
-          <Button variant="secondary"
-            type="button"
-            onClick={openCreate}
-            disabled={loadState === 'loading'}
-            className="min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical disabled:opacity-60"
-          >
-            <Plus className="w-4 h-4" />
-            افزودن هدف
-          </Button>
+          {!isEmpty && addGoal}
         </div>
-      </div>
+      </Card>
 
       {loadState === 'loading' ? (
-        <div
+        <Card
           role="status"
-          className="surface-z1 border-standard radius-container p-4 text-xs text-role-secondary leading-relaxed text-start"
+          layout="copy" className="flex items-center gap-2"
           id="goals-state-loading"
         >
-          در حال بارگذاری اهداف…
-        </div>
+          <Spinner size="sm" /> در حال بارگذاری اهداف…
+        </Card>
       ) : null}
 
       {loadState === 'offline' ? (
-        <div
+        <Card
           role="status"
-          className="surface-z1 border-standard radius-container p-4 text-xs text-role-secondary leading-relaxed text-start flex items-start gap-2"
+          layout="copy" className="flex items-start gap-2"
           id="goals-state-offline"
         >
           <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
@@ -252,19 +251,18 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
               <Button variant="secondary"
                 type="button"
                 onClick={onRetryLoad}
-                className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
               >
                 تلاش دوباره
               </Button>
             ) : null}
           </div>
-        </div>
+        </Card>
       ) : null}
 
       {loadState === 'error' ? (
-        <div
+        <Card
           role="alert"
-          className="surface-z1 border-standard radius-container p-4 text-xs text-role-secondary leading-relaxed text-start space-y-2"
+          layout="copy" className="space-y-2"
           id="goals-state-error"
         >
           <p>بارگذاری اهداف ناموفق بود.</p>
@@ -272,12 +270,11 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             <Button variant="secondary"
               type="button"
               onClick={onRetryLoad}
-              className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               تلاش دوباره
             </Button>
           ) : null}
-        </div>
+        </Card>
       ) : null}
 
       {dueGoal && (loadState === 'ready' || loadState === 'offline') ? (
@@ -297,27 +294,19 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
 
       {loadState === 'ready' || loadState === 'offline' ? (
         roots.length === 0 ? (
-          <div
-            className="surface-z1 border-standard radius-container p-4 text-start space-y-3"
+          <EmptyState
             id="goals-state-empty"
+            title="هنوز هدفی نداری"
+            action={addGoal}
           >
-            <h2 className="text-sm font-bold text-role-primary">هنوز هدفی نداری</h2>
             {/* page-architecture §4.3: the concept is new, so say it once — only here, not on every visit. */}
-            <p className="text-xs text-role-secondary leading-relaxed" id="goals-empty-concept">
+            <p id="goals-empty-concept">
               تعهدهای دوره‌ای جدا از خانهٔ چرخه — بدون امتیاز خانه
             </p>
-            <p className="text-xs text-role-secondary leading-relaxed text-start">
+            <p>
               یک هدف با بازهٔ مشخص بساز؛ عادت‌ها را از بانک یا سفارشی اضافه کن.
             </p>
-            <Button variant="secondary"
-              type="button"
-              onClick={openCreate}
-              className="min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
-            >
-              <Plus className="w-4 h-4" />
-              افزودن هدف
-            </Button>
-          </div>
+          </EmptyState>
         ) : (
           <ul className="space-y-2 sm:space-y-3" id="goals-state-list">
             {roots.map((root) => {
@@ -330,15 +319,15 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                   : goalLinkedSummary(root, ctx, today);
 
               return (
-                <li key={root.id} className="surface-z1 border-standard radius-container overflow-hidden">
+                <Card as="li" flush key={root.id} className="overflow-hidden">
                   <div className="p-4 flex items-start gap-2">
                     {kids.length > 0 ? (
-                      <Button variant="ghost"
+                      <Button variant="icon"
                         type="button"
                         onClick={() =>
                           setExpanded((prev) => ({ ...prev, [root.id]: !isOpen }))
                         }
-                        className="w-11 h-11 min-w-11 min-h-11 inline-flex items-center justify-center radius-control shrink-0 focus-ring-tactical"
+                        className="shrink-0"
                         aria-expanded={isOpen}
                         aria-label={isOpen ? 'بستن فرزندان' : 'باز کردن فرزندان'}
                       >
@@ -352,19 +341,19 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                       <span className="w-11 h-11 shrink-0" />
                     )}
 
-                    <RowButton
+                    <RowButton layout="inline"
                       type="button"
                       onClick={() => setDetailId(root.id)}
-                      className="flex-1 min-w-0 text-start focus-ring-tactical radius-control"
+                      className="flex-1"
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-bold text-sm text-role-primary truncate">
                           {root.title}
                         </span>
                         {due ? (
-                          <span className="text-xs font-bold surface-z2 border-standard px-2 py-0.5 radius-pill whitespace-nowrap cursor-default select-none pointer-events-none">
+                          <Badge>
                             مرور پایان
-                          </span>
+                          </Badge>
                         ) : null}
                         <span className="text-xs text-role-muted whitespace-nowrap cursor-default select-none pointer-events-none">
                           {goalStatusLabelFa(root.status)}
@@ -388,19 +377,18 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                         const childDue = goalReviewDue(child, reviews, today);
                         return (
                           <li key={child.id}>
-                            <CardButton
+                            <CardButton nested
                               type="button"
                               onClick={() => setDetailId(child.id)}
-                              className="is-nested w-full text-start radius-control p-3 min-h-11 focus-ring-tactical"
                             >
                               <div className="flex flex-wrap items-center gap-2">
                                 <span className="text-xs font-bold text-role-primary truncate">
                                   {child.title}
                                 </span>
                                 {childDue ? (
-                                  <span className="text-xs font-bold surface-z1 border-standard px-2 py-0.5 radius-pill whitespace-nowrap cursor-default select-none pointer-events-none">
+                                  <Badge>
                                     مرور پایان
-                                  </span>
+                                  </Badge>
                                 ) : null}
                               </div>
                               <GoalProgressLine progress={goalProgress(child, childCounts, today)} className="mt-2" />
@@ -410,7 +398,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                       })}
                     </ul>
                   ) : null}
-                </li>
+                </Card>
               );
             })}
           </ul>
@@ -429,7 +417,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
           </div>
           <ul className="space-y-2">
             {unattached.map((h) => (
-              <li key={h.id} className="surface-z1 border-standard radius-container p-3 space-y-2">
+              <Card as="li" key={h.id} className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-sm text-role-primary min-w-0">{h.title}</span>
                   {runningGoals.length > 0 ? (
@@ -437,7 +425,6 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                       type="button"
                       onClick={() => setLinkMenuHabitId(linkMenuHabitId === h.id ? null : h.id)}
                       aria-expanded={linkMenuHabitId === h.id}
-                      className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                     >
                       وصل به هدف
                     </Button>
@@ -456,14 +443,13 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                             goalLinks.onUnlinkHabit(g, h.id)
                           );
                         }}
-                        className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                       >
                         {g.title}
                       </Button>
                     ))}
                   </div>
                 ) : null}
-              </li>
+              </Card>
             ))}
           </ul>
         </section>
@@ -475,7 +461,6 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             type="button"
             onClick={() => setShowArchived((v) => !v)}
             aria-expanded={showArchived}
-            className="min-h-11 px-3 text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap focus-ring-tactical"
           >
             {showArchived ? <ChevronDown className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
             بایگانی‌شده ({toPersianDigits(archivedCount)})
@@ -487,7 +472,6 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                   <CardButton
                     type="button"
                     onClick={() => setDetailId(g.id)}
-                    className="w-full text-start p-3 min-h-11 focus-ring-tactical"
                   >
                     <span className="text-xs font-bold text-role-primary">{g.title}</span>
                     <p className="text-xs text-role-muted mt-1">
@@ -498,9 +482,9 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                 </li>
               ))}
               {archivedHabits.map((h) => (
-                <li
+                <Card as="li"
                   key={h.id}
-                  className="surface-z1 border-standard radius-container p-3 flex items-center justify-between gap-2"
+                  className="flex items-center justify-between gap-2"
                 >
                   <span className="text-xs font-bold text-role-primary min-w-0">{h.title}</span>
                   <Button variant="ghost"
@@ -513,11 +497,10 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                         onUpdateHabit(latest, { archivedAt: new Date().toISOString() });
                       });
                     }}
-                    className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                   >
                     بازگرداندن
                   </Button>
-                </li>
+                </Card>
               ))}
             </ul>
           ) : null}

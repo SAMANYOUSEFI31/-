@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   Download,
 } from 'lucide-react';
-import { Button, OptionButton } from '../../../design-system';
+import { Button, OptionButton, Card } from '../../../design-system';
 import type { Cycle, DailyLog } from '../../../../shared/types';
 import {
   buildExportPayload,
@@ -47,7 +47,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
   goals = [],
 }) => (
             <div className="space-y-4">
-              <div className="surface-z1 border-standard radius-overlay p-5 sm:p-6 shadow-raised space-y-6">
+              <Card className="space-y-6">
                 {/* Master Header */}
                 <div className="flex items-center gap-4">
                   <div className="w-10 h-10 radius-container surface-z2 flex items-center justify-center text-role-secondary shrink-0">
@@ -64,7 +64,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                 </div>
 
                 {/* Sub-Card 1: Cutoff Hour Configuration */}
-                <div className="surface-z2 border-standard radius-container p-4 sm:p-5 space-y-4">
+                <Card nested className="space-y-4">
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 radius-control surface-z3 flex items-center justify-center text-role-secondary shrink-0">
                       <Moon className="w-4 h-4 text-role-secondary" />
@@ -83,11 +83,10 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                     {cutoffHoursList.map(item => {
                       const isSelected = currentCutoff === item.hour;
                       return (
-                        <OptionButton aria-pressed={isSelected}
+                        <OptionButton layout="tile" aria-pressed={isSelected}
                           key={item.hour}
                           type="button"
                           onClick={() => handleSelectCutoffHour(item.hour)}
-                          className="px-4 py-3 min-h-11 text-xs font-bold flex items-center justify-between focus-ring-tactical"
                         >
                           <span className="whitespace-nowrap">{item.label}</span>
                           {isSelected ? (
@@ -101,10 +100,10 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                       );
                     })}
                   </div>
-                </div>
+                </Card>
 
                 {/* Sub-Card 2: Product analytics privacy */}
-                <div className="surface-z2 border-standard radius-container p-4 sm:p-5 space-y-4">
+                <Card nested className="space-y-4">
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 radius-control surface-z3 flex items-center justify-center text-role-secondary shrink-0">
                       <ShieldCheck className="w-4 h-4 text-role-secondary" />
@@ -119,7 +118,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                     </div>
                   </div>
 
-                  <OptionButton aria-pressed={!analyticsOptOut}
+                  <OptionButton layout="tile" aria-pressed={!analyticsOptOut}
                     type="button"
                     role="switch"
                     aria-checked={!analyticsOptOut}
@@ -127,7 +126,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                       soundFX.playCheck();
                       onToggleAnalyticsOptOut(!analyticsOptOut);
                     }}
-                    className="w-full px-4 py-3 min-h-11 text-xs font-bold flex items-center justify-between focus-ring-tactical"
+                    className="w-full"
                   >
                     <span className="whitespace-nowrap">
                       {!analyticsOptOut ? 'ارسال رویدادها روشن است' : 'ارسال رویدادها خاموش است'}
@@ -143,9 +142,9 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                       {!analyticsOptOut ? <Check className="w-2.5 h-2.5" strokeWidth={3} /> : null}
                     </span>
                   </OptionButton>
-                </div>
+                </Card>
 
-                <div className="surface-z2 border-standard radius-container p-4 sm:p-5 space-y-3">
+                <Card nested className="space-y-3">
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 radius-control surface-z3 flex items-center justify-center text-role-secondary shrink-0">
                       <Download className="w-4 h-4 text-role-secondary" />
@@ -161,7 +160,6 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                     <Button
                       variant="secondary"
                       type="button"
-                      className="whitespace-nowrap min-h-11"
                       onClick={() => {
                         downloadJsonExport(buildExportPayload({ cycles, logs, reviews, goals }));
                         showNotice('خروجی JSON آماده شد.');
@@ -172,7 +170,6 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                     <Button
                       variant="secondary"
                       type="button"
-                      className="whitespace-nowrap min-h-11"
                       onClick={() => {
                         downloadCsvExport(logs);
                         showNotice('خروجی CSV آماده شد.');
@@ -181,7 +178,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                       خروجی CSV
                     </Button>
                   </div>
-                </div>
+                </Card>
 
                 {/* Sub-Card 4: Danger Zone */}
                 <div className="surface-z2 border border-danger-subtle radius-container p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -199,12 +196,12 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                   <Button variant="danger-subtle"
                     type="button"
                     onClick={onResetData}
-                    className="font-bold px-4 py-3 radius-container text-xs flex items-center justify-center gap-2 whitespace-nowrap shrink-0 shadow-raised min-h-11 focus-ring-tactical"
+                    className="shrink-0"
                   >
                     <RotateCcw className="w-4 h-4" />
                     <span>بازنشانی</span>
                   </Button>
                 </div>
-              </div>
+              </Card>
             </div>
 );

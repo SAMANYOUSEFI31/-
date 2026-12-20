@@ -29,7 +29,7 @@ export const EarlyEndConfirmDialog: React.FC<EarlyEndConfirmDialogProps> = ({ op
       descriptionId="early-end-desc"
       initialFocusRef={cancelRef}
       autoFocusFirst={false}
-      panelClassName="p-5 sm:p-6 space-y-4 overflow-hidden"
+      panelClassName="ds-panel-body space-y-4"
     >
       <div className="flex items-center gap-3" dir="rtl">
         <div className="w-11 h-11 radius-container surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
@@ -49,7 +49,6 @@ export const EarlyEndConfirmDialog: React.FC<EarlyEndConfirmDialogProps> = ({ op
         <Button variant="primary"
           type="button"
           onClick={onConfirm}
-          className="font-bold px-4 py-2 min-h-11 radius-control text-xs focus-ring-tactical"
         >
           پایان چرخه
         </Button>
@@ -57,7 +56,6 @@ export const EarlyEndConfirmDialog: React.FC<EarlyEndConfirmDialogProps> = ({ op
           ref={cancelRef}
           type="button"
           onClick={onCancel}
-          className="px-4 py-2 min-h-11 radius-control text-xs font-bold focus-ring-tactical"
         >
           انصراف
         </Button>

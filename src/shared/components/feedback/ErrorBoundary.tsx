@@ -3,7 +3,7 @@ import { ShieldAlert, RotateCcw, RefreshCw, AlertTriangle, Home } from 'lucide-r
 import { clearUserLocalState, getActiveAccountId, safeRemoveLocalStorage } from '../../../sync/storageUtils';
 import { clearSessionToken } from '../../auth/sessionTokenStore';
 
-import { Button } from '../../../design-system';
+import { Button, Card } from '../../../design-system';
 interface Props {
   children: ReactNode;
 }
@@ -57,7 +57,7 @@ export class ErrorBoundary extends Component<Props, State> {
           className="min-h-dvh surface-z0 text-role-primary flex items-center justify-center p-4 font-sans"
           dir="rtl"
         >
-          <div className="w-full max-w-lg surface-z1 border-standard radius-overlay p-6 sm:p-8 space-y-6 shadow-raised">
+          <Card className="w-full max-w-lg space-y-6">
             
             {/* Header Icon & Title */}
             <div className="flex items-start gap-4">
@@ -65,7 +65,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 <ShieldAlert className="w-6 h-6" />
               </div>
               <div className="space-y-1">
-                <h1 className="text-xl font-bold text-role-primary tracking-tight">
+                <h1 className="ds-page-title">
                   مهار خطای غیرمنتظره سامانه
                 </h1>
                 <p className="text-sm text-role-secondary leading-relaxed">
@@ -106,7 +106,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <Button variant="mastery"
                 type="button"
                 onClick={this.handleReload}
-                className="w-full sm:flex-1 py-3 px-4 font-bold text-sm flex items-center justify-center gap-2 shadow-raised touch-manipulation focus-ring-tactical"
+                className="w-full sm:flex-1"
                 title="بارگذاری مجدد بدون دستکاری و حذف داده‌های ثبت‌شده"
               >
                 <RefreshCw className="w-4 h-4" />
@@ -116,7 +116,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <Button variant="secondary"
                 type="button"
                 onClick={this.handleResetLocal}
-                className="w-full sm:w-auto py-3 px-4 text-xs font-bold flex items-center justify-center gap-2 shadow-raised touch-manipulation focus-ring-tactical"
+                className="w-full sm:w-auto"
                 title="پاکسازی کش محلی مرورگر و بازنشانی وضعیت اولیه"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -128,7 +128,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <p className="text-xs text-role-muted text-center leading-relaxed border-t border-standard pt-4">
               داده‌های ثبت‌شده و گزارش‌های روزانه شما کاملاً امن هستند؛ دکمه «بارگذاری مجدد» صفحه را بدون پاکسازی داده‌ها بازیابی می‌کند.
             </p>
-          </div>
+          </Card>
         </div>
       );
     }

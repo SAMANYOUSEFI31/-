@@ -7,7 +7,7 @@ import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
 
-import { Button } from '../../design-system';
+import { Button, Card } from '../../design-system';
 export interface GoalsTodayBlockProps {
   goals: Goal[];
   habits: GoalHabit[];
@@ -60,7 +60,6 @@ function GoalsTodayHeading({
             variant="ghost"
             type="button"
             onClick={onOpenGoals}
-            className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
           >
             همهٔ اهداف
           </Button>
@@ -113,9 +112,9 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
         dir="rtl"
       >
         <GoalsTodayHeading count={null} onOpenGoals={onOpenGoals} />
-        <div className="surface-z1 border-standard radius-container p-4 text-xs text-role-secondary leading-relaxed text-start">
+        <Card layout="copy">
           برای این روز عادتی از اهداف فعال برنامه‌ریزی نشده. از «اهداف» یک هدف بساز یا عادت اضافه کن.
-        </div>
+        </Card>
       </div>
     );
   }

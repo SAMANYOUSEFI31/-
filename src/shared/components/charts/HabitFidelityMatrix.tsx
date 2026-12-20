@@ -1,3 +1,4 @@
+import { Card, Badge } from '../../../design-system';
 import React, { useMemo } from 'react';
 import { DailyLog, Cycle, CycleMetrics } from '../../../../shared/types';
 import { resolveFoundationHabits } from '../../../../shared/engine/bushidoCalculations';
@@ -60,20 +61,20 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
       const ratePct = totalLogs > 0 ? Math.round((successCount / base) * 100) : 0;
       
       let tierLabel = 'پایدار';
-      let tierColor = 'text-success bg-success-subtle border-success-subtle';
+      let tierColor: 'success' | 'neutral' | 'danger' | 'reward' = 'success';
       let barColor = 'bg-success-bold';
 
       if (!hasData) {
         tierLabel = 'هنوز داده‌ای نیست';
-        tierColor = 'text-role-secondary surface-z1 border-standard';
+        tierColor = 'neutral';
         barColor = 'surface-z1';
       } else if (ratePct < 70) {
         tierLabel = 'نیاز به توجه';
-        tierColor = 'text-danger bg-danger-subtle border-danger-subtle';
+        tierColor = 'danger';
         barColor = 'bg-danger-bold';
       } else if (ratePct < 85) {
         tierLabel = 'قابل قبول';
-        tierColor = 'text-reward bg-reward-subtle border-reward-subtle';
+        tierColor = 'reward';
         barColor = 'bg-reward-bold';
       }
 
@@ -115,7 +116,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
   };
 
   return (
-    <div id="fidelity-matrix-container" className="entity-hero-panel p-5 sm:p-7 space-y-6" dir="rtl">
+    <Card id="fidelity-matrix-container" className="space-y-6" dir="rtl">
       {/* Header */}
       <div id="fidelity-matrix-header-row" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div className="flex items-center gap-4">
@@ -127,9 +128,9 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
               <h2 id="fidelity-matrix-heading" className="text-lg font-bold text-role-primary">
                 ماتریس وفاداری به پایه‌ها
               </h2>
-              <span id="fidelity-matrix-active-days-badge" className="surface-z2 border-standard text-role-secondary text-xs px-2 py-0.5 radius-pill font-bold select-none pointer-events-none cursor-default font-mono">
+              <Badge id="fidelity-matrix-active-days-badge">
                 {!hasData ? 'هنوز روزی بسته نشده' : `ارزیابی ${toPersianDigits(activeBase)} روز فعال`}
-              </span>
+              </Badge>
             </div>
             <p id="fidelity-matrix-description" className="text-xs text-role-secondary mt-1">
               تحلیل تفکیکی نرخ وفاداری و پایداری هر یک از ۵ پایه شکست‌ناپذیر در طول چرخه ۹۰ روزه
@@ -138,7 +139,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
         </div>
 
         {/* Aggregate Pillar Strength Badge */}
-        <div id="fidelity-matrix-aggregate-card" className="entity-metric-card-nested px-4 py-2 flex items-center gap-3 self-start sm:self-auto shadow-raised select-none pointer-events-none cursor-default">
+        <Card nested id="fidelity-matrix-aggregate-card" className="flex items-center gap-3 self-start sm:self-auto select-none pointer-events-none cursor-default">
           <div id="fidelity-matrix-aggregate-icon-wrap" className={`w-10 h-10 radius-control flex items-center justify-center shrink-0 ${
             !hasData
               ? 'surface-z3 text-role-secondary'
@@ -152,16 +153,16 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
               {hasData ? `${toPersianDigits(averageFidelity)}٪` : 'هنوز داده‌ای نیست'}
             </span>
           </div>
-        </div>
+        </Card>
       </div>
 
       {/* 5 Core Pillars Grid */}
       <div id="fidelity-matrix-grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {habitStats.map(habit => (
-          <div 
+          <Card nested
             id={`fidelity-card-habit-${habit.key}`}
             key={habit.key}
-            className="entity-metric-card-nested p-4.5 space-y-4"
+            className="space-y-4"
           >
             {/* Title Row */}
             <div className="flex items-start justify-between gap-3">
@@ -199,16 +200,16 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
               </div>
               <div className="flex items-center justify-between text-xs text-role-secondary">
                 <span>{hasData ? `${toPersianDigits(habit.successCount)} روز اجرا` : ''}</span>
-                <span className={`px-2 py-0.5 radius-pill border text-xs font-bold select-none pointer-events-none cursor-default ${habit.tierColor}`}>
+                <Badge intent={habit.tierColor}>
                   {habit.tierLabel}
-                </span>
+                </Badge>
               </div>
             </div>
-          </div>
+          </Card>
         ))}
 
         {/* Special Mission Bonus Card (6th Card to complete the layout) */}
-        <div id="fidelity-card-special-mission" className="entity-metric-card-nested p-4.5 space-y-4">
+        <Card nested id="fidelity-card-special-mission" className="space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className={`w-10 h-10 radius-control flex items-center justify-center shrink-0 ${
@@ -246,18 +247,14 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
             </div>
             <div className="flex items-center justify-between text-xs text-role-secondary">
               <span>{hasData ? `${toPersianDigits(specialMissionCount)} بار اجرای ماموریت ویژه` : ''}</span>
-              <span className={`px-2 py-0.5 radius-pill border text-xs font-bold select-none pointer-events-none cursor-default ${
-                !hasData 
-                  ? 'surface-z1 border-standard text-role-secondary' 
-                  : 'text-reward bg-reward-subtle border-reward-subtle'
-              }`}>
+              <Badge intent={hasData ? 'reward' : 'neutral'}>
                 {!hasData ? 'هنوز داده‌ای نیست' : 'ارزش افزوده (+۲)'}
-              </span>
+              </Badge>
             </div>
           </div>
-        </div>
+        </Card>
       </div>
-    </div>
+    </Card>
   );
 };
 

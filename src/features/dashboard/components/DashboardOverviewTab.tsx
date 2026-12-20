@@ -1,3 +1,4 @@
+import { Card } from '../../../design-system';
 import React, { Suspense } from 'react';
 import { motion } from 'motion/react';
 import { Cycle, CycleMetrics, DailyLog } from '../../../../shared/types';
@@ -41,16 +42,16 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
           >
             {/* T9 (owner decision 15): no closed day yet → one honest line instead of six zero tiles. */}
             {metrics.evaluatedDays === 0 ? (
-              <div
+              <Card
                 id="dashboard-overview-no-closed-day"
-                className="entity-metric-card p-4 text-xs text-role-secondary leading-relaxed text-start"
+                layout="copy"
               >
                 هنوز روزی بسته نشده
-              </div>
+              </Card>
             ) : (
             <div className="grid grid-cols-2 @xl:grid-cols-3 gap-3">
               {/* Primary: cycle adherence. Unlogged stays in the denominator, never as missed. */}
-              <div className="entity-metric-card p-4 min-h-28 flex flex-col justify-between col-span-2 @xl:col-span-1">
+              <Card layout="metric" className="flex flex-col justify-between col-span-2 @xl:col-span-1">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-role-secondary">نرخ پایبندی چرخه</span>
                   <div className="w-7 h-7 radius-control bg-success-subtle flex items-center justify-center shrink-0">
@@ -67,10 +68,10 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                     ? `${toPersianDigits(metrics.standardDaysCount)} روز استاندارد از ${toPersianDigits(metrics.eligibleDaysCount)} روز واجد شرایط`
                     : 'هنوز روز واجد شرایطی نیست'}
                 </p>
-              </div>
+              </Card>
 
               {/* Standard Days (Emerald) */}
-              <div className="entity-metric-card p-4 min-h-28 flex flex-col justify-between">
+              <Card layout="metric" className="flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-role-secondary">روزهای استاندارد</span>
                   <div className="w-7 h-7 radius-control bg-success-subtle flex items-center justify-center shrink-0">
@@ -83,10 +84,10 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                 <p className="text-xs text-role-secondary leading-tight text-start">
                   یک لغزش این شمار را صفر نمی‌کند
                 </p>
-              </div>
+              </Card>
 
               {/* Total Score (Amber) */}
-              <div className="entity-metric-card p-4 min-h-28 flex flex-col justify-between">
+              <Card layout="metric" className="flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-role-secondary">مجموع امتیاز</span>
                   <div className="w-7 h-7 radius-control bg-reward-subtle flex items-center justify-center shrink-0">
@@ -99,10 +100,10 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                 <p className="text-xs text-role-secondary leading-tight text-start">
                   سقف دوره‌ای: {toPersianDigits(metrics.elapsedDays * 10)}
                 </p>
-              </div>
+              </Card>
 
               {/* Incomplete days (S2b: replaces debt counter) */}
-              <div className="entity-metric-card p-4 min-h-28 flex flex-col justify-between">
+              <Card layout="metric" className="flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-role-secondary">روزهای ناقص</span>
                   <div className="w-7 h-7 radius-control surface-z2 border-standard flex items-center justify-center shrink-0 text-role-secondary">
@@ -115,10 +116,10 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                 <p className="text-xs text-role-secondary leading-tight text-start">
                   ثبت واقعی زیر استاندارد
                 </p>
-              </div>
+              </Card>
 
               {/* Reviewed incomplete (violet) */}
-              <div className="entity-metric-card p-4 min-h-28 flex flex-col justify-between">
+              <Card layout="metric" className="flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-role-secondary">مرور‌شده</span>
                   <div className="w-7 h-7 radius-control bg-resolved-subtle border border-resolved-subtle flex items-center justify-center shrink-0 text-resolved">
@@ -131,10 +132,10 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                 <p className="text-xs text-role-secondary leading-tight text-start">
                   کالبدشکافی اختیاری بسته‌شده
                 </p>
-              </div>
+              </Card>
 
               {/* Secondary streak — calculation stays honest; display is not the primary index. */}
-              <div className="entity-metric-card p-4 min-h-28 flex flex-col justify-between">
+              <Card layout="metric" className="flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-role-secondary">زنجیرهٔ این چرخه</span>
                   <div className="w-7 h-7 radius-control bg-streak-subtle border border-streak-subtle flex items-center justify-center shrink-0">
@@ -150,10 +151,10 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                     ? ` · بازگشت پس از لغزش: ${toPersianDigits(metrics.returnAfterMissDays)} روز`
                     : ''}
                 </p>
-              </div>
+              </Card>
 
               {/* Unlogged */}
-              <div className="entity-metric-card p-4 min-h-28 flex flex-col justify-between">
+              <Card layout="metric" className="flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-role-secondary">ثبت‌نشده</span>
                   <div className="w-7 h-7 radius-control surface-z2 border-standard flex items-center justify-center shrink-0 text-role-muted">
@@ -166,12 +167,12 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                 <p className="text-xs text-role-secondary leading-tight text-start">
                   بدون ردیف ثبت
                 </p>
-              </div>
+              </Card>
             </div>
             )}
 
             {/* Hall of Records & Benchmark Comparison (تالار رکوردها و معیارهای کلان) */}
-            <div className="entity-hero-panel p-5 sm:p-6 space-y-4">
+            <Card className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 radius-container surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
@@ -188,7 +189,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
               {/* 1→2→3 columns: avoid crushing Persian labels at tablet (768) */}
               <div className="grid grid-cols-1 @xl:grid-cols-3 gap-3 pt-1">
                 {/* Record 1: All-Time Longest Streak (Tactical Orange/Flame) */}
-                <div className="entity-metric-card-nested p-4 space-y-2 min-w-0">
+                <Card nested className="space-y-2 min-w-0">
                   <div className="flex items-start justify-between gap-2 min-w-0">
                     <span className="text-xs text-role-secondary font-semibold leading-snug min-w-0 flex-1">
                       طولانی‌ترین زنجیره تاریخ
@@ -209,10 +210,10 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                       {toPersianDigits(metrics.maxPureStreak)} روز
                     </span>
                   </div>
-                </div>
+                </Card>
 
                 {/* Record 2: Max Standard Days (Vitality Emerald) */}
-                <div className="entity-metric-card-nested p-4 space-y-2 min-w-0">
+                <Card nested className="space-y-2 min-w-0">
                   <div className="flex items-start justify-between gap-2 min-w-0">
                     <span className="text-xs text-role-secondary font-semibold leading-snug min-w-0 flex-1">
                       بیشترین روزهای استاندارد
@@ -233,10 +234,10 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                       {toPersianDigits(metrics.standardDaysCount)} روز
                     </span>
                   </div>
-                </div>
+                </Card>
 
                 {/* Record 3: Highest Score Accumulated (Imperial Amber) */}
-                <div className="entity-metric-card-nested p-4 space-y-2 min-w-0">
+                <Card nested className="space-y-2 min-w-0">
                   <div className="flex items-start justify-between gap-2 min-w-0">
                     <span className="text-xs text-role-secondary font-semibold leading-snug min-w-0 flex-1">
                       بالاترین امتیاز کسب‌شده
@@ -257,9 +258,9 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                       {toPersianDigits(metrics.totalScore)}
                     </span>
                   </div>
-                </div>
+                </Card>
               </div>
-            </div>
+            </Card>
           </motion.div>
   );
 };

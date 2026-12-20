@@ -126,7 +126,14 @@ describe('Adaptive layout token bridge contract', () => {
     assert.match(appTokens, /layoutPrimitives\.css/);
     assert.match(appTokens, /--layout-content-max:\s*var\(--layout-container-lg\)/);
     assert.match(appTokens, /--layout-wide-max:\s*var\(--layout-container-xl\)/);
-    assert.match(appTokens, /--layout-compact-landscape-max-height:\s*500px/);
+    for (const [key, px] of [
+      ['breakpoint-sm', BREAKPOINT_SM_PX],
+      ['breakpoint-md', BREAKPOINT_MD_PX],
+      ['breakpoint-lg', BREAKPOINT_LG_PX],
+      ['breakpoint-xl', BREAKPOINT_XL_PX],
+      ['breakpoint-2xl', BREAKPOINT_2XL_PX],
+      ['layout-compact-landscape-max-height', COMPACT_LANDSCAPE_MAX_HEIGHT_PX],
+    ]) assert.ok(dsTokensCss.includes(`--${key}:${px}px;`));
   });
 
   it('documents size classes in design-system 09-layout.md', () => {
@@ -140,6 +147,9 @@ describe('Adaptive layout token bridge contract', () => {
     assert.match(appShell, /data-size-class/);
     assert.match(appShell, /layout-rail/);
     assert.match(hook, /BREAKPOINT_MD_PX/);
+    assert.match(hook, /window\.matchMedia\(medium\)\.matches/);
+    assert.match(hook, /window\.matchMedia\(expanded\)\.matches/);
+    assert.doesNotMatch(hook, /window\.innerWidth/);
     assert.match(primitivesCss, /\.layout-content/);
     assert.match(primitivesCss, /\.bushido-app-shell/);
   });

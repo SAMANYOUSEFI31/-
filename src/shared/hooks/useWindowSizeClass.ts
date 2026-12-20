@@ -3,29 +3,24 @@ import {
   BREAKPOINT_LG_PX,
   BREAKPOINT_MD_PX,
   COMPACT_LANDSCAPE_MAX_HEIGHT_PX,
-  resolveWindowSizeClass,
+  shellClassForMedia,
   type WindowSizeClass,
 } from '../layout/windowSizeClass';
 
-function readPointerCoarse(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return false;
-  }
-  return window.matchMedia('(pointer: coarse)').matches;
-}
+const medium = `(min-width: ${BREAKPOINT_MD_PX}px)`;
+const expanded = `(min-width: ${BREAKPOINT_LG_PX}px)`;
+const shortTouchLandscape = `(pointer: coarse) and (orientation: landscape) and (max-height: ${COMPACT_LANDSCAPE_MAX_HEIGHT_PX}px)`;
 
 function readSizeClass(): WindowSizeClass {
-  if (typeof window === 'undefined') {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
     return 'compact';
   }
-  const orientation: 'portrait' | 'landscape' =
-    window.matchMedia('(orientation: landscape)').matches ? 'landscape' : 'portrait';
-  return resolveWindowSizeClass({
-    width: window.innerWidth,
-    height: window.innerHeight,
-    pointerCoarse: readPointerCoarse(),
-    orientation,
-  });
+  // Mobile innerWidth can include overflowing content or rounding. CSS media queries do not.
+  return shellClassForMedia(
+    window.matchMedia(medium).matches,
+    window.matchMedia(expanded).matches,
+    window.matchMedia(shortTouchLandscape).matches
+  );
 }
 
 /**
@@ -44,16 +39,7 @@ export function useWindowSizeClass(): WindowSizeClass {
       setSizeClass(readSizeClass());
     };
 
-    // breakpoint-md = 768px · breakpoint-lg = 1024px · compact-landscape height
-    const mqMd = window.matchMedia(`(min-width: ${BREAKPOINT_MD_PX}px)`);
-    const mqLg = window.matchMedia(`(min-width: ${BREAKPOINT_LG_PX}px)`);
-    const mqLandscape = window.matchMedia('(orientation: landscape)');
-    const mqCoarse = window.matchMedia('(pointer: coarse)');
-    const mqShortLandscape = window.matchMedia(
-      `(max-height: ${COMPACT_LANDSCAPE_MAX_HEIGHT_PX}px) and (orientation: landscape)`
-    );
-
-    const targets = [mqMd, mqLg, mqLandscape, mqCoarse, mqShortLandscape];
+    const targets = [medium, expanded, shortTouchLandscape].map(query => window.matchMedia(query));
     for (const mq of targets) {
       if (typeof mq.addEventListener === 'function') {
         mq.addEventListener('change', sync);
@@ -62,8 +48,6 @@ export function useWindowSizeClass(): WindowSizeClass {
         mq.addListener(sync);
       }
     }
-    window.addEventListener('resize', sync);
-
     sync();
 
     return () => {
@@ -74,7 +58,6 @@ export function useWindowSizeClass(): WindowSizeClass {
           mq.removeListener(sync);
         }
       }
-      window.removeEventListener('resize', sync);
     };
   }, []);
 

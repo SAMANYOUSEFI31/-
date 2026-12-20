@@ -7,11 +7,6 @@
  */
 export type Intent = 'brand' | 'danger' | 'success' | 'info' | 'reward' | 'streak' | 'resolved';
 
-/** Subtle chip / badge / tile: tinted fill, intent text, subtle intent border. */
-export function intentChipClass(intent: Intent): string {
-  return `text-${intent} bg-${intent}-subtle border-${intent}-subtle`;
-}
-
 /** Icon or emphasized number in the intent color. */
 export function intentTextClass(intent: Intent): string {
   return `text-${intent}`;

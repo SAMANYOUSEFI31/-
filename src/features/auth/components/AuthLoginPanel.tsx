@@ -50,7 +50,7 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                           placeholder="۰۹۱۲۳۴۵۶۷۸۹"
                           aria-invalid={errorField === 'phone'}
                           aria-describedby={errorMessage ? "auth-login-error" : undefined}
-                          className="tracking-wider text-left font-mono"
+                          className="text-start font-mono"
                           dir="ltr"
                           autoFocus
                         />
@@ -68,7 +68,6 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                             switchTab('forgot');
                             setForgotStep('request');
                           }}
-                          className="text-xs whitespace-nowrap focus-ring-tactical"
                         >
                           فراموشی رمز عبور؟
                         </Button>
@@ -92,7 +91,7 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                           aria-label={showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
                           title={showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
                           aria-pressed={showPassword}
-                          className="absolute start-1 top-1/2 -translate-y-1/2 w-9 h-9 hit-area-44 focus-ring-tactical"
+                          className="absolute start-0 top-1/2 -translate-y-1/2"
                         >
                           {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </Button>
@@ -100,25 +99,19 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                     </div>
 
                     {errorMessage && (
-                      <div id="auth-login-error" role="alert" aria-live="assertive" className="bg-danger-subtle border border-danger-subtle radius-control p-3 text-xs text-role-primary flex items-center gap-2">
+                      <div id="auth-login-error" role="alert" aria-live="assertive" className="ds-form-error">
                         <AlertCircle className="w-4 h-4 shrink-0 text-danger" />
                         <span>{errorMessage}</span>
                       </div>
                     )}
 
-                    <Button variant="mastery"
+                    <Button variant="primary" loading={isLoading}
                       type="submit"
                       disabled={isLoading}
-                      className="w-full min-h-11 font-bold text-sm py-4 radius-container shadow-raised flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
+                      className="w-full"
                     >
-                      {isLoading ? (
-                        <span className="w-5 h-5 border-2 border-current border-t-transparent radius-pill animate-spin motion-reduce:animate-none"></span>
-                      ) : (
-                        <>
-                          <span>ورود به سامانه</span>
-                          <ArrowRight className="w-4 h-4 rotate-180" />
-                        </>
-                      )}
+                      <span>ورود به سامانه</span>
+                      <ArrowRight className="w-4 h-4 rotate-180" />
                     </Button>
 
                     <div className="text-center pt-2">
@@ -128,7 +121,7 @@ export const AuthLoginPanel: React.FC<AuthLoginPanelProps> = ({
                           switchTab('register');
                           setRegisterStep('request');
                         }}
-                        className="is-quiet text-xs focus-ring-tactical"
+                        className="is-quiet"
                       >
                         حساب کاربری ندارید؟ <span className="font-bold text-role-primary underline">ثبت‌نام پیامکی کنید</span>
                       </Button>

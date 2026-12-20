@@ -53,7 +53,6 @@ export const UndoNotice: React.FC<{ notice: UndoNoticeState | null; onDone: () =
           notice.undo();
           onDone();
         }}
-        className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
       >
         بازگردانی
       </Button>

@@ -1,3 +1,4 @@
+import { Badge } from '../../../design-system';
 import React from 'react';
 import { motion, LayoutGroup, useReducedMotion } from 'motion/react';
 
@@ -23,7 +24,7 @@ interface ResponsiveSubTabBarProps<T extends string = string> {
 /**
  * ResponsiveSubTabBar
  * Universal ergonomic sub-tab bar conforming to mobile UX standards:
- * - On very small screens (< 640px), ensures no text truncation or collision by showing icons and smart shortLabels with touch targets >= 44px
+ * - The label and icon respond to the actual width of each column, not the window.
  * - Fully fluid & responsive on tablet/desktop with full labels and badges
  * - Sticky positioning below the main app header (clearing pt-safe + header height) so users never have to scroll back up to switch tabs
  * - Uses ease-move layout indicator for restrained tactile feedback
@@ -45,14 +46,14 @@ export function ResponsiveSubTabBar<T extends string = string>({
     <div
       role="tablist"
       aria-orientation="horizontal"
-      className={`${stickyClass} w-full max-w-full surface-z1 border-subtle p-1 sm:p-2 radius-container flex items-center shadow-raised select-none relative ${className}`}
+      className={`${stickyClass} w-full max-w-full surface-z1 border-subtle p-1 radius-container flex items-center select-none relative ${className}`}
     >
       <LayoutGroup id={layoutId}>
         <div 
-          className="w-full grid gap-1 sm:gap-2 min-w-0"
+          className="w-full grid gap-1 min-w-0"
           style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
         >
-          {tabs.map(tab => {
+          {tabs.map((tab, index) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             const activeColorClass = tab.activeColor || 'text-role-primary';
@@ -65,7 +66,20 @@ export function ResponsiveSubTabBar<T extends string = string>({
                 aria-selected={isActive}
                 tabIndex={isActive ? 0 : -1}
                 onClick={() => onSelectTab(tab.id)}
-                className="w-full min-h-11 h-11 sm:h-12 py-2 px-1 xs:px-2 sm:px-3 radius-control cursor-pointer flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap leading-none relative z-10 select-none active:scale-[0.98] motion-reduce:transform-none focus-ring-tactical touch-manipulation group"
+                onKeyDown={(event) => {
+                  const next = {
+                    ArrowLeft: (index + 1) % tabs.length,
+                    ArrowRight: (index + tabs.length - 1) % tabs.length,
+                    Home: 0,
+                    End: tabs.length - 1,
+                  }[event.key];
+                  if (next === undefined) return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+                  onSelectTab(tabs[next].id);
+                }}
+                className="@container layout-nav-row w-full radius-control cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap leading-none relative z-10 select-none active:scale-95 motion-reduce:transform-none focus-ring-tactical touch-manipulation group"
               >
                 {isActive && (
                   <motion.div
@@ -78,7 +92,7 @@ export function ResponsiveSubTabBar<T extends string = string>({
 
                 {Icon && (
                   <Icon
-                    className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 relative z-10 transition-colors motion-fast ${
+                    className={`layout-tab-icon w-4 h-4 shrink-0 relative z-10 transition-colors motion-fast ${
                       isActive ? activeColorClass : 'text-role-secondary group-hover:text-role-primary'
                     }`}
                   />
@@ -86,27 +100,21 @@ export function ResponsiveSubTabBar<T extends string = string>({
 
                 {/* Mobile uses shortLabel when provided to avoid ellipsis on 3-up admin tabs */}
                 <span
-                  className={`relative z-10 transition-colors motion-fast whitespace-nowrap text-sm xs:text-xs ${
+                  className={`relative z-10 transition-colors motion-fast whitespace-nowrap text-sm ${
  isActive
  ? `${activeColorClass} font-bold`
                       : 'text-role-secondary font-bold group-hover:text-role-primary'
                   }`}
                 >
-                  <span className="sm:hidden">{tab.shortLabel || tab.label}</span>
-                  <span className="hidden sm:inline">{tab.label}</span>
+                  <span className="layout-tab-short">{tab.shortLabel || tab.label}</span>
+                  <span className="layout-tab-long">{tab.label}</span>
                 </span>
 
                 {/* Optional badge */}
                 {tab.badge && (
-                  <span
-                    className={`hidden md:inline-block text-xs font-mono px-2 py-0.5 radius-pill border relative z-10 transition-colors motion-fast shrink-0 ${
-                      isActive
-                        ? `surface-z1 ${activeColorClass} border-current/30 font-bold`
-                        : 'surface-z2 text-role-secondary border-subtle'
-                    }`}
-                  >
+                  <Badge className="hidden md:inline-flex relative z-10 shrink-0">
                     {tab.badge}
-                  </span>
+                  </Badge>
                 )}
 
                 {/* Optional alert ping */}

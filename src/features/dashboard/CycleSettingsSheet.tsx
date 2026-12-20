@@ -93,16 +93,16 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
       titleId="cycle-settings-title"
     >
       <form onSubmit={handleSave} className="flex flex-col min-h-0 max-h-full" dir="rtl">
-        <div className="px-5 pt-5 pb-3 flex items-center gap-3 border-b border-subtle shrink-0">
-          <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
+        <div className="ds-panel-header">
+          <span className="ds-section-icon">
             <Settings2 className="w-5 h-5 text-role-secondary" aria-hidden="true" />
           </span>
-          <h2 id="cycle-settings-title" className="text-base font-bold text-role-primary leading-snug">
+          <h2 id="cycle-settings-title" className="ds-section-title flex-1">
             تنظیمات چرخه
           </h2>
         </div>
 
-        <div className="px-5 py-4 space-y-5 overflow-y-auto overscroll-contain">
+        <div className="ds-panel-body space-y-4">
           <div className="space-y-2">
             <label htmlFor="cycle-settings-meaning" className="text-xs font-bold text-role-primary block">
               معنا یا چرایی چرخه
@@ -121,7 +121,7 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
               style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
             />
             {meaningError && (
-              <p id="cycle-settings-meaning-error" role="alert" className="text-xs text-danger leading-relaxed">
+              <p id="cycle-settings-meaning-error" role="alert" className="ds-field-error">
                 {meaningError}
               </p>
             )}
@@ -171,7 +171,6 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
                 id="cycle-settings-end-early-btn"
                 type="button"
                 onClick={() => onRequestEarlyEnd(cycle.id)}
-                className="min-h-11 px-4 radius-control-sm text-xs font-bold focus-ring-tactical"
               >
                 پایان چرخه
               </Button>
@@ -179,18 +178,16 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
           ) : null}
         </div>
 
-        <div className="px-5 py-4 border-t border-standard surface-z3 flex items-center justify-start gap-2 shrink-0">
+        <div className="ds-panel-actions">
           <Button variant="primary"
             type="submit"
             disabled={draft.targetTheme.trim().length === 0}
-            className="min-h-11 px-5 radius-control-sm text-sm font-bold focus-ring-tactical"
           >
             ذخیره
           </Button>
           <Button variant="ghost"
             type="button"
             onClick={onClose}
-            className="min-h-11 px-4 radius-control-sm text-sm focus-ring-tactical"
           >
             انصراف
           </Button>

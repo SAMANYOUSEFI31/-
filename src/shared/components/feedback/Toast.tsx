@@ -121,7 +121,7 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss, onPause, onResu
                       toast.action?.onClick();
                       onDismiss(toast.id);
                     }}
-                    className="px-2 py-1 text-xs font-bold shrink-0 whitespace-nowrap focus-ring-tactical"
+                    className="shrink-0"
                   >
                     {toast.action.label}
                   </Button>
@@ -130,7 +130,6 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss, onPause, onResu
                 <Button variant="icon"
                   type="button"
                   onClick={() => onDismiss(toast.id)}
-                  className="w-11 h-11 min-w-11 min-h-11 focus-ring-tactical"
                   title="بستن اعلان"
                   aria-label="بستن اعلان"
                 >

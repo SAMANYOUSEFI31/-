@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 
-import { Button } from '../../design-system';
+import { Button, Badge } from '../../design-system';
 export interface TourStep {
   id: string;
   targetId: string;
@@ -348,7 +348,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 6, scale: 0.98 }}
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="pointer-events-auto z-20 surface-z3 border-standard radius-overlay p-4 sm:p-5 shadow-overlay space-y-4"
+          className="pointer-events-auto z-20 ds-panel ds-panel-body space-y-4"
           role="dialog"
           aria-modal="false"
           aria-labelledby="first-run-tour-title"
@@ -364,9 +364,9 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
                 <h3 id="first-run-tour-title" className="text-sm font-bold text-role-primary truncate">
                   {step.title}
                 </h3>
-                <span className="text-xs text-role-secondary font-mono font-bold surface-z2 border-subtle px-2 py-0.5 radius-pill inline-block mt-0.5">
+                <Badge>
                   {step.badge}
-                </span>
+                </Badge>
               </div>
             </div>
 
@@ -378,7 +378,6 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
                 id="first-run-tour-close-btn"
                 type="button"
                 onClick={onSkip}
-                className="w-11 h-11 min-w-11 min-h-11 focus-ring-tactical"
                 title="بستن راهنما"
                 aria-label="بستن راهنما"
               >
@@ -398,7 +397,6 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
               id="first-run-tour-skip-btn"
               type="button"
               onClick={onSkip}
-              className="min-h-9 text-xs font-semibold px-3 py-2 whitespace-nowrap focus-ring-tactical"
             >
               رد شدن
             </Button>
@@ -424,7 +422,6 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
                   id="first-run-tour-prev-btn"
                   type="button"
                   onClick={handlePrev}
-                  className="px-2 py-2 text-xs font-semibold whitespace-nowrap"
                 >
                   قبلی
                 </Button>
@@ -435,7 +432,6 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
                 id="first-run-tour-next-btn"
                 type="button"
                 onClick={handleNext}
-                className="font-bold px-4 py-2 text-sm shadow-raised whitespace-nowrap focus-ring-tactical inline-flex items-center gap-2"
               >
                 {isLastStep ? (
                   <>

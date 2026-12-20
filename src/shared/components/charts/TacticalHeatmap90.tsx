@@ -1,3 +1,4 @@
+import { Card, Badge } from '../../../design-system';
 import React, { useMemo } from 'react';
 import { DailyLog, Cycle, CycleMetrics } from '../../../../shared/types';
 import { addDaysToDate, formatPersianDate } from '../../../../shared/utils/dateUtils';
@@ -112,7 +113,7 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
   }, [currentCycle, dayCount, logsByDate, logs, logicalToday]);
 
   return (
-    <div id="tactical-heatmap-container" className="entity-hero-panel w-full max-w-full p-4 sm:p-5 md:p-7 space-y-4 sm:space-y-5 overflow-hidden" dir="rtl">
+    <Card id="tactical-heatmap-container" className="w-full max-w-full space-y-4 sm:space-y-5 overflow-hidden" dir="rtl">
       {/* Header & Unified Summary */}
       <div id="tactical-heatmap-header-row" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
         <div className="flex items-center gap-3">
@@ -124,9 +125,9 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
               <h2 id="tactical-heatmap-heading" className="text-base font-bold text-role-primary truncate">
                 ماتریس تاکتیکی {toPersianDigits(dayCount)} روزه
               </h2>
-              <span id="tactical-heatmap-elapsed-badge" className="surface-z2 text-role-secondary text-xs px-2 py-1 radius-pill font-bold select-none pointer-events-none cursor-default font-mono shrink-0">
+              <Badge id="tactical-heatmap-elapsed-badge" className="shrink-0">
                 روز {toPersianDigits(metrics?.elapsedDays || 0)} از {toPersianDigits(dayCount)}
-              </span>
+              </Badge>
             </div>
             <p id="tactical-heatmap-description" className="text-xs text-role-secondary mt-0.5 sm:mt-1 leading-relaxed">
               وضعیت هر روز این چرخه در یک نما
@@ -192,7 +193,7 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
           ))}
         </div>
       </div>
-    </div>
+    </Card>
   );
 };
 

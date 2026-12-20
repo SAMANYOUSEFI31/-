@@ -9,7 +9,7 @@ import { CYCLE_END_REVIEW_COPY } from '../../../shared/config/reviewStrategicTur
 import { summarizeCycleEnd, type CycleEndDecision } from '../../../shared/engine/cycleEnd';
 import { trackProductEvent } from '../../shared/analytics';
 
-import { Button, TextArea } from '../../design-system';
+import { TextArea, RowButton } from '../../design-system';
 export interface CycleEndReviewProps {
   open: boolean;
   cycle: Cycle | null;
@@ -174,15 +174,13 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
               />
               <div className="flex flex-col gap-2" data-action-row="cycle-end">
                 {([copy.continue, copy.adjust, copy.stop] as const).map((opt) => (
-                  <Button
+                  <RowButton layout="detail"
                     key={opt.id}
-                    variant={opt.id === 'continue' ? 'primary' : opt.id === 'adjust' ? 'secondary' : 'ghost'}
                     onClick={() => onDecide(cycle, opt.id, trimmedNote || undefined)}
-                    className={`min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical`}
                   >
                     <span className="text-xs font-bold whitespace-nowrap">{opt.labelFa}</span>
                     <span className="text-xs font-semibold leading-relaxed opacity-90">{opt.explanationFa}</span>
-                  </Button>
+                  </RowButton>
                 ))}
               </div>
             </>

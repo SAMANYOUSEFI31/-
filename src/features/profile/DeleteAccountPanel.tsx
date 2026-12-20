@@ -75,7 +75,7 @@ export function DeleteAccountPanel({
           onChange={(e) => setOtpCode(e.target.value)}
           placeholder="کد تأیید"
         />
-        <Button variant="secondary" type="button" onClick={() => void sendOtp()} className="whitespace-nowrap min-h-11">
+        <Button variant="secondary" type="button" onClick={() => void sendOtp()}>
           ارسال کد
         </Button>
       </div>
@@ -84,7 +84,6 @@ export function DeleteAccountPanel({
         type="button"
         disabled={busy || (!password && !otpCode)}
         onClick={() => void submit()}
-        className="whitespace-nowrap min-h-11"
       >
         حذف حساب
       </Button>

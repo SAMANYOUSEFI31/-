@@ -6,7 +6,7 @@ import { trackProductEvent } from '../../shared/analytics';
 import { Compass, X } from 'lucide-react';
 import { Disclosure } from '../../shared/components/layout/Disclosure';
 
-import { Button } from '../../design-system';
+import { Button, Card } from '../../design-system';
 export type MissedDayReviewVariant = 'incomplete' | 'unlogged';
 
 export interface MissedDayReviewCardProps {
@@ -71,12 +71,12 @@ export const MissedDayReviewCard: React.FC<MissedDayReviewCardProps> = ({
   };
 
   return (
-    <div
+    <Card
       id="battlefield-missed-day-review-card"
       role="region"
       aria-labelledby="missed-day-review-title"
       aria-describedby="missed-day-review-description"
-      className="surface-z1 border-standard radius-container p-4 text-role-primary shadow-raised"
+      className="text-role-primary"
     >
       <div className="flex items-start gap-3">
         <div className="w-9 h-9 radius-control surface-z2 text-role-secondary border-standard flex items-center justify-center shrink-0">
@@ -107,14 +107,14 @@ export const MissedDayReviewCard: React.FC<MissedDayReviewCardProps> = ({
               </p>
             </div>
 
-            <Button variant="ghost"
+            <Button variant="icon"
               id="battlefield-missed-day-review-dismiss-btn"
               type="button"
               onClick={() => {
                 if (isUnlogged) resolveUnlogged('later');
                 onDismiss();
               }}
-              className="w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
+              className="shrink-0"
               title="بعداً"
               aria-label="بعداً این مرور را پنهان کن"
             >
@@ -132,7 +132,6 @@ export const MissedDayReviewCard: React.FC<MissedDayReviewCardProps> = ({
                     resolveUnlogged('did_it');
                     onReview(primaryLog);
                   }}
-                  className="min-h-9 text-xs font-bold px-3 py-2 radius-control-sm inline-flex items-center justify-center gap-2 shadow-raised focus-ring-tactical whitespace-nowrap"
                 >
                   <span className="leading-none">انجام دادم، ثبت نکردم</span>
                 </Button>
@@ -144,7 +143,6 @@ export const MissedDayReviewCard: React.FC<MissedDayReviewCardProps> = ({
                     if (onMarkAbsent) onMarkAbsent(primaryLog);
                     else onDismiss();
                   }}
-                  className="min-h-9 text-xs font-semibold px-3 py-2 radius-control-sm inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
                 >
                   نبودم
                 </Button>
@@ -155,7 +153,6 @@ export const MissedDayReviewCard: React.FC<MissedDayReviewCardProps> = ({
                     resolveUnlogged('later');
                     onDismiss();
                   }}
-                  className="min-h-9 text-xs font-semibold px-3 py-2 radius-control-sm inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
                 >
                   بعداً
                 </Button>
@@ -166,7 +163,6 @@ export const MissedDayReviewCard: React.FC<MissedDayReviewCardProps> = ({
                   id="battlefield-missed-day-review-open-btn"
                   type="button"
                   onClick={() => onReview(primaryLog)}
-                  className="min-h-9 text-xs font-bold px-3 py-2 radius-control-sm inline-flex items-center justify-center gap-2 shadow-raised focus-ring-tactical whitespace-nowrap"
                 >
                   <span className="leading-none">
                     {`مرور ${formatPersianDate(primaryLog.date, { short: true })}`}
@@ -177,7 +173,6 @@ export const MissedDayReviewCard: React.FC<MissedDayReviewCardProps> = ({
                   id="battlefield-missed-day-review-later-btn"
                   type="button"
                   onClick={onDismiss}
-                  className="min-h-9 text-xs font-semibold px-3 py-2 radius-control-sm inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
                 >
                   بعداً
                 </Button>
@@ -197,6 +192,6 @@ export const MissedDayReviewCard: React.FC<MissedDayReviewCardProps> = ({
           ) : null}
         </div>
       </div>
-    </div>
+    </Card>
   );
 };

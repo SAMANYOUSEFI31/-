@@ -299,7 +299,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
       descriptionId="create-goal-description"
       panelClassName="overflow-hidden"
     >
-      <div className="px-5 sm:px-7 py-4 border-b border-standard flex items-center justify-between surface-z3 shrink-0 relative">
+      <div className="ds-panel-header">
         <div className="flex items-center gap-3 pe-1 min-w-0">
           <div className="w-12 h-12 radius-control surface-z2 border-standard flex items-center justify-center text-role-primary shrink-0">
             <Target className="w-6 h-6 text-role-primary" />
@@ -316,10 +316,10 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
             </p>
           </div>
         </div>
-        <Button variant="ghost"
+        <Button variant="icon"
           type="button"
           onClick={handleClose}
-          className="w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
+          className="shrink-0"
           aria-label="بستن"
         >
           <X className="w-5 h-5" />
@@ -327,9 +327,9 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
       </div>
 
       <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
-        <div className="p-5 sm:p-7 space-y-4 sm:space-y-5 overflow-y-auto overscroll-contain flex-1 min-h-0">
+        <div className="ds-panel-body flex-1 space-y-4">
           {error ? (
-            <div role="alert" className="surface-z2 border-standard radius-container p-3 text-xs text-role-secondary leading-relaxed">
+            <div role="alert" className="ds-form-error">
               {error}
             </div>
           ) : null}
@@ -384,7 +384,6 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                           setPreset(days);
                           setCustomEnd(endForPreset(startDate, days));
                         }}
-                        className="min-h-11 px-3 py-2 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                       >
                         {toPersianDigits(days)} روز
                       </OptionButton>
@@ -395,7 +394,6 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                     role="radio"
                     aria-checked={preset === 'custom'}
                     onClick={() => setPreset('custom')}
-                    className="min-h-11 px-3 py-2 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                   >
                     سفارشی
                   </OptionButton>
@@ -492,7 +490,6 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                 <Button variant="secondary"
                   type="button"
                   onClick={() => setShowBank(true)}
-                  className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                 >
                   باز کردن بانک عادت‌ها
                 </Button>
@@ -524,7 +521,6 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                 <Button variant="secondary"
                   type="button"
                   onClick={addCustomHabit}
-                  className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                 >
                   افزودن عادت سفارشی
                 </Button>
@@ -557,7 +553,6 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                         <Button variant="ghost"
                           type="button"
                           onClick={() => setHabits((prev) => prev.filter((x) => x.key !== h.key))}
-                          className="min-h-11 px-2 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                         >
                           حذف
                         </Button>
@@ -576,12 +571,11 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
           )}
         </div>
 
-        <div className="px-5 sm:px-7 py-4 border-t border-standard flex flex-wrap items-center justify-end gap-2 shrink-0">
+        <div className="ds-panel-actions">
           {step === 2 ? (
             <Button variant="ghost"
               type="button"
               onClick={() => setStep(1)}
-              className="min-h-11 px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               بازگشت
             </Button>
@@ -589,7 +583,6 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
             <Button variant="ghost"
               type="button"
               onClick={handleClose}
-              className="min-h-11 px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               انصراف
             </Button>
@@ -600,7 +593,6 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
               onClick={goStep2}
               disabled={title.trim().length < 2}
               aria-disabled={title.trim().length < 2}
-              className="min-h-11 px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical disabled:opacity-60"
             >
               ادامه به عادت‌ها
             </Button>
@@ -608,7 +600,6 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
             <Button variant="secondary"
               type="button"
               onClick={finish}
-              className="min-h-11 px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               افزودن هدف
             </Button>

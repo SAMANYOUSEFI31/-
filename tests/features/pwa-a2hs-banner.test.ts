@@ -159,7 +159,7 @@ test('Bushido OS — Phase 3A: PWA A2HS Banner & First-Value Governance', async 
 
     // Rule: Never block habit ticking (floating region, no modal backdrop)
     assert.ok(
-      content.includes('fixed bottom-20') || content.includes('fixed bottom-'),
+      content.includes('ds-floating-notice fixed'),
       'Must be a non-blocking floating card at bottom of viewport'
     );
     assert.ok(

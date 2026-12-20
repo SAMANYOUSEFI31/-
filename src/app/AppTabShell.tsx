@@ -238,7 +238,7 @@ export function AppTabShell({
       {currentCycle && isSampleCycle(currentCycle) && onOpenCreateCycle ? (
         <SampleModeBar onStartReal={onOpenCreateCycle} />
       ) : null}
-      <PageContainer padding="main" wide={activeTab === 'admin'} className="pt-3">
+      <PageContainer padding="main" wide={activeTab === 'admin'} className="layout-page-start">
       <AnimatePresence mode="wait">
         {activeTab === 'battlefield' && (
           <motion.div key="battlefield" {...pageMotion} className="w-full">

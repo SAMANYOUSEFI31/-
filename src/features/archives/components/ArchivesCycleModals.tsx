@@ -30,7 +30,7 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
         size="md"
         titleId="archives-unarchive-title"
         descriptionId="archives-unarchive-desc"
-        panelClassName="p-5 sm:p-6 space-y-4 overflow-hidden"
+        panelClassName="ds-panel-body space-y-4"
       >
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 radius-container surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
@@ -57,14 +57,12 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
           <Button variant="secondary"
             type="button"
             onClick={() => setShowUnarchiveConfirmModal(false)}
-            className="px-4 py-2 min-h-11 radius-control text-xs font-bold focus-ring-tactical"
           >
             انصراف
           </Button>
           <Button variant="primary"
             type="button"
             onClick={handleConfirmUnarchive}
-            className="font-bold px-4 py-2 min-h-11 radius-control text-xs flex items-center gap-2 shadow-raised focus-ring-tactical"
           >
             <Unlock className="w-3.5 h-3.5 text-role-muted" />
             <span>تأیید خروج</span>
@@ -81,7 +79,7 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
         descriptionId="archives-delete-desc"
         initialFocusRef={deleteCancelRef}
         autoFocusFirst={false}
-        panelClassName="p-5 sm:p-6 space-y-4 border border-danger-subtle overflow-hidden"
+        panelClassName="ds-panel-body space-y-4"
       >
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 radius-container bg-danger-subtle border border-danger-subtle flex items-center justify-center text-danger shrink-0">
@@ -106,14 +104,12 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
             ref={deleteCancelRef}
             type="button"
             onClick={() => setShowDeleteConfirmModal(false)}
-            className="px-4 py-2 min-h-11 radius-control text-xs font-bold focus-ring-tactical"
           >
             انصراف
           </Button>
           <Button variant="danger"
             type="button"
             onClick={handleConfirmDelete}
-            className="font-bold px-4 py-2 min-h-11 radius-control text-xs flex items-center gap-2 shadow-raised focus-ring-tactical"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>حذف قطعی</span>

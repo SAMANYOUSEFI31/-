@@ -1,3 +1,4 @@
+import { Badge } from '../../../design-system';
 import React from 'react';
 import { Flame } from 'lucide-react';
 import { DailyComputed } from '../../../../shared/types';
@@ -18,10 +19,7 @@ export function BattlefieldCoachBanner({
   return (
     <div id="battlefield-hero-narrative-col" className="space-y-3 flex-1 min-w-0">
       <div id="battlefield-telemetry-cluster" className="flex items-center gap-2 flex-wrap">
-        <div
-          id="battlefield-habits-count-badge"
-          className="entity-telemetry-badge font-mono shrink-0 inline-flex items-center gap-1"
-        >
+        <Badge id="battlefield-habits-count-badge">
           <span id="battlefield-habits-count-current" className="font-bold text-role-primary">
             {toPersianDigits(computed.habitsCount)}
           </span>
@@ -34,20 +32,10 @@ export function BattlefieldCoachBanner({
           <span id="battlefield-habits-count-unit" className="text-role-muted text-xs">
             پایه
           </span>
-        </div>
+        </Badge>
 
-        <div
-          id="battlefield-streak-vitality-badge"
-          className={`entity-status-badge border inline-flex items-center gap-2 ${
-            isFuture
-              ? 'surface-z2 border-standard text-role-secondary font-semibold'
-              : computed.isStandard
-                ? 'bg-streak-subtle border-streak-subtle text-streak font-bold'
-                : isToday || computed.l1Truth === 'unlogged'
-                  ? 'surface-z2 border-standard text-role-secondary'
-                  : 'bg-danger-subtle border-danger-subtle text-danger font-bold'
-          }`}
-        >
+        <Badge intent={isFuture ? 'neutral' : computed.isStandard ? 'streak' : isToday || computed.l1Truth === 'unlogged' ? 'neutral' : 'danger'}
+          id="battlefield-streak-vitality-badge">
           <span
             id="battlefield-streak-vitality-icon-wrap"
             className="inline-flex items-center justify-center shrink-0"
@@ -75,7 +63,7 @@ export function BattlefieldCoachBanner({
                     ? 'ثبت‌نشده'
                     : 'زنجیره این روز قطع شد'}
           </span>
-        </div>
+        </Badge>
       </div>
 
       <div id="battlefield-coach-commentary-container" className="min-h-6 pt-0.5">

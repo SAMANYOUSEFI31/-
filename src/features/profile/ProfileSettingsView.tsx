@@ -59,7 +59,7 @@ import { ProfileSupportSection } from './components/ProfileSupportSection';
 import { isFeatureEnabled } from '../../../shared/config/featureFlags';
 import { resolveOfferStatus } from '../../../shared/offer/entitlement';
 
-import { CardButton } from '../../design-system';
+import { CardButton, Card, Badge } from '../../design-system';
 
 function MoreGatewayLink({
   id,
@@ -76,7 +76,6 @@ function MoreGatewayLink({
     <CardButton
       type="button"
       onClick={onClick}
-      className="w-full min-h-11 px-4 py-3 text-start focus-ring-tactical"
       id={id}
     >
       <span className="flex items-center gap-3">
@@ -271,20 +270,20 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
     <div 
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="space-y-4 animate-in fade-in duration-200 select-none touch-pan-y w-full" 
+      className="ds-page-stack animate-in fade-in duration-200 select-none touch-pan-y w-full"
       dir="rtl"
     >
       {/* Level 1 Hero Section Header */}
-      <div className="w-full max-w-full surface-z1 border-standard radius-overlay p-4 sm:p-5 shadow-raised">
+      <Card className="w-full max-w-full">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div 
-              className="w-11 h-11 sm:w-12 sm:h-12 radius-container surface-z2 flex items-center justify-center text-role-secondary shadow-raised shrink-0 select-none pointer-events-none"
+              className="ds-section-icon"
             >
               <Menu className="w-5 h-5 sm:w-6 sm:h-6 text-role-secondary" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-lg font-bold text-role-primary">
+              <h1 className="ds-page-title">
                 بیشتر
               </h1>
               <p className="text-xs text-role-secondary mt-1 leading-relaxed text-start">
@@ -295,17 +294,17 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
 
           {/* User Status Chip */}
           {offerPlan === 'vip' ? (
-            <span className="bg-reward-subtle border border-reward-subtle text-reward px-3 py-1 radius-pill text-xs font-bold flex items-center gap-2 shadow-raised whitespace-nowrap shrink-0 cursor-default select-none pointer-events-none">
+            <Badge intent="reward" className="shrink-0">
               <Crown className="w-3.5 h-3.5 text-reward" />
               <span>VIP</span>
-            </span>
+            </Badge>
           ) : (
-            <span className="surface-z2 text-role-muted px-2 py-1 radius-pill text-xs font-bold whitespace-nowrap shrink-0 cursor-default select-none pointer-events-none">
+            <Badge className="shrink-0">
               {offerPlan === 'guide' ? 'راهنمای ماهانه' : 'طرح رایگان'}
-            </span>
+            </Badge>
           )}
         </div>
-      </div>
+      </Card>
 
       {(onNavigateToGoals && isFeatureEnabled(featureFlags, 'goals')) || onNavigateToArchives || onNavigateToBootcamp || userProfile.isAdmin === true ? (
         <nav aria-label="درگاه‌ها" className="flex flex-col gap-2">

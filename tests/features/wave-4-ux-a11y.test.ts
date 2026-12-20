@@ -39,12 +39,18 @@ describe('Wave 4 UX craft and WCAG floors', () => {
   });
 
   it('remaining interactive targets that were under 44px now meet the floor', () => {
-    assert.match(read('src/features/goals/WeekdayPicker.tsx'), /min-h-11/);
-    assert.match(read('src/features/autopsy/MissedDayReviewCard.tsx'), /w-11 h-11/);
-    assert.match(read('src/shared/components/pwa/PwaInstallBanner.tsx'), /w-11 h-11/);
-    assert.match(read('src/shared/components/pwa/IosInstallTip.tsx'), /w-11 h-11/);
-    assert.match(read('src/features/dashboard/CycleDashboardView.tsx'), /dashboard-cycle-end-review-btn[\s\S]*min-h-11/);
-    assert.match(read('src/features/auth/components/AuthLoginPanel.tsx'), /hit-area-44/);
+    const css = read('src/design-system/patterns.css');
+    assert.match(read('src/features/goals/WeekdayPicker.tsx'), /<OptionButton layout="day"/);
+    assert.match(css, /\.ds-option-day, [^{]+\{[^}]*min-block-size: var\(--control-md\)/);
+    for (const file of [
+      'features/autopsy/MissedDayReviewCard',
+      'shared/components/pwa/PwaInstallBanner',
+      'shared/components/pwa/IosInstallTip',
+      'features/auth/components/AuthLoginPanel',
+    ]) assert.match(read(`src/${file}.tsx`), /<Button variant="icon"/);
+    assert.match(css, /\.ds-action\.btn-contract-icon\s*\{[^}]*inline-size: var\(--touch-target-min\);[^}]*min-block-size: var\(--touch-target-min\)/);
+    assert.match(read('src/features/dashboard/CycleDashboardView.tsx'), /<Button variant="primary"\s+id="dashboard-cycle-end-review-btn"/);
+    assert.match(css, /\.ds-action,[^{]+\{[^}]*min-block-size: var\(--layout-action-size\)/);
   });
 
   it('heatmap and goal calendar mark status beyond color, week starts Saturday', () => {

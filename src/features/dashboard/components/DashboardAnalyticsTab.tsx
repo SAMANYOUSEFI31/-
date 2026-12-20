@@ -1,3 +1,4 @@
+import { Card, Badge } from '../../../design-system';
 import React, { Suspense } from 'react';
 import { motion } from 'motion/react';
 import { Cycle, CycleMetrics, DailyLog } from '../../../../shared/types';
@@ -50,7 +51,7 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
             {/* Friction Analysis & Critical Vulnerabilities (تحلیل اصطکاک و ریشه‌یابی کلان) */}
             <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4 items-stretch">
               {/* Vulnerability Radar */}
-              <div className="surface-z1 border-standard radius-overlay p-5 sm:p-6 flex flex-col justify-between space-y-4">
+              <Card className="flex flex-col justify-between space-y-4">
                 <div className="flex-1 flex flex-col">
                   <div className="flex items-center gap-3 mb-4">
                     <div className="w-10 h-10 radius-container surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
@@ -67,7 +68,7 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                   </div>
 
                   {metrics.logsCount === 0 ? (
-                    <div className="surface-z2 border-standard radius-container p-6 text-center flex-1 flex flex-col items-center justify-center my-auto min-h-35">
+                    <Card nested layout="metric" className="text-center flex-1 flex flex-col items-center justify-center my-auto">
                       <div className="w-10 h-10 radius-control surface-z3 flex items-center justify-center mx-auto text-role-secondary mb-2">
                         <BarChart3 className="w-5 h-5 text-role-secondary" />
                       </div>
@@ -77,9 +78,9 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                       <p className="text-xs text-role-secondary mt-1 max-w-sm text-center leading-relaxed">
                         یک روز در میدان نبرد ثبت کن تا نقاط لغزش دیده شوند.
                       </p>
-                    </div>
+                    </Card>
                   ) : metrics.vulnerableHabits.length === 0 ? (
-                    <div className="surface-z2 border-standard radius-container p-6 text-center flex-1 flex flex-col items-center justify-center my-auto min-h-35">
+                    <Card nested layout="metric" className="text-center flex-1 flex flex-col items-center justify-center my-auto">
                       <CheckCircle2 className="w-8 h-8 text-success mb-2" />
                       <p className="text-sm font-bold text-role-primary">
                         پایداری کامل پایه‌ها
@@ -87,17 +88,17 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                       <p className="text-xs text-role-secondary mt-1 max-w-sm text-center">
                         تمام ۵ پایه تعهد در این چرخه با نرخ بالای ۷۰٪ در وضعیت کاملاً پایدار قرار دارند.
                       </p>
-                    </div>
+                    </Card>
                   ) : (
                     <div className="space-y-2">
                       {metrics.vulnerableHabits.map(v => (
-                        <div key={v.key} className="surface-z2 border-standard radius-container p-4 flex items-center justify-between gap-3">
+                        <Card nested key={v.key} className="flex items-center justify-between gap-3">
                           <div className="min-w-0 flex-1">
                             <div className="font-bold text-sm text-role-primary flex items-center gap-2 flex-wrap">
                               <span>{v.titleFa}</span>
-                              <span className="text-xs bg-danger-subtle text-danger border border-danger-subtle px-2 py-0.5 radius-pill font-mono">
+                              <Badge intent="danger">
                                 {toPersianDigits(v.ratePct)}٪ موفقیت
-                              </span>
+                              </Badge>
                             </div>
                             <p className="text-xs text-role-secondary mt-0.5">
                               {toPersianDigits(v.successCount)} روز اجرا از {toPersianDigits(v.totalEvaluated)} روز ارزیابی شده
@@ -110,15 +111,15 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                               style={{ width: `${v.ratePct}%` }}
                             />
                           </div>
-                        </div>
+                        </Card>
                       ))}
                     </div>
                   )}
                 </div>
-              </div>
+              </Card>
 
               {/* Dominant Failure Patterns */}
-              <div className="surface-z1 border-standard radius-overlay p-5 sm:p-6 flex flex-col justify-between space-y-4">
+              <Card className="flex flex-col justify-between space-y-4">
                 <div className="flex-1 flex flex-col">
                   <div className="flex items-center gap-3 mb-4">
                     <div className="w-10 h-10 radius-container surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
@@ -132,24 +133,24 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                   </div>
 
                   <div className="space-y-3 flex-1 flex flex-col justify-center">
-                    <div className="surface-z2 border-standard radius-container p-4">
+                    <Card nested>
                       <div className="text-xs text-role-secondary">غالب‌ترین دلیل افت در این چرخه:</div>
                       <div className="text-base font-semibold text-role-primary mt-1 flex items-center gap-2">
                         <AlertOctagon className="w-4 h-4 text-role-muted shrink-0" />
                         <span>{metrics.logsCount === 0 ? 'در انتظار ثبت در میدان نبرد' : metrics.dominantFailureReason}</span>
                       </div>
-                    </div>
+                    </Card>
 
-                    <div className="surface-z2 border-standard radius-container p-4">
+                    <Card nested>
                       <div className="text-xs text-role-secondary">زمانی که بیشتر می‌لغزی:</div>
                       <div className="text-base font-semibold text-role-primary mt-1 flex items-center gap-2">
                         <Clock className="w-4 h-4 text-role-muted shrink-0" />
                         <span>{metrics.logsCount === 0 ? 'در انتظار ثبت در میدان نبرد' : metrics.dominantFailureTime}</span>
                       </div>
-                    </div>
+                    </Card>
                   </div>
                 </div>
-              </div>
+              </Card>
             </div>
           </motion.div>
   );
