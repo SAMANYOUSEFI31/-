@@ -76,7 +76,7 @@ flowchart TD
 | `PUT`    | `/api/cycles/:id/archive` · `/restore`                     | کاربر  | بایگانی یا خروج از بایگانی (نیازمند `expectedRevision`)            |
 | `DELETE` | `/api/cycles/:id`                                          | کاربر  | حذف دائمی چرخه، لاگ‌ها و مرورهایش (نیازمند `expectedRevision`)     |
 | `GET`    | `/api/logs` · `/api/logs/:id` *(+* `/api/daily-logs`*)*    | کاربر  | دریافت لاگ‌های روزانه (فیلتر اختیاری `?cycleId=`)                  |
-| `POST`   | `/api/logs` · `/api/logs/upsert` *(+* `/api/daily-logs`*)* | کاربر  | ساخت یا به‌روزرسانی لاگ روزانه با `revision` و `clientOperationId`؛ بدنه: چهار پایهٔ بولی، `focusGoalHabitId` (رشتهٔ ۱..۱۲۰ یا `null`)، یادداشت و کالبدشکافی، و `clientLogicalToday` اختیاری |
+| `POST`   | `/api/logs` · `/api/logs/upsert` *(+* `/api/daily-logs`*)* | کاربر  | ساخت یا به‌روزرسانی لاگ روزانه با `revision` و `clientOperationId`؛ بدنه: چهار پایهٔ بولی، `focusGoalHabitId` (رشتهٔ ۱..۱۲۰ یا `null`)، یادداشت و کالبدشکافی، و `clientLogicalToday` اختیاری. ردیف با `(userId, date)` پیدا می‌شود و شناسه‌اش را سرور می‌سازد (`log-<userId>-<date>`)؛ `id` ارسالی کلاینت (`log-<date>`، برای همهٔ حساب‌ها یکسان) کلید اصلی نمی‌شود |
 | `PUT`    | `/api/logs/:id` *(+* `/api/daily-logs/:id`*)*              | کاربر  | ویرایش لاگ روزانه (نیازمند `expectedRevision`؛ همان فیلدهای `POST`)  |
 | `DELETE` | `/api/logs/:id` *(+* `/api/daily-logs/:id`*)*              | کاربر  | حذف لاگ روزانه (نیازمند `expectedRevision`؛ `clientLogicalToday` اختیاری در بدنه) |
 

@@ -19,6 +19,14 @@ function assertLogInsideCycleStart(cycle: { startDate: string }, date: string): 
   }
 }
 
+/**
+ * A day row's id is owned by the server and scoped to its user. Clients send `log-<date>`,
+ * which is the same for every account, so it must never become the primary key.
+ */
+function dailyLogIdFor(userId: string, date: string): string {
+  return `log-${userId}-${date}`;
+}
+
 type DayFacts = Pick<DBDailyLog, 'wakeUp' | 'workout' | 'study' | 'journal' | 'focusGoalHabitId'>;
 
 /** Pillar ticks and the mission are the day's facts; notes and autopsy are reflection (ADR-038). */
@@ -273,7 +281,7 @@ export async function upsertDailyLog(
       try {
         const created = await prisma.dailyLog.create({
           data: {
-            id: data.id || `log-${userId}-${data.date}`,
+            id: dailyLogIdFor(userId, data.date),
             userId,
             cycleId: data.cycleId,
             date: data.date,
@@ -409,7 +417,7 @@ export async function upsertDailyLog(
     return memoryStore.dailyLogs[existingIdx];
   } else {
     // Check if targetId or unique constraint collision exists in memoryStore
-    const targetId = data.id || `log-${userId}-${data.date}`;
+    const targetId = dailyLogIdFor(userId, data.date);
     const idCollided = memoryStore.dailyLogs.find(l => l.id === targetId || (l.userId === userId && l.date === data.date));
     if (idCollided) {
       if (data.clientOperationId && idCollided.lastClientOperationId === data.clientOperationId) {
