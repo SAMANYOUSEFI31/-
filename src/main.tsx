@@ -1,6 +1,7 @@
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App';
+import { BattlefieldPrototypePage } from './features/battlefield/prototype/BattlefieldPrototypePage';
 import { DeleteAccountPage } from './features/profile/DeleteAccountPage';
 import { ErrorBoundary } from './shared/components/feedback/ErrorBoundary';
 import { applyBuildStampToDocument, APP_BUILD_ID } from './shared/pwa/appBuildInfo';
@@ -21,13 +22,22 @@ if (typeof window !== 'undefined') {
   installDataWriteObserver();
 }
 
-const isDeleteAccountPage =
-  typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/delete-account';
+const normalizedPath =
+  typeof window !== 'undefined' ? window.location.pathname.replace(/\/+$/, '') : '';
+const isDeleteAccountPage = normalizedPath === '/delete-account';
+const isBattlefieldPrototypePage =
+  normalizedPath === '/prototype/battlefield' || normalizedPath === '/battlefield-prototype';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
-      {isDeleteAccountPage ? <DeleteAccountPage /> : <App />}
+      {isDeleteAccountPage ? (
+        <DeleteAccountPage />
+      ) : isBattlefieldPrototypePage ? (
+        <BattlefieldPrototypePage />
+      ) : (
+        <App />
+      )}
     </ErrorBoundary>
   </StrictMode>,
 );
