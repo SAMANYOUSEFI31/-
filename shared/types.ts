@@ -1,4 +1,5 @@
-export type HabitKey = 'wakeUp' | 'workout' | 'study' | 'journal' | 'hardTask';
+/** The four fixed home pillars (ADR-038). A standard day = all four done. */
+export type HabitKey = 'wakeUp' | 'workout' | 'study' | 'journal';
 
 export interface HabitDef {
   key: HabitKey;
@@ -50,16 +51,18 @@ export interface DailyLog {
   /** Pending offline write for this date — UI shows syncing, never unlogged. */
   isSyncing?: boolean;
   
-  // Foundation 5 Core Habits (DB keys stable; UI labels from FOUNDATION_HABITS / resolveFoundationHabits)
+  // The four fixed home pillars (labels from FOUNDATION_HABITS)
   wakeUp: boolean;     // تنظیم خواب
   workout: boolean;    // ورزش روزانه
   study: boolean;      // مطالعه
   journal: boolean;    // ژورنال‌نویسی
-  hardTask: boolean;   // عادت پنجم (slot id kept as hardTask)
-  
-  // Goal-aligned daily action toward the cycle theme (mastery path to 10/10)
-  specialMission: boolean;
-  
+
+  /**
+   * «مأموریت امروز» picked among several due goal habits (ADR-038). Null/absent = no pick;
+   * with exactly one due habit that habit is the mission without a pick.
+   */
+  focusGoalHabitId?: string | null;
+
   // Failure Layer (کالبدشکافی شکست)
   failureReason?: FailureReason;
   failureTime?: FailureTime;
@@ -92,11 +95,6 @@ export interface Cycle {
   lengthDays?: number;
   /** Always authored (`user`); no migrated-default fingerprint path. */
   meaningSource?: string;
-  customHabitBankId?: string | null;
-  /** User-defined title for the 5th foundation habit (hardTask logging slot). */
-  customHabitTitle?: string;
-  /** Optional short standard for the custom habit. */
-  customHabitSubtitle?: string;
   rules?: string[];       // میثاق‌نامه اختصاصی
   inheritedStreak?: number; // استریک به ارث رسیده از چرخه‌های قبل
   /** Planned last day kept when the cycle ends early (ADR-023 §4); restored on unarchive. */
@@ -117,9 +115,6 @@ export interface CreateCycleInput {
   targetTheme: string;
   lengthDays?: number;
   meaningSource?: string;
-  customHabitTitle?: string;
-  customHabitSubtitle?: string;
-  customHabitBankId?: string | null;
 }
 
 /** Decision-bearing review row (weekly Home in S2; goal_end/cycle_end later). */
@@ -241,9 +236,10 @@ export interface SystemSettings {
   platformName: string;
   centralEngineName: string;
   allTimeMaxStreak: number;
-  allTimeMaxScore: number;
+  allTimeMaxMasteryDays: number;
   allTimeMaxStandardDays: number;
-  nightOwlCutoffHour: number; // 4 am default logical day cutoff
+  /** Logical-day cutoff hour, 0..4 (default 3; ADR-038). */
+  nightOwlCutoffHour: number;
   accentTheme?: AccentTheme;
 }
 
@@ -273,7 +269,8 @@ export interface CycleMetrics {
   unloggedDaysCount: number;
   /** Past real non-standard days (honest incomplete; reviewed or not). */
   incompleteDaysCount: number;
-  totalScore: number;
+  /** Standard days whose «مأموریت امروز» was done («روز پیشرو», ADR-038). */
+  masteryDaysCount: number;
   /** Closed days used by overview rates; 0 = no rate may be shown (ADR-023 §5). */
   evaluatedDays: number;
   /** Eligible closed days: the adherence denominator. Unlogged days stay in this count. */
@@ -303,17 +300,21 @@ export interface CycleMetrics {
   coachMessage: string;
 }
 
+/** Structural day state (ADR-038). No numeric score. */
 export interface DailyComputed {
+  /** Done home pillars, 0..4. */
+  pillarsDoneCount: number;
+  /** All four pillars done. */
   isStandard: boolean;
-  habitsCount: number;
-  score: number;
+  /** Standard day and «مأموریت امروز» done («روز پیشرو»). */
+  isMastery: boolean;
+  /** The goal habit that is this day's mission; null when the day has none. */
+  effectiveFocusHabitId: string | null;
   statusType: DayStatusType;
   /** L1: completed / missed / unlogged stay separate. Today in progress is open. */
   l1Truth: L1DayTruth;
   needsAutopsy: boolean;
   coachStatusLabel: string;
-  displayScore: string;
-  displayProgressBlocks: string;
 }
 
 // User and Subscription Types

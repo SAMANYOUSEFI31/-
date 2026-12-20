@@ -73,8 +73,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
       workout: true,
       study: false,
       journal: true,
-      hardTask: false,
-      specialMission: false
     });
 
     assert.equal(log.revision, 1, 'First create of daily log must start at revision 1');
@@ -102,8 +100,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
       workout: false,
       study: true,
       journal: false,
-      hardTask: true,
-      specialMission: false
     });
 
     assert.equal(firstLog.revision, 1);
@@ -119,8 +115,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
           workout: true,
           study: false,
           journal: true,
-          hardTask: false,
-          specialMission: false
         });
       },
       (err: any) => {
@@ -151,8 +145,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
       workout: true,
       study: true,
       journal: true,
-      hardTask: true,
-      specialMission: false
     });
 
     assert.equal(res1.revision, 1);
@@ -166,8 +158,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
       workout: true,
       study: true,
       journal: true,
-      hardTask: true,
-      specialMission: false
     });
 
     assert.equal(res2.id, res1.id, 'Idempotent retry must return the same log entity');
@@ -191,8 +181,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
       workout: true,
       study: true,
       journal: true,
-      hardTask: true,
-      specialMission: false,
       revision: 1,
       clientOperationId: 'first_winner_op',
       createdAt: new Date().toISOString(),
@@ -232,8 +220,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
           workout: false,
           study: false,
           journal: false,
-          hardTask: false,
-          specialMission: false
         });
       },
       (err: any) => {
@@ -258,8 +244,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
         workout: false,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         isSynced: false,
         revision: 1
       }
@@ -281,8 +265,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
         workout: true,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         revision: 3,
         updatedAt: '2026-09-05T12:00:00Z'
       }
@@ -407,8 +389,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
         workout: true,
         study: true,
         journal: true,
-        hardTask: true,
-        specialMission: false
       },
       {
         date: '2026-12-01',
@@ -417,8 +397,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
         workout: true,
         study: true,
         journal: true,
-        hardTask: true,
-        specialMission: false
       }
     ];
 
@@ -461,8 +439,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false,
       revision: undefined as any // Unversioned or corrupted local state
     };
 
@@ -510,8 +486,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false,
       revision: undefined as any
     };
 

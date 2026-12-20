@@ -4,7 +4,7 @@
  */
 import type { Cycle, DailyLog } from '../types';
 import { daysBetween } from '../utils/dateUtils';
-import { isUnloggedPresentationLog } from './bushidoCalculations';
+import { isUnloggedDayLog } from './bushidoCalculations';
 import { isSampleCycle } from './sampleData';
 
 export type AbsenceBand = 'none' | 'short' | 'week' | 'month';
@@ -24,7 +24,7 @@ export function daysSinceLastHomeLog(
 ): number {
   if (!cycle || isSampleCycle(cycle) || logicalToday <= cycle.startDate) return 0;
   const realDates = logs
-    .filter((log) => log.cycleId === cycle.id && !isUnloggedPresentationLog(log) && log.date < logicalToday)
+    .filter((log) => log.cycleId === cycle.id && !isUnloggedDayLog(log) && log.date < logicalToday)
     .map((log) => log.date)
     .sort();
   const last = realDates[realDates.length - 1] ?? cycle.startDate;
@@ -45,7 +45,7 @@ export function returnNoticeFa(band: AbsenceBand, cycleEnded: boolean): string |
       : 'چند روز ثبت نشده. تاریخچه پاک نشده. کارت دیروز می‌ماند و امروز از اجرا ادامه پیدا می‌کند.';
   }
   if (band === 'week') {
-    return 'چند روز ثبت نشده. تاریخچه پاک نشده. اگر بار امروز سنگین است، تنظیم معنا یا عادت پنجم اختیاری است.';
+    return 'چند روز ثبت نشده. تاریخچه پاک نشده. اگر بار امروز سنگین است، تنظیم معنای چرخه اختیاری است.';
   }
   return cycleEnded
     ? 'غیبت طولانی بوده. آرشیو می‌ماند و مرور پایان چرخه حذف نمی‌شود. چرخهٔ تازه گذشته را پاک نمی‌کند.'

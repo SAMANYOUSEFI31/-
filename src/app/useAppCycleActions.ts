@@ -35,9 +35,6 @@ export interface CreateCycleInput {
   targetTheme: string;
   lengthDays?: number;
   meaningSource?: string;
-  customHabitTitle?: string;
-  customHabitSubtitle?: string;
-  customHabitBankId?: string | null;
 }
 
 /**
@@ -311,7 +308,7 @@ export function useAppCycleActions(options: {
   }, [authToken, activeCycleId, setActiveCycleId, setSelectedDate, systemState.cycles, systemState.logs, systemState.settings, systemState.userProfile, reviews, setReviews, setSystemState, activeAccountRef, showAppToast, requestSync, surfaceSessionExpired]);
 
   const handleCreateNewCycle = useCallback(async (input: CreateCycleInput) => {
-    const { title, startDate, targetTheme, customHabitTitle, customHabitSubtitle, customHabitBankId } = input;
+    const { title, startDate, targetTheme } = input;
     const lengthDays = input.lengthDays === 30 ? 30 : DEFAULT_CYCLE_LENGTH_DAYS;
     const meaningSource = 'user';
     const ownerId = systemState.userProfile?.id;
@@ -339,9 +336,6 @@ export function useAppCycleActions(options: {
       targetTheme,
       lengthDays,
       meaningSource,
-      customHabitTitle: customHabitTitle?.trim() || undefined,
-      customHabitSubtitle: customHabitSubtitle?.trim() || undefined,
-      customHabitBankId: customHabitBankId || null,
       inheritedStreak: resolveInheritedStreakForStart(systemState.cycles, systemState.logs, startDate, logicalToday),
       isArchived: false,
       reportRead: false
@@ -375,7 +369,7 @@ export function useAppCycleActions(options: {
 
     const doRollback = () => {
       if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return;
-      writeCreateCycleDraft(draftOwner, { ...input, title, startDate, customHabitTitle: customHabitTitle || '', customHabitSubtitle: customHabitSubtitle || '', customHabitBankId: customHabitBankId || null });
+      writeCreateCycleDraft(draftOwner, { ...input, title, startDate });
 
       if (previousDemoConsumed === null) {
         safeRemoveLocalStorage(scopedDemoKey);

@@ -20,6 +20,7 @@ import {
   continuePrefillFromCycle,
 } from '../../shared/engine/cycleEnd.js';
 import { computeCycleMetrics } from '../../shared/engine/bushidoCalculations.js';
+import { NO_DAY_GOAL_FOCUS, NO_GOAL_FOCUS, type GoalFocusLookup } from '../../shared/engine/dayFocus.js';
 import { findOverlappingCycle, defaultCycleStartDate } from '../../shared/engine/cycleValidation.js';
 import { toReviewRequestBody } from '../../src/sync/reviewRequestBody.js';
 import { createReviewSchema, updateCycleSchema } from '../../server/utils/validation.js';
@@ -47,9 +48,6 @@ function cycle(over: Partial<Cycle> = {}): Cycle {
     endDate: '2027-02-28',
     lengthDays: 90,
     targetTheme: 'معنای آزمون',
-    customHabitTitle: 'نوشتن',
-    customHabitSubtitle: 'روزی ۲۰۰ کلمه',
-    customHabitBankId: 'bank-1',
     ...over,
   };
 }
@@ -63,13 +61,11 @@ function log(date: string, over: Partial<DailyLog> = {}): DailyLog {
     workout: false,
     study: false,
     journal: false,
-    hardTask: false,
-    specialMission: false,
     ...over,
   } as DailyLog;
 }
 
-const full = { wakeUp: true, workout: true, study: true, journal: true, hardTask: true };
+const full = { wakeUp: true, workout: true, study: true, journal: true };
 
 const baseInput: DueLayerInput = {
   isToday: true,
@@ -134,16 +130,18 @@ describe('M3-2 review availability', () => {
 });
 
 describe('M3-3 honest summary', () => {
-  it('counts each closed day once; perfect days are a subset of standard', () => {
+  it('counts each closed day once; «روز پیشرو» days are a subset of standard', () => {
     const c = cycle({ startDate: '2026-12-01', endDate: '2026-12-05' });
+    const missionDoneOnFirst: GoalFocusLookup = (date) =>
+      date === '2026-12-01' ? { dueGoalHabitIds: ['gh-1'], doneGoalHabitIds: new Set(['gh-1']) } : NO_DAY_GOAL_FOCUS;
     const s = summarizeCycleEnd(c, [
-      log('2026-12-01', { ...full, specialMission: true }),
+      log('2026-12-01', { ...full }),
       log('2026-12-02', { ...full }),
       log('2026-12-03', { wakeUp: true }),
       log('2026-12-04', { wakeUp: true, failureReason: 'x', countermeasure: 'y' }),
-    ], '2026-12-10');
+    ], '2026-12-10', missionDoneOnFirst);
     assert.deepEqual(s, {
-      totalDays: 5, standard: 2, perfect: 1, incomplete: 2, reviewed: 1, unlogged: 1, loggedDays: 4,
+      totalDays: 5, standard: 2, mastery: 1, incomplete: 2, reviewed: 1, unlogged: 1, loggedDays: 4,
     });
   });
   it('ignores virtual placeholders and logs of other cycles', () => {
@@ -151,7 +149,7 @@ describe('M3-3 honest summary', () => {
     const s = summarizeCycleEnd(c, [
       log('2026-12-01', { id: 'virtual-x', isVirtual: true } as Partial<DailyLog>),
       log('2026-12-02', { ...full, cycleId: 'other' }),
-    ], '2026-12-10');
+    ], '2026-12-10', NO_GOAL_FOCUS);
     assert.equal(s.loggedDays, 0);
     assert.equal(s.unlogged, 2);
   });
@@ -188,10 +186,10 @@ describe('M3-4 early end and unarchive', () => {
   });
   it('metrics of an early-ended cycle span only its real days', () => {
     const ended = applyEarlyEnd(cycle(), '2026-12-20', 't');
-    const m = computeCycleMetrics(ended, [], [ended], '2026-12-25');
+    const m = computeCycleMetrics(ended, [], [ended], '2026-12-25', NO_GOAL_FOCUS);
     assert.equal(m.elapsedDays, 20);
     assert.equal(m.remainingDays, 0);
-    const today = computeCycleMetrics(ended, [], [ended], '2026-12-20');
+    const today = computeCycleMetrics(ended, [], [ended], '2026-12-20', NO_GOAL_FOCUS);
     assert.equal(today.remainingDays, 0);
   });
   it('unarchive restores the planned end when nothing overlaps', () => {
@@ -258,13 +256,10 @@ describe('M3-5 review decision → destination', () => {
     assert.equal(cycleEndDestination('adjust'), 'create_with_reference');
     assert.equal(cycleEndDestination('stop'), 'battlefield');
   });
-  it('continue pre-fills meaning and the 5th habit, never dates or title', () => {
+  it('continue pre-fills meaning and length, never dates or title', () => {
     const p = continuePrefillFromCycle(cycle());
     assert.deepEqual(p, {
       targetTheme: 'معنای آزمون',
-      customHabitTitle: 'نوشتن',
-      customHabitSubtitle: 'روزی ۲۰۰ کلمه',
-      customHabitBankId: 'bank-1',
       lengthDays: 90,
     });
   });
@@ -405,7 +400,7 @@ describe('M3-9 delete cycle leaves no trace', () => {
 describe('M3-10 an early-ended cycle no longer reads as «active»', () => {
   it('status is review-ready on the early-end day', () => {
     const ended = applyEarlyEnd(cycle(), '2026-12-20', 't');
-    const m = computeCycleMetrics(ended, [], [ended], '2026-12-20');
+    const m = computeCycleMetrics(ended, [], [ended], '2026-12-20', NO_GOAL_FOCUS);
     assert.equal(m.status, 'ready_for_court');
     assert.equal(m.statusLabelFa, 'آمادهٔ مرور پایان چرخه');
   });

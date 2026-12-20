@@ -75,8 +75,6 @@ describe('Phase 6.3B: Structural State Integrity and Corruption Recovery', () =>
     workout: true,
     study: true,
     journal: true,
-    hardTask: true,
-    specialMission: false,
     revision: 1
   };
 
@@ -88,8 +86,6 @@ describe('Phase 6.3B: Structural State Integrity and Corruption Recovery', () =>
     workout: true,
     study: true,
     journal: false,
-    hardTask: false,
-    specialMission: false,
     revision: 1
   };
 
@@ -313,8 +309,6 @@ describe('Phase 6.3B: Structural State Integrity and Corruption Recovery', () =>
         workout: true,
         study: true,
         journal: true,
-        hardTask: true,
-        specialMission: false
       };
 
       const { state } = recoverSystemState(

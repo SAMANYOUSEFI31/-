@@ -120,10 +120,9 @@ export const REQUIRED_CRITICAL_COLUMNS = [
   { table: "User", column: "analyticsOptOut" },
   { table: "User", column: "datasetGeneration" },
   { table: "Cycle", column: "revision" },
-  { table: "Cycle", column: "customHabitTitle" },
-  { table: "Cycle", column: "customHabitSubtitle" },
   { table: "DailyLog", column: "revision" },
   { table: "DailyLog", column: "lastClientOperationId" },
+  { table: "DailyLog", column: "focusGoalHabitId" },
   { table: "OtpCode", column: "purpose" },
   { table: "OtpCode", column: "codeHash" },
   { table: "Subscription", column: "authority" },
@@ -203,7 +202,8 @@ export const EXPECTED_INCREMENTAL_MIGRATIONS = [
   "20261215_habit_archive_periods",
   "20261220_wave2_generation_deletion",
   "20261220_wave5_drop_goalhabit_goalid",
-  "20261220_wave5_free_tier_default"
+  "20261220_wave5_free_tier_default",
+  "20261221_prd_wave1_four_pillars_focus"
 ];
 
 function arraysEqual(a: string[], b: string[]): boolean {

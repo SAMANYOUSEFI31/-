@@ -31,8 +31,8 @@ export function isSampleCycle(cycle: { id?: string | null; title?: string | null
 }
 
 /** All-time records that came with the sample state are cleared when the sample is consumed. */
-export function clearSampleRecords<T extends Pick<SystemSettings, 'allTimeMaxStreak' | 'allTimeMaxScore' | 'allTimeMaxStandardDays'>>(
+export function clearSampleRecords<T extends Pick<SystemSettings, 'allTimeMaxStreak' | 'allTimeMaxMasteryDays' | 'allTimeMaxStandardDays'>>(
   settings: T
 ): T {
-  return { ...settings, allTimeMaxStreak: 0, allTimeMaxScore: 0, allTimeMaxStandardDays: 0 };
+  return { ...settings, allTimeMaxStreak: 0, allTimeMaxMasteryDays: 0, allTimeMaxStandardDays: 0 };
 }

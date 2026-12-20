@@ -335,14 +335,6 @@ export function listHabitBankByDimension(dimension?: HabitDimensionId): HabitBan
   return HABIT_BANK.filter((item) => item.dimension === dimension);
 }
 
-/** Home 5th-habit picker uses only every-day items (prompt §6). */
-export function listEveryDayHabitBankItems(): HabitBankItem[] {
-  return HABIT_BANK.filter((item) => {
-    const days = item.daysOfWeek ?? EVERY_DAY;
-    return days.length === 7 && EVERY_DAY.every((d) => days.includes(d));
-  });
-}
-
 export function resolveHabitDaysOfWeek(item: Pick<HabitBankItem, 'daysOfWeek'>): number[] {
   return item.daysOfWeek ? [...item.daysOfWeek] : [...EVERY_DAY];
 }

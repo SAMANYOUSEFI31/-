@@ -129,7 +129,7 @@ describe('M2 links API (memory backend)', () => {
 
     const tick = await api(A, '/api/goal-checkins', {
       method: 'PUT',
-      body: { goalHabitId: habit.id, date: '2026-03-15', state: 'done' },
+      body: { goalHabitId: habit.id, date: '2026-03-15', clientLogicalToday: '2026-03-15', state: 'done' },
     });
     assert.equal(tick.status, 200);
     assert.equal(memoryStore.goalCheckins.length, 1);
@@ -137,7 +137,7 @@ describe('M2 links API (memory backend)', () => {
 
   it('unlink is a state with Undo; the habit and its history stay', async () => {
     const { weight, habit } = await twoGoalsOneHabit();
-    await api(A, '/api/goal-checkins', { method: 'PUT', body: { goalHabitId: habit.id, date: '2026-03-02', state: 'done' } });
+    await api(A, '/api/goal-checkins', { method: 'PUT', body: { goalHabitId: habit.id, date: '2026-03-02', clientLogicalToday: '2026-03-02', state: 'done' } });
     const off = await api(A, '/api/goal-habit-links/unlink', {
       method: 'POST',
       body: { goalId: weight.id, goalHabitId: habit.id, unlinkedOn: '2026-03-05' },

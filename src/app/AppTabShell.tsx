@@ -77,7 +77,7 @@ export interface AppTabShellProps {
   onContinueGoalDraftConsumed?: () => void;
   dashboardAllTimeSettings: {
     allTimeMaxStreak: number;
-    allTimeMaxScore: number;
+    allTimeMaxMasteryDays: number;
     allTimeMaxStandardDays: number;
   };
   userProfile: UserProfile;
@@ -263,7 +263,6 @@ export function AppTabShell({
               cycles={cycles}
               onSelectCycle={onSelectCycle}
               onNavigateToHabitsGuide={onNavigateToHabitsGuide}
-              onUpdateCycle={onUpdateCycle}
               onCreateReview={onCreateReview}
               onOpenCycleSettings={onOpenCycleSettings}
               onOpenCycleEndReview={

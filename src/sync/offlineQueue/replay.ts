@@ -197,8 +197,7 @@ export function isValidLogResponse(serverLog: any, targetDate: string): boolean 
     typeof serverLog.workout === 'boolean' &&
     typeof serverLog.study === 'boolean' &&
     typeof serverLog.journal === 'boolean' &&
-    typeof serverLog.hardTask === 'boolean' &&
-    typeof serverLog.specialMission === 'boolean';
+    (serverLog.focusGoalHabitId == null || typeof serverLog.focusGoalHabitId === 'string');
 }
 
 export function isValidCycleResponse(serverCycle: any, targetId: string): boolean {
@@ -688,6 +687,7 @@ async function executeReplayLoop(
               date: p.date,
               state: p.state,
               ...(typeof p.timeZone === 'string' ? { timeZone: p.timeZone } : {}),
+              ...(typeof p.clientLogicalToday === 'string' ? { clientLogicalToday: p.clientLogicalToday } : {}),
               ...(typeof expectedRev === 'number' && Number.isInteger(expectedRev) && expectedRev > 0
                 ? { expectedRevision: expectedRev }
                 : {}),
@@ -739,6 +739,7 @@ async function executeReplayLoop(
               clientOperationId: item.id,
               goalHabitId: p.goalHabitId,
               date: p.date,
+              ...(typeof p.clientLogicalToday === 'string' ? { clientLogicalToday: p.clientLogicalToday } : {}),
               ...(typeof expectedRev === 'number' && Number.isInteger(expectedRev) && expectedRev > 0
                 ? { expectedRevision: expectedRev }
                 : {}),

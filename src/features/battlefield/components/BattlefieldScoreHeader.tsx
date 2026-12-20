@@ -1,8 +1,9 @@
 import { Card, Badge } from '../../../design-system';
 import React from 'react';
-import { Swords, ShieldCheck, Compass, Clock, AlertTriangle } from 'lucide-react';
+import { Award, ShieldCheck, Compass, Clock, AlertTriangle } from 'lucide-react';
 import { DailyComputed } from '../../../../shared/types';
 import { toPersianDigits } from '../../../../shared/utils/numberUtils';
+import { PILLAR_COUNT } from '../../../../shared/engine/bushidoCalculations';
 
 export interface BattlefieldScoreHeaderProps {
   computed: DailyComputed;
@@ -26,14 +27,14 @@ function ScoreStatusBadge({
   isFuture: boolean;
   isToday: boolean;
 }) {
-  if (computed.score === 10) {
+  if (computed.isMastery) {
     return (
       <Badge intent="reward" id="battlefield-score-status-badge">
         <span id="battlefield-score-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
-          <Swords className="w-3.5 h-3.5 text-reward" />
+          <Award className="w-3.5 h-3.5 text-reward" />
         </span>
         <span id="battlefield-score-status-label" className="whitespace-nowrap leading-none">
-          کمال تعهد
+          روز پیشرو
         </span>
       </Badge>
     );
@@ -110,26 +111,27 @@ function ScoreStatusBadge({
   );
 }
 
+/** One segment per pillar (ADR-038): fills with ticks, green at 4/4, amber on «روز پیشرو». */
 function ScoreGauge({ computed }: { computed: DailyComputed }) {
   return (
     <div id="battlefield-score-gauge" className="entity-gauge-track select-none pointer-events-none w-full">
-      {Array.from({ length: 10 }).map((_, idx) => {
+      {Array.from({ length: PILLAR_COUNT }).map((_, idx) => {
         const segmentIndex = idx + 1;
-        const isFilled = computed.score >= segmentIndex;
+        const isFilled = computed.pillarsDoneCount >= segmentIndex;
         return (
           <div
             id={`battlefield-gauge-segment-${segmentIndex}`}
             key={idx}
             className={`h-2 flex-1 radius-pill border transition-colors duration-150 ${
               isFilled
-                ? computed.score === 10
+                ? computed.isMastery
                   ? 'bg-reward-bold border-reward'
                   : computed.isStandard
                     ? 'bg-success-bold border-success'
                     : 'bg-text-muted border-standard'
                 : 'surface-z0 border-subtle'
             }`}
-            title={`قطعه ${toPersianDigits(segmentIndex)} از ۱۰`}
+            title={`پایهٔ ${toPersianDigits(segmentIndex)} از ${toPersianDigits(PILLAR_COUNT)}`}
           />
         );
       })}
@@ -137,7 +139,7 @@ function ScoreGauge({ computed }: { computed: DailyComputed }) {
   );
 }
 
-/** Daily score: compact strip (default) or nested card. */
+/** Day state: pillars done of 4 plus the standard / «روز پیشرو» badge (no 0..10 score, ADR-038). */
 export function BattlefieldScoreHeader({
   computed,
   isFuture,
@@ -158,14 +160,14 @@ export function BattlefieldScoreHeader({
               id="battlefield-score-header-label"
               className="text-xs text-role-secondary font-semibold whitespace-nowrap select-none pointer-events-none"
             >
-              امتیاز ارزش روز
+              پایه‌های روز
             </span>
             <span
               id="battlefield-score-value"
               className={`text-3xl font-bold font-mono inline-flex items-baseline gap-1 ${
  isFuture
  ? 'text-role-muted'
- : computed.score === 10
+ : computed.isMastery
  ? 'text-reward'
  : computed.isStandard
  ? 'text-success'
@@ -173,14 +175,14 @@ export function BattlefieldScoreHeader({
  }`}
             >
               <span id="battlefield-score-number" className="leading-none">
-                {toPersianDigits(computed.score)}
+                {toPersianDigits(computed.pillarsDoneCount)}
               </span>
               <span
                 id="battlefield-score-max"
                 className="text-xs font-semibold text-role-muted inline-flex items-center gap-0.5"
               >
                 <span id="battlefield-score-max-sep">از</span>
-                <span id="battlefield-score-max-num">{toPersianDigits(10)}</span>
+                <span id="battlefield-score-max-num">{toPersianDigits(PILLAR_COUNT)} پایه</span>
               </span>
             </span>
           </div>
@@ -203,7 +205,7 @@ export function BattlefieldScoreHeader({
         id="battlefield-score-header"
         className="text-xs text-role-secondary font-semibold flex items-center justify-center gap-2 whitespace-nowrap select-none pointer-events-none"
       >
-        <span id="battlefield-score-header-label">امتیاز ارزش روز</span>
+        <span id="battlefield-score-header-label">پایه‌های روز</span>
       </div>
 
       <div
@@ -211,7 +213,7 @@ export function BattlefieldScoreHeader({
         className={`text-4xl font-bold font-mono flex items-baseline justify-center gap-2 ${
  isFuture
  ? 'text-role-muted'
- : computed.score === 10
+ : computed.isMastery
  ? 'text-reward'
  : computed.isStandard
  ? 'text-success'
@@ -219,14 +221,14 @@ export function BattlefieldScoreHeader({
  }`}
       >
         <span id="battlefield-score-number" className="leading-none">
-          {toPersianDigits(computed.score)}
+          {toPersianDigits(computed.pillarsDoneCount)}
         </span>
         <span
           id="battlefield-score-max"
           className="text-xs font-semibold text-role-muted inline-flex items-center gap-2"
         >
           <span id="battlefield-score-max-sep">از</span>
-          <span id="battlefield-score-max-num">{toPersianDigits(10)}</span>
+          <span id="battlefield-score-max-num">{toPersianDigits(PILLAR_COUNT)} پایه</span>
         </span>
       </div>
 

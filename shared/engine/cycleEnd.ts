@@ -11,7 +11,8 @@
  */
 import type { Cycle, DailyLog, Review } from '../types';
 import { addDaysToDate } from '../utils/dateUtils';
-import { computeDailyProperties } from './bushidoCalculations';
+import { computeDailyProperties, isUnloggedDayLog } from './bushidoCalculations';
+import type { GoalFocusLookup } from './dayFocus';
 import { isSampleCycle } from './sampleData';
 import { isVirtualIncompletePlaceholder } from './incompleteAutopsy';
 import { findOverlappingCycle } from './cycleValidation';
@@ -55,11 +56,11 @@ export function isCycleEndReviewDue(cycle: Cycle | null | undefined, reviews: Re
 export interface CycleEndSummary {
   /** Days from start to the last day of the cycle (or today, if earlier). */
   totalDays: number;
-  /** All five pillars done. */
+  /** All four pillars done. */
   standard: number;
-  /** Subset of `standard` that also had the special mission. */
-  perfect: number;
-  /** Logged but not all five pillars. */
+  /** Subset of `standard` whose «مأموریت امروز» was done («روز پیشرو»). */
+  mastery: number;
+  /** Logged but not all four pillars. */
   incomplete: number;
   /** Subset of `incomplete` with an autopsy. */
   reviewed: number;
@@ -68,7 +69,12 @@ export interface CycleEndSummary {
   loggedDays: number;
 }
 
-export function summarizeCycleEnd(cycle: Cycle, logs: DailyLog[], logicalToday: string): CycleEndSummary {
+export function summarizeCycleEnd(
+  cycle: Cycle,
+  logs: DailyLog[],
+  logicalToday: string,
+  goalFocus: GoalFocusLookup
+): CycleEndSummary {
   const last = logicalToday < cycle.endDate ? logicalToday : cycle.endDate;
   const byDate = new Map<string, DailyLog>();
   for (const log of logs) {
@@ -76,19 +82,19 @@ export function summarizeCycleEnd(cycle: Cycle, logs: DailyLog[], logicalToday: 
     if (isVirtualIncompletePlaceholder(log)) continue;
     byDate.set(log.date, log);
   }
-  const s: CycleEndSummary = { totalDays: 0, standard: 0, perfect: 0, incomplete: 0, reviewed: 0, unlogged: 0, loggedDays: 0 };
+  const s: CycleEndSummary = { totalDays: 0, standard: 0, mastery: 0, incomplete: 0, reviewed: 0, unlogged: 0, loggedDays: 0 };
   for (let d = cycle.startDate; d <= last; d = addDaysToDate(d, 1)) {
     s.totalDays += 1;
     const log = byDate.get(d);
-    if (!log) {
+    if (!log || isUnloggedDayLog(log)) {
       s.unlogged += 1;
       continue;
     }
+    const c = computeDailyProperties(log, logicalToday, goalFocus(d));
     s.loggedDays += 1;
-    const c = computeDailyProperties(log, logs, logicalToday);
     if (c.isStandard) {
       s.standard += 1;
-      if (log.specialMission) s.perfect += 1;
+      if (c.isMastery) s.mastery += 1;
     } else {
       s.incomplete += 1;
       if (c.statusType === 'reviewed') s.reviewed += 1;
@@ -133,19 +139,13 @@ export function cycleEndDestination(decision: CycleEndDecision): CycleEndDestina
 
 export interface CreateCyclePrefill {
   targetTheme: string;
-  customHabitTitle: string;
-  customHabitSubtitle: string;
-  customHabitBankId: string | null;
   lengthDays: number;
 }
 
-/** «ادامه»: same meaning and 5th habit. Dates and title stay the form's own defaults. */
+/** «ادامه»: same meaning and length. Dates and title stay the form's own defaults. */
 export function continuePrefillFromCycle(cycle: Cycle): CreateCyclePrefill {
   return {
     targetTheme: cycle.targetTheme || '',
-    customHabitTitle: cycle.customHabitTitle || '',
-    customHabitSubtitle: cycle.customHabitSubtitle || '',
-    customHabitBankId: cycle.customHabitBankId ?? null,
     lengthDays: resolveCycleLengthDays(cycle),
   };
 }

@@ -1,15 +1,14 @@
 import { Card, Badge } from '../../../design-system';
 import React, { useMemo } from 'react';
 import { DailyLog, Cycle, CycleMetrics } from '../../../../shared/types';
-import { resolveFoundationHabits } from '../../../../shared/engine/bushidoCalculations';
+import { FOUNDATION_HABITS, isIntentOnlyLog } from '../../../../shared/engine/bushidoCalculations';
 import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import { 
   Sun, 
   Dumbbell, 
   BookOpen, 
   PenTool, 
-  Briefcase, 
-  Rocket, 
+  Award, 
   ShieldCheck, 
   Layers, 
   CheckCircle2 
@@ -30,8 +29,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
   const hasData = (metrics?.evaluatedDays ?? 0) > 0;
   const {
     habitStats,
-    specialMissionRate,
-    specialMissionCount,
+    masteryRate,
     activeBase,
     averageFidelity,
     totalLogs
@@ -39,24 +37,24 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
     if (!currentCycle || !metrics) {
       return {
         habitStats: [],
-        specialMissionRate: 0,
-        specialMissionCount: 0,
+        masteryRate: 0,
         activeBase: 0,
         averageFidelity: 0,
         totalLogs: 0
       };
     }
 
+    // A mission pick alone is not a report of the day (ADR-038).
     const cycleLogs = logs.filter(
-      l => l.cycleId === currentCycle.id || (l.date >= currentCycle.startDate && l.date <= currentCycle.endDate)
+      l =>
+        (l.cycleId === currentCycle.id || (l.date >= currentCycle.startDate && l.date <= currentCycle.endDate)) &&
+        !isIntentOnlyLog(l)
     );
 
     const totalLogs = cycleLogs.length;
     const base = Math.max(1, totalLogs);
 
-    // Calculate statistics for all 5 foundation habits (5th may be user-labeled)
-    const foundationHabits = resolveFoundationHabits(currentCycle);
-    const stats = foundationHabits.map(h => {
+    const stats = FOUNDATION_HABITS.map(h => {
       const successCount = cycleLogs.filter(l => l[h.key]).length;
       const ratePct = totalLogs > 0 ? Math.round((successCount / base) * 100) : 0;
       
@@ -88,19 +86,17 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
       };
     });
 
-    const missionCount = cycleLogs.filter(l => l.specialMission).length;
-    const missionRate = totalLogs > 0 ? Math.round((missionCount / totalLogs) * 100) : 0;
+    const masteryRate = totalLogs > 0 ? Math.round((metrics.masteryDaysCount / totalLogs) * 100) : 0;
     const avgFidelity = totalLogs > 0 ? Math.round(stats.reduce((acc, h) => acc + h.ratePct, 0) / stats.length) : 0;
 
     return {
       habitStats: stats,
-      specialMissionRate: missionRate,
-      specialMissionCount: missionCount,
+      masteryRate,
       activeBase: base,
       averageFidelity: avgFidelity,
       totalLogs
     };
-  }, [logs, hasData, currentCycle.id, currentCycle.startDate, currentCycle.endDate, currentCycle.customHabitTitle, currentCycle.customHabitSubtitle]);
+  }, [logs, hasData, metrics, currentCycle]);
 
   // Icon mapping for each habit key
   const getIcon = (iconName: string, colorClass: string) => {
@@ -110,7 +106,6 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
       case 'Dumbbell': return <Dumbbell {...props} />;
       case 'BookOpen': return <BookOpen {...props} />;
       case 'PenTool': return <PenTool {...props} />;
-      case 'Briefcase': return <Briefcase {...props} />;
       default: return <CheckCircle2 {...props} />;
     }
   };
@@ -133,7 +128,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
               </Badge>
             </div>
             <p id="fidelity-matrix-description" className="text-xs text-role-secondary mt-1">
-              تحلیل تفکیکی نرخ وفاداری و پایداری هر یک از ۵ پایه شکست‌ناپذیر در طول چرخه ۹۰ روزه
+              تحلیل تفکیکی نرخ وفاداری و پایداری هر یک از ۴ پایه در طول چرخه
             </p>
           </div>
         </div>
@@ -156,7 +151,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
         </Card>
       </div>
 
-      {/* 5 Core Pillars Grid */}
+      {/* 4 Core Pillars Grid */}
       <div id="fidelity-matrix-grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {habitStats.map(habit => (
           <Card nested
@@ -208,8 +203,8 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
           </Card>
         ))}
 
-        {/* Special Mission Bonus Card (6th Card to complete the layout) */}
-        <Card nested id="fidelity-card-special-mission" className="space-y-4">
+        {/* «روز پیشرو» card (ADR-038) */}
+        <Card nested id="fidelity-card-mastery-days" className="space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className={`w-10 h-10 radius-control flex items-center justify-center shrink-0 ${
@@ -217,14 +212,14 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
                   ? 'surface-z3 text-role-secondary'
                   : 'bg-reward-subtle border border-reward-subtle text-reward'
               }`}>
-                <Rocket className={`w-5 h-5 ${!hasData ? 'text-role-secondary' : 'text-reward'}`} />
+                <Award className={`w-5 h-5 ${!hasData ? 'text-role-secondary' : 'text-reward'}`} />
               </div>
               <div>
                 <h4 className={`text-sm font-bold leading-tight ${!hasData ? 'text-role-primary' : 'text-reward'}`}>
-                  ماموریت ویژه
+                  روز پیشرو
                 </h4>
                 <p className="text-xs text-role-secondary mt-0.5 leading-normal">
-                  ارتقای امتیاز روز از ۸ به ۱۰ (کمال تعهد)
+                  روز استاندارد + انجام مأموریت امروز
                 </p>
               </div>
             </div>
@@ -232,7 +227,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
             <div className="text-end shrink-0">
               {hasData ? (
                 <span className="text-lg font-bold font-mono text-reward">
-                  {toPersianDigits(specialMissionRate)}٪
+                  {toPersianDigits(masteryRate)}٪
                 </span>
               ) : null}
             </div>
@@ -242,13 +237,13 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
             <div className="w-full surface-z0 h-2 radius-pill overflow-hidden border-standard">
               <div
                 className={`${!hasData ? 'surface-z1' : 'bg-reward-bold'} h-full w-full origin-right radius-pill transition-transform duration-[var(--duration-slow)] motion-reduce:transition-none`}
-                style={{ transform: `scaleX(${Math.max(0, Math.min(1, specialMissionRate / 100))})` }}
+                style={{ transform: `scaleX(${Math.max(0, Math.min(1, masteryRate / 100))})` }}
               />
             </div>
             <div className="flex items-center justify-between text-xs text-role-secondary">
-              <span>{hasData ? `${toPersianDigits(specialMissionCount)} بار اجرای ماموریت ویژه` : ''}</span>
+              <span>{hasData ? `${toPersianDigits(metrics?.masteryDaysCount ?? 0)} روز پیشرو` : ''}</span>
               <Badge intent={hasData ? 'reward' : 'neutral'}>
-                {!hasData ? 'هنوز داده‌ای نیست' : 'ارزش افزوده (+۲)'}
+                {!hasData ? 'هنوز داده‌ای نیست' : 'پایه و هدف هم‌راستا'}
               </Badge>
             </div>
           </div>

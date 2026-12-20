@@ -1,19 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Settings2 } from 'lucide-react';
 import type { Cycle } from '../../../shared/types';
-import type { FeatureFlags } from '../../../shared/config/featureFlags';
 import { isValidCycleMeaning, MEANING_MIN_NON_SPACE_CHARS } from '../../../shared/config/cycleConfig';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { Dialog } from '../../shared/components/overlay/Dialog';
-import { CustomHabitFields } from '../habits/CustomHabitFields';
-import { HomeFifthHabitBankPicker } from '../goals/HomeFifthHabitBankPicker';
 import { applyCycleSettings, draftFromCycle, type CycleSettingsDraft } from './cycleSettings';
 
 import { Button, TextArea, TextField } from '../../design-system';
 export interface CycleSettingsSheetProps {
   open: boolean;
   cycle: Cycle | null;
-  featureFlags?: FeatureFlags | null;
   onClose: () => void;
   onUpdateCycle: (updated: Cycle) => void | Promise<void>;
   /** ADR-023 §4: shown only while the cycle can end early (inside its period). */
@@ -31,7 +27,7 @@ export interface CycleSettingsSheetProps {
 export const CYCLE_SETTINGS_UNDO_MS = 10_000;
 
 /**
- * Current-cycle settings (ADR-026 §2): meaning, fifth habit, title.
+ * Current-cycle settings (ADR-026 §2): meaning and title (the fifth habit is gone, ADR-038).
  * Owned by Command; also opened by weekly review «تنظیم مسیر».
  * Reversible: saves at once and offers «بازگردانی». The draft survives closing the dialog
  * (it resets only when another cycle is opened or after a successful save).
@@ -39,7 +35,6 @@ export const CYCLE_SETTINGS_UNDO_MS = 10_000;
 export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
   open,
   cycle,
-  featureFlags = null,
   onClose,
   onUpdateCycle,
   onRequestEarlyEnd,
@@ -125,25 +120,6 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
                 {meaningError}
               </p>
             )}
-          </div>
-
-          <div className="space-y-2">
-            <h3 className="text-xs font-bold text-role-primary">عادت پنجم</h3>
-            <CustomHabitFields
-              idPrefix="cycle-settings-habit"
-              title={draft.customHabitTitle}
-              subtitle={draft.customHabitSubtitle}
-              onTitleChange={(v) => update({ customHabitTitle: v, customHabitBankId: undefined })}
-              onSubtitleChange={(v) => update({ customHabitSubtitle: v })}
-              onUseDefault={() => update({ customHabitTitle: '', customHabitSubtitle: '', customHabitBankId: null })}
-            />
-            <HomeFifthHabitBankPicker
-              featureFlags={featureFlags}
-              selectedBankItemId={draft.customHabitBankId ?? cycle.customHabitBankId ?? null}
-              onPick={(item) =>
-                update({ customHabitTitle: item.titleFa, customHabitSubtitle: item.doneFa, customHabitBankId: item.id })
-              }
-            />
           </div>
 
           <div className="space-y-2">

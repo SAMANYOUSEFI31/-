@@ -323,11 +323,11 @@ describe('Phase 3A.5: Admin & Impersonation Boundary Suite', () => {
     const logPayload = {
       cycleId: 'cycle-imp-001',
       date: '2026-09-01',
+      clientLogicalToday: '2026-09-01',
       wakeUp: true,
       workout: true,
       study: true,
       journal: true,
-      hardTask: true
     };
 
     const updateRes = await fetch(`${baseUrl}/api/daily-logs`, {

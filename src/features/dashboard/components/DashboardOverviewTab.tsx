@@ -24,7 +24,7 @@ export interface DashboardOverviewTabProps {
 
 export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props) => {
   const {
-    allTimeMaxScore,
+    allTimeMaxMasteryDays,
     allTimeMaxStandardDays,
     allTimeMaxStreak,
     metrics,
@@ -86,19 +86,19 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                 </p>
               </Card>
 
-              {/* Total Score (Amber) */}
+              {/* «روز پیشرو» days (reward) */}
               <Card layout="metric" className="flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-role-secondary">مجموع امتیاز</span>
+                  <span className="text-xs text-role-secondary">روزهای پیشرو</span>
                   <div className="w-7 h-7 radius-control bg-reward-subtle flex items-center justify-center shrink-0">
                     <Award className="w-4 h-4 text-reward" />
                   </div>
                 </div>
                 <div className="text-2xl font-bold font-mono text-reward leading-none my-1">
-                  {toPersianDigits(metrics.totalScore)}
+                  {toPersianDigits(metrics.masteryDaysCount)} <span className="text-xs text-role-muted font-normal">روز</span>
                 </div>
                 <p className="text-xs text-role-secondary leading-tight text-start">
-                  سقف دوره‌ای: {toPersianDigits(metrics.elapsedDays * 10)}
+                  روز استاندارد + انجام مأموریت امروز
                 </p>
               </Card>
 
@@ -226,7 +226,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                     <span className="text-3xl font-bold font-mono text-success">
                       {toPersianDigits(allTimeMaxStandardDays)}
                     </span>
-                    <span className="text-xs text-role-secondary font-mono">روز (۵/۵ کامل)</span>
+                    <span className="text-xs text-role-secondary font-mono">روز (۴/۴ پایه)</span>
                   </div>
                   <div className="text-xs text-role-secondary flex items-center justify-between gap-2">
                     <span className="shrink-0">در چرخه فعلی:</span>
@@ -236,11 +236,11 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                   </div>
                 </Card>
 
-                {/* Record 3: Highest Score Accumulated (Imperial Amber) */}
+                {/* Record 3: Most «روز پیشرو» days (reward) */}
                 <Card nested className="space-y-2 min-w-0">
                   <div className="flex items-start justify-between gap-2 min-w-0">
                     <span className="text-xs text-role-secondary font-semibold leading-snug min-w-0 flex-1">
-                      بالاترین امتیاز کسب‌شده
+                      بیشترین روز پیشرو
                     </span>
                     <div className="w-8 h-8 radius-control bg-reward-subtle border border-reward-subtle flex items-center justify-center shrink-0">
                       <Award className="w-4 h-4 text-reward" />
@@ -248,14 +248,14 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                   </div>
                   <div className="flex items-baseline gap-2 flex-wrap">
                     <span className="text-3xl font-bold font-mono text-reward">
-                      {toPersianDigits(allTimeMaxScore)}
+                      {toPersianDigits(allTimeMaxMasteryDays)}
                     </span>
-                    <span className="text-xs text-role-secondary font-mono">امتیاز کل</span>
+                    <span className="text-xs text-role-secondary font-mono">روز پیشرو</span>
                   </div>
                   <div className="text-xs text-role-secondary flex items-center justify-between gap-2">
                     <span className="shrink-0">در چرخه فعلی:</span>
                     <span className="font-bold text-reward font-mono whitespace-nowrap">
-                      {toPersianDigits(metrics.totalScore)}
+                      {toPersianDigits(metrics.masteryDaysCount)} روز
                     </span>
                   </div>
                 </Card>

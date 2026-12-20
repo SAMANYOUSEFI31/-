@@ -64,7 +64,7 @@ describe('Bushido Storage & Seed Preservation', () => {
           platformName: 'Bushido Discipline OS',
           centralEngineName: 'موتور مرکزی',
           allTimeMaxStreak: 0,
-          allTimeMaxScore: 0,
+          allTimeMaxMasteryDays: 0,
           allTimeMaxStandardDays: 0,
           nightOwlCutoffHour: 4
         },
@@ -109,7 +109,7 @@ describe('Bushido Storage & Seed Preservation', () => {
           platformName: 'Bushido Discipline OS',
           centralEngineName: 'موتور مرکزی',
           allTimeMaxStreak: 0,
-          allTimeMaxScore: 0,
+          allTimeMaxMasteryDays: 0,
           allTimeMaxStandardDays: 0,
           nightOwlCutoffHour: 4
         },
@@ -222,8 +222,6 @@ describe('Bushido Storage & Seed Preservation', () => {
         workout: true,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false
       };
 
       const decision = resolveBackendSyncDecision({
@@ -289,7 +287,7 @@ describe('Bushido Storage & Seed Preservation', () => {
           platformName: 'Bushido Discipline OS',
           centralEngineName: 'موتور مرکزی',
           allTimeMaxStreak: 5,
-          allTimeMaxScore: 10,
+          allTimeMaxMasteryDays: 10,
           allTimeMaxStandardDays: 3,
           nightOwlCutoffHour: 4
         },

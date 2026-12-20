@@ -86,8 +86,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
             workout: true,
             study: false,
             journal: false,
-            hardTask: false,
-            specialMission: false,
             createdAt: '2026-12-01T10:00:00.000Z',
             updatedAt: '2026-12-01T10:00:00.000Z',
           },
@@ -224,6 +222,41 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
     assert.equal(kpis.ticks_by_hour_bucket.length, 24);
   });
 
+  it('ADR-038: a row holding only the «مأموریت امروز» pick is not a zero-tick miss', () => {
+    const now = Date.parse('2026-12-10T12:00:00.000Z');
+    const row = (id: string, date: string, extra: Record<string, unknown>) => ({
+      id,
+      userId: 'u1',
+      date,
+      wakeUp: false,
+      workout: false,
+      study: false,
+      journal: false,
+      createdAt: `${date}T10:00:00.000Z`,
+      updatedAt: `${date}T10:00:00.000Z`,
+      ...extra,
+    });
+    const kpis = computeDisciplineKpis(
+      {
+        users: [{ id: 'u1', createdAt: '2026-12-01T08:00:00.000Z' }],
+        logs: [
+          row('pick-only', '2026-12-02', { focusGoalHabitId: 'gh-1' }),
+          row('pick-and-note', '2026-12-03', { focusGoalHabitId: 'gh-1', notes: 'روز سخت' }),
+          row('zero-row', '2026-12-04', {}),
+        ],
+        goals: [],
+        habits: [],
+        checkins: [],
+        links: [],
+        reviews: [],
+        events: [],
+      } as KpiSnapshot,
+      '30d',
+      now
+    );
+    assert.equal(kpis.return_48h_after_miss.n, 2, 'only the note row and the bare zero row are misses');
+  });
+
   it('adminGetDisciplineKpis reads memory store when Prisma is off', async () => {
     memoryStore.users = [
       {
@@ -248,8 +281,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
         workout: false,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         revision: 1,
         createdAt: '2026-12-01T12:00:00.000Z',
         updatedAt: '2026-12-01T12:00:00.000Z',
@@ -342,8 +373,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
         workout: i % 5 === 0,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         createdAt: new Date(Date.parse(createdAt) + 2 * 60 * 60 * 1000).toISOString(),
         updatedAt: new Date(Date.parse(createdAt) + 2 * 60 * 60 * 1000).toISOString(),
       });
@@ -356,8 +385,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
           workout: false,
           study: false,
           journal: false,
-          hardTask: false,
-          specialMission: false,
           createdAt: new Date(Date.parse(createdAt) + 4 * 60 * 60 * 1000).toISOString(),
           updatedAt: new Date(Date.parse(createdAt) + 4 * 60 * 60 * 1000).toISOString(),
         });
@@ -369,8 +396,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
           workout: false,
           study: false,
           journal: false,
-          hardTask: false,
-          specialMission: false,
           createdAt: new Date(Date.parse(createdAt) + 10 * 60 * 60 * 1000).toISOString(),
           updatedAt: new Date(Date.parse(createdAt) + 10 * 60 * 60 * 1000).toISOString(),
         });
@@ -463,8 +488,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
         workout: false,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         revision: 1,
         createdAt,
         updatedAt: createdAt,

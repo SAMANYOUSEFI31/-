@@ -7,7 +7,7 @@
 | ID | موضوع |
 |---|---|
 | CJ1 | معنای یک‌خطی روی `targetTheme` |
-| CJ2 | میکروکپی استاندارد ۸/۱۰ و ۱۰/۱۰ |
+| CJ2 | میکروکپی روز استاندارد (۴ از ۴ پایه) و «روز پیشرو» ([ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md)؛ امتیاز ۸/۱۰ و ۱۰/۱۰ حذف شد) |
 | CJ3 | اسکلت `trackProductEvent` + `/api/events/batch` |
 | CJ4 | اتصال رویدادهای هسته |
 | CJ5 | Review Point سبک |

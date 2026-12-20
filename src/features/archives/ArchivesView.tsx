@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { DailyLog, Cycle, CycleMetrics, Review } from '../../../shared/types';
-import { formatPersianDate } from '../../../shared/utils/dateUtils';
+import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR, formatPersianDate } from '../../../shared/utils/dateUtils';
 import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
+import { useGoalFocus } from '../goals/GoalFocusContext';
 import { soundFX } from '../../utils/audioEffects';
 import { Button } from '../../design-system';
 import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
@@ -42,7 +43,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   logs,
   metrics,
   reviews = [],
-  nightOwlCutoffHour = 4,
+  nightOwlCutoffHour = DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
   onUpdateCycle,
   onDeleteCycle,
   onSelectDate,
@@ -51,6 +52,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   onOpenCycleEndReview,
 }) => {
   const logicalToday = openLogicalTodayDate(nightOwlCutoffHour);
+  const goalFocus = useGoalFocus();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<ArchiveStatusFilter>('all');
   const [showAllLogs, setShowAllLogs] = useState(false);
@@ -60,8 +62,8 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   const [archiveNotice, setArchiveNotice] = useState<string | null>(null);
 
   const ledger = useMemo(
-    () => (currentCycle ? buildArchiveLedger(currentCycle, logs, logicalToday) : []),
-    [currentCycle, logs, logicalToday]
+    () => (currentCycle ? buildArchiveLedger(currentCycle, logs, logicalToday, goalFocus) : []),
+    [currentCycle, logs, logicalToday, goalFocus]
   );
   const counts = useMemo(() => countArchiveLedger(ledger), [ledger]);
   const visibleRows = useMemo(

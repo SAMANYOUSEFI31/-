@@ -4,12 +4,13 @@ import {
   CycleMetrics, 
   DailyComputed, 
   HabitDef, 
+  HabitKey,
   VulnerableHabit, 
   DayStatusType, 
   CycleStatusType,
   L1DayTruth,
 } from '../types';
-import { addDaysToDate, daysBetween, getLogicalTodayDate } from '../utils/dateUtils';
+import { addDaysToDate, daysBetween } from '../utils/dateUtils';
 import {
   cycleEndDateFromStart,
   DEFAULT_CYCLE_LENGTH_DAYS,
@@ -17,6 +18,13 @@ import {
 } from '../config/cycleConfig';
 import { toPersianDigits } from '../utils/numberUtils';
 import { isSampleCycle } from './sampleData';
+import {
+  isMasteryDay,
+  NO_GOAL_FOCUS,
+  resolveEffectiveFocusHabitId,
+  type DayGoalFocus,
+  type GoalFocusLookup,
+} from './dayFocus';
 
 /** Presentation-only missing row. Unlogged is not a stored DayStatus. */
 export function isUnloggedPresentationLog(
@@ -26,8 +34,10 @@ export function isUnloggedPresentationLog(
   return Boolean(log.isVirtual || (typeof log.id === 'string' && log.id.startsWith('virtual-')));
 }
 
+type AutopsyField = 'failureReason' | 'failureTime' | 'countermeasure' | 'autopsyNotes' | 'aiFeedback';
+
 /** Optional autopsy fields — any engagement marks the incomplete day as reviewed (violet). */
-export function hasAutopsyRecord(log: DailyLog): boolean {
+export function hasAutopsyRecord(log: Partial<Record<AutopsyField, string | null>>): boolean {
   const filled = (value?: string | null) => !!(value && value.trim());
   return (
     filled(log.failureReason) ||
@@ -70,40 +80,40 @@ export const FOUNDATION_HABITS: HabitDef[] = [
     subtitleFa: 'ثبت کوتاه روز برای دیدن واقعیت',
     iconName: 'PenTool',
     color: 'violet'
-  },
-  {
-    // DB / log key stays `hardTask` for migration safety.
-    // User-facing name is «عادت پنجم» (guide10). Telegram «کار سخت روز» is a separate bonus track.
-    key: 'hardTask',
-    title: 'Fifth Habit',
-    titleFa: 'عادت پنجم',
-    subtitleFa: 'یک تعهد شخصی محدود — معیارش را خودت روشن نگه دار',
-    iconName: 'Briefcase',
-    color: 'rose'
   }
 ];
 
-/**
- * Resolve foundation habit labels for a cycle.
- * The 5th slot (hardTask) can carry a user-defined title/subtitle («عادت پنجم»).
- */
-export function resolveFoundationHabits(
-  cycle?: Pick<Cycle, 'customHabitTitle' | 'customHabitSubtitle'> | null
-): HabitDef[] {
-  const customTitle = cycle?.customHabitTitle?.trim();
-  if (!customTitle) return FOUNDATION_HABITS;
+/** The four fixed home pillars (ADR-038); a standard day needs all of them. */
+export const PILLAR_KEYS: readonly HabitKey[] = FOUNDATION_HABITS.map((h) => h.key);
 
-  return FOUNDATION_HABITS.map((habit) => {
-    if (habit.key !== 'hardTask') return habit;
-    return {
-      ...habit,
-      title: 'Fifth Habit',
-      titleFa: customTitle,
-      subtitleFa:
-        cycle?.customHabitSubtitle?.trim() ||
-        'عادت پنجم این چرخه — معیارش را خودت روشن نگه دار',
-    };
-  });
+export const PILLAR_COUNT = PILLAR_KEYS.length;
+
+/** A new cycle may start up to this many days after the previous one ends and keep its streak. */
+export const STREAK_BREATHER_DAYS = 3;
+
+export function countDonePillars(log: Pick<DailyLog, HabitKey>): number {
+  return PILLAR_KEYS.filter((key) => Boolean(log[key])).length;
+}
+
+type IntentOnlyFields = Pick<DailyLog, HabitKey> &
+  Partial<Record<'focusGoalHabitId' | 'notes' | AutopsyField, string | null>>;
+
+/**
+ * Picking «مأموریت امروز» is intent, not a report of the day (ADR-038): a row that carries
+ * only the pick — no pillar, no note, no autopsy — is still «ثبت‌نشده», never «ناقص».
+ */
+export function isIntentOnlyLog(log: IntentOnlyFields): boolean {
+  return (
+    Boolean(log.focusGoalHabitId) &&
+    countDonePillars(log) === 0 &&
+    !log.notes?.trim() &&
+    !hasAutopsyRecord(log)
+  );
+}
+
+/** L1 «ثبت‌نشده»: no real row, or a row that only holds the mission pick. */
+export function isUnloggedDayLog(log: DailyLog): boolean {
+  return isUnloggedPresentationLog(log) || isIntentOnlyLog(log);
 }
 
 export function createEmptyCycleMetrics(): CycleMetrics {
@@ -132,7 +142,7 @@ export function createEmptyCycleMetrics(): CycleMetrics {
     inactiveDaysCount: 0,
     unloggedDaysCount: 0,
     incompleteDaysCount: 0,
-    totalScore: 0,
+    masteryDaysCount: 0,
     evaluatedDays: 0,
     eligibleDaysCount: 0,
     cycleAdherenceRate: null,
@@ -178,46 +188,46 @@ export function resolveInheritedStreakForNewCycle(
 /**
  * Inherited streak for a new cycle starting on `startDate` (docs/reference/09 D10).
  * The source is the real cycle that ended most recently before `startDate` — not whichever
- * cycle happens to be on screen. A streak is consecutive days, so it carries over only when
- * the new cycle starts the very next day; any gap (days outside every cycle) breaks it.
+ * cycle happens to be on screen. The streak carries over when the new cycle starts within
+ * STREAK_BREATHER_DAYS after the source's last day (ADR-038: the day after, up to three days
+ * after); a later start breaks it.
  */
 export function resolveInheritedStreakForStart(
   cycles: Cycle[],
   logs: DailyLog[],
   startDate: string,
-  logicalToday: string = getLogicalTodayDate()
+  logicalToday: string
 ): number {
   const source = cycles
     .filter((c) => !isSampleCycle(c) && c.endDate && c.endDate < startDate)
     .sort((a, b) => b.endDate.localeCompare(a.endDate))[0];
-  if (!source || addDaysToDate(source.endDate, 1) !== startDate) return 0;
-  return resolveInheritedStreakForNewCycle(computeCycleMetrics(source, logs, cycles, logicalToday), source);
+  if (!source) return 0;
+  const gapDays = daysBetween(source.endDate, startDate);
+  if (gapDays < 1 || gapDays > STREAK_BREATHER_DAYS) return 0;
+  return resolveInheritedStreakForNewCycle(
+    computeCycleMetrics(source, logs, cycles, logicalToday, NO_GOAL_FOCUS),
+    source
+  );
 }
 
 /**
- * Computes individual daily log properties strictly per Notion Formula 2.0 specs
+ * Structural day state (ADR-038): done pillars, standard, «روز پیشرو», L1 truth and status.
+ * `goalFocus` is the day's goal-side facts (dayFocus.ts); it only decides `isMastery`.
  */
 export function computeDailyProperties(
-  log: DailyLog, 
-  allCycleLogs: DailyLog[], 
-  logicalToday: string = getLogicalTodayDate(),
-  cycleStartDate?: string
+  log: DailyLog,
+  logicalToday: string,
+  goalFocus: DayGoalFocus
 ): DailyComputed {
-  const isUnlogged = isUnloggedPresentationLog(log);
-  const habitsCount = isUnlogged
-    ? 0
-    : [
-        log.wakeUp,
-        log.workout,
-        log.study,
-        log.journal,
-        log.hardTask
-      ].filter(Boolean).length;
+  const isUnlogged = isUnloggedDayLog(log);
+  const pillarsDoneCount = isUnlogged ? 0 : countDonePillars(log);
 
-  const isStandard = !isUnlogged && habitsCount === 5;
-  const missionScore = !isUnlogged && log.specialMission ? 2 : 0;
-  const bonusScore = isStandard ? 3 : 0;
-  const score = Math.min(10, habitsCount + missionScore + bonusScore);
+  const isStandard = !isUnlogged && pillarsDoneCount === PILLAR_COUNT;
+  const effectiveFocusHabitId = resolveEffectiveFocusHabitId(
+    goalFocus.dueGoalHabitIds,
+    log.focusGoalHabitId
+  );
+  const isMastery = isMasteryDay(isStandard, effectiveFocusHabitId, goalFocus);
 
   // L1 truth is derived from row presence + live completion. Schema stays open
   // for a later additive pause or floor; this function does not persist L1.
@@ -249,13 +259,8 @@ export function computeDailyProperties(
   // Optional autopsy invitation on past missed days only (no count, no pressure).
   const needsAutopsy = l1Truth === 'missed' && statusType === 'incomplete';
 
-  // allCycleLogs / cycleStartDate remain in the signature for call-site compatibility.
-  void allCycleLogs;
-  void cycleStartDate;
-
-  // Rich coach status label (Disciplined, Stoic & Professional)
   let coachStatusLabel = '';
-  const smTag = log.specialMission ? ' + ماموریت ویژه' : '';
+  const pillarsLeft = PILLAR_COUNT - pillarsDoneCount;
 
   if (log.date > logicalToday) {
     const diff = daysBetween(logicalToday, log.date);
@@ -267,8 +272,10 @@ export function computeDailyProperties(
   } else if (log.date < logicalToday) {
     if (l1Truth === 'unlogged') {
       coachStatusLabel = 'این روز ثبت نشده؛ هنوز مشخص نیست.';
+    } else if (isMastery) {
+      coachStatusLabel = 'روز پیشرو؛ پایه و هدف هم‌راستا شدند.';
     } else if (isStandard) {
-      coachStatusLabel = 'روز استاندارد تثبیت شد' + smTag;
+      coachStatusLabel = 'روز استاندارد تثبیت شد.';
     } else if (statusType === 'incomplete') {
       coachStatusLabel = 'روز ناقص؛ کالبدشکافی اختیاری است.';
     } else {
@@ -276,45 +283,41 @@ export function computeDailyProperties(
     }
   } else {
     // Is today
-    if (isStandard) {
-      coachStatusLabel = log.specialMission
-        ? 'کمال تعهد با ۵ پایه و ماموریت ویژه ثبت شد.'
-        : 'روز استاندارد با ۵ پایه تثبیت شد.';
-    } else if (habitsCount === 4) {
-      coachStatusLabel = 'فقط ۱ پایه تا استانداردسازی روز فاصله دارید.' + smTag;
-    } else if (habitsCount >= 1 && habitsCount <= 3) {
-      coachStatusLabel = `${toPersianDigits(5 - habitsCount)} پایه تا استانداردسازی روز باقی مانده است.` + smTag;
+    if (isMastery) {
+      coachStatusLabel = 'روز پیشرو؛ پایه و هدف هم‌راستا شدند.';
+    } else if (isStandard) {
+      coachStatusLabel = effectiveFocusHabitId
+        ? 'روز استاندارد تثبیت شد؛ با انجام مأموریت امروز روز پیشرو می‌شود.'
+        : 'روز استاندارد با ۴ پایه تثبیت شد.';
+    } else if (pillarsDoneCount > 0) {
+      coachStatusLabel = `${toPersianDigits(pillarsLeft)} پایه تا روز استاندارد مانده است.`;
     } else {
       coachStatusLabel = 'روز در جریان است؛ ثبت پایه‌ها را آغاز کن.';
     }
   }
 
-  const displayScore = score === 10 ? 'کمال تعهد: ۱۰ از ۱۰' : `امتیاز ارزش روز: ${toPersianDigits(score)} از ۱۰`;
-  const filledChar = '■ ';
-  const emptyChar = '□ ';
-  const displayProgressBlocks = filledChar.repeat(score) + emptyChar.repeat(Math.max(0, 10 - score));
-
   return {
+    pillarsDoneCount,
     isStandard,
-    habitsCount,
-    score,
+    isMastery,
+    effectiveFocusHabitId,
     statusType,
     l1Truth,
     needsAutopsy,
     coachStatusLabel,
-    displayScore,
-    displayProgressBlocks
   };
 }
 
 /**
- * Computes Cycle Metrics strictly adhering to the PDF formulas (OCR pages 27-59)
+ * Cycle metrics. Primary metric: cycleAdherenceRate = standard days ÷ eligible closed days
+ * (four pillars, ADR-023 §5 / ADR-038). `goalFocus` only feeds the «روز پیشرو» count.
  */
 export function computeCycleMetrics(
   cycle: Cycle,
   logs: DailyLog[],
-  allCycles: Cycle[] = [],
-  logicalToday: string = getLogicalTodayDate()
+  allCycles: Cycle[],
+  logicalToday: string,
+  goalFocus: GoalFocusLookup
 ): CycleMetrics {
   // Sort logs by date ascending
   const cycleLogs = logs
@@ -392,14 +395,12 @@ export function computeCycleMetrics(
           workout: false,
           study: false,
           journal: false,
-          hardTask: false,
-          specialMission: false,
           isVirtual: true
         };
       }
       synthesizedList.push({
         log: existingLog,
-        computed: computeDailyProperties(existingLog, cycleLogs, logicalToday, cycleStartDate)
+        computed: computeDailyProperties(existingLog, logicalToday, goalFocus(curr))
       });
       curr = addDaysToDate(curr, 1);
     }
@@ -410,20 +411,21 @@ export function computeCycleMetrics(
     if (l.date > effectiveEnd) {
       synthesizedList.push({
         log: l,
-        computed: computeDailyProperties(l, cycleLogs, logicalToday, cycleStartDate)
+        computed: computeDailyProperties(l, logicalToday, goalFocus(l.date))
       });
     }
   });
 
   const computedList = synthesizedList;
 
-  const logsCount = cycleLogs.length;
+  // A mission pick alone is not a report of the day (ADR-038), so it is not a logged day here.
+  const logsCount = cycleLogs.filter(l => !isIntentOnlyLog(l)).length;
   const standardDaysCount = computedList.filter(c => c.computed.isStandard).length;
 
   // Closed-day ledger metrics: only past days (date < logicalToday).
   const isPastBattleDay = (date: string) => date < logicalToday;
   
-  const isUnloggedLog = (log: DailyLog) => isUnloggedPresentationLog(log);
+  const isUnloggedLog = (log: DailyLog) => isUnloggedDayLog(log);
 
   // Incomplete past days without optional autopsy review — never a product-debt gate.
   const incompleteUnresolvedCount = computedList.filter(
@@ -447,7 +449,7 @@ export function computeCycleMetrics(
 
   // UI label «ثبت‌نشده» — H=0 past days (virtual + real empty).
   const inactiveDaysCount = computedList.filter(
-    c => isPastBattleDay(c.log.date) && c.computed.habitsCount === 0 && !c.computed.isStandard
+    c => isPastBattleDay(c.log.date) && c.computed.pillarsDoneCount === 0 && !c.computed.isStandard
   ).length;
 
   // Honest incomplete = all past real non-standard days (H 0–4), reviewed or not.
@@ -458,7 +460,7 @@ export function computeCycleMetrics(
       !c.computed.isStandard
   ).length;
 
-  const totalScore = computedList.reduce((acc, curr) => acc + curr.computed.score, 0);
+  const masteryDaysCount = computedList.filter(c => c.computed.isMastery).length;
 
   const todayLog = computedList.find(c => c.log.date === logicalToday);
   const isTodayCompleted = todayLog
@@ -539,14 +541,14 @@ export function computeCycleMetrics(
       currFailureRun = 0;
     }
 
-    if (item.computed.habitsCount === 0 && !item.computed.isStandard) {
+    if (item.computed.pillarsDoneCount === 0 && !item.computed.isStandard) {
       currInactiveRun += 1;
       if (currInactiveRun > maxInactiveRun) maxInactiveRun = currInactiveRun;
     } else {
       currInactiveRun = 0;
     }
 
-    if (item.computed.habitsCount > 0 && !item.computed.isStandard) {
+    if (item.computed.pillarsDoneCount > 0 && !item.computed.isStandard) {
       currIncompleteRun += 1;
       if (currIncompleteRun > maxIncompleteRun) maxIncompleteRun = currIncompleteRun;
     } else {
@@ -648,7 +650,7 @@ export function computeCycleMetrics(
     inactiveDaysCount,
     unloggedDaysCount,
     incompleteDaysCount,
-    totalScore,
+    masteryDaysCount,
     pureStreak: currentPureStreak,
     maxPureStreak,
     inheritedStreak,

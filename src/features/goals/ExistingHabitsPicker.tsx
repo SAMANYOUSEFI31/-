@@ -97,7 +97,7 @@ export const ExistingHabitsPicker: React.FC<ExistingHabitsPickerProps> = ({
                     {p.titleFa}
                   </span>
                   <span className="block text-xs text-role-muted leading-relaxed">
-                    پایهٔ خانه · تیکش در خانه زده می‌شود و امتیاز خانه تغییری نمی‌کند
+                    پایهٔ خانه · تیکش در خانه زده می‌شود و پایه‌های خانه تغییری نمی‌کنند
                   </span>
                 </span>
                 <span

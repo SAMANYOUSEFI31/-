@@ -386,11 +386,13 @@ export function useAppGoalsOrchestration(options: {
       checkinsRef.current = optimistic;
       setGoalCheckins(optimistic);
 
+      const clientLogicalToday = getToday();
       if (intent === 'clear') {
         await deleteGoalCheckinRemote(goalsAuth, {
           goalHabitId: habit.id,
           date,
           existing: existing!,
+          clientLogicalToday,
         });
         return;
       }
@@ -400,6 +402,7 @@ export function useAppGoalsOrchestration(options: {
         state: intent,
         existing,
         id,
+        clientLogicalToday,
       });
       setGoalCheckins((prev) => {
         const next = reconcileCheckin(prev, saved);
@@ -407,7 +410,7 @@ export function useAppGoalsOrchestration(options: {
         return next;
       });
     },
-    [goalsAuth]
+    [goalsAuth, getToday]
   );
 
   const handleToggleGoalHabitDone = useCallback(

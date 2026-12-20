@@ -17,6 +17,8 @@ import {
   SystemState
 } from '../shared/types';
 import { computeCycleMetrics, createEmptyCycleMetrics } from '../shared/engine/bushidoCalculations';
+import { buildGoalFocusLookup, NO_GOAL_FOCUS } from '../shared/engine/dayFocus';
+import { GoalFocusProvider } from './features/goals/GoalFocusContext';
 import { isSampleCycle } from '../shared/engine/sampleData';
 import { pickDefaultCycleId } from '../shared/engine/cycleSelection';
 import { useAppReset } from './app/useAppReset';
@@ -530,10 +532,22 @@ export default function App() {
 
   const emptyMetrics = useMemo(() => createEmptyCycleMetrics(), []);
 
+  const goalsEnabled = isFeatureEnabled(featureFlags, 'goals');
+  const goalFocus = useMemo(
+    () =>
+      goalsEnabled
+        ? buildGoalFocusLookup(
+            { goals, habits: goalHabits, links: goalHabitLinks, checkins: goalCheckins },
+            logicalToday
+          )
+        : NO_GOAL_FOCUS,
+    [goalsEnabled, goals, goalHabits, goalHabitLinks, goalCheckins, logicalToday]
+  );
+
   const cycleMetrics = useMemo(() => {
     if (!currentCycle) return emptyMetrics;
-    return computeCycleMetrics(currentCycle, systemState.logs, systemState.cycles, logicalToday);
-  }, [currentCycle, systemState.logs, systemState.cycles, logicalToday, emptyMetrics]);
+    return computeCycleMetrics(currentCycle, systemState.logs, systemState.cycles, logicalToday, goalFocus);
+  }, [currentCycle, systemState.logs, systemState.cycles, logicalToday, goalFocus, emptyMetrics]);
 
   // Authoritative list of all past unresolved debt logs in the active cycle for autopsy modal, carousel and navbar
   const incompleteUnresolvedLogs: DailyLog[] = useMemo(() => {
@@ -851,11 +865,11 @@ export default function App() {
 
   const dashboardAllTimeSettings = useMemo(() => ({
     allTimeMaxStreak: systemState.settings?.allTimeMaxStreak ?? 0,
-    allTimeMaxScore: systemState.settings?.allTimeMaxScore ?? 0,
+    allTimeMaxMasteryDays: systemState.settings?.allTimeMaxMasteryDays ?? 0,
     allTimeMaxStandardDays: systemState.settings?.allTimeMaxStandardDays ?? 0,
   }), [
     systemState.settings?.allTimeMaxStreak,
-    systemState.settings?.allTimeMaxScore,
+    systemState.settings?.allTimeMaxMasteryDays,
     systemState.settings?.allTimeMaxStandardDays
   ]);
 
@@ -887,6 +901,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
+      <GoalFocusProvider value={goalFocus}>
       <div
         className="min-h-dvh surface-z0 text-role-primary flex flex-col w-full max-w-full "
         data-size-class={sizeClass}
@@ -1074,6 +1089,7 @@ export default function App() {
           onCycleEndDecide={handleCycleEndDecide}
         />
       </div>
+      </GoalFocusProvider>
     </ErrorBoundary>
   );
 }

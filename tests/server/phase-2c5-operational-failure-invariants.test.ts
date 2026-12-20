@@ -101,8 +101,6 @@ describe('Phase 2C.5: Operational-Failure Invariant Audit Suite', () => {
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false,
       revision: 1,
       isSynced: true
     };
@@ -187,8 +185,6 @@ describe('Phase 2C.5: Operational-Failure Invariant Audit Suite', () => {
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false,
       revision: 1,
       isSynced: true
     };

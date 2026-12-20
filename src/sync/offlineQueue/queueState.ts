@@ -356,6 +356,19 @@ export function saveOfflineQueue(ownerId: string | null | undefined, queue: Offl
   return ok;
 }
 
+const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Each compacted day write was valid on the device day it was made (ADR-038 م۲), so the
+ * merged item keeps the earliest one; a later note edit must not close the window on an
+ * earlier queued tick.
+ */
+function earliestClientLogicalToday(a: unknown, b: unknown): string | undefined {
+  const valid = [a, b].filter((v): v is string => typeof v === 'string' && YMD_RE.test(v));
+  if (valid.length === 0) return undefined;
+  return valid.reduce((min, v) => (v < min ? v : min));
+}
+
 /**
  * Appends or compacts an offline mutation in the owner's scoped queue.
  */
@@ -439,10 +452,15 @@ export function enqueueOfflineMutation(
     if (existingIdx >= 0) {
       const existingItem = currentQueue[existingIdx];
       const mergedRev = expectedRev ?? existingItem.expectedRevision;
+      const keptClaim = earliestClientLogicalToday(
+        existingItem.payload?.clientLogicalToday,
+        mutation.payload?.clientLogicalToday
+      );
       const updatedItem: OfflineQueueItem = {
         ...existingItem,
         payload: {
           ...mutation.payload,
+          ...(keptClaim ? { clientLogicalToday: keptClaim } : {}),
           clientOperationId: existingItem.id
         },
         timestamp: Date.now(),

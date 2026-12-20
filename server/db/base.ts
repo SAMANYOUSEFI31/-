@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { SAMPLE_TITLE_MARKER, sampleCycleIdForUser } from '../../shared/engine/sampleData.js';
+import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
 import {
   SUPER_ADMIN_PHONE,
   SUPER_ADMIN_EMAIL,
@@ -154,9 +155,6 @@ export interface DBCycle {
   targetTheme?: string | null;
   lengthDays?: number;
   meaningSource?: string;
-  customHabitBankId?: string | null;
-  customHabitTitle?: string | null;
-  customHabitSubtitle?: string | null;
   inheritedStreak: number;
   rules: string[];
   plannedEndDate?: string | null;
@@ -286,8 +284,8 @@ export interface DBDailyLog {
   workout: boolean;
   study: boolean;
   journal: boolean;
-  hardTask: boolean;
-  specialMission: boolean;
+  /** «مأموریت امروز» pick (ADR-038); null = none. */
+  focusGoalHabitId?: string | null;
   failureReason?: string | null;
   failureTime?: string | null;
   autopsyNotes?: string | null;
@@ -473,8 +471,6 @@ export function seedUserData(userId: string): { cycle: DBCycle; logs: DBDailyLog
         workout: true,
         study: true,
         journal: false,
-        hardTask: true,
-        specialMission: true,
         notes: 'تمرکز بالا روی وظایف روزانه و شروع عالی صبح',
         revision: 1,
         createdAt: new Date().toISOString(),
@@ -490,8 +486,6 @@ export function seedUserData(userId: string): { cycle: DBCycle; logs: DBDailyLog
         workout: false,
         study: false,
         journal: true,
-        hardTask: false,
-        specialMission: false,
         failureReason: 'دلایل شخصی',
         failureTime: 'وسط روز',
         autopsyNotes: 'سفر کاری اضطراری و عدم دسترسی به امکانات عادی.',
@@ -510,8 +504,6 @@ export function seedUserData(userId: string): { cycle: DBCycle; logs: DBDailyLog
         workout: true,
         study: true,
         journal: true,
-        hardTask: false,
-        specialMission: false,
         failureReason: 'وقتم رو به خوبی مدیریت نکردم',
         failureTime: 'آخر روز',
         autopsyNotes: 'اتلاف وقت در شبکه‌های اجتماعی در ساعات اولیه صبح باعث به تعویق افتادن کار سخت شد.',
@@ -531,8 +523,6 @@ export function seedUserData(userId: string): { cycle: DBCycle; logs: DBDailyLog
         workout: true,
         study: true,
         journal: true,
-        hardTask: true,
-        specialMission: i % 3 === 0,
         notes: i % 4 === 0 ? 'انرژی و تمرکز فوق‌العاده. تسلط کامل بر زمان.' : undefined,
         revision: 1,
         createdAt: new Date(Date.now() - (24 - i) * 86400000).toISOString(),
@@ -586,7 +576,7 @@ export function ensureDefaultAdminAndUsers() {
       tier: 'vip_samurai',
       isVip: true,
       isAdmin: true,
-      nightOwlCutoffHour: 4,
+      nightOwlCutoffHour: DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
       accentTheme: 'amber',
       vipSince: nowStr,
       vipExpiresAt: nextYearStr,
@@ -622,7 +612,7 @@ export function ensureDefaultAdminAndUsers() {
       tier: 'free',
       isVip: false,
       isAdmin: false,
-      nightOwlCutoffHour: 4,
+      nightOwlCutoffHour: DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
       accentTheme: 'emerald',
       vipSince: null,
       vipExpiresAt: null,

@@ -124,7 +124,7 @@ export const CYCLE_END_REVIEW_COPY = {
   continue: {
     id: 'continue' as const,
     labelFa: STRATEGIC_TURN_OPTIONS.continue.labelFa,
-    explanationFa: 'چرخهٔ بعد با همین معنا و عادت پنجم.',
+    explanationFa: 'چرخهٔ بعد با همین معنا و همین طول.',
   },
   adjust: {
     id: 'adjust' as const,

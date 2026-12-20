@@ -2,14 +2,14 @@ import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { UserProfile, SystemSettings, HabitKey, Cycle, DailyLog } from '../../../shared/types';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR } from '../../../shared/utils/dateUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { ResponsiveSubTabBar, SubTabItem } from '../../shared/components/layout/ResponsiveSubTabBar';
-import { CustomHabitFields } from '../habits/CustomHabitFields';
 import { 
   BUSHIDO_HABITS_PHILOSOPHY, 
   SUPPORT_CONTACT_CHANNELS, 
   BUSHIDO_SYSTEM_RULES, 
-  BUSHIDO_SPECIAL_MISSION_GUIDE 
+  BUSHIDO_DAILY_MISSION_GUIDE 
 } from '../../data/moreTabData';
 import { APP_BUILD_ID } from '../../shared/pwa/appBuildInfo';
 import { 
@@ -124,8 +124,7 @@ const HABIT_ICONS_MAP: Record<HabitKey, React.ComponentType<{ className?: string
   wakeUp: Sun,
   workout: Dumbbell,
   study: BookOpen,
-  journal: PenTool,
-  hardTask: Briefcase
+  journal: PenTool
 };
 
 const RULE_ICONS_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -164,7 +163,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
   const [navDirection, setNavDirection] = useState<number>(0);
   const [expandedHabitKey, setExpandedHabitKey] = useState<HabitKey | string | null>('wakeUp');
 
-  const currentCutoff = userProfile.nightOwlCutoffHour ?? settings.nightOwlCutoffHour ?? 4;
+  const currentCutoff = userProfile.nightOwlCutoffHour ?? settings.nightOwlCutoffHour ?? DEFAULT_NIGHT_OWL_CUTOFF_HOUR;
   const offerPlan = resolveOfferStatus({
     isVip: userProfile.isVip,
     vipExpiresAt: userProfile.vipExpiresAt ?? null,
@@ -251,12 +250,13 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
 
   const isLoggedIn = !!userProfile.id && userProfile.id !== 'guest' && !!(userProfile.phoneNumber || userProfile.email);
 
+  // ADR-038: the day may end between midnight and 04:00; 03:00 is the default.
   const cutoffHoursList = [
+    { hour: 0, label: 'نیمه‌شب (۰۰:۰۰)' },
+    { hour: 1, label: `تا ${toPersianDigits(1)}:۰۰ بامداد` },
     { hour: 2, label: `تا ${toPersianDigits(2)}:۰۰ بامداد` },
-    { hour: 3, label: `تا ${toPersianDigits(3)}:۰۰ بامداد` },
-    { hour: 4, label: `تا ${toPersianDigits(4)}:۰۰ بامداد (پیش‌فرض)` },
-    { hour: 5, label: `تا ${toPersianDigits(5)}:۰۰ بامداد` },
-    { hour: 6, label: `تا ${toPersianDigits(6)}:۰۰ صبح` }
+    { hour: 3, label: `تا ${toPersianDigits(3)}:۰۰ بامداد (پیش‌فرض)` },
+    { hour: 4, label: `تا ${toPersianDigits(4)}:۰۰ بامداد` }
   ];
 
   const SECTIONS_CONFIG: SubTabItem<SettingsSection>[] = [
@@ -374,8 +374,6 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
           {/* Section 3: Habit Philosophies & Guidelines */}
           {activeSection === 'habits' && (
             <ProfileHabitsSection
-              currentCycle={currentCycle}
-              onOpenCycleSettings={onOpenCycleSettings}
               expandedHabitKey={expandedHabitKey}
               setExpandedHabitKey={setExpandedHabitKey}
               onReplayTour={onReplayTour}

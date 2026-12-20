@@ -266,8 +266,6 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
         workout: true,
         study: true,
         journal: true,
-        hardTask: true,
-        specialMission: true,
         notes: 'گزارش روزانه اختصاصی آلفا'
       });
 
@@ -711,6 +709,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
           body: JSON.stringify({
             cycleId: cycle.id,
             date: '2026-09-02',
+            clientLogicalToday: '2026-09-02',
             wakeUp: true,
             workout: true
           })
@@ -738,6 +737,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
           body: JSON.stringify({
             cycleId: cycle.id,
             date: '2026-09-02',
+            clientLogicalToday: '2026-09-02',
             wakeUp: true
           })
         });
@@ -759,6 +759,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
           body: JSON.stringify({
             cycleId: cycle.id,
             date: '2026-09-02',
+            clientLogicalToday: '2026-09-02',
             wakeUp: true
           })
         });
@@ -782,6 +783,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
           body: JSON.stringify({
             cycleId: cycle.id,
             date: '2026-09-03',
+            clientLogicalToday: '2026-09-03',
             wakeUp: true
           })
         });
@@ -880,6 +882,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
             wakeUp: true,
             workout: true,
             notes: 'یادداشت جدید سامورایی',
+            clientLogicalToday: '2026-09-05',
             expectedRevision: 1
           })
         });
@@ -1017,7 +1020,12 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
         const res = await fetch(`${baseUrl}/api/logs/${log.id}`, {
           method: 'DELETE',
-          headers: { Authorization: `Bearer ${tokenUserA}`, 'x-expected-revision': '1' }
+          headers: {
+            Authorization: `Bearer ${tokenUserA}`,
+            'Content-Type': 'application/json',
+            'x-expected-revision': '1'
+          },
+          body: JSON.stringify({ clientLogicalToday: '2026-09-07' })
         });
         assert.equal(res.status, 200);
 

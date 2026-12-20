@@ -8,7 +8,6 @@ import {
   Dumbbell, 
   BookOpen, 
   PenTool, 
-  Briefcase, 
   CheckCircle2, 
   Award, 
   AlertOctagon, 
@@ -18,7 +17,7 @@ import {
   Flame
 } from 'lucide-react';
 import { Dialog } from '../../shared/components/overlay/Dialog';
-import { BUSHIDO_HABITS_PHILOSOPHY, BUSHIDO_SYSTEM_RULES, BUSHIDO_SPECIAL_MISSION_GUIDE } from '../../data/moreTabData';
+import { BUSHIDO_HABITS_PHILOSOPHY, BUSHIDO_SYSTEM_RULES, BUSHIDO_DAILY_MISSION_GUIDE } from '../../data/moreTabData';
 import { HabitKey } from '../../../shared/types';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 
@@ -32,8 +31,7 @@ const HABIT_ICONS_MAP: Record<HabitKey, React.ComponentType<{ className?: string
   wakeUp: Sun,
   workout: Dumbbell,
   study: BookOpen,
-  journal: PenTool,
-  hardTask: Briefcase
+  journal: PenTool
 };
 
 const RULE_ICONS_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -65,10 +63,10 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
             </div>
             <div className="min-w-0">
               <h2 id="discipline-rules-title" className="font-bold text-base text-role-primary flex items-center gap-2 truncate">
-                آیین‌نامه و ۵ قانون دیسیپلین بوشیدو
+                آیین‌نامه و ۴ پایهٔ دیسیپلین بوشیدو
               </h2>
               <p id="discipline-rules-description" className="text-xs text-role-secondary leading-relaxed text-start">
-                پنج پایه، امتیاز استاندارد، و قانون زنجیره
+                چهار پایه، روز استاندارد، روز پیشرو و قانون زنجیره
               </p>
             </div>
           </div>
@@ -89,18 +87,18 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
           <Card nested className="space-y-2">
             <div className="flex items-center gap-2 text-role-primary font-bold text-sm ">
               <ShieldCheck className="w-4 h-4 text-success shrink-0" />
-              <span>قانون اساسی: ۵ پایه روزانه برای روز استاندارد ({toPersianDigits(8)} از {toPersianDigits(10)})</span>
+              <span>قانون اساسی: {toPersianDigits(4)} پایهٔ روزانه برای روز استاندارد</span>
             </div>
             <p className="text-xs text-role-secondary leading-relaxed">
-              پنج تیک پایه در روز = امتیاز استاندارد ({toPersianDigits(8)} از {toPersianDigits(10)}). کمتر از این یعنی روز ناقص؛ زنجیره فقط با استاندارد حفظ می‌شود.
+              هر {toPersianDigits(4)} پایه در روز = روز استاندارد. کمتر از این یعنی روز ناقص؛ زنجیره فقط با روز استاندارد حفظ می‌شود.
             </p>
           </Card>
 
-          {/* 5 Pillars Accordion */}
+          {/* 4 Pillars Accordion */}
           <div className="space-y-2">
             <div className="flex items-center justify-between px-1">
               <span className="text-xs font-bold text-role-primary">
-                شرح و استانداردهای ۵ پایه انضباطی:
+                شرح و استانداردهای ۴ پایهٔ انضباطی:
               </span>
               <span className="text-xs text-role-muted">
                 (روی هر ستون ضربه بزنید)
@@ -176,32 +174,32 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
             })}
           </div>
 
-          {/* Special Mission Philosophy & 90-Day Goal */}
+          {/* «مأموریت امروز» (ADR-038) */}
           <Card nested className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Target className="w-4 h-4 text-reward shrink-0" />
                 <h3 className="text-sm font-bold text-role-primary">
-                  {BUSHIDO_SPECIAL_MISSION_GUIDE.title}
+                  {BUSHIDO_DAILY_MISSION_GUIDE.title}
                 </h3>
               </div>
               <Badge intent="reward">
-                +{toPersianDigits(2)} امتیاز تسلط
+                روز پیشرو
               </Badge>
             </div>
             <p className="text-xs text-role-secondary leading-relaxed">
-              {BUSHIDO_SPECIAL_MISSION_GUIDE.howItWorks}
+              {BUSHIDO_DAILY_MISSION_GUIDE.howItWorks}
             </p>
             <div className="surface-z3 p-2 radius-control text-xs text-role-secondary leading-relaxed">
               <span className="font-bold text-role-primary block mb-0.5">معیار ثبت:</span>
-              {BUSHIDO_SPECIAL_MISSION_GUIDE.criteria}
+              {BUSHIDO_DAILY_MISSION_GUIDE.criteria}
             </div>
           </Card>
 
           {/* 4 System Discipline Laws */}
           <div className="space-y-2 pt-1">
             <span className="text-xs font-bold text-role-primary px-1 block">
-              قوانین چهارگانه حاکم بر ثبت، امتیاز و زنجیره:
+              قوانین حاکم بر ثبت، روز استاندارد و زنجیره:
             </span>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

@@ -138,19 +138,23 @@ describe('D9 one path for permanent cycle delete', () => {
   });
 });
 
-describe('D10 inherited streak only across consecutive days', async () => {
+describe('D10 → ADR-038 inherited streak across a breather of up to three days', async () => {
   const { resolveInheritedStreakForStart } = await import('../../shared/engine/bushidoCalculations');
   const prev = { ...cyc('p', '2026-03-01', '2026-03-03'), lengthDays: 30, inheritedStreak: 4, rules: [], reportRead: true, targetTheme: 'x', meaningSource: 'user' } as any;
   const full = (date: string) => ({
     id: `l-${date}`, cycleId: 'p', date,
-    wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false,
+    wakeUp: true, workout: true, study: true, journal: true,
   });
   const logs = ['2026-03-01', '2026-03-02', '2026-03-03'].map(full) as any[];
   it('next-day start inherits prior + this cycle', () => {
     assert.equal(resolveInheritedStreakForStart([prev], logs, '2026-03-04', '2026-03-04'), 7);
   });
-  it('a gap of even one day breaks it', () => {
-    assert.equal(resolveInheritedStreakForStart([prev], logs, '2026-03-05', '2026-03-05'), 0);
+  it('a start on the second or third day after the end still inherits it', () => {
+    assert.equal(resolveInheritedStreakForStart([prev], logs, '2026-03-05', '2026-03-05'), 7);
+    assert.equal(resolveInheritedStreakForStart([prev], logs, '2026-03-06', '2026-03-06'), 7);
+  });
+  it('a start on the fourth day after the end breaks it', () => {
+    assert.equal(resolveInheritedStreakForStart([prev], logs, '2026-03-07', '2026-03-07'), 0);
   });
   it('no earlier cycle → 0', () => {
     assert.equal(resolveInheritedStreakForStart([], [], '2026-03-04', '2026-03-04'), 0);

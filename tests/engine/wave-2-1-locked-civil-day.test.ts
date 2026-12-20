@@ -72,11 +72,11 @@ describe('Wave 2.1 locked civil day', () => {
 
   it('applies a cutoff change only to the open logical day, not stored dates', () => {
     const logs = [{ date: '2026-12-19', wakeUp: true }];
-    const atFive = new Date('2026-12-20T01:30:00Z'); // 05:00 Asia/Tehran
+    const atThreeThirty = new Date('2026-12-20T00:00:00Z'); // 03:30 Asia/Tehran
     resetOpenLogicalDayLock();
-    assert.equal(resolveOpenLogicalToday(4, atFive, 'Asia/Tehran').logicalToday, '2026-12-20');
+    assert.equal(resolveOpenLogicalToday(3, atThreeThirty, 'Asia/Tehran').logicalToday, '2026-12-20');
     resetOpenLogicalDayLock();
-    assert.equal(resolveOpenLogicalToday(6, atFive, 'Asia/Tehran').logicalToday, '2026-12-19');
+    assert.equal(resolveOpenLogicalToday(4, atThreeThirty, 'Asia/Tehran').logicalToday, '2026-12-19');
     assert.equal(logs[0].date, '2026-12-19');
     const profile = read('src/features/profile/ProfileSettingsView.tsx');
     assert.match(profile, /nightOwlCutoffHour: hour/);
@@ -121,21 +121,20 @@ describe('Wave 2.1 locked civil day', () => {
     );
   });
 
-  it('still accepts a past civil day inside an unarchived cycle and does not close a 48-hour window', () => {
+  it('closes day facts outside today and the two previous logical days (ADR-038, م۲)', () => {
     assert.equal(
       upsertDailyLogSchema.safeParse({ cycleId: 'c', date: '2026-01-01' }).success,
-      true
+      true,
+      'the schema has no window; the write path judges it against the device logical day'
     );
-    const windowSrc = read('server/utils/logDateWindow.ts');
     const logsSrc = read('server/db/logs.ts');
-    assert.doesNotMatch(windowSrc, /48\s*\*\s*|forty.?eight|دو.?روز/);
-    assert.doesNotMatch(logsSrc, /48\s*\*\s*60|LATE_LOG_WINDOW/);
+    assert.match(logsSrc, /assertDayFactsEditable/);
     const battlefield = read('src/features/battlefield/BattlefieldView.tsx');
-    assert.match(battlefield, /ثبت با تأخیر/);
-    assert.match(battlefield, /isPast && !isCycleArchived/);
+    assert.match(battlefield, /LATE_LOG_LABEL_FA/);
+    assert.match(battlefield, /dayEditState\(selectedDate, logicalToday\)/);
     const flow = read('docs/current/flows/03-battlefield-and-day.md');
-    assert.match(flow, /ثبت دیرهنگام/);
-    assert.match(flow, /پنجرهٔ ۴۸ ساعته بسته نیست/);
+    assert.match(flow, /ثبت با تأخیر/);
+    assert.match(flow, /امروز و دو روز منطقی قبل/);
   });
 
   it('does not mark an unlogged day missed or an incomplete day completed', () => {
@@ -144,6 +143,7 @@ describe('Wave 2.1 locked civil day', () => {
     const rules = read('docs/current/domain-rules.md');
     assert.match(rules, /ثبت‌نشده/);
     const flow = read('docs/current/flows/02-entities-and-states.md');
-    assert.match(flow, /روز گذشته قفل نیست/);
+    assert.match(flow, /ثبت با تأخیر فقط در پنجره/);
+    assert.match(flow, /امروز و دو روز منطقی قبل/);
   });
 });

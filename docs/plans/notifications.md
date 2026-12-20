@@ -354,7 +354,7 @@
 2. **Timezone پیش‌فرض `Asia/Tehran` روی User** درست است؟ `[proposal]`
 3. **Quiet hours پیش‌فرض ۲۲–۰۷** قابل قبول است یا باید کاملاً خالی بماند تا کاربر ست کند؟ `[working default — unverified]`
 4. **MVP فقط `home_evening` + `weekly_review`** کافی است؟ `[proposal]`
-5. **شرط skip شامگاهی:** فقط وقتی صفر تیک Home، یا وقتی روز هنوز به ۸/۱۰ نرسیده؟ `[proposal]`
+5. **شرط skip شامگاهی:** فقط وقتی صفر تیک Home، یا وقتی روز هنوز به ۴ از ۴ پایه (روز استاندارد) نرسیده؟ `[proposal]`
 6. **سقف ۳ push/روز و کرون `*/15`**؟ `[working default — unverified]`
 7. **پیشوند رویداد `reminder_` و مجموعهٔ چهار نام §۸.۲**؟ `[proposal]`
 8. آیا SMS یادآور برای همیشه منتفی است مگر تصمیم صریح بعدی؟ `[proposal]` پیش‌فرض بله

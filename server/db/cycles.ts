@@ -124,9 +124,6 @@ export async function createCycle(
     targetTheme?: string | null;
     lengthDays?: number;
     meaningSource?: string;
-    customHabitBankId?: string | null;
-    customHabitTitle?: string | null;
-    customHabitSubtitle?: string | null;
     inheritedStreak?: number;
     rules?: string[];
   }
@@ -183,9 +180,6 @@ export async function createCycle(
     targetTheme: data.targetTheme || null,
     lengthDays,
     meaningSource,
-    customHabitBankId: data.customHabitBankId ?? null,
-    customHabitTitle: data.customHabitTitle?.trim() || null,
-    customHabitSubtitle: data.customHabitSubtitle?.trim() || null,
     inheritedStreak: data.inheritedStreak || 0,
     rules: data.rules || [],
     isArchived: false,
@@ -207,9 +201,6 @@ export async function createCycle(
           targetTheme: newCycle.targetTheme,
           lengthDays: newCycle.lengthDays,
           meaningSource: newCycle.meaningSource,
-          customHabitBankId: newCycle.customHabitBankId,
-          customHabitTitle: newCycle.customHabitTitle,
-          customHabitSubtitle: newCycle.customHabitSubtitle,
           inheritedStreak: newCycle.inheritedStreak,
           rules: newCycle.rules,
           isArchived: newCycle.isArchived,
@@ -278,19 +269,6 @@ export async function updateCycle(
   if (data.lengthDays !== undefined) safeData.lengthDays = data.lengthDays === 30 ? 30 : 90;
   if (data.meaningSource !== undefined) {
     safeData.meaningSource = 'user';
-  }
-  if (data.customHabitBankId !== undefined) safeData.customHabitBankId = data.customHabitBankId;
-  if (data.customHabitTitle !== undefined) {
-    safeData.customHabitTitle =
-      typeof data.customHabitTitle === 'string' && data.customHabitTitle.trim()
-        ? data.customHabitTitle.trim()
-        : null;
-  }
-  if (data.customHabitSubtitle !== undefined) {
-    safeData.customHabitSubtitle =
-      typeof data.customHabitSubtitle === 'string' && data.customHabitSubtitle.trim()
-        ? data.customHabitSubtitle.trim()
-        : null;
   }
   if (typeof data.inheritedStreak === 'number') safeData.inheritedStreak = data.inheritedStreak;
   if (Array.isArray(data.rules)) safeData.rules = data.rules;

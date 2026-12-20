@@ -13,11 +13,24 @@ export function formatDateISO(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
+/** Default logical-day cutoff: the day ends at 03:00 (ADR-038). */
+export const DEFAULT_NIGHT_OWL_CUTOFF_HOUR = 3;
+/** Latest allowed cutoff hour; 0 = the day ends at midnight (ADR-038). */
+export const MAX_NIGHT_OWL_CUTOFF_HOUR = 4;
+
 /**
- * Clamp a night-owl cutoff hour to a valid 0–23 integer (default 4).
+ * Clamp a night-owl cutoff hour to a valid 0..4 integer; anything else falls back to the default.
  */
-export function clampNightOwlCutoffHour(hour: unknown, fallback = 4): number {
-  if (typeof hour === 'number' && Number.isInteger(hour) && hour >= 0 && hour <= 23) {
+export function clampNightOwlCutoffHour(
+  hour: unknown,
+  fallback = DEFAULT_NIGHT_OWL_CUTOFF_HOUR
+): number {
+  if (
+    typeof hour === 'number' &&
+    Number.isInteger(hour) &&
+    hour >= 0 &&
+    hour <= MAX_NIGHT_OWL_CUTOFF_HOUR
+  ) {
     return hour;
   }
   return fallback;
@@ -25,12 +38,12 @@ export function clampNightOwlCutoffHour(hour: unknown, fallback = 4): number {
 
 /**
  * Resolve the effective night-owl cutoff from profile, then settings.
- * Profile preference wins; settings is the shared fallback; else 4.
+ * Profile preference wins; settings is the shared fallback; else the default (03:00).
  */
 export function resolveNightOwlCutoffHour(
   profile?: { nightOwlCutoffHour?: number } | null,
   settings?: { nightOwlCutoffHour?: number } | null,
-  fallback = 4
+  fallback = DEFAULT_NIGHT_OWL_CUTOFF_HOUR
 ): number {
   const candidate = profile?.nightOwlCutoffHour ?? settings?.nightOwlCutoffHour;
   return clampNightOwlCutoffHour(candidate, fallback);
@@ -99,15 +112,15 @@ export function hourInTimeZone(now: Date, timeZone: string): number {
 
 /**
  * Returns the logical battle date string (YYYY-MM-DD).
- * For night owls: before cutoffHour (e.g. 04:00 AM), it counts as the previous calendar day.
+ * For night owls: before cutoffHour (e.g. 03:00), it counts as the previous calendar day.
  * Uses IANA zone rules for the civil date and hour. Pass `now` and `timeZone` in tests.
  */
 export function getLogicalTodayDate(
-  cutoffHour = 4,
+  cutoffHour = DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
   now: Date = new Date(),
   timeZone: string = getDeviceTimeZone()
 ): string {
-  const hour = clampNightOwlCutoffHour(cutoffHour, 4);
+  const hour = clampNightOwlCutoffHour(cutoffHour);
   const zone = isValidIanaTimeZone(timeZone) ? timeZone : getDeviceTimeZone();
   const civil = civilDateInTimeZone(now, zone);
   const currentHour = hourInTimeZone(now, zone);

@@ -2,6 +2,9 @@ import { useCallback, useRef, type Dispatch, type MutableRefObject, type SetStat
 import type { DailyLog, SystemState } from '../../shared/types';
 import { isSampleReadOnly } from '../../shared/engine/firstRun';
 import { convertVirtualIncompleteLogForMutation } from '../../shared/engine/incompleteAutopsy';
+import { countDonePillars } from '../../shared/engine/bushidoCalculations';
+import { resolveNightOwlCutoffHour } from '../../shared/utils/dateUtils';
+import { openLogicalTodayDate } from '../shared/utils/logicalDayLock';
 import {
   applyOptimisticLogUpdate,
   executeDirectDailyLogMutation,
@@ -63,13 +66,10 @@ export function useAppLogActions(options: {
     if (isSampleReadOnly(systemState.cycles.find((c) => c.id === (incomingLog.cycleId || activeCycleId)))) return;
 
     // Phase 3A: Detect user-driven habit tick for first-value PWA install milestone
-    const hasAnyHabitTicked = Boolean(
-      incomingLog.wakeUp ||
-      incomingLog.workout ||
-      incomingLog.study ||
-      incomingLog.journal ||
-      incomingLog.hardTask ||
-      incomingLog.specialMission
+    const hasAnyHabitTicked = countDonePillars(incomingLog) > 0;
+    // ADR-038: the late-log window is judged by the device's logical day at tap time.
+    const clientLogicalToday = openLogicalTodayDate(
+      resolveNightOwlCutoffHour(systemState.userProfile, systemState.settings)
     );
     if (hasAnyHabitTicked) {
       setHasSessionFirstValue(true);
@@ -123,6 +123,7 @@ export function useAppLogActions(options: {
             ownerId,
             authToken,
             activeCycleId,
+            clientLogicalToday,
             activeAccountRef
           });
         };
@@ -226,7 +227,7 @@ export function useAppLogActions(options: {
         logChainBaselineRef.current.clear();
       }
     }
-  }, [authToken, activeCycleId, systemState.cycles, systemState.logs, systemState.userProfile?.id, setSystemState, latestLogsRef, activeAccountRef, setHasSessionFirstValue, showAppToast, requestSync, surfaceSessionExpired]);
+  }, [authToken, activeCycleId, systemState.cycles, systemState.logs, systemState.userProfile, systemState.settings, setSystemState, latestLogsRef, activeAccountRef, setHasSessionFirstValue, showAppToast, requestSync, surfaceSessionExpired]);
 
   return { handleUpdateLog, isLogWriteBusy };
 }

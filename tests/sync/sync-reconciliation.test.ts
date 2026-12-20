@@ -456,7 +456,7 @@ describe('Phase 3C.2: Safe Boot Reconciliation with Pending Offline Mutations', 
         payload: {
           name: 'Updated Local Name',
           accentTheme: 'emerald',
-          nightOwlCutoffHour: 5,
+          nightOwlCutoffHour: 2,
           // Privileged and server-authoritative fields attempting escalation
           isAdmin: true,
           isVip: true,
@@ -487,7 +487,7 @@ describe('Phase 3C.2: Safe Boot Reconciliation with Pending Offline Mutations', 
       // Allowed user-customizable fields are updated
       assert.equal(result.userProfile.name, 'Updated Local Name');
       assert.equal(result.userProfile.accentTheme, 'emerald');
-      assert.equal(result.userProfile.nightOwlCutoffHour, 5);
+      assert.equal(result.userProfile.nightOwlCutoffHour, 2);
 
       // Privileged fields MUST remain strictly server-authoritative
       assert.equal(result.userProfile.isAdmin, false, 'isAdmin cannot be elevated by pending mutation');

@@ -23,6 +23,7 @@ import { upsertDailyLogSchema, upsertGoalCheckinSchema } from '../../server/util
 import { latestLoggableDate, isFutureLogDate } from '../../server/utils/logDateWindow.js';
 import { shouldAttemptBootQuickLogin, isDevBuild } from '../../src/app/bootAutoLogin.js';
 import { computeCycleMetrics, createEmptyCycleMetrics } from '../../shared/engine/bushidoCalculations.js';
+import { NO_GOAL_FOCUS } from '../../shared/engine/dayFocus.js';
 import {
   isSampleCycle,
   isReservedSampleCycleId,
@@ -183,7 +184,7 @@ describe('2A-3 day zero has no discipline verdict', () => {
   } as Cycle;
 
   it('evaluatedDays 0 → no closed-day rate yet', () => {
-    const m = computeCycleMetrics(cycle, [], [cycle], '2026-12-15');
+    const m = computeCycleMetrics(cycle, [], [cycle], '2026-12-15', NO_GOAL_FOCUS);
     assert.equal(m.evaluatedDays, 0);
     assert.equal('disciplineScore' in m, false);
     assert.equal('disciplinePercentage' in m, false);
@@ -199,7 +200,7 @@ describe('2A-3 day zero has no discipline verdict', () => {
   });
 
   it('once a day is closed evaluatedDays is positive', () => {
-    const m = computeCycleMetrics(cycle, [], [cycle], '2026-12-17');
+    const m = computeCycleMetrics(cycle, [], [cycle], '2026-12-17', NO_GOAL_FOCUS);
     assert.ok(m.evaluatedDays > 0);
   });
 });
@@ -283,9 +284,17 @@ describe('2A-4 future log dates are refused server-side', () => {
     assert.equal(chk.success, false);
   });
 
-  it('today and past days are still accepted', () => {
+  it('today is accepted; an old goal check-in only inside the device\'s late-log window (ADR-038)', () => {
     const today = new Date().toISOString().slice(0, 10);
     assert.equal(upsertDailyLogSchema.safeParse({ cycleId: 'c', date: today }).success, true);
-    assert.equal(upsertGoalCheckinSchema.safeParse({ goalHabitId: 'h', date: '2026-01-01', state: 'done' }).success, true);
+    assert.equal(upsertGoalCheckinSchema.safeParse({ goalHabitId: 'h', date: '2026-01-01', state: 'done' }).success, false);
+    assert.equal(
+      upsertGoalCheckinSchema.safeParse({ goalHabitId: 'h', date: '2026-01-01', state: 'done', clientLogicalToday: '2026-01-03' }).success,
+      true
+    );
+    assert.equal(
+      upsertGoalCheckinSchema.safeParse({ goalHabitId: 'h', date: '2026-01-01', state: 'done', clientLogicalToday: '2026-01-04' }).success,
+      false
+    );
   });
 });

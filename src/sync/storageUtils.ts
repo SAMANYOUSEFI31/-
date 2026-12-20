@@ -1,7 +1,7 @@
 import { SystemState, Cycle, DailyLog, UserProfile, SystemSettings, AccentTheme } from '../../shared/types';
 import { SAMPLE_CYCLE_ID } from '../../shared/engine/sampleData';
 import { pickDefaultCycleId } from '../../shared/engine/cycleSelection';
-import { resolveNightOwlCutoffHour } from '../../shared/utils/dateUtils';
+import { MAX_NIGHT_OWL_CUTOFF_HOUR, resolveNightOwlCutoffHour } from '../../shared/utils/dateUtils';
 import { openLogicalTodayDate } from '../shared/utils/logicalDayLock';
 import { createInitialSystemState, createEmptySystemState, GUEST_USER_PROFILE } from '../data/initialData';
 import { clearOfflineQueue, clearQuarantine } from './offlineQueueUtils';
@@ -35,6 +35,17 @@ import {
   isGuestQueueOwner,
   shouldQueueOfflineMutation
 } from './storageCore';
+
+// ADR-038 removed the fifth pillar, the special mission and the fifth-habit labels; copies of
+// them in old local storage must not ride along into state or back to the server.
+const LEGACY_CYCLE_KEYS = ['customHabitTitle', 'customHabitSubtitle', 'customHabitBankId'] as const;
+const LEGACY_LOG_KEYS = ['hardTask', 'specialMission'] as const;
+
+function omitLegacyKeys<T extends object>(raw: T, keys: readonly string[]): T {
+  const copy = { ...raw } as Record<string, unknown>;
+  for (const key of keys) delete copy[key];
+  return copy as T;
+}
 
 // Re-export all dependency-neutral storage primitives and constants
 export * from './storageCore';
@@ -882,18 +893,12 @@ export function recoverSystemState(
 
       const cycleId = rawCycle.id.trim();
       const sanitizedCycle: Cycle = {
-        ...rawCycle,
+        ...omitLegacyKeys(rawCycle, LEGACY_CYCLE_KEYS),
         id: cycleId,
         title: rawCycle.title.trim(),
         startDate: rawCycle.startDate,
         endDate: rawCycle.endDate,
         targetTheme: typeof rawCycle.targetTheme === 'string' ? rawCycle.targetTheme : '',
-        customHabitTitle: typeof rawCycle.customHabitTitle === 'string' && rawCycle.customHabitTitle.trim()
-          ? rawCycle.customHabitTitle.trim()
-          : undefined,
-        customHabitSubtitle: typeof rawCycle.customHabitSubtitle === 'string' && rawCycle.customHabitSubtitle.trim()
-          ? rawCycle.customHabitSubtitle.trim()
-          : undefined,
         inheritedStreak: typeof rawCycle.inheritedStreak === 'number' && Number.isFinite(rawCycle.inheritedStreak) && rawCycle.inheritedStreak >= 0 ? Math.floor(rawCycle.inheritedStreak) : 0,
         rules: Array.isArray(rawCycle.rules) ? rawCycle.rules.filter((r: any) => typeof r === 'string') : [],
         isArchived: Boolean(rawCycle.isArchived),
@@ -953,7 +958,7 @@ export function recoverSystemState(
       }
 
       const sanitizedLog: DailyLog = {
-        ...rawLog,
+        ...omitLegacyKeys(rawLog, LEGACY_LOG_KEYS),
         id: rawLog.id.trim(),
         cycleId,
         date,
@@ -961,8 +966,10 @@ export function recoverSystemState(
         workout: Boolean(rawLog.workout),
         study: Boolean(rawLog.study),
         journal: Boolean(rawLog.journal),
-        hardTask: Boolean(rawLog.hardTask),
-        specialMission: Boolean(rawLog.specialMission),
+        focusGoalHabitId:
+          typeof rawLog.focusGoalHabitId === 'string' && rawLog.focusGoalHabitId.trim()
+            ? rawLog.focusGoalHabitId
+            : null,
         isSynced: rawLog.isSynced !== undefined ? Boolean(rawLog.isSynced) : false,
         revision: typeof rawLog.revision === 'number' && Number.isInteger(rawLog.revision) && rawLog.revision > 0 ? rawLog.revision : undefined
       };
@@ -1008,9 +1015,9 @@ export function recoverSystemState(
       platformName: typeof rawS.platformName === 'string' && rawS.platformName.trim().length > 0 ? rawS.platformName : fallbackState.settings.platformName,
       centralEngineName: typeof rawS.centralEngineName === 'string' && rawS.centralEngineName.trim().length > 0 ? rawS.centralEngineName : fallbackState.settings.centralEngineName,
       allTimeMaxStreak: typeof rawS.allTimeMaxStreak === 'number' && Number.isFinite(rawS.allTimeMaxStreak) && rawS.allTimeMaxStreak >= 0 ? Math.floor(rawS.allTimeMaxStreak) : fallbackState.settings.allTimeMaxStreak,
-      allTimeMaxScore: typeof rawS.allTimeMaxScore === 'number' && Number.isFinite(rawS.allTimeMaxScore) && rawS.allTimeMaxScore >= 0 ? Math.floor(rawS.allTimeMaxScore) : fallbackState.settings.allTimeMaxScore,
+      allTimeMaxMasteryDays: typeof rawS.allTimeMaxMasteryDays === 'number' && Number.isFinite(rawS.allTimeMaxMasteryDays) && rawS.allTimeMaxMasteryDays >= 0 ? Math.floor(rawS.allTimeMaxMasteryDays) : fallbackState.settings.allTimeMaxMasteryDays,
       allTimeMaxStandardDays: typeof rawS.allTimeMaxStandardDays === 'number' && Number.isFinite(rawS.allTimeMaxStandardDays) && rawS.allTimeMaxStandardDays >= 0 ? Math.floor(rawS.allTimeMaxStandardDays) : fallbackState.settings.allTimeMaxStandardDays,
-      nightOwlCutoffHour: typeof rawS.nightOwlCutoffHour === 'number' && Number.isInteger(rawS.nightOwlCutoffHour) && rawS.nightOwlCutoffHour >= 0 && rawS.nightOwlCutoffHour <= 23 ? rawS.nightOwlCutoffHour : fallbackState.settings.nightOwlCutoffHour,
+      nightOwlCutoffHour: typeof rawS.nightOwlCutoffHour === 'number' && Number.isInteger(rawS.nightOwlCutoffHour) && rawS.nightOwlCutoffHour >= 0 && rawS.nightOwlCutoffHour <= MAX_NIGHT_OWL_CUTOFF_HOUR ? rawS.nightOwlCutoffHour : fallbackState.settings.nightOwlCutoffHour,
       accentTheme: typeof rawS.accentTheme === 'string' && ['amber', 'emerald', 'crimson', 'cyan'].includes(rawS.accentTheme) ? rawS.accentTheme : fallbackState.settings.accentTheme
     };
   } else {

@@ -7,8 +7,8 @@ import { isSampleCycle } from './sampleData';
 
 type CycleLike = { id?: string | null; title?: string | null };
 
-/** Owner-approved promise sentence (Saman, 2026-12-10, «متن ۱»). Do not edit without a new owner decision. */
-export const PROMISE_SENTENCE_FA = 'یک معنا انتخاب کن، هر روز پنج عادتش را صادق ثبت کن، و اگر لغزیدی برگرد.';
+/** Owner-approved promise sentence (standalone PRD 2026-12-20 §2, replacing «متن ۱»). Do not edit without a new owner decision. */
+export const PROMISE_SENTENCE_FA = 'چهار پایهٔ انسان را حفظ کن، هر روز یک گام در مسیر هدفت بردار، و اگر لغزیدی برگرد.';
 
 export const FIRST_RUN_COPY = {
   start: 'شروع چرخه',

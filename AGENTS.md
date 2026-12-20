@@ -55,7 +55,7 @@ This is the canonical home of this rule for every agent (Claude, Cursor, Codex, 
    - Level 4 Stats & Record Cards: `w-8 h-8 shrink-0` container with `w-4 h-4` icon.
    - Level 5 Inline Micro: `w-3.5 h-3.5` to `w-4 h-4`.
 7. **Color = intent (DS v6, ADR-033)**: never write hex, `rgb()`, Tailwind palette classes (`zinc-*`, `amber-*`, …) or arbitrary color classes in `src/`. Use only role classes from `src/styles/tokens.css` (surfaces `surface-z0..z3`, text `text-role-*`, intents `text|bg|border|icon-{intent}[-subtle]`). Values and contrast: `/design-system/03-color.md`. Product mapping:
-   - `reward` (amber): Mastery 10/10, special mission, cumulative total score (`Award`), VIP.
+   - `reward` (amber): «روز پیشرو» (Standard Day + today's mission done), «مأموریت امروز», the count of «روز پیشرو» days (`Award`), VIP.
    - `success` (emerald): Standard Day, done (`CheckCircle2`).
    - `streak` (orange): pure continuous streak and its record (`Flame`).
    - `danger` (red): incomplete / unresolved day, locks, failed actions, destructive actions (`OctagonAlert`).
@@ -66,13 +66,13 @@ This is the canonical home of this rule for every agent (Claude, Cursor, Codex, 
    - `warning` is deprecated (alias of `danger`); the guard rejects it in `src/`.
    - **One interaction language (ADR-034):** pages render DS components from `src/design-system/` (`Button` with `variant`, `OptionButton`, `RowButton`, `CardButton`, `ButtonLink`, `TextField`, `TextArea`, `SelectField`) and never write a contract class (`btn-contract-*`, `option-contract`, `card-link-contract`, `row-contract`, `field-contract`) by hand (ADR-036); text fields are 16px with `aria-invalid` for errors. Logical properties only (`ps/pe`, `start/end`, `text-start`), named utilities instead of arbitrary values, no `!important` in `src/styles/tokens.css` (ADR-035/036). Spacing only on the 4px scale (no `*-1.5`/`*-2.5`/`*-3.5`). Money, counts, access levels and selectable options are neutral, never an intent color. Enforced by `tests/contracts/ds-patterns.test.ts` and `tests/contracts/ds-no-important.test.ts`.
 8. **Discipline Holy Trinity & Universal Streak Invariance**:
-   - All-time Hall of Records, current cycle metrics, and the hub status controls (compact top bar / rail) must share identical icon & intent: Streak (`Flame`, `streak`), Standard Days (`CheckCircle2`, `success`), Total Score (`Award`, `reward`). The warm trio (`danger`, `streak`, `reward`) always shows its fixed icon + a word.
+   - All-time Hall of Records, current cycle metrics, and the hub status controls (compact top bar / rail) must share identical icon & intent: Streak (`Flame`, `streak`), Standard Days (`CheckCircle2`, `success`), «روز پیشرو» days (`Award`, `reward`). The warm trio (`danger`, `streak`, `reward`) always shows its fixed icon + a word.
 9. **Modal & Container Copy Contrast Rule**:
    - Multi-line body copy and explanatory descriptions must use neutral text (`text-role-secondary`), NEVER saturated colored text. Saturated semantic colors are strictly reserved for icons, titles, metric badges, and status pills.
 10. **Section Header Icon Neutrality & Semantic Color Exclusivity**:
    - Section headers (e.g. Coach Banner, Hall of Records master box, Settings groups, Guide sections) must strictly use neutral icons (`text-role-secondary`). Intent colors are strictly reserved for actual state indicators and metric cards (Discipline Holy Trinity), never for static container titles.
 11. **Direct Milestone State Feedback (No Redundant Toasts)**:
-   - Day milestones (8/10 Standard Day and 10/10 Mastery Day) are directly reflected in the Battlefield daily score badge and audio chime. Redundant floating toast banners are eliminated for a dignified, stoic user experience.
+   - Day milestones (Standard Day = 4/4 pillars, and «روز پیشرو») are directly reflected in the Battlefield day-state badge and audio chime. Redundant floating toast banners are eliminated for a dignified, stoic user experience.
 12. **Iconography & Visual Noise Heuristics**:
    - Section headers on Z1 get a single neutral icon on the title, and helper badges on the left are pure typography (no icons).
    - Date and relative markers (e.g. "روز جاری نبرد") are pure typography without redundant calendar icons.
@@ -89,7 +89,7 @@ This is the canonical home of this rule for every agent (Claude, Cursor, Codex, 
 15. **Radio & Switch Indicator Geometric Stability**:
    - Selection indicators and radio pills must maintain 100% identical outer dimensions (e.g. `w-4 h-4`) in both active and inactive states to eliminate layout shifts. State transitions must strictly use `transition-colors`.
 16. **Semantic Token Exclusivity in Autopsy & State Overlays**:
-   - Failure reasons and time-of-failure options must NEVER use Amber (reserved for 10/10 Mastery, Coach, & Score) or Emerald (reserved for 8/10 Standard Day). Failure-reason and time options are choices, so they use the neutral `option-contract` (selection from ARIA state, ADR-034); `danger` belongs only to the day's status itself, never to an option the user picks. Failure reason input is optional and must not block autopsy close.
+   - Failure reasons and time-of-failure options must NEVER use Amber (reserved for «روز پیشرو», Coach, & «مأموریت امروز») or Emerald (reserved for Standard Day). Failure-reason and time options are choices, so they use the neutral `option-contract` (selection from ARIA state, ADR-034); `danger` belongs only to the day's status itself, never to an option the user picks. Failure reason input is optional and must not block autopsy close.
 17. **Danger Zone & Destructive Action Restraint**:
    - Destructive actions must avoid harsh, loud white borders. Use the restrained `danger` intent (`border-danger-subtle`, `btn-contract-danger-subtle`; `bg-danger-bold` only inside the confirm dialog) with safe initial focus on cancellation.
 18. **Modal Scroll Containment & Keyboard Accessibility**:

@@ -12,31 +12,35 @@ import {
 
 describe('Night-owl logical today cutoff wiring', () => {
   describe('resolveNightOwlCutoffHour', () => {
-    it('prefers profile over settings and clamps invalid values', () => {
-      assert.equal(resolveNightOwlCutoffHour({ nightOwlCutoffHour: 6 }, { nightOwlCutoffHour: 2 }), 6);
-      assert.equal(resolveNightOwlCutoffHour(null, { nightOwlCutoffHour: 5 }), 5);
-      assert.equal(resolveNightOwlCutoffHour(undefined, undefined), 4);
-      assert.equal(clampNightOwlCutoffHour(24), 4);
-      assert.equal(clampNightOwlCutoffHour(-1), 4);
-      assert.equal(clampNightOwlCutoffHour(3.5), 4);
+    it('prefers profile over settings and clamps to 0..4 with default 3', () => {
+      assert.equal(resolveNightOwlCutoffHour({ nightOwlCutoffHour: 4 }, { nightOwlCutoffHour: 2 }), 4);
+      assert.equal(resolveNightOwlCutoffHour(null, { nightOwlCutoffHour: 1 }), 1);
+      assert.equal(resolveNightOwlCutoffHour(undefined, undefined), 3);
+      assert.equal(resolveNightOwlCutoffHour({ nightOwlCutoffHour: 6 }, null), 3);
+      assert.equal(clampNightOwlCutoffHour(24), 3);
+      assert.equal(clampNightOwlCutoffHour(5), 3);
+      assert.equal(clampNightOwlCutoffHour(-1), 3);
+      assert.equal(clampNightOwlCutoffHour(3.5), 3);
       assert.equal(clampNightOwlCutoffHour(0), 0);
+      assert.equal(clampNightOwlCutoffHour(4), 4);
     });
   });
 
   describe('getLogicalTodayDate boundary', () => {
     it('keeps calendar yesterday when local hour is before the profile cutoff', () => {
-      // 2026-12-09 05:00 local — before cutoff 6 → logical day is 2026-12-08
-      const now = new Date(2026, 11, 9, 5, 0, 0);
-      assert.equal(getLogicalTodayDate(6, now), '2026-12-08');
-      // Same wall clock with default cutoff 4 → already past 4 → calendar today
-      assert.equal(getLogicalTodayDate(4, now), '2026-12-09');
+      // 2026-12-09 03:30 local — before cutoff 4 → logical day is 2026-12-08
+      const now = new Date(2026, 11, 9, 3, 30, 0);
+      assert.equal(getLogicalTodayDate(4, now), '2026-12-08');
+      // Same wall clock with default cutoff 3 → already past 3 → calendar today
+      assert.equal(getLogicalTodayDate(3, now), '2026-12-09');
+      assert.equal(getLogicalTodayDate(undefined, now), '2026-12-09');
     });
 
     it('rolls to calendar today at and after the cutoff hour', () => {
-      const atCutoff = new Date(2026, 11, 9, 6, 0, 0);
-      const afterCutoff = new Date(2026, 11, 9, 6, 1, 0);
-      assert.equal(getLogicalTodayDate(6, atCutoff), '2026-12-09');
-      assert.equal(getLogicalTodayDate(6, afterCutoff), '2026-12-09');
+      const atCutoff = new Date(2026, 11, 9, 3, 0, 0);
+      const afterCutoff = new Date(2026, 11, 9, 3, 1, 0);
+      assert.equal(getLogicalTodayDate(3, atCutoff), '2026-12-09');
+      assert.equal(getLogicalTodayDate(3, afterCutoff), '2026-12-09');
     });
 
     it('supports late cutoffs (e.g. hour 0 never rolls back within the day)', () => {
@@ -47,8 +51,8 @@ describe('Night-owl logical today cutoff wiring', () => {
     });
 
     it('stays consistent with addDaysToDate around month boundaries', () => {
-      const justBefore = new Date(2026, 2, 1, 3, 30, 0); // Mar 1 03:30
-      const logical = getLogicalTodayDate(4, justBefore);
+      const justBefore = new Date(2026, 2, 1, 2, 30, 0); // Mar 1 02:30
+      const logical = getLogicalTodayDate(3, justBefore);
       assert.equal(logical, '2026-02-28');
       assert.equal(addDaysToDate(logical, 1), formatDateISO(new Date(2026, 2, 1)));
     });

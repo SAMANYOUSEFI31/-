@@ -151,10 +151,10 @@ describe('item 5 — home pillars locked before the cycle start; goals stay logg
     assert.match(read('server/routes/logs.routes.ts'), /code: 'LOG_BEFORE_CYCLE_START'/);
   });
 
-  it('battlefield: honest lock banner; goals block keeps only the future lock; no-cycle view has a day navigator', () => {
+  it('battlefield: honest lock banner; goals block locks only the future and closed days; no-cycle view has a day navigator', () => {
     const bf = read('src/features/battlefield/BattlefieldView.tsx');
     assert.match(bf, /id="battlefield-before-start-banner"/);
-    assert.match(bf, /isLocked=\{isFuture\}/);
+    assert.match(bf, /isLocked=\{isFuture \|\| isFactsClosed\}/);
     const noCycle = bf.slice(bf.indexOf('if (!currentCycle || !metrics)'), bf.indexOf('const isAfterCycleEnd'));
     assert.match(noCycle, /<BattlefieldDayNavigator/);
     assert.match(noCycle, /selectedDate=\{selectedDate\}/);

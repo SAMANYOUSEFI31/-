@@ -2,7 +2,7 @@ import React, { useState, useRef, Suspense } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Cycle, CycleMetrics, DailyLog, Review } from '../../../shared/types';
 import { isCycleEndReviewDue } from '../../../shared/engine/cycleEnd';
-import { addDaysToDate, formatPersianDate } from '../../../shared/utils/dateUtils';
+import { addDaysToDate, DEFAULT_NIGHT_OWL_CUTOFF_HOUR, formatPersianDate } from '../../../shared/utils/dateUtils';
 import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { resolveCycleLengthDays } from '../../../shared/config/cycleConfig';
@@ -54,7 +54,7 @@ interface CycleDashboardViewProps {
   nightOwlCutoffHour?: number;
   allTimeSettings?: {
     allTimeMaxStreak?: number;
-    allTimeMaxScore?: number;
+    allTimeMaxMasteryDays?: number;
     allTimeMaxStandardDays?: number;
   };
   onNavigateTab: (tab: string) => void;
@@ -73,7 +73,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
   metrics,
   logs,
   cycles = [],
-  nightOwlCutoffHour = 4,
+  nightOwlCutoffHour = DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
   allTimeSettings,
   onNavigateTab,
   onOpenCreateCycle,
@@ -102,16 +102,16 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
 
   const cycleEndDue = Boolean(onOpenCycleEndReview) && isCycleEndReviewDue(currentCycle, reviews, logicalToday);
 
-  // All-time highest streak and score records calculation
+  // All-time records: streak, standard days and «روز پیشرو» days
   const allTimeMaxStreak = Math.max(
     metrics.globalLiveStreak,
     metrics.maxPureStreak,
     allTimeSettings?.allTimeMaxStreak || 0
   );
 
-  const allTimeMaxScore = Math.max(
-    metrics.totalScore,
-    allTimeSettings?.allTimeMaxScore || 0
+  const allTimeMaxMasteryDays = Math.max(
+    metrics.masteryDaysCount,
+    allTimeSettings?.allTimeMaxMasteryDays || 0
   );
 
   const allTimeMaxStandardDays = Math.max(
@@ -278,15 +278,6 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                 <span className="font-bold text-role-primary">معنا یا چرایی چرخه: </span>
                 {currentCycle.targetTheme || `معنا یا چرایی این ${toPersianDigits(cycleLengthDays)} روز را بنویس و هر روز یک قدم کوچک برایش بردار.`}
               </p>
-              {currentCycle.customHabitTitle?.trim() ? (
-                <p className="text-xs text-role-secondary leading-relaxed max-w-3xl">
-                  <span className="font-bold text-role-primary">عادت پنجم: </span>
-                  {currentCycle.customHabitTitle.trim()}
-                  {currentCycle.customHabitSubtitle?.trim()
-                    ? ` — ${currentCycle.customHabitSubtitle.trim()}`
-                    : ''}
-                </p>
-              ) : null}
 
               {/* Progress Bar for 90 Days */}
               <div className="space-y-2 pt-1">
@@ -379,7 +370,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
       <AnimatePresence mode="wait" initial={false}>
         {activeSubTab === 'overview' && (
           <DashboardOverviewTab
-            allTimeMaxScore={allTimeMaxScore}
+            allTimeMaxMasteryDays={allTimeMaxMasteryDays}
             allTimeMaxStandardDays={allTimeMaxStandardDays}
             allTimeMaxStreak={allTimeMaxStreak}
             metrics={metrics}

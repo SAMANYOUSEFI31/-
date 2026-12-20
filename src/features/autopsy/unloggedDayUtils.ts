@@ -13,6 +13,7 @@ import {
   getCycleIncompleteCandidateDateRange,
   isVirtualIncompletePlaceholder,
 } from '../../../shared/engine/incompleteAutopsy';
+import { isUnloggedDayLog } from '../../../shared/engine/bushidoCalculations';
 
 export function createUnloggedPlaceholder(cycleId: string, date: string): DailyLog {
   return createVirtualIncompletePlaceholder(cycleId, date);
@@ -26,7 +27,8 @@ export function isUnloggedPlaceholder(
 }
 
 /**
- * Past days in the active cycle with no real DailyLog row.
+ * Past days in the active cycle with no real DailyLog row, or a row that only holds the
+ * mission pick (intent, not a report — ADR-038).
  * Days pending in the offline queue should be filtered by the caller (syncing).
  */
 export function deriveUnloggedDays(
@@ -54,7 +56,7 @@ export function deriveUnloggedDays(
         log.date >= currentCycle.startDate &&
         log.date <= cycleEnd);
     if (!matches) continue;
-    if (isVirtualIncompletePlaceholder(log)) continue;
+    if (isUnloggedDayLog(log)) continue;
     realDates.add(log.date);
   }
 

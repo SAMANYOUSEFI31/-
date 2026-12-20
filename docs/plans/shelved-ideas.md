@@ -11,7 +11,7 @@ Ideas removed from the live product surface but intentionally documented so we c
 
 ### Why shelved
 - Tied to an older scoring theater that is hard to explain and easy to feel like opaque gamification.
-- Daily 8/10–10/10, Pure Streak, and open autopsy debt already carry the accountability story.
+- Standard Day (4/4 pillars) / «روز پیشرو», Pure Streak, and open autopsy debt already carry the accountability story.
 - User ask (post-MVP merge): remove old-structure metrics like discipline score from the product for now.
 
 ### What remains in code

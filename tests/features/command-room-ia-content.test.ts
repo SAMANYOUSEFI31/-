@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { computeCycleMetrics } from '../../shared/engine/bushidoCalculations.js';
+import { NO_GOAL_FOCUS } from '../../shared/engine/dayFocus.js';
 import type { Cycle, DailyLog } from '../../shared/types.js';
 
 const root = process.cwd();
@@ -36,8 +37,6 @@ const log = (over: Partial<DailyLog> & Pick<DailyLog, 'date'>): DailyLog => ({
   workout: false,
   study: false,
   journal: false,
-  hardTask: false,
-  specialMission: false,
   ...over,
 });
 
@@ -47,10 +46,11 @@ describe('Command room IA content (owner ذ)', () => {
       cycle(),
       [log({
         date: '2026-12-10',
-        wakeUp: true, workout: true, study: true, journal: true, hardTask: true,
+        wakeUp: true, workout: true, study: true, journal: true,
       })],
       [cycle()],
       '2026-12-11',
+      NO_GOAL_FOCUS,
     );
     assert.equal(standard.coachMessage, 'جمع این چرخه │ ۱ روز استاندارد.');
     assert.doesNotMatch(standard.coachMessage, /انضباط آهنین|میدان نبرد|بحران/);
@@ -60,6 +60,7 @@ describe('Command room IA content (owner ذ)', () => {
       [log({ date: '2026-12-10', wakeUp: true })],
       [cycle()],
       '2026-12-11',
+      NO_GOAL_FOCUS,
     );
     assert.match(slipped.coachMessage, /^جمع این چرخه │/);
     assert.match(slipped.coachMessage, /روز ناقص/);
@@ -68,7 +69,7 @@ describe('Command room IA content (owner ذ)', () => {
 
   it('keeps the cycle-end sentence when the period is over', () => {
     const ended = cycle({ endDate: '2026-12-10', lengthDays: 1 });
-    const m = computeCycleMetrics(ended, [], [ended], '2026-12-11');
+    const m = computeCycleMetrics(ended, [], [ended], '2026-12-11', NO_GOAL_FOCUS);
     assert.equal(m.coachMessage, 'دورهٔ چرخه تمام شد │ مرور پایان چرخه آماده است.');
   });
 

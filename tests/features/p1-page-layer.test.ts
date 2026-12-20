@@ -77,11 +77,12 @@ describe('P1-3 habit matrix: no percentage without a closed day (ADR-023 §5)', 
 });
 
 describe('P1-4 battlefield density: one statement per state', () => {
-  it('standard-day number and mission heading are stated once', () => {
+  it('the standard-day rule is stated once and there is no separate mission heading', () => {
     const src = stripComments(read('src/features/battlefield/BattlefieldView.tsx'));
     const count = (re: RegExp) => (src.match(re) || []).length;
-    assert.equal(count(/روز استاندارد \(/g), 0, 'helper must not repeat «روز استاندارد (۸ از ۱۰)»');
-    assert.equal(count(/>ماموریت ویژه</g), 1, 'mission heading once');
+    assert.equal(count(/روز استاندارد \(/g), 0, 'helper must not repeat «روز استاندارد (…)»');
+    assert.equal(count(/= روز استاندارد/g), 1, 'standard-day rule once');
+    assert.equal(count(/ماموریت ویژه/g), 0, 'no special-mission heading (ADR-038)');
   });
 });
 
@@ -100,42 +101,23 @@ describe('P1-6 cycle settings (ADR-026 §2)', () => {
     startDate: '2026-12-01',
     endDate: '2027-02-28',
     targetTheme: 'سلامت بدن',
-    customHabitTitle: 'مدیتیشن',
-    customHabitSubtitle: '۱۰ دقیقه',
-    customHabitBankId: 'bank-med',
   } as unknown as Cycle;
 
-  it('trims fields and keeps bank provenance when the title is unchanged', () => {
+  it('trims the meaning and the title; the settings hold no fifth habit (ADR-038)', () => {
     const next = applyCycleSettings(cycle, {
       title: '  چرخهٔ بهار ',
       targetTheme: ' سلامت بدن و ذهن ',
-      customHabitTitle: 'مدیتیشن',
-      customHabitSubtitle: ' ۱۵ دقیقه ',
     });
     assert.equal(next.title, 'چرخهٔ بهار');
     assert.equal(next.targetTheme, 'سلامت بدن و ذهن');
-    assert.equal(next.customHabitSubtitle, '۱۵ دقیقه');
-    assert.equal(next.customHabitBankId, 'bank-med');
-  });
-
-  it('manual rename of the fifth habit clears bank provenance', () => {
-    const next = applyCycleSettings(cycle, {
-      title: cycle.title,
-      targetTheme: cycle.targetTheme || '',
-      customHabitTitle: 'تمرین زبان',
-      customHabitSubtitle: '',
-    });
-    assert.equal(next.customHabitTitle, 'تمرین زبان');
-    assert.equal(next.customHabitSubtitle, undefined);
-    assert.equal(next.customHabitBankId, null);
+    assert.equal('customHabitTitle' in next, false);
+    assert.doesNotMatch(read('src/features/dashboard/CycleSettingsSheet.tsx'), /customHabit|عادت پنجم|HabitBankPicker/);
   });
 
   it('empty title falls back to the current title (never saves an empty name)', () => {
     const next = applyCycleSettings(cycle, {
       title: '   ',
       targetTheme: cycle.targetTheme || '',
-      customHabitTitle: 'مدیتیشن',
-      customHabitSubtitle: '۱۰ دقیقه',
     });
     assert.equal(next.title, 'چرخهٔ بهار');
   });
@@ -160,12 +142,11 @@ describe('P1-7 weekly «تنظیم مسیر» lands on cycle settings, not the a
   });
 });
 
-describe('P1-8 the fifth-habit editor lives in cycle settings only', () => {
-  it('guide tab keeps explanation + link, no editor', () => {
+describe('P1-8 → ADR-038 no fifth-habit editor anywhere', () => {
+  it('the guide tab explains the four pillars and today\'s mission, with no editor or link to one', () => {
     const src = read('src/features/profile/components/ProfileHabitsSection.tsx');
-    assert.doesNotMatch(src, /CustomHabitFields/);
-    assert.doesNotMatch(src, /ذخیره عادت پنجم/);
-    assert.match(src, /onOpenCycleSettings/);
+    assert.doesNotMatch(src, /CustomHabitFields|عادت پنجم|onOpenCycleSettings/);
+    assert.match(src, /guide-daily-mission-card/);
   });
 });
 

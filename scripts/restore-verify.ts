@@ -300,7 +300,7 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       isAdmin: true,
       tokenVersion: 5,
       accentTheme: "emerald",
-      nightOwlCutoffHour: 5
+      nightOwlCutoffHour: 0
     }
   });
 
@@ -326,7 +326,6 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       inheritedStreak: 14,
       rules: ["حذف کامل شکر", "تمرین فشرده", "ژورنال شبانه"],
       verdict: {
-        totalScore: 92,
         standardDays: 18,
         masteryDays: 14,
         coachVerdict: "انضباط پولادین با تعهد کامل به کات‌آف شبانه"
@@ -346,8 +345,7 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       workout: true,
       study: true,
       journal: true,
-      hardTask: false,
-      specialMission: true,
+      focusGoalHabitId: "seed-goal-habit-1",
       lastClientOperationId: "op-seed-001",
       revision: 1
     }
@@ -363,8 +361,6 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false,
       failureReason: "خستگی مفرط و اهمال‌کاری",
       failureTime: "23:30",
       autopsyNotes: "عدم رعایت کات‌آف شبانه باعث تاخیر بیداری شد.",
@@ -384,8 +380,6 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       workout: true,
       study: true,
       journal: true,
-      hardTask: true,
-      specialMission: true,
       aiFeedback: "تمرکز عالی روی اهداف اصلی.",
       lastClientOperationId: "op-seed-003",
       revision: 1

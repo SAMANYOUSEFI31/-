@@ -4,6 +4,7 @@
 |---|---|
 | وضعیت | **پذیرفته** (تصمیم سامان، ۱۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۰) · پاسخ دفترچه الف۱ · اجرا: M3 (`shared/engine/cycleEnd.ts`، `src/features/reviews/CycleEndReview.tsx`، `src/app/useAppCycleEnd.ts`) |
 | سند پشتیبان | [`../design/macro-architecture.md`](../design/macro-architecture.md) §۲، F7 |
+| بازنگری | [ADR-038](./038-four-pillars-daily-mission-day-window.md) (PRD مستقل، ۲۰۲۶-۱۲-۲۱): عادت پنجم حذف شد؛ «ادامه» فرم چرخهٔ بعد را با همان معنا و طول پیش‌پر می‌کند |
 
 ## تصمیم
 لحظهٔ رسمی پایان چرخه می‌ماند ولی با قاب **مرور** نه **حکم**:

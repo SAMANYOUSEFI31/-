@@ -276,7 +276,6 @@ describe('Phase 2C: Production DB Honesty and Health Signal Suite', () => {
         workout: true,
         study: false,
         journal: false,
-        hardTask: false,
         notes: '',
         revision: 1,
         isSynced: true
@@ -327,7 +326,6 @@ describe('Phase 2C: Production DB Honesty and Health Signal Suite', () => {
         workout: false,
         study: false,
         journal: false,
-        hardTask: false,
         revision: 1,
         isSynced: true
       };
@@ -375,7 +373,6 @@ describe('Phase 2C: Production DB Honesty and Health Signal Suite', () => {
         workout: false,
         study: false,
         journal: false,
-        hardTask: false,
         revision: 1,
         isSynced: true
       };

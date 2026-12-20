@@ -3,6 +3,7 @@ import { Award, AlertOctagon, CheckCircle2, ChevronDown, ChevronUp, Search, Shie
 import { Button, OptionButton, TextField, Card, Badge, EmptyState } from '../../../design-system';
 import { formatPersianDate } from '../../../../shared/utils/dateUtils';
 import { toPersianDigits } from '../../../../shared/utils/numberUtils';
+import { PILLAR_COUNT } from '../../../../shared/engine/bushidoCalculations';
 import {
   ARCHIVE_STATUS_FILTERS,
   type ArchiveDayKind,
@@ -80,7 +81,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = ({
             type="text"
             value={search}
             onChange={(event) => onSearch(event.target.value)}
-            placeholder="جستجو در تاریخ، وضعیت، امتیاز یا یادداشت"
+            placeholder="جستجو در تاریخ، وضعیت یا یادداشت"
             className="ps-9 pe-9"
             aria-label="جستجو در سوابق"
           />
@@ -156,9 +157,8 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = ({
                 </p>
               ) : (
                 <p className="text-xs text-role-secondary leading-relaxed">
-                  {`${toPersianDigits(row.habitsCount)} از ۵ پایه`}
-                  {row.mission && row.kind !== 'mastery' ? ' · ماموریت ویژه' : ''}
-                  {` · ${toPersianDigits(row.score)} از ۱۰`}
+                  {`${toPersianDigits(row.pillarsDoneCount)} از ${toPersianDigits(PILLAR_COUNT)} پایه`}
+                  {row.kind === 'mastery' ? ' · مأموریت امروز انجام شد' : ''}
                 </p>
               )}
 

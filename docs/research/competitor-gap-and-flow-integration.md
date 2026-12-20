@@ -2,6 +2,8 @@
 
 # شکاف رقبا + یکپارچه‌سازی فلوهای چرخه
 
+> **بازنگری ۲۰۲۶-۱۲-۲۱:** نمودارها و جدول‌های این پژوهش مدل قدیمی روز را نشان می‌دهند (پنج پایه، عادت پنجم، «ماموریت ویژه»، امتیاز ۸/۱۰ و ۱۰/۱۰). PRD مستقل مالک آن را جایگزین کرد: [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md).
+
 **تاریخ:** ۱۸ آذر ۱۴۰۴ (Asia/Tehran)  
 **مبنای کد:** `origin/main` پس از pull  
 **ورودی‌ها:** `docs/competitor-analysis.md`، `docs/cycle-length-research.md`، `docs/cycle-journey-spec.md`، `plans/cycle-journey.plan.md`، `docs/flows.md` روی ریپو، و کد `features/*`  

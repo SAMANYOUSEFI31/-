@@ -1,9 +1,10 @@
 import { Card, Badge } from '../../../design-system';
 import React, { useMemo } from 'react';
 import { DailyLog, Cycle, CycleMetrics } from '../../../../shared/types';
-import { addDaysToDate, formatPersianDate } from '../../../../shared/utils/dateUtils';
+import { addDaysToDate, DEFAULT_NIGHT_OWL_CUTOFF_HOUR, formatPersianDate } from '../../../../shared/utils/dateUtils';
 import { openLogicalTodayDate } from '../../utils/logicalDayLock';
-import { computeDailyProperties } from '../../../../shared/engine/bushidoCalculations';
+import { computeDailyProperties, PILLAR_COUNT } from '../../../../shared/engine/bushidoCalculations';
+import { useGoalFocus } from '../../../features/goals/GoalFocusContext';
 import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import { resolveCycleLengthDays } from '../../../../shared/config/cycleConfig';
 import { 
@@ -21,9 +22,10 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
   currentCycle,
   metrics,
   logs,
-  nightOwlCutoffHour = 4
+  nightOwlCutoffHour = DEFAULT_NIGHT_OWL_CUTOFF_HOUR
 }) => {
   const logicalToday = openLogicalTodayDate(nightOwlCutoffHour);
+  const goalFocus = useGoalFocus();
   const dayCount = resolveCycleLengthDays(currentCycle);
 
   // Create O(1) date-indexed lookup map for fast lookups across lengthDays cells
@@ -42,7 +44,7 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
       const dayNumber = idx + 1;
       const dateStr = addDaysToDate(currentCycle.startDate, idx);
       const dayLog = logsByDate.get(dateStr);
-      const computed = dayLog ? computeDailyProperties(dayLog, logs, logicalToday, currentCycle.startDate) : null;
+      const computed = dayLog ? computeDailyProperties(dayLog, logicalToday, goalFocus(dateStr)) : null;
       const isToday = dateStr === logicalToday;
       const isPast = dateStr < logicalToday;
       const isFuture = dateStr > logicalToday;
@@ -53,33 +55,31 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
 
       if (isToday) {
         if (computed && computed.statusType === 'standard') {
-          if (computed.score === 10) {
+          if (computed.isMastery) {
             bgClass = 'bg-reward-subtle text-reward border-2 border-reward ring-1  font-bold shadow-raised z-10';
-            title = `روز ${toPersianDigits(dayNumber)} (امروز): کمال تعهد ۱۰ از ۱۰ (۵ پایه + ماموریت ویژه)`;
-            mark = 'ک';
+            title = `روز ${toPersianDigits(dayNumber)} (امروز): روز پیشرو (۴ پایه + مأموریت امروز)`;
+            mark = 'پ';
           } else {
             bgClass = 'bg-success-subtle text-success border-2 border-success ring-1  font-bold shadow-raised z-10';
-            title = `روز ${toPersianDigits(dayNumber)} (امروز): روز استاندارد ۸ از ۱۰ (۵ پایه کامل)`;
+            title = `روز ${toPersianDigits(dayNumber)} (امروز): روز استاندارد (۴ پایه کامل)`;
             mark = 'ا';
           }
         } else {
           // Today in progress (high contrast surface with clean crisp 2px amber border, no black offset gap)
-          const habitsDone = computed ? computed.habitsCount : 0;
+          const pillarsDone = computed ? computed.pillarsDoneCount : 0;
           bgClass = 'surface-z3 text-role-primary border-2 border-reward ring-1  font-bold z-10 shadow-raised';
-          title = `روز ${toPersianDigits(dayNumber)} (امروز نبرد جاری): در حال اجرا (${toPersianDigits(habitsDone)} از ۵ پایه)`;
+          title = `روز ${toPersianDigits(dayNumber)} (امروز نبرد جاری): در حال اجرا (${toPersianDigits(pillarsDone)} از ${toPersianDigits(PILLAR_COUNT)} پایه)`;
           mark = 'ج';
         }
       } else if (computed) {
         if (computed.statusType === 'standard') {
-          if (computed.score === 10) {
-            // 10/10 Gold / Amber Mastery Day
+          if (computed.isMastery) {
             bgClass = 'bg-reward-subtle text-reward border-reward-subtle font-bold shadow-raised';
-            title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): کمال تعهد ۱۰ از ۱۰ (۵ پایه + ماموریت ویژه)`;
-            mark = 'ک';
+            title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): روز پیشرو (۴ پایه + مأموریت امروز)`;
+            mark = 'پ';
           } else {
-            // 8/10 Emerald Standard Day
             bgClass = 'bg-success-subtle text-success border-success-subtle font-bold shadow-raised';
-            title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): روز استاندارد ۸ از ۱۰ (۵ پایه کامل)`;
+            title = `روز ${toPersianDigits(dayNumber)} (${formatPersianDate(dateStr, { short: true })}): روز استاندارد (۴ پایه کامل)`;
             mark = 'ا';
           }
         } else if (computed.l1Truth === 'unlogged' || computed.statusType === 'unlogged') {
@@ -110,7 +110,7 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
         mark
       };
     });
-  }, [currentCycle, dayCount, logsByDate, logs, logicalToday]);
+  }, [currentCycle, dayCount, logsByDate, logicalToday, goalFocus]);
 
   return (
     <Card id="tactical-heatmap-container" className="w-full max-w-full space-y-4 sm:space-y-5 overflow-hidden" dir="rtl">
@@ -139,11 +139,11 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
         <div id="tactical-heatmap-legend" className="flex items-center gap-2 text-xs text-role-secondary flex-wrap">
           <div className="inline-flex items-center gap-2 surface-z2 px-2 py-1 radius-pill text-role-secondary select-none pointer-events-none whitespace-nowrap">
             <span className="w-2.5 h-2.5 radius-pill bg-reward-subtle border border-reward-subtle shrink-0"></span>
-            <span className="whitespace-nowrap leading-none">ک کمال ۱۰/۱۰</span>
+            <span className="whitespace-nowrap leading-none">پ روز پیشرو</span>
           </div>
           <div className="inline-flex items-center gap-2 surface-z2 px-2 py-1 radius-pill text-role-secondary select-none pointer-events-none whitespace-nowrap">
             <span className="w-2.5 h-2.5 radius-pill bg-success-subtle border border-success-subtle shrink-0"></span>
-            <span className="whitespace-nowrap leading-none">ا استاندارد ۸/۱۰</span>
+            <span className="whitespace-nowrap leading-none">ا روز استاندارد</span>
           </div>
           <div className="inline-flex items-center gap-2 surface-z2 px-2 py-1 radius-pill text-role-primary select-none pointer-events-none whitespace-nowrap">
             <span className="w-2.5 h-2.5 radius-pill surface-z3 border border-reward ring-1 shrink-0"></span>

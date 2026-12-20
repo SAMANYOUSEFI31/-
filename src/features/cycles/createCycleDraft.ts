@@ -11,9 +11,6 @@ export interface CreateCycleDraft {
   /** Set only when the user picked a date (otherwise the default is recomputed). */
   startDate?: string | null;
   targetTheme: string;
-  customHabitTitle: string;
-  customHabitSubtitle: string;
-  customHabitBankId: string | null;
 }
 
 export const CREATE_CYCLE_DRAFT_PREFIX = 'bushido_create_cycle_draft:';
@@ -26,9 +23,6 @@ export function isCreateCycleDraftEmpty(draft: CreateCycleDraft | null | undefin
   if (!draft) return true;
   return (
     !draft.targetTheme?.trim() &&
-    !draft.customHabitTitle?.trim() &&
-    !draft.customHabitSubtitle?.trim() &&
-    !draft.customHabitBankId &&
     !draft.title?.trim() &&
     !draft.startDate
   );
@@ -46,9 +40,6 @@ export function readCreateCycleDraft(ownerId: string | null | undefined): Create
       title: typeof parsed.title === 'string' ? parsed.title : null,
       startDate: typeof parsed.startDate === 'string' ? parsed.startDate : null,
       targetTheme: str(parsed.targetTheme),
-      customHabitTitle: str(parsed.customHabitTitle),
-      customHabitSubtitle: str(parsed.customHabitSubtitle),
-      customHabitBankId: typeof parsed.customHabitBankId === 'string' ? parsed.customHabitBankId : null,
     };
   } catch {
     return null;

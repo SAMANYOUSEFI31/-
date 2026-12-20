@@ -19,11 +19,12 @@ import {
   DBUser,
 } from './base.js';
 import { requiresDurableDatabase } from '../config/security.js';
-import { addDaysToDate } from '../../shared/utils/dateUtils.js';
+import { addDaysToDate, DEFAULT_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
+import { isIntentOnlyLog } from '../../shared/engine/bushidoCalculations.js';
 
 export const KPI_TIMEZONE = 'Asia/Tehran';
 /** Product default logical-day cutoff (types.ts nightOwlCutoffHour); the hour KPI tests it. */
-export const KPI_DEFAULT_CUTOFF_HOUR = 4;
+export const KPI_DEFAULT_CUTOFF_HOUR = DEFAULT_NIGHT_OWL_CUTOFF_HOUR;
 
 export type DisciplineKpiRange = '7d' | '30d' | '90d' | '1y' | 'all';
 
@@ -101,8 +102,13 @@ export interface KpiSnapshot {
     | 'workout'
     | 'study'
     | 'journal'
-    | 'hardTask'
-    | 'specialMission'
+    | 'focusGoalHabitId'
+    | 'notes'
+    | 'failureReason'
+    | 'failureTime'
+    | 'countermeasure'
+    | 'autopsyNotes'
+    | 'aiFeedback'
     | 'createdAt'
     | 'updatedAt'
   >[];
@@ -261,8 +267,6 @@ function homeTickCount(log: Snapshot['logs'][number]): number {
   if (log.workout) n += 1;
   if (log.study) n += 1;
   if (log.journal) n += 1;
-  if (log.hardTask) n += 1;
-  if (log.specialMission) n += 1;
   return n;
 }
 
@@ -374,7 +378,8 @@ export function computeDisciplineKpis(
   const misses: MissEvent[] = [];
   const isMatured = (date: string) => todayTehran !== null && addDaysToDate(date, 2) < todayTehran;
   for (const log of logsInWindow) {
-    if (homeTickCount(log) > 0 || !log.date || !isMatured(log.date)) continue;
+    // ADR-038 / م۳: a row holding only the «مأموریت امروز» pick is unlogged, not a zero-tick miss.
+    if (homeTickCount(log) > 0 || isIntentOnlyLog(log) || !log.date || !isMatured(log.date)) continue;
     misses.push({ userId: log.userId, date: log.date });
   }
   for (const c of checkinsInWindow) {
@@ -613,8 +618,13 @@ async function loadSnapshotPrisma(cutoffMs: number | null = null): Promise<Snaps
           workout: true,
           study: true,
           journal: true,
-          hardTask: true,
-          specialMission: true,
+          focusGoalHabitId: true,
+          notes: true,
+          failureReason: true,
+          failureTime: true,
+          countermeasure: true,
+          autopsyNotes: true,
+          aiFeedback: true,
           createdAt: true,
           updatedAt: true,
         },
@@ -689,8 +699,13 @@ async function loadSnapshotPrisma(cutoffMs: number | null = null): Promise<Snaps
         workout: l.workout,
         study: l.study,
         journal: l.journal,
-        hardTask: l.hardTask,
-        specialMission: l.specialMission,
+        focusGoalHabitId: l.focusGoalHabitId,
+        notes: l.notes,
+        failureReason: l.failureReason,
+        failureTime: l.failureTime,
+        countermeasure: l.countermeasure,
+        autopsyNotes: l.autopsyNotes,
+        aiFeedback: l.aiFeedback,
         createdAt: toIso(l.createdAt),
         updatedAt: toIso(l.updatedAt),
       })),
@@ -760,8 +775,13 @@ function loadSnapshotMemory(cutoffMs: number | null = null): Snapshot {
       workout: Boolean(l.workout),
       study: Boolean(l.study),
       journal: Boolean(l.journal),
-      hardTask: Boolean(l.hardTask),
-      specialMission: Boolean(l.specialMission),
+      focusGoalHabitId: l.focusGoalHabitId ?? null,
+      notes: l.notes ?? null,
+      failureReason: l.failureReason ?? null,
+      failureTime: l.failureTime ?? null,
+      countermeasure: l.countermeasure ?? null,
+      autopsyNotes: l.autopsyNotes ?? null,
+      aiFeedback: l.aiFeedback ?? null,
       createdAt: l.createdAt,
       updatedAt: l.updatedAt,
     })),

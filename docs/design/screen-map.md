@@ -1,5 +1,7 @@
 # نقشهٔ صفحه‌ها و حالت‌ها (D0 → تأیید D4)
 
+> **بازنگری ۲۰۲۶-۱۲-۲۱:** مدل روز این سند (پنج پایه با عادت پنجم، «ماموریت ویژه»، امتیاز ۸/۱۰ و ۱۰/۱۰) با PRD مستقل مالک جایگزین شد: چهار پایهٔ ثابت، «مأموریت امروز» از عادت‌های هدف، «روز پیشرو»، بدون امتیاز عددی. حقیقت فعلی: [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md) و [`domain-rules.md`](../current/domain-rules.md) §۲.۱.
+
 > هر صفحه/مسیر/لایه با هدف کاربر، ورودی، داده، نقش نواحی، وایرفریم ASCII در **۳۹۰** و **۱۴۴۰**، جدول پنج حالت، اقدام اصلی، کیبورد، فلگ، مسائل باز.  
 > واژگان و جریان‌ها: [`docs/current/product.md`](../current/product.md) · [`docs/current/flows/README.md`](../current/flows/README.md).  
 > اصول: [`principles.md`](./principles.md) · ریشه‌ها: [`roots.md`](./roots.md).  

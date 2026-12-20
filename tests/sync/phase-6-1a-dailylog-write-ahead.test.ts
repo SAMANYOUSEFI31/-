@@ -101,8 +101,6 @@ test('Phase 6.1A DailyLog Write-Ahead Durability & Lifecycle Contracts', async (
     workout: true,
     study: false,
     journal: true,
-    hardTask: false,
-    specialMission: false
   };
 
   // =========================================================================

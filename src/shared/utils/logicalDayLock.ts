@@ -1,4 +1,5 @@
 import {
+  DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
   getDeviceTimeZone,
   getLogicalTodayDate,
   isValidIanaTimeZone,
@@ -73,7 +74,7 @@ export function resetOpenLogicalDayLock(): void {
  * A device time-zone change keeps the previously open logical day until the user confirms.
  */
 export function resolveOpenLogicalToday(
-  cutoffHour = 4,
+  cutoffHour = DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
   now: Date = new Date(),
   timeZone: string = getDeviceTimeZone()
 ): OpenLogicalTodayResult {
@@ -111,13 +112,13 @@ export function resolveOpenLogicalToday(
 }
 
 /** Live open logical today after the travel lock. */
-export function openLogicalTodayDate(cutoffHour = 4, now: Date = new Date()): string {
+export function openLogicalTodayDate(cutoffHour = DEFAULT_NIGHT_OWL_CUTOFF_HOUR, now: Date = new Date()): string {
   return resolveOpenLogicalToday(cutoffHour, now).logicalToday;
 }
 
 /** Adopt the new zone's logical today. Does not rewrite any stored civil date. */
 export function confirmTimeZoneShift(
-  cutoffHour = 4,
+  cutoffHour = DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
   now: Date = new Date(),
   timeZone: string = getDeviceTimeZone()
 ): string {

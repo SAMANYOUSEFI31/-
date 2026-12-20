@@ -27,8 +27,6 @@ function day(partial: Partial<DailyLog> & Pick<DailyLog, 'date'>): DailyLog {
     workout: false,
     study: false,
     journal: false,
-    hardTask: false,
-    specialMission: false,
     revision: 1,
     ...partial,
   };

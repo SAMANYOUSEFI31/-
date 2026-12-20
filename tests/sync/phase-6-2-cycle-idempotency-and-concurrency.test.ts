@@ -371,6 +371,7 @@ describe('Phase 6.2 Focused Audit: Concurrent CreateCycle Idempotency & Simultan
         body: JSON.stringify({
           cycleId: cycle.id,
           date: '2026-09-06',
+          clientLogicalToday: '2026-09-06',
           workout: true,
           expectedRevision: 1
         })
@@ -381,6 +382,7 @@ describe('Phase 6.2 Focused Audit: Concurrent CreateCycle Idempotency & Simultan
         body: JSON.stringify({
           cycleId: cycle.id,
           date: '2026-09-06',
+          clientLogicalToday: '2026-09-06',
           study: true,
           expectedRevision: 1
         })

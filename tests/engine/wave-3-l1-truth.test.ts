@@ -4,6 +4,7 @@ import {
   computeCycleMetrics,
   computeDailyProperties,
 } from '../../shared/engine/bushidoCalculations.js';
+import { NO_DAY_GOAL_FOCUS, NO_GOAL_FOCUS } from '../../shared/engine/dayFocus.js';
 import { createVirtualIncompletePlaceholder } from '../../shared/engine/incompleteAutopsy.js';
 import {
   absenceBandFromGapDays,
@@ -32,8 +33,6 @@ const real = (over: Partial<DailyLog> & Pick<DailyLog, 'date'>): DailyLog => ({
   workout: false,
   study: false,
   journal: false,
-  hardTask: false,
-  specialMission: false,
   ...over,
 });
 
@@ -46,23 +45,22 @@ describe('Wave 3 L1 day truth', () => {
         workout: true,
         study: true,
         journal: true,
-        hardTask: true,
       }),
-      [],
-      '2026-09-03'
+      '2026-09-03',
+      NO_DAY_GOAL_FOCUS
     );
     assert.equal(completed.l1Truth, 'completed');
     assert.equal(completed.isStandard, true);
 
-    const missed = computeDailyProperties(real({ date: '2026-09-01', wakeUp: true }), [], '2026-09-03');
+    const missed = computeDailyProperties(real({ date: '2026-09-01', wakeUp: true }), '2026-09-03', NO_DAY_GOAL_FOCUS);
     assert.equal(missed.l1Truth, 'missed');
     assert.equal(missed.isStandard, false);
     assert.equal(missed.statusType, 'incomplete');
 
     const unlogged = computeDailyProperties(
       createVirtualIncompletePlaceholder(cycle.id, '2026-09-01'),
-      [],
-      '2026-09-03'
+      '2026-09-03',
+      NO_DAY_GOAL_FOCUS
     );
     assert.equal(unlogged.l1Truth, 'unlogged');
     assert.equal(unlogged.statusType, 'unlogged');
@@ -73,15 +71,15 @@ describe('Wave 3 L1 day truth', () => {
   it('does not treat today in progress as missed or unlogged', () => {
     const today = computeDailyProperties(
       createVirtualIncompletePlaceholder(cycle.id, '2026-09-03'),
-      [],
-      '2026-09-03'
+      '2026-09-03',
+      NO_DAY_GOAL_FOCUS
     );
     assert.equal(today.l1Truth, 'open');
     assert.notEqual(today.statusType, 'unlogged');
   });
 
   it('does not forge a standard day from a partial first tick', () => {
-    const partial = computeDailyProperties(real({ date: '2026-09-03', wakeUp: true }), [], '2026-09-03');
+    const partial = computeDailyProperties(real({ date: '2026-09-03', wakeUp: true }), '2026-09-03', NO_DAY_GOAL_FOCUS);
     assert.equal(partial.isStandard, false);
     assert.equal(partial.l1Truth, 'open');
   });
@@ -96,10 +94,9 @@ describe('Wave 3 cycle adherence', () => {
         workout: true,
         study: true,
         journal: true,
-        hardTask: true,
       }),
     ];
-    const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-09-04');
+    const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-09-04', NO_GOAL_FOCUS);
     assert.equal(metrics.standardDaysCount, 1);
     assert.equal(metrics.unloggedDaysCount, 2);
     assert.equal(metrics.incompleteDaysCount, 0);
@@ -115,11 +112,10 @@ describe('Wave 3 cycle adherence', () => {
         workout: true,
         study: true,
         journal: true,
-        hardTask: true,
       }),
       real({ date: '2026-09-02', wakeUp: true }),
     ];
-    const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-09-03');
+    const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-09-03', NO_GOAL_FOCUS);
     assert.equal(metrics.standardDaysCount, 1);
     assert.equal(metrics.pureStreak, 0);
   });

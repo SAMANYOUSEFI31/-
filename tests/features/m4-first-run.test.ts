@@ -69,7 +69,7 @@ describe('M4-2 promise screen (ADR-027 §1, owner decisions 4 and 5)', () => {
   });
 
   it('the sentence in code is exactly the owner-approved text recorded in the decisions log', () => {
-    assert.equal(PROMISE_SENTENCE_FA, 'یک معنا انتخاب کن، هر روز پنج عادتش را صادق ثبت کن، و اگر لغزیدی برگرد.');
+    assert.equal(PROMISE_SENTENCE_FA, 'چهار پایهٔ انسان را حفظ کن، هر روز یک گام در مسیر هدفت بردار، و اگر لغزیدی برگرد.');
     assert.ok(read('docs/decisions/owner-decisions.md').includes(PROMISE_SENTENCE_FA));
     assert.ok(read('docs/decisions/027-first-run-and-reset.md').includes(PROMISE_SENTENCE_FA));
   });
@@ -130,9 +130,9 @@ describe('M4-4 sample is read-only with a fixed «شروع واقعی» bar', ()
     assert.equal(FIRST_RUN_COPY.sampleBarAction, 'شروع واقعی');
   });
 
-  it('goal habits are the user\'s own data: their panel locks only the future (docs/reference/09 D2)', () => {
+  it('goal habits are the user\'s own data: their panel locks only the future and days outside the late-log window (D2, ADR-038)', () => {
     const bf = read('src/features/battlefield/BattlefieldView.tsx');
-    assert.match(bf, /isLocked=\{isFuture\}/);
+    assert.match(bf, /isLocked=\{isFuture \|\| isFactsClosed\}/);
     assert.doesNotMatch(bf, /today=\{logicalToday\}\s*isLocked=\{isPeriodLocked\}/);
   });
 });
@@ -153,7 +153,6 @@ describe('M4-5 create-cycle: minimal form, draft survives close / sign-in / roll
   it('draft round-trips per owner and clears', () => {
     writeCreateCycleDraft('u1', {
       lengthDays: 90, title: null, startDate: null, targetTheme: 'M4-DRAFT-MEANING-4471',
-      customHabitTitle: 'مدیتیشن', customHabitSubtitle: '', customHabitBankId: null,
     });
     assert.equal(readCreateCycleDraft('u1')?.targetTheme, 'M4-DRAFT-MEANING-4471');
     assert.equal(readCreateCycleDraft('u2'), null, 'scoped per owner');
@@ -163,7 +162,7 @@ describe('M4-5 create-cycle: minimal form, draft survives close / sign-in / roll
   });
 
   it('an empty draft is not stored', () => {
-    const empty = { targetTheme: '  ', customHabitTitle: '', customHabitSubtitle: '', customHabitBankId: null };
+    const empty = { targetTheme: '  ' };
     assert.equal(isCreateCycleDraftEmpty(empty), true);
     writeCreateCycleDraft('u1', empty);
     assert.equal(readCreateCycleDraft('u1'), null);
@@ -185,14 +184,14 @@ describe('M4-5 create-cycle: minimal form, draft survives close / sign-in / roll
     assert.match(modal, /disabled=\{targetTheme\.trim\(\)\.length === 0\}/);
   });
 
-  it('title and dates are shown under «جزئیات», after meaning and the fifth habit', () => {
+  it('title and dates are shown under «جزئیات», after the meaning; there is no fifth-habit field', () => {
     const modal = read('src/features/cycles/CreateCycleModal.tsx');
     const iMeaning = modal.indexOf('id="create-cycle-theme-input"');
-    const iHabit = modal.indexOf('<CustomHabitFields');
     const iDetails = modal.indexOf('id="create-cycle-details-panel"');
     const iTitle = modal.indexOf('id="create-cycle-title-input"');
     const iStart = modal.indexOf('id="create-cycle-start-date-input"');
-    assert.ok(iMeaning > 0 && iHabit > iMeaning && iDetails > iHabit && iTitle > iDetails && iStart > iDetails);
+    assert.ok(iMeaning > 0 && iDetails > iMeaning && iTitle > iDetails && iStart > iDetails);
+    assert.doesNotMatch(modal, /CustomHabitFields|customHabit/);
     assert.match(modal, /setDetailsOpen\(true\);\s*setTimeout\(\(\) => \{\s*startDateInputRef/, 'overlap error opens details');
   });
 });

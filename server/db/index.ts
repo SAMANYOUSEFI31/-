@@ -14,6 +14,7 @@ import {
   requiresDurableDatabase
 } from '../config/security.js';
 
+import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
 import * as usersModule from './users.js';
 import * as cyclesModule from './cycles.js';
 import * as logsModule from './logs.js';
@@ -101,7 +102,7 @@ export async function ensurePrismaAdmin(): Promise<void> {
           tier: 'vip_samurai',
           isVip: true,
           isAdmin: true,
-          nightOwlCutoffHour: 4,
+          nightOwlCutoffHour: DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
           accentTheme: 'amber',
           vipSince: now,
           vipExpiresAt: nextYear,

@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useRef, useEffect } from 'react';
 import { JalaliDateInput } from '../../shared/components/form/JalaliDateInput';
 import { CreateCycleInput, Cycle } from '../../../shared/types';
-import { formatPersianDate } from '../../../shared/utils/dateUtils';
+import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR, formatPersianDate } from '../../../shared/utils/dateUtils';
 import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
@@ -12,9 +12,6 @@ import { isSampleCycle } from '../../../shared/engine/sampleData';
 import { canEndCycleEarly, type CreateCyclePrefill } from '../../../shared/engine/cycleEnd';
 import { readCreateCycleDraft, writeCreateCycleDraft } from './createCycleDraft';
 import { DisciplineRulesModal } from '../court/DisciplineRulesModal';
-import { CustomHabitFields } from '../habits/CustomHabitFields';
-import { validateCustomHabitTitle } from '../habits/customHabitDefaults';
-import { HomeFifthHabitBankPicker } from '../goals/HomeFifthHabitBankPicker';
 import {
   cycleEndDateFromStart,
   DEFAULT_CYCLE_LENGTH_DAYS,
@@ -59,7 +56,7 @@ interface CreateCycleModalProps {
 export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   isOpen,
   existingCycles,
-  nightOwlCutoffHour = 4,
+  nightOwlCutoffHour = DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
   featureFlags = null,
   previousMeaning = null,
   prefill = null,
@@ -79,10 +76,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   const [title, setTitle] = useState('');
   const [startDate, setStartDate] = useState(logicalToday);
   const [targetTheme, setTargetTheme] = useState('');
-  const [customHabitTitle, setCustomHabitTitle] = useState('');
-  const [customHabitSubtitle, setCustomHabitSubtitle] = useState('');
-  const [customHabitBankId, setCustomHabitBankId] = useState<string | null>(null);
-  const [habitError, setHabitError] = useState<string | null>(null);
   const [meaningError, setMeaningError] = useState<string | null>(null);
   const [overlapError, setOverlapError] = useState<string | null>(null);
   const [overlapCycleId, setOverlapCycleId] = useState<string | null>(null);
@@ -114,14 +107,10 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     setStartDate(draft?.startDate || defaultCycleStartDate(existingCycles, openLogicalTodayDate(nightOwlCutoffHour), days));
     setStartTouched(Boolean(draft?.startDate));
     setTargetTheme(source?.targetTheme ?? '');
-    setCustomHabitTitle(source?.customHabitTitle ?? '');
-    setCustomHabitSubtitle(source?.customHabitSubtitle ?? '');
-    setCustomHabitBankId(source?.customHabitBankId ?? null);
     setDetailsOpen(false);
     setMeaningError(null);
     setOverlapError(null);
     setOverlapCycleId(null);
-    setHabitError(null);
     setHydrated(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset form when modal opens
   }, [isOpen, allowThirty, nightOwlCutoffHour, prefill, draftOwnerId]);
@@ -134,9 +123,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
       title: titleTouched ? title : null,
       startDate: startTouched ? startDate : null,
       targetTheme,
-      customHabitTitle,
-      customHabitSubtitle,
-      customHabitBankId,
     });
   }, [
     isOpen,
@@ -148,9 +134,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     startDate,
     startTouched,
     targetTheme,
-    customHabitTitle,
-    customHabitSubtitle,
-    customHabitBankId,
   ]);
 
   const effectiveLength: CycleLengthDays = allowThirty ? lengthDays : DEFAULT_CYCLE_LENGTH_DAYS;
@@ -177,15 +160,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
       return;
     }
     setMeaningError(null);
-
-    const habitValidation = validateCustomHabitTitle(customHabitTitle);
-    if (habitValidation) {
-      soundFX.playWarning();
-      haptics.warningAlert();
-      setHabitError(habitValidation);
-      return;
-    }
-    setHabitError(null);
 
     const proposedStart = startDate;
     const proposedEnd = endDate;
@@ -222,9 +196,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
       targetTheme: targetTheme.trim(),
       lengthDays: effectiveLength,
       meaningSource: 'user',
-      customHabitTitle: customHabitTitle.trim() || undefined,
-      customHabitSubtitle: customHabitSubtitle.trim() || undefined,
-      customHabitBankId: customHabitBankId || null,
     });
     onClose();
   };
@@ -250,8 +221,8 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                 </h3>
                 <p id="create-cycle-description" className="text-xs text-role-secondary mt-0.5 leading-relaxed text-start">
                   {prefill
-                    ? 'معنا و عادت پنجم از چرخهٔ قبل آمده؛ پیش از ساخت می‌توانی عوض کنی. روز خانه استاندارد جعلی نمی‌شود.'
-                    : 'معنا یا چرایی چرخه، عادت پنجم و ریتم روزانه را روشن کن'}
+                    ? 'معنا از چرخهٔ قبل آمده؛ پیش از ساخت می‌توانی عوضش کنی. روز خانه استاندارد جعلی نمی‌شود.'
+                    : 'معنا یا چرایی چرخه و ریتم روزانه را روشن کن'}
                 </p>
               </div>
             </div>
@@ -324,9 +295,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                     <Target className="w-3.5 h-3.5 text-role-secondary" />
                     <span>معنا یا چرایی چرخه</span>
                   </label>
-                  <Badge intent="reward">
-                    ماموریت ویژه
-                  </Badge>
                 </div>
                 <TextArea
                   id="create-cycle-theme-input"
@@ -348,7 +316,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   </p>
                 )}
                 <span id="create-cycle-theme-helper" className="text-xs text-role-muted mt-1 block leading-relaxed">
-                  هر روز که یک قدم واقعی برای این معنا برداری، ماموریت ویژه را تیک بزن.
+                  معنا چرایی این چرخه است؛ مأموریت هر روز از عادت‌های هدف می‌آید.
                 </span>
 
                 {referenceMeaning && (
@@ -369,41 +337,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   </Card>
                 )}
               </div>
-
-              <Card nested className="space-y-2">
-                <CustomHabitFields
-                  idPrefix="create-cycle-habit"
-                  title={customHabitTitle}
-                  subtitle={customHabitSubtitle}
-                  onTitleChange={(value) => {
-                    setCustomHabitTitle(value);
-                    setCustomHabitBankId(null);
-                    if (habitError) setHabitError(null);
-                  }}
-                  onSubtitleChange={setCustomHabitSubtitle}
-                  onUseDefault={() => {
-                    setCustomHabitTitle('');
-                    setCustomHabitSubtitle('');
-                    setCustomHabitBankId(null);
-                    setHabitError(null);
-                  }}
-                />
-                <HomeFifthHabitBankPicker
-                  featureFlags={featureFlags}
-                  selectedBankItemId={customHabitBankId}
-                  onPick={(item) => {
-                    setCustomHabitTitle(item.titleFa);
-                    setCustomHabitSubtitle(item.doneFa);
-                    setCustomHabitBankId(item.id);
-                    setHabitError(null);
-                  }}
-                />
-                {habitError && (
-                  <p role="alert" className="ds-field-error">
-                    {habitError}
-                  </p>
-                )}
-              </Card>
 
               <Card nested id="create-cycle-details" >
                 <RowButton
@@ -478,7 +411,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
               <Card nested layout="copy" className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2 select-none pointer-events-none min-w-0">
                   <ShieldCheck className="w-4 h-4 text-role-secondary shrink-0" />
-                  <span className="truncate">چهار عادت اصلی + عادت پنجم + ماموریت ویژه.</span>
+                  <span className="truncate">چهار پایهٔ روزانه + مأموریت امروز از هدف‌ها.</span>
                 </div>
                 <Button variant="link"
                   type="button"

@@ -1,14 +1,13 @@
 import React from 'react';
 import { intentTextClass } from '../../../shared/ui/intent';
-import { HabitKey, Cycle } from '../../../../shared/types';
+import { HabitKey } from '../../../../shared/types';
 import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import {
   BUSHIDO_HABITS_PHILOSOPHY,
   BUSHIDO_SYSTEM_RULES,
-  BUSHIDO_SPECIAL_MISSION_GUIDE,
+  BUSHIDO_DAILY_MISSION_GUIDE,
 } from '../../../data/moreTabData';
 import {
-  Briefcase,
   Sun,
   Dumbbell,
   BookOpen,
@@ -34,7 +33,6 @@ const HABIT_ICONS_MAP: Record<HabitKey, React.ComponentType<{ className?: string
   workout: Dumbbell,
   study: BookOpen,
   journal: PenTool,
-  hardTask: Briefcase,
 };
 
 const RULE_ICONS_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -44,41 +42,17 @@ const RULE_ICONS_MAP: Record<string, React.ComponentType<{ className?: string }>
 };
 
 export interface ProfileHabitsSectionProps {
-  currentCycle?: Cycle | null;
-  /** Fifth-habit editing lives in cycle settings (ADR-026 §2). */
-  onOpenCycleSettings?: () => void;
   expandedHabitKey: HabitKey | string | null;
   setExpandedHabitKey: React.Dispatch<React.SetStateAction<HabitKey | string | null>>;
   onReplayTour?: () => void;
 }
 
 export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
-  currentCycle,
-  onOpenCycleSettings,
   expandedHabitKey,
   setExpandedHabitKey,
   onReplayTour,
 }) => (
             <div className="space-y-4">
-              {currentCycle && onOpenCycleSettings ? (
-                <CardButton
-                  type="button"
-                  onClick={onOpenCycleSettings}
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
-                      <Briefcase className="w-5 h-5 text-role-secondary" />
-                    </span>
-                    <div className="min-w-0">
-                      <span className="block text-sm font-bold text-role-primary">
-                        عادت پنجم: {currentCycle.customHabitTitle || 'عادت پنجم'}
-                      </span>
-                      <span className="block text-xs text-role-secondary mt-0.5">ویرایش در تنظیمات چرخه</span>
-                    </div>
-                  </div>
-                </CardButton>
-              ) : null}
-
               <Card className="space-y-4">
                 <div className="flex items-center gap-4">
                   <div className="w-10 h-10 radius-container surface-z2 flex items-center justify-center text-role-secondary shrink-0">
@@ -168,8 +142,8 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                 </div>
               </Card>
 
-              {/* Special Mission Philosophy & 90-Day Goal */}
-              <Card id="guide-special-mission-card" className="space-y-4">
+              {/* «مأموریت امروز» (ADR-038) */}
+              <Card id="guide-daily-mission-card" className="space-y-4">
                 <div className="flex items-center gap-4">
                   <div className="w-10 h-10 radius-container surface-z2 flex items-center justify-center text-role-secondary shrink-0">
                     <Target className="w-5 h-5 text-reward" />
@@ -177,34 +151,34 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <h3 className="text-base font-bold text-role-primary">
-                        {BUSHIDO_SPECIAL_MISSION_GUIDE.title}
+                        {BUSHIDO_DAILY_MISSION_GUIDE.title}
                       </h3>
                       <Badge intent="reward">
-                        +{toPersianDigits(2)} امتیاز تسلط
+                        روز پیشرو
                       </Badge>
                     </div>
                     <p className="text-xs text-role-secondary mt-0.5 leading-relaxed">
-                      {BUSHIDO_SPECIAL_MISSION_GUIDE.subtitle}
+                      {BUSHIDO_DAILY_MISSION_GUIDE.subtitle}
                     </p>
                   </div>
                 </div>
 
                 <Card nested className="space-y-3">
                   <p className="text-sm text-role-secondary leading-relaxed text-start">
-                    {BUSHIDO_SPECIAL_MISSION_GUIDE.howItWorks}
+                    {BUSHIDO_DAILY_MISSION_GUIDE.howItWorks}
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     <div className="surface-z3 p-3 radius-control space-y-1">
-                      <span className="font-bold text-role-primary text-xs block">معیار ثبت ماموریت:</span>
+                      <span className="font-bold text-role-primary text-xs block">معیار مأموریت امروز:</span>
                       <p className="text-xs text-role-secondary leading-relaxed text-start">
-                        {BUSHIDO_SPECIAL_MISSION_GUIDE.criteria}
+                        {BUSHIDO_DAILY_MISSION_GUIDE.criteria}
                       </p>
                     </div>
                     <div className="surface-z3 p-3 radius-control space-y-1">
                       <span className="font-bold text-role-primary text-xs block">تاکتیک نبرد:</span>
                       <p className="text-xs text-role-secondary leading-relaxed text-start">
-                        {BUSHIDO_SPECIAL_MISSION_GUIDE.tacticalTip}
+                        {BUSHIDO_DAILY_MISSION_GUIDE.tacticalTip}
                       </p>
                     </div>
                   </div>
@@ -270,7 +244,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                       راهنمای تصویری میدان نبرد (Coach Marks)
                     </h4>
                     <p className="text-xs text-role-secondary">
-                      مرور ۴ بخش کلیدی میدان نبرد: پایه‌ها، روز استاندارد، ماموریت ویژه و ناوبری
+                      مرور ۴ بخش کلیدی میدان نبرد: پایه‌ها، روز استاندارد، مأموریت امروز و ناوبری
                     </p>
                   </div>
                   <Button variant="secondary"

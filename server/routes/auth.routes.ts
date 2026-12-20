@@ -41,6 +41,7 @@ import { toPublicUser } from '../utils/publicUser.js';
 import { setAuthCookie, clearAuthCookie } from '../utils/authCookie.js';
 import { createOtpChallenge, verifyOtpChallenge, consumeOtpChallenge } from '../otp/index.js';
 import { resolveFeatureFlags } from '../../shared/config/featureFlags.js';
+import { MAX_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
 
 export function registerAuthRoutes(app: express.Express): void {
   /* =========================================================================
@@ -637,7 +638,7 @@ export function registerAuthRoutes(app: express.Express): void {
       if (typeof name === 'string' && name.trim()) {
         updatePayload.name = name.trim().slice(0, 80);
       }
-      if (typeof nightOwlCutoffHour === 'number' && Number.isInteger(nightOwlCutoffHour) && nightOwlCutoffHour >= 0 && nightOwlCutoffHour <= 23) {
+      if (typeof nightOwlCutoffHour === 'number' && Number.isInteger(nightOwlCutoffHour) && nightOwlCutoffHour >= 0 && nightOwlCutoffHour <= MAX_NIGHT_OWL_CUTOFF_HOUR) {
         updatePayload.nightOwlCutoffHour = nightOwlCutoffHour;
       }
       if (typeof accentTheme === 'string' && ['amber', 'emerald', 'crimson', 'cyan'].includes(accentTheme)) {

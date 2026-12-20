@@ -384,7 +384,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
         </ul>
         <h3 className="text-sm font-bold text-role-primary">استاندارد اجرا</h3>
         <ul className="body-sm text-role-secondary space-y-2 list-disc ps-5">
-          {program.scoringSummary.map((rule) => (
+          {program.standardSummary.map((rule) => (
             <li key={rule}>{rule}</li>
           ))}
         </ul>

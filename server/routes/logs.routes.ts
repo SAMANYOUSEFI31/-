@@ -18,6 +18,7 @@ import {
   updateDailyLogSchema
 } from '../utils/validation.js';
 import { parseExpectedRevision } from './revision.js';
+import { earliestLoggableDate, LATE_LOG_WINDOW_CLOSED, LATE_LOG_WINDOW_MESSAGE_FA } from '../utils/logDateWindow.js';
 import { rejectStaleDatasetGeneration } from '../utils/datasetGeneration.js';
 
 /**
@@ -34,7 +35,10 @@ export function registerLogsRoutes(app: express.Express): void {
       const userId = req.user!.userId;
       if (await rejectStaleDatasetGeneration(req, res)) return;
       const expectedRevision = parseExpectedRevision(req);
-      const log = await upsertDailyLog(userId, req.body, expectedRevision);
+      const { clientLogicalToday, ...data } = req.body;
+      const log = await upsertDailyLog(userId, data, expectedRevision, {
+        lateWindowStart: earliestLoggableDate(Date.now(), clientLogicalToday),
+      });
       res.json({ log, success: true });
     } catch (error: any) {
       if (error instanceof PreconditionRequiredError || error?.code === 'PRECONDITION_REQUIRED') {
@@ -54,6 +58,9 @@ export function registerLogsRoutes(app: express.Express): void {
           currentRevision: error.currentRevision,
           expectedRevision: error.expectedRevision
         });
+      }
+      if (error?.code === LATE_LOG_WINDOW_CLOSED) {
+        return res.status(400).json({ code: LATE_LOG_WINDOW_CLOSED, messageFa: LATE_LOG_WINDOW_MESSAGE_FA });
       }
       if (error?.code === 'LOG_BEFORE_CYCLE_START') {
         return res.status(400).json({
@@ -101,7 +108,10 @@ export function registerLogsRoutes(app: express.Express): void {
       const userId = req.user!.userId;
       const logId = req.params.id;
       const expectedRevision = parseExpectedRevision(req);
-      const updated = await updateDailyLog(userId, logId, req.body, expectedRevision);
+      const { clientLogicalToday, ...data } = req.body;
+      const updated = await updateDailyLog(userId, logId, data, expectedRevision, {
+        lateWindowStart: earliestLoggableDate(Date.now(), clientLogicalToday),
+      });
       if (!updated) {
         return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'گزارش روزانه مورد نظر یافت نشد.' });
       }
@@ -125,6 +135,9 @@ export function registerLogsRoutes(app: express.Express): void {
           expectedRevision: error.expectedRevision
         });
       }
+      if (error?.code === LATE_LOG_WINDOW_CLOSED) {
+        return res.status(400).json({ code: LATE_LOG_WINDOW_CLOSED, messageFa: LATE_LOG_WINDOW_MESSAGE_FA });
+      }
       if (error?.code === 'LOG_BEFORE_CYCLE_START') {
         return res.status(400).json({
           code: 'LOG_BEFORE_CYCLE_START',
@@ -146,7 +159,9 @@ export function registerLogsRoutes(app: express.Express): void {
       const userId = req.user!.userId;
       const logId = req.params.id;
       const expectedRevision = parseExpectedRevision(req);
-      const success = await deleteDailyLog(userId, logId, expectedRevision);
+      const success = await deleteDailyLog(userId, logId, expectedRevision, {
+        lateWindowStart: earliestLoggableDate(Date.now(), req.body?.clientLogicalToday),
+      });
       if (!success) {
         return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'گزارش روزانه برای حذف یافت نشد.' });
       }
@@ -169,6 +184,9 @@ export function registerLogsRoutes(app: express.Express): void {
           currentRevision: error.currentRevision,
           expectedRevision: error.expectedRevision
         });
+      }
+      if (error?.code === LATE_LOG_WINDOW_CLOSED) {
+        return res.status(400).json({ code: LATE_LOG_WINDOW_CLOSED, messageFa: LATE_LOG_WINDOW_MESSAGE_FA });
       }
       next(error);
     }

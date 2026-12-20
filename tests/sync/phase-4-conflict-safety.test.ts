@@ -178,8 +178,6 @@ test('Phase 4: Multi-device Conflict Safety & Optimistic Concurrency', async (t)
       workout: true,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false
     });
 
     assert.equal(log1.revision, 1, 'Newly inserted log must have revision = 1');

@@ -40,7 +40,7 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
             className="space-y-4"
           >
             {/* Habit Fidelity Matrix (ماتریس وفاداری به ارکان دیسیپلین) */}
-            <Suspense fallback={<ChartLoadingFallback type="matrix" title="در حال بارگذاری ماتریس وفاداری..." subtitle="محاسبه نرخ اجرای ۵ پایه" />}>
+            <Suspense fallback={<ChartLoadingFallback type="matrix" title="در حال بارگذاری ماتریس وفاداری..." subtitle="محاسبه نرخ اجرای ۴ پایه" />}>
               <HabitFidelityMatrix
                 currentCycle={currentCycle}
                 metrics={metrics}
@@ -86,7 +86,7 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                         پایداری کامل پایه‌ها
                       </p>
                       <p className="text-xs text-role-secondary mt-1 max-w-sm text-center">
-                        تمام ۵ پایه تعهد در این چرخه با نرخ بالای ۷۰٪ در وضعیت کاملاً پایدار قرار دارند.
+                        تمام ۴ پایه تعهد در این چرخه با نرخ بالای ۷۰٪ در وضعیت کاملاً پایدار قرار دارند.
                       </p>
                     </Card>
                   ) : (

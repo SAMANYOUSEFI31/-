@@ -7,6 +7,7 @@ import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { REVIEW_CONFIG } from '../../../shared/config/reviewConfig';
 import { CYCLE_END_REVIEW_COPY } from '../../../shared/config/reviewStrategicTurnCopy';
 import { summarizeCycleEnd, type CycleEndDecision } from '../../../shared/engine/cycleEnd';
+import { useGoalFocus } from '../goals/GoalFocusContext';
 import { trackProductEvent } from '../../shared/analytics';
 
 import { TextArea, RowButton } from '../../design-system';
@@ -57,9 +58,10 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
     }
   }, [open, cycle?.id, readOnly]);
 
+  const goalFocus = useGoalFocus();
   const summary = useMemo(
-    () => (cycle ? summarizeCycleEnd(cycle, logs, logicalToday) : null),
-    [cycle, logs, logicalToday]
+    () => (cycle ? summarizeCycleEnd(cycle, logs, logicalToday, goalFocus) : null),
+    [cycle, logs, logicalToday, goalFocus]
   );
 
   if (!cycle || !summary) return null;
@@ -73,7 +75,7 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
 
   const rows: { label: string; value: number; sub?: boolean }[] = [
     { label: 'روز استاندارد', value: summary.standard },
-    { label: 'با کمال تعهد', value: summary.perfect, sub: true },
+    { label: 'روز پیشرو', value: summary.mastery, sub: true },
     { label: 'روز ناقص', value: summary.incomplete },
     { label: 'مرورشده', value: summary.reviewed, sub: true },
     { label: 'ثبت‌نشده', value: summary.unlogged },

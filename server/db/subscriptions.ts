@@ -11,6 +11,7 @@ import { findUserById } from './users.js';
 import { getPlanById } from '../config/plans.js';
 import { applyPlanEntitlementsToUser } from '../bootcamp/store.js';
 import { isBootcampPlan } from '../../shared/config/plans.js';
+import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
 
 // -------------------------------------------------------------
 // Helper Mappers
@@ -48,7 +49,7 @@ export function mapPrismaUser(u: any): DBUser {
     vipExpiresAt: u.vipExpiresAt instanceof Date ? u.vipExpiresAt.toISOString() : (u.vipExpiresAt ?? null),
     bootcampExpiresAt: u.bootcampExpiresAt instanceof Date ? u.bootcampExpiresAt.toISOString() : (u.bootcampExpiresAt ?? null),
     paymentRefId: u.paymentRefId ?? null,
-    nightOwlCutoffHour: u.nightOwlCutoffHour ?? 4,
+    nightOwlCutoffHour: u.nightOwlCutoffHour ?? DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
     accentTheme: u.accentTheme ?? 'amber',
     analyticsOptOut: Boolean(u.analyticsOptOut),
     datasetGeneration: typeof u.datasetGeneration === 'number' ? u.datasetGeneration : 1,

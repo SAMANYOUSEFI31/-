@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { computeCycleMetrics, resolveInheritedStreakForNewCycle } from '../../shared/engine/bushidoCalculations.js';
+import { NO_GOAL_FOCUS } from '../../shared/engine/dayFocus.js';
 import { goalSummary } from '../../shared/engine/goalsEngine.js';
 import {
   isSampleCycle,
@@ -126,13 +127,13 @@ describe('M1-3 sample data never leaks into a real user record (ADR-023 §3)', (
       platformName: 'x',
       centralEngineName: 'y',
       allTimeMaxStreak: 18,
-      allTimeMaxScore: 230,
+      allTimeMaxMasteryDays: 9,
       allTimeMaxStandardDays: 22,
       nightOwlCutoffHour: 4,
     } as SystemSettings;
     const cleared = clearSampleRecords(seeded);
     assert.equal(cleared.allTimeMaxStreak, 0);
-    assert.equal(cleared.allTimeMaxScore, 0);
+    assert.equal(cleared.allTimeMaxMasteryDays, 0);
     assert.equal(cleared.allTimeMaxStandardDays, 0);
     assert.equal(cleared.nightOwlCutoffHour, 4);
   });
@@ -153,7 +154,7 @@ describe('M1-3 sample data never leaks into a real user record (ADR-023 §3)', (
 describe('M1-4 no data, no verdict (ADR-023 §5)', () => {
   it('a cycle with zero closed days gets no praise and reports no evaluated days', () => {
     const cycle = realCycle();
-    const m = computeCycleMetrics(cycle, [], [cycle], '2026-12-10');
+    const m = computeCycleMetrics(cycle, [], [cycle], '2026-12-10', NO_GOAL_FOCUS);
     assert.equal(m.evaluatedDays, 0);
     assert.doesNotMatch(m.coachMessage, /انضباط آهنین/);
   });

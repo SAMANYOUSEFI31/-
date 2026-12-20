@@ -130,7 +130,7 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       const tamperedStorage = {
         cycles: [],
         logs: [],
-        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxScore: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxMasteryDays: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: {
           id: 'auth-user-normal',
           name: 'کاربر هکر',
@@ -148,7 +148,7 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       const tamperedStorage = {
         cycles: [],
         logs: [],
-        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxScore: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxMasteryDays: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: {
           id: 'auth-user-normal',
           name: 'کاربر هکر',
@@ -168,7 +168,7 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       const tamperedStorage = {
         cycles: [],
         logs: [],
-        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxScore: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxMasteryDays: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: {
           id: 'auth-user-normal',
           name: 'کاربر هکر',
@@ -188,7 +188,7 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       const tamperedStorage = {
         cycles: [],
         logs: [],
-        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxScore: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxMasteryDays: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: {
           id: 'auth-user-normal',
           name: 'کاربر هکر',
@@ -214,7 +214,7 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       const tamperedGuestStorage = {
         cycles: [],
         logs: [],
-        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxScore: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxMasteryDays: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: {
           id: '',
           name: 'مهمان متقلب',
@@ -240,7 +240,7 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       const validCustomPreferences = {
         cycles: [],
         logs: [],
-        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxScore: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxMasteryDays: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: {
           id: 'auth-user-normal',
           name: 'سهراب سامورایی',
@@ -264,14 +264,14 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       storageMock[userAKey] = JSON.stringify({
         cycles: [{ id: 'c-a', title: 'چرخه A', startDate: '2026-09-01', endDate: '2026-11-29', targetTheme: 'amber', isArchived: false, reportRead: false, inheritedStreak: 1 }],
         logs: [],
-        settings: { id: 's-a', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 1, allTimeMaxScore: 1, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's-a', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 1, allTimeMaxMasteryDays: 1, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: { id: 'user-a', name: 'کاربر A' }
       });
 
       storageMock[userBKey] = JSON.stringify({
         cycles: [{ id: 'c-b', title: 'چرخه B', startDate: '2026-09-01', endDate: '2026-11-29', targetTheme: 'crimson', isArchived: false, reportRead: false, inheritedStreak: 2 }],
         logs: [],
-        settings: { id: 's-b', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 2, allTimeMaxScore: 2, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's-b', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 2, allTimeMaxMasteryDays: 2, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: { id: 'user-b', name: 'کاربر B' }
       });
 

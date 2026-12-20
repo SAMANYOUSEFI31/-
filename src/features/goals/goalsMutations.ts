@@ -356,6 +356,8 @@ export async function deleteGoalCheckinRemote(
     goalId?: string;
     date: string;
     existing: GoalCheckin;
+    /** The device's logical today at tap time (ADR-038 late-log window). */
+    clientLogicalToday?: string;
   }
 ): Promise<{ ok: boolean; queued: boolean }> {
   const expectedRevision = input.existing.revision ?? 1;
@@ -364,6 +366,7 @@ export async function deleteGoalCheckinRemote(
     clientOperationId: makeClientId('gcheck-del'),
     goalHabitId: input.goalHabitId,
     date: input.date,
+    ...(input.clientLogicalToday ? { clientLogicalToday: input.clientLogicalToday } : {}),
     expectedRevision,
   };
   const queuePayload = input.goalId ? { ...apiBody, goalId: input.goalId } : apiBody;
@@ -440,6 +443,8 @@ export async function upsertGoalCheckinRemote(
     existing?: GoalCheckin | null;
     /** Optimistic callers pass the id they already showed locally. */
     id?: string;
+    /** The device's logical today at tap time (ADR-038 late-log window). */
+    clientLogicalToday?: string;
   }
 ): Promise<GoalCheckin> {
   const existing = input.existing;
@@ -451,6 +456,7 @@ export async function upsertGoalCheckinRemote(
     date: input.date,
     state: input.state,
     timeZone: getDeviceTimeZone(),
+    ...(input.clientLogicalToday ? { clientLogicalToday: input.clientLogicalToday } : {}),
   };
   if (existing) {
     apiBody.expectedRevision = existing.revision ?? 1;

@@ -1,6 +1,6 @@
 # مدل داده و قوانین پایگاه داده (Data Model SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (موج ۵: حذف `GoalHabit.goalId`؛ L1 مشتق است و در اسکیما enum سه‌مقداری نیست؛ تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/`، `server/utils/validation.ts`، `shared/utils/clientCycleId.ts` و قفل مدنی `DailyLog.date`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): حذف `hardTask`، `specialMission` و `customHabit*`، افزودن `DailyLog.focusGoalHabitId`، کات‌آف پیش‌فرض ۳ با بازهٔ ۰..۴؛ موج ۵: حذف `GoalHabit.goalId`؛ L1 مشتق است و در اسکیما enum سه‌مقداری نیست؛ تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/`، `server/utils/validation.ts`، `shared/utils/clientCycleId.ts` و قفل مدنی `DailyLog.date`)
 >
 > **منبع حقیقت برای:** ساختار ۱۳ مدل و ۴ Enum پایگاه داده، روابط حذف (`Cascade` / `SetNull`)، کلیدهای یکتا، ایندکس‌ها و فهرست کامل مایگریشن‌ها.
 >
@@ -58,7 +58,6 @@ erDiagram
         string endDate
         int lengthDays
         string targetTheme
-        string customHabitTitle
         int inheritedStreak
         string plannedEndDate
         datetime endedEarlyAt
@@ -76,8 +75,7 @@ erDiagram
         boolean workout
         boolean study
         boolean journal
-        boolean hardTask
-        boolean specialMission
+        string focusGoalHabitId
         int revision
         string lastClientOperationId
     }
@@ -151,9 +149,9 @@ erDiagram
 
 | مدل                | کلید یکتا (`@@unique`)               | رفتار حذف (`onDelete`)                | نکات کلیدی                                                                    |
 | ------------------ | ------------------------------------ | ------------------------------------- | ----------------------------------------------------------------------------- |
-| `User`             | `email`، `phoneNumber`               | ریشهٔ آبشاری                          | دارای `tokenVersion`، `analyticsOptOut` و `datasetGeneration` (پیش‌فرض ۱)     |
+| `User`             | `email`، `phoneNumber`               | ریشهٔ آبشاری                          | دارای `tokenVersion`، `analyticsOptOut`، `datasetGeneration` (پیش‌فرض ۱) و `nightOwlCutoffHour` (پیش‌فرض ۳، بازهٔ ۰..۴ در Zod) |
 | `Cycle`            | —                                    | `User → Cascade`                      | دارای `lengthDays` (۳۰|۹۰)، `plannedEndDate` و `endedEarlyAt`. شناسهٔ ساخت کلاینت `cycle-` به‌اضافهٔ UUID است، نه فقط `Date.now()` |
-| `DailyLog`         | `(cycleId, date)` و `(userId, date)` | `User` و `Cycle → Cascade`            | `date` رشتهٔ مدنی قفل‌شدهٔ `YYYY-MM-DD` است؛ هر تاریخ فقط مال یک چرخه؛ `DayStatus` فقط `STANDARD` | `INCOMPLETE` |
+| `DailyLog`         | `(cycleId, date)` و `(userId, date)` | `User` و `Cycle → Cascade`            | `date` رشتهٔ مدنی قفل‌شدهٔ `YYYY-MM-DD` است؛ هر تاریخ فقط مال یک چرخه؛ چهار پایهٔ بولی؛ `focusGoalHabitId` (`TEXT` اختیاری، بی‌FK) = انتخاب «مأموریت امروز» بین چند عادت سررسید، که موتور با سررسید همان روز می‌سنجد؛ `DayStatus` فقط `STANDARD` | `INCOMPLETE` |
 | `OtpCode`          | —                                    | `User → Cascade` (اختیاری)            | چالش ۵ رقمی با سقف ۵ تلاش و `purpose`                                         |
 | `Subscription`     | `authority`                          | `User → SetNull`                      | `userId` پس از حذف حساب nullable؛ `anonymizedAt`؛ وضعیت `PENDING` | `SUCCESS` | `FAILED` |
 | `BootcampProgress` | `(userId, programId, dayIndex)`      | `User → Cascade`                      | پیشرفت درس‌های راهنمای ماهانه با `revision` و idempotency                     |
@@ -162,7 +160,7 @@ erDiagram
 | `Goal`             | —                                    | `User → Cascade`، `parent → SetNull`  | حذف سخت از API ممنوع (فقط `status='archived'`)                                |
 | `GoalHabit`        | —                                    | `User → Cascade`                      | عادت مستقل است و ستون هدف ندارد؛ هدف فقط از راه `GoalHabitLink` به عادت می‌رسد (ستون قدیمی `goalId` در مهاجرت `20261220_wave5_drop_goalhabit_goalid` حذف شد؛ پیش از حذف، هر جفت بی‌پیوند همان‌طور که M2 می‌ساخت پیوند گرفت). `archivedAt` = وضعیت فعلی؛ `archivedPeriods` (JSON، پیش‌فرض `[]`) = تاریخچهٔ بایگانی: روزهای پیش از بایگانی در شمارش اهداف می‌مانند (مهاجرت `20261215_habit_archive_periods`) |
 | `GoalHabitLink`    | `(goalId, goalHabitId)`              | `User`، `Goal`، `GoalHabit → Cascade` | پیوند چند-به-چند با `pastPeriods` JSON؛ جدا کردن = تغییر وضعیت، نه حذف ردیف   |
-| `GoalPillarLink`   | `(goalId, pillarKey)`                | `User`، `Goal → Cascade`              | پیوند فقط‌خواندنی به ۵ پایهٔ خانه (`wakeUp`..`hardTask`)                      |
+| `GoalPillarLink`   | `(goalId, pillarKey)`                | `User`، `Goal → Cascade`              | پیوند فقط‌خواندنی به ۴ پایهٔ خانه (`wakeUp`، `workout`، `study`، `journal`)؛ پیوندهای `hardTask` در مهاجرت موج ۱ PRD پاک شدند |
 | `GoalCheckin`      | `(goalHabitId, date)`                | `User`، `GoalHabit → Cascade`         | `state` = `done` | `missed`؛ نبود ردیف = ثبت‌نشده                             |
 
 ### Enumهای فعال در اسکیما
@@ -172,7 +170,7 @@ erDiagram
 - `DayStatus`**:** `STANDARD` | `INCOMPLETE` *(مقادیر قدیمی* `FROZEN` *و* `BURNED` *حذف شده‌اند؛ ثبت‌نشده مقدار ذخیره‌شده نیست)*
 - `SubscriptionStatus`**:** `PENDING` | `SUCCESS` | `FAILED`
 
-### زنجیرهٔ ۱۵ مایگریشن موجود (`prisma/migrations/`)
+### زنجیرهٔ ۱۸ مایگریشن موجود (`prisma/migrations/`)
 
 1. `20260901_initial_baseline`
 2. `20260903_phase2b_otp_persistence`
@@ -191,6 +189,7 @@ erDiagram
 15. `20261220_wave2_generation_deletion`
 16. `20261220_wave5_drop_goalhabit_goalid`
 17. `20261220_wave5_free_tier_default`
+18. `20261221_prd_wave1_four_pillars_focus` — حذف `DailyLog.hardTask`، `DailyLog.specialMission` و `Cycle.customHabit{BankId,Title,Subtitle}`؛ افزودن `DailyLog.focusGoalHabitId`؛ حذف پیوندهای `GoalPillarLink` به `hardTask`؛ پیش‌فرض `User.nightOwlCutoffHour` = ۳ و برگرداندن مقدار بیرون ۰..۴ به ۳ (پیشوند `20261221` فقط برای ترتیب پس از مهاجرت‌های `20261220_wave5_*` است)
 
 ## ۳. نقشه کد (Code Map)
 

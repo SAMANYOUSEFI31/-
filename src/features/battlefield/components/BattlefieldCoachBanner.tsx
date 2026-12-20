@@ -3,6 +3,7 @@ import React from 'react';
 import { Flame } from 'lucide-react';
 import { DailyComputed } from '../../../../shared/types';
 import { toPersianDigits } from '../../../../shared/utils/numberUtils';
+import { PILLAR_COUNT } from '../../../../shared/engine/bushidoCalculations';
 
 export interface BattlefieldCoachBannerProps {
   computed: DailyComputed;
@@ -21,13 +22,13 @@ export function BattlefieldCoachBanner({
       <div id="battlefield-telemetry-cluster" className="flex items-center gap-2 flex-wrap">
         <Badge id="battlefield-habits-count-badge">
           <span id="battlefield-habits-count-current" className="font-bold text-role-primary">
-            {toPersianDigits(computed.habitsCount)}
+            {toPersianDigits(computed.pillarsDoneCount)}
           </span>
           <span id="battlefield-habits-count-separator" className="text-role-muted">
             از
           </span>
           <span id="battlefield-habits-count-total" className="font-bold text-role-secondary">
-            {toPersianDigits(5)}
+            {toPersianDigits(PILLAR_COUNT)}
           </span>
           <span id="battlefield-habits-count-unit" className="text-role-muted text-xs">
             پایه
@@ -58,7 +59,7 @@ export function BattlefieldCoachBanner({
               : computed.isStandard
                 ? 'زنجیره حفظ شد'
                 : isToday
-                  ? 'حفظ زنجیره با ۵ پایه'
+                  ? 'حفظ زنجیره با ۴ پایه'
                   : computed.l1Truth === 'unlogged'
                     ? 'ثبت‌نشده'
                     : 'زنجیره این روز قطع شد'}

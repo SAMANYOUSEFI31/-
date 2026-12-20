@@ -26,25 +26,25 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: 'step-foundations',
     targetId: 'battlefield-foundation-section',
-    title: 'پنج پایهٔ روزانه',
-    badge: '۸ از ۱۰',
-    description: 'چهار عادت اصلی به‌علاوهٔ عادت پنجم تو. وقتی هر پنج‌تا انجام شود، روز استاندارد ثبت می‌شود.',
+    title: 'چهار پایهٔ روزانه',
+    badge: '۴ پایه',
+    description: 'بیداری، تمرین، مطالعه و نوشتن. وقتی هر چهار پایه انجام شود، روز استاندارد ثبت می‌شود.',
     icon: Swords
   },
   {
     id: 'step-score',
     targetId: 'battlefield-score-card',
     title: 'روز استاندارد',
-    badge: 'حداقل ۸ از ۱۰',
+    badge: '۴ از ۴ پایه',
     description: 'اگر روز کامل نشود، یک مرور اختیاری برای آن روز پیشنهاد می‌شود. دلیل اختیاری است؛ ثبت امروز باز می‌ماند.',
     icon: Award
   },
   {
-    id: 'step-special-mission',
-    targetId: 'battlefield-special-mission-card',
-    title: 'ماموریت ویژه',
-    badge: 'کمال ۱۰/۱۰',
-    description: 'یک قدم واقعی در راستای معنای چرخه. با این تیک، روز به کمال تعهد می‌رسد.',
+    id: 'step-daily-mission',
+    targetId: 'battlefield-goals-today',
+    title: 'مأموریت امروز',
+    badge: 'روز پیشرو',
+    description: 'یکی از عادت‌های هدفِ امروز. روز استاندارد به‌علاوهٔ انجام مأموریت امروز، روز پیشرو است.',
     icon: Target
   },
   {
@@ -52,7 +52,7 @@ export const TOUR_STEPS: TourStep[] = [
     targetId: 'top-hub-bar',
     title: 'ناوبری و چرخه‌ها',
     badge: 'مرکز کار',
-    description: 'از اینجا چرخه را عوض می‌کنی، زنجیره را می‌بینی و تا کات‌آف شبانه (۴ بامداد) تاریخ را جابه‌جا می‌کنی.',
+    description: 'از اینجا چرخه را عوض می‌کنی، زنجیره را می‌بینی و تا کات‌آف شبانه (۳ بامداد) تاریخ را جابه‌جا می‌کنی.',
     icon: LayoutDashboard
   }
 ];

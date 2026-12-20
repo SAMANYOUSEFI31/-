@@ -205,7 +205,6 @@ export function AppModalHost({
       <CycleSettingsSheet
         open={isCycleSettingsOpen}
         cycle={currentCycle}
-        featureFlags={featureFlags}
         onClose={onCloseCycleSettings}
         onUpdateCycle={onUpdateCycle}
         onRequestEarlyEnd={onRequestEarlyEnd}

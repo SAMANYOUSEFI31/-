@@ -1,6 +1,7 @@
 # ADR-030 — گذر تجربه و پایداری: تیک پشت‌سرهم، پوسته، حرکت، عرض، فاصله، اهداف، متن
 
 - **وضعیت:** پذیرفته (سپرده به Claude، ۲۳ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۴، دفتر تصمیم ردیف ۲۲)
+- **بازنگری [ADR-038](./038-four-pillars-daily-mission-day-window.md) (PRD مستقل، ۲۰۲۶-۱۲-۲۱):** فرم عادت پنجم و «ماموریت ویژه» دیگر وجود ندارند؛ InfoTip همان جا برای روز استاندارد و «مأموریت امروز» است. بقیهٔ این ADR سر جایش است.
 - **جایگزین:** ADR-018 (پوستهٔ docked/flat با هاب بالا) و بخش «فاصله‌ها» و «سقف عرض» در `DESIGN_SYSTEM.md` §۱۰
 - **مراجع:** `/rules` حافظه (قانون ۴ متن، ۳ چگالی، ۵ Guard)، [ADR-017](./017-desktop-page-column-bugfix.md)، [ADR-018](./018-shell-docked-flat.md)، [مرجع ۰۳](../current/flows/03-battlefield-and-day.md)، [مرجع ۰۵](../current/flows/05-goals.md)، [مرجع ۰۸](../current/flows/08-offline-sync-update.md)
 

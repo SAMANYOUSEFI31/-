@@ -339,7 +339,7 @@ describe('Phase 3A.3: Profile & Privilege Boundary Integrity Suite', () => {
         },
         body: JSON.stringify({
           name: 'فرمانده سامورایی وفادار',
-          nightOwlCutoffHour: 5,
+          nightOwlCutoffHour: 2,
           accentTheme: 'emerald'
         })
       });
@@ -347,15 +347,27 @@ describe('Phase 3A.3: Profile & Privilege Boundary Integrity Suite', () => {
       assert.equal(res.status, 200);
       const data: any = await res.json();
       assert.equal(data.user.name, 'فرمانده سامورایی وفادار');
-      assert.equal(data.user.nightOwlCutoffHour, 5);
+      assert.equal(data.user.nightOwlCutoffHour, 2);
       assert.equal(data.user.accentTheme, 'emerald');
 
       // Verify persistence
       const dbUser = await findUserById(normalUserId);
       assert.ok(dbUser);
       assert.equal(dbUser.name, 'فرمانده سامورایی وفادار');
-      assert.equal(dbUser.nightOwlCutoffHour, 5);
+      assert.equal(dbUser.nightOwlCutoffHour, 2);
       assert.equal(dbUser.accentTheme, 'emerald');
+
+      // ADR-038: the cutoff is 0..4; a later hour is refused and nothing is saved.
+      const outOfRange = await fetch(`${baseUrl}/api/auth/profile`, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${normalUserToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ nightOwlCutoffHour: 5 })
+      });
+      assert.equal(outOfRange.status, 400);
+      assert.equal((await findUserById(normalUserId))?.nightOwlCutoffHour, 2);
     });
   });
 

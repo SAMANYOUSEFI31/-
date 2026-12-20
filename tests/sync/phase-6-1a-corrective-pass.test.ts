@@ -105,8 +105,6 @@ test('Phase 6.1A Corrective Pass: Stale inFlight Recovery and Direct HTTP Classi
     workout: true,
     study: false,
     journal: true,
-    hardTask: false,
-    specialMission: false
   };
 
   // =========================================================================

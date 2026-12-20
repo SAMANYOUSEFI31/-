@@ -29,6 +29,8 @@ export interface ExecuteDirectDailyLogMutationParams {
   ownerId: string | null | undefined;
   authToken: string | null | undefined;
   activeCycleId?: string;
+  /** The device's logical today at tap time; the server judges the late-log window by it (ADR-038). */
+  clientLogicalToday?: string;
   fetchFn?: typeof fetch;
   activeAccountRef?: { current: string | null };
 }
@@ -78,6 +80,7 @@ export async function executeDirectDailyLogMutation(
     existingLog,
     activeCycleId
   );
+  if (params.clientLogicalToday) logPayload.clientLogicalToday = params.clientLogicalToday;
 
   if (isExisting && !isValid) {
     recordClientConflict(ownerId, {

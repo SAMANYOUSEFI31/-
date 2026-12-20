@@ -275,6 +275,7 @@ describe('S3 Goals API + memory db + flag gating', () => {
       body: JSON.stringify({
         goalHabitId: habit.body.id,
         date: '2026-01-05',
+        clientLogicalToday: '2026-01-05',
         state: 'done',
       }),
     });
@@ -369,6 +370,7 @@ describe('S3 Goals API + memory db + flag gating', () => {
       body: JSON.stringify({
         goalHabitId: habit.body.id,
         date: '2026-01-06',
+        clientLogicalToday: '2026-01-06',
         state: 'done',
       }),
     });
@@ -379,6 +381,7 @@ describe('S3 Goals API + memory db + flag gating', () => {
       body: JSON.stringify({
         goalHabitId: habit.body.id,
         date: '2026-01-06',
+        clientLogicalToday: '2026-01-06',
         expectedRevision: 999,
       }),
     });
@@ -390,6 +393,7 @@ describe('S3 Goals API + memory db + flag gating', () => {
         id: checkin.body.id,
         goalHabitId: habit.body.id,
         date: '2026-01-06',
+        clientLogicalToday: '2026-01-06',
         expectedRevision: checkin.body.revision || 1,
       }),
     });
@@ -401,6 +405,7 @@ describe('S3 Goals API + memory db + flag gating', () => {
       body: JSON.stringify({
         goalHabitId: habit.body.id,
         date: '2026-01-06',
+        clientLogicalToday: '2026-01-06',
         expectedRevision: 1,
       }),
     });

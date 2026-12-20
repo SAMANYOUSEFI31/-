@@ -1,6 +1,6 @@
 import { Cycle, DailyLog, SystemSettings, UserProfile } from '../../shared/types';
 import { SAMPLE_CYCLE_ID, SAMPLE_TITLE_MARKER } from '../../shared/engine/sampleData';
-import { addDaysToDate, formatDateISO, getLogicalTodayDate } from '../../shared/utils/dateUtils';
+import { addDaysToDate, DEFAULT_NIGHT_OWL_CUTOFF_HOUR, formatDateISO, getLogicalTodayDate } from '../../shared/utils/dateUtils';
 import { SAMPLE_MEANING_EXAMPLES } from '../../shared/config/cycleConfig';
 
 export const GUEST_USER_PROFILE: UserProfile = {
@@ -62,8 +62,6 @@ export function createInitialSystemState(customProfile?: UserProfile): {
         workout: true,
         study: true,
         journal: false, // in progress
-        hardTask: true,
-        specialMission: true,
         notes: 'تمرکز بالا روی پروژه و شروع عالی صبح'
       });
     } else if (i === 18) {
@@ -78,8 +76,6 @@ export function createInitialSystemState(customProfile?: UserProfile): {
         workout: false,
         study: false,
         journal: true,
-        hardTask: false,
-        specialMission: false,
         failureReason: 'دلایل شخصی',
         failureTime: 'وسط روز',
         autopsyNotes: 'سفر کاری اضطراری و عدم دسترسی به امکانات عادی.',
@@ -97,8 +93,6 @@ export function createInitialSystemState(customProfile?: UserProfile): {
         workout: true,
         study: true,
         journal: true,
-        hardTask: false,
-        specialMission: false,
         failureReason: 'وقتم رو به خوبی مدیریت نکردم',
         failureTime: 'آخر روز',
         autopsyNotes: 'اتلاف وقت در شبکه‌های اجتماعی در ساعات اولیه صبح باعث به تعویق افتادن کار سخت شد.',
@@ -117,8 +111,6 @@ export function createInitialSystemState(customProfile?: UserProfile): {
         workout: false,
         study: true,
         journal: true,
-        hardTask: true,
-        specialMission: false,
         failureReason: 'نیمه‌کاره رها کردم',
         failureTime: 'وسط روز',
         autopsyNotes: 'به علت خستگی عصرانه تمرین ورزشی را نیمه‌کاره رها کردم.',
@@ -136,8 +128,6 @@ export function createInitialSystemState(customProfile?: UserProfile): {
         workout: true,
         study: true,
         journal: true,
-        hardTask: true,
-        specialMission: i % 3 === 0,
         notes: i % 4 === 0 ? 'انرژی و تمرکز فوق‌العاده. تسلط کامل بر زمان.' : undefined
       });
     }
@@ -148,9 +138,9 @@ export function createInitialSystemState(customProfile?: UserProfile): {
     platformName: 'Bushido Discipline OS',
     centralEngineName: 'موتور مرکزی بوشیدو',
     allTimeMaxStreak: 18,
-    allTimeMaxScore: 230,
+    allTimeMaxMasteryDays: 6,
     allTimeMaxStandardDays: 22,
-    nightOwlCutoffHour: 4
+    nightOwlCutoffHour: DEFAULT_NIGHT_OWL_CUTOFF_HOUR
   };
 
   const userProfile: UserProfile = customProfile || GUEST_USER_PROFILE;
@@ -174,9 +164,9 @@ export function createEmptySystemState(userProfile?: UserProfile): {
     platformName: 'Bushido Discipline OS',
     centralEngineName: 'موتور مرکزی بوشیدو',
     allTimeMaxStreak: 0,
-    allTimeMaxScore: 0,
+    allTimeMaxMasteryDays: 0,
     allTimeMaxStandardDays: 0,
-    nightOwlCutoffHour: 4
+    nightOwlCutoffHour: DEFAULT_NIGHT_OWL_CUTOFF_HOUR
   };
 
   return {

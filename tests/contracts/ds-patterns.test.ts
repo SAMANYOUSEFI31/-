@@ -161,7 +161,6 @@ describe('ADR-034 every button uses a DS contract', () => {
       'src/features/goals/CreateGoalFlow.tsx',
       'src/features/goals/DimensionChips.tsx',
       'src/features/goals/GoalSoftChecks.tsx',
-      'src/features/habits/CustomHabitFields.tsx',
     ]) {
       const src = read(f);
       assert.match(src, /role="(?:radio|checkbox)"/, f);

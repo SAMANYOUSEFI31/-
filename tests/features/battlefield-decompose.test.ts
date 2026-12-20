@@ -29,7 +29,7 @@ describe('Battlefield decompose (PR12)', () => {
     assert.doesNotMatch(shell, /id="battlefield-score-gauge"/);
   });
 
-  it('keeps tour and special-mission landmark ids across the composed shell', () => {
+  it('keeps tour landmark ids across the composed shell, with no special-mission card', () => {
     const files = [
       'src/features/battlefield/BattlefieldView.tsx',
       ...components.map((name) => `src/features/battlefield/components/${name}.tsx`),
@@ -37,7 +37,7 @@ describe('Battlefield decompose (PR12)', () => {
     const shell = files.join('\n');
     assert.match(shell, /id="battlefield-foundation-section"/);
     assert.match(shell, /id="battlefield-score-card"/);
-    assert.match(shell, /id="battlefield-special-mission-card"/);
+    assert.doesNotMatch(shell, /id="battlefield-special-mission-card"/);
     assert.match(shell, /id="battlefield-coach-commentary"/);
   });
 });

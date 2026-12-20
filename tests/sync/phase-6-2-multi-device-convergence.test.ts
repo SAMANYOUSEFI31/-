@@ -164,6 +164,7 @@ describe('Phase 6.2: Multi-Device Reliability and Convergence Hardening', () => 
       body: JSON.stringify({
         cycleId: cycle.id,
         date: '2026-09-06',
+        clientLogicalToday: '2026-09-06',
         wakeUp: true,
         workout: false
       })
@@ -179,6 +180,7 @@ describe('Phase 6.2: Multi-Device Reliability and Convergence Hardening', () => 
       body: JSON.stringify({
         cycleId: cycle.id,
         date: '2026-09-06',
+        clientLogicalToday: '2026-09-06',
         workout: true,
         expectedRevision: 1
       })
@@ -195,6 +197,7 @@ describe('Phase 6.2: Multi-Device Reliability and Convergence Hardening', () => 
       body: JSON.stringify({
         cycleId: cycle.id,
         date: '2026-09-06',
+        clientLogicalToday: '2026-09-06',
         study: true,
         expectedRevision: 1
       })
@@ -276,7 +279,8 @@ describe('Phase 6.2: Multi-Device Reliability and Convergence Hardening', () => 
       payload: {
         cycleId: cycle.id,
         date: '2026-09-06',
-        hardTask: true
+        journal: true,
+        clientLogicalToday: '2026-09-06',
       },
       expectedRevision: 1
     });
@@ -316,7 +320,7 @@ describe('Phase 6.2: Multi-Device Reliability and Convergence Hardening', () => 
     const preservedLog = await getDailyLogByDate(userAlpha, '2026-09-06');
     assert.equal(preservedLog?.revision, 2);
     assert.equal(preservedLog?.workout, true);
-    assert.equal(preservedLog?.hardTask, false);
+    assert.equal(preservedLog?.journal, false);
   });
 
   // =========================================================================
@@ -369,6 +373,7 @@ describe('Phase 6.2: Multi-Device Reliability and Convergence Hardening', () => 
       body: JSON.stringify({
         cycleId,
         date: '2026-09-07',
+        clientLogicalToday: '2026-09-07',
         study: true,
         clientOperationId: logOpId
       })
@@ -384,6 +389,7 @@ describe('Phase 6.2: Multi-Device Reliability and Convergence Hardening', () => 
       body: JSON.stringify({
         cycleId,
         date: '2026-09-07',
+        clientLogicalToday: '2026-09-07',
         study: true,
         clientOperationId: logOpId
       })

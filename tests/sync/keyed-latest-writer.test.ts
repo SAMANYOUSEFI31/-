@@ -65,7 +65,7 @@ describe('ADR-030 §1 — rapid habit taps: serial latest-intent writer', () => 
 
 describe('ADR-030 §1 — day-log payload never carries a stale revision', () => {
   it('sends expectedRevision only (server rejects differing revision/expectedRevision)', () => {
-    const log: any = { id: 'log-1', date: '2026-12-14', cycleId: 'c1', revision: 2, wakeUp: true, workout: false, study: false, journal: false, hardTask: false };
+    const log: any = { id: 'log-1', date: '2026-12-14', cycleId: 'c1', revision: 2, wakeUp: true, workout: false, study: false, journal: false };
     const { payload, expectedRevision } = prepareDirectLogPayload(log, { ...log, revision: 3 }, 'c1');
     assert.equal(expectedRevision, 3);
     assert.equal(payload.expectedRevision, 3);

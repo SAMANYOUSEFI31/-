@@ -103,7 +103,7 @@ describe('Phase 2B: Short Offline Resilience for Daily Logs', () => {
       startDate: '1403-07-01',
       endDate: '1403-07-30',
       durationDays: 30,
-      rules: ['wakeUp', 'workout', 'study', 'journal', 'hardTask']
+      rules: ['wakeUp', 'workout', 'study', 'journal']
     });
 
     saveOfflineQueue(testUser, []);
@@ -120,8 +120,6 @@ describe('Phase 2B: Short Offline Resilience for Daily Logs', () => {
           workout: false,
           study: false,
           journal: false,
-          hardTask: false,
-          specialMission: false,
           revision: 1,
           isSynced: true
         }
@@ -171,8 +169,6 @@ describe('Phase 2B: Short Offline Resilience for Daily Logs', () => {
           workout: false,
           study: false,
           journal: false,
-          hardTask: false,
-          specialMission: false,
           revision: 1,
           isSynced: true
         }
@@ -214,14 +210,15 @@ describe('Phase 2B: Short Offline Resilience for Daily Logs', () => {
       assert.equal(queue[0].payload.workout, true, 'Workout must remain preserved');
       assert.equal(queue[0].payload.study, true, 'Study must be updated to true');
 
-      // Tap 3: special mission
-      const log3: DailyLog = { ...log2, specialMission: true };
+      // Tap 3: pick today's mission (ADR-038) — rides the same DailyLog queue item
+      const log3: DailyLog = { ...log2, focusGoalHabitId: 'goal-habit-a' };
       await executeDirectDailyLogMutation({
         updatedLog: log3,
         existingLog: initialLogs[0],
         activeCycleId: cycleId,
         ownerId: testUser,
         authToken: testToken,
+        clientLogicalToday: targetDate,
         fetchFn: failingFetch as any
       });
 
@@ -229,7 +226,8 @@ describe('Phase 2B: Short Offline Resilience for Daily Logs', () => {
       assert.equal(queue.length, 1);
       assert.equal(queue[0].payload.workout, true);
       assert.equal(queue[0].payload.study, true);
-      assert.equal(queue[0].payload.specialMission, true);
+      assert.equal(queue[0].payload.focusGoalHabitId, 'goal-habit-a');
+      assert.equal(queue[0].payload.clientLogicalToday, targetDate);
     });
   });
 
@@ -246,8 +244,6 @@ describe('Phase 2B: Short Offline Resilience for Daily Logs', () => {
           workout: false,
           study: false,
           journal: false,
-          hardTask: false,
-          specialMission: false,
           failureReason: null,
           failureTime: null,
           autopsyNotes: null,
@@ -270,8 +266,6 @@ describe('Phase 2B: Short Offline Resilience for Daily Logs', () => {
         workout: true,
         study: true,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         revision: 1,
         isSynced: false
       };
@@ -291,8 +285,7 @@ describe('Phase 2B: Short Offline Resilience for Daily Logs', () => {
           workout: true,
           study: true,
           journal: false,
-          hardTask: false,
-          specialMission: false,
+          clientLogicalToday: targetDate,
           revision: 1,
           expectedRevision: 1
         },
@@ -359,8 +352,7 @@ describe('Phase 2B: Short Offline Resilience for Daily Logs', () => {
           workout: true,
           study: false,
           journal: false,
-          hardTask: false,
-          specialMission: false,
+          clientLogicalToday: targetDate,
           clientOperationId: opId
         })
       });
@@ -384,8 +376,7 @@ describe('Phase 2B: Short Offline Resilience for Daily Logs', () => {
           workout: true,
           study: false,
           journal: false,
-          hardTask: false,
-          specialMission: false,
+          clientLogicalToday: targetDate,
           clientOperationId: opId
         })
       });
@@ -416,8 +407,6 @@ describe('Phase 2B: Short Offline Resilience for Daily Logs', () => {
         workout: true,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         revision: 1,
         isSynced: true
       };
@@ -460,8 +449,6 @@ describe('Phase 2B: Short Offline Resilience for Daily Logs', () => {
           workout: false,
           study: false,
           journal: false,
-          hardTask: false,
-          specialMission: false,
           revision: 1,
           isSynced: true
         }

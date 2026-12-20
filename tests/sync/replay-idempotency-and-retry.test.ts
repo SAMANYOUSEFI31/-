@@ -221,6 +221,7 @@ describe('Phase 3B.2: Replay Idempotency & Retry Safety Suite', () => {
           clientOperationId: sharedLogOpId,
           cycleId: cycleA.id,
           date: testDate,
+          clientLogicalToday: testDate,
           workout: true,
           study: true
         })
@@ -238,6 +239,7 @@ describe('Phase 3B.2: Replay Idempotency & Retry Safety Suite', () => {
           clientOperationId: sharedLogOpId,
           cycleId: cycleA.id,
           date: testDate,
+          clientLogicalToday: testDate,
           workout: true,
           study: true,
           expectedRevision: 1
@@ -261,6 +263,7 @@ describe('Phase 3B.2: Replay Idempotency & Retry Safety Suite', () => {
           clientOperationId: sharedLogOpId,
           cycleId: cycleB.id,
           date: testDate,
+          clientLogicalToday: testDate,
           workout: false,
           study: false
         })
@@ -418,8 +421,6 @@ describe('Phase 3B.2: Replay Idempotency & Retry Safety Suite', () => {
               workout: true,
               study: false,
               journal: false,
-              hardTask: false,
-              specialMission: false
             }
           }), { status: 200, headers: { 'Content-Type': 'application/json' } });
         } else {
@@ -452,8 +453,6 @@ describe('Phase 3B.2: Replay Idempotency & Retry Safety Suite', () => {
             workout: true,
             study: false,
             journal: false,
-            hardTask: false,
-            specialMission: false
           }
         }), { status: 200, headers: { 'Content-Type': 'application/json' } });
       };
@@ -492,8 +491,6 @@ describe('Phase 3B.2: Replay Idempotency & Retry Safety Suite', () => {
             workout: true,
             study: false,
             journal: false,
-            hardTask: false,
-            specialMission: false
           }
         }), { status: 200, headers: { 'Content-Type': 'application/json' } });
       };

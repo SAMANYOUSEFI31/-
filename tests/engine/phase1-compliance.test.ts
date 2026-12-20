@@ -328,8 +328,6 @@ describe('Phase 1 Core Compliance & Acceptance Criteria Verification', () => {
         workout: true,
         study: true,
         journal: true,
-        hardTask: true,
-        specialMission: false
       });
 
       // User B logs for day 1
@@ -340,8 +338,6 @@ describe('Phase 1 Core Compliance & Acceptance Criteria Verification', () => {
         workout: false,
         study: true,
         journal: false,
-        hardTask: false,
-        specialMission: false
       });
 
       // Query User A logs

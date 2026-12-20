@@ -268,11 +268,11 @@ describe('Bushido API Routing & Health Invariants Suite (Pre-Launch Lock)', () =
       const logPayload = {
         cycleId: parentCycleId,
         date: uniqueDate,
+        clientLogicalToday: uniqueDate,
         wakeUp: true,
         workout: true,
         study: false,
         journal: true,
-        hardTask: true
       };
 
       // 1. Post Daily Log via /api?path=logs

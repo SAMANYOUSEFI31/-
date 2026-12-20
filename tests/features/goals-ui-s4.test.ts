@@ -136,18 +136,13 @@ describe('S4 Goals UI + reviews + bank pickers', () => {
     );
   });
 
-  it('Home fifth-habit picker is every-day-only and flag-gated', () => {
-    const picker = fs.readFileSync(
-      path.join(root, 'src/features/goals/HomeFifthHabitBankPicker.tsx'),
-      'utf8'
-    );
+  it('the home has no fifth-habit bank picker; the bank serves goal habits only (ADR-038)', () => {
+    assert.equal(fs.existsSync(path.join(root, 'src/features/goals/HomeFifthHabitBankPicker.tsx')), false);
     const createCycle = fs.readFileSync(
       path.join(root, 'src/features/cycles/CreateCycleModal.tsx'),
       'utf8'
     );
-    assert.match(picker, /everyDayOnly/);
-    assert.match(picker, /habitBank/);
-    assert.match(createCycle, /HomeFifthHabitBankPicker/);
+    assert.doesNotMatch(createCycle, /HabitBankPicker|customHabit/);
   });
 
   it('goal mutation helpers and replay strip client-only keys for strict zod', () => {

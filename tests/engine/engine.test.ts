@@ -8,14 +8,15 @@ import {
   createEmptyCycleMetrics,
   resolveInheritedStreakForNewCycle
 } from '../../shared/engine/bushidoCalculations.js';
+import { NO_DAY_GOAL_FOCUS, NO_GOAL_FOCUS } from '../../shared/engine/dayFocus.js';
 import { DailyLog, Cycle } from '../../shared/types.js';
 import { readAppShellSource } from '../contracts/appShellSource';
 
 describe('Bushido Discipline Engine - Pure Functions', () => {
   const logicalToday = '2026-09-01';
 
-  describe('Daily Score & Status Calculations', () => {
-    it('calculates 8/10 for standard day (5/5 habits) without special mission', () => {
+  describe('Daily structural state', () => {
+    it('marks a standard day when all four pillars are done', () => {
       const log: DailyLog = {
         id: 'log-1',
         cycleId: 'cycle-1',
@@ -25,18 +26,16 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
         workout: true,
         study: true,
         journal: true,
-        hardTask: true,
-        specialMission: false
       };
 
-      const result = computeDailyProperties(log, [log], logicalToday);
-      assert.equal(result.habitsCount, 5);
+      const result = computeDailyProperties(log, logicalToday, NO_DAY_GOAL_FOCUS);
+      assert.equal(result.pillarsDoneCount, 4);
       assert.equal(result.isStandard, true);
-      assert.equal(result.score, 8); // 5 habits + 3 standard bonus = 8
+      assert.equal(result.isMastery, false);
       assert.equal(result.statusType, 'standard');
     });
 
-    it('calculates 10/10 mastery for standard day (5/5 habits) with special mission', () => {
+    it('marks «روز پیشرو» when a standard day also finishes today\'s goal mission', () => {
       const log: DailyLog = {
         id: 'log-1',
         cycleId: 'cycle-1',
@@ -46,18 +45,20 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
         workout: true,
         study: true,
         journal: true,
-        hardTask: true,
-        specialMission: true
       };
 
-      const result = computeDailyProperties(log, [log], logicalToday);
-      assert.equal(result.habitsCount, 5);
+      const result = computeDailyProperties(log, logicalToday, {
+        dueGoalHabitIds: ['gh-1'],
+        doneGoalHabitIds: new Set(['gh-1']),
+      });
+      assert.equal(result.pillarsDoneCount, 4);
       assert.equal(result.isStandard, true);
-      assert.equal(result.score, 10); // 5 habits + 3 bonus + 2 mission = 10
+      assert.equal(result.isMastery, true);
+      assert.equal(result.effectiveFocusHabitId, 'gh-1');
       assert.equal(result.statusType, 'standard');
     });
 
-    it('calculates partial score correctly for incomplete days', () => {
+    it('counts done pillars on an incomplete day', () => {
       const log: DailyLog = {
         id: 'log-2',
         cycleId: 'cycle-1',
@@ -67,14 +68,12 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
         workout: true,
         study: true,
         journal: false,
-        hardTask: false,
-        specialMission: false
       };
 
-      const result = computeDailyProperties(log, [log], logicalToday);
-      assert.equal(result.habitsCount, 3);
+      const result = computeDailyProperties(log, logicalToday, NO_DAY_GOAL_FOCUS);
+      assert.equal(result.pillarsDoneCount, 3);
       assert.equal(result.isStandard, false);
-      assert.equal(result.score, 3);
+      assert.equal(result.isMastery, false);
       assert.equal(result.statusType, 'incomplete');
     });
 
@@ -88,13 +87,11 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
         workout: false,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         failureReason: 'دلایل شخصی',
         failureTime: 'وسط روز'
       };
 
-      const result = computeDailyProperties(log, [log], logicalToday);
+      const result = computeDailyProperties(log, logicalToday, NO_DAY_GOAL_FOCUS);
       assert.equal(result.statusType, 'reviewed');
       assert.equal(result.needsAutopsy, false);
     });
@@ -109,12 +106,10 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
         workout: false,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         countermeasure: 'فردا فقط یک پایه غیرقابل‌حذف را اول صبح ببند'
       };
 
-      const result = computeDailyProperties(log, [log], logicalToday);
+      const result = computeDailyProperties(log, logicalToday, NO_DAY_GOAL_FOCUS);
       assert.equal(result.statusType, 'reviewed');
       assert.equal(result.needsAutopsy, false);
     });
@@ -129,11 +124,9 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
         workout: false,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false
       };
 
-      const result = computeDailyProperties(log, [log], logicalToday);
+      const result = computeDailyProperties(log, logicalToday, NO_DAY_GOAL_FOCUS);
       assert.equal(result.statusType, 'incomplete');
       assert.equal(result.needsAutopsy, true);
     });
@@ -148,14 +141,12 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
         workout: false,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         failureReason: 'وقتم رو به خوبی مدیریت نکردم',
         failureTime: 'آخر روز',
         countermeasure: 'قانون ۳۰ دقیقه اول'
       };
 
-      const result = computeDailyProperties(log, [log], logicalToday);
+      const result = computeDailyProperties(log, logicalToday, NO_DAY_GOAL_FOCUS);
       assert.equal(result.statusType, 'reviewed');
       assert.equal(result.needsAutopsy, false);
     });
@@ -177,7 +168,7 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
     it('handles empty cycle gracefully', () => {
       const empty = createEmptyCycleMetrics();
       assert.equal(empty.status, 'active');
-      assert.equal(empty.totalScore, 0);
+      assert.equal(empty.masteryDaysCount, 0);
       assert.equal(empty.pureStreak, 0);
     });
 
@@ -188,25 +179,25 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
           cycleId: cycle.id,
           date: '2026-08-28',
           createdAt: '',
-          wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false
+          wakeUp: true, workout: true, study: true, journal: true
         },
         {
           id: 'l-2',
           cycleId: cycle.id,
           date: '2026-08-29',
           createdAt: '',
-          wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: true
+          wakeUp: true, workout: true, study: true, journal: true
         },
         {
           id: 'l-3',
           cycleId: cycle.id,
           date: '2026-08-30',
           createdAt: '',
-          wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false
+          wakeUp: true, workout: true, study: true, journal: true
         }
       ];
 
-      const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-08-30');
+      const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-08-30', NO_GOAL_FOCUS);
       assert.equal(metrics.pureStreak, 3);
       assert.equal(metrics.maxPureStreak, 3);
       assert.equal(metrics.globalLiveStreak, 8); // 5 inherited + 3 current
@@ -219,14 +210,14 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
           cycleId: cycle.id,
           date: '2026-08-28',
           createdAt: '',
-          wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false
+          wakeUp: true, workout: true, study: true, journal: true
         },
         {
           id: 'l-2',
           cycleId: cycle.id,
           date: '2026-08-29',
           createdAt: '',
-          wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+          wakeUp: false, workout: false, study: false, journal: false,
           failureReason: 'دلایل شخصی'
         },
         {
@@ -234,11 +225,11 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
           cycleId: cycle.id,
           date: '2026-08-30',
           createdAt: '',
-          wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false
+          wakeUp: true, workout: true, study: true, journal: true
         }
       ];
 
-      const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-08-30');
+      const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-08-30', NO_GOAL_FOCUS);
       assert.equal(metrics.pureStreak, 1); // miss on 08-29 resets; only today counts
       assert.equal(metrics.maxPureStreak, 1);
     });
@@ -250,14 +241,14 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
           cycleId: cycle.id,
           date: '2026-08-28',
           createdAt: '',
-          wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false
+          wakeUp: true, workout: true, study: true, journal: true
         },
         {
           id: 'l-2',
           cycleId: cycle.id,
           date: '2026-08-29',
           createdAt: '',
-          wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+          wakeUp: false, workout: false, study: false, journal: false,
           failureReason: 'تنبل بودم'
         },
         {
@@ -265,11 +256,11 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
           cycleId: cycle.id,
           date: '2026-08-30',
           createdAt: '',
-          wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false
+          wakeUp: true, workout: true, study: true, journal: true
         }
       ];
 
-      const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-08-30');
+      const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-08-30', NO_GOAL_FOCUS);
       assert.equal(metrics.pureStreak, 1); // Streak reset on 08-29, restart from 08-30
       assert.equal(metrics.maxPureStreak, 1);
     });
@@ -281,25 +272,25 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
           cycleId: cycle.id,
           date: '2026-08-28',
           createdAt: '',
-          wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false
+          wakeUp: true, workout: true, study: true, journal: true
         },
         {
           id: 'l-2',
           cycleId: cycle.id,
           date: '2026-08-29',
           createdAt: '',
-          wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false
+          wakeUp: true, workout: true, study: true, journal: true
         },
         {
           id: 'l-3',
           cycleId: cycle.id,
           date: '2026-08-30',
           createdAt: '',
-          wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false
+          wakeUp: true, workout: true, study: true, journal: true
         }
       ];
 
-      const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-08-30');
+      const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-08-30', NO_GOAL_FOCUS);
       assert.equal(metrics.pureStreak, 3);
       assert.equal(metrics.inheritedStreak, 5);
       assert.equal(metrics.globalLiveStreak, 8);
@@ -314,19 +305,19 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
           cycleId: cycle.id,
           date: '2026-08-28',
           createdAt: '',
-          wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false
+          wakeUp: true, workout: true, study: true, journal: true
         },
         {
           id: 'l-2',
           cycleId: cycle.id,
           date: '2026-08-29',
           createdAt: '',
-          wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+          wakeUp: false, workout: false, study: false, journal: false,
           failureReason: 'بی‌برنامه بودم'
         }
       ];
 
-      const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-08-29');
+      const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-08-29', NO_GOAL_FOCUS);
       assert.equal(metrics.pureStreak, 0);
       // inherited + 0 pure still yields a positive globalLiveStreak display floor;
       // handoff must NOT re-inflate a broken streak into the next cycle.
@@ -370,7 +361,7 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
         reportRead: true
       };
 
-      const metrics = computeCycleMetrics(active, [], [active, archivedPeer], '2026-09-10');
+      const metrics = computeCycleMetrics(active, [], [active, archivedPeer], '2026-09-10', NO_GOAL_FOCUS);
       assert.equal(metrics.status, 'active');
       assert.notEqual(metrics.status, 'overlap_error');
       assert.notEqual(metrics.statusLabelFa, 'تداخل تقویمی چرخه');
@@ -388,7 +379,7 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
         reportRead: false
       };
 
-      const metrics = computeCycleMetrics(active, [], [active, otherActive], '2026-09-10');
+      const metrics = computeCycleMetrics(active, [], [active, otherActive], '2026-09-10', NO_GOAL_FOCUS);
       assert.equal(metrics.status, 'overlap_error');
       assert.equal(metrics.statusLabelFa, 'تداخل تقویمی چرخه');
     });
@@ -408,7 +399,7 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
 
     it('does not count empty logical-today as inactive or unresolved debt', () => {
       // No logs: synthesis creates empty virtual days through today (2026-09-03).
-      const metrics = computeCycleMetrics(cycle, [], [cycle], '2026-09-03');
+      const metrics = computeCycleMetrics(cycle, [], [cycle], '2026-09-03', NO_GOAL_FOCUS);
       // Past: 09-01, 09-02 → unlogged/inactive; S2: not unresolved debt
       assert.equal(metrics.incompleteUnresolvedCount, 0);
       assert.equal(metrics.unloggedDaysCount, 2);
@@ -426,7 +417,7 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
           cycleId: cycle.id,
           date: '2026-09-01',
           createdAt: '',
-          wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+          wakeUp: false, workout: false, study: false, journal: false,
           failureReason: 'بی‌برنامه بودم'
         },
         {
@@ -434,12 +425,12 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
           cycleId: cycle.id,
           date: '2026-09-03',
           createdAt: '',
-          wakeUp: true, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+          wakeUp: true, workout: false, study: false, journal: false,
           failureReason: 'وقتم رو مدیریت نکردم'
         }
       ];
 
-      const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-09-03');
+      const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-09-03', NO_GOAL_FOCUS);
       // Past: 09-01 reviewed incomplete (H=0) + virtual 09-02 unlogged. Today excluded from ledgers.
       assert.equal(metrics.incompleteReviewedCount, 1);
       assert.equal(metrics.incompleteUnresolvedCount, 0);
@@ -457,11 +448,11 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
           cycleId: cycle.id,
           date: '2026-09-01',
           createdAt: '',
-          wakeUp: true, workout: true, study: false, journal: false, hardTask: false, specialMission: false
+          wakeUp: true, workout: true, study: false, journal: false
         }
       ];
 
-      const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-09-02');
+      const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-09-02', NO_GOAL_FOCUS);
       assert.equal(metrics.incompleteDaysCount, 1);
       assert.equal(metrics.incompleteUnresolvedCount, 1);
     });
@@ -474,22 +465,9 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
         cycleId: 'c1',
         date: '2026-09-05',
         createdAt: '',
-        wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false
+        wakeUp: false, workout: false, study: false, journal: false
       };
-      const pastOpen: DailyLog = {
-        id: 'past',
-        cycleId: 'c1',
-        date: '2026-09-03',
-        createdAt: '',
-        wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false
-      };
-
-      const computed = computeDailyProperties(
-        todayLog,
-        [pastOpen, todayLog],
-        '2026-09-05',
-        '2026-09-01'
-      );
+      const computed = computeDailyProperties(todayLog, '2026-09-05', NO_DAY_GOAL_FOCUS);
 
       assert.equal(computed.needsAutopsy, false);
       assert.equal('isLockedDueToPastDebt' in computed, false);

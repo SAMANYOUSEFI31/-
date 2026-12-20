@@ -1,13 +1,12 @@
 import React from 'react';
-import { Check, Sun, Dumbbell, BookOpen, PenTool, Briefcase } from 'lucide-react';
+import { Check, Sun, Dumbbell, BookOpen, PenTool } from 'lucide-react';
 import { HabitDef, HabitKey } from '../../../../shared/types';
 
 const HABIT_ICONS: Record<HabitKey, React.ReactNode> = {
   wakeUp: <Sun className="w-5 h-5" />,
   workout: <Dumbbell className="w-5 h-5" />,
   study: <BookOpen className="w-5 h-5" />,
-  journal: <PenTool className="w-5 h-5" />,
-  hardTask: <Briefcase className="w-5 h-5" />
+  journal: <PenTool className="w-5 h-5" />
 };
 
 export interface BattlefieldHabitCardProps {

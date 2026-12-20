@@ -98,7 +98,6 @@ describe('Phase 1C: Onboarding Residue Sweep & Unified Empty State Contract', ()
       reading: true,
       deepWork: true,
       dietClean: true,
-      specialMission: true,
       createdAt: '2026-03-21T10:00:00Z'
     }];
 

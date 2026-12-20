@@ -1,6 +1,7 @@
 import { Cycle, DailyLog } from '../types.js';
 import { addDaysToDate } from '../utils/dateUtils.js';
 import { computeDailyProperties } from './bushidoCalculations.js';
+import { NO_DAY_GOAL_FOCUS } from './dayFocus.js';
 import {
   cycleEndDateFromStart,
   resolveCycleLengthDays,
@@ -61,8 +62,6 @@ export function createVirtualIncompletePlaceholder(cycleId: string, date: string
     workout: false,
     study: false,
     journal: false,
-    hardTask: false,
-    specialMission: false,
     isVirtual: true
   };
 }
@@ -119,8 +118,7 @@ export function convertVirtualIncompleteLogForMutation(
     workout: Boolean(incomingLog.workout),
     study: Boolean(incomingLog.study),
     journal: Boolean(incomingLog.journal),
-    hardTask: Boolean(incomingLog.hardTask),
-    specialMission: Boolean(incomingLog.specialMission),
+    ...(incomingLog.focusGoalHabitId !== undefined ? { focusGoalHabitId: incomingLog.focusGoalHabitId } : {}),
     ...(incomingLog.failureReason !== undefined ? { failureReason: incomingLog.failureReason } : {}),
     ...(incomingLog.failureTime !== undefined ? { failureTime: incomingLog.failureTime } : {}),
     ...(incomingLog.autopsyNotes !== undefined ? { autopsyNotes: incomingLog.autopsyNotes } : {}),
@@ -221,15 +219,14 @@ export function deriveIncompleteUnresolvedLogs(
     }
   }
 
-  const cycleLogs = Array.from(cycleLogsByDate.values());
-
   // Iterate each candidate date with O(1) Map resolution: O(candidate days)
   // Missing dates are unlogged — skip (not incomplete-failure).
+  // Incomplete depends on pillars only; the mission never decides it.
   let checkDate = startDate;
   while (checkDate < endDateExclusive) {
     const l = cycleLogsByDate.get(checkDate);
     if (l && !isVirtualIncompletePlaceholder(l)) {
-      const c = computeDailyProperties(l, cycleLogs, logicalToday, startDate);
+      const c = computeDailyProperties(l, logicalToday, NO_DAY_GOAL_FOCUS);
       if (c.statusType === 'incomplete') {
         list.push(l);
       }

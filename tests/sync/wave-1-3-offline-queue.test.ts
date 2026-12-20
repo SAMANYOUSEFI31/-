@@ -220,8 +220,6 @@ describe('Wave 1.3 offline queue durability and replay', () => {
         workout: false,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
       },
     });
     enqueueOfflineMutation(ownerId, {
@@ -238,8 +236,6 @@ describe('Wave 1.3 offline queue durability and replay', () => {
         workout: false,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
       },
     });
     assert.equal(durable.success, true);

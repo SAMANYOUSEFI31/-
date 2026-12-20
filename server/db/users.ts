@@ -13,6 +13,7 @@ import {
   allowTestShortcuts
 } from '../config/security.js';
 import { normalizePhoneNumber } from '../utils/phone';
+import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
 
 export function normalizeIdentifier(val: string): string {
   if (!val) return '';
@@ -168,7 +169,7 @@ export async function createUser(data: {
     isVip,
     isAdmin,
     tokenVersion: data.tokenVersion !== undefined && data.tokenVersion !== null ? data.tokenVersion : 0,
-    nightOwlCutoffHour: 4,
+    nightOwlCutoffHour: DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
     accentTheme: 'amber',
     analyticsOptOut: false,
     datasetGeneration: 1,

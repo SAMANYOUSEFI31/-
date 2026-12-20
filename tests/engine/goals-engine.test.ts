@@ -9,7 +9,7 @@ import {
   weekdayForDate,
   GOAL_MAX_DURATION_DAYS_EXCLUSIVE,
 } from '../../shared/engine/goalsEngine.js';
-import { HABIT_BANK, HABIT_BANK_VERSION, DIMENSIONS, listEveryDayHabitBankItems } from '../../shared/data/habitBank.js';
+import { HABIT_BANK, HABIT_BANK_VERSION, DIMENSIONS } from '../../shared/data/habitBank.js';
 import { PRODUCT_LIMITS, assertWithinLimit, isWithinLimit } from '../../shared/config/limits.js';
 
 describe('S3 goalsEngine + habitBank + limits', () => {
@@ -147,7 +147,6 @@ describe('S3 goalsEngine + habitBank + limits', () => {
     assert.equal(DIMENSIONS.length, 7);
     assert.ok(HABIT_BANK.some((i) => i.id === 'walk_30'));
     assert.ok(HABIT_BANK.some((i) => i.id === 'strength_session' && i.daysOfWeek?.includes(6)));
-    assert.ok(listEveryDayHabitBankItems().every((i) => !i.daysOfWeek || i.daysOfWeek.length === 7));
   });
 
   it('limits stay null/unlimited in PRODUCT_LIMITS but enforce when temporarily set', () => {

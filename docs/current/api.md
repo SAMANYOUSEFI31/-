@@ -1,6 +1,6 @@
 # قرارداد API و روتینگ سرور (API SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از فایل‌های `server/routes/*.routes.ts`، `server.ts`، `api/index.js`، `server/middleware/security.ts`، `server/utils/validation.ts`، `server/utils/logDateWindow.ts` و `server/db/goals.ts`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (موج ۱ PRD مستقل: `focusGoalHabitId`، پنجرهٔ ثبت با تأخیر و `clientLogicalToday`، کات‌آف ۰..۴؛ تأییدشده مستقیم از فایل‌های `server/routes/*.routes.ts`، `server.ts`، `api/index.js`، `server/middleware/security.ts`، `server/utils/validation.ts`، `server/utils/logDateWindow.ts` و `server/db/goals.ts`)
 >
 > **منبع حقیقت برای:** فهرست کامل مسیرهای `/api/*`، سطح دسترسی، کدهای خطای استاندارد، محدودیت نرخ (Rate Limit) و قرارداد روتینگ Vercel (`?path=`).
 >
@@ -64,7 +64,7 @@ flowchart TD
 | `POST` | `/api/auth/quick-login`                                 | غیرپروداکشن | ورود سریع تستی (در پروداکشن `403`)؛ توکن `tokenVersion` کاربر را دارد |
 | `POST` | `/api/auth/logout`                                      | نشست        | پاک‌سازی کوکی نشست؛ کلاینت در خروج صریح پارتیشن محلی همان حساب را هم پاک می‌کند |
 | `GET`  | `/api/auth/me` · `/api/me`                              | کاربر       | پروفایل کاربر + `featureFlags` فعال محیط                              |
-| `PUT`  | `/api/auth/profile` · `/api/user/profile`               | کاربر       | ویرایش `name`، `nightOwlCutoffHour`، `accentTheme`، `analyticsOptOut` |
+| `PUT`  | `/api/auth/profile` · `/api/user/profile`               | کاربر       | ویرایش `name`، `nightOwlCutoffHour` (عدد صحیح ۰..۴؛ بیرون بازه `400`)، `accentTheme`، `analyticsOptOut` |
 
 #### چرخه‌ها و لاگ روزانه (`cycles.routes.ts` · `logs.routes.ts`)
 
@@ -76,9 +76,9 @@ flowchart TD
 | `PUT`    | `/api/cycles/:id/archive` · `/restore`                     | کاربر  | بایگانی یا خروج از بایگانی (نیازمند `expectedRevision`)            |
 | `DELETE` | `/api/cycles/:id`                                          | کاربر  | حذف دائمی چرخه، لاگ‌ها و مرورهایش (نیازمند `expectedRevision`)     |
 | `GET`    | `/api/logs` · `/api/logs/:id` *(+* `/api/daily-logs`*)*    | کاربر  | دریافت لاگ‌های روزانه (فیلتر اختیاری `?cycleId=`)                  |
-| `POST`   | `/api/logs` · `/api/logs/upsert` *(+* `/api/daily-logs`*)* | کاربر  | ساخت یا به‌روزرسانی لاگ روزانه با `revision` و `clientOperationId` |
-| `PUT`    | `/api/logs/:id` *(+* `/api/daily-logs/:id`*)*              | کاربر  | ویرایش لاگ روزانه (نیازمند `expectedRevision`)                     |
-| `DELETE` | `/api/logs/:id` *(+* `/api/daily-logs/:id`*)*              | کاربر  | حذف لاگ روزانه (نیازمند `expectedRevision`)                        |
+| `POST`   | `/api/logs` · `/api/logs/upsert` *(+* `/api/daily-logs`*)* | کاربر  | ساخت یا به‌روزرسانی لاگ روزانه با `revision` و `clientOperationId`؛ بدنه: چهار پایهٔ بولی، `focusGoalHabitId` (رشتهٔ ۱..۱۲۰ یا `null`)، یادداشت و کالبدشکافی، و `clientLogicalToday` اختیاری |
+| `PUT`    | `/api/logs/:id` *(+* `/api/daily-logs/:id`*)*              | کاربر  | ویرایش لاگ روزانه (نیازمند `expectedRevision`؛ همان فیلدهای `POST`)  |
+| `DELETE` | `/api/logs/:id` *(+* `/api/daily-logs/:id`*)*              | کاربر  | حذف لاگ روزانه (نیازمند `expectedRevision`؛ `clientLogicalToday` اختیاری در بدنه) |
 
 #### اهداف، عادت‌ها، پیوندها و چک‌این (`goals.routes.ts` — پشت فلگ `goals`)
 
@@ -140,7 +140,11 @@ flowchart TD
 - **اعتبارسنجی سروری تاریخ‌ها (فاز ۲A):**
   - `POST /api/cycles`: اگر بازه با چرخهٔ زندهٔ دیگری روز مشترک داشته باشد ← `400` با `code: 'CYCLE_OVERLAP'`؛ پایان پیش از شروع یا شناسهٔ رزروشدهٔ نمونه ← `400 VALIDATION_ERROR`. گزارهٔ تداخل همان `findOverlappingCycle` کلاینت است (One Base). تکرار همان ساخت (همان `id`/`clientOperationId`) تداخل نیست و همان چرخه برمی‌گردد. صف آفلاین `400` را قرنطینه می‌کند و دوباره نمی‌فرستد.
   - `POST /api/goals` و `POST /api/goals/:id/habits`: تکرار همان ساخت (همان `id`/`clientOperationId`) پیش از `assertWithinLimit` بررسی می‌شود و رکورد ساخته‌شده را برمی‌گرداند، حتی اگر سقف آزمایشی پر باشد.
-  - `POST /api/logs` (و نام‌های مستعار) و `POST|PUT /api/goal-checkins`: اگر بدنه `timeZone` معتبر IANA داشته باشد، تاریخی بعد از امروز مدنی همان منطقه ← `400 VALIDATION_ERROR` با «ثبت برای روزی که هنوز نرسیده ممکن نیست.» امروز صادق `Asia/Tehran` پذیرفته می‌شود. بدون `timeZone` مرز پشتیبان تاریخ مدنی `Pacific/Kiritimati` است (قواعد IANA، نه تفریق ثابت ۲۴ ساعت). `timeZone` ذخیره نمی‌شود. روز گذشته به‌خاطر پنجرهٔ ۴۸ ساعته رد نمی‌شود (`server/utils/logDateWindow.ts`).
+  - `POST /api/logs` (و نام‌های مستعار) و `POST|PUT /api/goal-checkins`: اگر بدنه `timeZone` معتبر IANA داشته باشد، تاریخی بعد از امروز مدنی همان منطقه ← `400 VALIDATION_ERROR` با «ثبت برای روزی که هنوز نرسیده ممکن نیست.» امروز صادق `Asia/Tehran` پذیرفته می‌شود. بدون `timeZone` مرز پشتیبان تاریخ مدنی `Pacific/Kiritimati` است (قواعد IANA، نه تفریق ثابت ۲۴ ساعت). `timeZone` ذخیره نمی‌شود.
+  - **پنجرهٔ ثبت با تأخیر ([ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md) §۳، م۲):** واقعیت‌های روز فقط برای امروز و دو روز منطقی قبل پذیرفته می‌شوند. روز منطقی مبنا `clientLogicalToday` بدنه است (روز منطقی دستگاه در لحظهٔ ثبت؛ ذخیره نمی‌شود) به شرط آنکه رشتهٔ `YYYY-MM-DD` باشد و جایی روی زمین شروع شده باشد؛ وگرنه زودترین امروزِ منطقی روی زمین (`Etc/GMT+12` با حداکثر کات‌آف ۴). بیرون پنجره ← `400` با `code: 'LATE_LOG_WINDOW_CLOSED'` و `messageFa` «ثبت این روز بسته شده است؛ پایه‌ها، مأموریت و عادت‌های هدف فقط تا دو روز گذشته ثبت می‌شوند.» (`server/utils/logDateWindow.ts`).
+    - لاگ روزانه (`POST`/`PUT`/`DELETE /api/logs`): فقط وقتی رد می‌شود که چهار پایه یا `focusGoalHabitId` عوض شوند، یا ردیفی که واقعیت دارد ساخته/حذف شود (`server/db/logs.ts`، `assertDayFactsEditable`). یادداشت و کالبدشکافی روی هر روز گذشته باز است و ساخت ردیف فقط‌یادداشت روی روز قدیمی مجاز است.
+    - چک‌این هدف (`POST|PUT|DELETE /api/goal-checkins`): هر نوشتن بیرون پنجره در Zod رد می‌شود (`400 VALIDATION_ERROR` با همان متن فارسی).
+    - صف آفلاین `400` را قرنطینه می‌کند؛ چون کلاینت `clientLogicalToday` لحظهٔ ثبت را روی آیتم صف نگه می‌دارد، تیک آفلاینِ معتبر بعداً رد نمی‌شود ([`offline-sync.md`](./offline-sync.md)).
   - `POST /api/logs` (و نام‌های مستعار) و `PUT /api/logs/:id` وقتی `cycleId` عوض می‌شود: تاریخی **پیش از `startDate` چرخه** ← `400` با `code: 'LOG_BEFORE_CYCLE_START'` و «این روز پیش از شروع چرخه است؛ پایه‌های خانه از روز شروع چرخه ثبت می‌شوند.» گزاره همان `isDateBeforeCycleStart` کلاینت است (`shared/engine/cycleDayRange.ts`، One Base). بعد از پایان چرخه هنوز فقط در رابط قفل است (موج تثبیت ۲۰۲۶-۱۲-۱۵، بند ۵).
   - `PUT /api/cycles/:id` و `PUT /api/cycles/:id/restore` (از ۲۰۲۶-۱۲-۱۵): اگر چرخه دوباره زنده شود (خروج از بایگانی) یا بازه‌اش بزرگ‌تر شود (شروع زودتر، پایان دیرتر، بازگرداندن پایان برنامه‌ریزی‌شده) و با چرخهٔ زندهٔ دیگری روز مشترک پیدا کند ← `400 CYCLE_OVERLAP` و هیچ تغییری ذخیره نمی‌شود. کوتاه کردن و بایگانی هرگز چک نمی‌شوند تا تداخل قدیمی هیچ‌وقت جلوی پایان دادن را نگیرد (`assertCycleUpdateRangeAllowed` در `server/db/cycles.ts`، همان `findOverlappingCycle`).
   - هنوز چک نمی‌شود: بازهٔ ثبت روز **بعد از پایان** چرخه (پیش از شروع از ۲۰۲۶-۱۲-۱۵ رد می‌شود)، و `inheritedStreak` (۰۹ §۴).

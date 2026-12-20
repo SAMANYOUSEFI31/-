@@ -57,7 +57,8 @@ model User {
   paymentRefId       String?
   isAdmin            Boolean        @default(false)
   tokenVersion       Int            @default(0)
-  nightOwlCutoffHour Int            @default(4)
+  /// Logical-day cutoff hour, 0..4 (ADR-038). The day ends at 03:00 by default.
+  nightOwlCutoffHour Int            @default(3)
   accentTheme        String         @default("amber")
   /// When true, product analytics events are not accepted or stored for this user (D1).
   analyticsOptOut    Boolean        @default(false)
@@ -99,11 +100,6 @@ model Cycle {
   lengthDays      Int        @default(90)
   /// Authored cycle meaning source (always `user`; no migrated-default path).
   meaningSource   String     @default("user")
-  /// Optional Habit Bank item id copied into the 5th habit slot (S3 bank).
-  customHabitBankId String?
-  /// User-defined label for the 5th foundation habit (hardTask slot). Optional.
-  customHabitTitle    String?
-  customHabitSubtitle String?
   inheritedStreak Int        @default(0)
   rules           String[]   @default([])
   /// Planned last day kept when the cycle ends early (ADR-023 §4); restored on unarchive.
@@ -140,8 +136,9 @@ model DailyLog {
   workout        Boolean    @default(false)
   study          Boolean    @default(false)
   journal        Boolean    @default(false)
-  hardTask       Boolean    @default(false)
-  specialMission Boolean    @default(false)
+  /// «مأموریت امروز» picked among several due goal habits (ADR-038). No FK: the engine
+  /// counts it only when it is one of the user's due goal habits that day.
+  focusGoalHabitId String?
   
   failureReason  String?
   failureTime    String?
@@ -374,14 +371,14 @@ model GoalHabitLink {
 }
 
 /// M2 / ADR-024: read-only link from a goal to a home pillar (HabitKey). Progress is read from
-/// DailyLog[pillarKey]; nothing on the goal side ever writes DailyLog (home score untouched).
+/// DailyLog[pillarKey]; nothing on the goal side ever writes DailyLog.
 model GoalPillarLink {
   id                    String    @id @default(cuid())
   userId                String
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   goalId                String
   goal                  Goal      @relation(fields: [goalId], references: [id], onDelete: Cascade)
-  pillarKey             String // wakeUp | workout | study | journal | hardTask
+  pillarKey             String // wakeUp | workout | study | journal
   countFrom             String
   unlinkedAt            DateTime?
   unlinkedOn            String?

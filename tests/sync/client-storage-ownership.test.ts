@@ -86,8 +86,6 @@ describe('Phase 3A: Client Local Ownership & Partition Isolation Contract', () =
             workout: true,
             study: true,
             journal: true,
-            hardTask: true,
-            specialMission: false,
             notes: 'روز اول نبرد آلفا'
           }
         ],
@@ -96,7 +94,7 @@ describe('Phase 3A: Client Local Ownership & Partition Isolation Contract', () =
           platformName: 'سامانه آلفا',
           centralEngineName: 'موتور آلفا',
           allTimeMaxStreak: 12,
-          allTimeMaxScore: 10,
+          allTimeMaxMasteryDays: 10,
           allTimeMaxStandardDays: 1,
           nightOwlCutoffHour: 3
         },
@@ -135,8 +133,6 @@ describe('Phase 3A: Client Local Ownership & Partition Isolation Contract', () =
             workout: false,
             study: false,
             journal: false,
-            hardTask: false,
-            specialMission: false,
             notes: 'روز اول بتا'
           }
         ],
@@ -145,9 +141,9 @@ describe('Phase 3A: Client Local Ownership & Partition Isolation Contract', () =
           platformName: 'سامانه بتا',
           centralEngineName: 'موتور بتا',
           allTimeMaxStreak: 3,
-          allTimeMaxScore: 5,
+          allTimeMaxMasteryDays: 5,
           allTimeMaxStandardDays: 0,
-          nightOwlCutoffHour: 5
+          nightOwlCutoffHour: 2
         },
         userProfile: {
           id: 'user-beta-200',
@@ -183,7 +179,7 @@ describe('Phase 3A: Client Local Ownership & Partition Isolation Contract', () =
       assert.equal(loadedB.cycles[0].title, 'چرخه اراده بتا');
       assert.equal(loadedB.logs.length, 1);
       assert.equal(loadedB.logs[0].notes, 'روز اول بتا');
-      assert.equal(loadedB.settings.nightOwlCutoffHour, 5);
+      assert.equal(loadedB.settings.nightOwlCutoffHour, 2);
 
       // Verify Guest load returns isolated guest seed/fallback, NOT user A or B
       const loadedGuest = loadStoredSystemState(null);
@@ -196,8 +192,8 @@ describe('Phase 3A: Client Local Ownership & Partition Isolation Contract', () =
     it('loads a clean empty state for an authenticated user with no prior storage, never borrowing another user data', () => {
       writeStateDirect({
         cycles: [{ id: 'c-alpha', title: 'چرخه آلفا', startDate: '2026-09-01', endDate: '2026-11-29', targetTheme: 'amber', isArchived: false, reportRead: false, inheritedStreak: 5 }],
-        logs: [{ id: 'l-alpha', cycleId: 'c-alpha', date: '2026-09-01', wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false }],
-        settings: { id: 's-1', platformName: 'OS', centralEngineName: 'Engine', allTimeMaxStreak: 5, allTimeMaxScore: 10, allTimeMaxStandardDays: 1, nightOwlCutoffHour: 4 },
+        logs: [{ id: 'l-alpha', cycleId: 'c-alpha', date: '2026-09-01', wakeUp: true, workout: true, study: true, journal: true }],
+        settings: { id: 's-1', platformName: 'OS', centralEngineName: 'Engine', allTimeMaxStreak: 5, allTimeMaxMasteryDays: 10, allTimeMaxStandardDays: 1, nightOwlCutoffHour: 4 },
         userProfile: { id: 'user-alpha-100', name: 'آلفا', email: 'a@a.com', phoneNumber: '', tier: 'free', isVip: false, isAdmin: false }
       }, 'user-alpha-100');
 
@@ -212,14 +208,14 @@ describe('Phase 3A: Client Local Ownership & Partition Isolation Contract', () =
       const stateA: SystemState = {
         cycles: [{ id: 'c-deb-a', title: 'چرخه آلفا با تاخیر', startDate: '2026-09-01', endDate: '2026-11-29', targetTheme: 'amber', isArchived: false, reportRead: false, inheritedStreak: 1 }],
         logs: [],
-        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 1, allTimeMaxScore: 1, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 1, allTimeMaxMasteryDays: 1, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: { id: 'user-deb-a', name: 'کاربر الف', email: '', phoneNumber: '', tier: 'free', isVip: false, isAdmin: false }
       };
 
       const stateB: SystemState = {
         cycles: [{ id: 'c-deb-b', title: 'چرخه بتا با تاخیر', startDate: '2026-10-01', endDate: '2026-12-29', targetTheme: 'crimson', isArchived: false, reportRead: false, inheritedStreak: 2 }],
         logs: [],
-        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 2, allTimeMaxScore: 2, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 2, allTimeMaxMasteryDays: 2, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: { id: 'user-deb-b', name: 'کاربر ب', email: '', phoneNumber: '', tier: 'free', isVip: false, isAdmin: false }
       };
 
@@ -249,8 +245,8 @@ describe('Phase 3A: Client Local Ownership & Partition Isolation Contract', () =
 
       writeStateDirect({
         cycles: [{ id: 'cycle-a-saved', title: 'چرخه ذخیره شده آلفا', startDate: '2026-09-01', endDate: '2026-11-29', targetTheme: 'amber', isArchived: false, reportRead: false, inheritedStreak: 7 }],
-        logs: [{ id: 'log-a-1', cycleId: 'cycle-a-saved', date: '2026-09-01', wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false }],
-        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 7, allTimeMaxScore: 10, allTimeMaxStandardDays: 1, nightOwlCutoffHour: 4 },
+        logs: [{ id: 'log-a-1', cycleId: 'cycle-a-saved', date: '2026-09-01', wakeUp: true, workout: true, study: true, journal: true }],
+        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 7, allTimeMaxMasteryDays: 10, allTimeMaxStandardDays: 1, nightOwlCutoffHour: 4 },
         userProfile: { id: 'user-a-1', name: 'آلفا', email: 'a@bushido.app', phoneNumber: '09121111111', tier: 'free', isVip: false, isAdmin: false }
       }, 'user-a-1');
 
@@ -272,14 +268,14 @@ describe('Phase 3A: Client Local Ownership & Partition Isolation Contract', () =
       const currentMemoryStateA: SystemState = {
         cycles: [{ id: 'cycle-a-live', title: 'چرخه فعال آلفا', startDate: '2026-09-01', endDate: '2026-11-29', targetTheme: 'amber', isArchived: false, reportRead: false, inheritedStreak: 10 }],
         logs: [],
-        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 10, allTimeMaxScore: 10, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 10, allTimeMaxMasteryDays: 10, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: { id: 'user-a-1', name: 'کاربر الف', email: '', phoneNumber: '', tier: 'free', isVip: false, isAdmin: false }
       };
 
       writeStateDirect({
         cycles: [{ id: 'cycle-b-saved', title: 'چرخه بتا', startDate: '2026-10-01', endDate: '2026-12-30', targetTheme: 'emerald', isArchived: false, reportRead: false, inheritedStreak: 2 }],
         logs: [],
-        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 2, allTimeMaxScore: 4, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 2, allTimeMaxMasteryDays: 4, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: { id: 'user-b-2', name: 'کاربر ب', email: '', phoneNumber: '', tier: 'free', isVip: false, isAdmin: false }
       }, 'user-b-2');
 
@@ -303,7 +299,7 @@ describe('Phase 3A: Client Local Ownership & Partition Isolation Contract', () =
       const userAState: SystemState = {
         cycles: [{ id: 'cycle-a-persisted', title: 'چرخه ماندگار آلفا', startDate: '2026-09-01', endDate: '2026-11-29', targetTheme: 'amber', isArchived: false, reportRead: false, inheritedStreak: 8 }],
         logs: [],
-        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 8, allTimeMaxScore: 8, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 8, allTimeMaxMasteryDays: 8, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: { id: 'user-a-logout', name: 'آلفا', email: '', phoneNumber: '', tier: 'free', isVip: false, isAdmin: false }
       };
 
@@ -334,14 +330,14 @@ describe('Phase 3A: Client Local Ownership & Partition Isolation Contract', () =
       const adminState: SystemState = {
         cycles: [{ id: 'c-admin', title: 'چرخه مدیریت سامورایی', startDate: '2026-09-01', endDate: '2026-11-29', targetTheme: 'amber', isArchived: false, reportRead: false, inheritedStreak: 50 }],
         logs: [],
-        settings: { id: 's-adm', platformName: 'Admin OS', centralEngineName: 'Admin Engine', allTimeMaxStreak: 50, allTimeMaxScore: 100, allTimeMaxStandardDays: 10, nightOwlCutoffHour: 4 },
+        settings: { id: 's-adm', platformName: 'Admin OS', centralEngineName: 'Admin Engine', allTimeMaxStreak: 50, allTimeMaxMasteryDays: 100, allTimeMaxStandardDays: 10, nightOwlCutoffHour: 4 },
         userProfile: { id: 'admin-master-001', name: 'مدیر کل', email: 'admin@bushido.app', phoneNumber: '09375454050', tier: 'vip_samurai', isVip: true, isAdmin: true }
       };
 
       const targetUserState: SystemState = {
         cycles: [{ id: 'c-target', title: 'چرخه کاربر هدف', startDate: '2026-09-15', endDate: '2026-12-14', targetTheme: 'emerald', isArchived: false, reportRead: false, inheritedStreak: 3 }],
         logs: [],
-        settings: { id: 's-tgt', platformName: 'Target OS', centralEngineName: 'Target Engine', allTimeMaxStreak: 3, allTimeMaxScore: 5, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's-tgt', platformName: 'Target OS', centralEngineName: 'Target Engine', allTimeMaxStreak: 3, allTimeMaxMasteryDays: 5, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: { id: 'target-user-777', name: 'کاربر تحت نظارت', email: 'tgt@bushido.app', phoneNumber: '09127777777', tier: 'free', isVip: false, isAdmin: false }
       };
 
@@ -373,14 +369,14 @@ describe('Phase 3A: Client Local Ownership & Partition Isolation Contract', () =
       const oldStateA: SystemState = {
         cycles: [{ id: 'c-old', title: 'چرخه قدیمی', startDate: '2026-09-01', endDate: '2026-11-29', targetTheme: 'amber', isArchived: false, reportRead: false, inheritedStreak: 1 }],
         logs: [],
-        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 1, allTimeMaxScore: 1, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 1, allTimeMaxMasteryDays: 1, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: { id: 'user-a-race', name: 'کاربر الف', email: '', phoneNumber: '', tier: 'free', isVip: false, isAdmin: false }
       };
 
       const newStateA: SystemState = {
         cycles: [{ id: 'c-new-explicit', title: 'چرخه جدید نهایی', startDate: '2026-09-01', endDate: '2026-11-29', targetTheme: 'amber', isArchived: false, reportRead: false, inheritedStreak: 5 }],
         logs: [],
-        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 5, allTimeMaxScore: 5, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 5, allTimeMaxMasteryDays: 5, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: { id: 'user-a-race', name: 'کاربر الف', email: '', phoneNumber: '', tier: 'free', isVip: false, isAdmin: false }
       };
 
@@ -427,7 +423,7 @@ describe('Phase 3A: Client Local Ownership & Partition Isolation Contract', () =
       writeStateDirect({
         cycles: [{ id: 'custom-cycle-to-reset', title: 'چرخه قبل از ریست', startDate: '2026-09-01', endDate: '2026-11-29', targetTheme: 'amber', isArchived: false, reportRead: false, inheritedStreak: 20 }],
         logs: [],
-        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 20, allTimeMaxScore: 20, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 20, allTimeMaxMasteryDays: 20, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: userAProfile
       }, 'user-reset-auth');
       storageMock[getScopedDemoConsumedKey('user-reset-auth')] = 'true';
@@ -436,7 +432,7 @@ describe('Phase 3A: Client Local Ownership & Partition Isolation Contract', () =
       writeStateDirect({
         cycles: [{ id: 'user-b-safe-cycle', title: 'چرخه امن کاربر ب', startDate: '2026-09-01', endDate: '2026-11-29', targetTheme: 'emerald', isArchived: false, reportRead: false, inheritedStreak: 10 }],
         logs: [],
-        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 10, allTimeMaxScore: 10, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 10, allTimeMaxMasteryDays: 10, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: { id: 'user-b-untouched', name: 'کاربر ب', email: '', phoneNumber: '', tier: 'free', isVip: false, isAdmin: false }
       }, 'user-b-untouched');
 
@@ -484,7 +480,7 @@ describe('Phase 3A: Client Local Ownership & Partition Isolation Contract', () =
       const legacyGuestData = {
         cycles: [{ id: 'legacy-c-guest', title: 'چرخه قدیمی مهمان', startDate: '2026-08-01', endDate: '2026-10-29', targetTheme: 'amber', isArchived: false, reportRead: false, inheritedStreak: 0 }],
         logs: [],
-        settings: { id: 's-leg', platformName: 'Legacy', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxScore: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's-leg', platformName: 'Legacy', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxMasteryDays: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: { id: GUEST_USER_PROFILE.id, name: 'مهمان قدیمی', email: '', phoneNumber: '', tier: 'free', isVip: false, isAdmin: false }
       };
 

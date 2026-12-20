@@ -99,7 +99,7 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
             <CountBadge
               tone="reward"
               icon={<Award className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
-              text={`${toPersianDigits(counts.mastery)} کمال تعهد`}
+              text={`${toPersianDigits(counts.mastery)} روز پیشرو`}
             />
           ) : null}
           {counts.incomplete > 0 ? (

@@ -31,7 +31,7 @@ function csvEscape(value: unknown): string {
 }
 
 export function buildLogsCsv(logs: DailyLog[]): string {
-  const header = ['date', 'cycleId', 'wakeUp', 'workout', 'study', 'journal', 'hardTask', 'specialMission', 'notes'];
+  const header = ['date', 'cycleId', 'wakeUp', 'workout', 'study', 'journal', 'focusGoalHabitId', 'notes'];
   const rows = logs.map((log) =>
     [
       log.date,
@@ -40,8 +40,7 @@ export function buildLogsCsv(logs: DailyLog[]): string {
       log.workout,
       log.study,
       log.journal,
-      log.hardTask,
-      log.specialMission,
+      log.focusGoalHabitId || '',
       log.notes || '',
     ]
       .map(csvEscape)
