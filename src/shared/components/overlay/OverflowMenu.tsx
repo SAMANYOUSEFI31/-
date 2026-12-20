@@ -23,10 +23,11 @@ export interface OverflowMenuProps {
   label: string;
   items: OverflowMenuItem[];
   triggerTestId?: string;
+  placement?: 'above' | 'below';
   className?: string;
 }
 
-export function OverflowMenu({ label, items, triggerTestId, className = '' }: OverflowMenuProps) {
+export function OverflowMenu({ label, items, triggerTestId, placement = 'below', className = '' }: OverflowMenuProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -105,7 +106,7 @@ export function OverflowMenu({ label, items, triggerTestId, className = '' }: Ov
           id={menuId}
           role="menu"
           aria-label={label}
-          className="absolute top-full end-0 mt-1 z-20 min-w-40 surface-z3 border-subtle radius-control shadow-overlay p-1"
+          className={`absolute ${placement === 'above' ? 'bottom-full mb-1' : 'top-full mt-1'} end-0 z-20 min-w-40 surface-z3 border-subtle radius-control shadow-overlay p-1`}
         >
           {items.map((item) => (
             <button

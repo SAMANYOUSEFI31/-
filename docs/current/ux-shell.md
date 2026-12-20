@@ -1,6 +1,6 @@
 # معماری اطلاعات، پوسته و سیستم طراحی تطبیقی (UX & Shell SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (موج ۴: Undo تیک خانه، کف لمس/کیبورد، وضعیت فراتر از رنگ، پنج حالت نما؛ تأییدشده از میدان، نقشه، اسکلت بارگذاری و `BENCHMARKS.md`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (موج ۴ و ورودی جداگانهٔ آزمایش میدان در §۳)
 >
 > **منبع حقیقت برای:** ناوبری ۴مقصدی، شغل هر صفحه، پوستهٔ موبایل و دسکتاپ، ۸ وجه طراحی تطبیقی، زبان حرکت و اتصال به دیزاین‌سیستم.
 >
@@ -76,6 +76,12 @@ flowchart TD
 | کلاس اندازهٔ پنجره و میانبر کیبورد          | `src/shared/hooks/useWindowSizeClass.ts` · `useNavRailExpanded.ts` · `useAppKeyboardShortcuts.ts`             |
 | دیالوگ، شیت، InfoTip و حرکت                 | `src/shared/components/overlay/{Dialog,Sheet}.tsx` · `feedback/InfoTip.tsx` · `src/shared/motion/*`           |
 | توکن‌ها و کامپوننت‌های دیزاین‌سیستم         | `design-system/` · `src/design-system/` · `src/styles/tokens.css`                                             |
+
+### آزمایش رابط میدان (فقط شاخهٔ `trial-ui-astra`)
+
+با `npx vite` و `/trial.html?state=half` نمونهٔ مستقل `src/app/BattlefieldTrialShell.tsx` را ببین. مقدار `state` یکی از `empty` (پیش‌فرض)، `half`، `standard`، `mastery`، `no-goal` یا `single` است. برای دیدن برچسب شبانه ساعت مرورگر را روی بازهٔ نیمه‌شب تا پیش از ۳ بامداد به وقت تهران تنظیم کن.
+
+این ورودی مسیر محصول نیست. تیک‌ها و مأموریت در حافظهٔ صفحه‌اند؛ یادداشت فقط در `sessionStorage` همان برگه، جدا برای هر نمونه و روز، می‌ماند. نمونه نه به حساب و صف همگام‌سازی وصل است و نه قواعد [میدان اصلی](./flows/03-battlefield-and-day.md) را تغییر می‌دهد. تب‌های دیگر به مسیرهای خود اپ می‌روند.
 
 ## ۴. موارد باز و فرض‌ها (Open Questions & Assumptions)
 

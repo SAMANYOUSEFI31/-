@@ -11,6 +11,7 @@
 - `variant`: سبک کنترل (`primary`، `secondary`، `ghost`، `inverse`، `danger`، `danger-bold`).
 - `intent`: نیت (`neutral`، `brand`، `info`، `success`، `danger`؛ و برای Badge و Progress: `reward`، `streak`، `resolved`). `warning` منسوخ است.
 - `emphasis`: `subtle` یا `bold`.
+- `Progress` در پل React اپ: `label` عنوان نمایان و نام دسترس‌پذیر است؛ اگر عنوان از قبل در صفحه هست، با `aria-label` فقط نام دسترس‌پذیر را بده.
 - `size`: `sm`، `md`، `lg` (کنترل‌هایی که اندازه دارند: Button، IconButton، TextField، Select).
 - `error`: رشتهٔ پیام (نه فقط بولین). کامپوننت خودش `aria-invalid` و `aria-describedby` را وصل می‌کند. `hint` راهنمای زیر کنترل است.
 - رویداد: کنترل‌های ساخته‌شده روی ورودی بومی (TextField، Textarea، Select، Checkbox، Switch، Slider) `onChange(event)` می‌دهند، مثل HTML. کنترل‌های ترکیبی (Tabs، RadioGroup، SegmentedControl، DatePicker، Pagination، Accordion) `onChange(value)` می‌دهند.
@@ -59,7 +60,7 @@
 
 | الگو | فایل | کی | قرارداد |
 |---|---|---|---|
-| `OverflowMenu` | `src/shared/components/overlay/OverflowMenu.tsx` | عمل‌های کم‌کاربرد یک ردیف («⋯») | `role="menu"` و `menuitem`؛ بالا/پایین، Home/End، Tab بستن؛ Esc و کلیک بیرون فقط بالاترین لایه را می‌بندند (پشتهٔ مودال)؛ `surface-overlay` + `shadow-overlay` + `layer-popover`؛ هر گزینه ≥ ۴۴px |
+| `OverflowMenu` | `src/shared/components/overlay/OverflowMenu.tsx` | عمل‌های کم‌کاربرد یک ردیف («⋯») | `placement` پیش‌فرض `below`، کنار ناوبری پایین `above`؛ `role="menu"` و `menuitem`؛ بالا/پایین، Home/End، Tab بستن؛ Esc و کلیک بیرون فقط بالاترین لایه را می‌بندند (پشتهٔ مودال)؛ `surface-overlay` + `shadow-overlay`؛ هر گزینه ≥ ۴۴px |
 | `InlineNotice` | `src/shared/components/feedback/InlineNotice.tsx` | وضعیت نمای فعلی (روز آینده، تاریخچه، قفل پیش از شروع، بایگانی) | یک شکل برای همه؛ لحن `neutral` (پیش‌فرض؛ بایگانی و قفل هم خنثی‌اند)، `info`، `danger`، `success`؛ آیکون ثابت نیت؛ حداکثر یک عمل |
 | `Disclosure` | `src/shared/components/layout/Disclosure.tsx` | بخش اختیاری که بسته شروع می‌شود | دکمه با `aria-expanded` و `aria-controls`؛ پنل با `id` پایدار؛ چرخش آیکون با حرکت کاهش‌پذیر |
 

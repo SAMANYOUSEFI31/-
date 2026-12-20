@@ -2,7 +2,7 @@ import React from 'react';
 
 export interface BadgeProps {
   /** warning is deprecated in DS v6 (ADR-033). */
-  intent?: 'neutral' | 'brand' | 'danger' | 'success' | 'info';
+  intent?: 'neutral' | 'brand' | 'danger' | 'success' | 'info' | 'reward';
   emphasis?: 'subtle' | 'bold';
   children: React.ReactNode;
   className?: string;

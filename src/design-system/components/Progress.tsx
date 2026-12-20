@@ -5,6 +5,7 @@ export interface ProgressProps {
   value?: number;
   max?: number;
   label?: string;
+  'aria-label'?: string;
   intent?: 'brand' | 'success' | 'reward' | 'neutral';
   showValue?: boolean;
   indeterminate?: boolean;
@@ -14,6 +15,7 @@ export const Progress: React.FC<ProgressProps> = ({
   value = 0,
   max = 100,
   label,
+  'aria-label': accessibleLabel,
   intent = 'brand',
   showValue = false,
   indeterminate = false,
@@ -21,7 +23,7 @@ export const Progress: React.FC<ProgressProps> = ({
   const safeMax = max > 0 ? max : 100;
   const pct = indeterminate ? 40 : Math.max(0, Math.min(100, Math.round((value / safeMax) * 100)));
   return (
-    <div className="bsh-progress" role="progressbar" aria-valuemin={0} aria-valuemax={safeMax} aria-valuenow={indeterminate ? undefined : value} aria-label={label}>
+    <div className="bsh-progress" role="progressbar" aria-valuemin={0} aria-valuemax={safeMax} aria-valuenow={indeterminate ? undefined : value} aria-label={accessibleLabel ?? label}>
       {label || showValue ? (
         <div className="bsh-progress__meta caption" style={{ display: 'flex', justifyContent: 'space-between', marginBlockEnd: 'var(--stack-xs)' }}>
           <span>{label}</span>
