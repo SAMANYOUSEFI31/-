@@ -368,7 +368,6 @@ export function AppTabShell({
               <ProfileSettingsView
                 userProfile={userProfile}
                 settings={settings}
-                currentCycle={currentCycle}
                 onUpdateCycle={onUpdateCycle}
                 onUpdateUserProfile={onUpdateUserProfile}
                 onUpdateSettings={onUpdateSettings}
@@ -381,7 +380,6 @@ export function AppTabShell({
                 onNavigateToBootcamp={onNavigateToBootcamp}
                 onNavigateToGoals={onNavigateToGoals}
                 onNavigateToArchives={onNavigateToArchives}
-                onOpenCycleSettings={onOpenCycleSettings}
                 featureFlags={featureFlags}
                 onReplayTour={onReplayTour}
                 onShowToast={onShowToast}

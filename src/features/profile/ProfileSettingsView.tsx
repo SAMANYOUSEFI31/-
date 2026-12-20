@@ -91,7 +91,6 @@ function MoreGatewayLink({
 interface ProfileSettingsViewProps {
   userProfile: UserProfile;
   settings: SystemSettings;
-  currentCycle?: Cycle | null;
   onUpdateCycle?: (updated: Cycle) => void;
   onUpdateUserProfile: (updated: UserProfile) => void;
   onUpdateSettings: (updated: SystemSettings) => void;
@@ -105,8 +104,6 @@ interface ProfileSettingsViewProps {
   onNavigateToGoals?: () => void;
   /** Cycle history (archives). */
   onNavigateToArchives?: () => void;
-  /** Opens the current-cycle settings sheet (ADR-026 §2). */
-  onOpenCycleSettings?: () => void;
   featureFlags?: import('../../../shared/config/featureFlags').FeatureFlags | null;
   onReplayTour?: () => void;
   /** Unified app toast — replaces the local floating success banner */
@@ -136,7 +133,6 @@ const RULE_ICONS_MAP: Record<string, React.ComponentType<{ className?: string }>
 export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
   userProfile,
   settings,
-  currentCycle = null,
   onUpdateCycle,
   onUpdateUserProfile,
   onUpdateSettings,
@@ -149,7 +145,6 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
   onNavigateToBootcamp,
   onNavigateToGoals,
   onNavigateToArchives,
-  onOpenCycleSettings,
   featureFlags = null,
   onReplayTour,
   onShowToast,
