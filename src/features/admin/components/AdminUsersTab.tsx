@@ -160,12 +160,12 @@ function UserAdminActions({
           </Button>
         </>
       ) : (
-        <Button variant="mastery"
+        <Button variant="secondary"
           type="button"
           onClick={() => handleUpdateUserPass(user.id, true, 90)}
           disabled={isUpdatingUser === user.id}
         >
-          <Crown className="w-3 h-3 text-canvas-root" />
+          <Crown className="w-3 h-3" aria-hidden="true" />
           <span>افزودن ۹۰ روز گذرنامه</span>
         </Button>
       )}

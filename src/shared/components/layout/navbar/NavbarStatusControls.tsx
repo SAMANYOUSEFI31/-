@@ -42,14 +42,14 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
 
               {/* Cycle Pass entry (only without a usable pass; ADR-040) */}
               {!userProfile.hasPass && (
-                <Button variant="mastery"
+                <Button variant="secondary"
                   type="button"
                   onClick={onOpenPaymentModal}
                   placement="hub"
                   title="گذرنامهٔ فصل"
                   aria-label="گذرنامهٔ فصل"
                 >
-                  <Ticket className="w-4 h-4 text-canvas-root shrink-0" />
+                  <Ticket className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span className="layout-hub-detail font-bold">گذرنامه</span>
                 </Button>
               )}

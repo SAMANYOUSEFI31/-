@@ -3,7 +3,7 @@ import { UserProfile } from '../../../../shared/types';
 import { soundFX } from '../../../utils/audioEffects';
 import { User, LogIn, LogOut } from 'lucide-react';
 
-import { Button, Card } from '../../../design-system';
+import { Button, Card, List, ListRow, SectionHeader } from '../../../design-system';
 import { DeleteAccountPanel } from '../DeleteAccountPanel';
 import { SubscriptionPanel } from './SubscriptionPanel';
 export interface ProfileAccountSectionProps {
@@ -25,77 +25,52 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
   authToken = null,
   onShowToast,
 }) => (
-            <div className="space-y-4">
-              <Card className="space-y-5">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 radius-container surface-z2 flex items-center justify-center text-role-secondary shrink-0">
-                    <User className="w-5 h-5 text-role-secondary" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="text-base font-bold text-role-primary">
-                      پروفایل و اشتراک
-                    </h3>
-                    <p className="text-xs text-role-secondary mt-0.5 leading-relaxed">
-                      مشخصات حساب و وضعیت اشتراک راهنما
-                    </p>
-                  </div>
-                </div>
+  // Settings page type (ADR-039): section header outside the card; identity as fact rows.
+  <section aria-labelledby="settings-account-title" className="space-y-2">
+    <SectionHeader id="settings-account-title" icon={<User aria-hidden="true" />} title="حساب" />
+    <Card className="space-y-4">
+      <List aria-label="مشخصات حساب">
+        <ListRow className="ds-row-item ds-row-static">
+          <span className="ds-row-item__meta flex-1 text-start">نام</span>
+          <span className="ds-row-item__title">{userProfile.name || 'سامورایی بوشیدو'}</span>
+        </ListRow>
+        <ListRow className="ds-row-item ds-row-static">
+          <span className="ds-row-item__meta flex-1 text-start">شماره یا ایمیل</span>
+          <span className="ds-row-item__title font-mono" dir="ltr">
+            {userProfile.phoneNumber || userProfile.email || 'بدون حساب'}
+          </span>
+        </ListRow>
+      </List>
 
-                {/* Identity Card */}
-                <Card nested className="space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-role-secondary">نام / شناسه کاربری:</span>
-                    <span className="font-bold text-role-primary">
-                      {userProfile.name || 'سامورایی بوشیدو'}
-                    </span>
-                  </div>
+      <SubscriptionPanel userProfile={userProfile} onOpenPaymentModal={onOpenPaymentModal} />
 
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-role-secondary">شماره موبایل / ایمیل:</span>
-                    <span className="font-mono text-role-primary font-bold" dir="ltr">
-                      {userProfile.phoneNumber || userProfile.email || 'حساب کاربری مهمان (لوکال)'}
-                    </span>
-                  </div>
-                </Card>
-
-                <SubscriptionPanel userProfile={userProfile} onOpenPaymentModal={onOpenPaymentModal} />
-
-                {/* Account Actions */}
-                <div className="pt-2 space-y-2 relative z-10">
-                  {/* Auth Action */}
-                  {isLoggedIn ? (
-                    <div className="space-y-2 pt-1">
-                      <Button variant="secondary"
-                        type="button"
-                        onClick={() => {
-                          soundFX.playSlash();
-                          onLogout();
-                        }}
-                        className="w-full"
-                      >
-                        <LogOut className="w-3.5 h-3.5" />
-                        <span>خروج از حساب کاربری</span>
-                      </Button>
-                      <DeleteAccountPanel
-                        authToken={authToken}
-                        ownerId={userProfile.id}
-                        onDeleted={onLogout}
-                        onShowToast={onShowToast}
-                      />
-                    </div>
-                  ) : (
-                    <div className="space-y-2 pt-1">
-                      <Button variant="mastery"
-                        type="button"
-                        onClick={onOpenAuthModal}
-                        className="w-full"
-                      >
-                        <LogIn className="w-4 h-4 text-canvas-root" />
-                        <span>ورود یا ایجاد حساب کاربری</span>
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              </Card>
-            </div>
+      {isLoggedIn ? (
+        <div className="space-y-2 border-t border-standard pt-4">
+          <Button
+            variant="secondary"
+            type="button"
+            onClick={() => {
+              soundFX.playSlash();
+              onLogout();
+            }}
+            className="w-full"
+          >
+            <LogOut className="w-4 h-4" aria-hidden="true" />
+            <span>خروج از حساب</span>
+          </Button>
+          <DeleteAccountPanel
+            authToken={authToken}
+            ownerId={userProfile.id}
+            onDeleted={onLogout}
+            onShowToast={onShowToast}
+          />
+        </div>
+      ) : (
+        <Button variant="primary" type="button" onClick={onOpenAuthModal} className="w-full">
+          <LogIn className="w-4 h-4" aria-hidden="true" />
+          <span>ورود یا ساخت حساب</span>
+        </Button>
+      )}
+    </Card>
+  </section>
 );

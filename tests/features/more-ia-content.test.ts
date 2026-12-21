@@ -31,7 +31,8 @@ describe('More tab IA content (owner ذ)', () => {
   it('opens archives, the guide, and role-gated admin through one gateway row', () => {
     const src = read('src/features/profile/ProfileSettingsView.tsx');
     assert.match(src, /function MoreGatewayLink/);
-    assert.match(src, /id="more-tab-goals-entry"/);
+    // «اهداف» is a main tab (four-tab IA, PRD 3.1): no second door to it here.
+    assert.doesNotMatch(src, /more-tab-goals-entry/);
     assert.match(src, /id="more-tab-archives-entry"/);
     assert.match(src, /id="more-tab-bootcamp-entry"/);
     assert.match(src, /id="more-tab-admin-entry"/);
@@ -40,7 +41,7 @@ describe('More tab IA content (owner ذ)', () => {
     assert.match(src, /label="مدیریت"/);
     assert.match(src, /userProfile\.isAdmin === true && \([\s\S]*?more-tab-admin-entry/);
     assert.doesNotMatch(src, /راهنمای انضباط ماهانه|مرکز تنظیمات و خدمات/);
-    assert.equal((src.match(/<MoreGatewayLink /g) || []).length, 4);
+    assert.equal((src.match(/<MoreGatewayLink /g) || []).length, 3);
 
     const account = read('src/features/profile/components/ProfileAccountSection.tsx');
     assert.doesNotMatch(account, /onNavigateToAdmin|پنل مدیریت/);

@@ -103,7 +103,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
             {/* Actions */}
             <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
-              <Button variant="mastery"
+              <Button variant="primary"
                 type="button"
                 onClick={this.handleReload}
                 className="w-full sm:flex-1"

@@ -45,7 +45,7 @@ export const Button: React.FC<ButtonProps> = ({
 }) => {
   const classes = actionClass(variant, [
     fullWidth && 'w-full',
-    placement === 'hub' && variant === 'mastery' && 'layout-hub-control hit-y-44',
+    placement === 'hub' && 'layout-hub-control hit-y-44',
     className,
   ].filter(Boolean).join(' '));
   return (
