@@ -8,7 +8,8 @@
 import type { Cycle, DailyLog, HabitKey } from '../types';
 import { toPersianDigits } from '../utils/numberUtils';
 import { addDaysToDate } from '../utils/dateUtils';
-import { computeDailyProperties, isUnloggedDayLog, PILLAR_KEYS } from './bushidoCalculations';
+import { computeCycleMetrics, computeDailyProperties, isUnloggedDayLog, PILLAR_KEYS } from './bushidoCalculations';
+import { isSampleCycle } from './sampleData';
 import type { GoalFocusLookup } from './dayFocus';
 import { compareCycleLogs, logBelongsToCycle } from './cycleDayRange';
 import { isVirtualIncompletePlaceholder } from './incompleteAutopsy';
@@ -128,4 +129,33 @@ export function seasonGoalsSentenceFa(s: SeasonGoalSummary): string {
       .filter(Boolean)
       .join('، ') + ' در بازهٔ این فصل.'
   );
+}
+
+/** Best season values across the user's real seasons (the sample never counts), for «رکوردها». */
+export interface SeasonRecords {
+  longestStreak: number;
+  mostStandardDays: number;
+  mostMasteryDays: number;
+}
+
+/**
+ * Records computed from the data itself (الف۲). Before, «رکوردها» read stored all-time numbers
+ * that nothing ever updated, so they showed the sample's values or only the current season.
+ * The longest chain also counts the live chain carried across seasons (`globalLiveStreak`).
+ */
+export function seasonRecords(
+  cycles: Cycle[],
+  logs: DailyLog[],
+  logicalToday: string,
+  goalFocus: GoalFocusLookup
+): SeasonRecords {
+  const real = cycles.filter((c) => !isSampleCycle(c));
+  const r: SeasonRecords = { longestStreak: 0, mostStandardDays: 0, mostMasteryDays: 0 };
+  for (const c of real) {
+    const m = computeCycleMetrics(c, logs, real, logicalToday, goalFocus);
+    r.longestStreak = Math.max(r.longestStreak, m.maxPureStreak, m.globalLiveStreak);
+    r.mostStandardDays = Math.max(r.mostStandardDays, m.standardDaysCount);
+    r.mostMasteryDays = Math.max(r.mostMasteryDays, m.masteryDaysCount);
+  }
+  return r;
 }

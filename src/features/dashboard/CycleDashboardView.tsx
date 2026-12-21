@@ -3,7 +3,7 @@ import { Archive, CalendarDays, Flag, Layers, Settings2, Target, Trophy } from '
 import type { Cycle, CycleMetrics, DailyLog, Goal, Review } from '../../../shared/types';
 import { isCycleEndReviewDue } from '../../../shared/engine/cycleEnd';
 import { FOUNDATION_HABITS } from '../../../shared/engine/bushidoCalculations';
-import { countSeasonDays, seasonDays, summarizeSeasonGoals, seasonGoalsSentenceFa } from '../../../shared/engine/seasonDays';
+import { countSeasonDays, seasonDays, summarizeSeasonGoals, seasonGoalsSentenceFa, seasonRecords } from '../../../shared/engine/seasonDays';
 import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR, formatPersianDate } from '../../../shared/utils/dateUtils';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
@@ -22,11 +22,8 @@ interface CycleDashboardViewProps {
   cycles?: Cycle[];
   goals?: Goal[];
   nightOwlCutoffHour?: number;
-  allTimeSettings?: {
-    allTimeMaxStreak?: number;
-    allTimeMaxMasteryDays?: number;
-    allTimeMaxStandardDays?: number;
-  };
+  /** @deprecated Stored all-time numbers were never updated; records come from the data (seasonRecords). */
+  allTimeSettings?: unknown;
   onNavigateTab: (tab: string) => void;
   onOpenCreateCycle?: () => void;
   /** Opens the current-season settings sheet (ADR-026 §2). */
@@ -50,8 +47,8 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
   metrics,
   logs,
   goals = [],
+  cycles = [],
   nightOwlCutoffHour = DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
-  allTimeSettings,
   onNavigateTab,
   onOpenCreateCycle,
   onOpenCycleSettings,
@@ -98,23 +95,29 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
   const pillarDone = (key: (typeof FOUNDATION_HABITS)[number]['key']) =>
     days.filter((d) => d.state !== 'future' && d.state !== 'open' && d.pillars.includes(key)).length;
 
+  const best = seasonRecords(
+    cycles.some((c) => c.id === currentCycle.id) ? cycles : [...cycles, currentCycle],
+    logs,
+    logicalToday,
+    goalFocus
+  );
   const records = [
     {
       id: 'streak',
       label: 'طولانی‌ترین زنجیرهٔ کل',
-      value: Math.max(metrics.globalLiveStreak, metrics.maxPureStreak, allTimeSettings?.allTimeMaxStreak || 0),
+      value: Math.max(best.longestStreak, metrics.maxPureStreak),
       current: metrics.maxPureStreak,
     },
     {
       id: 'standard',
       label: 'بیشترین روز استاندارد در یک فصل',
-      value: Math.max(metrics.standardDaysCount, allTimeSettings?.allTimeMaxStandardDays || 0),
+      value: Math.max(best.mostStandardDays, metrics.standardDaysCount),
       current: metrics.standardDaysCount,
     },
     {
       id: 'mastery',
       label: 'بیشترین روز پیشرو در یک فصل',
-      value: Math.max(metrics.masteryDaysCount, allTimeSettings?.allTimeMaxMasteryDays || 0),
+      value: Math.max(best.mostMasteryDays, metrics.masteryDaysCount),
       current: metrics.masteryDaysCount,
     },
   ];

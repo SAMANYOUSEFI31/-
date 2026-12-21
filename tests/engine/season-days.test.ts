@@ -10,6 +10,7 @@ import {
   countSeasonDays,
   seasonDays,
   seasonGoalsSentenceFa,
+  seasonRecords,
   summarizeSeasonGoals,
 } from '../../shared/engine/seasonDays.js';
 import { TRAIL_WAYPOINTS, trailPoints } from '../../src/shared/components/scene/SeasonTrail.js';
@@ -75,5 +76,22 @@ describe('season trail', () => {
     assert.deepEqual(pts[0], [...TRAIL_WAYPOINTS[0]]);
     assert.deepEqual(pts[29], [...TRAIL_WAYPOINTS[TRAIL_WAYPOINTS.length - 1]]);
     assert.deepEqual(trailPoints(0), []);
+  });
+});
+
+describe('season records come from the data', () => {
+  it('takes the best real season and never the sample', () => {
+    const a = { id: 'a', title: 'فصل ۱', startDate: '2026-10-01', endDate: '2026-10-30', lengthDays: 30 } as Cycle;
+    const b = { id: 'b', title: 'فصل ۲', startDate: '2026-11-01', endDate: '2026-11-30', lengthDays: 30 } as Cycle;
+    const sample = { id: 'cycle-1', title: 'نمونه', startDate: '2026-09-01', endDate: '2026-09-30', lengthDays: 30 } as Cycle;
+    const logs = [
+      ...['01', '02', '03'].map((d) => ({ ...log(`2026-10-${d}`, full), cycleId: 'a' })),
+      { ...log('2026-11-01', full), cycleId: 'b' },
+      ...Array.from({ length: 20 }, (_, i) => ({ ...log(`2026-09-${String(i + 1).padStart(2, '0')}`, full), cycleId: 'cycle-1' })),
+    ];
+    const r = seasonRecords([a, b, sample], logs, '2026-12-01', () => NO_DAY_GOAL_FOCUS);
+    assert.equal(r.mostStandardDays, 3);
+    assert.equal(r.mostMasteryDays, 0);
+    assert.ok(r.longestStreak >= 3 && r.longestStreak < 20);
   });
 });
