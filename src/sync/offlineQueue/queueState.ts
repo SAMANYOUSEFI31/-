@@ -1778,6 +1778,54 @@ export function getQuarantinedItems(ownerId?: string | null): any[] {
 }
 
 /**
+ * ADR-040: put the creates the pass gate refused (classification PASS_REQUIRED) and their dependents
+ * back into the owner's queue, in their original order, after a purchase. Other quarantined items
+ * stay where they are. Returns how many items were re-queued.
+ */
+export function requeuePassHeldItems(ownerId: string | null | undefined): number {
+  const owner = normalizeQueueOwner(ownerId);
+  if (!owner) return 0;
+  try {
+    const key = getScopedQuarantineKey(owner);
+    const raw = safeGetLocalStorage(key);
+    if (!raw) return 0;
+    const groups: any[] = JSON.parse(raw);
+    const all: any[] = groups.flatMap((g) => (Array.isArray(g?.items) ? g.items : []));
+    const heldIds = new Set(
+      all.filter((it) => it?.classification === 'PASS_REQUIRED').map((it) => it?.payload?.id ?? it?.id)
+    );
+    // Writes made on the device after the hold to the same not-yet-created season or goal reach the
+    // server as 404 (ENTITY_MISSING); they belong to the held create and come back with it.
+    const belongsToHold = (it: any) =>
+      it?.classification === 'PASS_REQUIRED' ||
+      (it?.classification === 'ENTITY_MISSING' &&
+        [it?.payload?.cycleId, it?.payload?.goalId, it?.payload?.id].some((ref) => ref && heldIds.has(ref)));
+    const held: OfflineQueueItem[] = [];
+    const kept: any[] = [];
+    for (const group of groups) {
+      const items: any[] = Array.isArray(group?.items) ? group.items : [];
+      const mine = items.filter(belongsToHold);
+      const rest = items.filter((it) => !belongsToHold(it));
+      held.push(...mine);
+      if (rest.length > 0) kept.push({ ...group, items: rest });
+    }
+    if (held.length === 0) return 0;
+    const restored = held
+      .map(({ classification: _c, lastError: _e, nextRetryAt: _n, ...item }) => ({ ...item, retryCount: 0 }) as OfflineQueueItem)
+      .sort((a, b) => (a.timestamp ?? 0) - (b.timestamp ?? 0));
+    const existingIds = new Set(getOfflineQueue(owner).map((q) => q.id));
+    const merged = [...restored.filter((it) => !existingIds.has(it.id)), ...getOfflineQueue(owner)];
+    if (!saveOfflineQueue(owner, merged)) return 0;
+    if (kept.length > 0) safeSetLocalStorage(key, JSON.stringify(kept));
+    else safeRemoveLocalStorage(key);
+    return restored.length;
+  } catch (err) {
+    console.warn('[Offline Queue] Failed to re-queue pass-held items:', err);
+    return 0;
+  }
+}
+
+/**
  * Clears the quarantine storage partition for a specific owner, or legacy ambiguous quarantine.
  */
 export function clearQuarantine(ownerId?: string | null): void {

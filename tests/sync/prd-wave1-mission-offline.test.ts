@@ -36,7 +36,7 @@ describe('PRD wave 1: changing today\'s mission offline', () => {
   };
 
   const user = 'usr_prd_wave1_mission';
-  const token = generateToken({ userId: user, phoneNumber: '09120000731', isVip: false, tier: 'free', isAdmin: false });
+  const token = generateToken({ userId: user, phoneNumber: '09120000731', isAdmin: false });
   const day = '2026-03-10';
   const offline = async () => { throw new Error('Network offline'); };
 
@@ -79,8 +79,6 @@ describe('PRD wave 1: changing today\'s mission offline', () => {
       phoneNumber: '09120000731',
       name: 'Mission Device User',
       passwordHash: 'hashed_pwd_mission',
-      tier: 'free',
-      isVip: false,
       isAdmin: false,
       tokenVersion: 0,
       createdAt: new Date().toISOString(),

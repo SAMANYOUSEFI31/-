@@ -317,8 +317,7 @@ export interface DailyComputed {
   coachStatusLabel: string;
 }
 
-// User and Subscription Types
-export type UserSubscriptionTier = 'free' | 'bootcamp' | 'vip_samurai';
+// User and Cycle Pass types (ADR-040). Pass state is derived by resolveOfferStatus (shared/offer/entitlement.ts).
 
 export type AccentTheme = 'amber' | 'emerald' | 'crimson' | 'cyan';
 
@@ -327,14 +326,18 @@ export interface UserProfile {
   name: string;
   email?: string;
   phoneNumber?: string;
-  tier: UserSubscriptionTier;
-  isVip: boolean;
   isAdmin?: boolean;
   isSuperAdmin?: boolean;
-  vipSince?: string;
-  vipExpiresAt?: string;
-  /** Prepaid Bootcamp monthly entitlement expiry (ISO). VIP also unlocks Bootcamp while active. */
-  bootcampExpiresAt?: string;
+  /** Cycle Pass plan of the latest purchase (`cycle_pass_90d` | `cycle_pass_annual`). */
+  passPlanId?: string | null;
+  /** Pass end (ISO), not counting the pause that is open now. Server-owned. */
+  passExpiresAt?: string | null;
+  /** Start of the open pause (ISO); null while the pass runs. Server-owned. */
+  passPausedAt?: string | null;
+  /** Start of the latest pause (ISO), for the one-pause-per-gap rule. Server-owned. */
+  passLastPauseAt?: string | null;
+  /** Last day (YYYY-MM-DD) of the free first season; null while unused. Server-owned. */
+  freeSeasonEndsOn?: string | null;
   paymentRefId?: string;
   nightOwlCutoffHour?: number;
   accentTheme?: AccentTheme;
@@ -357,12 +360,13 @@ export interface AdminUserItem {
   name: string;
   email?: string | null;
   phoneNumber?: string | null;
-  tier: string;
-  isVip: boolean;
   isAdmin?: boolean;
   isSuperAdmin?: boolean;
-  vipSince?: string | null;
-  vipExpiresAt?: string | null;
+  passPlanId?: string | null;
+  passExpiresAt?: string | null;
+  passPausedAt?: string | null;
+  passLastPauseAt?: string | null;
+  freeSeasonEndsOn?: string | null;
   paymentRefId?: string | null;
   cyclesCount: number;
   logsCount: number;
@@ -387,14 +391,16 @@ export interface AdminSubscriptionItem {
   updatedAt: string;
 }
 
+/** GET /api/admin/stats → `stats` (server/db/subscriptions.ts adminGetOverviewStats). */
 export interface AdminOverviewStats {
   totalUsers: number;
-  totalVipUsers: number;
-  totalCycles: number;
-  totalDailyLogs: number;
-  totalSubscriptions: number;
+  /** Users whose Cycle Pass is active or paused now. */
+  passHolders: number;
+  activeToday: number;
   totalRevenueToman: number;
-  databaseMode: string;
+  totalLogs: number;
+  activeCycles: number;
+  databaseMode?: string;
 }
 
 /** S5 discipline-loop KPIs from GET /api/admin/discipline-kpis */
@@ -446,7 +452,6 @@ export interface SubscriptionPlan {
   badgeFa: string;
   features: string[];
   isPopular?: boolean;
-  tier?: UserSubscriptionTier;
 }
 
 export interface PaymentRequestResponse {
@@ -470,7 +475,7 @@ export interface PaymentVerifyResponse {
   refId: string;
   cardPan?: string;
   message: string;
-  tier: UserSubscriptionTier;
+  planId: string;
 }
 
 export type OfflineMutationType = 
@@ -504,6 +509,8 @@ export type ReplayFailureClassification =
   | 'SERVER_RETRYABLE'
   | 'NETWORK_ERROR'
   | 'ENTITY_MISSING'
+  /** 402 on a queued season or goal create (ADR-040): held on the device, sent again after a purchase. */
+  | 'PASS_REQUIRED'
   | 'UNKNOWN_MUTATION'
   | 'INVALID_SUCCESS_RESPONSE';
 

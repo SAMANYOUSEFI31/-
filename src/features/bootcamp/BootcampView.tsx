@@ -13,8 +13,10 @@ import {
   GUIDE_LANDING_DAYS,
   canMarkGuideLessons,
   canReadGuideDay,
+  passFieldsFromServer,
   resolveOfferStatus,
   type OfferStatus,
+  type PassFields,
 } from '../../../shared/offer/entitlement';
 import {
   flushPendingGuideProgress,
@@ -25,9 +27,8 @@ import {
 
 export interface BootcampViewProps {
   authToken?: string | null;
-  isVip?: boolean;
-  vipExpiresAt?: string | null;
-  bootcampExpiresAt?: string | null;
+  /** Server-owned pass fields from the profile (ADR-040); the server copy wins once loaded. */
+  pass?: PassFields;
   /** The active real cycle (never the sample); the guide follows its day number. */
   cycle?: { startDate: string; endDate: string } | null;
   logicalToday: string;
@@ -36,11 +37,6 @@ export interface BootcampViewProps {
   onLogToday?: () => void;
 }
 
-interface ServerAccess {
-  isVip: boolean;
-  vipExpiresAt: string | null;
-  bootcampExpiresAt: string | null;
-}
 
 function persianDate(iso: string | null): string {
   if (!iso) return '';
@@ -50,21 +46,19 @@ function persianDate(iso: string | null): string {
 function statusBadge(offer: OfferStatus): string {
   if (offer.guide === 'landing') return 'دورهٔ فرود';
   if (offer.guide === 'preview') return 'پیش‌نمایش رایگان';
-  return offer.plan === 'vip' ? 'دسترسی از اشتراک VIP' : 'اشتراک راهنما فعال';
+  return offer.pass === 'paused' ? 'گذرنامه در مکث' : 'گذرنامهٔ فصل فعال';
 }
 
 export const BootcampView: React.FC<BootcampViewProps> = ({
   authToken,
-  isVip = false,
-  vipExpiresAt = null,
-  bootcampExpiresAt = null,
+  pass,
   cycle = null,
   logicalToday,
   onOpenPayment,
   onLogToday,
 }) => {
   const program = GUIDE_PROGRAM;
-  const [serverAccess, setServerAccess] = useState<ServerAccess | null>(null);
+  const [serverAccess, setServerAccess] = useState<PassFields | null>(null);
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(typeof navigator !== 'undefined' ? !navigator.onLine : false);
   const [readMap, setReadMap] = useState<Record<number, boolean>>({});
@@ -72,11 +66,8 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const offer = useMemo(
-    () =>
-      resolveOfferStatus(
-        serverAccess ?? { isVip, vipExpiresAt, bootcampExpiresAt }
-      ),
-    [serverAccess, isVip, vipExpiresAt, bootcampExpiresAt]
+    () => resolveOfferStatus(serverAccess ?? pass ?? {}),
+    [serverAccess, pass]
   );
 
   const cycleDay = useMemo(() => {
@@ -127,11 +118,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
         if (res.ok) {
           const data = await res.json();
           if (data?.user) {
-            setServerAccess({
-              isVip: Boolean(data.user.isVip),
-              vipExpiresAt: data.user.vipExpiresAt ?? null,
-              bootcampExpiresAt: data.user.bootcampExpiresAt ?? null,
-            });
+            setServerAccess(passFieldsFromServer(data.user));
           }
           if (Array.isArray(data?.progress)) {
             for (const row of data.progress) {
@@ -265,13 +252,13 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
       </Card>
 
       {offer.guide === 'preview' ? (
-        <Alert intent="info" title="اشتراک راهنما">
-          ثبت روزانه، فصل‌ها، اهداف و همگام‌سازی برای همه رایگان است. اشتراک راهنما همهٔ درس‌ها را باز می‌کند؛
-          پیش‌پرداخت با تمدید دستی و بدون برداشت خودکار.
+        <Alert intent="info" title="گذرنامهٔ فصل">
+          ثبت روزانه، مرور، سوابق و همگام‌سازی همیشه رایگان است. گذرنامهٔ فصل همهٔ درس‌ها را باز می‌کند و پس از
+          فصل اول رایگان، ساخت فصل و هدف تازه را؛ پیش‌پرداخت با تمدید دستی و بدون برداشت خودکار.
           {onOpenPayment ? (
             <div className="pt-3">
               <Button variant="secondary" onClick={onOpenPayment}>
-                مشاهدهٔ اشتراک راهنما
+                مشاهدهٔ گذرنامه
               </Button>
             </div>
           ) : null}
@@ -279,7 +266,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
       ) : null}
 
       {offer.guide === 'landing' ? (
-        <Alert intent="info" title="اشتراک راهنما تمام شده">
+        <Alert intent="info" title="گذرنامهٔ فصل تمام شده">
           درس‌ها تا {persianDate(offer.landingEndsAt)} ({toPersianDigits(offer.landingDaysLeft)} روز دیگر) خواندنی
           می‌مانند؛ علامت خواندن بسته است. ثبت روزانه و همهٔ داده‌هایت دست‌نخورده می‌ماند.
           {onOpenPayment ? (
@@ -293,7 +280,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
       ) : null}
 
       {offer.guide === 'full' && offer.endingSoon ? (
-        <Alert intent="info" title={`${toPersianDigits(offer.daysLeft)} روز تا پایان اشتراک مانده`}>
+        <Alert intent="info" title={`${toPersianDigits(offer.daysLeft)} روز تا پایان گذرنامه مانده`}>
           پایان: {persianDate(offer.endsAt)}. تمدید دستی است و خودکار برداشت نمی‌شود. پس از پایان،
           درس‌ها {toPersianDigits(GUIDE_LANDING_DAYS)} روز دیگر خواندنی می‌مانند.
         </Alert>
@@ -360,12 +347,12 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
         </Card>
       ) : (
         <EmptyState
-          title="این درس با اشتراک راهنما باز می‌شود"
+          title="این درس با گذرنامهٔ فصل باز می‌شود"
           description="درس روز اول و قوانین راهنما برای همه باز است."
           action={
             onOpenPayment ? (
               <Button variant="secondary" onClick={onOpenPayment}>
-                مشاهدهٔ اشتراک راهنما
+                مشاهدهٔ گذرنامه
               </Button>
             ) : undefined
           }

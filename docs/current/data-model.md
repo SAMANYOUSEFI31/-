@@ -42,9 +42,12 @@ erDiagram
         string email UK
         string phoneNumber UK
         UserRole role
-        string tier
-        boolean isVip
         boolean isAdmin
+        string passPlanId
+        datetime passExpiresAt
+        datetime passPausedAt
+        datetime passLastPauseAt
+        string freeSeasonEndsOn
         int tokenVersion
         int nightOwlCutoffHour
         boolean analyticsOptOut
@@ -165,12 +168,11 @@ erDiagram
 
 ### Enumهای فعال در اسکیما
 
-- `UserRole`**:** `FREE` | `VIP` | `ADMIN`
-- `UserTier`**:** `FREE` | `VIP` | `MASTER`
+- `UserRole`**:** `FREE` | `ADMIN` (`VIP` و نوع `UserTier` در مهاجرت `20261222_wave5_cycle_pass` حذف شدند)
 - `DayStatus`**:** `STANDARD` | `INCOMPLETE` *(مقادیر قدیمی* `FROZEN` *و* `BURNED` *حذف شده‌اند؛ ثبت‌نشده مقدار ذخیره‌شده نیست)*
 - `SubscriptionStatus`**:** `PENDING` | `SUCCESS` | `FAILED`
 
-### زنجیرهٔ ۱۸ مایگریشن موجود (`prisma/migrations/`)
+### زنجیرهٔ ۱۹ مایگریشن موجود (`prisma/migrations/`)
 
 1. `20260901_initial_baseline`
 2. `20260903_phase2b_otp_persistence`
@@ -190,6 +192,7 @@ erDiagram
 16. `20261220_wave5_drop_goalhabit_goalid`
 17. `20261220_wave5_free_tier_default`
 18. `20261221_prd_wave1_four_pillars_focus` — حذف `DailyLog.hardTask`، `DailyLog.specialMission` و `Cycle.customHabit{BankId,Title,Subtitle}`؛ افزودن `DailyLog.focusGoalHabitId`؛ حذف پیوندهای `GoalPillarLink` به `hardTask`؛ پیش‌فرض `User.nightOwlCutoffHour` = ۳ و برگرداندن مقدار بیرون ۰..۴ به ۳ (پیشوند `20261221` فقط برای ترتیب پس از مهاجرت‌های `20261220_wave5_*` است)
+19. `20261222_wave5_cycle_pass` — گذرنامهٔ فصل ([ADR-040](../decisions/040-cycle-pass.md)): افزودن `User.passPlanId`، `passExpiresAt`، `passPausedAt`، `passLastPauseAt`، `freeSeasonEndsOn`؛ انتقال هر پایان قبلی VIP یا راهنما به `passExpiresAt`؛ حذف `tier`، `isVip`، `vipSince`، `vipExpiresAt`، `bootcampExpiresAt`، مقدار `VIP` از `UserRole` و نوع `UserTier`
 
 ## ۳. نقشه کد (Code Map)
 

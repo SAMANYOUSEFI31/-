@@ -8,8 +8,6 @@ export const GUEST_USER_PROFILE: UserProfile = {
   name: 'کاربر مهمان (وارد نشده)',
   email: '',
   phoneNumber: '',
-  tier: 'free',
-  isVip: false,
   isAdmin: false
 };
 

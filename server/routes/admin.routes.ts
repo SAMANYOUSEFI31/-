@@ -22,7 +22,7 @@ import {
   isSuperAdminIdentifier,
   allowTestShortcuts
 } from '../config/security.js';
-import { toPublicUser, toPublicUsers } from '../utils/publicUser.js';
+import { toPublicUser, toPublicUsers, publicPassFields } from '../utils/publicUser.js';
 import { clearAuthCookie, setAuthCookie } from '../utils/authCookie.js';
 import { validateBody, adminUpdateUserSchema } from '../utils/validation.js';
 /**
@@ -91,7 +91,7 @@ export function registerAdminRoutes(app: express.Express): void {
   app.put('/api/admin/users/:id', adminMiddleware, validateBody(adminUpdateUserSchema), async (req: AuthenticatedRequest, res, next) => {
     try {
       const userId = req.params.id;
-      const { tier, isVip, isAdmin, name, daysExtension } = req.body;
+      const { isAdmin, name, grantPassDays, revokePass } = req.body;
 
       const callerUser = await findUserById(req.user!.userId);
       const isCallerSuperAdmin = checkIsSuperAdminUser(callerUser);
@@ -105,7 +105,7 @@ export function registerAdminRoutes(app: express.Express): void {
 
       // Rule 1: Super Admin Immutability Shield
       if (isTargetSuperAdmin) {
-        if (isAdmin === false || isVip === false || tier === 'free') {
+        if (isAdmin === false) {
           return res.status(403).json({ 
             code: 'FORBIDDEN_SUPER_ADMIN_IMMUTABLE', 
             messageFa: 'حساب مالک و فرمانده کل سامانه (Super Admin) دارای مصونیت کامل بوده و غیرقابل تنزل یا لغو دسترسی است.' 
@@ -140,11 +140,10 @@ export function registerAdminRoutes(app: express.Express): void {
       }
 
       const updated = await adminUpdateUser(userId, {
-        tier,
-        isVip: typeof isVip === 'boolean' ? isVip : (tier ? tier === 'vip_samurai' : undefined),
         isAdmin: typeof isAdmin === 'boolean' ? isAdmin : undefined,
         name,
-        daysExtension: typeof daysExtension === 'number' ? daysExtension : undefined
+        grantPassDays: typeof grantPassDays === 'number' ? grantPassDays : undefined,
+        revokePass: revokePass === true,
       });
 
       res.json({ 
@@ -168,7 +167,7 @@ export function registerAdminRoutes(app: express.Express): void {
         });
       }
 
-      const { name, email, phoneNumber, tier, isVip, isAdmin } = req.body;
+      const { name, email, phoneNumber, isAdmin } = req.body;
 
       const callerUser = await findUserById(req.user!.userId);
       const isCallerSuperAdmin = checkIsSuperAdminUser(callerUser);
@@ -185,24 +184,24 @@ export function registerAdminRoutes(app: express.Express): void {
         name: name?.trim() || 'کاربر آزمایشی بوشیدو',
         email: email?.trim() || undefined,
         phoneNumber: phoneNumber?.trim() || undefined,
-        tier: tier || (isVip ? 'vip_samurai' : 'free'),
-        isVip: Boolean(isVip || tier === 'vip_samurai'),
         isAdmin: Boolean(isAdmin && isCallerSuperAdmin)
       });
+      const grantDays = Number(req.body?.grantPassDays);
+      const created = Number.isInteger(grantDays) && grantDays > 0 && grantDays <= 3650
+        ? (await adminUpdateUser(user.id, { grantPassDays: grantDays })) ?? user
+        : user;
 
       const token = generateToken({
         userId: user.id,
         email: user.email,
         phoneNumber: user.phoneNumber,
-        isVip: user.isVip,
-        tier: user.tier,
         isAdmin: Boolean(user.isAdmin),
         tokenVersion: user.tokenVersion ?? 0
       });
 
       res.json({ 
         success: true, 
-        user: toPublicUser(user, {
+        user: toPublicUser(created, {
           isSuperAdmin: checkIsSuperAdminUser(user)
         }), 
         token, 
@@ -264,8 +263,6 @@ export function registerAdminRoutes(app: express.Express): void {
         userId: targetUser.id,
         email: targetUser.email,
         phoneNumber: targetUser.phoneNumber,
-        isVip: Boolean(targetUser.isVip),
-        tier: targetUser.tier,
         isAdmin: false,
         tokenVersion: targetUser.tokenVersion ?? 0,
         isImpersonated: true,
@@ -290,10 +287,8 @@ export function registerAdminRoutes(app: express.Express): void {
           name: targetUser.name,
           email: targetUser.email,
           phoneNumber: targetUser.phoneNumber,
-          tier: targetUser.tier,
-          isVip: Boolean(targetUser.isVip),
           isAdmin: false,
-          vipExpiresAt: targetUser.vipExpiresAt
+          ...publicPassFields(targetUser),
         },
         messageFa: `شبیه‌سازی کاربر فعال شد.`
       });
@@ -395,9 +390,8 @@ export function registerAdminRoutes(app: express.Express): void {
           name: adminUser.name,
           email: adminUser.email,
           phoneNumber: adminUser.phoneNumber,
-          tier: adminUser.tier,
-          isVip: Boolean(adminUser.isVip),
-          isAdmin: true
+          isAdmin: true,
+          ...publicPassFields(adminUser),
         },
         messageFa: 'خروج از شبیه‌سازی با موفقیت انجام شد.'
       });

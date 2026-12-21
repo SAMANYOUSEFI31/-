@@ -140,7 +140,7 @@ describe('ADR-031 server — GET /api/sync/cursor', () => {
   let baseUrl = '';
   const userA = 'live-sync-alpha';
   const userB = 'live-sync-beta';
-  const tokenA = generateToken({ userId: userA, phoneNumber: '09120000031', isVip: false, tier: 'FREE' });
+  const tokenA = generateToken({ userId: userA, phoneNumber: '09120000031' });
 
   before(async () => {
     server = http.createServer(app);
@@ -158,8 +158,7 @@ describe('ADR-031 server — GET /api/sync/cursor', () => {
     setPrismaState(null, false);
     const now = new Date().toISOString();
     memoryStore.users = [userA, userB].map((id, i) => ({
-      id, phoneNumber: `0912000003${i + 1}`, name: id, email: null, passwordHash: null, tier: 'free', isVip: false,
-      isAdmin: false, tokenVersion: 0, nightOwlCutoffHour: 4, accentTheme: 'amber', vipSince: null, vipExpiresAt: null,
+      id, phoneNumber: `0912000003${i + 1}`, name: id, email: null, passwordHash: null, isAdmin: false, tokenVersion: 0, nightOwlCutoffHour: 4, accentTheme: 'amber', passPlanId: null, passExpiresAt: null,
       paymentRefId: null, createdAt: now, updatedAt: now,
     })) as any;
     memoryStore.dailyLogs = [

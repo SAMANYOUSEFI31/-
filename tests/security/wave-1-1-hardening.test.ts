@@ -149,10 +149,13 @@ describe('Wave 1.1 security hardening', () => {
       assert.equal(sendOtpSchema.safeParse({ phoneNumber: '09121234567', purpose: 'LOGIN' }).success, false);
       assert.equal(sendOtpSchema.safeParse({ phoneNumber: '09121234567', purpose: 'PHONE_REGISTRATION', extra: 1 }).success, false);
 
-      assert.equal(adminUpdateUserSchema.safeParse({ tier: 'vip_samurai', daysExtension: 90 }).success, true);
-      assert.equal(adminUpdateUserSchema.safeParse({ tier: 'not-a-tier' }).success, false);
-      assert.equal(adminUpdateUserSchema.safeParse({ daysExtension: Number.POSITIVE_INFINITY }).success, false);
-      assert.equal(adminUpdateUserSchema.safeParse({ daysExtension: 1.5 }).success, false);
+      assert.equal(adminUpdateUserSchema.safeParse({ grantPassDays: 90 }).success, true);
+      assert.equal(adminUpdateUserSchema.safeParse({ revokePass: true }).success, true);
+      assert.equal(adminUpdateUserSchema.safeParse({ tier: 'vip_samurai' }).success, false);
+      assert.equal(adminUpdateUserSchema.safeParse({ isVip: true }).success, false);
+      assert.equal(adminUpdateUserSchema.safeParse({ grantPassDays: Number.POSITIVE_INFINITY }).success, false);
+      assert.equal(adminUpdateUserSchema.safeParse({ grantPassDays: 1.5 }).success, false);
+      assert.equal(adminUpdateUserSchema.safeParse({ grantPassDays: 3651 }).success, false);
       assert.equal(adminUpdateUserSchema.safeParse({ name: 'ن'.repeat(81) }).success, false);
     });
   });
@@ -240,8 +243,6 @@ describe('Wave 1.1 HTTP auth hardening', () => {
     const token = generateToken({
       userId: user.id,
       phoneNumber: user.phoneNumber,
-      isVip: false,
-      tier: 'free',
       isAdmin: false,
       tokenVersion: user.tokenVersion ?? 0,
     });

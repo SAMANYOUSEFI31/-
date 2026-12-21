@@ -65,13 +65,13 @@ describe('M2 links API (memory backend)', () => {
       [A, '09121110001'],
       [B, '09121110002'],
     ]) {
-      await createUser({ phoneNumber: phone, name: id, passwordHash: hashPassword('Pass12345!'), tier: 'free', isVip: false, isAdmin: false });
+      await createUser({ phoneNumber: phone, name: id, passwordHash: hashPassword('Pass12345!'), isAdmin: false });
       memoryStore.users.find((u) => u.phoneNumber === phone)!.id = id;
     }
   });
 
   function token(uid: string) {
-    return generateToken({ userId: uid, phoneNumber: '0912', isVip: false, tier: 'free', isAdmin: false, tokenVersion: 0 });
+    return generateToken({ userId: uid, phoneNumber: '0912', isAdmin: false, tokenVersion: 0 });
   }
 
   async function api(uid: string, p: string, init: { method?: string; body?: unknown } = {}) {

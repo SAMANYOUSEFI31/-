@@ -42,17 +42,18 @@ describe('Wave 5 guide routes (memory backend)', () => {
     Object.assign(memoryStore, { users: [], bootcampProgress: [] });
     process.env.APP_ENV = 'test';
     process.env.NODE_ENV = 'test';
-    await createUser({ phoneNumber: '09121115501', name: U, passwordHash: hashPassword('Pass12345!'), tier: 'free', isVip: false, isAdmin: false });
+    await createUser({ phoneNumber: '09121115501', name: U, passwordHash: hashPassword('Pass12345!'), isAdmin: false });
     memoryStore.users.find((u) => u.phoneNumber === '09121115501')!.id = U;
   });
 
   function setGuideEnd(iso: string | null) {
     const user = memoryStore.users.find((u) => u.id === U)!;
-    (user as any).bootcampExpiresAt = iso;
+    user.passPlanId = iso ? 'cycle_pass_90d' : null;
+    user.passExpiresAt = iso;
   }
 
   async function api(p: string, init: { method?: string; body?: unknown } = {}) {
-    const token = generateToken({ userId: U, phoneNumber: '0912', isVip: false, tier: 'free', isAdmin: false, tokenVersion: 0 });
+    const token = generateToken({ userId: U, phoneNumber: '0912', isAdmin: false, tokenVersion: 0 });
     const res = await fetch(`${baseUrl}${p}`, {
       method: init.method || 'GET',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -68,7 +69,8 @@ describe('Wave 5 guide routes (memory backend)', () => {
     setGuideEnd(fromNow(10));
     const me = await api('/api/bootcamp/me');
     assert.equal(me.status, 200);
-    assert.equal(me.json.offer.plan, 'guide');
+    assert.equal(me.json.offer.pass, 'active');
+    assert.equal(me.json.offer.planId, 'cycle_pass_90d');
     assert.equal(me.json.offer.guide, 'full');
     assert.equal(me.json.entitlement, undefined);
 
@@ -90,6 +92,15 @@ describe('Wave 5 guide routes (memory backend)', () => {
     assert.equal(res.status, 403);
     assert.equal(res.json.code, 'GUIDE_LOCKED');
     assert.equal(memoryStore.bootcampProgress.length, 0);
+  });
+
+  it('paused: a paused pass keeps the full guide', async () => {
+    setGuideEnd(fromNow(10));
+    memoryStore.users.find((u) => u.id === U)!.passPausedAt = fromNow(-2);
+    const me = await api('/api/bootcamp/me');
+    assert.equal(me.json.offer.pass, 'paused');
+    assert.equal(me.json.offer.guide, 'full');
+    assert.equal((await mark()).status, 200);
   });
 
   it('preview: marking is closed', async () => {

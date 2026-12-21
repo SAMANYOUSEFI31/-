@@ -264,8 +264,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
         phoneNumber: '09120000001',
         name: 'تست',
         passwordHash: knownHash,
-        tier: 'free',
-        isVip: false,
         isAdmin: false,
         createdAt: '2026-12-01T08:00:00.000Z',
         updatedAt: '2026-12-01T08:00:00.000Z',
@@ -296,8 +294,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
       phoneNumber: '09121112233',
       name: 'ادمین KPI',
       passwordHash: knownHash,
-      tier: 'vip_samurai',
-      isVip: true,
       isAdmin: true,
     });
     const user = memoryStore.users.find((u) => u.phoneNumber === '09121112233');
@@ -307,8 +303,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
     const token = generateToken({
       userId: adminId,
       phoneNumber: '09121112233',
-      isVip: true,
-      tier: 'vip_samurai',
       isAdmin: true,
       tokenVersion: 0,
     });
@@ -328,8 +322,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
       phoneNumber: '09124445566',
       name: 'عادی',
       passwordHash: knownHash,
-      tier: 'free',
-      isVip: false,
       isAdmin: false,
     });
     const plain = memoryStore.users.find((u) => u.phoneNumber === '09124445566');
@@ -337,8 +329,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
     const plainToken = generateToken({
       userId: plain.id,
       phoneNumber: '09124445566',
-      isVip: false,
-      tier: 'free',
       isAdmin: false,
       tokenVersion: 0,
     });
@@ -473,8 +463,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
         phoneNumber: `0912${String(1000000 + i).slice(0, 7)}`,
         name: `u${i}`,
         passwordHash: knownHash,
-        tier: 'free',
-        isVip: false,
         isAdmin: false,
         createdAt,
         updatedAt: createdAt,

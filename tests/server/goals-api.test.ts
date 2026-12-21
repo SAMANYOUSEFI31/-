@@ -78,8 +78,6 @@ describe('S3 Goals API + memory db + flag gating', () => {
       phoneNumber: '09125556677',
       name: 'جنگجوی اهداف',
       passwordHash: knownHash,
-      tier: 'free',
-      isVip: false,
       isAdmin: false,
     });
     const user = memoryStore.users.find((u) => u.phoneNumber === '09125556677');
@@ -92,8 +90,6 @@ describe('S3 Goals API + memory db + flag gating', () => {
     return generateToken({
       userId: uid,
       phoneNumber: '09125556677',
-      isVip: false,
-      tier: 'free',
       isAdmin: false,
       tokenVersion: 0,
     });

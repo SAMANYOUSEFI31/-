@@ -73,8 +73,6 @@ describe('Bushido Storage & Seed Preservation', () => {
           name: 'سامورایی حقیقی',
           email: 'user@example.com',
           phoneNumber: '09121234567',
-          tier: 'free',
-          isVip: false,
           isAdmin: false,
         }
       };
@@ -118,8 +116,6 @@ describe('Bushido Storage & Seed Preservation', () => {
           name: 'کاربر',
           email: '',
           phoneNumber: '',
-          tier: 'free',
-          isVip: false,
           isAdmin: false,
         }
       };
@@ -296,8 +292,6 @@ describe('Bushido Storage & Seed Preservation', () => {
           name: 'کاربر بدون فصل',
           email: 'zero@bushido.local',
           phoneNumber: '',
-          tier: 'free',
-          isVip: false,
           isAdmin: false,
         }
       });

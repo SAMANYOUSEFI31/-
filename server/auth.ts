@@ -67,8 +67,6 @@ export interface AuthUserPayload {
   userId: string;
   email?: string | null;
   phoneNumber?: string | null;
-  isVip: boolean;
-  tier: string;
   isAdmin?: boolean;
   isSuperAdmin?: boolean;
   tokenVersion?: number;
@@ -147,8 +145,6 @@ export async function authMiddleware(
       userId: user.id,
       email: user.email,
       phoneNumber: user.phoneNumber,
-      isVip: isMaster ? true : user.isVip,
-      tier: isMaster ? 'vip_samurai' : user.tier,
       isAdmin: isMaster ? true : Boolean(user.isAdmin),
       isSuperAdmin: isMaster,
       tokenVersion: user.tokenVersion ?? 0,
@@ -242,8 +238,6 @@ export async function adminMiddleware(
       userId: user.id,
       email: user.email,
       phoneNumber: user.phoneNumber,
-      isVip: true,
-      tier: 'vip_samurai',
       isAdmin: true,
       isSuperAdmin: isMaster,
       tokenVersion: user.tokenVersion ?? 0,
@@ -333,8 +327,6 @@ export async function superAdminMiddleware(
       userId: user.id,
       email: user.email,
       phoneNumber: user.phoneNumber,
-      isVip: true,
-      tier: 'vip_samurai',
       isAdmin: true,
       isSuperAdmin: true,
       tokenVersion: user.tokenVersion ?? 0,
@@ -377,8 +369,6 @@ export async function optionalAuthMiddleware(
             userId: user.id,
             email: user.email,
             phoneNumber: user.phoneNumber,
-            isVip: isMaster ? true : user.isVip,
-            tier: isMaster ? 'vip_samurai' : user.tier,
             isAdmin: isMaster ? true : Boolean(user.isAdmin),
             tokenVersion: user.tokenVersion ?? 0,
             isImpersonated: Boolean(decoded.isImpersonated),

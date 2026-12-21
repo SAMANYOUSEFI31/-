@@ -1,68 +1,51 @@
 import { SubscriptionPlan } from '../types';
-import { GUIDE_LANDING_DAYS } from '../offer/entitlement';
+import { GUIDE_LANDING_DAYS, PASS_PAUSE_MAX_DAYS } from '../offer/entitlement';
 import { toPersianDigits } from '../utils/numberUtils';
 
 /**
- * Authoritative plan definitions for Bushido.
- * The monthly guide is the primary Offer. VIP Samurai plans unlock the same guide for a longer
- * term (union, offer.md §4.4). Feature lists may only name what the code actually grants:
- * subscriptions never gate the core (ADR-004), so logging, cycles, sync, reviews, history and
- * export are never plan features. Every plan is prepaid with manual renewal.
+ * Cycle Pass catalog (ADR-040, offer.md §2). Two prepaid passes with manual renewal; the server
+ * reads the price from here only (client amounts are checked against it). Prices are whole
+ * Toman; a gateway that takes Rial converts once at the adapter (offer.md §1.5).
+ *
+ * Feature lists may only name what the code grants: creating new seasons and goals after the
+ * free first season, the guide lessons, and the pause between seasons. Logging, history,
+ * reviews, sync and export are never plan features — they are always free.
  */
+const COMMON_FEATURES = [
+  'ساخت فصل تازه و هدف تازه پس از فصل اول رایگان',
+  'دسترسی کامل به درس‌های راهنما و علامت خواندن',
+  `${toPersianDigits(GUIDE_LANDING_DAYS)} روز خواندن درس‌ها پس از پایان گذرنامه`,
+  `مکث تا ${toPersianDigits(PASS_PAUSE_MAX_DAYS)} روز در هر فاصلهٔ بین دو فصل`,
+];
+
 export const PLANS: readonly SubscriptionPlan[] = [
   {
-    id: 'bootcamp_monthly',
-    title: 'اشتراک ماهانه راهنمای بوشیدو',
-    titleFa: 'دسترسی کامل راهنمای انضباط (۳۰ روز)',
-    priceToman: 249000,
-    formattedPrice: '۲۴۹,۰۰۰',
-    durationMonths: 1,
-    durationDays: 30,
-    badgeFa: 'پیشنهاد اصلی',
-    isPopular: true,
-    tier: 'bootcamp',
-    features: [
-      'دسترسی کامل به درس‌های راهنمای اجرایی',
-      'علامت خواندن درس‌ها',
-      'خواندن آفلاین درس‌ها پس از فعال‌سازی',
-      `${toPersianDigits(GUIDE_LANDING_DAYS)} روز خواندن درس‌ها پس از پایان اشتراک`,
-    ],
-  },
-  {
-    id: 'samurai_90days',
-    title: 'فصل ۹۰ روزه سامورایی VIP',
-    titleFa: 'اشتراک یک فصل کامل (۹۰ روز)',
-    priceToman: 199000,
-    formattedPrice: '۱۹۹,۰۰۰',
+    id: 'cycle_pass_90d',
+    title: 'گذرنامهٔ ۹۰روزه',
+    titleFa: 'گذرنامهٔ فصل، ۹۰ روز',
+    priceToman: 189000,
+    formattedPrice: '۱۸۹٬۰۰۰',
     durationMonths: 3,
     durationDays: 90,
-    badgeFa: 'سامورایی ویژه',
+    badgeFa: '',
     isPopular: false,
-    tier: 'vip_samurai',
-    features: [
-      'دسترسی کامل به درس‌های راهنمای اجرایی در تمام ۹۰ روز',
-      'علامت خواندن درس‌ها',
-      'خواندن آفلاین درس‌ها پس از فعال‌سازی',
-    ],
+    features: [...COMMON_FEATURES],
   },
   {
-    id: 'samurai_annual',
-    title: 'عضویت سالانه بوشیدو',
-    titleFa: 'اشتراک سالانه (۳۶۵ روز)',
+    id: 'cycle_pass_annual',
+    title: 'گذرنامهٔ سالانه',
+    titleFa: 'گذرنامهٔ فصل، ۳۶۵ روز',
     priceToman: 590000,
-    formattedPrice: '۵۹۰,۰۰۰',
+    formattedPrice: '۵۹۰٬۰۰۰',
     durationMonths: 12,
     durationDays: 365,
-    badgeFa: 'پوشش یک‌ساله',
+    badgeFa: '',
     isPopular: false,
-    tier: 'vip_samurai',
-    features: [
-      'دسترسی کامل به درس‌های راهنمای اجرایی در تمام ۳۶۵ روز',
-      'علامت خواندن درس‌ها',
-      'خواندن آفلاین درس‌ها پس از فعال‌سازی',
-    ],
+    features: [...COMMON_FEATURES],
   },
 ] as const;
+
+export const CYCLE_PASS_PLAN_IDS = PLANS.map((p) => p.id);
 
 export function getPlanById(planId: string): SubscriptionPlan | null {
   if (!planId || typeof planId !== 'string') return null;
@@ -78,6 +61,13 @@ export function getAllPlans(): SubscriptionPlan[] {
   return [...PLANS];
 }
 
-export function isBootcampPlan(planId: string): boolean {
-  return planId === 'bootcamp_monthly';
+/** Equivalent Toman per 30 days of the pass, rounded to the nearest 500 (display only, not an instalment). */
+export function per30DaysToman(plan: Pick<SubscriptionPlan, 'priceToman' | 'durationDays'>): number {
+  const days = plan.durationDays && plan.durationDays > 0 ? plan.durationDays : 30;
+  return Math.round((plan.priceToman * 30) / days / 500) * 500;
+}
+
+/** Gateway amount in Rial for a Toman price (1 Toman = 10 Rial). Converted once, at the adapter. */
+export function tomanToRial(toman: number): number {
+  return toman * 10;
 }

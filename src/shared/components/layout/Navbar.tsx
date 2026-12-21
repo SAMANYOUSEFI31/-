@@ -14,7 +14,6 @@ import {
   Flame, 
   AlertTriangle, 
   ChevronDown,
-  Crown,
   ShieldCheck,
   Plus,
   Trash2,
@@ -34,6 +33,7 @@ import { BushidoLogo } from '../brand/BushidoLogo';
 import { isFeatureEnabled, type FeatureFlags } from '../../../../shared/config/featureFlags';
 
 import { Button } from '../../../design-system';
+import { hasUsablePass, resolveOfferStatus } from '../../../../shared/offer/entitlement';
 interface NavbarProps {
   activeTab: string;
   onSelectTab: (tab: string) => void;
@@ -69,6 +69,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
   onOpenNewCycleModal,
   onDeleteCycle
 }) => {
+  const navProfile = { hasPass: hasUsablePass(resolveOfferStatus(userProfile)), isAdmin: userProfile.isAdmin };
   const displayedIncompleteCount = incompleteUnresolvedCount !== undefined ? incompleteUnresolvedCount : metrics.incompleteUnresolvedCount;
   const shouldReduceMotion = useReducedMotion();
   const sizeClass = useWindowSizeClass();
@@ -498,7 +499,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
               onOpenPaymentModal={onOpenPaymentModal}
               onSelectTab={onSelectTab}
               setShowStreakInfo={setShowStreakInfo}
-              userProfile={userProfile}
+              userProfile={navProfile}
             />
           </div>
         </PageContainer>
@@ -516,7 +517,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
           mainTabs={mainTabs}
           metrics={metrics}
           shouldReduceMotion={shouldReduceMotion}
-          userProfile={userProfile}
+          userProfile={navProfile}
         />
       )}
 
@@ -528,7 +529,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
           mainTabs={railTabs}
           metrics={metrics}
           sizeClass={sizeClass}
-          userProfile={userProfile}
+          userProfile={navProfile}
           railExpanded={railExpanded}
           onToggleRailExpanded={toggleRailExpanded}
           brand={
@@ -560,7 +561,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
             <NavbarRailAccount
               expanded={railExpanded}
               activeTab={activeTab}
-              userProfile={userProfile}
+              userProfile={navProfile}
               onOpenAuthModal={onOpenAuthModal}
               onOpenPaymentModal={onOpenPaymentModal}
               onSelectTab={onSelectTab}

@@ -104,7 +104,7 @@ describe('7. server refuses overlaps on unarchive and longer ranges (CYCLE_OVERL
     let server: http.Server;
     let baseUrl = '';
     const userId = 'u-stab-http';
-    const token = generateToken({ userId, phoneNumber: '09120000077', isVip: false, tier: 'FREE' });
+    const token = generateToken({ userId, phoneNumber: '09120000077' });
 
     before(async () => {
       server = http.createServer(app);
@@ -123,8 +123,7 @@ describe('7. server refuses overlaps on unarchive and longer ranges (CYCLE_OVERL
       setPrismaState(null, false);
       const now = new Date().toISOString();
       memoryStore.users.push({
-        id: userId, phoneNumber: '09120000077', name: 'h', email: null, passwordHash: null, tier: 'free', isVip: false,
-        isAdmin: false, tokenVersion: 0, nightOwlCutoffHour: 4, accentTheme: 'amber', vipSince: null, vipExpiresAt: null,
+        id: userId, phoneNumber: '09120000077', name: 'h', email: null, passwordHash: null, isAdmin: false, tokenVersion: 0, nightOwlCutoffHour: 4, accentTheme: 'amber', passPlanId: null, passExpiresAt: null,
         paymentRefId: null, createdAt: now, updatedAt: now,
       } as any);
       const old = await createCycle(userId, { ...base, id: 'h-old', startDate: '2026-01-01', endDate: '2026-03-31' });

@@ -43,9 +43,7 @@ describe('Phase 2B: Short Offline Resilience for Daily Logs', () => {
 
   const testToken = generateToken({
     userId: testUser,
-    phoneNumber: '09121112233',
-    isVip: true,
-    tier: 'VIP'
+    phoneNumber: '09121112233'
   });
 
   let server: http.Server;
@@ -85,8 +83,6 @@ describe('Phase 2B: Short Offline Resilience for Daily Logs', () => {
         email: 'phase2b@bushido.local',
         name: 'Phase 2B Warrior',
         passwordHash: 'hashed_pwd',
-        tier: 'vip_samurai',
-        isVip: true,
         isAdmin: false,
         tokenVersion: 0,
         createdAt: new Date().toISOString(),

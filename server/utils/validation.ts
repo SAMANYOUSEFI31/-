@@ -150,7 +150,7 @@ export const registerRequestOtpSchema = z
 
 /**
  * Phone-First Registration: Step 2 (Verify OTP & Set Password)
- * Rejects unexpected privilege fields (isAdmin, isVip, role, tier) via .strict()
+ * Rejects unexpected privilege fields (isAdmin, pass fields, role) via .strict()
  */
 export const registerVerifyOtpSchema = z
   .object({
@@ -207,21 +207,17 @@ export const sendOtpSchema = z
     return { phoneNumber: normalized, purpose: val.purpose };
   });
 
-const adminUserTierSchema = z.enum(
-  ['free', 'bootcamp', 'vip_samurai'],
-  { errorMap: () => ({ message: 'سطح اشتراک نامعتبر است.' }) }
-);
-
 /**
  * PUT /api/admin/users/:id — closed admin mutation body.
  */
 export const adminUpdateUserSchema = z
   .object({
-    tier: adminUserTierSchema.optional(),
-    isVip: z.boolean().optional(),
     isAdmin: z.boolean().optional(),
     name: z.string().max(80, { message: 'نام کاربری حداکثر می‌تواند ۸۰ کاراکتر باشد.' }).optional(),
-    daysExtension: z
+    /** End the Cycle Pass now (records stay readable; ADR-040). */
+    revokePass: z.boolean().optional(),
+    /** Add days to the Cycle Pass with the purchase rule (ADR-040). */
+    grantPassDays: z
       .number({ invalid_type_error: 'تمدید روز باید عدد باشد.' })
       .finite({ message: 'تمدید روز باید عدد متناهی باشد.' })
       .int({ message: 'تمدید روز باید عدد صحیح باشد.' })

@@ -65,8 +65,6 @@ describe('Phase 1 Core Compliance & Acceptance Criteria Verification', () => {
         email: 'fallback-warrior@bushido.app',
         name: 'مبارز فال‌بک',
         passwordHash: 'hashed_pw_123',
-        tier: 'free',
-        isVip: false,
         isAdmin: false
       });
 
@@ -172,8 +170,6 @@ describe('Phase 1 Core Compliance & Acceptance Criteria Verification', () => {
         phoneNumber: SUPER_ADMIN_PHONE,
         name: 'فرمانده ارشد',
         passwordHash: 'hash',
-        tier: 'vip_samurai',
-        isVip: true,
         isAdmin: true
       });
 
@@ -181,39 +177,38 @@ describe('Phase 1 Core Compliance & Acceptance Criteria Verification', () => {
         email: 'warrior1@bushido.app',
         name: 'مبارز اول',
         passwordHash: 'hash',
-        tier: 'free',
-        isVip: false,
         isAdmin: false
       });
+
+      await adminUpdateUser(admin.id, { grantPassDays: 30 });
+      void user1;
 
       const allUsers = await adminGetAllUsers();
       assert.equal(allUsers.length, 2);
 
       const stats = await adminGetOverviewStats();
       assert.equal(stats.totalUsers, 2);
-      assert.equal(stats.vipUsers, 1);
+      assert.equal(stats.passHolders, 1);
     });
 
-    it('allows super admin to promote user to VIP with extension', async () => {
+    it('allows super admin to grant a Cycle Pass by days', async () => {
       const warrior = await createUser({
         email: 'warrior2@bushido.app',
         name: 'مبارز دوم',
         passwordHash: 'hash',
-        tier: 'free',
-        isVip: false,
         isAdmin: false
       });
 
-      const updated = await adminUpdateUser(warrior.id, {
-        tier: 'vip_samurai',
-        isVip: true,
-        daysExtension: 30
-      });
+      const updated = await adminUpdateUser(warrior.id, { grantPassDays: 30 });
 
       assert.ok(updated);
-      assert.equal(updated?.isVip, true);
-      assert.equal(updated?.tier, 'vip_samurai');
-      assert.ok(updated?.vipExpiresAt);
+      assert.equal(updated?.passPlanId, 'cycle_pass_90d');
+      assert.ok(updated?.passExpiresAt);
+      assert.ok(new Date(updated!.passExpiresAt!).getTime() > Date.now() + 29 * 86_400_000);
+
+      const revoked = await adminUpdateUser(warrior.id, { revokePass: true });
+      // Revoking ends the pass now (it reads as ended, never as "never had one").
+      assert.ok(new Date(revoked!.passExpiresAt!).getTime() <= Date.now());
     });
 
     it('prevents demotion of root super admin account', async () => {
@@ -223,8 +218,6 @@ describe('Phase 1 Core Compliance & Acceptance Criteria Verification', () => {
         phoneNumber: '09370000000',
         name: 'فرمانده کل',
         passwordHash: 'hash',
-        tier: 'vip_samurai',
-        isVip: true,
         isAdmin: true
       });
 
@@ -233,8 +226,7 @@ describe('Phase 1 Core Compliance & Acceptance Criteria Verification', () => {
       assert.equal(isTargetRoot, true);
 
       const attemptDemoteIsAdmin = false;
-      const attemptDemoteIsVip = false;
-      const isDemotionBlocked = isTargetRoot && (attemptDemoteIsAdmin === false || attemptDemoteIsVip === false);
+      const isDemotionBlocked = isTargetRoot && attemptDemoteIsAdmin === false;
       assert.equal(isDemotionBlocked, true, 'Root admin demotion must be strictly blocked');
     });
   });
@@ -251,16 +243,12 @@ describe('Phase 1 Core Compliance & Acceptance Criteria Verification', () => {
         email: 'userA@bushido.app',
         name: 'کاربر الف',
         passwordHash: 'hashA',
-        tier: 'free',
-        isVip: false,
         isAdmin: false
       });
       const userB = await createUser({
         email: 'userB@bushido.app',
         name: 'کاربر ب',
         passwordHash: 'hashB',
-        tier: 'free',
-        isVip: false,
         isAdmin: false
       });
       userAId = userA.id;
@@ -361,8 +349,8 @@ describe('Phase 1 Core Compliance & Acceptance Criteria Verification', () => {
       // User A initiates subscription
       const subA = await createSubscriptionRecord({
         userId: userAId,
-        planId: 'quarterly_samurai',
-        amount: 289000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH-USER-A-001',
         description: 'اشتراک فصلی کاربر الف'
       });
@@ -370,8 +358,8 @@ describe('Phase 1 Core Compliance & Acceptance Criteria Verification', () => {
       // User B initiates subscription
       const subB = await createSubscriptionRecord({
         userId: userBId,
-        planId: 'annual_shogun',
-        amount: 890000,
+        planId: 'cycle_pass_annual',
+        amount: 590000,
         authority: 'AUTH-USER-B-002',
         description: 'اشتراک سالانه کاربر ب'
       });
@@ -380,28 +368,28 @@ describe('Phase 1 Core Compliance & Acceptance Criteria Verification', () => {
       const userASubs = await getUserSubscriptions(userAId);
       assert.equal(userASubs.length, 1);
       assert.equal(userASubs[0].id, subA.id);
-      assert.equal(userASubs[0].amount, 289000);
+      assert.equal(userASubs[0].amount, 189000);
 
       // User B retrieves their own subscriptions
       const userBSubs = await getUserSubscriptions(userBId);
       assert.equal(userBSubs.length, 1);
       assert.equal(userBSubs[0].id, subB.id);
-      assert.equal(userBSubs[0].amount, 890000);
+      assert.equal(userBSubs[0].amount, 590000);
 
       // Complete User A subscription
       const completedSub = await completeSubscription('AUTH-USER-A-001', 'REF-A-12345', '6037-99**-****-1234');
       assert.ok(completedSub);
       assert.equal(completedSub?.status, 'SUCCESS');
 
-      // Verify User A elevated to VIP
+      // Verify User A now holds the pass
       const updatedUserA = await findUserById(userAId);
-      assert.equal(updatedUserA?.isVip, true);
-      assert.equal(updatedUserA?.tier, 'vip_samurai');
+      assert.equal(updatedUserA?.passPlanId, 'cycle_pass_90d');
+      assert.ok(updatedUserA?.passExpiresAt);
 
-      // Verify User B remains free (not elevated by User A transaction)
+      // Verify User B has no pass (not touched by User A transaction)
       const userBCheck = await findUserById(userBId);
-      assert.equal(userBCheck?.isVip, false);
-      assert.equal(userBCheck?.tier, 'free');
+      assert.equal(userBCheck?.passPlanId ?? null, null);
+      assert.equal(userBCheck?.passExpiresAt ?? null, null);
     });
   });
 });

@@ -13,7 +13,7 @@ import { Button } from '../../../design-system';
  * Fallback notice only (ADR-028). Updates normally apply silently while the app
  * is in the background; this appears only when the app has stayed open and in
  * front for a long time, and only at a safe moment (no open form or modal).
- * Neutral styling: amber is reserved for mastery / VIP.
+ * Neutral styling: amber is reserved for mastery / the Cycle Pass.
  */
 export const AppUpdateBanner: React.FC = () => {
   const [state, setState] = useState<SwUpdateState>({ noticeVisible: false, applying: false });

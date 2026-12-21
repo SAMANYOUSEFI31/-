@@ -95,7 +95,7 @@ describe('2A-2 fail-closed: an active PostgreSQL is the only source', () => {
 
   it('updateUser: Super Admin shield reads the ACTIVE source (memoryStore empty under Prisma)', async () => {
     let written: any = null;
-    const masterRow = { id: 'admin-master-001', phoneNumber: null, email: null, isAdmin: true, isVip: true, tier: 'vip_samurai', createdAt: new Date(), updatedAt: new Date() };
+    const masterRow = { id: 'admin-master-001', phoneNumber: null, email: null, isAdmin: true, passPlanId: 'cycle_pass_annual', passExpiresAt: new Date('2099-01-01'), createdAt: new Date(), updatedAt: new Date() };
     setPrismaState({
       user: {
         findUnique: async () => masterRow,
@@ -105,10 +105,9 @@ describe('2A-2 fail-closed: an active PostgreSQL is the only source', () => {
         },
       },
     } as any, true);
-    await updateUser('admin-master-001', { isAdmin: false, isVip: false, tier: 'free' } as any);
+    await updateUser('admin-master-001', { isAdmin: false, name: 'x' } as any);
     assert.equal(written.isAdmin, true);
-    assert.equal(written.isVip, true);
-    assert.equal(written.tier, 'vip_samurai');
+    assert.equal(written.name, 'x');
   });
 
   it('reviews / OTP / events: Prisma errors propagate', async () => {

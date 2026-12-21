@@ -263,25 +263,23 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       phoneNumber: "09121111111",
       name: "Sohrab Ronin",
       role: "FREE",
-      tier: "free",
-      isVip: false,
       tokenVersion: 1,
       accentTheme: "amber",
       nightOwlCutoffHour: 4
     }
   });
 
-  // User 2: VIP Samurai User
+  // User 2: Cycle Pass holder
   const u2 = await prisma.user.create({
     data: {
       email: "samurai.vip@bushido.local",
       phoneNumber: "09122222222",
       name: "Arash Samurai",
-      role: "VIP",
-      tier: "vip_samurai",
-      isVip: true,
-      vipSince: new Date("2026-08-01T10:00:00Z"),
-      vipExpiresAt: new Date("2026-11-01T10:00:00Z"),
+      role: "FREE",
+      passPlanId: "cycle_pass_90d",
+      passExpiresAt: new Date("2026-11-01T10:00:00Z"),
+      passLastPauseAt: new Date("2026-10-01T10:00:00Z"),
+      freeSeasonEndsOn: "2026-07-30",
       tokenVersion: 2,
       accentTheme: "orange",
       nightOwlCutoffHour: 3
@@ -295,8 +293,6 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       phoneNumber: "09123333333",
       name: "Master Daimyo",
       role: "ADMIN",
-      tier: "vip_samurai",
-      isVip: true,
       isAdmin: true,
       tokenVersion: 5,
       accentTheme: "emerald",
@@ -414,7 +410,7 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
   const s1 = await prisma.subscription.create({
     data: {
       userId: u2.id,
-      planId: "vip_quarterly",
+      planId: "cycle_pass_90d",
       amount: 450000,
       authority: "A000000000000000000000000001",
       refId: "REF-987654321",
@@ -427,7 +423,7 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
   const s2 = await prisma.subscription.create({
     data: {
       userId: u1.id,
-      planId: "vip_monthly",
+      planId: "cycle_pass_annual",
       amount: 150000,
       authority: "A000000000000000000000000002",
       status: "PENDING"
@@ -843,7 +839,7 @@ export async function runRestoreVerification(
     // 8. Inspect enums
     const enumsRes: Array<{ typname: string }> = await restoredPrisma.$queryRawUnsafe(`
       SELECT typname FROM pg_type
-      WHERE typname IN ('UserRole', 'UserTier', 'DayStatus', 'SubscriptionStatus');
+      WHERE typname IN ('UserRole', 'DayStatus', 'SubscriptionStatus');
     `);
     const foundEnums = enumsRes.map((e) => e.typname);
     const missingEnums = REQUIRED_ENUMS.filter((e) => !foundEnums.includes(e));
@@ -1162,7 +1158,7 @@ export async function runRestoreVerification(
       const cascadeSub = await restoredPrisma.subscription.create({
         data: {
           userId: cascadeUser.id,
-          planId: "vip_monthly",
+          planId: "cycle_pass_annual",
           amount: 150000,
           authority: "A-RESTORE-SETNULL-TEST",
           status: "PENDING"

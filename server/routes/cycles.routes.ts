@@ -22,6 +22,7 @@ import {
 import { parseExpectedRevision } from './revision.js';
 import { isRepoError } from '../db/errors.js';
 import { rejectStaleDatasetGeneration } from '../utils/datasetGeneration.js';
+import { admitCycleCreate } from '../offer/passGate.js';
 
 /**
  * Cycle CRUD routes.
@@ -68,7 +69,17 @@ export function registerCyclesRoutes(app: express.Express): void {
           return res.status(200).json({ cycle: existing, deduplicated: true });
         }
       }
-      const newCycle = await createCycle(userId, req.body);
+      // ADR-040: the one season gate (free first season, else a Cycle Pass → 402 PASS_REQUIRED).
+      const ticket = await admitCycleCreate(userId, req.body, res);
+      if (!ticket) return;
+      let newCycle;
+      try {
+        newCycle = await createCycle(userId, req.body);
+      } catch (createError) {
+        await ticket.release();
+        throw createError;
+      }
+      await ticket.confirm();
       res.json({ cycle: newCycle });
     } catch (error: any) {
       if (error?.code === 'CYCLE_ID_COLLISION') {

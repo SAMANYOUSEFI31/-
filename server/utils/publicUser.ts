@@ -44,3 +44,14 @@ export function toPublicUsers<T extends Record<string, unknown> | DBUser>(
 ): PublicUser[] {
   return users.map((user) => toPublicUser(user, mapExtras?.(user)));
 }
+
+/** The pass fields the client copies into its profile (server-owned; resolveOfferStatus reads them). */
+export function publicPassFields(user: Partial<DBUser> | null | undefined) {
+  return {
+    passPlanId: user?.passPlanId ?? null,
+    passExpiresAt: user?.passExpiresAt ?? null,
+    passPausedAt: user?.passPausedAt ?? null,
+    passLastPauseAt: user?.passLastPauseAt ?? null,
+    freeSeasonEndsOn: user?.freeSeasonEndsOn ?? null,
+  };
+}

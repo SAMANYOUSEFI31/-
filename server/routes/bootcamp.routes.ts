@@ -5,11 +5,12 @@ import {
 } from '../auth.js';
 import { getGuideOfferForUser, listBootcampProgress, upsertBootcampProgress } from '../bootcamp/store.js';
 import { canMarkGuideLessons } from '../../shared/offer/entitlement.js';
+import { publicPassFields } from '../utils/publicUser.js';
 import { getGuideProgram } from '../../shared/offer/guideProgram.js';
 
 /**
- * Monthly guide (Offer) endpoints: program content, offer status, lesson-read marks.
- * The Product core never calls these and is never gated by them (ADR-004).
+ * Guide lessons (part of the Cycle Pass, ADR-040): program content, offer status, lesson-read marks.
+ * The Product core never calls these and is never gated by them.
  */
 export function registerBootcampRoutes(app: express.Express): void {
   app.get('/api/bootcamp/program', async (_req, res, next) => {
@@ -32,13 +33,7 @@ export function registerBootcampRoutes(app: express.Express): void {
         offer: payload.offer,
         program: payload.program,
         progress,
-        user: {
-          id: payload.user.id,
-          isVip: payload.user.isVip,
-          vipExpiresAt: payload.user.vipExpiresAt,
-          bootcampExpiresAt: payload.user.bootcampExpiresAt,
-          tier: payload.user.tier,
-        },
+        user: { id: payload.user.id, ...publicPassFields(payload.user) },
       });
     } catch (error) {
       next(error);
@@ -57,8 +52,8 @@ export function registerBootcampRoutes(app: express.Express): void {
           code: 'GUIDE_LOCKED',
           messageFa:
             payload.offer.guide === 'landing'
-              ? 'دورهٔ اشتراک راهنما تمام شده؛ درس‌ها هنوز خواندنی‌اند ولی علامت خواندن بسته است.'
-              : 'علامت خواندن درس با اشتراک فعال راهنما باز می‌شود.',
+              ? 'گذرنامهٔ فصل تمام شده؛ درس‌ها هنوز خواندنی‌اند ولی علامت خواندن بسته است.'
+              : 'علامت خواندن درس با گذرنامهٔ فصل باز می‌شود.',
         });
       }
       const programId = String(req.body?.programId || payload.program.id);

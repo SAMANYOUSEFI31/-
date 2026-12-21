@@ -102,12 +102,12 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       assert.match(src, /buildLogsCsv/);
     });
 
-    it('6. settings expose free JSON and CSV export and never gate it on VIP', () => {
+    it('6. settings expose free JSON and CSV export and never gate it on the pass', () => {
       const src = read('src/features/profile/components/ProfileSystemSection.tsx');
       assert.match(src, /خروجی JSON/);
       assert.match(src, /خروجی CSV/);
       assert.match(src, /buildExportPayload/);
-      assert.doesNotMatch(src, /isVip/);
+      assert.doesNotMatch(src, /isVip|resolveOfferStatus|passExpiresAt/);
       assert.ok(!src.includes('bushido-discipline-backup'));
     });
   });
@@ -121,8 +121,6 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       name: 'کاربر عادی',
       email: 'user@bushido.io',
       phoneNumber: '+989111111111',
-      tier: 'free',
-      isVip: false,
       isAdmin: false,
     };
 
@@ -144,7 +142,7 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       assert.equal(loaded.userProfile.isAdmin, false);
     });
 
-    it('12. Tampered authenticated Local Storage cannot elevate isVip', () => {
+    it('12. Tampered authenticated Local Storage cannot grant a Cycle Pass', () => {
       const tamperedStorage = {
         cycles: [],
         logs: [],
@@ -152,19 +150,20 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
         userProfile: {
           id: 'auth-user-normal',
           name: 'کاربر هکر',
-          isVip: true,
-          vipExpiresAt: '2099-01-01'
+          passPlanId: 'cycle_pass_annual',
+          passExpiresAt: '2099-01-01T00:00:00.000Z',
+          freeSeasonEndsOn: null
         }
       };
 
       storageMock[getScopedStorageKey('auth-user-normal')] = JSON.stringify(tamperedStorage);
       const loaded = loadStoredSystemState('auth-user-normal');
 
-      assert.equal(loaded.userProfile.isVip, false);
-      assert.equal(loaded.userProfile.vipExpiresAt, undefined);
+      assert.equal(loaded.userProfile.passPlanId, null);
+      assert.equal(loaded.userProfile.passExpiresAt, null);
     });
 
-    it('13. Tampered stored tier is reset and unknown fields are dropped', () => {
+    it('13. Tampered free-season marker is reset and unknown fields are dropped', () => {
       const tamperedStorage = {
         cycles: [],
         logs: [],
@@ -172,7 +171,7 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
         userProfile: {
           id: 'auth-user-normal',
           name: 'کاربر هکر',
-          tier: 'vip_samurai',
+          freeSeasonEndsOn: '2000-01-01',
           activeCycleLimit: 99
         }
       };
@@ -180,7 +179,7 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       storageMock[getScopedStorageKey('auth-user-normal')] = JSON.stringify(tamperedStorage);
       const loaded = loadStoredSystemState('auth-user-normal');
 
-      assert.equal(loaded.userProfile.tier, 'free');
+      assert.equal(loaded.userProfile.freeSeasonEndsOn, null);
       assert.equal((loaded.userProfile as any).activeCycleLimit, undefined);
     });
 
@@ -210,7 +209,7 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       assert.notEqual(loaded.userProfile.phoneNumber, '+989000000000');
     });
 
-    it('15. Tampered Guest storage cannot create Admin, VIP, or paid tier state', () => {
+    it('15. Tampered Guest storage cannot create Admin or Cycle Pass state', () => {
       const tamperedGuestStorage = {
         cycles: [],
         logs: [],
@@ -219,8 +218,8 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
           id: '',
           name: 'مهمان متقلب',
           isAdmin: true,
-          isVip: true,
-          tier: 'vip_samurai',
+          passPlanId: 'cycle_pass_annual',
+          passExpiresAt: '2099-01-01T00:00:00.000Z',
           activeCycleLimit: 10,
           paymentRefId: 'FAKE_PAYMENT'
         }
@@ -230,8 +229,7 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       const loaded = loadStoredSystemState(null);
 
       assert.equal(loaded.userProfile.isAdmin, false);
-      assert.equal(loaded.userProfile.isVip, false);
-      assert.equal(loaded.userProfile.tier, 'free');
+      assert.equal(loaded.userProfile.passExpiresAt, null);
       assert.equal((loaded.userProfile as any).activeCycleLimit, undefined);
       assert.equal(loaded.userProfile.paymentRefId, undefined);
     });
@@ -290,8 +288,6 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
         name: 'کاربر تست',
         email: 'test@bushido.io',
         phoneNumber: '',
-        tier: 'free',
-        isVip: false,
         isAdmin: false,
       };
 

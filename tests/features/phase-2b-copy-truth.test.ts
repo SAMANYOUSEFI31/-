@@ -8,7 +8,7 @@ const root = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 describe('Phase 2B: shipped copy only claims what the product does', () => {
-  it('plan copy never sells the core (ADR-004): logging, cycles, sync, history, export stay free', () => {
+  it('plan copy never sells the core (ADR-040): logging, cycles, sync, history, export stay free', () => {
     const falseClaim = /خروجی|نامحدود|آرشیو|بایگانی|کالبدشکافی|مرور پایان چرخه|اولویت در امکانات|همگام|سینک|ابری|چرخه|ثبت پیشرفت/;
     for (const plan of PLANS) {
       for (const text of [plan.title, plan.titleFa, ...plan.features]) {

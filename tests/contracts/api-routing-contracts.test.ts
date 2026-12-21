@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { normalizeVercelUrl } from '../../api/index.js';
 import { maskPhoneNumber } from '../../server/utils/phone.js';
+import { grantTestPass } from '../server/pass-test-helper.js';
 
 describe('Bushido API Routing & Health Invariants Suite (Pre-Launch Lock)', () => {
   let server: http.Server;
@@ -32,6 +33,8 @@ describe('Bushido API Routing & Health Invariants Suite (Pre-Launch Lock)', () =
     if (loginRes.ok) {
       const loginBody = await loginRes.json();
       authToken = loginBody.token;
+      // A 90-day test season is longer than the free season (ADR-040).
+      grantTestPass(loginBody.user.id);
     }
   });
 

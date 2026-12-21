@@ -2,7 +2,7 @@
 
 ## Bridge: digital product ↔ Telegram Bootcamp
 
-**Status:** in-app half built in Wave 5 (2026-12-20): the guide page maps each lesson to the current day of the user's own cycle and sends them to log today in the battlefield (reading never logs the day). See [`docs/current/offer.md`](../current/offer.md) §2. Still open: how a Telegram Bootcamp registrant gets guide access (owner decision, offer.md §4 item 9).
+**Status:** in-app half built in Wave 5 (2026-12-20): the guide page maps each lesson to the current day of the user's own cycle and sends them to log today in the battlefield (reading never logs the day). See [`docs/current/offer.md`](../current/offer.md) §2. Still open: how a Telegram Bootcamp registrant gets guide access (owner decision, offer.md §4 item 6).
 
 **Idea:** For people who register for the live Telegram Bootcamp, during the bootcamp window, offer a light bridge inside this digital product (entry point, shared commitments, or progress handoff) so the app and the group reinforce each other without merging identities.
 

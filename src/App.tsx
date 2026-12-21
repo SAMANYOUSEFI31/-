@@ -80,6 +80,7 @@ import { useAppCycleEnd } from './app/useAppCycleEnd';
 import { useAppShellRouting } from './app/useAppShellRouting';
 import { useAppProfileActions } from './app/useAppProfileActions';
 import { useReplayQuarantineNotices } from './app/replayQuarantine';
+import { goalCreateRefusal } from './app/passGateClient';
 
 
 export default function App() {
@@ -179,6 +180,9 @@ export default function App() {
     navigateTab,
     getToday: () =>
       openLogicalTodayDate(resolveNightOwlCutoffHour(systemState.userProfile, systemState.settings)),
+    goalPassRefusal: () => goalCreateRefusal(systemState.userProfile),
+    // Called after render (TDZ-safe): the toast hook is created below.
+    onPassRequired: (messageFa) => showAppToastRef.current(messageFa, 'error'),
   });
 
   const { toasts, showAppToast, pauseToast, resumeToast, dismissToast } = useAppToasts();
@@ -685,7 +689,6 @@ export default function App() {
           targetUserId: data.user.id,
           targetUserProfile: {
             ...data.user,
-            isVip: Boolean(data.user.isVip),
             isAdmin: Boolean(data.user.isAdmin)
           }
         });
@@ -734,7 +737,6 @@ export default function App() {
           targetUserId: data.user.id,
           targetUserProfile: {
             ...data.user,
-            isVip: Boolean(data.user.isVip),
             isAdmin: Boolean(data.user.isAdmin)
           }
         });

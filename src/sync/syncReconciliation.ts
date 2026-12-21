@@ -67,7 +67,7 @@ export function assertReconciliationInvariant(condition: boolean, message: strin
  *    Guest and other user mutations are ignored.
  * 3. Dependency Order: Pending mutations are applied in their exact chronological queue order.
  * 4. Truthful Sync State: All pending or modified items are marked `isSynced: false`.
- * 5. Privilege Immunity: Pending profile updates cannot elevate isAdmin, isVip, tier, etc.
+ * 5. Privilege Immunity: Pending profile updates cannot elevate isAdmin or the Cycle Pass fields.
  * 6. Idempotency: Repeated execution with identical inputs produces identical outputs without side effects.
  * 7. Privacy: Emits strictly aggregate counts without entity IDs, personal content, or payload details.
  */

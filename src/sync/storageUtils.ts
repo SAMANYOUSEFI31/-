@@ -4,6 +4,7 @@ import { pickDefaultCycleId } from '../../shared/engine/cycleSelection';
 import { MAX_NIGHT_OWL_CUTOFF_HOUR, resolveNightOwlCutoffHour } from '../../shared/utils/dateUtils';
 import { openLogicalTodayDate } from '../shared/utils/logicalDayLock';
 import { createInitialSystemState, createEmptySystemState, GUEST_USER_PROFILE } from '../data/initialData';
+import { passFieldsFromServer } from '../../shared/offer/entitlement';
 import { clearOfflineQueue, clearQuarantine } from './offlineQueueUtils';
 import {
   safeGetLocalStorage,
@@ -865,11 +866,7 @@ export function recoverSystemState(
     // Explicitly enforce server-authoritative / security-relevant fields from trusted defaultProfile
     sanitizedProfile.id = defaultProfile.id;
     sanitizedProfile.isAdmin = Boolean(defaultProfile.isAdmin);
-    sanitizedProfile.isVip = Boolean(defaultProfile.isVip);
-    sanitizedProfile.tier = defaultProfile.tier || 'free';
-    sanitizedProfile.vipSince = defaultProfile.vipSince;
-    sanitizedProfile.vipExpiresAt = defaultProfile.vipExpiresAt;
-    sanitizedProfile.bootcampExpiresAt = defaultProfile.bootcampExpiresAt;
+    Object.assign(sanitizedProfile, passFieldsFromServer(defaultProfile as unknown as Record<string, unknown>));
     sanitizedProfile.paymentRefId = defaultProfile.paymentRefId;
     sanitizedProfile.email = defaultProfile.email;
     sanitizedProfile.phoneNumber = defaultProfile.phoneNumber;

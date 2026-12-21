@@ -495,8 +495,6 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
       const tokenA = generateToken({
         userId: user.id,
         phoneNumber: user.phoneNumber,
-        isVip: user.isVip,
-        tier: user.tier,
         isAdmin: Boolean(user.isAdmin),
         tokenVersion: 0
       });
@@ -526,8 +524,6 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
       const tokenB = generateToken({
         userId: user.id,
         phoneNumber: user.phoneNumber,
-        isVip: user.isVip,
-        tier: user.tier,
         isAdmin: Boolean(user.isAdmin),
         tokenVersion: 1
       });
@@ -561,7 +557,7 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
       assert.equal(body.code, 'INVALID_OR_EXPIRED_OTP');
     });
 
-    it('PHONE_REGISTRATION OTP completes registration and creates non-Admin, non-VIP, free user', async () => {
+    it('PHONE_REGISTRATION OTP completes registration and creates non-Admin user without a pass', async () => {
       await fetch(`${baseUrl}/api/auth/register/request-otp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -582,8 +578,8 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
       const body = await res.json();
       assert.equal(body.success, true);
       assert.equal(body.user.isAdmin, false);
-      assert.equal(body.user.isVip, false);
-      assert.equal(body.user.tier, 'free');
+      assert.equal(body.user.passExpiresAt ?? null, null);
+      assert.equal(body.user.freeSeasonEndsOn ?? null, null);
     });
 
     it('PASSWORD_RESET OTP cannot complete registration', async () => {
@@ -833,7 +829,7 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
       const body = await res.json();
       assert.equal(body.success, true);
       assert.equal(body.user.isAdmin, true);
-      assert.equal(body.user.isVip, true);
+      assert.equal(body.user.passPlanId, 'cycle_pass_annual');
     });
   });
 
@@ -949,8 +945,6 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
       const token = generateToken({
         userId: user.id,
         phoneNumber: user.phoneNumber,
-        isVip: user.isVip,
-        tier: user.tier,
         isAdmin: Boolean(user.isAdmin),
         tokenVersion: 0
       });
