@@ -217,7 +217,7 @@ export async function renderSeasonStory(model: SeasonStoryModel): Promise<Blob> 
   }
 
   // Counts: standard days, and «روز پیشرو» as their subset.
-  y = Math.max(y + 30, 1340);
+  y = Math.max(y + 80, 1390);
   const col = (STORY_WIDTH - MARGIN * 2) / 2;
   const counts: Array<[number, string, string]> = [
     [model.standardDays, 'روز استاندارد', p.success],
