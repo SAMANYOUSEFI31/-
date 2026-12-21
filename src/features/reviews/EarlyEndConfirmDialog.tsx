@@ -22,7 +22,7 @@ export const EarlyEndConfirmDialog: React.FC<EarlyEndConfirmDialogProps> = ({ op
       open={open}
       id="early-end"
       icon={<Flag aria-hidden="true" />}
-      title={<span style={{ unicodeBidi: 'plaintext' }}>پایان زودهنگام «{cycle.title}»</span>}
+      title={<>پایان زودهنگام «{cycle.title}»</>}
       confirmLabel="پایان فصل"
       onConfirm={onConfirm}
       onCancel={onCancel}

@@ -102,12 +102,12 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
           icon={<Flag aria-hidden="true" />}
           descriptionId="cycle-end-review-period"
           description={
-            <span style={{ unicodeBidi: 'plaintext' }}>
-              «{cycle.title}»، {formatPersianDate(cycle.startDate, { short: true })} تا {formatPersianDate(cycle.endDate, { short: true })}
+            <>
+              فصل «{cycle.title}»، {formatPersianDate(cycle.startDate, { short: true })} تا {formatPersianDate(cycle.endDate, { short: true })}
               {cycle.endedEarlyAt ? ' (پایان زودهنگام)' : ''}
-            </span>
+            </>
           }
-          visual={<SeasonTrail days={trailDays} moment="dusk" surface="raised" />}
+          visual={<SeasonTrail days={trailDays} moment="dusk" surface="nested" fadeStart={false} fit="band" />}
         />
 
         <DialogBody className="overflow-y-auto overscroll-contain">

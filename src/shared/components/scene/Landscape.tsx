@@ -20,19 +20,21 @@ export interface LandscapeProps {
    * The surface the scene sits on; the haze fades the scene into it toward the text side.
    * Default: a hero panel (`--surface-raised`).
    */
-  surface?: 'raised' | 'page';
+  surface?: 'raised' | 'page' | 'nested';
   /** Fade into the surface toward the inline start as well as the bottom (hero panels). */
   fadeStart?: boolean;
+  /** `corner`: the scene keeps its size at the end corner (hero). `band`: it fills a wide strip (dialog header). */
+  fit?: 'corner' | 'band';
 }
 
-export function Landscape({ sky, ground, surface = 'raised', fadeStart = true }: LandscapeProps) {
+export function Landscape({ sky, ground, surface = 'raised', fadeStart = true, fit = 'corner' }: LandscapeProps) {
   const uid = useId().replace(/:/g, '');
   const ids = { mist: `${uid}-mist`, haze: `${uid}-haze`, valley: `${uid}-valley`, pine: `${uid}-pine` };
-  const base = surface === 'page' ? 'var(--surface-page)' : 'var(--surface-raised)';
+  const base = surface === 'page' ? 'var(--surface-page)' : surface === 'nested' ? 'var(--surface-nested)' : 'var(--surface-raised)';
   const near = surface === 'page' ? 'var(--surface-raised)' : 'var(--surface-overlay)';
   const shade = surface === 'page' ? 'var(--surface-overlay)' : 'var(--surface-page)';
   return (
-    <svg viewBox={SCENE_VIEWBOX} preserveAspectRatio="xMinYMax meet" focusable="false" aria-hidden="true">
+    <svg viewBox={SCENE_VIEWBOX} preserveAspectRatio={fit === 'band' ? 'xMidYMax slice' : 'xMinYMax meet'} focusable="false" aria-hidden="true">
       <defs>
         <linearGradient id={ids.mist} x2="0" y2="1">
           <stop stopColor="currentColor" stopOpacity=".48" />

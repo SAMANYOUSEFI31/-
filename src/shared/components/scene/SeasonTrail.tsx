@@ -55,11 +55,12 @@ export interface SeasonTrailProps {
   days?: ReadonlyArray<{ state: SeasonDayState; isToday?: boolean }>;
   moment?: SeasonTrailMoment;
   /** The surface the scene fades into. */
-  surface?: 'raised' | 'page';
+  surface?: 'raised' | 'page' | 'nested';
   fadeStart?: boolean;
+  fit?: 'corner' | 'band';
 }
 
-export function SeasonTrail({ days = [], moment = 'season', surface = 'raised', fadeStart = true }: SeasonTrailProps) {
+export function SeasonTrail({ days = [], moment = 'season', surface = 'raised', fadeStart = true, fit = 'corner' }: SeasonTrailProps) {
   const steps = moment === 'predawn' ? 30 : Math.max(days.length, 2);
   const pts = trailPoints(steps);
   // The walked part ends at today (or at the last past day); the whole trail at dusk.
@@ -106,5 +107,5 @@ export function SeasonTrail({ days = [], moment = 'season', surface = 'raised', 
       ) : null}
     </g>
   );
-  return <Landscape sky={sun} ground={ground} surface={surface} fadeStart={fadeStart} />;
+  return <Landscape sky={sun} ground={ground} surface={surface} fadeStart={fadeStart} fit={fit} />;
 }
