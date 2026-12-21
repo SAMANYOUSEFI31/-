@@ -1,6 +1,6 @@
 # تعریف محصول و دامنهٔ فعلی (Product SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (PRD موج ۱: چهار پایه، «مأموریت امروز»، روز پیشرو، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md)؛ موج ۳: L1 سه‌حقیقته، نرخ پایبندی، بازگشت آرام؛ تأییدشده از `shared/engine/*`، `shared/config/*`، `prisma/schema.prisma` و `docs/current/flows/*`)
+> **آخرین هم‌ترازی با کد:** ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (الف۳ دفتر ۵۸؛ PRD موج ۱: چهار پایه، «مأموریت امروز»، روز پیشرو، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md)؛ موج ۳: L1 سه‌حقیقته، نرخ پایبندی، بازگشت آرام؛ تأییدشده از `shared/engine/*`، `shared/config/*`، `prisma/schema.prisma` و `docs/current/flows/*`)
 >
 > **منبع حقیقت برای:** هویت محصول، وعدهٔ اصلی، مرز دو جهان خانه/اهداف، دامنهٔ فعلی MVP و حذف‌های عمدی.
 >

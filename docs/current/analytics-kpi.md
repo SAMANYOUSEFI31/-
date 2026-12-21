@@ -1,6 +1,6 @@
 # آنالیتیکس، قرارداد رویدادها و KPIهای حلقهٔ انضباط (Analytics & KPI SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (سنجه‌های گذرنامهٔ فصل و Tripwire گیت، ADR-040؛ ردیف فقط‌مأموریت لغزش نیست، `server/db/analyticsKpis.ts`؛ تأییدشده مستقیم از `src/shared/analytics/buffer.ts`، `src/shared/analytics/emitter.ts`، `shared/config/analyticsConfig.ts`، `server/routes/events.routes.ts`، `server/db/analyticsKpis.ts`، `server/db/users.ts` و `server/db/subscriptions.ts`)
+> **آخرین هم‌ترازی با کد:** ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (الف۳ دفتر ۵۸؛ سنجه‌های گذرنامهٔ فصل و Tripwire گیت، ADR-040؛ ردیف فقط‌مأموریت لغزش نیست، `server/db/analyticsKpis.ts`؛ تأییدشده مستقیم از `src/shared/analytics/buffer.ts`، `src/shared/analytics/emitter.ts`، `shared/config/analyticsConfig.ts`، `server/routes/events.routes.ts`، `server/db/analyticsKpis.ts`، `server/db/users.ts` و `server/db/subscriptions.ts`)
 >
 > **منبع حقیقت برای:** متریک ستارهٔ قطبی (North Star)، جدول Tripwire، قرارداد و کلاینت `ProductEvent` و ۱۲ KPI حلقهٔ انضباط در پنل ادمین.
 >

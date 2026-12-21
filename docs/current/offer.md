@@ -1,6 +1,6 @@
 # لایهٔ فروش، گذرنامهٔ فصل و دسترسی (Offer SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (بریف ب موج ۵: `shared/config/plans.ts`، `shared/offer/entitlement.ts`، `server/offer/passGate.ts`، `server/routes/pass.routes.ts`، مهاجرت `20261222_wave5_cycle_pass`)
+> **آخرین هم‌ترازی با کد:** ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (الف۳ دفتر ۵۸؛ بریف ب موج ۵: `shared/config/plans.ts`، `shared/offer/entitlement.ts`، `server/offer/passGate.ts`، `server/routes/pass.routes.ts`، مهاجرت `20261222_wave5_cycle_pass`)
 >
 > **منبع حقیقت برای:** مرز رایگان و پولی، کاتالوگ گذرنامه و قیمت، ماشین وضعیت گذرنامه و مکث، دسترسی راهنما و قرارداد تجاری پرداخت. تصمیم و گزینه‌های ردشده: [ADR-040](../decisions/040-cycle-pass.md).
 >

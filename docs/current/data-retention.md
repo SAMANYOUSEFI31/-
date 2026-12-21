@@ -1,6 +1,6 @@
 # سیاست نگهداری داده و قرارداد حذف حساب (Data Retention & Deletion SSOT)
 
-> **آخرین هم‌ترازی با کد و اسناد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (بر پایهٔ `SECURITY.md`، `prisma/schema.prisma`، `server/routes/account.routes.ts`، `server/db/deleteAccount.ts`، `src/sync/logoutWipe.ts`، `src/features/profile/DeleteAccountPanel.tsx` و `src/App.tsx`)
+> **آخرین هم‌ترازی با کد و اسناد:** ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (الف۳: پشتیبان JSON فقط در «حریم خصوصی و داده‌ها»، بی CSV؛ بر پایهٔ `SECURITY.md`، `prisma/schema.prisma`، `server/routes/account.routes.ts`، `server/db/deleteAccount.ts`، `src/sync/logoutWipe.ts`، `src/features/profile/DeleteAccountPanel.tsx` و `src/App.tsx`)
 >
 > **وضعیت فاز:** حذف حساب پیاده شده است. بلاکر اشتراک با جدا کردن و ناشناس‌سازی ردیف مالی حل شد.
 >
