@@ -147,13 +147,16 @@ describe('M3-3 honest summary', () => {
       totalDays: 5, standard: 2, mastery: 1, incomplete: 2, reviewed: 1, unlogged: 1, loggedDays: 4,
     });
   });
-  it('ignores virtual placeholders and logs of other cycles', () => {
-    const c = cycle({ startDate: '2026-12-01', endDate: '2026-12-02' });
+  it('ignores virtual placeholders and sample rows; a day counts by its date (ADR-039 §7)', () => {
+    const c = cycle({ startDate: '2026-12-01', endDate: '2026-12-03' });
     const s = summarizeCycleEnd(c, [
       log('2026-12-01', { id: 'virtual-x', isVirtual: true } as Partial<DailyLog>),
-      log('2026-12-02', { ...full, cycleId: 'other' }),
+      log('2026-12-02', { ...full, cycleId: 'sample-cycle-u1' }),
+      // Written under the previous season's id while its end review was pending: still this season's day.
+      log('2026-12-03', { ...full, cycleId: 'previous-season' }),
     ], '2026-12-10', NO_GOAL_FOCUS);
-    assert.equal(s.loggedDays, 0);
+    assert.equal(s.loggedDays, 1);
+    assert.equal(s.standard, 1);
     assert.equal(s.unlogged, 2);
   });
   it('review surface shows no percentage, grade or title', () => {
@@ -415,6 +418,7 @@ describe('M3-10 an early-ended cycle no longer reads as «active»', () => {
   });
   it('Command shows the real span, not the planned length', () => {
     const src = read('src/features/dashboard/CycleDashboardView.tsx');
-    assert.match(src, /cycleSpanDays = metrics\.elapsedDays \+ metrics\.remainingDays/);
+    // The day map is built from the season's real range (seasonDays), so an early end shortens it.
+    assert.match(src, /const spanDays = days\.length \|\| metrics\.elapsedDays \+ metrics\.remainingDays/);
   });
 });

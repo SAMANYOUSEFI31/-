@@ -56,9 +56,12 @@ describe('Wave 4 UX craft and WCAG floors', () => {
   });
 
   it('heatmap and goal calendar mark status beyond color, week starts Saturday', () => {
-    const heat = read('src/shared/components/charts/TacticalHeatmap90.tsx');
-    assert.match(heat, /mark = 'ا'/);
-    assert.match(heat, /ث ثبت‌نشده/);
+    // Day map: shape as well as color (solid / dot / hollow / dashed / ring), and a label per cell.
+    const heat = read('src/shared/components/charts/SeasonDayMap.tsx');
+    assert.match(heat, /aria-label=\{`روز \$\{n\(d\.day\)\}/);
+    const dayCss = read('src/design-system/patterns.css');
+    assert.match(dayCss, /\.ds-day-cell\[data-state='unlogged'\] \{[^}]*border-style: dashed/);
+    assert.match(dayCss, /\.ds-day-cell\[data-state='mastery'\]::after/);
     const cal = read('src/features/goals/GoalDayKindCalendar.tsx');
     assert.match(cal, /WEEK_ORDER = \[6, 0, 1, 2, 3, 4, 5\]/);
     assert.match(cal, /هفته از شنبه شروع می‌شود/);

@@ -143,8 +143,8 @@ describe('Overlay primitives source contracts', () => {
   it('chart visuals avoid spring, width tween, zoom tooltip, and hover scale bounce', () => {
     const chartFiles = [
       'src/shared/components/charts/TrendCurvedChart.tsx',
-      'src/shared/components/charts/TacticalHeatmap90.tsx',
-      'src/shared/components/charts/HabitFidelityMatrix.tsx',
+      'src/shared/components/charts/SeasonDayMap.tsx',
+      'src/shared/components/scene/SeasonTrail.tsx',
       'src/shared/components/charts/ChartLoadingFallback.tsx',
       'src/features/admin/components/AdminAnalyticsTab.tsx',
     ];
@@ -158,12 +158,6 @@ describe('Overlay primitives source contracts', () => {
       assert.doesNotMatch(src, /transition-all/, `${rel} must not use transition-all`);
     }
 
-    const fidelity = fs.readFileSync(
-      path.join(root, 'src/shared/components/charts/HabitFidelityMatrix.tsx'),
-      'utf8'
-    );
-    assert.match(fidelity, /scaleX\(/);
-    assert.match(fidelity, /motion-reduce:transition-none/);
 
     const trend = fs.readFileSync(
       path.join(root, 'src/shared/components/charts/TrendCurvedChart.tsx'),
@@ -173,7 +167,7 @@ describe('Overlay primitives source contracts', () => {
     assert.match(trend, /motion-reduce:animate-none/);
 
     const heatmap = fs.readFileSync(
-      path.join(root, 'src/shared/components/charts/TacticalHeatmap90.tsx'),
+      path.join(root, 'src/shared/components/charts/SeasonDayMap.tsx'),
       'utf8'
     );
     assert.doesNotMatch(heatmap, /scale-105/);

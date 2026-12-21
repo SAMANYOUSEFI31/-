@@ -76,9 +76,7 @@ describe('Command room IA content (owner ذ)', () => {
   it('does not host daily ticking, the battlefield due queue, or a telemetry side panel', () => {
     const files = [
       'src/features/dashboard/CycleDashboardView.tsx',
-      'src/features/dashboard/components/DashboardOverviewTab.tsx',
-      'src/features/dashboard/components/DashboardHeatmapTab.tsx',
-      'src/features/dashboard/components/DashboardAnalyticsTab.tsx',
+      'src/shared/components/charts/SeasonDayMap.tsx',
     ];
     for (const rel of files) {
       const src = read(rel);
@@ -86,16 +84,16 @@ describe('Command room IA content (owner ذ)', () => {
       assert.doesNotMatch(src, /onToggleHabit|entity-card-habit|CheckTile|PillarTiles/, rel);
     }
     const view = read('src/features/dashboard/CycleDashboardView.tsx');
-    assert.match(view, /همهٔ فصل‌ها/);
+    assert.match(view, /سوابق فصل‌ها/);
     assert.match(view, /مرور پایان فصل/);
     assert.match(view, /تنظیمات فصل/);
     assert.doesNotMatch(view, /onSelectDate/);
   });
 
   it('keeps the cycle map as a status view, not a jump into the battle day', () => {
-    const src = read('src/shared/components/charts/TacticalHeatmap90.tsx');
-    assert.doesNotMatch(src, /onSelectDate|<button|پرش به روز نبرد|cursor-pointer/);
-    assert.match(src, /وضعیت هر روز این فصل در یک نما/);
+    const src = read('src/shared/components/charts/SeasonDayMap.tsx');
+    assert.doesNotMatch(src, /onSelectDate|<button|onClick|cursor-pointer/);
+    assert.match(src, /aria-label="روزهای این فصل"/);
     assert.match(src, /role="img"/);
   });
 

@@ -16,6 +16,7 @@ import type { GoalFocusLookup } from './dayFocus';
 import { isSampleCycle } from './sampleData';
 import { isVirtualIncompletePlaceholder } from './incompleteAutopsy';
 import { findOverlappingCycle } from './cycleValidation';
+import { compareCycleLogs, logBelongsToCycle } from './cycleDayRange';
 import { resolveCycleLengthDays } from '../config/cycleConfig';
 
 type CycleRange = Pick<Cycle, 'startDate' | 'endDate'> & { plannedEndDate?: string | null };
@@ -77,10 +78,12 @@ export function summarizeCycleEnd(
 ): CycleEndSummary {
   const last = logicalToday < cycle.endDate ? logicalToday : cycle.endDate;
   const byDate = new Map<string, DailyLog>();
-  for (const log of logs) {
-    if (log.cycleId !== cycle.id) continue;
+  // A day counts for the season whose range covers it, its own row first (ADR-039 §7), the same
+  // rule as the cycle metrics and the «مسیر» day map (seasonDays.ts).
+  const range = { id: cycle.id, startDate: cycle.startDate, endDate: cycle.endDate };
+  for (const log of logs.filter((l) => logBelongsToCycle(l, range)).sort(compareCycleLogs(cycle.id))) {
     if (isVirtualIncompletePlaceholder(log)) continue;
-    byDate.set(log.date, log);
+    if (!byDate.has(log.date)) byDate.set(log.date, log);
   }
   const s: CycleEndSummary = { totalDays: 0, standard: 0, mastery: 0, incomplete: 0, reviewed: 0, unlogged: 0, loggedDays: 0 };
   for (let d = cycle.startDate; d <= last; d = addDaysToDate(d, 1)) {

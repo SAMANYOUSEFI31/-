@@ -322,6 +322,7 @@ export function AppTabShell({
                 metrics={cycleMetrics}
                 logs={logs}
                 cycles={cycles}
+                goals={goalsEnabled ? goals : []}
                 nightOwlCutoffHour={nightOwlCutoffHour}
                 allTimeSettings={dashboardAllTimeSettings}
                 onNavigateTab={onDashboardNavigateTab}

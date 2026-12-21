@@ -160,8 +160,9 @@ describe('M1-4 no data, no verdict (ADR-023 §5)', () => {
   });
 
   it('success rate shows no number when nothing is logged', () => {
-    const src = read('src/features/dashboard/components/DashboardOverviewTab.tsx');
-    assert.doesNotMatch(src, /metrics\.logsCount > 0 \? Math\.round\(\(metrics\.standardDaysCount \/ metrics\.logsCount\) \* 100\) : 0/);
+    const src = read('src/features/dashboard/CycleDashboardView.tsx');
+    assert.doesNotMatch(src, /standardDaysCount \/ metrics\.logsCount/);
+    assert.match(src, /rate == null \? 'هنوز روزی بسته نشده'/);
   });
 });
 

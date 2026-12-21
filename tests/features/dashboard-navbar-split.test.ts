@@ -4,17 +4,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 describe('Dashboard / Navbar presentational splits (PR8)', () => {
-  it('CycleDashboardView composes overview/heatmap/analytics tabs', () => {
+  it('«مسیر» is one scrolling status page (no sub-tabs hiding the day map; ADR-039 §1)', () => {
     const shell = fs.readFileSync(
       path.resolve(process.cwd(), 'src/features/dashboard/CycleDashboardView.tsx'),
       'utf8'
     );
-    for (const name of ['DashboardOverviewTab', 'DashboardHeatmapTab', 'DashboardAnalyticsTab']) {
-      assert.match(shell, new RegExp(`from '\\./components/${name}'`));
-      assert.match(shell, new RegExp(`<${name}[\\s\\S]*?/>`));
-      assert.ok(
-        fs.existsSync(path.resolve(process.cwd(), `src/features/dashboard/components/${name}.tsx`))
-      );
+    assert.doesNotMatch(shell, /ResponsiveSubTabBar|DashboardOverviewTab|DashboardHeatmapTab|DashboardAnalyticsTab/);
+    for (const role of ['PageHeader', 'HeroPanel', 'SectionHeader', 'SeasonDayMap']) {
+      assert.match(shell, new RegExp(`<${role}\\b`));
     }
     assert.ok(!shell.includes('زنجیره فعال'));
   });

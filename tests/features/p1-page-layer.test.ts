@@ -59,7 +59,7 @@ describe('P1-1 glossary: one concept, one name (ADR-026 §1)', () => {
 describe('P1-2 two streaks carry their scope in their name', () => {
   it('global (inherited) streak = «زنجیرهٔ کل», in-cycle streak = «زنجیرهٔ این فصل»', () => {
     assert.match(read('src/features/dashboard/CycleDashboardView.tsx'), /زنجیرهٔ کل/);
-    assert.match(read('src/features/dashboard/components/DashboardOverviewTab.tsx'), /زنجیرهٔ این فصل/);
+    assert.match(read('src/features/dashboard/CycleDashboardView.tsx'), /زنجیرهٔ این فصل/);
   });
 
   it('header flame (pureStreak) is labelled for assistive tech', () => {
@@ -70,9 +70,9 @@ describe('P1-2 two streaks carry their scope in their name', () => {
 
 describe('P1-3 habit matrix: no percentage without a closed day (ADR-023 §5)', () => {
   it('rates are gated by metrics.evaluatedDays, not by raw log count', () => {
-    const src = read('src/shared/components/charts/HabitFidelityMatrix.tsx');
-    assert.match(src, /evaluatedDays/);
-    assert.match(src, /hasData \?/);
+    const src = read('src/features/dashboard/CycleDashboardView.tsx');
+    assert.match(src, /const closedDays = metrics\.eligibleDaysCount/);
+    assert.match(src, /closedDays === 0 \?/);
   });
 });
 
@@ -201,7 +201,7 @@ describe('P1-11/12/13/14 labels keep their promise', () => {
 
   it('cycle history is reachable from More and Command', () => {
     assert.match(read('src/features/profile/ProfileSettingsView.tsx'), /سوابق فصل‌ها/);
-    assert.match(read('src/features/dashboard/CycleDashboardView.tsx'), /همهٔ فصل‌ها/);
+    assert.match(read('src/features/dashboard/CycleDashboardView.tsx'), /سوابق فصل‌ها/);
   });
 });
 
