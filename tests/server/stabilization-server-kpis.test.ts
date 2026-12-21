@@ -255,16 +255,17 @@ describe('9. KPIs: backfilled rows do not distort hour buckets or the return rat
   });
 
   it('return_48h uses the log date: a backfilled week is not a «return»', () => {
+    // A miss is a zero-tick row that reports the day (here a note); a bare empty row is unlogged.
     const now = Date.parse('2026-12-20T12:00:00.000Z');
     const s = emptySnapshot();
     // Missed the 1st, then backfilled the 10th a minute later: the old createdAt rule called it a return.
-    s.logs.push(log('m', 'u1', '2026-12-01', '2026-12-15T10:00:00.000Z', false));
+    s.logs.push({ ...log('m', 'u1', '2026-12-01', '2026-12-15T10:00:00.000Z', false), notes: 'روز سخت' });
     s.logs.push(log('t', 'u1', '2026-12-10', '2026-12-15T10:01:00.000Z', true));
     // Missed the 5th and really came back on the 6th.
-    s.logs.push(log('m2', 'u2', '2026-12-05', '2026-12-05T20:00:00.000Z', false));
+    s.logs.push({ ...log('m2', 'u2', '2026-12-05', '2026-12-05T20:00:00.000Z', false), notes: 'روز سخت' });
     s.logs.push(log('t2', 'u2', '2026-12-06', '2026-12-06T20:00:00.000Z', true));
     // Missed yesterday: not matured yet, so it is left out of n.
-    s.logs.push(log('m3', 'u3', '2026-12-19', '2026-12-19T20:00:00.000Z', false));
+    s.logs.push({ ...log('m3', 'u3', '2026-12-19', '2026-12-19T20:00:00.000Z', false), notes: 'روز سخت' });
     const k = computeDisciplineKpis(s, '30d', now);
     assert.equal(k.return_48h_after_miss.n, 2);
     assert.equal(k.return_48h_after_miss.value, 0.5);

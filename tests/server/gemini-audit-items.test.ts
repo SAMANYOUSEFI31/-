@@ -20,6 +20,9 @@ import {
   resolveInheritedStreakForStart,
 } from '../../shared/engine/bushidoCalculations.js';
 import { logBelongsToCycle } from '../../shared/engine/cycleDayRange.js';
+import { computeDailyProperties, isFactlessLog } from '../../shared/engine/bushidoCalculations.js';
+import { NO_DAY_GOAL_FOCUS } from '../../shared/engine/dayFocus.js';
+import { deriveUnloggedDays } from '../../src/features/autopsy/unloggedDayUtils.js';
 import { NO_GOAL_FOCUS } from '../../shared/engine/dayFocus.js';
 import { cycleEndDueLine } from '../../src/features/reviews/CycleEndDueCard.js';
 import type { Cycle, DailyLog } from '../../shared/types.js';
@@ -185,5 +188,28 @@ describe('Gemini item 11 (already decided): «نبودم» and the X «بعدا�
     assert.match(card, /title: 'بعداً'/);
     assert.match(card, /resolveUnlogged\('absent'\)/);
     assert.match(card, /resolveUnlogged\('later'\)/);
+  });
+});
+
+describe('Follow-up: a pillar ticked and taken back leaves the day unlogged, not incomplete', () => {
+  const c = { ...baseCycle, startDate: '2026-11-01', endDate: '2026-11-30', lengthDays: 30 } as Cycle;
+  // The real row a tick-then-untick leaves behind (or the yesterday-card Undo writes).
+  const emptied = { ...dayLog(c.id, '2026-11-05'), wakeUp: false, workout: false, study: false, journal: false } as DailyLog;
+
+  it('a row with no pillar, note or autopsy is factless and reads «ثبت‌نشده» after the cutoff', () => {
+    assert.equal(isFactlessLog(emptied), true);
+    assert.equal(computeDailyProperties(emptied, '2026-11-08', NO_DAY_GOAL_FOCUS).statusType, 'unlogged');
+  });
+
+  it('a note or an autopsy is a report of the day: zero pillars then stays «ناقص»', () => {
+    assert.equal(computeDailyProperties({ ...emptied, notes: 'خسته بودم' }, '2026-11-08', NO_DAY_GOAL_FOCUS).statusType, 'incomplete');
+    assert.equal(isFactlessLog({ ...emptied, failureReason: 'خواب' }), false);
+  });
+
+  it('cycle metrics and the unlogged-day list agree', () => {
+    const m = computeCycleMetrics(c, [emptied], [c], '2026-11-08', NO_GOAL_FOCUS);
+    assert.equal(m.incompleteDaysCount, 0);
+    assert.ok(m.unloggedDaysCount >= 1);
+    assert.ok(deriveUnloggedDays(c, [emptied], '2026-11-08').some((l) => l.date === '2026-11-05'));
   });
 });

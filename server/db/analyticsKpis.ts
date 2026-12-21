@@ -20,7 +20,7 @@ import {
 } from './base.js';
 import { requiresDurableDatabase } from '../config/security.js';
 import { addDaysToDate, DEFAULT_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
-import { isIntentOnlyLog } from '../../shared/engine/bushidoCalculations.js';
+import { isFactlessLog } from '../../shared/engine/bushidoCalculations.js';
 
 export const KPI_TIMEZONE = 'Asia/Tehran';
 /** Product default logical-day cutoff (types.ts nightOwlCutoffHour); the hour KPI tests it. */
@@ -412,8 +412,9 @@ export function computeDisciplineKpis(
   const misses: MissEvent[] = [];
   const isMatured = (date: string) => todayTehran !== null && addDaysToDate(date, 2) < todayTehran;
   for (const log of logsInWindow) {
-    // ADR-038 / م۳: a row holding only the «مأموریت امروز» pick is unlogged, not a zero-tick miss.
-    if (homeTickCount(log) > 0 || isIntentOnlyLog(log) || !log.date || !isMatured(log.date)) continue;
+    // ADR-038 / م۳: a row that reports nothing (only the mission pick, or a tick taken back) is
+    // unlogged, not a zero-tick miss.
+    if (homeTickCount(log) > 0 || isFactlessLog(log) || !log.date || !isMatured(log.date)) continue;
     misses.push({ userId: log.userId, date: log.date });
   }
   for (const c of checkinsInWindow) {

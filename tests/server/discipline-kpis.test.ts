@@ -254,7 +254,8 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
       '30d',
       now
     );
-    assert.equal(kpis.return_48h_after_miss.n, 2, 'only the note row and the bare zero row are misses');
+    // A bare zero row reports nothing (a tick taken back): unlogged, not a miss (Gemini audit follow-up).
+    assert.equal(kpis.return_48h_after_miss.n, 1, 'only the note row is a miss');
   });
 
   it('adminGetDisciplineKpis reads memory store when Prisma is off', async () => {
