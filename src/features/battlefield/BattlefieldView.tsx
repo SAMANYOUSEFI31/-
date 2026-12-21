@@ -191,7 +191,9 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   // Local state for smooth, real-time typing in notes without UI stutter
   const [notesValue, setNotesValue] = useState(activeLog?.notes || '');
   // PRD 2.1: the day note is a collapsed row until it has text or the user opens it.
-  const [isNoteOpen, setIsNoteOpen] = useState(Boolean(activeLog?.notes));
+  // PRD 2.1: the note row is open when it has text or a conflict, unless the user closed or opened it
+  // by hand (typing counts as open); derived, so a transient boot value never leaves an empty note open.
+  const [noteOpenChoice, setNoteOpenChoice] = useState<boolean | null>(null);
   const [isSaved, setIsSaved] = useState(true);
   const [noteConflict, setNoteConflict] = useState(() =>
     readNoteConflict(ownerId, 'daily-notes', selectedDate)
@@ -323,11 +325,9 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   }, [selectedDate, activeLog?.notes, isSaved, flushPendingNotes, activeLog, ownerId]);
 
   useEffect(() => {
-    if (notesValue || noteConflict) setIsNoteOpen(true);
-  }, [notesValue, noteConflict]);
-  useEffect(() => {
-    setIsNoteOpen(Boolean(latestNotesRef.current) || Boolean(readNoteConflict(ownerId, 'daily-notes', selectedDate)));
+    setNoteOpenChoice(null);
   }, [selectedDate, ownerId]);
+  const isNoteOpen = Boolean(noteConflict) || (noteOpenChoice ?? Boolean(notesValue));
 
   // Auto-resize textarea height to fit content naturally without awkward drag scroll
   useEffect(() => {
@@ -738,6 +738,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
 
   const handleNotesChange = (val: string) => {
     if (isLocked) return;
+    setNoteOpenChoice(true);
     setNotesValue(val);
     writeNamespacedDraft(ownerId, `daily-notes:${selectedDate}`, val);
     markFormDirty(`battlefield-notes:${selectedDate}`, val !== (activeLog?.notes || ''));
@@ -1166,7 +1167,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             id="battlefield-daily-notes-toggle"
             panelId="battlefield-daily-notes-section"
             open={isNoteOpen}
-            onOpenChange={setIsNoteOpen}
+            onOpenChange={setNoteOpenChoice}
             summary={
               <span className="inline-flex items-center gap-2">
                 {notesValue ? <NotebookPen aria-hidden="true" className="size-4" /> : <Plus aria-hidden="true" className="size-4" />}

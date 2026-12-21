@@ -322,7 +322,8 @@ html[data-shell-chrome='docked'] .ds-floating-notice {
 }
 .ds-status-mark[data-state='done'] { color: var(--icon-success); }
 
-/* Check tile: icon chip, name, status mark. Done = success border and chip, no extra shadow. */
+/* Check tile: icon chip and status mark on top, the name below. One form at every width
+   (ADR-039 §2): the name is the tile's identity, so it wraps and is never cut off. */
 .ds-check-tile-group {
   container-type: inline-size;
   display: grid;
@@ -333,9 +334,11 @@ html[data-shell-chrome='docked'] .ds-floating-notice {
   .ds-check-tile-group { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .ds-check-tile {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr;
   align-items: center;
-  gap: var(--inline-sm);
+  column-gap: var(--inline-sm);
+  row-gap: var(--stack-md);
   inline-size: 100%;
   min-block-size: var(--touch-target-min);
   padding: var(--layout-tile-inset);
@@ -350,15 +353,6 @@ html[data-shell-chrome='docked'] .ds-floating-notice {
   transition-duration: var(--duration-fast);
   transition-timing-function: var(--ease-move);
 }
-@container (inline-size >= 36rem) {
-  .ds-check-tile {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    row-gap: var(--stack-md);
-  }
-  .ds-check-tile__mark { justify-self: end; }
-  .ds-check-tile__label { grid-column: 1 / -1; grid-row: 2; }
-}
 .ds-check-tile__chip {
   display: inline-flex;
   align-items: center;
@@ -372,15 +366,15 @@ html[data-shell-chrome='docked'] .ds-floating-notice {
   transition: background-color var(--duration-fast) var(--ease-move), color var(--duration-fast) var(--ease-move);
 }
 .ds-check-tile__chip > svg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }
+.ds-check-tile__mark { justify-self: end; }
 .ds-check-tile__label {
-  flex: 1 1 auto;
+  grid-column: 1 / -1;
+  grid-row: 2;
   min-inline-size: 0;
   font-size: var(--type-ui-label);
   line-height: var(--line-height-normal);
   font-weight: var(--font-weight-bold);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .ds-check-tile[aria-pressed='true'] { border-color: var(--border-success-subtle); }
 .ds-check-tile[aria-pressed='true'] .ds-check-tile__chip {
