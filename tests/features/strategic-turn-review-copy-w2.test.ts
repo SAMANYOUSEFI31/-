@@ -71,7 +71,7 @@ describe('PR-W2 strategic turn review copy', () => {
     assert.match(card, /copy\.adjust\.labelFa/);
     assert.match(card, /copy\.end\.labelFa/);
     assert.doesNotMatch(card, /ادامه با همین/);
-    assert.doesNotMatch(card, /بازتنظیم چرخه/);
+    assert.doesNotMatch(card, /بازتنظیم فصل/);
     assert.doesNotMatch(card, /بعداً مرور کن/);
     assert.match(battlefield, /onEnd=/);
     assert.match(app, /decision: 'stop'/);

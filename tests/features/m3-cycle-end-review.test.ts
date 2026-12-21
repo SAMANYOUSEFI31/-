@@ -43,7 +43,7 @@ function stripComments(src: string): string {
 function cycle(over: Partial<Cycle> = {}): Cycle {
   return {
     id: 'c-real',
-    title: 'چرخهٔ آزمون',
+    title: 'فصل آزمون',
     startDate: '2026-12-01',
     endDate: '2027-02-28',
     lengthDays: 90,
@@ -267,7 +267,7 @@ describe('M3-5 review decision → destination', () => {
     });
   });
   it('copy is one source with the shared triad labels', () => {
-    assert.equal(CYCLE_END_REVIEW_COPY.titleFa, 'مرور پایان چرخه');
+    assert.equal(CYCLE_END_REVIEW_COPY.titleFa, 'مرور پایان فصل');
     assert.equal(CYCLE_END_REVIEW_COPY.continue.labelFa, 'ادامه');
     assert.equal(CYCLE_END_REVIEW_COPY.adjust.labelFa, 'تنظیم مسیر');
     assert.equal(CYCLE_END_REVIEW_COPY.stop.labelFa, 'فعلاً نه');
@@ -340,11 +340,11 @@ describe('M3-7 weekly «پایان» is back and opens the early-end confirmatio
     // Owner wave 2026-12-15 item 4: one promise = one truth. Today stays in this cycle, so a
     // new cycle made now starts tomorrow; archive happens when the review is saved.
     assert.match(src, /روزهای باقی‌مانده ثبت‌نشده حساب نمی‌شوند/);
-    assert.match(src, /با ذخیرهٔ مرور پایان، چرخه بایگانی می‌شود/);
+    assert.match(src, /با ذخیرهٔ مرور پایان، فصل بایگانی می‌شود/);
     assert.match(src, /از فردا شروع می‌شود/);
-    assert.doesNotMatch(src, /بلافاصله چرخهٔ تازه/);
-    assert.match(src, /امروز آخرین روز این چرخه حساب می‌شود/);
-    assert.match(src, /پایان چرخه/);
+    assert.doesNotMatch(src, /بلافاصله فصل تازه/);
+    assert.match(src, /امروز آخرین روز این فصل حساب می‌شود/);
+    assert.match(src, /پایان فصل/);
     assert.match(src, /انصراف/);
   });
   it('the weekly stop is stored only after the early end is confirmed', () => {
@@ -367,7 +367,7 @@ describe('M3-8 entries', () => {
   it('Command shows the review CTA instead of «رفتن به دیوان»', () => {
     const src = read('src/features/dashboard/CycleDashboardView.tsx');
     assert.match(src, /onOpenCycleEndReview/);
-    assert.match(src, /مرور پایان چرخه/);
+    assert.match(src, /مرور پایان فصل/);
   });
   it('Battlefield renders the cycle_end due card', () => {
     const src = read('src/features/battlefield/BattlefieldView.tsx');
@@ -378,15 +378,15 @@ describe('M3-8 entries', () => {
     const bf = read('src/features/battlefield/BattlefieldView.tsx');
     // The period lock no longer includes the after-end days; the banner says where they count.
     assert.match(bf, /const isPeriodLocked = isCycleArchived \|\| isFuture \|\| isBeforeCycleStart;/);
-    assert.match(bf, /isAfterCycleEnd\s*\?\s*'این روز بعد از پایان چرخه است/);
+    assert.match(bf, /isAfterCycleEnd\s*\?\s*'این روز بعد از پایان فصل است/);
     // Membership is by date range (logBelongsToCycle), and a cycle delete adopts covered rows.
     assert.match(read('server/db/cycles.ts'), /adoptionTargetOnCycleDelete/);
     assert.match(read('src/app/useAppCycleActions.ts'), /adoptionTargetOnCycleDelete/);
   });
-  it('archived banner offers a next step («شروع چرخه»), not a dead end', () => {
+  it('archived banner offers a next step («شروع فصل»), not a dead end', () => {
     const src = read('src/features/battlefield/BattlefieldView.tsx');
     const banner = src.slice(src.indexOf('battlefield-archived-banner'), src.indexOf('showMissedDayReview ?'));
-    assert.match(banner, /شروع چرخه/);
+    assert.match(banner, /شروع فصل/);
   });
 });
 
@@ -402,7 +402,7 @@ describe('M3-9 delete cycle leaves no trace', () => {
   });
   it('delete text names exactly what is removed', () => {
     const src = read('src/features/archives/components/ArchivesCycleModals.tsx');
-    assert.match(src, /روزهای ثبت‌شده، کالبدشکافی‌ها و مرورهای این چرخه/);
+    assert.match(src, /روزهای ثبت‌شده، کالبدشکافی‌ها و مرورهای این فصل/);
   });
 });
 
@@ -411,7 +411,7 @@ describe('M3-10 an early-ended cycle no longer reads as «active»', () => {
     const ended = applyEarlyEnd(cycle(), '2026-12-20', 't');
     const m = computeCycleMetrics(ended, [], [ended], '2026-12-20', NO_GOAL_FOCUS);
     assert.equal(m.status, 'ready_for_court');
-    assert.equal(m.statusLabelFa, 'آمادهٔ مرور پایان چرخه');
+    assert.equal(m.statusLabelFa, 'آمادهٔ مرور پایان فصل');
   });
   it('Command shows the real span, not the planned length', () => {
     const src = read('src/features/dashboard/CycleDashboardView.tsx');

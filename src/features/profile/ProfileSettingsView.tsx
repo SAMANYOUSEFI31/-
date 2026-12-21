@@ -307,7 +307,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
             <MoreGatewayLink id="more-tab-goals-entry" label="اهداف" icon={Target} onClick={onNavigateToGoals} />
           )}
           {onNavigateToArchives && (
-            <MoreGatewayLink id="more-tab-archives-entry" label="سوابق چرخه‌ها" icon={Archive} onClick={onNavigateToArchives} />
+            <MoreGatewayLink id="more-tab-archives-entry" label="سوابق فصل‌ها" icon={Archive} onClick={onNavigateToArchives} />
           )}
           {onNavigateToBootcamp && (
             <MoreGatewayLink id="more-tab-bootcamp-entry" label="راهنمای انضباط" icon={BookOpen} onClick={onNavigateToBootcamp} />

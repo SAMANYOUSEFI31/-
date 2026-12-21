@@ -190,7 +190,7 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({
               </div>
 
               <p className="text-xs text-role-secondary leading-relaxed mt-1 text-start">
-                برای دسترسی مستقیم به میدان نبرد، بوشیدو را به صفحهٔ اصلی اضافه کنید. نصب در تب Safari یادآور آفلاین نمی‌فرستد.
+                برای دسترسی مستقیم به میدان، بوشیدو را به صفحهٔ اصلی اضافه کنید. نصب در تب Safari یادآور آفلاین نمی‌فرستد.
               </p>
 
               {/* Action Buttons */}

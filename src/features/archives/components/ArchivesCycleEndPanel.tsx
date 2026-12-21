@@ -42,7 +42,7 @@ function CountBadge({
 
 /**
  * Cycle record on «سوابق» (ADR-025). Counts are labeled.
- * The close step is «مرور پایان چرخه» once the period is over — not a grade.
+ * The close step is «مرور پایان فصل» once the period is over — not a grade.
  * Creating the next cycle is not placed in this record.
  */
 export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
@@ -128,7 +128,7 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
 
       {waiting ? (
         <p className="text-xs text-role-secondary leading-relaxed">
-          مرور پایان چرخه پس از تمام شدن دوره باز می‌شود. تا آن وقت جمع‌بندی اینجا نیست.
+          مرور پایان فصل پس از تمام شدن دوره باز می‌شود. تا آن وقت جمع‌بندی اینجا نیست.
         </p>
       ) : null}
 
@@ -141,7 +141,7 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
           className="w-full"
         >
           <Flag className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>مرور پایان چرخه</span>
+          <span>مرور پایان فصل</span>
         </Button>
       ) : canViewReview ? (
         <Button

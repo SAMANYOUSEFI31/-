@@ -314,7 +314,7 @@ export function AppTabShell({
           <motion.div key="dashboard" {...pageMotion} className="w-full">
             <Suspense
               fallback={
-                <ViewLoadingSkeleton title="در حال بارگذاری اتاق فرماندهی و نمودارهای چرخه..." />
+                <ViewLoadingSkeleton title="در حال بارگذاری مسیر فصل…" />
               }
             >
               <CycleDashboardView

@@ -288,7 +288,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   <div className="flex items-center gap-2">
                     <PieChart className="w-4 h-4 text-role-secondary" />
                     <h3 className="font-bold text-sm text-role-primary">
-                      دسته‌بندی چرخه عمر کاربران
+                      دسته‌بندی فصل عمر کاربران
                     </h3>
                   </div>
                   <span className="text-xs text-role-secondary">پایداری و بقا</span>
@@ -403,14 +403,14 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                 {/* Cycle Completion Health */}
                 <div className="surface-z2 radius-control p-4 flex flex-col justify-between">
                   <div className="flex items-center justify-between text-xs font-bold text-role-primary">
-                    <span>نرخ استمرار چرخه‌ها</span>
+                    <span>نرخ استمرار فصل‌ها</span>
                     <Target className="w-4 h-4 text-role-secondary" aria-hidden="true" />
                   </div>
                   <div className="mt-2">
                     <span className="text-xl font-bold text-role-primary font-mono">
                       {toPersianDigits(stats?.totalCycles ?? users.reduce((acc, u) => acc + (u.cyclesCount || 0), 0))}
                     </span>
-                    <span className="text-xs text-role-secondary ms-1">چرخه نبرد</span>
+                    <span className="text-xs text-role-secondary ms-1">فصل نبرد</span>
                     <p className="text-xs text-role-secondary mt-0.5">پایگاه تعهدات جنگجویان</p>
                   </div>
                 </div>

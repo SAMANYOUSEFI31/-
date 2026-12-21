@@ -38,9 +38,9 @@ describe('P1-1 glossary: one concept, one name (ADR-026 §1)', () => {
     [/رکن|ارکان/, 'پایه'],
     [/فونداسیون/, 'پایه'],
     [/(?<![A-Za-z])Mastery(?![A-Za-z])/, 'کمال تعهد'],
-    [/ماموریت ویژه(ٔ)? ?(روز|چرخه)(?!انه)/, 'ماموریت ویژه'],
-    [/زنجیره(ٔ)? خالص|زنجیره فعال/, 'زنجیرهٔ کل / زنجیرهٔ این چرخه'],
-    [/هدف (همین |این )?چرخه/, 'معنای چرخه'],
+    [/ماموریت ویژه(ٔ)? ?(روز|فصل)(?!انه)/, 'ماموریت ویژه'],
+    [/زنجیره(ٔ)? خالص|زنجیره فعال/, 'زنجیرهٔ کل / زنجیرهٔ این فصل'],
+    [/هدف (همین |این )?فصل/, 'معنای فصل'],
   ];
 
   it('no banned synonym appears in shipped UI text', () => {
@@ -57,14 +57,14 @@ describe('P1-1 glossary: one concept, one name (ADR-026 §1)', () => {
 });
 
 describe('P1-2 two streaks carry their scope in their name', () => {
-  it('global (inherited) streak = «زنجیرهٔ کل», in-cycle streak = «زنجیرهٔ این چرخه»', () => {
+  it('global (inherited) streak = «زنجیرهٔ کل», in-cycle streak = «زنجیرهٔ این فصل»', () => {
     assert.match(read('src/features/dashboard/CycleDashboardView.tsx'), /زنجیرهٔ کل/);
-    assert.match(read('src/features/dashboard/components/DashboardOverviewTab.tsx'), /زنجیرهٔ این چرخه/);
+    assert.match(read('src/features/dashboard/components/DashboardOverviewTab.tsx'), /زنجیرهٔ این فصل/);
   });
 
   it('header flame (pureStreak) is labelled for assistive tech', () => {
     const src = read('src/shared/components/layout/navbar/NavbarStatusControls.tsx');
-    assert.match(src, /aria-label=\{?[`'"]زنجیرهٔ این چرخه/);
+    assert.match(src, /aria-label=\{?[`'"]زنجیرهٔ این فصل/);
   });
 });
 
@@ -97,7 +97,7 @@ describe('P1-5 → ADR-030 §8 swipe hint removed', () => {
 describe('P1-6 cycle settings (ADR-026 §2)', () => {
   const cycle = {
     id: 'c1',
-    title: 'چرخهٔ بهار',
+    title: 'فصل بهار',
     startDate: '2026-12-01',
     endDate: '2027-02-28',
     targetTheme: 'سلامت بدن',
@@ -105,10 +105,10 @@ describe('P1-6 cycle settings (ADR-026 §2)', () => {
 
   it('trims the meaning and the title; the settings hold no fifth habit (ADR-038)', () => {
     const next = applyCycleSettings(cycle, {
-      title: '  چرخهٔ بهار ',
+      title: '  فصل بهار ',
       targetTheme: ' سلامت بدن و ذهن ',
     });
-    assert.equal(next.title, 'چرخهٔ بهار');
+    assert.equal(next.title, 'فصل بهار');
     assert.equal(next.targetTheme, 'سلامت بدن و ذهن');
     assert.equal('customHabitTitle' in next, false);
     assert.doesNotMatch(read('src/features/dashboard/CycleSettingsSheet.tsx'), /customHabit|عادت پنجم|HabitBankPicker/);
@@ -119,7 +119,7 @@ describe('P1-6 cycle settings (ADR-026 §2)', () => {
       title: '   ',
       targetTheme: cycle.targetTheme || '',
     });
-    assert.equal(next.title, 'چرخهٔ بهار');
+    assert.equal(next.title, 'فصل بهار');
   });
 
   it('the sheet saves through onUpdateCycle and offers Undo', () => {
@@ -159,7 +159,7 @@ describe('P1-9 one create-cycle form (One Base)', () => {
 
 describe('P1-10 default start date never collides with an active cycle', () => {
   const active = (over: Partial<Cycle>): Cycle =>
-    ({ id: 'a', title: 'چرخهٔ فعال', startDate: '2026-12-01', endDate: '2027-02-28', isArchived: false, ...over }) as unknown as Cycle;
+    ({ id: 'a', title: 'فصل فعال', startDate: '2026-12-01', endDate: '2027-02-28', isArchived: false, ...over }) as unknown as Cycle;
 
   it('no active cycle → logical today', () => {
     assert.equal(defaultCycleStartDate([], '2026-12-10', 90), '2026-12-10');
@@ -185,10 +185,10 @@ describe('P1-10 default start date never collides with an active cycle', () => {
 });
 
 describe('P1-11/12/13/14 labels keep their promise', () => {
-  it('header «+ چرخهٔ تازه» does not pre-judge length', () => {
+  it('header «+ فصل تازه» does not pre-judge length', () => {
     const src = read('src/shared/components/layout/Navbar.tsx');
-    assert.doesNotMatch(src, /تعریف چرخه جدید ۹۰ روزه/);
-    assert.match(src, /چرخهٔ تازه/);
+    assert.doesNotMatch(src, /تعریف فصل جدید ۹۰ روزه/);
+    assert.match(src, /فصل تازه/);
   });
 
   it('More: goals shortcut without explanatory caption', () => {
@@ -200,8 +200,8 @@ describe('P1-11/12/13/14 labels keep their promise', () => {
   });
 
   it('cycle history is reachable from More and Command', () => {
-    assert.match(read('src/features/profile/ProfileSettingsView.tsx'), /سوابق چرخه‌ها/);
-    assert.match(read('src/features/dashboard/CycleDashboardView.tsx'), /همهٔ چرخه‌ها/);
+    assert.match(read('src/features/profile/ProfileSettingsView.tsx'), /سوابق فصل‌ها/);
+    assert.match(read('src/features/dashboard/CycleDashboardView.tsx'), /همهٔ فصل‌ها/);
   });
 });
 

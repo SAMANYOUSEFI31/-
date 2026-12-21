@@ -13,7 +13,7 @@ describe('Dashboard cycle-end review hand-off', () => {
 
   it('exposes a CTA to the cycle-end review when it is due', () => {
     assert.match(source, /dashboard-cycle-end-review-btn/);
-    assert.match(source, /مرور پایان چرخه/);
+    assert.match(source, /مرور پایان فصل/);
     assert.match(source, /isCycleEndReviewDue\(currentCycle, reviews, logicalToday\)/);
     assert.match(source, /onOpenCycleEndReview\(currentCycle\.id\)/);
     assert.doesNotMatch(source, /رفتن به دیوان/);

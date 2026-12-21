@@ -86,7 +86,7 @@ describe('PRD wave 1: changing today\'s mission offline', () => {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     } as any];
-    cycleId = (await createCycle(user, { title: 'چرخهٔ مأموریت', startDate: '2026-03-01', endDate: '2026-05-29' })).id;
+    cycleId = (await createCycle(user, { title: 'فصل مأموریت', startDate: '2026-03-01', endDate: '2026-05-29' })).id;
   });
 
   async function serverRow(over: Partial<DailyLog> = {}): Promise<DailyLog> {

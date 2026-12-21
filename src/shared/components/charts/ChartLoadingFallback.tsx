@@ -10,7 +10,7 @@ interface ChartLoadingFallbackProps {
 
 export const ChartLoadingFallback: React.FC<ChartLoadingFallbackProps> = ({
   title = 'در حال پردازش داده‌ها و بارگذاری ماژول...',
-  subtitle = 'محاسبه ماتریس وفاداری و داده‌های تاکتیکی چرخه',
+  subtitle = 'محاسبه ماتریس وفاداری و داده‌های تاکتیکی فصل',
   type = 'heatmap'
 }) => {
   return (

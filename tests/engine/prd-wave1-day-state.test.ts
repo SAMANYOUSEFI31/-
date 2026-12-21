@@ -29,7 +29,7 @@ import type { Cycle, DailyLog } from '../../shared/types.js';
 
 const cycle: Cycle = {
   id: 'c-prd1',
-  title: 'چرخه',
+  title: 'فصل',
   startDate: '2026-12-01',
   endDate: '2026-12-21',
   lengthDays: 21,

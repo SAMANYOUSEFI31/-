@@ -46,7 +46,7 @@ function listFiles(dir: string): string[] {
 // ---------------------------------------------------------------------------
 describe('7. server refuses overlaps on unarchive and longer ranges (CYCLE_OVERLAP)', () => {
   const user = 'u-stab-overlap';
-  const base = { title: 'چرخه', targetTheme: 'معنا', lengthDays: 90 };
+  const base = { title: 'فصل', targetTheme: 'معنا', lengthDays: 90 };
 
   beforeEach(() => {
     setPrismaState(null, false);

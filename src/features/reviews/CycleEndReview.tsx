@@ -29,7 +29,7 @@ const DECISION_LABEL: Record<string, string> = {
 };
 
 /**
- * «مرور پایان چرخه» (ADR-025): honest counts, an optional note, three decisions.
+ * «مرور پایان فصل» (ADR-025): honest counts, an optional note, three decisions.
  * Counts only; nothing here grades the user. Saving archives the cycle (App).
  */
 export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
@@ -133,7 +133,7 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
                 ) : null}
               </div>
             ) : (
-              <p className="text-xs text-role-muted leading-relaxed">برای این چرخه مروری ثبت نشده است.</p>
+              <p className="text-xs text-role-muted leading-relaxed">برای این فصل مروری ثبت نشده است.</p>
             )
           ) : (
             <>

@@ -47,7 +47,7 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
         </div>
 
         <p id="archives-unarchive-desc" className="text-xs text-role-secondary leading-relaxed surface-z0 border-standard radius-container p-4">
-          چرخه <strong className="text-role-primary">«{currentCycle?.title}»</strong> دوباره برای ثبت و ویرایش روز باز می‌شود.
+          فصل <strong className="text-role-primary">«{currentCycle?.title}»</strong> دوباره برای ثبت و ویرایش روز باز می‌شود.
           {currentCycle?.endedEarlyAt && restoredEndDate ? (
             <> تاریخ پایان به {formatPersianDate(restoredEndDate, { short: true })} برمی‌گردد.</>
           ) : null}
@@ -87,7 +87,7 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
           </div>
           <div>
             <h3 id="archives-delete-title" className="font-bold text-base text-role-primary">
-              حذف دائمی چرخه
+              حذف دائمی فصل
             </h3>
             <p className="text-xs text-danger mt-0.5">
               غیرقابل بازگشت
@@ -96,7 +96,7 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
         </div>
 
         <p id="archives-delete-desc" className="text-xs text-role-secondary leading-relaxed surface-z0 border-standard radius-container p-4">
-          چرخه <strong className="text-role-primary">«{currentCycle?.title}»</strong> همراه با روزهای ثبت‌شده، کالبدشکافی‌ها و مرورهای این چرخه برای همیشه حذف می‌شود.
+          فصل <strong className="text-role-primary">«{currentCycle?.title}»</strong> همراه با روزهای ثبت‌شده، کالبدشکافی‌ها و مرورهای این فصل برای همیشه حذف می‌شود.
         </p>
 
         <div className="flex items-center justify-start gap-2 pt-2">

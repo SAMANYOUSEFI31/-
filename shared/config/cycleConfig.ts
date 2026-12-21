@@ -22,7 +22,7 @@ export const SAMPLE_MEANING_EXAMPLES: readonly string[] = [
   'پایبندی صادق به استاندارد روزانه و یک پروژه اصلی',
 ];
 
-/** Minimum non-space characters required for cycle meaning (معنا یا چرایی چرخه). */
+/** Minimum non-space characters required for cycle meaning (معنا یا چرایی فصل). */
 export const MEANING_MIN_NON_SPACE_CHARS = 3;
 
 export function isAllowedCycleLengthDays(value: unknown): value is CycleLengthDays {

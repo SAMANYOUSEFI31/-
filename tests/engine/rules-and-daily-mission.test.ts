@@ -71,7 +71,7 @@ describe('Discipline rules and «مأموریت امروز» (ADR-038)', () => {
 
   it('6. CreateCycleModal asks only for meaning and names today\'s mission from goals', () => {
     const content = read('src/features/cycles/CreateCycleModal.tsx');
-    assert.ok(content.includes('معنا یا چرایی چرخه'));
+    assert.ok(content.includes('معنا یا چرایی فصل'));
     assert.ok(content.includes('مأموریت هر روز از عادت‌های هدف می‌آید'));
     assert.doesNotMatch(content, /CustomHabitFields|عادت پنجم|ماموریت ویژه/);
   });

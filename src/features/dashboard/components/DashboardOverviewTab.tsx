@@ -53,7 +53,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
               {/* Primary: cycle adherence. Unlogged stays in the denominator, never as missed. */}
               <Card layout="metric" className="flex flex-col justify-between col-span-2 @xl:col-span-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-role-secondary">نرخ پایبندی چرخه</span>
+                  <span className="text-xs text-role-secondary">نرخ پایبندی فصل</span>
                   <div className="w-7 h-7 radius-control bg-success-subtle flex items-center justify-center shrink-0">
                     <CheckCircle2 className="w-4 h-4 text-success" />
                   </div>
@@ -137,7 +137,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
               {/* Secondary streak — calculation stays honest; display is not the primary index. */}
               <Card layout="metric" className="flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-role-secondary">زنجیرهٔ این چرخه</span>
+                  <span className="text-xs text-role-secondary">زنجیرهٔ این فصل</span>
                   <div className="w-7 h-7 radius-control bg-streak-subtle border border-streak-subtle flex items-center justify-center shrink-0">
                     <Flame className="w-4 h-4 text-streak" />
                   </div>
@@ -205,7 +205,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                     <span className="text-xs text-role-secondary font-mono">روز متوالی</span>
                   </div>
                   <div className="text-xs text-role-secondary flex items-center justify-between gap-2">
-                    <span className="shrink-0">در چرخه فعلی:</span>
+                    <span className="shrink-0">در فصل فعلی:</span>
                     <span className="font-bold text-streak font-mono whitespace-nowrap">
                       {toPersianDigits(metrics.maxPureStreak)} روز
                     </span>
@@ -229,7 +229,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                     <span className="text-xs text-role-secondary font-mono">روز (۴/۴ پایه)</span>
                   </div>
                   <div className="text-xs text-role-secondary flex items-center justify-between gap-2">
-                    <span className="shrink-0">در چرخه فعلی:</span>
+                    <span className="shrink-0">در فصل فعلی:</span>
                     <span className="font-bold text-success font-mono whitespace-nowrap">
                       {toPersianDigits(metrics.standardDaysCount)} روز
                     </span>
@@ -253,7 +253,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = (props)
                     <span className="text-xs text-role-secondary font-mono">روز پیشرو</span>
                   </div>
                   <div className="text-xs text-role-secondary flex items-center justify-between gap-2">
-                    <span className="shrink-0">در چرخه فعلی:</span>
+                    <span className="shrink-0">در فصل فعلی:</span>
                     <span className="font-bold text-reward font-mono whitespace-nowrap">
                       {toPersianDigits(metrics.masteryDaysCount)} روز
                     </span>

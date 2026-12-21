@@ -435,7 +435,7 @@ export function seedUserData(userId: string): { cycle: DBCycle; logs: DBDailyLog
     // Reserved sample id (sampleData.ts): detection never depends on the title.
     id: sampleCycleIdForUser(userId),
     userId,
-    title: `چرخه ۱ ${SAMPLE_TITLE_MARKER} — پایه‌گذاری انضباط روزانه`,
+    title: `فصل ۱ ${SAMPLE_TITLE_MARKER} — پایه‌گذاری انضباط روزانه`,
     startDate: cycleStart,
     endDate: cycleEnd,
     lengthDays: 90,
@@ -445,7 +445,7 @@ export function seedUserData(userId: string): { cycle: DBCycle; logs: DBDailyLog
     rules: [
       'تنظیم خواب طبق برنامهٔ شخصی بدون بهانه‌تراشی',
       'حداقل یک نوبت تحرک یا ورزش در روز',
-      'ثبت صادق روز در میدان نبرد',
+      'ثبت صادق روز در میدان',
       'در صورت لغزش، بازگشت با کالبدشکافی اختیاری'
     ],
     isArchived: false,

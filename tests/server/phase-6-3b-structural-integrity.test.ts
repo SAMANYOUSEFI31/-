@@ -218,7 +218,7 @@ describe('Phase 6.3B: Structural State Integrity and Corruption Recovery', () =>
       const fallback = createEmptySystemState(baseUser);
       const malformedCycle = {
         id: 'malformed-c1',
-        title: 'چرخه خراب',
+        title: 'فصل خراب',
         startDate: '2026-12-01',
         endDate: '2026-01-01' // Inverted!
       };

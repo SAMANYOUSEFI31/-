@@ -67,7 +67,7 @@ describe('late-log window: HTTP write path', () => {
     process.env.NODE_ENV = 'test';
     await createUser({ phoneNumber: '09121119902', name: U, passwordHash: hashPassword('Pass12345!'), tier: 'free', isVip: false, isAdmin: false });
     memoryStore.users.find((u) => u.phoneNumber === '09121119902')!.id = U;
-    cycleId = (await createCycle(U, { title: 'چرخهٔ پنجره', startDate: '2026-03-01', endDate: '2026-05-29' })).id;
+    cycleId = (await createCycle(U, { title: 'فصل پنجره', startDate: '2026-03-01', endDate: '2026-05-29' })).id;
   });
 
   const token = () => generateToken({ userId: U, phoneNumber: '0912', isVip: false, tier: 'free', isAdmin: false, tokenVersion: 0 });

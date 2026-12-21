@@ -41,8 +41,8 @@ export const EarlyEndConfirmDialog: React.FC<EarlyEndConfirmDialogProps> = ({ op
       </div>
 
       <div id="early-end-desc" className="space-y-2 text-xs text-role-secondary leading-relaxed surface-z0 border-standard radius-container p-4" dir="rtl">
-        <p>امروز آخرین روز این چرخه حساب می‌شود و با همین ثبت‌ها بسته می‌شود؛ روزهای باقی‌مانده ثبت‌نشده حساب نمی‌شوند. با ذخیرهٔ مرور پایان، چرخه بایگانی می‌شود.</p>
-        <p>چرخهٔ تازه را همین حالا می‌توانی بسازی؛ از فردا شروع می‌شود، چون هر روز فقط به یک چرخه تعلق دارد و امروز جزو همین چرخه است.</p>
+        <p>امروز آخرین روز این فصل حساب می‌شود و با همین ثبت‌ها بسته می‌شود؛ روزهای باقی‌مانده ثبت‌نشده حساب نمی‌شوند. با ذخیرهٔ مرور پایان، فصل بایگانی می‌شود.</p>
+        <p>فصل تازه را همین حالا می‌توانی بسازی؛ از فردا شروع می‌شود، چون هر روز فقط به یک فصل تعلق دارد و امروز جزو همین فصل است.</p>
       </div>
 
       <div className="flex items-center justify-start gap-2 pt-1" dir="rtl">
@@ -50,7 +50,7 @@ export const EarlyEndConfirmDialog: React.FC<EarlyEndConfirmDialogProps> = ({ op
           type="button"
           onClick={onConfirm}
         >
-          پایان چرخه
+          پایان فصل
         </Button>
         <Button variant="secondary"
           ref={cancelRef}

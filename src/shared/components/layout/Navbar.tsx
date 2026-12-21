@@ -7,8 +7,8 @@ import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import { haptics } from '../../../utils/haptics';
 import { soundFX } from '../../../utils/audioEffects';
 import { 
-  Swords, 
-  LayoutDashboard, 
+  Sunrise, 
+  Mountain, 
   Archive, 
   Menu, 
   Flame, 
@@ -234,14 +234,14 @@ const NavbarComponent: React.FC<NavbarProps> = ({
   const goalsTab = { id: 'goals', label: 'اهداف', shortLabel: 'اهداف', icon: Target };
   const mainTabs = goalsEnabled
     ? [
-        { id: 'battlefield', label: 'میدان نبرد', shortLabel: 'نبرد', icon: Swords },
-        { id: 'dashboard', label: 'اتاق فرماندهی', shortLabel: 'فرمان', icon: LayoutDashboard },
+        { id: 'battlefield', label: 'میدان', shortLabel: 'میدان', icon: Sunrise },
+        { id: 'dashboard', label: 'مسیر', shortLabel: 'مسیر', icon: Mountain },
         goalsTab,
         { id: 'profile', label: 'بیشتر', shortLabel: 'بیشتر', icon: Menu },
       ]
     : [
-        { id: 'battlefield', label: 'میدان نبرد', shortLabel: 'نبرد', icon: Swords },
-        { id: 'dashboard', label: 'اتاق فرماندهی', shortLabel: 'فرمان', icon: LayoutDashboard },
+        { id: 'battlefield', label: 'میدان', shortLabel: 'میدان', icon: Sunrise },
+        { id: 'dashboard', label: 'مسیر', shortLabel: 'مسیر', icon: Mountain },
         { id: 'profile', label: 'بیشتر', shortLabel: 'بیشتر', icon: Menu },
       ];
 
@@ -264,8 +264,8 @@ const NavbarComponent: React.FC<NavbarProps> = ({
     : -1;
 
   const cycleTitleDisplay = currentCycle 
-    ? `چرخه ${toPersianDigits(currentCycleIndex >= 0 ? currentCycleIndex + 1 : 1)}`
-    : 'تعریف چرخه';
+    ? `فصل ${toPersianDigits(currentCycleIndex >= 0 ? currentCycleIndex + 1 : 1)}`
+    : 'تعریف فصل';
 
   const cycleNumberDisplay = currentCycle
     ? toPersianDigits(currentCycleIndex >= 0 ? currentCycleIndex + 1 : 1)
@@ -280,7 +280,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
             key="cycle-popover"
             ref={cycleDropdownPanelRef}
             role="region"
-            aria-label="چرخه‌ها"
+            aria-label="فصل‌ها"
             {...popoverMotion(Boolean(shouldReduceMotion))}
             style={
               inRail && railPopoverPos
@@ -297,13 +297,13 @@ const NavbarComponent: React.FC<NavbarProps> = ({
             className={`${inRail ? '' : 'layout-cycle-popover absolute z-20'} ds-menu flex flex-col w-72 sm:w-80 max-w-viewport-gutter overflow-hidden`}
           >
             <div className="px-4 py-2 text-xs text-role-secondary font-bold border-b border-subtle flex items-center justify-between surface-z2">
-              <span>چرخه‌ها</span>
+              <span>فصل‌ها</span>
               <span className="text-role-muted font-mono">{toPersianDigits(cycles.length)}</span>
             </div>
             <div className="max-h-60 overflow-y-auto divide-y divide-subtle p-1">
               {cycles.length === 0 ? (
                 <div className="p-3 text-center text-xs text-role-secondary">
-                  چرخه‌ای تعریف نشده است.
+                  فصلی تعریف نشده است.
                 </div>
               ) : (
                 cycles.map((c, idx) => {
@@ -340,7 +340,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                           </span>
                         )}
                         {isCurrent && (
-                          <span className="sr-only">(چرخه فعال)</span>
+                          <span className="sr-only">(فصل فعال)</span>
                         )}
                       </button>
 
@@ -351,8 +351,8 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                           type="button"
                           onClick={(e) => handleDeleteCycleClick(e, c.id)}
                           className="shrink-0"
-                          aria-label={isConfirming ? `تایید حذف قطعی چرخه ${c.title}` : `حذف چرخه ${c.title}`}
-                          title={isConfirming ? 'کلیک مجدد برای حذف قطعی' : 'حذف این چرخه'}
+                          aria-label={isConfirming ? `تایید حذف قطعی فصل ${c.title}` : `حذف فصل ${c.title}`}
+                          title={isConfirming ? 'کلیک مجدد برای حذف قطعی' : 'حذف این فصل'}
                         >
                           {isConfirming ? (
                             <span className="text-xs whitespace-nowrap leading-none">تایید حذف؟</span>
@@ -379,7 +379,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                   className="w-full"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>چرخهٔ تازه</span>
+                  <span>فصل تازه</span>
                 </Button>
               )}
               <Button variant="secondary"
@@ -392,7 +392,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                 className="w-full"
               >
                 <Archive className="w-3.5 h-3.5 text-role-muted" />
-                <span>سوابق چرخه‌ها</span>
+                <span>سوابق فصل‌ها</span>
               </Button>
             </div>
           </motion.div>
@@ -407,7 +407,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
           onClick={() => setIsCycleDropdownOpen(!isCycleDropdownOpen)}
           aria-expanded={isCycleDropdownOpen}
           aria-haspopup="true"
-          aria-label={`انتخاب چرخه، چرخه فعلی: ${currentCycle ? currentCycle.title : 'تعریف نشده'}`}
+          aria-label={`انتخاب فصل، فصل فعلی: ${currentCycle ? currentCycle.title : 'تعریف نشده'}`}
           className={`layout-hub-control hit-y-44 surface-z1 hover:surface-z2 active:surface-z3 border-subtle radius-control text-role-primary inline-flex items-center transition cursor-pointer active:scale-95 touch-manipulation relative focus-ring-tactical ${
             inRail ? `layout-nav-row w-full ${railExpanded ? 'px-3 gap-2 justify-between text-sm' : 'gap-1 justify-center text-xs'}` : 'px-2 gap-1 justify-center text-xs'
           }`}
@@ -473,7 +473,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => handleTabClick('battlefield')}
-                aria-label="میدان نبرد - بازگشت به صفحه اصلی"
+                aria-label="بوشیدو، رفتن به میدان"
                 className="layout-hub-control relative hit-y-44 inline-flex items-center justify-center shrink-0 cursor-pointer active:scale-95 focus-ring-tactical radius-control leading-none"
               >
                 {/* logo-min = 32px; clear-space handled by fixed hub height */}
@@ -535,7 +535,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => handleTabClick('battlefield')}
-              aria-label="میدان نبرد - بازگشت به صفحه اصلی"
+              aria-label="بوشیدو، رفتن به میدان"
               className={`layout-nav-row w-full inline-flex items-center gap-2 px-2 cursor-pointer active:scale-95 focus-ring-tactical radius-control leading-none ${
                 railExpanded ? 'justify-start' : 'justify-center'
               }`}

@@ -98,7 +98,7 @@ describe('2.2 today’s goal steps and today’s mission', () => {
 
   it('with no goal, one calm line invites the first goal', () => {
     assert.match(goalsToday, /برای فعال شدن مأموریت امروز، /);
-    assert.match(goalsToday, /یک هدف برای این چرخه تعریف کن\./);
+    assert.match(goalsToday, /یک هدف برای این فصل تعریف کن\./);
   });
 });
 

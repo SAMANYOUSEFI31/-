@@ -362,7 +362,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
               <div className="text-sm text-role-secondary leading-relaxed">
                 <p>
-                  این شبیه‌ساز تنها در محیط توسعه فعال است و هیچ‌گونه شماره کارت، رمز دوم یا کد اعتبارسنجی بانکی دریافت نمی‌کند. برای تکمیل چرخه و ارسال درخواست تایید به سرور، دکمه زیر را کلیک نمایید.
+                  این شبیه‌ساز تنها در محیط توسعه فعال است و هیچ‌گونه شماره کارت، رمز دوم یا کد اعتبارسنجی بانکی دریافت نمی‌کند. برای تکمیل فصل و ارسال درخواست تایید به سرور، دکمه زیر را کلیک نمایید.
                 </p>
               </div>
 
@@ -442,7 +442,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             </Card>
 
             <Button variant="primary" onClick={onClose}>
-              ورود به میدان نبرد با اشتراک ویژه
+              بازگشت به میدان
             </Button>
           </div>
         )}

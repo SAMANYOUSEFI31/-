@@ -298,10 +298,10 @@ export const resetPasswordSchema = z.object({
 });
 
 const meaningRequiredSchema = z
-  .string({ required_error: 'معنا یا چرایی چرخه الزامی است.' })
+  .string({ required_error: 'معنا یا چرایی فصل الزامی است.' })
   .max(200, { message: 'معنا حداکثر ۲۰۰ کاراکتر می‌باشد.' })
   .refine((val) => val.replace(/\s/g, '').length >= 3, {
-    message: 'معنا یا چرایی چرخه باید حداقل ۳ نویسهٔ غیر فاصله باشد.',
+    message: 'معنا یا چرایی فصل باید حداقل ۳ نویسهٔ غیر فاصله باشد.',
   });
 
 /**
@@ -312,8 +312,8 @@ export const createCycleSchema = z.object({
   clientOperationId: z.string().max(120).optional(),
   title: z
     .string()
-    .min(1, { message: 'عنوان چرخه الزامی است.' })
-    .max(120, { message: 'عنوان چرخه حداکثر ۱۲۰ کاراکتر می‌باشد.' }),
+    .min(1, { message: 'عنوان فصل الزامی است.' })
+    .max(120, { message: 'عنوان فصل حداکثر ۱۲۰ کاراکتر می‌باشد.' }),
   startDate: dateStringSchema,
   endDate: dateStringSchema,
   targetTheme: meaningRequiredSchema,
@@ -366,7 +366,7 @@ export const updateCycleSchema = z.object({
 export const upsertDailyLogSchema = z.object({
   id: z.string().max(120).optional(),
   clientOperationId: z.string().max(120).optional(),
-  cycleId: z.string().min(1, { message: 'شناسه چرخه الزامی است.' }),
+  cycleId: z.string().min(1, { message: 'شناسه فصل الزامی است.' }),
   date: loggableDateSchema,
   timeZone: optionalIanaTimeZoneSchema,
   clientLogicalToday: clientLogicalTodaySchema,
@@ -438,7 +438,7 @@ export const createReviewSchema = z
     if (data.scope === 'weekly' && !data.cycleId) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'مرور هفتگی به شناسهٔ چرخه نیاز دارد.',
+        message: 'مرور هفتگی به شناسهٔ فصل نیاز دارد.',
         path: ['cycleId'],
       });
     }

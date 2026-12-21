@@ -51,7 +51,7 @@ export const STRATEGIC_TURN_OPTIONS_ORDERED: readonly StrategicTurnOptionCopy[] 
  * stored only after the user confirms the early end.
  */
 export const WEEKLY_REVIEW_COPY = {
-  titleFa: 'مرور هفتگی چرخه',
+  titleFa: 'مرور هفتگی فصل',
   /** The one action of the calm card; the decision opens in place. */
   openFa: 'مرور هفته',
   framingFa: STRATEGIC_TURN_FRAMING_FA,
@@ -60,7 +60,7 @@ export const WEEKLY_REVIEW_COPY = {
   end: {
     id: 'end' as const,
     labelFa: STRATEGIC_TURN_OPTIONS.end.labelFa,
-    explanationFa: 'چرخه را زودتر می‌بندی و به مرور پایان چرخه می‌روی.',
+    explanationFa: 'فصل را زودتر می‌بندی و به مرور پایان فصل می‌روی.',
   },
   /** Deferral only via X — not a course decision; snooze keeps engine behavior. */
   later: {
@@ -117,31 +117,31 @@ export function goalEndDecisionLabelFa(decision: string | null | undefined): str
 }
 
 /**
- * Cycle-end review (scope=cycle_end, ADR-025). One name: «مرور پایان چرخه».
+ * Cycle-end review (scope=cycle_end, ADR-025). One name: «مرور پایان فصل».
  * Maps: continue → next cycle pre-filled, adjust → next cycle with the old meaning
  * as reference only, stop («فعلاً نه») → no next cycle now.
  */
 export const CYCLE_END_REVIEW_COPY = {
-  titleFa: 'مرور پایان چرخه',
+  titleFa: 'مرور پایان فصل',
   continue: {
     id: 'continue' as const,
     labelFa: STRATEGIC_TURN_OPTIONS.continue.labelFa,
-    explanationFa: 'چرخهٔ بعد با همین معنا و همین طول.',
+    explanationFa: 'فصل بعد با همین معنا و همین طول.',
   },
   adjust: {
     id: 'adjust' as const,
     labelFa: STRATEGIC_TURN_OPTIONS.adjust.labelFa,
-    explanationFa: 'چرخهٔ بعد با تنظیم؛ معنای قبلی فقط برای مرجع کنار فرم می‌ماند.',
+    explanationFa: 'فصل بعد با تنظیم؛ معنای قبلی فقط برای مرجع کنار فرم می‌ماند.',
   },
   stop: {
     id: 'stop' as const,
     labelFa: 'فعلاً نه',
-    explanationFa: 'چرخه بایگانی می‌شود و فعلاً چرخهٔ تازه‌ای نمی‌سازی.',
+    explanationFa: 'فصل بایگانی می‌شود و فعلاً فصل تازه‌ای نمی‌سازی.',
   },
   notePlaceholderFa: 'یادداشت کوتاه (اختیاری)',
   questionHappenedFa: 'چه اتفاقی افتاد؟ (اختیاری)',
   questionControlFa: 'چه چیزی در اختیارم بود؟ (اختیاری)',
-  questionChangeFa: 'یک تغییر مشخص برای چرخهٔ بعد چیست؟ (اختیاری)',
+  questionChangeFa: 'یک تغییر مشخص برای فصل بعد چیست؟ (اختیاری)',
 } as const;
 
 /** Guilt / shame fragments that must not appear in strategic-turn copy. */

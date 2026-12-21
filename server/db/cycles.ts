@@ -26,12 +26,12 @@ export function assertNewCycleRangeAllowed(
   existing: DBCycle[]
 ): void {
   if (endDate < startDate) {
-    throw new ValidationError('تاریخ پایان چرخه نمی‌تواند قبل از تاریخ شروع باشد.');
+    throw new ValidationError('تاریخ پایان فصل نمی‌تواند قبل از تاریخ شروع باشد.');
   }
   const conflict = findOverlappingCycle(startDate, endDate, existing as unknown as Cycle[]);
   if (conflict) {
     throw new ValidationError(
-      `این بازه با چرخهٔ «${conflict.title}» هم‌پوشانی دارد؛ دو چرخهٔ فعال نمی‌توانند روز مشترک داشته باشند.`,
+      `این بازه با فصل «${conflict.title}» هم‌پوشانی دارد؛ دو فصل فعال نمی‌توانند روز مشترک داشته باشند.`,
       { code: 'CYCLE_OVERLAP' }
     );
   }
@@ -45,7 +45,7 @@ function assertCycleEndDateAllowed(existing: DBCycle, safeData: any): void {
     safeData.endDate
   );
   if (!ok) {
-    throw new ValidationError('تاریخ پایان چرخه فقط می‌تواند زودتر شود یا به پایان برنامه‌ریزی‌شده برگردد.');
+    throw new ValidationError('تاریخ پایان فصل فقط می‌تواند زودتر شود یا به پایان برنامه‌ریزی‌شده برگردد.');
   }
 }
 
@@ -162,7 +162,7 @@ export async function createCycle(
 
   // Sample ids are reserved for the read-only preview (sampleData.ts): a stored cycle may never carry one.
   if (isReservedSampleCycleId(targetId)) {
-    throw new ValidationError('این شناسه برای چرخهٔ نمونه رزرو شده است.');
+    throw new ValidationError('این شناسه برای فصل نمونه رزرو شده است.');
   }
 
   // After the idempotent replay check above: a retried create of the same cycle is not an overlap.

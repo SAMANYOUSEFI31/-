@@ -424,9 +424,9 @@ export interface MergeProtection {
 /** Sentences already used for a day or cycle write the server will not keep. */
 export const REPLAY_QUARANTINE_COPY = {
   otherDevice: 'این روز روی دستگاه دیگری هم تغییر کرد؛ وضعیت تازه آمد.',
-  missing: 'این روز یا چرخه‌اش دیگر وجود ندارد.',
+  missing: 'این روز یا فصلش دیگر وجود ندارد.',
   rejected: 'این تغییر پذیرفته نشد.',
-  cycleChanged: 'اطلاعات چرخه تغییر کرده بود؛ در حال دریافت آخرین وضعیت...',
+  cycleChanged: 'اطلاعات فصل تغییر کرده بود؛ در حال دریافت آخرین وضعیت...',
 } as const;
 
 export type ReplayQuarantineNotice = keyof typeof REPLAY_QUARANTINE_COPY;

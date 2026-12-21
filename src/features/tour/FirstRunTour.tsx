@@ -50,9 +50,9 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: 'step-command-hub',
     targetId: 'top-hub-bar',
-    title: 'ناوبری و چرخه‌ها',
+    title: 'ناوبری و فصل‌ها',
     badge: 'مرکز کار',
-    description: 'از اینجا چرخه را عوض می‌کنی، زنجیره را می‌بینی و تا کات‌آف شبانه (۳ بامداد) تاریخ را جابه‌جا می‌کنی.',
+    description: 'از اینجا فصل را عوض می‌کنی، زنجیره را می‌بینی و تا کات‌آف شبانه (۳ بامداد) تاریخ را جابه‌جا می‌کنی.',
     icon: LayoutDashboard
   }
 ];

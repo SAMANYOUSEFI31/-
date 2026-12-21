@@ -264,7 +264,7 @@ describe('Phase 0A: Sync, Habit, Visibility & Seed Safety-Net Suite', () => {
 
       const mockRemoteCycle: Cycle = {
         id: 'cycle-cloud-1',
-        title: 'چرخه ابری همگام‌شده',
+        title: 'فصل ابری همگام‌شده',
         startDate: '2026-09-01',
         endDate: '2026-11-29',
         targetTheme: 'انضباط ابری',
@@ -533,7 +533,7 @@ describe('Phase 0A: Sync, Habit, Visibility & Seed Safety-Net Suite', () => {
       const serverCycles: Cycle[] = [
         {
           id: 'cycle-real-user-1',
-          title: 'چرخه واقعی کاربر',
+          title: 'فصل واقعی کاربر',
           startDate: '2026-09-01',
           endDate: '2026-11-29',
           targetTheme: 'هدف واقعی',

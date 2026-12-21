@@ -360,7 +360,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                   onChange={(e) => setMeaning(e.target.value)}
                   rows={2}
                   
-                  placeholder="اختیاری؛ جدا از معنای چرخه"
+                  placeholder="اختیاری؛ جدا از معنای فصل"
                 />
               </div>
 

@@ -33,7 +33,7 @@ import {
 
 import { Button, OptionButton, RowButton, TextArea, TextField, Badge, Card } from '../../design-system';
 const defaultCycleTitle = (days: number, ordinal: number) =>
-  `چرخه نبرد ${toPersianDigits(days)} روزه (دوره ${toPersianDigits(ordinal)})`;
+  `فصل نبرد ${toPersianDigits(days)} روزه (دوره ${toPersianDigits(ordinal)})`;
 
 interface CreateCycleModalProps {
   isOpen: boolean;
@@ -156,7 +156,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     if (!isValidCycleMeaning(targetTheme)) {
       soundFX.playWarning();
       haptics.warningAlert();
-      setMeaningError('معنا یا چرایی چرخه باید حداقل ۳ نویسهٔ غیر فاصله باشد.');
+      setMeaningError('معنا یا چرایی فصل باید حداقل ۳ نویسهٔ غیر فاصله باشد.');
       return;
     }
     setMeaningError(null);
@@ -179,7 +179,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
         canEndCycleEarly(overlappingCycle, openLogicalTodayDate(nightOwlCutoffHour)) ? overlappingCycle.id : null
       );
       setOverlapError(
-        `تداخل تقویمی: بازه زمانی این چرخه (${formatPersianDate(proposedStart)} تا ${formatPersianDate(proposedEnd)}) با چرخه «${overlappingCycle.title}» (${formatPersianDate(overlappingCycle.startDate)} تا ${formatPersianDate(peerEnd)}) تداخل دارد.`
+        `تداخل تقویمی: بازه زمانی این فصل (${formatPersianDate(proposedStart)} تا ${formatPersianDate(proposedEnd)}) با فصل «${overlappingCycle.title}» (${formatPersianDate(overlappingCycle.startDate)} تا ${formatPersianDate(peerEnd)}) تداخل دارد.`
       );
       setDetailsOpen(true);
       setTimeout(() => {
@@ -217,12 +217,12 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
               </div>
               <div className="min-w-0">
                 <h3 id="create-cycle-title" className="text-lg font-bold text-role-primary flex items-center gap-2 truncate">
-                  <span>شروع چرخه {toPersianDigits(effectiveLength)} روزه</span>
+                  <span>شروع فصل {toPersianDigits(effectiveLength)} روزه</span>
                 </h3>
                 <p id="create-cycle-description" className="text-xs text-role-secondary mt-0.5 leading-relaxed text-start">
                   {prefill
-                    ? 'معنا از چرخهٔ قبل آمده؛ پیش از ساخت می‌توانی عوضش کنی. روز خانه استاندارد جعلی نمی‌شود.'
-                    : 'معنا یا چرایی چرخه و ریتم روزانه را روشن کن'}
+                    ? 'معنا از فصل قبل آمده؛ پیش از ساخت می‌توانی عوضش کنی. روز خانه استاندارد جعلی نمی‌شود.'
+                    : 'معنا یا چرایی فصل و ریتم روزانه را روشن کن'}
                 </p>
               </div>
             </div>
@@ -265,8 +265,8 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
 
               {allowThirty && (
                 <div>
-                  <span className="text-xs font-bold text-role-secondary block mb-2">طول چرخه:</span>
-                  <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="طول چرخه">
+                  <span className="text-xs font-bold text-role-secondary block mb-2">طول فصل:</span>
+                  <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="طول فصل">
                     {([90, 30] as const).map((days) => {
                       const active = effectiveLength === days;
                       return (
@@ -293,7 +293,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                 <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
                   <label htmlFor="create-cycle-theme-input" className="text-xs font-bold text-role-primary inline-flex items-center gap-2 leading-none">
                     <Target className="w-3.5 h-3.5 text-role-secondary" />
-                    <span>معنا یا چرایی چرخه</span>
+                    <span>معنا یا چرایی فصل</span>
                   </label>
                 </div>
                 <TextArea
@@ -316,13 +316,13 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   </p>
                 )}
                 <span id="create-cycle-theme-helper" className="text-xs text-role-muted mt-1 block leading-relaxed">
-                  معنا چرایی این چرخه است؛ مأموریت هر روز از عادت‌های هدف می‌آید.
+                  معنا چرایی این فصل است؛ مأموریت هر روز از عادت‌های هدف می‌آید.
                 </span>
 
                 {referenceMeaning && (
                   <Card nested className="mt-2 space-y-2">
                     <p className="text-xs text-role-secondary leading-relaxed text-start">
-                      معنای چرخهٔ قبل (فقط مرجع؛ خودکار کپی نمی‌شود):
+                      معنای فصل قبل (فقط مرجع؛ خودکار کپی نمی‌شود):
                     </p>
                     <p className="text-xs text-role-secondary leading-relaxed text-start">{referenceMeaning}</p>
                     <Button variant="ghost"
@@ -355,7 +355,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                 <div id="create-cycle-details-panel" hidden={!detailsOpen} className="px-4 pb-4 space-y-4">
               <div>
                 <label htmlFor="create-cycle-title-input" className="text-xs font-bold text-role-secondary block mb-2">
-                  عنوان چرخه نبرد:
+                  عنوان فصل نبرد:
                 </label>
                 <TextField
                   id="create-cycle-title-input"
@@ -366,7 +366,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                     setTitleTouched(true);
                     if (overlapError) setOverlapError(null);
                   }}
-                  placeholder="مثال: چرخه اول — تنظیم خواب و کار عمیق"
+                  placeholder="مثال: فصل اول — تنظیم خواب و کار عمیق"
                   
                 />
               </div>
@@ -374,7 +374,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="create-cycle-start-date-input" className="text-xs font-bold text-role-secondary block mb-2">
-                    تاریخ شروع چرخه:
+                    تاریخ شروع فصل:
                   </label>
                   <JalaliDateInput
                     ref={startDateInputRef}
@@ -443,7 +443,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                 disabled={targetTheme.trim().length === 0}
               >
                 <Sparkles className="w-4 h-4" />
-                <span>شروع چرخه</span>
+                <span>شروع فصل</span>
               </Button>
             </div>
           </form>

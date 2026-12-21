@@ -112,7 +112,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
   describe('Part 1: Database & Persistence Layer Ownership Isolation', () => {
     it('Test 1.1: User A creates a Cycle -> strictly owned by User A', async () => {
       const cycle = await createCycle(userA, {
-        title: 'چرخه اول آلفا',
+        title: 'فصل اول آلفا',
         startDate: '2026-09-01',
         endDate: '2026-09-30',
         targetTheme: 'amber',
@@ -122,7 +122,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
       assert.ok(cycle.id);
       assert.equal(cycle.userId, userA);
-      assert.equal(cycle.title, 'چرخه اول آلفا');
+      assert.equal(cycle.title, 'فصل اول آلفا');
       assert.equal(cycle.isArchived, false);
 
       const inStore = memoryStore.cycles.find(c => c.id === cycle.id);
@@ -132,12 +132,12 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
     it('Test 1.2: Cycle list isolation -> User A sees only A cycles, User B sees only B cycles', async () => {
       await createCycle(userA, {
-        title: 'چرخه ۱ آلفا',
+        title: 'فصل ۱ آلفا',
         startDate: '2026-09-01',
         endDate: '2026-09-30'
       });
       await createCycle(userB, {
-        title: 'چرخه ۱ بتا',
+        title: 'فصل ۱ بتا',
         startDate: '2026-09-01',
         endDate: '2026-09-30'
       });
@@ -145,17 +145,17 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
       const userACycles = await getUserCycles(userA);
       assert.equal(userACycles.length, 1);
       assert.equal(userACycles[0].userId, userA);
-      assert.equal(userACycles[0].title, 'چرخه ۱ آلفا');
+      assert.equal(userACycles[0].title, 'فصل ۱ آلفا');
 
       const userBCycles = await getUserCycles(userB);
       assert.equal(userBCycles.length, 1);
       assert.equal(userBCycles[0].userId, userB);
-      assert.equal(userBCycles[0].title, 'چرخه ۱ بتا');
+      assert.equal(userBCycles[0].title, 'فصل ۱ بتا');
     });
 
     it('Test 1.3: User B operations on User A Cycle are denied and persistence remains unchanged', async () => {
       const cycleA = await createCycle(userA, {
-        title: 'چرخه دست‌نخورده آلفا',
+        title: 'فصل دست‌نخورده آلفا',
         startDate: '2026-09-01',
         endDate: '2026-09-30',
         targetTheme: 'amber'
@@ -187,7 +187,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
       // Persistence unchanged check
       const cycleAVerify = await getCycleById(userA, cycleA.id);
       assert.ok(cycleAVerify);
-      assert.equal(cycleAVerify.title, 'چرخه دست‌نخورده آلفا');
+      assert.equal(cycleAVerify.title, 'فصل دست‌نخورده آلفا');
       assert.equal(cycleAVerify.targetTheme, 'amber');
       assert.equal(cycleAVerify.isArchived, false);
       assert.equal(cycleAVerify.userId, userA);
@@ -196,7 +196,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
     it('Test 1.4: Cross-user cycle ID collision/hijacking is rejected', async () => {
       const cycleA = await createCycle(userA, {
         id: 'cycle-custom-fixed-id-1',
-        title: 'چرخه ثابت آلفا',
+        title: 'فصل ثابت آلفا',
         startDate: '2026-09-01',
         endDate: '2026-09-30'
       });
@@ -220,13 +220,13 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
       // Verify User A cycle remains completely intact
       const verifyA = await getCycleById(userA, cycleA.id);
       assert.ok(verifyA);
-      assert.equal(verifyA.title, 'چرخه ثابت آلفا');
+      assert.equal(verifyA.title, 'فصل ثابت آلفا');
       assert.equal(verifyA.userId, userA);
     });
 
     it('Test 1.5: User B cannot create DailyLog under User A Cycle -> Rejected, 0 records created', async () => {
       const cycleA = await createCycle(userA, {
-        title: 'چرخه خصوصی آلفا',
+        title: 'فصل خصوصی آلفا',
         startDate: '2026-09-01',
         endDate: '2026-09-30'
       });
@@ -254,7 +254,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
     it('Test 1.6: User B cannot read, update, or delete User A DailyLog -> Rejected, log intact', async () => {
       const cycleA = await createCycle(userA, {
-        title: 'چرخه آلفا',
+        title: 'فصل آلفا',
         startDate: '2026-09-01',
         endDate: '2026-09-30'
       });
@@ -302,13 +302,13 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
     it('Test 1.7: User A cannot move DailyLog to User B cycle -> Rejected with CYCLE_NOT_FOUND', async () => {
       const cycleA = await createCycle(userA, {
-        title: 'چرخه آلفا',
+        title: 'فصل آلفا',
         startDate: '2026-09-01',
         endDate: '2026-09-30'
       });
 
       const cycleB = await createCycle(userB, {
-        title: 'چرخه بتا',
+        title: 'فصل بتا',
         startDate: '2026-09-01',
         endDate: '2026-09-30'
       });
@@ -340,7 +340,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
     it('Test 1.8: Client userId spoofing payload is strictly overridden by authenticated user', async () => {
       const cycle = await createCycle(attackerUser, {
-        title: 'چرخه مهاجم',
+        title: 'فصل مهاجم',
         startDate: '2026-09-01',
         endDate: '2026-09-30',
         ...({ userId: userA } as any)
@@ -358,7 +358,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
     it('Test 1.9: Deleting Cycle cascades only to owned DailyLogs, leaving foreign records untouched', async () => {
       const cycleA = await createCycle(userA, {
-        title: 'چرخه A',
+        title: 'فصل A',
         startDate: '2026-09-01',
         endDate: '2026-09-30'
       });
@@ -369,7 +369,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
       });
 
       const cycleB = await createCycle(userB, {
-        title: 'چرخه B',
+        title: 'فصل B',
         startDate: '2026-09-01',
         endDate: '2026-09-30'
       });
@@ -412,7 +412,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
     describe('GET /api/cycles/:id', () => {
       it('1. Owner success case -> 200 with cycle data', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -428,7 +428,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
       it('2. Non-owner denial case -> 404 NOT_FOUND', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -443,7 +443,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
       it('3. Unauthenticated denial case -> 401 UNAUTHORIZED', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -542,7 +542,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
     describe('PUT /api/cycles/:id/archive & /restore', () => {
       it('1. Owner success case -> 200 with isArchived toggled', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -566,7 +566,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
       it('2. Non-owner denial case -> 404 NOT_FOUND for both archive and restore', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -586,7 +586,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
       it('3. Unauthenticated denial case -> 401 UNAUTHORIZED', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -606,7 +606,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
       it('4. Persistence unchanged after denied archive mutation', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -628,7 +628,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
     describe('DELETE /api/cycles/:id', () => {
       it('1. Owner success case -> 200 with success: true and deleted from store', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه برای حذف',
+          title: 'فصل برای حذف',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -645,7 +645,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
       it('2. Non-owner denial case -> 404 NOT_FOUND', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه محافظت‌شده آلفا',
+          title: 'فصل محافظت‌شده آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -659,7 +659,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
       it('3. Unauthenticated denial case -> 401 UNAUTHORIZED', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه محافظت‌شده آلفا',
+          title: 'فصل محافظت‌شده آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -673,7 +673,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
       it('4. Persistence unchanged after denied deletion', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه محافظت‌شده آلفا',
+          title: 'فصل محافظت‌شده آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -685,7 +685,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
         const verify = await getCycleById(userA, cycle.id);
         assert.ok(verify);
-        assert.equal(verify.title, 'چرخه محافظت‌شده آلفا');
+        assert.equal(verify.title, 'فصل محافظت‌شده آلفا');
       });
     });
 
@@ -695,7 +695,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
     describe('POST /api/logs & /api/daily-logs (Create Log)', () => {
       it('1. Owner success case -> 200 with created daily log', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -723,7 +723,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
       it('2. Non-owner denial case -> 404 CYCLE_NOT_FOUND when targeting foreign cycle', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -748,7 +748,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
       it('3. Unauthenticated denial case -> 401 UNAUTHORIZED', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -768,7 +768,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
       it('4. Persistence unchanged after denied log creation', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -801,7 +801,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
     describe('GET /api/logs/:id & /api/daily-logs/:id', () => {
       it('1. Owner success case -> 200 with log data', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -822,7 +822,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
       it('2. Non-owner denial case -> 404 NOT_FOUND', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -840,7 +840,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
       it('3. Unauthenticated denial case -> 401 UNAUTHORIZED', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -861,7 +861,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
     describe('PUT /api/logs/:id & /api/daily-logs/:id (Update Log)', () => {
       it('1. Owner success case -> 200 with updated log fields', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -895,7 +895,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
       it('2. Non-owner denial case -> 404 NOT_FOUND', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -918,7 +918,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
       it('3. Unauthenticated denial case -> 401 UNAUTHORIZED', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -938,7 +938,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
       it('4. Persistence unchanged after denied log update', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -968,12 +968,12 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
       it('5. User A updating log with User B cycleId -> 404 CYCLE_NOT_FOUND, cycleId unchanged', async () => {
         const cycleA = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
         const cycleB = await createCycle(userB, {
-          title: 'چرخه بتا',
+          title: 'فصل بتا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -1008,7 +1008,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
     describe('DELETE /api/logs/:id & /api/daily-logs/:id (Delete Log)', () => {
       it('1. Owner success case -> 200 with success: true and deleted from store', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -1035,7 +1035,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
       it('2. Non-owner denial case -> 404 NOT_FOUND', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -1054,7 +1054,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
       it('3. Unauthenticated denial case -> 401 UNAUTHORIZED', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });
@@ -1073,7 +1073,7 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
       it('4. Persistence unchanged after denied log deletion', async () => {
         const cycle = await createCycle(userA, {
-          title: 'چرخه آلفا',
+          title: 'فصل آلفا',
           startDate: '2026-09-01',
           endDate: '2026-09-30'
         });

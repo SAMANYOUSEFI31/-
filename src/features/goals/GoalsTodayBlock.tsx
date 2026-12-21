@@ -100,7 +100,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
               onOpenGoals();
             }}
           >
-            {hasActiveGoal ? 'همهٔ اهداف' : 'یک هدف برای این چرخه تعریف کن.'}
+            {hasActiveGoal ? 'همهٔ اهداف' : 'یک هدف برای این فصل تعریف کن.'}
           </ButtonLink>
         ) : null}
       </p>

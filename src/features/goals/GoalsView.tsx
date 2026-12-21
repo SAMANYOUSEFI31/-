@@ -301,7 +301,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
           >
             {/* page-architecture §4.3: the concept is new, so say it once — only here, not on every visit. */}
             <p id="goals-empty-concept">
-              تعهدهای دوره‌ای جدا از خانهٔ چرخه — بدون امتیاز خانه
+              تعهدهای دوره‌ای جدا از خانهٔ فصل — بدون امتیاز خانه
             </p>
             <p>
               یک هدف با بازهٔ مشخص بساز؛ عادت‌ها را از بانک یا سفارشی اضافه کن.

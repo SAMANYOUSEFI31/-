@@ -80,13 +80,13 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
         <header className="space-y-1">
           <h1 className="ds-page-title">سوابق</h1>
           <p className="text-xs text-role-secondary leading-relaxed">
-            روزهای گذشته و بستن پروندهٔ چرخه، بعد از ساخت چرخه اینجا می‌مانند.
+            روزهای گذشته و بستن پروندهٔ فصل، بعد از ساخت فصل اینجا می‌مانند.
           </p>
         </header>
         <CompactEmptyCycleState
           title="هنوز سابقه‌ای نیست"
-          description="یک چرخه بساز. ثبت امروز روی میدان می‌ماند و روزهای گذشته‌اش بعداً اینجا می‌آیند."
-          buttonText="شروع چرخه"
+          description="یک فصل بساز. ثبت امروز روی میدان می‌ماند و روزهای گذشته‌اش بعداً اینجا می‌آیند."
+          buttonText="شروع فصل"
           onOpenCreateCycle={onOpenCreateCycle}
         />
       </div>
@@ -101,7 +101,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   const unarchiveConflict = unarchive && 'conflict' in unarchive ? unarchive.conflict : null;
   const restoredCycle = unarchive && 'next' in unarchive ? unarchive.next : null;
   const unarchiveBlockedReason = unarchiveConflict
-    ? `خروج ممکن نیست: بازهٔ این چرخه با «${unarchiveConflict.title}» (${formatPersianDate(unarchiveConflict.startDate, { short: true })} تا ${formatPersianDate(unarchiveConflict.endDate, { short: true })}) تداخل پیدا می‌کند.`
+    ? `خروج ممکن نیست: بازهٔ این فصل با «${unarchiveConflict.title}» (${formatPersianDate(unarchiveConflict.startDate, { short: true })} تا ${formatPersianDate(unarchiveConflict.endDate, { short: true })}) تداخل پیدا می‌کند.`
     : null;
 
   const showNotice = (msg: string) => {
@@ -114,7 +114,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
     onUpdateCycle(restoredCycle);
     soundFX.playCheck();
     setShowUnarchiveConfirmModal(false);
-    showNotice('چرخه از بایگانی خارج شد.');
+    showNotice('فصل از بایگانی خارج شد.');
   };
 
   const handleConfirmDelete = () => {
@@ -134,7 +134,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
       <header className="space-y-1">
         <h1 className="ds-page-title">سوابق</h1>
         <p className="text-xs text-role-secondary leading-relaxed">
-          روزهای گذشتهٔ این چرخه، با نام وضعیت هر روز. ثبت امروز در میدان است.
+          روزهای گذشتهٔ این فصل، با نام وضعیت هر روز. ثبت امروز در میدان است.
         </p>
       </header>
 
@@ -179,7 +179,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
           onClick={onOpenCreateCycle}
         >
           <Plus className="w-4 h-4 text-role-secondary shrink-0" aria-hidden="true" />
-          <span>چرخهٔ تازه</span>
+          <span>فصل تازه</span>
         </Button>
       </div>
 

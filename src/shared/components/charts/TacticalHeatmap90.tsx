@@ -130,7 +130,7 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
               </Badge>
             </div>
             <p id="tactical-heatmap-description" className="text-xs text-role-secondary mt-0.5 sm:mt-1 leading-relaxed">
-              وضعیت هر روز این چرخه در یک نما
+              وضعیت هر روز این فصل در یک نما
             </p>
           </div>
         </div>
@@ -173,7 +173,7 @@ const TacticalHeatmap90Component: React.FC<TacticalHeatmap90Props> = ({
         <div
           id="tactical-heatmap-grid"
           role="group"
-          aria-label="وضعیت روزهای این چرخه"
+          aria-label="وضعیت روزهای این فصل"
           className="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-15 lg:grid-cols-18 gap-1 sm:gap-2 w-full"
         >
           {allDays.map(cell => (

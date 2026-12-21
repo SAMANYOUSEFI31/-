@@ -129,7 +129,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
               </Badge>
             </div>
             <p id="fidelity-matrix-description" className="text-xs text-role-secondary mt-1">
-              تحلیل تفکیکی نرخ وفاداری و پایداری هر یک از ۴ پایه در طول چرخه
+              تحلیل تفکیکی نرخ وفاداری و پایداری هر یک از ۴ پایه در طول فصل
             </p>
           </div>
         </div>

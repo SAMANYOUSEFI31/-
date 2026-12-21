@@ -241,10 +241,10 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                 <Card id="guide-replay-tour-card" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-0.5">
                     <h4 className="text-sm font-bold text-role-primary">
-                      راهنمای تصویری میدان نبرد (Coach Marks)
+                      راهنمای تصویری میدان (Coach Marks)
                     </h4>
                     <p className="text-xs text-role-secondary">
-                      مرور ۴ بخش کلیدی میدان نبرد: پایه‌ها، روز استاندارد، مأموریت امروز و ناوبری
+                      مرور ۴ بخش کلیدی میدان: پایه‌ها، روز استاندارد، مأموریت امروز و ناوبری
                     </p>
                   </div>
                   <Button variant="secondary"

@@ -92,7 +92,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
         <CompactEmptyCycleState
           onOpenCreateCycle={onOpenCreateCycle || (() => onNavigateTab('archives'))}
           secondaryAction={{
-            label: "مشاهده بایگانی",
+            label: "سوابق فصل‌ها",
             onClick: () => onNavigateTab('archives')
           }}
         />
@@ -243,7 +243,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                     onClick={() => onOpenCycleEndReview(currentCycle.id)}
                   >
                     <Flag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span className="leading-none">مرور پایان چرخه</span>
+                    <span className="leading-none">مرور پایان فصل</span>
                   </Button>
                 )}
 
@@ -256,7 +256,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                       onClick={onOpenCycleSettings}
                     >
                       <Settings2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>تنظیمات چرخه</span>
+                      <span>تنظیمات فصل</span>
                     </Button>
                   )}
                   <Button variant="ghost"
@@ -265,7 +265,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                     onClick={() => onNavigateTab('archives')}
                   >
                     <Archive className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>همهٔ چرخه‌ها</span>
+                    <span>همهٔ فصل‌ها</span>
                   </Button>
                 </div>
               </div>
@@ -275,7 +275,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
               </h1>
 
               <p className="text-sm text-role-secondary leading-relaxed max-w-3xl">
-                <span className="font-bold text-role-primary">معنا یا چرایی چرخه: </span>
+                <span className="font-bold text-role-primary">معنا یا چرایی فصل: </span>
                 {currentCycle.targetTheme || `معنا یا چرایی این ${toPersianDigits(cycleLengthDays)} روز را بنویس و هر روز یک قدم کوچک برایش بردار.`}
               </p>
 
@@ -314,7 +314,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
             className="@2xl:col-span-4 text-center flex flex-col items-center justify-center gap-2 w-full max-w-65 mx-auto md:max-w-none md:w-full aspect-golden sm:aspect-auto select-none pointer-events-none"
           >
             <div id="cycle-live-streak-header" className="text-xs text-role-secondary font-semibold flex items-center justify-center gap-2 whitespace-nowrap">
-              <span id="cycle-live-streak-header-label">نرخ پایبندی چرخه</span>
+              <span id="cycle-live-streak-header-label">نرخ پایبندی فصل</span>
               <span id="cycle-live-streak-header-icon-wrap" className="inline-flex items-center justify-center shrink-0">
                 <CheckCircle2 className="w-3.5 h-3.5 text-success" />
               </span>

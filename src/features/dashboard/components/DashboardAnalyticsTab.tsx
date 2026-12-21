@@ -76,7 +76,7 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                         هنوز داده‌ای نیست
                       </p>
                       <p className="text-xs text-role-secondary mt-1 max-w-sm text-center leading-relaxed">
-                        یک روز در میدان نبرد ثبت کن تا نقاط لغزش دیده شوند.
+                        یک روز در میدان ثبت کن تا نقاط لغزش دیده شوند.
                       </p>
                     </Card>
                   ) : metrics.vulnerableHabits.length === 0 ? (
@@ -86,7 +86,7 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                         پایداری کامل پایه‌ها
                       </p>
                       <p className="text-xs text-role-secondary mt-1 max-w-sm text-center">
-                        تمام ۴ پایه تعهد در این چرخه با نرخ بالای ۷۰٪ در وضعیت کاملاً پایدار قرار دارند.
+                        تمام ۴ پایه تعهد در این فصل با نرخ بالای ۷۰٪ در وضعیت کاملاً پایدار قرار دارند.
                       </p>
                     </Card>
                   ) : (
@@ -134,10 +134,10 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
 
                   <div className="space-y-3 flex-1 flex flex-col justify-center">
                     <Card nested>
-                      <div className="text-xs text-role-secondary">غالب‌ترین دلیل افت در این چرخه:</div>
+                      <div className="text-xs text-role-secondary">غالب‌ترین دلیل افت در این فصل:</div>
                       <div className="text-base font-semibold text-role-primary mt-1 flex items-center gap-2">
                         <AlertOctagon className="w-4 h-4 text-role-muted shrink-0" />
-                        <span>{metrics.logsCount === 0 ? 'در انتظار ثبت در میدان نبرد' : metrics.dominantFailureReason}</span>
+                        <span>{metrics.logsCount === 0 ? 'در انتظار ثبت در میدان' : metrics.dominantFailureReason}</span>
                       </div>
                     </Card>
 
@@ -145,7 +145,7 @@ export const DashboardAnalyticsTab: React.FC<DashboardAnalyticsTabProps> = (prop
                       <div className="text-xs text-role-secondary">زمانی که بیشتر می‌لغزی:</div>
                       <div className="text-base font-semibold text-role-primary mt-1 flex items-center gap-2">
                         <Clock className="w-4 h-4 text-role-muted shrink-0" />
-                        <span>{metrics.logsCount === 0 ? 'در انتظار ثبت در میدان نبرد' : metrics.dominantFailureTime}</span>
+                        <span>{metrics.logsCount === 0 ? 'در انتظار ثبت در میدان' : metrics.dominantFailureTime}</span>
                       </div>
                     </Card>
                   </div>

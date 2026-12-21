@@ -174,7 +174,7 @@ describe('Bushido API Routing & Health Invariants Suite (Pre-Launch Lock)', () =
       assert.ok(authToken, 'Auth token must be available from quick login');
 
       const cyclePayload = {
-        title: 'چرخه آزمایشی مسیر',
+        title: 'فصل آزمایشی مسیر',
         startDate: '1405-01-01',
         endDate: '1405-03-31',
         targetTheme: 'تمرکز و انضباط',
@@ -214,13 +214,13 @@ describe('Bushido API Routing & Health Invariants Suite (Pre-Launch Lock)', () =
           'Authorization': `Bearer ${authToken}`
         },
         body: JSON.stringify({
-          title: 'چرخه آزمایشی مسیر (ویرایش شده)',
+          title: 'فصل آزمایشی مسیر (ویرایش شده)',
           expectedRevision: createBody.cycle.revision || 1
         })
       });
       assert.strictEqual(updateRes.status, 200);
       const updateBody = await updateRes.json();
-      assert.strictEqual(updateBody.cycle.title, 'چرخه آزمایشی مسیر (ویرایش شده)');
+      assert.strictEqual(updateBody.cycle.title, 'فصل آزمایشی مسیر (ویرایش شده)');
 
       // 4. Delete Cycle via /api?path=cycles/${createdCycleId}
       const deleteRes = await fetch(`${baseUrl}/api?path=cycles/${createdCycleId}`, {
@@ -245,7 +245,7 @@ describe('Bushido API Routing & Health Invariants Suite (Pre-Launch Lock)', () =
 
       // Create parent cycle first
       const cyclePayload = {
-        title: 'چرخه گزارش‌ها',
+        title: 'فصل گزارش‌ها',
         startDate: '1405-01-01',
         endDate: '1405-03-31',
         targetTheme: 'معنا یا چرایی تست'

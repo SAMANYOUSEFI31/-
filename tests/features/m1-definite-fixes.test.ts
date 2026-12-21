@@ -20,7 +20,7 @@ const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), 'ut
 
 const realCycle = (over: Partial<Cycle> = {}): Cycle => ({
   id: 'cycle-real-1',
-  title: 'چرخه ۱۰ من',
+  title: 'فصل ۱۰ من',
   startDate: '2026-12-10',
   endDate: '2027-03-09',
   lengthDays: 90,
@@ -105,13 +105,13 @@ describe('M1-2 one due layer, never on sample data (ADR-023 §2–3)', () => {
 describe('M1-3 sample data never leaks into a real user record (ADR-023 §3)', () => {
   it('detects the client and server sample cycles structurally', () => {
     assert.equal(isSampleCycle({ id: 'cycle-1', title: 'x' }), true);
-    assert.equal(isSampleCycle({ id: 'sample-cycle-user-1', title: 'چرخه ۱ (نمونه) — پایه‌گذاری انضباط روزانه' }), true);
+    assert.equal(isSampleCycle({ id: 'sample-cycle-user-1', title: 'فصل ۱ (نمونه) — پایه‌گذاری انضباط روزانه' }), true);
     // Phase 2A: the title is user text and never decides — only the reserved id does.
-    assert.equal(isSampleCycle({ id: 'cycle-1765-12', title: 'چرخه ۱ (نمونه) — پایه‌گذاری انضباط روزانه' }), false);
+    assert.equal(isSampleCycle({ id: 'cycle-1765-12', title: 'فصل ۱ (نمونه) — پایه‌گذاری انضباط روزانه' }), false);
   });
 
-  it('does not mistake a real cycle titled «چرخه ۱۰» or «فونداسیون» for sample', () => {
-    assert.equal(isSampleCycle({ id: 'cycle-99', title: 'چرخه ۱۰ من' }), false);
+  it('does not mistake a real cycle titled «فصل ۱۰» or «فونداسیون» for sample', () => {
+    assert.equal(isSampleCycle({ id: 'cycle-99', title: 'فصل ۱۰ من' }), false);
     assert.equal(isSampleCycle({ id: 'cycle-98', title: 'فونداسیون بدن' }), false);
   });
 
@@ -145,7 +145,7 @@ describe('M1-3 sample data never leaks into a real user record (ADR-023 §3)', (
       'src/App.tsx',
     ]) {
       const src = read(rel);
-      assert.doesNotMatch(src, /title\.includes\('چرخه ۱'\)/, rel);
+      assert.doesNotMatch(src, /title\.includes\('فصل ۱'\)/, rel);
       assert.doesNotMatch(src, /title\.includes\('فونداسیون'\)/, rel);
     }
   });
@@ -167,12 +167,12 @@ describe('M1-4 no data, no verdict (ADR-023 §5)', () => {
 
 describe('M1-5 buttons and labels keep their promise', () => {
   it('cycle meaning is never labelled «هدف»', () => {
-    assert.doesNotMatch(read('src/features/dashboard/CycleDashboardView.tsx'), /هدف این چرخه/);
+    assert.doesNotMatch(read('src/features/dashboard/CycleDashboardView.tsx'), /هدف این فصل/);
   });
 
   it('VIP copy claims only what the plan grants', () => {
     const src = read('src/features/profile/components/ProfileAccountSection.tsx');
-    assert.doesNotMatch(src, /چرخه‌های نامحدود/);
+    assert.doesNotMatch(src, /فصل‌های نامحدود/);
     assert.doesNotMatch(src, /تحلیل‌های سنسی/);
   });
 

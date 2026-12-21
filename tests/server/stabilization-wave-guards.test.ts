@@ -57,7 +57,7 @@ describe('stabilization wave — server guards', () => {
   }
 
   it('refuses a home log before the cycle start; accepts the start day', async () => {
-    const cycle = await createCycle(U, { title: 'چرخهٔ آزمون', startDate: '2026-03-10', endDate: '2026-06-07' });
+    const cycle = await createCycle(U, { title: 'فصل آزمون', startDate: '2026-03-10', endDate: '2026-06-07' });
     const before = await api('/api/logs', { method: 'POST', body: { cycleId: cycle.id, date: '2026-03-09', clientLogicalToday: '2026-03-10', wakeUp: true } });
     assert.equal(before.status, 400);
     assert.equal(before.body.code, 'LOG_BEFORE_CYCLE_START');

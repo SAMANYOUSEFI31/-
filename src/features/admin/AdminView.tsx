@@ -586,7 +586,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
           'تاریخ انقضای VIP (شمسی)',
           'روزهای باقیمانده VIP',
           'تعداد روزهای نبرد (Logs)',
-          'تعداد چرخه‌ها',
+          'تعداد فصل‌ها',
           'تعداد تراکنش‌های پرداخت'
         ];
 
@@ -800,7 +800,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
               </div>
               <p className="text-xs text-role-secondary mt-0.5">
                 {isCallerSuperAdmin
-                  ? 'اختیارات کامل نظارت، انتصاب و عزل مدیران، مدیریت چرخه‌ها و تراکنش‌های بانکی'
+                  ? 'اختیارات کامل نظارت، انتصاب و عزل مدیران، مدیریت فصل‌ها و تراکنش‌های بانکی'
                   : 'نظارت و مدیریت کاربران عادی (حساب مدیران سامانه دارای مصونیت کامل است)'}
               </p>
             </div>
@@ -930,14 +930,14 @@ export const AdminView: React.FC<AdminViewProps> = ({
         {/* Cycles & Logs */}
         <Card className="flex flex-col justify-between">
           <div className="flex items-center justify-between text-role-secondary text-xs font-semibold">
-            <span>چرخه‌ها و روزهای ثبت‌شده</span>
+            <span>فصل‌ها و روزهای ثبت‌شده</span>
             <Database className="w-4 h-4 text-role-muted" aria-hidden="true" />
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-role-primary font-mono">
               {toPersianDigits(stats?.totalCycles ?? 0)}
             </span>
-            <span className="text-xs text-role-muted">چرخه /</span>
+            <span className="text-xs text-role-muted">فصل /</span>
             <span className="text-lg font-bold text-role-secondary font-mono">
               {toPersianDigits(stats?.totalDailyLogs ?? 0)}
             </span>
