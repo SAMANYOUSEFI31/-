@@ -92,23 +92,36 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
   // ===========================================================================
   // 2. EXPORT FUNCTIONALITY & PRIVACY FILTERING
   // ===========================================================================
-  describe('2. Free offline JSON/CSV export restored (five-wave 2.3; decision 8 overturned for user export)', () => {
+  describe('2. Account backup: one JSON, only under privacy, never gated, no import (PRD 4.2, الف۳)', () => {
     const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
 
-    it('5. storageUtils still does not own export; the free helper lives in dataExport', () => {
+    it('5. storageUtils still does not own export; the backup builder lives in dataExport, JSON only', () => {
       assert.equal((storageUtils as Record<string, unknown>).buildExportPayload, undefined);
       const src = read('src/sync/dataExport.ts');
       assert.match(src, /buildExportPayload/);
-      assert.match(src, /buildLogsCsv/);
+      assert.doesNotMatch(src, /buildLogsCsv|text\/csv/);
     });
 
-    it('6. settings expose free JSON and CSV export and never gate it on the pass', () => {
-      const src = read('src/features/profile/components/ProfileSystemSection.tsx');
-      assert.match(src, /خروجی JSON/);
-      assert.match(src, /خروجی CSV/);
-      assert.match(src, /buildExportPayload/);
-      assert.doesNotMatch(src, /isVip|resolveOfferStatus|passExpiresAt/);
-      assert.ok(!src.includes('bushido-discipline-backup'));
+    it('6. the backup sits in «حریم خصوصی و داده‌ها» of the account section, never in general settings, never gated', () => {
+      const account = read('src/features/profile/components/ProfileAccountSection.tsx');
+      assert.match(account, /حریم خصوصی و داده‌ها/);
+      assert.match(account, /buildExportPayload/);
+      assert.doesNotMatch(account, /isVip|resolveOfferStatus|passExpiresAt|hasUsablePass/);
+      const settings = read('src/features/profile/components/ProfileSystemSection.tsx');
+      assert.doesNotMatch(settings, /buildExportPayload|خروجی|CSV/);
+    });
+
+    it('7. no import path exists in the client or the server', () => {
+      const offenders: string[] = [];
+      const walk = (dir: string) => {
+        for (const e of fs.readdirSync(path.join(process.cwd(), dir), { withFileTypes: true })) {
+          const rel = path.join(dir, e.name);
+          if (e.isDirectory()) walk(rel);
+          else if (/\.(ts|tsx)$/.test(e.name) && /\/api\/(me\/)?import|importBackup|restoreFromBackup/.test(read(rel))) offenders.push(rel);
+        }
+      };
+      ['src', 'server', 'shared'].forEach(walk);
+      assert.deepEqual(offenders, []);
     });
   });
 

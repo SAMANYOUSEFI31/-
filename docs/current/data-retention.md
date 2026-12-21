@@ -1,6 +1,6 @@
 # سیاست نگهداری داده و قرارداد حذف حساب (Data Retention & Deletion SSOT)
 
-> **آخرین هم‌ترازی با کد و اسناد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (بر پایهٔ `SECURITY.md`، `prisma/schema.prisma`، `server/routes/account.routes.ts`، `server/db/deleteAccount.ts`، `src/sync/logoutWipe.ts`، `src/features/profile/DeleteAccountPanel.tsx` و `src/App.tsx`)
+> **آخرین هم‌ترازی با کد و اسناد:** ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (الف۳: پشتیبان JSON فقط در «حریم خصوصی و داده‌ها»، بی CSV؛ بر پایهٔ `SECURITY.md`، `prisma/schema.prisma`، `server/routes/account.routes.ts`، `server/db/deleteAccount.ts`، `src/sync/logoutWipe.ts`، `src/features/profile/DeleteAccountPanel.tsx` و `src/App.tsx`)
 >
 > **وضعیت فاز:** حذف حساب پیاده شده است. بلاکر اشتراک با جدا کردن و ناشناس‌سازی ردیف مالی حل شد.
 >
@@ -66,4 +66,4 @@ flowchart TD
 
 1. **مدت نگهداری ردیف مالی ناشناس:** ناشناس‌سازی انجام شده؛ مدت نگهداری قانونی هنوز بازبینی انسانی می‌خواهد.
 2. **بازبینی حقوقی متن حریم خصوصی:** ثبت رویدادهای `ProductEvent` و کلید `analyticsOptOut` پیش از انتشار عمومی نیازمند بازبینی متن حریم خصوصی توسط انسان است.
-3. **خروجی رایگان:** خروجی JSON و CSV از دادهٔ محلی، بدون پی‌وال، در `docs/current/product.md` و تنظیمات است.
+3. **نسخهٔ پشتیبان حساب:** فقط JSON (`format: "bushido-account-backup"`، نسخهٔ ۲؛ فصل‌ها، روزها، مرورها، اهداف، عادت‌های هدف، ثبت‌های عادت و پیوندها) از دادهٔ همین دستگاه، بی‌گذرنامه و آفلاین، فقط در «بیشتر ← حساب ← حریم خصوصی و داده‌ها» کنار بازنشانی و حذف حساب (`src/sync/dataExport.ts`). CSV حذف شد و هیچ مسیر Import در کلاینت یا سرور نیست (گارد `tests/features/data-integrity-and-import-removal.test.ts`). دفتر تصمیم #59.

@@ -61,6 +61,8 @@ export function useAppCycleActions(options: {
   showAppToast: ShowAppToast;
   requestSync: (trigger: SyncTrigger, ownerId?: string | null, token?: string | null, force?: boolean) => Promise<SyncRunOutcome>;
   surfaceSessionExpired: () => void;
+  /** ADR-040: the pass gate refused (client preflight or 402); shown as a calm dialog, input kept. */
+  onPassRequired?: (messageFa: string) => void;
 }) {
   const {
     systemState,
@@ -80,6 +82,7 @@ export function useAppCycleActions(options: {
     showAppToast,
     requestSync,
     surfaceSessionExpired,
+    onPassRequired,
   } = options;
 
   const handleUpdateCycle = useCallback(async (updatedCycle: Cycle) => {
@@ -333,7 +336,8 @@ export function useAppCycleActions(options: {
     });
     if (passRefusal) {
       writeCreateCycleDraft(currentOwnerId, { ...input, title, startDate });
-      showAppToast(passRefusal, 'error');
+      if (onPassRequired) onPassRequired(passRefusal);
+      else showAppToast(passRefusal, 'error');
       return;
     }
     const scopedDemoKey = getScopedDemoConsumedKey(initialOwner);
@@ -479,7 +483,8 @@ export function useAppCycleActions(options: {
 
     if (result.status === 'PASS_REQUIRED') {
       doRollback();
-      showAppToast(result.messageFa, 'error');
+      if (onPassRequired) onPassRequired(result.messageFa);
+      else showAppToast(result.messageFa, 'error');
       return;
     }
 
@@ -499,7 +504,7 @@ export function useAppCycleActions(options: {
       showAppToast('ارسال به سرور انجام نشد؛ فصل جدید روی دستگاه ذخیره مانده است.', 'info');
       return;
     }
-  }, [authToken, currentOwnerId, logicalToday, systemState.userProfile?.id, systemState.cycles, systemState.logs, activeCycleId, setActiveCycleId, selectedDate, setSelectedDate, activeTab, navigateTab, setSystemState, activeAccountRef, showAppToast, requestSync, surfaceSessionExpired]);
+  }, [authToken, currentOwnerId, logicalToday, systemState.userProfile?.id, systemState.cycles, systemState.logs, activeCycleId, setActiveCycleId, selectedDate, setSelectedDate, activeTab, navigateTab, setSystemState, activeAccountRef, showAppToast, requestSync, surfaceSessionExpired, onPassRequired]);
 
   return { handleUpdateCycle, handleDeleteCycle, handleCreateNewCycle };
 }

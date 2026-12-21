@@ -7,12 +7,16 @@ export function DeleteAccountPanel({
   ownerId,
   onDeleted,
   onShowToast,
+  defaultOpen = false,
 }: {
   authToken: string | null;
   ownerId: string | null;
   onDeleted: () => void;
   onShowToast?: (message: string, type?: 'success' | 'error' | 'info') => void;
+  /** The dedicated page shows the form at once; in «حریم خصوصی و داده‌ها» one button opens it. */
+  defaultOpen?: boolean;
 }) {
+  const [open, setOpen] = useState(defaultOpen);
   const [password, setPassword] = useState('');
   const [otpCode, setOtpCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -54,11 +58,27 @@ export function DeleteAccountPanel({
     }
   };
 
+  // Settings page type (ADR-039): no box inside the card and no tone on the title; the danger tone
+  // lives on the buttons only. The irreversible step names its effect before it asks.
+  if (!open) {
+    return (
+      <div className="space-y-2">
+        <p className="text-sm text-role-secondary leading-relaxed text-start">
+          حساب و همهٔ داده‌ها برای همیشه پاک می‌شوند؛ این کار برگشت ندارد.
+        </p>
+        <Button variant="danger-subtle" type="button" id="delete-account-open-btn" onClick={() => setOpen(true)} aria-expanded={false}>
+          حذف حساب
+        </Button>
+      </div>
+    );
+  }
+
   return (
-    <div className="surface-z2 border border-danger-subtle radius-container p-4 space-y-3">
-      <h4 className="text-sm font-bold text-danger">حذف حساب</h4>
-      <p className="text-xs text-role-secondary leading-relaxed text-start">
+    <div className="space-y-3" id="delete-account-form">
+      <p className="text-sm font-bold text-role-primary">حذف حساب</p>
+      <p className="text-sm text-role-secondary leading-relaxed text-start">
         حساب و داده‌های تمرین برای همیشه پاک می‌شوند. سوابق مالی بدون هویت تو نگه داشته می‌شوند. این کار برگشت ندارد.
+        برای تأیید، رمز عبور یا کد تأیید را بنویس.
       </p>
       <TextField
         id="delete-account-password"
@@ -79,14 +99,22 @@ export function DeleteAccountPanel({
           ارسال کد
         </Button>
       </div>
-      <Button
-        variant="danger-subtle"
-        type="button"
-        disabled={busy || (!password && !otpCode)}
-        onClick={() => void submit()}
-      >
-        حذف حساب
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="danger"
+          type="button"
+          id="delete-account-submit-btn"
+          disabled={busy || (!password && !otpCode)}
+          onClick={() => void submit()}
+        >
+          حذف حساب
+        </Button>
+        {!defaultOpen ? (
+          <Button variant="ghost" type="button" onClick={() => setOpen(false)} disabled={busy}>
+            انصراف
+          </Button>
+        ) : null}
+      </div>
     </div>
   );
 }

@@ -20,6 +20,8 @@ export const ANALYTICS_CONFIG = {
     'return_',
     'goal_',
     'bank_',
+    /** Season story card saved/shared (الف۳); props: via only. */
+    'season_',
   ] as const,
   /** Event name regex: snake_case with at least one underscore. */
   nameRegex: /^[a-z]+(_[a-z0-9]+)+$/,

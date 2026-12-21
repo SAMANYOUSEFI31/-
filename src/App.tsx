@@ -146,6 +146,9 @@ export default function App() {
     setActiveTab(safeTab);
   }, [featureFlags]);
 
+  /** ADR-040 (الف۳): the pass gate's reason, shown in PassRequiredDialog; null when closed. */
+  const [passRequiredMessage, setPassRequiredMessage] = useState<string | null>(null);
+
   const {
     reviews,
     setReviews,
@@ -181,8 +184,8 @@ export default function App() {
     getToday: () =>
       openLogicalTodayDate(resolveNightOwlCutoffHour(systemState.userProfile, systemState.settings)),
     goalPassRefusal: () => goalCreateRefusal(systemState.userProfile),
-    // Called after render (TDZ-safe): the toast hook is created below.
-    onPassRequired: (messageFa) => showAppToastRef.current(messageFa, 'error'),
+    // ADR-040: a calm dialog, not an error toast (الف۳).
+    onPassRequired: (messageFa) => setPassRequiredMessage(messageFa),
   });
 
   const { toasts, showAppToast, pauseToast, resumeToast, dismissToast } = useAppToasts();
@@ -576,6 +579,7 @@ export default function App() {
     showAppToast,
     requestSync,
     surfaceSessionExpired,
+    onPassRequired: setPassRequiredMessage,
   });
 
   const {
@@ -959,6 +963,7 @@ export default function App() {
           goals={goals}
           goalHabits={goalHabits}
           goalCheckins={goalCheckins}
+          onPassUpdated={handleUpgradeSuccess}
           goalLinks={{
             links: goalHabitLinks,
             pillarLinks: goalPillarLinks,
@@ -1032,6 +1037,12 @@ export default function App() {
           currentCycle={currentCycle}
           cycles={systemState.cycles}
           isPaymentModalOpen={isPaymentModalOpen}
+          passRequiredMessage={passRequiredMessage}
+          onClosePassRequired={() => setPassRequiredMessage(null)}
+          onSeePassesFromPassRequired={() => {
+            setPassRequiredMessage(null);
+            setIsPaymentModalOpen(true);
+          }}
           isAuthModalOpen={isAuthModalOpen || createCycleGate.showAuth}
           isCreateCycleModalOpen={createCycleGate.showForm}
           isDisciplineRulesOpen={isDisciplineRulesOpen}

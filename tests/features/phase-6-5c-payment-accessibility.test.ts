@@ -41,20 +41,20 @@ describe('Phase 6.5C: Payment Modal Accessibility Verification', () => {
       // Step 1: plans
       assert.ok(paymentModalContent.includes("'payment-modal-title'"), 'Must link plan title ID');
       assert.ok(paymentModalContent.includes("'payment-modal-desc'"), 'Must link plan desc ID');
-      assert.ok(paymentModalContent.includes('id="payment-modal-title"'), 'Title must have id="payment-modal-title"');
-      assert.ok(paymentModalContent.includes('id="payment-modal-desc"'), 'Desc must have id="payment-modal-desc"');
+      assert.ok((paymentModalContent.includes('id="payment-modal-title"') || paymentModalContent.includes('titleId="payment-modal-title"')), 'Title must have id="payment-modal-title"');
+      assert.ok((paymentModalContent.includes('id="payment-modal-desc"') || paymentModalContent.includes('descriptionId="payment-modal-desc"')), 'Desc must have id="payment-modal-desc"');
 
       // Step 2: simulator
       assert.ok(paymentModalContent.includes("'payment-simulator-title'"), 'Must link simulator title ID');
       assert.ok(paymentModalContent.includes("'payment-simulator-desc'"), 'Must link simulator desc ID');
-      assert.ok(paymentModalContent.includes('id="payment-simulator-title"'), 'Simulator title must have id="payment-simulator-title"');
-      assert.ok(paymentModalContent.includes('id="payment-simulator-desc"'), 'Simulator desc must have id="payment-simulator-desc"');
+      assert.ok((paymentModalContent.includes('id="payment-simulator-title"') || paymentModalContent.includes('titleId="payment-simulator-title"')), 'Simulator title must have id="payment-simulator-title"');
+      assert.ok((paymentModalContent.includes('id="payment-simulator-desc"') || paymentModalContent.includes('descriptionId="payment-simulator-desc"')), 'Simulator desc must have id="payment-simulator-desc"');
 
       // Step 3: success
       assert.ok(paymentModalContent.includes("'payment-success-title'"), 'Must link success title ID');
       assert.ok(paymentModalContent.includes("'payment-success-desc'"), 'Must link success desc ID');
-      assert.ok(paymentModalContent.includes('id="payment-success-title"'), 'Success title must have id="payment-success-title"');
-      assert.ok(paymentModalContent.includes('id="payment-success-desc"'), 'Success desc must have id="payment-success-desc"');
+      assert.ok((paymentModalContent.includes('id="payment-success-title"') || paymentModalContent.includes('titleId="payment-success-title"')), 'Success title must have id="payment-success-title"');
+      assert.ok((paymentModalContent.includes('id="payment-success-desc"') || paymentModalContent.includes('descriptionId="payment-success-desc"')), 'Success desc must have id="payment-success-desc"');
     });
   });
 

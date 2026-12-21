@@ -11,6 +11,14 @@ import { isReservedSampleCycleId } from './sampleData';
 
 export const LOG_BEFORE_CYCLE_START = 'LOG_BEFORE_CYCLE_START' as const;
 
+/**
+ * A season still owns its date range: not archived, or ended early (an early end archives the
+ * season but its days stay its own). One base for the server overlap check and the pause rule.
+ */
+export function isLiveSeasonRange(c: { isArchived?: boolean | null; endedEarlyAt?: unknown }): boolean {
+  return !c.isArchived || Boolean(c.endedEarlyAt);
+}
+
 export function isDateBeforeCycleStart(
   cycle: Pick<Cycle, 'startDate'> | null | undefined,
   date: string

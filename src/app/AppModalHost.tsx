@@ -7,6 +7,7 @@ import { CycleEndReview } from '../features/reviews/CycleEndReview';
 import type { FeatureFlags } from '../../shared/config/featureFlags';
 import { AutopsyModal } from '../features/autopsy/AutopsyModal';
 import { PaymentModal } from '../features/payment/PaymentModal';
+import { PassRequiredDialog } from '../features/payment/PassRequiredDialog';
 import { AuthModal } from '../features/auth/AuthModal';
 import { CreateCycleModal } from '../features/cycles/CreateCycleModal';
 import { DisciplineRulesModal } from '../features/court/DisciplineRulesModal';
@@ -46,6 +47,10 @@ export interface AppModalHostProps {
   onSaveAutopsyLog: (log: DailyLog) => void;
   onCloseAutopsy: () => void;
   onClosePayment: () => void;
+  /** ADR-040: the pass gate's reason (null = closed). */
+  passRequiredMessage?: string | null;
+  onClosePassRequired?: () => void;
+  onSeePassesFromPassRequired?: () => void;
   onUpgradeSuccess: (profile: UserProfile) => void;
   onCloseAuth: () => void;
   onAuthSuccess: (token: string, user: UserProfile) => void;
@@ -106,6 +111,9 @@ export function AppModalHost({
   onSaveAutopsyLog,
   onCloseAutopsy,
   onClosePayment,
+  passRequiredMessage = null,
+  onClosePassRequired,
+  onSeePassesFromPassRequired,
   onUpgradeSuccess,
   onCloseAuth,
   onAuthSuccess,
@@ -175,6 +183,13 @@ export function AppModalHost({
           onUpgradeSuccess={onUpgradeSuccess}
         />
       )}
+
+      <PassRequiredDialog
+        open={Boolean(passRequiredMessage)}
+        messageFa={passRequiredMessage ?? ''}
+        onClose={() => onClosePassRequired?.()}
+        onSeePasses={() => onSeePassesFromPassRequired?.()}
+      />
 
       <AnimatePresence>
       {isAuthModalOpen && (

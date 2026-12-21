@@ -243,6 +243,18 @@
 .ds-dialog-body > * + * { margin-block-start: var(--stack-md); }
 /* ConfirmDialog body: the effect, in body text. */
 .ds-confirm-body { font-size: var(--type-ui-body); line-height: var(--line-height-relaxed); color: var(--text-subtle); }
+/* Season story preview (الف۳): the 9:16 picture at the height the dialog allows, centred. */
+.ds-story-preview {
+  display: block;
+  aspect-ratio: 9 / 16;
+  block-size: min(56dvh, 40rem);
+  inline-size: auto;
+  max-inline-size: 100%;
+  margin-inline: auto;
+  border-radius: var(--radius-container);
+  border: var(--border-width-thin) solid var(--border-default);
+}
+.ds-story-preview--pending { display: grid; place-items: center; background-color: var(--surface-nested); }
 .ds-sheet { max-block-size: 90dvh; }
 html[data-size-class='compact'] .ds-sheet {
   border-end-start-radius: 0;
