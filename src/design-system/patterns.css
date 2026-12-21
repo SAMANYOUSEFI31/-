@@ -650,6 +650,8 @@ html[data-shell-chrome='docked'] .ds-floating-notice {
 .ds-day-map__key { display: flex; align-items: center; gap: var(--inline-sm); min-inline-size: 0; }
 .ds-day-map__key dt { display: inline-flex; align-items: center; gap: var(--inline-sm); font-size: var(--type-ui-meta); color: var(--text-subtle); }
 .ds-day-map__key .ds-day-cell { flex: none; inline-size: var(--icon-md); }
+/* The same day glyph as a row chip (archive day list): one sign for a day's state everywhere. */
+.ds-row-item__chip > .ds-day-cell { flex: none; inline-size: var(--icon-md); }
 .ds-day-map__key dd {
   margin: 0;
   margin-inline-start: auto;

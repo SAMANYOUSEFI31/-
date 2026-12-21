@@ -5,7 +5,7 @@ import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR, formatPersianDate } from '../../../share
 import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
 import { useGoalFocus } from '../goals/GoalFocusContext';
 import { soundFX } from '../../utils/audioEffects';
-import { Button } from '../../design-system';
+import { Button, PageHeader } from '../../design-system';
 import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
 import { ArchivesCycleEndPanel } from './components/ArchivesCycleEndPanel';
 import { ArchivesLogsPanel } from './components/ArchivesLogsPanel';
@@ -77,12 +77,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   if (!currentCycle || !metrics) {
     return (
       <div className="ds-page-stack animate-in fade-in motion-reduce:animate-none duration-200" dir="rtl">
-        <header className="space-y-1">
-          <h1 className="ds-page-title">سوابق</h1>
-          <p className="text-xs text-role-secondary leading-relaxed">
-            روزهای گذشته و بستن پروندهٔ فصل، بعد از ساخت فصل اینجا می‌مانند.
-          </p>
-        </header>
+        <PageHeader id="archives-page-header" title="سوابق" subtitle="روزهای گذشته و مرور هر فصل، بعد از ساخت فصل اینجا می‌مانند." />
         <CompactEmptyCycleState
           title="هنوز سابقه‌ای نیست"
           description="یک فصل بساز. ثبت امروز روی میدان می‌ماند و روزهای گذشته‌اش بعداً اینجا می‌آیند."
@@ -131,12 +126,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
 
   return (
     <div id="archives-adaptive-layout" className="ds-page-stack animate-in fade-in duration-200 touch-pan-y w-full select-none" dir="rtl">
-      <header className="space-y-1">
-        <h1 className="ds-page-title">سوابق</h1>
-        <p className="text-xs text-role-secondary leading-relaxed">
-          روزهای گذشتهٔ این فصل، با نام وضعیت هر روز. ثبت امروز در میدان است.
-        </p>
-      </header>
+      <PageHeader id="archives-page-header" title="سوابق" subtitle="روزهای گذشتهٔ این فصل. ثبت امروز در میدان است." />
 
       <ArchivesCycleEndPanel
         currentCycle={currentCycle}
