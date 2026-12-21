@@ -85,12 +85,12 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
                     </div>
                   ) : (
                     <div className="space-y-2 pt-1">
-                      <Button variant="mastery"
+                      <Button variant="primary"
                         type="button"
                         onClick={onOpenAuthModal}
                         className="w-full"
                       >
-                        <LogIn className="w-4 h-4 text-canvas-root" />
+                        <LogIn className="w-4 h-4" />
                         <span>ورود یا ایجاد حساب کاربری</span>
                       </Button>
                     </div>

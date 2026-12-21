@@ -16,7 +16,6 @@ export type ButtonVariant =
   | 'danger'
   | 'danger-subtle'
   | 'danger-ghost'
-  | 'mastery'
   | 'icon'
   | 'link';
 
@@ -24,8 +23,6 @@ export interface ButtonProps extends React.ComponentPropsWithRef<'button'> {
   variant?: ButtonVariant;
   loading?: boolean;
   fullWidth?: boolean;
-  /** The compact pass control lives alongside the other status controls. */
-  placement?: 'hub';
 }
 
 export function actionClass(variant: ButtonVariant, className = '') {
@@ -34,7 +31,6 @@ export function actionClass(variant: ButtonVariant, className = '') {
 
 export const Button: React.FC<ButtonProps> = ({
   variant = 'secondary',
-  placement,
   loading = false,
   fullWidth = false,
   className = '',
@@ -45,7 +41,6 @@ export const Button: React.FC<ButtonProps> = ({
 }) => {
   const classes = actionClass(variant, [
     fullWidth && 'w-full',
-    placement === 'hub' && variant === 'mastery' && 'layout-hub-control hit-y-44',
     className,
   ].filter(Boolean).join(' '));
   return (

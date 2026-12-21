@@ -99,7 +99,7 @@
 
 | کلاس | آینهٔ | حالت‌ها |
 |---|---|---|
-| `btn-contract-{primary,secondary,ghost,inverse,mastery,danger,danger-subtle,danger-ghost}` | Button | هاور با لایهٔ حالت، فشردن `scale-press`، غیرفعال، ناحیهٔ لمس ۴۴ |
+| `btn-contract-{primary,secondary,ghost,inverse,danger,danger-subtle,danger-ghost}` | Button | هاور با لایهٔ حالت، فشردن `scale-press`، غیرفعال، ناحیهٔ لمس ۴۴ |
 | `btn-contract-icon` | IconButton | همان، بی‌پس‌زمینه |
 | `btn-contract-link` (`is-quiet`) | Link | زیرخط در هاور، رنگ خنثی |
 | `option-contract` | SegmentedControl · Tag انتخابی | انتخاب = `bg-selected` + `border-selected`، فقط از ARIA یا `.is-selected` |

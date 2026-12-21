@@ -115,7 +115,7 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss, onPause, onResu
 
               <div className="flex items-center gap-2 shrink-0">
                 {toast.action && (
-                  <Button variant="mastery"
+                  <Button variant="secondary"
                     type="button"
                     onClick={() => {
                       toast.action?.onClick();

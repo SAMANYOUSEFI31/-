@@ -4,13 +4,9 @@ import {
   Flame, Ticket, ShieldCheck, User
 } from 'lucide-react';
 
-import { Button } from '../../../../design-system';
 
-function streakTone(days: number) {
-  return days > 0
-    ? 'bg-streak-subtle border border-streak-subtle text-streak'
-    : 'surface-z1 border-subtle text-role-secondary';
-}
+/** A running streak keeps its status colour on icon and number; zero is quiet like any other control. */
+const streakTone = (days: number) => (days > 0 ? 'streak' : undefined);
 
 export interface NavbarStatusControlsProps {
   [key: string]: any;
@@ -29,42 +25,41 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
               {/* S2b D9: open-debt hub counter removed; optional autopsy lives on Battlefield. */}
 
               {/* Pure Streak Flame */}
-              <button 
+              <button
                 type="button"
                 onClick={() => setShowStreakInfo(true)}
-                className={`relative hit-y-44 layout-hub-control ${streakTone(metrics.pureStreak)} px-2 radius-control inline-flex items-center justify-center gap-1 text-xs font-bold shrink-0 cursor-pointer transition active:scale-95 touch-manipulation focus-ring-tactical`}
+                data-tone={streakTone(metrics.pureStreak)}
+                className="ds-hub-control hit-y-44 focus-ring-tactical"
                 title="زنجیرهٔ این چرخه: روزهای استاندارد پیاپی — برای جزئیات بزن"
                 aria-label={`زنجیرهٔ این چرخه: ${toPersianDigits(metrics.pureStreak)} روز`}
               >
-                <Flame className={`w-4 h-4 shrink-0 ${metrics.pureStreak ? 'fill-current animate-flame-flicker' : ''}`} />
+                <Flame className={metrics.pureStreak ? 'fill-current animate-flame-flicker' : undefined} />
                 <span className="whitespace-nowrap">{toPersianDigits(metrics.pureStreak)}<span className="layout-hub-detail"> روز</span></span>
               </button>
 
               {/* Cycle Pass entry (only without a usable pass; ADR-040) */}
               {!userProfile.hasPass && (
-                <Button variant="mastery"
+                <button
                   type="button"
                   onClick={onOpenPaymentModal}
-                  placement="hub"
+                  className="ds-hub-control hit-y-44 focus-ring-tactical"
                   title="گذرنامهٔ فصل"
                   aria-label="گذرنامهٔ فصل"
                 >
-                  <Ticket className="w-4 h-4 text-canvas-root shrink-0" />
-                  <span className="layout-hub-detail font-bold">گذرنامه</span>
-                </Button>
+                  <Ticket />
+                  <span className="layout-hub-detail">گذرنامه</span>
+                </button>
               )}
 
               {/* User Profile / Auth Action */}
               <button
                 type="button"
                 onClick={onOpenAuthModal}
-                className={`relative hit-y-44 layout-hub-control radius-control px-2 inline-flex items-center justify-center cursor-pointer transition shrink-0 active:scale-95 touch-manipulation focus-ring-tactical ${
-                  'surface-z1 hover:surface-z2 text-role-secondary hover:text-role-primary border-subtle'
-                }`}
+                className="ds-hub-control hit-y-44 focus-ring-tactical"
                 title="ورود به حساب کاربری یا ویرایش اطلاعات"
                 aria-label="پروفایل و ورود به حساب کاربری"
               >
-                <User className="w-4 h-4 shrink-0" />
+                <User />
               </button>
 
               {/* Admin Panel Quick Access Button */}
@@ -72,15 +67,14 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectTab('admin')}
-                  className={`relative hit-y-44 layout-hub-control layout-admin-action border-subtle px-2 radius-control text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition active:scale-95 shrink-0 touch-manipulation focus-ring-tactical ${
-                    activeTab === 'admin' ? 'bg-selected text-role-primary' : 'surface-z1 hover:surface-z2 text-role-secondary hover:text-role-primary'
-                  }`}
+                  aria-current={activeTab === 'admin' ? 'page' : undefined}
+                  className="ds-hub-control layout-admin-action hit-y-44 focus-ring-tactical"
                   title="ورود به پنل مدیریت"
                   aria-label="پنل مدیریت"
                 >
                   {/* Admin is a role, not a danger: neutral like every other nav item (ADR-033). */}
-                  <ShieldCheck className="w-4 h-4 shrink-0" />
-                  <span className="layout-hub-detail whitespace-nowrap">مدیر</span>
+                  <ShieldCheck />
+                  <span className="layout-hub-detail">مدیر</span>
                 </button>
               )}
             </div>
@@ -95,16 +89,17 @@ export const NavbarRailStreak: React.FC<{ pureStreak: number; expanded: boolean;
   <button
     type="button"
     onClick={onOpen}
-    className={`layout-nav-row w-full ${streakTone(pureStreak)} radius-control inline-flex items-center font-bold cursor-pointer active:scale-95 touch-manipulation focus-ring-tactical transition-colors ${
-      expanded ? 'justify-start px-3 gap-2 text-sm' : 'justify-center gap-1 text-xs'
-    }`}
+    data-placement="rail"
+    data-expanded={expanded || undefined}
+    data-tone={streakTone(pureStreak)}
+    className="ds-hub-control focus-ring-tactical"
     aria-label={`زنجیرهٔ این چرخه: ${toPersianDigits(pureStreak)} روز`}
     title="زنجیرهٔ این چرخه"
   >
-    <Flame className={`w-4 h-4 shrink-0 ${pureStreak ? 'fill-current' : ''}`} />
-    <span className="whitespace-nowrap">
+    <Flame className={pureStreak ? 'fill-current' : undefined} />
+    <span>
       {toPersianDigits(pureStreak)}
-      {expanded ? <span className="font-sans"> روز زنجیره</span> : null}
+      {expanded ? ' روز زنجیره' : null}
     </span>
   </button>
 );

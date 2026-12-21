@@ -265,20 +265,6 @@
 }
 .btn-contract-primary:active:not(:disabled):not(.is-disabled) { background-color: var(--bg-brand-bold-pressed); transform: scale(var(--scale-press)); }
 
-.btn-contract-mastery {
-  background-color: var(--bg-reward-bold);
-  color: var(--text-on-reward);
-  border-radius: var(--radius-control);
-  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
-  transition-duration: var(--duration-fast);
-  transition-timing-function: var(--ease-move);
-  cursor: pointer;
-}
-@media (hover: hover) and (pointer: fine) {
-  .btn-contract-mastery:hover:not(:disabled):not(.is-disabled) { background-color: var(--bg-reward-bold-hover); }
-}
-.btn-contract-mastery:active:not(:disabled):not(.is-disabled) { background-color: var(--bg-reward-bold-pressed); transform: scale(var(--scale-press)); }
-
 .btn-contract-secondary {
   background-color: var(--bg-neutral-subtle);
   border: var(--border-width-thin) solid var(--border-default);
