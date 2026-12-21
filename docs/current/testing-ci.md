@@ -1,6 +1,6 @@
 # راهنمای تست، لینت طراحی و گیت‌های CI (Testing & CI SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از `.github/workflows/ci.yml`، `package.json`، `tests/engine/wave-3-l1-truth.test.ts` و `tests/features/wave-4-ux-a11y.test.ts`)
+> **آخرین هم‌ترازی با کد:** ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (جدول نگهبان: تست ممیزی Gemini؛ تأییدشده مستقیم از `.github/workflows/ci.yml`، `package.json`، `tests/engine/wave-3-l1-truth.test.ts` و `tests/features/wave-4-ux-a11y.test.ts`)
 >
 > **منبع حقیقت برای:** ساختار پوشهٔ تست‌ها، دستورات راستی‌آزمایی محلی، سیستم Design Ratchet و ۱۰ گام اجباری خط لولهٔ CI.
 >
@@ -90,7 +90,8 @@ flowchart TD
 | پایداری کلاینت موج ۱.۴ (`analyticsOptOut`، پرداخت محلی، ۴۰۱/۴۰۰ پروفایل، بوت مهمان، تازه‌سازی نمایه، شناسهٔ فصل) | `tests/features/wave-1-4-client-stability.test.ts` |
 | خطاهای تایپ‌شدهٔ مخزن | `tests/server/repo-errors.test.ts` |
 | سخت‌سازی موج ۱.۱ (سانسور لاگ، ریت‌لیمیت، Fail-Closed، تاریخ) | `tests/security/wave-1-1-hardening.test.ts` |
-| KPI انضباط | `tests/server/discipline-kpis.test.ts` |
+| KPI انضباط | `tests/server/discipline-kpis.test.ts` · `tests/server/stabilization-server-kpis.test.ts` |
+| حکم‌های ممیزی Gemini (تنفس زنجیره، قفل آینده، تیک آفلاین به‌موقع و `loggedOnDay`، Undo پایه، راهنمای مأموریت، کارت پایان فصل) | `tests/server/gemini-audit-items.test.ts` |
 | واژگان ممنوع UI | `tests/features/glossary-banned-words.test.ts` |
 | به‌روزرسانی PWA | `tests/features/pwa-auto-update.test.ts` (+ `scripts/pwa-two-build-repro.mjs`) |
 

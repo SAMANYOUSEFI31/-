@@ -7,6 +7,7 @@ import { toEnglishDigits } from '../config/security.js';
 import { normalizePhoneNumber } from './phone';
 import {
   isBeforeLateLogWindow,
+  deviceLoggedOnDay,
   isFutureLogDate,
   FUTURE_LOG_DATE_MESSAGE_FA,
   LATE_LOG_WINDOW_MESSAGE_FA,
@@ -684,9 +685,10 @@ export const upsertGoalCheckinSchema = z
   })
   .transform((data) => {
     const expectedRevision = data.expectedRevision ?? data.revision;
-    const { revision, timeZone: _timeZone, clientLogicalToday: _clientLogicalToday, ...rest } = data;
+    const { revision, timeZone: _timeZone, clientLogicalToday, ...rest } = data;
     return {
       ...rest,
+      loggedOnDay: deviceLoggedOnDay(clientLogicalToday),
       ...(expectedRevision !== undefined ? { expectedRevision } : {}),
     };
   });

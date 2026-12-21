@@ -8,13 +8,12 @@ const root = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 describe('Wave 4 UX craft and WCAG floors', () => {
-  it('home ticks offer a 10s Undo on the same page without a confirm modal', () => {
+  it('yesterday ticks offer a 10s in-place Undo without a confirm modal', () => {
     const view = read('src/features/battlefield/BattlefieldView.tsx');
     const undo = read('src/features/goals/UndoNotice.tsx');
     assert.match(view, /useUndoNotice/);
-    // ADR-039: Undo sits in place, at the end of the pillars section header (no floating toast).
-    assert.match(view, /id="battlefield-pillar-undo-btn"/);
-    assert.match(view, /undo\.show/);
+    // Gemini audit item 8: today's tiles undo by a second tap; yesterday's card keeps the in-place Undo.
+    assert.match(view, /yesterdayUndo\.show/);
     assert.match(undo, /UNDO_WINDOW_MS = 10_000/);
     assert.doesNotMatch(view, /آیا مطمئنی/);
   });

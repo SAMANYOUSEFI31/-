@@ -53,10 +53,10 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    subgraph HOME["Home World (Scored)"]
+    subgraph HOME["Home World (Adherence, no score)"]
         CYC["Cycle (30 or 90d) + Meaning"]
-        LOG["DailyLog (5 Pillars + Special Mission)"]
-        SCORE["Daily Score (0-10) & Pure Streak"]
+        LOG["DailyLog (4 Pillars + Today's Mission pick)"]
+        SCORE["Standard / Leading Day, Adherence Rate & Pure Streak"]
         CYC --> LOG --> SCORE
     end
 
@@ -68,7 +68,7 @@ flowchart LR
         HAB --> CHK
     end
 
-    LOG -. "Read-Only Pillar Link (No Score Impact)" .-> GOAL
+    LOG -. "Read-Only Pillar Link (No Effect on Home)" .-> GOAL
 
 ```
 

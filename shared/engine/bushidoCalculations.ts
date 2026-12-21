@@ -100,21 +100,26 @@ type IntentOnlyFields = Pick<DailyLog, HabitKey> &
   Partial<Record<'focusGoalHabitId' | 'notes' | AutopsyField, string | null>>;
 
 /**
+ * A real row that reports nothing about the day: no pillar, no note, no autopsy. It is
+ * «ثبت‌نشده», never «ناقص» (ADR-038 L1: an unlogged day never turns into a failure). It
+ * happens when a pillar is ticked and taken back on a day that had no row (the row stays with
+ * zero pillars), or when the row only carries the «مأموریت امروز» pick.
+ */
+export function isFactlessLog(log: IntentOnlyFields): boolean {
+  return countDonePillars(log) === 0 && !log.notes?.trim() && !hasAutopsyRecord(log);
+}
+
+/**
  * Picking «مأموریت امروز» is intent, not a report of the day (ADR-038): a row that carries
  * only the pick — no pillar, no note, no autopsy — is still «ثبت‌نشده», never «ناقص».
  */
 export function isIntentOnlyLog(log: IntentOnlyFields): boolean {
-  return (
-    Boolean(log.focusGoalHabitId) &&
-    countDonePillars(log) === 0 &&
-    !log.notes?.trim() &&
-    !hasAutopsyRecord(log)
-  );
+  return Boolean(log.focusGoalHabitId) && isFactlessLog(log);
 }
 
-/** L1 «ثبت‌نشده»: no real row, or a row that only holds the mission pick. */
+/** L1 «ثبت‌نشده»: no real row, or a row that reports nothing (no pillar, note or autopsy). */
 export function isUnloggedDayLog(log: DailyLog): boolean {
-  return isUnloggedPresentationLog(log) || isIntentOnlyLog(log);
+  return isUnloggedPresentationLog(log) || isFactlessLog(log);
 }
 
 export function createEmptyCycleMetrics(): CycleMetrics {
@@ -422,8 +427,8 @@ export function computeCycleMetrics(
 
   const computedList = synthesizedList;
 
-  // A mission pick alone is not a report of the day (ADR-038), so it is not a logged day here.
-  const logsCount = cycleLogs.filter(l => !isIntentOnlyLog(l)).length;
+  // A row that reports nothing (only a mission pick, or a tick taken back) is not a logged day.
+  const logsCount = cycleLogs.filter(l => !isFactlessLog(l)).length;
   const standardDaysCount = computedList.filter(c => c.computed.isStandard).length;
 
   // Closed-day ledger metrics: only past days (date < logicalToday).

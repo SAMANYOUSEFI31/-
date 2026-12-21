@@ -254,7 +254,8 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
       '30d',
       now
     );
-    assert.equal(kpis.return_48h_after_miss.n, 2, 'only the note row and the bare zero row are misses');
+    // A bare zero row reports nothing (a tick taken back): unlogged, not a miss (Gemini audit follow-up).
+    assert.equal(kpis.return_48h_after_miss.n, 1, 'only the note row is a miss');
   });
 
   it('adminGetDisciplineKpis reads memory store when Prisma is off', async () => {
@@ -445,7 +446,7 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
     // The D3 oracle is the pre-2026-12-15 nested loop. Two KPIs changed meaning on purpose that
     // day (return_48h_after_miss by log date; ticks_by_hour_bucket live writes only — see
     // tests/server/stabilization-server-kpis.test.ts), so only the untouched KPIs are compared.
-    const changedOnPurpose = ['return_48h_after_miss', 'ticks_by_hour_bucket', 'backfilled_ticks_excluded'];
+    const changedOnPurpose = ['return_48h_after_miss', 'ticks_by_hour_bucket', 'backfilled_ticks_excluded', 'offline_live_ticks_excluded'];
     const strip = (k: Record<string, unknown>) =>
       Object.fromEntries(Object.entries(k).filter(([key]) => !changedOnPurpose.includes(key)));
     assert.deepEqual(strip(next as any), strip(legacy as any));

@@ -18,7 +18,7 @@ import {
   updateDailyLogSchema
 } from '../utils/validation.js';
 import { parseExpectedRevision } from './revision.js';
-import { earliestLoggableDate, LATE_LOG_WINDOW_CLOSED, LATE_LOG_WINDOW_MESSAGE_FA } from '../utils/logDateWindow.js';
+import { deviceLoggedOnDay, earliestLoggableDate, LATE_LOG_WINDOW_CLOSED, LATE_LOG_WINDOW_MESSAGE_FA } from '../utils/logDateWindow.js';
 import { rejectStaleDatasetGeneration } from '../utils/datasetGeneration.js';
 
 /**
@@ -38,6 +38,7 @@ export function registerLogsRoutes(app: express.Express): void {
       const { clientLogicalToday, ...data } = req.body;
       const log = await upsertDailyLog(userId, data, expectedRevision, {
         lateWindowStart: earliestLoggableDate(Date.now(), clientLogicalToday),
+        loggedOnDay: deviceLoggedOnDay(clientLogicalToday),
       });
       res.json({ log, success: true });
     } catch (error: any) {
