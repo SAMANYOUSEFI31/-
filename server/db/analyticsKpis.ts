@@ -20,7 +20,7 @@ import {
 } from './base.js';
 import { requiresDurableDatabase } from '../config/security.js';
 import { addDaysToDate, DEFAULT_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
-import { isIntentOnlyLog } from '../../shared/engine/bushidoCalculations.js';
+import { isFactlessLog } from '../../shared/engine/bushidoCalculations.js';
 
 export const KPI_TIMEZONE = 'Asia/Tehran';
 /** Product default logical-day cutoff (types.ts nightOwlCutoffHour); the hour KPI tests it. */
@@ -89,6 +89,11 @@ export interface DisciplineKpis {
    */
   ticks_by_hour_bucket: { hour: number; home: number; goal: number; n: number }[];
   backfilled_ticks_excluded: { home: number; goal: number; n: number };
+  /**
+   * On-time ticks made offline (device `loggedOnDay` = `date`) that reached the server on a later
+   * logical day: not backfills, but their server hour is the sync hour, so no hour bucket.
+   */
+  offline_live_ticks_excluded: { home: number; goal: number; n: number };
 }
 
 export interface KpiSnapshot {
@@ -109,6 +114,7 @@ export interface KpiSnapshot {
     | 'countermeasure'
     | 'autopsyNotes'
     | 'aiFeedback'
+    | 'loggedOnDay'
     | 'createdAt'
     | 'updatedAt'
   >[];
@@ -119,7 +125,7 @@ export interface KpiSnapshot {
   >[];
   checkins: Pick<
     DBGoalCheckin,
-    'id' | 'userId' | 'goalHabitId' | 'date' | 'state' | 'createdAt' | 'updatedAt'
+    'id' | 'userId' | 'goalHabitId' | 'date' | 'state' | 'loggedOnDay' | 'createdAt' | 'updatedAt'
   >[];
   reviews: Pick<DBReview, 'id' | 'userId' | 'scope' | 'decision' | 'createdAt'>[];
   /** M2 (ADR-024): habit ↔ goal links; habits_per_goal counts attached links. */
@@ -254,11 +260,39 @@ export function logicalDateOfWrite(
   return local.hour < cutoffHour ? addDaysToDate(local.date, -1) : local.date;
 }
 
-/** A row written on the logical day it records (not a backfill of an earlier day). */
-export function isLiveWrite(row: { date: string; createdAt?: string | null; updatedAt?: string | null }): boolean {
+type WrittenRow = {
+  date: string;
+  loggedOnDay?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
+
+/** The server saw the first write on the logical day it records (Tehran, KPI cutoff). */
+function serverSawLive(row: WrittenRow): boolean {
   const written = row.createdAt || row.updatedAt;
   if (!written) return false;
   return logicalDateOfWrite(written) === row.date;
+}
+
+/**
+ * A row written on the logical day it records (not a backfill of an earlier day). The device's
+ * own day of the first write (`loggedOnDay`, from clientLogicalToday) decides when it is known,
+ * so an on-time tick made offline and synced the next morning is not a backfill (Gemini audit
+ * item 6). Older rows without it fall back to the server's first-write time.
+ */
+export function isLiveWrite(row: WrittenRow): boolean {
+  if (row.loggedOnDay) return row.loggedOnDay === row.date;
+  return serverSawLive(row);
+}
+
+/**
+ * Where a ticked row goes in `ticks_by_hour_bucket`: its server hour when the server saw it live;
+ * `offline` when it was live on the device but reached the server on a later day (that hour is
+ * the sync hour, not the tap hour); `backfilled` when it records an earlier day.
+ */
+export function hourBucketKind(row: WrittenRow): 'live' | 'offline' | 'backfilled' {
+  if (!isLiveWrite(row)) return 'backfilled';
+  return serverSawLive(row) ? 'live' : 'offline';
 }
 
 function homeTickCount(log: Snapshot['logs'][number]): number {
@@ -378,8 +412,9 @@ export function computeDisciplineKpis(
   const misses: MissEvent[] = [];
   const isMatured = (date: string) => todayTehran !== null && addDaysToDate(date, 2) < todayTehran;
   for (const log of logsInWindow) {
-    // ADR-038 / م۳: a row holding only the «مأموریت امروز» pick is unlogged, not a zero-tick miss.
-    if (homeTickCount(log) > 0 || isIntentOnlyLog(log) || !log.date || !isMatured(log.date)) continue;
+    // ADR-038 / م۳: a row that reports nothing (only the mission pick, or a tick taken back) is
+    // unlogged, not a zero-tick miss.
+    if (homeTickCount(log) > 0 || isFactlessLog(log) || !log.date || !isMatured(log.date)) continue;
     misses.push({ userId: log.userId, date: log.date });
   }
   for (const c of checkinsInWindow) {
@@ -494,12 +529,15 @@ export function computeDisciplineKpis(
     n: 0,
   }));
   const backfilled = { home: 0, goal: 0, n: 0 };
+  const offlineLive = { home: 0, goal: 0, n: 0 };
   for (const log of logsInWindow) {
     const ticks = homeTickCount(log);
     if (ticks <= 0) continue;
-    if (!isLiveWrite(log)) {
-      backfilled.home += ticks;
-      backfilled.n += ticks;
+    const kind = hourBucketKind(log);
+    if (kind !== 'live') {
+      const into = kind === 'offline' ? offlineLive : backfilled;
+      into.home += ticks;
+      into.n += ticks;
       continue;
     }
     const hour = hourInTimezone(log.createdAt || log.updatedAt);
@@ -509,9 +547,11 @@ export function computeDisciplineKpis(
   }
   for (const c of checkinsInWindow) {
     if (c.state !== 'done') continue;
-    if (!isLiveWrite(c)) {
-      backfilled.goal += 1;
-      backfilled.n += 1;
+    const kind = hourBucketKind(c);
+    if (kind !== 'live') {
+      const into = kind === 'offline' ? offlineLive : backfilled;
+      into.goal += 1;
+      into.n += 1;
       continue;
     }
     const hour = hourInTimezone(c.createdAt || c.updatedAt);
@@ -591,6 +631,7 @@ export function computeDisciplineKpis(
     dimension_distribution,
     ticks_by_hour_bucket: hourBuckets,
     backfilled_ticks_excluded: backfilled,
+    offline_live_ticks_excluded: offlineLive,
   };
 }
 
@@ -625,6 +666,7 @@ async function loadSnapshotPrisma(cutoffMs: number | null = null): Promise<Snaps
           countermeasure: true,
           autopsyNotes: true,
           aiFeedback: true,
+          loggedOnDay: true,
           createdAt: true,
           updatedAt: true,
         },
@@ -660,6 +702,7 @@ async function loadSnapshotPrisma(cutoffMs: number | null = null): Promise<Snaps
           goalHabitId: true,
           date: true,
           state: true,
+          loggedOnDay: true,
           createdAt: true,
           updatedAt: true,
         },
@@ -782,6 +825,7 @@ function loadSnapshotMemory(cutoffMs: number | null = null): Snapshot {
       countermeasure: l.countermeasure ?? null,
       autopsyNotes: l.autopsyNotes ?? null,
       aiFeedback: l.aiFeedback ?? null,
+      loggedOnDay: l.loggedOnDay ?? null,
       createdAt: l.createdAt,
       updatedAt: l.updatedAt,
     })),
@@ -807,6 +851,7 @@ function loadSnapshotMemory(cutoffMs: number | null = null): Snapshot {
       goalHabitId: c.goalHabitId,
       date: c.date,
       state: c.state,
+      loggedOnDay: c.loggedOnDay ?? null,
       createdAt: c.createdAt,
       updatedAt: c.updatedAt,
     })),

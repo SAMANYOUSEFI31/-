@@ -81,6 +81,16 @@ export function lateWindowLogicalToday(clientLogicalToday: unknown, nowMs: numbe
   );
 }
 
+/**
+ * The device's logical day when the user made a write, kept on the row's first write
+ * (`loggedOnDay`) so analytics can tell an on-time tick that synced late (offline) from a real
+ * backfill. Only a date that has started somewhere on Earth; anything else = unknown (null).
+ */
+export function deviceLoggedOnDay(clientLogicalToday: unknown, nowMs: number = Date.now()): string | null {
+  if (typeof clientLogicalToday !== 'string' || !YMD.test(clientLogicalToday)) return null;
+  return clientLogicalToday <= latestLoggableDate(nowMs) ? clientLogicalToday : null;
+}
+
 /** Oldest date whose facts the server accepts for a write made on `clientLogicalToday`. */
 export function earliestLoggableDate(nowMs: number = Date.now(), clientLogicalToday?: unknown): string {
   return earliestEditableDate(lateWindowLogicalToday(clientLogicalToday, nowMs));

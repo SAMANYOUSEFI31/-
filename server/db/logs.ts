@@ -58,6 +58,8 @@ function assertDayFactsEditable(
 export interface DailyLogWriteOptions {
   /** Oldest date whose facts may change (logDateWindow.earliestLoggableDate); omit = no bound. */
   lateWindowStart?: string;
+  /** Device logical day of this write (deviceLoggedOnDay); stored only when the row is created. */
+  loggedOnDay?: string | null;
 }
 
 export async function getUserDailyLogs(userId: string, cycleId?: string): Promise<DBDailyLog[]> {
@@ -297,6 +299,7 @@ export async function upsertDailyLog(
             aiFeedback: data.aiFeedback || null,
             notes: data.notes || null,
             lastClientOperationId: data.clientOperationId || null,
+            loggedOnDay: options.loggedOnDay ?? null,
             revision: 1
           }
         });
@@ -437,6 +440,7 @@ export async function upsertDailyLog(
       id: targetId,
       userId,
       ...cleanLogData,
+      loggedOnDay: options.loggedOnDay ?? null,
       revision: 1,
       createdAt: now,
       updatedAt: now

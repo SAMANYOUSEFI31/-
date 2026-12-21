@@ -345,6 +345,8 @@ html[data-shell-chrome='docked'] .ds-floating-notice {
   font-variant-numeric: tabular-nums;
 }
 .ds-section-header + * { margin-block-start: var(--stack-xs); }
+/* One calm helper line between a section header and its content (e.g. the mission pick hint). */
+.ds-section-hint + * { margin-block-start: var(--stack-xs); }
 /* Long lists only (ADR-039 ت۴): the header stays under the app chrome while its list scrolls. */
 .ds-section-header[data-sticky] {
   position: sticky;

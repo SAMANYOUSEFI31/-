@@ -1,6 +1,6 @@
 # تعریف محصول و دامنهٔ فعلی (Product SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (الف۳ دفتر ۵۸؛ PRD موج ۱: چهار پایه، «مأموریت امروز»، روز پیشرو، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md)؛ موج ۳: L1 سه‌حقیقته، نرخ پایبندی، بازگشت آرام؛ تأییدشده از `shared/engine/*`، `shared/config/*`، `prisma/schema.prisma` و `docs/current/flows/*`)
+> **آخرین هم‌ترازی با کد:** ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (الف۳ دفتر ۵۹؛ PRD موج ۱: چهار پایه، «مأموریت امروز»، روز پیشرو، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md)؛ موج ۳: L1 سه‌حقیقته، نرخ پایبندی، بازگشت آرام؛ تأییدشده از `shared/engine/*`، `shared/config/*`، `prisma/schema.prisma` و `docs/current/flows/*`)
 >
 > **منبع حقیقت برای:** هویت محصول، وعدهٔ اصلی، مرز دو جهان خانه/اهداف، دامنهٔ فعلی MVP و حذف‌های عمدی.
 >
@@ -53,10 +53,10 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    subgraph HOME["Home World (Scored)"]
+    subgraph HOME["Home World (Adherence, no score)"]
         CYC["Cycle (30 or 90d) + Meaning"]
-        LOG["DailyLog (5 Pillars + Special Mission)"]
-        SCORE["Daily Score (0-10) & Pure Streak"]
+        LOG["DailyLog (4 Pillars + Today's Mission pick)"]
+        SCORE["Standard / Leading Day, Adherence Rate & Pure Streak"]
         CYC --> LOG --> SCORE
     end
 
@@ -68,7 +68,7 @@ flowchart LR
         HAB --> CHK
     end
 
-    LOG -. "Read-Only Pillar Link (No Score Impact)" .-> GOAL
+    LOG -. "Read-Only Pillar Link (No Effect on Home)" .-> GOAL
 
 ```
 
@@ -95,7 +95,7 @@ flowchart LR
 | SKIPPED / EXCUSED سهمیه‌ای               | در کد نیست و ساخته نمی‌شود                            | جدول پنج‌موجی موج ۳ |
 | Floor vs Target                          | ساخته نمی‌شود؛ مدل L1 بسته نمی‌شود                    | جدول پنج‌موجی موج ۳ |
 | فایل JSON محلی سرور توسعه                 | حذف ماند                                              | `owner-decisions.md` #8             |
-| خروجی CSV و ویترین «خروجی داده»          | حذف شد. فقط «دریافت نسخهٔ پشتیبان (JSON)» در «بیشتر ← حساب ← حریم خصوصی و داده‌ها»، رایگان و آفلاین؛ مسیر Import ساخته نمی‌شود ([`data-retention.md`](./data-retention.md) §۴) | PRD موج ۴.۲، `owner-decisions.md` #58 |
+| خروجی CSV و ویترین «خروجی داده»          | حذف شد. فقط «دریافت نسخهٔ پشتیبان (JSON)» در «بیشتر ← حساب ← حریم خصوصی و داده‌ها»، رایگان و آفلاین؛ مسیر Import ساخته نمی‌شود ([`data-retention.md`](./data-retention.md) §۴) | PRD موج ۴.۲، `owner-decisions.md` #59 |
 | اعلان و یادآور (Push / Notification)     | فقط طراحی شده؛ اجرا معوق. جای v1: تنظیمات/نمایه، نه بنر میدان | `ADR-013`، `plans/notifications.md` |
 
 ### سقف‌های محصولی
