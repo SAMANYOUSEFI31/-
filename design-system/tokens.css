@@ -399,6 +399,7 @@
 --layout-hero-inset:var(--inset-lg);
 --layout-hero-block:var(--inset-lg);
 --layout-tile-inset:var(--inset-sm);
+--layout-tile-inset-inline:var(--inset-sm);
 --layout-tile-gap:var(--inline-sm);
 --layout-tile-chip:var(--control-sm);
 --layout-dialog-visual:var(--space-20);
@@ -509,6 +510,7 @@
 --layout-hero-inset:var(--inset-xl);
 --layout-hero-block:var(--inset-2xl);
 --layout-tile-inset:var(--inset-lg);
+--layout-tile-inset-inline:var(--inset-lg);
 --layout-hub-control:var(--control-md);
 --layout-hub-gap:var(--inline-sm);
 --layout-nav-target:var(--touch-target-comfortable);
@@ -528,6 +530,7 @@
 --layout-hero-inset:var(--inset-lg);
 --layout-hero-block:var(--inset-lg);
 --layout-tile-inset:var(--inset-sm);
+--layout-tile-inset-inline:var(--inset-sm);
 --layout-tile-gap:var(--inline-sm);
 --layout-tile-chip:var(--control-sm);
 --layout-dialog-visual:var(--space-20);

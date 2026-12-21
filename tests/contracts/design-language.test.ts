@@ -101,12 +101,35 @@ describe('Product design language', () => {
     const tile = css.slice(css.indexOf('.ds-check-tile {'), css.indexOf('.ds-hero'));
     assert.doesNotMatch(tile, /box-shadow:\s*var\(--shadow/);
   });
+  it('amber is for «روز پیشرو» only: no amber button variant anywhere (ADR-039 colour discipline)', () => {
+    assert.doesNotMatch(read('src/design-system/components/Button.tsx'), /'mastery'/);
+    assert.doesNotMatch(read('src/styles/tokens.css'), /btn-contract-mastery/);
+    const files = fs.readdirSync('src', { recursive: true }) as string[];
+    for (const f of files.filter((x) => x.endsWith('.tsx'))) {
+      assert.doesNotMatch(read(`src/${f}`), /variant="mastery"/, f);
+    }
+  });
 
-  it('amber is reward only: no amber (mastery) button anywhere; the day and the mission own the color', () => {
-    const files = fs.readdirSync('src', { recursive: true, encoding: 'utf8' })
-      .filter(file => file.endsWith('.tsx') && !file.startsWith('design-system/'));
-    const offenders = files.filter(file => /variant="mastery"/.test(read(`src/${file}`)));
-    assert.deepEqual(offenders, []);
+  it('hub controls are one quiet form: no fill or border at rest, streak colour on icon and text only', () => {
+    const css = read('src/design-system/patterns.css');
+    const hub = css.slice(css.indexOf('.ds-hub-control {'), css.indexOf('.ds-hub-control > svg'));
+    assert.match(hub, /background-color:\s*transparent/);
+    assert.match(hub, /border:\s*0/);
+    const status = read('src/shared/components/layout/navbar/NavbarStatusControls.tsx');
+    assert.doesNotMatch(status, /bg-streak-subtle|border-subtle|surface-z1/);
+    assert.match(read('src/shared/components/layout/Navbar.tsx'), /className=\{`ds-hub-control /);
+  });
+
+  it('check tile has one form (icon, name, mark on one row); the group picks columns, never the tile', () => {
+    const css = read('src/design-system/patterns.css');
+    assert.match(css, /\.ds-check-tile \{[^}]*grid-template-columns:\s*auto minmax\(0, 1fr\) auto/s);
+    // The query container is the group; the grid inside it answers (a query never sees its own element).
+    assert.match(css, /\.ds-check-tile-group \{ container-type: inline-size; \}/);
+    assert.match(css, /\.ds-check-tile-grid \{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/s);
+    assert.match(css, /@container \(inline-size >= 22rem\) \{\s*\.ds-check-tile-grid \{ grid-template-columns: repeat\(2/);
+    assert.match(read('src/design-system/components/Roles.tsx'), /<div className="ds-check-tile-grid">\{children\}<\/div>/);
+    const tile = css.slice(css.indexOf('.ds-check-tile {'), css.indexOf('.ds-check-tile[aria-pressed'));
+    assert.doesNotMatch(tile, /grid-row:\s*2|text-overflow:\s*ellipsis|white-space:\s*nowrap/);
   });
 
   it('list, detail and settings pages open with PageHeader, not a hero card', () => {

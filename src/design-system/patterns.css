@@ -351,26 +351,80 @@ html[data-shell-chrome='docked'] .ds-floating-notice {
 }
 .ds-status-mark[data-state='done'] { color: var(--icon-success); }
 
-/* Check tile: icon chip and status mark on top, the name below. One form at every width
-   (ADR-039 §2): the name is the tile's identity, so it wraps and is never cut off. */
-.ds-check-tile-group {
-  container-type: inline-size;
+/* Hub control (ADR-039 §2): status and account controls in the app chrome (top bar on phones, rail
+   on wider screens). Quiet at rest, no fill and no border, so the page content, not the chrome,
+   carries emphasis. A status keeps its own colour on icon and text (streak), never a filled box. */
+.ds-hub-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--inline-xs);
+  flex-shrink: 0;
+  min-block-size: var(--layout-hub-control);
+  padding-inline: var(--inset-sm);
+  color: var(--text-subtle);
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+  font-size: var(--type-ui-meta);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition-property: background-color, color, transform;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-move);
+}
+.ds-hub-control > svg { flex-shrink: 0; inline-size: var(--icon-md); block-size: var(--icon-md); }
+.ds-hub-control > svg.ds-hub-control__caret { inline-size: var(--icon-sm); block-size: var(--icon-sm); color: var(--icon-subtle); }
+.ds-hub-control[data-tone='default'] { color: var(--text-default); }
+.ds-hub-control[data-tone='streak'] { color: var(--text-streak); }
+.ds-hub-control[aria-current='page'], .ds-hub-control[aria-expanded='true'] {
+  background-color: var(--interaction-hover);
+  color: var(--text-default);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-hub-control:hover { background-color: var(--interaction-hover); color: var(--text-default); }
+  .ds-hub-control[data-tone='streak']:hover { color: var(--text-streak); }
+}
+.ds-hub-control:active { background-color: var(--interaction-pressed); transform: scale(var(--scale-press)); }
+/* Rail placement: a full-width row, same quiet form. */
+.ds-hub-control[data-placement='rail'] {
+  inline-size: 100%;
+  min-block-size: var(--nav-row-size);
+  padding-inline: var(--inset-md);
+  gap: var(--inline-sm);
+  font-size: var(--type-ui-label);
+}
+.ds-hub-control[data-placement='rail'][data-expanded='true'] { justify-content: flex-start; }
+
+/* Check tile (ADR-039 §2): one form at every width, icon chip, name, status mark on one row. The name
+   is the tile's identity and is never cut off or moved. The group picks the most columns at which
+   every tile keeps that row: 1 column when narrow, 2 from 22rem, 4 only from 52rem (wider than the
+   page column today, so phones, tablets and desktop show 2×2). A container query on the group, so
+   a group inside a card reacts to the card, not to the viewport. */
+.ds-check-tile-group { container-type: inline-size; }
+.ds-check-tile-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--layout-tile-gap);
 }
-@container (inline-size >= 36rem) {
-  .ds-check-tile-group { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@container (inline-size >= 22rem) {
+  .ds-check-tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (inline-size >= 52rem) {
+  .ds-check-tile-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .ds-check-tile {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   column-gap: var(--inline-sm);
-  row-gap: var(--stack-md);
   inline-size: 100%;
   min-block-size: var(--touch-target-min);
-  padding: var(--layout-tile-inset);
+  padding-block: var(--layout-tile-inset);
+  padding-inline: var(--layout-tile-inset-inline);
   text-align: start;
   color: var(--text-default);
   background-color: var(--surface-raised);
@@ -397,13 +451,11 @@ html[data-shell-chrome='docked'] .ds-floating-notice {
 .ds-check-tile__chip > svg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }
 .ds-check-tile__mark { justify-self: end; }
 .ds-check-tile__label {
-  grid-column: 1 / -1;
-  grid-row: 2;
   min-inline-size: 0;
   font-size: var(--type-ui-label);
   line-height: var(--line-height-normal);
   font-weight: var(--font-weight-bold);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .ds-check-tile[aria-pressed='true'] { border-color: var(--border-success-subtle); }
 .ds-check-tile[aria-pressed='true'] .ds-check-tile__chip {

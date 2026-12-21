@@ -71,7 +71,8 @@
 |---|---|---|
 | سرتیتر بخش | `SectionHeader` | آیکون خنثی ۲۰ + عنوان ۱۶ پررنگ؛ `trailing` = شمارنده و حداکثر یک عمل `ghost`؛ ارتفاع ۴۴؛ `sticky` فقط برای فهرست بلندتر از یک صفحه |
 | نشانهٔ وضعیت | `StatusMark` | `done` (سبز) / `missed` / `open` (خنثی)؛ یک نشانه در کاشی و ردیف |
-| کاشی تیک‌خوردنی | `CheckTile` در `CheckTileGroup` | `aria-pressed`؛ انجام = حاشیه و تراشهٔ سبز بی‌سایه؛ `readOnly` برای پیش‌نمایش خوانا؛ دو/چهار ستون با عرض ظرف |
+| کاشی تیک‌خوردنی | `CheckTile` در `CheckTileGroup` | `aria-pressed`؛ تراشه، نام و نشانه در یک ردیف در همهٔ عرض‌ها؛ انجام = حاشیه و تراشهٔ سبز بی‌سایه؛ `readOnly` برای پیش‌نمایش خوانا؛ گروه با عرض ظرف یک، دو یا چهار ستون ([09-layout](./09-layout.md)) |
+| کنترل نوار بالا | `.ds-hub-control` | چرخه، زنجیره، گذرنامه، حساب و مدیر در نوار بالای گوشی و ریل: بی‌پرکردن و بی‌حاشیه در حالت آرام، آیکون ۲۰، هاور فقط اشاره‌گر دقیق؛ زنجیرهٔ جاری فقط رنگ آیکون و عدد را می‌گیرد؛ `data-placement="rail"` همان فرم تمام‌عرض |
 | قهرمان | `HeroPanel` | فقط صفحهٔ وضعیت؛ `role="status"` روی بدنه؛ `intent` خنثی/`success`/`reward`؛ تصویر `aria-hidden` |
 | فهرست | `List` + `ListRow` (`featured`) + `RowButton layout="item"` | همه درون یک `Card`؛ ردیف ویژه `surface-nested` + یک `Badge`؛ عمل‌های کناری (ستاره، «⋯») هم‌سطح ردیف، نه روی آن |
 | کارت سررسید | `DueCard` | آیکون، عنوان، متا، یک خط توضیح، پاسخ‌ها `secondary`؛ «بعداً» فقط X سرتیتر |
@@ -104,7 +105,7 @@
 
 | کلاس | آینهٔ | حالت‌ها |
 |---|---|---|
-| `btn-contract-{primary,secondary,ghost,inverse,mastery,danger,danger-subtle,danger-ghost}` | Button | هاور با لایهٔ حالت، فشردن `scale-press`، غیرفعال، ناحیهٔ لمس ۴۴ |
+| `btn-contract-{primary,secondary,ghost,inverse,danger,danger-subtle,danger-ghost}` | Button | هاور با لایهٔ حالت، فشردن `scale-press`، غیرفعال، ناحیهٔ لمس ۴۴ |
 | `btn-contract-icon` | IconButton | همان، بی‌پس‌زمینه |
 | `btn-contract-link` (`is-quiet`) | Link | زیرخط در هاور، رنگ خنثی |
 | `option-contract` | SegmentedControl · Tag انتخابی | انتخاب = `bg-selected` + `border-selected`، فقط از ARIA یا `.is-selected` |

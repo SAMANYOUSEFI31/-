@@ -409,11 +409,13 @@ const NavbarComponent: React.FC<NavbarProps> = ({
           aria-expanded={isCycleDropdownOpen}
           aria-haspopup="true"
           aria-label={`انتخاب فصل، فصل فعلی: ${currentCycle ? currentCycle.title : 'تعریف نشده'}`}
-          className={`layout-hub-control hit-y-44 surface-z1 hover:surface-z2 active:surface-z3 border-subtle radius-control text-role-primary inline-flex items-center transition cursor-pointer active:scale-95 touch-manipulation relative focus-ring-tactical ${
-            inRail ? `layout-nav-row w-full ${railExpanded ? 'px-3 gap-2 justify-between text-sm' : 'gap-1 justify-center text-xs'}` : 'px-2 gap-1 justify-center text-xs'
-          }`}
+          data-placement={inRail ? 'rail' : undefined}
+          data-expanded={inRail && railExpanded ? true : undefined}
+          data-tone="default"
+          className={`ds-hub-control focus-ring-tactical ${inRail ? '' : 'hit-y-44'}`}
         >
-          <span className={`w-2 h-2 radius-pill shrink-0 ${currentCycle ? 'bg-success-bold' : 'bg-reward-bold'}`} />
+          {/* Active cycle = success dot; none = a quiet dot (amber is reserved for «روز پیشرو», ADR-039). */}
+          <span className={`w-2 h-2 radius-pill shrink-0 ${currentCycle ? 'bg-success-bold' : 'bg-neutral-bold'}`} />
           {inRail ? (
             <span className={`font-bold whitespace-nowrap ${railExpanded ? 'flex-1 text-start' : ''}`}>{railExpanded ? cycleTitleDisplay : cycleNumberDisplay}</span>
           ) : (
@@ -422,7 +424,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
               <span className="layout-hub-short font-bold">{cycleNumberDisplay}</span>
             </>
           )}
-          {!inRail || railExpanded ? <ChevronDown className="w-3.5 h-3.5 text-role-muted shrink-0" /> : null}
+          {!inRail || railExpanded ? <ChevronDown className="ds-hub-control__caret" /> : null}
         </button>
 
         {inRail
