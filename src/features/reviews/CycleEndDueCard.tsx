@@ -4,41 +4,28 @@ import type { Cycle } from '../../../shared/types';
 import { formatPersianDate } from '../../../shared/utils/dateUtils';
 import { CYCLE_END_REVIEW_COPY } from '../../../shared/config/reviewStrategicTurnCopy';
 
-import { Button, Card } from '../../design-system';
+import { Button, DueCard } from '../../design-system';
 export interface CycleEndDueCardProps {
   cycle: Cycle;
   onOpen: () => void;
 }
 
-/** Battlefield due layer «پایان چرخه» (ADR-023 §2, priority 2). Opens the cycle-end review. */
+/**
+ * Battlefield due layer «پایان فصل» (ADR-025; PRD 2.3: first in the queue once the period is over).
+ * An invitation, not a gate: today's pillars stay open next to it (five-wave plan ت۷).
+ */
 export const CycleEndDueCard: React.FC<CycleEndDueCardProps> = ({ cycle, onOpen }) => (
-  <Card
+  <DueCard
     id="battlefield-cycle-end-card"
-    role="region"
-    aria-labelledby="cycle-end-due-title"
-    className="text-role-primary"
-    dir="rtl"
+    titleId="cycle-end-due-title"
+    icon={<Flag />}
+    title={cycle.endedEarlyAt ? 'این چرخه زودتر بسته شد' : 'دورهٔ این چرخه تمام شد'}
+    description={<p>«{cycle.title}» تا {formatPersianDate(cycle.endDate, { short: true })}. ثبت امروز باز است؛ مرور هر وقت آماده بودی.</p>}
   >
-    <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-      <div className="flex items-start gap-3 min-w-0 flex-1">
-        <span className="w-9 h-9 radius-control surface-z2 border-standard flex items-center justify-center shrink-0">
-          <Flag className="w-4 h-4 text-role-secondary" aria-hidden="true" />
-        </span>
-        <div className="min-w-0 space-y-0.5">
-          <h3 id="cycle-end-due-title" className="text-sm font-bold text-role-primary leading-snug">
-            {cycle.endedEarlyAt ? 'این چرخه زودتر بسته شد' : 'دورهٔ این چرخه تمام شد'}
-          </h3>
-          <p className="text-xs text-role-secondary leading-relaxed">
-            «{cycle.title}» تا {formatPersianDate(cycle.endDate, { short: true })}
-          </p>
-        </div>
-      </div>
-      <Button variant="primary"
-        type="button"
-        onClick={onOpen}
-      >
+    <div className="ds-due-card__actions">
+      <Button variant="primary" onClick={onOpen}>
         {CYCLE_END_REVIEW_COPY.titleFa}
       </Button>
     </div>
-  </Card>
+  </DueCard>
 );

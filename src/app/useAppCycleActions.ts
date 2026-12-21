@@ -1,3 +1,4 @@
+import { adoptionTargetOnCycleDelete } from '../../shared/engine/cycleDayRange';
 import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import type { Cycle, DailyLog, Review, SystemState } from '../../shared/types';
 import { resolveInheritedStreakForStart } from '../../shared/engine/bushidoCalculations';
@@ -188,6 +189,15 @@ export function useAppCycleActions(options: {
     safeSetLocalStorage(scopedDemoKey, 'true');
 
     const targetCycle = systemState.cycles.find(c => c.id === cycleId) || null;
+    // Same rule as the server (cycleDayRange.ts): between-seasons rows another cycle covers move there.
+    const otherCycles = systemState.cycles.filter(c => c.id !== cycleId);
+    const adoptedLogs = targetCycle
+      ? systemState.logs.flatMap((log) => {
+          const target = adoptionTargetOnCycleDelete(log, targetCycle, otherCycles, (id, date) =>
+            systemState.logs.some((l) => l.cycleId === id && l.date === date));
+          return target ? [{ ...log, cycleId: target }] : [];
+        })
+      : [];
     const targetLogs = systemState.logs.filter(l => l.cycleId === cycleId);
     // Permanent delete leaves no trace: the cycle's reviews go with it (server deletes them too).
     const targetReviews = reviews.filter(r => r.cycleId === cycleId);
@@ -201,7 +211,7 @@ export function useAppCycleActions(options: {
         if (!verifyActiveAccount(activeAccountRef.current, initialOwner)) return prev;
         const { nextCycles, nextLogs } = rollbackOptimisticCycleDelete(
           prev.cycles,
-          prev.logs,
+          prev.logs.filter((l) => !adoptedLogs.some((a) => a.cycleId === l.cycleId && a.date === l.date)),
           cycleId,
           targetCycle,
           targetLogs
@@ -216,7 +226,7 @@ export function useAppCycleActions(options: {
 
     // 1. Calculate remaining cycles first
     const remainingCycles = systemState.cycles.filter(c => c.id !== cycleId);
-    const remainingLogs = systemState.logs.filter(l => l.cycleId !== cycleId);
+    const remainingLogs = [...systemState.logs.filter(l => l.cycleId !== cycleId), ...adoptedLogs];
 
     if (remainingCycles.length === 0) {
       // When deleting the only remaining cycle, cleanly enter zero-cycle state

@@ -52,6 +52,8 @@ export const STRATEGIC_TURN_OPTIONS_ORDERED: readonly StrategicTurnOptionCopy[] 
  */
 export const WEEKLY_REVIEW_COPY = {
   titleFa: 'مرور هفتگی چرخه',
+  /** The one action of the calm card; the decision opens in place. */
+  openFa: 'مرور هفته',
   framingFa: STRATEGIC_TURN_FRAMING_FA,
   continue: STRATEGIC_TURN_OPTIONS.continue,
   adjust: STRATEGIC_TURN_OPTIONS.adjust,

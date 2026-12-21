@@ -119,7 +119,7 @@ describe('D5–D6 archiving a goal or a habit gets Undo', () => {
 
 describe('D7 unlogged-day card', () => {
   const bf = read('src/features/battlefield/BattlefieldView.tsx');
-  const block = bf.slice(bf.indexOf('variant="unlogged"'), bf.indexOf('<CycleEndDueCard'));
+  const block = bf.slice(bf.indexOf('variant="unlogged"'), bf.indexOf('<WeeklyReviewCard'));
   it('«انجام دادم، ثبت نکردم» only goes to that day (no autopsy)', () => {
     assert.doesNotMatch(block, /onOpenAutopsy/);
     assert.match(block, /onSelectDate\(log\.date\)/);

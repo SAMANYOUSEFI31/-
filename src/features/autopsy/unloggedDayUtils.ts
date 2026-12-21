@@ -2,6 +2,7 @@
  * Unlogged (no DailyLog row) ≠ incomplete helpers for Home (S2 §5.2).
  */
 
+import { logBelongsToCycle } from '../../../shared/engine/cycleDayRange';
 import type { Cycle, DailyLog } from '../../../shared/types';
 import { addDaysToDate } from '../../../shared/utils/dateUtils';
 import {
@@ -50,12 +51,8 @@ export function deriveUnloggedDays(
 
   const realDates = new Set<string>();
   for (const log of logs) {
-    const matches =
-      log.cycleId === currentCycle.id ||
-      (!log.cycleId &&
-        log.date >= currentCycle.startDate &&
-        log.date <= cycleEnd);
-    if (!matches) continue;
+    // Date decides the season (cycleDayRange.ts): a row written between seasons counts here.
+    if (!logBelongsToCycle(log, { id: currentCycle.id, startDate: currentCycle.startDate, endDate: cycleEnd })) continue;
     if (isUnloggedDayLog(log)) continue;
     realDates.add(log.date);
   }

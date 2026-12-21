@@ -40,7 +40,7 @@ This is the canonical home of this rule for every agent (Claude, Cursor, Codex, 
    - Navigation, date switching, swipe gestures, and passive scrolling MUST remain completely silent (`soundFX` must NEVER play during date changes or passive browsing).
    - Audio feedback is strictly reserved for deliberate commitments: habit toggles, mastery unlocks, incomplete-day closures, and error alerts.
 3. **Temporal & RTL Layout Alignment**:
-   - Strictly use "روز جاری نبرد" for today, "${n} روز بعد" for future, and "${n} روز قبل" for past.
+   - Strictly use "روز جاری میدان" for today, "${n} روز بعد" for future, and "${n} روز قبل" for past.
    - Auxiliary action buttons ("پرش به روز جاری") must sit at the starting (right) edge in RTL layouts, and passive badges ("کات‌آف شبانه") must balance gracefully at the center/left.
 4. **App Shell: Compact Top Bar vs. Nav Rail** (ADR-030 §3, ADR-032; truth: `docs/current/ux-shell.md` §2):
    - **Compact (< 768px)** only: a sticky top bar (`#top-hub-bar`) holds the status controls (Brand mark, Cycle selector, Streak badge, VIP CTA for non-VIPs, Incomplete-day alert, User/Admin button); primary destinations live in the bottom nav. These controls share one visual height, `h-8` (`sm:h-9`), and get a 44px touch target via `.hit-y-44`.
@@ -48,12 +48,7 @@ This is the canonical home of this rule for every agent (Claude, Cursor, Codex, 
 5. **Affordance Matrix**:
    - Interactive buttons must use `cursor-pointer`, distinct solid or bordered background, and active scale animations.
    - Informative badges and chips must use `cursor-default select-none pointer-events-none` with subtle borders.
-6. **Icon Sizing Hierarchy**:
-   - Level 1 Master Hero: `w-12 h-12` container with `w-6 h-6` icon.
-   - Level 2 Section Header: `w-10 h-10` container with `w-5 h-5` icon.
-   - Level 3 Interactive Habit Cards: `w-10 h-10 shrink-0` container with `w-5 h-5` icon.
-   - Level 4 Stats & Record Cards: `w-8 h-8 shrink-0` container with `w-4 h-4` icon.
-   - Level 5 Inline Micro: `w-3.5 h-3.5` to `w-4 h-4`.
+6. **Page roles and icon sizes (ADR-039)**: section header, status mark, check tile, hero, list row, due card and inline notice come only from the React bridge (`SectionHeader`, `StatusMark`, `CheckTile`/`CheckTileGroup`, `HeroPanel`, `List`/`ListRow`, `DueCard`, `InlineNotice`); their icon, chip and padding sizes are layout tokens per width (`design-system/09-layout.md`). Never hand-write their root classes or restyle them. Which page type gets which pattern (hero only on status screens; lists and settings get section header + one card) is in `docs/decisions/039-design-language-by-page-type.md` §1 — extract principles, not a template.
 7. **Color = intent (DS v6, ADR-033)**: never write hex, `rgb()`, Tailwind palette classes (`zinc-*`, `amber-*`, …) or arbitrary color classes in `src/`. Use only role classes from `src/styles/tokens.css` (surfaces `surface-z0..z3`, text `text-role-*`, intents `text|bg|border|icon-{intent}[-subtle]`). Values and contrast: `/design-system/03-color.md`. Product mapping:
    - `reward` (amber): «روز پیشرو» (Standard Day + today's mission done), «مأموریت امروز», the count of «روز پیشرو» days (`Award`), VIP.
    - `success` (emerald): Standard Day, done (`CheckCircle2`).
@@ -72,16 +67,16 @@ This is the canonical home of this rule for every agent (Claude, Cursor, Codex, 
 10. **Section Header Icon Neutrality & Semantic Color Exclusivity**:
    - Section headers (e.g. Coach Banner, Hall of Records master box, Settings groups, Guide sections) must strictly use neutral icons (`text-role-secondary`). Intent colors are strictly reserved for actual state indicators and metric cards (Discipline Holy Trinity), never for static container titles.
 11. **Direct Milestone State Feedback (No Redundant Toasts)**:
-   - Day milestones (Standard Day = 4/4 pillars, and «روز پیشرو») are directly reflected in the Battlefield day-state badge and audio chime. Redundant floating toast banners are eliminated for a dignified, stoic user experience.
+   - Day milestones (Standard Day = 4/4 pillars, and «روز پیشرو») are directly reflected in the Battlefield day status hero and audio chime. Redundant floating toast banners are eliminated for a dignified, stoic user experience.
 12. **Iconography & Visual Noise Heuristics**:
    - Section headers on Z1 get a single neutral icon on the title, and helper badges on the left are pure typography (no icons).
-   - Date and relative markers (e.g. "روز جاری نبرد") are pure typography without redundant calendar icons.
+   - Date and relative markers (e.g. "روز جاری میدان") are pure typography without redundant calendar icons.
    - Action buttons avoid nested duplicate score/reward pills if the reward is already declared in the header.
-13. **Gauge Segment Geometric Uniformity**:
-   - 10-segment score gauge pills MUST share 100% identical dimensions, borders, and `transition-colors` (avoid `transition-all` or adding/removing borders that cause height jumps or white border flashes).
+13. **No number score; stepped progress only**:
+   - There is no 0..10 score (ADR-038). Day progress is the design-system `Progress` with `segments` (4 steps for the 4 pillars); segments are drawn by the bridge, never by hand.
 14. **Anti-Boxification, Seamless Surfaces & Border Governance**:
    - **تفکیک قطعی کادرهای استاندارد مجاز از قفس‌های سیمی ممنوع (Permitted Curved Cards vs. Banned Wireframes)**:
-     - **کارت‌های اصلی استاندارد با کرو نرم و بردر ظریف کاملاً مجاز و الزامی هستند**: کانتینرهای سطح ۱ ($Z_1$) با شعاع‌های خمیده و کرو نرم (`radius-container` برای کارت، `radius-control` برای کنترل، `radius-overlay` برای دیالوگ؛ مقدارها در `design-system/06-shape.md`) و تک‌حاشیه ظریف `border-standard` (= `border-subtle`) ستون فقرات سیستم طراحی بوشیدو هستند (مانند کادر شاخص و سطح انضباط، کادر پایه‌های ۵ گانه عادات، کادرهای KPI، و پنل‌های تله‌متری). این کادرها هرگز نباید حذف شوند.
+     - **کارت‌های اصلی استاندارد با کرو نرم و بردر ظریف کاملاً مجاز و الزامی هستند**: کانتینرهای سطح ۱ ($Z_1$) با شعاع‌های خمیده و کرو نرم (`radius-container` برای کارت، `radius-control` برای کنترل، `radius-overlay` برای دیالوگ؛ مقدارها در `design-system/06-shape.md`) و تک‌حاشیه ظریف `border-standard` (= `border-subtle`) ستون فقرات سیستم طراحی بوشیدو هستند (مانند کادر شاخص و سطح انضباط، کادر چهار پایهٔ روزانه، کادرهای KPI، و پنل‌های تله‌متری). این کادرها هرگز نباید حذف شوند.
      - **آنچه اکیداً ممنوع است (Banned Harsh Wireframes)**: ۱. کشیدن کادرهای مستطیلی با زاویه‌های تیز ۹۰ درجه بدون کرو (`rounded-none` یا رادیوس‌های نامتناسب)، ۲. خطوط برش سراسری افقی/عمودی تند داخل یک کارت (`border-t`, `border-b`) که سطح کارت را شبیه دفترچه خط‌دار سیمی می‌کند، ۳. کادربندی‌های تو در تو خط‌دار (کشیدن کادر بردردار درون کادر بردردار دیگر برای تک‌تک متن‌ها یا میله‌های نمودار)، ۴. حاشیه‌های سفید تند و درخشان (`border-white` یا کادر روشن‌تر از `border-default`).
    - **تفکیک داخلی یکپارچه (Seamless Internal Surfaces)**: تفکیک زیربخش‌ها در داخل یک کارت ($Z_1$) باید از طریق سطح `surface-nested` (`surface-z2`)، گپ و پدینگ متقارن، و تایپوگرافی سلسله‌مراتبی انجام شود، نه کشیدن خطوط بردر اضافه در اطراف هر المان خرد.
    - **نمودارها**: نمودارها باید دارای ساختاری شناور و ارگانیک با خطوط منحنی رِند و نرم (Smooth Spline / Bezier Curves) و فیل گرادیان ملایم باشند، نه ستون‌های تکه‌تکه در کادرهای خط‌کشی‌شده.

@@ -51,7 +51,7 @@ describe('More tab IA content (owner ذ)', () => {
       const src = read(rel);
       assert.doesNotMatch(
         src,
-        /onToggleHabit|entity-card-habit|WeeklyReviewCard|GoalEndReviewCard|GoalsTodayBlock|dueQueue|TacticalHeatmap90|IncompleteDayBanner|NotificationBanner|sidePanel/,
+        /onToggleHabit|entity-card-habit|CheckTile|PillarTiles|WeeklyReviewCard|GoalEndReviewCard|GoalsTodayBlock|dueQueue|TacticalHeatmap90|IncompleteDayBanner|NotificationBanner|sidePanel/,
         rel,
       );
     }

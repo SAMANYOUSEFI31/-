@@ -68,8 +68,10 @@ describe('Goals list typography and history', () => {
 
   it('«⋯» menu reserves the card end edge so it never covers the tick stamp', () => {
     const src = read('src/features/goals/GoalsTodayBlock.tsx');
-    assert.match(src, /hasMenu \? 'pe-14' : ''/);
-    assert.doesNotMatch(src, /absolute top-2 end-2/);
+    // ADR-039 list row: the row button, the pin star and the «⋯» menu are flex siblings, so the
+    // menu takes its own space at the end edge and never overlaps the status mark.
+    assert.match(src, /<ListRow[\s\S]*?<RowButton[\s\S]*?<OverflowMenu[\s\S]*?<\/ListRow>/);
+    assert.doesNotMatch(src, /absolute/);
   });
 
   it('goal review history shows the pressed label and a Jalali date, never raw ids or ISO', () => {

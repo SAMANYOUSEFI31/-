@@ -16,7 +16,7 @@
 | خطا | — | `border-danger` (۲px) | `text-danger` + آیکون | `aria-invalid` + `aria-describedby` |
 
 ## قرارداد هاور و فشردن (یکسان در همه)
-هاور فقط برای عنصر تعاملی است و فقط زیر `@media (hover:hover)`، تا روی لمس گیر نکند. سه دستور دارد و هر کامپوننت دقیقاً یکی را می‌گیرد:
+هاور فقط برای عنصر تعاملی است و فقط زیر `@media (hover: hover) and (pointer: fine)` (و واریانت `hover:` Tailwind که در `src/index.css` همین شرط را دارد)، تا روی لمس و قلم گیر نکند ([ADR-039](../docs/decisions/039-design-language-by-page-type.md) §۵). سه دستور دارد و هر کامپوننت دقیقاً یکی را می‌گیرد:
 
 | عنصر | هاور | فشرده |
 |---|---|---|

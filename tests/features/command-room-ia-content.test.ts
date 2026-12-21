@@ -83,7 +83,7 @@ describe('Command room IA content (owner ذ)', () => {
     for (const rel of files) {
       const src = read(rel);
       assert.doesNotMatch(src, /dueQueue|WeeklyReviewCard|GoalEndReviewCard|GoalsTodayBlock|PaymentModal|sidePanel/, rel);
-      assert.doesNotMatch(src, /onToggleHabit|entity-card-habit/, rel);
+      assert.doesNotMatch(src, /onToggleHabit|entity-card-habit|CheckTile|PillarTiles/, rel);
     }
     const view = read('src/features/dashboard/CycleDashboardView.tsx');
     assert.match(view, /همهٔ چرخه‌ها/);

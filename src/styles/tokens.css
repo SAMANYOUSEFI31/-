@@ -61,7 +61,7 @@
 .surface-backdrop-dropdown { background-color: transparent; }
 
 /* Interaction on transparent / row-like elements = state layer (DS 10). Hover only with a mouse. */
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .hover\:surface-z1:hover { background-color: var(--surface-raised); }
   .hover\:surface-z2:hover { background-color: var(--surface-nested); }
   .hover\:surface-z3:hover { background-color: var(--surface-overlay); }
@@ -92,7 +92,7 @@
 .text-role-muted { color: var(--text-subtlest); }
 .text-role-disabled { color: var(--text-disabled); }
 .icon-role-default { color: var(--icon-default); }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .hover\:text-role-primary:hover { color: var(--text-default); }
   .hover\:text-role-secondary:hover { color: var(--text-subtle); }
   .group:hover .group-hover\:text-role-primary { color: var(--text-default); }
@@ -122,7 +122,7 @@
 .border-brand { border-color: var(--border-brand); }
 .border-brand-subtle { border-color: var(--border-brand-subtle); }
 .text-on-brand { color: var(--text-on-brand); }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .hover\:bg-brand-subtle:hover { background-color: var(--bg-brand-subtle-hover); }
   .hover\:text-brand:hover { color: var(--text-brand); }
 }
@@ -133,7 +133,7 @@
 .border-danger { border-color: var(--border-danger); }
 .border-danger-subtle { border-color: var(--border-danger-subtle); }
 .text-on-danger { color: var(--text-on-danger); }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .hover\:bg-danger-subtle:hover { background-color: var(--bg-danger-subtle-hover); }
   .hover\:text-danger:hover { color: var(--text-danger); }
 }
@@ -144,7 +144,7 @@
 .border-success { border-color: var(--border-success); }
 .border-success-subtle { border-color: var(--border-success-subtle); }
 .text-on-success { color: var(--text-on-success); }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .hover\:bg-success-subtle:hover { background-color: var(--bg-success-subtle-hover); }
   .hover\:text-success:hover { color: var(--text-success); }
 }
@@ -155,7 +155,7 @@
 .border-info { border-color: var(--border-info); }
 .border-info-subtle { border-color: var(--border-info-subtle); }
 .text-on-info { color: var(--text-on-info); }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .hover\:bg-info-subtle:hover { background-color: var(--bg-info-subtle-hover); }
   .hover\:text-info:hover { color: var(--text-info); }
 }
@@ -166,7 +166,7 @@
 .border-reward { border-color: var(--border-reward); }
 .border-reward-subtle { border-color: var(--border-reward-subtle); }
 .text-on-reward { color: var(--text-on-reward); }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .hover\:bg-reward-subtle:hover { background-color: var(--bg-reward-subtle-hover); }
   .hover\:border-reward:hover, .hover\:border-reward-subtle:hover { border-color: var(--border-reward); }
   .hover\:text-reward:hover { color: var(--text-reward); }
@@ -179,7 +179,7 @@
 .border-streak { border-color: var(--border-streak); }
 .border-streak-subtle { border-color: var(--border-streak-subtle); }
 .text-on-streak { color: var(--text-on-streak); }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .hover\:bg-streak-subtle:hover { background-color: var(--bg-streak-subtle-hover); }
   .hover\:text-streak:hover { color: var(--text-streak); }
 }
@@ -190,7 +190,7 @@
 .border-resolved { border-color: var(--border-resolved); }
 .border-resolved-subtle { border-color: var(--border-resolved-subtle); }
 .text-on-resolved { color: var(--text-on-resolved); }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .hover\:bg-resolved-subtle:hover { background-color: var(--bg-resolved-subtle-hover); }
   .hover\:text-resolved:hover { color: var(--text-resolved); }
 }
@@ -260,7 +260,7 @@
   transition-timing-function: var(--ease-move);
   cursor: pointer;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .btn-contract-primary:hover:not(:disabled):not(.is-disabled) { background-color: var(--bg-brand-bold-hover); }
 }
 .btn-contract-primary:active:not(:disabled):not(.is-disabled) { background-color: var(--bg-brand-bold-pressed); transform: scale(var(--scale-press)); }
@@ -274,7 +274,7 @@
   transition-timing-function: var(--ease-move);
   cursor: pointer;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .btn-contract-mastery:hover:not(:disabled):not(.is-disabled) { background-color: var(--bg-reward-bold-hover); }
 }
 .btn-contract-mastery:active:not(:disabled):not(.is-disabled) { background-color: var(--bg-reward-bold-pressed); transform: scale(var(--scale-press)); }
@@ -289,7 +289,7 @@
   transition-timing-function: var(--ease-move);
   cursor: pointer;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .btn-contract-secondary:hover:not(:disabled):not(.is-disabled) { background-color: var(--bg-neutral-subtle-hover); border-color: var(--border-default-hover); }
 }
 .btn-contract-secondary:active:not(:disabled):not(.is-disabled) { background-color: var(--bg-neutral-subtle-pressed); transform: scale(var(--scale-press)); }
@@ -303,7 +303,7 @@
   transition-timing-function: var(--ease-move);
   cursor: pointer;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .btn-contract-ghost:hover:not(:disabled):not(.is-disabled) { background-color: var(--interaction-hover); color: var(--text-default); }
 }
 .btn-contract-ghost:active:not(:disabled):not(.is-disabled) { background-color: var(--interaction-pressed); transform: scale(var(--scale-press)); }
@@ -318,7 +318,7 @@
   transition-timing-function: var(--ease-move);
   cursor: pointer;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .btn-contract-danger:hover:not(:disabled):not(.is-disabled) { background-color: var(--bg-danger-bold-hover); }
 }
 .btn-contract-danger:active:not(:disabled):not(.is-disabled) { background-color: var(--bg-danger-bold-pressed); transform: scale(var(--scale-press)); }
@@ -333,7 +333,7 @@
   transition-timing-function: var(--ease-move);
   cursor: pointer;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .btn-contract-danger-subtle:hover:not(:disabled):not(.is-disabled) { background-color: var(--bg-danger-subtle-hover); }
 }
 .btn-contract-danger-subtle:active:not(:disabled):not(.is-disabled) { background-color: var(--bg-danger-subtle-pressed); transform: scale(var(--scale-press)); }
@@ -347,7 +347,7 @@
   transition-timing-function: var(--ease-move);
   cursor: pointer;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .btn-contract-danger-ghost:hover:not(:disabled):not(.is-disabled) { background-color: var(--bg-danger-subtle); color: var(--text-danger); }
 }
 .btn-contract-danger-ghost:active:not(:disabled):not(.is-disabled) { background-color: var(--bg-danger-subtle-pressed); color: var(--text-danger); transform: scale(var(--scale-press)); }
@@ -362,7 +362,7 @@
   transition-timing-function: var(--ease-move);
   cursor: pointer;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .btn-contract-inverse:hover:not(:disabled):not(.is-disabled) { background-color: var(--bg-neutral-bold-hover); }
 }
 .btn-contract-inverse:active:not(:disabled):not(.is-disabled) { background-color: var(--bg-neutral-bold-pressed); transform: scale(var(--scale-press)); }
@@ -381,7 +381,7 @@
   transition-timing-function: var(--ease-move);
   cursor: pointer;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .btn-contract-icon:hover:not(:disabled):not(.is-disabled) { background-color: var(--interaction-hover); color: var(--icon-default); }
 }
 .btn-contract-icon:active:not(:disabled):not(.is-disabled) { background-color: var(--interaction-pressed); transform: scale(var(--scale-press)); }
@@ -400,12 +400,12 @@
   transition-duration: var(--duration-fast);
   cursor: pointer;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .btn-contract-link:hover:not(:disabled):not(.is-disabled) { color: var(--text-link-hover); }
 }
 /* Quiet link: secondary text, underline on hover only (switch-mode links like «حساب نداری؟ ثبت‌نام»). */
 .btn-contract-link.is-quiet { color: var(--text-subtle); text-decoration-line: none; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .btn-contract-link.is-quiet:hover:not(:disabled) { color: var(--text-default); text-decoration-line: underline; }
 }
 
@@ -454,7 +454,7 @@
     inset-block: min(0px, calc((var(--touch-target-min) - 100%) / -2));
   }
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .option-contract:hover:not(:disabled):not([aria-pressed='true']):not([aria-checked='true']):not([aria-current]):not([aria-selected='true']):not(.is-selected) {
     border-color: var(--border-default-hover);
     color: var(--text-default);
@@ -481,7 +481,7 @@
   transition-timing-function: var(--ease-move);
   cursor: pointer;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .row-contract:hover:not(:disabled) { background-color: var(--interaction-hover); }
 }
 .row-contract:active:not(:disabled) { background-color: var(--interaction-pressed); }
@@ -496,7 +496,7 @@
   transition-timing-function: var(--ease-move);
   cursor: pointer;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .card-link-contract:hover:not(:disabled) { border-color: var(--border-default-hover); }
   .card-link-contract.is-nested:hover:not(:disabled) { background-color: var(--interaction-hover); }
 }
@@ -542,37 +542,6 @@
 /* =========================================================================
  * 12. ENTITY CONTRACTS (product patterns built only from DS tokens)
  * ========================================================================= */
-/* Habit card: an interactive card (DS 10: hover = border-default-hover, press = scale-press). */
-.entity-card-habit {
-  background-color: var(--surface-raised);
-  border: var(--border-width-thin) solid var(--border-subtle);
-  border-radius: var(--radius-container);
-  min-height: var(--touch-target-min);
-  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
-  transition-duration: var(--duration-fast);
-  transition-timing-function: var(--ease-move);
-  cursor: pointer;
-  touch-action: manipulation;
-}
-@media (hover: hover) {
-  .entity-card-habit:hover { border-color: var(--border-default-hover); }
-}
-.entity-card-habit:active { transform: scale(var(--scale-press)); }
-.entity-card-habit.is-checked-standard { border-color: var(--border-success-subtle); }
-.entity-card-habit.is-checked-mastery { border-color: var(--border-reward-subtle); }
-/* Unavailable (future day, before start, archived) = DS disabled. The sample preview is read-only,
- * not unavailable: it keeps full legibility (DS 10: disabled is for controls that cannot act now;
- * a preview exists to be read) and only drops interaction. */
-.entity-card-habit:disabled:not(.is-readonly),
-.entity-card-habit.is-locked {
-  opacity: var(--opacity-disabled);
-  cursor: not-allowed;
-  pointer-events: none;
-}
-.entity-card-habit.is-readonly {
-  cursor: default;
-  pointer-events: none;
-}
 .entity-stamp-target {
   background-color: var(--surface-nested);
   border: var(--border-width-thin) solid var(--border-default);
@@ -610,7 +579,7 @@
   textarea.field-contract { min-block-size: calc(var(--control-md) * 2); resize: vertical; }
   select.field-contract { cursor: pointer; }
   .field-contract::placeholder { color: var(--text-subtlest); opacity: 1; }
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .field-contract:hover:not(:disabled) { border-color: var(--border-input-hover); }
   }
   .field-contract:focus { outline: none; border-color: var(--border-input-hover); }
@@ -618,12 +587,4 @@
   .field-contract[aria-invalid='true'] { border-color: var(--border-danger); box-shadow: inset 0 0 0 var(--border-width-thin) var(--border-danger); }
   .field-contract:disabled { background-color: var(--bg-disabled); color: var(--text-disabled); border-color: var(--border-disabled); cursor: not-allowed; }
   .field-contract:read-only:not(:disabled):not(select) { background-color: var(--bg-neutral-subtle); border-color: var(--border-subtle); }
-}
-.entity-gauge-track {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
-  width: 100%;
-  padding: var(--space-0\.5) 0;
 }

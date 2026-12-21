@@ -11,6 +11,9 @@ export interface DisclosureProps {
   summary: React.ReactNode;
   children: React.ReactNode;
   defaultOpen?: boolean;
+  /** Controlled mode: pass both to keep the section open while something needs it (e.g. a conflict). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   /** Stable ids for tests / deep links; generated when omitted. */
   id?: string;
   panelId?: string;
@@ -18,8 +21,15 @@ export interface DisclosureProps {
   'data-testid'?: string;
 }
 
-export function Disclosure({ summary, children, defaultOpen = false, id, panelId, className = '', ...rest }: DisclosureProps) {
-  const [open, setOpen] = useState(defaultOpen);
+export function Disclosure({
+  summary, children, defaultOpen = false, open: controlledOpen, onOpenChange, id, panelId, className = '', ...rest
+}: DisclosureProps) {
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = (next: boolean) => {
+    if (controlledOpen === undefined) setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  };
   const auto = useId();
   const panel = panelId || `${auto}-panel`;
   return (
@@ -27,7 +37,7 @@ export function Disclosure({ summary, children, defaultOpen = false, id, panelId
       <RowButton
         id={id}
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-controls={panel}
       >

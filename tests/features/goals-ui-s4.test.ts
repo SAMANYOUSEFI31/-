@@ -73,7 +73,7 @@ describe('S4 Goals UI + reviews + bank pickers', () => {
     assert.match(endCard, /copy\.adjust\.labelFa|تنظیم مسیر/);
     assert.match(endCard, /copy\.end\.labelFa|پایان/);
     assert.match(endCard, /onDecide\('stop'/);
-    assert.match(today, /اهداف امروز/);
+    assert.match(today, /گام‌های هدف امروز/);
     assert.match(today, /نشد/);
     assert.match(battlefield, /GoalsTodayBlock/);
     assert.match(battlefield, /GoalEndReviewCard/);

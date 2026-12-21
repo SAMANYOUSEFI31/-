@@ -267,7 +267,7 @@ export function formatPersianDate(dateStr: string, options: { withWeekday?: bool
  */
 export function getRelativeDateLabel(dateStr: string, baseDateStr: string = getLogicalTodayDate()): string {
   const diff = daysBetween(baseDateStr, dateStr);
-  if (diff === 0) return 'روز جاری نبرد';
+  if (diff === 0) return 'روز جاری میدان';
   if (diff === 1) return '۱ روز بعد';
   if (diff > 1) return `${toPersianDigits(diff)} روز بعد`;
   return `${toPersianDigits(Math.abs(diff))} روز قبل`;

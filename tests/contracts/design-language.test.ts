@@ -7,6 +7,8 @@ const read = (file: string) => fs.readFileSync(file, 'utf8');
 const bridge = new Set([
   'Button', 'ButtonLink', 'CardButton', 'RowButton', 'OptionButton',
   'Card', 'Badge', 'TextField', 'SelectField', 'TextArea',
+  // ADR-039 roles: same category, same form; pages never restyle them.
+  'SectionHeader', 'StatusMark', 'CheckTile', 'CheckTileGroup', 'HeroPanel', 'List', 'ListRow', 'DueCard',
 ]);
 const fields = new Set(['TextField', 'TextArea', 'SelectField']);
 const skin = /(?:^|[\s:'"`])(?:radius-|rounded|bg-|surface-|shadow-|ring-|border(?:-|\s)|outline-|active:|disabled:|hover:|transition|animate-|motion-|focus-ring-|p[xy]?-\d|h-\d|min-h-|max-h-|text-(?:xs|sm|base|lg|xl|\dxl))/;
@@ -68,5 +70,33 @@ describe('Product design language', () => {
     assert.match(css, /:has\(\.ds-action-busy\) \.ds-action-content \{ opacity: 0/);
     assert.match(css, /\.ds-floating-notice\s*\{[^}]*inset-block-end: var\(--dock-clearance\)/);
     assert.match(read('src/styles/tokens.css'), /\.field-contract\[aria-invalid='true'\] \{[^}]*box-shadow: inset/);
+  });
+
+  it('ADR-039 roles are reached only through the bridge, never by hand-written role classes', () => {
+    const files = fs.readdirSync('src', { recursive: true, encoding: 'utf8' })
+      .filter(file => file.endsWith('.tsx') && !file.startsWith('design-system/'));
+    // Block classes belong to the bridge; element slots (ds-row-item__title, ds-due-card__actions) are content.
+    const block = /\bds-(?:check-tile|check-tile-group|hero|due-card|notice|section-header|list|list-row|status-mark)(?![\w-])/;
+    const offenders = files.filter(file => {
+      const src = read(`src/${file}`);
+      return [...src.matchAll(/className=(?:"([^"]*)"|\{`([^`]*)`\}|\{'([^']*)'\})/g)]
+        .some(m => block.test(m[1] ?? m[2] ?? m[3] ?? ''));
+    });
+    assert.deepEqual(offenders, []);
+  });
+
+  it('one hover rule: hover styles apply only to a fine pointer (no sticky hover after a tap)', () => {
+    const css = ['src/design-system/patterns.css', 'src/styles/tokens.css'].map(read).join('\n');
+    assert.doesNotMatch(css, /@media \(hover: hover\)\s*\{/);
+    assert.match(read('src/index.css'), /@custom-variant hover \(@media \(hover: hover\) and \(pointer: fine\)/);
+  });
+
+  it('done is the same sign everywhere: StatusMark in tiles and rows, success color, no local shadow', () => {
+    const css = read('src/design-system/patterns.css');
+    assert.match(read('src/design-system/components/Roles.tsx'), /<StatusMark state=\{checked \? 'done' : 'open'\} \/>/);
+    assert.match(read('src/features/goals/GoalsTodayBlock.tsx'), /<StatusMark state=/);
+    assert.match(css, /\.ds-status-mark\[data-state='done'\] \{ color: var\(--icon-success\); \}/);
+    const tile = css.slice(css.indexOf('.ds-check-tile {'), css.indexOf('.ds-hero'));
+    assert.doesNotMatch(tile, /box-shadow:\s*var\(--shadow/);
   });
 });

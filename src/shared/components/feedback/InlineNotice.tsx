@@ -27,13 +27,7 @@ export interface InlineNoticeProps {
   className?: string;
 }
 
-const TONE: Record<InlineNoticeTone, { box: string; tile: string; title: string }> = {
-  neutral: { box: 'surface-z1 border-standard', tile: 'surface-z2 text-role-secondary', title: 'text-role-primary' },
-  info: { box: 'bg-info-subtle border border-info-subtle', tile: 'surface-z2 text-info', title: 'text-role-primary' },
-  danger: { box: 'bg-danger-subtle border border-danger-subtle', tile: 'surface-z2 text-danger', title: 'text-role-primary' },
-  success: { box: 'bg-success-subtle border border-success-subtle', tile: 'surface-z2 text-success', title: 'text-role-primary' },
-};
-
+/** Shape, size and tone colors live in src/design-system/patterns.css (`.ds-notice`, ADR-039). */
 export function InlineNotice({
   id,
   icon: Icon,
@@ -44,26 +38,23 @@ export function InlineNotice({
   role = 'status',
   className = '',
 }: InlineNoticeProps) {
-  const t = TONE[tone];
   return (
-    <div id={id} role={role} className={`${t.box} radius-container p-4 ${className}`.trim()}>
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
-        <div className="flex items-start gap-3 min-w-0">
-          <div className={`w-9 h-9 radius-control ${t.tile} flex items-center justify-center shrink-0`}>
-            <Icon className="w-4 h-4" aria-hidden="true" />
-          </div>
-          <div className="min-w-0 space-y-1">
-            <p className={`text-sm font-bold ${t.title}`}>{title}</p>
-            {children ? <div className="text-xs text-role-secondary leading-relaxed text-start">{children}</div> : null}
-          </div>
+    <div id={id} role={role} data-tone={tone} className={`ds-notice ${className}`.trim()}>
+      <div className="ds-notice__main">
+        <span className="ds-notice__chip" aria-hidden="true">
+          <Icon />
+        </span>
+        <div className="ds-notice__text">
+          <p className="ds-notice__title">{title}</p>
+          {children ? <div className="ds-notice__body">{children}</div> : null}
         </div>
-        {action ? <div className="w-full sm:w-auto shrink-0">{action}</div> : null}
       </div>
+      {action ? <div className="ds-notice__action">{action}</div> : null}
     </div>
   );
 }
 
 /** The shared action button inside an InlineNotice (secondary, 44px target). */
 export const InlineNoticeAction: React.FC<Omit<ButtonProps, 'className' | 'style' | 'variant' | 'placement'>> = (props) => (
-  <Button variant="secondary" className="w-full sm:w-auto" {...props} />
+  <Button variant="secondary" {...props} />
 );

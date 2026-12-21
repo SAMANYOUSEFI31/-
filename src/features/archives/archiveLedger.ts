@@ -1,3 +1,4 @@
+import { logBelongsToCycle } from '../../../shared/engine/cycleDayRange';
 import type { Cycle, DailyLog } from '../../../shared/types';
 import { computeDailyProperties } from '../../../shared/engine/bushidoCalculations';
 import type { GoalFocusLookup } from '../../../shared/engine/dayFocus';
@@ -53,7 +54,7 @@ function trimmed(value?: string | null): string {
 
 function cycleLogsFor(cycle: Cycle, logs: DailyLog[]): DailyLog[] {
   return logs.filter(
-    (log) => log.cycleId === cycle.id || (log.date >= cycle.startDate && log.date <= cycle.endDate)
+    (log) => logBelongsToCycle(log, cycle)
   );
 }
 

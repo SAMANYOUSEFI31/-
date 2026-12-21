@@ -23,11 +23,17 @@ export interface OverflowMenuProps {
   label: string;
   items: OverflowMenuItem[];
   triggerTestId?: string;
+  /**
+   * `auto` (default) opens upward when the trigger sits in the lower part of the viewport, so the
+   * menu never hides under the bottom navigation or runs off the screen.
+   */
+  placement?: 'auto' | 'above' | 'below';
   className?: string;
 }
 
-export function OverflowMenu({ label, items, triggerTestId, className = '' }: OverflowMenuProps) {
+export function OverflowMenu({ label, items, triggerTestId, placement = 'auto', className = '' }: OverflowMenuProps) {
   const [open, setOpen] = useState(false);
+  const [opensAbove, setOpensAbove] = useState(placement === 'above');
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
@@ -89,6 +95,12 @@ export function OverflowMenu({ label, items, triggerTestId, className = '' }: Ov
         data-testid={triggerTestId}
         onClick={(e) => {
           e.stopPropagation();
+          if (!open && placement === 'auto' && triggerRef.current) {
+            const { bottom } = triggerRef.current.getBoundingClientRect();
+            setOpensAbove(bottom > window.innerHeight * 0.6);
+          } else if (placement !== 'auto') {
+            setOpensAbove(placement === 'above');
+          }
           setOpen((v) => !v);
         }}
         aria-label={label}
@@ -104,7 +116,7 @@ export function OverflowMenu({ label, items, triggerTestId, className = '' }: Ov
           id={menuId}
           role="menu"
           aria-label={label}
-          className="absolute top-full end-0 mt-1 z-20 min-w-40 ds-menu"
+          className={`absolute ${opensAbove ? 'bottom-full mb-1' : 'top-full mt-1'} end-0 z-20 min-w-40 ds-menu`}
         >
           {items.map((item) => (
             <RowButton

@@ -77,20 +77,23 @@ const baseInput: DueLayerInput = {
   hasCycleEndDue: false,
 };
 
-describe('M3-1 due queue: cycle_end is the rest tier, after weekly and goal end (ذ۳)', () => {
-  it('goal end and weekly outrank cycle_end', () => {
+describe('M3-1 due queue → PRD 2.3: cycle_end leads once the period is over', () => {
+  it('cycle_end outranks every other due card', () => {
     assert.equal(
-      resolveDueLayer({ ...baseInput, hasCycleEndDue: true, hasGoalEndDue: true, hasWeeklyDue: true }),
-      'goal_end'
-    );
-    assert.equal(
-      resolveDueLayer({ ...baseInput, hasCycleEndDue: true, hasWeeklyDue: true }),
-      'weekly'
+      resolveDueLayer({
+        ...baseInput,
+        hasCycleEndDue: true,
+        hasMissedIncomplete: true,
+        hasMissedUnlogged: true,
+        hasGoalEndDue: true,
+        hasWeeklyDue: true,
+      }),
+      'cycle_end'
     );
     assert.equal(resolveDueLayer({ ...baseInput, hasCycleEndDue: true }), 'cycle_end');
   });
-  it('a missed day still comes first', () => {
-    assert.equal(resolveDueLayer({ ...baseInput, hasCycleEndDue: true, hasMissedUnlogged: true }), 'missed_unlogged');
+  it('without a season end, a missed day still comes first', () => {
+    assert.equal(resolveDueLayer({ ...baseInput, hasMissedUnlogged: true, hasWeeklyDue: true }), 'missed_unlogged');
   });
   it('never on sample data', () => {
     assert.equal(resolveDueLayer({ ...baseInput, isSample: true, hasCycleEndDue: true }), null);
@@ -371,8 +374,14 @@ describe('M3-8 entries', () => {
     assert.match(src, /hasCycleEndDue/);
     assert.match(src, /dueLayer === 'cycle_end'/);
   });
-  it('Battlefield blocks logging after the cycle period (no orphan logs)', () => {
-    assert.match(read('src/features/battlefield/BattlefieldView.tsx'), /isAfterCycleEnd/);
+  it('→ ADR-039 (ت۷): a day after the cycle end stays writable and is never orphaned', () => {
+    const bf = read('src/features/battlefield/BattlefieldView.tsx');
+    // The period lock no longer includes the after-end days; the banner says where they count.
+    assert.match(bf, /const isPeriodLocked = isCycleArchived \|\| isFuture \|\| isBeforeCycleStart;/);
+    assert.match(bf, /isAfterCycleEnd\s*\?\s*'این روز بعد از پایان چرخه است/);
+    // Membership is by date range (logBelongsToCycle), and a cycle delete adopts covered rows.
+    assert.match(read('server/db/cycles.ts'), /adoptionTargetOnCycleDelete/);
+    assert.match(read('src/app/useAppCycleActions.ts'), /adoptionTargetOnCycleDelete/);
   });
   it('archived banner offers a next step («شروع چرخه»), not a dead end', () => {
     const src = read('src/features/battlefield/BattlefieldView.tsx');
