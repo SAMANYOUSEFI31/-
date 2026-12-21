@@ -22,7 +22,7 @@ export interface NavbarNavRailProps {
   mainTabs: NavRailTab[];
   metrics: { elapsedDays: number; pureStreak: number };
   sizeClass: Extract<WindowSizeClass, 'medium' | 'expanded'>;
-  userProfile: { isVip: boolean; isAdmin?: boolean };
+  userProfile: { hasPass: boolean; isAdmin?: boolean };
   /** ADR-018: user-controlled label visibility */
   railExpanded: boolean;
   onToggleRailExpanded: () => void;
@@ -30,7 +30,7 @@ export interface NavbarNavRailProps {
   brand?: React.ReactNode;
   /** ADR-030 §3: cycle switcher and streak under the header. */
   hub?: React.ReactNode;
-  /** ADR-030 §3: account / VIP / admin at the foot of the rail. */
+  /** ADR-030 §3: account / pass / admin at the foot of the rail. */
   account?: React.ReactNode;
 }
 
@@ -116,7 +116,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
             const isActive = isCanonicalActive(activeTab, tab.id);
             const hasMilestoneAlert =
               tab.id === 'profile' &&
-              !userProfile.isVip &&
+              !userProfile.hasPass &&
               (metrics.elapsedDays >= 30 || metrics.pureStreak >= 7);
             const label = showFullLabel ? tab.label : tab.shortLabel;
 

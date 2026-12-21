@@ -1145,6 +1145,16 @@ async function executeReplayLoop(
         continue;
       }
 
+      // Branch 4c: PASS_REQUIRED (402, ADR-040) -> a queued season/goal create the pass gate refused.
+      // Held with its dependents on this device (never dropped) and re-queued after a purchase
+      // (requeuePassHeldItems); the rest of the queue keeps flowing.
+      if (classification === 'PASS_REQUIRED') {
+        quarantineItemAndDependents(initialOwner, item, 'PASS_REQUIRED', 'HTTP 402 Pass Required');
+        failedCount++;
+        options.onItemFailure?.({ ...item, classification: 'PASS_REQUIRED' }, new Error('HTTP 402 Pass Required'));
+        continue;
+      }
+
       // Branch 5: VALIDATION_ERROR (400, 422) -> Non-retryable validation failures quarantined immediately
       if (classification === 'VALIDATION_ERROR') {
         quarantineItemAndDependents(

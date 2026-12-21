@@ -21,8 +21,8 @@ const userB = 'm3-user-beta';
 function user(id: string, phone: string) {
   const now = new Date().toISOString();
   return {
-    id, phoneNumber: phone, name: id, email: null, passwordHash: null, tier: 'free', isVip: false, isAdmin: false,
-    tokenVersion: 0, nightOwlCutoffHour: 4, accentTheme: 'amber', vipSince: null, vipExpiresAt: null,
+    id, phoneNumber: phone, name: id, email: null, passwordHash: null, isAdmin: false,
+    tokenVersion: 0, nightOwlCutoffHour: 4, accentTheme: 'amber', passPlanId: null, passExpiresAt: null,
     paymentRefId: null, createdAt: now, updatedAt: now,
   };
 }
@@ -30,8 +30,8 @@ function user(id: string, phone: string) {
 describe('M3 server: early end, restore, delete', () => {
   let server: http.Server;
   let baseUrl = '';
-  const tokenA = generateToken({ userId: userA, phoneNumber: '09120000001', isVip: false, tier: 'FREE' });
-  const tokenB = generateToken({ userId: userB, phoneNumber: '09120000002', isVip: false, tier: 'FREE' });
+  const tokenA = generateToken({ userId: userA, phoneNumber: '09120000001' });
+  const tokenB = generateToken({ userId: userB, phoneNumber: '09120000002' });
 
   before(async () => {
     server = http.createServer(app);

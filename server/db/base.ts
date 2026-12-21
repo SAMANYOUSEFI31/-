@@ -105,17 +105,18 @@ export interface DBUser {
   phoneNumber?: string | null;
   name?: string | null;
   passwordHash?: string | null;
-  tier: string;
-  isVip: boolean;
   isAdmin?: boolean;
   tokenVersion?: number;
   nightOwlCutoffHour?: number;
   accentTheme?: string;
   analyticsOptOut?: boolean;
   datasetGeneration?: number;
-  vipSince?: string | null;
-  vipExpiresAt?: string | null;
-  bootcampExpiresAt?: string | null;
+  /** Cycle Pass (ADR-040, shared/offer/entitlement.ts). */
+  passPlanId?: string | null;
+  passExpiresAt?: string | null;
+  passPausedAt?: string | null;
+  passLastPauseAt?: string | null;
+  freeSeasonEndsOn?: string | null;
   paymentRefId?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -573,13 +574,11 @@ export function ensureDefaultAdminAndUsers() {
       phoneNumber: SUPER_ADMIN_PHONE || null,
       name: SUPER_ADMIN_NAME,
       passwordHash: adminHashedPass,
-      tier: 'vip_samurai',
-      isVip: true,
       isAdmin: true,
       nightOwlCutoffHour: DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
       accentTheme: 'amber',
-      vipSince: nowStr,
-      vipExpiresAt: nextYearStr,
+      passPlanId: 'cycle_pass_annual',
+      passExpiresAt: nextYearStr,
       paymentRefId: 'REF-ADMIN-MASTER-001',
       createdAt: nowStr,
       updatedAt: nowStr
@@ -592,9 +591,10 @@ export function ensureDefaultAdminAndUsers() {
     existingAdmin.name = SUPER_ADMIN_NAME;
     existingAdmin.passwordHash = adminHashedPass;
     existingAdmin.isAdmin = true;
-    existingAdmin.isVip = true;
-    existingAdmin.tier = 'vip_samurai';
-    if (!existingAdmin.vipExpiresAt) existingAdmin.vipExpiresAt = nextYearStr;
+    if (!existingAdmin.passExpiresAt) {
+      existingAdmin.passPlanId = 'cycle_pass_annual';
+      existingAdmin.passExpiresAt = nextYearStr;
+    }
   }
 
   // 2. کاربر تست (برای محیط توسعه / ALLOW_TEST_SHORTCUTS)
@@ -609,13 +609,9 @@ export function ensureDefaultAdminAndUsers() {
       phoneNumber: '09121111111',
       name: 'کاربر آزمایشی بوشیدو (دید کاربر)',
       passwordHash: testHashedPass,
-      tier: 'free',
-      isVip: false,
       isAdmin: false,
       nightOwlCutoffHour: DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
       accentTheme: 'emerald',
-      vipSince: null,
-      vipExpiresAt: null,
       paymentRefId: null,
       createdAt: nowStr,
       updatedAt: nowStr

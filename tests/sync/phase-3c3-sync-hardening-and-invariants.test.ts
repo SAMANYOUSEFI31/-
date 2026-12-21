@@ -68,8 +68,6 @@ function createSampleProfile(overrides: Partial<UserProfile> = {}): UserProfile 
   return {
     id: 'user-alpha',
     name: 'Samurai Alpha',
-    tier: 'free',
-    isVip: false,
     isAdmin: false,
     accentTheme: 'amber',
     nightOwlCutoffHour: 4,
@@ -637,8 +635,6 @@ describe('Phase 3C.3: Sync Hardening, Edge Scenarios & Invariant Validation', ()
       const serverProfile = createSampleProfile({
         id: 'user-alpha',
         name: 'Server Samurai',
-        tier: 'free',
-        isVip: false,
         isAdmin: false,
       });
 
@@ -649,12 +645,11 @@ describe('Phase 3C.3: Sync Hardening, Edge Scenarios & Invariant Validation', ()
         payload: {
           name: 'Honest Name Update',
           isAdmin: true,
-          isVip: true,
-          tier: 'vip_unlimited',
           activeCycleLimit: 9999,
           paymentRefId: 'stolen_ref',
-          vipSince: '2026-01-01',
-          vipExpiresAt: '2099-01-01',
+          passPlanId: 'cycle_pass_annual',
+          passExpiresAt: '2099-01-01T00:00:00.000Z',
+          freeSeasonEndsOn: null,
           tokenVersion: 999,
           email: 'hacked@bushido.io',
           phoneNumber: '+989129999999',
@@ -679,12 +674,10 @@ describe('Phase 3C.3: Sync Hardening, Edge Scenarios & Invariant Validation', ()
       assert.equal(out.userProfile.name, 'Honest Name Update');
       // All privileged fields strictly preserved from server
       assert.equal(out.userProfile.isAdmin, false);
-      assert.equal(out.userProfile.isVip, false);
-      assert.equal(out.userProfile.tier, 'free');
+      assert.equal(out.userProfile.passPlanId ?? null, null);
+      assert.equal(out.userProfile.passExpiresAt ?? null, null);
       assert.equal((out.userProfile as any).activeCycleLimit, undefined);
       assert.equal(out.userProfile.paymentRefId, undefined);
-      assert.equal(out.userProfile.vipSince, undefined);
-      assert.equal(out.userProfile.vipExpiresAt, undefined);
       assert.equal(out.userProfile.tokenVersion, undefined);
       assert.equal(out.userProfile.id, 'user-alpha');
     });

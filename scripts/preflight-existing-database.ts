@@ -177,7 +177,7 @@ export async function runPreflightInspection(rawUrl: string): Promise<DetailedPr
     const enums: Array<{ typname: string }> = await prisma.$queryRawUnsafe(`
       SELECT typname
       FROM pg_type
-      WHERE typname IN ('UserRole', 'UserTier', 'DayStatus', 'SubscriptionStatus');
+      WHERE typname IN ('UserRole', 'DayStatus', 'SubscriptionStatus');
     `);
     const existingEnums = enums.map((e) => e.typname);
 

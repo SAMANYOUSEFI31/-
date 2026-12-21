@@ -159,11 +159,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
   const [expandedHabitKey, setExpandedHabitKey] = useState<HabitKey | string | null>('wakeUp');
 
   const currentCutoff = userProfile.nightOwlCutoffHour ?? settings.nightOwlCutoffHour ?? DEFAULT_NIGHT_OWL_CUTOFF_HOUR;
-  const offerPlan = resolveOfferStatus({
-    isVip: userProfile.isVip,
-    vipExpiresAt: userProfile.vipExpiresAt ?? null,
-    bootcampExpiresAt: userProfile.bootcampExpiresAt ?? null,
-  }).plan;
+  const offerPass = resolveOfferStatus(userProfile).pass;
 
   const SECTIONS_LIST: SettingsSection[] = ['account', 'settings', 'habits', 'support'];
 
@@ -288,16 +284,9 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
           </div>
 
           {/* User Status Chip */}
-          {offerPlan === 'vip' ? (
-            <Badge intent="reward" className="shrink-0">
-              <Crown className="w-3.5 h-3.5 text-reward" />
-              <span>VIP</span>
-            </Badge>
-          ) : (
-            <Badge className="shrink-0">
-              {offerPlan === 'guide' ? 'راهنمای ماهانه' : 'طرح رایگان'}
-            </Badge>
-          )}
+          <Badge className="shrink-0">
+            {offerPass === 'active' ? 'گذرنامهٔ فعال' : offerPass === 'paused' ? 'گذرنامه در مکث' : 'بدون گذرنامه'}
+          </Badge>
         </div>
       </Card>
 
@@ -336,7 +325,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
           transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
           className="space-y-4"
         >
-          {/* Section 1: Account & VIP Membership */}
+          {/* Section 1: Account & Cycle Pass */}
           {activeSection === 'account' && (
             <ProfileAccountSection
               userProfile={userProfile}

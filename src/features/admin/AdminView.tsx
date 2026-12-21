@@ -1,3 +1,5 @@
+import { getPlanById } from '../../../shared/config/plans';
+import { holdsPass, passEndsAt } from './adminPass';
 import React, { useState, useEffect, useRef } from 'react';
 import { 
   AdminUserItem, 
@@ -54,7 +56,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
   const [isCallerSuperAdmin, setIsCallerSuperAdmin] = useState(Boolean(currentUser?.isSuperAdmin));
   const [activeSubTab, setActiveSubTab] = useState<AdminSubTab>('analytics');
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterTier, setFilterTier] = useState<'all' | 'vip' | 'free'>('all');
+  const [filterPass, setFilterPass] = useState<'all' | 'pass' | 'none'>('all');
   const [isUpdatingUser, setIsUpdatingUser] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [actionTone, setActionTone] = useState<'success' | 'error'>('success');
@@ -68,7 +70,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
   const [isCreateUserOpen, setIsCreateUserOpen] = useState(false);
   const [newUserName, setNewUserName] = useState('');
   const [newUserContact, setNewUserContact] = useState('');
-  const [newUserTier, setNewUserTier] = useState<'free' | 'vip_samurai'>('free');
+  const [newUserPass, setNewUserPass] = useState<'none' | 'pass'>('none');
   const [newUserIsAdmin, setNewUserIsAdmin] = useState(false);
   const [isCreatingUser, setIsCreatingUser] = useState(false);
 
@@ -209,8 +211,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
           name: newUserName.trim(),
           email: isEmail ? newUserContact.trim() : undefined,
           phoneNumber: !isEmail && newUserContact.trim() ? newUserContact.trim() : undefined,
-          tier: newUserTier,
-          isVip: newUserTier === 'vip_samurai',
+          grantPassDays: newUserPass === 'pass' ? 90 : undefined,
           isAdmin: newUserIsAdmin
         })
       });
@@ -236,26 +237,22 @@ export const AdminView: React.FC<AdminViewProps> = ({
     }
   };
 
-  const handleUpdateUserTier = async (userId: string, targetTier: 'vip_samurai' | 'free', daysExtension = 90) => {
+  const handleUpdateUserPass = async (userId: string, grants: boolean, grantDays = 90) => {
     setIsUpdatingUser(userId);
     setActionMessage(null);
     try {
-      const isVip = targetTier === 'vip_samurai';
+      // ADR-040: grant adds days by the purchase rule; revoke ends the pass now (records stay).
       const res = await fetch(`/api/admin/users/${userId}`, {
         method: 'PUT',
         headers: getHeaders(),
-        body: JSON.stringify({
-          tier: targetTier,
-          isVip,
-          daysExtension: isVip ? daysExtension : 0
-        })
+        body: JSON.stringify(grants ? { grantPassDays: grantDays } : { revokePass: true })
       });
 
       const data = await res.json().catch(() => null);
       if (res.ok) {
         soundFX.playCheck();
         setActionTone('success');
-        setActionMessage(`وضعیت کاربر با موفقیت به ${isVip ? 'سامورایی ویژه VIP' : 'کاربر عادی'} تغییر یافت.`);
+        setActionMessage(grants ? 'گذرنامهٔ فصل کاربر تمدید شد.' : 'گذرنامهٔ فصل کاربر پایان یافت؛ سوابقش دست‌نخورده است.');
         await fetchAdminData();
         if (onRefreshUserProfile) {
           onRefreshUserProfile();
@@ -352,7 +349,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
     // getHeaders closes over authToken; re-fetch when range or token changes
   }, [analyticsTimeRange, authToken]);
 
-  // Macro Timeframe & Comparative Analytics (Signups vs VIP Conversions & Revenue)
+  // Macro Timeframe & Comparative Analytics (Signups vs pass purchases & Revenue)
   const macroAnalytics = React.useMemo(() => {
     const now = new Date();
     const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -375,19 +372,19 @@ export const AdminView: React.FC<AdminViewProps> = ({
     const windowSubs = subscriptions.filter(s => filterByDate(s.createdAt) && s.status === 'SUCCESS');
     
     const windowSignups = windowUsers.length;
-    const windowVips = windowUsers.filter(u => u.isVip).length;
+    const windowPassBuyers = windowUsers.filter(u => holdsPass(u)).length;
     const windowRevenue = windowSubs.reduce((sum, s) => sum + (s.amount || 0), 0);
-    const windowConversionRate = windowSignups > 0 ? Number(((windowVips / windowSignups) * 100).toFixed(1)) : 0;
-    const windowAOV = windowSubs.length > 0 ? Math.round(windowRevenue / windowSubs.length) : (windowVips > 0 ? Math.round(windowRevenue / windowVips) : 0);
+    const windowConversionRate = windowSignups > 0 ? Number(((windowPassBuyers / windowSignups) * 100).toFixed(1)) : 0;
+    const windowAOV = windowSubs.length > 0 ? Math.round(windowRevenue / windowSubs.length) : (windowPassBuyers > 0 ? Math.round(windowRevenue / windowPassBuyers) : 0);
     const windowActiveUsers = windowUsers.filter(u => (u.logsCount || 0) > 0).length;
 
-    // Generate Comparative Buckets (Signups vs VIP Conversions vs Revenue)
+    // Generate Comparative Buckets (Signups vs pass purchases vs Revenue)
     interface Bucket {
       key: string;
       label: string;
       subLabel?: string;
       signups: number;
-      vipConversions: number;
+      passConversions: number;
       revenue: number;
       conversionRate: number;
       isCurrentPeriod?: boolean;
@@ -406,16 +403,16 @@ export const AdminView: React.FC<AdminViewProps> = ({
         const bUsers = users.filter(u => u.createdAt && u.createdAt.split('T')[0] === iso);
         const bSubs = subscriptions.filter(s => s.createdAt && s.createdAt.split('T')[0] === iso && s.status === 'SUCCESS');
         const signups = bUsers.length;
-        const vipConversions = bUsers.filter(u => u.isVip).length || bSubs.length;
+        const passConversions = bUsers.filter(u => holdsPass(u)).length || bSubs.length;
         const revenue = bSubs.reduce((sum, s) => sum + (s.amount || 0), 0);
-        const conversionRate = signups > 0 ? Math.round((vipConversions / signups) * 100) : (vipConversions > 0 ? 100 : 0);
+        const conversionRate = signups > 0 ? Math.round((passConversions / signups) * 100) : (passConversions > 0 ? 100 : 0);
 
         buckets.push({
           key: iso,
           label: dayLabel,
           subLabel: formatPersianDate(iso, { short: true }),
           signups,
-          vipConversions,
+          passConversions,
           revenue,
           conversionRate,
           isCurrentPeriod: i === 0
@@ -449,16 +446,16 @@ export const AdminView: React.FC<AdminViewProps> = ({
         });
 
         const signups = bUsers.length;
-        const vipConversions = bUsers.filter(u => u.isVip).length || bSubs.length;
+        const passConversions = bUsers.filter(u => holdsPass(u)).length || bSubs.length;
         const revenue = bSubs.reduce((sum, s) => sum + (s.amount || 0), 0);
-        const conversionRate = signups > 0 ? Math.round((vipConversions / signups) * 100) : (vipConversions > 0 ? 100 : 0);
+        const conversionRate = signups > 0 ? Math.round((passConversions / signups) * 100) : (passConversions > 0 ? 100 : 0);
 
         buckets.push({
           key: `3d-${b}`,
           label: b === 0 ? '۳ روز اخیر' : `${toPersianDigits((b * 3) + 1)}-${toPersianDigits((b + 1) * 3)} روز پیش`,
           subLabel: `${formatPersianDate(isoStart, { short: true })}`,
           signups,
-          vipConversions,
+          passConversions,
           revenue,
           conversionRate,
           isCurrentPeriod: b === 0
@@ -491,16 +488,16 @@ export const AdminView: React.FC<AdminViewProps> = ({
         });
 
         const signups = bUsers.length;
-        const vipConversions = bUsers.filter(u => u.isVip).length || bSubs.length;
+        const passConversions = bUsers.filter(u => holdsPass(u)).length || bSubs.length;
         const revenue = bSubs.reduce((sum, s) => sum + (s.amount || 0), 0);
-        const conversionRate = signups > 0 ? Math.round((vipConversions / signups) * 100) : (vipConversions > 0 ? 100 : 0);
+        const conversionRate = signups > 0 ? Math.round((passConversions / signups) * 100) : (passConversions > 0 ? 100 : 0);
 
         buckets.push({
           key: `w-${b}`,
           label: b === 0 ? 'هفته جاری' : `هفته ${toPersianDigits(numBuckets - b)}`,
           subLabel: formatPersianDate(isoStart, { short: true }),
           signups,
-          vipConversions,
+          passConversions,
           revenue,
           conversionRate,
           isCurrentPeriod: b === 0
@@ -533,16 +530,16 @@ export const AdminView: React.FC<AdminViewProps> = ({
         });
 
         const signups = bUsers.length;
-        const vipConversions = bUsers.filter(u => u.isVip).length || bSubs.length;
+        const passConversions = bUsers.filter(u => holdsPass(u)).length || bSubs.length;
         const revenue = bSubs.reduce((sum, s) => sum + (s.amount || 0), 0);
-        const conversionRate = signups > 0 ? Math.round((vipConversions / signups) * 100) : (vipConversions > 0 ? 100 : 0);
+        const conversionRate = signups > 0 ? Math.round((passConversions / signups) * 100) : (passConversions > 0 ? 100 : 0);
 
         buckets.push({
           key: `m-${b}`,
           label: b === 0 ? 'ماه جاری' : `ماه ${toPersianDigits(numBuckets - b)}`,
           subLabel: formatPersianDate(isoStart, { short: true }),
           signups,
-          vipConversions,
+          passConversions,
           revenue,
           conversionRate,
           isCurrentPeriod: b === 0
@@ -551,12 +548,12 @@ export const AdminView: React.FC<AdminViewProps> = ({
     }
 
     const maxBucketSignups = Math.max(1, ...buckets.map(b => b.signups));
-    const maxBucketVips = Math.max(1, ...buckets.map(b => b.vipConversions));
+    const maxBucketVips = Math.max(1, ...buckets.map(b => b.passConversions));
     const maxBucketVolume = Math.max(1, maxBucketSignups, maxBucketVips);
 
     return {
       windowSignups,
-      windowVips,
+      windowPassBuyers,
       windowRevenue,
       windowConversionRate,
       windowAOV,
@@ -583,8 +580,8 @@ export const AdminView: React.FC<AdminViewProps> = ({
           'طرح',
           'تاریخ ثبت‌نام (شمسی)',
           'تاریخ ثبت‌نام (میلادی)',
-          'تاریخ انقضای VIP (شمسی)',
-          'روزهای باقیمانده VIP',
+          'تاریخ پایان گذرنامه (شمسی)',
+          'روزهای باقیماندهٔ گذرنامه',
           'تعداد روزهای نبرد (Logs)',
           'تعداد چرخه‌ها',
           'تعداد تراکنش‌های پرداخت'
@@ -592,17 +589,16 @@ export const AdminView: React.FC<AdminViewProps> = ({
 
         const rows = users.map(u => {
           const role = u.isSuperAdmin ? 'سوپر ادمین (فرمانده ارشد)' : u.isAdmin ? 'مدیر سامانه' : 'کاربر عادی';
-          const tierLabel = u.isVip ? 'سامورایی ویژه (VIP)' : 'رونین عادی (رایگان)';
+          const passLabel = holdsPass(u) ? 'دارای گذرنامه' : 'بدون گذرنامه';
           const jalaliCreated = u.createdAt ? formatPersianDate(u.createdAt.split('T')[0]) : '---';
           const isoCreated = u.createdAt || '---';
-          const jalaliExpires = u.vipExpiresAt ? formatPersianDate(u.vipExpiresAt.split('T')[0]) : (u.isVip ? 'نامحدود' : 'ندارد');
-          
+          const passEnd = passEndsAt(u);
+          const jalaliExpires = passEnd ? formatPersianDate(passEnd.split('T')[0]) : 'ندارد';
+
           let remainingDays = '0';
-          if (u.vipExpiresAt) {
-            const diff = Math.ceil((new Date(u.vipExpiresAt).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
+          if (passEnd) {
+            const diff = Math.ceil((new Date(passEnd).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
             remainingDays = diff > 0 ? String(diff) : 'منقضی‌شده';
-          } else if (u.isVip) {
-            remainingDays = 'نامحدود';
           }
 
           const userSubsCount = subscriptions.filter(s => s.userId === u.id && s.status === 'SUCCESS').length;
@@ -613,8 +609,8 @@ export const AdminView: React.FC<AdminViewProps> = ({
             `"${u.phoneNumber || '---'}"`,
             `"${u.email || '---'}"`,
             `"${role}"`,
-            `"${tierLabel}"`,
-            `"${u.tier}"`,
+            `"${passLabel}"`,
+            `"${u.passPlanId || '---'}"`,
             `"${jalaliCreated}"`,
             `"${isoCreated}"`,
             `"${jalaliExpires}"`,
@@ -644,7 +640,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
         const rows = subscriptions.map(s => {
           const jalaliDate = s.createdAt ? formatPersianDate(s.createdAt.split('T')[0]) : '---';
           const statusFa = s.status === 'SUCCESS' ? 'موفق' : s.status === 'FAILED' ? 'ناموفق' : 'در انتظار';
-          const planTitle = s.planId === 'samurai_quarterly' ? '۳ ماهه فصلی' : s.planId === 'samurai_monthly' ? '۱ ماهه' : s.planId === 'samurai_annual' ? '۱ ساله' : 'ویژه VIP';
+          const planTitle = getPlanById(s.planId)?.titleFa ?? s.planId;
           const matchedUser = users.find(u => u.id === s.userId);
           const userName = matchedUser?.name || 'کاربر';
 
@@ -704,25 +700,25 @@ export const AdminView: React.FC<AdminViewProps> = ({
       newbies: {
         count: newUsers.length,
         activeRate: calcActiveRate(newUsers),
-        vipCount: newUsers.filter(u => u.isVip).length
+        passCount: newUsers.filter(u => holdsPass(u)).length
       },
       settled: {
         count: middleUsers.length,
         activeRate: calcActiveRate(middleUsers),
-        vipCount: middleUsers.filter(u => u.isVip).length
+        passCount: middleUsers.filter(u => holdsPass(u)).length
       },
       veterans: {
         count: veteranUsers.length,
         activeRate: calcActiveRate(veteranUsers),
-        vipCount: veteranUsers.filter(u => u.isVip).length
+        passCount: veteranUsers.filter(u => holdsPass(u)).length
       }
     };
   }, [users]);
 
   // Copy Executive KPI Summary Report for Product Manager / Management
   const handleCopyExecutiveSummary = () => {
-    const vipCount = users.filter(u => u.isVip).length;
-    const conversionRate = users.length > 0 ? ((vipCount / users.length) * 100).toFixed(1) : '۰';
+    const passCount = users.filter(u => holdsPass(u)).length;
+    const conversionRate = users.length > 0 ? ((passCount / users.length) * 100).toFixed(1) : '۰';
     const totalRev = stats?.totalRevenueToman || 0;
     const successfulSubs = subscriptions.filter(s => s.status === 'SUCCESS').length;
     const activeUsersCount = users.filter(u => (u.logsCount || 0) > 0).length;
@@ -733,8 +729,8 @@ export const AdminView: React.FC<AdminViewProps> = ({
 تاریخ صدور: ${new Date().toLocaleDateString('fa-IR')}
 ------------------------------------------------
 کل جنگجویان ثبت‌نامی در بازه: ${toPersianDigits(macroAnalytics.windowSignups)} نفر
-خریداران اشتراک سامورایی VIP در بازه: ${toPersianDigits(macroAnalytics.windowVips)} نفر
-نرخ تبدیل به VIP: ${toPersianDigits(macroAnalytics.windowConversionRate)}٪
+کاربران تازهٔ دارای گذرنامه در بازه: ${toPersianDigits(macroAnalytics.windowPassBuyers)} نفر
+نرخ تبدیل به گذرنامه: ${toPersianDigits(macroAnalytics.windowConversionRate)}٪
 کل درآمد محقق‌شده در بازه: ${formatPersianToman(macroAnalytics.windowRevenue)}
 میانگین ارزش هر مشترک: ${formatPersianToman(macroAnalytics.windowAOV)}
 تراکنش‌های موفق بانکی کل: ${toPersianDigits(successfulSubs)} فقره
@@ -763,8 +759,8 @@ export const AdminView: React.FC<AdminViewProps> = ({
 
     if (!matchesSearch) return false;
 
-    if (filterTier === 'vip') return u.isVip;
-    if (filterTier === 'free') return !u.isVip;
+    if (filterPass === 'pass') return holdsPass(u);
+    if (filterPass === 'none') return !holdsPass(u);
     return true;
   });
 
@@ -900,17 +896,17 @@ export const AdminView: React.FC<AdminViewProps> = ({
           </div>
         </Card>
 
-        {/* Total VIPs */}
+        {/* Pass holders */}
         <Card className="flex flex-col justify-between">
           <div className="flex items-center justify-between text-role-secondary text-xs font-semibold">
-            <span>اشتراک‌های فعال VIP</span>
+            <span>گذرنامه‌های فعال یا در مکث</span>
             <Crown className="w-4 h-4 text-reward" aria-hidden="true" />
           </div>
           <div className="mt-3">
             <span className="text-2xl font-bold text-role-primary font-mono">
-              {toPersianDigits(stats?.totalVipUsers || users.filter(u => u.isVip).length || 0)}
+              {toPersianDigits(stats?.passHolders ?? users.filter(u => holdsPass(u)).length)}
             </span>
-            <span className="text-xs text-role-muted ms-2">سامورایی VIP</span>
+            <span className="text-xs text-role-muted ms-2">کاربر</span>
           </div>
         </Card>
 
@@ -935,11 +931,11 @@ export const AdminView: React.FC<AdminViewProps> = ({
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-role-primary font-mono">
-              {toPersianDigits(stats?.totalCycles ?? 0)}
+              {toPersianDigits(stats?.activeCycles ?? 0)}
             </span>
             <span className="text-xs text-role-muted">چرخه /</span>
             <span className="text-lg font-bold text-role-secondary font-mono">
-              {toPersianDigits(stats?.totalDailyLogs ?? 0)}
+              {toPersianDigits(stats?.totalLogs ?? 0)}
             </span>
             <span className="text-xs text-role-muted">روز نبرد</span>
           </div>
@@ -987,23 +983,23 @@ export const AdminView: React.FC<AdminViewProps> = ({
             isCallerSuperAdmin={isCallerSuperAdmin}
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
-            filterTier={filterTier}
-            setFilterTier={setFilterTier}
+            filterPass={filterPass}
+            setFilterPass={setFilterPass}
             isCreateUserOpen={isCreateUserOpen}
             setIsCreateUserOpen={setIsCreateUserOpen}
             newUserName={newUserName}
             setNewUserName={setNewUserName}
             newUserContact={newUserContact}
             setNewUserContact={setNewUserContact}
-            newUserTier={newUserTier}
-            setNewUserTier={setNewUserTier}
+            newUserPass={newUserPass}
+            setNewUserPass={setNewUserPass}
             newUserIsAdmin={newUserIsAdmin}
             setNewUserIsAdmin={setNewUserIsAdmin}
             isCreatingUser={isCreatingUser}
             isUpdatingUser={isUpdatingUser}
             handleCreateTestUser={handleCreateTestUser}
             handleExportComprehensiveCSV={handleExportComprehensiveCSV}
-            handleUpdateUserTier={handleUpdateUserTier}
+            handleUpdateUserPass={handleUpdateUserPass}
             handleToggleAdminStatus={handleToggleAdminStatus}
             onImpersonateUser={onImpersonateUser}
           />

@@ -26,6 +26,7 @@ import {
   safeMergeReconciledCycles,
 } from './helpers';
 import { applyStaleDatasetGeneration, datasetGenerationHeaders } from '../datasetGeneration';
+import { passRequiredMessageFa } from '../../../shared/offer/entitlement';
 export interface ExecuteDirectCreateCycleMutationParams {
   newCycle: Cycle;
   ownerId: string | null | undefined;
@@ -62,6 +63,7 @@ export type DirectCycleMutationResult =
   | { status: 'AUTH_REQUIRED'; statusCode: 401; queueItemId: string }
   | { status: 'FORBIDDEN'; statusCode: 403; queueItemId: string }
   | { status: 'VALIDATION_ERROR'; statusCode: number; queueItemId: string }
+  | { status: 'PASS_REQUIRED'; statusCode: 402; queueItemId: string; messageFa: string }
   | { status: 'ENTITY_MISSING'; statusCode: 404; queueItemId: string }
   | { status: 'CONFLICT'; statusCode: 409 | 428; conflictDetails: any; queueItemId: string }
   | { status: 'RATE_LIMITED'; statusCode: 429; queueItemId: string; retryCount: number; nextRetryAt?: number }
@@ -240,6 +242,20 @@ export async function executeDirectCreateCycleMutation(
       }
     } else {
       markQueueItemInFlight(ownerId, queueItem.id, false);
+
+      // ADR-040: 402 PASS_REQUIRED is an answer, not a failure to retry or quarantine. The item
+      // leaves the queue; the caller rolls back and puts the form input back as the draft.
+      if (res.status === 402) {
+        removeReplayedQueueItems(ownerId, [queueItem.id]);
+        const body = await res.json().catch(() => null);
+        return {
+          status: 'PASS_REQUIRED',
+          statusCode: 402,
+          queueItemId: queueItem.id,
+          messageFa: typeof body?.messageFa === 'string' && body.messageFa ? body.messageFa : passRequiredMessageFa('cycle'),
+        };
+      }
+
       const classification = classifyReplayResponse(res.status, 'CREATE_CYCLE');
 
       if (classification === 'AUTH_REQUIRED') {

@@ -354,10 +354,10 @@ async function main() {
     const enums: Array<{ typname: string }> = await prisma.$queryRawUnsafe(`
       SELECT typname
       FROM pg_type
-      WHERE typname IN ('UserRole', 'UserTier', 'DayStatus', 'SubscriptionStatus');
+      WHERE typname IN ('UserRole', 'DayStatus', 'SubscriptionStatus');
     `);
     const enumNames = new Set(enums.map((e) => e.typname));
-    const requiredEnums = ["UserRole", "UserTier", "DayStatus", "SubscriptionStatus"];
+    const requiredEnums = ["UserRole", "DayStatus", "SubscriptionStatus"];
     for (const reqEnum of requiredEnums) {
       if (!enumNames.has(reqEnum)) {
         throw new Error(`Missing expected enum: ${reqEnum}`);

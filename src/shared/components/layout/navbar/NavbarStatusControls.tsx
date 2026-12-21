@@ -1,7 +1,7 @@
 import React from 'react';
 import { toPersianDigits } from '../../../../../shared/utils/numberUtils';
 import {
-  Flame, Crown, ShieldCheck, User
+  Flame, Ticket, ShieldCheck, User
 } from 'lucide-react';
 
 import { Button } from '../../../../design-system';
@@ -40,17 +40,17 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
                 <span className="whitespace-nowrap">{toPersianDigits(metrics.pureStreak)}<span className="layout-hub-detail"> روز</span></span>
               </button>
 
-              {/* VIP Upgrade CTA (Only shown to non-VIPs as per rules) */}
-              {!userProfile.isVip && (
+              {/* Cycle Pass entry (only without a usable pass; ADR-040) */}
+              {!userProfile.hasPass && (
                 <Button variant="mastery"
                   type="button"
                   onClick={onOpenPaymentModal}
                   placement="hub"
-                  title="ارتقا به حساب سامورایی ویژه"
-                  aria-label="ارتقا به حساب سامورایی ویژه VIP"
+                  title="گذرنامهٔ فصل"
+                  aria-label="گذرنامهٔ فصل"
                 >
-                  <Crown className="w-4 h-4 text-canvas-root shrink-0" />
-                  <span className="layout-hub-detail font-bold">VIP</span>
+                  <Ticket className="w-4 h-4 text-canvas-root shrink-0" />
+                  <span className="layout-hub-detail font-bold">گذرنامه</span>
                 </Button>
               )}
 
@@ -59,14 +59,12 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
                 type="button"
                 onClick={onOpenAuthModal}
                 className={`relative hit-y-44 layout-hub-control radius-control px-2 inline-flex items-center justify-center cursor-pointer transition shrink-0 active:scale-95 touch-manipulation focus-ring-tactical ${
-                  userProfile.isVip 
-                    ? 'surface-z1 hover:bg-reward-subtle text-reward border-reward-subtle' 
-                    : 'surface-z1 hover:surface-z2 text-role-secondary hover:text-role-primary border-subtle'
+                  'surface-z1 hover:surface-z2 text-role-secondary hover:text-role-primary border-subtle'
                 }`}
-                title={userProfile.isVip ? "حساب سامورایی ویژه - ورود به حساب کاربری یا ویرایش" : "ورود به حساب کاربری یا ویرایش اطلاعات"}
+                title="ورود به حساب کاربری یا ویرایش اطلاعات"
                 aria-label="پروفایل و ورود به حساب کاربری"
               >
-                <User className={`w-4 h-4 shrink-0 ${userProfile.isVip ? 'fill-current' : ''}`} />
+                <User className="w-4 h-4 shrink-0" />
               </button>
 
               {/* Admin Panel Quick Access Button */}
@@ -111,11 +109,11 @@ export const NavbarRailStreak: React.FC<{ pureStreak: number; expanded: boolean;
   </button>
 );
 
-/** Rail placement (ADR-030 §3): account, VIP and admin sit at the foot of the rail. */
+/** Rail placement (ADR-030 §3): account, pass and admin sit at the foot of the rail. */
 export const NavbarRailAccount: React.FC<{
   expanded: boolean;
   activeTab: string;
-  userProfile: { isVip: boolean; isAdmin?: boolean };
+  userProfile: { hasPass: boolean; isAdmin?: boolean };
   onOpenAuthModal: () => void;
   onOpenPaymentModal: () => void;
   onSelectTab: (tab: string) => void;
@@ -125,10 +123,10 @@ export const NavbarRailAccount: React.FC<{
   }`;
   return (
     <div className="flex flex-col gap-1 w-full">
-      {!userProfile.isVip && (
-        <button type="button" onClick={onOpenPaymentModal} className={`${row} text-reward hover:bg-reward-subtle`} title="ارتقا به ویژه" aria-label="ارتقا به ویژه">
-          <Crown className="layout-nav-icon shrink-0" />
-          {expanded ? <span className="whitespace-nowrap">ارتقا</span> : null}
+      {!userProfile.hasPass && (
+        <button type="button" onClick={onOpenPaymentModal} className={`${row} text-role-secondary hover:text-role-primary hover:surface-z2`} title="گذرنامهٔ فصل" aria-label="گذرنامهٔ فصل">
+          <Ticket className="layout-nav-icon shrink-0" />
+          {expanded ? <span className="whitespace-nowrap">گذرنامه</span> : null}
         </button>
       )}
       {userProfile.isAdmin && (
@@ -147,11 +145,11 @@ export const NavbarRailAccount: React.FC<{
       <button
         type="button"
         onClick={onOpenAuthModal}
-        className={`${row} ${userProfile.isVip ? 'text-reward' : 'text-role-secondary'} hover:text-role-primary hover:surface-z2`}
+        className={`${row} text-role-secondary hover:text-role-primary hover:surface-z2`}
         title="حساب"
         aria-label="حساب کاربری"
       >
-        <User className={`layout-nav-icon shrink-0 ${userProfile.isVip ? 'fill-current' : ''}`} />
+        <User className="layout-nav-icon shrink-0" />
         {expanded ? <span className="whitespace-nowrap">حساب</span> : null}
       </button>
     </div>

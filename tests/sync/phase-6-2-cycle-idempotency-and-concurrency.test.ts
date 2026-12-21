@@ -20,8 +20,6 @@ describe('Phase 6.2 Focused Audit: Concurrent CreateCycle Idempotency & Simultan
   const tokenAlpha = generateToken({
     userId: userAlpha,
     phoneNumber: '09121112233',
-    isVip: true,
-    tier: 'VIP',
     isAdmin: false
   });
 
@@ -60,8 +58,6 @@ describe('Phase 6.2 Focused Audit: Concurrent CreateCycle Idempotency & Simultan
         email: 'alpha@bushido.local',
         name: 'Alpha Idempotency User',
         passwordHash: 'hashed_pwd_alpha',
-        tier: 'vip',
-        isVip: true,
         isAdmin: false,
         tokenVersion: 0,
         createdAt: new Date().toISOString(),
@@ -73,8 +69,6 @@ describe('Phase 6.2 Focused Audit: Concurrent CreateCycle Idempotency & Simultan
         email: 'beta@bushido.local',
         name: 'Beta Idempotency User',
         passwordHash: 'hashed_pwd_beta',
-        tier: 'vip',
-        isVip: true,
         isAdmin: false,
         tokenVersion: 0,
         createdAt: new Date().toISOString(),

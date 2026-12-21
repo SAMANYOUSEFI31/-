@@ -27,6 +27,14 @@ function makeClientId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+/** `POST /api/goals` answered 402 PASS_REQUIRED (ADR-040); the caller keeps the user's input. */
+export class PassRequiredFromServer extends Error {
+  readonly code = 'PASS_REQUIRED' as const;
+  constructor(readonly messageFa: string) {
+    super('PASS_REQUIRED');
+  }
+}
+
 async function postOrQueue<T>(
   ctx: GoalsAuthContext,
   type: OfflineMutationType,
@@ -59,13 +67,19 @@ async function postOrQueue<T>(
       },
       body: JSON.stringify(payload),
     });
+    if (res.status === 402) {
+      // ADR-040: a refused create is an answer, not a network failure — never queued for replay.
+      const body = await res.json().catch(() => null);
+      throw new PassRequiredFromServer(typeof body?.messageFa === 'string' ? body.messageFa : '');
+    }
     if (!res.ok) {
       enqueueOfflineMutation(ctx.ownerId!, { type, payload });
       return { ok: true, queued: true };
     }
     const data = (await res.json()) as T;
     return { ok: true, data, queued: false };
-  } catch {
+  } catch (error) {
+    if (error instanceof PassRequiredFromServer) throw error;
     enqueueOfflineMutation(ctx.ownerId!, { type, payload });
     return { ok: true, queued: true };
   }

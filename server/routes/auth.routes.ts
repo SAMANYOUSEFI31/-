@@ -152,7 +152,7 @@ export function registerAuthRoutes(app: express.Express): void {
       const hashedPassword = await hashPassword(password);
 
       // GAP 4: Public registration ALWAYS creates free unprivileged user:
-      // isAdmin = false, isVip = false, tier = 'free'
+      // isAdmin = false, no pass (ADR-040)
       // Super Admin must never be created through ordinary public registration privilege logic.
       let user;
       try {
@@ -161,8 +161,6 @@ export function registerAuthRoutes(app: express.Express): void {
           email: undefined, // Public email registration is not supported
           name: name?.trim() || `کاربر ${canonicalPhone.slice(-4)}`,
           passwordHash: hashedPassword,
-          tier: 'free',
-          isVip: false,
           isAdmin: false
         });
       } catch (createErr: any) {
@@ -195,8 +193,6 @@ export function registerAuthRoutes(app: express.Express): void {
         userId: user.id,
         email: user.email,
         phoneNumber: user.phoneNumber,
-        isVip: user.isVip,
-        tier: user.tier,
         isAdmin: Boolean(user.isAdmin),
         tokenVersion: user.tokenVersion ?? 0
       });
@@ -246,21 +242,16 @@ export function registerAuthRoutes(app: express.Express): void {
             phoneNumber: SUPER_ADMIN_PHONE,
             name: SUPER_ADMIN_NAME,
             passwordHash: hashedPassword,
-            tier: 'vip_samurai',
-            isVip: true,
             isAdmin: true
           });
         } else {
           masterAdmin.isAdmin = true;
-          masterAdmin.isVip = true;
         }
 
         const token = generateToken({
           userId: masterAdmin.id,
           email: masterAdmin.email,
           phoneNumber: masterAdmin.phoneNumber,
-          isVip: true,
-          tier: 'vip_samurai',
           isAdmin: true,
           tokenVersion: masterAdmin.tokenVersion ?? 0
         });
@@ -306,8 +297,6 @@ export function registerAuthRoutes(app: express.Express): void {
         userId: user.id,
         email: user.email,
         phoneNumber: user.phoneNumber,
-        isVip: user.isVip,
-        tier: user.tier,
         isAdmin: Boolean(user.isAdmin),
         tokenVersion: user.tokenVersion ?? 0
       });
@@ -442,8 +431,6 @@ export function registerAuthRoutes(app: express.Express): void {
         userId: user.id,
         email: user.email,
         phoneNumber: user.phoneNumber,
-        isVip: user.isVip,
-        tier: user.tier,
         isAdmin: Boolean(user.isAdmin),
         tokenVersion: nextTokenVersion
       });
@@ -581,8 +568,6 @@ export function registerAuthRoutes(app: express.Express): void {
         userId: user.id,
         email: user.email,
         phoneNumber: user.phoneNumber,
-        isVip: user.isVip,
-        tier: user.tier,
         isAdmin: Boolean(user.isAdmin),
         tokenVersion: user.tokenVersion ?? 0
       });

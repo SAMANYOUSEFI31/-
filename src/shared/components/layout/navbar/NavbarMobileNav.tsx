@@ -15,7 +15,7 @@ export interface NavbarMobileNavProps {
   mainTabs: MobileNavTab[];
   metrics: { elapsedDays: number; pureStreak: number };
   shouldReduceMotion: boolean | null;
-  userProfile: { isVip: boolean; isAdmin?: boolean };
+  userProfile: { hasPass: boolean; isAdmin?: boolean };
 }
 
 function isCanonicalActive(activeTab: string, tabId: string): boolean {
@@ -73,7 +73,7 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
               const isActive = isCanonicalActive(activeTab, tab.id);
               const hasMilestoneAlert =
                 tab.id === 'profile' &&
-                !userProfile.isVip &&
+                !userProfile.hasPass &&
                 (metrics.elapsedDays >= 30 || metrics.pureStreak >= 7);
               const label = tab.shortLabel || tab.label;
 

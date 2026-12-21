@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Badge, Button, Card, OptionButton } from '../../design-system';
 import { UserProfile, SubscriptionPlan } from '../../../shared/types';
-import { PLANS } from '../../../shared/config/plans';
+import { PLANS, per30DaysToman } from '../../../shared/config/plans';
+import { formatPersianPrice, toPersianDigits } from '../../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
 import { Dialog } from '../../shared/components/overlay/Dialog';
@@ -75,7 +76,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     try {
       const token = readSessionToken();
       if (!token) {
-        setPaymentError('برای ارتقا به VIP، ابتدا باید وارد حساب کاربری خود شوید.');
+        setPaymentError('برای خرید گذرنامه، ابتدا وارد حساب شو.');
         setIsLoading(false);
         return;
       }
@@ -210,10 +211,10 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 </div>
                 <div>
                   <h2 id="payment-modal-title" className="ds-section-title">
-                    انتخاب اشتراک
+                    گذرنامهٔ فصل
                   </h2>
                   <p id="payment-modal-desc" className="text-sm text-role-secondary leading-relaxed mt-1">
-                    هستهٔ ثبت آزاد است. پلن‌ها راهنمای ماهانه یا امکانات VIP را باز می‌کنند.
+                    ثبت، مرور و سوابق همیشه رایگان است. گذرنامه پس از فصل اول، فصل و هدف تازه و درس‌های راهنما را باز می‌کند.
                   </p>
                 </div>
               </div>
@@ -263,6 +264,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                             </span>
                             {plan.isPopular && <Badge>{plan.badgeFa}</Badge>}
                           </span>
+                        </span>
+                        <span className="text-xs text-role-secondary font-normal">
+                          {toPersianDigits(plan.durationDays ?? 30)} روز؛ معادل هر ۳۰ روز {formatPersianPrice(per30DaysToman(plan))}
                         </span>
                         <span className="grid gap-1 text-sm text-role-secondary font-normal leading-relaxed">
                           {plan.features.map((feat) => (
@@ -405,13 +409,13 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
             <div className="space-y-2">
               <Badge>
-                سامورایی ویژه (VIP) فعال شد
+                گذرنامهٔ فصل فعال شد
               </Badge>
               <h2 id="payment-success-title" className="text-2xl font-bold text-role-primary">
                 پرداخت با موفقیت انجام شد
               </h2>
               <p id="payment-success-desc" className="text-sm text-role-secondary max-w-md mx-auto leading-relaxed">
-                دسترسی VIP و بوت‌کمپ برای مدت اعتبار پلن شما فعال شد.
+                ساخت فصل و هدف تازه و درس‌های راهنما تا پایان اعتبار گذرنامه باز است.
               </p>
             </div>
 

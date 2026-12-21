@@ -24,7 +24,7 @@ export interface ButtonProps extends React.ComponentPropsWithRef<'button'> {
   variant?: ButtonVariant;
   loading?: boolean;
   fullWidth?: boolean;
-  /** The compact VIP control lives alongside the other status controls. */
+  /** The compact pass control lives alongside the other status controls. */
   placement?: 'hub';
 }
 

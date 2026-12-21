@@ -110,7 +110,6 @@ export const REQUIRED_TABLES = [
 
 export const REQUIRED_ENUMS = [
   "UserRole",
-  "UserTier",
   "DayStatus",
   "SubscriptionStatus"
 ] as const;
@@ -203,7 +202,8 @@ export const EXPECTED_INCREMENTAL_MIGRATIONS = [
   "20261220_wave2_generation_deletion",
   "20261220_wave5_drop_goalhabit_goalid",
   "20261220_wave5_free_tier_default",
-  "20261221_prd_wave1_four_pillars_focus"
+  "20261221_prd_wave1_four_pillars_focus",
+  "20261222_wave5_cycle_pass"
 ];
 
 function arraysEqual(a: string[], b: string[]): boolean {

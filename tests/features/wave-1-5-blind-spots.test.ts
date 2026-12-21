@@ -73,8 +73,6 @@ describe('Wave 1.5 blind spots', () => {
       name: 'آلفا',
       email: '',
       phoneNumber: '',
-      tier: 'free',
-      isVip: false,
       isAdmin: false,
     });
     writeStateDirect(state, ownerId);

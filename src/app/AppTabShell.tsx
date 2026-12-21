@@ -398,9 +398,7 @@ export function AppTabShell({
             <Suspense fallback={<ViewLoadingSkeleton title="در حال بارگذاری راهنمای ماهانه..." />}>
               <BootcampView
                 authToken={authToken}
-                isVip={Boolean(userProfile?.isVip)}
-                vipExpiresAt={userProfile?.vipExpiresAt ?? null}
-                bootcampExpiresAt={userProfile?.bootcampExpiresAt ?? null}
+                pass={userProfile ?? undefined}
                 cycle={currentCycle && !isSampleCycle(currentCycle) && !currentCycle.isArchived ? currentCycle : null}
                 logicalToday={logicalToday}
                 onOpenPayment={onOpenPaymentModal}

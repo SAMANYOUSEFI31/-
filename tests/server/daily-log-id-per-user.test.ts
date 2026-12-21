@@ -43,14 +43,14 @@ describe('DailyLog id is server-owned and scoped to its user', () => {
     process.env.APP_ENV = 'test';
     process.env.NODE_ENV = 'test';
     for (const u of USERS) {
-      await createUser({ phoneNumber: u.phone, name: u.id, passwordHash: hashPassword('Pass12345!'), tier: 'free', isVip: false, isAdmin: false });
+      await createUser({ phoneNumber: u.phone, name: u.id, passwordHash: hashPassword('Pass12345!'), isAdmin: false });
       memoryStore.users.find((x) => x.phoneNumber === u.phone)!.id = u.id;
       cycleOf[u.id] = (await createCycle(u.id, { title: 'چرخه', startDate: '2026-03-01', endDate: '2026-05-29' })).id;
     }
   });
 
   async function postLog(userId: string, body: Record<string, unknown>) {
-    const token = generateToken({ userId, phoneNumber: '0912', isVip: false, tier: 'free', isAdmin: false, tokenVersion: 0 });
+    const token = generateToken({ userId, phoneNumber: '0912', isAdmin: false, tokenVersion: 0 });
     const res = await fetch(`${baseUrl}/api/logs`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },

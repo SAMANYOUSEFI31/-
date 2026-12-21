@@ -28,6 +28,7 @@ import { isAuthRequiredMutationStatus } from '../sync/authFailureSurfacing';
 import type { SyncRunOutcome, SyncTrigger } from '../sync/syncOrchestrator';
 import { REPLAY_QUARANTINE_COPY } from './replayQuarantine';
 import type { ShowAppToast } from './useAppToasts';
+import { cycleCreateRefusal } from './passGateClient';
 
 export interface CreateCycleInput {
   title: string;
@@ -313,6 +314,18 @@ export function useAppCycleActions(options: {
     const meaningSource = 'user';
     const ownerId = systemState.userProfile?.id;
     const initialOwner = ownerId;
+
+    // ADR-040: a season after the free one needs a pass. Asked before anything optimistic;
+    // the form input stays as the draft so nothing the user typed is lost.
+    const passRefusal = cycleCreateRefusal(systemState.userProfile, {
+      startDate,
+      endDate: cycleEndDateFromStart(startDate, lengthDays),
+    });
+    if (passRefusal) {
+      writeCreateCycleDraft(currentOwnerId, { ...input, title, startDate });
+      showAppToast(passRefusal, 'error');
+      return;
+    }
     const scopedDemoKey = getScopedDemoConsumedKey(initialOwner);
     const previousDemoConsumed = safeGetLocalStorage(scopedDemoKey);
     
@@ -450,6 +463,12 @@ export function useAppCycleActions(options: {
 
     if (result.status === 'INVALID_SUCCESS_RESPONSE') {
       console.warn('[Create Cycle Mutation] Invalid success response, state remains unconfirmed:', result.errorMsg);
+      return;
+    }
+
+    if (result.status === 'PASS_REQUIRED') {
+      doRollback();
+      showAppToast(result.messageFa, 'error');
       return;
     }
 

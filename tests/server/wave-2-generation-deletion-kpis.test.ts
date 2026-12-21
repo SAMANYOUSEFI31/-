@@ -52,7 +52,7 @@ describe('Wave 2 generation, deletion, KPI, telemetry', () => {
       passwordHash: hashPassword(password),
       withStarterCycle: false,
     });
-    const token = generateToken({ userId: user.id, phoneNumber: user.phoneNumber, isVip: false, tier: 'FREE' });
+    const token = generateToken({ userId: user.id, phoneNumber: user.phoneNumber });
     const reset = await fetch(`${baseUrl}/api/me/reset-data`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -94,9 +94,9 @@ describe('Wave 2 generation, deletion, KPI, telemetry', () => {
         id: 'cycle-fresh-gen',
         title: 'چرخه تازه',
         startDate: '2026-12-20',
-        endDate: '2027-03-19',
+        endDate: '2027-01-18',
         targetTheme: 'معنای کافی برای ساخت',
-        lengthDays: 90,
+        lengthDays: 30,
       }),
     });
     assert.equal(fresh.status, 200);
@@ -127,7 +127,7 @@ describe('Wave 2 generation, deletion, KPI, telemetry', () => {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     } as any);
-    const token = generateToken({ userId: user.id, phoneNumber: user.phoneNumber, isVip: false, tier: 'FREE' });
+    const token = generateToken({ userId: user.id, phoneNumber: user.phoneNumber });
 
     const noReauth = await fetch(`${baseUrl}/api/me/delete-account`, {
       method: 'POST',

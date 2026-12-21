@@ -406,6 +406,9 @@ export function classifyReplayResponse(
   if (status === 401) {
     return 'AUTH_REQUIRED';
   }
+  if (status === 402) {
+    return 'PASS_REQUIRED';
+  }
   if (status === 403) {
     return 'FORBIDDEN';
   }

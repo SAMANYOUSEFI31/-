@@ -448,7 +448,7 @@ describe('Phase 2A: Production Safety Boundaries & Security Matrix', () => {
 
   describe('JWT Token Contract', () => {
     it('generates and verifies signed token payload', () => {
-      const payload = { userId: 'user-123', email: 'test@bushido.app', isVip: true };
+      const payload = { userId: 'user-123', email: 'test@bushido.app', isAdmin: true };
       const token = generateToken(payload, '1h');
 
       assert.ok(typeof token === 'string' && token.length > 20);
@@ -456,7 +456,7 @@ describe('Phase 2A: Production Safety Boundaries & Security Matrix', () => {
       assert.ok(decoded);
       assert.equal(decoded.userId, 'user-123');
       assert.equal(decoded.email, 'test@bushido.app');
-      assert.equal(decoded.isVip, true);
+      assert.equal(decoded.isAdmin, true);
     });
 
     it('rejects tampered or malformed tokens', () => {

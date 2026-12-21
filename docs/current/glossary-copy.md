@@ -50,7 +50,9 @@
 | **اتاق فرماندهی (فرمان)**    | Command room             | تب `dashboard`                  | صفحهٔ فهم چرخه و ورود به تنظیمات چرخه                         |
 | **سوابق / بایگانی**          | Archives                 | مسیر `/archives`                | تاریخچهٔ چرخه‌ها و روزهای گذشته                               |
 | **مربی**                     | Coach / Sensei           | `deterministicSensei.ts`        | راهنمای قاعده‌محور محلی (بدون چت AI زنده)                     |
-| **راهنمای ماهانه**           | Monthly guide            | `bootcamp_monthly`              | لایهٔ Offer (جدا از Product)                                  |
+| **راهنما**                   | Guide                    | `/api/bootcamp/*`، `GUIDE_PROGRAM` | درس‌های راهنما؛ با گذرنامهٔ فصل باز است                     |
+| **گذرنامهٔ فصل**             | Cycle Pass               | `cycle_pass_90d` · `cycle_pass_annual` | ساخت فصل و هدف تازه پس از فصل اول رایگان + درس‌ها ([ADR-040](../decisions/040-cycle-pass.md)) |
+| **فصل اول رایگان**           | Free first season        | `freeSeasonEndsOn`              | یک بار برای هر حساب، حداکثر ۳۰ روز                            |
 
 ### قواعد کلیدی کپی‌رایتینگ
 

@@ -41,11 +41,11 @@ describe('stabilization wave — server guards', () => {
     process.env.APP_ENV = 'test';
     process.env.NODE_ENV = 'test';
     process.env.FEATURE_FLAG_GOALS = 'true';
-    await createUser({ phoneNumber: '09121119901', name: U, passwordHash: hashPassword('Pass12345!'), tier: 'free', isVip: false, isAdmin: false });
+    await createUser({ phoneNumber: '09121119901', name: U, passwordHash: hashPassword('Pass12345!'), isAdmin: false });
     memoryStore.users.find((u) => u.phoneNumber === '09121119901')!.id = U;
   });
 
-  const token = () => generateToken({ userId: U, phoneNumber: '0912', isVip: false, tier: 'free', isAdmin: false, tokenVersion: 0 });
+  const token = () => generateToken({ userId: U, phoneNumber: '0912', isAdmin: false, tokenVersion: 0 });
   async function api(p: string, init: { method?: string; body?: unknown } = {}) {
     const res = await fetch(`${baseUrl}${p}`, {
       method: init.method || 'GET',

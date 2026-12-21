@@ -86,8 +86,8 @@ function createMockValidReport(): RestoreComparisonReport {
       status: "MATCH"
     },
     enumParity: {
-      expectedEnums: ["UserRole", "UserTier", "DayStatus", "SubscriptionStatus"],
-      foundEnums: ["UserRole", "UserTier", "DayStatus", "SubscriptionStatus"],
+      expectedEnums: ["UserRole", "DayStatus", "SubscriptionStatus"],
+      foundEnums: ["UserRole", "DayStatus", "SubscriptionStatus"],
       missingEnums: [],
       status: "MATCH"
     },

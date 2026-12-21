@@ -37,10 +37,11 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
       phoneNumber: '+989123334455',
       name: 'سامورایی تستی',
       role: 'FREE',
-      tier: 'free',
-      isVip: false,
-      vipSince: null,
-      vipExpiresAt: null,
+      passPlanId: null,
+      passExpiresAt: null,
+      passPausedAt: null,
+      passLastPauseAt: null,
+      freeSeasonEndsOn: null,
       paymentRefId: null,
       isAdmin: false,
       nightOwlCutoffHour: 4,
@@ -49,11 +50,11 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
     });
   });
 
-  it('A. First successful completion: transitions PENDING to SUCCESS and elevates user VIP status', async () => {
+  it('A. First successful completion: transitions PENDING to SUCCESS and grants the Cycle Pass', async () => {
     // Arrange: create one user and one PENDING subscription with synthetic fixtures
     const sub = await createSubscriptionRecord({
       userId: testUserId,
-      planId: 'test_plan_a',
+      planId: 'cycle_pass_90d',
       amount: 1000,
       authority: 'TEST_AUTH_IDEMPOTENCY_001',
       description: 'طرح تستی الف'
@@ -74,21 +75,19 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
     assert.equal(completed.cardPan, 'ORIGINAL_CARD');
     assert.ok(completed.expiresAt);
 
-    // Assert: user becomes VIP with timestamps
+    // Assert: user holds the pass, ending at the transaction's expiry
     const user = await findUserById(testUserId);
     assert.ok(user);
-    assert.equal(user.isVip, true);
-    assert.equal(user.tier, 'vip_samurai');
-    assert.ok(user.vipSince);
-    assert.ok(user.vipExpiresAt);
+    assert.equal(user.passPlanId, 'cycle_pass_90d');
+    assert.equal(user.passExpiresAt, completed.expiresAt);
     assert.equal(user.paymentRefId, 'ORIGINAL_REF');
   });
 
-  it('B. Duplicate completion immutability: repeated completion cannot mutate original evidence or extend VIP', async () => {
+  it('B. Duplicate completion immutability: repeated completion cannot mutate original evidence or extend the pass', async () => {
     // Arrange: first successful completion
     await createSubscriptionRecord({
       userId: testUserId,
-      planId: 'test_plan_a',
+      planId: 'cycle_pass_90d',
       amount: 1000,
       authority: 'TEST_AUTH_IDEMPOTENCY_001',
       description: 'طرح تستی الف'
@@ -108,8 +107,7 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
     const originalRefId = subAfterFirst.refId;
     const originalCardPan = subAfterFirst.cardPan;
     const originalExpiresAt = subAfterFirst.expiresAt;
-    const originalVipSince = userAfterFirst.vipSince;
-    const originalVipExpiresAt = userAfterFirst.vipExpiresAt;
+    const originalPassExpiresAt = userAfterFirst.passExpiresAt;
     const originalSubCount = (await getUserSubscriptions(testUserId)).length;
     const originalRevenue = statsAfterFirst.totalRevenueToman;
 
@@ -135,8 +133,7 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
     assert.equal(subAfterSecond.refId, originalRefId);
     assert.equal(subAfterSecond.cardPan, originalCardPan);
     assert.equal(subAfterSecond.expiresAt, originalExpiresAt);
-    assert.equal(userAfterSecond.vipSince, originalVipSince);
-    assert.equal(userAfterSecond.vipExpiresAt, originalVipExpiresAt);
+    assert.equal(userAfterSecond.passExpiresAt, originalPassExpiresAt);
     assert.equal(allSubsAfterSecond.length, originalSubCount);
     assert.equal(statsAfterSecond.totalRevenueToman, originalRevenue);
   });
@@ -162,16 +159,16 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
     assert.equal(subsAfter.length, initialSubs.length);
     assert.equal(statsAfter.totalRevenueToman, initialStats.totalRevenueToman);
 
-    // Assert: user remains non-VIP
+    // Assert: user still has no pass
     const user = await findUserById(testUserId);
-    assert.equal(user?.isVip, false);
+    assert.equal(user?.passExpiresAt ?? null, null);
   });
 
   it('D. FAILED terminal behavior: a FAILED transaction cannot silently transition to SUCCESS', async () => {
     // Arrange: create a PENDING subscription and transition it to FAILED
     await createSubscriptionRecord({
       userId: testUserId,
-      planId: 'test_plan_d',
+      planId: 'cycle_pass_90d',
       amount: 1500,
       authority: 'TEST_AUTH_FAILED_001',
       description: 'طرح تستی شکست خورده'
@@ -200,10 +197,9 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
     assert.equal(subs[0].status, 'FAILED');
     assert.equal(subs[0].refId, null);
 
-    // Assert: user does not become VIP
+    // Assert: user does not get a pass
     const user = await findUserById(testUserId);
-    assert.equal(user?.isVip, false);
-    assert.equal(user?.tier, 'free');
+    assert.equal(user?.passExpiresAt ?? null, null);
 
     // Assert: revenue does not include failed transaction
     const stats = await adminGetOverviewStats();
@@ -215,7 +211,7 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
     // 1. One SUCCESS transaction for 1000
     await createSubscriptionRecord({
       userId: testUserId,
-      planId: 'test_plan_e1',
+      planId: 'cycle_pass_90d',
       amount: 1000,
       authority: 'TEST_AUTH_REV_SUCCESS'
     });
@@ -224,7 +220,7 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
     // 2. One PENDING transaction for 2000
     await createSubscriptionRecord({
       userId: testUserId,
-      planId: 'test_plan_e2',
+      planId: 'cycle_pass_90d',
       amount: 2000,
       authority: 'TEST_AUTH_REV_PENDING'
     });
@@ -232,7 +228,7 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
     // 3. One FAILED transaction for 3000
     await createSubscriptionRecord({
       userId: testUserId,
-      planId: 'test_plan_e3',
+      planId: 'cycle_pass_90d',
       amount: 3000,
       authority: 'TEST_AUTH_REV_FAILED'
     });
@@ -254,7 +250,7 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
     // 1. Creation produces PENDING
     const subPending = await createSubscriptionRecord({
       userId: testUserId,
-      planId: 'test_plan_f1',
+      planId: 'cycle_pass_90d',
       amount: 500,
       authority: 'TEST_AUTH_CONTRACT_001'
     });
@@ -272,7 +268,7 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
     // 3. Failure produces FAILED
     const subToFail = await createSubscriptionRecord({
       userId: testUserId,
-      planId: 'test_plan_f2',
+      planId: 'cycle_pass_90d',
       amount: 700,
       authority: 'TEST_AUTH_CONTRACT_002'
     });
@@ -335,33 +331,31 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
       const allPlans = getAllPlans();
       assert.ok(allPlans.length >= 2, 'Should have at least 90-day and annual plans');
 
-      const plan90 = getPlanById('samurai_90days');
-      assert.ok(plan90, 'samurai_90days must exist in authoritative catalog');
-      assert.equal(plan90.priceToman, 199000);
+      const plan90 = getPlanById('cycle_pass_90d');
+      assert.ok(plan90, 'cycle_pass_90d must exist in authoritative catalog');
+      assert.equal(plan90.priceToman, 189000);
       assert.equal(plan90.durationDays, 90);
-      assert.equal(plan90.durationMonths, 3);
-      assert.equal(plan90.tier, 'vip_samurai');
 
-      const planAnnual = getPlanById('samurai_annual');
-      assert.ok(planAnnual, 'samurai_annual must exist in authoritative catalog');
+      const planAnnual = getPlanById('cycle_pass_annual');
+      assert.ok(planAnnual, 'cycle_pass_annual must exist in authoritative catalog');
       assert.equal(planAnnual.priceToman, 590000);
       assert.equal(planAnnual.durationDays, 365);
-      assert.equal(planAnnual.durationMonths, 12);
-      assert.equal(planAnnual.tier, 'vip_samurai');
 
-      assert.equal(isValidPlanId('samurai_90days'), true);
-      assert.equal(isValidPlanId('samurai_annual'), true);
+      assert.equal(isValidPlanId('cycle_pass_90d'), true);
+      assert.equal(isValidPlanId('cycle_pass_annual'), true);
+      assert.equal(isValidPlanId('samurai_90days'), false);
+      assert.equal(isValidPlanId('bootcamp_monthly'), false);
       assert.equal(isValidPlanId('invalid_hacker_plan'), false);
       assert.equal(getPlanById('non_existent'), null);
     });
 
-    it('I. Fulfillment duration accuracy: samurai_90days yields 90-day VIP and samurai_annual yields 365-day VIP', async () => {
+    it('I. Fulfillment duration accuracy: cycle_pass_90d yields a 90-day pass and cycle_pass_annual a 365-day pass', async () => {
       // 1. Test 90-day fulfillment
       const nowBefore = Date.now();
       await createSubscriptionRecord({
         userId: testUserId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH_TEST_90DAYS'
       });
 
@@ -376,20 +370,19 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
 
       const user90 = await findUserById(testUserId);
       assert.ok(user90);
-      assert.equal(user90.isVip, true);
-      assert.equal(user90.tier, 'vip_samurai');
-      assert.equal(user90.vipExpiresAt, completed90.expiresAt);
+      assert.equal(user90.passPlanId, 'cycle_pass_90d');
+      assert.equal(user90.passExpiresAt, completed90.expiresAt);
 
-      // 2. Test Annual fulfillment (reset user to non-VIP state to test standalone fulfillment)
+      // 2. Test Annual fulfillment (reset user to no pass to test standalone fulfillment)
       const u = memoryStore.users.find(u => u.id === testUserId);
       if (u) {
-        u.vipExpiresAt = null;
-        u.isVip = false;
+        u.passExpiresAt = null;
+        u.passPlanId = null;
       }
       const nowBeforeAnnual = Date.now();
       await createSubscriptionRecord({
         userId: testUserId,
-        planId: 'samurai_annual',
+        planId: 'cycle_pass_annual',
         amount: 590000,
         authority: 'AUTH_TEST_ANNUAL'
       });
@@ -405,23 +398,24 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
 
       const userAnnual = await findUserById(testUserId);
       assert.ok(userAnnual);
-      assert.equal(userAnnual.vipExpiresAt, completedAnnual.expiresAt);
+      assert.equal(userAnnual.passExpiresAt, completedAnnual.expiresAt);
+      assert.equal(userAnnual.passPlanId, 'cycle_pass_annual');
     });
 
     it('J. Schema validation & input protection: accepts valid planId, optional amount, rejects malformed payloads', () => {
       // Valid minimal payload with planId only (no client-supplied amount)
       const validMin = paymentRequestSchema.safeParse({
-        planId: 'samurai_90days'
+        planId: 'cycle_pass_90d'
       });
       assert.equal(validMin.success, true);
       if (validMin.success) {
-        assert.equal(validMin.data.planId, 'samurai_90days');
+        assert.equal(validMin.data.planId, 'cycle_pass_90d');
         assert.equal(validMin.data.amount, undefined);
       }
 
       // Valid payload with planId and matching amount
       const validWithAmount = paymentRequestSchema.safeParse({
-        planId: 'samurai_annual',
+        planId: 'cycle_pass_annual',
         amount: 590000,
         description: 'تست خرید سالانه'
       });
@@ -435,13 +429,13 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
 
       // Rejects zero or negative amount if provided
       const negativeAmount = paymentRequestSchema.safeParse({
-        planId: 'samurai_90days',
+        planId: 'cycle_pass_90d',
         amount: -100
       });
       assert.equal(negativeAmount.success, false);
 
       const zeroAmount = paymentRequestSchema.safeParse({
-        planId: 'samurai_90days',
+        planId: 'cycle_pass_90d',
         amount: 0
       });
       assert.equal(zeroAmount.success, false);
@@ -466,10 +460,11 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
           phoneNumber: '+989121111111',
           name: 'آلیس سامورایی',
           role: 'FREE',
-          tier: 'free',
-          isVip: false,
-          vipSince: null,
-          vipExpiresAt: null,
+          passPlanId: null,
+          passExpiresAt: null,
+          passPausedAt: null,
+          passLastPauseAt: null,
+          freeSeasonEndsOn: null,
           paymentRefId: null,
           isAdmin: false,
           nightOwlCutoffHour: 4,
@@ -482,10 +477,11 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
           phoneNumber: '+989122222222',
           name: 'باب رونین',
           role: 'FREE',
-          tier: 'free',
-          isVip: false,
-          vipSince: null,
-          vipExpiresAt: null,
+          passPlanId: null,
+          passExpiresAt: null,
+          passPausedAt: null,
+          passLastPauseAt: null,
+          freeSeasonEndsOn: null,
           paymentRefId: null,
           isAdmin: false,
           nightOwlCutoffHour: 4,
@@ -500,8 +496,8 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
       // Create subscription owned strictly by User A
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 290000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH_ALICE_SECRET_01',
         description: 'طرح سه ماهه آلیس'
       });
@@ -509,7 +505,7 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
       // Create subscription owned strictly by User B
       await createSubscriptionRecord({
         userId: userBId,
-        planId: 'samurai_annual',
+        planId: 'cycle_pass_annual',
         amount: 590000,
         authority: 'AUTH_BOB_SECRET_02',
         description: 'طرح سالانه باب'
@@ -535,8 +531,8 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
     it('L. Direct lookup findSubscriptionByAuthority returns correct record with owner identity', async () => {
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 290000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH_DIRECT_LOOKUP_100',
         description: 'تست جستجوی مستقیم شناسه'
       });
@@ -544,7 +540,7 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
       const found = await findSubscriptionByAuthority('AUTH_DIRECT_LOOKUP_100');
       assert.ok(found);
       assert.equal(found.userId, userAId);
-      assert.equal(found.amount, 290000);
+      assert.equal(found.amount, 189000);
       assert.equal(found.status, 'PENDING');
 
       // Non-existent authority returns null
@@ -555,7 +551,7 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
     it('M. Completing User A subscription elevates only User A and leaves User B untouched', async () => {
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_annual',
+        planId: 'cycle_pass_annual',
         amount: 590000,
         authority: 'AUTH_ALICE_ANNUAL_01',
         description: 'ارتقا سالانه آلیس'
@@ -566,20 +562,18 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
       assert.equal(completed.status, 'SUCCESS');
       assert.equal(completed.userId, userAId);
 
-      // Verify User A profile is elevated to VIP
+      // Verify User A now holds the pass
       const aliceProfile = await findUserById(userAId);
       assert.ok(aliceProfile);
-      assert.equal(aliceProfile.isVip, true);
-      assert.equal(aliceProfile.tier, 'vip_samurai');
+      assert.equal(aliceProfile.passPlanId, 'cycle_pass_annual');
+      assert.ok(aliceProfile.passExpiresAt);
       assert.equal(aliceProfile.paymentRefId, 'REF_ALICE_100');
 
-      // Verify User B profile remains unchanged (Free Ronin)
+      // Verify User B profile remains unchanged (no pass)
       const bobProfile = await findUserById(userBId);
       assert.ok(bobProfile);
-      assert.equal(bobProfile.isVip, false);
-      assert.equal(bobProfile.tier, 'free');
-      assert.equal(bobProfile.vipSince, null);
-      assert.equal(bobProfile.vipExpiresAt, null);
+      assert.equal(bobProfile.passPlanId, null);
+      assert.equal(bobProfile.passExpiresAt, null);
       assert.equal(bobProfile.paymentRefId, null);
     });
   });
