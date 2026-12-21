@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, ChevronLeft, Plus, Target, WifiOff } from 'lucide-react';
+import { Archive, ChevronDown, ChevronLeft, CloudOff, Layers, Plus, Target, Unlink, WifiOff } from 'lucide-react';
+import { GOAL_OVERLOAD_THRESHOLD } from '../../../shared/config/limits';
+import { InlineNotice, InlineNoticeAction } from '../../shared/components/feedback/InlineNotice';
 import type { Goal, GoalCheckin, GoalHabit, Review } from '../../../shared/types';
 import { goalLinkedSummary, goalProgress, goalReviewDue, rootLinkedSummary } from '../../../shared/engine/goalsEngine';
 import { GoalProgressLine } from './GoalProgressLine';
@@ -22,7 +24,10 @@ import { firstUnsnoozedDueGoal } from './goalEndReview';
 import { useGoalEndSnooze } from './useGoalEndSnooze';
 import { dimensionLabelFa, goalStatusLabelFa } from './goalsLabels';
 
-import { Button, CardButton, RowButton, Card, Badge, EmptyState, Spinner } from '../../design-system';
+import { Button, RowButton, Card, Badge, EmptyState, List, ListRow, PageHeader, SectionHeader, Spinner } from '../../design-system';
+
+/** A list longer than about one phone screen keeps its section header in view (ADR-039 ت۴). */
+const GOALS_STICKY_AFTER = 6;
 export type GoalsLoadState = 'loading' | 'ready' | 'error' | 'offline';
 
 export interface GoalsViewProps {
@@ -50,6 +55,10 @@ export interface GoalsViewProps {
   onRequireAccount?: () => void;
   /** Goal-end decision on this tab when a goal is due (same handler as the battlefield queue). */
   onGoalEndDecide?: (goal: Goal, decision: GoalEndDecision, note?: string) => void;
+  /** PRD 3.2: today's tick in goal detail, the same optimistic path as the Battlefield. */
+  onToggleHabitDone?: (habit: GoalHabit, date: string) => void;
+  onMarkHabitMissed?: (habit: GoalHabit, date: string) => void;
+  onClearHabitMissed?: (habit: GoalHabit, date: string) => void;
 }
 
 export const GoalsView: React.FC<GoalsViewProps> = ({
@@ -73,6 +82,9 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   isSignedIn = true,
   onRequireAccount,
   onGoalEndDecide,
+  onToggleHabitDone,
+  onMarkHabitMissed,
+  onClearHabitMissed,
 }) => {
   const today = openLogicalTodayDate(nightOwlCutoffHour);
   const { snoozes: goalEndSnoozes, snooze: snoozeGoalEnd } = useGoalEndSnooze();
@@ -191,6 +203,9 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
         onGoalEndDecide={onGoalEndDecide}
         goalEndSnoozes={goalEndSnoozes}
         onSnoozeGoalEnd={snoozeGoalEnd}
+        onToggleHabitDone={onToggleHabitDone}
+        onMarkHabitMissed={onMarkHabitMissed}
+        onClearHabitMissed={onClearHabitMissed}
       />
     );
   }
@@ -210,74 +225,82 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
       افزودن هدف
     </Button>
   );
+  const listReady = loadState === 'ready' || loadState === 'offline';
+  // PRD 3.2: a calm, non-blocking note when more than three goals run at once (no gate).
+  const overloaded = runningGoals.length > GOAL_OVERLOAD_THRESHOLD;
+
+  const goalRow = (goal: Goal, child: boolean) => {
+    const kids = !child && hierarchyOn ? childrenByParent.get(goal.id) || [] : [];
+    const isOpen = expanded[goal.id] ?? kids.length > 0;
+    const due = goalReviewDue(goal, reviews, today);
+    const counts = kids.length > 0 ? rootLinkedSummary(goal, kids, ctx, today) : goalLinkedSummary(goal, ctx, today);
+    const dims = dimensionLabelFa(goal.dimension);
+    return (
+      <React.Fragment key={goal.id}>
+        <ListRow className={child ? 'ds-list-row--child' : undefined} data-testid={child ? 'goal-child-row' : 'goal-root-row'}>
+          <RowButton layout="item" onClick={() => setDetailId(goal.id)}>
+            <span className="ds-row-item__text w-full">
+              <span className="ds-row-item__heading">
+                <span className="ds-row-item__title">{goal.title}</span>
+                {due ? <Badge>مرور پایان</Badge> : null}
+              </span>
+              <span className="ds-row-item__meta">
+                {goalStatusLabelFa(goal.status)}، {formatPersianDate(goal.startDate, { short: true })} تا{' '}
+                {formatPersianDate(goal.endDate, { short: true })}
+                {dims ? `، ${dims}` : ''}
+              </span>
+              <GoalProgressLine progress={goalProgress(goal, counts, today)} className="mt-1" />
+            </span>
+          </RowButton>
+          {kids.length > 0 ? (
+            <Button
+              variant="icon"
+              onClick={() => setExpanded((prev) => ({ ...prev, [goal.id]: !isOpen }))}
+              aria-expanded={isOpen}
+              aria-label={isOpen ? 'بستن فرزندان' : 'باز کردن فرزندان'}
+            >
+              {isOpen ? <ChevronDown aria-hidden="true" /> : <ChevronLeft aria-hidden="true" />}
+            </Button>
+          ) : null}
+        </ListRow>
+        {isOpen ? kids.map((k) => goalRow(k, true)) : null}
+      </React.Fragment>
+    );
+  };
+
   return (
     <div className="ds-page-stack w-full" dir="rtl" id="goals-view">
-      <Card>
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="ds-section-icon">
-              <Target aria-hidden="true" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="ds-page-title">اهداف</h1>
-            </div>
-          </div>
-          {!isEmpty && addGoal}
-        </div>
-      </Card>
+      <PageHeader title="اهداف" actions={!isEmpty ? addGoal : undefined} />
 
       {loadState === 'loading' ? (
-        <Card
-          role="status"
-          layout="copy" className="flex items-center gap-2"
-          id="goals-state-loading"
-        >
+        <Card role="status" layout="copy" className="flex items-center gap-2" id="goals-state-loading">
           <Spinner size="sm" /> در حال بارگذاری اهداف…
         </Card>
       ) : null}
 
       {loadState === 'offline' ? (
-        <Card
-          role="status"
-          layout="copy" className="flex items-start gap-2"
+        <InlineNotice
           id="goals-state-offline"
+          icon={WifiOff}
+          title="آفلاین هستی"
+          action={onRetryLoad ? <InlineNoticeAction onClick={onRetryLoad}>تلاش دوباره</InlineNoticeAction> : undefined}
         >
-          <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
-            <WifiOff className="w-4 h-4 text-role-secondary" aria-hidden="true" />
-          </span>
-          <div className="min-w-0 space-y-2">
-            <p>آفلاین هستی؛ فهرست ذخیره‌شده را می‌بینی. تغییرات در صف همگام می‌مانند.</p>
-            {onRetryLoad ? (
-              <Button variant="secondary"
-                type="button"
-                onClick={onRetryLoad}
-              >
-                تلاش دوباره
-              </Button>
-            ) : null}
-          </div>
-        </Card>
+          فهرست ذخیره‌شده را می‌بینی. تغییرات در صف همگام می‌مانند.
+        </InlineNotice>
       ) : null}
 
       {loadState === 'error' ? (
-        <Card
-          role="alert"
-          layout="copy" className="space-y-2"
+        <InlineNotice
           id="goals-state-error"
-        >
-          <p>بارگذاری اهداف ناموفق بود.</p>
-          {onRetryLoad ? (
-            <Button variant="secondary"
-              type="button"
-              onClick={onRetryLoad}
-            >
-              تلاش دوباره
-            </Button>
-          ) : null}
-        </Card>
+          role="note"
+          tone="danger"
+          icon={CloudOff}
+          title="بارگذاری اهداف ناموفق بود."
+          action={onRetryLoad ? <InlineNoticeAction onClick={onRetryLoad}>تلاش دوباره</InlineNoticeAction> : undefined}
+        />
       ) : null}
 
-      {dueGoal && (loadState === 'ready' || loadState === 'offline') ? (
+      {dueGoal && listReady ? (
         <GoalEndReviewSlot
           goal={dueGoal}
           goals={goals}
@@ -292,7 +315,13 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
         />
       ) : null}
 
-      {loadState === 'ready' || loadState === 'offline' ? (
+      {listReady && overloaded ? (
+        <InlineNotice id="goals-overload-notice" icon={Layers} title={`${toPersianDigits(runningGoals.length)} هدف هم‌زمان در جریان است`}>
+          بیش از سه هدف هم‌زمان معمولاً تمرکز هر روز را پخش می‌کند. چیزی بسته نمی‌شود؛ اگر یکی منتظر می‌تواند بماند، بایگانی‌اش کن.
+        </InlineNotice>
+      ) : null}
+
+      {listReady ? (
         roots.length === 0 ? (
           <EmptyState
             id="goals-state-empty"
@@ -301,208 +330,134 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
           >
             {/* page-architecture §4.3: the concept is new, so say it once — only here, not on every visit. */}
             <p id="goals-empty-concept">
-              تعهدهای دوره‌ای جدا از خانهٔ چرخه — بدون امتیاز خانه
+              تعهدهای دوره‌ای جدا از خانهٔ فصل — بدون امتیاز خانه
             </p>
             <p>
               یک هدف با بازهٔ مشخص بساز؛ عادت‌ها را از بانک یا سفارشی اضافه کن.
             </p>
           </EmptyState>
         ) : (
-          <ul className="space-y-2 sm:space-y-3" id="goals-state-list">
-            {roots.map((root) => {
-              const kids = hierarchyOn ? childrenByParent.get(root.id) || [] : [];
-              const isOpen = expanded[root.id] ?? kids.length > 0;
-              const due = goalReviewDue(root, reviews, today);
-              const counts =
-                kids.length > 0
-                  ? rootLinkedSummary(root, kids, ctx, today)
-                  : goalLinkedSummary(root, ctx, today);
-
-              return (
-                <Card as="li" flush key={root.id} className="overflow-hidden">
-                  <div className="p-4 flex items-start gap-2">
-                    {kids.length > 0 ? (
-                      <Button variant="icon"
-                        type="button"
-                        onClick={() =>
-                          setExpanded((prev) => ({ ...prev, [root.id]: !isOpen }))
-                        }
-                        className="shrink-0"
-                        aria-expanded={isOpen}
-                        aria-label={isOpen ? 'بستن فرزندان' : 'باز کردن فرزندان'}
-                      >
-                        {isOpen ? (
-                          <ChevronDown className="w-4 h-4" />
-                        ) : (
-                          <ChevronLeft className="w-4 h-4" />
-                        )}
-                      </Button>
-                    ) : (
-                      <span className="w-11 h-11 shrink-0" />
-                    )}
-
-                    <RowButton layout="inline"
-                      type="button"
-                      onClick={() => setDetailId(root.id)}
-                      className="flex-1"
-                    >
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-bold text-sm text-role-primary truncate">
-                          {root.title}
-                        </span>
-                        {due ? (
-                          <Badge>
-                            مرور پایان
-                          </Badge>
-                        ) : null}
-                        <span className="text-xs text-role-muted whitespace-nowrap cursor-default select-none pointer-events-none">
-                          {goalStatusLabelFa(root.status)}
-                        </span>
-                      </div>
-                      <p className="text-xs text-role-secondary leading-relaxed text-start mt-1">
-                        {formatPersianDate(root.startDate, { short: true })} تا{' '}
-                        {formatPersianDate(root.endDate, { short: true })}
-                        {dimensionLabelFa(root.dimension)
-                          ? `، ${dimensionLabelFa(root.dimension)}`
-                          : ''}
-                      </p>
-                      <GoalProgressLine progress={goalProgress(root, counts, today)} className="mt-2" />
-                    </RowButton>
-                  </div>
-
-                  {hierarchyOn && isOpen && kids.length > 0 ? (
-                    <ul className="px-4 pb-4 space-y-2">
-                      {kids.map((child) => {
-                        const childCounts = goalLinkedSummary(child, ctx, today);
-                        const childDue = goalReviewDue(child, reviews, today);
-                        return (
-                          <li key={child.id}>
-                            <CardButton nested
-                              type="button"
-                              onClick={() => setDetailId(child.id)}
-                            >
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-xs font-bold text-role-primary truncate">
-                                  {child.title}
-                                </span>
-                                {childDue ? (
-                                  <Badge>
-                                    مرور پایان
-                                  </Badge>
-                                ) : null}
-                              </div>
-                              <GoalProgressLine progress={goalProgress(child, childCounts, today)} className="mt-2" />
-                            </CardButton>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  ) : null}
-                </Card>
-              );
-            })}
-          </ul>
+          <section aria-labelledby="goals-list-title">
+            <SectionHeader
+              id="goals-list-title"
+              icon={<Target aria-hidden="true" />}
+              title="هدف‌ها"
+              trailing={<span>{toPersianDigits(activeOrRecent.length)}</span>}
+              sticky={roots.length > GOALS_STICKY_AFTER}
+            />
+            <Card>
+              <List id="goals-state-list" aria-labelledby="goals-list-title">
+                {roots.map((root) => goalRow(root, false))}
+              </List>
+            </Card>
+          </section>
         )
       ) : null}
 
-      {(loadState === 'ready' || loadState === 'offline') && unattached.length > 0 ? (
-        <section className="space-y-2" id="goals-unattached-habits" aria-labelledby="goals-unattached-title">
-          <div className="px-1 space-y-0.5">
-            <h2 id="goals-unattached-title" className="text-sm font-bold text-role-primary">
-              بدون هدف فعال
-            </h2>
+      {listReady && unattached.length > 0 ? (
+        <section id="goals-unattached-habits" aria-labelledby="goals-unattached-title">
+          <SectionHeader
+            id="goals-unattached-title"
+            icon={<Unlink aria-hidden="true" />}
+            title="بدون هدف فعال"
+            trailing={<span>{toPersianDigits(unattached.length)}</span>}
+          />
+          <Card className="space-y-3">
             <p className="text-xs text-role-secondary leading-relaxed text-start">
               این عادت‌ها با تاریخچه‌شان مانده‌اند؛ امروز سررسید نیستند تا دوباره به هدفی وصل شوند.
             </p>
-          </div>
-          <ul className="space-y-2">
-            {unattached.map((h) => (
-              <Card as="li" key={h.id} className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-sm text-role-primary min-w-0">{h.title}</span>
+            <List>
+              {unattached.map((h) => (
+                <ListRow key={h.id} className="ds-row-item ds-row-static flex-wrap">
+                  <span className="ds-row-item__text">
+                    <span className="ds-row-item__title">{h.title}</span>
+                  </span>
                   {runningGoals.length > 0 ? (
-                    <Button variant="secondary"
-                      type="button"
+                    <Button
+                      variant="secondary"
                       onClick={() => setLinkMenuHabitId(linkMenuHabitId === h.id ? null : h.id)}
                       aria-expanded={linkMenuHabitId === h.id}
                     >
                       وصل به هدف
                     </Button>
                   ) : null}
-                </div>
-                {linkMenuHabitId === h.id ? (
-                  <div className="flex flex-wrap gap-2">
-                    {runningGoals.map((g) => (
-                      <Button variant="ghost"
-                        key={g.id}
-                        type="button"
-                        onClick={() => {
-                          goalLinks.onLinkHabit(g, h.id);
-                          setLinkMenuHabitId(null);
-                          undo.show(`«${h.title}» به «${g.title}» وصل شد.`, () =>
-                            goalLinks.onUnlinkHabit(g, h.id)
-                          );
-                        }}
-                      >
-                        {g.title}
-                      </Button>
-                    ))}
-                  </div>
-                ) : null}
-              </Card>
-            ))}
-          </ul>
+                  {linkMenuHabitId === h.id ? (
+                    <span className="flex flex-wrap gap-2 basis-full">
+                      {runningGoals.map((g) => (
+                        <Button
+                          variant="ghost"
+                          key={g.id}
+                          onClick={() => {
+                            goalLinks.onLinkHabit(g, h.id);
+                            setLinkMenuHabitId(null);
+                            undo.show(`«${h.title}» به «${g.title}» وصل شد.`, () =>
+                              goalLinks.onUnlinkHabit(g, h.id)
+                            );
+                          }}
+                        >
+                          {g.title}
+                        </Button>
+                      ))}
+                    </span>
+                  ) : null}
+                </ListRow>
+              ))}
+            </List>
+          </Card>
         </section>
       ) : null}
 
-      {(loadState === 'ready' || loadState === 'offline') && archivedCount > 0 ? (
-        <section className="space-y-2" id="goals-archived">
-          <Button variant="ghost"
-            type="button"
-            onClick={() => setShowArchived((v) => !v)}
-            aria-expanded={showArchived}
-          >
-            {showArchived ? <ChevronDown className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-            بایگانی‌شده ({toPersianDigits(archivedCount)})
-          </Button>
+      {listReady && archivedCount > 0 ? (
+        <section id="goals-archived" aria-labelledby="goals-archived-title">
+          <SectionHeader
+            id="goals-archived-title"
+            icon={<Archive aria-hidden="true" />}
+            title={`بایگانی‌شده (${toPersianDigits(archivedCount)})`}
+            trailing={
+              <Button variant="ghost" onClick={() => setShowArchived((v) => !v)} aria-expanded={showArchived} aria-controls="goals-archived-list">
+                {showArchived ? 'بستن' : 'نمایش'}
+              </Button>
+            }
+          />
           {showArchived ? (
-            <ul className="space-y-2">
-              {archivedGoals.map((g) => (
-                <li key={g.id}>
-                  <CardButton
-                    type="button"
-                    onClick={() => setDetailId(g.id)}
-                  >
-                    <span className="text-xs font-bold text-role-primary">{g.title}</span>
-                    <p className="text-xs text-role-muted mt-1">
-                      {formatPersianDate(g.startDate, { short: true })} تا{' '}
-                      {formatPersianDate(g.endDate, { short: true })}
-                    </p>
-                  </CardButton>
-                </li>
-              ))}
-              {archivedHabits.map((h) => (
-                <Card as="li"
-                  key={h.id}
-                  className="flex items-center justify-between gap-2"
-                >
-                  <span className="text-xs font-bold text-role-primary min-w-0">{h.title}</span>
-                  <Button variant="ghost"
-                    type="button"
-                    onClick={() => {
-                      // Back as a live habit; it shows under «بدون هدف فعال» until re-linked.
-                      onUpdateHabit(h, { archivedAt: null });
-                      undo.show(`«${h.title}» بازگردانده شد.`, () => {
-                        const latest = habitsRef.current.find((x) => x.id === h.id) || h;
-                        onUpdateHabit(latest, { archivedAt: new Date().toISOString() });
-                      });
-                    }}
-                  >
-                    بازگرداندن
-                  </Button>
-                </Card>
-              ))}
-            </ul>
+            <Card id="goals-archived-list">
+              <List>
+                {archivedGoals.map((g) => (
+                  <ListRow key={g.id}>
+                    <RowButton layout="item" onClick={() => setDetailId(g.id)}>
+                      <span className="ds-row-item__text">
+                        <span className="ds-row-item__title">{g.title}</span>
+                        <span className="ds-row-item__meta">
+                          {formatPersianDate(g.startDate, { short: true })} تا{' '}
+                          {formatPersianDate(g.endDate, { short: true })}
+                        </span>
+                      </span>
+                    </RowButton>
+                  </ListRow>
+                ))}
+                {archivedHabits.map((h) => (
+                  <ListRow key={h.id} className="ds-row-item ds-row-static">
+                    <span className="ds-row-item__text">
+                      <span className="ds-row-item__title">{h.title}</span>
+                      <span className="ds-row-item__meta">عادت</span>
+                    </span>
+                    <Button
+                      variant="ghost"
+                      onClick={() => {
+                        // Back as a live habit; it shows under «بدون هدف فعال» until re-linked.
+                        onUpdateHabit(h, { archivedAt: null });
+                        undo.show(`«${h.title}» بازگردانده شد.`, () => {
+                          const latest = habitsRef.current.find((x) => x.id === h.id) || h;
+                          onUpdateHabit(latest, { archivedAt: new Date().toISOString() });
+                        });
+                      }}
+                    >
+                      بازگرداندن
+                    </Button>
+                  </ListRow>
+                ))}
+              </List>
+            </Card>
           ) : null}
         </section>
       ) : null}

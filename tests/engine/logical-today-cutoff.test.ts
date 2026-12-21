@@ -78,10 +78,6 @@ describe('Night-owl logical today cutoff wiring', () => {
         path.join(root, 'src/features/cycles/CreateCycleModal.tsx'),
         'utf8'
       );
-      const heatmap = fs.readFileSync(
-        path.join(root, 'src/shared/components/charts/TacticalHeatmap90.tsx'),
-        'utf8'
-      );
 
       assert.match(app, /resolveNightOwlCutoffHour\(/);
       assert.match(app, /openLogicalTodayDate\(nightOwlCutoffHour\)/);
@@ -91,7 +87,6 @@ describe('Night-owl logical today cutoff wiring', () => {
       assert.match(dashboard, /openLogicalTodayDate\(nightOwlCutoffHour\)/);
       assert.match(archives, /openLogicalTodayDate\(nightOwlCutoffHour\)/);
       assert.match(createCycle, /openLogicalTodayDate\(nightOwlCutoffHour\)/);
-      assert.match(heatmap, /openLogicalTodayDate\(nightOwlCutoffHour\)/);
     });
   });
 });

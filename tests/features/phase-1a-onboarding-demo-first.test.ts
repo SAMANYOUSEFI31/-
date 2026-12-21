@@ -80,16 +80,16 @@ describe('Phase 1A: Demo-First TTV & Compact Empty State Contracts', () => {
   });
 
   describe('3. Clean Architecture & Compact Empty State UI Contract', () => {
-    it('ensures the compact empty state keeps one heading and a single primary CTA (M4: «شروع چرخه»)', async () => {
+    it('ensures the compact empty state keeps one heading and a single primary CTA (M4: «شروع فصل»)', async () => {
       const fs = await import('node:fs');
       // M4 (ADR-027): OnboardingWelcomeView became the promise screen (its own test in
       // m4-first-run.test.ts); the compact empty state lives in cycles/CompactEmptyCycleState.
       // «عهدنامه» was a second name for the cycle (one concept = one name) and the 5-word CTA broke the 3-word rule.
       const fileContent = fs.readFileSync('src/features/cycles/CompactEmptyCycleState.tsx', 'utf-8');
 
-      assert.ok(fileContent.includes('هنوز چرخه‌ای نیست'), 'Must display compact heading');
+      assert.ok(fileContent.includes('هنوز فصلی نیست'), 'Must display compact heading');
       assert.ok(fileContent.includes('variant="primary"'), 'Must use the primary Button variant');
-      assert.ok(fileContent.includes("buttonText = 'شروع چرخه'"), 'Must have single primary CTA');
+      assert.ok(fileContent.includes("buttonText = 'شروع فصل'"), 'Must have single primary CTA');
       assert.ok(!fileContent.includes('عهدنامه'), 'No second name for the cycle');
 
       // Must NOT contain old multi-section manifesto wall

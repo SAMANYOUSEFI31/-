@@ -1,6 +1,6 @@
 import React from 'react';
-import { Award, AlertOctagon, CheckCircle2, ChevronDown, ChevronUp, Search, ShieldCheck, X } from 'lucide-react';
-import { Button, OptionButton, TextField, Card, Badge, EmptyState } from '../../../design-system';
+import { ChevronDown, ChevronUp, Search, X } from 'lucide-react';
+import { Button, OptionButton, TextField, Card, EmptyState, List, ListRow, RowButton } from '../../../design-system';
 import { formatPersianDate } from '../../../../shared/utils/dateUtils';
 import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import { PILLAR_COUNT } from '../../../../shared/engine/bushidoCalculations';
@@ -28,26 +28,12 @@ export interface ArchivesLogsPanelProps {
 
 const COLLAPSED_COUNT = 7;
 
-function StatusPill({ kind, label }: { kind: ArchiveDayKind; label: string }) {
-  const tone =
-    kind === 'mastery'
-      ? 'reward'
-      : kind === 'standard'
-        ? 'success'
-        : kind === 'incomplete'
-          ? 'danger'
-          : kind === 'reviewed'
-            ? 'resolved'
-            : 'neutral';
-
+/** Day glyph shared with the «مسیر» day map: archive kinds map to the same states. */
+function DayGlyph({ kind }: { kind: ArchiveDayKind }) {
   return (
-    <Badge intent={tone}>
-      {kind === 'mastery' ? <Award className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> : null}
-      {kind === 'standard' ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> : null}
-      {kind === 'incomplete' ? <AlertOctagon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> : null}
-      {kind === 'reviewed' ? <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> : null}
-      <span className="whitespace-nowrap leading-none">{label}</span>
-    </Badge>
+    <span className="ds-row-item__chip">
+      <span className="ds-day-cell" data-state={kind} aria-hidden="true" />
+    </span>
   );
 }
 
@@ -135,71 +121,42 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = ({
         />
       ) : (
         <div className="space-y-2">
-          {visible.map((row) => (
-            <Card as="article"
-              key={row.id}
-              className="space-y-3"
-            >
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <Button
-                  variant="link"
-                  type="button"
-                  onClick={() => onSelectDate(row.date)}
-                >
-                  <span>{formatPersianDate(row.date, { withWeekday: true })}</span>
-                </Button>
-                <StatusPill kind={row.kind} label={row.label} />
-              </div>
-
-              {row.kind === 'unlogged' ? (
-                <p className="text-xs text-role-secondary leading-relaxed">
-                  برای این روز ثبتی نیست. هنوز نمی‌دانیم انجام شده یا نه.
-                </p>
-              ) : (
-                <p className="text-xs text-role-secondary leading-relaxed">
-                  {`${toPersianDigits(row.pillarsDoneCount)} از ${toPersianDigits(PILLAR_COUNT)} پایه`}
-                  {row.kind === 'mastery' ? ' · مأموریت امروز انجام شد' : ''}
-                </p>
-              )}
-
-              {row.note || row.antidote ? (
-                <div className="surface-z2 radius-control p-3 space-y-2">
-                  {row.note ? (
-                    <p className="text-xs text-role-secondary leading-relaxed">
-                      <span className="font-bold text-role-primary">یادداشت: </span>
-                      {row.note}
-                      {row.failureTime ? ` (${toPersianDigits(row.failureTime)})` : ''}
-                    </p>
+          {/* List page type (ADR-039): one card, one row per day; the row opens the day, the
+              autopsy is the row's one extra action. State = glyph + its word (not color alone). */}
+          <Card>
+            <List aria-label="روزهای گذشته">
+              {visible.map((row) => (
+                <ListRow key={row.id}>
+                  <RowButton layout="item" onClick={() => onSelectDate(row.date)}>
+                    <DayGlyph kind={row.kind} />
+                    <span className="ds-row-item__text w-full">
+                      <span className="ds-row-item__heading">
+                        <span className="ds-row-item__title">{formatPersianDate(row.date, { withWeekday: true })}</span>
+                        <span className="ds-row-item__meta">{row.label}</span>
+                      </span>
+                      <span className="ds-row-item__meta">
+                        {row.kind === 'unlogged'
+                          ? 'ثبتی نیست؛ نمی‌دانیم انجام شده یا نه.'
+                          : `${toPersianDigits(row.pillarsDoneCount)} از ${toPersianDigits(PILLAR_COUNT)} پایه${row.kind === 'mastery' ? '، مأموریت امروز انجام شد' : ''}`}
+                      </span>
+                      {row.note ? (
+                        <span className="ds-row-item__meta">
+                          یادداشت: {row.note}
+                          {row.failureTime ? ` (${toPersianDigits(row.failureTime)})` : ''}
+                        </span>
+                      ) : null}
+                      {row.antidote ? <span className="ds-row-item__meta">اقدام بعد: {row.antidote}</span> : null}
+                    </span>
+                  </RowButton>
+                  {row.canOpenAutopsy ? (
+                    <Button variant="ghost" type="button" onClick={() => onOpenAutopsy(row)}>
+                      {row.kind === 'reviewed' ? 'دیدن کالبدشکافی' : 'کالبدشکافی'}
+                    </Button>
                   ) : null}
-                  {row.antidote ? (
-                    <p className="text-xs text-role-secondary leading-relaxed">
-                      <span className="font-bold text-role-primary">اقدام بعد: </span>
-                      {row.antidote}
-                    </p>
-                  ) : null}
-                </div>
-              ) : null}
-
-              <div className="flex items-center justify-start gap-2 flex-wrap">
-                <Button
-                  variant="secondary"
-                  type="button"
-                  onClick={() => onSelectDate(row.date)}
-                >
-                  دیدن روز
-                </Button>
-                {row.canOpenAutopsy ? (
-                  <Button
-                    variant="secondary"
-                    type="button"
-                    onClick={() => onOpenAutopsy(row)}
-                  >
-                    {row.kind === 'reviewed' ? 'دیدن کالبدشکافی' : 'کالبدشکافی'}
-                  </Button>
-                ) : null}
-              </div>
-            </Card>
-          ))}
+                </ListRow>
+              ))}
+            </List>
+          </Card>
 
           {!narrowed && hiddenCount > 0 ? (
             <Button

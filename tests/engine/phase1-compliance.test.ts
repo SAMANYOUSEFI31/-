@@ -258,14 +258,14 @@ describe('Phase 1 Core Compliance & Acceptance Criteria Verification', () => {
     it('strictly isolates Cycle creation, retrieval, updates, and deletion per user', async () => {
       // User A creates cycle
       const cycleA = await createCycle(userAId, {
-        title: 'چرخه ۲۵ روزه کاربر الف',
+        title: 'فصل ۲۵ روزه کاربر الف',
         startDate: '2026-09-01',
         endDate: '2026-09-25'
       });
 
       // User B creates cycle
       const cycleB = await createCycle(userBId, {
-        title: 'چرخه ۲۵ روزه کاربر ب',
+        title: 'فصل ۲۵ روزه کاربر ب',
         startDate: '2026-09-01',
         endDate: '2026-09-25'
       });
@@ -293,17 +293,17 @@ describe('Phase 1 Core Compliance & Acceptance Criteria Verification', () => {
       // User B cycle remains untouched
       const verifiedCycleB = await getUserCycles(userBId);
       assert.equal(verifiedCycleB.length, 1);
-      assert.equal(verifiedCycleB[0].title, 'چرخه ۲۵ روزه کاربر ب');
+      assert.equal(verifiedCycleB[0].title, 'فصل ۲۵ روزه کاربر ب');
     });
 
     it('strictly isolates DailyLog upsert and queries per user', async () => {
       const cycleA = await createCycle(userAId, {
-        title: 'چرخه الف',
+        title: 'فصل الف',
         startDate: '2026-09-01',
         endDate: '2026-09-25'
       });
       const cycleB = await createCycle(userBId, {
-        title: 'چرخه ب',
+        title: 'فصل ب',
         startDate: '2026-09-01',
         endDate: '2026-09-25'
       });

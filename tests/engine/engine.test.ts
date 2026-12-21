@@ -155,7 +155,7 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
   describe('Cycle Metrics & Pure Streak Calculation', () => {
     const cycle: Cycle = {
       id: 'cycle-test-1',
-      title: 'چرخه آزمایشی ۹۰ روزه',
+      title: 'فصل آزمایشی ۹۰ روزه',
       startDate: '2026-08-01',
       endDate: '2026-10-29',
       targetTheme: 'تسلط بر تنظیم خواب',
@@ -340,7 +340,7 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
   describe('Cycle overlap status ignores archived peers', () => {
     const active: Cycle = {
       id: 'cycle-active',
-      title: 'چرخه فعال',
+      title: 'فصل فعال',
       startDate: '2026-09-01',
       endDate: '2026-11-29',
       targetTheme: 'تمرکز',
@@ -352,7 +352,7 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
     it('does not mark overlap_error when the only overlapping peer is archived', () => {
       const archivedPeer: Cycle = {
         id: 'cycle-archived',
-        title: 'چرخه بایگانی‌شده',
+        title: 'فصل بایگانی‌شده',
         startDate: '2026-09-15',
         endDate: '2026-12-13',
         targetTheme: 'قدیمی',
@@ -364,13 +364,13 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       const metrics = computeCycleMetrics(active, [], [active, archivedPeer], '2026-09-10', NO_GOAL_FOCUS);
       assert.equal(metrics.status, 'active');
       assert.notEqual(metrics.status, 'overlap_error');
-      assert.notEqual(metrics.statusLabelFa, 'تداخل تقویمی چرخه');
+      assert.notEqual(metrics.statusLabelFa, 'تداخل تقویمی فصل');
     });
 
     it('still marks overlap_error when overlapping another non-archived cycle', () => {
       const otherActive: Cycle = {
         id: 'cycle-other-active',
-        title: 'چرخه فعال دوم',
+        title: 'فصل فعال دوم',
         startDate: '2026-09-15',
         endDate: '2026-12-13',
         targetTheme: 'موازی',
@@ -381,14 +381,14 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
 
       const metrics = computeCycleMetrics(active, [], [active, otherActive], '2026-09-10', NO_GOAL_FOCUS);
       assert.equal(metrics.status, 'overlap_error');
-      assert.equal(metrics.statusLabelFa, 'تداخل تقویمی چرخه');
+      assert.equal(metrics.statusLabelFa, 'تداخل تقویمی فصل');
     });
   });
 
   describe('Closed-day metrics exclude in-progress today', () => {
     const cycle: Cycle = {
       id: 'cycle-today-metrics',
-      title: 'چرخه متریک روز جاری',
+      title: 'فصل متریک روز جاری',
       startDate: '2026-09-01',
       endDate: '2026-11-29',
       targetTheme: 'تمرکز',

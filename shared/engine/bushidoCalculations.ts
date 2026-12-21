@@ -121,7 +121,7 @@ export function createEmptyCycleMetrics(): CycleMetrics {
   return {
     cycle: {
       id: '',
-      title: 'بدون چرخه فعال',
+      title: 'بدون فصل فعال',
       startDate: '',
       endDate: '',
       targetTheme: '',
@@ -133,7 +133,7 @@ export function createEmptyCycleMetrics(): CycleMetrics {
       inheritedStreak: 0
     },
     status: 'active',
-    statusLabelFa: 'بدون چرخه فعال',
+    statusLabelFa: 'بدون فصل فعال',
     elapsedDays: 0,
     remainingDays: DEFAULT_CYCLE_LENGTH_DAYS,
     logsCount: 0,
@@ -160,7 +160,7 @@ export function createEmptyCycleMetrics(): CycleMetrics {
     dominantFailureTime: 'بدون شکست',
     vulnerableHabits: [],
     isCourtReady: false,
-    coachMessage: 'برای شروع، یک چرخه بساز و ثبت روزانه را آغاز کن.'
+    coachMessage: 'برای شروع، یک فصل بساز و ثبت روزانه را آغاز کن.'
   };
 }
 
@@ -334,7 +334,7 @@ export function computeCycleMetrics(
     .sort(compareCycleLogs(cycle.id));
   
   let status: CycleStatusType = 'active';
-  let statusLabelFa = 'چرخه فعال';
+  let statusLabelFa = 'فصل فعال';
 
   // Check overlap with other *active* (non-archived) cycles only.
   // Archived peers must not poison status into overlap_error / «خطای ساختار».
@@ -347,13 +347,13 @@ export function computeCycleMetrics(
 
   if (hasOverlap) {
     status = 'overlap_error';
-    statusLabelFa = 'تداخل تقویمی چرخه';
+    statusLabelFa = 'تداخل تقویمی فصل';
   } else if (cycle.isArchived) {
     status = 'archived';
     statusLabelFa = 'بایگانی شده';
   } else if (logicalToday < cycleStartDate) {
     status = 'upcoming';
-    statusLabelFa = 'چرخه آینده';
+    statusLabelFa = 'فصل آینده';
   } else if (logicalToday > cycleEndDate || cycle.endedEarlyAt) {
     // Period over, or ended early (ADR-023 §4): no longer «active»; the review is due.
     if (cycle.reportRead) {
@@ -361,11 +361,11 @@ export function computeCycleMetrics(
       statusLabelFa = 'بایگانی شده';
     } else {
       status = 'ready_for_court';
-      statusLabelFa = 'آمادهٔ مرور پایان چرخه';
+      statusLabelFa = 'آمادهٔ مرور پایان فصل';
     }
   } else {
     status = 'active';
-    statusLabelFa = 'چرخه فعال';
+    statusLabelFa = 'فصل فعال';
   }
 
   // Elapsed and remaining days. The span is the cycle's real range: an early-ended
@@ -616,14 +616,14 @@ export function computeCycleMetrics(
   // Cycle Coach Behavioral Message — product-debt wording removed (D9 / D11).
   let coachMessage = '';
   if (status === 'overlap_error') {
-    coachMessage = 'تداخل تقویمی │ این چرخه با یکی از چرخه‌های دیگر تداخل زمانی دارد.';
+    coachMessage = 'تداخل تقویمی │ این فصل با یکی از فصل‌های دیگر تداخل زمانی دارد.';
   } else if (status === 'upcoming') {
     coachMessage = 'در انتظار آغاز │ این دوره هنوز فعال نشده است.';
   } else if (status === 'active' && evaluated_days === 0) {
     // ADR-023 §5: no closed day yet → no verdict, no praise.
-    coachMessage = 'آغاز چرخه │ هنوز روز کاملی ثبت نشده؛ ارزیابی از اولین روز بسته شروع می‌شود.';
+    coachMessage = 'آغاز فصل │ هنوز روز کاملی ثبت نشده؛ ارزیابی از اولین روز بسته شروع می‌شود.';
   } else if (isCourtReady) {
-    coachMessage = 'دورهٔ چرخه تمام شد │ مرور پایان چرخه آماده است.';
+    coachMessage = 'دورهٔ فصل تمام شد │ مرور پایان فصل آماده است.';
   } else {
     // Cycle fact only. The shelved discipline rank stays in the engine and is not spoken.
     // Returning to today's execution is the battlefield due card's job, not this note.
@@ -634,7 +634,7 @@ export function computeCycleMetrics(
     if (unloggedDaysCount > 0) {
       parts.push(`${toPersianDigits(unloggedDaysCount)} روز ثبت‌نشده`);
     }
-    coachMessage = `جمع این چرخه │ ${parts.join('، ')}.`;
+    coachMessage = `جمع این فصل │ ${parts.join('، ')}.`;
   }
 
   return {

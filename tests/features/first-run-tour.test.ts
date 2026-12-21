@@ -76,7 +76,7 @@ describe('Phase 1B: First-Run Coach Marks on Battlefield', () => {
     const step4 = TOUR_STEPS[3];
     assert.strictEqual(step4.id, 'step-command-hub');
     assert.strictEqual(step4.targetId, 'top-hub-bar');
-    assert.ok(step4.title.includes('ناوبری') || step4.title.includes('چرخه'));
+    assert.ok(step4.title.includes('ناوبری') || step4.title.includes('فصل'));
     assert.ok(step4.description.includes('کات‌آف'));
   });
 

@@ -193,8 +193,10 @@ export function reconcileBootState(input: ReconcileBootStateInput): ReconciledBo
         if (cyclePayload && typeof cyclePayload === 'object' && typeof cyclePayload.id === 'string') {
           shouldMarkDemoConsumed = true;
           const existingIdx = workingCycles.findIndex(c => c.id === cyclePayload.id);
+          // clientLogicalToday is request metadata (ت۶), not a cycle field.
+          const { clientLogicalToday: _requestDay, ...cycleFields } = cyclePayload;
           const cycleToAdd: Cycle = {
-            ...cyclePayload,
+            ...cycleFields,
             id: cyclePayload.id,
             isSynced: false
           };

@@ -19,7 +19,7 @@ const read = (p: string) => fs.readFileSync(path.resolve(process.cwd(), p), 'utf
 
 const cyc = (id: string, startDate: string, endDate: string, extra: Record<string, unknown> = {}) => ({
   id,
-  title: `چرخه ${id}`,
+  title: `فصل ${id}`,
   startDate,
   endDate,
   isArchived: false,

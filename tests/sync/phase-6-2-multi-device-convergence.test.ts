@@ -477,7 +477,7 @@ describe('Phase 6.2: Multi-Device Reliability and Convergence Hardening', () => 
       statusCode: 409 as const,
       expectedRevision: 2,
       currentRevision: 4,
-      messageFa: 'تعارض چرخه'
+      messageFa: 'تعارض فصل'
     };
 
     const first = recordClientConflict(userAlpha, conflictInput);

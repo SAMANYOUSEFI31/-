@@ -6,19 +6,19 @@
 const BRAND = 'بوشیدو';
 
 const TAB_TITLES: Record<string, string> = {
-  battlefield: 'نبرد',
-  dashboard: 'داشبورد',
-  cycle: 'داشبورد',
-  archives: 'بایگانی',
-  profile: 'پروفایل',
-  settings: 'پروفایل',
-  habits: 'پروفایل',
-  support: 'پروفایل',
+  battlefield: 'میدان',
+  dashboard: 'مسیر',
+  cycle: 'مسیر',
+  archives: 'سوابق',
+  profile: 'بیشتر',
+  settings: 'بیشتر',
+  habits: 'بیشتر',
+  support: 'بیشتر',
   admin: 'ادمین',
-  bootcamp: 'بوت‌کمپ',
+  bootcamp: 'راهنما',
   goals: 'اهداف',
-  court: 'داشبورد',
-  database: 'داشبورد',
+  court: 'مسیر',
+  database: 'مسیر',
 };
 
 /** Resolve Persian window title for a main-app tab id. */

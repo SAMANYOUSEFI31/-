@@ -18,11 +18,10 @@ export { Dialog, Sheet } from './overlay';
 export type { DialogProps, DialogSize, SheetProps } from './overlay';
 
 export { ChartLoadingFallback } from './charts/ChartLoadingFallback';
-export { HabitFidelityMatrix } from './charts/HabitFidelityMatrix';
-export { TacticalHeatmap90 } from './charts/TacticalHeatmap90';
 export { TrendCurvedChart } from './charts/TrendCurvedChart';
 export type { AnalyticsBucket, TrendCurvedChartProps } from './charts/TrendCurvedChart';
 
 export { PwaInstallBanner } from './pwa/PwaInstallBanner';
 export { IosInstallTip } from './pwa/IosInstallTip';
 export { AppUpdateBanner } from './pwa/AppUpdateBanner';
+export { SeasonDayMap } from './charts/SeasonDayMap';

@@ -305,6 +305,9 @@ export function AppTabShell({
                 continueDraft={continueGoalDraft}
                 onContinueDraftConsumed={onContinueGoalDraftConsumed}
                 onGoalEndDecide={onGoalEndDecide}
+                onToggleHabitDone={onToggleGoalHabitDone}
+                onMarkHabitMissed={onMarkGoalHabitMissed}
+                onClearHabitMissed={onClearGoalHabitMissed}
               />
             </Suspense>
           </motion.div>
@@ -314,7 +317,7 @@ export function AppTabShell({
           <motion.div key="dashboard" {...pageMotion} className="w-full">
             <Suspense
               fallback={
-                <ViewLoadingSkeleton title="در حال بارگذاری اتاق فرماندهی و نمودارهای چرخه..." />
+                <ViewLoadingSkeleton title="در حال بارگذاری مسیر فصل…" />
               }
             >
               <CycleDashboardView
@@ -322,6 +325,7 @@ export function AppTabShell({
                 metrics={cycleMetrics}
                 logs={logs}
                 cycles={cycles}
+                goals={goalsEnabled ? goals : []}
                 nightOwlCutoffHour={nightOwlCutoffHour}
                 allTimeSettings={dashboardAllTimeSettings}
                 onNavigateTab={onDashboardNavigateTab}

@@ -1,406 +1,275 @@
-import React, { useState, useRef, Suspense } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Cycle, CycleMetrics, DailyLog, Review } from '../../../shared/types';
+import React, { useMemo } from 'react';
+import { Archive, CalendarDays, Flag, Layers, Settings2, Target, Trophy } from 'lucide-react';
+import type { Cycle, CycleMetrics, DailyLog, Goal, Review } from '../../../shared/types';
 import { isCycleEndReviewDue } from '../../../shared/engine/cycleEnd';
-import { addDaysToDate, DEFAULT_NIGHT_OWL_CUTOFF_HOUR, formatPersianDate } from '../../../shared/utils/dateUtils';
-import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
+import { FOUNDATION_HABITS } from '../../../shared/engine/bushidoCalculations';
+import { countSeasonDays, seasonDays, summarizeSeasonGoals, seasonGoalsSentenceFa, seasonRecords } from '../../../shared/engine/seasonDays';
+import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR, formatPersianDate } from '../../../shared/utils/dateUtils';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
-import { resolveCycleLengthDays } from '../../../shared/config/cycleConfig';
-import { ResponsiveSubTabBar, SubTabItem } from '../../shared/components/layout/ResponsiveSubTabBar';
-import { ChartLoadingFallback } from '../../shared/components/charts/ChartLoadingFallback';
-import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
-
-// Lazy load heavy chart & matrix components for fast initial view render
-const HabitFidelityMatrix = React.lazy(() => 
-  import('../../shared/components/charts/HabitFidelityMatrix').then(m => ({ default: m.HabitFidelityMatrix }))
-);
-const TacticalHeatmap90 = React.lazy(() => 
-  import('../../shared/components/charts/TacticalHeatmap90').then(m => ({ default: m.TacticalHeatmap90 }))
-);
-import { 
-  ShieldCheck, 
-  AlertOctagon, 
-  Award, 
-  Calendar, 
-  Clock, 
-  CheckCircle2, 
-  Zap, 
-  Activity, 
-  ShieldAlert, 
-  Trophy, 
-  LayoutDashboard,
-  Gauge,
-  Grid3X3,
-  BarChart3,
-  Plus,
-  Compass,
-  CircleDot,
-  AlertTriangle,
-  Archive,
-  Flag,
-  Settings2
-} from 'lucide-react';
-import { DashboardOverviewTab } from './components/DashboardOverviewTab';
-import { DashboardHeatmapTab } from './components/DashboardHeatmapTab';
-import { DashboardAnalyticsTab } from './components/DashboardAnalyticsTab';
+import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
 import { isSampleCycle } from '../../../shared/engine/sampleData';
+import { SeasonTrail } from '../../shared/components/scene/SeasonTrail';
+import { SeasonDayMap } from '../../shared/components/charts/SeasonDayMap';
+import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
+import { useGoalFocus } from '../goals/GoalFocusContext';
+import { PILLAR_ICONS } from '../../shared/components/brand/pillarIcons';
+import { Button, Card, HeroPanel, List, ListRow, PageHeader, Progress, SectionHeader } from '../../design-system';
 
-import { Button, Card, Badge } from '../../design-system';
 interface CycleDashboardViewProps {
   currentCycle?: Cycle | null;
   metrics?: CycleMetrics | null;
   logs: DailyLog[];
   cycles?: Cycle[];
+  goals?: Goal[];
   nightOwlCutoffHour?: number;
-  allTimeSettings?: {
-    allTimeMaxStreak?: number;
-    allTimeMaxMasteryDays?: number;
-    allTimeMaxStandardDays?: number;
-  };
+  /** @deprecated Stored all-time numbers were never updated; records come from the data (seasonRecords). */
+  allTimeSettings?: unknown;
   onNavigateTab: (tab: string) => void;
   onOpenCreateCycle?: () => void;
-  /** Opens the current-cycle settings sheet (ADR-026 §2). */
+  /** Opens the current-season settings sheet (ADR-026 §2). */
   onOpenCycleSettings?: () => void;
   reviews?: Review[];
-  /** ADR-025: opens the cycle-end review (replaces the old court hand-off). */
+  /** ADR-025: opens the season-end review. */
   onOpenCycleEndReview?: (cycleId: string) => void;
 }
 
-type DashboardSubTab = 'overview' | 'heatmap' | 'analytics';
+const n = toPersianDigits;
 
+/**
+ * «مسیر» (PRD part 2, tab 2; ADR-039 §1 status page): where the season stands, at a glance.
+ * One hero (adherence in the title, the season as a trail up the ridge, the calendar progress as
+ * its bar), then the day map whose legend is the day counts, the four pillars across the season,
+ * the goals of the season in one line, and the all-time records. Every number on the page points
+ * at exactly what it counts; mastery and reviewed days are subsets and are drawn as such.
+ */
 const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
   currentCycle,
   metrics,
   logs,
+  goals = [],
   cycles = [],
   nightOwlCutoffHour = DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
-  allTimeSettings,
   onNavigateTab,
   onOpenCreateCycle,
   onOpenCycleSettings,
   reviews = [],
-  onOpenCycleEndReview
+  onOpenCycleEndReview,
 }) => {
-  const [activeSubTab, setActiveSubTab] = useState<DashboardSubTab>('overview');
-  const [navDirection, setNavDirection] = useState<number>(0);
-  const touchStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
   const logicalToday = openLogicalTodayDate(nightOwlCutoffHour);
+  const goalFocus = useGoalFocus();
+  const days = useMemo(
+    () => (currentCycle ? seasonDays(currentCycle, logs, logicalToday, goalFocus) : []),
+    [currentCycle, logs, logicalToday, goalFocus]
+  );
+  const counts = useMemo(() => countSeasonDays(days), [days]);
 
   if (!currentCycle || !metrics) {
     return (
-      <div className="space-y-6 max-w-lg mx-auto py-12 px-4 animate-in fade-in duration-200" dir="rtl">
+      <div className="ds-page-stack w-full" dir="rtl">
         <CompactEmptyCycleState
           onOpenCreateCycle={onOpenCreateCycle || (() => onNavigateTab('archives'))}
-          secondaryAction={{
-            label: "مشاهده بایگانی",
-            onClick: () => onNavigateTab('archives')
-          }}
+          secondaryAction={{ label: 'سوابق فصل‌ها', onClick: () => onNavigateTab('archives') }}
         />
       </div>
     );
   }
 
+  const isDemo = isSampleCycle(currentCycle);
   const cycleEndDue = Boolean(onOpenCycleEndReview) && isCycleEndReviewDue(currentCycle, reviews, logicalToday);
+  const spanDays = days.length || metrics.elapsedDays + metrics.remainingDays;
+  const elapsed = Math.min(metrics.elapsedDays, spanDays);
+  const closedDays = metrics.eligibleDaysCount;
+  const rate = metrics.cycleAdherenceRate;
 
-  // All-time records: streak, standard days and «روز پیشرو» days
-  const allTimeMaxStreak = Math.max(
-    metrics.globalLiveStreak,
-    metrics.maxPureStreak,
-    allTimeSettings?.allTimeMaxStreak || 0
+  const heroTitle = rate == null ? 'هنوز روزی بسته نشده' : `${n(Math.round(rate * 100))}٪ پایبندی`;
+  const heroMessage =
+    metrics.status === 'upcoming'
+      ? `این فصل ${formatPersianDate(currentCycle.startDate, { short: true })} شروع می‌شود.`
+      : rate == null
+        ? `روز ${n(elapsed)} از ${n(spanDays)}؛ پایبندی از اولین روز بسته شمرده می‌شود.`
+        : `روز ${n(elapsed)} از ${n(spanDays)}؛ ${n(counts.standard)} روز استاندارد از ${n(closedDays)} روز بسته.`;
+
+  const seasonGoals = summarizeSeasonGoals(goals, currentCycle);
+  const goalsLine = seasonGoalsSentenceFa(seasonGoals);
+
+  const pillarDone = (key: (typeof FOUNDATION_HABITS)[number]['key']) =>
+    days.filter((d) => d.state !== 'future' && d.state !== 'open' && d.pillars.includes(key)).length;
+
+  const best = seasonRecords(
+    cycles.some((c) => c.id === currentCycle.id) ? cycles : [...cycles, currentCycle],
+    logs,
+    logicalToday,
+    goalFocus
   );
-
-  const allTimeMaxMasteryDays = Math.max(
-    metrics.masteryDaysCount,
-    allTimeSettings?.allTimeMaxMasteryDays || 0
-  );
-
-  const allTimeMaxStandardDays = Math.max(
-    metrics.standardDaysCount,
-    allTimeSettings?.allTimeMaxStandardDays || 0
-  );
-
-  const cycleLengthDays = resolveCycleLengthDays(currentCycle);
-  // Real span: an early-ended cycle is shorter than its planned length (ADR-023 §4).
-  const cycleSpanDays = metrics.elapsedDays + metrics.remainingDays || cycleLengthDays;
-  const elapsedPercentage = Math.min(100, Math.round((metrics.elapsedDays / cycleSpanDays) * 100));
-
-  const hasVulnerabilities = metrics.vulnerableHabits.length > 0;
-
-  const SUB_TABS: SubTabItem<DashboardSubTab>[] = [
-    { 
-      id: 'overview', 
-      label: 'دید کلی', 
-      icon: Gauge
+  const records = [
+    {
+      id: 'streak',
+      label: 'طولانی‌ترین زنجیرهٔ کل',
+      value: Math.max(best.longestStreak, metrics.maxPureStreak),
+      current: metrics.maxPureStreak,
     },
-    { 
-      id: 'heatmap', 
-      label: `نقشه ${toPersianDigits(cycleLengthDays)} روزه`, 
-      icon: Grid3X3
+    {
+      id: 'standard',
+      label: 'بیشترین روز استاندارد در یک فصل',
+      value: Math.max(best.mostStandardDays, metrics.standardDaysCount),
+      current: metrics.standardDaysCount,
     },
-    { 
-      id: 'analytics', 
-      label: 'ماتریس عادات', 
-      icon: BarChart3, 
-      hasAlert: metrics.logsCount > 0 && hasVulnerabilities
+    {
+      id: 'mastery',
+      label: 'بیشترین روز پیشرو در یک فصل',
+      value: Math.max(best.mostMasteryDays, metrics.masteryDaysCount),
+      current: metrics.masteryDaysCount,
     },
   ];
 
-  const switchSubTab = (newTab: DashboardSubTab) => {
-    const currentIndex = SUB_TABS.findIndex(t => t.id === activeSubTab);
-    const nextIndex = SUB_TABS.findIndex(t => t.id === newTab);
-    if (currentIndex !== nextIndex) {
-      setNavDirection(nextIndex > currentIndex ? 1 : -1);
-      setActiveSubTab(newTab);
-    }
-  };
-
-  // Touch swipe gesture handlers (smart vector disambiguation for fluid sub-tab swiping)
-  const handleTouchStart = (e: React.TouchEvent) => {
-    const target = e.target as HTMLElement;
-    // Only exclude active form inputs; allow smooth swiping starting on cards and matrix squares
-    if (target.closest('textarea, input, select, [data-no-swipe], [contenteditable="true"]')) {
-      touchStartRef.current = null;
-      return;
-    }
-    const touch = e.touches[0];
-    if (touch) {
-      touchStartRef.current = { x: touch.clientX, y: touch.clientY, time: Date.now() };
-    }
-  };
-
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (!touchStartRef.current) return;
-    const touch = e.changedTouches[0];
-    if (!touch) return;
-    const deltaX = touch.clientX - touchStartRef.current.x;
-    const deltaY = touch.clientY - touchStartRef.current.y;
-    const elapsed = Date.now() - touchStartRef.current.time;
-    touchStartRef.current = null;
-
-    // Strict intentional threshold:
-    // 1. Vector slope > 1.8 to strictly reject vertical scrolls
-    // 2. Clear deliberate movement (>= 65px) or swift flick (>= 45px under 280ms)
-    const isQuickFlick = elapsed < 280 && Math.abs(deltaX) >= 45;
-    const isStandardSwipe = Math.abs(deltaX) >= 65;
-
-    if ((isStandardSwipe || isQuickFlick) && Math.abs(deltaX) > Math.abs(deltaY) * 1.8) {
-      const currentIndex = SUB_TABS.findIndex(t => t.id === activeSubTab);
-      if (deltaX < 0) {
-        // Swipe Left -> Next Tab in RTL
-        if (currentIndex < SUB_TABS.length - 1) {
-          switchSubTab(SUB_TABS[currentIndex + 1].id);
-        }
-      } else {
-        // Swipe Right -> Prev Tab in RTL
-        if (currentIndex > 0) {
-          switchSubTab(SUB_TABS[currentIndex - 1].id);
-        }
-      }
-    }
-  };
-
-  const isDemoCycle = isSampleCycle(currentCycle);
-
   return (
-    <div 
-      className="ds-page-stack touch-pan-y w-full select-none"
-      dir="rtl"
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-    >
-      {/* 1. Cycle Hero Header (Obsidian Design System Alignment) */}
-      <Card className="w-full max-w-full relative overflow-hidden">
-        <div className="grid grid-cols-1 @2xl:grid-cols-12 gap-4 items-stretch">
-          {/* Main Info Column — medium+ two-pane hero */}
-          <div className="@2xl:col-span-8 flex flex-col justify-between space-y-3 sm:space-y-4">
-            <div className="space-y-3">
-              {/* Top Row: Temporal Timeline Cluster (روز چند از ۹۰ + بازه تاریخ) followed by Status */}
-              <div className="flex items-center gap-2 flex-wrap">
-                <Badge>
-                  <span className="font-bold text-role-primary">روز {toPersianDigits(metrics.elapsedDays)}</span>
-                  <span className="text-role-muted">از</span>
-                  <span className="font-bold text-role-secondary">{toPersianDigits(cycleSpanDays)}</span>
-                  <span className="text-role-muted text-xs">|</span>
-                  <span className="text-role-secondary text-xs font-sans">{formatPersianDate(currentCycle.startDate, { short: true })} تا {formatPersianDate(currentCycle.endDate, { short: true })}{currentCycle.endedEarlyAt ? ' (پایان زودهنگام)' : ''}</span>
-                </Badge>
-
-                {/* When the review is due its button carries the state: no second «ready» chip beside it (one state, one place). */}
-                {!(metrics.status === 'ready_for_court' && cycleEndDue) && (
-                <Badge intent={metrics.status === 'active' ? 'success' : metrics.status === 'ready_for_court' ? 'info' : metrics.status === 'overlap_error' ? 'danger' : 'neutral'}>
-                  {metrics.status === 'active' && <CircleDot className="w-3.5 h-3.5 text-success shrink-0" />}
-                  {metrics.status === 'upcoming' && <Clock className="w-3.5 h-3.5 text-role-muted shrink-0" />}
-                  {metrics.status === 'archived' && <Archive className="w-3.5 h-3.5 text-role-muted shrink-0" />}
-                  {metrics.status === 'ready_for_court' && <Flag className="w-3.5 h-3.5 text-info shrink-0" />}
-                  {metrics.status === 'overlap_error' && <AlertTriangle className="w-3.5 h-3.5 text-danger shrink-0" />}
-                  <span className="whitespace-nowrap leading-none">{metrics.statusLabelFa}</span>
-                </Badge>
-                )}
-
-                {cycleEndDue && (
-                  <Button variant="primary"
-                    id="dashboard-cycle-end-review-btn"
-                    type="button"
-                    onClick={() => onOpenCycleEndReview(currentCycle.id)}
-                  >
-                    <Flag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span className="leading-none">مرور پایان چرخه</span>
-                  </Button>
-                )}
-
-                {/* No «Demo» chip: the sticky sample bar already says it on every tab (one state, one place). */}
-                <div className="ms-auto flex items-center gap-2">
-                  {onOpenCycleSettings && !isDemoCycle && !currentCycle.isArchived && (
-                    <Button variant="ghost"
-                      id="dashboard-cycle-settings-btn"
-                      type="button"
-                      onClick={onOpenCycleSettings}
-                    >
-                      <Settings2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>تنظیمات چرخه</span>
-                    </Button>
-                  )}
-                  <Button variant="ghost"
-                    id="dashboard-all-cycles-btn"
-                    type="button"
-                    onClick={() => onNavigateTab('archives')}
-                  >
-                    <Archive className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>همهٔ چرخه‌ها</span>
-                  </Button>
-                </div>
-              </div>
-
-              <h1 className="ds-page-title">
-                {currentCycle.title}
-              </h1>
-
-              <p className="text-sm text-role-secondary leading-relaxed max-w-3xl">
-                <span className="font-bold text-role-primary">معنا یا چرایی چرخه: </span>
-                {currentCycle.targetTheme || `معنا یا چرایی این ${toPersianDigits(cycleLengthDays)} روز را بنویس و هر روز یک قدم کوچک برایش بردار.`}
-              </p>
-
-              {/* Progress Bar for 90 Days */}
-              <div className="space-y-2 pt-1">
-                <div className="flex items-center justify-between text-xs text-role-secondary font-mono">
-                  <span>پیشروی تقویمی دوره</span>
-                  <span>{toPersianDigits(elapsedPercentage)}٪ سپری شده</span>
-                </div>
-                <div className="w-full surface-z0 h-2 radius-pill overflow-hidden border-standard">
-                  <div
-                    className="bg-brand-bold h-full w-full origin-right radius-pill transition-transform duration-[var(--duration-slow)] motion-reduce:transition-none"
-                    style={{ transform: `scaleX(${Math.max(0, Math.min(1, elapsedPercentage / 100))})` }}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Coach Voice Banner */}
-            <div className="w-full surface-z2 radius-container p-4 flex items-start gap-3 mt-1 shadow-raised">
-              <div className="w-9 h-9 radius-control surface-z3 flex items-center justify-center text-role-secondary shrink-0">
-                <Compass className="w-4.5 h-4.5 text-role-secondary" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <span className="text-xs font-bold text-role-secondary block">یادداشت کوتاه مربی:</span>
-                <p className="text-sm text-role-primary font-semibold mt-0.5 leading-relaxed">
-                  {metrics.coachMessage}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Live streak summary — discipline index UI shelved (see docs/shelved-ideas.md) */}
-          <Card nested
-            id="cycle-live-streak-card"
-            className="@2xl:col-span-4 text-center flex flex-col items-center justify-center gap-2 w-full max-w-65 mx-auto md:max-w-none md:w-full aspect-golden sm:aspect-auto select-none pointer-events-none"
-          >
-            <div id="cycle-live-streak-header" className="text-xs text-role-secondary font-semibold flex items-center justify-center gap-2 whitespace-nowrap">
-              <span id="cycle-live-streak-header-label">نرخ پایبندی چرخه</span>
-              <span id="cycle-live-streak-header-icon-wrap" className="inline-flex items-center justify-center shrink-0">
-                <CheckCircle2 className="w-3.5 h-3.5 text-success" />
-              </span>
-            </div>
-
-            <div id="cycle-live-streak-value" className="text-4xl font-bold font-mono flex items-baseline justify-center gap-1 text-success">
-              <span id="cycle-live-streak-number" className="leading-none">
-                {metrics.cycleAdherenceRate == null
-                  ? '—'
-                  : toPersianDigits(Math.round(metrics.cycleAdherenceRate * 100))}
-              </span>
-              <span id="cycle-live-streak-unit" className="text-xs font-semibold text-role-muted inline-flex items-center gap-0.5">
-                {metrics.cycleAdherenceRate == null ? '' : '٪'}
-              </span>
-            </div>
-            <p className="text-xs text-role-secondary leading-relaxed text-center">
-              زنجیرهٔ کل فرعی: {toPersianDigits(metrics.globalLiveStreak)} روز
-            </p>
-            
-            <div id="cycle-live-streak-ribbon" className="flex items-center justify-center h-6 w-full">
-              <Badge intent={metrics.standardDaysCount > 0 ? 'success' : 'neutral'} id="cycle-live-streak-status-badge" >
-                <span id="cycle-live-streak-status-icon-wrap" className="inline-flex items-center justify-center shrink-0">
-                  {metrics.standardDaysCount === 0 ? (
-                    <Clock className="w-3.5 h-3.5 text-role-muted" />
-                  ) : (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-success" />
-                  )}
-                </span>
-                <span id="cycle-live-streak-status-label" className="whitespace-nowrap leading-none">
-                  {metrics.logsCount === 0
-                    ? 'هنوز روزی ثبت نشده'
-                    : `${toPersianDigits(metrics.standardDaysCount)} روز استاندارد`}
-                </span>
-              </Badge>
-            </div>
-
-            <p id="cycle-live-streak-caption" className="text-xs text-role-muted text-center leading-normal">
-              فقط اجرای واقعی و پیوسته؛ بدون میان‌بر
-            </p>
-          </Card>
-        </div>
-      </Card>
-
-      {/* 2. Progressive Disclosure Sub-Segmented Navigation Control with Spring layoutId Indicator */}
-      <ResponsiveSubTabBar<DashboardSubTab>
-        tabs={SUB_TABS}
-        activeTab={activeSubTab}
-        onSelectTab={switchSubTab}
-        layoutId="activeCycleSubTabIndicator"
+    <div className="ds-page-stack w-full" dir="rtl" id="path-view">
+      <PageHeader
+        id="path-season-header"
+        title={currentCycle.title}
+        subtitle={
+          <>
+            {formatPersianDate(currentCycle.startDate, { short: true })} تا {formatPersianDate(currentCycle.endDate, { short: true })}
+            {currentCycle.endedEarlyAt ? ' (پایان زودهنگام)' : ''}
+            {currentCycle.targetTheme ? `؛ ${currentCycle.targetTheme}` : ''}
+          </>
+        }
+        actions={
+          <>
+            {onOpenCycleSettings && !isDemo && !currentCycle.isArchived ? (
+              <Button
+                variant="icon"
+                id="dashboard-cycle-settings-btn"
+                onClick={onOpenCycleSettings}
+                aria-label="تنظیمات فصل"
+                title="تنظیمات فصل"
+              >
+                <Settings2 aria-hidden="true" />
+              </Button>
+            ) : null}
+            <Button
+              variant="icon"
+              id="dashboard-all-cycles-btn"
+              onClick={() => onNavigateTab('archives')}
+              aria-label="سوابق فصل‌ها"
+              title="سوابق فصل‌ها"
+            >
+              <Archive aria-hidden="true" />
+            </Button>
+          </>
+        }
       />
 
-      {/* 3. Dynamic Animated Content Area with Directional Slide Transitions */}
-      <AnimatePresence mode="wait" initial={false}>
-        {activeSubTab === 'overview' && (
-          <DashboardOverviewTab
-            allTimeMaxMasteryDays={allTimeMaxMasteryDays}
-            allTimeMaxStandardDays={allTimeMaxStandardDays}
-            allTimeMaxStreak={allTimeMaxStreak}
-            metrics={metrics}
-            navDirection={navDirection}
-          />
-        )}
+      <HeroPanel
+        id="path-season-status"
+        label="وضعیت فصل"
+        visual={<SeasonTrail days={days} />}
+        title={heroTitle}
+        message={<span id="path-season-message">{heroMessage}</span>}
+        footer={
+          <div className="flex flex-col gap-3">
+            <Progress value={elapsed} max={Math.max(1, spanDays)} intent="neutral" aria-label="روزهای گذشتهٔ فصل" />
+            {cycleEndDue ? (
+              <Button variant="primary"
+                id="dashboard-cycle-end-review-btn"
+                onClick={() => onOpenCycleEndReview && onOpenCycleEndReview(currentCycle.id)}
+                className="self-start"
+              >
+                <Flag aria-hidden="true" />
+                <span>مرور پایان فصل</span>
+              </Button>
+            ) : null}
+          </div>
+        }
+      />
 
-        {activeSubTab === 'heatmap' && (
-          <DashboardHeatmapTab
-            currentCycle={currentCycle}
-            logs={logs}
-            metrics={metrics}
-            navDirection={navDirection}
-            nightOwlCutoffHour={nightOwlCutoffHour}
-          />
-        )}
+      <section aria-labelledby="path-days-title">
+        <SectionHeader
+          id="path-days-title"
+          icon={<CalendarDays aria-hidden="true" />}
+          title="روزهای فصل"
+          trailing={metrics.pureStreak > 0 ? <span>زنجیرهٔ این فصل: {n(metrics.pureStreak)} روز</span> : null}
+        />
+        <Card>
+          <SeasonDayMap days={days} counts={counts} id="path-day-map" />
+        </Card>
+      </section>
 
-        {activeSubTab === 'analytics' && (
-          <DashboardAnalyticsTab
-            currentCycle={currentCycle}
-            logs={logs}
-            metrics={metrics}
-            navDirection={navDirection}
-          />
-        )}
+      <section aria-labelledby="path-pillars-title">
+        <SectionHeader
+          id="path-pillars-title"
+          icon={<Layers aria-hidden="true" />}
+          title="چهار پایه در این فصل"
+          trailing={closedDays > 0 ? <span>از {n(closedDays)} روز بسته</span> : null}
+        />
+        <Card>
+          {closedDays === 0 ? (
+            <p className="text-sm text-role-secondary leading-relaxed" id="path-pillars-empty">
+              هنوز روزی بسته نشده؛ از فردا هر پایه شمرده می‌شود.
+            </p>
+          ) : (
+            <List aria-label="پایه‌ها">
+              {FOUNDATION_HABITS.map((h) => {
+                const done = Math.min(pillarDone(h.key), closedDays);
+                return (
+                  <ListRow key={h.key} className="ds-row-item ds-row-static">
+                    <span className="ds-row-item__chip" aria-hidden="true">{PILLAR_ICONS[h.key]}</span>
+                    <span className="ds-row-item__text">
+                      <span className="ds-row-item__heading">
+                        <span className="ds-row-item__title">{h.titleFa}</span>
+                        <span className="ds-row-item__meta tabular-nums">
+                          {n(done)} از {n(closedDays)}
+                        </span>
+                      </span>
+                      <Progress value={done} max={closedDays} intent="neutral" aria-label={`${h.titleFa}: ${n(done)} از ${n(closedDays)} روز`} />
+                    </span>
+                  </ListRow>
+                );
+              })}
+            </List>
+          )}
+          {metrics.dominantFailureReason && metrics.dominantFailureReason !== 'بدون شکست' ? (
+            <p className="text-xs text-role-muted leading-relaxed mt-3">
+              بیشترین دلیلی که در کالبدشکافی‌ها نوشته‌ای: {metrics.dominantFailureReason}
+            </p>
+          ) : null}
+        </Card>
+      </section>
 
-      </AnimatePresence>
+      <section aria-labelledby="path-goals-title">
+        <SectionHeader
+          id="path-goals-title"
+          icon={<Target aria-hidden="true" />}
+          title="اهداف این فصل"
+          trailing={
+            <Button variant="ghost" id="path-goals-link" onClick={() => onNavigateTab('goals')}>
+              اهداف
+            </Button>
+          }
+        />
+        <Card>
+          <p className="text-sm text-role-secondary leading-relaxed" id="path-goals-summary">{goalsLine}</p>
+        </Card>
+      </section>
+
+      <section aria-labelledby="path-records-title">
+        <SectionHeader id="path-records-title" icon={<Trophy aria-hidden="true" />} title="رکوردها" />
+        <Card>
+          <List aria-label="رکوردهای همهٔ فصل‌ها">
+            {records.map((r) => (
+              <ListRow key={r.id} className="ds-row-item ds-row-static" id={`path-record-${r.id}`}>
+                <span className="ds-row-item__text">
+                  <span className="ds-row-item__title">{r.label}</span>
+                  <span className="ds-row-item__meta">این فصل: {n(r.current)} روز</span>
+                </span>
+                <span className="ds-row-item__value">{n(r.value)} روز</span>
+              </ListRow>
+            ))}
+          </List>
+        </Card>
+      </section>
     </div>
   );
 };
 
 export const CycleDashboardView = React.memo(CycleDashboardViewComponent);
-

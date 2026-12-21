@@ -33,8 +33,8 @@ export type DayStatusType =
 export type L1DayTruth = 'completed' | 'missed' | 'unlogged' | 'open';
 
 export type CycleStatusType = 
-  | 'active'            // ⚡ چرخه فعال
-  | 'upcoming'          // ⏳ چرخه آینده
+  | 'active'            // ⚡ فصل فعال
+  | 'upcoming'          // ⏳ فصل آینده
   | 'ready_for_court'   // period over, cycle-end review pending (ADR-025)
   | 'archived'          // 📦 بایگانی شده
   | 'overlap_error';    // ⚠️ تداخل تقویمی
@@ -86,17 +86,17 @@ export interface CycleVerdict {
 
 export interface Cycle {
   id: string;
-  title: string;          // مثلا: چرخه‌ ۱ - احیای اراده و دیسیپلین آهنین
+  title: string;          // مثلا: فصل ۱ - احیای اراده و دیسیپلین آهنین
   startDate: string;      // YYYY-MM-DD
   endDate: string;        // YYYY-MM-DD (startDate + lengthDays - 1)
-  /** معنا یا چرایی چرخه (Home). واژه «هدف» برای Goals رزرو است. */
+  /** معنا یا چرایی فصل (Home). واژه «هدف» برای Goals رزرو است. */
   targetTheme: string;
   /** 30 | 90; omit/legacy treated as 90 via resolveCycleLengthDays. */
   lengthDays?: number;
   /** Always authored (`user`); no migrated-default fingerprint path. */
   meaningSource?: string;
   rules?: string[];       // میثاق‌نامه اختصاصی
-  inheritedStreak?: number; // استریک به ارث رسیده از چرخه‌های قبل
+  inheritedStreak?: number; // استریک به ارث رسیده از فصل‌های قبل
   /** Planned last day kept when the cycle ends early (ADR-023 §4); restored on unarchive. */
   plannedEndDate?: string | null;
   /** ISO moment the user confirmed an early end; null when the cycle ran its full period. */
@@ -281,11 +281,11 @@ export interface CycleMetrics {
   returnAfterMissDays: number | null;
   
   // Streaks
-  pureStreak: number;            // خالص این چرخه
-  maxPureStreak: number;         // رکورد خالص این چرخه
-  inheritedStreak: number;       // ارث از چرخه‌های قبل
+  pureStreak: number;            // خالص این فصل
+  maxPureStreak: number;         // رکورد خالص این فصل
+  inheritedStreak: number;       // ارث از فصل‌های قبل
   globalLiveStreak: number;      // سراسری زنده
-  maxGlobalStreak: number;       // بیشترین استریک سراسری این چرخه
+  maxGlobalStreak: number;       // بیشترین استریک سراسری این فصل
   
   // Failure streaks
   maxFailureRun: number;         // طولانی‌ترین سقوط متوالی

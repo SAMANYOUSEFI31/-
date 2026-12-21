@@ -402,6 +402,7 @@
 --layout-tile-inset-inline:var(--inset-sm);
 --layout-tile-gap:var(--inline-sm);
 --layout-tile-chip:var(--control-sm);
+--layout-dialog-visual:var(--space-20);
 --layout-status-mark:var(--icon-lg);
 --layout-row-block:var(--inset-sm);
 --layout-page-start:var(--inset-sm);
@@ -490,6 +491,7 @@
 --layout-panel-inset:var(--space-5);
 --layout-hero-block:var(--space-5);
 --layout-tile-gap:var(--inline-md);
+--layout-dialog-visual:var(--space-24);
 --layout-status-mark:var(--icon-xl);
 --layout-row-block:var(--inset-md);
 --layout-page-start:var(--inset-lg);
@@ -531,6 +533,7 @@
 --layout-tile-inset-inline:var(--inset-sm);
 --layout-tile-gap:var(--inline-sm);
 --layout-tile-chip:var(--control-sm);
+--layout-dialog-visual:var(--space-20);
 --layout-status-mark:var(--icon-lg);
 --layout-row-block:var(--inset-sm);
 --layout-page-start:var(--inset-sm);

@@ -33,7 +33,7 @@ import { AdminAnalyticsTab } from './components/AdminAnalyticsTab';
 import { AdminUsersTab } from './components/AdminUsersTab';
 import { AdminSubscriptionsTab } from './components/AdminSubscriptionsTab';
 
-import { Button, Card } from '../../design-system';
+import { Button, Card, PageHeader } from '../../design-system';
 interface AdminViewProps {
   currentUser: UserProfile;
   authToken?: string | null;
@@ -582,8 +582,8 @@ export const AdminView: React.FC<AdminViewProps> = ({
           'تاریخ ثبت‌نام (میلادی)',
           'تاریخ پایان گذرنامه (شمسی)',
           'روزهای باقیماندهٔ گذرنامه',
-          'تعداد روزهای نبرد (Logs)',
-          'تعداد چرخه‌ها',
+          'تعداد روزهای ثبت‌شده (Logs)',
+          'تعداد فصل‌ها',
           'تعداد تراکنش‌های پرداخت'
         ];
 
@@ -767,65 +767,24 @@ export const AdminView: React.FC<AdminViewProps> = ({
   return (
     <div className="ds-page-stack animate-in fade-in duration-200 w-full layout-view-wide" dir="rtl">
       
-      {/* Top Header Card */}
-      <Card>
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 radius-control surface-z2 border-standard flex items-center justify-center text-role-primary shadow-raised">
-              <ShieldCheck className="w-6 h-6 text-role-primary" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="ds-page-title">
-                  مدیریت کاربران
-                </h1>
-                <span className="surface-z2 text-role-secondary border-standard text-xs font-bold px-2 py-0.5 radius-control-sm">
-                  پنل ادمین
-                </span>
-                {isCallerSuperAdmin ? (
-                  <span className="inline-flex items-center gap-1 bg-neutral-subtle text-role-primary border-standard text-xs font-bold px-2 py-0.5 radius-control-sm">
-                    <Crown className="w-3 h-3 text-role-secondary" aria-hidden="true" />
-                    <span>سطح دسترسی: سوپر ادمین (فرمانده کل)</span>
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 bg-neutral-subtle text-role-primary border-standard text-xs font-bold px-2 py-0.5 radius-control-sm">
-                    <Shield className="w-3 h-3 text-role-secondary" aria-hidden="true" />
-                    <span>سطح دسترسی: مدیر عملیاتی (حفاظت از مدیران فعال است)</span>
-                  </span>
-                )}
-              </div>
-              <p className="text-xs text-role-secondary mt-0.5">
-                {isCallerSuperAdmin
-                  ? 'اختیارات کامل نظارت، انتصاب و عزل مدیران، مدیریت چرخه‌ها و تراکنش‌های بانکی'
-                  : 'نظارت و مدیریت کاربران عادی (حساب مدیران سامانه دارای مصونیت کامل است)'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            {onBack && (
-              <Button variant="secondary"
-                onClick={onBack}
-              >
-                <span>بازگشت به تنظیمات</span>
-              </Button>
-            )}
-            <div className="surface-z0 border-standard px-3 py-2 radius-control text-xs flex items-center gap-2 text-role-secondary">
-              <Server className="w-3.5 h-3.5 text-success" />
-              <span className="text-xs font-mono text-success">
-                {stats?.databaseMode || 'PostgreSQL'}
-              </span>
-            </div>
-            <Button variant="secondary"
-              onClick={fetchAdminData}
-              loading={isLoading}
-            >
-              <RefreshCw aria-hidden="true" />
-              <span>به‌روزرسانی</span>
-            </Button>
-          </div>
-        </div>
-      </Card>
+      {/* List/settings page type (ADR-039): plain page header; back at the start, refresh as the one action. */}
+      <PageHeader
+        id="admin-page-header"
+        title="مدیریت کاربران"
+        subtitle={
+          <>
+            {isCallerSuperAdmin ? 'سوپر ادمین: انتصاب و عزل مدیران، فصل‌ها و تراکنش‌ها' : 'مدیر عملیاتی: کاربران عادی (حساب مدیران محافظت‌شده است)'}
+            {`، پایگاه داده: ${stats?.databaseMode || 'PostgreSQL'}`}
+          </>
+        }
+        back={onBack ? { label: 'بازگشت به بیشتر', onBack } : undefined}
+        actions={
+          <Button variant="secondary" onClick={fetchAdminData} loading={isLoading}>
+            <RefreshCw aria-hidden="true" />
+            <span>به‌روزرسانی</span>
+          </Button>
+        }
+      />
 
       {/* Load Error Banner */}
       {loadError && (
@@ -926,18 +885,18 @@ export const AdminView: React.FC<AdminViewProps> = ({
         {/* Cycles & Logs */}
         <Card className="flex flex-col justify-between">
           <div className="flex items-center justify-between text-role-secondary text-xs font-semibold">
-            <span>چرخه‌ها و روزهای ثبت‌شده</span>
+            <span>فصل‌ها و روزهای ثبت‌شده</span>
             <Database className="w-4 h-4 text-role-muted" aria-hidden="true" />
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-role-primary font-mono">
               {toPersianDigits(stats?.activeCycles ?? 0)}
             </span>
-            <span className="text-xs text-role-muted">چرخه /</span>
+            <span className="text-xs text-role-muted">فصل /</span>
             <span className="text-lg font-bold text-role-secondary font-mono">
               {toPersianDigits(stats?.totalLogs ?? 0)}
             </span>
-            <span className="text-xs text-role-muted">روز نبرد</span>
+            <span className="text-xs text-role-muted">روز ثبت‌شده</span>
           </div>
         </Card>
       </div>

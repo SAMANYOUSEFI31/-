@@ -42,8 +42,8 @@ function walk(dir: string): string[] {
   });
 }
 
-const sample = { id: 'cycle-1', title: 'چرخه ۱ (نمونه) — x' };
-const real = { id: 'cycle-real', title: 'چرخه من' };
+const sample = { id: 'cycle-1', title: 'فصل ۱ (نمونه) — x' };
+const real = { id: 'cycle-real', title: 'فصل من' };
 
 describe('M4-1 sample detection lives only in sampleData.ts (One Base)', () => {
   it('no other file hard-codes the sample id or title marker', () => {
@@ -79,7 +79,7 @@ describe('M4-2 promise screen (ADR-027 §1, owner decisions 4 and 5)', () => {
     assert.match(view, /PROMISE_SENTENCE_FA/);
     assert.match(view, /FIRST_RUN_COPY\.start/);
     assert.match(view, /canViewSample \? \(/);
-    assert.equal(FIRST_RUN_COPY.start, 'شروع چرخه');
+    assert.equal(FIRST_RUN_COPY.start, 'شروع فصل اول');
     assert.equal(FIRST_RUN_COPY.viewSample, 'اول نمونه را ببین');
     const wiring = read('src/app/useAppModalWiring.ts');
     assert.match(wiring, /shouldShowPromiseScreen\(/);
@@ -211,9 +211,9 @@ describe('M4-6 no auth wall before first value', () => {
 });
 
 describe('M4-7 no dead end without an active cycle', () => {
-  it('empty state always offers «شروع چرخه»; no second name for the cycle anywhere', () => {
+  it('empty state always offers «شروع فصل»; no second name for the cycle anywhere', () => {
     const empty = read('src/features/cycles/CompactEmptyCycleState.tsx');
-    assert.match(empty, /buttonText = 'شروع چرخه'/);
+    assert.match(empty, /buttonText = 'شروع فصل'/);
     const offenders = [...walk('src'), ...walk('shared')].filter((f) => read(f).includes('عهدنامه'));
     assert.deepEqual(offenders, []);
   });
@@ -222,11 +222,11 @@ describe('M4-7 no dead end without an active cycle', () => {
 describe('M4-8 reset (ADR-027 §5, owner decisions 7 and 8)', () => {
   it('confirmation names the exact effect, what stays, and that it cannot be undone', () => {
     assert.match(RESET_EFFECT_COPY.signedIn, /سرور و این دستگاه/);
-    assert.match(RESET_EFFECT_COPY.signedIn, /حساب، اشتراک/);
+    assert.match(RESET_EFFECT_COPY.signedIn, /حساب، گذرنامهٔ فصل/);
     assert.match(RESET_EFFECT_COPY.guest, /این دستگاه/);
     assert.match(RESET_EFFECT_COPY.irreversible, /بازگرداندن/);
     const modal = read('src/features/cycles/ResetConfirmationModal.tsx');
-    assert.match(modal, /initialFocusRef=\{cancelButtonRef\}/);
+    assert.match(modal, /<ConfirmDialog[\s\S]*?tone="danger"/);
     assert.ok(!/خروجی|JSON/.test(modal), 'no export offer: the export was removed (decision 8)');
   });
 

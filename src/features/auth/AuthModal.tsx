@@ -598,7 +598,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   className="w-full"
                 >
                   <LogOut className="w-4 h-4 text-role-muted" />
-                  <span>خروج از حساب کاربری</span>
+                  <span>خروج از حساب</span>
                 </Button>
               </div>
             </div>

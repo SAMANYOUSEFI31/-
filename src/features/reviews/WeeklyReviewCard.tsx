@@ -86,7 +86,7 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
             استاندارد {toPersianDigits(counts.standard)}، ناقص {toPersianDigits(counts.incomplete)}،
             ثبت‌نشده {toPersianDigits(counts.unlogged)}.
           </p>
-          {isOpen && meaningLine.trim() ? <p>معنا یا چرایی چرخه: {meaningLine.trim()}</p> : null}
+          {isOpen && meaningLine.trim() ? <p>معنا یا چرایی فصل: {meaningLine.trim()}</p> : null}
           {isOpen ? <p id="weekly-review-framing">{copy.framingFa}</p> : null}
         </>
       }

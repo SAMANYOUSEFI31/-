@@ -77,6 +77,11 @@
 | فهرست | `List` + `ListRow` (`featured`) + `RowButton layout="item"` | همه درون یک `Card`؛ ردیف ویژه `surface-nested` + یک `Badge`؛ عمل‌های کناری (ستاره، «⋯») هم‌سطح ردیف، نه روی آن |
 | کارت سررسید | `DueCard` | آیکون، عنوان، متا، یک خط توضیح، پاسخ‌ها `secondary`؛ «بعداً» فقط X سرتیتر |
 | اعلان نما | `InlineNotice` | `.ds-notice` با `data-tone`؛ عمل در ظرف باریک تمام‌عرض |
+| سرتیتر صفحه | `PageHeader` | فقط صفحهٔ فهرست، جزئیات و تنظیمات (الف۲)؛ عنوان صفحه، یک خط زیرتیتر، «بازگشت» اختیاری، حداکثر یک یا دو عمل `ghost`؛ بی‌آیکون تزئینی |
+| آناتومی دیالوگ | `DialogHeader` + `DialogBody` + `DialogActions` (`Panel.tsx`) | سرتیتر: آیکون خنثی، عنوان، یک خط توضیح، X اختیاری. پایین: اقدام اصلی **اول** (راست در RTL)، «انصراف/بازگشت» `ghost`. محتوای تزئینی سرتیتر (مثل نوار غروب مرور) فقط از شیار `visual` |
+| تأیید | `ConfirmDialog` (`src/shared/components/overlay/ConfirmDialog.tsx`) | تنها راه تأیید کار برگشت‌ناپذیر؛ `tone="danger"` = `alertdialog` و فوکوس اول روی «انصراف» |
+| منظره | `Landscape` + `SeasonTrail` (`src/shared/components/scene/`) | یک صحنهٔ مشترک برای همهٔ لحظه‌های امضا (`moment`: روز، پیش از طلوع، غروب)؛ `surface` رنگ مه را با سطح زیرین یکی می‌کند؛ `fit="corner"` در قهرمان، `fit="band"` در نوار سرتیتر دیالوگ؛ همیشه `aria-hidden` |
+| خانهٔ روز | `.ds-day-cell` با `data-state` | یک شکل در نقشهٔ مسیر و در ردیف روزهای سوابق (تراشهٔ `ds-row-item__chip`)؛ وضعیت با رنگ **و** شکل (نقطه، خط‌چین) |
 
 تکمیل پل در همین گام: `Progress` نام دسترس‌پذیر (`aria-label`) و نوار پله‌ای (`segments`) گرفت؛ `OverflowMenu` با `placement="auto"` (پیش‌فرض) وقتی ماشه در ۴۰٪ پایین پنجره است رو به بالا باز می‌شود؛ `Disclosure` حالت کنترل‌شده (`open`/`onOpenChange`) دارد.
 

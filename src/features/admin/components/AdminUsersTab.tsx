@@ -165,7 +165,7 @@ function UserAdminActions({
           onClick={() => handleUpdateUserPass(user.id, true, 90)}
           disabled={isUpdatingUser === user.id}
         >
-          <Crown className="w-3 h-3" />
+          <Crown className="w-3 h-3" aria-hidden="true" />
           <span>افزودن ۹۰ روز گذرنامه</span>
         </Button>
       )}
@@ -379,7 +379,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                   <th className="py-3 px-4">کاربر</th>
                   <th className="py-3 px-4">اطلاعات تماس</th>
                   <th className="py-3 px-4">وضعیت اشتراک</th>
-                  <th className="py-3 px-4">عملکرد (چرخه / روز)</th>
+                  <th className="py-3 px-4">عملکرد (فصل / روز)</th>
                   <th className="py-3 px-4">پایان گذرنامه</th>
                   <th className="py-3 px-4 text-center">اقدام مدیریتی / سوییچ</th>
                 </tr>
@@ -457,7 +457,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                         </td>
 
                         <td className="py-4 px-4 text-role-secondary font-mono text-xs">
-                          <span>{toPersianDigits(user.cyclesCount || 0)} چرخه</span>
+                          <span>{toPersianDigits(user.cyclesCount || 0)} فصل</span>
                           <span className="text-role-muted mx-1">/</span>
                           <span>{toPersianDigits(user.logsCount || 0)} روز</span>
                         </td>
@@ -590,7 +590,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                     <div className="surface-z2 radius-control p-3 space-y-1">
                       <dt className="text-xs text-role-muted font-semibold">عملکرد</dt>
                       <dd className="font-mono text-role-secondary">
-                        {toPersianDigits(selectedUser.cyclesCount || 0)} چرخه /{' '}
+                        {toPersianDigits(selectedUser.cyclesCount || 0)} فصل /{' '}
                         {toPersianDigits(selectedUser.logsCount || 0)} روز
                       </dd>
                     </div>

@@ -246,7 +246,7 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
 
         <div className="surface-z2 radius-control p-3 flex flex-col justify-between">
           <div className="flex items-center justify-between text-xs text-role-secondary">
-            <span>کاربران فعال نبرد</span>
+            <span>کاربران فعال</span>
             <Flame className="w-3.5 h-3.5 text-role-muted" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">

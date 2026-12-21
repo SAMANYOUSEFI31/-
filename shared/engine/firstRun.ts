@@ -11,7 +11,7 @@ type CycleLike = { id?: string | null; title?: string | null };
 export const PROMISE_SENTENCE_FA = 'چهار پایهٔ انسان را حفظ کن، هر روز یک گام در مسیر هدفت بردار، و اگر لغزیدی برگرد.';
 
 export const FIRST_RUN_COPY = {
-  start: 'شروع چرخه',
+  start: 'شروع فصل اول',
   viewSample: 'اول نمونه را ببین',
   sampleBar: 'این نمونه است',
   sampleBarAction: 'شروع واقعی',

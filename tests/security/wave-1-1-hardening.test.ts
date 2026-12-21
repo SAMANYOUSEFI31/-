@@ -124,7 +124,7 @@ describe('Wave 1.1 security hardening', () => {
 
     it('createCycleSchema rejects a non-existent startDate', () => {
       const parsed = createCycleSchema.safeParse({
-        title: 'چرخه',
+        title: 'فصل',
         startDate: '2026-02-31',
         endDate: '2026-05-31',
         targetTheme: 'معنای کافی',
@@ -134,7 +134,7 @@ describe('Wave 1.1 security hardening', () => {
 
     it('updateCycleSchema drops verdict instead of accepting arbitrary JSON', () => {
       const parsed = updateCycleSchema.safeParse({
-        title: 'چرخه',
+        title: 'فصل',
         verdict: { grade: 'A+', injected: true },
         expectedRevision: 1,
       });

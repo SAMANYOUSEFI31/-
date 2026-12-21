@@ -34,7 +34,7 @@ import {
 import { GOAL_PERIOD_PRESETS, type GoalPeriodPreset } from './goalsLabels';
 import { isFeatureEnabled, type FeatureFlags } from '../../../shared/config/featureFlags';
 
-import { Button, OptionButton, SelectField, TextArea, TextField } from '../../design-system';
+import { Button, DialogActions, DialogHeader, OptionButton, SelectField, TextArea, TextField } from '../../design-system';
 export interface DraftGoalHabit {
   key: string;
   title: string;
@@ -299,32 +299,18 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
       descriptionId="create-goal-description"
       panelClassName="overflow-hidden"
     >
-      <div className="ds-panel-header">
-        <div className="flex items-center gap-3 pe-1 min-w-0">
-          <div className="w-12 h-12 radius-control surface-z2 border-standard flex items-center justify-center text-role-primary shrink-0">
-            <Target className="w-6 h-6 text-role-primary" />
-          </div>
-          <div className="min-w-0">
-            <h3 id="create-goal-title" className="text-lg font-bold text-role-primary truncate">
-              {step === 1 ? 'هدف تازه' : 'عادت‌های هدف'}
-            </h3>
-            <p
-              id="create-goal-description"
-              className="text-xs text-role-secondary mt-0.5 leading-relaxed text-start"
-            >
-              گام {toPersianDigits(step)} از {toPersianDigits(2)}
-            </p>
-          </div>
-        </div>
-        <Button variant="icon"
-          type="button"
-          onClick={handleClose}
-          className="shrink-0"
-          aria-label="بستن"
-        >
-          <X className="w-5 h-5" />
-        </Button>
-      </div>
+      <DialogHeader
+        titleId="create-goal-title"
+        title={step === 1 ? 'هدف تازه' : 'عادت‌های هدف'}
+        icon={<Target aria-hidden="true" />}
+        descriptionId="create-goal-description"
+        description={<>گام {toPersianDigits(step)} از {toPersianDigits(2)}</>}
+        trailing={
+          <Button variant="icon" type="button" onClick={handleClose} aria-label="بستن" title="بستن">
+            <X className="w-5 h-5" aria-hidden="true" />
+          </Button>
+        }
+      />
 
       <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
         <div className="ds-panel-body flex-1 space-y-4">
@@ -360,7 +346,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                   onChange={(e) => setMeaning(e.target.value)}
                   rows={2}
                   
-                  placeholder="اختیاری؛ جدا از معنای چرخه"
+                  placeholder="اختیاری؛ جدا از معنای فصل"
                 />
               </div>
 
@@ -571,7 +557,24 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
           )}
         </div>
 
-        <div className="ds-panel-actions">
+        <DialogActions>
+          {step === 1 ? (
+            <Button variant="primary"
+              type="button"
+              onClick={goStep2}
+              disabled={title.trim().length < 2}
+              aria-disabled={title.trim().length < 2}
+            >
+              ادامه به عادت‌ها
+            </Button>
+          ) : (
+            <Button variant="primary"
+              type="button"
+              onClick={finish}
+            >
+              افزودن هدف
+            </Button>
+          )}
           {step === 2 ? (
             <Button variant="ghost"
               type="button"
@@ -587,29 +590,12 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
               انصراف
             </Button>
           )}
-          {step === 1 ? (
-            <Button variant="secondary"
-              type="button"
-              onClick={goStep2}
-              disabled={title.trim().length < 2}
-              aria-disabled={title.trim().length < 2}
-            >
-              ادامه به عادت‌ها
-            </Button>
-          ) : (
-            <Button variant="secondary"
-              type="button"
-              onClick={finish}
-            >
-              افزودن هدف
-            </Button>
-          )}
           {step === 1 && title.trim().length < 2 ? (
             <p className="w-full text-xs text-role-muted text-start leading-relaxed">
               برای ادامه، عنوان هدف را بنویس.
             </p>
           ) : null}
-        </div>
+        </DialogActions>
       </div>
     </Dialog>
   );

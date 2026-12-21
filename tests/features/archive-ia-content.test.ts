@@ -22,7 +22,7 @@ const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 const cycle: Cycle = {
   id: 'c1',
-  title: 'چرخه',
+  title: 'فصل',
   startDate: '2026-12-01',
   endDate: '2026-12-31',
   targetTheme: 'معنا',
@@ -101,7 +101,7 @@ describe('Archive page IA content (owner ذ)', () => {
     const nav = read('src/shared/components/layout/Navbar.tsx');
     assert.match(nav, /id: 'profile', label: 'بیشتر'/);
     assert.doesNotMatch(nav, /id: 'archives'/);
-    assert.match(nav, /سوابق چرخه‌ها/);
+    assert.match(nav, /سوابق فصل‌ها/);
 
     for (const rel of [
       'src/shared/components/layout/navbar/NavbarMobileNav.tsx',
@@ -117,8 +117,8 @@ describe('Archive page IA content (owner ذ)', () => {
   });
 
   it('keeps the More entry and the command shortcut', () => {
-    assert.match(read('src/features/profile/ProfileSettingsView.tsx'), /سوابق چرخه‌ها/);
-    assert.match(read('src/features/dashboard/CycleDashboardView.tsx'), /همهٔ چرخه‌ها/);
+    assert.match(read('src/features/profile/ProfileSettingsView.tsx'), /سوابق فصل‌ها/);
+    assert.match(read('src/features/dashboard/CycleDashboardView.tsx'), /همهٔ فصل‌ها/);
   });
 
   it('does not put habit ticks or a busy create control in the day list', () => {
@@ -127,13 +127,13 @@ describe('Archive page IA content (owner ذ)', () => {
     const page = read('src/features/archives/ArchivesView.tsx');
     const ledger = read('src/features/archives/archiveLedger.ts');
 
-    assert.doesNotMatch(list, /۵ پایه|wakeUp|focusGoalHabitId|soundFX|چرخهٔ تازه/);
-    assert.doesNotMatch(record, /چرخهٔ تازه|onOpenNewCycle/);
+    assert.doesNotMatch(list, /۵ پایه|wakeUp|focusGoalHabitId|soundFX|فصل تازه/);
+    assert.doesNotMatch(record, /فصل تازه|onOpenNewCycle/);
     assert.match(page, /id="archives-new-cycle-btn"/);
     for (const label of ['روز استاندارد', 'روز پیشرو', 'روز ناقص', 'مرورشده', 'ثبت‌نشده']) {
       assert.match(ledger, new RegExp(label));
     }
-    assert.match(record, /مرور پایان چرخه پس از تمام شدن دوره باز می‌شود/);
+    assert.match(record, /مرور پایان فصل پس از تمام شدن دوره باز می‌شود/);
     assert.doesNotMatch(`${list}\n${record}\n${page}`, /دیوان|دادگاه|قرارگاه|صدور حکم/);
   });
 });

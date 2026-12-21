@@ -43,6 +43,7 @@ import {
   Clock,
   ChevronDown,
   ChevronUp,
+  ChevronLeft,
   Award,
   AlertOctagon,
   Target,
@@ -59,8 +60,9 @@ import { ProfileSupportSection } from './components/ProfileSupportSection';
 import { isFeatureEnabled } from '../../../shared/config/featureFlags';
 import { resolveOfferStatus } from '../../../shared/offer/entitlement';
 
-import { CardButton, Card, Badge } from '../../design-system';
+import { Card, List, ListRow, PageHeader, RowButton } from '../../design-system';
 
+/** One gateway row (settings page type, ADR-039): icon chip, label, chevron; same row as every list. */
 function MoreGatewayLink({
   id,
   label,
@@ -69,22 +71,19 @@ function MoreGatewayLink({
 }: {
   id: string;
   label: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
   onClick: () => void;
 }) {
   return (
-    <CardButton
-      type="button"
-      onClick={onClick}
-      id={id}
-    >
-      <span className="flex items-center gap-3">
-        <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
-          <Icon className="w-5 h-5 text-role-secondary" />
+    <ListRow>
+      <RowButton layout="item" id={id} onClick={onClick}>
+        <span className="ds-row-item__chip">
+          <Icon aria-hidden />
         </span>
-        <span className="text-sm font-bold text-role-primary leading-none whitespace-nowrap">{label}</span>
-      </span>
-    </CardButton>
+        <span className="ds-row-item__title flex-1 text-start">{label}</span>
+        <ChevronLeft className="w-4 h-4 text-role-muted shrink-0" aria-hidden="true" />
+      </RowButton>
+    </ListRow>
   );
 }
 
@@ -264,46 +263,24 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
       className="ds-page-stack animate-in fade-in duration-200 select-none touch-pan-y w-full"
       dir="rtl"
     >
-      {/* Level 1 Hero Section Header */}
-      <Card className="w-full max-w-full">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div 
-              className="ds-section-icon"
-            >
-              <Menu className="w-5 h-5 sm:w-6 sm:h-6 text-role-secondary" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="ds-page-title">
-                بیشتر
-              </h1>
-              <p className="text-xs text-role-secondary mt-1 leading-relaxed text-start">
-                حساب، تنظیمات، و درگاه سوابق، راهنما و مدیریت
-              </p>
-            </div>
-          </div>
+      {/* Settings page type (ADR-039): a plain page header, no hero. The pass status lives once, in «حساب». */}
+      <PageHeader id="more-page-header" title="بیشتر" subtitle="حساب، تنظیمات، راهنما و سوابق" />
 
-          {/* User Status Chip */}
-          <Badge className="shrink-0">
-            {offerPass === 'active' ? 'گذرنامهٔ فعال' : offerPass === 'paused' ? 'گذرنامه در مکث' : 'بدون گذرنامه'}
-          </Badge>
-        </div>
-      </Card>
-
-      {(onNavigateToGoals && isFeatureEnabled(featureFlags, 'goals')) || onNavigateToArchives || onNavigateToBootcamp || userProfile.isAdmin === true ? (
-        <nav aria-label="درگاه‌ها" className="flex flex-col gap-2">
-          {onNavigateToGoals && isFeatureEnabled(featureFlags, 'goals') && (
-            <MoreGatewayLink id="more-tab-goals-entry" label="اهداف" icon={Target} onClick={onNavigateToGoals} />
-          )}
-          {onNavigateToArchives && (
-            <MoreGatewayLink id="more-tab-archives-entry" label="سوابق چرخه‌ها" icon={Archive} onClick={onNavigateToArchives} />
-          )}
-          {onNavigateToBootcamp && (
-            <MoreGatewayLink id="more-tab-bootcamp-entry" label="راهنمای انضباط" icon={BookOpen} onClick={onNavigateToBootcamp} />
-          )}
-          {userProfile.isAdmin === true && (
-            <MoreGatewayLink id="more-tab-admin-entry" label="مدیریت" icon={ShieldCheck} onClick={onNavigateToAdmin} />
-          )}
+      {onNavigateToArchives || onNavigateToBootcamp || userProfile.isAdmin === true ? (
+        <nav aria-label="درگاه‌ها">
+          <Card>
+            <List>
+              {onNavigateToArchives && (
+                <MoreGatewayLink id="more-tab-archives-entry" label="سوابق فصل‌ها" icon={Archive} onClick={onNavigateToArchives} />
+              )}
+              {onNavigateToBootcamp && (
+                <MoreGatewayLink id="more-tab-bootcamp-entry" label="راهنمای انضباط" icon={BookOpen} onClick={onNavigateToBootcamp} />
+              )}
+              {userProfile.isAdmin === true && (
+                <MoreGatewayLink id="more-tab-admin-entry" label="مدیریت" icon={ShieldCheck} onClick={onNavigateToAdmin} />
+              )}
+            </List>
+          </Card>
         </nav>
       ) : null}
 

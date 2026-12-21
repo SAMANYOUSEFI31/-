@@ -50,7 +50,7 @@
 | `manifest.json`                    | شبکه-اول (`no-cache`)                | بازگشت به کش یا `{}`                           |
 | فونت‌های بیرونی و مدیا/آیکون‌ها    | Stale-While-Revalidate               | پاسخ از کش + به‌روزرسانی پس‌زمینه              |
 
-### چرخهٔ به‌روزرسانی خاموش PWA (`swUpdateManager.ts` و `updateSafety.ts`)
+### فصل به‌روزرسانی خاموش PWA (`swUpdateManager.ts` و `updateSafety.ts`)
 
 ```mermaid
 flowchart TD

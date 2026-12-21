@@ -25,7 +25,7 @@ export function createInitialSystemState(customProfile?: UserProfile): {
 
   const cycle1: Cycle = {
     id: SAMPLE_CYCLE_ID,
-    title: `چرخه ۱ ${SAMPLE_TITLE_MARKER} — پایه‌گذاری انضباط روزانه`,
+    title: `فصل ۱ ${SAMPLE_TITLE_MARKER} — پایه‌گذاری انضباط روزانه`,
     startDate: cycle1StartDate,
     endDate: cycle1EndDate,
     targetTheme: SAMPLE_MEANING_EXAMPLES[0],
@@ -33,7 +33,7 @@ export function createInitialSystemState(customProfile?: UserProfile): {
     rules: [
       'تنظیم خواب طبق برنامهٔ شخصی بدون بهانه‌تراشی',
       'حداقل یک نوبت تحرک یا ورزش در روز',
-      'ثبت صادق روز در میدان نبرد',
+      'ثبت صادق روز در میدان',
       'در صورت لغزش، بازگشت با کالبدشکافی اختیاری'
     ],
     isArchived: false,

@@ -30,8 +30,8 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
                 onClick={() => setShowStreakInfo(true)}
                 data-tone={streakTone(metrics.pureStreak)}
                 className="ds-hub-control hit-y-44 focus-ring-tactical"
-                title="زنجیرهٔ این چرخه: روزهای استاندارد پیاپی — برای جزئیات بزن"
-                aria-label={`زنجیرهٔ این چرخه: ${toPersianDigits(metrics.pureStreak)} روز`}
+                title="زنجیرهٔ این فصل: روزهای استاندارد پیاپی — برای جزئیات بزن"
+                aria-label={`زنجیرهٔ این فصل: ${toPersianDigits(metrics.pureStreak)} روز`}
               >
                 <Flame className={metrics.pureStreak ? 'fill-current animate-flame-flicker' : undefined} />
                 <span className="whitespace-nowrap">{toPersianDigits(metrics.pureStreak)}<span className="layout-hub-detail"> روز</span></span>
@@ -46,7 +46,7 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
                   title="گذرنامهٔ فصل"
                   aria-label="گذرنامهٔ فصل"
                 >
-                  <Ticket />
+                  <Ticket aria-hidden="true" />
                   <span className="layout-hub-detail">گذرنامه</span>
                 </button>
               )}
@@ -93,8 +93,8 @@ export const NavbarRailStreak: React.FC<{ pureStreak: number; expanded: boolean;
     data-expanded={expanded || undefined}
     data-tone={streakTone(pureStreak)}
     className="ds-hub-control focus-ring-tactical"
-    aria-label={`زنجیرهٔ این چرخه: ${toPersianDigits(pureStreak)} روز`}
-    title="زنجیرهٔ این چرخه"
+    aria-label={`زنجیرهٔ این فصل: ${toPersianDigits(pureStreak)} روز`}
+    title="زنجیرهٔ این فصل"
   >
     <Flame className={pureStreak ? 'fill-current' : undefined} />
     <span>

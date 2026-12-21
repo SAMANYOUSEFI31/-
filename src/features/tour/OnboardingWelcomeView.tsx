@@ -1,6 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import { Eye, Sparkles } from 'lucide-react';
 import { FIRST_RUN_COPY, PROMISE_SENTENCE_FA } from '../../../shared/engine/firstRun';
+import { SeasonTrail } from '../../shared/components/scene/SeasonTrail';
+import { FREE_SEASON_DAYS } from '../../../shared/offer/entitlement';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
+
+/** PRD بخش ۲ + ADR-040: the first season is free; said once, under the action it is about. */
+const FREE_NOTE = `فصل اول ${toPersianDigits(FREE_SEASON_DAYS)} روزه و رایگان است، بدون کارت بانکی.`;
 
 import { Button } from '../../design-system';
 export interface OnboardingWelcomeViewProps {
@@ -13,6 +19,8 @@ export interface OnboardingWelcomeViewProps {
 /**
  * First-run promise screen (ADR-027 §1, owner decision T1): one sentence, two actions.
  * Full-height page, not a dialog: it has no close and Escape does nothing here.
+ * Signature moment (ADR-039 §8, «پیش از سپیده»): the same ridge and trail as «مسیر», nothing walked
+ * yet and the sun still under the ridge. Decorative; the sentence carries the meaning.
  */
 export const OnboardingWelcomeView: React.FC<OnboardingWelcomeViewProps> = ({
   canViewSample,
@@ -33,6 +41,9 @@ export const OnboardingWelcomeView: React.FC<OnboardingWelcomeViewProps> = ({
       dir="rtl"
     >
       <div className="w-full max-w-md text-center space-y-8 animate-in fade-in motion-reduce:animate-none duration-300">
+        <div className="ds-promise-scene" aria-hidden="true">
+          <SeasonTrail moment="predawn" surface="page" />
+        </div>
         <p className="text-sm font-bold text-role-secondary">بوشیدو</p>
         <h1
           id="first-run-promise-sentence"
@@ -48,7 +59,7 @@ export const OnboardingWelcomeView: React.FC<OnboardingWelcomeViewProps> = ({
             onClick={onStart}
             className="w-full"
           >
-            <Sparkles className="w-4 h-4" />
+            <Sparkles className="w-4 h-4" aria-hidden="true" />
             <span>{FIRST_RUN_COPY.start}</span>
           </Button>
           {canViewSample ? (
@@ -58,10 +69,13 @@ export const OnboardingWelcomeView: React.FC<OnboardingWelcomeViewProps> = ({
               onClick={onViewSample}
               className="w-full"
             >
-              <Eye className="w-4 h-4" />
+              <Eye className="w-4 h-4" aria-hidden="true" />
               <span>{FIRST_RUN_COPY.viewSample}</span>
             </Button>
           ) : null}
+          <p className="text-sm text-role-secondary leading-relaxed" id="first-run-free-note">
+            {FREE_NOTE}
+          </p>
         </div>
       </div>
     </main>

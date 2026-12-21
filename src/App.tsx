@@ -1085,6 +1085,7 @@ export default function App() {
           onConfirmEarlyEnd={handleConfirmEarlyEnd}
           cycleEndReviewCycle={cycleEndReviewCycle}
           cycleEndSavedReview={cycleEndSavedReview}
+          goals={goalsEnabled ? goals : []}
           logs={systemState.logs}
           logicalToday={logicalToday}
           onCloseCycleEndReview={() => setCycleEndReviewCycleId(null)}

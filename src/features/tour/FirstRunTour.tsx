@@ -50,9 +50,9 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: 'step-command-hub',
     targetId: 'top-hub-bar',
-    title: 'ناوبری و چرخه‌ها',
+    title: 'ناوبری و فصل‌ها',
     badge: 'مرکز کار',
-    description: 'از اینجا چرخه را عوض می‌کنی، زنجیره را می‌بینی و تا کات‌آف شبانه (۳ بامداد) تاریخ را جابه‌جا می‌کنی.',
+    description: 'از اینجا فصل را عوض می‌کنی، زنجیره را می‌بینی و تا کات‌آف شبانه (۳ بامداد) تاریخ را جابه‌جا می‌کنی.',
     icon: LayoutDashboard
   }
 ];
@@ -283,7 +283,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
       id="first-run-tour-container"
       className="fixed inset-0 layer-dialog pointer-events-none select-none"
       dir="rtl"
-      aria-label="راهنمای شروع نبرد بوشیدو"
+      aria-label="راهنمای شروع بوشیدو"
       role="region"
     >
       {/* 
@@ -435,7 +435,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
               >
                 {isLastStep ? (
                   <>
-                    <span>شروع نبرد</span>
+                    <span>شروع</span>
                     <Check className="w-3.5 h-3.5" />
                   </>
                 ) : (

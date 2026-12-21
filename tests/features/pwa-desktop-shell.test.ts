@@ -51,10 +51,10 @@ describe('PWA desktop shell (BA-24 PR4)', () => {
   });
 
   it('document title follows the active destination', () => {
-    assert.equal(resolveDocumentTitle('battlefield'), 'نبرد · بوشیدو');
-    assert.equal(resolveDocumentTitle('dashboard'), 'داشبورد · بوشیدو');
-    assert.equal(resolveDocumentTitle('archives'), 'بایگانی · بوشیدو');
-    assert.equal(resolveDocumentTitle('profile'), 'پروفایل · بوشیدو');
+    assert.equal(resolveDocumentTitle('battlefield'), 'میدان · بوشیدو');
+    assert.equal(resolveDocumentTitle('dashboard'), 'مسیر · بوشیدو');
+    assert.equal(resolveDocumentTitle('archives'), 'سوابق · بوشیدو');
+    assert.equal(resolveDocumentTitle('profile'), 'بیشتر · بوشیدو');
     assert.equal(resolveDocumentTitle('admin'), 'ادمین · بوشیدو');
     assert.match(appShell, /useDocumentTitle\(activeTab\)/);
   });

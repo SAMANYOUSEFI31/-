@@ -71,6 +71,8 @@ export interface AppModalHostProps {
   onConfirmEarlyEnd?: () => void;
   cycleEndReviewCycle?: Cycle | null;
   cycleEndSavedReview?: Review | null;
+  /** Season goals for the review's one-line goal summary (PRD 3.2). */
+  goals?: ReadonlyArray<{ startDate: string; endDate: string; status: string }>;
   logs?: DailyLog[];
   logicalToday?: string;
   onCloseCycleEndReview?: () => void;
@@ -131,6 +133,7 @@ export function AppModalHost({
   onConfirmEarlyEnd,
   cycleEndReviewCycle = null,
   cycleEndSavedReview = null,
+  goals = [],
   logs = [],
   logicalToday = '',
   onCloseCycleEndReview,
@@ -227,6 +230,7 @@ export function AppModalHost({
         logs={logs}
         logicalToday={logicalToday}
         savedReview={cycleEndSavedReview}
+        goals={goals}
         onClose={onCloseCycleEndReview || (() => {})}
         onDecide={onCycleEndDecide || (() => {})}
       />

@@ -74,7 +74,7 @@ test('Phase 4: Multi-device Conflict Safety & Optimistic Concurrency', async (t)
   await t.test('1. Monotonic Revision Initialization & Conditional Updates on Cycles', async () => {
     // A newly created cycle starts at revision = 1
     const cycle = await createCycle(userId, {
-      title: 'چرخه آزمایشی تعارض',
+      title: 'فصل آزمایشی تعارض',
       startDate: '2026-09-01',
       endDate: '2026-11-29',
       targetTheme: 'تمرکز مطلق'
@@ -84,7 +84,7 @@ test('Phase 4: Multi-device Conflict Safety & Optimistic Concurrency', async (t)
 
     // Matching expectedRevision = 1 succeeds and increments to 2
     const updated1 = await updateCycle(userId, cycle.id, {
-      title: 'چرخه با ویرایش اول'
+      title: 'فصل با ویرایش اول'
     }, 1);
 
     assert.ok(updated1, 'Update with matching revision should succeed');
@@ -109,14 +109,14 @@ test('Phase 4: Multi-device Conflict Safety & Optimistic Concurrency', async (t)
 
     // Matching expectedRevision = 2 succeeds and increments to 3
     const updated2 = await updateCycle(userId, cycle.id, {
-      title: 'چرخه با ویرایش دوم'
+      title: 'فصل با ویرایش دوم'
     }, 2);
     assert.equal(updated2?.revision, 3, 'Revision must be incremented to 3');
 
     // Missing expectedRevision must throw PreconditionRequiredError (428)
     await assert.rejects(
       async () => {
-        await updateCycle(userId, cycle.id, { title: 'چرخه بدون شرط نسخه' });
+        await updateCycle(userId, cycle.id, { title: 'فصل بدون شرط نسخه' });
       },
       (err: any) => {
         assert.ok(err instanceof PreconditionRequiredError, 'Missing expectedRevision must throw PreconditionRequiredError');
@@ -130,7 +130,7 @@ test('Phase 4: Multi-device Conflict Safety & Optimistic Concurrency', async (t)
 
   await t.test('2. Atomic Conditional Deletions on Cycles', async () => {
     const cycle = await createCycle(userId, {
-      title: 'چرخه حذف مشروط',
+      title: 'فصل حذف مشروط',
       startDate: '2026-09-01',
       endDate: '2026-11-29',
       targetTheme: 'تست حذف'
@@ -164,7 +164,7 @@ test('Phase 4: Multi-device Conflict Safety & Optimistic Concurrency', async (t)
 
   await t.test('3. Monotonic Revision & Concurrency on Daily Logs', async () => {
     const cycle = await createCycle(userId, {
-      title: 'چرخه گزارش‌ها',
+      title: 'فصل گزارش‌ها',
       startDate: '2026-09-01',
       endDate: '2026-11-29',
       targetTheme: 'تست گزارش'
@@ -251,7 +251,7 @@ test('Phase 4: Multi-device Conflict Safety & Optimistic Concurrency', async (t)
   await t.test('4. Two-Device Race Simulation: First-committer wins, second receives 409', async () => {
     // Device 1 and Device 2 both load Cycle A at revision = 1
     const cycle = await createCycle(userId, {
-      title: 'چرخه مسابقه همزمانی',
+      title: 'فصل مسابقه همزمانی',
       startDate: '2026-09-01',
       endDate: '2026-11-29',
       targetTheme: 'مسابقه'
@@ -416,7 +416,7 @@ test('Phase 4: Multi-device Conflict Safety & Optimistic Concurrency', async (t)
   await t.test('8. Create Cycle Idempotency is Preserved', async () => {
     const cycle1 = await createCycle(userId, {
       id: 'cycle_idempotent_1',
-      title: 'چرخه پایدار تکرارپذیر',
+      title: 'فصل پایدار تکرارپذیر',
       startDate: '2026-09-01',
       endDate: '2026-11-29',
       targetTheme: 'پایداری',
@@ -429,7 +429,7 @@ test('Phase 4: Multi-device Conflict Safety & Optimistic Concurrency', async (t)
     // Replay with identical clientOperationId returns identical cycle
     const cycle2 = await createCycle(userId, {
       id: 'cycle_idempotent_1',
-      title: 'چرخه پایدار تکرارپذیر',
+      title: 'فصل پایدار تکرارپذیر',
       startDate: '2026-09-01',
       endDate: '2026-11-29',
       targetTheme: 'پایداری',
@@ -442,7 +442,7 @@ test('Phase 4: Multi-device Conflict Safety & Optimistic Concurrency', async (t)
 
   await t.test('9. Invalid expectedRevision Formats Trigger PreconditionRequiredError (428)', async () => {
     const cycle = await createCycle(userId, {
-      title: 'چرخه تست پیش‌شرط',
+      title: 'فصل تست پیش‌شرط',
       startDate: '2026-09-01',
       endDate: '2026-11-29'
     });
@@ -492,7 +492,7 @@ test('Phase 4: Multi-device Conflict Safety & Optimistic Concurrency', async (t)
     const userB = 'user_tenant_beta';
 
     const cycleA = await createCycle(userA, {
-      title: 'چرخه کاربر الف',
+      title: 'فصل کاربر الف',
       startDate: '2026-09-01',
       endDate: '2026-11-29'
     });
@@ -505,7 +505,7 @@ test('Phase 4: Multi-device Conflict Safety & Optimistic Concurrency', async (t)
 
     // User A cycle remains unchanged at revision 1
     const freshCycleA = await getCycleById(userA, cycleA.id);
-    assert.equal(freshCycleA?.title, 'چرخه کاربر الف');
+    assert.equal(freshCycleA?.title, 'فصل کاربر الف');
     assert.equal(freshCycleA?.revision, 1);
   });
 
@@ -550,7 +550,7 @@ test('Phase 4: Multi-device Conflict Safety & Optimistic Concurrency', async (t)
           id: 'cycle_prisma_1',
           userId,
           revision: 3,
-          title: 'چرخه پایگاه اصلی',
+          title: 'فصل پایگاه اصلی',
           createdAt: new Date(),
           updatedAt: new Date()
         }),
@@ -565,7 +565,7 @@ test('Phase 4: Multi-device Conflict Safety & Optimistic Concurrency', async (t)
       id: 'cycle_prisma_1',
       userId,
       revision: 1,
-      title: 'چرخه حافظه موقت',
+      title: 'فصل حافظه موقت',
       startDate: '2026-09-01',
       endDate: '2026-11-29',
       createdAt: '2026-09-01T00:00:00.000Z',
@@ -586,7 +586,7 @@ test('Phase 4: Multi-device Conflict Safety & Optimistic Concurrency', async (t)
     );
 
     // Verify memory store was NOT mutated
-    assert.equal(memoryStore.cycles[0].title, 'چرخه حافظه موقت');
+    assert.equal(memoryStore.cycles[0].title, 'فصل حافظه موقت');
     assert.equal(memoryStore.cycles[0].revision, 1);
 
     // Restore prisma state
@@ -650,7 +650,7 @@ test('Phase 4: Multi-device Conflict Safety & Optimistic Concurrency', async (t)
       statusCode: 409,
       expectedRevision: 1,
       currentRevision: 2,
-      clientPayload: { id: 'cycle_alice_1', title: 'چرخه آلیس' }
+      clientPayload: { id: 'cycle_alice_1', title: 'فصل آلیس' }
     });
 
     recordClientConflict('user_bob_409', {
@@ -692,7 +692,7 @@ test('Phase 4: Multi-device Conflict Safety & Optimistic Concurrency', async (t)
     // Simulate direct online mutation encountering 409
     const conflictData = parseSafeConflictDetails(409, {
       code: 'CONFLICT',
-      messageFa: 'تعارض نسخه در چرخه',
+      messageFa: 'تعارض نسخه در فصل',
       entityType: 'CYCLE',
       entityId: 'cycle_online_1',
       currentRevision: 3,
@@ -813,7 +813,7 @@ test('Phase 4: Multi-device Conflict Safety & Optimistic Concurrency', async (t)
     // Given an initial cycle and logs
     const initialCycle = {
       id: 'cycle_delete_target',
-      title: 'چرخه هدف حذف',
+      title: 'فصل هدف حذف',
       startDate: '2026-09-01',
       endDate: '2026-11-29',
       targetTheme: 'انضباط',
@@ -849,7 +849,7 @@ test('Phase 4: Multi-device Conflict Safety & Optimistic Concurrency', async (t)
       status: 409,
       body: {
         code: 'CONFLICT',
-        messageFa: 'حذف چرخه به دلیل تغییر در دستگاه دیگر رد شد.',
+        messageFa: 'حذف فصل به دلیل تغییر در دستگاه دیگر رد شد.',
         entityType: 'CYCLE',
         entityId: 'cycle_delete_target',
         currentRevision: 3,
@@ -947,7 +947,7 @@ test('Phase 4: Multi-device Conflict Safety & Optimistic Concurrency', async (t)
       statusCode: 409,
       expectedRevision: 2,
       currentRevision: 4,
-      messageFa: 'تعارض در چرخه'
+      messageFa: 'تعارض در فصل'
     });
 
     // 3. Confirm both entries are present in raw quarantine

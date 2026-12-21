@@ -223,7 +223,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   {/* Step 2: Engaged */}
                   <div>
                     <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="text-role-primary font-semibold">۲. شروع نبرد و ثبت رکورد روزانه</span>
+                      <span className="text-role-primary font-semibold">۲. شروع فصل و ثبت روزانه</span>
                       <span className="font-mono font-bold text-role-primary">
                         {toPersianDigits(users.filter(u => (u.logsCount || 0) > 0).length)} (
                         {toPersianDigits(
@@ -289,7 +289,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   <div className="flex items-center gap-2">
                     <PieChart className="w-4 h-4 text-role-secondary" />
                     <h3 className="font-bold text-sm text-role-primary">
-                      دسته‌بندی چرخه عمر کاربران
+                      دسته‌بندی فصل عمر کاربران
                     </h3>
                   </div>
                   <span className="text-xs text-role-secondary">پایداری و بقا</span>
@@ -317,7 +317,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   <div className="surface-z2 radius-control p-3 flex items-center justify-between">
                     <div>
                       <span className="text-xs font-bold text-role-primary block">
-                        مستقر در نبرد (۷ تا ۳۰ روز)
+                        پایدار (۷ تا ۳۰ روز)
                       </span>
                       <span className="text-xs text-role-secondary">
                         {toPersianDigits(cohortData.settled.count)} کاربر ({toPersianDigits(cohortData.settled.passCount)} گذرنامه)
@@ -376,7 +376,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                     شاخص‌های ماندگاری و پیشگیری از ریزش
                   </h3>
                 </div>
-                <span className="text-xs text-role-secondary">پایش وفاداری به نبرد روزانه</span>
+                <span className="text-xs text-role-secondary">پایش پایبندی روزانه</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -404,14 +404,14 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                 {/* Cycle Completion Health */}
                 <div className="surface-z2 radius-control p-4 flex flex-col justify-between">
                   <div className="flex items-center justify-between text-xs font-bold text-role-primary">
-                    <span>نرخ استمرار چرخه‌ها</span>
+                    <span>نرخ استمرار فصل‌ها</span>
                     <Target className="w-4 h-4 text-role-secondary" aria-hidden="true" />
                   </div>
                   <div className="mt-2">
                     <span className="text-xl font-bold text-role-primary font-mono">
                       {toPersianDigits(stats?.activeCycles ?? users.reduce((acc, u) => acc + (u.cyclesCount || 0), 0))}
                     </span>
-                    <span className="text-xs text-role-secondary ms-1">چرخه نبرد</span>
+                    <span className="text-xs text-role-secondary ms-1">فصل</span>
                     <p className="text-xs text-role-secondary mt-0.5">پایگاه تعهدات جنگجویان</p>
                   </div>
                 </div>
@@ -427,7 +427,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                       {toPersianDigits(users.filter(u => (u.logsCount || 0) === 0).length)}
                     </span>
                     <span className="text-xs text-danger ms-1">نیازمند تشویق</span>
-                    <p className="text-xs text-role-secondary mt-0.5">بدون ثبت رکورد اولیه نبرد</p>
+                    <p className="text-xs text-role-secondary mt-0.5">بدون نخستین ثبت روز</p>
                   </div>
                 </div>
               </div>

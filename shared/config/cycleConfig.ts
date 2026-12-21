@@ -22,7 +22,18 @@ export const SAMPLE_MEANING_EXAMPLES: readonly string[] = [
   'پایبندی صادق به استاندارد روزانه و یک پروژه اصلی',
 ];
 
-/** Minimum non-space characters required for cycle meaning (معنا یا چرایی چرخه). */
+/**
+ * Meaning chips on the season form (PRD بخش ۲: «۳–۴ چیپ پیشنهادی یا متن دلخواه»). A chip only
+ * fills the field; the user can edit it before starting, so it is a suggestion, never a default.
+ */
+export const MEANING_SUGGESTIONS: readonly string[] = [
+  'خواب منظم و صبح‌های آرام',
+  'بدن قوی‌تر با ورزش هر روز',
+  'ذهن روشن با مطالعه و نوشتن',
+  'یک کار اصلی، هر روز یک گام',
+];
+
+/** Minimum non-space characters required for cycle meaning (معنا یا چرایی فصل). */
 export const MEANING_MIN_NON_SPACE_CHARS = 3;
 
 export function isAllowedCycleLengthDays(value: unknown): value is CycleLengthDays {
