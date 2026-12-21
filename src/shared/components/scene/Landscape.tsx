@@ -23,7 +23,7 @@ export interface LandscapeProps {
   surface?: 'raised' | 'page' | 'nested';
   /** Fade into the surface toward the inline start as well as the bottom (hero panels). */
   fadeStart?: boolean;
-  /** `corner`: the scene keeps its size at the end corner (hero). `band`: it fills a wide strip (dialog header). */
+  /** `corner`: the scene sits at the end corner (hero). `band`: the whole scene, centred in a wide strip (dialog header). */
   fit?: 'corner' | 'band';
 }
 
@@ -34,7 +34,7 @@ export function Landscape({ sky, ground, surface = 'raised', fadeStart = true, f
   const near = surface === 'page' ? 'var(--surface-raised)' : 'var(--surface-overlay)';
   const shade = surface === 'page' ? 'var(--surface-overlay)' : 'var(--surface-page)';
   return (
-    <svg viewBox={SCENE_VIEWBOX} preserveAspectRatio={fit === 'band' ? 'xMidYMax slice' : 'xMinYMax meet'} focusable="false" aria-hidden="true">
+    <svg viewBox={SCENE_VIEWBOX} preserveAspectRatio={fit === 'band' ? 'xMidYMax meet' : 'xMinYMax meet'} focusable="false" aria-hidden="true">
       <defs>
         <linearGradient id={ids.mist} x2="0" y2="1">
           <stop stopColor="currentColor" stopOpacity=".48" />
