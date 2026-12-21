@@ -1,6 +1,6 @@
 # واژه‌نامهٔ معیار و راهنمای لحن و کپی (Glossary & Copy SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): چهار پایه، «مأموریت امروز»، «روز پیشرو»، جملهٔ وعدهٔ تازه؛ تأییدشده از `shared/engine/deterministicSensei.ts`، `shared/config/reviewStrategicTurnCopy.ts`، `shared/config/goalSoftChecksCopy.ts`، `shared/engine/firstRun.ts` و بنر ثبت دیرهنگام میدان)
+> **آخرین هم‌ترازی با کد:** ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): چهار پایه، «مأموریت امروز»، «روز پیشرو»، جملهٔ وعدهٔ تازه؛ تأییدشده از `shared/engine/deterministicSensei.ts`، `shared/config/reviewStrategicTurnCopy.ts`، `shared/config/goalSoftChecksCopy.ts`، `shared/engine/firstRun.ts` و بنر ثبت دیرهنگام میدان)
 >
 > **منبع حقیقت برای:** نام‌گذاری رسمی مفاهیم در رابط کاربری، واژگان ممنوع، لحن برند و الگوهای کپی فارسی.
 >
