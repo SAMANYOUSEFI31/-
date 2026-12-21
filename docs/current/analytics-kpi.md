@@ -45,8 +45,8 @@ flowchart LR
 
 - **کلیدهای** `localStorage`**:** `bushido_analytics_event_buffer_v1` (بافر)، `bushido_analytics_last_opened_at_v1` (آخرین باز شدن برای `app_opened`) و `bushido_analytics_session_id_v1` (شناسهٔ نشست). برای حالت Private مرورگر یا تست، آینهٔ حافظه (`memoryBuffer`) نگه داشته می‌شود.
 - **رفتار ارسال (**`flushAnalytics`**):** با قفل `flushInFlight` دسته‌ها را یکی‌یکی ارسال می‌کند؛ در صورت شکست شبکه/سرور دستهٔ ناموفق را دوباره به ابتدای بافر برمی‌گرداند و پاسخ `204` (opt-out) را به‌عنوان موفقیت تخلیهٔ بافر تلقی می‌کند.
-- **الگوی نام:** `snake_case` انگلیسی (`^[a-z]+(_[a-z0-9]+)+$`) با پیشوندهای مجاز `app_` · `review_` · `unlogged_` · `return_` · `goal_` · `bank_`.
-- **مجموعهٔ حداقلی رویدادهای فعال:** `app_opened`، `review_shown`، `unlogged_prompt_shown`، `unlogged_resolved`، `return_next_move_shown`، `return_next_move_accepted`، `return_next_move_dismissed`، `return_next_move_custom`، `goal_create_started`، `goal_create_abandoned` و `bank_opened`.
+- **الگوی نام:** `snake_case` انگلیسی (`^[a-z]+(_[a-z0-9]+)+$`) با پیشوندهای مجاز `app_` · `review_` · `unlogged_` · `return_` · `goal_` · `bank_` · `season_`. هر نام رویدادی که کلاینت می‌فرستد باید از همین قاعده بگذرد، وگرنه سرور کل دسته را رد می‌کند (گارد `tests/contracts/product-event-names.test.ts`).
+- **مجموعهٔ حداقلی رویدادهای فعال:** `app_opened`، `review_shown`، `unlogged_prompt_shown`، `unlogged_resolved`، `return_next_move_shown`، `return_next_move_accepted`، `return_next_move_dismissed`، `return_next_move_custom`، `goal_create_started`، `goal_create_abandoned`، `bank_opened` و `season_story_saved` (`props.via`: `download` یا `share`؛ ذخیرهٔ کارت استوری فصل، بی هیچ دادهٔ کارت).
 
 ### ۱۲ KPI حلقهٔ انضباط در تب Analytics ادمین (`server/db/analyticsKpis.ts`)
 

@@ -95,7 +95,7 @@ flowchart LR
 | SKIPPED / EXCUSED سهمیه‌ای               | در کد نیست و ساخته نمی‌شود                            | جدول پنج‌موجی موج ۳ |
 | Floor vs Target                          | ساخته نمی‌شود؛ مدل L1 بسته نمی‌شود                    | جدول پنج‌موجی موج ۳ |
 | فایل JSON محلی سرور توسعه                 | حذف ماند                                              | `owner-decisions.md` #8             |
-| خروجی JSON و CSV کاربر                   | رایگان و آفلاین؛ پشت پی‌وال نیست                      | موج ۲.۳ جدول پنج‌موجی               |
+| خروجی CSV و ویترین «خروجی داده»          | حذف شد. فقط «دریافت نسخهٔ پشتیبان (JSON)» در «بیشتر ← حساب ← حریم خصوصی و داده‌ها»، رایگان و آفلاین؛ مسیر Import ساخته نمی‌شود ([`data-retention.md`](./data-retention.md) §۴) | PRD موج ۴.۲، `owner-decisions.md` #58 |
 | اعلان و یادآور (Push / Notification)     | فقط طراحی شده؛ اجرا معوق. جای v1: تنظیمات/نمایه، نه بنر میدان | `ADR-013`، `plans/notifications.md` |
 
 ### سقف‌های محصولی
@@ -114,6 +114,7 @@ flowchart LR
 | بانک عادت استاتیک                      | `shared/data/habitBank.ts`                               |
 | سقف‌ها و فلگ‌های محصول                 | `shared/config/limits.ts` · `shared/config/featureFlags.ts` |
 | کارت اختیاری حرکت بعدی (قابل جدا کردن) | `src/features/return-path/`                           |
+| کارت استوری فصل (۹:۱۶، روی دستگاه)     | `shared/engine/seasonStory.ts` · `src/features/story/` |
 
 ## ۴. موارد باز و فرض‌ها (Open Questions & Assumptions)
 

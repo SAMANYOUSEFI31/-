@@ -82,6 +82,7 @@
 | تأیید | `ConfirmDialog` (`src/shared/components/overlay/ConfirmDialog.tsx`) | تنها راه تأیید کار برگشت‌ناپذیر؛ `tone="danger"` = `alertdialog` و فوکوس اول روی «انصراف» |
 | منظره | `Landscape` + `SeasonTrail` (`src/shared/components/scene/`) | یک صحنهٔ مشترک برای همهٔ لحظه‌های امضا (`moment`: روز، پیش از طلوع، غروب)؛ `surface` رنگ مه را با سطح زیرین یکی می‌کند؛ `fit="corner"` در قهرمان، `fit="band"` در نوار سرتیتر دیالوگ؛ همیشه `aria-hidden` |
 | خانهٔ روز | `.ds-day-cell` با `data-state` | یک شکل در نقشهٔ مسیر و در ردیف روزهای سوابق (تراشهٔ `ds-row-item__chip`)؛ وضعیت با رنگ **و** شکل (نقطه، خط‌چین) |
+| پیش‌نمایش تصویر | `.ds-story-preview` (`--pending`) | تصویر ساخته‌شده روی دستگاه (کارت فصل ۹:۱۶) در دیالوگ: نسبت ۹/۱۶، ارتفاع `min(56dvh, 40rem)`، گردی ظرف، حاشیهٔ نازک؛ تا آماده شدن همان قاب خالی (`--pending`) تا چیدمان نپرد (الف۳) |
 
 تکمیل پل در همین گام: `Progress` نام دسترس‌پذیر (`aria-label`) و نوار پله‌ای (`segments`) گرفت؛ `OverflowMenu` با `placement="auto"` (پیش‌فرض) وقتی ماشه در ۴۰٪ پایین پنجره است رو به بالا باز می‌شود؛ `Disclosure` حالت کنترل‌شده (`open`/`onOpenChange`) دارد.
 
