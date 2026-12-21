@@ -137,6 +137,8 @@ export interface AppTabShellProps {
   onUpdateUserProfile: (profile: UserProfile) => void;
   onUpdateSettings: (settings: SystemSettings) => void;
   onOpenPaymentModal: () => void;
+  /** The server's user after a pass pause/resume (same merge as a purchase). */
+  onPassUpdated?: (user: UserProfile) => void;
   onOpenAuthModal: () => void;
   /** Signed in (account before real data, owner-decisions row 17). */
   isSignedIn?: boolean;
@@ -211,6 +213,7 @@ export function AppTabShell({
   onUpdateUserProfile,
   onUpdateSettings,
   onOpenPaymentModal,
+  onPassUpdated,
   onOpenAuthModal,
   isSignedIn = true,
   onQuickLogin,
@@ -391,6 +394,12 @@ export function AppTabShell({
                 logs={logs}
                 reviews={reviews}
                 goals={goals}
+                goalHabits={goalHabits}
+                goalCheckins={goalCheckins}
+                goalHabitLinks={goalLinks?.links ?? []}
+                goalPillarLinks={goalLinks?.pillarLinks ?? []}
+                logicalToday={logicalToday}
+                onPassUpdated={onPassUpdated}
                 authToken={authToken}
               />
             </Suspense>

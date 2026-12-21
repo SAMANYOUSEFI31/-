@@ -12,6 +12,8 @@
  */
 
 import { civilDateInTimeZone, MAX_NIGHT_OWL_CUTOFF_HOUR } from '../utils/dateUtils';
+import { isReservedSampleCycleId } from '../engine/sampleData';
+import { isLiveSeasonRange } from '../engine/cycleDayRange';
 
 /** Length cap of the free first season. A longer first season needs a pass. */
 export const FREE_SEASON_DAYS = 30;
@@ -263,6 +265,23 @@ export const PAUSE_REFUSAL_MESSAGES_FA: Record<PauseRefusal, string> = {
   no_season_yet: 'مکث برای فاصلهٔ بین دو فصل است؛ هنوز فصلی تمام نشده است.',
   paused_this_gap: 'در این فاصلهٔ بین دو فصل یک بار مکث کرده‌ای.',
 };
+
+/**
+ * Season facts for the pause rule from the user's seasons (one base for the server route and the
+ * «گذرنامهٔ فصل» panel). The read-only sample never opens or closes a gap; a season owns its days
+ * while live (isLiveSeasonRange) and is open while its last day is `today` or later.
+ */
+export function pauseSeasonFacts(
+  cycles: ReadonlyArray<{ id: string; endDate: string; isArchived?: boolean | null; endedEarlyAt?: unknown; createdAt?: unknown }>,
+  today: string
+): SeasonFacts {
+  const real = cycles.filter((c) => !isReservedSampleCycleId(c.id));
+  const created = real.map((c) => new Date(c.createdAt as string | Date).getTime()).filter(Number.isFinite);
+  return {
+    hasOpenOrUpcomingSeason: real.filter(isLiveSeasonRange).some((c) => c.endDate >= today),
+    newestSeasonCreatedAt: created.length ? new Date(Math.max(...created)) : null,
+  };
+}
 
 export function decidePause(
   fields: PassFields,

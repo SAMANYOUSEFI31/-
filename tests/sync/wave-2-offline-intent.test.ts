@@ -24,7 +24,7 @@ import {
   resetUpdateSafetyRuntimeForTests,
 } from '../../src/shared/pwa/formDrafts.js';
 import { getUpdateSafetySnapshot } from '../../src/shared/pwa/updateSafety.js';
-import { buildExportPayload, buildLogsCsv } from '../../src/sync/dataExport.js';
+import { buildExportPayload } from '../../src/sync/dataExport.js';
 import { resetRuntimeInFlightState } from '../../src/sync/offlineQueueUtils.js';
 
 const owner = 'user-wave2-queue';
@@ -109,15 +109,16 @@ describe('Wave 2 offline durability and intent', () => {
     assert.equal(readNamespacedDraft('other-user', 'daily-notes:2026-12-20'), null);
   });
 
-  it('builds free offline JSON and CSV with locked civil dates', () => {
+  it('builds the account backup offline with locked civil dates and every goal table', () => {
     const payload = buildExportPayload({
       cycles: [{ id: 'c1', title: 'فصل' } as any],
       logs: [{ date: '2026-12-19', cycleId: 'c1', notes: 'یادداشت', wakeUp: true } as any],
+      goalCheckins: [{ id: 'k1' }],
     });
     assert.equal(payload.civilDatesLocked, true);
+    assert.equal(payload.format, 'bushido-account-backup');
     assert.equal(payload.logs[0].date, '2026-12-19');
-    const csv = buildLogsCsv(payload.logs);
-    assert.match(csv, /2026-12-19/);
-    assert.match(csv, /یادداشت/);
+    assert.equal(payload.goalCheckins.length, 1);
+    assert.deepEqual(payload.goalHabits, []);
   });
 });

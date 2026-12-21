@@ -1,11 +1,13 @@
 import React from 'react';
-import { UserProfile } from '../../../../shared/types';
+import type { Cycle, UserProfile } from '../../../../shared/types';
 import { soundFX } from '../../../utils/audioEffects';
-import { User, LogIn, LogOut } from 'lucide-react';
+import { AlertTriangle, Download, LogIn, LogOut, ShieldCheck, User } from 'lucide-react';
 
 import { Button, Card, List, ListRow, SectionHeader } from '../../../design-system';
 import { DeleteAccountPanel } from '../DeleteAccountPanel';
 import { SubscriptionPanel } from './SubscriptionPanel';
+import { buildExportPayload, downloadJsonExport, type ExportSource } from '../../../sync/dataExport';
+
 export interface ProfileAccountSectionProps {
   userProfile: UserProfile;
   onOpenPaymentModal: () => void;
@@ -14,8 +16,19 @@ export interface ProfileAccountSectionProps {
   isLoggedIn: boolean;
   authToken?: string | null;
   onShowToast?: (message: string, type?: 'success' | 'error' | 'info') => void;
+  onResetData?: () => void;
+  cycles?: Cycle[];
+  logicalToday?: string;
+  onPassUpdated?: (user: UserProfile) => void;
+  /** Everything the user wrote on this device, for the JSON backup (PRD 4.2). */
+  backup?: ExportSource;
 }
 
+/**
+ * «بیشتر» › حساب (settings page type, ADR-039): who you are, the season pass, then
+ * «حریم خصوصی و داده‌ها» with the account backup, reset and account deletion together (PRD 4.2):
+ * the user's rights over their data in one quiet place, never in a showcase and never gated.
+ */
 export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
   userProfile,
   onOpenPaymentModal,
@@ -24,28 +37,29 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
   isLoggedIn,
   authToken = null,
   onShowToast,
+  onResetData,
+  cycles = [],
+  logicalToday,
+  onPassUpdated,
+  backup,
 }) => (
-  // Settings page type (ADR-039): section header outside the card; identity as fact rows.
-  <section aria-labelledby="settings-account-title" className="space-y-2">
-    <SectionHeader id="settings-account-title" icon={<User aria-hidden="true" />} title="حساب" />
-    <Card className="space-y-4">
-      <List aria-label="مشخصات حساب">
-        <ListRow className="ds-row-item ds-row-static">
-          <span className="ds-row-item__meta flex-1 text-start">نام</span>
-          <span className="ds-row-item__title">{userProfile.name || 'سامورایی بوشیدو'}</span>
-        </ListRow>
-        <ListRow className="ds-row-item ds-row-static">
-          <span className="ds-row-item__meta flex-1 text-start">شماره یا ایمیل</span>
-          <span className="ds-row-item__title font-mono" dir="ltr">
-            {userProfile.phoneNumber || userProfile.email || 'بدون حساب'}
-          </span>
-        </ListRow>
-      </List>
-
-      <SubscriptionPanel userProfile={userProfile} onOpenPaymentModal={onOpenPaymentModal} />
-
-      {isLoggedIn ? (
-        <div className="space-y-2 border-t border-standard pt-4">
+  <div className="ds-page-stack">
+    <section aria-labelledby="settings-account-title" className="space-y-2">
+      <SectionHeader id="settings-account-title" icon={<User aria-hidden="true" />} title="حساب" />
+      <Card className="space-y-4">
+        <List aria-label="مشخصات حساب">
+          <ListRow className="ds-row-item ds-row-static">
+            <span className="ds-row-item__meta flex-1 text-start">نام</span>
+            <span className="ds-row-item__title">{userProfile.name || 'سامورایی بوشیدو'}</span>
+          </ListRow>
+          <ListRow className="ds-row-item ds-row-static">
+            <span className="ds-row-item__meta flex-1 text-start">شماره یا ایمیل</span>
+            <span className="ds-row-item__title font-mono" dir="ltr">
+              {userProfile.phoneNumber || userProfile.email || 'بدون حساب'}
+            </span>
+          </ListRow>
+        </List>
+        {isLoggedIn ? (
           <Button
             variant="secondary"
             type="button"
@@ -58,19 +72,64 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
             <LogOut className="w-4 h-4" aria-hidden="true" />
             <span>خروج از حساب</span>
           </Button>
-          <DeleteAccountPanel
-            authToken={authToken}
-            ownerId={userProfile.id}
-            onDeleted={onLogout}
-            onShowToast={onShowToast}
-          />
+        ) : (
+          <Button variant="primary" type="button" onClick={onOpenAuthModal} className="w-full">
+            <LogIn className="w-4 h-4" aria-hidden="true" />
+            <span>ورود یا ساخت حساب</span>
+          </Button>
+        )}
+      </Card>
+    </section>
+
+    {isLoggedIn ? (
+      <SubscriptionPanel
+        userProfile={userProfile}
+        onOpenPaymentModal={onOpenPaymentModal}
+        cycles={cycles}
+        logicalToday={logicalToday}
+        authToken={authToken}
+        onPassUpdated={onPassUpdated}
+        onShowToast={onShowToast}
+      />
+    ) : null}
+
+    <section aria-labelledby="settings-privacy-title" className="space-y-2" id="settings-privacy-section">
+      <SectionHeader id="settings-privacy-title" icon={<ShieldCheck aria-hidden="true" />} title="حریم خصوصی و داده‌ها" />
+      <Card className="space-y-4">
+        <div className="space-y-2">
+          <p className="text-sm text-role-secondary leading-relaxed text-start">
+            یک فایل JSON از همهٔ فصل‌ها، روزها، مرورها و اهدافت، از دادهٔ همین دستگاه و بدون اینترنت.
+          </p>
+          <Button
+            variant="ghost"
+            type="button"
+            id="settings-backup-json-btn"
+            onClick={() => {
+              downloadJsonExport(buildExportPayload(backup ?? { cycles: [], logs: [] }));
+              onShowToast?.('نسخهٔ پشتیبان آماده شد.', 'success');
+            }}
+          >
+            <Download className="w-4 h-4" aria-hidden="true" />
+            <span>دریافت نسخهٔ پشتیبان (JSON)</span>
+          </Button>
         </div>
-      ) : (
-        <Button variant="primary" type="button" onClick={onOpenAuthModal} className="w-full">
-          <LogIn className="w-4 h-4" aria-hidden="true" />
-          <span>ورود یا ساخت حساب</span>
-        </Button>
-      )}
-    </Card>
-  </section>
+        {onResetData ? (
+          <div className="space-y-2 border-t border-standard pt-4">
+            <p className="text-sm text-role-secondary leading-relaxed text-start">
+              همهٔ فصل‌ها، روزها، مرورها و اهداف برای همیشه پاک می‌شوند؛ حساب و گذرنامه می‌مانند.
+            </p>
+            <Button variant="danger-subtle" type="button" id="settings-reset-btn" onClick={onResetData}>
+              <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+              <span>بازنشانی همهٔ داده‌ها</span>
+            </Button>
+          </div>
+        ) : null}
+        {isLoggedIn ? (
+          <div className="border-t border-standard pt-4">
+            <DeleteAccountPanel authToken={authToken} ownerId={userProfile.id} onDeleted={onLogout} onShowToast={onShowToast} />
+          </div>
+        ) : null}
+      </Card>
+    </section>
+  </div>
 );

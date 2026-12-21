@@ -52,6 +52,7 @@ export function DeleteAccountPage() {
           </div>
         ) : (
           <DeleteAccountPanel
+            defaultOpen
             authToken={session}
             ownerId={ownerId}
             onDeleted={() => {

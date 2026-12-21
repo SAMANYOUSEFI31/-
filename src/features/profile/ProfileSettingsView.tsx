@@ -111,6 +111,14 @@ interface ProfileSettingsViewProps {
   logs?: DailyLog[];
   reviews?: unknown[];
   goals?: unknown[];
+  goalHabits?: unknown[];
+  goalCheckins?: unknown[];
+  goalHabitLinks?: unknown[];
+  goalPillarLinks?: unknown[];
+  /** Logical today (cutoff applied): the pause between seasons is judged on it. */
+  logicalToday?: string;
+  /** The server's user after a pass pause or resume. */
+  onPassUpdated?: (user: UserProfile) => void;
   authToken?: string | null;
 }
 
@@ -151,6 +159,12 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
   logs = [],
   reviews = [],
   goals = [],
+  goalHabits = [],
+  goalCheckins = [],
+  goalHabitLinks = [],
+  goalPillarLinks = [],
+  logicalToday,
+  onPassUpdated,
   authToken = null,
 }) => {
   const [activeSection, setActiveSection] = useState<SettingsSection>('account');
@@ -312,6 +326,11 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
               onLogout={onLogout}
               authToken={authToken}
               onShowToast={onShowToast}
+              onResetData={onResetData}
+              cycles={cycles}
+              logicalToday={logicalToday}
+              onPassUpdated={onPassUpdated}
+              backup={{ cycles, logs, reviews, goals, goalHabits, goalCheckins, goalHabitLinks, goalPillarLinks }}
             />
           )}
 
@@ -323,12 +342,6 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
               handleSelectCutoffHour={handleSelectCutoffHour}
               analyticsOptOut={Boolean(userProfile.analyticsOptOut)}
               onToggleAnalyticsOptOut={handleToggleAnalyticsOptOut}
-              onResetData={onResetData}
-              showNotice={showNotice}
-              cycles={cycles}
-              logs={logs}
-              reviews={reviews}
-              goals={goals}
             />
           )}
 

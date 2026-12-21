@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { Archive, CalendarDays, Flag, Layers, Settings2, Target, Trophy } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Archive, CalendarDays, Flag, ImageIcon, Layers, Settings2, Target, Trophy } from 'lucide-react';
 import type { Cycle, CycleMetrics, DailyLog, Goal, Review } from '../../../shared/types';
 import { isCycleEndReviewDue } from '../../../shared/engine/cycleEnd';
 import { FOUNDATION_HABITS } from '../../../shared/engine/bushidoCalculations';
@@ -9,6 +9,8 @@ import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
 import { isSampleCycle } from '../../../shared/engine/sampleData';
 import { SeasonTrail } from '../../shared/components/scene/SeasonTrail';
+import { buildSeasonStory, seasonStoryFileName } from '../../../shared/engine/seasonStory';
+import { SeasonStoryDialog } from '../story/SeasonStoryDialog';
 import { SeasonDayMap } from '../../shared/components/charts/SeasonDayMap';
 import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
 import { useGoalFocus } from '../goals/GoalFocusContext';
@@ -62,6 +64,11 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
     [currentCycle, logs, logicalToday, goalFocus]
   );
   const counts = useMemo(() => countSeasonDays(days), [days]);
+  const story = useMemo(
+    () => (currentCycle ? buildSeasonStory(currentCycle, logs, cycles, logicalToday, goalFocus) : null),
+    [currentCycle, logs, cycles, logicalToday, goalFocus]
+  );
+  const [storyOpen, setStoryOpen] = useState(false);
 
   if (!currentCycle || !metrics) {
     return (
@@ -145,6 +152,17 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                 title="تنظیمات فصل"
               >
                 <Settings2 aria-hidden="true" />
+              </Button>
+            ) : null}
+            {story ? (
+              <Button
+                variant="icon"
+                id="dashboard-season-story-btn"
+                onClick={() => setStoryOpen(true)}
+                aria-label="کارت فصل"
+                title="کارت فصل"
+              >
+                <ImageIcon aria-hidden="true" />
               </Button>
             ) : null}
             <Button
@@ -268,6 +286,12 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
           </List>
         </Card>
       </section>
+      <SeasonStoryDialog
+        open={storyOpen}
+        model={story}
+        fileName={seasonStoryFileName(currentCycle)}
+        onClose={() => setStoryOpen(false)}
+      />
     </div>
   );
 };

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Badge, Button, Card, OptionButton } from '../../design-system';
+import { Badge, Button, DialogActions, DialogBody, DialogHeader, List, ListRow, OptionButton } from '../../design-system';
 import { UserProfile, SubscriptionPlan } from '../../../shared/types';
 import { PLANS, per30DaysToman } from '../../../shared/config/plans';
 import { formatPersianPrice, toPersianDigits } from '../../../shared/utils/numberUtils';
@@ -11,16 +11,7 @@ import {
   AuthoritativePaymentReceipt
 } from './paymentValidation';
 import { readSessionToken } from '../../shared/auth/sessionTokenStore';
-import { 
-  Crown, 
-  Check, 
-  Lock, 
-  CreditCard, 
-  CheckCircle2, 
-  AlertCircle, 
-  X, 
-  FlaskConical
-} from 'lucide-react';
+import { Ticket, Check, Lock, CreditCard, CheckCircle2, AlertCircle, X, FlaskConical } from 'lucide-react';
 
 interface PaymentModalProps {
   userProfile: UserProfile;
@@ -203,33 +194,21 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         {/* STEP 1: PLANS SELECTION */}
         {step === 'plans' && (
           <div className="flex flex-col flex-1 overflow-hidden min-h-0">
-            {/* Header */}
-            <div className="ds-panel-header">
-              <div className="flex items-center gap-3">
-                <div className="ds-section-icon">
-                  <Crown aria-hidden="true" />
-                </div>
-                <div>
-                  <h2 id="payment-modal-title" className="ds-section-title">
-                    گذرنامهٔ فصل
-                  </h2>
-                  <p id="payment-modal-desc" className="text-sm text-role-secondary leading-relaxed mt-1">
-                    ثبت، مرور و سوابق همیشه رایگان است. گذرنامه پس از فصل اول، فصل و هدف تازه و درس‌های راهنما را باز می‌کند.
-                  </p>
-                </div>
-              </div>
-              <Button variant="icon"
-                onClick={onClose}
-                disabled={isLoading}
-                title="بستن"
-                aria-label="بستن"
-              >
-                <X className="w-5 h-5" />
-              </Button>
-            </div>
+            {/* Dialog anatomy (ADR-039): neutral icon, title, one line; close at the end edge. No crown, no amber: a pass is not a reward. */}
+            <DialogHeader
+              titleId="payment-modal-title"
+              title="گذرنامهٔ فصل"
+              icon={<Ticket aria-hidden="true" />}
+              descriptionId="payment-modal-desc"
+              description="ثبت، مرور و سوابق همیشه رایگان است. گذرنامه پس از فصل اول، فصل و هدف تازه و درس‌های راهنما را باز می‌کند."
+              trailing={
+                <Button variant="icon" onClick={onClose} disabled={isLoading} title="بستن" aria-label="بستن">
+                  <X aria-hidden="true" />
+                </Button>
+              }
+            />
 
-            {/* Scrollable Body */}
-            <div className="ds-panel-body flex-1 space-y-4">
+            <DialogBody className="flex-1 space-y-4 overflow-y-auto overscroll-contain">
               {/* Plan Cards as accessible Radio Group */}
               <div 
                 role="radiogroup" 
@@ -300,69 +279,57 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                   <span>{paymentError}</span>
                 </div>
               )}
-            </div>
+            </DialogBody>
 
-            {/* Pinned Action Footer */}
-            <div className="ds-panel-actions">
-              <Button variant="secondary" onClick={onClose} disabled={isLoading}>
-                انصراف
-              </Button>
+            <DialogActions>
               <Button variant="primary" onClick={handleStartPayment} loading={isLoading}>
                 <CreditCard aria-hidden="true" />
-                <span>پرداخت آنلاین {selectedPlan.formattedPrice} تومان</span>
+                <span>پرداخت {selectedPlan.formattedPrice} تومان</span>
+              </Button>
+              <Button variant="ghost" onClick={onClose} disabled={isLoading}>
+                انصراف
               </Button>
               <span className="sr-only" aria-live="polite">{isLoading && 'در حال اتصال به درگاه...'}</span>
-            </div>
+            </DialogActions>
           </div>
         )}
 
         {/* STEP 2: ISOLATED DEV SIMULATOR (Clearly labelled, zero realistic banking inputs) */}
         {step === 'simulator' && (
           <div className="flex flex-col flex-1 overflow-hidden min-h-0">
-            {/* Simulator Header */}
-            <div className="ds-panel-header">
-              <div className="flex items-center gap-2">
-                <div className="ds-section-icon">
-                  <FlaskConical className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 id="payment-simulator-title" className="ds-section-title">
-                      شبیه‌ساز پرداخت (محیط توسعه)
-                    </h3>
-                    <Badge>DEV ONLY</Badge>
-                  </div>
-                  <p id="payment-simulator-desc" className="text-sm text-role-secondary mt-1 leading-relaxed">
-                    تست فنی تایید تراکنش و صدور اشتراک، بدون ورود داده‌های حساس بانکی
-                  </p>
-                </div>
-              </div>
-              <Button variant="icon"
-                onClick={() => setStep('plans')}
-                disabled={isLoading}
-                title="بازگشت به پلن‌ها"
-                aria-label="بازگشت به پلن‌ها"
-              >
-                <X className="w-5 h-5" />
-              </Button>
-            </div>
+            <DialogHeader
+              titleId="payment-simulator-title"
+              title={
+                <span className="inline-flex flex-wrap items-center gap-2">
+                  شبیه‌ساز پرداخت (محیط توسعه)
+                  <Badge>DEV ONLY</Badge>
+                </span>
+              }
+              icon={<FlaskConical aria-hidden="true" />}
+              descriptionId="payment-simulator-desc"
+              description="تست فنی تأیید تراکنش و صدور گذرنامه، بدون ورود داده‌های حساس بانکی"
+              trailing={
+                <Button variant="icon" onClick={() => setStep('plans')} disabled={isLoading} title="بازگشت به پلن‌ها" aria-label="بازگشت به پلن‌ها">
+                  <X aria-hidden="true" />
+                </Button>
+              }
+            />
 
-            {/* Simulator Content */}
-            <div className="ds-panel-body flex-1 space-y-4">
-              <Card nested className="space-y-3">
-                <div className="flex items-center justify-between gap-2 text-sm">
-                  <span className="text-role-secondary">بسته انتخابی:</span>
-                  <span className="font-bold text-role-primary">{selectedPlan.title}</span>
-                </div>
-                <div className="flex items-center justify-between gap-2 text-sm">
-                  <span className="text-role-secondary">مبلغ قابل تایید:</span>
-                  <span className="font-bold font-mono text-role-primary">{selectedPlan.formattedPrice} تومان</span>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-role-secondary">شناسه تراکنش:</span>
-                  <span dir="ltr" className="font-mono text-role-primary text-xs break-all">{authority}</span>
-                </div>
-              </Card>
+            <DialogBody className="flex-1 space-y-4 overflow-y-auto overscroll-contain">
+              <List aria-label="تراکنش">
+                <ListRow className="ds-row-item ds-row-static">
+                  <span className="ds-row-item__meta flex-1 text-start">بستهٔ انتخابی</span>
+                  <span className="ds-row-item__title">{selectedPlan.title}</span>
+                </ListRow>
+                <ListRow className="ds-row-item ds-row-static">
+                  <span className="ds-row-item__meta flex-1 text-start">مبلغ</span>
+                  <span className="ds-row-item__title">{selectedPlan.formattedPrice} تومان</span>
+                </ListRow>
+                <ListRow className="ds-row-item ds-row-static">
+                  <span className="ds-row-item__meta flex-1 text-start">شناسهٔ تراکنش</span>
+                  <span dir="ltr" className="ds-row-item__title font-mono break-all">{authority}</span>
+                </ListRow>
+              </List>
 
               <div className="text-sm text-role-secondary leading-relaxed">
                 <p>
@@ -380,74 +347,62 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                   <span>{paymentError}</span>
                 </div>
               )}
-            </div>
+            </DialogBody>
 
-            {/* Pinned Actions Footer */}
-            <div className="ds-panel-actions">
-              <Button variant="secondary" onClick={() => setStep('plans')} disabled={isLoading}>
-                انصراف و بازگشت
-              </Button>
+            <DialogActions>
               <Button variant="primary" onClick={handleVerifyPayment} loading={isLoading}>
                 <CheckCircle2 aria-hidden="true" />
-                <span>تایید پرداخت شبیه‌سازی‌شده</span>
+                <span>تأیید پرداخت شبیه‌سازی‌شده</span>
+              </Button>
+              <Button variant="ghost" onClick={() => setStep('plans')} disabled={isLoading}>
+                بازگشت
               </Button>
               <span className="sr-only" aria-live="polite">{isLoading && 'در حال تایید با سرور...'}</span>
-            </div>
+            </DialogActions>
           </div>
         )}
 
-        {/* STEP 3: PAYMENT SUCCESS RECEIPT */}
+        {/* STEP 3: PAYMENT SUCCESS RECEIPT — same dialog anatomy; the receipt is a list of facts. */}
         {step === 'success' && receiptData && (
-          <div 
-            role="status" 
-            aria-live="polite" 
-            className="ds-panel-body flex-1 text-center space-y-4"
-          >
-            <div className="w-12 h-12 radius-control bg-success-subtle text-success flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
-            </div>
-
-            <div className="space-y-2">
-              <Badge>
-                گذرنامهٔ فصل فعال شد
-              </Badge>
-              <h2 id="payment-success-title" className="text-2xl font-bold text-role-primary">
-                پرداخت با موفقیت انجام شد
-              </h2>
-              <p id="payment-success-desc" className="text-sm text-role-secondary max-w-md mx-auto leading-relaxed">
-                ساخت فصل و هدف تازه و درس‌های راهنما تا پایان اعتبار گذرنامه باز است.
-              </p>
-            </div>
-
-            {/* Official Digital Receipt */}
-            <Card nested layout="copy" className="max-w-md mx-auto space-y-3 font-mono">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-role-muted font-sans">شماره پیگیری تراکنش (RefID):</span>
-                <span dir="ltr" className="text-role-primary font-bold break-all">{receiptData.refId}</span>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-role-muted font-sans">طرح اشتراک:</span>
-                <span className="text-role-primary font-sans font-bold">{selectedPlan.title}</span>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-role-muted font-sans">مبلغ پرداخت شده:</span>
-                <span className="text-role-primary font-bold">{selectedPlan.formattedPrice} تومان</span>
-              </div>
-              {receiptData.cardPan && (
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-role-muted font-sans">شماره کارت:</span>
-                  <span dir="ltr">{receiptData.cardPan}</span>
-                </div>
-              )}
-              <div className="flex items-center justify-between">
-                <span className="text-role-muted font-sans">زمان ثبت:</span>
-                <span dir="ltr">{receiptData.date}</span>
-              </div>
-            </Card>
-
-            <Button variant="primary" onClick={onClose}>
-              بازگشت به میدان
-            </Button>
+          <div className="flex flex-col flex-1 overflow-hidden min-h-0" role="status" aria-live="polite">
+            <DialogHeader
+              titleId="payment-success-title"
+              title="گذرنامهٔ فصل فعال شد"
+              icon={<CheckCircle2 aria-hidden="true" />}
+              descriptionId="payment-success-desc"
+              description="ساخت فصل و هدف تازه و درس‌های راهنما تا پایان اعتبار گذرنامه باز است."
+            />
+            <DialogBody className="flex-1 overflow-y-auto overscroll-contain">
+              <List aria-label="رسید پرداخت" id="payment-receipt">
+                <ListRow className="ds-row-item ds-row-static">
+                  <span className="ds-row-item__meta flex-1 text-start">شمارهٔ پیگیری</span>
+                  <span dir="ltr" className="ds-row-item__title font-mono break-all">{receiptData.refId}</span>
+                </ListRow>
+                <ListRow className="ds-row-item ds-row-static">
+                  <span className="ds-row-item__meta flex-1 text-start">گذرنامه</span>
+                  <span className="ds-row-item__title">{selectedPlan.title}</span>
+                </ListRow>
+                <ListRow className="ds-row-item ds-row-static">
+                  <span className="ds-row-item__meta flex-1 text-start">مبلغ</span>
+                  <span className="ds-row-item__title">{selectedPlan.formattedPrice} تومان</span>
+                </ListRow>
+                {receiptData.cardPan && (
+                  <ListRow className="ds-row-item ds-row-static">
+                    <span className="ds-row-item__meta flex-1 text-start">کارت</span>
+                    <span dir="ltr" className="ds-row-item__title font-mono">{receiptData.cardPan}</span>
+                  </ListRow>
+                )}
+                <ListRow className="ds-row-item ds-row-static">
+                  <span className="ds-row-item__meta flex-1 text-start">زمان</span>
+                  <span dir="ltr" className="ds-row-item__title font-mono">{receiptData.date}</span>
+                </ListRow>
+              </List>
+            </DialogBody>
+            <DialogActions>
+              <Button variant="primary" onClick={onClose}>
+                بستن
+              </Button>
+            </DialogActions>
           </div>
         )}
 

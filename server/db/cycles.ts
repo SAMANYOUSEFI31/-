@@ -12,7 +12,7 @@ import { ValidationError } from './errors.js';
 import { isAllowedCycleEndDate } from '../../shared/engine/cycleEnd.js';
 import { findOverlappingCycle } from '../../shared/engine/cycleValidation.js';
 import { isReservedSampleCycleId } from '../../shared/engine/sampleData.js';
-import { adoptionTargetOnCycleDelete } from '../../shared/engine/cycleDayRange.js';
+import { adoptionTargetOnCycleDelete, isLiveSeasonRange } from '../../shared/engine/cycleDayRange.js';
 import type { Cycle } from '../../shared/types.js';
 import { earliestSeasonStart } from '../utils/logDateWindow.js';
 import { SEASON_START_TOO_EARLY_FA } from '../../shared/engine/dayEditWindow.js';
@@ -52,9 +52,8 @@ function assertCycleEndDateAllowed(existing: DBCycle, safeData: any): void {
 }
 
 /** A cycle competes for calendar days unless it is archived (an early-ended cycle still owns its days). */
-export function isLiveRange(c: { isArchived?: boolean | null; endedEarlyAt?: unknown }): boolean {
-  return !c.isArchived || Boolean(c.endedEarlyAt);
-}
+/** Same rule as the pause between seasons (shared/engine/cycleDayRange.ts). */
+export const isLiveRange = isLiveSeasonRange;
 
 /**
  * ADR-026 §3 on every update (unarchive, extended end, earlier start): the same overlap

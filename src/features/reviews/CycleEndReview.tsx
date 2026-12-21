@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Flag } from 'lucide-react';
+import { Flag, ImageIcon } from 'lucide-react';
 import type { Cycle, DailyLog, Review } from '../../../shared/types';
 import { Dialog } from '../../shared/components/overlay/Dialog';
 import { formatPersianDate } from '../../../shared/utils/dateUtils';
@@ -10,9 +10,11 @@ import { summarizeCycleEnd, type CycleEndDecision } from '../../../shared/engine
 import { useGoalFocus } from '../goals/GoalFocusContext';
 import { seasonDays, seasonGoalsSentenceFa, summarizeSeasonGoals } from '../../../shared/engine/seasonDays';
 import { SeasonTrail } from '../../shared/components/scene/SeasonTrail';
+import { buildSeasonStory, seasonStoryFileName } from '../../../shared/engine/seasonStory';
+import { SeasonStoryDialog } from '../story/SeasonStoryDialog';
 import { trackProductEvent } from '../../shared/analytics';
 
-import { TextArea, RowButton, DialogHeader, DialogBody, List, ListRow } from '../../design-system';
+import { Button, TextArea, RowButton, DialogHeader, DialogBody, List, ListRow } from '../../design-system';
 export interface CycleEndReviewProps {
   open: boolean;
   cycle: Cycle | null;
@@ -74,6 +76,12 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
     [cycle, logs, logicalToday, goalFocus]
   );
 
+  const story = useMemo(
+    () => (cycle ? buildSeasonStory(cycle, logs, [cycle], logicalToday, goalFocus) : null),
+    [cycle, logs, logicalToday, goalFocus]
+  );
+  const [storyOpen, setStoryOpen] = useState(false);
+
   if (!cycle || !summary) return null;
   const goalsLine = seasonGoalsSentenceFa(summarizeSeasonGoals(goals, cycle));
   const copy = CYCLE_END_REVIEW_COPY;
@@ -131,6 +139,13 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
           )}
 
           <p className="text-sm text-role-secondary leading-relaxed" id="cycle-end-review-goals">{goalsLine}</p>
+
+          {story ? (
+            <Button variant="secondary" type="button" id="cycle-end-review-story-btn" className="self-start" onClick={() => setStoryOpen(true)}>
+              <ImageIcon aria-hidden="true" />
+              <span>کارت فصل</span>
+            </Button>
+          ) : null}
 
           {readOnly ? (
             savedReview ? (
@@ -199,6 +214,7 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
           )}
         </DialogBody>
       </div>
+      <SeasonStoryDialog open={storyOpen} model={story} fileName={seasonStoryFileName(cycle)} onClose={() => setStoryOpen(false)} />
     </Dialog>
   );
 };
