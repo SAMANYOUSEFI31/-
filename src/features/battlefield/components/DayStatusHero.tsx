@@ -10,7 +10,16 @@ import { DayHorizon } from './DayHorizon';
  * day's state (n of 4 pillars → «روز استاندارد» → «روز پیشرو»), one calm coach line says what is
  * next, the stepped bar and the horizon repeat it without a number score.
  */
-export function DayStatusHero({ computed, isFuture = false }: { computed: DailyComputed; isFuture?: boolean }) {
+export function DayStatusHero({
+  computed,
+  isFuture = false,
+  lastActionAt = 0,
+}: {
+  computed: DailyComputed;
+  isFuture?: boolean;
+  /** When the user last tapped something that can change today's tier (drives the one-time halo). */
+  lastActionAt?: number;
+}) {
   const { pillarsDoneCount, isStandard, isMastery, l1Truth } = computed;
   const intent = isMastery ? 'reward' : isStandard ? 'success' : 'neutral';
   const title = isMastery ? (
@@ -28,7 +37,7 @@ export function DayStatusHero({ computed, isFuture = false }: { computed: DailyC
     <HeroPanel
       id="battlefield-day-status"
       label="وضعیت روز"
-      visual={<DayHorizon pillarsDone={pillarsDoneCount} mastery={isMastery} />}
+      visual={<DayHorizon pillarsDone={pillarsDoneCount} mastery={isMastery} lastActionAt={lastActionAt} />}
       intent={intent}
       title={title}
       message={<span id="battlefield-coach-commentary">{computed.coachStatusLabel}</span>}

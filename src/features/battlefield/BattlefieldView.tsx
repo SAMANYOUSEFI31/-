@@ -670,6 +670,10 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
       />
     ) : null;
 
+  // The day hero's halo answers «your tap just completed the day», so it needs the tap's time.
+  const [lastTierActionAt, setLastTierActionAt] = useState(0);
+  const markTierAction = () => setLastTierActionAt(Date.now());
+
   const toggleHabit = (key: HabitKey) => {
     if (isCycleArchived) {
       soundFX.playWarning();
@@ -1071,7 +1075,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             );
           })() : null}
 
-          <DayStatusHero computed={computed} isFuture={isFuture} />
+          <DayStatusHero computed={computed} isFuture={isFuture} lastActionAt={lastTierActionAt} />
 
           <section id="battlefield-foundation-section" aria-labelledby="battlefield-foundation-heading">
             <SectionHeader
@@ -1107,7 +1111,10 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               log={currentActiveLog}
               locked={isPillarsLocked}
               readOnly={!isPeriodLocked && isDemoCyclePreview}
-              onToggle={toggleHabit}
+              onToggle={(key) => {
+                markTierAction();
+                toggleHabit(key);
+              }}
               aria-labelledby="battlefield-foundation-heading"
             />
           </section>
@@ -1123,12 +1130,22 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               // Goal habits do not belong to the cycle (ADR-024): only the future and days past the
               // late-log window are locked, not an ended/archived cycle (docs/reference/09 D2).
               isLocked={isFuture || isFactsClosed}
-              onToggleDone={(habit, date) => onToggleGoalHabitDone?.(habit, date)}
+              onToggleDone={(habit, date) => {
+                markTierAction();
+                onToggleGoalHabitDone?.(habit, date);
+              }}
               onMarkMissed={(habit, date) => onMarkGoalHabitMissed?.(habit, date)}
               onClearMissed={(habit, date) => onClearGoalHabitMissed?.(habit, date)}
               onOpenGoals={onNavigateToGoals}
               missionHabitId={missionHabitId}
-              onPinMission={isPillarsLocked ? undefined : pinMission}
+              onPinMission={
+                isPillarsLocked
+                  ? undefined
+                  : (habit) => {
+                      markTierAction();
+                      pinMission(habit);
+                    }
+              }
               dayIsStandard={computed.isStandard}
             />
           ) : null}

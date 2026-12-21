@@ -54,8 +54,10 @@ describe('2.1 day status panel', () => {
     const horizon = read('src/features/battlefield/components/DayHorizon.tsx');
     assert.match(horizon, /useId\(\)/);
     assert.doesNotMatch(horizon, /\sid="[a-z-]+"/);
-    // Signature moment: one halo when the day climbs a tier on screen; never on mount, never reduced.
-    assert.match(horizon, /if \(!reduced && order\[tier\] > order\[previousTier\.current\]\) setHalo/);
+    // Signature moment: one halo when the user's own tap lifts the day a tier; never on load or a
+    // day switch (no recent tap), never on the way down, never under reduced motion.
+    assert.match(horizon, /if \(!reduced && byUser && order\[tier\] > order\[previousTier\.current\]\) setHalo/);
+    assert.match(view, /lastActionAt=\{lastTierActionAt\}/);
     assert.doesNotMatch(horizon, /repeat:\s*Infinity/);
   });
 
@@ -91,7 +93,7 @@ describe('2.2 today’s goal steps and today’s mission', () => {
 
   it('picking writes focusGoalHabitId through the normal day write (offline queue)', () => {
     assert.match(view, /focusGoalHabitId: habit\.id/);
-    assert.match(view, /onPinMission=\{isPillarsLocked \? undefined : pinMission\}/);
+    assert.match(view, /onPinMission=\{\s*isPillarsLocked\s*\? undefined\s*: \(habit\) => \{\s*markTierAction\(\);\s*pinMission\(habit\);/);
   });
 
   it('with no goal, one calm line invites the first goal', () => {

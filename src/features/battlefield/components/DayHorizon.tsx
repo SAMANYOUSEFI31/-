@@ -12,22 +12,35 @@ const MASTERY_RISE = 40;
  * Decorative only; the title and the progress bar carry the state. Gradient and symbol ids come
  * from `useId`, so two heroes (or a re-render) never resolve each other's `url(#…)`.
  */
-export function DayHorizon({ pillarsDone, mastery }: { pillarsDone: number; mastery: boolean }) {
+/** A rise counts as the user's own only this soon after their last tap (data arriving, a day switch: no halo). */
+const ACTION_WINDOW_MS = 1500;
+
+export function DayHorizon({
+  pillarsDone,
+  mastery,
+  lastActionAt = 0,
+}: {
+  pillarsDone: number;
+  mastery: boolean;
+  /** `Date.now()` of the user's last tap that can change this day's tier (pillar, goal step, mission). */
+  lastActionAt?: number;
+}) {
   const reduced = useReducedMotion();
   const uid = useId().replace(/:/g, '');
   const ids = { mist: `${uid}-mist`, haze: `${uid}-haze`, valley: `${uid}-valley`, hatch: `${uid}-hatch`, pine: `${uid}-pine` };
   const rise = mastery ? MASTERY_RISE : Math.min(pillarsDone, PILLAR_COUNT) * RISE_PER_PILLAR;
   const tier = mastery ? 'mastery' : pillarsDone >= PILLAR_COUNT ? 'standard' : 'open';
   const sunTone = tier === 'mastery' ? 'text-reward' : tier === 'standard' ? 'text-success' : 'text-role-primary';
-  // A one-time halo when the day reaches a new tier while it is on screen (not on mount, not on the
-  // way down, never under reduced motion): the milestone is felt once, then the panel is calm again.
+  // A one-time halo when the user's own tap lifts the day to a new tier (not on load, not on a day
+  // switch, not on the way down, never under reduced motion): felt once, then the panel is calm.
   const previousTier = useRef(tier);
   const [halo, setHalo] = useState(0);
   useEffect(() => {
     const order = { open: 0, standard: 1, mastery: 2 } as const;
-    if (!reduced && order[tier] > order[previousTier.current]) setHalo((n) => n + 1);
+    const byUser = Date.now() - lastActionAt < ACTION_WINDOW_MS;
+    if (!reduced && byUser && order[tier] > order[previousTier.current]) setHalo((n) => n + 1);
     previousTier.current = tier;
-  }, [tier, reduced]);
+  }, [tier, reduced, lastActionAt]);
   return (
     <svg viewBox="0 0 260 128" preserveAspectRatio="xMinYMax meet" focusable="false">
       <defs>
