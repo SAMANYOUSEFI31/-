@@ -70,7 +70,7 @@ describe('Goals tab IA content (owner ذ)', () => {
     ];
     for (const rel of files) {
       const src = read(rel);
-      assert.doesNotMatch(src, /TacticalHeatmap90|PaymentModal|bootcamp|onUpdateLog|text-reward|Award|entity-card-habit|onToggleGoalHabitDone|GoalsTodayBlock/, rel);
+      assert.doesNotMatch(src, /TacticalHeatmap90|PaymentModal|bootcamp|onUpdateLog|text-reward|Award|entity-card-habit|CheckTile|PillarTiles|onToggleGoalHabitDone|GoalsTodayBlock/, rel);
     }
   });
 
@@ -78,7 +78,7 @@ describe('Goals tab IA content (owner ذ)', () => {
     const today = read('src/features/goals/GoalsTodayBlock.tsx');
     const battlefield = read('src/features/battlefield/BattlefieldView.tsx');
     assert.match(today, /همهٔ اهداف/);
-    assert.match(today, /entity-card-habit/);
+    assert.match(today, /<ListRow[\s\S]*?<StatusMark /);
     assert.doesNotMatch(today, /parentId|CreateGoal/);
     assert.match(battlefield, /GoalsTodayBlock/);
     assert.match(battlefield, /GoalEndReviewCard/);

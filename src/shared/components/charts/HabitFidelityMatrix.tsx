@@ -1,3 +1,4 @@
+import { logBelongsToCycle } from '../../../../shared/engine/cycleDayRange';
 import { Card, Badge } from '../../../design-system';
 import React, { useMemo } from 'react';
 import { DailyLog, Cycle, CycleMetrics } from '../../../../shared/types';
@@ -47,7 +48,7 @@ const HabitFidelityMatrixComponent: React.FC<HabitFidelityMatrixProps> = ({
     // A mission pick alone is not a report of the day (ADR-038).
     const cycleLogs = logs.filter(
       l =>
-        (l.cycleId === currentCycle.id || (l.date >= currentCycle.startDate && l.date <= currentCycle.endDate)) &&
+        logBelongsToCycle(l, currentCycle) &&
         !isIntentOnlyLog(l)
     );
 

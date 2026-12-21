@@ -2,6 +2,7 @@
  * Calm return after absence. History stays. Yesterday's status card stays.
  * Cycle-end review is never skipped. Archive is never cleared.
  */
+import { logBelongsToCycle } from './cycleDayRange';
 import type { Cycle, DailyLog } from '../types';
 import { daysBetween } from '../utils/dateUtils';
 import { isUnloggedDayLog } from './bushidoCalculations';
@@ -24,7 +25,7 @@ export function daysSinceLastHomeLog(
 ): number {
   if (!cycle || isSampleCycle(cycle) || logicalToday <= cycle.startDate) return 0;
   const realDates = logs
-    .filter((log) => log.cycleId === cycle.id && !isUnloggedDayLog(log) && log.date < logicalToday)
+    .filter((log) => logBelongsToCycle(log, cycle) && !isUnloggedDayLog(log) && log.date < logicalToday)
     .map((log) => log.date)
     .sort();
   const last = realDates[realDates.length - 1] ?? cycle.startDate;

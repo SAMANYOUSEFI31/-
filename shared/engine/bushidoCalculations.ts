@@ -18,6 +18,7 @@ import {
 } from '../config/cycleConfig';
 import { toPersianDigits } from '../utils/numberUtils';
 import { isSampleCycle } from './sampleData';
+import { compareCycleLogs, logBelongsToCycle } from './cycleDayRange';
 import {
   isMasteryDay,
   NO_GOAL_FOCUS,
@@ -265,34 +266,35 @@ export function computeDailyProperties(
   if (log.date > logicalToday) {
     const diff = daysBetween(logicalToday, log.date);
     if (diff === 1) {
-      coachStatusLabel = 'فردا هنوز فرا نرسیده است. تمرکز بر فتح روز جاری است.';
+      coachStatusLabel = 'فرداست؛ ثبت در خود روز باز می‌شود.';
     } else {
-      coachStatusLabel = `${toPersianDigits(diff)} روز تا این تاریخ باقی است. تمرکز بر روز جاری است.`;
+      coachStatusLabel = `${toPersianDigits(diff)} روز مانده؛ ثبت در خود روز باز می‌شود.`;
     }
   } else if (log.date < logicalToday) {
     if (l1Truth === 'unlogged') {
       coachStatusLabel = 'این روز ثبت نشده؛ هنوز مشخص نیست.';
     } else if (isMastery) {
-      coachStatusLabel = 'روز پیشرو؛ پایه و هدف هم‌راستا شدند.';
+      coachStatusLabel = 'پایه و هدف هم‌راستا شدند.';
     } else if (isStandard) {
-      coachStatusLabel = 'روز استاندارد تثبیت شد.';
+      coachStatusLabel = 'هر چهار پایه انجام شد.';
     } else if (statusType === 'incomplete') {
-      coachStatusLabel = 'روز ناقص؛ کالبدشکافی اختیاری است.';
+      coachStatusLabel = 'روز ناقص؛ مرورش اختیاری است.';
     } else {
-      coachStatusLabel = 'روز ناقص مرور شد؛ پرونده با کالبدشکافی بسته است.';
+      coachStatusLabel = 'روز ناقص مرور شد و پرونده‌اش بسته است.';
     }
   } else {
-    // Is today
+    // Today. The hero title already says the state («n از ۴ پایه», «روز استاندارد», «روز پیشرو»);
+    // the coach line only says what comes next (ADR-039: one state, said once).
     if (isMastery) {
-      coachStatusLabel = 'روز پیشرو؛ پایه و هدف هم‌راستا شدند.';
+      coachStatusLabel = 'پایه و هدف هم‌راستا شدند.';
     } else if (isStandard) {
       coachStatusLabel = effectiveFocusHabitId
-        ? 'روز استاندارد تثبیت شد؛ با انجام مأموریت امروز روز پیشرو می‌شود.'
-        : 'روز استاندارد با ۴ پایه تثبیت شد.';
+        ? 'حالا نوبت مأموریت امروز است.'
+        : 'هر چهار پایه انجام شد.';
     } else if (pillarsDoneCount > 0) {
       coachStatusLabel = `${toPersianDigits(pillarsLeft)} پایه تا روز استاندارد مانده است.`;
     } else {
-      coachStatusLabel = 'روز در جریان است؛ ثبت پایه‌ها را آغاز کن.';
+      coachStatusLabel = 'از ساده‌ترین پایه شروع کن.';
     }
   }
 
@@ -319,15 +321,17 @@ export function computeCycleMetrics(
   logicalToday: string,
   goalFocus: GoalFocusLookup
 ): CycleMetrics {
-  // Sort logs by date ascending
-  const cycleLogs = logs
-    .filter(l => l.cycleId === cycle.id || (!l.cycleId && l.date >= cycle.startDate && l.date <= cycle.endDate))
-    .sort((a, b) => a.date.localeCompare(b.date));
-
   // Determine cycle status
   const cycleStartDate = cycle.startDate;
   const lengthDays = resolveCycleLengthDays(cycle);
   const cycleEndDate = cycle.endDate || cycleEndDateFromStart(cycle.startDate, lengthDays);
+
+  // A day counts for the cycle whose range covers it (between seasons, cycleDayRange.ts); its own
+  // row first when two rows share a date. Rows written after the end never count for this cycle.
+  const range = { id: cycle.id, startDate: cycleStartDate, endDate: cycleEndDate };
+  const cycleLogs = logs
+    .filter(l => logBelongsToCycle(l, range))
+    .sort(compareCycleLogs(cycle.id));
   
   let status: CycleStatusType = 'active';
   let statusLabelFa = 'چرخه فعال';
@@ -406,7 +410,7 @@ export function computeCycleMetrics(
     }
   }
 
-  // Also include any future logs that might have been created or modified
+  // Rows inside the range but after today (none are written; kept for imported state)
   cycleLogs.forEach(l => {
     if (l.date > effectiveEnd) {
       synthesizedList.push({

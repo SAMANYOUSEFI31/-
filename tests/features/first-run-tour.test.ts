@@ -58,10 +58,10 @@ describe('Phase 1B: First-Run Coach Marks on Battlefield', () => {
     assert.ok(step1.title.includes('چهار پایه'));
     assert.ok(step1.description.includes('هر چهار پایه'));
 
-    // Step 2: Score & Standard Day
+    // Step 2: the day status panel (ADR-039 hero; no number score)
     const step2 = TOUR_STEPS[1];
-    assert.strictEqual(step2.id, 'step-score');
-    assert.strictEqual(step2.targetId, 'battlefield-score-card');
+    assert.strictEqual(step2.id, 'step-day-status');
+    assert.strictEqual(step2.targetId, 'battlefield-day-status');
     assert.ok(step2.title.includes('روز استاندارد'));
     assert.strictEqual(step2.badge, '۴ از ۴ پایه');
 
@@ -92,7 +92,7 @@ describe('Phase 1B: First-Run Coach Marks on Battlefield', () => {
     ].join('\n');
 
     assert.ok(bfContent.includes('id="battlefield-foundation-section"'), 'BattlefieldView must have battlefield-foundation-section');
-    assert.ok(bfContent.includes('id="battlefield-score-card"'), 'BattlefieldView must have battlefield-score-card');
+    assert.ok(bfContent.includes('id="battlefield-day-status"'), 'BattlefieldView must have battlefield-day-status');
     const goalsToday = fs.readFileSync(path.resolve(process.cwd(), 'src/features/goals/GoalsTodayBlock.tsx'), 'utf-8');
     assert.ok(goalsToday.includes('id="battlefield-goals-today"'), 'GoalsTodayBlock must have battlefield-goals-today');
 

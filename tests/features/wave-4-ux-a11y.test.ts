@@ -12,17 +12,19 @@ describe('Wave 4 UX craft and WCAG floors', () => {
     const view = read('src/features/battlefield/BattlefieldView.tsx');
     const undo = read('src/features/goals/UndoNotice.tsx');
     assert.match(view, /useUndoNotice/);
-    assert.match(view, /<UndoNotice /);
+    // ADR-039: Undo sits in place, at the end of the pillars section header (no floating toast).
+    assert.match(view, /id="battlefield-pillar-undo-btn"/);
     assert.match(view, /undo\.show/);
     assert.match(undo, /UNDO_WINDOW_MS = 10_000/);
     assert.doesNotMatch(view, /آیا مطمئنی/);
   });
 
   it('habit ticks stay click/up-event, not pointer-down', () => {
-    const card = read('src/features/battlefield/components/BattlefieldHabitCard.tsx');
-    assert.match(card, /onClick=\{onToggle\}/);
-    assert.match(card, /aria-pressed=\{isChecked\}/);
-    assert.doesNotMatch(card, /onPointerDown|onMouseDown|onTouchStart/);
+    const tiles = read('src/features/battlefield/components/PillarTiles.tsx');
+    const roles = read('src/design-system/components/Roles.tsx');
+    assert.match(tiles, /onClick=\{\(\) => onToggle\(habit\.key\)\}/);
+    assert.match(roles, /aria-pressed=\{checked\}/);
+    assert.doesNotMatch(tiles + roles, /onPointerDown|onMouseDown|onTouchStart/);
   });
 
   it('swipe day change has prev/next buttons, and RTL arrows move the day', () => {
@@ -43,7 +45,7 @@ describe('Wave 4 UX craft and WCAG floors', () => {
     assert.match(read('src/features/goals/WeekdayPicker.tsx'), /<OptionButton layout="day"/);
     assert.match(css, /\.ds-option-day, [^{]+\{[^}]*min-block-size: var\(--control-md\)/);
     for (const file of [
-      'features/autopsy/MissedDayReviewCard',
+      'design-system/components/Roles',
       'shared/components/pwa/PwaInstallBanner',
       'shared/components/pwa/IosInstallTip',
       'features/auth/components/AuthLoginPanel',
@@ -81,9 +83,9 @@ describe('Wave 4 UX craft and WCAG floors', () => {
     assert.match(ios, /یادآور آفلاین در تب Safari نمی‌سازد/);
   });
 
-  it('Today stays the tick path: score header remains, no goal tree, no purchase CTA on the view', () => {
+  it('Today stays the tick path: one day status panel, no goal tree, no purchase CTA on the view', () => {
     const view = read('src/features/battlefield/BattlefieldView.tsx');
-    assert.match(view, /BattlefieldScoreHeader/);
+    assert.match(view, /<DayStatusHero /);
     assert.doesNotMatch(view, /CreateGoal|GoalTree|PaymentModal/);
   });
 

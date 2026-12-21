@@ -63,6 +63,22 @@
 | `InlineNotice` | `src/shared/components/feedback/InlineNotice.tsx` | وضعیت نمای فعلی (روز آینده، تاریخچه، قفل پیش از شروع، بایگانی) | یک شکل برای همه؛ لحن `neutral` (پیش‌فرض؛ بایگانی و قفل هم خنثی‌اند)، `info`، `danger`، `success`؛ آیکون ثابت نیت؛ حداکثر یک عمل |
 | `Disclosure` | `src/shared/components/layout/Disclosure.tsx` | بخش اختیاری که بسته شروع می‌شود | دکمه با `aria-expanded` و `aria-controls`؛ پنل با `id` پایدار؛ چرخش آیکون با حرکت کاهش‌پذیر |
 
+### نقش‌های صفحه (ADR-039)
+
+پل: `src/design-system/components/Roles.tsx`؛ شکل در `src/design-system/patterns.css`. صفحه کلاس ریشهٔ نقش را دستی نمی‌نویسد (گارد `design-language`)؛ فقط شیارهای محتوا مثل `ds-row-item__title` و `ds-due-card__actions` را پر می‌کند. کدام نقش در کدام **نوع صفحه** می‌آید در [ADR-039](../docs/decisions/039-design-language-by-page-type.md) §۱ است.
+
+| نقش | جزء | قرارداد |
+|---|---|---|
+| سرتیتر بخش | `SectionHeader` | آیکون خنثی ۲۰ + عنوان ۱۶ پررنگ؛ `trailing` = شمارنده و حداکثر یک عمل `ghost`؛ ارتفاع ۴۴؛ `sticky` فقط برای فهرست بلندتر از یک صفحه |
+| نشانهٔ وضعیت | `StatusMark` | `done` (سبز) / `missed` / `open` (خنثی)؛ یک نشانه در کاشی و ردیف |
+| کاشی تیک‌خوردنی | `CheckTile` در `CheckTileGroup` | `aria-pressed`؛ انجام = حاشیه و تراشهٔ سبز بی‌سایه؛ `readOnly` برای پیش‌نمایش خوانا؛ دو/چهار ستون با عرض ظرف |
+| قهرمان | `HeroPanel` | فقط صفحهٔ وضعیت؛ `role="status"` روی بدنه؛ `intent` خنثی/`success`/`reward`؛ تصویر `aria-hidden` |
+| فهرست | `List` + `ListRow` (`featured`) + `RowButton layout="item"` | همه درون یک `Card`؛ ردیف ویژه `surface-nested` + یک `Badge`؛ عمل‌های کناری (ستاره، «⋯») هم‌سطح ردیف، نه روی آن |
+| کارت سررسید | `DueCard` | آیکون، عنوان، متا، یک خط توضیح، پاسخ‌ها `secondary`؛ «بعداً» فقط X سرتیتر |
+| اعلان نما | `InlineNotice` | `.ds-notice` با `data-tone`؛ عمل در ظرف باریک تمام‌عرض |
+
+تکمیل پل در همین گام: `Progress` نام دسترس‌پذیر (`aria-label`) و نوار پله‌ای (`segments`) گرفت؛ `OverflowMenu` با `placement="auto"` (پیش‌فرض) وقتی ماشه در ۴۰٪ پایین پنجره است رو به بالا باز می‌شود؛ `Disclosure` حالت کنترل‌شده (`open`/`onOpenChange`) دارد.
+
 ### یک نقش، یک فرم در اپ
 
 صفحه ترتیب محتوا، عرض آزاد، محل کنترل و داده را تعیین می‌کند؛ [پل React](../src/design-system/components/) و [قواعد نمایش](../src/design-system/patterns.css) صاحب شکل، حالت و [تراکم](./09-layout.md) هستند. گزینه‌های بستهٔ مستقل مثل `size` مجوز تغییر دکمهٔ محصول نیستند. برای یک کاربرد تازه ابتدا ببین معنای عمل عوض شده یا فقط جا کم است. در حالت دوم چیدمان را بشکن؛ دکمه را کوچک نکن.

@@ -184,6 +184,8 @@ describe('M1-5 buttons and labels keep their promise', () => {
 
   it('notes badge says «ذخیره شد» only when there is a note', () => {
     const src = read('src/features/battlefield/BattlefieldView.tsx');
-    assert.match(src, /notesValue && isSaved \?/);
+    // An empty note never claims «ذخیره شد»: the saved branch sits behind notesValue.
+    assert.match(src, /!isSaved\s*\?\s*'در حال ذخیره…'\s*:\s*notesValue\s*\?\s*\(pendingLogDates/);
+    assert.match(src, /:\s*'اختیاری'\}/);
   });
 });
