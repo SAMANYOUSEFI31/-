@@ -118,11 +118,15 @@ describe('Product design language', () => {
     assert.match(read('src/shared/components/layout/Navbar.tsx'), /className=\{`ds-hub-control /);
   });
 
-  it('check tile keeps icon, name and mark on one row; only a too-narrow tile moves the name under it', () => {
+  it('check tile has one form (icon, name, mark on one row); the group picks columns, never the tile', () => {
     const css = read('src/design-system/patterns.css');
-    assert.match(css, /\.ds-check-tile \{[^}]*container-type:\s*inline-size[^}]*grid-template-columns:\s*auto minmax\(0, 1fr\) auto/s);
-    assert.match(css, /\.ds-check-tile__label \{[^}]*grid-column:\s*2;[^}]*grid-row:\s*1/s);
-    assert.match(css, /@container \(inline-size < [\d.]+rem\) \{\s*\.ds-check-tile__label \{ grid-column: 1 \/ -1; grid-row: 2; \}/);
-    assert.doesNotMatch(css.slice(css.indexOf('.ds-check-tile__label {')), /^[^}]*text-overflow:\s*ellipsis/);
+    assert.match(css, /\.ds-check-tile \{[^}]*grid-template-columns:\s*auto minmax\(0, 1fr\) auto/s);
+    // The query container is the group; the grid inside it answers (a query never sees its own element).
+    assert.match(css, /\.ds-check-tile-group \{ container-type: inline-size; \}/);
+    assert.match(css, /\.ds-check-tile-grid \{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/s);
+    assert.match(css, /@container \(inline-size >= 22rem\) \{\s*\.ds-check-tile-grid \{ grid-template-columns: repeat\(2/);
+    assert.match(read('src/design-system/components/Roles.tsx'), /<div className="ds-check-tile-grid">\{children\}<\/div>/);
+    const tile = css.slice(css.indexOf('.ds-check-tile {'), css.indexOf('.ds-check-tile[aria-pressed'));
+    assert.doesNotMatch(tile, /grid-row:\s*2|text-overflow:\s*ellipsis|white-space:\s*nowrap/);
   });
 });

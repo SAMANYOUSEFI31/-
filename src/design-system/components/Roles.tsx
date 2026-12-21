@@ -51,8 +51,14 @@ export const StatusMark: React.FC<{ state: StatusMarkState }> = ({ state }) => {
 };
 
 /** Grid for check tiles: two columns, four once its own width allows (container query). */
-export const CheckTileGroup: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ className, ...rest }) => (
-  <div className={join('ds-check-tile-group', className)} {...rest} />
+/**
+ * The group is the query container and its inner grid picks the columns: a container query
+ * answers for an ancestor, never for the element itself, so the grid must sit inside it.
+ */
+export const CheckTileGroup: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ className, children, ...rest }) => (
+  <div className={join('ds-check-tile-group', className)} {...rest}>
+    <div className="ds-check-tile-grid">{children}</div>
+  </div>
 );
 
 export interface CheckTileProps extends Omit<React.ComponentPropsWithRef<'button'>, 'children'> {

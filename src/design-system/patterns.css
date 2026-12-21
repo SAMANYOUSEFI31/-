@@ -370,28 +370,32 @@ html[data-shell-chrome='docked'] .ds-floating-notice {
 }
 .ds-hub-control[data-placement='rail'][data-expanded='true'] { justify-content: flex-start; }
 
-/* Check tile: icon chip, name, status mark on one row (ADR-039 §2). The name is the tile's identity:
-   it is never cut off. Only when the tile itself is too narrow for its name does the name move under
-   the row (container query on the tile, so a tile reacts to its own space, not to the viewport). */
-.ds-check-tile-group {
-  container-type: inline-size;
+/* Check tile (ADR-039 §2): one form at every width, icon chip, name, status mark on one row. The name
+   is the tile's identity and is never cut off or moved. The group picks the most columns at which
+   every tile keeps that row: 1 column when narrow, 2 from 22rem, 4 only from 52rem (wider than the
+   page column today, so phones, tablets and desktop show 2×2). A container query on the group, so
+   a group inside a card reacts to the card, not to the viewport. */
+.ds-check-tile-group { container-type: inline-size; }
+.ds-check-tile-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--layout-tile-gap);
 }
-@container (inline-size >= 36rem) {
-  .ds-check-tile-group { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@container (inline-size >= 22rem) {
+  .ds-check-tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (inline-size >= 52rem) {
+  .ds-check-tile-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .ds-check-tile {
-  container-type: inline-size;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   column-gap: var(--inline-sm);
-  row-gap: var(--stack-sm);
   inline-size: 100%;
   min-block-size: var(--touch-target-min);
-  padding: var(--layout-tile-inset);
+  padding-block: var(--layout-tile-inset);
+  padding-inline: var(--layout-tile-inset-inline);
   text-align: start;
   color: var(--text-default);
   background-color: var(--surface-raised);
@@ -416,18 +420,13 @@ html[data-shell-chrome='docked'] .ds-floating-notice {
   transition: background-color var(--duration-fast) var(--ease-move), color var(--duration-fast) var(--ease-move);
 }
 .ds-check-tile__chip > svg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }
-.ds-check-tile__mark { grid-column: 3; justify-self: end; }
+.ds-check-tile__mark { justify-self: end; }
 .ds-check-tile__label {
-  grid-column: 2;
-  grid-row: 1;
   min-inline-size: 0;
   font-size: var(--type-ui-label);
   line-height: var(--line-height-normal);
   font-weight: var(--font-weight-bold);
   overflow-wrap: break-word;
-}
-@container (inline-size < 11rem) {
-  .ds-check-tile__label { grid-column: 1 / -1; grid-row: 2; }
 }
 .ds-check-tile[aria-pressed='true'] { border-color: var(--border-success-subtle); }
 .ds-check-tile[aria-pressed='true'] .ds-check-tile__chip {
