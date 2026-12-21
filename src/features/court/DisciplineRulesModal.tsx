@@ -21,7 +21,7 @@ import { BUSHIDO_HABITS_PHILOSOPHY, BUSHIDO_SYSTEM_RULES, BUSHIDO_DAILY_MISSION_
 import { HabitKey } from '../../../shared/types';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 
-import { Button, RowButton, Badge, Card } from '../../design-system';
+import { Button, RowButton, Badge, Card, DialogActions, DialogHeader } from '../../design-system';
 interface DisciplineRulesModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -55,31 +55,18 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
       descriptionId="discipline-rules-description"
       panelClassName="overflow-hidden"
     >
-        {/* Sticky Modal Header */}
-        <div className="ds-panel-header">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <div className="ds-section-icon">
-              <BookMarked className="w-5 h-5 text-role-secondary" />
-            </div>
-            <div className="min-w-0">
-              <h2 id="discipline-rules-title" className="font-bold text-base text-role-primary flex items-center gap-2 truncate">
-                آیین‌نامه و ۴ پایهٔ دیسیپلین بوشیدو
-              </h2>
-              <p id="discipline-rules-description" className="text-xs text-role-secondary leading-relaxed text-start">
-                چهار پایه، روز استاندارد، روز پیشرو و قانون زنجیره
-              </p>
-            </div>
-          </div>
-          <Button variant="icon"
-            type="button"
-            onClick={onClose}
-            className="shrink-0"
-            title="بستن"
-            aria-label="بستن"
-          >
-            <X className="w-5 h-5" />
-          </Button>
-        </div>
+        <DialogHeader
+          titleId="discipline-rules-title"
+          title="قواعد بوشیدو"
+          icon={<BookMarked aria-hidden="true" />}
+          descriptionId="discipline-rules-description"
+          description="چهار پایه، روز استاندارد، روز پیشرو و قانون زنجیره"
+          trailing={
+            <Button variant="icon" type="button" onClick={onClose} title="بستن" aria-label="بستن">
+              <X className="w-5 h-5" aria-hidden="true" />
+            </Button>
+          }
+        />
 
         {/* Scrollable Modal Content */}
         <div className="ds-panel-body flex-1 space-y-4">
@@ -232,16 +219,11 @@ export const DisciplineRulesModal: React.FC<DisciplineRulesModalProps> = ({
         </div>
 
         {/* Sticky Modal Footer */}
-        <div className="ds-panel-actions">
-          <Button variant="primary"
-            type="button"
-            onClick={onClose}
-            className="w-full sm:w-auto"
-          >
-            <ShieldCheck className="w-4 h-4 shrink-0" />
+        <DialogActions>
+          <Button variant="primary" type="button" onClick={onClose}>
             <span>متوجه شدم</span>
           </Button>
-        </div>
+        </DialogActions>
     </Dialog>
   );
 };

@@ -582,7 +582,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
           'تاریخ ثبت‌نام (میلادی)',
           'تاریخ پایان گذرنامه (شمسی)',
           'روزهای باقیماندهٔ گذرنامه',
-          'تعداد روزهای نبرد (Logs)',
+          'تعداد روزهای ثبت‌شده (Logs)',
           'تعداد فصل‌ها',
           'تعداد تراکنش‌های پرداخت'
         ];
@@ -937,7 +937,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
             <span className="text-lg font-bold text-role-secondary font-mono">
               {toPersianDigits(stats?.totalLogs ?? 0)}
             </span>
-            <span className="text-xs text-role-muted">روز نبرد</span>
+            <span className="text-xs text-role-muted">روز ثبت‌شده</span>
           </div>
         </Card>
       </div>

@@ -317,6 +317,8 @@ export const createCycleSchema = z.object({
   meaningSource: z.enum(['user']).optional().default('user'),
   inheritedStreak: z.number().int().min(0).optional().default(0),
   rules: z.array(z.string().max(200)).max(20).optional().default([]),
+  /** The device's logical day when the season was made (ت۶ start floor; offline replay keeps it). */
+  clientLogicalToday: dateStringSchema.optional(),
 });
 
 /**

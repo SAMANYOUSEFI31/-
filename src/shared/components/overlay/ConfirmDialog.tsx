@@ -75,7 +75,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             {confirmIcon}
             <span>{confirmLabel}</span>
           </Button>
-          <Button variant="secondary" ref={cancelRef} type="button" onClick={onCancel} disabled={busy}>
+          <Button variant="ghost" ref={cancelRef} type="button" onClick={onCancel} disabled={busy}>
             {cancelLabel}
           </Button>
         </DialogActions>

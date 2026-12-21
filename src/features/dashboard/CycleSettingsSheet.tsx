@@ -6,7 +6,7 @@ import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { Dialog } from '../../shared/components/overlay/Dialog';
 import { applyCycleSettings, draftFromCycle, type CycleSettingsDraft } from './cycleSettings';
 
-import { Button, TextArea, TextField } from '../../design-system';
+import { Button, DialogActions, DialogHeader, TextArea, TextField } from '../../design-system';
 export interface CycleSettingsSheetProps {
   open: boolean;
   cycle: Cycle | null;
@@ -88,14 +88,7 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
       titleId="cycle-settings-title"
     >
       <form onSubmit={handleSave} className="flex flex-col min-h-0 max-h-full" dir="rtl">
-        <div className="ds-panel-header">
-          <span className="ds-section-icon">
-            <Settings2 className="w-5 h-5 text-role-secondary" aria-hidden="true" />
-          </span>
-          <h2 id="cycle-settings-title" className="ds-section-title flex-1">
-            تنظیمات فصل
-          </h2>
-        </div>
+        <DialogHeader titleId="cycle-settings-title" title="تنظیمات فصل" icon={<Settings2 aria-hidden="true" />} />
 
         <div className="ds-panel-body space-y-4">
           <div className="space-y-2">
@@ -154,7 +147,7 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
           ) : null}
         </div>
 
-        <div className="ds-panel-actions">
+        <DialogActions>
           <Button variant="primary"
             type="submit"
             disabled={draft.targetTheme.trim().length === 0}
@@ -167,7 +160,7 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
           >
             انصراف
           </Button>
-        </div>
+        </DialogActions>
       </form>
     </Dialog>
   );

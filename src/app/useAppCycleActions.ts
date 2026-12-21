@@ -387,7 +387,8 @@ export function useAppCycleActions(options: {
       newCycle,
       ownerId,
       authToken,
-      activeAccountRef
+      activeAccountRef,
+      clientLogicalToday: logicalToday
     });
 
     const doRollback = () => {

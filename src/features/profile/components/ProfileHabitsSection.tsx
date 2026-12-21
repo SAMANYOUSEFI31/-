@@ -176,7 +176,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                       </p>
                     </div>
                     <div className="surface-z3 p-3 radius-control space-y-1">
-                      <span className="font-bold text-role-primary text-xs block">تاکتیک نبرد:</span>
+                      <span className="font-bold text-role-primary text-xs block">راهکار:</span>
                       <p className="text-xs text-role-secondary leading-relaxed text-start">
                         {BUSHIDO_DAILY_MISSION_GUIDE.tacticalTip}
                       </p>

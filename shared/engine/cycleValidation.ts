@@ -67,7 +67,7 @@ export function validateCycleDates(
   if (!proposedStart || !proposedEnd) {
     return {
       isValid: false,
-      error: 'لطفاً تاریخ شروع و پایان نبرد را مشخص کنید.',
+      error: 'تاریخ شروع و پایان فصل را مشخص کن.',
       field: !proposedStart ? 'startDate' : 'endDate'
     };
   }
@@ -75,7 +75,7 @@ export function validateCycleDates(
   if (proposedEnd < proposedStart) {
     return {
       isValid: false,
-      error: 'تاریخ پایان نبرد نمی‌تواند قبل از تاریخ شروع باشد.',
+      error: 'پایان فصل نمی‌تواند پیش از شروعش باشد.',
       field: 'endDate'
     };
   }
@@ -84,7 +84,7 @@ export function validateCycleDates(
   if (overlappingCycle) {
     return {
       isValid: false,
-      error: `تداخل زمانی با نبرد "${overlappingCycle.title}". امکان ایجاد همزمان دو نبرد فعال وجود ندارد.`,
+      error: `این بازه با فصل «${overlappingCycle.title}» هم‌پوشانی دارد؛ هر روز فقط به یک فصل تعلق دارد.`,
       field: 'startDate',
       overlappingCycle
     };

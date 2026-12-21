@@ -33,6 +33,8 @@ export interface ExecuteDirectCreateCycleMutationParams {
   authToken: string | null | undefined;
   fetchFn?: typeof fetch;
   activeAccountRef?: { current: string | null };
+  /** The device's logical day now (ت۶): the server judges the start floor at it, also on replay. */
+  clientLogicalToday?: string;
 }
 
 export interface ExecuteDirectUpdateCycleMutationParams {
@@ -86,6 +88,7 @@ export async function executeDirectCreateCycleMutation(
   }
 
   const { payload: cyclePayload, isValid } = prepareDirectCreateCyclePayload(newCycle);
+  if (params.clientLogicalToday) cyclePayload.clientLogicalToday = params.clientLogicalToday;
   if (!isValid) {
     return {
       status: 'INVALID_PRECONDITION',

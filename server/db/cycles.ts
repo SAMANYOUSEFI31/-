@@ -14,6 +14,8 @@ import { findOverlappingCycle } from '../../shared/engine/cycleValidation.js';
 import { isReservedSampleCycleId } from '../../shared/engine/sampleData.js';
 import { adoptionTargetOnCycleDelete } from '../../shared/engine/cycleDayRange.js';
 import type { Cycle } from '../../shared/types.js';
+import { earliestSeasonStart } from '../utils/logDateWindow.js';
+import { SEASON_START_TOO_EARLY_FA } from '../../shared/engine/dayEditWindow.js';
 
 /**
  * Product rule (domain-rules.md, ADR-026 §3): two live cycles may not share a calendar day.
@@ -127,6 +129,7 @@ export async function createCycle(
     meaningSource?: string;
     inheritedStreak?: number;
     rules?: string[];
+    clientLogicalToday?: string;
   }
 ): Promise<DBCycle> {
   const targetId = data.id || (data.clientOperationId ? `cyc_${userId}_${data.clientOperationId}` : undefined);
@@ -163,6 +166,15 @@ export async function createCycle(
   // Sample ids are reserved for the read-only preview (sampleData.ts): a stored cycle may never carry one.
   if (isReservedSampleCycleId(targetId)) {
     throw new ValidationError('این شناسه برای فصل نمونه رزرو شده است.');
+  }
+
+  // ت۶: a new season never starts on days that can no longer be logged, judged at the device's
+  // logical day when it was made (so a valid offline create is never rejected on replay). The app
+  // always sends that day (tests/contracts/season-start-floor); a request without it (server
+  // fixtures and tests that set up past seasons) is not judged, since the server cannot see the
+  // device's day and a wrong guess would refuse a valid season.
+  if (data.clientLogicalToday && data.startDate < earliestSeasonStart(Date.now(), data.clientLogicalToday)) {
+    throw new ValidationError(SEASON_START_TOO_EARLY_FA);
   }
 
   // After the idempotent replay check above: a retried create of the same cycle is not an overlap.

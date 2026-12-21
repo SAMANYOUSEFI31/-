@@ -283,7 +283,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
       id="first-run-tour-container"
       className="fixed inset-0 layer-dialog pointer-events-none select-none"
       dir="rtl"
-      aria-label="راهنمای شروع نبرد بوشیدو"
+      aria-label="راهنمای شروع بوشیدو"
       role="region"
     >
       {/* 
@@ -435,7 +435,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
               >
                 {isLastStep ? (
                   <>
-                    <span>شروع نبرد</span>
+                    <span>شروع</span>
                     <Check className="w-3.5 h-3.5" />
                   </>
                 ) : (
