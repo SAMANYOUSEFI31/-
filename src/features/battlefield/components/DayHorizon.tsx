@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { PILLAR_COUNT } from '../../../../shared/engine/bushidoCalculations';
-import { enterTransition, moveTransition, MOTION_DURATION } from '../../../shared/motion/presets';
+import { moveTransition, MOTION_DURATION } from '../../../shared/motion/presets';
 
 /** How far the sun climbs above the ridge per pillar, in viewBox units; «روز پیشرو» clears it. */
 const RISE_PER_PILLAR = 8;
@@ -61,26 +61,27 @@ export function DayHorizon({
         </pattern>
         <path id={ids.pine} d="M0 0l-2 8 1-1-3 6 2-1-4 7 4-1-5 7 6-1v5h2v-5l6 1-5-7 4 1-4-7 2 1-3-6 1 1z" />
       </defs>
+      {halo > 0 ? (
+        <g transform={`translate(0 ${-rise})`} className={sunTone}>
+          <circle
+            key={halo}
+            className="ds-hero__halo"
+            cx="82"
+            cy="76"
+            r="23"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            data-testid="day-horizon-halo"
+          />
+        </g>
+      ) : null}
       <motion.g
         initial={false}
         animate={{ y: -rise }}
         transition={moveTransition(MOTION_DURATION.normal, Boolean(reduced))}
         className={sunTone}
       >
-        {halo > 0 ? (
-          <motion.circle
-            key={halo}
-            cx="82"
-            cy="76"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            initial={{ r: 23, opacity: 0.6 }}
-            animate={{ r: 44, opacity: 0 }}
-            transition={enterTransition(MOTION_DURATION.slower * 2)}
-            data-testid="day-horizon-halo"
-          />
-        ) : null}
         <circle cx="82" cy="76" r="23" fill="currentColor" opacity=".9" />
         <circle cx="82" cy="76" r="23" fill={`url(#${ids.hatch})`} opacity=".64" />
       </motion.g>

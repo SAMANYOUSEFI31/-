@@ -391,6 +391,23 @@ html[data-shell-chrome='docked'] .ds-floating-notice {
 }
 .ds-check-tile[data-readonly] { cursor: default; }
 
+/* Hero visual halo (ADR-039 §8): one ring when the user's own tap lifts the status a tier.
+   CSS, not the motion library: a parent's `initial={false}` would skip a JS entry animation. */
+@keyframes ds-hero-halo {
+  from { transform: scale(1); opacity: 0.6; }
+  to { transform: scale(1.9); opacity: 0; }
+}
+.ds-hero__halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  animation: ds-hero-halo calc(var(--duration-slower) * 2) var(--ease-enter) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-hero__halo { animation: none; }
+}
+
 /* Page hero: one panel, one status title, one message line, one non-numeric visual. */
 .ds-hero {
   position: relative;
