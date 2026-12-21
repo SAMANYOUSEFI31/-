@@ -221,6 +221,26 @@
   .ds-panel-actions > .ds-action { flex: 1 1 auto; }
 }
 .ds-panel-body { overflow-y: auto; min-block-size: 0; overscroll-behavior: contain; }
+/* Dialog header (DialogHeader): icon, title and one line; an optional visual above, in a band. */
+.ds-dialog-header { flex-direction: column; align-items: stretch; gap: 0; }
+.ds-dialog-header.has-visual { position: relative; overflow: hidden; padding-block-start: 0; }
+.ds-dialog-header__visual {
+  block-size: var(--layout-dialog-visual);
+  margin-inline: calc(var(--layout-panel-inset) * -1);
+  color: var(--icon-subtle);
+  pointer-events: none;
+}
+.ds-dialog-header__visual > svg { inline-size: 100%; block-size: 100%; }
+.ds-dialog-header__row { display: flex; align-items: flex-start; gap: var(--inline-md); }
+.ds-dialog-header__icon {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  inline-size: var(--layout-tile-chip); block-size: var(--layout-tile-chip);
+  border-radius: var(--radius-control); background-color: var(--bg-neutral-subtle); color: var(--icon-subtle);
+}
+.ds-dialog-header__icon > svg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }
+.ds-dialog-header__text { display: flex; flex-direction: column; justify-content: center; gap: var(--stack-xs); flex: 1 1 auto; min-inline-size: 0; min-block-size: var(--layout-tile-chip); }
+.ds-dialog-header__description { font-size: var(--type-ui-meta); line-height: var(--line-height-relaxed); color: var(--text-subtle); unicode-bidi: plaintext; text-align: start; }
+.ds-dialog-body > * + * { margin-block-start: var(--stack-md); }
 .ds-sheet { max-block-size: 90dvh; }
 html[data-size-class='compact'] .ds-sheet {
   border-end-start-radius: 0;
@@ -553,6 +573,8 @@ html[data-shell-chrome='docked'] .ds-floating-notice {
   border-radius: var(--radius-control);
 }
 .ds-list-row.is-featured { background-color: var(--surface-nested); }
+/* A child item (sub-goal) sits under its parent in the same list, one step in. */
+.ds-list-row--child { padding-inline-start: var(--inset-lg); }
 .ds-row-item {
   justify-content: flex-start;
   flex: 1 1 auto;
@@ -571,6 +593,9 @@ html[data-shell-chrome='docked'] .ds-floating-notice {
 .ds-row-static .ds-row-item__heading { justify-content: space-between; }
 .ds-row-item__chip { display: inline-flex; flex: none; color: var(--icon-subtle); }
 .ds-row-item__chip > svg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }
+/* A detail row with several lines (habit in goal detail): title, meta lines, one quiet action. */
+.ds-row-block { flex-direction: column; align-items: stretch; gap: var(--stack-xs); }
+.ds-row-block > .ds-action { align-self: flex-start; }
 .ds-row-item__value { flex: none; font-size: var(--type-ui-body); font-weight: var(--font-weight-bold); color: var(--text-default); font-variant-numeric: tabular-nums; }
 
 /* Season day map (ADR-039 §2 «نقشهٔ روزها»): one cell per day, color AND shape per state so it

@@ -13,6 +13,7 @@ export { EmptyState } from './components/EmptyState';
 export { Spinner } from './components/Spinner';
 export { Tag } from './components/Tag';
 export { ButtonLink, OptionButton, RowButton, CardButton, TextField, TextArea, SelectField } from './components/Controls';
+export { DialogHeader, DialogBody, DialogActions } from './components/Panel';
 export { PageHeader, SectionHeader, StatusMark, CheckTile, CheckTileGroup, HeroPanel, List, ListRow, DueCard } from './components/Roles';
 export type { PageHeaderProps, SectionHeaderProps, StatusMarkState, CheckTileProps, HeroPanelProps, DueCardProps } from './components/Roles';
 export type { ButtonProps, ButtonVariant } from './components/Button';

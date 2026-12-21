@@ -68,7 +68,7 @@ export function SeasonTrail({ days = [], moment = 'season', surface = 'raised', 
   const walkedTo = moment === 'dusk' ? pts.length - 1 : moment === 'predawn' ? -1 : todayIndex >= 0 ? todayIndex : lastPast;
   const walked = walkedTo >= 0 ? pts.slice(0, walkedTo + 1) : [];
   const ahead = pts.slice(Math.max(0, walkedTo));
-  const beadR = steps > 45 ? 1.15 : 1.6;
+  const beadR = steps > 45 ? 1.4 : 2;
   const sun =
     moment === 'predawn' ? (
       <g className="text-role-primary">
@@ -86,10 +86,10 @@ export function SeasonTrail({ days = [], moment = 'season', surface = 'raised', 
   const ground = (
     <g fill="none" strokeLinecap="round" strokeLinejoin="round">
       {ahead.length > 1 ? (
-        <path d={toPath(ahead)} className="text-role-primary" stroke="currentColor" strokeOpacity=".28" strokeWidth="1" strokeDasharray="1.5 2.5" />
+        <path d={toPath(ahead)} className="text-role-primary" stroke="currentColor" strokeOpacity=".35" strokeWidth="1.2" strokeDasharray="2 3" />
       ) : null}
       {walked.length > 1 ? (
-        <path d={toPath(walked)} className="text-role-primary" stroke="currentColor" strokeOpacity=".7" strokeWidth="1.4" />
+        <path d={toPath(walked)} className="text-role-primary" stroke="currentColor" strokeOpacity=".75" strokeWidth="1.8" />
       ) : null}
       {moment !== 'predawn'
         ? days.map((d, i) => {

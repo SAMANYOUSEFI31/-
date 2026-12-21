@@ -173,7 +173,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
         message={<span id="path-season-message">{heroMessage}</span>}
         footer={
           <div className="flex flex-col gap-3">
-            <Progress value={elapsed} max={Math.max(1, spanDays)} aria-label="روزهای گذشتهٔ فصل" />
+            <Progress value={elapsed} max={Math.max(1, spanDays)} intent="neutral" aria-label="روزهای گذشتهٔ فصل" />
             {cycleEndDue ? (
               <Button variant="primary"
                 id="dashboard-cycle-end-review-btn"

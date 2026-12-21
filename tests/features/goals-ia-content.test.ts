@@ -70,8 +70,28 @@ describe('Goals tab IA content (owner ذ)', () => {
     ];
     for (const rel of files) {
       const src = read(rel);
-      assert.doesNotMatch(src, /TacticalHeatmap90|PaymentModal|bootcamp|onUpdateLog|text-reward|Award|entity-card-habit|CheckTile|PillarTiles|onToggleGoalHabitDone|GoalsTodayBlock/, rel);
+      assert.doesNotMatch(src, /TacticalHeatmap90|PaymentModal|bootcamp|onUpdateLog|text-reward|Award|entity-card-habit|CheckTile|PillarTiles|onToggleGoalHabitDone/, rel);
+      // PRD 3.2 (five-wave): only the goal's own detail ticks today's step, through the same
+      // block and handlers as the Battlefield; the list stays a list.
+      if (rel !== 'src/features/goals/GoalDetailView.tsx') assert.doesNotMatch(src, /GoalsTodayBlock/, rel);
     }
+  });
+
+  it('ticks today in goal detail through the Battlefield block, without the mission pick', () => {
+    const detail = read('src/features/goals/GoalDetailView.tsx');
+    const view = read('src/features/goals/GoalsView.tsx');
+    const shell = read('src/app/AppTabShell.tsx');
+    assert.match(detail, /<GoalsTodayBlock[\s\S]*?idPrefix="goal-detail-today"[\s\S]*?hideWhenEmpty/);
+    assert.doesNotMatch(detail, /onPinMission|missionHabitId|onOpenGoals/);
+    assert.match(view, /onToggleHabitDone=\{onToggleHabitDone\}/);
+    assert.match(shell, /onToggleHabitDone=\{onToggleGoalHabitDone\}/);
+  });
+
+  it('shows a calm, non-blocking notice above the overload threshold', () => {
+    const view = read('src/features/goals/GoalsView.tsx');
+    assert.match(view, /GOAL_OVERLOAD_THRESHOLD/);
+    assert.match(view, /id="goals-overload-notice"/);
+    assert.doesNotMatch(view, /goals-overload-notice[\s\S]{0,200}disabled/);
   });
 
   it('leaves today\'s due habits on the battlefield, with the link to this tab', () => {

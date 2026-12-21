@@ -1,48 +1,34 @@
 import React from 'react';
 import type { GoalProgress } from '../../../shared/engine/goalsEngine';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { Progress } from '../../design-system';
 
 /**
  * ADR-030 §4: one line of goal progress — execution of what was expected so far, and
  * where today sits in the period. Neutral colour: emerald/amber stay reserved for the
- * home day states. Null execution shows no bar (silence, not a fake 0%).
+ * home day states. Null execution shows no bar (silence, not a fake 0%). The bar is the
+ * one progress form of the design system (ADR-039 §2), not a local copy.
  */
 export function GoalProgressLine({ progress, className = '' }: { progress: GoalProgress; className?: string }) {
   const { executionPercent, dayIndex, totalDays } = progress;
   if (executionPercent === null && dayIndex === 0) return null;
   return (
-    <div className={`space-y-1 ${className}`.trim()}>
-      <div className="flex items-center justify-between gap-2 text-xs leading-none">
+    <span className={`flex flex-col gap-1 w-full ${className}`.trim()}>
+      <span className="flex items-center justify-between gap-2 text-xs leading-none">
         {executionPercent !== null ? (
           <span className="text-role-secondary font-bold">اجرا {toPersianDigits(executionPercent)}٪</span>
         ) : (
           <span />
         )}
         {dayIndex > 0 ? (
-          <span className="text-role-muted font-mono">
+          <span className="text-role-muted tabular-nums">
             روز {toPersianDigits(dayIndex)} از {toPersianDigits(totalDays)}
           </span>
         ) : null}
-      </div>
+      </span>
       {executionPercent !== null ? (
-        <div
-          className="h-1.5 w-full radius-pill surface-z2 overflow-hidden"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={executionPercent}
-          aria-label="اجرای این هدف"
-        >
-          <div
-            className="h-full radius-pill"
-            style={{
-              inlineSize: `${executionPercent}%`,
-              background: 'var(--text-subtle)',
-              transition: 'inline-size var(--duration-normal) var(--ease-move)',
-            }}
-          />
-        </div>
+        <Progress value={executionPercent} max={100} intent="neutral" aria-label="اجرای این هدف" />
       ) : null}
-    </div>
+    </span>
   );
 }
