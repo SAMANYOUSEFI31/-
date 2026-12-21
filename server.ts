@@ -8,7 +8,7 @@ import {
 import {
   isProduction,
   requiresDurableDatabase
-} from './server/security.js';
+} from './server/config/security.js';
 import {
   apiRateLimiter,
   credentialAttemptRateLimiter,

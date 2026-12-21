@@ -2,18 +2,17 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { PLANS } from '../../src/config/plans.js';
+import { PLANS } from '../../shared/config/plans.js';
 
 const root = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 describe('Phase 2B: shipped copy only claims what the product does', () => {
-  it('plan features never sell the core (ADR-004) or removed features (owner decision #8)', () => {
-    // Core (cycles, reviews, archive, autopsy) is never gated; JSON export was removed.
-    const falseClaim = /خروجی داده|نامحدود|آرشیو|بایگانی|کالبدشکافی|مرور پایان چرخه|اولویت در امکانات/;
+  it('plan copy never sells the core (ADR-040): logging, cycles, sync, history, export stay free', () => {
+    const falseClaim = /خروجی|نامحدود|آرشیو|بایگانی|کالبدشکافی|مرور پایان چرخه|اولویت در امکانات|همگام|سینک|ابری|چرخه|ثبت پیشرفت/;
     for (const plan of PLANS) {
-      for (const feat of plan.features) {
-        assert.doesNotMatch(feat, falseClaim, `${plan.id}: «${feat}»`);
+      for (const text of [plan.title, plan.titleFa, ...plan.features]) {
+        assert.doesNotMatch(text, falseClaim, `${plan.id}: «${text}»`);
       }
     }
   });
@@ -23,7 +22,7 @@ describe('Phase 2B: shipped copy only claims what the product does', () => {
   });
 
   it('autopsy engine keeps only the live function and uses glossary wording', () => {
-    const src = read('src/engine/deterministicSensei.ts');
+    const src = read('shared/engine/deterministicSensei.ts');
     assert.doesNotMatch(src, /DeterministicCourtResult|getDeterministicSenseiAdvice/);
     assert.doesNotMatch(src, /کار سخت|نرخ انضباط/);
   });

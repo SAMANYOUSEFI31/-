@@ -10,7 +10,7 @@ import {
 import {
   isProduction,
   getSecurityCapabilities
-} from '../security.js';
+} from '../config/security.js';
 
 export function registerHealthRoutes(app: express.Express): void {
   // Root API endpoint (prevents "Cannot GET /api" when root /api is requested)

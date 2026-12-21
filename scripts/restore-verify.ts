@@ -18,7 +18,7 @@
  * 9. Record-level deep data equality against source database (zero data loss proof).
  * 10. Preflight inspection pass (ALREADY_BASELINED, ZERO_DRIFT, 0 blockers).
  * 11. Schema drift detection pass (prisma migrate diff exits with 0).
- * 12. Behavioral validation (P2002 uniqueness checks and Cascade delete behavior).
+ * 12. Behavioral validation (P2002 uniqueness checks, Cascade delete, and Subscription SET NULL).
  * 13. Guaranteed clean teardown of ephemeral database.
  */
 
@@ -263,25 +263,23 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       phoneNumber: "09121111111",
       name: "Sohrab Ronin",
       role: "FREE",
-      tier: "ronin_free",
-      isVip: false,
       tokenVersion: 1,
       accentTheme: "amber",
       nightOwlCutoffHour: 4
     }
   });
 
-  // User 2: VIP Samurai User
+  // User 2: Cycle Pass holder
   const u2 = await prisma.user.create({
     data: {
       email: "samurai.vip@bushido.local",
       phoneNumber: "09122222222",
       name: "Arash Samurai",
-      role: "VIP",
-      tier: "vip_samurai",
-      isVip: true,
-      vipSince: new Date("2026-08-01T10:00:00Z"),
-      vipExpiresAt: new Date("2026-11-01T10:00:00Z"),
+      role: "FREE",
+      passPlanId: "cycle_pass_90d",
+      passExpiresAt: new Date("2026-11-01T10:00:00Z"),
+      passLastPauseAt: new Date("2026-10-01T10:00:00Z"),
+      freeSeasonEndsOn: "2026-07-30",
       tokenVersion: 2,
       accentTheme: "orange",
       nightOwlCutoffHour: 3
@@ -295,12 +293,10 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       phoneNumber: "09123333333",
       name: "Master Daimyo",
       role: "ADMIN",
-      tier: "daimyo_master",
-      isVip: true,
       isAdmin: true,
       tokenVersion: 5,
       accentTheme: "emerald",
-      nightOwlCutoffHour: 5
+      nightOwlCutoffHour: 0
     }
   });
 
@@ -326,7 +322,6 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       inheritedStreak: 14,
       rules: ["حذف کامل شکر", "تمرین فشرده", "ژورنال شبانه"],
       verdict: {
-        totalScore: 92,
         standardDays: 18,
         masteryDays: 14,
         coachVerdict: "انضباط پولادین با تعهد کامل به کات‌آف شبانه"
@@ -346,8 +341,7 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       workout: true,
       study: true,
       journal: true,
-      hardTask: false,
-      specialMission: true,
+      focusGoalHabitId: "seed-goal-habit-1",
       lastClientOperationId: "op-seed-001",
       revision: 1
     }
@@ -363,8 +357,6 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false,
       failureReason: "خستگی مفرط و اهمال‌کاری",
       failureTime: "23:30",
       autopsyNotes: "عدم رعایت کات‌آف شبانه باعث تاخیر بیداری شد.",
@@ -384,8 +376,6 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       workout: true,
       study: true,
       journal: true,
-      hardTask: true,
-      specialMission: true,
       aiFeedback: "تمرکز عالی روی اهداف اصلی.",
       lastClientOperationId: "op-seed-003",
       revision: 1
@@ -420,7 +410,7 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
   const s1 = await prisma.subscription.create({
     data: {
       userId: u2.id,
-      planId: "vip_quarterly",
+      planId: "cycle_pass_90d",
       amount: 450000,
       authority: "A000000000000000000000000001",
       refId: "REF-987654321",
@@ -433,7 +423,7 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
   const s2 = await prisma.subscription.create({
     data: {
       userId: u1.id,
-      planId: "vip_monthly",
+      planId: "cycle_pass_annual",
       amount: 150000,
       authority: "A000000000000000000000000002",
       status: "PENDING"
@@ -849,13 +839,13 @@ export async function runRestoreVerification(
     // 8. Inspect enums
     const enumsRes: Array<{ typname: string }> = await restoredPrisma.$queryRawUnsafe(`
       SELECT typname FROM pg_type
-      WHERE typname IN ('UserRole', 'UserTier', 'DayStatus', 'SubscriptionStatus');
+      WHERE typname IN ('UserRole', 'DayStatus', 'SubscriptionStatus');
     `);
     const foundEnums = enumsRes.map((e) => e.typname);
     const missingEnums = REQUIRED_ENUMS.filter((e) => !foundEnums.includes(e));
     const enumParityStatus = missingEnums.length === 0 ? "MATCH" : "MISMATCH";
 
-    // 9. Inspect foreign keys with CASCADE
+    // 9. Inspect required foreign keys (CASCADE for practice data, SET NULL for Subscription.userId)
     interface FkRow {
       table_name: string;
       column_name: string;
@@ -1165,14 +1155,24 @@ export async function runRestoreVerification(
           date: "2030-01-01"
         }
       });
+      const cascadeSub = await restoredPrisma.subscription.create({
+        data: {
+          userId: cascadeUser.id,
+          planId: "cycle_pass_annual",
+          amount: 150000,
+          authority: "A-RESTORE-SETNULL-TEST",
+          status: "PENDING"
+        }
+      });
 
       // Delete user
       await restoredPrisma.user.delete({ where: { id: cascadeUser.id } });
 
       const remainingCycle = await restoredPrisma.cycle.findUnique({ where: { id: cascadeCycle.id } });
       const remainingLogs = await restoredPrisma.dailyLog.findMany({ where: { cycleId: cascadeCycle.id } });
+      const remainingSub = await restoredPrisma.subscription.findUnique({ where: { id: cascadeSub.id } });
 
-      if (!remainingCycle && remainingLogs.length === 0) {
+      if (!remainingCycle && remainingLogs.length === 0 && remainingSub && remainingSub.userId === null) {
         cascadeDeleteActive = true;
       }
     } catch {}
@@ -1311,7 +1311,7 @@ async function main() {
     console.log("----------------------------------------------------------------");
     console.log(`✓ Table Parity:          ${report.tableParity.status} (${report.tableParity.foundTables.length}/${report.tableParity.expectedTables.length} tables verified)`);
     console.log(`✓ Enum Parity:           ${report.enumParity.status} (${report.enumParity.foundEnums.join(", ")})`);
-    console.log(`✓ Foreign Key Parity:    ${report.foreignKeyParity.status} (${report.foreignKeyParity.verifiedCascadeFks}/${REQUIRED_FOREIGN_KEYS.length} ON DELETE CASCADE verified)`);
+    console.log(`✓ Foreign Key Parity:    ${report.foreignKeyParity.status} (${report.foreignKeyParity.verifiedCascadeFks}/${REQUIRED_FOREIGN_KEYS.length} required delete rules verified)`);
     console.log(`✓ Unique Contract Parity:${report.uniqueContractParity.status} (${report.uniqueContractParity.verifiedContracts}/${REQUIRED_UNIQUE_CONTRACTS.length} unique contracts verified)`);
     console.log(`✓ Migration Parity:      ${report.migrationParity.status} (${report.migrationParity.restoredCount} migrations applied)`);
     console.log("----------------------------------------------------------------");

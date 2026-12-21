@@ -57,13 +57,14 @@ flowchart TD
 | [`current/deployment-pwa.md`](./current/deployment-pwa.md)  | استقرار Vercel/Staging، متغیرهای محیطی و مدل آپدیت خاموش PWA (ADR-028) |
 | [`current/database-ops.md`](./current/database-ops.md)    | حاکمیت مایگریشن، پرفلایت، فرآیند بکاپ/بازیابی و عیب‌یابی دیتابیس       |
 | [`current/analytics-kpi.md`](./current/analytics-kpi.md)   | North Star، جدول Tripwire، قرارداد `ProductEvent` و KPIهای پنل ادمین   |
-| [`current/data-retention.md`](./current/data-retention.md)  | موجودی داده، قرارداد قفل‌شدهٔ حذف حساب و بلاکر تصمیم مالی              |
+| [`current/data-retention.md`](./current/data-retention.md)  | موجودی داده، حذف حساب، و ناشناس‌سازی سوابق مالی                         |
 | [`current/docs-governance.md`](./current/docs-governance.md) | فلسفه و قواعد مستندسازی، معیار ساخت سند جدید و قالب ۵بخشی ثابت فایل‌ها |
 
 ## ۲. اسناد ریشه و دیزاین‌سیستم
 
 - **راهنمای راه‌اندازی محلی:** [`../README.md`](../README.md) (پیش‌نیازها، `.env` و دستورات بیلد)
 - **قواعد ویرایش برای عامل‌ها:** [`../AGENTS.md`](../AGENTS.md) (خط‌قرمزهای اجرایی کد و UI)
+- **کف قابل‌اندازه‌گیری در برابر سلیقه:** [`../BENCHMARKS.md`](../BENCHMARKS.md) (لینک به SSOT موجود؛ مقدار رنگ مال دیزاین‌سیستم است)
 - **سیاست امنیتی:** [`../SECURITY.md`](../SECURITY.md) (ماتریس `APP_ENV`، Impersonation و زنجیرهٔ تأمین)
 - **سیستم طراحی:** [`../design-system/README.md`](../design-system/README.md) (تنها منبع مقدار و قاعده: `tokens.json`، بخش‌های ۰۱–۱۸، مشخصات قابل‌حمل برای Claude Design) · استفاده در اپ: [`../DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md)
 

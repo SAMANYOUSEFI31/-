@@ -1,6 +1,6 @@
 import React from 'react';
 import { DIMENSION_CHIP_OPTIONS } from './goalsLabels';
-import type { HabitDimensionId } from '../../data/habitBank';
+import type { HabitDimensionId } from '../../../shared/data/habitBank';
 
 import { OptionButton } from '../../design-system';
 export interface DimensionChipsProps {
@@ -37,7 +37,6 @@ export const DimensionChips: React.FC<DimensionChipsProps> = ({
             role="radio"
             aria-checked={active}
             onClick={() => onChange(opt.id)}
-            className="min-h-9 px-3 py-2 text-xs font-bold whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical"
           >
             {opt.labelFa}
           </OptionButton>

@@ -1,15 +1,20 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Flag } from 'lucide-react';
-import type { Cycle, DailyLog, Review } from '../../types';
+import { Flag, ImageIcon } from 'lucide-react';
+import type { Cycle, DailyLog, Review } from '../../../shared/types';
 import { Dialog } from '../../shared/components/overlay/Dialog';
-import { formatPersianDate } from '../../shared/utils/dateUtils';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
-import { REVIEW_CONFIG } from '../../config/reviewConfig';
-import { CYCLE_END_REVIEW_COPY } from '../../config/reviewStrategicTurnCopy';
-import { summarizeCycleEnd, type CycleEndDecision } from '../../engine/cycleEnd';
+import { formatPersianDate } from '../../../shared/utils/dateUtils';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { REVIEW_CONFIG } from '../../../shared/config/reviewConfig';
+import { CYCLE_END_REVIEW_COPY } from '../../../shared/config/reviewStrategicTurnCopy';
+import { summarizeCycleEnd, type CycleEndDecision } from '../../../shared/engine/cycleEnd';
+import { useGoalFocus } from '../goals/GoalFocusContext';
+import { seasonDays, seasonGoalsSentenceFa, summarizeSeasonGoals } from '../../../shared/engine/seasonDays';
+import { SeasonTrail } from '../../shared/components/scene/SeasonTrail';
+import { buildSeasonStory, seasonStoryFileName } from '../../../shared/engine/seasonStory';
+import { SeasonStoryDialog } from '../story/SeasonStoryDialog';
 import { trackProductEvent } from '../../shared/analytics';
 
-import { Button, TextArea } from '../../design-system';
+import { Button, TextArea, RowButton, DialogHeader, DialogBody, List, ListRow } from '../../design-system';
 export interface CycleEndReviewProps {
   open: boolean;
   cycle: Cycle | null;
@@ -19,6 +24,8 @@ export interface CycleEndReviewProps {
   savedReview?: Review | null;
   onClose: () => void;
   onDecide: (cycle: Cycle, decision: CycleEndDecision, note?: string) => void;
+  /** Goals for the one-line goal summary (PRD 3.2); same sentence as «مسیر». */
+  goals?: ReadonlyArray<{ startDate: string; endDate: string; status: string }>;
 }
 
 const DECISION_LABEL: Record<string, string> = {
@@ -28,7 +35,7 @@ const DECISION_LABEL: Record<string, string> = {
 };
 
 /**
- * «مرور پایان چرخه» (ADR-025): honest counts, an optional note, three decisions.
+ * «مرور پایان فصل» (ADR-025): honest counts, an optional note, three decisions.
  * Counts only; nothing here grades the user. Saving archives the cycle (App).
  */
 export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
@@ -39,31 +46,55 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
   savedReview = null,
   onClose,
   onDecide,
+  goals = [],
 }) => {
   const [note, setNote] = useState('');
+  const [happened, setHappened] = useState('');
+  const [control, setControl] = useState('');
+  const [change, setChange] = useState('');
   const readOnly = Boolean(savedReview) || Boolean(cycle?.isArchived);
 
   useEffect(() => {
     if (!open) return;
     setNote('');
+    setHappened('');
+    setControl('');
+    setChange('');
     if (!readOnly) {
       trackProductEvent({ name: 'review_shown', props: { scope: 'cycle_end', cycle_id_present: true } });
     }
   }, [open, cycle?.id, readOnly]);
 
+  const goalFocus = useGoalFocus();
   const summary = useMemo(
-    () => (cycle ? summarizeCycleEnd(cycle, logs, logicalToday) : null),
-    [cycle, logs, logicalToday]
+    () => (cycle ? summarizeCycleEnd(cycle, logs, logicalToday, goalFocus) : null),
+    [cycle, logs, logicalToday, goalFocus]
   );
 
+  const trailDays = useMemo(
+    () => (cycle ? seasonDays(cycle, logs, logicalToday, goalFocus) : []),
+    [cycle, logs, logicalToday, goalFocus]
+  );
+
+  const story = useMemo(
+    () => (cycle ? buildSeasonStory(cycle, logs, [cycle], logicalToday, goalFocus) : null),
+    [cycle, logs, logicalToday, goalFocus]
+  );
+  const [storyOpen, setStoryOpen] = useState(false);
+
   if (!cycle || !summary) return null;
+  const goalsLine = seasonGoalsSentenceFa(summarizeSeasonGoals(goals, cycle));
   const copy = CYCLE_END_REVIEW_COPY;
-  const trimmedNote = note.trim().slice(0, REVIEW_CONFIG.noteMaxChars);
+  const composedNote = [happened.trim(), control.trim(), change.trim(), note.trim()]
+    .filter(Boolean)
+    .join('\n')
+    .slice(0, REVIEW_CONFIG.noteMaxChars);
+  const trimmedNote = composedNote;
   const n = (v: number) => toPersianDigits(v);
 
   const rows: { label: string; value: number; sub?: boolean }[] = [
     { label: 'روز استاندارد', value: summary.standard },
-    { label: 'با کمال تعهد', value: summary.perfect, sub: true },
+    { label: 'روز پیشرو', value: summary.mastery, sub: true },
     { label: 'روز ناقص', value: summary.incomplete },
     { label: 'مرورشده', value: summary.reviewed, sub: true },
     { label: 'ثبت‌نشده', value: summary.unlogged },
@@ -72,43 +103,49 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
   return (
     <Dialog open={open} onClose={onClose} size="md" titleId="cycle-end-review-title" descriptionId="cycle-end-review-period">
       <div className="flex flex-col min-h-0 flex-1" dir="rtl">
-        <div className="px-5 pt-5 pb-3 flex items-start gap-3 border-b border-subtle shrink-0">
-          <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
-            <Flag className="w-5 h-5 text-role-secondary" aria-hidden="true" />
-          </span>
-          <div className="min-w-0 space-y-0.5">
-            <h2 id="cycle-end-review-title" className="text-base font-bold text-role-primary leading-snug">
-              {copy.titleFa}
-            </h2>
-            <p id="cycle-end-review-period" className="text-xs text-role-secondary leading-relaxed" style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}>
-              «{cycle.title}»، {formatPersianDate(cycle.startDate, { short: true })} تا {formatPersianDate(cycle.endDate, { short: true })}
+        {/* Signature moment (ADR-039 §8, «غروب»): the whole trail walked, the sun low beyond the pass. */}
+        <DialogHeader
+          titleId="cycle-end-review-title"
+          title={copy.titleFa}
+          icon={<Flag aria-hidden="true" />}
+          descriptionId="cycle-end-review-period"
+          description={
+            <>
+              فصل «{cycle.title}»، {formatPersianDate(cycle.startDate, { short: true })} تا {formatPersianDate(cycle.endDate, { short: true })}
               {cycle.endedEarlyAt ? ' (پایان زودهنگام)' : ''}
-            </p>
-          </div>
-        </div>
+            </>
+          }
+          visual={<SeasonTrail days={trailDays} moment="dusk" surface="nested" fadeStart={false} fit="band" />}
+        />
 
-        <div className="px-5 py-4 space-y-4 overflow-y-auto overscroll-contain">
+        <DialogBody className="overflow-y-auto overscroll-contain">
           {summary.loggedDays === 0 ? (
             <p className="text-sm text-role-secondary leading-relaxed">
               در این {n(summary.totalDays)} روز، روزی ثبت نشد.
             </p>
           ) : (
-            <dl className="surface-z0 border-standard radius-container p-4 space-y-2 text-sm" aria-label={`${n(summary.totalDays)} روز`}>
-              <div className="flex items-baseline justify-between gap-3 text-role-primary font-bold">
-                <dt>کل روزها</dt>
-                <dd className="tabular-nums">{n(summary.totalDays)}</dd>
-              </div>
+            <List aria-label={`${n(summary.totalDays)} روز`} id="cycle-end-review-counts">
+              <ListRow className="ds-row-item ds-row-static">
+                <span className="ds-row-item__title flex-1 text-start">کل روزها</span>
+                <span className="ds-row-item__value">{n(summary.totalDays)}</span>
+              </ListRow>
               {rows.map((r) => (
-                <div
-                  key={r.label}
-                  className={`flex items-baseline justify-between gap-3 ${r.sub ? 'ps-4 text-xs text-role-muted' : 'text-role-secondary'}`}
-                >
-                  <dt>{r.label}</dt>
-                  <dd className="tabular-nums">{n(r.value)}</dd>
-                </div>
+                <ListRow key={r.label} className={`ds-row-item ds-row-static${r.sub ? ' ds-list-row--child' : ''}`}>
+                  <span className={`${r.sub ? 'ds-row-item__meta' : 'ds-row-item__title'} flex-1 text-start`}>{r.label}</span>
+                  <span className={r.sub ? 'ds-row-item__meta' : 'ds-row-item__value'}>{n(r.value)}</span>
+                </ListRow>
               ))}
-            </dl>
+            </List>
           )}
+
+          <p className="text-sm text-role-secondary leading-relaxed" id="cycle-end-review-goals">{goalsLine}</p>
+
+          {story ? (
+            <Button variant="secondary" type="button" id="cycle-end-review-story-btn" className="self-start" onClick={() => setStoryOpen(true)}>
+              <ImageIcon aria-hidden="true" />
+              <span>کارت فصل</span>
+            </Button>
+          ) : null}
 
           {readOnly ? (
             savedReview ? (
@@ -121,10 +158,37 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
                 ) : null}
               </div>
             ) : (
-              <p className="text-xs text-role-muted leading-relaxed">برای این چرخه مروری ثبت نشده است.</p>
+              <p className="text-xs text-role-muted leading-relaxed">برای این فصل مروری ثبت نشده است.</p>
             )
           ) : (
             <>
+              <TextArea
+                id="cycle-end-review-happened"
+                value={happened}
+                onChange={(e) => setHappened(e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars))}
+                rows={2}
+                placeholder={copy.questionHappenedFa}
+                aria-label={copy.questionHappenedFa}
+                style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
+              />
+              <TextArea
+                id="cycle-end-review-control"
+                value={control}
+                onChange={(e) => setControl(e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars))}
+                rows={2}
+                placeholder={copy.questionControlFa}
+                aria-label={copy.questionControlFa}
+                style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
+              />
+              <TextArea
+                id="cycle-end-review-change"
+                value={change}
+                onChange={(e) => setChange(e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars))}
+                rows={2}
+                placeholder={copy.questionChangeFa}
+                aria-label={copy.questionChangeFa}
+                style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
+              />
               <TextArea
                 id="cycle-end-review-note"
                 value={note}
@@ -137,21 +201,20 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
               />
               <div className="flex flex-col gap-2" data-action-row="cycle-end">
                 {([copy.continue, copy.adjust, copy.stop] as const).map((opt) => (
-                  <Button
+                  <RowButton layout="detail"
                     key={opt.id}
-                    variant={opt.id === 'continue' ? 'primary' : opt.id === 'adjust' ? 'secondary' : 'ghost'}
                     onClick={() => onDecide(cycle, opt.id, trimmedNote || undefined)}
-                    className={`min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical`}
                   >
                     <span className="text-xs font-bold whitespace-nowrap">{opt.labelFa}</span>
                     <span className="text-xs font-semibold leading-relaxed opacity-90">{opt.explanationFa}</span>
-                  </Button>
+                  </RowButton>
                 ))}
               </div>
             </>
           )}
-        </div>
+        </DialogBody>
       </div>
+      <SeasonStoryDialog open={storyOpen} model={story} fileName={seasonStoryFileName(cycle)} onClose={() => setStoryOpen(false)} />
     </Dialog>
   );
 };

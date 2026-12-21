@@ -9,8 +9,10 @@ const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
 describe('Battlefield IA content (owner ذ)', () => {
   it('shows a Goals-tab link on both the empty and the filled today block, and no goal tree', () => {
     const src = read('src/features/goals/GoalsTodayBlock.tsx');
-    const calls = src.match(/<GoalsTodayHeading /g) || [];
-    assert.equal(calls.length, 2);
+    // ADR-039: the empty block is one line with an inline link; the filled block keeps the
+    // link in its section header. Both open the Goals tab.
+    const opens = src.match(/id="battlefield-goals-today-open"/g) || [];
+    assert.equal(opens.length, 2);
     assert.match(src, /همهٔ اهداف/);
     assert.doesNotMatch(src, /مدیریت اهداف/);
     assert.doesNotMatch(src, /parentId/);

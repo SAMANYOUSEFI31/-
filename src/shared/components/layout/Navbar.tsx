@@ -2,19 +2,18 @@ import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { popoverMotion } from '../../motion/presets';
-import { Cycle, CycleMetrics, SystemSettings, UserProfile } from '../../../types';
-import { toPersianDigits } from '../../utils/numberUtils';
+import { Cycle, CycleMetrics, SystemSettings, UserProfile } from '../../../../shared/types';
+import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import { haptics } from '../../../utils/haptics';
 import { soundFX } from '../../../utils/audioEffects';
 import { 
-  Swords, 
-  LayoutDashboard, 
+  Sunrise, 
+  Mountain, 
   Archive, 
   Menu, 
   Flame, 
   AlertTriangle, 
   ChevronDown,
-  Crown,
   ShieldCheck,
   Plus,
   Trash2,
@@ -31,9 +30,10 @@ import { useWindowSizeClass } from '../../hooks/useWindowSizeClass';
 import { useNavRailExpanded } from '../../hooks/useNavRailExpanded';
 import { prefersBottomNavigation, prefersNavigationRail } from '../../layout/windowSizeClass';
 import { BushidoLogo } from '../brand/BushidoLogo';
-import { isFeatureEnabled, type FeatureFlags } from '../../../config/featureFlags';
+import { isFeatureEnabled, type FeatureFlags } from '../../../../shared/config/featureFlags';
 
 import { Button } from '../../../design-system';
+import { hasUsablePass, resolveOfferStatus } from '../../../../shared/offer/entitlement';
 interface NavbarProps {
   activeTab: string;
   onSelectTab: (tab: string) => void;
@@ -69,6 +69,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
   onOpenNewCycleModal,
   onDeleteCycle
 }) => {
+  const navProfile = { hasPass: hasUsablePass(resolveOfferStatus(userProfile)), isAdmin: userProfile.isAdmin };
   const displayedIncompleteCount = incompleteUnresolvedCount !== undefined ? incompleteUnresolvedCount : metrics.incompleteUnresolvedCount;
   const shouldReduceMotion = useReducedMotion();
   const sizeClass = useWindowSizeClass();
@@ -234,14 +235,14 @@ const NavbarComponent: React.FC<NavbarProps> = ({
   const goalsTab = { id: 'goals', label: 'اهداف', shortLabel: 'اهداف', icon: Target };
   const mainTabs = goalsEnabled
     ? [
-        { id: 'battlefield', label: 'میدان نبرد', shortLabel: 'نبرد', icon: Swords },
-        { id: 'dashboard', label: 'اتاق فرماندهی', shortLabel: 'فرمان', icon: LayoutDashboard },
+        { id: 'battlefield', label: 'میدان', shortLabel: 'میدان', icon: Sunrise },
+        { id: 'dashboard', label: 'مسیر', shortLabel: 'مسیر', icon: Mountain },
         goalsTab,
         { id: 'profile', label: 'بیشتر', shortLabel: 'بیشتر', icon: Menu },
       ]
     : [
-        { id: 'battlefield', label: 'میدان نبرد', shortLabel: 'نبرد', icon: Swords },
-        { id: 'dashboard', label: 'اتاق فرماندهی', shortLabel: 'فرمان', icon: LayoutDashboard },
+        { id: 'battlefield', label: 'میدان', shortLabel: 'میدان', icon: Sunrise },
+        { id: 'dashboard', label: 'مسیر', shortLabel: 'مسیر', icon: Mountain },
         { id: 'profile', label: 'بیشتر', shortLabel: 'بیشتر', icon: Menu },
       ];
 
@@ -264,8 +265,8 @@ const NavbarComponent: React.FC<NavbarProps> = ({
     : -1;
 
   const cycleTitleDisplay = currentCycle 
-    ? `چرخه ${toPersianDigits(currentCycleIndex >= 0 ? currentCycleIndex + 1 : 1)}`
-    : 'تعریف چرخه';
+    ? `فصل ${toPersianDigits(currentCycleIndex >= 0 ? currentCycleIndex + 1 : 1)}`
+    : 'تعریف فصل';
 
   const cycleNumberDisplay = currentCycle
     ? toPersianDigits(currentCycleIndex >= 0 ? currentCycleIndex + 1 : 1)
@@ -280,7 +281,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
             key="cycle-popover"
             ref={cycleDropdownPanelRef}
             role="region"
-            aria-label="چرخه‌ها"
+            aria-label="فصل‌ها"
             {...popoverMotion(Boolean(shouldReduceMotion))}
             style={
               inRail && railPopoverPos
@@ -294,16 +295,16 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                   }
                 : { transformOrigin: 'top right' }
             }
-            className={`${inRail ? 'flex flex-col' : 'absolute start-0 mt-2 z-20'} w-72 sm:w-80 max-w-viewport-gutter surface-z3 border-subtle radius-overlay shadow-overlay overflow-hidden`}
+            className={`${inRail ? '' : 'layout-cycle-popover absolute z-20'} ds-menu flex flex-col w-72 sm:w-80 max-w-viewport-gutter overflow-hidden`}
           >
             <div className="px-4 py-2 text-xs text-role-secondary font-bold border-b border-subtle flex items-center justify-between surface-z2">
-              <span>چرخه‌ها</span>
+              <span>فصل‌ها</span>
               <span className="text-role-muted font-mono">{toPersianDigits(cycles.length)}</span>
             </div>
             <div className="max-h-60 overflow-y-auto divide-y divide-subtle p-1">
               {cycles.length === 0 ? (
                 <div className="p-3 text-center text-xs text-role-secondary">
-                  چرخه‌ای تعریف نشده است.
+                  فصلی تعریف نشده است.
                 </div>
               ) : (
                 cycles.map((c, idx) => {
@@ -340,7 +341,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                           </span>
                         )}
                         {isCurrent && (
-                          <span className="sr-only">(چرخه فعال)</span>
+                          <span className="sr-only">(فصل فعال)</span>
                         )}
                       </button>
 
@@ -350,9 +351,9 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                           variant={isConfirming ? 'danger' : 'danger-ghost'}
                           type="button"
                           onClick={(e) => handleDeleteCycleClick(e, c.id)}
-                          className={`p-2 min-h-11 min-w-11 radius-control-sm text-xs shrink-0 flex items-center justify-center touch-manipulation focus-ring-tactical ${isConfirming ? 'font-bold px-2 py-1 shadow-raised animate-pulse motion-reduce:animate-none' : ''}`}
-                          aria-label={isConfirming ? `تایید حذف قطعی چرخه ${c.title}` : `حذف چرخه ${c.title}`}
-                          title={isConfirming ? 'کلیک مجدد برای حذف قطعی' : 'حذف این چرخه'}
+                          className="shrink-0"
+                          aria-label={isConfirming ? `تایید حذف قطعی فصل ${c.title}` : `حذف فصل ${c.title}`}
+                          title={isConfirming ? 'کلیک مجدد برای حذف قطعی' : 'حذف این فصل'}
                         >
                           {isConfirming ? (
                             <span className="text-xs whitespace-nowrap leading-none">تایید حذف؟</span>
@@ -376,10 +377,10 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                     setConfirmDeleteCycleId(null);
                     onOpenNewCycleModal();
                   }}
-                  className="w-full py-3 min-h-11 px-3 radius-control text-xs font-bold flex items-center justify-center gap-2 shadow-raised touch-manipulation focus-ring-tactical"
+                  className="w-full"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>چرخهٔ تازه</span>
+                  <span>فصل تازه</span>
                 </Button>
               )}
               <Button variant="secondary"
@@ -389,10 +390,10 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                   setConfirmDeleteCycleId(null);
                   onSelectTab('archives');
                 }}
-                className="w-full py-3 min-h-11 px-3 radius-control text-xs font-bold flex items-center justify-center gap-2 touch-manipulation focus-ring-tactical"
+                className="w-full"
               >
                 <Archive className="w-3.5 h-3.5 text-role-muted" />
-                <span>سوابق چرخه‌ها</span>
+                <span>سوابق فصل‌ها</span>
               </Button>
             </div>
           </motion.div>
@@ -400,23 +401,30 @@ const NavbarComponent: React.FC<NavbarProps> = ({
         </AnimatePresence>
   );
   const cycleSwitcher = (
-      <div className={`relative min-w-0 z-20 ${inRail ? 'w-full' : ''}`}>
+      <div className={inRail ? 'w-full' : 'flex'}>
         <button 
           ref={cycleDropdownButtonRef}
           type="button"
           onClick={() => setIsCycleDropdownOpen(!isCycleDropdownOpen)}
           aria-expanded={isCycleDropdownOpen}
           aria-haspopup="true"
-          aria-label={`انتخاب چرخه، چرخه فعلی: ${currentCycle ? currentCycle.title : 'تعریف نشده'}`}
-          className={`h-8 sm:h-9 hit-y-44 min-w-11 surface-z1 hover:surface-z2 active:surface-z3 border-subtle radius-control px-2 text-xs text-role-primary inline-flex items-center gap-1 sm:gap-2 transition cursor-pointer shrink-0 touch-manipulation relative z-10 focus-ring-tactical ${
-            inRail ? 'w-full justify-center' : 'justify-center'
-          } ${inRail && railExpanded ? 'sm:justify-between' : ''}`}
+          aria-label={`انتخاب فصل، فصل فعلی: ${currentCycle ? currentCycle.title : 'تعریف نشده'}`}
+          data-placement={inRail ? 'rail' : undefined}
+          data-expanded={inRail && railExpanded ? true : undefined}
+          data-tone="default"
+          className={`ds-hub-control focus-ring-tactical ${inRail ? '' : 'hit-y-44'}`}
         >
-          <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 radius-pill shrink-0 ${currentCycle ? 'bg-success-bold' : 'bg-reward-bold'}`}></span>
-          <span className="font-bold whitespace-nowrap text-xs ">
-            {inRail && !railExpanded ? cycleNumberDisplay : cycleTitleDisplay}
-          </span>
-          {!inRail || railExpanded ? <ChevronDown className="w-3 h-3 text-role-muted shrink-0" /> : null}
+          {/* Active cycle = success dot; none = a quiet dot (amber is reserved for «روز پیشرو», ADR-039). */}
+          <span className={`w-2 h-2 radius-pill shrink-0 ${currentCycle ? 'bg-success-bold' : 'bg-neutral-bold'}`} />
+          {inRail ? (
+            <span className={`font-bold whitespace-nowrap ${railExpanded ? 'flex-1 text-start' : ''}`}>{railExpanded ? cycleTitleDisplay : cycleNumberDisplay}</span>
+          ) : (
+            <>
+              <span className="layout-hub-long font-bold whitespace-nowrap">{cycleTitleDisplay}</span>
+              <span className="layout-hub-short font-bold">{cycleNumberDisplay}</span>
+            </>
+          )}
+          {!inRail || railExpanded ? <ChevronDown className="ds-hub-control__caret" /> : null}
         </button>
 
         {inRail
@@ -461,21 +469,21 @@ const NavbarComponent: React.FC<NavbarProps> = ({
       >
         <div>
         <PageContainer padding="hub" className="top-hub-titlebar-content relative">
-          <div className="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-4">
+          <div className="layout-hub-row layout-hub-group flex flex-wrap items-center justify-between">
             
             {/* Brand & Cycle Switcher */}
-            <div className="flex items-center gap-2 sm:gap-4 min-w-0 shrink">
+            <div className="layout-hub-group flex items-center">
               <button
                 type="button"
                 onClick={() => handleTabClick('battlefield')}
-                aria-label="میدان نبرد - بازگشت به صفحه اصلی"
-                className="relative hit-y-44 min-w-11 inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer focus-ring-tactical radius-control text-start leading-none"
+                aria-label="بوشیدو، رفتن به میدان"
+                className="layout-hub-control relative hit-y-44 inline-flex items-center justify-center shrink-0 cursor-pointer active:scale-95 focus-ring-tactical radius-control leading-none"
               >
                 {/* logo-min = 32px; clear-space handled by fixed hub height */}
                 <BushidoLogo
                   variant="mark-white"
                   size={32}
-                  className="h-8 sm:h-9"
+                  className="layout-hub-mark"
                   decorative
                 />
               </button>
@@ -493,7 +501,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
               onOpenPaymentModal={onOpenPaymentModal}
               onSelectTab={onSelectTab}
               setShowStreakInfo={setShowStreakInfo}
-              userProfile={userProfile}
+              userProfile={navProfile}
             />
           </div>
         </PageContainer>
@@ -511,7 +519,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
           mainTabs={mainTabs}
           metrics={metrics}
           shouldReduceMotion={shouldReduceMotion}
-          userProfile={userProfile}
+          userProfile={navProfile}
         />
       )}
 
@@ -523,21 +531,21 @@ const NavbarComponent: React.FC<NavbarProps> = ({
           mainTabs={railTabs}
           metrics={metrics}
           sizeClass={sizeClass}
-          userProfile={userProfile}
+          userProfile={navProfile}
           railExpanded={railExpanded}
           onToggleRailExpanded={toggleRailExpanded}
           brand={
             <button
               type="button"
               onClick={() => handleTabClick('battlefield')}
-              aria-label="میدان نبرد - بازگشت به صفحه اصلی"
-              className={`h-11 w-full inline-flex items-center gap-2 px-2 cursor-pointer focus-ring-tactical radius-control leading-none ${
+              aria-label="بوشیدو، رفتن به میدان"
+              className={`layout-nav-row w-full inline-flex items-center gap-2 px-2 cursor-pointer active:scale-95 focus-ring-tactical radius-control leading-none ${
                 railExpanded ? 'justify-start' : 'justify-center'
               }`}
             >
-              <BushidoLogo variant="mark-white" size={28} className="h-7 shrink-0" decorative />
+              <BushidoLogo variant="mark-white" size={32} className="h-8 shrink-0" decorative />
               {railExpanded ? (
-                <span className="font-bold text-sm text-role-primary tracking-tight truncate">بوشیدو</span>
+                <span className="font-bold text-sm text-role-primary truncate">بوشیدو</span>
               ) : null}
             </button>
           }
@@ -555,7 +563,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
             <NavbarRailAccount
               expanded={railExpanded}
               activeTab={activeTab}
-              userProfile={userProfile}
+              userProfile={navProfile}
               onOpenAuthModal={onOpenAuthModal}
               onOpenPaymentModal={onOpenPaymentModal}
               onSelectTab={onSelectTab}

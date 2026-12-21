@@ -1,4 +1,4 @@
-import { Cycle, OfflineQueueItem } from '../../types';
+import { Cycle, OfflineQueueItem } from '../../../shared/types';
 import {
   normalizeQueueOwner,
   isValidCycleResponse,
@@ -15,6 +15,7 @@ import {
   classifyReplayResponse,
   shouldQueueOfflineMutation,
   quarantineQueueItems,
+  quarantineItemAndDependents,
 } from '../offlineQueueUtils';
 
 import {
@@ -24,12 +25,16 @@ import {
   verifyActiveAccount,
   safeMergeReconciledCycles,
 } from './helpers';
+import { applyStaleDatasetGeneration, datasetGenerationHeaders } from '../datasetGeneration';
+import { passRequiredMessageFa } from '../../../shared/offer/entitlement';
 export interface ExecuteDirectCreateCycleMutationParams {
   newCycle: Cycle;
   ownerId: string | null | undefined;
   authToken: string | null | undefined;
   fetchFn?: typeof fetch;
   activeAccountRef?: { current: string | null };
+  /** The device's logical day now (ت۶): the server judges the start floor at it, also on replay. */
+  clientLogicalToday?: string;
 }
 
 export interface ExecuteDirectUpdateCycleMutationParams {
@@ -60,6 +65,7 @@ export type DirectCycleMutationResult =
   | { status: 'AUTH_REQUIRED'; statusCode: 401; queueItemId: string }
   | { status: 'FORBIDDEN'; statusCode: 403; queueItemId: string }
   | { status: 'VALIDATION_ERROR'; statusCode: number; queueItemId: string }
+  | { status: 'PASS_REQUIRED'; statusCode: 402; queueItemId: string; messageFa: string }
   | { status: 'ENTITY_MISSING'; statusCode: 404; queueItemId: string }
   | { status: 'CONFLICT'; statusCode: 409 | 428; conflictDetails: any; queueItemId: string }
   | { status: 'RATE_LIMITED'; statusCode: 429; queueItemId: string; retryCount: number; nextRetryAt?: number }
@@ -82,10 +88,11 @@ export async function executeDirectCreateCycleMutation(
   }
 
   const { payload: cyclePayload, isValid } = prepareDirectCreateCyclePayload(newCycle);
+  if (params.clientLogicalToday) cyclePayload.clientLogicalToday = params.clientLogicalToday;
   if (!isValid) {
     return {
       status: 'INVALID_PRECONDITION',
-      messageFa: 'اطلاعات چرخه جدید نامعتبر است.',
+      messageFa: 'اطلاعات فصل جدید نامعتبر است.',
       clientPayload: cyclePayload
     };
   }
@@ -140,10 +147,10 @@ export async function executeDirectCreateCycleMutation(
   try {
     const res = await activeFetch('/api/cycles', {
       method: 'POST',
-      headers: {
+      headers: datasetGenerationHeaders(ownerId, {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${authToken}`
-      },
+      }),
       body: JSON.stringify(requestBody)
     });
 
@@ -238,6 +245,20 @@ export async function executeDirectCreateCycleMutation(
       }
     } else {
       markQueueItemInFlight(ownerId, queueItem.id, false);
+
+      // ADR-040: 402 PASS_REQUIRED is an answer, not a failure to retry or quarantine. The item
+      // leaves the queue; the caller rolls back and puts the form input back as the draft.
+      if (res.status === 402) {
+        removeReplayedQueueItems(ownerId, [queueItem.id]);
+        const body = await res.json().catch(() => null);
+        return {
+          status: 'PASS_REQUIRED',
+          statusCode: 402,
+          queueItemId: queueItem.id,
+          messageFa: typeof body?.messageFa === 'string' && body.messageFa ? body.messageFa : passRequiredMessageFa('cycle'),
+        };
+      }
+
       const classification = classifyReplayResponse(res.status, 'CREATE_CYCLE');
 
       if (classification === 'AUTH_REQUIRED') {
@@ -250,17 +271,12 @@ export async function executeDirectCreateCycleMutation(
       }
 
       if (classification === 'FORBIDDEN') {
-        const currentQueueForCleanup = getOfflineQueue(ownerId);
-        const dependentDeletes = currentQueueForCleanup.filter(item =>
-          item.type === 'DELETE_CYCLE' && item.parentOperationId === queueItem.id
-        ).map(item => item.id);
-
-        quarantineQueueItems(
-          [{ ...queueItem, inFlight: false, classification: 'FORBIDDEN' }],
-          'HTTP 403 Forbidden - permission denied',
-          ownerId
+        quarantineItemAndDependents(
+          ownerId,
+          { ...queueItem, inFlight: false },
+          'FORBIDDEN',
+          'HTTP 403 Forbidden - permission denied'
         );
-        removeReplayedQueueItems(ownerId, [queueItem.id, ...dependentDeletes]);
         return {
           status: 'FORBIDDEN',
           statusCode: 403,
@@ -269,17 +285,12 @@ export async function executeDirectCreateCycleMutation(
       }
 
       if (classification === 'VALIDATION_ERROR') {
-        const currentQueueForCleanup = getOfflineQueue(ownerId);
-        const dependentDeletes = currentQueueForCleanup.filter(item =>
-          item.type === 'DELETE_CYCLE' && item.parentOperationId === queueItem.id
-        ).map(item => item.id);
-
-        quarantineQueueItems(
-          [{ ...queueItem, inFlight: false, classification: 'VALIDATION_ERROR' }],
-          `HTTP ${res.status} Validation Error`,
-          ownerId
+        quarantineItemAndDependents(
+          ownerId,
+          { ...queueItem, inFlight: false },
+          'VALIDATION_ERROR',
+          `HTTP ${res.status} Validation Error`
         );
-        removeReplayedQueueItems(ownerId, [queueItem.id, ...dependentDeletes]);
         return {
           status: 'VALIDATION_ERROR',
           statusCode: res.status,
@@ -291,6 +302,7 @@ export async function executeDirectCreateCycleMutation(
         removeReplayedQueueItems(ownerId, [queueItem.id]);
 
         const conflictJson = await res.json().catch(() => null);
+        applyStaleDatasetGeneration(ownerId, conflictJson);
         const parsedConflict = parseSafeConflictDetails(res.status, conflictJson, 'CYCLE', newCycle.id);
         recordClientConflict(ownerId, {
           mutationType: 'CREATE_CYCLE',
@@ -406,12 +418,12 @@ export async function executeDirectUpdateCycleMutation(
       statusCode: 428,
       expectedRevision: undefined,
       currentRevision: undefined,
-      messageFa: 'نسخه تأیید شده این چرخه در حافظه محلی معتبر نیست. در حال همگام‌سازی مجدد با سرور...',
+      messageFa: 'نسخه تأیید شده این فصل در حافظه محلی معتبر نیست. در حال همگام‌سازی مجدد با سرور...',
       clientPayload: cyclePayload
     });
     return {
       status: 'INVALID_PRECONDITION',
-      messageFa: 'نسخه تأیید شده این چرخه در حافظه محلی معتبر نیست. در حال همگام‌سازی مجدد با سرور...',
+      messageFa: 'نسخه تأیید شده این فصل در حافظه محلی معتبر نیست. در حال همگام‌سازی مجدد با سرور...',
       clientPayload: cyclePayload
     };
   }
@@ -469,10 +481,10 @@ export async function executeDirectUpdateCycleMutation(
   try {
     const res = await activeFetch(`/api/cycles/${updatedCycle.id}`, {
       method: 'PUT',
-      headers: {
+      headers: datasetGenerationHeaders(ownerId, {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${authToken}`
-      },
+      }),
       body: JSON.stringify(requestBody)
     });
 
@@ -558,12 +570,12 @@ export async function executeDirectUpdateCycleMutation(
       }
 
       if (classification === 'FORBIDDEN') {
-        quarantineQueueItems(
-          [{ ...queueItem, inFlight: false, classification: 'FORBIDDEN' }],
-          'HTTP 403 Forbidden - permission denied',
-          ownerId
+        quarantineItemAndDependents(
+          ownerId,
+          { ...queueItem, inFlight: false },
+          'FORBIDDEN',
+          'HTTP 403 Forbidden - permission denied'
         );
-        removeReplayedQueueItems(ownerId, [queueItem.id]);
         return {
           status: 'FORBIDDEN',
           statusCode: 403,
@@ -572,12 +584,12 @@ export async function executeDirectUpdateCycleMutation(
       }
 
       if (classification === 'ENTITY_MISSING') {
-        quarantineQueueItems(
-          [{ ...queueItem, inFlight: false, classification: 'ENTITY_MISSING' }],
-          'HTTP 404 Entity Missing for UPDATE_CYCLE',
-          ownerId
+        quarantineItemAndDependents(
+          ownerId,
+          { ...queueItem, inFlight: false },
+          'ENTITY_MISSING',
+          'HTTP 404 Entity Missing for UPDATE_CYCLE'
         );
-        removeReplayedQueueItems(ownerId, [queueItem.id]);
         return {
           status: 'ENTITY_MISSING',
           statusCode: 404,
@@ -586,12 +598,12 @@ export async function executeDirectUpdateCycleMutation(
       }
 
       if (classification === 'VALIDATION_ERROR') {
-        quarantineQueueItems(
-          [{ ...queueItem, inFlight: false, classification: 'VALIDATION_ERROR' }],
-          `HTTP ${res.status} Validation Error`,
-          ownerId
+        quarantineItemAndDependents(
+          ownerId,
+          { ...queueItem, inFlight: false },
+          'VALIDATION_ERROR',
+          `HTTP ${res.status} Validation Error`
         );
-        removeReplayedQueueItems(ownerId, [queueItem.id]);
         return {
           status: 'VALIDATION_ERROR',
           statusCode: res.status,
@@ -718,12 +730,12 @@ export async function executeDirectDeleteCycleMutation(
       statusCode: 428,
       expectedRevision: undefined,
       currentRevision: undefined,
-      messageFa: 'نسخه تأیید شده این چرخه برای حذف معتبر نیست. در حال همگام‌سازی مجدد با سرور...',
+      messageFa: 'نسخه تأیید شده این فصل برای حذف معتبر نیست. در حال همگام‌سازی مجدد با سرور...',
       clientPayload: deletePayload
     });
     return {
       status: 'INVALID_PRECONDITION',
-      messageFa: 'نسخه تأیید شده این چرخه برای حذف معتبر نیست. در حال همگام‌سازی مجدد با سرور...',
+      messageFa: 'نسخه تأیید شده این فصل برای حذف معتبر نیست. در حال همگام‌سازی مجدد با سرور...',
       clientPayload: deletePayload
     };
   }
@@ -820,12 +832,12 @@ export async function executeDirectDeleteCycleMutation(
       }
 
       if (classification === 'FORBIDDEN') {
-        quarantineQueueItems(
-          [{ ...queueItem, inFlight: false, classification: 'FORBIDDEN' }],
-          'HTTP 403 Forbidden - permission denied',
-          ownerId
+        quarantineItemAndDependents(
+          ownerId,
+          { ...queueItem, inFlight: false },
+          'FORBIDDEN',
+          'HTTP 403 Forbidden - permission denied'
         );
-        removeReplayedQueueItems(ownerId, [queueItem.id]);
         return {
           status: 'FORBIDDEN',
           statusCode: 403,
@@ -834,12 +846,12 @@ export async function executeDirectDeleteCycleMutation(
       }
 
       if (classification === 'VALIDATION_ERROR') {
-        quarantineQueueItems(
-          [{ ...queueItem, inFlight: false, classification: 'VALIDATION_ERROR' }],
-          `HTTP ${res.status} Validation Error`,
-          ownerId
+        quarantineItemAndDependents(
+          ownerId,
+          { ...queueItem, inFlight: false },
+          'VALIDATION_ERROR',
+          `HTTP ${res.status} Validation Error`
         );
-        removeReplayedQueueItems(ownerId, [queueItem.id]);
         return {
           status: 'VALIDATION_ERROR',
           statusCode: res.status,

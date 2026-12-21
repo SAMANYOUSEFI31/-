@@ -23,7 +23,7 @@ import {
   nextLinkStateOnLink,
   nextLinkStateOnUnlink,
   type LinkStateFields,
-} from '../../src/engine/goalsEngine.js';
+} from '../../shared/engine/goalsEngine.js';
 
 function isoNow(): string {
   return new Date().toISOString();

@@ -13,6 +13,10 @@ export type PaymentFailureClassification =
 export interface PaymentRequestParams {
   userId: string;
   planId: string;
+  /**
+   * Whole Toman from the server catalog. A gateway that takes Rial converts once, in its adapter
+   * (`tomanToRial` in shared/config/plans.ts), and checks the verify amount in the same unit.
+   */
   amount: number;
   description?: string;
 }

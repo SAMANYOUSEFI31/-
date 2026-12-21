@@ -32,6 +32,12 @@ export interface WindowSizeClassInput {
   orientation?: 'portrait' | 'landscape';
 }
 
+/** Both the browser's media queries and the pure pixel resolver use the same priority. */
+export function shellClassForMedia(atLeastMd: boolean, atLeastLg: boolean, shortTouchLandscape: boolean): WindowSizeClass {
+  if (shortTouchLandscape || !atLeastMd) return 'compact';
+  return atLeastLg ? 'expanded' : 'medium';
+}
+
 /**
  * Pure resolver — unit-testable without DOM.
  * Compact landscape override only applies when pointer is coarse.
@@ -43,24 +49,11 @@ export function resolveWindowSizeClass(input: WindowSizeClassInput): WindowSizeC
     input.orientation === 'landscape' ||
     (input.orientation !== 'portrait' && width > height);
 
-  if (
-    input.pointerCoarse &&
-    isLandscape &&
-    height > 0 &&
-    height <= COMPACT_LANDSCAPE_MAX_HEIGHT_PX
-  ) {
-    return 'compact';
-  }
-
-  if (width < BREAKPOINT_MD_PX) {
-    return 'compact';
-  }
-
-  if (width < BREAKPOINT_LG_PX) {
-    return 'medium';
-  }
-
-  return 'expanded';
+  return shellClassForMedia(
+    width >= BREAKPOINT_MD_PX,
+    width >= BREAKPOINT_LG_PX,
+    Boolean(input.pointerCoarse) && isLandscape && height > 0 && height <= COMPACT_LANDSCAPE_MAX_HEIGHT_PX
+  );
 }
 
 export function prefersBottomNavigation(sizeClass: WindowSizeClass): boolean {

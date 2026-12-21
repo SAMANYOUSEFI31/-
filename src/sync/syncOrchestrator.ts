@@ -1,4 +1,4 @@
-import type { OfflineQueueItem } from '../types';
+import type { OfflineQueueItem } from '../../shared/types';
 import {
   replayAccountOfflineQueue,
   normalizeQueueOwner,

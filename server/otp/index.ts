@@ -8,14 +8,14 @@ import {
   createOtpRecord,
   updateOtpRecord,
   removeOtpRecord
-} from '../db/otp.js';
+} from '../db/index.js';
 import { normalizePhoneNumber } from '../utils/phone.js';
 import { sendOtpSms, OTP_PURPOSES, type OtpPurposeType } from '../sms/index.js';
 import {
   getJwtSecret,
   toEnglishDigits,
   isOtpDebugEnabled
-} from '../security.js';
+} from '../config/security.js';
 
 export { OTP_PURPOSES };
 export type { OtpPurposeType };

@@ -1,6 +1,6 @@
 /**
  * M2 / ADR-024: what goal views need about links (one prop instead of eight).
- * Pure selectors only; every rule lives in src/engine/goalsEngine.ts (One Base).
+ * Pure selectors only; every rule lives in shared/engine/goalsEngine.ts (One Base).
  */
 import type {
   DailyLog,
@@ -10,14 +10,13 @@ import type {
   GoalHabitLink,
   GoalPillarLink,
   HabitKey,
-} from '../../types';
+} from '../../../shared/types';
 import {
   isLinkActive,
-  resolveHabitLinks,
   type GoalLinkContext,
   type GoalHabitLinkLike,
   type GoalPillarLogLike,
-} from '../../engine/goalsEngine';
+} from '../../../shared/engine/goalsEngine';
 
 export interface GoalLinksModel {
   links: GoalHabitLink[];
@@ -45,14 +44,12 @@ export const EMPTY_GOAL_LINKS: GoalLinksModel = {
 export function goalLinkContext(
   habits: GoalHabit[],
   checkins: GoalCheckin[],
-  model: Pick<GoalLinksModel, 'links' | 'pillarLinks' | 'pillarLogs'>,
-  /** Pass goals to resolve un-migrated legacy habits (goalId, no link row) safely. */
-  goals?: Goal[]
+  model: Pick<GoalLinksModel, 'links' | 'pillarLinks' | 'pillarLogs'>
 ): GoalLinkContext {
   return {
     habits,
     checkins,
-    links: goals ? resolveHabitLinks(habits, model.links, goals) : model.links,
+    links: model.links,
     pillarLinks: model.pillarLinks,
     pillarLogs: model.pillarLogs as ReadonlyArray<GoalPillarLogLike>,
   };

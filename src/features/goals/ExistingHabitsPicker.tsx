@@ -1,8 +1,8 @@
 import React from 'react';
 import { Check, Home } from 'lucide-react';
-import type { Goal, GoalHabit, HabitKey } from '../../types';
-import type { GoalHabitLinkLike } from '../../engine/goalsEngine';
-import { FOUNDATION_HABITS } from '../../engine/bushidoCalculations';
+import type { Goal, GoalHabit, HabitKey } from '../../../shared/types';
+import type { GoalHabitLinkLike } from '../../../shared/engine/goalsEngine';
+import { FOUNDATION_HABITS } from '../../../shared/engine/bushidoCalculations';
 import { activeGoalsOfHabit } from './goalLinksModel';
 
 import { OptionButton } from '../../design-system';
@@ -55,11 +55,11 @@ export const ExistingHabitsPicker: React.FC<ExistingHabitsPickerProps> = ({
           const others = activeGoalsOfHabit(h.id, links, goals);
           return (
             <li key={h.id}>
-              <OptionButton
+              <OptionButton layout="tile"
                 type="button"
                 aria-pressed={selected}
                 onClick={() => onToggleHabit(h.id)}
-                className="w-full min-h-11 p-3 flex items-center justify-between gap-2 text-start focus-ring-tactical"
+                className="w-full"
               >
                 <span className="min-w-0 space-y-0.5">
                   <span className="block text-xs font-bold text-role-primary">{h.title}</span>
@@ -85,11 +85,11 @@ export const ExistingHabitsPicker: React.FC<ExistingHabitsPickerProps> = ({
           const selected = selectedPillarKeys.includes(p.key);
           return (
             <li key={p.key}>
-              <OptionButton
+              <OptionButton layout="tile"
                 type="button"
                 aria-pressed={selected}
                 onClick={() => onTogglePillar(p.key)}
-                className="w-full min-h-11 p-3 flex items-center justify-between gap-2 text-start focus-ring-tactical"
+                className="w-full"
               >
                 <span className="min-w-0 space-y-0.5">
                   <span className="inline-flex items-center gap-2 text-xs font-bold text-role-primary leading-none">
@@ -97,7 +97,7 @@ export const ExistingHabitsPicker: React.FC<ExistingHabitsPickerProps> = ({
                     {p.titleFa}
                   </span>
                   <span className="block text-xs text-role-muted leading-relaxed">
-                    پایهٔ خانه · تیکش در خانه زده می‌شود و امتیاز خانه تغییری نمی‌کند
+                    پایهٔ خانه · تیکش در خانه زده می‌شود و پایه‌های خانه تغییری نمی‌کنند
                   </span>
                 </span>
                 <span

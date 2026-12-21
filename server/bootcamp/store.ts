@@ -4,14 +4,10 @@ import {
   memoryStore,
   DBBootcampProgress,
 } from '../db/base.js';
-import { findUserById } from '../db/users.js';
-import {
-  resolveBootcampEntitlement,
-  BOOTCAMP_MONTHLY_PLAN_ID,
-} from '../../src/features/bootcamp/entitlement.js';
-import { getBootcampProgram } from '../../src/features/bootcamp/content/guide21.js';
-import { calculateRenewalExpiration } from '../payment/renewal.js';
-import { isBootcampPlan } from '../../src/config/plans.js';
+import { findUserById } from '../db/index.js';
+import { requiresDurableDatabase } from '../config/security.js';
+import { resolveOfferStatus } from '../../shared/offer/entitlement.js';
+import { getGuideProgram } from '../../shared/offer/guideProgram.js';
 
 export function mapPrismaBootcampProgress(row: any): DBBootcampProgress {
   return {
@@ -29,21 +25,29 @@ export function mapPrismaBootcampProgress(row: any): DBBootcampProgress {
   };
 }
 
-export async function getBootcampEntitlementForUser(userId: string) {
+export async function getGuideOfferForUser(userId: string) {
   const user = await findUserById(userId);
   if (!user) return null;
   return {
     user,
-    entitlement: resolveBootcampEntitlement({
-      isVip: user.isVip,
-      vipExpiresAt: user.vipExpiresAt,
-      bootcampExpiresAt: user.bootcampExpiresAt,
-    }),
-    program: getBootcampProgram(),
+    offer: resolveOfferStatus(user),
+    program: getGuideProgram(),
   };
 }
 
+function assertBootcampPersistence(operationName: string): void {
+  if (requiresDurableDatabase() && (!isPrismaAvailable || !prisma)) {
+    const err: any = new Error(
+      `Database persistence unavailable in a deployed environment (${operationName}). Authoritative PostgreSQL datasource required.`
+    );
+    err.code = 'SERVICE_UNAVAILABLE';
+    err.statusCode = 503;
+    throw err;
+  }
+}
+
 export async function listBootcampProgress(userId: string, programId: string): Promise<DBBootcampProgress[]> {
+  assertBootcampPersistence('listBootcampProgress');
   if (isPrismaAvailable && prisma) {
     const rows = await prisma.bootcampProgress.findMany({
       where: { userId, programId },
@@ -67,6 +71,7 @@ export async function upsertBootcampProgress(input: {
   revision?: number;
   lastClientOperationId?: string | null;
 }): Promise<DBBootcampProgress> {
+  assertBootcampPersistence('upsertBootcampProgress');
   const now = new Date();
   const nowIso = now.toISOString();
 
@@ -138,46 +143,3 @@ export async function upsertBootcampProgress(input: {
   memoryStore.bootcampProgress.push(created);
   return { ...created };
 }
-
-/**
- * Extend bootcamp and/or VIP expiry after a successful payment.
- * Bootcamp-only plans do not force isVip; VIP plans also extend bootcamp (union).
- */
-export function applyPlanEntitlementsToUser(
-  user: {
-    isVip: boolean;
-    tier: string;
-    vipSince?: string | null;
-    vipExpiresAt?: string | null;
-    bootcampExpiresAt?: string | null;
-    paymentRefId?: string | null;
-  },
-  planId: string,
-  durationDays: number,
-  tier: string,
-  refId: string,
-  now: Date = new Date()
-) {
-  const nowIso = now.toISOString();
-  const next = { ...user };
-
-  if (isBootcampPlan(planId) || planId === BOOTCAMP_MONTHLY_PLAN_ID) {
-    const bootExpires = calculateRenewalExpiration(user.bootcampExpiresAt, durationDays, now);
-    next.bootcampExpiresAt = bootExpires.toISOString();
-    if (next.tier === 'free') next.tier = 'bootcamp';
-    next.paymentRefId = refId;
-    return next;
-  }
-
-  // VIP (and any other non-bootcamp paid plan): elevate VIP and union-unlock Bootcamp
-  const vipExpires = calculateRenewalExpiration(user.vipExpiresAt, durationDays, now);
-  next.isVip = true;
-  next.tier = tier || 'vip_samurai';
-  next.vipSince = user.vipSince || nowIso;
-  next.vipExpiresAt = vipExpires.toISOString();
-  next.bootcampExpiresAt = calculateRenewalExpiration(user.bootcampExpiresAt ?? user.vipExpiresAt, durationDays, now).toISOString();
-  next.paymentRefId = refId;
-  return next;
-}
-
-export { BOOTCAMP_MONTHLY_PLAN_ID };

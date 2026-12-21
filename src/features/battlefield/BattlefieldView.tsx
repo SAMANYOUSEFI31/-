@@ -1,64 +1,87 @@
 import { InfoTip } from '../../shared/components/feedback/InfoTip';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { DailyLog, Cycle, CycleMetrics, HabitKey, Goal, GoalHabit, GoalCheckin } from '../../types';
-import { resolveFoundationHabits, computeDailyProperties } from '../../engine/bushidoCalculations';
-import { getLogicalTodayDate, addDaysToDate, getRelativeDateLabel, formatPersianDate } from '../../shared/utils/dateUtils';
-import { isDateBeforeCycleStart } from '../../engine/cycleDayRange';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
+import { DailyLog, Cycle, CycleMetrics, HabitKey, Goal, GoalHabit, GoalCheckin } from '../../../shared/types';
+import {
+  FOUNDATION_HABITS,
+  PILLAR_COUNT,
+  computeDailyProperties,
+  countDonePillars,
+} from '../../../shared/engine/bushidoCalculations';
+import { isMasteryDay, resolveEffectiveFocusHabitId } from '../../../shared/engine/dayFocus';
+import { dayEditState, LATE_LOG_LABEL_FA } from '../../../shared/engine/dayEditWindow';
+import { useGoalFocus } from '../goals/GoalFocusContext';
+import {
+  addDaysToDate,
+  DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
+  formatPersianDate,
+  hourInTimeZone,
+} from '../../../shared/utils/dateUtils';
+import {
+  confirmTimeZoneShift,
+  resolveOpenLogicalToday,
+} from '../../shared/utils/logicalDayLock';
+import { compareCycleLogs, isDateBeforeCycleStart, logBelongsToCycle } from '../../../shared/engine/cycleDayRange';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
 import { safeGetLocalStorage, safeSetLocalStorage } from '../../sync/storageUtils';
 import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
-import { CustomHabitPrompt } from '../habits/CustomHabitPrompt';
 import { NextMoveCard } from '../return-path/NextMoveCard';
 import { MissedDayReviewCard } from '../autopsy/MissedDayReviewCard';
-import { deriveIncompleteUnresolvedLogs } from '../../engine/incompleteAutopsy';
+import { createVirtualIncompletePlaceholder, deriveIncompleteUnresolvedLogs } from '../../../shared/engine/incompleteAutopsy';
 import { deriveUnloggedDays } from '../autopsy/unloggedDayUtils';
 import { WeeklyReviewCard } from '../reviews/WeeklyReviewCard';
 import { CycleEndDueCard } from '../reviews/CycleEndDueCard';
-import { isCycleEndReviewDue, findLiveCycleOtherThan } from '../../engine/cycleEnd';
+import { isCycleEndReviewDue, findLiveCycleOtherThan } from '../../../shared/engine/cycleEnd';
 import { GoalsTodayBlock } from '../goals/GoalsTodayBlock';
 import { GoalEndReviewCard, type GoalEndDecision } from '../goals/GoalEndReviewCard';
 import { useGoalEndSnooze } from '../goals/useGoalEndSnooze';
-import { findDueWeeklyWindow } from '../../engine/reviewEngine';
-import { goalReviewDue, goalLinkedSummary } from '../../engine/goalsEngine';
+import { findDueWeeklyWindow } from '../../../shared/engine/reviewEngine';
+import {
+  absenceBandFromGapDays,
+  daysSinceLastHomeLog,
+  returnNoticeFa,
+} from '../../../shared/engine/returnAbsence';
+import { goalReviewDue, goalLinkedSummary } from '../../../shared/engine/goalsEngine';
 import { goalLinkContext, type GoalLinksModel } from '../goals/goalLinksModel';
-import { REVIEW_CONFIG } from '../../config/reviewConfig';
+import { REVIEW_CONFIG } from '../../../shared/config/reviewConfig';
 import { getOfflineQueue } from '../../sync/offlineQueue/queueState';
-import { isFeatureEnabled, type FeatureFlags } from '../../config/featureFlags';
-import type { Review } from '../../types';
+import { isFeatureEnabled, type FeatureFlags } from '../../../shared/config/featureFlags';
+import type { Review } from '../../../shared/types';
 import {
   isMissedDayReviewDismissed,
   rememberMissedDayReviewDismissal,
 } from '../autopsy/missedDayReviewDismissal';
-import { 
-  Target, 
-  Lock, 
-  Calendar, 
-  Zap, 
-  FileText, 
-  Swords,
-  ShieldCheck,
-  X,
-  Compass,
-  Rocket,
-  Check
-} from 'lucide-react';
+import { Lock, Calendar, Layers, NotebookPen, Plus, ShieldCheck, Compass, Undo2 } from 'lucide-react';
 import { InlineNotice, InlineNoticeAction } from '../../shared/components/feedback/InlineNotice';
 import { BattlefieldDayNavigator } from './components/BattlefieldDayNavigator';
-import { BattlefieldHabitCard } from './components/BattlefieldHabitCard';
-import { BattlefieldCoachBanner } from './components/BattlefieldCoachBanner';
-import { BattlefieldScoreHeader } from './components/BattlefieldScoreHeader';
+import { DayStatusHero } from './components/DayStatusHero';
+import { PillarTiles } from './components/PillarTiles';
+import { Disclosure } from '../../shared/components/layout/Disclosure';
 import {
   resolveDueLayer,
   isMissedDayLayer,
   onlyYesterday,
   isGoalEndSnoozed,
 } from './dueQueue';
-import { isSampleCycle } from '../../engine/sampleData';
+import { isSampleCycle } from '../../../shared/engine/sampleData';
 
-import { Button, TextArea } from '../../design-system';
+import { Button, TextArea, DueCard, SectionHeader } from '../../design-system';
+import { NoteConflictChoice } from './NoteConflictChoice';
+import {
+  clearNoteConflict,
+  readNoteConflict,
+  readTickChangeTrace,
+} from '../../sync/conflictIntent';
+import {
+  markFormDirty,
+  readNamespacedDraft,
+  writeNamespacedDraft,
+} from '../../shared/pwa/formDrafts';
+import { useUndoNotice } from '../goals/UndoNotice';
+import { isAnyOverlayOpen } from '../../shared/hooks/useBodyScrollLock';
+import { resolveBattlefieldArrowDayDelta, resolvePillarShortcut } from './dayNavKeyboard';
 interface BattlefieldViewProps {
   currentCycle: Cycle | null;
   metrics?: CycleMetrics | null;
@@ -78,12 +101,11 @@ interface BattlefieldViewProps {
   onOpenAutopsy: (log: DailyLog) => void;
   onNavigateToArchives?: () => void;
   onOpenCreateCycle?: () => void;
-  /** All cycles: an archived cycle's banner points to the live one instead of «شروع چرخه». */
+  /** All cycles: an archived cycle's banner points to the live one instead of «شروع فصل». */
   cycles?: Cycle[];
   /** Switches the viewed cycle (archived banner → live cycle). */
   onSelectCycle?: (cycle: Cycle) => void;
   onNavigateToHabitsGuide?: () => void;
-  onUpdateCycle?: (cycle: Cycle) => void;
   onCreateReview?: (input: {
     scope: string;
     cycleId?: string;
@@ -115,7 +137,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   goalCheckins = [],
   goalLinks,
   selectedDate,
-  nightOwlCutoffHour = 4,
+  nightOwlCutoffHour = DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
   featureFlags = null,
   ownerId = null,
   onSelectDate,
@@ -126,7 +148,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   cycles = [],
   onSelectCycle,
   onNavigateToHabitsGuide,
-  onUpdateCycle,
   onCreateReview,
   onOpenCycleSettings,
   onOpenCycleEndReview,
@@ -137,7 +158,10 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   onClearGoalHabitMissed,
   onGoalEndDecide,
 }) => {
-  const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
+  const [logicalDayEpoch, setLogicalDayEpoch] = useState(0);
+  const openDay = resolveOpenLogicalToday(nightOwlCutoffHour);
+  const logicalToday = openDay.logicalToday;
+  void logicalDayEpoch;
   const isToday = selectedDate === logicalToday;
   const isCycleArchived = !!currentCycle?.isArchived;
   const liveCycleElsewhere = isCycleArchived
@@ -145,62 +169,53 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     : undefined;
   const isFuture = selectedDate > logicalToday;
   const isPast = selectedDate < logicalToday;
-  const foundationHabits = useMemo(
-    () => resolveFoundationHabits(currentCycle),
-    [currentCycle?.customHabitTitle, currentCycle?.customHabitSubtitle, currentCycle?.id]
-  );
-
+  // ADR-038: a day's facts (pillars, mission, goal check-ins) are written only for today and the
+  // two previous logical days; note and review stay open.
+  const isFactsClosed = dayEditState(selectedDate, logicalToday) === 'closed';
+  const goalFocus = useGoalFocus();
 
   // Demo data clarification banner state (persisted)
   const isDemoCyclePreview = isSampleCycle(currentCycle);
-  const habitPromptStorageKey = currentCycle
-    ? `bushido_custom_habit_prompt_dismissed:${currentCycle.id}`
-    : 'bushido_custom_habit_prompt_dismissed:none';
-  const [showHabitPrompt, setShowHabitPrompt] = useState(false);
-
-  useEffect(() => {
-    if (!currentCycle || isDemoCyclePreview || currentCycle.customHabitTitle?.trim()) {
-      setShowHabitPrompt(false);
-      return;
-    }
-    setShowHabitPrompt(safeGetLocalStorage(habitPromptStorageKey) !== 'true');
-  }, [
-    currentCycle?.id,
-    currentCycle?.customHabitTitle,
-    isDemoCyclePreview,
-    habitPromptStorageKey,
-  ]);
-
-  const dismissHabitPrompt = useCallback(() => {
-    safeSetLocalStorage(habitPromptStorageKey, 'true');
-    setShowHabitPrompt(false);
-  }, [habitPromptStorageKey]);
 
   // Find or construct memoized stable log for selected date
   const activeLog: DailyLog = useMemo(() => {
-    const found = logs.find(l => l.date === selectedDate);
+    // The viewed cycle's own row first when a between-seasons row shares the date.
+    const found = logs.find(l => l.date === selectedDate && l.cycleId === currentCycle?.id)
+      ?? logs.find(l => l.date === selectedDate);
     if (found) return found;
-    return {
-      id: `log-${selectedDate}`,
-      cycleId: currentCycle?.id || '',
-      date: selectedDate,
-      createdAt: new Date().toISOString(),
-      wakeUp: false,
-      workout: false,
-      study: false,
-      journal: false,
-      hardTask: false,
-      specialMission: false
-    };
+    // Missing row stays unlogged. Do not invent a real empty DailyLog.
+    return createVirtualIncompletePlaceholder(currentCycle?.id || '', selectedDate);
   }, [logs, selectedDate, currentCycle?.id]);
 
   // Local state for smooth, real-time typing in notes without UI stutter
   const [notesValue, setNotesValue] = useState(activeLog?.notes || '');
+  // PRD 2.1: the day note is a collapsed row until it has text or the user opens it.
+  // PRD 2.1: the note row is open when it has text or a conflict, unless the user closed or opened it
+  // by hand (typing counts as open); derived, so a transient boot value never leaves an empty note open.
+  const [noteOpenChoice, setNoteOpenChoice] = useState<boolean | null>(null);
   const [isSaved, setIsSaved] = useState(true);
+  const [noteConflict, setNoteConflict] = useState(() =>
+    readNoteConflict(ownerId, 'daily-notes', selectedDate)
+  );
+  const tickTrace = readTickChangeTrace(ownerId, selectedDate);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Local optimistic state for zero-latency synchronous habit check toggles
   const [optimisticLog, setOptimisticLog] = useState<DailyLog | null>(null);
+  const yesterdayUndo = useUndoNotice();
+  const [isOnline, setIsOnline] = useState(
+    typeof navigator === 'undefined' ? true : navigator.onLine
+  );
+
+  useEffect(() => {
+    const syncOnline = () => setIsOnline(navigator.onLine);
+    window.addEventListener('online', syncOnline);
+    window.addEventListener('offline', syncOnline);
+    return () => {
+      window.removeEventListener('online', syncOnline);
+      window.removeEventListener('offline', syncOnline);
+    };
+  }, []);
 
   // Keep latest notes, activeLog, and handler in refs to guarantee zero data-loss on rapid unmount / date switch / rapid habit taps
   const latestNotesRef = useRef(notesValue);
@@ -229,8 +244,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   useEffect(() => {
     const currentInLogs = logs.find(l => l.date === selectedDate);
     if (optimisticLog && optimisticLog.date === selectedDate && currentInLogs) {
-      const allMatch = foundationHabits.every(h => Boolean(currentInLogs[h.key]) === Boolean(optimisticLog[h.key])) &&
-        Boolean(currentInLogs.specialMission) === Boolean(optimisticLog.specialMission);
+      const allMatch = FOUNDATION_HABITS.every(h => Boolean(currentInLogs[h.key]) === Boolean(optimisticLog[h.key]));
       if (allMatch) {
         setOptimisticLog(null);
       }
@@ -246,12 +260,31 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   const isFutureRef = useRef(isFuture);
   isFutureRef.current = isFuture;
 
-  // Flush any pending note changes immediately
+  // Date the in-memory notes belong to. Declared before flush so a day change
+  // writes the pending text onto that day, not the destination day.
+  const lastSyncDateRef = useRef(selectedDate);
+  const logsRef = useRef(logs);
+  logsRef.current = logs;
+  const currentCycleRef = useRef(currentCycle);
+  currentCycleRef.current = currentCycle;
+  const logicalTodayRef = useRef(logicalToday);
+  logicalTodayRef.current = logicalToday;
+  const isDemoCyclePreviewRef = useRef(isDemoCyclePreview);
+  isDemoCyclePreviewRef.current = isDemoCyclePreview;
+
+  // Flush any pending note changes immediately onto the day they were typed.
   const flushPendingNotes = useCallback(() => {
-    const currentActiveLog = (latestActiveLogRef.current && latestActiveLogRef.current.date === selectedDate)
+    const notesDate = lastSyncDateRef.current;
+    const cycle = currentCycleRef.current;
+    if (!notesDate || !cycle || isCycleArchivedRef.current || isDemoCyclePreviewRef.current) return;
+    if (notesDate > logicalTodayRef.current) return;
+    // Days after the cycle's end stay writable until it is archived (between seasons, plan ت۷).
+    if (isDateBeforeCycleStart(cycle, notesDate)) return;
+
+    const found = logsRef.current.find(l => l.date === notesDate);
+    const currentActiveLog = (latestActiveLogRef.current && latestActiveLogRef.current.date === notesDate)
       ? latestActiveLogRef.current
-      : activeLog;
-    if (!currentActiveLog || isCycleArchivedRef.current || isFutureRef.current) return;
+      : found ?? createVirtualIncompletePlaceholder(cycle.id, notesDate);
     const currentVal = latestNotesRef.current;
     if (currentVal !== (currentActiveLog.notes || '')) {
       const updated: DailyLog = {
@@ -262,10 +295,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
       onUpdateLogRef.current(updated);
       setIsSaved(true);
     }
-  }, [selectedDate, activeLog]);
-
-  // Sync with selected date changes while flushing any unsaved pending edits from the previous date
-  const lastSyncDateRef = useRef(selectedDate);
+  }, []);
   useEffect(() => {
     if (lastSyncDateRef.current !== selectedDate) {
       flushPendingNotes();
@@ -275,9 +305,27 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
       latestActiveLogRef.current = activeLog;
       setOptimisticLog(null);
     } else if (isSaved && notesValue !== (activeLog?.notes || '')) {
-      setNotesValue(activeLog?.notes || '');
+      const pendingConflict = readNoteConflict(ownerId, 'daily-notes', selectedDate);
+      if (pendingConflict) {
+        setNoteConflict(pendingConflict);
+        setNotesValue(pendingConflict.localText);
+      } else {
+        const draft = readNamespacedDraft(ownerId, `daily-notes:${selectedDate}`);
+        if (draft && draft !== (activeLog?.notes || '')) {
+          setNotesValue(draft);
+          setIsSaved(false);
+        } else {
+          setNotesValue(activeLog?.notes || '');
+        }
+      }
     }
-  }, [selectedDate, activeLog?.notes, isSaved, flushPendingNotes, activeLog]);
+    setNoteConflict(readNoteConflict(ownerId, 'daily-notes', selectedDate));
+  }, [selectedDate, activeLog?.notes, isSaved, flushPendingNotes, activeLog, ownerId]);
+
+  useEffect(() => {
+    setNoteOpenChoice(null);
+  }, [selectedDate, ownerId]);
+  const isNoteOpen = Boolean(noteConflict) || (noteOpenChoice ?? Boolean(notesValue));
 
   // Auto-resize textarea height to fit content naturally without awkward drag scroll
   useEffect(() => {
@@ -296,7 +344,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
 
   // Debounced auto-save to global store
   useEffect(() => {
-    if (isCycleArchived || isFuture || isSaved) return;
+    if (isCycleArchived || isFuture || isSaved || noteConflict) return;
 
     const timer = setTimeout(() => {
       const currentActiveLog = (latestActiveLogRef.current && latestActiveLogRef.current.date === selectedDate)
@@ -310,11 +358,13 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
         latestActiveLogRef.current = updated;
         onUpdateLogRef.current(updated);
         setIsSaved(true);
+        markFormDirty(`battlefield-notes:${selectedDate}`, false);
+        writeNamespacedDraft(ownerId, `daily-notes:${selectedDate}`, '');
       }
     }, 450);
 
     return () => clearTimeout(timer);
-  }, [notesValue, isSaved, isCycleArchived, isFuture, selectedDate, activeLog]);
+  }, [notesValue, isSaved, isCycleArchived, isFuture, selectedDate, activeLog, noteConflict, ownerId]);
 
   // Track navigation direction for directional slide animation (1: next, -1: prev)
   const [navDirection, setNavDirection] = useState<number>(0);
@@ -322,11 +372,9 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   // Touch swipe gesture handlers (smart touch-area: works across canvas with strict deliberate thresholds)
   const touchStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
 
-  const cycleStartDate = currentCycle?.startDate || '';
-
   const computed = useMemo(() => {
-    return computeDailyProperties(currentActiveLog, logs, logicalToday, cycleStartDate);
-  }, [currentActiveLog, logs, logicalToday, cycleStartDate]);
+    return computeDailyProperties(currentActiveLog, logicalToday, goalFocus(selectedDate));
+  }, [currentActiveLog, logicalToday, goalFocus, selectedDate]);
 
   const pendingLogDates = useMemo(() => {
     const dates = new Set<string>();
@@ -437,8 +485,8 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
         links: goalLinks?.links || [],
         pillarLinks: goalLinks?.pillarLinks || [],
         pillarLogs: logs,
-      }, goals),
-    [goalHabits, goalCheckins, goalLinks, logs, goals]
+      }),
+    [goalHabits, goalCheckins, goalLinks, logs]
   );
 
   const dueGoalEndCounts = useMemo(() => {
@@ -464,18 +512,42 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     let unlogged = 0;
     let cursor = dueWeeklyWindow.periodStart;
     while (cursor <= dueWeeklyWindow.periodEnd && cursor < logicalToday) {
-      const log = logs.find((l) => l.date === cursor && l.cycleId === currentCycle?.id);
-      if (!log) {
+      const log = currentCycle
+        ? logs.filter((l) => l.date === cursor && logBelongsToCycle(l, currentCycle)).sort(compareCycleLogs(currentCycle.id))[0]
+        : undefined;
+      const c = log ? computeDailyProperties(log, logicalToday, goalFocus(cursor)) : null;
+      if (!c || c.statusType === 'unlogged') {
         if (!pendingLogDates.has(cursor)) unlogged += 1;
+      } else if (c.isStandard) {
+        standard += 1;
       } else {
-        const c = computeDailyProperties(log, logs, logicalToday, cycleStartDate);
-        if (c.isStandard) standard += 1;
-        else incomplete += 1;
+        incomplete += 1;
       }
       cursor = addDaysToDate(cursor, 1);
     }
     return { standard, incomplete, unlogged };
-  }, [dueWeeklyWindow, logs, logicalToday, currentCycle?.id, pendingLogDates, cycleStartDate]);
+  }, [dueWeeklyWindow, logs, logicalToday, currentCycle?.id, pendingLogDates, goalFocus]);
+
+  // ADR-039 ت۴: keyboard shortcuts on a desktop — 1..4 toggle the pillars in their order on screen.
+  const pillarShortcutRef = useRef<((key: HabitKey) => void) | null>(null);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (isAnyOverlayOpen()) return;
+      const pillarKey = resolvePillarShortcut(event);
+      if (pillarKey) {
+        event.preventDefault();
+        pillarShortcutRef.current?.(pillarKey);
+        return;
+      }
+      const delta = resolveBattlefieldArrowDayDelta(event, 'rtl');
+      if (delta == null) return;
+      event.preventDefault();
+      setNavDirection(delta);
+      onSelectDate(addDaysToDate(selectedDate, delta));
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onSelectDate, selectedDate]);
 
   // 1. Guard against No Active Cycle / Compact Empty State (Phase 1A)
   // (Placed AFTER all hooks to strictly adhere to React Rules of Hooks)
@@ -484,7 +556,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     // today's goal habits and answer a due goal-end review (docs/reference/09 D2).
     const goalsOn = isFeatureEnabled(featureFlags, 'goals');
     return (
-      <div className="space-y-4 w-full" dir="rtl">
+      <div className="ds-page-stack w-full" dir="rtl">
         <CompactEmptyCycleState
           onOpenCreateCycle={onOpenCreateCycle || onNavigateToArchives || (() => {})}
           onNavigateToHabitsGuide={onNavigateToHabitsGuide || (() => {})}
@@ -522,7 +594,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             links={goalLinks?.links || []}
             selectedDate={selectedDate}
             today={logicalToday}
-            isLocked={isFuture}
+            isLocked={isFuture || isFactsClosed}
             onToggleDone={(habit, date) => onToggleGoalHabitDone?.(habit, date)}
             onMarkMissed={(habit, date) => onMarkGoalHabitMissed?.(habit, date)}
             onClearMissed={(habit, date) => onClearGoalHabitMissed?.(habit, date)}
@@ -539,10 +611,14 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   const isAfterCycleEnd = selectedDate > currentCycle.endDate;
   // A day before the cycle's start is not this cycle's day (item 5; server refuses it too).
   const isBeforeCycleStart = isDateBeforeCycleStart(currentCycle, selectedDate);
-  const isPeriodLocked = isCycleArchived || isFuture || isAfterCycleEnd || isBeforeCycleStart;
+  // Five-wave plan ت۷ / PRD 2.3: the season-end review is an invitation, not a gate. Days after
+  // the end stay open (inside the late-log window) until the cycle is archived; the next season
+  // that covers them counts them (shared/engine/cycleDayRange.ts logBelongsToCycle).
+  const isPeriodLocked = isCycleArchived || isFuture || isBeforeCycleStart;
   // ADR-027 §2: the sample is a read-only preview (no tick, note or review). Goal habits are the
   // user's own data, independent of the cycle, so their panel keeps only the period lock.
   const isLocked = isPeriodLocked || isDemoCyclePreview;
+  const isPillarsLocked = isLocked || isFactsClosed;
   // ADR-023 §2–3: one due layer at a time, fixed priority, never on sample data.
   const dueLayer = resolveDueLayer({
     isToday,
@@ -592,6 +668,10 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
       />
     ) : null;
 
+  // The day hero's halo answers «your tap just completed the day», so it needs the tap's time.
+  const [lastTierActionAt, setLastTierActionAt] = useState(0);
+  const markTierAction = () => setLastTierActionAt(Date.now());
+
   const toggleHabit = (key: HabitKey) => {
     if (isCycleArchived) {
       soundFX.playWarning();
@@ -604,7 +684,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
       return;
     }
 
-    if (isLocked) {
+    if (isPillarsLocked) {
       soundFX.playWarning();
       haptics.warningAlert();
       return;
@@ -625,20 +705,20 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     latestActiveLogRef.current = updated;
     setOptimisticLog(updated);
 
-    const habitKeys: HabitKey[] = ['wakeUp', 'workout', 'study', 'journal', 'hardTask'];
-    const wasStandard = habitKeys.every(k => baseLog[k]);
-    const willBeStandard = habitKeys.every(k => (k === key ? nextVal : updated[k]));
+    const wasStandard = countDonePillars(baseLog) === PILLAR_COUNT;
+    const willBeStandard = countDonePillars(updated) === PILLAR_COUNT;
 
     if (!nextVal) {
       // Unchecking habit
       haptics.uncheckTap();
     } else if (!wasStandard && willBeStandard) {
-      if (updated.specialMission) {
-        // 10/10 Mastery - Noble Bronze Harmonized Resonance
+      const focus = goalFocus(selectedDate);
+      const mission = resolveEffectiveFocusHabitId(focus.dueGoalHabitIds, updated.focusGoalHabitId);
+      if (isMasteryDay(true, mission, focus)) {
+        // «روز پیشرو»: four pillars and today's mission done
         soundFX.playMastery();
         haptics.masterySuccess();
       } else {
-        // 8/10 Standard Day - Emerald Vitality
         soundFX.playStandardDay();
         haptics.standardDaySuccess();
       }
@@ -647,51 +727,19 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
       haptics.lightTap();
     }
 
+    // No header Undo (Gemini audit item 8): the tile stays where it was, so a second tap is the
+    // undo and writes the same day state; a second control for it was noise.
     onUpdateLog(updated);
   };
 
-  const toggleSpecialMission = () => {
-    if (isCycleArchived || isLocked || isFuture) {
-      soundFX.playWarning();
-      haptics.warningAlert();
-      return;
-    }
-
-    // Always compute next state from the latest known log for selectedDate to prevent race conditions on rapid taps
-    const baseLog = (latestActiveLogRef.current && latestActiveLogRef.current.date === selectedDate)
-      ? latestActiveLogRef.current
-      : currentActiveLog;
-
-    const nextVal = !baseLog.specialMission;
-    const updated: DailyLog = {
-      ...baseLog,
-      specialMission: nextVal
-    };
-
-    // Immediately record locally and in optimistic state so UI updates instantaneously in 0ms
-    latestActiveLogRef.current = updated;
-    setOptimisticLog(updated);
-
-    const habitKeys: HabitKey[] = ['wakeUp', 'workout', 'study', 'journal', 'hardTask'];
-    const isStandard = habitKeys.every(k => updated[k]);
-
-    if (!nextVal) {
-      haptics.uncheckTap();
-    } else if (nextVal && isStandard) {
-      // Reached 10/10 Mastery
-      soundFX.playMastery();
-      haptics.masterySuccess();
-    } else {
-      soundFX.playCheck();
-      haptics.lightTap();
-    }
-
-    onUpdateLog(updated);
-  };
+  pillarShortcutRef.current = isPillarsLocked ? null : toggleHabit;
 
   const handleNotesChange = (val: string) => {
     if (isLocked) return;
+    setNoteOpenChoice(true);
     setNotesValue(val);
+    writeNamespacedDraft(ownerId, `daily-notes:${selectedDate}`, val);
+    markFormDirty(`battlefield-notes:${selectedDate}`, val !== (activeLog?.notes || ''));
     if (isSaved) {
       setIsSaved(false);
     }
@@ -747,38 +795,127 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     }
   };
 
+  const yesterday = addDaysToDate(logicalToday, -1);
+  const findYesterdayRow = () =>
+    logs
+      .filter((l) => l.date === yesterday && logBelongsToCycle(l, currentCycle))
+      .sort(compareCycleLogs(currentCycle.id))[0];
+  const yesterdayLog = findYesterdayRow() ?? createVirtualIncompletePlaceholder(currentCycle.id, yesterday);
+  // PRD 2.3: yesterday's forgotten pillars are ticked inside its due card (ADR-038 window: yesterday
+  // is always inside it). Unlike today's tiles this keeps a 10s Undo: the card changes or leaves
+  // the queue as the tick lands (unlogged → incomplete, four pillars → gone), so the tile that was
+  // tapped may no longer be there to tap again.
+  const toggleYesterdayPillar = (key: HabitKey) => {
+    if (isCycleArchived || isDemoCyclePreview) return;
+    const base = findYesterdayRow() ?? yesterdayLog;
+    const nextVal = !base[key];
+    const updated: DailyLog = { ...base, [key]: nextVal };
+    if (nextVal) {
+      soundFX.playCheck();
+      haptics.lightTap();
+    } else {
+      haptics.uncheckTap();
+    }
+    onUpdateLog(updated);
+    yesterdayUndo.show(nextVal ? 'پایهٔ دیروز ثبت شد.' : 'تیک پایهٔ دیروز برداشته شد.', () => onUpdateLog(base));
+  };
+  const yesterdayPillars = (
+    <>
+      <PillarTiles
+        idPrefix="battlefield-yesterday-pillar"
+        log={yesterdayLog}
+        locked={isCycleArchived || isDemoCyclePreview}
+        onToggle={toggleYesterdayPillar}
+        aria-label="پایه‌های دیروز"
+      />
+      {yesterdayUndo.notice ? (
+        <div role="status">
+          <Button variant="ghost" onClick={() => { yesterdayUndo.notice?.undo(); yesterdayUndo.clear(); }}>
+            <Undo2 aria-hidden="true" />
+            بازگردانی
+          </Button>
+        </div>
+      ) : null}
+    </>
+  );
+
+  const missionHabitId = computed.effectiveFocusHabitId ?? null;
+  const pinMission = (habit: GoalHabit) => {
+    if (isPillarsLocked) return;
+    const base = (latestActiveLogRef.current && latestActiveLogRef.current.date === selectedDate)
+      ? latestActiveLogRef.current
+      : currentActiveLog;
+    const updated: DailyLog = { ...base, focusGoalHabitId: habit.id };
+    latestActiveLogRef.current = updated;
+    setOptimisticLog(updated);
+    haptics.lightTap();
+    onUpdateLog(updated);
+  };
+
+  const backToToday = !isToday ? () => onSelectDate(logicalToday) : undefined;
+  const isBeforeCutoff = hourInTimeZone(new Date(), openDay.timeZone) < nightOwlCutoffHour;
+
   return (
-    <div 
+    <div
       id="battlefield-view-root"
-      className="space-y-4 touch-pan-y w-full select-none"
+      data-layout="page-column"
+      className="ds-page-stack touch-pan-y w-full"
       dir="rtl"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {showHabitPrompt && onUpdateCycle && currentCycle && (
-        <CustomHabitPrompt
-          isOpen={showHabitPrompt}
-          onDismiss={dismissHabitPrompt}
-          onSave={({ customHabitTitle, customHabitSubtitle }) => {
-            onUpdateCycle({
-              ...currentCycle,
-              customHabitTitle,
-              customHabitSubtitle,
-            });
-            dismissHabitPrompt();
-          }}
-        />
-      )}
-
       <BattlefieldDayNavigator
         selectedDate={selectedDate}
         logicalToday={logicalToday}
         nightOwlCutoffHour={nightOwlCutoffHour}
+        isBeforeCutoff={isBeforeCutoff}
         onPrevDay={() => navigateDate(addDaysToDate(selectedDate, -1), -1)}
         onNextDay={() => navigateDate(addDaysToDate(selectedDate, 1), 1)}
+        onJumpToToday={backToToday}
       />
 
-      {/* 1.5. Dynamic Day Content with Directional Micro-Slide */}
+      {!isOnline ? (
+        <p
+          id="battlefield-offline-status"
+          role="status"
+          className="text-xs text-role-secondary leading-relaxed text-start px-1"
+        >
+          آفلاین هستی؛ ثبت روی این دستگاه می‌ماند و بعد همگام می‌شود.
+        </p>
+      ) : !isDemoCyclePreview && (pendingLogDates.has(selectedDate) || currentActiveLog.isSynced === false) ? (
+        <p
+          id="battlefield-local-save-status"
+          role="status"
+          className="text-xs text-role-secondary leading-relaxed text-start px-1"
+        >
+          روی این دستگاه ذخیره شد؛ هنوز همگام نشده است.
+        </p>
+      ) : null}
+
+      {openDay.timezoneShift ? (
+        <InlineNotice
+          id="battlefield-timezone-shift-banner"
+          icon={Compass}
+          title="منطقهٔ زمانی عوض شد"
+          tone="info"
+          action={
+            <InlineNoticeAction
+              id="battlefield-timezone-shift-confirm-btn"
+              type="button"
+              onClick={() => {
+                const nextToday = confirmTimeZoneShift(nightOwlCutoffHour);
+                setLogicalDayEpoch((n) => n + 1);
+                onSelectDate(nextToday);
+              }}
+            >
+              <span className="leading-none">پذیرش روز جاری تازه</span>
+            </InlineNoticeAction>
+          }
+        >
+          روز جاری همان تاریخ قفل‌شده می‌ماند. تاریخچه با منطقهٔ تازه بازنویسی نمی‌شود.
+        </InlineNotice>
+      ) : null}
+
       <div className="w-full max-w-full overflow-hidden">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -787,96 +924,58 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: navDirection !== 0 ? (navDirection > 0 ? 12 : -12) : 0 }}
             transition={{ duration: 0.15, ease: [0.2, 0, 0, 1] }}
-            className="space-y-4 w-full max-w-full"
+            className="ds-page-stack w-full max-w-full"
           >
-          {/* 2. Lock & Information Banners with Contextual Jump Action */}
-          {isFuture ? (
-            <InlineNotice
-              id="battlefield-future-banner"
-              icon={Compass}
-              title={getRelativeDateLabel(selectedDate, logicalToday)}
-              action={
-                <InlineNoticeAction
-                  id="battlefield-future-jump-today-btn"
-                  type="button"
-                  onClick={() => onSelectDate(logicalToday)}
-                  
-                >
-                  <Zap className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span className="leading-none">پرش به روز جاری</span>
-                </InlineNoticeAction>
-              }
-            >
-              ثبت عملکردها صرفاً در روز موعود فعال خواهد شد. تمرکز دیسیپلین بر فتح روز جاری است.
-            </InlineNotice>
-          ) : isBeforeCycleStart && !isCycleArchived ? (
+          {/* One notice or one due card at a time (ADR-023 §2). «پرش به روز جاری» lives in the navigator only. */}
+          {/* A future day is said by the day status panel itself (ADR-039: one state, said once). */}
+          {isFuture ? null : isBeforeCycleStart && !isCycleArchived ? (
             <InlineNotice
               id="battlefield-before-start-banner"
               icon={Lock}
               title={<>«{currentCycle.title}» از {formatPersianDate(currentCycle.startDate, { short: true })} شروع می‌شود</>}
-              action={
-                isPast ? (
-                  <InlineNoticeAction
-                    id="battlefield-before-start-jump-today-btn"
-                    type="button"
-                    onClick={() => onSelectDate(logicalToday)}
-                    
-                  >
-                    <Zap className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span className="leading-none">پرش به روز جاری</span>
-                  </InlineNoticeAction>
-                ) : null
-              }
             >
-              این روز جزو این چرخه نیست؛ پایه‌های خانه از روز شروع ثبت می‌شوند. عادت‌های اهداف همین روز پایین‌تر ثبت‌شدنی‌اند.
+              این روز جزو این فصل نیست؛ پایه‌ها از روز شروع ثبت می‌شوند. گام‌های هدف همین روز پایین‌تر ثبت‌شدنی‌اند.
             </InlineNotice>
           ) : isPast && !isCycleArchived ? (
             <InlineNotice
               id="battlefield-past-banner"
-              icon={Calendar}
-              title={<>مشاهده تاریخچه ({getRelativeDateLabel(selectedDate, logicalToday)})</>}
-              action={
-                <InlineNoticeAction
-                  id="battlefield-past-jump-today-btn"
-                  type="button"
-                  onClick={() => onSelectDate(logicalToday)}
-                  
-                >
-                  <Zap className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span className="leading-none">پرش به روز جاری</span>
-                </InlineNoticeAction>
-              }
-            />
+              icon={isFactsClosed ? Lock : Calendar}
+              title={isFactsClosed ? 'ثبت این روز بسته شده' : LATE_LOG_LABEL_FA}
+            >
+              {isFactsClosed
+                ? 'پایه‌ها و گام‌های هدف فقط تا دو روز گذشته ثبت می‌شوند؛ یادداشت و مرور این روز باز است.'
+                : isAfterCycleEnd
+                  ? 'این روز بعد از پایان فصل است؛ اگر فصل بعد از همین روز یا پیش از آن شروع شود، در آن حساب می‌شود.'
+                  : 'این روز هنوز قابل ثبت است.'}
+            </InlineNotice>
           ) : isCycleArchived ? (
             // Archived = read-only, a neutral fact (not «resolved» purple); the state is said once.
             <InlineNotice
               id="battlefield-archived-banner"
               icon={Lock}
-              title="این چرخه بایگانی شده است (فقط‌خواندنی)"
+              title="این فصل بایگانی شده است (فقط‌خواندنی)"
               action={
                 liveCycleElsewhere && onSelectCycle ? (
                   <Button variant="primary"
                     id="battlefield-archived-go-live-cycle-btn"
-                    type="button"
                     onClick={() => onSelectCycle(liveCycleElsewhere)}
-                    className="w-full sm:w-auto min-h-11 px-4 radius-control text-xs font-bold focus-ring-tactical whitespace-nowrap"
                   >
-                    رفتن به چرخهٔ فعال
+                    رفتن به فصل فعال
                   </Button>
                 ) : !liveCycleElsewhere && onOpenCreateCycle ? (
                   <Button variant="primary"
                     id="battlefield-archived-start-cycle-btn"
-                    type="button"
                     onClick={onOpenCreateCycle}
-                    className="w-full sm:w-auto min-h-11 px-4 radius-control text-xs font-bold focus-ring-tactical whitespace-nowrap"
                   >
-                    شروع چرخه
+                    شروع فصل
                   </Button>
                 ) : null
               }
             >
-              سوابق این چرخه در «سوابق» می‌ماند؛ ثبت روز تازه در چرخهٔ بعد انجام می‌شود.
+              سوابق این فصل در «سوابق» می‌ماند؛ ثبت روز تازه در فصل بعد انجام می‌شود.
             </InlineNotice>
+          ) : showCycleEndReview && onOpenCycleEndReview ? (
+            <CycleEndDueCard cycle={currentCycle} today={logicalToday} onOpen={onOpenCycleEndReview} />
           ) : showMissedDayReview ? (
             <MissedDayReviewCard
               unresolvedLogs={unresolvedPastLogs}
@@ -884,25 +983,24 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               onDismiss={dismissMissedDayReview}
               variant="incomplete"
               nextMove={nextMoveSlot}
+              pillars={yesterdayPillars}
             />
           ) : showUnloggedReview ? (
             <MissedDayReviewCard
               unresolvedLogs={unloggedPastLogs}
               variant="unlogged"
-              // «انجام دادم، ثبت نکردم» = go to that day to tick it (was: also opened the
-              // autopsy, which is for incomplete days — docs/reference/09 D7).
               onReview={(log) => {
                 onSelectDate(log.date);
               }}
               onMarkAbsent={dismissUnloggedReview}
               onDismiss={dismissUnloggedReview}
               nextMove={nextMoveSlot}
+              pillars={yesterdayPillars}
             />
-          ) : showCycleEndReview && onOpenCycleEndReview ? (
-            <CycleEndDueCard cycle={currentCycle} onOpen={onOpenCycleEndReview} />
           ) : showWeeklyReview && dueWeeklyWindow ? (
             <WeeklyReviewCard
               cycleId={currentCycle.id}
+              ownerId={ownerId}
               periodStart={dueWeeklyWindow.periodStart}
               periodEnd={dueWeeklyWindow.periodEnd}
               meaningLine={currentCycle.targetTheme || ''}
@@ -956,114 +1054,51 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             />
           ) : null}
 
-          {/* Same column as day navigator / banners above — no nested start-aligned hollow. */}
-          <div
-            id="battlefield-day-adaptive-layout"
-            className="flex flex-col gap-4 sm:gap-6 w-full"
-            data-layout="page-column"
-          >
-          <div id="battlefield-day-score-strip" className="min-w-0">
-            <BattlefieldScoreHeader
-              computed={computed}
-              isFuture={isFuture}
-              isToday={isToday}
-              variant="strip"
+          {isToday && !isDemoCyclePreview && currentCycle ? (() => {
+            const gap = daysSinceLastHomeLog(currentCycle, logs, logicalToday);
+            const notice = returnNoticeFa(
+              absenceBandFromGapDays(gap),
+              Boolean(currentCycle.endedEarlyAt) || logicalToday > currentCycle.endDate
+            );
+            if (!notice) return null;
+            return (
+              <p
+                id="battlefield-return-notice"
+                className="text-xs text-role-secondary leading-relaxed text-start"
+              >
+                {notice}
+              </p>
+            );
+          })() : null}
+
+          <DayStatusHero computed={computed} isFuture={isFuture} lastActionAt={lastTierActionAt} />
+
+          <section id="battlefield-foundation-section" aria-labelledby="battlefield-foundation-heading">
+            <SectionHeader
+              id="battlefield-foundation-heading"
+              icon={<Layers aria-hidden="true" />}
+              title={
+                <>
+                  چهار پایهٔ روزانه
+                  {/* ADR-030 §8: the rule is said once, in an info tip beside the heading. */}
+                  <InfoTip label="دربارهٔ روز استاندارد">
+                    <span id="battlefield-foundation-standard-helper">هر {toPersianDigits(PILLAR_COUNT)} پایه انجام شود = روز استاندارد</span>؛ با انجام مأموریت امروز، روز پیشرو.
+                  </InfoTip>
+                </>
+              }
             />
-          </div>
-
-          <div
-            id="battlefield-hero-panel"
-            className="entity-hero-panel w-full max-w-full p-4 sm:p-5 relative overflow-hidden"
-          >
-            <div id="battlefield-hero-main-layout" className="flex flex-col gap-4 sm:gap-6">
-              <BattlefieldCoachBanner
-                computed={computed}
-                isFuture={isFuture}
-                isToday={isToday}
-              />
-            </div>
-          </div>
-
-          {/* 4. Section A: The 5 Foundation Habits */}
-          <div id="battlefield-foundation-section" className="space-y-2 sm:space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-              <h3 id="battlefield-foundation-heading" className="font-bold text-sm text-role-primary flex items-center gap-2">
-                <Swords className="w-4 h-4 text-role-secondary shrink-0" />
-                <span>۵ پایهٔ روزانه</span>
-                <InfoTip label="دربارهٔ روز استاندارد">
-                  <span id="battlefield-foundation-standard-helper">هر پنج پایه انجام شود = روز استاندارد</span> ({toPersianDigits(8)} از {toPersianDigits(10)}).
-                </InfoTip>
-              </h3>
-            </div>
-
-            <div id="battlefield-habits-list" className="flex flex-col gap-2 sm:gap-3 w-full">
-              {foundationHabits.map(h => (
-                <BattlefieldHabitCard
-                  key={h.key}
-                  habit={h}
-                  isChecked={Boolean(currentActiveLog[h.key])}
-                  isLocked={isLocked}
-                  isReadOnlyPreview={!isPeriodLocked && isDemoCyclePreview}
-                  onToggle={() => toggleHabit(h.key)}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* 4. Section B: Special Mission Accelerator (Distinct Full-Width Row Under The Five) */}
-          <div id="battlefield-special-mission-section" className="space-y-2 sm:space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-              <h4 id="battlefield-special-mission-heading" className="font-bold text-sm text-role-primary flex items-center gap-2">
-                <Rocket className="w-4 h-4 text-role-secondary shrink-0" />
-                <span>ماموریت ویژه</span>
-                <InfoTip label="دربارهٔ ماموریت ویژه">
-                  <span id="battlefield-special-mission-helper">
-                    پایه‌ها به‌علاوهٔ یک قدم واقعی هم‌راستا با معنای چرخه، کمال تعهد است ({toPersianDigits(10)} از {toPersianDigits(10)}). ماموریت اجباری نیست.
-                  </span>
-                </InfoTip>
-              </h4>
-            </div>
-
-            <button
-              id="battlefield-special-mission-card"
-              type="button"
-              disabled={isLocked}
-              onClick={toggleSpecialMission}
-              className={`entity-card-habit w-full min-h-11 p-3 sm:p-4 text-start flex items-center justify-between gap-3 group focus-ring-tactical ${
-                currentActiveLog.specialMission
-                  ? 'is-checked-mastery text-role-primary'
-                  : 'text-role-secondary'
-              } ${isLocked ? (isPeriodLocked ? 'is-locked' : 'is-readonly') : ''}`}
-            >
-              <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-                <div className={`w-9 h-9 sm:w-10 sm:h-10 radius-control flex items-center justify-center shrink-0 transition-colors ${
-                  currentActiveLog.specialMission
-                    ? 'surface-z2 text-reward border border-reward-subtle'
-                    : 'surface-z2 text-role-muted group-hover:text-role-primary border-standard'
-                }`}>
-                  <Target className={`w-5 h-5 ${currentActiveLog.specialMission ? 'text-reward' : 'text-role-muted group-hover:text-role-primary'}`} />
-                </div>
-                <div className="min-w-0 flex-1 space-y-0.5">
-                  <span className="sr-only">ماموریت ویژه: </span>
-                  <p className="text-xs text-role-secondary leading-relaxed text-start">
-                    {currentCycle?.targetTheme
-                      ? (currentActiveLog.specialMission
-                          ? `یک قدم هم‌راستا با «${currentCycle.targetTheme}» ثبت شد.`
-                          : `یک قدم واقعی در راستای «${currentCycle.targetTheme}»`)
-                      : 'یک قدم کوچک و واقعی در راستای معنای همین چرخه.'}
-                  </p>
-                </div>
-              </div>
-
-              <div className={`entity-stamp-target w-6 h-6 sm:w-7 sm:h-7 ${
-                currentActiveLog.specialMission
-                  ? 'is-checked-mastery'
-                  : 'text-transparent group-hover:border-hover'
-              }`}>
-                <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-2" />
-              </div>
-            </button>
-          </div>
+            <PillarTiles
+              idPrefix="battlefield-habit-card"
+              log={currentActiveLog}
+              locked={isPillarsLocked}
+              readOnly={!isPeriodLocked && isDemoCyclePreview}
+              onToggle={(key) => {
+                markTierAction();
+                toggleHabit(key);
+              }}
+              aria-labelledby="battlefield-foundation-heading"
+            />
+          </section>
 
           {goalsEnabled ? (
             <GoalsTodayBlock
@@ -1073,140 +1108,130 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               links={goalLinks?.links || []}
               selectedDate={selectedDate}
               today={logicalToday}
-              // Goal habits do not belong to the cycle (ADR-024): only the future is locked,
-              // not an ended/archived cycle (docs/reference/09 D2).
-              isLocked={isFuture}
-              onToggleDone={(habit, date) => onToggleGoalHabitDone?.(habit, date)}
+              // Goal habits do not belong to the cycle (ADR-024): only the future and days past the
+              // late-log window are locked, not an ended/archived cycle (docs/reference/09 D2).
+              isLocked={isFuture || isFactsClosed}
+              onToggleDone={(habit, date) => {
+                markTierAction();
+                onToggleGoalHabitDone?.(habit, date);
+              }}
               onMarkMissed={(habit, date) => onMarkGoalHabitMissed?.(habit, date)}
               onClearMissed={(habit, date) => onClearGoalHabitMissed?.(habit, date)}
               onOpenGoals={onNavigateToGoals}
+              missionHabitId={missionHabitId}
+              onPinMission={
+                isPillarsLocked
+                  ? undefined
+                  : (habit) => {
+                      markTierAction();
+                      pinMission(habit);
+                    }
+              }
+              dayIsStandard={computed.isStandard}
             />
           ) : null}
 
-          {/* 5. Failure & Autopsy Action Section (If Not Standard) */}
-          {/* ADR-023 §1: today is «in progress» — no failure layer unless the user already recorded one. */}
-          {/* A day outside the cycle's range has no cycle day to review (item 5). */}
-          {!computed.isStandard && !isFuture && !isDemoCyclePreview && !isBeforeCycleStart && !isAfterCycleEnd && (!isToday || computed.statusType === 'reviewed') && (() => {
+          {/* ADR-023 §1: today is «in progress» — no failure layer unless the user already recorded one.
+              A day outside the cycle's range has no cycle day to review (item 5). */}
+          {!computed.isStandard && computed.l1Truth !== 'unlogged' && !isFuture && !isDemoCyclePreview && !isBeforeCycleStart && !isAfterCycleEnd && (!isToday || computed.statusType === 'reviewed') && (() => {
             const hasFailureReason = !!(currentActiveLog.failureReason && currentActiveLog.failureReason.trim() !== '');
             const hasCountermeasure = !!(currentActiveLog.countermeasure && currentActiveLog.countermeasure.trim() !== '');
             const hasAutopsy = computed.statusType === 'reviewed';
             const cleanFailureReason = hasFailureReason ? currentActiveLog.failureReason.trim() : '';
             const cleanCountermeasure = hasCountermeasure ? currentActiveLog.countermeasure.trim() : '';
-
             return (
-              <div 
+              <DueCard
                 id="battlefield-autopsy-section"
-                className={`border radius-container p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 transition-colors shadow-raised ${
-                  hasAutopsy
-                    ? 'bg-resolved-subtle border-resolved-subtle'
-                    : 'surface-z1 border-standard'
-                }`}
+                titleId="battlefield-autopsy-title"
+                icon={hasAutopsy ? <ShieldCheck className="icon-resolved" /> : <Compass />}
+                title={hasAutopsy
+                  ? (hasFailureReason ? `پرونده بسته شد: ${cleanFailureReason}` : 'پروندهٔ این روز بسته شد')
+                  : (isToday ? 'کالبدشکافی امروز (اختیاری)' : 'مرور این روز (اختیاری)')}
+                description={<p>{hasAutopsy
+                  ? (hasCountermeasure ? `حرکت بعدی: ${cleanCountermeasure}` : 'پرونده بسته است؛ علت افت اختیاری بود.')
+                  : 'اگر می‌خواهی یک مانع را علامت بزن؛ رد کردن هم مجاز است.'}</p>}
               >
-                <div className="flex items-start sm:items-center gap-3 min-w-0">
-                  <div className={`w-9 h-9 radius-control flex items-center justify-center shrink-0 ${
-                    hasAutopsy 
-                      ? 'surface-z2 text-resolved border border-resolved-subtle' 
-                      : 'surface-z2 text-role-muted border-standard'
-                  }`}>
-                    {hasAutopsy ? (
-                      <ShieldCheck className="w-4 h-4 text-resolved" />
-                    ) : (
-                      <Compass className="w-4 h-4 text-role-secondary" />
-                    )}
-                  </div>
-                  <div className="min-w-0 space-y-0.5">
-                    <h4 className="font-bold text-sm text-role-primary">
-                      {hasAutopsy 
-                        ? (hasFailureReason ? `پرونده بسته شد: ${cleanFailureReason}` : 'پرونده این روز بسته شد')
-                        : (isToday ? 'کالبدشکافی امروز (اختیاری)' : 'مرور این روز (اختیاری)')}
-                    </h4>
-                    <p className="text-xs text-role-secondary leading-relaxed text-start">
-                      {hasAutopsy
-                        ? (hasCountermeasure ? `حرکت بعدی: ${cleanCountermeasure}` : 'پرونده بسته است؛ علت افت اختیاری بود.')
-                        : 'اگر می‌خواهی یک مانع را علامت بزن؛ رد کردن هم مجاز است. بستن پرونده مهم‌تر از برچسب است.'}
-                    </p>
-                  </div>
+                <div className="ds-due-card__actions">
+                  <Button variant="secondary" id="battlefield-autopsy-action-btn" onClick={() => onOpenAutopsy(currentActiveLog)}>
+                    {hasFailureReason ? 'مشاهده و ویرایش کالبدشکافی' : (isToday ? 'ثبت کالبدشکافی امروز' : 'مرور و بستن پرونده')}
+                  </Button>
                 </div>
-
-                <Button variant="secondary"
-                  id="battlefield-autopsy-action-btn"
-                  type="button"
-                  onClick={() => onOpenAutopsy(currentActiveLog)}
-                  className="w-full sm:w-auto min-h-11 font-bold text-xs px-4 py-2 radius-control inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap focus-ring-tactical"
-                >
-                  {hasFailureReason ? (
-                    <ShieldCheck className="w-3.5 h-3.5 text-resolved" />
-                  ) : (
-                    <Compass className="w-3.5 h-3.5 text-role-primary" />
-                  )}
-                  <span>{hasFailureReason ? 'مشاهده و ویرایش کالبدشکافی' : (isToday ? 'ثبت کالبدشکافی امروز' : 'مرور و بستن پرونده')}</span>
-                </Button>
-              </div>
+              </DueCard>
             );
           })()}
 
-          {/* 6. Daily Reflection & Strategy Notes (Clean Input Grouping) */}
-          <div id="battlefield-daily-notes-section" className="space-y-2 px-0.5">
-            <div className="flex items-center justify-between flex-wrap gap-2 px-0.5">
-              <label htmlFor="battlefield-daily-notes" className="text-xs font-bold text-role-primary inline-flex items-center gap-2">
-                <FileText className="w-3.5 h-3.5 text-role-muted" />
-                <span>یادداشت و شفاف‌سازی روزانه</span>
-              </label>
-              <div id="battlefield-notes-status-badge" className="flex items-center gap-2 text-xs">
-                {isFuture ? (
-                  <span className="text-role-muted text-xs">
-                    در روز موعود فعال می‌شود
-                  </span>
-                ) : isCycleArchived ? (
-                  <span className="text-role-muted text-xs font-semibold">
-                    بایگانی (فقط‌خواندنی)
-                  </span>
-                ) : (
-                  <>
-                    <span className={`inline-flex items-center gap-1 font-semibold transition-colors ${
-                      isSaved ? 'text-success' : 'text-role-muted'
-                    }`}>
-                      {/* No «saved» claim for an empty note (expectation audit). */}
-                      {notesValue && isSaved ? (
-                        <>
-                          <Check className="w-3 h-3" />
-                          <span>ذخیره شد</span>
-                        </>
-                      ) : !isSaved ? (
-                        <span>در حال ذخیره...</span>
-                      ) : null}
-                    </span>
-                    {notesValue || !isSaved ? <span className="text-role-muted">|</span> : null}
-                    <span className="text-role-muted font-mono">
-                      {notesValue ? `${toPersianDigits(notesValue.length)} کاراکتر` : 'اختیاری'}
-                    </span>
-                  </>
-                )}
-              </div>
-            </div>
-            
+          {/* PRD 2.1: the day note folds into one row until it has text; drafts survive in formDrafts. */}
+          <Disclosure
+            id="battlefield-daily-notes-toggle"
+            panelId="battlefield-daily-notes-section"
+            open={isNoteOpen}
+            onOpenChange={setNoteOpenChoice}
+            summary={
+              <span className="inline-flex items-center gap-2">
+                {notesValue ? <NotebookPen aria-hidden="true" className="size-4" /> : <Plus aria-hidden="true" className="size-4" />}
+                یادداشت روز
+              </span>
+            }
+          >
+            <div className="flex flex-col gap-2">
+            {tickTrace ? (
+              <p className="text-xs text-role-secondary leading-relaxed text-start">
+                آخرین تغییر تو روی این روز نگه داشته شد؛ وضعیت فعلی از سرور آمده است.
+              </p>
+            ) : null}
+            {noteConflict ? (
+              <NoteConflictChoice
+                conflict={noteConflict}
+                onKeepLocal={() => {
+                  const currentActiveLog = latestActiveLogRef.current || activeLog;
+                  if (currentActiveLog) {
+                    const updated = { ...currentActiveLog, notes: noteConflict.localText };
+                    latestActiveLogRef.current = updated;
+                    setNotesValue(noteConflict.localText);
+                    onUpdateLog(updated);
+                  }
+                  clearNoteConflict(ownerId, 'daily-notes', selectedDate);
+                  setNoteConflict(null);
+                }}
+                onKeepServer={() => {
+                  setNotesValue(noteConflict.serverText);
+                  clearNoteConflict(ownerId, 'daily-notes', selectedDate);
+                  setNoteConflict(null);
+                  markFormDirty(`battlefield-notes:${selectedDate}`, false);
+                }}
+              />
+            ) : null}
             <TextArea
               id="battlefield-daily-notes"
+              aria-label="یادداشت روز"
               ref={textareaRef}
               value={notesValue}
               onChange={e => handleNotesChange(e.target.value)}
               onBlur={handleNotesBlur}
               disabled={isLocked}
-              placeholder={
-                isFuture
-                  ? "ثبت یادداشت‌ها و مشاهدات در روز مقرر فعال خواهد شد..."
-                  : isCycleArchived
-                  ? "این چرخه بایگانی شده است و یادداشت‌ها فقط‌خواندنی هستند."
-                  : "موانع، پیروزی‌ها و مشاهدات ذهن در نبرد امروز را ثبت کنید..."
-              }
-              rows={2}
+              placeholder={isLocked ? '' : 'چه چیزی از امروز یادت بماند؟'}
+              rows={3}
               className="overflow-hidden"
             />
-          </div>
-
-          </div>
-        </motion.div>
-      </AnimatePresence>
+            <p id="battlefield-notes-status-badge" role="status" className="text-xs text-role-muted leading-relaxed text-start">
+              {isFuture
+                ? 'در خود روز باز می‌شود.'
+                : isCycleArchived
+                  ? 'بایگانی (فقط‌خواندنی)'
+                  : isDemoCyclePreview
+                    ? 'نمونه (فقط‌خواندنی)'
+                    : !isSaved
+                      ? 'در حال ذخیره…'
+                      : notesValue
+                        ? (pendingLogDates.has(selectedDate) || currentActiveLog.isSynced === false
+                          ? 'روی این دستگاه ذخیره شد'
+                          : 'همگام شد')
+                        : 'اختیاری'}
+            </p>
+            </div>
+          </Disclosure>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );

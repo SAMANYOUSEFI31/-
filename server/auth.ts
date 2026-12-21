@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { findUserById } from './db';
+import { findUserById } from './db/index.js';
 import { logImpersonationAudit } from './audit';
 import {
   generateToken,
@@ -26,7 +26,7 @@ import {
   DUMMY_PASSWORD_HASH,
   type SecurityCapabilities,
   type AppEnvironment
-} from './security';
+} from './config/security.js';
 import {
   extractAuthToken,
   isCookieMutationOriginAllowed
@@ -67,8 +67,6 @@ export interface AuthUserPayload {
   userId: string;
   email?: string | null;
   phoneNumber?: string | null;
-  isVip: boolean;
-  tier: string;
   isAdmin?: boolean;
   isSuperAdmin?: boolean;
   tokenVersion?: number;
@@ -78,6 +76,11 @@ export interface AuthUserPayload {
 
 export interface AuthenticatedRequest extends Request {
   user?: AuthUserPayload;
+}
+
+function isPersistenceUnavailable(err: unknown): boolean {
+  const e = err as { code?: string; statusCode?: number; status?: number } | null;
+  return e?.code === 'SERVICE_UNAVAILABLE' || e?.statusCode === 503 || e?.status === 503;
 }
 
 function rejectUnsafeCookieOrigin(req: Request, res: Response, source: string | null): boolean {
@@ -142,8 +145,6 @@ export async function authMiddleware(
       userId: user.id,
       email: user.email,
       phoneNumber: user.phoneNumber,
-      isVip: isMaster ? true : user.isVip,
-      tier: isMaster ? 'vip_samurai' : user.tier,
       isAdmin: isMaster ? true : Boolean(user.isAdmin),
       isSuperAdmin: isMaster,
       tokenVersion: user.tokenVersion ?? 0,
@@ -153,6 +154,9 @@ export async function authMiddleware(
 
     next();
   } catch (err) {
+    if (isPersistenceUnavailable(err)) {
+      return next(err);
+    }
     console.error('Auth middleware error:', err);
     res.status(401).json({
       code: 'AUTH_ERROR',
@@ -234,8 +238,6 @@ export async function adminMiddleware(
       userId: user.id,
       email: user.email,
       phoneNumber: user.phoneNumber,
-      isVip: true,
-      tier: 'vip_samurai',
       isAdmin: true,
       isSuperAdmin: isMaster,
       tokenVersion: user.tokenVersion ?? 0,
@@ -245,6 +247,9 @@ export async function adminMiddleware(
 
     next();
   } catch (err) {
+    if (isPersistenceUnavailable(err)) {
+      return next(err);
+    }
     console.error('Admin middleware error:', err);
     res.status(401).json({
       code: 'AUTH_ERROR',
@@ -322,8 +327,6 @@ export async function superAdminMiddleware(
       userId: user.id,
       email: user.email,
       phoneNumber: user.phoneNumber,
-      isVip: true,
-      tier: 'vip_samurai',
       isAdmin: true,
       isSuperAdmin: true,
       tokenVersion: user.tokenVersion ?? 0,
@@ -333,6 +336,9 @@ export async function superAdminMiddleware(
 
     next();
   } catch (err) {
+    if (isPersistenceUnavailable(err)) {
+      return next(err);
+    }
     console.error('Super Admin middleware error:', err);
     res.status(401).json({
       code: 'AUTH_ERROR',
@@ -363,8 +369,6 @@ export async function optionalAuthMiddleware(
             userId: user.id,
             email: user.email,
             phoneNumber: user.phoneNumber,
-            isVip: isMaster ? true : user.isVip,
-            tier: isMaster ? 'vip_samurai' : user.tier,
             isAdmin: isMaster ? true : Boolean(user.isAdmin),
             tokenVersion: user.tokenVersion ?? 0,
             isImpersonated: Boolean(decoded.isImpersonated),
@@ -373,8 +377,11 @@ export async function optionalAuthMiddleware(
         }
       }
     }
-  } catch {
-    // optional
+  } catch (err) {
+    if (isPersistenceUnavailable(err)) {
+      return next(err);
+    }
+    // optional auth: ignore non-persistence failures
   }
   next();
 }

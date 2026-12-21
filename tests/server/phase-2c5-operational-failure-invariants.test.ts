@@ -44,9 +44,7 @@ import {
   assertPersistenceAvailable,
   setPrismaState
 } from '../../server/db/index.js';
-import {
-  calculateRenewalExpiration
-} from '../../server/payment/renewal.js';
+import { applyPassPurchase } from '../../shared/offer/entitlement.js';
 import {
   validateAuthoritativePaymentResponse
 } from '../../src/features/payment/paymentValidation.js';
@@ -68,7 +66,7 @@ import {
   classifySafeError,
   classifyReplayFailureToSafeCategory
 } from '../../src/sync/syncDiagnostics.js';
-import { DailyLog } from '../../src/types.js';
+import { DailyLog } from '../../shared/types.js';
 
 describe('Phase 2C.5: Operational-Failure Invariant Audit Suite', () => {
   const mockStorage: Record<string, string> = {};
@@ -101,8 +99,6 @@ describe('Phase 2C.5: Operational-Failure Invariant Audit Suite', () => {
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false,
       revision: 1,
       isSynced: true
     };
@@ -187,8 +183,6 @@ describe('Phase 2C.5: Operational-Failure Invariant Audit Suite', () => {
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false,
       revision: 1,
       isSynced: true
     };
@@ -312,16 +306,13 @@ describe('Phase 2C.5: Operational-Failure Invariant Audit Suite', () => {
   // ---------------------------------------------------------------------------
   // 11. Ambiguous Payment Handling
   // ---------------------------------------------------------------------------
-  it('Invariant 11: Ambiguous payment responses fail closed and do not activate VIP status', () => {
+  it('Invariant 11: Ambiguous payment responses fail closed and do not activate the pass', () => {
     const baseClientUser = {
       id: 'usr_ambiguous',
       name: 'Samurai',
       phoneNumber: '09121112233',
-      isVip: false,
-      tier: 'ronin_free' as const,
-      vipSince: null,
-      vipExpiresAt: null,
-      activeCycleLimit: 1,
+      passPlanId: null,
+      passExpiresAt: null,
       createdAt: new Date().toISOString()
     };
 
@@ -330,8 +321,8 @@ describe('Phase 2C.5: Operational-Failure Invariant Audit Suite', () => {
       {
         data: {
           status: 100,
-          subscription: { status: 'SUCCESS', userId: 'usr_ambiguous', authority: 'AUTH_TEST', amount: 199000 },
-          user: { id: 'usr_ambiguous', isVip: true, tier: 'vip_samurai', vipSince: '2026-09-01T00:00:00Z', vipExpiresAt: '2027-06-01T00:00:00Z' }
+          subscription: { status: 'SUCCESS', userId: 'usr_ambiguous', authority: 'AUTH_TEST', amount: 189000 },
+          user: { id: 'usr_ambiguous', passPlanId: 'cycle_pass_90d', passExpiresAt: '2099-06-01T00:00:00Z' }
           // refId missing
         },
         currentUserId: 'usr_ambiguous',
@@ -348,9 +339,9 @@ describe('Phase 2C.5: Operational-Failure Invariant Audit Suite', () => {
   // ---------------------------------------------------------------------------
   // 12. VIP Activation Proof Requirements
   // ---------------------------------------------------------------------------
-  it('Invariant 12: VIP renewal strictly calculates expiration from server-authoritative duration', () => {
+  it('Invariant 12: pass purchase strictly calculates expiration from server-authoritative duration', () => {
     const now = new Date('2026-09-01T12:00:00.000Z');
-    const exp90 = calculateRenewalExpiration(null, 90, now);
+    const exp90 = new Date(applyPassPurchase({}, 'cycle_pass_90d', 90, now).passExpiresAt!);
     const diffDays = Math.round((exp90.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
     assert.equal(diffDays, 90);
   });

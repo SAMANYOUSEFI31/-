@@ -44,7 +44,7 @@ export const UndoNotice: React.FC<{ notice: UndoNoticeState | null; onDone: () =
       aria-live="polite"
       dir="rtl"
       data-testid="goal-undo-notice"
-      className="fixed inset-x-3 bottom-24 sm:bottom-6 layer-toast mx-auto max-w-md surface-z3 border-standard radius-container shadow-raised p-3 flex items-center justify-between gap-3"
+      className="fixed inset-x-3 bottom-40 md:bottom-24 layer-toast mx-auto max-w-md surface-z3 border-standard radius-container shadow-raised p-3 flex items-center justify-between gap-3"
     >
       <span className="text-xs text-role-primary leading-relaxed text-start">{notice.message}</span>
       <Button variant="secondary"
@@ -53,7 +53,6 @@ export const UndoNotice: React.FC<{ notice: UndoNoticeState | null; onDone: () =
           notice.undo();
           onDone();
         }}
-        className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
       >
         بازگردانی
       </Button>

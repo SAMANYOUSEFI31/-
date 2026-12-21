@@ -1,7 +1,7 @@
 import React from 'react';
-import type { Goal, Review } from '../../types';
-import type { GoalLinkContext } from '../../engine/goalsEngine';
-import { goalReviewDue } from '../../engine/goalsEngine';
+import type { Goal, Review } from '../../../shared/types';
+import type { GoalLinkContext } from '../../../shared/engine/goalsEngine';
+import { goalReviewDue } from '../../../shared/engine/goalsEngine';
 import { isGoalEndSnoozed, type GoalEndSnoozes } from '../battlefield/dueQueue';
 import { GoalEndReviewCard, type GoalEndDecision } from './GoalEndReviewCard';
 import { goalEndReviewCounts } from './goalEndReview';

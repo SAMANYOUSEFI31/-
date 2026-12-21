@@ -1,4 +1,4 @@
-import type { ReplayFailureClassification } from '../types';
+import type { ReplayFailureClassification } from '../../shared/types';
 import type { SyncTrigger, SyncRunStatus } from './syncOrchestrator';
 import { isDevelopmentEnvironment } from './storageCore';
 

@@ -21,6 +21,8 @@ import {
 } from '../utils/validation.js';
 import { parseExpectedRevision } from './revision.js';
 import { isRepoError } from '../db/errors.js';
+import { rejectStaleDatasetGeneration } from '../utils/datasetGeneration.js';
+import { admitCycleCreate } from '../offer/passGate.js';
 
 /**
  * Cycle CRUD routes.
@@ -48,7 +50,7 @@ export function registerCyclesRoutes(app: express.Express): void {
       const cycleId = req.params.id;
       const cycle = await getCycleById(userId, cycleId);
       if (!cycle) {
-        return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'چرخه مورد نظر یافت نشد.' });
+        return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'فصل مورد نظر یافت نشد.' });
       }
       res.json({ cycle });
     } catch (error) {
@@ -59,6 +61,7 @@ export function registerCyclesRoutes(app: express.Express): void {
   app.post('/api/cycles', authMiddleware, validateBody(createCycleSchema), async (req: AuthenticatedRequest, res, next) => {
     try {
       const userId = req.user!.userId;
+      if (await rejectStaleDatasetGeneration(req, res)) return;
       const targetId = req.body.id || (req.body.clientOperationId ? `cyc_${userId}_${req.body.clientOperationId}` : undefined);
       if (targetId) {
         const existing = await getCycleById(userId, targetId);
@@ -66,13 +69,23 @@ export function registerCyclesRoutes(app: express.Express): void {
           return res.status(200).json({ cycle: existing, deduplicated: true });
         }
       }
-      const newCycle = await createCycle(userId, req.body);
+      // ADR-040: the one season gate (free first season, else a Cycle Pass → 402 PASS_REQUIRED).
+      const ticket = await admitCycleCreate(userId, req.body, res);
+      if (!ticket) return;
+      let newCycle;
+      try {
+        newCycle = await createCycle(userId, req.body);
+      } catch (createError) {
+        await ticket.release();
+        throw createError;
+      }
+      await ticket.confirm();
       res.json({ cycle: newCycle });
     } catch (error: any) {
       if (error?.code === 'CYCLE_ID_COLLISION') {
         return res.status(409).json({
           code: 'CYCLE_ID_COLLISION',
-          messageFa: 'شناسه چرخه قبلاً توسط کاربر دیگری ثبت شده است.'
+          messageFa: 'شناسه فصل قبلاً توسط کاربر دیگری ثبت شده است.'
         });
       }
       // CYCLE_OVERLAP / VALIDATION_ERROR → 400 (offline replay quarantines it, never retries).
@@ -91,7 +104,7 @@ export function registerCyclesRoutes(app: express.Express): void {
       const updated = await updateCycle(userId, cycleId, req.body, expectedRevision);
   
       if (!updated) {
-        return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'چرخه مورد نظر یافت نشد.' });
+        return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'فصل مورد نظر یافت نشد.' });
       }
       res.json({ cycle: updated });
     } catch (error: any) {
@@ -110,7 +123,7 @@ export function registerCyclesRoutes(app: express.Express): void {
       if (error instanceof ConcurrencyConflictError || error?.code === 'CONFLICT') {
         return res.status(409).json({
           code: 'CONFLICT',
-          messageFa: 'این چرخه در دستگاه دیگری به‌روزرسانی شده است.',
+          messageFa: 'این فصل در دستگاه دیگری به‌روزرسانی شده است.',
           entityType: error.entityType,
           entityId: error.entityId,
           currentRevision: error.currentRevision,
@@ -128,7 +141,7 @@ export function registerCyclesRoutes(app: express.Express): void {
       const expectedRevision = parseExpectedRevision(req);
       const updated = await archiveCycle(userId, cycleId, expectedRevision);
       if (!updated) {
-        return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'چرخه مورد نظر یافت نشد.' });
+        return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'فصل مورد نظر یافت نشد.' });
       }
       res.json({ cycle: updated, success: true });
     } catch (error: any) {
@@ -143,7 +156,7 @@ export function registerCyclesRoutes(app: express.Express): void {
       if (error instanceof ConcurrencyConflictError || error?.code === 'CONFLICT') {
         return res.status(409).json({
           code: 'CONFLICT',
-          messageFa: 'این چرخه در دستگاه دیگری به‌روزرسانی شده است.',
+          messageFa: 'این فصل در دستگاه دیگری به‌روزرسانی شده است.',
           entityType: error.entityType,
           entityId: error.entityId,
           currentRevision: error.currentRevision,
@@ -161,7 +174,7 @@ export function registerCyclesRoutes(app: express.Express): void {
       const expectedRevision = parseExpectedRevision(req);
       const updated = await restoreCycle(userId, cycleId, expectedRevision);
       if (!updated) {
-        return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'چرخه مورد نظر یافت نشد.' });
+        return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'فصل مورد نظر یافت نشد.' });
       }
       res.json({ cycle: updated, success: true });
     } catch (error: any) {
@@ -180,7 +193,7 @@ export function registerCyclesRoutes(app: express.Express): void {
       if (error instanceof ConcurrencyConflictError || error?.code === 'CONFLICT') {
         return res.status(409).json({
           code: 'CONFLICT',
-          messageFa: 'این چرخه در دستگاه دیگری به‌روزرسانی شده است.',
+          messageFa: 'این فصل در دستگاه دیگری به‌روزرسانی شده است.',
           entityType: error.entityType,
           entityId: error.entityId,
           currentRevision: error.currentRevision,
@@ -199,9 +212,9 @@ export function registerCyclesRoutes(app: express.Express): void {
       const success = await deleteCycle(userId, cycleId, expectedRevision);
   
       if (!success) {
-        return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'چرخه مورد نظر برای حذف یافت نشد.' });
+        return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'فصل مورد نظر برای حذف یافت نشد.' });
       }
-      res.json({ success: true, messageFa: 'چرخه و گزارش‌های مرتبط حذف شدند.' });
+      res.json({ success: true, messageFa: 'فصل و گزارش‌های مرتبط حذف شدند.' });
     } catch (error: any) {
       if (error instanceof PreconditionRequiredError || error?.code === 'PRECONDITION_REQUIRED') {
         return res.status(428).json({
@@ -214,7 +227,7 @@ export function registerCyclesRoutes(app: express.Express): void {
       if (error instanceof ConcurrencyConflictError || error?.code === 'CONFLICT') {
         return res.status(409).json({
           code: 'CONFLICT',
-          messageFa: 'این چرخه در دستگاه دیگری تغییر یافته است.',
+          messageFa: 'این فصل در دستگاه دیگری تغییر یافته است.',
           entityType: error.entityType,
           entityId: error.entityId,
           currentRevision: error.currentRevision,

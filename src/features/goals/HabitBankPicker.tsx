@@ -2,26 +2,23 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   HABIT_BANK_VERSION,
   INTENTION_TEMPLATE_BANK_ID,
-  listEveryDayHabitBankItems,
   listHabitBankByDimension,
   resolveHabitDaysOfWeek,
   type HabitBankItem,
   type HabitDimensionId,
-} from '../../data/habitBank';
+} from '../../../shared/data/habitBank';
 import { trackProductEvent } from '../../shared/analytics';
 import { DimensionChips } from './DimensionChips';
 import { formatImplementationIntention } from './implementationIntention';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
 
 import { Button, OptionButton } from '../../design-system';
-export type HabitBankPickerContext = 'goal_habit' | 'home_fifth';
+export type HabitBankPickerContext = 'goal_habit';
 
 export interface HabitBankPickerProps {
   context: HabitBankPickerContext;
   /** When set, filter bank by this dimension (goal create). */
   dimensionFilter?: HabitDimensionId | '' | null;
-  /** Home 5th habit: every-day items only. */
-  everyDayOnly?: boolean;
   onPick: (item: HabitBankItem) => void;
   onClose?: () => void;
   selectedBankItemId?: string | null;
@@ -34,7 +31,6 @@ export interface HabitBankPickerProps {
 export const HabitBankPicker: React.FC<HabitBankPickerProps> = ({
   context,
   dimensionFilter = '',
-  everyDayOnly = false,
   onPick,
   onClose,
   selectedBankItemId = null,
@@ -57,15 +53,7 @@ export const HabitBankPicker: React.FC<HabitBankPickerProps> = ({
     if (dimensionFilter) setLocalDim(dimensionFilter as HabitDimensionId | '');
   }, [dimensionFilter]);
 
-  const items = useMemo(() => {
-    const base = everyDayOnly
-      ? listEveryDayHabitBankItems()
-      : listHabitBankByDimension(localDim || undefined);
-    if (everyDayOnly && localDim) {
-      return base.filter((i) => i.dimension === localDim);
-    }
-    return base;
-  }, [everyDayOnly, localDim]);
+  const items = useMemo(() => listHabitBankByDimension(localDim || undefined), [localDim]);
 
   return (
     <div className="space-y-3" dir="rtl" id={`habit-bank-picker-${context}`}>
@@ -81,7 +69,6 @@ export const HabitBankPicker: React.FC<HabitBankPickerProps> = ({
           <Button variant="ghost"
             type="button"
             onClick={onClose}
-            className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
           >
             بستن
           </Button>
@@ -104,10 +91,10 @@ export const HabitBankPicker: React.FC<HabitBankPickerProps> = ({
             const isIntentionTemplate = item.id === INTENTION_TEMPLATE_BANK_ID;
             return (
               <li key={item.id}>
-                <OptionButton aria-pressed={selected}
+                <OptionButton layout="tile" aria-pressed={selected}
                   type="button"
                   onClick={() => onPick(item)}
-                  className="w-full text-start p-3 focus-ring-tactical"
+                  className="w-full"
                 >
                   <div className="font-bold text-sm text-role-primary inline-flex items-center gap-2 max-w-full">
                     <span className="whitespace-nowrap truncate">{item.titleFa}</span>

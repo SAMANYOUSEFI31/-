@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rollbackOptimisticCycleCreate } from '../../src/sync/directMutationUtils.js';
-import { Cycle, DailyLog } from '../../src/types.js';
+import { Cycle, DailyLog } from '../../shared/types.js';
 
 test('Phase 6.1B Create Cycle Rollback Helper', async (t) => {
 
   const demoCycle: Cycle = {
     id: 'cycle-1',
-    title: 'چرخه (نمونه)',
+    title: 'فصل (نمونه)',
     startDate: '2025-01-01',
     endDate: '2025-03-01',
     targetTheme: 'focus',
@@ -27,7 +27,7 @@ test('Phase 6.1B Create Cycle Rollback Helper', async (t) => {
 
   const newCycle: Cycle = {
     id: 'cycle-2',
-    title: 'چرخه واقعی',
+    title: 'فصل واقعی',
     startDate: '2025-01-05',
     endDate: '2025-04-05',
     targetTheme: 'health',

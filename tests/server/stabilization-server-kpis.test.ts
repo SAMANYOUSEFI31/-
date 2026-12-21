@@ -24,7 +24,7 @@ import {
   isLiveWrite,
   type KpiSnapshot,
 } from '../../server/db/analyticsKpis.js';
-import { getDeterministicAutopsy } from '../../src/engine/deterministicSensei.js';
+import { getDeterministicAutopsy } from '../../shared/engine/deterministicSensei.js';
 import { generateToken } from '../../server/auth.js';
 import { app } from '../../server.js';
 
@@ -46,7 +46,7 @@ function listFiles(dir: string): string[] {
 // ---------------------------------------------------------------------------
 describe('7. server refuses overlaps on unarchive and longer ranges (CYCLE_OVERLAP)', () => {
   const user = 'u-stab-overlap';
-  const base = { title: 'چرخه', targetTheme: 'معنا', lengthDays: 90 };
+  const base = { title: 'فصل', targetTheme: 'معنا', lengthDays: 90 };
 
   beforeEach(() => {
     setPrismaState(null, false);
@@ -104,7 +104,7 @@ describe('7. server refuses overlaps on unarchive and longer ranges (CYCLE_OVERL
     let server: http.Server;
     let baseUrl = '';
     const userId = 'u-stab-http';
-    const token = generateToken({ userId, phoneNumber: '09120000077', isVip: false, tier: 'FREE' });
+    const token = generateToken({ userId, phoneNumber: '09120000077' });
 
     before(async () => {
       server = http.createServer(app);
@@ -123,8 +123,7 @@ describe('7. server refuses overlaps on unarchive and longer ranges (CYCLE_OVERL
       setPrismaState(null, false);
       const now = new Date().toISOString();
       memoryStore.users.push({
-        id: userId, phoneNumber: '09120000077', name: 'h', email: null, passwordHash: null, tier: 'free', isVip: false,
-        isAdmin: false, tokenVersion: 0, nightOwlCutoffHour: 4, accentTheme: 'amber', vipSince: null, vipExpiresAt: null,
+        id: userId, phoneNumber: '09120000077', name: 'h', email: null, passwordHash: null, isAdmin: false, tokenVersion: 0, nightOwlCutoffHour: 4, accentTheme: 'amber', passPlanId: null, passExpiresAt: null,
         paymentRefId: null, createdAt: now, updatedAt: now,
       } as any);
       const old = await createCycle(userId, { ...base, id: 'h-old', startDate: '2026-01-01', endDate: '2026-03-31' });
@@ -172,27 +171,24 @@ describe('8a. autopsy: one rule set, and the action follows the stated reason', 
     }
   });
 
-  it('the server route delegates to the engine (no second copy, no «فونداسیون»)', () => {
-    const route = read('server/routes/ai.routes.ts');
-    assert.match(route, /getDeterministicAutopsy/);
-    assert.doesNotMatch(route, /فونداسیون|psychologicalTrap:\s*'/);
-  });
-
-  it('the client no longer posts autopsy notes to the server for an unused answer', () => {
+  it('the unused /api/ai/autopsy route is gone; local autopsy stays on the client', () => {
+    assert.equal(fs.existsSync(path.join(process.cwd(), 'server/routes/ai.routes.ts')), false);
+    assert.doesNotMatch(read('server/routes/index.ts'), /registerAiRoutes|ai\.routes/);
     assert.doesNotMatch(read('src/features/autopsy/AutopsyModal.tsx'), /\/api\/ai\/autopsy/);
+    assert.match(read('src/features/autopsy/AutopsyModal.tsx'), /getDeterministicAutopsy/);
   });
 });
 
 describe('8b. layering and dead code', () => {
-  it('src/engine never imports from src/features', () => {
-    for (const f of listFiles('src/engine')) {
+  it('shared/engine never imports from src/features', () => {
+    for (const f of listFiles('shared/engine')) {
       assert.doesNotMatch(read(f), /from\s+['"][^'"]*features\//, f);
     }
   });
 
   it('needsIntervention is gone from types and engine', () => {
-    assert.doesNotMatch(read('src/types.ts'), /needsIntervention/);
-    assert.doesNotMatch(read('src/engine/bushidoCalculations.ts'), /needsIntervention/);
+    assert.doesNotMatch(read('shared/types.ts'), /needsIntervention/);
+    assert.doesNotMatch(read('shared/engine/bushidoCalculations.ts'), /needsIntervention/);
   });
 });
 
@@ -232,9 +228,9 @@ describe('8c. markSubscriptionFailed never downgrades a SUCCESS that lands mid-f
 // Item 9 — KPI honesty (analytics-kpi.md)
 // ---------------------------------------------------------------------------
 describe('9. KPIs: backfilled rows do not distort hour buckets or the return rate', () => {
-  const emptySnapshot = (): KpiSnapshot => ({ users: [], logs: [], goals: [], habits: [], checkins: [], reviews: [], events: [] });
+  const emptySnapshot = (): KpiSnapshot => ({ users: [], logs: [], goals: [], habits: [], links: [], checkins: [], reviews: [], events: [] });
   const log = (id: string, userId: string, date: string, createdAt: string, ticks: boolean) => ({
-    id, userId, date, wakeUp: ticks, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+    id, userId, date, wakeUp: ticks, workout: false, study: false, journal: false,
     createdAt, updatedAt: createdAt,
   });
 
@@ -259,16 +255,17 @@ describe('9. KPIs: backfilled rows do not distort hour buckets or the return rat
   });
 
   it('return_48h uses the log date: a backfilled week is not a «return»', () => {
+    // A miss is a zero-tick row that reports the day (here a note); a bare empty row is unlogged.
     const now = Date.parse('2026-12-20T12:00:00.000Z');
     const s = emptySnapshot();
     // Missed the 1st, then backfilled the 10th a minute later: the old createdAt rule called it a return.
-    s.logs.push(log('m', 'u1', '2026-12-01', '2026-12-15T10:00:00.000Z', false));
+    s.logs.push({ ...log('m', 'u1', '2026-12-01', '2026-12-15T10:00:00.000Z', false), notes: 'روز سخت' });
     s.logs.push(log('t', 'u1', '2026-12-10', '2026-12-15T10:01:00.000Z', true));
     // Missed the 5th and really came back on the 6th.
-    s.logs.push(log('m2', 'u2', '2026-12-05', '2026-12-05T20:00:00.000Z', false));
+    s.logs.push({ ...log('m2', 'u2', '2026-12-05', '2026-12-05T20:00:00.000Z', false), notes: 'روز سخت' });
     s.logs.push(log('t2', 'u2', '2026-12-06', '2026-12-06T20:00:00.000Z', true));
     // Missed yesterday: not matured yet, so it is left out of n.
-    s.logs.push(log('m3', 'u3', '2026-12-19', '2026-12-19T20:00:00.000Z', false));
+    s.logs.push({ ...log('m3', 'u3', '2026-12-19', '2026-12-19T20:00:00.000Z', false), notes: 'روز سخت' });
     const k = computeDisciplineKpis(s, '30d', now);
     assert.equal(k.return_48h_after_miss.n, 2);
     assert.equal(k.return_48h_after_miss.value, 0.5);

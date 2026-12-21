@@ -1,4 +1,4 @@
-import type { Goal, GoalCheckin, GoalHabit, GoalHabitLink, GoalPillarLink } from '../types';
+import type { Goal, GoalCheckin, GoalHabit, GoalHabitLink, GoalPillarLink } from '../../shared/types';
 import { fetchGoalsBundle } from '../features/goals';
 
 export type GoalsLoadState = 'loading' | 'ready' | 'error' | 'offline';

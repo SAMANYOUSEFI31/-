@@ -11,6 +11,7 @@
 ## تصمیم
 
 1. **Home جدا از Goals.** حلقهٔ خانه (۴ پایه + عادت پنجم + مأموریت ویژه، امتیاز ۵+۲+۳=۱۰، ۸/۱۰ و ۱۰/۱۰، استریک، چرخه) بدون تأثیر Goals روی امتیاز/استریک/روز ناقص خانه می‌ماند. `[decided: §2.1–2.2]`
+   - **بازنگری [ADR-038](./038-four-pillars-daily-mission-day-window.md) (PRD مستقل، ۲۰۲۶-۱۲-۲۰):** چهار پایهٔ ثابت؛ عادت پنجم، مأموریت ویژه و امتیاز عددی حذف شدند. روز استاندارد، نرخ پایبندی، زنجیره و روز ناقص هنوز هیچ اثری از Goals نمی‌گیرند؛ فقط «روز پیشرو» (روز استاندارد + انجام «مأموریت امروز») چک‌این عادت هدف را می‌خواند.
 2. **درخت هدف دوسطحی با یک والد.** `Goal.parentId` nullable؛ حداکثر عمق ۲ (ریشه + فرزند)؛ دورهٔ فرزند داخل والد؛ عادت‌ها روی هر سطح؛ خلاصهٔ ریشه فقط شمارشی. `[decided: §2.2]`
 3. **رویدادها + فلگ‌ها برای pivot.** `ProductEvent` + `POST /api/events/batch`؛ فلگ‌های `goals`, `goalHierarchy`, `habitBank`, `weeklyReview`, `cycleLength30`, `analyticsEvents`؛ هر سطح جدید پشت فلگ و قابل خاموشی بدون crash. `[decided: D1, §7]`
 4. **حذف بدهی در PR جدا (S2b)** با گزینهٔ پیش‌فرض B؛ گزینه‌های A/C اینجا ثبت می‌شوند تا برگشت‌پذیر باشد. `[decided: D9]`
@@ -22,7 +23,7 @@
 | فیلدها | title؛ meaning اختیاری؛ dimension tag اختیاری؛ start/end؛ status؛ ۰+ عادت | `[decided]` |
 | دوره | preset ۷/۳۰/۹۰ یا end سفارشی؛ max ۹۰ روز (end ≤ start+۸۹) | `[decided]` |
 | سلسله‌مراتب | یک والد؛ عمق ≤۲؛ بدون many-to-many در v1 | `[decided]` |
-| سقف تعداد | پیش‌فرض نامحدود؛ سقف در `src/config/limits.ts` اگر set شود | `[decided]` |
+| سقف تعداد | پیش‌فرض نامحدود؛ سقف در `shared/config/limits.ts` اگر set شود | `[decided]` |
 | حذف | فقط archive از API؛ hard-delete فقط cascade حذف حساب | `[decided: D7]` |
 | روز عادت هدف | done / missed / unlogged / off / future | `[decided]` |
 | بانک عادت | کپی هنگام انتخاب (`bankItemId`, `bankVersion`)؛ custom همیشه مجاز | `[decided: §2.3]` |

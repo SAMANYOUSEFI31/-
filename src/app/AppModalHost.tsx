@@ -1,12 +1,13 @@
 import React from 'react';
 import { AnimatePresence } from 'motion/react';
-import { CreateCycleInput, Cycle, DailyLog, Review, UserProfile } from '../types';
-import type { CreateCyclePrefill, CycleEndDecision } from '../engine/cycleEnd';
+import { CreateCycleInput, Cycle, DailyLog, Review, UserProfile } from '../../shared/types';
+import type { CreateCyclePrefill, CycleEndDecision } from '../../shared/engine/cycleEnd';
 import { EarlyEndConfirmDialog } from '../features/reviews/EarlyEndConfirmDialog';
 import { CycleEndReview } from '../features/reviews/CycleEndReview';
-import type { FeatureFlags } from '../config/featureFlags';
+import type { FeatureFlags } from '../../shared/config/featureFlags';
 import { AutopsyModal } from '../features/autopsy/AutopsyModal';
 import { PaymentModal } from '../features/payment/PaymentModal';
+import { PassRequiredDialog } from '../features/payment/PassRequiredDialog';
 import { AuthModal } from '../features/auth/AuthModal';
 import { CreateCycleModal } from '../features/cycles/CreateCycleModal';
 import { DisciplineRulesModal } from '../features/court/DisciplineRulesModal';
@@ -16,6 +17,7 @@ import { FirstRunTour } from '../features/tour/FirstRunTour';
 import { OnboardingWelcomeView } from '../features/tour/OnboardingWelcomeView';
 import { PwaInstallBanner } from '../shared/components/pwa/PwaInstallBanner';
 import { IosInstallTip } from '../shared/components/pwa/IosInstallTip';
+import { seasonFormDefaultLength } from './passGateClient';
 import { AppUpdateBanner } from '../shared/components/pwa/AppUpdateBanner';
 
 export interface AppModalHostProps {
@@ -45,6 +47,10 @@ export interface AppModalHostProps {
   onSaveAutopsyLog: (log: DailyLog) => void;
   onCloseAutopsy: () => void;
   onClosePayment: () => void;
+  /** ADR-040: the pass gate's reason (null = closed). */
+  passRequiredMessage?: string | null;
+  onClosePassRequired?: () => void;
+  onSeePassesFromPassRequired?: () => void;
   onUpgradeSuccess: (profile: UserProfile) => void;
   onCloseAuth: () => void;
   onAuthSuccess: (token: string, user: UserProfile) => void;
@@ -70,6 +76,8 @@ export interface AppModalHostProps {
   onConfirmEarlyEnd?: () => void;
   cycleEndReviewCycle?: Cycle | null;
   cycleEndSavedReview?: Review | null;
+  /** Season goals for the review's one-line goal summary (PRD 3.2). */
+  goals?: ReadonlyArray<{ startDate: string; endDate: string; status: string }>;
   logs?: DailyLog[];
   logicalToday?: string;
   onCloseCycleEndReview?: () => void;
@@ -103,6 +111,9 @@ export function AppModalHost({
   onSaveAutopsyLog,
   onCloseAutopsy,
   onClosePayment,
+  passRequiredMessage = null,
+  onClosePassRequired,
+  onSeePassesFromPassRequired,
   onUpgradeSuccess,
   onCloseAuth,
   onAuthSuccess,
@@ -130,6 +141,7 @@ export function AppModalHost({
   onConfirmEarlyEnd,
   cycleEndReviewCycle = null,
   cycleEndSavedReview = null,
+  goals = [],
   logs = [],
   logicalToday = '',
   onCloseCycleEndReview,
@@ -172,6 +184,13 @@ export function AppModalHost({
         />
       )}
 
+      <PassRequiredDialog
+        open={Boolean(passRequiredMessage)}
+        messageFa={passRequiredMessage ?? ''}
+        onClose={() => onClosePassRequired?.()}
+        onSeePasses={() => onSeePassesFromPassRequired?.()}
+      />
+
       <AnimatePresence>
       {isAuthModalOpen && (
         <AuthModal
@@ -198,6 +217,7 @@ export function AppModalHost({
         onCreateCycle={onCreateCycle}
         onOpenDisciplineRules={onOpenDisciplineRules}
         draftOwnerId={currentOwnerId}
+        defaultLengthDays={seasonFormDefaultLength(userProfile)}
       />
 
       <DisciplineRulesModal isOpen={isDisciplineRulesOpen} onClose={onCloseDisciplineRules} />
@@ -205,7 +225,6 @@ export function AppModalHost({
       <CycleSettingsSheet
         open={isCycleSettingsOpen}
         cycle={currentCycle}
-        featureFlags={featureFlags}
         onClose={onCloseCycleSettings}
         onUpdateCycle={onUpdateCycle}
         onRequestEarlyEnd={onRequestEarlyEnd}
@@ -226,6 +245,7 @@ export function AppModalHost({
         logs={logs}
         logicalToday={logicalToday}
         savedReview={cycleEndSavedReview}
+        goals={goals}
         onClose={onCloseCycleEndReview || (() => {})}
         onDecide={onCycleEndDecide || (() => {})}
       />

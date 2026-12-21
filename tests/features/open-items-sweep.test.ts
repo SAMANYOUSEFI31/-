@@ -6,15 +6,15 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { findLiveCycleOtherThan } from '../../src/engine/cycleEnd.js';
-import { goalEndDecisionLabelFa } from '../../src/config/reviewStrategicTurnCopy.js';
-import type { Cycle } from '../../src/types.js';
+import { findLiveCycleOtherThan } from '../../shared/engine/cycleEnd.js';
+import { goalEndDecisionLabelFa } from '../../shared/config/reviewStrategicTurnCopy.js';
+import type { Cycle } from '../../shared/types.js';
 
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
 
 function cycle(partial: Partial<Cycle> & Pick<Cycle, 'id' | 'startDate' | 'endDate'>): Cycle {
   return {
-    title: 'چرخه',
+    title: 'فصل',
     targetTheme: 'معنا',
     inheritedStreak: 0,
     isArchived: false,
@@ -23,7 +23,7 @@ function cycle(partial: Partial<Cycle> & Pick<Cycle, 'id' | 'startDate' | 'endDa
   };
 }
 
-describe('Archived-cycle banner does not offer «شروع چرخه» while another cycle is live', () => {
+describe('Archived-cycle banner does not offer «شروع فصل» while another cycle is live', () => {
   const archived = cycle({ id: 'old', startDate: '2026-09-01', endDate: '2026-09-30', isArchived: true });
   const live = cycle({ id: 'live', startDate: '2026-12-01', endDate: '2026-12-30' });
 
@@ -50,11 +50,10 @@ describe('Archived-cycle banner does not offer «شروع چرخه» while anoth
 });
 
 describe('Unused AI stubs are gone', () => {
-  it('server registers only the autopsy AI route (coach/verdict had no client and invented grades)', () => {
-    const src = read('server/routes/ai.routes.ts');
-    assert.match(src, /'\/api\/ai\/autopsy'/);
-    assert.doesNotMatch(src, /app\.post\('\/api\/ai\/(coach|verdict)'/);
-    assert.doesNotMatch(read('docs/current/api.md'), /\/api\/ai\/(coach|verdict)/);
+  it('server registers no AI routes (coach/verdict/autopsy had no live client)', () => {
+    assert.doesNotMatch(read('server/routes/index.ts'), /registerAiRoutes|\/api\/ai\//);
+    assert.doesNotMatch(read('docs/current/api.md'), /\/api\/ai\/(coach|verdict|autopsy)/);
+    assert.match(read('src/features/autopsy/AutopsyModal.tsx'), /getDeterministicAutopsy/);
   });
 });
 
@@ -69,8 +68,10 @@ describe('Goals list typography and history', () => {
 
   it('«⋯» menu reserves the card end edge so it never covers the tick stamp', () => {
     const src = read('src/features/goals/GoalsTodayBlock.tsx');
-    assert.match(src, /hasMenu \? 'pe-14' : ''/);
-    assert.doesNotMatch(src, /absolute top-2 end-2/);
+    // ADR-039 list row: the row button, the pin star and the «⋯» menu are flex siblings, so the
+    // menu takes its own space at the end edge and never overlaps the status mark.
+    assert.match(src, /<ListRow[\s\S]*?<RowButton[\s\S]*?<OverflowMenu[\s\S]*?<\/ListRow>/);
+    assert.doesNotMatch(src, /absolute/);
   });
 
   it('goal review history shows the pressed label and a Jalali date, never raw ids or ISO', () => {
@@ -87,7 +88,7 @@ describe('Goals list typography and history', () => {
 describe('Goals page says the new concept once (page-architecture §4.3)', () => {
   it('the «بدون امتیاز خانه» line lives only in the empty state', () => {
     const src = read('src/features/goals/GoalsView.tsx');
-    assert.equal(src.split('تعهدهای دوره‌ای جدا از خانهٔ چرخه').length - 1, 1);
+    assert.equal(src.split('تعهدهای دوره‌ای جدا از خانهٔ فصل').length - 1, 1);
     const emptyAt = src.indexOf('id="goals-state-empty"');
     assert.ok(emptyAt > 0 && src.indexOf('تعهدهای دوره‌ای') > emptyAt);
   });
@@ -100,14 +101,14 @@ describe('«فعلاً نه» has one meaning (owner decision 9)', () => {
       assert.equal(src.includes('فعلاً نه'), false, `${rel} still says «فعلاً نه»`);
       assert.ok(src.includes('بعداً'));
     }
-    assert.match(read('src/config/reviewStrategicTurnCopy.ts'), /labelFa: 'فعلاً نه'/);
+    assert.match(read('shared/config/reviewStrategicTurnCopy.ts'), /labelFa: 'فعلاً نه'/);
   });
 });
 
 describe('T9 (owner decision 15): no zero tiles before the first closed day', () => {
   it('overview shows one line while evaluatedDays is 0', () => {
-    const src = read('src/features/dashboard/components/DashboardOverviewTab.tsx');
-    assert.match(src, /metrics\.evaluatedDays === 0 \?/);
+    const src = read('src/features/dashboard/CycleDashboardView.tsx');
+    assert.match(src, /closedDays === 0 \?/);
     assert.match(src, /هنوز روزی بسته نشده/);
   });
 });
@@ -138,7 +139,7 @@ describe('Due queue (macro §3.5): step 1 is yesterday only, weekly has no backl
 
 describe('Account before real data (owner-decisions row 17)', () => {
   it('resolveAccountGate: signed out shows sign-in, signed in shows the form, no request shows nothing', async () => {
-    const { resolveAccountGate } = await import('../../src/engine/firstRun.js');
+    const { resolveAccountGate } = await import('../../shared/engine/firstRun.js');
     assert.deepEqual(resolveAccountGate({ requested: false, signedIn: false }), { showAuth: false, showForm: false });
     assert.deepEqual(resolveAccountGate({ requested: true, signedIn: false }), { showAuth: true, showForm: false });
     assert.deepEqual(resolveAccountGate({ requested: true, signedIn: true }), { showAuth: false, showForm: true });

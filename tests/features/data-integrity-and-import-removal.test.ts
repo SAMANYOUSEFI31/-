@@ -11,7 +11,7 @@ import {
   resetAccountState
 } from '../../src/sync/storageUtils.js';
 import { GUEST_USER_PROFILE, createInitialSystemState } from '../../src/data/initialData.js';
-import { SystemState, UserProfile } from '../../src/types.js';
+import { SystemState, UserProfile } from '../../shared/types.js';
 
 describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
   const storageMock: Record<string, string> = {};
@@ -92,26 +92,36 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
   // ===========================================================================
   // 2. EXPORT FUNCTIONALITY & PRIVACY FILTERING
   // ===========================================================================
-  describe('2. JSON export removed (owner decision 8, ADR-027 §6)', () => {
-    // The narrowed export DTO tests (5–10) were retired with the export itself:
-    // Saman chose «همه حذف شود» — no JSON download, no JSON backup path anywhere.
+  describe('2. Account backup: one JSON, only under privacy, never gated, no import (PRD 4.2, الف۳)', () => {
     const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
 
-    it('5. storageUtils no longer builds an export payload', () => {
+    it('5. storageUtils still does not own export; the backup builder lives in dataExport, JSON only', () => {
       assert.equal((storageUtils as Record<string, unknown>).buildExportPayload, undefined);
+      const src = read('src/sync/dataExport.ts');
+      assert.match(src, /buildExportPayload/);
+      assert.doesNotMatch(src, /buildLogsCsv|text\/csv/);
     });
 
-    it('6. no JSON download or export prop remains in the app surface', () => {
-      for (const rel of [
-        'src/App.tsx',
-        'src/app/AppTabShell.tsx',
-        'src/features/profile/ProfileSettingsView.tsx',
-        'src/features/profile/components/ProfileSystemSection.tsx',
-      ]) {
-        const src = read(rel);
-        assert.ok(!src.includes('bushido-discipline-backup'), `${rel} still downloads a JSON backup`);
-        assert.ok(!/onExportData|exportData\b|buildExportPayload/.test(src), `${rel} still wires an export`);
-      }
+    it('6. the backup sits in «حریم خصوصی و داده‌ها» of the account section, never in general settings, never gated', () => {
+      const account = read('src/features/profile/components/ProfileAccountSection.tsx');
+      assert.match(account, /حریم خصوصی و داده‌ها/);
+      assert.match(account, /buildExportPayload/);
+      assert.doesNotMatch(account, /isVip|resolveOfferStatus|passExpiresAt|hasUsablePass/);
+      const settings = read('src/features/profile/components/ProfileSystemSection.tsx');
+      assert.doesNotMatch(settings, /buildExportPayload|خروجی|CSV/);
+    });
+
+    it('7. no import path exists in the client or the server', () => {
+      const offenders: string[] = [];
+      const walk = (dir: string) => {
+        for (const e of fs.readdirSync(path.join(process.cwd(), dir), { withFileTypes: true })) {
+          const rel = path.join(dir, e.name);
+          if (e.isDirectory()) walk(rel);
+          else if (/\.(ts|tsx)$/.test(e.name) && /\/api\/(me\/)?import|importBackup|restoreFromBackup/.test(read(rel))) offenders.push(rel);
+        }
+      };
+      ['src', 'server', 'shared'].forEach(walk);
+      assert.deepEqual(offenders, []);
     });
   });
 
@@ -124,17 +134,14 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       name: 'کاربر عادی',
       email: 'user@bushido.io',
       phoneNumber: '+989111111111',
-      tier: 'free',
-      isVip: false,
       isAdmin: false,
-      activeCycleLimit: 1
     };
 
     it('11. Tampered authenticated Local Storage cannot elevate isAdmin', () => {
       const tamperedStorage = {
         cycles: [],
         logs: [],
-        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxScore: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxMasteryDays: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: {
           id: 'auth-user-normal',
           name: 'کاربر هکر',
@@ -148,35 +155,36 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       assert.equal(loaded.userProfile.isAdmin, false);
     });
 
-    it('12. Tampered authenticated Local Storage cannot elevate isVip', () => {
+    it('12. Tampered authenticated Local Storage cannot grant a Cycle Pass', () => {
       const tamperedStorage = {
         cycles: [],
         logs: [],
-        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxScore: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxMasteryDays: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: {
           id: 'auth-user-normal',
           name: 'کاربر هکر',
-          isVip: true,
-          vipExpiresAt: '2099-01-01'
+          passPlanId: 'cycle_pass_annual',
+          passExpiresAt: '2099-01-01T00:00:00.000Z',
+          freeSeasonEndsOn: null
         }
       };
 
       storageMock[getScopedStorageKey('auth-user-normal')] = JSON.stringify(tamperedStorage);
       const loaded = loadStoredSystemState('auth-user-normal');
 
-      assert.equal(loaded.userProfile.isVip, false);
-      assert.equal(loaded.userProfile.vipExpiresAt, undefined);
+      assert.equal(loaded.userProfile.passPlanId, null);
+      assert.equal(loaded.userProfile.passExpiresAt, null);
     });
 
-    it('13. Tampered stored Tier and activeCycleLimit do not replace trusted baseline values', () => {
+    it('13. Tampered free-season marker is reset and unknown fields are dropped', () => {
       const tamperedStorage = {
         cycles: [],
         logs: [],
-        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxScore: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxMasteryDays: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: {
           id: 'auth-user-normal',
           name: 'کاربر هکر',
-          tier: 'vip_samurai',
+          freeSeasonEndsOn: '2000-01-01',
           activeCycleLimit: 99
         }
       };
@@ -184,15 +192,15 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       storageMock[getScopedStorageKey('auth-user-normal')] = JSON.stringify(tamperedStorage);
       const loaded = loadStoredSystemState('auth-user-normal');
 
-      assert.equal(loaded.userProfile.tier, 'free');
-      assert.equal(loaded.userProfile.activeCycleLimit, 1);
+      assert.equal(loaded.userProfile.freeSeasonEndsOn, null);
+      assert.equal((loaded.userProfile as any).activeCycleLimit, undefined);
     });
 
     it('14. Tampered payment, tokenVersion, email and phone fields are ignored', () => {
       const tamperedStorage = {
         cycles: [],
         logs: [],
-        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxScore: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxMasteryDays: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: {
           id: 'auth-user-normal',
           name: 'کاربر هکر',
@@ -214,17 +222,17 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       assert.notEqual(loaded.userProfile.phoneNumber, '+989000000000');
     });
 
-    it('15. Tampered Guest storage cannot create Admin, VIP, or paid tier state', () => {
+    it('15. Tampered Guest storage cannot create Admin or Cycle Pass state', () => {
       const tamperedGuestStorage = {
         cycles: [],
         logs: [],
-        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxScore: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxMasteryDays: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: {
           id: '',
           name: 'مهمان متقلب',
           isAdmin: true,
-          isVip: true,
-          tier: 'vip_samurai',
+          passPlanId: 'cycle_pass_annual',
+          passExpiresAt: '2099-01-01T00:00:00.000Z',
           activeCycleLimit: 10,
           paymentRefId: 'FAKE_PAYMENT'
         }
@@ -234,9 +242,8 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       const loaded = loadStoredSystemState(null);
 
       assert.equal(loaded.userProfile.isAdmin, false);
-      assert.equal(loaded.userProfile.isVip, false);
-      assert.equal(loaded.userProfile.tier, 'free');
-      assert.equal(loaded.userProfile.activeCycleLimit, 1);
+      assert.equal(loaded.userProfile.passExpiresAt, null);
+      assert.equal((loaded.userProfile as any).activeCycleLimit, undefined);
       assert.equal(loaded.userProfile.paymentRefId, undefined);
     });
 
@@ -244,7 +251,7 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       const validCustomPreferences = {
         cycles: [],
         logs: [],
-        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxScore: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 0, allTimeMaxMasteryDays: 0, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: {
           id: 'auth-user-normal',
           name: 'سهراب سامورایی',
@@ -266,16 +273,16 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       const userBKey = getScopedStorageKey('user-b');
 
       storageMock[userAKey] = JSON.stringify({
-        cycles: [{ id: 'c-a', title: 'چرخه A', startDate: '2026-09-01', endDate: '2026-11-29', targetTheme: 'amber', isArchived: false, reportRead: false, inheritedStreak: 1 }],
+        cycles: [{ id: 'c-a', title: 'فصل A', startDate: '2026-09-01', endDate: '2026-11-29', targetTheme: 'amber', isArchived: false, reportRead: false, inheritedStreak: 1 }],
         logs: [],
-        settings: { id: 's-a', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 1, allTimeMaxScore: 1, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's-a', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 1, allTimeMaxMasteryDays: 1, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: { id: 'user-a', name: 'کاربر A' }
       });
 
       storageMock[userBKey] = JSON.stringify({
-        cycles: [{ id: 'c-b', title: 'چرخه B', startDate: '2026-09-01', endDate: '2026-11-29', targetTheme: 'crimson', isArchived: false, reportRead: false, inheritedStreak: 2 }],
+        cycles: [{ id: 'c-b', title: 'فصل B', startDate: '2026-09-01', endDate: '2026-11-29', targetTheme: 'crimson', isArchived: false, reportRead: false, inheritedStreak: 2 }],
         logs: [],
-        settings: { id: 's-b', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 2, allTimeMaxScore: 2, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
+        settings: { id: 's-b', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 2, allTimeMaxMasteryDays: 2, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: { id: 'user-b', name: 'کاربر B' }
       });
 
@@ -294,10 +301,7 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
         name: 'کاربر تست',
         email: 'test@bushido.io',
         phoneNumber: '',
-        tier: 'free',
-        isVip: false,
         isAdmin: false,
-        activeCycleLimit: 1
       };
 
       const { freshState, activeCycleId } = resetAccountState(sampleUser);

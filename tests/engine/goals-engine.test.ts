@@ -8,9 +8,9 @@ import {
   rootSummary,
   weekdayForDate,
   GOAL_MAX_DURATION_DAYS_EXCLUSIVE,
-} from '../../src/engine/goalsEngine.js';
-import { HABIT_BANK, HABIT_BANK_VERSION, DIMENSIONS, listEveryDayHabitBankItems } from '../../src/data/habitBank.js';
-import { PRODUCT_LIMITS, assertWithinLimit, isWithinLimit } from '../../src/config/limits.js';
+} from '../../shared/engine/goalsEngine.js';
+import { HABIT_BANK, HABIT_BANK_VERSION, DIMENSIONS } from '../../shared/data/habitBank.js';
+import { PRODUCT_LIMITS, assertWithinLimit, isWithinLimit } from '../../shared/config/limits.js';
 
 describe('S3 goalsEngine + habitBank + limits', () => {
   it('rejects duration > 89 days between start and end', () => {
@@ -66,7 +66,7 @@ describe('S3 goalsEngine + habitBank + limits', () => {
   });
 
   it('goalHabitDayKind returns done|missed|unlogged|off|future', () => {
-    const habit = { id: 'h1', goalId: 'g1', daysOfWeek: [1, 3, 5] }; // Mon Wed Fri
+    const habit = { id: 'h1', daysOfWeek: [1, 3, 5] }; // Mon Wed Fri
     // 2026-01-05 is Monday
     assert.equal(weekdayForDate('2026-01-05'), 1);
     assert.equal(
@@ -84,7 +84,7 @@ describe('S3 goalsEngine + habitBank + limits', () => {
 
   it('goalSummary counts only expected/done/missed/unlogged (no percent score)', () => {
     const goal = { startDate: '2026-01-05', endDate: '2026-01-07' };
-    const habits = [{ id: 'h1', goalId: 'g1', daysOfWeek: [0, 1, 2, 3, 4, 5, 6] }];
+    const habits = [{ id: 'h1', daysOfWeek: [0, 1, 2, 3, 4, 5, 6] }];
     const checkins = [
       { goalHabitId: 'h1', date: '2026-01-05', state: 'done' },
       { goalHabitId: 'h1', date: '2026-01-06', state: 'missed' },
@@ -147,7 +147,6 @@ describe('S3 goalsEngine + habitBank + limits', () => {
     assert.equal(DIMENSIONS.length, 7);
     assert.ok(HABIT_BANK.some((i) => i.id === 'walk_30'));
     assert.ok(HABIT_BANK.some((i) => i.id === 'strength_session' && i.daysOfWeek?.includes(6)));
-    assert.ok(listEveryDayHabitBankItems().every((i) => !i.daysOfWeek || i.daysOfWeek.length === 7));
   });
 
   it('limits stay null/unlimited in PRODUCT_LIMITS but enforce when temporarily set', () => {

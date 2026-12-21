@@ -6,9 +6,9 @@ import {
   promiseSeenStorageKey,
   shouldAutoOpenTour,
   shouldShowPromiseScreen,
-} from '../engine/firstRun';
-import type { Cycle, DailyLog } from '../types';
-import type { CreateCyclePrefill, EarlyEndRequest } from '../engine/cycleEnd';
+} from '../../shared/engine/firstRun';
+import type { Cycle, DailyLog } from '../../shared/types';
+import type { CreateCyclePrefill, EarlyEndRequest } from '../../shared/engine/cycleEnd';
 import {
   getActiveAccountId,
   isTourSeen,
@@ -51,7 +51,7 @@ export function useAppModalWiring(options: {
     return shouldAutoOpenTour({ cycles, tourSeen: isTourSeen(ownerId) });
   });
 
-  // ADR-027 §3: the automatic tour opens once, after the first real cycle — never on the sample.
+  // Wave 3: tour does not auto-open. Replay from settings still works.
   useEffect(() => {
     if (shouldAutoOpenTour({ cycles, tourSeen: isTourSeen(currentOwnerId) })) {
       setIsTourOpen(true);
@@ -67,7 +67,7 @@ export function useAppModalWiring(options: {
   useEffect(() => {
     setPromiseSeen(readPromiseSeen());
   }, [readPromiseSeen]);
-  // A pending «شروع چرخه» (possibly waiting on sign-in) keeps the promise screen out of the way.
+  // A pending «شروع فصل» (possibly waiting on sign-in) keeps the promise screen out of the way.
   const isPromiseVisible = shouldShowPromiseScreen({ cycles, promiseSeen }) && !isCreateCycleModalOpen;
   const canViewSample = hasSampleCycle(cycles);
 
@@ -89,10 +89,10 @@ export function useAppModalWiring(options: {
     navigateTab('battlefield', { replace: true });
   }, [markPromiseSeen, navigateTab]);
 
-  // ADR-027 §7: signed out, «شروع چرخه» shows sign-in first and continues to the form after it.
+  // ADR-027 §7: signed out, «شروع فصل» shows sign-in first and continues to the form after it.
   const createCycleGate = resolveAccountGate({ requested: isCreateCycleModalOpen, signedIn: isSignedIn });
 
-  /** Closing sign-in without signing in drops a «شروع چرخه» that was waiting on it. */
+  /** Closing sign-in without signing in drops a «شروع فصل» that was waiting on it. */
   const handleCloseAuth = useCallback(
     (signedInNow: boolean) => {
       setIsAuthModalOpen(false);

@@ -17,7 +17,7 @@
  * 8. Soft-Fail: Network errors fail gracefully without crashing UI or logging out the user.
  */
 
-import { Cycle, DailyLog, UserProfile } from '../types';
+import { Cycle, DailyLog, UserProfile } from '../../shared/types';
 import { normalizeQueueOwner, isGuestQueueOwner } from './storageCore';
 import { getOfflineQueue } from './offlineQueueUtils';
 import { getScopedDemoConsumedKey, safeGetLocalStorage, safeSetLocalStorage } from './storageUtils';

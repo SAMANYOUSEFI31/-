@@ -84,7 +84,7 @@ export const IosInstallTip: React.FC<IosInstallTipProps> = ({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.98 }}
           transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed bottom-20 sm:bottom-24 md:bottom-6 inset-x-3 sm:start-6 sm:end-auto sm:max-w-md layer-sticky surface-z1 border-standard radius-container p-4 shadow-overlay pointer-events-auto select-none"
+          className="ds-floating-notice fixed layer-sticky pointer-events-auto select-none"
           dir="rtl"
         >
           <div className="flex items-start gap-3">
@@ -102,7 +102,6 @@ export const IosInstallTip: React.FC<IosInstallTipProps> = ({
                 <Button variant="icon"
                   type="button"
                   onClick={handleDismiss}
-                  className="w-9 h-9 focus-ring-tactical"
                   aria-label="بستن راهنما"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -112,7 +111,7 @@ export const IosInstallTip: React.FC<IosInstallTipProps> = ({
               {/* Short Persian Steps (honest guidance, not a fake install prompt) */}
               <div className="mt-2 space-y-2 text-xs text-role-secondary leading-relaxed text-start">
                 <p className="text-role-muted">
-                  برای استفاده تمام‌صفحه و دسترسی بدون حاشیه مرورگر:
+                  برای استفاده تمام‌صفحه و دسترسی بدون حاشیه مرورگر. این کار یادآور آفلاین در تب Safari نمی‌سازد:
                 </p>
                 <ol className="space-y-1 text-role-secondary list-none p-0 m-0">
                   <li className="flex items-center gap-2">
@@ -135,7 +134,6 @@ export const IosInstallTip: React.FC<IosInstallTipProps> = ({
                 <Button variant="primary"
                   type="button"
                   onClick={handleDismiss}
-                  className="font-bold text-xs px-4 py-2 whitespace-nowrap inline-flex items-center justify-center gap-2 focus-ring-tactical shadow-raised touch-manipulation"
                 >
                   <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>متوجه شدم</span>

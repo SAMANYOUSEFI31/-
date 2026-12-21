@@ -1,4 +1,4 @@
-import { OfflineMutationType, ReplayFailureClassification } from '../../types';
+import { OfflineMutationType, ReplayFailureClassification } from '../../../shared/types';
 import {
   normalizeQueueOwner,
   safeGetLocalStorage,
@@ -405,6 +405,9 @@ export function classifyReplayResponse(
   }
   if (status === 401) {
     return 'AUTH_REQUIRED';
+  }
+  if (status === 402) {
+    return 'PASS_REQUIRED';
   }
   if (status === 403) {
     return 'FORBIDDEN';

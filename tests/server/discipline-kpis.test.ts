@@ -86,8 +86,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
             workout: true,
             study: false,
             journal: false,
-            hardTask: false,
-            specialMission: false,
             createdAt: '2026-12-01T10:00:00.000Z',
             updatedAt: '2026-12-01T10:00:00.000Z',
           },
@@ -114,7 +112,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
           {
             id: 'h1',
             userId: 'u1',
-            goalId: 'g1',
             bankItemId: 'walk_30',
             dimension: 'body',
             archivedAt: null,
@@ -123,7 +120,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
           {
             id: 'h2',
             userId: 'u1',
-            goalId: 'g2',
             bankItemId: null,
             dimension: 'mind',
             archivedAt: null,
@@ -158,6 +154,10 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
             createdAt: '2026-12-05T08:00:00.000Z',
             updatedAt: '2026-12-05T08:00:00.000Z',
           },
+        ],
+        links: [
+          { goalId: 'g1', goalHabitId: 'h1', unlinkedAt: null },
+          { goalId: 'g2', goalHabitId: 'h2', unlinkedAt: null },
         ],
         reviews: [
           {
@@ -222,6 +222,42 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
     assert.equal(kpis.ticks_by_hour_bucket.length, 24);
   });
 
+  it('ADR-038: a row holding only the «مأموریت امروز» pick is not a zero-tick miss', () => {
+    const now = Date.parse('2026-12-10T12:00:00.000Z');
+    const row = (id: string, date: string, extra: Record<string, unknown>) => ({
+      id,
+      userId: 'u1',
+      date,
+      wakeUp: false,
+      workout: false,
+      study: false,
+      journal: false,
+      createdAt: `${date}T10:00:00.000Z`,
+      updatedAt: `${date}T10:00:00.000Z`,
+      ...extra,
+    });
+    const kpis = computeDisciplineKpis(
+      {
+        users: [{ id: 'u1', createdAt: '2026-12-01T08:00:00.000Z' }],
+        logs: [
+          row('pick-only', '2026-12-02', { focusGoalHabitId: 'gh-1' }),
+          row('pick-and-note', '2026-12-03', { focusGoalHabitId: 'gh-1', notes: 'روز سخت' }),
+          row('zero-row', '2026-12-04', {}),
+        ],
+        goals: [],
+        habits: [],
+        checkins: [],
+        links: [],
+        reviews: [],
+        events: [],
+      } as KpiSnapshot,
+      '30d',
+      now
+    );
+    // A bare zero row reports nothing (a tick taken back): unlogged, not a miss (Gemini audit follow-up).
+    assert.equal(kpis.return_48h_after_miss.n, 1, 'only the note row is a miss');
+  });
+
   it('adminGetDisciplineKpis reads memory store when Prisma is off', async () => {
     memoryStore.users = [
       {
@@ -229,8 +265,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
         phoneNumber: '09120000001',
         name: 'تست',
         passwordHash: knownHash,
-        tier: 'free',
-        isVip: false,
         isAdmin: false,
         createdAt: '2026-12-01T08:00:00.000Z',
         updatedAt: '2026-12-01T08:00:00.000Z',
@@ -246,8 +280,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
         workout: false,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         revision: 1,
         createdAt: '2026-12-01T12:00:00.000Z',
         updatedAt: '2026-12-01T12:00:00.000Z',
@@ -263,8 +295,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
       phoneNumber: '09121112233',
       name: 'ادمین KPI',
       passwordHash: knownHash,
-      tier: 'vip_samurai',
-      isVip: true,
       isAdmin: true,
     });
     const user = memoryStore.users.find((u) => u.phoneNumber === '09121112233');
@@ -274,8 +304,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
     const token = generateToken({
       userId: adminId,
       phoneNumber: '09121112233',
-      isVip: true,
-      tier: 'vip_samurai',
       isAdmin: true,
       tokenVersion: 0,
     });
@@ -295,8 +323,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
       phoneNumber: '09124445566',
       name: 'عادی',
       passwordHash: knownHash,
-      tier: 'free',
-      isVip: false,
       isAdmin: false,
     });
     const plain = memoryStore.users.find((u) => u.phoneNumber === '09124445566');
@@ -304,8 +330,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
     const plainToken = generateToken({
       userId: plain.id,
       phoneNumber: '09124445566',
-      isVip: false,
-      tier: 'free',
       isAdmin: false,
       tokenVersion: 0,
     });
@@ -324,6 +348,7 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
       goals: [],
       habits: [],
       checkins: [],
+      links: [],
       reviews: [],
       events: [],
     };
@@ -339,8 +364,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
         workout: i % 5 === 0,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         createdAt: new Date(Date.parse(createdAt) + 2 * 60 * 60 * 1000).toISOString(),
         updatedAt: new Date(Date.parse(createdAt) + 2 * 60 * 60 * 1000).toISOString(),
       });
@@ -353,8 +376,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
           workout: false,
           study: false,
           journal: false,
-          hardTask: false,
-          specialMission: false,
           createdAt: new Date(Date.parse(createdAt) + 4 * 60 * 60 * 1000).toISOString(),
           updatedAt: new Date(Date.parse(createdAt) + 4 * 60 * 60 * 1000).toISOString(),
         });
@@ -366,8 +387,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
           workout: false,
           study: false,
           journal: false,
-          hardTask: false,
-          specialMission: false,
           createdAt: new Date(Date.parse(createdAt) + 10 * 60 * 60 * 1000).toISOString(),
           updatedAt: new Date(Date.parse(createdAt) + 10 * 60 * 60 * 1000).toISOString(),
         });
@@ -383,12 +402,12 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
       snapshot.habits.push({
         id: `h-${i}`,
         userId: uid,
-        goalId: `g-${i}`,
         bankItemId: i % 2 === 0 ? 'bank-1' : null,
         dimension: 'body',
         archivedAt: null,
         createdAt,
       });
+      snapshot.links.push({ goalId: `g-${i}`, goalHabitId: `h-${i}`, unlinkedAt: null });
       snapshot.checkins.push({
         id: `c-${i}`,
         userId: uid,
@@ -427,7 +446,7 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
     // The D3 oracle is the pre-2026-12-15 nested loop. Two KPIs changed meaning on purpose that
     // day (return_48h_after_miss by log date; ticks_by_hour_bucket live writes only — see
     // tests/server/stabilization-server-kpis.test.ts), so only the untouched KPIs are compared.
-    const changedOnPurpose = ['return_48h_after_miss', 'ticks_by_hour_bucket', 'backfilled_ticks_excluded'];
+    const changedOnPurpose = ['return_48h_after_miss', 'ticks_by_hour_bucket', 'backfilled_ticks_excluded', 'offline_live_ticks_excluded'];
     const strip = (k: Record<string, unknown>) =>
       Object.fromEntries(Object.entries(k).filter(([key]) => !changedOnPurpose.includes(key)));
     assert.deepEqual(strip(next as any), strip(legacy as any));
@@ -445,8 +464,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
         phoneNumber: `0912${String(1000000 + i).slice(0, 7)}`,
         name: `u${i}`,
         passwordHash: knownHash,
-        tier: 'free',
-        isVip: false,
         isAdmin: false,
         createdAt,
         updatedAt: createdAt,
@@ -460,8 +477,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
         workout: false,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         revision: 1,
         createdAt,
         updatedAt: createdAt,

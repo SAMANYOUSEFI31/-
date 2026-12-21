@@ -30,8 +30,8 @@ describe('Phase 4 Final Acceptance', () => {
 
   const ambUser = 'usr_ambiguous_tester';
   const userBeta = 'usr_beta_tester';
-  const ambToken = generateToken({ userId: ambUser, phoneNumber: '09129998877', isVip: true, tier: 'VIP' });
-  const betaToken = generateToken({ userId: userBeta, phoneNumber: '09129998888', isVip: true, tier: 'VIP' });
+  const ambToken = generateToken({ userId: ambUser, phoneNumber: '09129998877' });
+  const betaToken = generateToken({ userId: userBeta, phoneNumber: '09129998888' });
 
   let server: http.Server;
   let baseUrl = '';
@@ -68,12 +68,12 @@ describe('Phase 4 Final Acceptance', () => {
     memoryStore.dailyLogs.length = 0;
     memoryStore.users = [{
       id: ambUser, phoneNumber: '09129998877', email: 'test@local', name: 'Test',
-      passwordHash: '', tier: 'vip', isVip: true, isAdmin: false, tokenVersion: 0,
+      passwordHash: '', isAdmin: false, tokenVersion: 0,
       createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
     },
     {
       id: userBeta, phoneNumber: '09129998888', email: 'beta@local', name: 'Beta',
-      passwordHash: '', tier: 'vip', isVip: true, isAdmin: false, tokenVersion: 0,
+      passwordHash: '', isAdmin: false, tokenVersion: 0,
       createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
     }];
   });
@@ -97,6 +97,7 @@ describe('Phase 4 Final Acceptance', () => {
       body: JSON.stringify({
         cycleId: cycle.id,
         date: '2026-09-05',
+        clientLogicalToday: '2026-09-05',
         workout: true,
         study: false,
         notes: 'initial create',
@@ -116,6 +117,7 @@ describe('Phase 4 Final Acceptance', () => {
       body: JSON.stringify({
         cycleId: cycle.id,
         date: '2026-09-05',
+        clientLogicalToday: '2026-09-05',
         workout: true,
         study: true,
         notes: 'updated by op-1',
@@ -136,6 +138,7 @@ describe('Phase 4 Final Acceptance', () => {
       body: JSON.stringify({
         cycleId: cycle.id,
         date: '2026-09-05',
+        clientLogicalToday: '2026-09-05',
         workout: false,
         study: false,
         notes: 'tampered second payload attempt',
@@ -163,7 +166,7 @@ describe('Phase 4 Final Acceptance', () => {
     const res1 = await fetch(`${baseUrl}/api/logs`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${ambToken}` },
-      body: JSON.stringify({ cycleId: cycle.id, date: '2026-09-08', workout: true, clientOperationId: opId })
+      body: JSON.stringify({ cycleId: cycle.id, date: '2026-09-08', clientLogicalToday: '2026-09-08', workout: true, clientOperationId: opId })
     });
     assert.equal(res1.status, 200);
     const body1 = await res1.json() as any;
@@ -172,7 +175,7 @@ describe('Phase 4 Final Acceptance', () => {
     const res2 = await fetch(`${baseUrl}/api/logs`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${ambToken}` },
-      body: JSON.stringify({ cycleId: cycle.id, date: '2026-09-08', workout: true, clientOperationId: opId })
+      body: JSON.stringify({ cycleId: cycle.id, date: '2026-09-08', clientLogicalToday: '2026-09-08', workout: true, clientOperationId: opId })
     });
     assert.equal(res2.status, 200);
     const body2 = await res2.json() as any;
@@ -191,19 +194,19 @@ describe('Phase 4 Final Acceptance', () => {
     await fetch(`${baseUrl}/api/logs`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${ambToken}` },
-      body: JSON.stringify({ cycleId: cycle.id, date: '2026-09-06', workout: true, clientOperationId: opId1 })
+      body: JSON.stringify({ cycleId: cycle.id, date: '2026-09-06', clientLogicalToday: '2026-09-06', workout: true, clientOperationId: opId1 })
     });
     
     await fetch(`${baseUrl}/api/logs`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${ambToken}` },
-      body: JSON.stringify({ cycleId: cycle.id, date: '2026-09-06', workout: false, study: true, clientOperationId: 'op_diff_1_b', expectedRevision: 1 })
+      body: JSON.stringify({ cycleId: cycle.id, date: '2026-09-06', clientLogicalToday: '2026-09-06', workout: false, study: true, clientOperationId: 'op_diff_1_b', expectedRevision: 1 })
     });
 
     const res3 = await fetch(`${baseUrl}/api/logs`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${ambToken}` },
-      body: JSON.stringify({ cycleId: cycle.id, date: '2026-09-06', study: false, clientOperationId: opId2, expectedRevision: 1 })
+      body: JSON.stringify({ cycleId: cycle.id, date: '2026-09-06', clientLogicalToday: '2026-09-06', study: false, clientOperationId: opId2, expectedRevision: 1 })
     });
     assert.equal(res3.status, 409, 'typed CONFLICT is returned');
     const body3 = await res3.json() as any;
@@ -219,14 +222,14 @@ describe('Phase 4 Final Acceptance', () => {
     const resA = await fetch(`${baseUrl}/api/logs`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${ambToken}` },
-      body: JSON.stringify({ cycleId: cycleA.id, date: '2026-09-07', workout: true, clientOperationId: sharedOpId })
+      body: JSON.stringify({ cycleId: cycleA.id, date: '2026-09-07', clientLogicalToday: '2026-09-07', workout: true, clientOperationId: sharedOpId })
     });
     assert.equal(resA.status, 200);
 
     const resB = await fetch(`${baseUrl}/api/logs`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${betaToken}` },
-      body: JSON.stringify({ cycleId: cycleB.id, date: '2026-09-07', workout: false, study: true, clientOperationId: sharedOpId })
+      body: JSON.stringify({ cycleId: cycleB.id, date: '2026-09-07', clientLogicalToday: '2026-09-07', workout: false, study: true, clientOperationId: sharedOpId })
     });
     assert.equal(resB.status, 200);
     const bodyB = await resB.json() as any;
@@ -247,8 +250,6 @@ describe('Phase 4 Final Acceptance', () => {
         workout: true,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         failureReason: null,
         failureTime: null,
         autopsyNotes: null,
@@ -292,8 +293,6 @@ describe('Phase 4 Final Acceptance', () => {
           workout: true,
           study: false,
           journal: false,
-          hardTask: false,
-          specialMission: false,
           clientOperationId: opId
         });
 
@@ -318,8 +317,6 @@ describe('Phase 4 Final Acceptance', () => {
         workout: true,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         failureReason: null,
         failureTime: null,
         autopsyNotes: null,
@@ -363,8 +360,6 @@ describe('Phase 4 Final Acceptance', () => {
               workout: false,
               study: true,
               journal: false,
-              hardTask: false,
-              specialMission: false,
               clientOperationId: 'my_loser_op'
             });
           },
@@ -410,8 +405,6 @@ describe('Phase 4 Final Acceptance', () => {
               workout: true,
               study: false,
               journal: false,
-              hardTask: false,
-              specialMission: false,
               clientOperationId: 'op_db_fail'
             });
           },
@@ -449,15 +442,14 @@ describe('Phase 4 Final Acceptance', () => {
       return new Response(JSON.stringify({
         success: true,
         log: {
-          date: '2026-09-99', // Mismatched date fails isValidLogResponse check
+          date: '2026-09-99',
+          clientLogicalToday: '2026-09-99', // Mismatched date fails isValidLogResponse check
           cycleId,
           revision: 2,
           wakeUp: true,
           workout: true,
           study: true,
           journal: true,
-          hardTask: true,
-          specialMission: false
         }
       }), {
         status: 200,
@@ -506,7 +498,7 @@ describe('Phase 4 Final Acceptance', () => {
     const res1 = await fetch(`${baseUrl}/api/logs`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${ambToken}` },
-      body: JSON.stringify({ cycleId: cycle.id, date: '2026-09-10', workout: true, clientOperationId: 'opF' })
+      body: JSON.stringify({ cycleId: cycle.id, date: '2026-09-10', clientLogicalToday: '2026-09-10', workout: true, clientOperationId: 'opF' })
     });
     assert.equal(res1.status, 200);
     const body1 = await res1.json() as any;

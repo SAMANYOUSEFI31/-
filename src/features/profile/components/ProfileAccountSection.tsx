@@ -1,157 +1,135 @@
 import React from 'react';
-import { UserProfile } from '../../../types';
-import { toPersianDigits } from '../../../shared/utils/numberUtils';
-import { formatPersianDate } from '../../../shared/utils/dateUtils';
+import type { Cycle, UserProfile } from '../../../../shared/types';
 import { soundFX } from '../../../utils/audioEffects';
-import {
-  User,
-  Crown,
-  LogIn,
-  LogOut,
-} from 'lucide-react';
+import { AlertTriangle, Download, LogIn, LogOut, ShieldCheck, User } from 'lucide-react';
 
-import { Button } from '../../../design-system';
+import { Button, Card, List, ListRow, SectionHeader } from '../../../design-system';
+import { DeleteAccountPanel } from '../DeleteAccountPanel';
+import { SubscriptionPanel } from './SubscriptionPanel';
+import { buildExportPayload, downloadJsonExport, type ExportSource } from '../../../sync/dataExport';
+
 export interface ProfileAccountSectionProps {
   userProfile: UserProfile;
-  vipDaysRemaining: number | null;
   onOpenPaymentModal: () => void;
   onOpenAuthModal: () => void;
   onLogout: () => void;
   isLoggedIn: boolean;
+  authToken?: string | null;
+  onShowToast?: (message: string, type?: 'success' | 'error' | 'info') => void;
+  onResetData?: () => void;
+  cycles?: Cycle[];
+  logicalToday?: string;
+  onPassUpdated?: (user: UserProfile) => void;
+  /** Everything the user wrote on this device, for the JSON backup (PRD 4.2). */
+  backup?: ExportSource;
 }
 
+/**
+ * «بیشتر» › حساب (settings page type, ADR-039): who you are, the season pass, then
+ * «حریم خصوصی و داده‌ها» with the account backup, reset and account deletion together (PRD 4.2):
+ * the user's rights over their data in one quiet place, never in a showcase and never gated.
+ */
 export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
   userProfile,
-  vipDaysRemaining,
   onOpenPaymentModal,
   onOpenAuthModal,
   onLogout,
   isLoggedIn,
+  authToken = null,
+  onShowToast,
+  onResetData,
+  cycles = [],
+  logicalToday,
+  onPassUpdated,
+  backup,
 }) => (
-            <div className="space-y-4">
-              <div className="surface-z1 border-standard radius-overlay p-5 sm:p-6 shadow-raised space-y-5">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 radius-container surface-z2 flex items-center justify-center text-role-secondary shrink-0">
-                    <User className="w-5 h-5 text-role-secondary" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="text-base font-bold text-role-primary">
-                      پروفایل و اشتراک سامورایی
-                    </h3>
-                    <p className="text-xs text-role-secondary mt-0.5 leading-relaxed">
-                      مشخصات هویتی و وضعیت فعال بودن قابلیت‌های ویژه
-                    </p>
-                  </div>
-                </div>
+  <div className="ds-page-stack">
+    <section aria-labelledby="settings-account-title" className="space-y-2">
+      <SectionHeader id="settings-account-title" icon={<User aria-hidden="true" />} title="حساب" />
+      <Card className="space-y-4">
+        <List aria-label="مشخصات حساب">
+          <ListRow className="ds-row-item ds-row-static">
+            <span className="ds-row-item__meta flex-1 text-start">نام</span>
+            <span className="ds-row-item__title">{userProfile.name || 'سامورایی بوشیدو'}</span>
+          </ListRow>
+          <ListRow className="ds-row-item ds-row-static">
+            <span className="ds-row-item__meta flex-1 text-start">شماره یا ایمیل</span>
+            <span className="ds-row-item__title font-mono" dir="ltr">
+              {userProfile.phoneNumber || userProfile.email || 'بدون حساب'}
+            </span>
+          </ListRow>
+        </List>
+        {isLoggedIn ? (
+          <Button
+            variant="secondary"
+            type="button"
+            onClick={() => {
+              soundFX.playSlash();
+              onLogout();
+            }}
+            className="w-full"
+          >
+            <LogOut className="w-4 h-4" aria-hidden="true" />
+            <span>خروج از حساب</span>
+          </Button>
+        ) : (
+          <Button variant="primary" type="button" onClick={onOpenAuthModal} className="w-full">
+            <LogIn className="w-4 h-4" aria-hidden="true" />
+            <span>ورود یا ساخت حساب</span>
+          </Button>
+        )}
+      </Card>
+    </section>
 
-                {/* Identity Card */}
-                <div className="surface-z2 border-standard radius-container p-4 space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-role-secondary">نام / شناسه کاربری:</span>
-                    <span className="font-bold text-role-primary">
-                      {userProfile.name || 'سامورایی بوشیدو'}
-                    </span>
-                  </div>
+    {isLoggedIn ? (
+      <SubscriptionPanel
+        userProfile={userProfile}
+        onOpenPaymentModal={onOpenPaymentModal}
+        cycles={cycles}
+        logicalToday={logicalToday}
+        authToken={authToken}
+        onPassUpdated={onPassUpdated}
+        onShowToast={onShowToast}
+      />
+    ) : null}
 
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-role-secondary">شماره موبایل / ایمیل:</span>
-                    <span className="font-mono text-role-primary font-bold" dir="ltr">
-                      {userProfile.phoneNumber || userProfile.email || 'حساب کاربری مهمان (لوکال)'}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-role-secondary">سطح دسترسی سامانه:</span>
-                    <span className={`font-bold flex items-center gap-2 ${
-                      userProfile.isVip ? 'text-reward' : 'text-role-muted'
-                    }`}>
-                      {userProfile.isVip ? (
-                        <>
-                          <Crown className="w-3.5 h-3.5" />
-                          <span>اشتراک سامورایی ویژه (VIP)</span>
-                        </>
-                      ) : (
-                        <span>طرح استاندارد (پایه)</span>
-                      )}
-                    </span>
-                  </div>
-
-                  {userProfile.isVip && (
-                    <>
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-role-secondary">تاریخ انقضای اشتراک:</span>
-                        <span className="font-mono text-role-primary">
-                          {userProfile.vipExpiresAt ? formatPersianDate(userProfile.vipExpiresAt.split('T')[0]) : 'نامحدود'}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-role-secondary">اعتبار باقی‌مانده:</span>
-                        <span className="font-bold text-success">
-                          {toPersianDigits(vipDaysRemaining)} روز
-                        </span>
-                      </div>
-                    </>
-                  )}
-
-                  {!userProfile.isVip && (
-                    <p className="text-xs text-role-secondary leading-relaxed surface-z3 p-3 radius-control text-start mt-2">
-                      چرخه، اهداف و بانک عادت برای همه رایگان است. اشتراک VIP دسترسی کامل به راهنمای اجرایی ماهانه را باز می‌کند.
-                    </p>
-                  )}
-                </div>
-
-                {/* Account Actions & Subscriptions */}
-                <div className="pt-2 space-y-2 relative z-10">
-                  {/* VIP CTA */}
-                  {userProfile.isVip ? (
-                    <Button variant="mastery"
-                      type="button"
-                      onClick={onOpenPaymentModal}
-                      className="w-full font-bold text-xs py-3 radius-container flex items-center justify-center gap-2 shadow-raised whitespace-nowrap focus-ring-tactical"
-                    >
-                      <Crown className="w-4 h-4 text-canvas-root" />
-                      <span>تمدید اشتراک سامورایی ویژه (VIP)</span>
-                    </Button>
-                  ) : (
-                    <Button
-                      variant={isLoggedIn ? 'mastery' : 'secondary'}
-                      type="button"
-                      onClick={onOpenPaymentModal}
-                      className={`${isLoggedIn ? 'shadow-raised' : ''} font-bold w-full text-xs py-3 radius-container flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical`}
-                    >
-                      <Crown className={`w-4 h-4 ${isLoggedIn ? 'text-canvas-root' : 'text-reward'}`} />
-                      <span>ارتقا به حساب سامورایی ویژه (VIP)</span>
-                    </Button>
-                  )}
-
-                  {/* Auth Action */}
-                  {isLoggedIn ? (
-                    <div className="space-y-2 pt-1">
-                      <Button variant="secondary"
-                        type="button"
-                        onClick={() => {
-                          soundFX.playSlash();
-                          onLogout();
-                        }}
-                        className="w-full text-role-muted hover:text-role-primary text-xs font-bold py-3 radius-container flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical"
-                      >
-                        <LogOut className="w-3.5 h-3.5" />
-                        <span>خروج از حساب کاربری</span>
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="space-y-2 pt-1">
-                      <Button variant="mastery"
-                        type="button"
-                        onClick={onOpenAuthModal}
-                        className="w-full text-xs font-bold py-3 radius-container flex items-center justify-center gap-2 whitespace-nowrap shadow-raised focus-ring-tactical"
-                      >
-                        <LogIn className="w-4 h-4 text-canvas-root" />
-                        <span>ورود یا ایجاد حساب کاربری</span>
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
+    <section aria-labelledby="settings-privacy-title" className="space-y-2" id="settings-privacy-section">
+      <SectionHeader id="settings-privacy-title" icon={<ShieldCheck aria-hidden="true" />} title="حریم خصوصی و داده‌ها" />
+      <Card className="space-y-4">
+        <div className="space-y-2">
+          <p className="text-sm text-role-secondary leading-relaxed text-start">
+            یک فایل JSON از همهٔ فصل‌ها، روزها، مرورها و اهدافت، از دادهٔ همین دستگاه و بدون اینترنت.
+          </p>
+          <Button
+            variant="ghost"
+            type="button"
+            id="settings-backup-json-btn"
+            onClick={() => {
+              downloadJsonExport(buildExportPayload(backup ?? { cycles: [], logs: [] }));
+              onShowToast?.('نسخهٔ پشتیبان آماده شد.', 'success');
+            }}
+          >
+            <Download className="w-4 h-4" aria-hidden="true" />
+            <span>دریافت نسخهٔ پشتیبان (JSON)</span>
+          </Button>
+        </div>
+        {onResetData ? (
+          <div className="space-y-2 border-t border-standard pt-4">
+            <p className="text-sm text-role-secondary leading-relaxed text-start">
+              همهٔ فصل‌ها، روزها، مرورها و اهداف برای همیشه پاک می‌شوند؛ حساب و گذرنامه می‌مانند.
+            </p>
+            <Button variant="danger-subtle" type="button" id="settings-reset-btn" onClick={onResetData}>
+              <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+              <span>بازنشانی همهٔ داده‌ها</span>
+            </Button>
+          </div>
+        ) : null}
+        {isLoggedIn ? (
+          <div className="border-t border-standard pt-4">
+            <DeleteAccountPanel authToken={authToken} ownerId={userProfile.id} onDeleted={onLogout} onShowToast={onShowToast} />
+          </div>
+        ) : null}
+      </Card>
+    </section>
+  </div>
 );

@@ -3,19 +3,19 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Cycle, DailyLog } from '../../src/types.js';
+import { Cycle, DailyLog } from '../../shared/types.js';
 import {
   getCycleIncompleteCandidateDateRange,
   createVirtualIncompletePlaceholder,
   isVirtualIncompletePlaceholder,
   convertVirtualIncompleteLogForMutation,
   deriveIncompleteUnresolvedLogs
-} from '../../src/engine/incompleteAutopsy.js';
+} from '../../shared/engine/incompleteAutopsy.js';
 import {
   prepareDirectLogPayload,
   applyOptimisticLogUpdate
 } from '../../src/sync/directMutationUtils.js';
-import { addDaysToDate } from '../../src/shared/utils/dateUtils.js';
+import { addDaysToDate } from '../../shared/utils/dateUtils.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -58,12 +58,10 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
       id: 'log-2026-09-02',
       cycleId: sampleCycle.id,
       date: '2026-09-02',
-      wakeUp: false,
+      wakeUp: true, // one pillar: a real report of the day (a factless row is unlogged)
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false,
       failureReason: 'sleep_deprivation',
       failureTime: 'night'
     };
@@ -117,12 +115,10 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
       cycleId: sampleCycle.id,
       date: '2026-09-02',
       createdAt: '2026-09-02T08:00:00.000Z',
-      wakeUp: false,
+      wakeUp: true, // one pillar: a real report of the day (a factless row is unlogged)
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false,
       revision: 1
     };
     const debts = deriveIncompleteUnresolvedLogs(sampleCycle, [realUnresolvedLog], '2026-09-05');
@@ -187,7 +183,7 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
       id: `real-${i}`,
       cycleId: sampleCycle.id,
       date,
-      wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+      wakeUp: true, // one pillar: a real report of the day (a factless row is unlogged) workout: false, study: false, journal: false,
       revision: 1,
     }));
     const debts = deriveIncompleteUnresolvedLogs(sampleCycle, realLogs as any, logicalToday);
@@ -204,7 +200,7 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
       id: `real-${i}`,
       cycleId: sampleCycle.id,
       date,
-      wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+      wakeUp: true, // one pillar: a real report of the day (a factless row is unlogged) workout: false, study: false, journal: false,
       revision: 1,
     }));
     const debts = deriveIncompleteUnresolvedLogs(sampleCycle, realLogs as any, logicalToday);
@@ -229,7 +225,7 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
       id: `real-${i}`,
       cycleId: sampleCycle.id,
       date,
-      wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+      wakeUp: true, // one pillar: a real report of the day (a factless row is unlogged) workout: false, study: false, journal: false,
       revision: 1,
     }));
     const debts = deriveIncompleteUnresolvedLogs(sampleCycle, realLogs as any, logicalToday);
@@ -258,11 +254,11 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
     const logicalToday = '2026-09-15';
     const alphaLogs = [{
       id: 'a1', cycleId: sampleCycle.id, date: '2026-09-02',
-      wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false, revision: 1,
+      wakeUp: true, // one pillar: a real report of the day (a factless row is unlogged) workout: false, study: false, journal: false, revision: 1,
     }];
     const betaLogs = ['2026-09-10', '2026-09-11', '2026-09-12'].map((date, i) => ({
       id: `b${i}`, cycleId: cycleBeta.id, date,
-      wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false, revision: 1,
+      wakeUp: true, // one pillar: a real report of the day (a factless row is unlogged) workout: false, study: false, journal: false, revision: 1,
     }));
     const debtsAlpha = deriveIncompleteUnresolvedLogs(sampleCycle, alphaLogs as any, logicalToday);
     const debtsBeta = deriveIncompleteUnresolvedLogs(cycleBeta, betaLogs as any, logicalToday);
@@ -278,19 +274,17 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
       id: 'log-foreign',
       cycleId: 'cycle-foreign',
       date: '2026-09-02',
-      wakeUp: false,
+      wakeUp: true, // one pillar: a real report of the day (a factless row is unlogged)
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false
     };
 
     const ownUnresolved: DailyLog = {
       id: 'log-own',
       cycleId: sampleCycle.id,
       date: '2026-09-02',
-      wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+      wakeUp: true, // one pillar: a real report of the day (a factless row is unlogged) workout: false, study: false, journal: false,
       revision: 1,
     };
     const debts = deriveIncompleteUnresolvedLogs(sampleCycle, [otherCycleLog, ownUnresolved], '2026-09-05');
@@ -333,14 +327,14 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
       id: `acc1-${i}`,
       cycleId: account1Cycle.id,
       date,
-      wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+      wakeUp: true, // one pillar: a real report of the day (a factless row is unlogged) workout: false, study: false, journal: false,
       revision: 1,
     }));
     const logs2 = ['2026-09-03', '2026-09-04'].map((date, i) => ({
       id: `acc2-${i}`,
       cycleId: account2Cycle.id,
       date,
-      wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+      wakeUp: true, // one pillar: a real report of the day (a factless row is unlogged) workout: false, study: false, journal: false,
       revision: 1,
     }));
     const debts1 = deriveIncompleteUnresolvedLogs(account1Cycle, logs1 as any, logicalToday);
@@ -358,12 +352,10 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
       cycleId: sampleCycle.id,
       date: '2026-09-02',
       createdAt: '2026-09-02T12:00:00.000Z',
-      wakeUp: false,
+      wakeUp: true, // one pillar: a real report of the day (a factless row is unlogged)
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false,
       revision: 2
     };
 
@@ -409,12 +401,10 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
       id: 'log-rev-1',
       cycleId: sampleCycle.id,
       date: '2026-09-02',
-      wakeUp: false,
+      wakeUp: true, // one pillar: a real report of the day (a factless row is unlogged)
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false,
       notes: 'نسخه ۱',
       revision: 1
     };
@@ -422,12 +412,10 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
       id: 'log-rev-4',
       cycleId: sampleCycle.id,
       date: '2026-09-02',
-      wakeUp: false,
+      wakeUp: true, // one pillar: a real report of the day (a factless row is unlogged)
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false,
       notes: 'نسخه ۴',
       revision: 4
     };
@@ -473,12 +461,10 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
       id: 'log-first-occurrence',
       cycleId: sampleCycle.id,
       date: '2026-09-02',
-      wakeUp: false,
+      wakeUp: true, // one pillar: a real report of the day (a factless row is unlogged)
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false,
       notes: 'رخداد اول',
       revision: 2
     };
@@ -486,12 +472,10 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
       id: 'log-second-occurrence',
       cycleId: sampleCycle.id,
       date: '2026-09-02',
-      wakeUp: false,
+      wakeUp: true, // one pillar: a real report of the day (a factless row is unlogged)
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false,
       notes: 'رخداد دوم',
       revision: 2
     };
@@ -517,12 +501,10 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
       id: 'log-a',
       cycleId: sampleCycle.id,
       date: '2026-09-02',
-      wakeUp: false,
+      wakeUp: true, // one pillar: a real report of the day (a factless row is unlogged)
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false,
       notes: 'یادداشت فقط در آ',
       revision: 1
     };
@@ -530,12 +512,10 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
       id: 'log-b',
       cycleId: sampleCycle.id,
       date: '2026-09-02',
-      wakeUp: false,
+      wakeUp: true, // one pillar: a real report of the day (a factless row is unlogged)
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false,
       failureReason: undefined,
       revision: 3
     };
@@ -555,24 +535,20 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
       id: 'log-1',
       cycleId: sampleCycle.id,
       date: '2026-09-03',
-      wakeUp: false,
+      wakeUp: true, // one pillar: a real report of the day (a factless row is unlogged)
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false,
       revision: 1
     };
     const log2: DailyLog = {
       id: 'log-2',
       cycleId: sampleCycle.id,
       date: '2026-09-01',
-      wakeUp: false,
+      wakeUp: true, // one pillar: a real report of the day (a factless row is unlogged)
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false,
       revision: 1
     };
 
@@ -590,9 +566,9 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
   it('25. Results remain sorted by ascending date even with shuffled input logs', () => {
     const logicalToday = '2026-09-06';
     const shuffledLogs: DailyLog[] = [
-      { id: 'log-4', cycleId: sampleCycle.id, date: '2026-09-04', wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false },
-      { id: 'log-1', cycleId: sampleCycle.id, date: '2026-09-01', wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false },
-      { id: 'log-3', cycleId: sampleCycle.id, date: '2026-09-03', wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false }
+      { id: 'log-4', cycleId: sampleCycle.id, date: '2026-09-04', wakeUp: true, workout: false, study: false, journal: false },
+      { id: 'log-1', cycleId: sampleCycle.id, date: '2026-09-01', wakeUp: true, workout: false, study: false, journal: false },
+      { id: 'log-3', cycleId: sampleCycle.id, date: '2026-09-03', wakeUp: true, workout: false, study: false, journal: false }
     ];
 
     const debts = deriveIncompleteUnresolvedLogs(sampleCycle, shuffledLogs, logicalToday);
@@ -626,7 +602,7 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
         id: 'resolved-1',
         cycleId: longCycle.id,
         date: '2026-06-02',
-        wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+        wakeUp: true, // one pillar: a real report of the day (a factless row is unlogged) workout: false, study: false, journal: false,
         failureReason: 'بی‌برنامه بودم',
         revision: 1,
       },
@@ -634,7 +610,7 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
         id: 'unresolved-1',
         cycleId: longCycle.id,
         date: '2026-06-03',
-        wakeUp: false, workout: false, study: false, journal: false, hardTask: false, specialMission: false,
+        wakeUp: true, // one pillar: a real report of the day (a factless row is unlogged) workout: false, study: false, journal: false,
         revision: 1,
       },
     ];
@@ -672,8 +648,6 @@ describe('Debt Autopsy Flow & Invariants Verification', () => {
         workout: i % 3 === 0,
         study: i % 4 === 0,
         journal: i % 5 === 0,
-        hardTask: false,
-        specialMission: false,
         revision: (i % 3) + 1
       });
       d = addDaysToDate(d, 1);

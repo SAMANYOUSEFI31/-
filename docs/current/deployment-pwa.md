@@ -1,6 +1,6 @@
 # استقرار، پیکربندی محیط‌ها و به‌روزرسانی PWA (Deployment & PWA SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۳ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۴ (تأییدشده مستقیم از `public/sw.js`، `src/shared/pwa/swUpdateManager.ts`، `src/shared/pwa/updateSafety.ts`، `docs/deployment-pwa.md`، `docs/deployment-testers.md` و `ADR-028`)
+> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از `public/sw.js`، بنر نصب، `src/shared/pwa/{swUpdateManager,updateSafety,formDrafts}.ts` و `ADR-028`)
 >
 > **منبع حقیقت برای:** فرآیند بیلد و استقرار روی Vercel، پیکربندی Staging برای تسترها، چک‌لیست پروداکشن و مدل به‌روزرسانی خاموش PWA.
 >
@@ -12,6 +12,7 @@
 2. **الزام** `JWT_SECRET` **و PostgreSQL پایدار:** در `staging` و `production` کلید `JWT_SECRET` (حداقل ۳۲ کاراکتر) و اتصال PostgreSQL (`DATABASE_URL`) اجباری است؛ در غیر این صورت سرور بالا نمی‌آید یا `503` می‌دهد.
 3. **سیاست کش ضد-تایم‌تراول برای PWA:** فایل‌های `/sw.js`، `/`، `/index.html`، `/manifest.json` و مسیرهای SPA باید همیشه بدون کش (`no-cache` / `no-store`) سرو شوند و فقط `/assets/*` با `immutable` کش شوند.
 4. **به‌روزرسانی بدون اختلال (**`ADR-028`**):** Service Worker جدید در `install` منتظر می‌ماند و هرگز خودکار `skipWaiting` نمی‌کند؛ اعمال نسخهٔ جدید فقط با فرمان صفحه و در لحظهٔ امن انجام می‌شود.
+5. **صداقت کانال وب:** بنر نصب و راهنمای iOS یادآور آفلاین در تب Safari وعده نمی‌دهند. راهنمای صفحهٔ اصلی فقط پس از اولین تیک واقعی می‌آید.
 
 ## ۲. وضعیت فعلی (Current State)
 
@@ -49,7 +50,7 @@
 | `manifest.json`                    | شبکه-اول (`no-cache`)                | بازگشت به کش یا `{}`                           |
 | فونت‌های بیرونی و مدیا/آیکون‌ها    | Stale-While-Revalidate               | پاسخ از کش + به‌روزرسانی پس‌زمینه              |
 
-### چرخهٔ به‌روزرسانی خاموش PWA (`swUpdateManager.ts` و `updateSafety.ts`)
+### فصل به‌روزرسانی خاموش PWA (`swUpdateManager.ts` و `updateSafety.ts`)
 
 ```mermaid
 flowchart TD
@@ -89,12 +90,12 @@ flowchart TD
 | -------------------------------- | -------------------------------------------------------------------------------- |
 | تنظیمات استقرار Vercel و بیلد    | `vercel.json` · `scripts/vercel-build.mjs` · `server.ts`                         |
 | Service Worker و مانیفست PWA     | `public/sw.js` · `public/manifest.json`                                          |
-| مدیر به‌روزرسانی و گیت ایمنی PWA | `src/shared/pwa/{swUpdateManager,updateSafety,appBuildInfo}.ts`                  |
+| مدیر به‌روزرسانی و گیت ایمنی PWA | `src/shared/pwa/{swUpdateManager,updateSafety,formDrafts,appBuildInfo}.ts`       |
 | بنرهای نصب و به‌روزرسانی         | `src/shared/components/pwa/{AppUpdateBanner,PwaInstallBanner,IosInstallTip}.tsx` |
 | پیکربندی Capacitor (خارج از MVP) | `capacitor.config.json`                                                          |
 
 ## ۴. موارد باز و فرض‌ها (Open Questions & Assumptions)
 
 - **آزمون روی گوشی واقعی:** مدل به‌روزرسانی خاموش PWA در ۱۳ سناریو روی Chromium (`scripts/pwa-two-build-repro.mjs`) تأیید شده، اما هنوز روی دستگاه واقعی iOS و Android آزموده نشده است.
-- **فرم‌های سطح صفحه:** فیلدهای رهاشده روی فرم‌های غیرمودال (سطح صفحه) در گیت ایمنی فعلی به‌عنوان حالت «ناامن» تشخیص داده نمی‌شوند.
+- گیت ایمنی علاوه بر فوکوس، in-flight و مودال، فرم dirty سطح صفحه و خروجی در حال انجام را هم ناامن می‌داند. پیش‌نویس‌ها با کلید `bushido_draft:<user>:<entity>` جدا می‌شوند. `/api/` کش نمی‌شود و کش بیلد قبلی در `activate` پاک می‌شود.
 - **انتشار استور بومی (Capacitor):** فایل `capacitor.config.json` در ریشه وجود دارد اما انتشار اپلیکیشن بومی خارج از دامنهٔ MVP فعلی است.

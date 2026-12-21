@@ -1,6 +1,6 @@
 # قرارداد API و روتینگ سرور (API SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۴ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۵ (تأییدشده مستقیم از کل ۱۳ فایل `server/routes/*.ts`، `server.ts`، `api/index.js` و `server/middleware/security.ts`)
+> **آخرین هم‌ترازی با کد:** ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (ممیزی Gemini: `loggedOnDay`؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل: `focusGoalHabitId`، پنجرهٔ ثبت با تأخیر و `clientLogicalToday`، کات‌آف ۰..۴؛ تأییدشده مستقیم از فایل‌های `server/routes/*.routes.ts`، `server.ts`، `api/index.js`، `server/middleware/security.ts`، `server/utils/validation.ts`، `server/utils/logDateWindow.ts` و `server/db/goals.ts`)
 >
 > **منبع حقیقت برای:** فهرست کامل مسیرهای `/api/*`، سطح دسترسی، کدهای خطای استاندارد، محدودیت نرخ (Rate Limit) و قرارداد روتینگ Vercel (`?path=`).
 >
@@ -10,13 +10,13 @@
 
 1. **قرارداد روتینگ Vercel (**`ADR-007`**):** تمام درخواست‌های `/api/*` در Vercel به یک تابع Serverless واحد (`api/index.js`) با پارامتر `?path=$1` هدایت می‌شوند و `normalizeVercelUrl` مسیر اصلی را بازسازی می‌کند. مسیرها در Express مستقیماً روی `app` ثبت می‌شوند (نه Routerهای تودرتو).
 2. **پاسخ JSON یکپارچه برای مسیرهای ناشناخته:** هر مسیر ناشناخته زیر `/api/*` همیشه JSON با وضعیت `404` و کد `NOT_FOUND` برمی‌گرداند (هرگز HTML صفحهٔ SPA برنمی‌گرداند).
-3. **اعتبارسنجی سخت‌گیرانهٔ ورودی:** بدنهٔ درخواست‌ها با اسکیمای Zod (`server/utils/validation.ts`) اعتبارسنجی می‌شود و مسیرهای حساس با `.strict()` فیلدهای اضافی را رد می‌کنند؛ سقف بدنهٔ JSON برابر `256kb` است.
-4. **کنترل هم‌زمانی با** `expectedRevision`**:** ویرایش و حذف موجودیت‌های همگام‌سازی‌شده بدون `expectedRevision` با `428 PRECONDITION_REQUIRED` و در صورت عدم تطابق نسخه با `409 CONFLICT` رد می‌شود.
+3. **اعتبارسنجی سخت‌گیرانهٔ ورودی:** بدنهٔ درخواست‌ها با اسکیمای Zod (`server/utils/validation.ts`) اعتبارسنجی می‌شود و مسیرهای حساس با `.strict()` فیلدهای اضافی را رد می‌کنند؛ سقف بدنهٔ JSON برابر `256kb` است. تاریخ `YYYY-MM-DD` باید روز تقویمی واقعی باشد (`2026-02-31` رد می‌شود). `PUT /api/admin/users/:id` و `POST /api/auth/send-otp` هم اسکیمای بسته دارند.
+4. **کنترل هم‌زمانی با** `expectedRevision`**:** ویرایش و حذف موجودیت‌های همگام‌سازی‌شده بدون `expectedRevision` با `428 PRECONDITION_REQUIRED` و در صورت عدم تطابق نسخه با `409 CONFLICT` رد می‌شود. نوشتن هدف، عادت هدف و چک‌این (`updateGoal`، `updateGoalHabit`، `upsertGoalCheckin`، `deleteGoalCheckin`) شرط `id + userId + revision` را در همان به‌روزرسانی/حذف اعمال می‌کند؛ دو نویسندهٔ هم‌زمان با یک `expectedRevision` یکی موفق می‌شود و دیگری `409` می‌گیرد.
 5. **شناسهٔ ردیابی سرورمحور:** هر پاسخ سرور دارای هدر `X-Request-ID` با مقدار UUID یکتا است.
 
 ## ۲. وضعیت فعلی (Current State)
 
-### چرخهٔ حیات درخواست در Vercel و Express
+### فصل حیات درخواست در Vercel و Express
 
 ```mermaid
 flowchart TD
@@ -36,7 +36,7 @@ flowchart TD
 | لایه                | مسیر پوشش                           | سقف مجاز                                          | دامنه                                   |
 | ------------------- | ----------------------------------- | ------------------------------------------------- | --------------------------------------- |
 | **عمومی API**       | `/api/*`                            | ۶۰۰ درخواست در دقیقه                              | بر اساس IP (`apiRateLimiter`)           |
-| **تلاش اعتبارنامه** | `POST /api/auth/*` (به‌جز `logout`) | ۴۰ در ۱۵ دقیقه (IP) + ۱۰ در ۱۵ دقیقه (IP + شناسه) | ترکیبی (`credentialAttemptRateLimiter`) |
+| **تلاش اعتبارنامه** | `POST /api/auth/*` (به‌جز `logout`) | ۴۰ در ۱۵ دقیقه (IP) + ۱۰ در ۱۵ دقیقه (IP + شناسه) | ترکیبی (`credentialAttemptRateLimiter`)؛ شماره موبایل پیش از ساخت باکت با `normalizePhoneNumber` یکسان می‌شود |
 | **دستهٔ رویدادها**  | `POST /api/events/batch`            | ۳۰ درخواست در دقیقه                               | ترکیبی (`eventsBatchRateLimiter`)       |
 
 ### فهرست کامل مسیرهای `/api/*`
@@ -58,38 +58,38 @@ flowchart TD
 | `POST` | `/api/auth/register/verify-otp` · `/api/auth/register`  | عمومی       | گام ۲ ثبت‌نام: تأیید کد، ساخت کاربر رایگان و صدور توکن                |
 | `POST` | `/api/auth/login`                                       | عمومی       | ورود با شماره موبایل + رمز (یا Super Admin)                           |
 | `POST` | `/api/auth/forgot-password`                             | عمومی       | گام ۱ بازیابی رمز (ضد شمارش کاربر / Anti-enumeration)                 |
-| `POST` | `/api/auth/reset-password`                              | عمومی       | گام ۲ بازیابی رمز + افزایش `tokenVersion` (ابطال نشست‌های قبلی)       |
-| `POST` | `/api/auth/send-otp`                                    | عمومی       | ارسال OTP فقط برای `PHONE_REGISTRATION` یا `PASSWORD_RESET`           |
+| `POST` | `/api/auth/reset-password`                              | عمومی       | گام ۲ بازیابی رمز + افزایش `tokenVersion`؛ OTP فقط پس از پیدا شدن کاربر و ثبت رمز مصرف می‌شود |
+| `POST` | `/api/auth/send-otp`                                    | عمومی       | ارسال OTP فقط برای `PHONE_REGISTRATION` یا `PASSWORD_RESET` (Zod)     |
 | `POST` | `/api/auth/verify-otp`                                  | منسوخ       | همیشه `400 DEPRECATED_ROUTE` برمی‌گرداند                              |
-| `POST` | `/api/auth/quick-login`                                 | غیرپروداکشن | ورود سریع تستی (در پروداکشن `403`)                                    |
-| `POST` | `/api/auth/logout`                                      | نشست        | پاک‌سازی کوکی نشست                                                    |
+| `POST` | `/api/auth/quick-login`                                 | غیرپروداکشن | ورود سریع تستی (در پروداکشن `403`)؛ توکن `tokenVersion` کاربر را دارد |
+| `POST` | `/api/auth/logout`                                      | نشست        | پاک‌سازی کوکی نشست؛ کلاینت در خروج صریح پارتیشن محلی همان حساب را هم پاک می‌کند |
 | `GET`  | `/api/auth/me` · `/api/me`                              | کاربر       | پروفایل کاربر + `featureFlags` فعال محیط                              |
-| `PUT`  | `/api/auth/profile` · `/api/user/profile`               | کاربر       | ویرایش `name`، `nightOwlCutoffHour`، `accentTheme`، `analyticsOptOut` |
+| `PUT`  | `/api/auth/profile` · `/api/user/profile`               | کاربر       | ویرایش `name`، `nightOwlCutoffHour` (عدد صحیح ۰..۴؛ بیرون بازه `400`)، `accentTheme`، `analyticsOptOut` |
 
-#### چرخه‌ها و لاگ روزانه (`cycles.routes.ts` · `logs.routes.ts`)
+#### فصل‌ها و لاگ روزانه (`cycles.routes.ts` · `logs.routes.ts`)
 
 | متد      | مسیر                                                       | دسترسی | کاربرد                                                             |
 | -------- | ---------------------------------------------------------- | ------ | ------------------------------------------------------------------ |
-| `GET`    | `/api/cycles` · `/api/cycles/:id`                          | کاربر  | لیست یا جزئیات چرخه‌های کاربر                                      |
-| `POST`   | `/api/cycles`                                              | کاربر  | ساخت چرخه (ایدمپوتنت با `clientOperationId`)                       |
-| `PUT`    | `/api/cycles/:id`                                          | کاربر  | ویرایش چرخه / پایان زودهنگام (نیازمند `expectedRevision`)          |
+| `GET`    | `/api/cycles` · `/api/cycles/:id`                          | کاربر  | لیست یا جزئیات فصل‌های کاربر                                      |
+| `POST`   | `/api/cycles`                                              | کاربر  | ساخت فصل (ایدمپوتنت با `clientOperationId`)؛ پس از فصل اول رایگان بدون گذرنامه `402 PASS_REQUIRED` (§گذرنامه). `clientLogicalToday` اختیاری: اگر باشد، `startDate` پیش از «امروز منطقی منهای ۲» با `400` رد می‌شود (کف شروع ت۶) |
+| `PUT`    | `/api/cycles/:id`                                          | کاربر  | ویرایش فصل / پایان زودهنگام (نیازمند `expectedRevision`)؛ فیلد `verdict` پذیرفته نمی‌شود |
 | `PUT`    | `/api/cycles/:id/archive` · `/restore`                     | کاربر  | بایگانی یا خروج از بایگانی (نیازمند `expectedRevision`)            |
-| `DELETE` | `/api/cycles/:id`                                          | کاربر  | حذف دائمی چرخه، لاگ‌ها و مرورهایش (نیازمند `expectedRevision`)     |
+| `DELETE` | `/api/cycles/:id`                                          | کاربر  | حذف دائمی فصل، لاگ‌ها و مرورهایش (نیازمند `expectedRevision`)     |
 | `GET`    | `/api/logs` · `/api/logs/:id` *(+* `/api/daily-logs`*)*    | کاربر  | دریافت لاگ‌های روزانه (فیلتر اختیاری `?cycleId=`)                  |
-| `POST`   | `/api/logs` · `/api/logs/upsert` *(+* `/api/daily-logs`*)* | کاربر  | ساخت یا به‌روزرسانی لاگ روزانه با `revision` و `clientOperationId` |
-| `PUT`    | `/api/logs/:id` *(+* `/api/daily-logs/:id`*)*              | کاربر  | ویرایش لاگ روزانه (نیازمند `expectedRevision`)                     |
-| `DELETE` | `/api/logs/:id` *(+* `/api/daily-logs/:id`*)*              | کاربر  | حذف لاگ روزانه (نیازمند `expectedRevision`)                        |
+| `POST`   | `/api/logs` · `/api/logs/upsert` *(+* `/api/daily-logs`*)* | کاربر  | ساخت یا به‌روزرسانی لاگ روزانه با `revision` و `clientOperationId`؛ بدنه: چهار پایهٔ بولی، `focusGoalHabitId` (رشتهٔ ۱..۱۲۰ یا `null`)، یادداشت و کالبدشکافی، و `clientLogicalToday` اختیاری. ردیف با `(userId, date)` پیدا می‌شود و شناسه‌اش را سرور می‌سازد (`log-<userId>-<date>`)؛ `id` ارسالی کلاینت (`log-<date>`، برای همهٔ حساب‌ها یکسان) کلید اصلی نمی‌شود |
+| `PUT`    | `/api/logs/:id` *(+* `/api/daily-logs/:id`*)*              | کاربر  | ویرایش لاگ روزانه (نیازمند `expectedRevision`؛ همان فیلدهای `POST`)  |
+| `DELETE` | `/api/logs/:id` *(+* `/api/daily-logs/:id`*)*              | کاربر  | حذف لاگ روزانه (نیازمند `expectedRevision`؛ `clientLogicalToday` اختیاری در بدنه) |
 
 #### اهداف، عادت‌ها، پیوندها و چک‌این (`goals.routes.ts` — پشت فلگ `goals`)
 
 | متد                    | مسیر                                 | دسترسی | کاربرد                                                    |
 | ---------------------- | ------------------------------------ | ------ | --------------------------------------------------------- |
 | `GET`                  | `/api/goals` · `/api/goals/:id`      | کاربر  | فهرست یا جزئیات اهداف                                     |
-| `POST`                 | `/api/goals`                         | کاربر  | ساخت هدف (فلگ `goalHierarchy` برای `parentId`)            |
-| `PATCH`                | `/api/goals/:id`                     | کاربر  | ویرایش هدف (نیازمند `expectedRevision`)                   |
+| `POST`                 | `/api/goals`                         | کاربر  | ساخت هدف (فلگ `goalHierarchy` برای `parentId`؛ ایدمپوتنت با `id`/`clientOperationId` پیش از سقف)؛ پس از پایان فصل رایگان بدون گذرنامه `402 PASS_REQUIRED` |
+| `PATCH`                | `/api/goals/:id`                     | کاربر  | ویرایش هدف (نیازمند `expectedRevision`؛ نوشتن شرطی روی `revision`) |
 | `POST`                 | `/api/goals/:id/archive`             | کاربر  | بایگانی هدف (مسیر `DELETE` عمداً وجود ندارد)              |
 | `GET`                  | `/api/goals/:id/habits`              | کاربر  | عادت‌های پیوندخورده به یک هدف                             |
-| `POST`                 | `/api/goals/:id/habits`              | کاربر  | ساخت عادت و پیوند به هدف (فلگ `habitBank` برای بانک)      |
+| `POST`                 | `/api/goals/:id/habits`              | کاربر  | ساخت عادت و پیوند به هدف (فلگ `habitBank` برای بانک؛ ایدمپوتنت با `id`/`clientOperationId` پیش از سقف) |
 | `PATCH`                | `/api/goals/:goalId/habits/:habitId` | کاربر  | ویرایش عادت در بافت هدف                                   |
 | `GET`                  | `/api/goal-habits`                   | کاربر  | همهٔ عادت‌های مستقل کاربر (M2)                            |
 | `PATCH`                | `/api/goal-habits/:habitId`          | کاربر  | ویرایش یا بایگانی عادت مستقل (نیازمند `expectedRevision`؛ بایگانی/بازگرداندن `archivedAt` و `archivedPeriods` را با هم می‌فرستد) |
@@ -100,28 +100,31 @@ flowchart TD
 | `GET` / `POST` / `PUT` | `/api/goal-checkins`                 | کاربر  | دریافت یا ثبت/ویرایش چک‌این (`done` / `missed`)           |
 | `DELETE`               | `/api/goal-checkins`                 | کاربر  | بازگرداندن تیک به ثبت‌نشده (Undo با `expectedRevision`)   |
 
-#### مرورها، رویدادها، همگام‌سازی، بازنشانی و کالبدشکافی
+#### مرورها، رویدادها، همگام‌سازی و بازنشانی
 
 | متد            | مسیر                                    | دسترسی | کاربرد                                                                           |
 | -------------- | --------------------------------------- | ------ | -------------------------------------------------------------------------------- |
 | `GET` / `POST` | `/api/reviews` · `GET /api/reviews/:id` | کاربر  | دریافت و ثبت مرور (`weekly` / `goal_end` / `cycle_end`)                          |
 | `POST`         | `/api/events/batch`                     | کاربر  | ارسال دسته‌ای `ProductEvent` (حداکثر ۵۰ رویداد؛ با `analyticsOptOut` پاسخ `204`) |
 | `GET`          | `/api/sync/cursor`                      | کاربر  | اثر انگشت داده‌های کاربر برای Live Sync (`Cache-Control: no-store`)              |
-| `POST`         | `/api/me/reset-data`                    | کاربر  | پاک‌سازی دائمی داده‌های تمرین روی سرور (نیازمند عبارت تأیید ثابت)                |
-| `POST`         | `/api/ai/autopsy`                       | کاربر  | سازگاری عقب‌رو: همان `getDeterministicAutopsy` موتور (One Base). کلاینت فعلی صدایش نمی‌زند (از ۲۰۲۶-۱۲-۱۵) |
+| `POST`         | `/api/me/reset-data`                    | کاربر  | پاک‌سازی دائمی داده‌های تمرین؛ `datasetGeneration` یکی زیاد می‌شود                |
+| `POST`         | `/api/me/delete-account/send-otp`       | کاربر  | ارسال OTP حذف حساب (`ACCOUNT_DELETION`)                                          |
+| `POST`         | `/api/me/delete-account`                | کاربر  | حذف حساب پس از رمز یا OTP؛ تراکنش‌ها ناشناس می‌مانند                                 |
 
-#### راهنمای ماهانه، پرداخت و مدیریت (`bootcamp` · `payment` · `admin`)
+#### گذرنامهٔ فصل، راهنما، پرداخت و مدیریت (`pass` · `bootcamp` · `payment` · `admin`)
 
 | متد            | مسیر                                                                            | دسترسی          | کاربرد                                                   |
 | -------------- | ------------------------------------------------------------------------------- | --------------- | -------------------------------------------------------- |
-| `GET`          | `/api/bootcamp/program`                                                         | عمومی           | کاتالوگ درس‌های راهنمای ماهانه                           |
-| `GET` / `POST` | `/api/bootcamp/me` · `/api/bootcamp/progress`                                   | کاربر           | وضعیت دسترسی و ثبت پیشرفت درس‌ها                         |
-| `GET`          | `/api/plans` · `/api/payment/plans`                                             | عمومی           | کاتالوگ مرجع پلن‌ها                                      |
-| `POST`         | `/api/payment/request` · `/api/payment/verify`                                  | کاربر           | شروع و راستی‌آزمایی تراکنش پرداخت                        |
-| `GET`          | `/api/user/subscriptions` · `/api/subscriptions/my`                             | کاربر           | تاریخچهٔ اشتراک‌های کاربر                                |
+| `GET`          | `/api/pass`                                                                     | کاربر           | `offer` (خروجی `resolveOfferStatus`) و نمایهٔ عمومی کاربر |
+| `POST`         | `/api/pass/pause` · `/api/pass/resume`                                          | کاربر           | مکث بین دو فصل (یک بار در هر فاصله، حداکثر ۳۰ روز؛ رد: `409 PAUSE_NOT_ALLOWED` با `reason` و `messageFa`) · پایان مکث (بی‌اثر اگر مکثی نیست) |
+| `GET`          | `/api/bootcamp/program`                                                         | عمومی           | کاتالوگ درس‌های راهنما                                   |
+| `GET` / `POST` | `/api/bootcamp/me` · `/api/bootcamp/progress`                                   | کاربر           | `me`: `offer` (خروجی `resolveOfferStatus`) و پیشرفت · `progress`: علامت خواندن درس، فقط با دسترسی `full`؛ وگرنه `403 GUIDE_LOCKED`، برنامهٔ ناشناخته `400 INVALID_PROGRAM` |
+| `GET`          | `/api/plans` · `/api/payment/plans`                                             | عمومی           | کاتالوگ مرجع دو گذرنامه (`cycle_pass_90d`، `cycle_pass_annual`) |
+| `POST`         | `/api/payment/request` · `/api/payment/verify`                                  | کاربر           | شروع و راستی‌آزمایی تراکنش پرداخت؛ `user` پاسخ (با فیلدهای گذرنامه) فقط از کاربر سرور می‌آید و مقدار ساختگی ندارد |
+| `GET`          | `/api/user/subscriptions` · `/api/subscriptions/my`                             | کاربر           | تاریخچهٔ خریدهای گذرنامهٔ کاربر                          |
 | `GET`          | `/api/admin/stats` · `/users` · `/role` · `/subscriptions` · `/discipline-kpis` | ادمین           | آمار، لیست کاربران، نقش، تراکنش‌ها و KPIهای حلقهٔ انضباط |
-| `PUT`          | `/api/admin/users/:id`                                                          | ادمین           | ویرایش نقش/اشتراک کاربر (با شیلد Super Admin)            |
-| `POST`         | `/api/admin/users/create-test`                                                  | ادمین (غیرپرود) | ساخت کاربر آزمایشی                                       |
+| `PUT`          | `/api/admin/users/:id`                                                          | ادمین           | ویرایش کاربر: `isAdmin`، `name`، `grantPassDays` (عدد صحیح ۱ تا ۳۶۵۰، قاعدهٔ خرید)، `revokePass` (پایان = اکنون)؛ `tier` و `isVip` رد می‌شوند؛ شیلد Super Admin |
+| `POST`         | `/api/admin/users/create-test`                                                  | ادمین (غیرپرود) | ساخت کاربر آزمایشی (اختیاری `grantPassDays`)؛ توکن `tokenVersion` کاربر را دارد |
 | `POST`         | `/api/admin/impersonate` · `/impersonate/exit` · `/exit-impersonation`          | ادمین           | ورود و خروج امن از حالت شبیه‌سازی کاربر                  |
 
 ## ۳. نقشه کد (Code Map)
@@ -137,9 +140,16 @@ flowchart TD
 ## ۴. موارد باز و فرض‌ها (Open Questions & Assumptions)
 
 - **اعتبارسنجی سروری تاریخ‌ها (فاز ۲A):**
-  - `POST /api/cycles`: اگر بازه با چرخهٔ زندهٔ دیگری روز مشترک داشته باشد ← `400` با `code: 'CYCLE_OVERLAP'`؛ پایان پیش از شروع یا شناسهٔ رزروشدهٔ نمونه ← `400 VALIDATION_ERROR`. گزارهٔ تداخل همان `findOverlappingCycle` کلاینت است (One Base). تکرار همان ساخت (همان `id`/`clientOperationId`) تداخل نیست و همان چرخه برمی‌گردد. صف آفلاین `400` را قرنطینه می‌کند و دوباره نمی‌فرستد.
-  - `POST /api/logs` (و نام‌های مستعار) و `POST|PUT /api/goal-checkins`: تاریخی که هنوز در **هیچ** منطقهٔ زمانی شروع نشده (بعد از تاریخ UTC+14) ← `400 VALIDATION_ERROR` با «ثبت برای روزی که هنوز نرسیده ممکن نیست.» (`server/utils/logDateWindow.ts`). سرور منطقهٔ زمانی دستگاه را نمی‌داند، پس این مرز عمداً گشاد است تا هیچ ثبت درستی رد نشود؛ جلوگیری دقیق از روز آینده همچنان در کلاینت است.
-  - `POST /api/logs` (و نام‌های مستعار) و `PUT /api/logs/:id` وقتی `cycleId` عوض می‌شود: تاریخی **پیش از `startDate` چرخه** ← `400` با `code: 'LOG_BEFORE_CYCLE_START'` و «این روز پیش از شروع چرخه است؛ پایه‌های خانه از روز شروع چرخه ثبت می‌شوند.» گزاره همان `isDateBeforeCycleStart` کلاینت است (`src/engine/cycleDayRange.ts`، One Base). بعد از پایان چرخه هنوز فقط در رابط قفل است (موج تثبیت ۲۰۲۶-۱۲-۱۵، بند ۵).
-  - `PUT /api/cycles/:id` و `PUT /api/cycles/:id/restore` (از ۲۰۲۶-۱۲-۱۵): اگر چرخه دوباره زنده شود (خروج از بایگانی) یا بازه‌اش بزرگ‌تر شود (شروع زودتر، پایان دیرتر، بازگرداندن پایان برنامه‌ریزی‌شده) و با چرخهٔ زندهٔ دیگری روز مشترک پیدا کند ← `400 CYCLE_OVERLAP` و هیچ تغییری ذخیره نمی‌شود. کوتاه کردن و بایگانی هرگز چک نمی‌شوند تا تداخل قدیمی هیچ‌وقت جلوی پایان دادن را نگیرد (`assertCycleUpdateRangeAllowed` در `server/db/cycles.ts`، همان `findOverlappingCycle`).
-  - هنوز چک نمی‌شود: بازهٔ ثبت روز **بعد از پایان** چرخه (پیش از شروع از ۲۰۲۶-۱۲-۱۵ رد می‌شود)، و `inheritedStreak` (۰۹ §۴).
-- **مسیر حذف حساب کاربری:** هنوز هیچ اندپوینت عمومی برای حذف کامل حساب (`DELETE /api/account`) پیاده نشده و منتظر تصمیم مالی در `data-retention.md` است.
+  - **گذرنامهٔ فصل ([ADR-040](../decisions/040-cycle-pass.md)):** فقط `POST /api/cycles` و `POST /api/goals` ممکن است `402` بدهند، با بدنهٔ `{ code: 'PASS_REQUIRED', reason, messageFa }`. فصل: `reason` یکی از `free_season_used` (فصل رایگان مصرف شده و گذرنامهٔ قابل‌استفاده نیست) یا `free_season_length` (فصل بی‌گذرنامهٔ بیش از ۳۰ روز؛ فصل رایگان مصرف نمی‌شود). هدف: پس از روز آخر فصل رایگان بدون گذرنامه. تکرار ساختِ موجود هرگز `402` نمی‌گیرد. هیچ مسیر دیگری به گذرنامه وابسته نیست (`tests/contracts/core-never-gated.test.ts`).
+  - `POST /api/cycles`: اگر بازه با فصل زندهٔ دیگری روز مشترک داشته باشد ← `400` با `code: 'CYCLE_OVERLAP'`؛ پایان پیش از شروع یا شناسهٔ رزروشدهٔ نمونه ← `400 VALIDATION_ERROR`. گزارهٔ تداخل همان `findOverlappingCycle` کلاینت است (One Base). تکرار همان ساخت (همان `id`/`clientOperationId`) تداخل نیست و همان فصل برمی‌گردد. صف آفلاین `400` را قرنطینه می‌کند و دوباره نمی‌فرستد.
+  - `POST /api/goals` و `POST /api/goals/:id/habits`: تکرار همان ساخت (همان `id`/`clientOperationId`) پیش از `assertWithinLimit` بررسی می‌شود و رکورد ساخته‌شده را برمی‌گرداند، حتی اگر سقف آزمایشی پر باشد.
+  - `POST /api/logs` (و نام‌های مستعار) و `POST|PUT /api/goal-checkins`: اگر بدنه `timeZone` معتبر IANA داشته باشد، تاریخی بعد از امروز مدنی همان منطقه ← `400 VALIDATION_ERROR` با «ثبت برای روزی که هنوز نرسیده ممکن نیست.» امروز صادق `Asia/Tehran` پذیرفته می‌شود. بدون `timeZone` مرز پشتیبان تاریخ مدنی `Pacific/Kiritimati` است (قواعد IANA، نه تفریق ثابت ۲۴ ساعت). `timeZone` ذخیره نمی‌شود.
+  - **پنجرهٔ ثبت با تأخیر ([ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md) §۳، م۲):** واقعیت‌های روز فقط برای امروز و دو روز منطقی قبل پذیرفته می‌شوند. روز منطقی مبنا `clientLogicalToday` بدنه است (روز منطقی دستگاه در لحظهٔ ثبت؛ فقط هنگام **ساخت** ردیف `DailyLog`/`GoalCheckin` در `loggedOnDay` می‌ماند، برای KPI، `deviceLoggedOnDay`) به شرط آنکه رشتهٔ `YYYY-MM-DD` باشد و جایی روی زمین شروع شده باشد؛ وگرنه زودترین امروزِ منطقی روی زمین (`Etc/GMT+12` با حداکثر کات‌آف ۴). بیرون پنجره ← `400` با `code: 'LATE_LOG_WINDOW_CLOSED'` و `messageFa` «ثبت این روز بسته شده است؛ پایه‌ها، مأموریت و عادت‌های هدف فقط تا دو روز گذشته ثبت می‌شوند.» (`server/utils/logDateWindow.ts`).
+    - لاگ روزانه (`POST`/`PUT`/`DELETE /api/logs`): فقط وقتی رد می‌شود که چهار پایه یا `focusGoalHabitId` عوض شوند، یا ردیفی که واقعیت دارد ساخته/حذف شود (`server/db/logs.ts`، `assertDayFactsEditable`). یادداشت و کالبدشکافی روی هر روز گذشته باز است و ساخت ردیف فقط‌یادداشت روی روز قدیمی مجاز است.
+    - چک‌این هدف (`POST|PUT|DELETE /api/goal-checkins`): هر نوشتن بیرون پنجره در Zod رد می‌شود (`400 VALIDATION_ERROR` با همان متن فارسی).
+    - صف آفلاین `400` را قرنطینه می‌کند؛ چون کلاینت `clientLogicalToday` لحظهٔ ثبت را روی آیتم صف نگه می‌دارد، تیک آفلاینِ معتبر بعداً رد نمی‌شود ([`offline-sync.md`](./offline-sync.md)).
+  - `POST /api/logs` (و نام‌های مستعار) و `PUT /api/logs/:id` وقتی `cycleId` عوض می‌شود: تاریخی **پیش از `startDate` فصل** ← `400` با `code: 'LOG_BEFORE_CYCLE_START'` و «این روز پیش از شروع فصل است؛ پایه‌های خانه از روز شروع فصل ثبت می‌شوند.» گزاره همان `isDateBeforeCycleStart` کلاینت است (`shared/engine/cycleDayRange.ts`، One Base). بعد از پایان فصل هنوز فقط در رابط قفل است (موج تثبیت ۲۰۲۶-۱۲-۱۵، بند ۵).
+  - `PUT /api/cycles/:id` و `PUT /api/cycles/:id/restore` (از ۲۰۲۶-۱۲-۱۵): اگر فصل دوباره زنده شود (خروج از بایگانی) یا بازه‌اش بزرگ‌تر شود (شروع زودتر، پایان دیرتر، بازگرداندن پایان برنامه‌ریزی‌شده) و با فصل زندهٔ دیگری روز مشترک پیدا کند ← `400 CYCLE_OVERLAP` و هیچ تغییری ذخیره نمی‌شود. کوتاه کردن و بایگانی هرگز چک نمی‌شوند تا تداخل قدیمی هیچ‌وقت جلوی پایان دادن را نگیرد (`assertCycleUpdateRangeAllowed` در `server/db/cycles.ts`، همان `findOverlappingCycle`).
+  - هنوز چک نمی‌شود: بازهٔ ثبت روز **بعد از پایان** فصل (پیش از شروع از ۲۰۲۶-۱۲-۱۵ رد می‌شود)، و `inheritedStreak` (۰۹ §۴).
+- **نسل داده:** ساخت فصل، upsert روز، ساخت هدف/عادت/پیوند، چک‌این و ثبت مرور هدر `X-Dataset-Generation` را با نسل فعلی کاربر مقایسه می‌کنند. نسل کهنه ← `409 DATASET_GENERATION_STALE`. نبود هدر = نسل ۱.
+- **حذف حساب:** `POST /api/me/delete-account` جزئیات در [`data-retention.md`](./data-retention.md).

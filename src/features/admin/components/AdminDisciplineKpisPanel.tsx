@@ -1,7 +1,8 @@
+import { Card } from '../../../design-system';
 import React from 'react';
 import { Activity, BarChart3 } from 'lucide-react';
-import { toPersianDigits } from '../../../shared/utils/numberUtils';
-import type { DisciplineKpis } from '../../../types';
+import { toPersianDigits } from '../../../../shared/utils/numberUtils';
+import type { DisciplineKpis } from '../../../../shared/types';
 
 export interface AdminDisciplineKpisPanelProps {
   kpis: DisciplineKpis | null;
@@ -56,7 +57,7 @@ export const AdminDisciplineKpisPanel: React.FC<AdminDisciplineKpisPanelProps> =
   error = null,
 }) => {
   return (
-    <div className="surface-z1 border-standard radius-container p-4 sm:p-5 shadow-raised space-y-4">
+    <Card className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Activity className="w-4 h-4 text-role-secondary" aria-hidden="true" />
@@ -225,6 +226,6 @@ export const AdminDisciplineKpisPanel: React.FC<AdminDisciplineKpisPanelProps> =
           </div>
         </div>
       ) : null}
-    </div>
+    </Card>
   );
 };

@@ -18,7 +18,7 @@ import {
   resetAccountState
 } from '../../src/sync/storageUtils';
 import { createInitialSystemState, createEmptySystemState, GUEST_USER_PROFILE } from '../../src/data/initialData';
-import { Cycle, DailyLog, SystemState, UserProfile } from '../../src/types';
+import { Cycle, DailyLog, SystemState, UserProfile } from '../../shared/types';
 
 describe('Phase 6.3B: Structural State Integrity and Corruption Recovery', () => {
   let storageMock: Record<string, string> = {};
@@ -75,8 +75,6 @@ describe('Phase 6.3B: Structural State Integrity and Corruption Recovery', () =>
     workout: true,
     study: true,
     journal: true,
-    hardTask: true,
-    specialMission: false,
     revision: 1
   };
 
@@ -88,8 +86,6 @@ describe('Phase 6.3B: Structural State Integrity and Corruption Recovery', () =>
     workout: true,
     study: true,
     journal: false,
-    hardTask: false,
-    specialMission: false,
     revision: 1
   };
 
@@ -222,7 +218,7 @@ describe('Phase 6.3B: Structural State Integrity and Corruption Recovery', () =>
       const fallback = createEmptySystemState(baseUser);
       const malformedCycle = {
         id: 'malformed-c1',
-        title: 'چرخه خراب',
+        title: 'فصل خراب',
         startDate: '2026-12-01',
         endDate: '2026-01-01' // Inverted!
       };
@@ -313,8 +309,6 @@ describe('Phase 6.3B: Structural State Integrity and Corruption Recovery', () =>
         workout: true,
         study: true,
         journal: true,
-        hardTask: true,
-        specialMission: false
       };
 
       const { state } = recoverSystemState(
@@ -535,8 +529,8 @@ describe('Phase 6.3B: Structural State Integrity and Corruption Recovery', () =>
           nightOwlCutoffHour: 4,
           accentTheme: 'cyan',
           isAdmin: true,
-          isVip: true,
-          tier: 'vip_lifetime',
+          passPlanId: 'cycle_pass_annual',
+          passExpiresAt: '2099-01-01T00:00:00.000Z',
           activeCycleLimit: 999,
           paymentRefId: 'fake_ref_123',
           email: 'hacker@attacker.io'
@@ -554,9 +548,9 @@ describe('Phase 6.3B: Structural State Integrity and Corruption Recovery', () =>
       // Privileged / server-authoritative fields remain strictly locked to trusted baseUser:
       assert.equal(state.userProfile.id, baseUser.id);
       assert.equal(state.userProfile.isAdmin, false);
-      assert.equal(state.userProfile.isVip, false);
-      assert.equal(state.userProfile.tier, 'free');
-      assert.equal(state.userProfile.activeCycleLimit, 1);
+      assert.equal(state.userProfile.passPlanId ?? null, null);
+      assert.equal(state.userProfile.passExpiresAt ?? null, null);
+      assert.equal((state.userProfile as any).activeCycleLimit, undefined);
       assert.equal(state.userProfile.paymentRefId, baseUser.paymentRefId);
       assert.equal(state.userProfile.email, baseUser.email);
     });

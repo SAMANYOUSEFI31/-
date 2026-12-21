@@ -33,8 +33,6 @@ describe('Phase 3A.5: Admin & Impersonation Boundary Suite', () => {
   const adminToken = generateToken({
     userId: adminId,
     phoneNumber: '09120000000',
-    isVip: true,
-    tier: 'vip_samurai',
     isAdmin: true,
     tokenVersion: 0
   });
@@ -42,8 +40,6 @@ describe('Phase 3A.5: Admin & Impersonation Boundary Suite', () => {
   const normalUserToken = generateToken({
     userId: normalUserId,
     phoneNumber: '09123333333',
-    isVip: false,
-    tier: 'free',
     isAdmin: false,
     tokenVersion: 0
   });
@@ -80,14 +76,12 @@ describe('Phase 3A.5: Admin & Impersonation Boundary Suite', () => {
         name: 'مدیر کل بوشیدو',
         email: 'admin@bushido.app',
         passwordHash: null,
-        tier: 'vip_samurai',
-        isVip: true,
         isAdmin: true,
         tokenVersion: 0,
         nightOwlCutoffHour: 4,
         accentTheme: 'amber',
-        vipSince: '2026-01-01T00:00:00.000Z',
-        vipExpiresAt: null,
+        passPlanId: 'cycle_pass_annual',
+        passExpiresAt: '2099-01-01T00:00:00.000Z',
         paymentRefId: null,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z'
@@ -98,14 +92,12 @@ describe('Phase 3A.5: Admin & Impersonation Boundary Suite', () => {
         name: 'سامورایی هدف',
         email: 'samurai@bushido.app',
         passwordHash: null,
-        tier: 'free',
-        isVip: false,
         isAdmin: false,
         tokenVersion: 0,
         nightOwlCutoffHour: 4,
         accentTheme: 'amber',
-        vipSince: null,
-        vipExpiresAt: null,
+        passPlanId: null,
+        passExpiresAt: null,
         paymentRefId: null,
         createdAt: '2026-09-01T00:00:00.000Z',
         updatedAt: '2026-09-01T00:00:00.000Z'
@@ -116,14 +108,12 @@ describe('Phase 3A.5: Admin & Impersonation Boundary Suite', () => {
         name: 'رونین دیگر',
         email: 'ronin@bushido.app',
         passwordHash: null,
-        tier: 'free',
-        isVip: false,
         isAdmin: false,
         tokenVersion: 0,
         nightOwlCutoffHour: 4,
         accentTheme: 'amber',
-        vipSince: null,
-        vipExpiresAt: null,
+        passPlanId: null,
+        passExpiresAt: null,
         paymentRefId: null,
         createdAt: '2026-09-01T00:00:00.000Z',
         updatedAt: '2026-09-01T00:00:00.000Z'
@@ -134,14 +124,12 @@ describe('Phase 3A.5: Admin & Impersonation Boundary Suite', () => {
         name: 'مدیر همکار',
         email: 'admin2@bushido.app',
         passwordHash: null,
-        tier: 'vip_samurai',
-        isVip: true,
         isAdmin: true,
         tokenVersion: 0,
         nightOwlCutoffHour: 4,
         accentTheme: 'amber',
-        vipSince: '2026-01-01T00:00:00.000Z',
-        vipExpiresAt: null,
+        passPlanId: 'cycle_pass_annual',
+        passExpiresAt: '2099-01-01T00:00:00.000Z',
         paymentRefId: null,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z'
@@ -269,7 +257,7 @@ describe('Phase 3A.5: Admin & Impersonation Boundary Suite', () => {
 
     const cyclePayload = {
       id: 'cycle-imp-001',
-      title: 'چرخه ایجاد شده در شبیه‌سازی',
+      title: 'فصل ایجاد شده در شبیه‌سازی',
       startDate: '2026-09-01',
       endDate: '2026-09-30',
       targetTheme: 'amber'
@@ -298,7 +286,7 @@ describe('Phase 3A.5: Admin & Impersonation Boundary Suite', () => {
     memoryStore.cycles.push({
       id: 'cycle-imp-001',
       userId: normalUserId,
-      title: 'چرخه کاربر هدف',
+      title: 'فصل کاربر هدف',
       startDate: '2026-09-01',
       endDate: '2026-09-30',
       isArchived: false,
@@ -323,11 +311,11 @@ describe('Phase 3A.5: Admin & Impersonation Boundary Suite', () => {
     const logPayload = {
       cycleId: 'cycle-imp-001',
       date: '2026-09-01',
+      clientLogicalToday: '2026-09-01',
       wakeUp: true,
       workout: true,
       study: true,
       journal: true,
-      hardTask: true
     };
 
     const updateRes = await fetch(`${baseUrl}/api/daily-logs`, {
@@ -364,7 +352,7 @@ describe('Phase 3A.5: Admin & Impersonation Boundary Suite', () => {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${impToken}`
       },
-      body: JSON.stringify({ planId: 'samurai_90days' })
+      body: JSON.stringify({ planId: 'cycle_pass_90d' })
     });
 
     assert.equal(payRes.status, 200);
@@ -394,8 +382,8 @@ describe('Phase 3A.5: Admin & Impersonation Boundary Suite', () => {
     memoryStore.subscriptions.push({
       id: 'sub-imp-999',
       userId: normalUserId,
-      planId: 'samurai_90days',
-      amount: 199000,
+      planId: 'cycle_pass_90d',
+      amount: 189000,
       status: 'pending',
       authority,
       refId: null,
@@ -417,11 +405,13 @@ describe('Phase 3A.5: Admin & Impersonation Boundary Suite', () => {
 
     assert.equal(verifyRes.status, 200);
 
-    // Target user should be elevated to VIP
+    // Target user now holds the pass; the admin's pass is untouched
     const userInDb = await findUserById(normalUserId);
     assert.ok(userInDb);
-    assert.equal(userInDb.isVip, true);
-    assert.equal(userInDb.tier, 'vip_samurai');
+    assert.equal(userInDb.passPlanId, 'cycle_pass_90d');
+    assert.ok(new Date(userInDb.passExpiresAt!).getTime() > Date.now());
+    const adminInDb = await findUserById(adminId);
+    assert.equal(adminInDb?.passExpiresAt, '2099-01-01T00:00:00.000Z');
   });
 
   it('11. Profile update under impersonation cannot escalate privileges (strips protected fields)', async () => {
@@ -444,18 +434,19 @@ describe('Phase 3A.5: Admin & Impersonation Boundary Suite', () => {
       body: JSON.stringify({
         name: 'نام به‌روزشده توسط ادمین',
         isAdmin: true, // Malicious attempt to escalate target user
-        tier: 'vip_samurai',
-        isVip: true
+        passPlanId: 'cycle_pass_annual',
+        passExpiresAt: '2099-01-01T00:00:00.000Z'
       })
     });
 
     assert.equal(profileRes.status, 200);
 
-    // Verify in database: name updated, but isAdmin/isVip were NOT elevated
+    // Verify in database: name updated, but isAdmin and the pass were NOT elevated
     const userInDb = await findUserById(normalUserId);
     assert.ok(userInDb);
     assert.equal(userInDb.name, 'نام به‌روزشده توسط ادمین');
     assert.equal(userInDb.isAdmin, false);
+    assert.equal(userInDb.passExpiresAt, null);
   });
 
   it('12. Target user password reset / session revocation invalidates impersonation token', async () => {
@@ -494,24 +485,20 @@ describe('Phase 3A.5: Admin & Impersonation Boundary Suite', () => {
     assert.ok(data.user);
     assert.equal(data.user.id, adminId);
     assert.equal(data.user.isAdmin, true);
-    assert.equal(data.user.isVip, true);
+    assert.equal(data.user.passPlanId, 'cycle_pass_annual');
   });
 
   it('14. Account state transition helper guarantees local storage isolation on switch and restore', () => {
     const adminInitialState = createInitialSystemState({
       id: adminId,
       name: 'مدیر کل بوشیدو',
-      isAdmin: true,
-      isVip: true,
-      tier: 'vip_samurai'
+      isAdmin: true
     });
 
     const targetUserInitialState = createInitialSystemState({
       id: normalUserId,
       name: 'سامورایی هدف',
-      isAdmin: false,
-      isVip: false,
-      tier: 'free'
+      isAdmin: false
     });
 
     // 1. Enter impersonation (Admin -> Target User)
@@ -580,8 +567,6 @@ describe('Phase 3A.5: Admin & Impersonation Boundary Suite', () => {
     const craftedImpersonatedAdminToken = generateToken({
       userId: secondAdminId,
       phoneNumber: '09129999999',
-      isVip: true,
-      tier: 'vip_samurai',
       isAdmin: true,
       tokenVersion: 0,
       isImpersonated: true,

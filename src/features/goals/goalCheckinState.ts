@@ -2,7 +2,7 @@
  * Optimistic goal check-in state (owner wave 2026-12-15, item 3). Pure, so the UI shows the
  * tap at once (Doherty < 400 ms) and a late server reply never overwrites a newer tap.
  */
-import type { GoalCheckin } from '../../types';
+import type { GoalCheckin } from '../../../shared/types';
 
 export type GoalCheckinIntent = 'done' | 'missed' | 'clear';
 

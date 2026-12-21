@@ -25,7 +25,7 @@ import {
   MAX_DIAGNOSTIC_RECORDS
 } from '../../src/sync/syncDiagnostics.js';
 import { ReplayOptions, ReplayResult } from '../../src/sync/offlineQueueUtils.js';
-import { OfflineQueueItem, Cycle, DailyLog, UserProfile } from '../../src/types.js';
+import { OfflineQueueItem, Cycle, DailyLog, UserProfile } from '../../shared/types.js';
 
 function createDeferred<T>() {
   let resolve!: (value: T) => void;
@@ -612,8 +612,6 @@ describe('Phase 4: Production-Safe Sync Observability and Diagnostics', () => {
           workout: true,
           study: true,
           journal: true,
-          hardTask: true,
-          specialMission: false,
           isSynced: true
         }
       ];
@@ -630,8 +628,6 @@ describe('Phase 4: Production-Safe Sync Observability and Diagnostics', () => {
             workout: false,
             study: true,
             journal: true,
-            hardTask: true,
-            specialMission: false
           },
           timestamp: Date.now()
         }
@@ -812,8 +808,6 @@ describe('Phase 4: Production-Safe Sync Observability and Diagnostics', () => {
           workout: true,
           study: true,
           journal: true,
-          hardTask: true,
-          specialMission: false,
           notes: SENSITIVE_NOTE,
           isSynced: true
         }
@@ -831,8 +825,6 @@ describe('Phase 4: Production-Safe Sync Observability and Diagnostics', () => {
             workout: true,
             study: true,
             journal: true,
-            hardTask: true,
-            specialMission: false,
             notes: SENSITIVE_NOTE,
             customSecretField: SENSITIVE_PAYLOAD_VALUE
           },

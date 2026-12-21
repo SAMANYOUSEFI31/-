@@ -84,8 +84,6 @@ describe('Security: passwordHash must never leave the API boundary', () => {
         phoneNumber: '09121112233',
         name: 'جنگجو',
         passwordHash: 'salt:hash',
-        tier: 'free',
-        isVip: false,
         isAdmin: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z'
@@ -103,8 +101,6 @@ describe('Security: passwordHash must never leave the API boundary', () => {
           {
             id: 'a1',
             passwordHash: 'x:y',
-            tier: 'vip_samurai',
-            isVip: true,
             isAdmin: true,
             createdAt: '2026-01-01T00:00:00.000Z',
             updatedAt: '2026-01-01T00:00:00.000Z'
@@ -125,8 +121,6 @@ describe('Security: passwordHash must never leave the API boundary', () => {
         phoneNumber: '09125554433',
         name: 'کاربر تست',
         passwordHash: knownHash,
-        tier: 'free',
-        isVip: false,
         isAdmin: false
       });
 
@@ -159,8 +153,6 @@ describe('Security: passwordHash must never leave the API boundary', () => {
           name: 'ادمین',
           email: null,
           passwordHash: knownHash,
-          tier: 'vip_samurai',
-          isVip: true,
           isAdmin: true,
           tokenVersion: 0,
           createdAt: '2026-01-01T00:00:00.000Z',
@@ -172,8 +164,6 @@ describe('Security: passwordHash must never leave the API boundary', () => {
           name: 'کاربر',
           email: null,
           passwordHash: knownHash,
-          tier: 'free',
-          isVip: false,
           isAdmin: false,
           tokenVersion: 0,
           createdAt: '2026-01-01T00:00:00.000Z',
@@ -184,8 +174,6 @@ describe('Security: passwordHash must never leave the API boundary', () => {
       const adminToken = generateToken({
         userId: adminId,
         phoneNumber: '09120000001',
-        isVip: true,
-        tier: 'vip_samurai',
         isAdmin: true,
         tokenVersion: 0
       });
@@ -212,20 +200,22 @@ describe('Security: passwordHash must never leave the API boundary', () => {
           name: 'ادمین',
           email: null,
           passwordHash: knownHash,
-          tier: 'vip_samurai',
-          isVip: true,
           isAdmin: true,
           tokenVersion: 0,
           createdAt: '2026-01-01T00:00:00.000Z',
           updatedAt: '2026-01-01T00:00:00.000Z'
         }
       ];
+      setPrismaState({
+        user: {
+          findUnique: async ({ where }: { where: { id: string } }) =>
+            memoryStore.users.find((u) => u.id === where.id) || null,
+        },
+      } as any, true);
 
       const adminToken = generateToken({
         userId: adminId,
         phoneNumber: '09120000001',
-        isVip: true,
-        tier: 'vip_samurai',
         isAdmin: true,
         tokenVersion: 0
       });

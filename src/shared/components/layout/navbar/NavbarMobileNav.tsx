@@ -15,7 +15,7 @@ export interface NavbarMobileNavProps {
   mainTabs: MobileNavTab[];
   metrics: { elapsedDays: number; pureStreak: number };
   shouldReduceMotion: boolean | null;
-  userProfile: { isVip: boolean; isAdmin?: boolean };
+  userProfile: { hasPass: boolean; isAdmin?: boolean };
 }
 
 function isCanonicalActive(activeTab: string, tabId: string): boolean {
@@ -58,22 +58,22 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
   return (
     <LayoutGroup id="mobileBottomNavGroup">
       <div
-        className="bushido-bottom-nav fixed bottom-0 inset-x-0 layer-sticky pointer-events-none flex justify-center px-2 sm:px-4 pb-safe mb-3 select-none"
+        className="bushido-bottom-nav fixed bottom-0 inset-x-0 layer-sticky pointer-events-none flex justify-center select-none"
         data-layout-region="bottom-nav"
         data-nav-count={mainTabs.length}
         dir="rtl"
       >
         <nav
-          className="pointer-events-auto w-full max-w-sm sm:max-w-md surface-shell border-subtle shadow-overlay radius-pill p-2"
+          className="pointer-events-auto w-full surface-shell border-subtle shadow-overlay radius-pill"
           aria-label="ناوبری اصلی همراه"
         >
-          <div className={`grid ${colsClass} relative min-h-12 items-center gap-0.5`}>
+          <div className={`grid ${colsClass} relative items-center gap-1`}>
             {mainTabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = isCanonicalActive(activeTab, tab.id);
               const hasMilestoneAlert =
                 tab.id === 'profile' &&
-                !userProfile.isVip &&
+                !userProfile.hasPass &&
                 (metrics.elapsedDays >= 30 || metrics.pureStreak >= 7);
               const label = tab.shortLabel || tab.label;
 
@@ -83,7 +83,7 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
                   type="button"
                   onClick={() => handleTabClick(tab.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`h-full min-h-11 min-w-11 w-full flex flex-col items-center justify-center relative cursor-pointer z-10 transition-colors touch-manipulation radius-pill focus-ring-tactical ${
+                  className={`layout-nav-row h-full min-w-11 w-full flex flex-col gap-1 items-center justify-center relative cursor-pointer z-10 transition-colors touch-manipulation radius-pill focus-ring-tactical ${
                     isActive
                       ? 'font-bold text-role-primary'
                       : 'text-role-secondary hover:text-role-primary active:scale-95'
@@ -103,7 +103,7 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
 
                   <div className="relative flex items-center justify-center">
                     <Icon
-                      className={`w-5 h-5 relative z-10 transition-colors motion-fast ${
+                      className={`layout-nav-icon relative z-10 transition-colors motion-fast ${
                         isActive ? 'text-role-primary' : 'text-role-secondary'
                       }`}
                     />
@@ -120,7 +120,7 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
                   </div>
 
                   <span
-                    className={`h-3.5 text-xs tracking-tight mt-0.5 leading-none whitespace-nowrap relative z-10 transition-colors motion-fast flex items-center justify-center ${
+                    className={`text-xs leading-normal whitespace-nowrap relative z-10 transition-colors motion-fast flex items-center justify-center ${
  isActive ? 'text-role-primary font-bold' : 'text-role-secondary'
  }`}
                   >

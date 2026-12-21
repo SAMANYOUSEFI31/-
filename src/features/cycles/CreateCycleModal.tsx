@@ -1,41 +1,41 @@
 import React, { useMemo, useState, useRef, useEffect } from 'react';
 import { JalaliDateInput } from '../../shared/components/form/JalaliDateInput';
-import { CreateCycleInput, Cycle } from '../../types';
-import { getLogicalTodayDate, formatPersianDate } from '../../shared/utils/dateUtils';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
+import { CreateCycleInput, Cycle } from '../../../shared/types';
+import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR, formatPersianDate } from '../../../shared/utils/dateUtils';
+import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
 import { Dialog } from '../../shared/components/overlay/Dialog';
-import { findOverlappingCycle, defaultCycleStartDate } from '../../utils/cycleValidation';
-import { isSampleCycle } from '../../engine/sampleData';
-import { canEndCycleEarly, type CreateCyclePrefill } from '../../engine/cycleEnd';
+import { findOverlappingCycle, defaultCycleStartDate } from '../../../shared/engine/cycleValidation';
+import { earliestSeasonStartDate, SEASON_START_TOO_EARLY_FA } from '../../../shared/engine/dayEditWindow';
+import { isSampleCycle } from '../../../shared/engine/sampleData';
+import { canEndCycleEarly, type CreateCyclePrefill } from '../../../shared/engine/cycleEnd';
 import { readCreateCycleDraft, writeCreateCycleDraft } from './createCycleDraft';
 import { DisciplineRulesModal } from '../court/DisciplineRulesModal';
-import { CustomHabitFields } from '../habits/CustomHabitFields';
-import { validateCustomHabitTitle } from '../habits/customHabitDefaults';
-import { HomeFifthHabitBankPicker } from '../goals/HomeFifthHabitBankPicker';
 import {
   cycleEndDateFromStart,
   DEFAULT_CYCLE_LENGTH_DAYS,
   isValidCycleMeaning,
   resolveCycleLengthDays,
   SAMPLE_MEANING_EXAMPLES,
+  MEANING_SUGGESTIONS,
   type CycleLengthDays,
-} from '../../config/cycleConfig';
-import { isFeatureEnabled, type FeatureFlags } from '../../config/featureFlags';
+} from '../../../shared/config/cycleConfig';
+import { isFeatureEnabled, type FeatureFlags } from '../../../shared/config/featureFlags';
 import { 
   Sparkles, 
   Target, 
   AlertTriangle, 
   X, 
   ShieldCheck,
-  Swords,
+  Flag,
   BookOpen
 } from 'lucide-react';
 
-import { Button, OptionButton, RowButton, TextArea, TextField } from '../../design-system';
+import { Button, OptionButton, RowButton, TextArea, TextField, Badge, Card, DialogHeader, DialogActions } from '../../design-system';
 const defaultCycleTitle = (days: number, ordinal: number) =>
-  `چرخه نبرد ${toPersianDigits(days)} روزه (دوره ${toPersianDigits(ordinal)})`;
+  `فصل ${toPersianDigits(ordinal)} (${toPersianDigits(days)} روزه)`;
 
 interface CreateCycleModalProps {
   isOpen: boolean;
@@ -53,12 +53,14 @@ interface CreateCycleModalProps {
   onOpenDisciplineRules?: () => void;
   /** Owner scope for the persisted draft (ADR-027 §4). */
   draftOwnerId?: string | null;
+  /** Length to open with when no draft or prefill says otherwise (the app layer decides it). */
+  defaultLengthDays?: CycleLengthDays | null;
 }
 
 export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   isOpen,
   existingCycles,
-  nightOwlCutoffHour = 4,
+  nightOwlCutoffHour = DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
   featureFlags = null,
   previousMeaning = null,
   prefill = null,
@@ -66,22 +68,19 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   onClose,
   onCreateCycle,
   onOpenDisciplineRules,
-  draftOwnerId = null
+  draftOwnerId = null,
+  defaultLengthDays = null
 }) => {
   const startDateInputRef = useRef<HTMLSelectElement>(null);
   const allowThirty = isFeatureEnabled(featureFlags, 'cycleLength30');
 
-  const logicalToday = getLogicalTodayDate(nightOwlCutoffHour);
+  const logicalToday = openLogicalTodayDate(nightOwlCutoffHour);
   const nonDemoCycles = existingCycles.filter(c => !isSampleCycle(c));
   
   const [lengthDays, setLengthDays] = useState<CycleLengthDays>(DEFAULT_CYCLE_LENGTH_DAYS);
   const [title, setTitle] = useState('');
   const [startDate, setStartDate] = useState(logicalToday);
   const [targetTheme, setTargetTheme] = useState('');
-  const [customHabitTitle, setCustomHabitTitle] = useState('');
-  const [customHabitSubtitle, setCustomHabitSubtitle] = useState('');
-  const [customHabitBankId, setCustomHabitBankId] = useState<string | null>(null);
-  const [habitError, setHabitError] = useState<string | null>(null);
   const [meaningError, setMeaningError] = useState<string | null>(null);
   const [overlapError, setOverlapError] = useState<string | null>(null);
   const [overlapCycleId, setOverlapCycleId] = useState<string | null>(null);
@@ -104,26 +103,24 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     const restoredLength = allowThirty && (wantedLength === 30 || wantedLength === 90)
       ? (wantedLength as CycleLengthDays)
       : null;
-    if (restoredLength) setLengthDays(restoredLength);
-    const days = restoredLength ?? (allowThirty ? lengthDays : DEFAULT_CYCLE_LENGTH_DAYS);
+    const openingLength = allowThirty && defaultLengthDays ? defaultLengthDays : null;
+    const initialLength = restoredLength ?? openingLength;
+    if (initialLength) setLengthDays(initialLength);
+    const days = initialLength ?? (allowThirty ? lengthDays : DEFAULT_CYCLE_LENGTH_DAYS);
     const draftTitle = draft?.title?.trim() ? draft.title : null;
     setTitle(draftTitle ?? defaultCycleTitle(days, nonDemoCycles.length + 1));
     setTitleTouched(Boolean(draftTitle));
     // ADR-026 §3: never pre-fill a date that collides with an active cycle.
-    setStartDate(draft?.startDate || defaultCycleStartDate(existingCycles, getLogicalTodayDate(nightOwlCutoffHour), days));
+    setStartDate(draft?.startDate || defaultCycleStartDate(existingCycles, openLogicalTodayDate(nightOwlCutoffHour), days));
     setStartTouched(Boolean(draft?.startDate));
     setTargetTheme(source?.targetTheme ?? '');
-    setCustomHabitTitle(source?.customHabitTitle ?? '');
-    setCustomHabitSubtitle(source?.customHabitSubtitle ?? '');
-    setCustomHabitBankId(source?.customHabitBankId ?? null);
     setDetailsOpen(false);
     setMeaningError(null);
     setOverlapError(null);
     setOverlapCycleId(null);
-    setHabitError(null);
     setHydrated(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset form when modal opens
-  }, [isOpen, allowThirty, nightOwlCutoffHour, prefill, draftOwnerId]);
+  }, [isOpen, allowThirty, nightOwlCutoffHour, prefill, draftOwnerId, defaultLengthDays]);
 
   // Persist every edit so closing, sign-in, 401 or a server rollback never loses input.
   useEffect(() => {
@@ -133,9 +130,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
       title: titleTouched ? title : null,
       startDate: startTouched ? startDate : null,
       targetTheme,
-      customHabitTitle,
-      customHabitSubtitle,
-      customHabitBankId,
     });
   }, [
     isOpen,
@@ -147,9 +141,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     startDate,
     startTouched,
     targetTheme,
-    customHabitTitle,
-    customHabitSubtitle,
-    customHabitBankId,
   ]);
 
   const effectiveLength: CycleLengthDays = allowThirty ? lengthDays : DEFAULT_CYCLE_LENGTH_DAYS;
@@ -172,19 +163,22 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     if (!isValidCycleMeaning(targetTheme)) {
       soundFX.playWarning();
       haptics.warningAlert();
-      setMeaningError('معنا یا چرایی چرخه باید حداقل ۳ نویسهٔ غیر فاصله باشد.');
+      setMeaningError('معنا یا چرایی فصل باید حداقل ۳ نویسهٔ غیر فاصله باشد.');
       return;
     }
     setMeaningError(null);
 
-    const habitValidation = validateCustomHabitTitle(customHabitTitle);
-    if (habitValidation) {
+    // ت۶: never start on days that can no longer be logged (same floor as the late-log window).
+    const startFloor = earliestSeasonStartDate(openLogicalTodayDate(nightOwlCutoffHour));
+    if (startDate < startFloor) {
       soundFX.playWarning();
       haptics.warningAlert();
-      setHabitError(habitValidation);
+      setOverlapCycleId(null);
+      setOverlapError(SEASON_START_TOO_EARLY_FA);
+      setDetailsOpen(true);
+      setTimeout(() => startDateInputRef.current?.focus(), 50);
       return;
     }
-    setHabitError(null);
 
     const proposedStart = startDate;
     const proposedEnd = endDate;
@@ -201,10 +195,10 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
           resolveCycleLengthDays(overlappingCycle)
         );
       setOverlapCycleId(
-        canEndCycleEarly(overlappingCycle, getLogicalTodayDate(nightOwlCutoffHour)) ? overlappingCycle.id : null
+        canEndCycleEarly(overlappingCycle, openLogicalTodayDate(nightOwlCutoffHour)) ? overlappingCycle.id : null
       );
       setOverlapError(
-        `تداخل تقویمی: بازه زمانی این چرخه (${formatPersianDate(proposedStart)} تا ${formatPersianDate(proposedEnd)}) با چرخه «${overlappingCycle.title}» (${formatPersianDate(overlappingCycle.startDate)} تا ${formatPersianDate(peerEnd)}) تداخل دارد.`
+        `تداخل تقویمی: بازه زمانی این فصل (${formatPersianDate(proposedStart)} تا ${formatPersianDate(proposedEnd)}) با فصل «${overlappingCycle.title}» (${formatPersianDate(overlappingCycle.startDate)} تا ${formatPersianDate(peerEnd)}) تداخل دارد.`
       );
       setDetailsOpen(true);
       setTimeout(() => {
@@ -221,9 +215,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
       targetTheme: targetTheme.trim(),
       lengthDays: effectiveLength,
       meaningSource: 'user',
-      customHabitTitle: customHabitTitle.trim() || undefined,
-      customHabitSubtitle: customHabitSubtitle.trim() || undefined,
-      customHabitBankId: customHabitBankId || null,
     });
     onClose();
   };
@@ -238,40 +229,31 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
         descriptionId="create-cycle-description"
         panelClassName="overflow-hidden"
       >
-          <div className="px-5 sm:px-7 py-4 border-b border-standard flex items-center justify-between surface-z3 shrink-0 relative">
-            <div className="flex items-center gap-4 ps-1 min-w-0">
-              <div className="w-12 h-12 radius-control surface-z2 border-standard flex items-center justify-center text-role-primary shrink-0 shadow-raised">
-                <Swords className="w-6 h-6" />
-              </div>
-              <div className="min-w-0">
-                <h3 id="create-cycle-title" className="text-lg font-bold text-role-primary flex items-center gap-2 truncate">
-                  <span>شروع چرخه {toPersianDigits(effectiveLength)} روزه</span>
-                </h3>
-                <p id="create-cycle-description" className="text-xs text-role-secondary mt-0.5 leading-relaxed text-start">
-                  معنا یا چرایی چرخه، عادت پنجم و ریتم روزانه را روشن کن
-                </p>
-              </div>
-            </div>
-
-            <Button variant="ghost"
-              type="button"
-              onClick={onClose}
-              className="w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
-              title="بستن"
-              aria-label="بستن"
-            >
-              <X className="w-5 h-5" />
-            </Button>
-          </div>
+          <DialogHeader
+            titleId="create-cycle-title"
+            title={<>شروع فصل {toPersianDigits(effectiveLength)} روزه</>}
+            icon={<Flag aria-hidden="true" />}
+            descriptionId="create-cycle-description"
+            description={
+              prefill
+                ? 'معنا از فصل قبل آمده؛ پیش از ساخت می‌توانی عوضش کنی.'
+                : 'چهار پایه ثابت‌اند؛ فقط معنای این فصل را بگو.'
+            }
+            trailing={
+              <Button variant="icon" type="button" onClick={onClose} title="بستن" aria-label="بستن">
+                <X className="w-5 h-5" aria-hidden="true" />
+              </Button>
+            }
+          />
 
           <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
-            <div className="p-5 sm:p-7 space-y-4 sm:space-y-5 overflow-y-auto overscroll-contain flex-1 min-h-0">
+            <div className="ds-panel-body flex-1 space-y-4">
               {overlapError && (
                 <div 
                   id="create-cycle-overlap-error"
                   role="alert" 
                   aria-live="assertive"
-                  className="bg-danger-subtle border border-danger-subtle text-danger radius-container p-4 text-xs font-semibold flex items-start gap-2"
+                  className="ds-form-error"
                 >
                   <span className="inline-flex h-[1lh] shrink-0 items-center"><AlertTriangle className="w-4 h-4 text-danger" aria-hidden="true" /></span>
                   <div className="space-y-2 min-w-0">
@@ -281,7 +263,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                         id="create-cycle-end-active-early-btn"
                         type="button"
                         onClick={() => onRequestEarlyEnd(overlapCycleId)}
-                        className="min-h-11 px-3 radius-control-sm text-xs font-bold focus-ring-tactical"
                       >
                         پایان زودهنگام
                       </Button>
@@ -292,8 +273,8 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
 
               {allowThirty && (
                 <div>
-                  <span className="text-xs font-bold text-role-secondary block mb-2">طول چرخه:</span>
-                  <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="طول چرخه">
+                  <span className="text-xs font-bold text-role-secondary block mb-2">طول فصل:</span>
+                  <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="طول فصل">
                     {([90, 30] as const).map((days) => {
                       const active = effectiveLength === days;
                       return (
@@ -307,7 +288,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                             if (!titleTouched) setTitle(defaultCycleTitle(days, nonDemoCycles.length + 1));
                             if (overlapError) setOverlapError(null);
                           }}
-                          className="min-h-9 px-3 py-2 text-xs font-bold whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical"
                         >
                           {toPersianDigits(days)} روز
                         </OptionButton>
@@ -321,11 +301,8 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                 <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
                   <label htmlFor="create-cycle-theme-input" className="text-xs font-bold text-role-primary inline-flex items-center gap-2 leading-none">
                     <Target className="w-3.5 h-3.5 text-role-secondary" />
-                    <span>معنا یا چرایی چرخه</span>
+                    <span>معنا یا چرایی فصل</span>
                   </label>
-                  <span className="text-xs text-reward font-bold bg-reward-subtle border border-reward-subtle px-2 py-0.5 radius-pill whitespace-nowrap cursor-default select-none pointer-events-none">
-                    ماموریت ویژه
-                  </span>
                 </div>
                 <TextArea
                   id="create-cycle-theme-input"
@@ -342,18 +319,35 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   
                 />
                 {meaningError && (
-                  <p id="create-cycle-meaning-error" role="alert" className="text-xs text-danger leading-relaxed text-start mt-1">
+                  <p id="create-cycle-meaning-error" role="alert" className="ds-field-error">
                     {meaningError}
                   </p>
                 )}
+                {!referenceMeaning ? (
+                  <div className="flex flex-wrap gap-2 mt-2" role="group" aria-label="پیشنهاد معنا" id="create-cycle-meaning-chips">
+                    {MEANING_SUGGESTIONS.map((m) => (
+                      <OptionButton
+                        key={m}
+                        type="button"
+                        aria-pressed={targetTheme.trim() === m}
+                        onClick={() => {
+                          setTargetTheme(m);
+                          setMeaningError(null);
+                        }}
+                      >
+                        {m}
+                      </OptionButton>
+                    ))}
+                  </div>
+                ) : null}
                 <span id="create-cycle-theme-helper" className="text-xs text-role-muted mt-1 block leading-relaxed">
-                  هر روز که یک قدم واقعی برای این معنا برداری، ماموریت ویژه را تیک بزن.
+                  معنا چرایی این فصل است؛ مأموریت هر روز از عادت‌های هدف می‌آید.
                 </span>
 
                 {referenceMeaning && (
-                  <div className="mt-2 surface-z2 border-standard radius-container p-3 space-y-2">
+                  <Card nested className="mt-2 space-y-2">
                     <p className="text-xs text-role-secondary leading-relaxed text-start">
-                      معنای چرخهٔ قبل (فقط مرجع؛ خودکار کپی نمی‌شود):
+                      معنای فصل قبل (فقط مرجع؛ خودکار کپی نمی‌شود):
                     </p>
                     <p className="text-xs text-role-secondary leading-relaxed text-start">{referenceMeaning}</p>
                     <Button variant="ghost"
@@ -362,57 +356,21 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                         setTargetTheme(referenceMeaning);
                         setMeaningError(null);
                       }}
-                      className="min-h-9 text-xs font-bold px-3 py-2 radius-control-sm inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
                     >
                       همین را ادامه می‌دهم
                     </Button>
-                  </div>
+                  </Card>
                 )}
               </div>
 
-              <div className="surface-z2 border-standard radius-container p-4 space-y-2">
-                <CustomHabitFields
-                  idPrefix="create-cycle-habit"
-                  title={customHabitTitle}
-                  subtitle={customHabitSubtitle}
-                  onTitleChange={(value) => {
-                    setCustomHabitTitle(value);
-                    setCustomHabitBankId(null);
-                    if (habitError) setHabitError(null);
-                  }}
-                  onSubtitleChange={setCustomHabitSubtitle}
-                  onUseDefault={() => {
-                    setCustomHabitTitle('');
-                    setCustomHabitSubtitle('');
-                    setCustomHabitBankId(null);
-                    setHabitError(null);
-                  }}
-                />
-                <HomeFifthHabitBankPicker
-                  featureFlags={featureFlags}
-                  selectedBankItemId={customHabitBankId}
-                  onPick={(item) => {
-                    setCustomHabitTitle(item.titleFa);
-                    setCustomHabitSubtitle(item.doneFa);
-                    setCustomHabitBankId(item.id);
-                    setHabitError(null);
-                  }}
-                />
-                {habitError && (
-                  <p role="alert" className="text-xs text-danger leading-relaxed text-start">
-                    {habitError}
-                  </p>
-                )}
-              </div>
-
-              <div id="create-cycle-details" className="surface-z2 border-standard radius-container">
+              <Card nested id="create-cycle-details" >
                 <RowButton
                   id="create-cycle-details-toggle"
                   type="button"
                   aria-expanded={detailsOpen}
                   aria-controls="create-cycle-details-panel"
                   onClick={() => setDetailsOpen((v) => !v)}
-                  className="w-full min-h-11 px-4 py-3 flex items-center justify-between gap-3 text-start focus-ring-tactical radius-container"
+                  className="w-full"
                 >
                   <span className="text-xs font-bold text-role-secondary">جزئیات</span>
                   <span className="text-xs text-role-muted truncate min-w-0">
@@ -422,7 +380,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                 <div id="create-cycle-details-panel" hidden={!detailsOpen} className="px-4 pb-4 space-y-4">
               <div>
                 <label htmlFor="create-cycle-title-input" className="text-xs font-bold text-role-secondary block mb-2">
-                  عنوان چرخه نبرد:
+                  عنوان فصل:
                 </label>
                 <TextField
                   id="create-cycle-title-input"
@@ -433,7 +391,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                     setTitleTouched(true);
                     if (overlapError) setOverlapError(null);
                   }}
-                  placeholder="مثال: چرخه اول — تنظیم خواب و کار عمیق"
+                  placeholder="مثال: فصل اول — تنظیم خواب و کار عمیق"
                   
                 />
               </div>
@@ -441,12 +399,13 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="create-cycle-start-date-input" className="text-xs font-bold text-role-secondary block mb-2">
-                    تاریخ شروع چرخه:
+                    تاریخ شروع فصل:
                   </label>
                   <JalaliDateInput
                     ref={startDateInputRef}
                     id="create-cycle-start-date-input"
                     value={startDate}
+                    min={earliestSeasonStartDate(logicalToday)}
                     invalid={Boolean(overlapError)}
                     describedBy={overlapError ? "create-cycle-overlap-error" : undefined}
                     onChange={iso => {
@@ -473,12 +432,12 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
               </div>
 
                 </div>
-              </div>
+              </Card>
 
-              <div className="surface-z2 border-standard radius-container p-3 text-xs text-role-secondary flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <Card nested layout="copy" className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2 select-none pointer-events-none min-w-0">
                   <ShieldCheck className="w-4 h-4 text-role-secondary shrink-0" />
-                  <span className="truncate">چهار عادت اصلی + عادت پنجم + ماموریت ویژه.</span>
+                  <span className="truncate">چهار پایهٔ روزانه + مأموریت امروز از هدف‌ها.</span>
                 </div>
                 <Button variant="link"
                   type="button"
@@ -489,32 +448,30 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                       setIsRulesModalOpen(true);
                     }
                   }}
-                  className="text-xs font-bold shrink-0 whitespace-nowrap self-end sm:self-auto focus-ring-tactical"
+                  className="shrink-0"
                 >
                   <BookOpen className="w-3.5 h-3.5 text-role-secondary shrink-0" />
                   <span>راهنمای کوتاه قوانین</span>
                 </Button>
-              </div>
+              </Card>
             </div>
 
-            <div className="px-5 sm:px-7 py-4 surface-z3 border-t border-standard flex items-center justify-start gap-2 shrink-0">
-              <Button variant="secondary"
-                type="button"
-                onClick={onClose}
-                className="px-4 py-3 min-h-11 radius-control text-xs font-bold touch-manipulation focus-ring-tactical"
-              >
-                انصراف
-              </Button>
+            <DialogActions>
               <Button variant="primary"
                 id="create-cycle-submit-btn"
                 type="submit"
                 disabled={targetTheme.trim().length === 0}
-                className="disabled:opacity-50 disabled:cursor-not-allowed px-6 py-3 min-h-11 radius-control text-xs font-bold shadow-raised flex items-center gap-2 touch-manipulation focus-ring-tactical"
               >
-                <Sparkles className="w-4 h-4" />
-                <span>شروع چرخه</span>
+                <Sparkles className="w-4 h-4" aria-hidden="true" />
+                <span>شروع فصل</span>
               </Button>
-            </div>
+              <Button variant="ghost"
+                type="button"
+                onClick={onClose}
+              >
+                انصراف
+              </Button>
+            </DialogActions>
           </form>
       </Dialog>
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Eye } from 'lucide-react';
-import { FIRST_RUN_COPY } from '../../engine/firstRun';
+import { FIRST_RUN_COPY } from '../../../shared/engine/firstRun';
 import { PageContainer } from '../../shared/components/layout/PageContainer';
 
 import { Button } from '../../design-system';
@@ -20,16 +20,16 @@ export const SampleModeBar: React.FC<SampleModeBarProps> = ({ onStartReal }) => 
     className="sticky top-[var(--header-offset-mobile)] sm:top-[var(--header-offset-desktop)] layer-raised w-full surface-z1 border-b border-info-subtle"
     dir="rtl"
   >
-    <PageContainer className="py-2 flex items-center justify-between gap-3">
+    <PageContainer className="py-1 flex items-center justify-between gap-3">
       <span className="inline-flex items-center gap-2 text-xs font-bold text-info leading-none min-w-0">
         <Eye className="w-4 h-4 shrink-0" aria-hidden="true" />
         <span>{FIRST_RUN_COPY.sampleBar}</span>
       </span>
-      <Button variant="primary"
+      <Button variant="secondary"
         id="sample-mode-start-real-btn"
         type="button"
         onClick={onStartReal}
-        className="min-h-9 px-3 py-1 radius-control-sm text-xs font-bold whitespace-nowrap shrink-0 focus-ring-tactical touch-manipulation cursor-pointer"
+        className="shrink-0"
       >
         {FIRST_RUN_COPY.sampleBarAction}
       </Button>

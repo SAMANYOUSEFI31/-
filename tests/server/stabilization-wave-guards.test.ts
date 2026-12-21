@@ -41,11 +41,11 @@ describe('stabilization wave — server guards', () => {
     process.env.APP_ENV = 'test';
     process.env.NODE_ENV = 'test';
     process.env.FEATURE_FLAG_GOALS = 'true';
-    await createUser({ phoneNumber: '09121119901', name: U, passwordHash: hashPassword('Pass12345!'), tier: 'free', isVip: false, isAdmin: false });
+    await createUser({ phoneNumber: '09121119901', name: U, passwordHash: hashPassword('Pass12345!'), isAdmin: false });
     memoryStore.users.find((u) => u.phoneNumber === '09121119901')!.id = U;
   });
 
-  const token = () => generateToken({ userId: U, phoneNumber: '0912', isVip: false, tier: 'free', isAdmin: false, tokenVersion: 0 });
+  const token = () => generateToken({ userId: U, phoneNumber: '0912', isAdmin: false, tokenVersion: 0 });
   async function api(p: string, init: { method?: string; body?: unknown } = {}) {
     const res = await fetch(`${baseUrl}${p}`, {
       method: init.method || 'GET',
@@ -57,12 +57,12 @@ describe('stabilization wave — server guards', () => {
   }
 
   it('refuses a home log before the cycle start; accepts the start day', async () => {
-    const cycle = await createCycle(U, { title: 'چرخهٔ آزمون', startDate: '2026-03-10', endDate: '2026-06-07' });
-    const before = await api('/api/logs', { method: 'POST', body: { cycleId: cycle.id, date: '2026-03-09', wakeUp: true } });
+    const cycle = await createCycle(U, { title: 'فصل آزمون', startDate: '2026-03-10', endDate: '2026-06-07' });
+    const before = await api('/api/logs', { method: 'POST', body: { cycleId: cycle.id, date: '2026-03-09', clientLogicalToday: '2026-03-10', wakeUp: true } });
     assert.equal(before.status, 400);
     assert.equal(before.body.code, 'LOG_BEFORE_CYCLE_START');
     assert.equal(memoryStore.dailyLogs.some((l) => l.userId === U && l.date === '2026-03-09'), false);
-    const onStart = await api('/api/logs', { method: 'POST', body: { cycleId: cycle.id, date: '2026-03-10', wakeUp: true } });
+    const onStart = await api('/api/logs', { method: 'POST', body: { cycleId: cycle.id, date: '2026-03-10', clientLogicalToday: '2026-03-10', wakeUp: true } });
     assert.equal(onStart.status, 200);
   });
 

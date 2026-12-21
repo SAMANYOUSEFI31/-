@@ -1,9 +1,9 @@
 import { useEffect, useRef, type MutableRefObject } from 'react';
-import type { Review } from '../types';
+import type { Review } from '../../shared/types';
 import { startLiveSync, getDataWritesInFlight } from '../sync/liveSync';
 import type { VisibilityRefetchOutcome } from '../sync/visibilitySyncUtils';
 import { readSessionToken } from '../shared/auth/sessionTokenStore';
-import { isFeatureEnabled, type FeatureFlags } from '../config/featureFlags';
+import { isFeatureEnabled, type FeatureFlags } from '../../shared/config/featureFlags';
 import { hydrateGoalsBundle, type GoalsBundleSetters } from './goalsLoadHelpers';
 
 /**

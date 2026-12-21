@@ -24,8 +24,8 @@ const MARK_B = 'M4-RESET-PRIVATE-BETA-8834';
 function user(id: string, phone: string) {
   const now = new Date().toISOString();
   return {
-    id, phoneNumber: phone, name: id, email: null, passwordHash: null, tier: 'free', isVip: false, isAdmin: false,
-    tokenVersion: 0, nightOwlCutoffHour: 4, accentTheme: 'amber', vipSince: null, vipExpiresAt: null,
+    id, phoneNumber: phone, name: id, email: null, passwordHash: null, isAdmin: false,
+    tokenVersion: 0, nightOwlCutoffHour: 4, accentTheme: 'amber', passPlanId: null, passExpiresAt: null,
     paymentRefId: null, createdAt: now, updatedAt: now,
   };
 }
@@ -36,7 +36,7 @@ function rowsFor(userId: string, mark: string) {
     dailyLogs: [{ id: `${userId}-l`, userId, cycleId: `${userId}-c`, date: '2026-12-02', notes: mark }],
     reviews: [{ id: `${userId}-r`, userId, scope: 'weekly', cycleId: `${userId}-c`, note: mark }],
     goals: [{ id: `${userId}-g`, userId, title: `${mark} goal` }],
-    goalHabits: [{ id: `${userId}-h`, userId, goalId: `${userId}-g`, title: `${mark} habit` }],
+    goalHabits: [{ id: `${userId}-h`, userId, title: `${mark} habit` }],
     goalCheckins: [{ id: `${userId}-k`, userId, goalHabitId: `${userId}-h`, date: '2026-12-02', note: mark }],
     goalHabitLinks: [{ id: `${userId}-hl`, userId, goalId: `${userId}-g`, goalHabitId: `${userId}-h` }],
     goalPillarLinks: [{ id: `${userId}-pl`, userId, goalId: `${userId}-g`, pillarKey: 'study' }],
@@ -49,7 +49,7 @@ function rowsFor(userId: string, mark: string) {
 describe('M4 server: POST /api/me/reset-data', () => {
   let server: http.Server;
   let baseUrl = '';
-  const tokenA = generateToken({ userId: userA, phoneNumber: '09120000011', isVip: false, tier: 'FREE' });
+  const tokenA = generateToken({ userId: userA, phoneNumber: '09120000011' });
 
   before(async () => {
     server = http.createServer(app);

@@ -11,8 +11,10 @@ import {
   SUPER_ADMIN_EMAIL,
   isSuperAdminIdentifier,
   allowTestShortcuts
-} from '../security';
+} from '../config/security.js';
 import { normalizePhoneNumber } from '../utils/phone';
+import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
+import { applyPassPurchase } from '../../shared/offer/entitlement.js';
 
 export function normalizeIdentifier(val: string): string {
   if (!val) return '';
@@ -40,15 +42,43 @@ export function isMasterUser(user: Pick<DBUser, 'id' | 'phoneNumber' | 'email'> 
   );
 }
 
-function mapPrismaUser(user: any): DBUser {
+function toIsoOrNull(value: unknown): string | null {
+  if (value instanceof Date) return value.toISOString();
+  return typeof value === 'string' ? value : null;
+}
+
+/** Pass date columns are DateTime in Prisma; ISO strings in DBUser. */
+export const PASS_DATE_FIELDS = ['passExpiresAt', 'passPausedAt', 'passLastPauseAt'] as const;
+
+export function toPrismaPassDates<T extends Record<string, any>>(payload: T): T {
+  const next: any = { ...payload };
+  for (const key of PASS_DATE_FIELDS) {
+    if (typeof next[key] === 'string') next[key] = new Date(next[key]);
+  }
+  return next;
+}
+
+/** The one Prisma → DBUser mapper (users and the payment transaction share it). */
+export function mapPrismaUser(user: any): DBUser {
   if (!user) return user;
   return {
     ...user,
+    name: user.name ?? null,
+    email: user.email ?? null,
+    phoneNumber: user.phoneNumber ?? null,
+    passwordHash: user.passwordHash ?? null,
+    isAdmin: Boolean(user.isAdmin),
+    paymentRefId: user.paymentRefId ?? null,
+    nightOwlCutoffHour: user.nightOwlCutoffHour ?? DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
+    accentTheme: user.accentTheme ?? 'amber',
     tokenVersion: user.tokenVersion !== undefined && user.tokenVersion !== null ? user.tokenVersion : 0,
     analyticsOptOut: Boolean(user.analyticsOptOut),
-    vipSince: user.vipSince instanceof Date ? user.vipSince.toISOString() : user.vipSince,
-    vipExpiresAt: user.vipExpiresAt instanceof Date ? user.vipExpiresAt.toISOString() : user.vipExpiresAt,
-    bootcampExpiresAt: user.bootcampExpiresAt instanceof Date ? user.bootcampExpiresAt.toISOString() : (user.bootcampExpiresAt ?? null),
+    datasetGeneration: typeof user.datasetGeneration === 'number' ? user.datasetGeneration : 1,
+    passPlanId: user.passPlanId ?? null,
+    passExpiresAt: toIsoOrNull(user.passExpiresAt),
+    passPausedAt: toIsoOrNull(user.passPausedAt),
+    passLastPauseAt: toIsoOrNull(user.passLastPauseAt),
+    freeSeasonEndsOn: user.freeSeasonEndsOn ?? null,
     createdAt: user.createdAt instanceof Date ? user.createdAt.toISOString() : user.createdAt,
     updatedAt: user.updatedAt instanceof Date ? user.updatedAt.toISOString() : user.updatedAt
   };
@@ -120,8 +150,6 @@ export async function createUser(data: {
   phoneNumber?: string;
   name?: string;
   passwordHash?: string;
-  tier?: string;
-  isVip?: boolean;
   isAdmin?: boolean;
   tokenVersion?: number;
   withStarterCycle?: boolean;
@@ -155,7 +183,6 @@ export async function createUser(data: {
   const isMasterAccount = isSuperAdminIdentifier(cleanEmail) || isSuperAdminIdentifier(cleanPhone);
   const isFirstUser = prismaActive ? false : memoryStore.users.length === 0;
   const isAdmin = isMasterAccount ? true : (data.isAdmin !== undefined ? data.isAdmin : (allowTestShortcuts() ? isFirstUser : false));
-  const isVip = isMasterAccount ? true : Boolean(data.isVip);
 
   const newUser: DBUser = {
     id: isMasterAccount ? 'admin-master-001' : id,
@@ -163,15 +190,17 @@ export async function createUser(data: {
     phoneNumber: cleanPhone || null,
     name: data.name || (cleanPhone ? `کاربر ${cleanPhone.slice(-4)}` : (cleanEmail ? cleanEmail.split('@')[0] : 'سامورایی دیسیپلین')),
     passwordHash: data.passwordHash || null,
-    tier: isMasterAccount ? 'vip_samurai' : (data.tier || (isVip ? 'vip_samurai' : 'free')),
-    isVip,
     isAdmin,
     tokenVersion: data.tokenVersion !== undefined && data.tokenVersion !== null ? data.tokenVersion : 0,
-    nightOwlCutoffHour: 4,
+    nightOwlCutoffHour: DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
     accentTheme: 'amber',
     analyticsOptOut: false,
-    vipSince: isVip ? now : null,
-    vipExpiresAt: isVip ? new Date(Date.now() + 365 * 86400000).toISOString() : null,
+    datasetGeneration: 1,
+    passPlanId: null,
+    passExpiresAt: null,
+    passPausedAt: null,
+    passLastPauseAt: null,
+    freeSeasonEndsOn: null,
     paymentRefId: null,
     createdAt: now,
     updatedAt: now
@@ -186,14 +215,11 @@ export async function createUser(data: {
         phoneNumber: newUser.phoneNumber,
         name: newUser.name,
         passwordHash: newUser.passwordHash,
-        tier: newUser.tier,
-        isVip: newUser.isVip,
         isAdmin: newUser.isAdmin,
         tokenVersion: newUser.tokenVersion,
         nightOwlCutoffHour: newUser.nightOwlCutoffHour,
         accentTheme: newUser.accentTheme,
-        vipSince: newUser.vipSince ? new Date(newUser.vipSince) : null,
-        vipExpiresAt: newUser.vipExpiresAt ? new Date(newUser.vipExpiresAt) : null,
+        datasetGeneration: 1,
         paymentRefId: newUser.paymentRefId
       }
     });
@@ -225,13 +251,11 @@ export async function updateUser(
     ? await findUserById(id)
     : (idx !== -1 ? memoryStore.users[idx] : null);
 
-  // Super Admin security shield: prevent revoking admin or VIP status
+  // Super Admin security shield: prevent revoking admin status
   const isMaster = isMasterUser(existingUser);
   const safeData: any = { ...data };
   if (isMaster) {
     safeData.isAdmin = true;
-    safeData.isVip = true;
-    safeData.tier = 'vip_samurai';
   }
 
   // Hardened Identity & Creation Immutability:
@@ -242,13 +266,7 @@ export async function updateUser(
 
   if (prismaActive) {
     if (!existingUser) return null;
-    const prismaUpdatePayload: any = { ...safeData, updatedAt: new Date() };
-    if (prismaUpdatePayload.vipSince) {
-      prismaUpdatePayload.vipSince = new Date(prismaUpdatePayload.vipSince);
-    }
-    if (prismaUpdatePayload.vipExpiresAt) {
-      prismaUpdatePayload.vipExpiresAt = new Date(prismaUpdatePayload.vipExpiresAt);
-    }
+    const prismaUpdatePayload: any = toPrismaPassDates({ ...safeData, updatedAt: new Date() });
 
     const updated = await prisma.user.update({
       where: { id },
@@ -333,11 +351,11 @@ export async function adminUpdateUser(
   userId: string,
   data: {
     name?: string;
-    isVip?: boolean;
-    tier?: string;
     isAdmin?: boolean;
-    vipExpiresAt?: string | null;
-    daysExtension?: number;
+    /** Add this many days to the Cycle Pass (same rule as a purchase, ADR-040). */
+    grantPassDays?: number;
+    /** End the pass now (records stay; only new seasons/goals need a pass again). */
+    revokePass?: boolean;
   }
 ): Promise<DBUser | null> {
   const targetUser = await findUserById(userId);
@@ -345,40 +363,25 @@ export async function adminUpdateUser(
 
   // Super Admin security shield
   const isMaster = isMasterUser(targetUser);
-  if (isMaster && (data.isAdmin === false || data.isVip === false)) {
+  if (isMaster && data.isAdmin === false) {
     throw new Error('حساب مالک و فرمانده ارشد سیستم غیرقابل تنزل یا لغو دسترسی است.');
   }
 
-  const nowStr = new Date().toISOString();
-  const updatePayload: Partial<DBUser> = {
-    ...data,
-    updatedAt: nowStr
-  };
-
+  const updatePayload: Partial<DBUser> = { updatedAt: new Date().toISOString() };
+  if (typeof data.name === 'string') updatePayload.name = data.name;
   if (isMaster) {
     updatePayload.isAdmin = true;
-    updatePayload.isVip = true;
-    updatePayload.tier = 'vip_samurai';
-  } else {
-    if (data.isAdmin !== undefined) {
-      updatePayload.isAdmin = data.isAdmin;
-    }
+  } else if (data.isAdmin !== undefined) {
+    updatePayload.isAdmin = data.isAdmin;
+  }
 
-    if (data.isVip !== undefined) {
-      updatePayload.isVip = data.isVip;
-      if (data.isVip) {
-        updatePayload.tier = data.tier || 'vip_samurai';
-        updatePayload.vipSince = targetUser.vipSince || nowStr;
-        
-        const currentExpiry = targetUser.vipExpiresAt ? new Date(targetUser.vipExpiresAt).getTime() : Date.now();
-        const baseTime = currentExpiry > Date.now() ? currentExpiry : Date.now();
-        const extDays = typeof data.daysExtension === 'number' && data.daysExtension > 0 ? data.daysExtension : 365;
-        updatePayload.vipExpiresAt = new Date(baseTime + extDays * 86400000).toISOString();
-      } else {
-        updatePayload.tier = 'free';
-        updatePayload.vipExpiresAt = null;
-      }
-    }
+  if (data.revokePass) {
+    Object.assign(updatePayload, { passExpiresAt: new Date().toISOString(), passPausedAt: null });
+  } else if (typeof data.grantPassDays === 'number' && data.grantPassDays > 0) {
+    Object.assign(
+      updatePayload,
+      applyPassPurchase(targetUser, targetUser.passPlanId || 'cycle_pass_90d', data.grantPassDays)
+    );
   }
 
   return updateUser(userId, updatePayload);
@@ -389,8 +392,6 @@ export async function adminCreateTestUser(data: {
   email?: string;
   phoneNumber?: string;
   identifier?: string;
-  isVip?: boolean;
-  tier?: string;
   isAdmin?: boolean;
 }): Promise<DBUser> {
   const rawId = data.email || data.phoneNumber || data.identifier || '';
@@ -401,10 +402,39 @@ export async function adminCreateTestUser(data: {
     name: data.name,
     email: data.email ? normalizeIdentifier(data.email) : (isEmail ? cleanId : undefined),
     phoneNumber: data.phoneNumber ? normalizeIdentifier(data.phoneNumber) : (!isEmail && cleanId ? cleanId : undefined),
-    isVip: data.isVip,
     isAdmin: data.isAdmin,
-    tier: data.tier || (data.isVip ? 'vip_samurai' : 'free')
   });
 
   return user;
+}
+
+/**
+ * Claim the free first season for a season ending on `endsOn` (ADR-040). Atomic: only an
+ * unused free season is claimed, so two concurrent creates cannot both take it.
+ */
+export async function claimFreeSeason(userId: string, endsOn: string): Promise<boolean> {
+  if (isPrismaAvailable && prisma) {
+    const result = await prisma.user.updateMany({
+      where: { id: userId, freeSeasonEndsOn: null },
+      data: { freeSeasonEndsOn: endsOn },
+    });
+    return result.count === 1;
+  }
+  const user = memoryStore.users.find((u) => u.id === userId);
+  if (!user || user.freeSeasonEndsOn) return false;
+  user.freeSeasonEndsOn = endsOn;
+  return true;
+}
+
+/** Undo a claim whose season was not created (only the same claim is released). */
+export async function releaseFreeSeason(userId: string, endsOn: string): Promise<void> {
+  if (isPrismaAvailable && prisma) {
+    await prisma.user.updateMany({
+      where: { id: userId, freeSeasonEndsOn: endsOn },
+      data: { freeSeasonEndsOn: null },
+    });
+    return;
+  }
+  const user = memoryStore.users.find((u) => u.id === userId);
+  if (user && user.freeSeasonEndsOn === endsOn) user.freeSeasonEndsOn = null;
 }

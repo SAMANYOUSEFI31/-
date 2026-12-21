@@ -6,19 +6,20 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { pickDefaultCycleId } from '../../src/engine/cycleSelection';
+import { pickDefaultCycleId } from '../../shared/engine/cycleSelection';
 import {
   isGoalEndSnoozed,
   parseGoalEndSnoozes,
   snoozeGoalEnd,
 } from '../../src/features/battlefield/dueQueue';
-import { GOAL_END_REVIEW_COPY } from '../../src/config/reviewStrategicTurnCopy';
+import { GOAL_END_REVIEW_COPY } from '../../shared/config/reviewStrategicTurnCopy';
+import { readAppShellSource } from '../contracts/appShellSource';
 
 const read = (p: string) => fs.readFileSync(path.resolve(process.cwd(), p), 'utf8');
 
 const cyc = (id: string, startDate: string, endDate: string, extra: Record<string, unknown> = {}) => ({
   id,
-  title: `چرخه ${id}`,
+  title: `فصل ${id}`,
   startDate,
   endDate,
   isArchived: false,
@@ -57,8 +58,8 @@ describe('D1 default cycle = the live one, not the oldest', () => {
     assert.equal(pickDefaultCycleId([], today), '');
   });
   it('is wired at boot, after sync and after deleting the viewed cycle', () => {
-    assert.match(read('src/App.tsx'), /useState<string>\(\(\) => pickDefaultCycleId\(/);
-    assert.match(read('src/App.tsx'), /setActiveCycleId\(pickDefaultCycleId\(remainingCycles, today\)/);
+    assert.match(readAppShellSource(), /useState<string>\(\(\) => pickDefaultCycleId\(/);
+    assert.match(readAppShellSource(), /setActiveCycleId\(pickDefaultCycleId\(remainingCycles, today\)/);
     assert.match(read('src/sync/storageUtils.ts'), /pickDefaultCycleId\(apiCycles/);
     assert.match(read('src/sync/storageUtils.ts'), /pickDefaultCycleId\(\s*loadedState\.cycles/);
     assert.match(read('src/sync/syncReconciliation.ts'), /pickDefaultCycleId\(workingCycles/);
@@ -118,7 +119,7 @@ describe('D5–D6 archiving a goal or a habit gets Undo', () => {
 
 describe('D7 unlogged-day card', () => {
   const bf = read('src/features/battlefield/BattlefieldView.tsx');
-  const block = bf.slice(bf.indexOf('variant="unlogged"'), bf.indexOf('<CycleEndDueCard'));
+  const block = bf.slice(bf.indexOf('variant="unlogged"'), bf.indexOf('<WeeklyReviewCard'));
   it('«انجام دادم، ثبت نکردم» only goes to that day (no autopsy)', () => {
     assert.doesNotMatch(block, /onOpenAutopsy/);
     assert.match(block, /onSelectDate\(log\.date\)/);
@@ -131,25 +132,29 @@ describe('D7 unlogged-day card', () => {
 
 describe('D9 one path for permanent cycle delete', () => {
   it('the header menu gets no delete handler', () => {
-    const app = read('src/App.tsx');
+    const app = readAppShellSource();
     const nav = app.slice(app.indexOf('<Navbar'), app.indexOf('/>', app.indexOf('<Navbar')));
     assert.doesNotMatch(nav, /onDeleteCycle=/);
   });
 });
 
-describe('D10 inherited streak only across consecutive days', async () => {
-  const { resolveInheritedStreakForStart } = await import('../../src/engine/bushidoCalculations');
+describe('D10 → ADR-038 inherited streak across a breather of up to three days', async () => {
+  const { resolveInheritedStreakForStart } = await import('../../shared/engine/bushidoCalculations');
   const prev = { ...cyc('p', '2026-03-01', '2026-03-03'), lengthDays: 30, inheritedStreak: 4, rules: [], reportRead: true, targetTheme: 'x', meaningSource: 'user' } as any;
   const full = (date: string) => ({
     id: `l-${date}`, cycleId: 'p', date,
-    wakeUp: true, workout: true, study: true, journal: true, hardTask: true, specialMission: false,
+    wakeUp: true, workout: true, study: true, journal: true,
   });
   const logs = ['2026-03-01', '2026-03-02', '2026-03-03'].map(full) as any[];
   it('next-day start inherits prior + this cycle', () => {
     assert.equal(resolveInheritedStreakForStart([prev], logs, '2026-03-04', '2026-03-04'), 7);
   });
-  it('a gap of even one day breaks it', () => {
-    assert.equal(resolveInheritedStreakForStart([prev], logs, '2026-03-05', '2026-03-05'), 0);
+  it('a start on the second or third day after the end still inherits it', () => {
+    assert.equal(resolveInheritedStreakForStart([prev], logs, '2026-03-05', '2026-03-05'), 7);
+    assert.equal(resolveInheritedStreakForStart([prev], logs, '2026-03-06', '2026-03-06'), 7);
+  });
+  it('a start on the fourth day after the end breaks it', () => {
+    assert.equal(resolveInheritedStreakForStart([prev], logs, '2026-03-07', '2026-03-07'), 0);
   });
   it('no earlier cycle → 0', () => {
     assert.equal(resolveInheritedStreakForStart([], [], '2026-03-04', '2026-03-04'), 0);

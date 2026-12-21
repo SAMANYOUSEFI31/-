@@ -9,7 +9,6 @@ import {
   removeReplayedQueueItems,
   recordQueueItemFailure,
   replayAccountOfflineQueue,
-  migrateLegacyGlobalQueue,
   quarantineQueueItems,
   getQuarantinedItems,
   clearQuarantine,
@@ -17,11 +16,11 @@ import {
   isGuestQueueOwner,
   normalizeQueueOwner,
   OFFLINE_QUEUE_PREFIX,
-  LEGACY_OFFLINE_QUEUE_KEY,
   OFFLINE_QUARANTINE_KEY
 } from '../../src/sync/offlineQueueUtils.js';
 import { shouldQueueOfflineMutation } from '../../src/sync/storageCore.js';
-import { OfflineQueueItem } from '../../src/types.js';
+import { OfflineQueueItem } from '../../shared/types.js';
+import { readAppShellSource } from '../contracts/appShellSource';
 
 describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => {
   const storageMock: Record<string, string> = {};
@@ -103,7 +102,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
     it('enqueues mutations with embedded ownerId strictly bound to the target partition', () => {
       const item = enqueueOfflineMutation('user-alpha', {
         type: 'UPDATE_LOG',
-        payload: { date: '1405-06-15', score: 8, isStandardDay: true }
+        payload: { date: '1405-06-15', marker: 8, isStandardDay: true }
       });
 
       assert.equal(item.ownerId, 'user-alpha');
@@ -124,18 +123,18 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
     it('compacts consecutive UPDATE_LOG mutations for the same date', () => {
       enqueueOfflineMutation('user-alpha', {
         type: 'UPDATE_LOG',
-        payload: { date: '1405-06-15', score: 6, isStandardDay: false }
+        payload: { date: '1405-06-15', marker: 6, isStandardDay: false }
       });
 
       // User subsequently marks another habit for the same date
       enqueueOfflineMutation('user-alpha', {
         type: 'UPDATE_LOG',
-        payload: { date: '1405-06-15', score: 10, isMasteryDay: true }
+        payload: { date: '1405-06-15', marker: 10, isMasteryDay: true }
       });
 
       const queue = getOfflineQueue('user-alpha');
       assert.equal(queue.length, 1, 'Successive UPDATE_LOG on same date must be compacted into 1 item');
-      assert.equal(queue[0].payload.score, 10);
+      assert.equal(queue[0].payload.marker, 10);
       assert.equal(queue[0].payload.isMasteryDay, true);
     });
 
@@ -185,11 +184,11 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
     it('replays only items from the active account partition using its valid auth token', async () => {
       enqueueOfflineMutation('user-alpha', {
         type: 'UPDATE_LOG',
-        payload: { date: '1405-06-10', score: 8 }
+        payload: { date: '1405-06-10', marker: 8 }
       });
       enqueueOfflineMutation('user-beta', {
         type: 'UPDATE_LOG',
-        payload: { date: '1405-06-10', score: 10 }
+        payload: { date: '1405-06-10', marker: 10 }
       });
 
       const requestsMade: Array<{ url: string; auth: string; body: any }> = [];
@@ -200,7 +199,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
           auth: init?.headers?.Authorization || '',
           body: init?.body ? JSON.parse(init.body) : null
         });
-        return { ok: true, status: 200, json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false, hardTask: false, specialMission: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; } } as any;
+        return { ok: true, status: 200, json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; } } as any;
       };
 
       const replayResult = await replayAccountOfflineQueue({
@@ -221,17 +220,17 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
       assert.equal(getOfflineQueue('user-beta').length, 1);
       assert.equal(requestsMade.length, 1);
       assert.equal(requestsMade[0].auth, 'Bearer jwt-token-alpha');
-      assert.equal(requestsMade[0].body.score, 8);
+      assert.equal(requestsMade[0].body.marker, 8);
     });
 
     it('strictly aborts replay if active account switches mid-replay (no cross-account replay)', async () => {
       enqueueOfflineMutation('user-alpha', {
         type: 'UPDATE_LOG',
-        payload: { date: '1405-06-11', score: 8 }
+        payload: { date: '1405-06-11', marker: 8 }
       });
       enqueueOfflineMutation('user-alpha', {
         type: 'UPDATE_LOG',
-        payload: { date: '1405-06-12', score: 8 }
+        payload: { date: '1405-06-12', marker: 8 }
       });
 
       let currentActiveUser = 'user-alpha';
@@ -243,7 +242,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
           // Mid-flight account transition simulates another user logging in before response completes
           currentActiveUser = 'user-beta';
         }
-        return { ok: true, status: 200, json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false, hardTask: false, specialMission: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; } } as any;
+        return { ok: true, status: 200, json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; } } as any;
       };
 
       const result = await replayAccountOfflineQueue({
@@ -297,7 +296,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
     it('halts replay when server responds with 401 or 403 auth failure', async () => {
       enqueueOfflineMutation('user-alpha', {
         type: 'UPDATE_LOG',
-        payload: { date: '1405-06-15', score: 10 }
+        payload: { date: '1405-06-15', marker: 10 }
       });
 
       const mockFetch = async (url?: any, init?: any) => {
@@ -319,7 +318,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
     it('increments retryCount and records lastError on server 500 error', async () => {
       enqueueOfflineMutation('user-alpha', {
         type: 'UPDATE_LOG',
-        payload: { date: '1405-06-16', score: 8 }
+        payload: { date: '1405-06-16', marker: 8 }
       });
 
       const mockFetch = async (url?: any, init?: any) => {
@@ -375,7 +374,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
       // Operations performed during impersonation must embed and store in client-user-999 partition
       enqueueOfflineMutation(targetUserId, {
         type: 'UPDATE_LOG',
-        payload: { date: '1405-06-18', score: 10 }
+        payload: { date: '1405-06-18', marker: 10 }
       });
 
       const adminQueue = getOfflineQueue(adminId);
@@ -388,48 +387,6 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
   });
 
   // ===========================================================================
-  // 5. LEGACY GLOBAL QUEUE MIGRATION & QUARANTINE
-  // ===========================================================================
-  describe('5. Residual Global Queue Purge (no adopt)', () => {
-    it('purges unscoped global queue without migrating or quarantining items', () => {
-      const legacyItems = [
-        {
-          id: 'item-valid-1',
-          ownerId: 'user-gamma',
-          type: 'UPDATE_LOG',
-          payload: { date: '1405-05-01', score: 8 },
-          timestamp: Date.now()
-        },
-        {
-          id: 'item-ambiguous-no-owner',
-          type: 'UPDATE_LOG',
-          payload: { date: '1405-05-02', score: 10 },
-          timestamp: Date.now()
-        }
-      ];
-
-      storageMock[LEGACY_OFFLINE_QUEUE_KEY] = JSON.stringify(legacyItems);
-      clearQuarantine();
-
-      const result = migrateLegacyGlobalQueue();
-
-      assert.equal(result.migratedCount, 0);
-      assert.equal(result.quarantinedCount, 0);
-      assert.equal(getOfflineQueue('user-gamma').length, 0);
-      assert.equal(getQuarantinedItems().length, 0);
-      assert.equal(storageMock[LEGACY_OFFLINE_QUEUE_KEY], undefined);
-    });
-
-    it('safely handles missing or corrupted residual data without error', () => {
-      storageMock[LEGACY_OFFLINE_QUEUE_KEY] = 'INVALID_JSON_@@##';
-      const result = migrateLegacyGlobalQueue();
-      assert.equal(result.migratedCount, 0);
-      assert.equal(result.quarantinedCount, 0);
-      assert.equal(storageMock[LEGACY_OFFLINE_QUEUE_KEY], undefined);
-    });
-  });
-
-  // ===========================================================================
   // 6. PHASE 3B HARDENING: EXPLICIT AUTH TRANSITIONS, GUARD ALIGNMENT & ISOLATION INVARIANTS
   // ===========================================================================
   describe('6. Phase 3B Hardening: Explicit Transitions, Guard Alignment & Isolation Invariants', () => {
@@ -437,13 +394,13 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
       // 1. Queue an item in Guest partition
       enqueueOfflineMutation(null, {
         type: 'UPDATE_LOG',
-        payload: { date: '1405-01-01', score: 6 }
+        payload: { date: '1405-01-01', marker: 6 }
       });
 
       // 2. Queue an item in User A partition
       enqueueOfflineMutation('user-alpha', {
         type: 'UPDATE_LOG',
-        payload: { date: '1405-01-02', score: 9 }
+        payload: { date: '1405-01-02', marker: 9 }
       });
 
       assert.equal(getOfflineQueue(null).length, 1);
@@ -460,7 +417,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
         return {
           ok: true,
           status: 200,
-          json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false, hardTask: false, specialMission: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; }
+          json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; }
         } as any;
       };
 
@@ -504,7 +461,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
         return {
           ok: true,
           status: 200,
-          json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false, hardTask: false, specialMission: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; }
+          json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; }
         } as any;
       };
 
@@ -549,7 +506,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
         return {
           ok: true,
           status: 200,
-          json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false, hardTask: false, specialMission: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; }
+          json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; }
         } as any;
       };
 
@@ -577,7 +534,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
       // Suppose target user still has an item
       enqueueOfflineMutation(targetUserId, {
         type: 'UPDATE_LOG',
-        payload: { date: '1405-06-20', score: 10 }
+        payload: { date: '1405-06-20', marker: 10 }
       });
 
       // Admin exits impersonation -> triggers explicit replay for admin
@@ -587,7 +544,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
         return {
           ok: true,
           status: 200,
-          json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false, hardTask: false, specialMission: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; }
+          json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; }
         } as any;
       };
 
@@ -606,7 +563,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
     it('Scenario 5: Tokenless or Guest sessions strictly blocked from sending replay mutations', async () => {
       enqueueOfflineMutation(null, {
         type: 'UPDATE_LOG',
-        payload: { date: '1405-01-01', score: 7 }
+        payload: { date: '1405-01-01', marker: 7 }
       });
 
       let fetchAttempted = false;
@@ -629,7 +586,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
       // 2. Authenticated user without auth token
       enqueueOfflineMutation('user-gamma', {
         type: 'UPDATE_LOG',
-        payload: { date: '1405-01-02', score: 8 }
+        payload: { date: '1405-01-02', marker: 8 }
       });
 
       const unauthResult = await replayAccountOfflineQueue({
@@ -688,11 +645,11 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
       // --- Case 7A: Account switch between items (caught by pre-flight check before item 2) ---
       enqueueOfflineMutation('user-alpha', {
         type: 'UPDATE_LOG',
-        payload: { date: '1405-01-01', score: 10 }
+        payload: { date: '1405-01-01', marker: 10 }
       });
       enqueueOfflineMutation('user-alpha', {
         type: 'UPDATE_LOG',
-        payload: { date: '1405-01-02', score: 10 }
+        payload: { date: '1405-01-02', marker: 10 }
       });
 
       let activeAccountA = 'user-alpha';
@@ -703,7 +660,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
         return {
           ok: true,
           status: 200,
-          json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false, hardTask: false, specialMission: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; }
+          json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; }
         } as any;
       };
 
@@ -730,7 +687,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
       // --- Case 7B: Account switch in-flight during request (caught by post-flight check before commit) ---
       enqueueOfflineMutation('user-delta', {
         type: 'UPDATE_LOG',
-        payload: { date: '1405-01-03', score: 8 }
+        payload: { date: '1405-01-03', marker: 8 }
       });
 
       let activeAccountB = 'user-delta';
@@ -740,7 +697,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
         return {
           ok: true,
           status: 200,
-          json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false, hardTask: false, specialMission: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; }
+          json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; }
         } as any;
       };
 
@@ -764,7 +721,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
         id: 'foreign-1',
         ownerId: 'user-alpha',
         type: 'UPDATE_LOG',
-        payload: { date: '1405-01-01', score: 1 }
+        payload: { date: '1405-01-01', marker: 1 }
       }], 'Corrupted signature', 'user-alpha');
 
       // Quarantine an item for user-beta
@@ -772,7 +729,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
         id: 'foreign-2',
         ownerId: 'user-beta',
         type: 'UPDATE_LOG',
-        payload: { date: '1405-01-02', score: 2 }
+        payload: { date: '1405-01-02', marker: 2 }
       }], 'Security violation', 'user-beta');
 
       // Alpha quarantine has 1, Beta quarantine has 1
@@ -867,7 +824,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
       // User Alpha queues an item
       enqueueOfflineMutation('user-alpha', {
         type: 'UPDATE_LOG',
-        payload: { date: '1405-02-01', score: 10 }
+        payload: { date: '1405-02-01', marker: 10 }
       });
       assert.equal(getOfflineQueue('user-alpha').length, 1);
 
@@ -875,7 +832,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
       let networkCalls = 0;
       const mockFetch = async (url?: any, init?: any) => {
         networkCalls++;
-        return { ok: true, status: 200, json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false, hardTask: false, specialMission: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; } } as any;
+        return { ok: true, status: 200, json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; } } as any;
       };
 
       // Replay in logged-out / guest state
@@ -914,7 +871,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
       const activeUserId = 'user-champion';
       enqueueOfflineMutation(activeUserId, {
         type: 'UPDATE_LOG',
-        payload: { date: '1405-03-01', score: 9 }
+        payload: { date: '1405-03-01', marker: 9 }
       });
       enqueueOfflineMutation(activeUserId, {
         type: 'UPDATE_PROFILE',
@@ -936,26 +893,26 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
 
       enqueueOfflineMutation(owner, {
         type: 'UPDATE_LOG',
-        payload: { cycleId: 'cycle-10', date: '1405-04-01', score: 5, wakeUp: true }
+        payload: { cycleId: 'cycle-10', date: '1405-04-01', marker: 5, wakeUp: true }
       });
       assert.equal(getOfflineQueue(owner).length, 1);
 
       // Second update for same cycle and date
       enqueueOfflineMutation(owner, {
         type: 'UPDATE_LOG',
-        payload: { cycleId: 'cycle-10', date: '1405-04-01', score: 8, wakeUp: true, workout: true }
+        payload: { cycleId: 'cycle-10', date: '1405-04-01', marker: 8, wakeUp: true, workout: true }
       });
 
       // Must remain exactly 1 compacted item with the latest payload
       const queue = getOfflineQueue(owner);
       assert.equal(queue.length, 1);
-      assert.equal(queue[0].payload.score, 8);
+      assert.equal(queue[0].payload.marker, 8);
       assert.equal(queue[0].payload.workout, true);
 
       // Different date in same cycle -> separate item
       enqueueOfflineMutation(owner, {
         type: 'UPDATE_LOG',
-        payload: { cycleId: 'cycle-10', date: '1405-04-02', score: 10 }
+        payload: { cycleId: 'cycle-10', date: '1405-04-02', marker: 10 }
       });
       assert.equal(getOfflineQueue(owner).length, 2);
     });
@@ -1009,7 +966,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
       // Add log for this offline cycle
       enqueueOfflineMutation(owner, {
         type: 'UPDATE_LOG',
-        payload: { cycleId: 'cycle-temp', date: '1405-01-01', score: 8 }
+        payload: { cycleId: 'cycle-temp', date: '1405-01-01', marker: 8 }
       });
 
       assert.equal(getOfflineQueue(owner).length, 3);
@@ -1036,7 +993,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
       });
       enqueueOfflineMutation(owner, {
         type: 'UPDATE_LOG',
-        payload: { cycleId: 'server-cycle-77', date: '1405-05-01', score: 7 }
+        payload: { cycleId: 'server-cycle-77', date: '1405-05-01', marker: 7 }
       });
 
       assert.equal(getOfflineQueue(owner).length, 2);
@@ -1063,7 +1020,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
       // Any attempted update after DELETE_CYCLE is dropped
       enqueueOfflineMutation(owner, {
         type: 'UPDATE_LOG',
-        payload: { cycleId: 'server-cycle-77', date: '1405-05-02', score: 10 }
+        payload: { cycleId: 'server-cycle-77', date: '1405-05-02', marker: 10 }
       });
       queue = getOfflineQueue(owner);
       assert.equal(queue.length, 1);
@@ -1075,53 +1032,29 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
 
       enqueueOfflineMutation(user1, {
         type: 'UPDATE_LOG',
-        payload: { cycleId: 'cycle-common', date: '1405-01-01', score: 5 }
+        payload: { cycleId: 'cycle-common', date: '1405-01-01', marker: 5 }
       });
       enqueueOfflineMutation(user2, {
         type: 'UPDATE_LOG',
-        payload: { cycleId: 'cycle-common', date: '1405-01-01', score: 9 }
+        payload: { cycleId: 'cycle-common', date: '1405-01-01', marker: 9 }
       });
 
       // User 1 updates their log again
       enqueueOfflineMutation(user1, {
         type: 'UPDATE_LOG',
-        payload: { cycleId: 'cycle-common', date: '1405-01-01', score: 10 }
+        payload: { cycleId: 'cycle-common', date: '1405-01-01', marker: 10 }
       });
 
       const q1 = getOfflineQueue(user1);
       const q2 = getOfflineQueue(user2);
 
       assert.equal(q1.length, 1);
-      assert.equal(q1[0].payload.score, 10);
+      assert.equal(q1[0].payload.marker, 10);
       assert.equal(q1[0].ownerId, user1);
 
       assert.equal(q2.length, 1);
-      assert.equal(q2[0].payload.score, 9);
+      assert.equal(q2[0].payload.marker, 9);
       assert.equal(q2[0].ownerId, user2);
-    });
-
-    it('Scenario 17: residual global queue purge is idempotent and never adopts into scoped queues', () => {
-      const targetUser = 'user-idempotent';
-      clearOfflineQueue(targetUser);
-
-      storageMock[LEGACY_OFFLINE_QUEUE_KEY] = JSON.stringify([
-        {
-          id: 'item-mig-1',
-          ownerId: targetUser,
-          type: 'UPDATE_LOG',
-          payload: { date: '1405-06-01' }
-        }
-      ]);
-
-      const firstRun = migrateLegacyGlobalQueue();
-      assert.equal(firstRun.migratedCount, 0);
-      assert.equal(getOfflineQueue(targetUser).length, 0);
-      assert.equal(storageMock[LEGACY_OFFLINE_QUEUE_KEY], undefined);
-
-      const secondRun = migrateLegacyGlobalQueue();
-      assert.equal(secondRun.migratedCount, 0);
-      assert.equal(secondRun.quarantinedCount, 0);
-      assert.equal(getOfflineQueue(targetUser).length, 0);
     });
 
     it('Scenario 18: Quarantined data never replays automatically', async () => {
@@ -1144,7 +1077,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
       let fetchInvoked = false;
       const mockFetch = async (url?: any, init?: any) => {
         fetchInvoked = true;
-        return { ok: true, status: 200, json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false, hardTask: false, specialMission: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; } } as any;
+        return { ok: true, status: 200, json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; } } as any;
       };
 
       const result = await replayAccountOfflineQueue({
@@ -1173,10 +1106,7 @@ describe('Phase 3B: Account-Scoped Offline Queue & Safe Replay Contract', () => 
 
     it('Scenario 20: The production runtime (App.tsx) has authoritative online listener and migration', async () => {
       const fs = await import('node:fs');
-      const appContent = fs.readFileSync('src/App.tsx', 'utf-8');
-
-      // App.tsx invokes migrateLegacyGlobalQueue on mount
-      assert.ok(appContent.includes('migrateLegacyGlobalQueue();'), 'App.tsx calls migrateLegacyGlobalQueue on mount');
+      const appContent = readAppShellSource();
 
       // App.tsx registers the authoritative browser online listener
       assert.ok(appContent.includes("window.addEventListener('online'"), 'App.tsx registers online listener');

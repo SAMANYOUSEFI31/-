@@ -1,6 +1,6 @@
 # راهنمای تست، لینت طراحی و گیت‌های CI (Testing & CI SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۴ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۵ (تأییدشده مستقیم از `.github/workflows/ci.yml`، `package.json` (اسکریپت‌های `tokens:*`)، `ADR-033`، `docs/testing.md`، `SECURITY.md §9` و `ADR-030` / `ADR-032`)
+> **آخرین هم‌ترازی با کد:** ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (جدول نگهبان: تست ممیزی Gemini؛ تأییدشده مستقیم از `.github/workflows/ci.yml`، `package.json`، `tests/engine/wave-3-l1-truth.test.ts` و `tests/features/wave-4-ux-a11y.test.ts`)
 >
 > **منبع حقیقت برای:** ساختار پوشهٔ تست‌ها، دستورات راستی‌آزمایی محلی، سیستم Design Ratchet و ۱۰ گام اجباری خط لولهٔ CI.
 >
@@ -35,12 +35,12 @@
 
 | پوشه               | حوزهٔ پوشش                                                          | تعداد تقریبی فایل‌ها |
 | ------------------ | ------------------------------------------------------------------- | -------------------- |
-| `tests/contracts/` | قراردادهای دامنه، کالبدشکافی، ریسپانسیو و اینواریانت‌ها             | ۱۲                   |
-| `tests/engine/`    | موتور امتیاز، طول چرخه، `goalsEngine` و `goalProgress`              | ۹                    |
-| `tests/features/`  | UI/شل، اهداف، PWA، ادمین، تور، واژگان ممنوع و اصلاحات D1–D14        | ۳۸                   |
-| `tests/security/`  | احراز هویت، Impersonation و مرزهای دسترسی                           | ۷                    |
-| `tests/server/`    | مسیرهای API، KPIها، `RepoError`، رپر Vercel و دیتابیس               | ۱۸                   |
-| `tests/sync/`      | صف آفلاین، Replay، Reconciliation، `keyedLatestWriter` و `liveSync` | ۲۱                   |
+| `tests/contracts/` | قراردادهای دامنه، کالبدشکافی، ریسپانسیو و اینواریانت‌ها             | ۱۷                   |
+| `tests/engine/`    | موتور امتیاز، طول فصل، `goalsEngine`، `goalProgress`، روز مدنی قفل‌شده و حقیقت L1 | ۱۳                   |
+| `tests/features/`  | UI/شل، اهداف، PWA، ادمین، تور، واژگان ممنوع، اصلاحات D1–D14 و کف موج ۴ | ۵۷                   |
+| `tests/security/`  | احراز هویت، Impersonation و مرزهای دسترسی                           | ۸                    |
+| `tests/server/`    | مسیرهای API، KPIها، `RepoError`، رپر Vercel و دیتابیس               | ۲۸                   |
+| `tests/sync/`      | صف آفلاین، Replay، Reconciliation، `keyedLatestWriter` و `liveSync` | ۲۶                   |
 
 ### خط لولهٔ اجباری CI (`.github/workflows/ci.yml`)
 
@@ -82,10 +82,16 @@ flowchart TD
 | --- | --- |
 | مسیر Vercel یا export سرور | `tests/contracts/vercel-export-contract.test.ts` · `tests/contracts/api-routing-contracts.test.ts` |
 | کالبدشکافی و روز ناقص | `tests/contracts/incomplete-autopsy-contract.test.ts` |
-| دسترسی راهنما (entitlement) | `tests/contracts/bootcamp-entitlement.test.ts` |
+| یک منبع زمان اجرا برای نشان و آیکون | `tests/contracts/brand-assets-single-source.test.ts` |
+| وضعیت اشتراک، فرود نرم و پل راهنما (شبیه‌سازی مسیر خرید روز ۱ تا روز ۴۵ و تمدید دستی) · قفل‌نشدن هسته | `tests/contracts/bootcamp-entitlement.test.ts` · `tests/server/wave-5-guide-routes.test.ts` · `tests/contracts/core-never-gated.test.ts` |
 | اهداف و Undo چک‌این | `tests/server/goals-api.test.ts` · `tests/sync/offline-goals-queue.test.ts` · `tests/features/goals-fetch-bundle.test.ts` |
+| قفل اتمیک اهداف موج ۱.۲ (۴۰۹ هم‌زمان، Retry پیش از سقف، miss پریزما) | `tests/server/wave-1-2-goals-concurrency.test.ts` |
+| صف آفلاین موج ۱.۳ (revision زنجیره‌ای هدف، پاک‌سازی کش حذف، کمپکشن، قرنطینهٔ آبشاری) | `tests/sync/wave-1-3-offline-queue.test.ts` |
+| پایداری کلاینت موج ۱.۴ (`analyticsOptOut`، پرداخت محلی، ۴۰۱/۴۰۰ پروفایل، بوت مهمان، تازه‌سازی نمایه، شناسهٔ فصل) | `tests/features/wave-1-4-client-stability.test.ts` |
 | خطاهای تایپ‌شدهٔ مخزن | `tests/server/repo-errors.test.ts` |
-| KPI انضباط | `tests/server/discipline-kpis.test.ts` |
+| سخت‌سازی موج ۱.۱ (سانسور لاگ، ریت‌لیمیت، Fail-Closed، تاریخ) | `tests/security/wave-1-1-hardening.test.ts` |
+| KPI انضباط | `tests/server/discipline-kpis.test.ts` · `tests/server/stabilization-server-kpis.test.ts` |
+| حکم‌های ممیزی Gemini (تنفس زنجیره، قفل آینده، تیک آفلاین به‌موقع و `loggedOnDay`، Undo پایه، راهنمای مأموریت، کارت پایان فصل) | `tests/server/gemini-audit-items.test.ts` |
 | واژگان ممنوع UI | `tests/features/glossary-banned-words.test.ts` |
 | به‌روزرسانی PWA | `tests/features/pwa-auto-update.test.ts` (+ `scripts/pwa-two-build-repro.mjs`) |
 

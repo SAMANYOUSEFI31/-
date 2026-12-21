@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import type { DailyLog, OfflineQueueItem } from '../../src/types.js';
+import type { DailyLog, OfflineQueueItem } from '../../shared/types.js';
 import {
   enqueueOfflineMutation,
   getOfflineQueue,
@@ -27,8 +27,6 @@ function day(partial: Partial<DailyLog> & Pick<DailyLog, 'date'>): DailyLog {
     workout: false,
     study: false,
     journal: false,
-    hardTask: false,
-    specialMission: false,
     revision: 1,
     ...partial,
   };
@@ -189,7 +187,7 @@ test('quarantined replay adopts the server day', async (t) => {
     assert.equal(outcome.dropLogDate, date);
     assert.equal(
       REPLAY_QUARANTINE_COPY.missing,
-      'این روز یا چرخه‌اش دیگر وجود ندارد.'
+      'این روز یا فصلش دیگر وجود ندارد.'
     );
 
     const dropped = optimistic.date === outcome.dropLogDate

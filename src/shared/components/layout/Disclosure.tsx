@@ -1,5 +1,6 @@
 import React, { useId, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { RowButton } from '../../../design-system';
 
 /**
  * Disclosure (ADR-033, ds-gaps §7): an optional section that opens inside a card.
@@ -10,6 +11,9 @@ export interface DisclosureProps {
   summary: React.ReactNode;
   children: React.ReactNode;
   defaultOpen?: boolean;
+  /** Controlled mode: pass both to keep the section open while something needs it (e.g. a conflict). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   /** Stable ids for tests / deep links; generated when omitted. */
   id?: string;
   panelId?: string;
@@ -17,26 +21,32 @@ export interface DisclosureProps {
   'data-testid'?: string;
 }
 
-export function Disclosure({ summary, children, defaultOpen = false, id, panelId, className = '', ...rest }: DisclosureProps) {
-  const [open, setOpen] = useState(defaultOpen);
+export function Disclosure({
+  summary, children, defaultOpen = false, open: controlledOpen, onOpenChange, id, panelId, className = '', ...rest
+}: DisclosureProps) {
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = (next: boolean) => {
+    if (controlledOpen === undefined) setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  };
   const auto = useId();
   const panel = panelId || `${auto}-panel`;
   return (
     <div className={`surface-z2 radius-control ${className}`.trim()} data-testid={rest['data-testid']}>
-      <button
+      <RowButton
         id={id}
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-controls={panel}
-        className="w-full min-h-11 px-3 inline-flex items-center justify-between gap-2 text-xs font-bold text-role-primary radius-control focus-ring-tactical cursor-pointer"
       >
         <span className="leading-none text-start">{summary}</span>
         <ChevronDown
           className={`w-4 h-4 text-role-muted shrink-0 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
-      </button>
+      </RowButton>
       {open ? (
         <div id={panel} className="px-3 pb-3">
           {children}

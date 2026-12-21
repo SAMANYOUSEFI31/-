@@ -22,15 +22,17 @@ import { requiresDurableDatabase } from '../../server/config/security.js';
 import { upsertDailyLogSchema, upsertGoalCheckinSchema } from '../../server/utils/validation.js';
 import { latestLoggableDate, isFutureLogDate } from '../../server/utils/logDateWindow.js';
 import { shouldAttemptBootQuickLogin, isDevBuild } from '../../src/app/bootAutoLogin.js';
-import { computeCycleMetrics, createEmptyCycleMetrics } from '../../src/engine/bushidoCalculations.js';
+import { computeCycleMetrics, createEmptyCycleMetrics } from '../../shared/engine/bushidoCalculations.js';
+import { NO_GOAL_FOCUS } from '../../shared/engine/dayFocus.js';
 import {
   isSampleCycle,
   isReservedSampleCycleId,
   sampleCycleIdForUser,
   SAMPLE_CYCLE_ID,
-} from '../../src/engine/sampleData.js';
+} from '../../shared/engine/sampleData.js';
 import { seedUserData } from '../../server/db/base.js';
-import type { Cycle } from '../../src/types.js';
+import type { Cycle } from '../../shared/types.js';
+import { readAppShellSource } from '../contracts/appShellSource';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -56,7 +58,7 @@ describe('2A-1 boot quick-login is a dev-build convenience only', () => {
   });
 
   it('App.tsx boot path sends quick-login only behind shouldAttemptBootQuickLogin', () => {
-    const src = read('src/App.tsx');
+    const src = readAppShellSource();
     const boot = src.slice(src.indexOf('const syncBootData'), src.indexOf("fetch('/api/auth/me'"));
     assert.match(boot, /shouldAttemptBootQuickLogin\(\{ isDevBuild: isDevBuild\(\)/);
     assert.doesNotMatch(boot, /if \(!currentToken && !isExplicitLogout\)/);
@@ -93,7 +95,7 @@ describe('2A-2 fail-closed: an active PostgreSQL is the only source', () => {
 
   it('updateUser: Super Admin shield reads the ACTIVE source (memoryStore empty under Prisma)', async () => {
     let written: any = null;
-    const masterRow = { id: 'admin-master-001', phoneNumber: null, email: null, isAdmin: true, isVip: true, tier: 'vip_samurai', createdAt: new Date(), updatedAt: new Date() };
+    const masterRow = { id: 'admin-master-001', phoneNumber: null, email: null, isAdmin: true, passPlanId: 'cycle_pass_annual', passExpiresAt: new Date('2099-01-01'), createdAt: new Date(), updatedAt: new Date() };
     setPrismaState({
       user: {
         findUnique: async () => masterRow,
@@ -103,10 +105,9 @@ describe('2A-2 fail-closed: an active PostgreSQL is the only source', () => {
         },
       },
     } as any, true);
-    await updateUser('admin-master-001', { isAdmin: false, isVip: false, tier: 'free' } as any);
+    await updateUser('admin-master-001', { isAdmin: false, name: 'x' } as any);
     assert.equal(written.isAdmin, true);
-    assert.equal(written.isVip, true);
-    assert.equal(written.tier, 'vip_samurai');
+    assert.equal(written.name, 'x');
   });
 
   it('reviews / OTP / events: Prisma errors propagate', async () => {
@@ -172,7 +173,7 @@ describe('2A-2 durable database requirement follows NODE_ENV OR APP_ENV', () => 
 describe('2A-3 day zero has no discipline verdict', () => {
   const cycle: Cycle = {
     id: 'c-zero',
-    title: 'چرخه',
+    title: 'فصل',
     startDate: '2026-12-15',
     endDate: '2027-03-14',
     targetTheme: 'x',
@@ -181,26 +182,25 @@ describe('2A-3 day zero has no discipline verdict', () => {
     reportRead: false,
   } as Cycle;
 
-  it('evaluatedDays 0 → score and percentage null (never a fake 100%), level «بدون ارزیابی»', () => {
-    const m = computeCycleMetrics(cycle, [], [cycle], '2026-12-15');
+  it('evaluatedDays 0 → no closed-day rate yet', () => {
+    const m = computeCycleMetrics(cycle, [], [cycle], '2026-12-15', NO_GOAL_FOCUS);
     assert.equal(m.evaluatedDays, 0);
-    assert.equal(m.disciplineScore, null);
-    assert.equal(m.disciplinePercentage, null);
-    assert.equal(m.disciplineLevel, 'بدون ارزیابی');
+    assert.equal('disciplineScore' in m, false);
+    assert.equal('disciplinePercentage' in m, false);
+    assert.equal('disciplineLevel' in m, false);
     assert.equal('needsIntervention' in m, false); // dead field removed (2026-12-15)
   });
 
-  it('the empty-metrics placeholder carries no verdict either', () => {
+  it('the empty-metrics placeholder carries no shelved discipline fields', () => {
     const m = createEmptyCycleMetrics();
-    assert.equal(m.disciplineScore, null);
-    assert.equal(m.disciplinePercentage, null);
-    assert.equal(m.disciplineLevel, 'بدون ارزیابی');
+    assert.equal(m.evaluatedDays, 0);
+    assert.equal('disciplineScore' in m, false);
+    assert.equal('disciplineLevel' in m, false);
   });
 
-  it('once a day is closed the score is a number again', () => {
-    const m = computeCycleMetrics(cycle, [], [cycle], '2026-12-17');
+  it('once a day is closed evaluatedDays is positive', () => {
+    const m = computeCycleMetrics(cycle, [], [cycle], '2026-12-17', NO_GOAL_FOCUS);
     assert.ok(m.evaluatedDays > 0);
-    assert.equal(typeof m.disciplineScore, 'number');
   });
 });
 
@@ -226,7 +226,7 @@ describe('2A-3 sample cycle is detected by reserved id, never by title', () => {
   });
 
   it('sampleData.ts no longer reads the title', () => {
-    const src = read('src/engine/sampleData.ts');
+    const src = read('shared/engine/sampleData.ts');
     const fn = src.slice(src.indexOf('export function isSampleCycle'), src.indexOf('export function clearSampleRecords'));
     assert.doesNotMatch(fn, /cycle\.title|SAMPLE_TITLE_MARKER/);
   });
@@ -234,7 +234,7 @@ describe('2A-3 sample cycle is detected by reserved id, never by title', () => {
 
 describe('2A-4 server rejects overlapping cycles', () => {
   const user = 'u-overlap-2a';
-  const base = { title: 'چرخهٔ اول', targetTheme: 'معنا', lengthDays: 90 };
+  const base = { title: 'فصل اول', targetTheme: 'معنا', lengthDays: 90 };
 
   afterEach(() => {
     memoryStore.cycles = memoryStore.cycles.filter((c) => c.userId !== user);
@@ -268,7 +268,7 @@ describe('2A-4 server rejects overlapping cycles', () => {
 describe('2A-4 future log dates are refused server-side', () => {
   const now = Date.parse('2026-12-15T09:00:00Z');
 
-  it('latest loggable date is the UTC+14 calendar date', () => {
+  it('latest loggable date is the Pacific/Kiritimati civil date', () => {
     assert.equal(latestLoggableDate(now), '2026-12-15');
     assert.equal(latestLoggableDate(Date.parse('2026-12-15T10:00:00Z')), '2026-12-16');
     assert.equal(isFutureLogDate('2026-12-15', now), false);
@@ -283,9 +283,17 @@ describe('2A-4 future log dates are refused server-side', () => {
     assert.equal(chk.success, false);
   });
 
-  it('today and past days are still accepted', () => {
+  it('today is accepted; an old goal check-in only inside the device\'s late-log window (ADR-038)', () => {
     const today = new Date().toISOString().slice(0, 10);
     assert.equal(upsertDailyLogSchema.safeParse({ cycleId: 'c', date: today }).success, true);
-    assert.equal(upsertGoalCheckinSchema.safeParse({ goalHabitId: 'h', date: '2026-01-01', state: 'done' }).success, true);
+    assert.equal(upsertGoalCheckinSchema.safeParse({ goalHabitId: 'h', date: '2026-01-01', state: 'done' }).success, false);
+    assert.equal(
+      upsertGoalCheckinSchema.safeParse({ goalHabitId: 'h', date: '2026-01-01', state: 'done', clientLogicalToday: '2026-01-03' }).success,
+      true
+    );
+    assert.equal(
+      upsertGoalCheckinSchema.safeParse({ goalHabitId: 'h', date: '2026-01-01', state: 'done', clientLogicalToday: '2026-01-04' }).success,
+      false
+    );
   });
 });

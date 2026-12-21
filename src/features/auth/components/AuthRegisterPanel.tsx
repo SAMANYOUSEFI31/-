@@ -1,6 +1,6 @@
 import React from 'react';
 import { Eye, EyeOff, AlertCircle, ArrowRight, CheckCircle2 } from 'lucide-react';
-import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import type { AuthTab } from '../../../app/routing/authTabNavigation';
 
 import { Button, TextField } from '../../../design-system';
@@ -69,7 +69,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                           placeholder="۰۹۱۲۳۴۵۶۷۸۹"
                           aria-invalid={errorField === 'phone'}
                           aria-describedby={errorMessage ? "auth-register-error" : undefined}
-                          className="tracking-wider text-left font-mono"
+                          className="text-start font-mono"
                           dir="ltr"
                           autoFocus
                         />
@@ -93,25 +93,19 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                       </div>
 
                       {errorMessage && (
-                        <div id="auth-register-error" role="alert" aria-live="assertive" className="bg-danger-subtle border border-danger-subtle radius-control p-3 text-xs text-role-primary flex items-center gap-2">
+                        <div id="auth-register-error" role="alert" aria-live="assertive" className="ds-form-error">
                           <AlertCircle className="w-4 h-4 shrink-0 text-danger" />
                           <span>{errorMessage}</span>
                         </div>
                       )}
 
-                      <Button variant="mastery"
+                      <Button variant="primary" loading={isLoading}
                         type="submit"
                         disabled={isLoading}
-                        className="w-full min-h-11 font-bold text-sm py-4 radius-container shadow-raised flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
+                        className="w-full"
                       >
-                        {isLoading ? (
-                          <span className="w-5 h-5 border-2 border-current border-t-transparent radius-pill animate-spin motion-reduce:animate-none"></span>
-                        ) : (
-                          <>
-                            <span>دریافت کد تایید پیامکی</span>
-                            <ArrowRight className="w-4 h-4 rotate-180" />
-                          </>
-                        )}
+                        <span>دریافت کد تایید پیامکی</span>
+                        <ArrowRight className="w-4 h-4 rotate-180" />
                       </Button>
 
                       <div className="text-center pt-2">
@@ -120,7 +114,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                           onClick={() => {
                             switchTab('login');
                           }}
-                          className="is-quiet text-xs focus-ring-tactical"
+                          className="is-quiet"
                         >
                           قبلاً ثبت‌نام کرده‌اید؟ <span className="font-bold text-role-primary underline">وارد شوید</span>
                         </Button>
@@ -141,7 +135,6 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                               setErrorMessage('');
                               setErrorField(null);
                             }}
-                            className="text-xs whitespace-nowrap focus-ring-tactical"
                           >
                             تغییر شماره
                           </Button>
@@ -173,7 +166,6 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                               type="button"
                               onClick={() => handleRegisterRequestOtp()}
                               disabled={isLoading}
-                              className="text-xs whitespace-nowrap focus-ring-tactical"
                             >
                               ارسال مجدد کد
                             </Button>
@@ -188,7 +180,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                           placeholder="_____ "
                           aria-invalid={errorField === 'otp'}
                           aria-describedby={errorMessage ? "auth-register-verify-error" : undefined}
-                          className="text-center text-lg tracking-[0.4em] font-mono"
+                          className="text-center font-mono"
                           dir="ltr"
                           autoFocus
                         />
@@ -217,7 +209,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                             aria-label={showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
                             title={showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
                             aria-pressed={showPassword}
-                            className="absolute start-1 top-1/2 -translate-y-1/2 w-9 h-9 focus-ring-tactical"
+                            className="absolute start-0 top-1/2 -translate-y-1/2"
                           >
                             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </Button>
@@ -225,7 +217,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                       </div>
 
                       {errorMessage && (
-                        <div id="auth-register-verify-error" role="alert" aria-live="assertive" className="bg-danger-subtle border border-danger-subtle radius-control p-3 text-xs text-role-primary flex items-center gap-2">
+                        <div id="auth-register-verify-error" role="alert" aria-live="assertive" className="ds-form-error">
                           <AlertCircle className="w-4 h-4 shrink-0 text-danger" />
                           <span>{errorMessage}</span>
                         </div>
@@ -239,20 +231,16 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
                             setErrorField(null);
                             setErrorMessage('');
                           }}
-                          className="w-1/3 min-h-11 text-xs font-bold py-4 radius-container whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
+                          className="w-1/3"
                         >
                           تغییر شماره
                         </Button>
-                        <Button variant="mastery"
+                        <Button variant="primary" loading={isLoading}
                           type="submit"
                           disabled={isLoading}
-                          className="w-2/3 min-h-11 font-bold text-sm py-4 radius-container shadow-raised flex items-center justify-center gap-2 whitespace-nowrap motion-reduce:transform-none focus-ring-tactical touch-manipulation"
+                          className="w-2/3"
                         >
-                          {isLoading ? (
-                            <span className="w-5 h-5 border-2 border-current border-t-transparent radius-pill animate-spin motion-reduce:animate-none"></span>
-                          ) : (
-                            <span>تکمیل ثبت‌نام و ورود</span>
-                          )}
+                          <span>تکمیل ثبت‌نام و ورود</span>
                         </Button>
                       </div>
                     </form>

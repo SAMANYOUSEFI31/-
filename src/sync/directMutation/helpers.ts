@@ -10,7 +10,8 @@
  */
 
 
-import { Cycle, DailyLog, OfflineQueueItem } from '../../types';
+import { Cycle, DailyLog, OfflineQueueItem } from '../../../shared/types';
+import { getDeviceTimeZone } from '../../../shared/utils/dateUtils';
 import {
   normalizeQueueOwner,
   isValidLogResponse,
@@ -245,6 +246,7 @@ export function prepareDirectLogPayload(
     delete payload.isVirtual;
     delete payload.expectedRevision;
     delete payload.revision;
+    payload.timeZone = getDeviceTimeZone();
     return {
       payload,
       expectedRevision: undefined,
@@ -267,6 +269,7 @@ export function prepareDirectLogPayload(
     delete payload.isVirtual;
     delete payload.expectedRevision;
     delete payload.revision;
+    payload.timeZone = getDeviceTimeZone();
     return { payload, isExisting: false, isValid: true };
   }
 
@@ -283,6 +286,7 @@ export function prepareDirectLogPayload(
   // The precondition is expectedRevision alone; a stale `revision` copied from the local log
   // would contradict it (server 400 «revision و expectedRevision متفاوت»).
   delete payload.revision;
+  payload.timeZone = getDeviceTimeZone();
 
   return {
     payload,
@@ -420,9 +424,10 @@ export interface MergeProtection {
 /** Sentences already used for a day or cycle write the server will not keep. */
 export const REPLAY_QUARANTINE_COPY = {
   otherDevice: 'این روز روی دستگاه دیگری هم تغییر کرد؛ وضعیت تازه آمد.',
-  missing: 'این روز یا چرخه‌اش دیگر وجود ندارد.',
+  missing: 'این روز یا فصلش دیگر وجود ندارد.',
   rejected: 'این تغییر پذیرفته نشد.',
-  cycleChanged: 'اطلاعات چرخه تغییر کرده بود؛ در حال دریافت آخرین وضعیت...',
+  cycleChanged: 'اطلاعات فصل تغییر کرده بود؛ در حال دریافت آخرین وضعیت...',
+  passHeld: 'فصل یا هدف تازه روی همین دستگاه نگه داشته شد؛ با خرید گذرنامهٔ فصل فرستاده می‌شود.',
 } as const;
 
 export type ReplayQuarantineNotice = keyof typeof REPLAY_QUARANTINE_COPY;
@@ -434,6 +439,7 @@ const QUARANTINED_REPLAY_CLASSIFICATIONS = new Set([
   'VALIDATION_ERROR',
   'FORBIDDEN',
   'UNKNOWN_MUTATION',
+  'PASS_REQUIRED',
 ]);
 
 export function pendingLogDatesFromQueue(queue: Array<{ type: string; payload?: { date?: unknown } | null }>): Set<string> {
@@ -476,6 +482,10 @@ export function replayQuarantineOutcome(item: {
 
   if (item.classification === 'ENTITY_MISSING') {
     return { notice: 'missing', dropLogDate };
+  }
+  if (item.classification === 'PASS_REQUIRED') {
+    // ADR-040: held on the device, not rejected; requeuePassHeldItems sends it after a purchase.
+    return { notice: 'passHeld', dropLogDate: null };
   }
   if (item.classification === 'CONFLICT_DEFERRED' || item.classification === 'PRECONDITION_REQUIRED') {
     if (item.type === 'UPDATE_LOG') return { notice: 'otherDevice', dropLogDate: null };

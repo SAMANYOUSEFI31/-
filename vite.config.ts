@@ -93,18 +93,13 @@ export default defineConfig({
             }
             return 'vendor';
           }
-          if (id.includes('/src/features/admin/') || id.includes('/src/components/AdminView')) {
-            return 'feature-admin';
-          }
-          if (id.includes('/src/features/dashboard/') || id.includes('/src/components/CycleDashboardView')) {
-            return 'feature-dashboard';
-          }
-          if (id.includes('/src/features/archives/') || id.includes('/src/components/ArchivesView')) {
-            return 'feature-archives';
-          }
-          if (id.includes('/src/features/profile/') || id.includes('/src/components/ProfileSettingsView')) {
-            return 'feature-profile';
-          }
+          // Feature code is NOT forced into named chunks. Grouping src/ by folder
+          // made eagerly-used helpers land in a lazy feature chunk and created
+          // circular chunk imports (feature-dashboard <-> feature-profile): the
+          // app then died at boot with "Cannot access 'x' before initialization"
+          // and stayed on the splash. Rollup already splits each React.lazy view
+          // into its own chunk without cycles; leave src/ to it.
+          return undefined;
         },
       },
     },

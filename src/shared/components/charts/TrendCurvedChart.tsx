@@ -1,8 +1,9 @@
+import { Card } from '../../../design-system';
 import React, { useState, useRef, useMemo } from 'react';
-import { toPersianDigits, formatPersianToman } from '../../utils/numberUtils';
+import { toPersianDigits, formatPersianToman } from '../../../../shared/utils/numberUtils';
 import { Crown, Users, TrendingUp, Sparkles, CreditCard, Flame } from 'lucide-react';
 
-/** Series colors read DS roles (ADR-033): VIP = reward, signups = neutral ink. SVG uses style, not attributes, so var() resolves. */
+/** Series colors read DS roles (ADR-033): pass purchases = reward, signups = neutral ink. SVG uses style, not attributes, so var() resolves. */
 const REWARD = 'var(--icon-reward)';
 const NEUTRAL = 'var(--text-default)';
 const AXIS = 'var(--text-subtlest)';
@@ -12,7 +13,7 @@ export interface AnalyticsBucket {
   label: string;
   subLabel?: string;
   signups: number;
-  vipConversions: number;
+  passConversions: number;
   revenue?: number;
   conversionRate?: number;
   isCurrentPeriod?: boolean;
@@ -21,7 +22,7 @@ export interface AnalyticsBucket {
 export interface TrendCurvedChartProps {
   buckets: AnalyticsBucket[];
   windowSignups: number;
-  windowVips: number;
+  windowPassBuyers: number;
   windowConversionRate: number;
   windowRevenue: number;
   windowActiveUsers: number;
@@ -60,7 +61,7 @@ function generateCurvedPath(points: { x: number; y: number }[]): string {
 export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
   buckets,
   windowSignups,
-  windowVips,
+  windowPassBuyers,
   windowConversionRate,
   windowRevenue,
   windowActiveUsers,
@@ -85,7 +86,7 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
     const maxVal = Math.max(
       1,
       ...buckets.map(b => b.signups),
-      ...buckets.map(b => b.vipConversions)
+      ...buckets.map(b => b.passConversions)
     );
     // 20% headroom so peak point doesn't touch the top
     return Math.ceil(maxVal * 1.25);
@@ -111,7 +112,7 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
       );
       const yVip = Math.max(
         paddingTop,
-        baselineY - (b.vipConversions / maxVolume) * plotHeight
+        baselineY - (b.passConversions / maxVolume) * plotHeight
       );
 
       xCoordsArr.push(x);
@@ -169,7 +170,7 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
   const activeBucket = hoveredIndex !== null && buckets[hoveredIndex] ? buckets[hoveredIndex] : null;
 
   return (
-    <div className="surface-z1 border-standard radius-container p-4 sm:p-5 space-y-4 shadow-raised relative overflow-hidden">
+    <Card className="space-y-4 relative overflow-hidden">
       {/* Header & Integrated Macro Window Metrics (Seamless, no divider cuts) */}
       <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
@@ -179,7 +180,7 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
             </div>
             <div>
               <h3 className="font-bold text-sm text-role-primary">
-                روند مقایسه‌ای و پیوسته جذب و تبدیل به VIP
+                روند مقایسه‌ای و پیوسته جذب و خرید گذرنامه
               </h3>
               <p className="text-xs text-role-secondary mt-0.5">
                 جریان پیوسته تغییرات حجم ورودی و نرخ تبدیل سامورایی‌ها در {timeRangeLabel}
@@ -196,7 +197,7 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
           </div>
           <div className="flex items-center gap-2 surface-z2 px-2 py-1 radius-control-sm">
             <span className="w-2.5 h-2.5 radius-pill bg-reward-bold" />
-            <span className="text-reward font-bold text-xs">تبدیل سامورایی VIP</span>
+            <span className="text-reward font-bold text-xs">خرید گذرنامه</span>
           </div>
         </div>
       </div>
@@ -218,12 +219,12 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
 
         <div className="surface-z2 radius-control p-3 flex flex-col justify-between">
           <div className="flex items-center justify-between text-xs text-role-secondary">
-            <span>تبدیل به VIP</span>
+            <span>خرید گذرنامه</span>
             <Crown className="w-3.5 h-3.5 text-reward" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-xl font-bold text-reward font-mono">
-              {toPersianDigits(windowVips)}
+              {toPersianDigits(windowPassBuyers)}
             </span>
             <span className="text-xs text-reward font-bold">
               ({toPersianDigits(windowConversionRate)}٪ تبدیل)
@@ -245,7 +246,7 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
 
         <div className="surface-z2 radius-control p-3 flex flex-col justify-between">
           <div className="flex items-center justify-between text-xs text-role-secondary">
-            <span>کاربران فعال نبرد</span>
+            <span>کاربران فعال</span>
             <Flame className="w-3.5 h-3.5 text-role-muted" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
@@ -377,7 +378,7 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
                 strokeWidth="2"
               />
 
-              {/* VIP Conversions Indicator Dot */}
+              {/* Pass purchases indicator dot */}
               <circle
                 cx={vipPoints[hoveredIndex]?.x}
                 cy={vipPoints[hoveredIndex]?.y}
@@ -429,7 +430,7 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
               transform: 'translateX(-50%)',
               top: '8px'
             }}
-            className="absolute z-20 pointer-events-none surface-z2 border-standard radius-container px-4 py-2 shadow-overlay text-xs backdrop-blur-md animate-in fade-in motion-reduce:animate-none duration-[var(--duration-fast)] min-w-48"
+            className="absolute z-20 pointer-events-none ds-menu text-xs backdrop-blur-md animate-in fade-in motion-reduce:animate-none duration-[var(--duration-fast)] min-w-48"
           >
             <div className="flex items-center justify-between pb-2 mb-2 border-b border-subtle font-bold text-role-primary">
               <span>{activeBucket.label}</span>
@@ -454,10 +455,10 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-2 text-reward">
                   <span className="w-2 h-2 radius-pill bg-reward-bold" />
-                  <span>تبدیل VIP:</span>
+                  <span>خرید گذرنامه:</span>
                 </span>
                 <span className="font-mono font-bold text-reward">
-                  {toPersianDigits(activeBucket.vipConversions)} نفر
+                  {toPersianDigits(activeBucket.passConversions)} نفر
                 </span>
               </div>
 
@@ -487,6 +488,6 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
           مبنا: تقویم هجری شمسی و لاگ‌های دیتابیس
         </span>
       </div>
-    </div>
+    </Card>
   );
 };

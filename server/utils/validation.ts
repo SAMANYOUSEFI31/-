@@ -1,12 +1,19 @@
-import { RESET_DATA_CONFIRM_PHRASE } from '../../src/config/resetData.js';
+import { RESET_DATA_CONFIRM_PHRASE } from '../../shared/config/resetData.js';
 // Zod 4.6.7+ clears the high-severity advisory; keep Zod 3 APIs via the
 // compatibility entry so Persian required_error / flatten contracts stay intact.
 import { z, ZodSchema } from 'zod/v3';
 import { Request, Response, NextFunction } from 'express';
-import { toEnglishDigits } from '../security';
+import { toEnglishDigits } from '../config/security.js';
 import { normalizePhoneNumber } from './phone';
-import { isFutureLogDate, FUTURE_LOG_DATE_MESSAGE_FA } from './logDateWindow';
-import { ANALYTICS_CONFIG } from '../../src/config/analyticsConfig.js';
+import {
+  isBeforeLateLogWindow,
+  deviceLoggedOnDay,
+  isFutureLogDate,
+  FUTURE_LOG_DATE_MESSAGE_FA,
+  LATE_LOG_WINDOW_MESSAGE_FA,
+} from './logDateWindow';
+import { isValidIanaTimeZone, MAX_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
+import { ANALYTICS_CONFIG } from '../../shared/config/analyticsConfig.js';
 
 /**
  * تابع کمکی پاک‌سازی و تبدیل اعداد فارسی/عربی به انگلیسی
@@ -32,17 +39,32 @@ export const iranianPhoneSchema = z
   });
 
 /**
- * Standard date string format validator (YYYY-MM-DD)
- * تبدیل خودکار اعداد فارسی در تاریخ و اعتبارسنجی فرمت
+ * True when YYYY-MM-DD is a real Gregorian calendar day (rejects 2026-02-31).
  */
-const dateStringSchema = z
+export function isRealCalendarDate(ymd: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return false;
+  const year = Number(ymd.slice(0, 4));
+  const month = Number(ymd.slice(5, 7));
+  const day = Number(ymd.slice(8, 10));
+  const utc = new Date(Date.UTC(year, month - 1, day));
+  return utc.getUTCFullYear() === year && utc.getUTCMonth() === month - 1 && utc.getUTCDate() === day;
+}
+
+/**
+ * Standard date string format validator (YYYY-MM-DD)
+ * تبدیل خودکار اعداد فارسی در تاریخ و اعتبارسنجی فرمت و روز تقویمی واقعی
+ */
+export const dateStringSchema = z
   .string()
   .transform(cleanDigits)
   .pipe(
     z.string().regex(/^\d{4}-\d{2}-\d{2}$/, {
       message: 'فرمت تاریخ باید به صورت YYYY-MM-DD باشد.',
     })
-  );
+  )
+  .refine(isRealCalendarDate, {
+    message: 'تاریخ واردشده در تقویم معتبر نیست.',
+  });
 
 /**
  * A day the user can log (DailyLog / GoalCheckin): valid format AND not a future day anywhere
@@ -51,6 +73,51 @@ const dateStringSchema = z
 const loggableDateSchema = dateStringSchema.refine((d) => !isFutureLogDate(d), {
   message: FUTURE_LOG_DATE_MESSAGE_FA,
 });
+
+const optionalIanaTimeZoneSchema = z
+  .string()
+  .max(80)
+  .refine(isValidIanaTimeZone, { message: 'منطقهٔ زمانی باید شناسهٔ IANA معتبر باشد.' })
+  .optional();
+
+function rejectFutureDateInClientZone(
+  data: { date?: string; timeZone?: string },
+  ctx: z.RefinementCtx
+): void {
+  if (!data.date || !data.timeZone) return;
+  if (isFutureLogDate(data.date, Date.now(), data.timeZone)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: FUTURE_LOG_DATE_MESSAGE_FA,
+      path: ['date'],
+    });
+  }
+}
+
+/**
+ * The device's logical today when the user made the write (ADR-038 late-log window). Lenient
+ * on purpose: an unusable value is ignored and the server judges leniently
+ * (logDateWindow.lateWindowLogicalToday), so a queued write is never rejected for its shape.
+ */
+const clientLogicalTodaySchema = z.string().max(32).optional();
+
+/** Goal check-ins are pure day facts: none is written before the late-log window (ADR-038). */
+function rejectClosedLateLogWindow(
+  data: { date?: string; clientLogicalToday?: string },
+  ctx: z.RefinementCtx
+): void {
+  if (!data.date) return;
+  if (isBeforeLateLogWindow(data.date, Date.now(), data.clientLogicalToday)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: LATE_LOG_WINDOW_MESSAGE_FA,
+      path: ['date'],
+    });
+  }
+}
+
+/** «مأموریت امروز» pick; any id string, resolved by the engine against that day's due habits. */
+const focusGoalHabitIdSchema = z.string().min(1).max(120).nullable().optional();
 
 /**
  * Exact five-digit OTP format validator
@@ -84,7 +151,7 @@ export const registerRequestOtpSchema = z
 
 /**
  * Phone-First Registration: Step 2 (Verify OTP & Set Password)
- * Rejects unexpected privilege fields (isAdmin, isVip, role, tier) via .strict()
+ * Rejects unexpected privilege fields (isAdmin, pass fields, role) via .strict()
  */
 export const registerVerifyOtpSchema = z
   .object({
@@ -112,6 +179,52 @@ export const resetPasswordWithOtpSchema = z
     phoneNumber: iranianPhoneSchema,
     code: fiveDigitOtpSchema,
     newPassword: passwordSchema,
+  })
+  .strict({ message: 'فیلدهای اضافی در بدنه درخواست مجاز نیست.' });
+
+/**
+ * POST /api/auth/send-otp — purpose-bound OTP dispatch.
+ */
+export const sendOtpSchema = z
+  .object({
+    phoneNumber: z.string().optional(),
+    identifier: z.string().optional(),
+    purpose: z.enum(['PHONE_REGISTRATION', 'PASSWORD_RESET'], {
+      errorMap: () => ({
+        message: 'ارسال کد تایید فقط برای مقاصد PHONE_REGISTRATION یا PASSWORD_RESET مجاز است.',
+      }),
+    }),
+  })
+  .strict({ message: 'فیلدهای اضافی در بدنه درخواست مجاز نیست.' })
+  .transform((val, ctx) => {
+    const normalized = normalizePhoneNumber(val.phoneNumber || val.identifier || '');
+    if (!normalized) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'فرمت شماره موبایل نامعتبر است. نمونه صحیح: ۰۹۱۲۳۴۵۶۷۸۹',
+      });
+      return z.NEVER;
+    }
+    return { phoneNumber: normalized, purpose: val.purpose };
+  });
+
+/**
+ * PUT /api/admin/users/:id — closed admin mutation body.
+ */
+export const adminUpdateUserSchema = z
+  .object({
+    isAdmin: z.boolean().optional(),
+    name: z.string().max(80, { message: 'نام کاربری حداکثر می‌تواند ۸۰ کاراکتر باشد.' }).optional(),
+    /** End the Cycle Pass now (records stay readable; ADR-040). */
+    revokePass: z.boolean().optional(),
+    /** Add days to the Cycle Pass with the purchase rule (ADR-040). */
+    grantPassDays: z
+      .number({ invalid_type_error: 'تمدید روز باید عدد باشد.' })
+      .finite({ message: 'تمدید روز باید عدد متناهی باشد.' })
+      .int({ message: 'تمدید روز باید عدد صحیح باشد.' })
+      .min(0, { message: 'تمدید روز نمی‌تواند منفی باشد.' })
+      .max(3650, { message: 'تمدید روز حداکثر ۳۶۵۰ روز است.' })
+      .optional(),
   })
   .strict({ message: 'فیلدهای اضافی در بدنه درخواست مجاز نیست.' });
 
@@ -182,10 +295,10 @@ export const resetPasswordSchema = z.object({
 });
 
 const meaningRequiredSchema = z
-  .string({ required_error: 'معنا یا چرایی چرخه الزامی است.' })
+  .string({ required_error: 'معنا یا چرایی فصل الزامی است.' })
   .max(200, { message: 'معنا حداکثر ۲۰۰ کاراکتر می‌باشد.' })
   .refine((val) => val.replace(/\s/g, '').length >= 3, {
-    message: 'معنا یا چرایی چرخه باید حداقل ۳ نویسهٔ غیر فاصله باشد.',
+    message: 'معنا یا چرایی فصل باید حداقل ۳ نویسهٔ غیر فاصله باشد.',
   });
 
 /**
@@ -196,18 +309,17 @@ export const createCycleSchema = z.object({
   clientOperationId: z.string().max(120).optional(),
   title: z
     .string()
-    .min(1, { message: 'عنوان چرخه الزامی است.' })
-    .max(120, { message: 'عنوان چرخه حداکثر ۱۲۰ کاراکتر می‌باشد.' }),
+    .min(1, { message: 'عنوان فصل الزامی است.' })
+    .max(120, { message: 'عنوان فصل حداکثر ۱۲۰ کاراکتر می‌باشد.' }),
   startDate: dateStringSchema,
   endDate: dateStringSchema,
   targetTheme: meaningRequiredSchema,
   lengthDays: z.union([z.literal(30), z.literal(90)]).optional().default(90),
   meaningSource: z.enum(['user']).optional().default('user'),
-  customHabitBankId: z.string().max(120).optional().nullable(),
-  customHabitTitle: z.string().max(80).optional().nullable(),
-  customHabitSubtitle: z.string().max(160).optional().nullable(),
   inheritedStreak: z.number().int().min(0).optional().default(0),
   rules: z.array(z.string().max(200)).max(20).optional().default([]),
+  /** The device's logical day when the season was made (ت۶ start floor; offline replay keeps it). */
+  clientLogicalToday: dateStringSchema.optional(),
 });
 
 /**
@@ -219,9 +331,6 @@ export const updateCycleSchema = z.object({
   targetTheme: meaningRequiredSchema.optional().nullable(),
   lengthDays: z.union([z.literal(30), z.literal(90)]).optional(),
   meaningSource: z.enum(['user']).optional(),
-  customHabitBankId: z.string().max(120).optional().nullable(),
-  customHabitTitle: z.string().max(80).optional().nullable(),
-  customHabitSubtitle: z.string().max(160).optional().nullable(),
   rules: z.array(z.string().max(200)).max(20).optional(),
   /** Early end / restore (ADR-023 §4). Range guard in db updateCycle (isAllowedCycleEndDate). */
   endDate: dateStringSchema.optional(),
@@ -229,7 +338,6 @@ export const updateCycleSchema = z.object({
   endedEarlyAt: z.string().datetime({ offset: true }).optional().nullable(),
   isArchived: z.boolean().optional(),
   reportRead: z.boolean().optional(),
-  verdict: z.any().optional(),
   expectedRevision: z.number().int().positive().optional(),
   revision: z.number().int().positive().optional(),
 })
@@ -257,14 +365,15 @@ export const updateCycleSchema = z.object({
 export const upsertDailyLogSchema = z.object({
   id: z.string().max(120).optional(),
   clientOperationId: z.string().max(120).optional(),
-  cycleId: z.string().min(1, { message: 'شناسه چرخه الزامی است.' }),
+  cycleId: z.string().min(1, { message: 'شناسه فصل الزامی است.' }),
   date: loggableDateSchema,
+  timeZone: optionalIanaTimeZoneSchema,
+  clientLogicalToday: clientLogicalTodaySchema,
   wakeUp: z.boolean().default(false),
   workout: z.boolean().default(false),
   study: z.boolean().default(false),
   journal: z.boolean().default(false),
-  hardTask: z.boolean().default(false),
-  specialMission: z.boolean().default(false),
+  focusGoalHabitId: focusGoalHabitIdSchema,
   failureReason: z.string().max(500).optional().nullable(),
   failureTime: z.string().max(100).optional().nullable(),
   autopsyNotes: z.string().max(2000).optional().nullable(),
@@ -282,10 +391,11 @@ export const upsertDailyLogSchema = z.object({
       path: ['expectedRevision']
     });
   }
+  rejectFutureDateInClientZone(data, ctx);
 })
 .transform((data) => {
   const expectedRevision = data.expectedRevision ?? data.revision;
-  const { revision, ...rest } = data;
+  const { revision, timeZone: _timeZone, ...rest } = data;
   return {
     ...rest,
     ...(expectedRevision !== undefined ? { expectedRevision } : {})
@@ -327,7 +437,7 @@ export const createReviewSchema = z
     if (data.scope === 'weekly' && !data.cycleId) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'مرور هفتگی به شناسهٔ چرخه نیاز دارد.',
+        message: 'مرور هفتگی به شناسهٔ فصل نیاز دارد.',
         path: ['cycleId'],
       });
     }
@@ -507,8 +617,8 @@ export const updateGoalHabitSchema = z
       .array(
         z
           .object({
-            from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-            untilExclusive: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+            from: dateStringSchema,
+            untilExclusive: dateStringSchema.nullable(),
           })
           .strict()
           .refine((p) => p.untilExclusive == null || p.untilExclusive > p.from, {
@@ -552,6 +662,8 @@ export const upsertGoalCheckinSchema = z
     state: z.enum(['done', 'missed'], {
       errorMap: () => ({ message: 'وضعیت چک‌این باید done یا missed باشد.' }),
     }),
+    timeZone: optionalIanaTimeZoneSchema,
+    clientLogicalToday: clientLogicalTodaySchema,
     expectedRevision: z.number().int().positive().optional(),
     revision: z.number().int().positive().optional(),
   })
@@ -568,12 +680,15 @@ export const upsertGoalCheckinSchema = z
         path: ['expectedRevision'],
       });
     }
+    rejectFutureDateInClientZone(data, ctx);
+    rejectClosedLateLogWindow(data, ctx);
   })
   .transform((data) => {
     const expectedRevision = data.expectedRevision ?? data.revision;
-    const { revision, ...rest } = data;
+    const { revision, timeZone: _timeZone, clientLogicalToday, ...rest } = data;
     return {
       ...rest,
+      loggedOnDay: deviceLoggedOnDay(clientLogicalToday),
       ...(expectedRevision !== undefined ? { expectedRevision } : {}),
     };
   });
@@ -585,6 +700,7 @@ export const deleteGoalCheckinSchema = z
     clientOperationId: z.string().max(120).optional(),
     goalHabitId: z.string().min(1, { message: 'شناسهٔ عادت هدف الزامی است.' }),
     date: dateStringSchema,
+    clientLogicalToday: clientLogicalTodaySchema,
     expectedRevision: z.number().int().positive().optional(),
     revision: z.number().int().positive().optional(),
   })
@@ -601,10 +717,11 @@ export const deleteGoalCheckinSchema = z
         path: ['expectedRevision'],
       });
     }
+    rejectClosedLateLogWindow(data, ctx);
   })
   .transform((data) => {
     const expectedRevision = data.expectedRevision ?? data.revision;
-    const { revision, ...rest } = data;
+    const { revision, clientLogicalToday: _clientLogicalToday, ...rest } = data;
     return {
       ...rest,
       ...(expectedRevision !== undefined ? { expectedRevision } : {}),
@@ -622,8 +739,8 @@ export const updateDailyLogSchema = z.object({
   workout: z.boolean().optional(),
   study: z.boolean().optional(),
   journal: z.boolean().optional(),
-  hardTask: z.boolean().optional(),
-  specialMission: z.boolean().optional(),
+  focusGoalHabitId: focusGoalHabitIdSchema,
+  clientLogicalToday: clientLogicalTodaySchema,
   failureReason: z.string().max(500).optional().nullable(),
   failureTime: z.string().max(100).optional().nullable(),
   autopsyNotes: z.string().max(2000).optional().nullable(),
@@ -652,21 +769,10 @@ export const updateDailyLogSchema = z.object({
 });
 
 /**
- * Failure Autopsy Submission Schema
- */
-export const autopsySchema = z.object({
-  date: dateStringSchema,
-  missedHabits: z.array(z.string()).optional().default([]),
-  failureReason: z.string().max(500).optional().default(''),
-  failureTime: z.string().max(100).optional().default(''),
-  userNotes: z.string().max(2000).optional().default(''),
-});
-
-/**
  * User Profile Update Schema (Phase 3A.3 Allow-List)
  * Allows ONLY safe, client-editable preferences:
  * - name (string, max 80)
- * - nightOwlCutoffHour (integer, 0..23)
+ * - nightOwlCutoffHour (integer, 0..4; ADR-038)
  * - accentTheme (enum: 'amber' | 'emerald' | 'crimson' | 'cyan')
  *
  * All privilege-bearing, identity, and internal fields are stripped or rejected.
@@ -674,7 +780,12 @@ export const autopsySchema = z.object({
 export const updateProfileSchema = z.object({
   clientOperationId: z.string().max(120).optional(),
   name: z.string().max(80, { message: 'نام کاربری حداکثر ۸۰ کاراکتر می‌باشد.' }).optional(),
-  nightOwlCutoffHour: z.number().int({ message: 'ساعت کات‌آف باید عدد صحیح باشد.' }).min(0).max(23, { message: 'ساعت کات‌آف شبانه باید عددی بین ۰ تا ۲۳ باشد.' }).optional(),
+  nightOwlCutoffHour: z
+    .number()
+    .int({ message: 'ساعت کات‌آف باید عدد صحیح باشد.' })
+    .min(0, { message: 'ساعت کات‌آف شبانه باید عددی بین ۰ تا ۴ باشد.' })
+    .max(MAX_NIGHT_OWL_CUTOFF_HOUR, { message: 'ساعت کات‌آف شبانه باید عددی بین ۰ تا ۴ باشد.' })
+    .optional(),
   accentTheme: z.enum(['amber', 'emerald', 'crimson', 'cyan'], { message: 'تم انتخابی نامعتبر است.' }).optional(),
   analyticsOptOut: z.boolean({ message: 'مقدار خروج از آنالیتیکس باید بولین باشد.' }).optional(),
 });
@@ -806,7 +917,7 @@ export function validateBody(schema: ZodSchema) {
  * Link / unlink are reversible state changes (Undo = link again the same day).
  * ========================================================================= */
 
-export const GOAL_PILLAR_KEYS = ['wakeUp', 'workout', 'study', 'journal', 'hardTask'] as const;
+export const GOAL_PILLAR_KEYS = ['wakeUp', 'workout', 'study', 'journal'] as const;
 
 const linkIdSchema = z.string().min(1).max(120);
 
@@ -854,6 +965,19 @@ export const unlinkGoalPillarSchema = z
 
 /** ADR-027 §5: the reset body must carry this exact phrase, so no stray call can wipe data. */
 export { RESET_DATA_CONFIRM_PHRASE };
+export const deleteAccountSchema = z
+  .object({
+    confirm: z.literal('DELETE_ACCOUNT', {
+      errorMap: () => ({ message: 'عبارت تأیید حذف حساب نادرست است.' }),
+    }),
+    password: z.string().min(1).max(200).optional(),
+    otpCode: z.string().min(4).max(12).optional(),
+  })
+  .strict({ message: 'فیلدهای اضافی در بدنه درخواست مجاز نیست.' })
+  .refine((val) => Boolean(val.password || val.otpCode), {
+    message: 'برای حذف حساب رمز یا کد تأیید لازم است.',
+  });
+
 export const resetDataSchema = z.object({
   confirm: z.literal(RESET_DATA_CONFIRM_PHRASE),
 }).strict();

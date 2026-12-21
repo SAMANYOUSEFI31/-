@@ -1,90 +1,85 @@
 import { safeGetLocalStorage, safeSetLocalStorage } from '../../sync/storageUtils';
-import type { BootcampProgramContent } from './content/guide21';
 
-const PROGRAM_KEY = 'bushido_bootcamp_program_cache_v1';
 const PROGRESS_KEY = 'bushido_bootcamp_progress_cache_v1';
-const ENTITLEMENT_KEY = 'bushido_bootcamp_entitlement_cache_v1';
 
-export interface CachedBootcampProgress {
+export interface CachedGuideProgress {
   programId: string;
   dayIndex: number;
   completed: boolean;
   completedAt?: string | null;
   note?: string | null;
   revision: number;
+  /** Marked read on this device and not yet accepted by the server. */
   pendingSync?: boolean;
 }
 
-export interface CachedEntitlement {
-  entitled: boolean;
-  expiresAt: string | null;
-  reason: string;
-  cachedAt: string;
-}
-
-export function cacheBootcampProgram(program: BootcampProgramContent): void {
-  safeSetLocalStorage(PROGRAM_KEY, JSON.stringify(program));
-}
-
-export function readCachedBootcampProgram(): BootcampProgramContent | null {
-  const raw = safeGetLocalStorage(PROGRAM_KEY);
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw) as BootcampProgramContent;
-  } catch {
-    return null;
-  }
-}
-
-export function cacheBootcampEntitlement(entitlement: CachedEntitlement): void {
-  safeSetLocalStorage(ENTITLEMENT_KEY, JSON.stringify(entitlement));
-}
-
-export function readCachedBootcampEntitlement(): CachedEntitlement | null {
-  const raw = safeGetLocalStorage(ENTITLEMENT_KEY);
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw) as CachedEntitlement;
-  } catch {
-    return null;
-  }
-}
-
-export function upsertCachedProgress(entry: CachedBootcampProgress): CachedBootcampProgress[] {
-  const list = readCachedProgressList().filter(
-    (item) => !(item.programId === entry.programId && item.dayIndex === entry.dayIndex)
-  );
-  list.push(entry);
-  safeSetLocalStorage(PROGRESS_KEY, JSON.stringify(list));
-  return list;
-}
-
-export function readCachedProgressList(): CachedBootcampProgress[] {
+export function readCachedProgressList(): CachedGuideProgress[] {
   const raw = safeGetLocalStorage(PROGRESS_KEY);
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as CachedBootcampProgress[]) : [];
+    return Array.isArray(parsed) ? (parsed as CachedGuideProgress[]) : [];
   } catch {
     return [];
   }
 }
 
-export function enqueueBootcampProgressMutation(entry: CachedBootcampProgress): void {
-  const queued = upsertCachedProgress({ ...entry, pendingSync: true });
-  const queueRaw = safeGetLocalStorage('bushido_offline_queue_v1');
-  let queue: any[] = [];
+function writeProgressList(list: CachedGuideProgress[]): void {
+  safeSetLocalStorage(PROGRESS_KEY, JSON.stringify(list));
+}
+
+export function upsertCachedProgress(entry: CachedGuideProgress): CachedGuideProgress[] {
+  const list = readCachedProgressList().filter(
+    (item) => !(item.programId === entry.programId && item.dayIndex === entry.dayIndex)
+  );
+  list.push(entry);
+  writeProgressList(list);
+  return list;
+}
+
+function removeCachedProgress(programId: string, dayIndex: number): void {
+  writeProgressList(
+    readCachedProgressList().filter((item) => !(item.programId === programId && item.dayIndex === dayIndex))
+  );
+}
+
+export type GuideProgressSendResult = 'saved' | 'rejected' | 'retry';
+
+/** One POST of a lesson-read mark. `rejected` = the server refused it (4xx); `retry` = network/5xx. */
+export async function sendGuideProgress(
+  authToken: string,
+  entry: CachedGuideProgress
+): Promise<GuideProgressSendResult> {
   try {
-    queue = queueRaw ? JSON.parse(queueRaw) : [];
-    if (!Array.isArray(queue)) queue = [];
+    const { pendingSync: _pending, ...body } = entry;
+    const res = await fetch('/api/bootcamp/progress', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${authToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (res.ok) return 'saved';
+    return res.status >= 400 && res.status < 500 ? 'rejected' : 'retry';
   } catch {
-    queue = [];
+    return 'retry';
   }
-  queue.push({
-    type: 'bootcamp.progress.upsert',
-    payload: entry,
-    createdAt: new Date().toISOString(),
-  });
-  safeSetLocalStorage('bushido_offline_queue_v1', JSON.stringify(queue));
-  void queued;
+}
+
+/**
+ * Sends every mark made offline. The server is the truth: a refused mark is removed locally
+ * instead of staying "read" on one device only.
+ */
+export async function flushPendingGuideProgress(authToken: string): Promise<{ saved: number; rejected: number }> {
+  let saved = 0;
+  let rejected = 0;
+  for (const entry of readCachedProgressList().filter((p) => p.pendingSync)) {
+    const result = await sendGuideProgress(authToken, entry);
+    if (result === 'saved') {
+      upsertCachedProgress({ ...entry, pendingSync: false });
+      saved += 1;
+    } else if (result === 'rejected') {
+      removeCachedProgress(entry.programId, entry.dayIndex);
+      rejected += 1;
+    }
+  }
+  return { saved, rejected };
 }

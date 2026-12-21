@@ -57,7 +57,7 @@ async function seed(userId: string, phone: string, mark: string) {
   await db.dailyLog.create({ data: { id: `${userId}-l`, userId, cycleId: `${userId}-c`, date: '2026-12-02', notes: mark, failureReason: mark } });
   await db.review.create({ data: { id: `${userId}-r`, userId, scope: 'cycle_end', cycleId: `${userId}-c`, periodStart: '2026-12-01', periodEnd: '2027-02-28', decision: 'stop', note: mark } });
   await db.goal.create({ data: { id: `${userId}-g`, userId, title: `${mark} goal`, startDate: '2026-12-01', endDate: '2027-01-30' } });
-  await db.goalHabit.create({ data: { id: `${userId}-h`, userId, goalId: `${userId}-g`, title: `${mark} habit` } });
+  await db.goalHabit.create({ data: { id: `${userId}-h`, userId, title: `${mark} habit` } });
   await db.goalCheckin.create({ data: { id: `${userId}-k`, userId, goalHabitId: `${userId}-h`, date: '2026-12-02', state: 'done' } });
   await db.goalHabitLink.create({ data: { id: `${userId}-hl`, userId, goalId: `${userId}-g`, goalHabitId: `${userId}-h`, countFrom: '2026-12-01' } });
   await db.goalPillarLink.create({ data: { id: `${userId}-pl`, userId, goalId: `${userId}-g`, pillarKey: 'study', countFrom: '2026-12-01' } });

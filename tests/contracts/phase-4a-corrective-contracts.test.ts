@@ -27,7 +27,7 @@ import {
   saveOfflineQueue,
   enqueueOfflineMutation
 } from '../../src/sync/offlineQueueUtils.js';
-import { Cycle, DailyLog } from '../../src/types.js';
+import { Cycle, DailyLog } from '../../shared/types.js';
 
 test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revision Integrity', async (t) => {
   const userId = 'user_phase4a_test_owner';
@@ -60,7 +60,7 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
 
   await t.test('1. Single Database Record & Revision 1 on First-Create', async () => {
     const cycle = await createCycle(userId, {
-      title: 'چرخه سامورایی اول',
+      title: 'فصل سامورایی اول',
       startDate: '2026-09-01',
       endDate: '2026-11-29',
       targetTheme: 'نظم'
@@ -73,8 +73,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
       workout: true,
       study: false,
       journal: true,
-      hardTask: false,
-      specialMission: false
     });
 
     assert.equal(log.revision, 1, 'First create of daily log must start at revision 1');
@@ -87,7 +85,7 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
 
   await t.test('2. Intentional Handling of Unique-Constraint Race on Concurrent First-Create', async () => {
     const cycle = await createCycle(userId, {
-      title: 'چرخه مسابقه همزمانی',
+      title: 'فصل مسابقه همزمانی',
       startDate: '2026-09-02',
       endDate: '2026-11-30',
       targetTheme: 'استقامت'
@@ -102,8 +100,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
       workout: false,
       study: true,
       journal: false,
-      hardTask: true,
-      specialMission: false
     });
 
     assert.equal(firstLog.revision, 1);
@@ -119,8 +115,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
           workout: true,
           study: false,
           journal: true,
-          hardTask: false,
-          specialMission: false
         });
       },
       (err: any) => {
@@ -134,7 +128,7 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
 
   await t.test('3. Idempotent Retries with Stable clientOperationId', async () => {
     const cycle = await createCycle(userId, {
-      title: 'چرخه تلاش مجدد مطمئن',
+      title: 'فصل تلاش مجدد مطمئن',
       startDate: '2026-09-03',
       endDate: '2026-12-01',
       targetTheme: 'دقت'
@@ -151,8 +145,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
       workout: true,
       study: true,
       journal: true,
-      hardTask: true,
-      specialMission: false
     });
 
     assert.equal(res1.revision, 1);
@@ -166,8 +158,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
       workout: true,
       study: true,
       journal: true,
-      hardTask: true,
-      specialMission: false
     });
 
     assert.equal(res2.id, res1.id, 'Idempotent retry must return the same log entity');
@@ -191,8 +181,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
       workout: true,
       study: true,
       journal: true,
-      hardTask: true,
-      specialMission: false,
       revision: 1,
       clientOperationId: 'first_winner_op',
       createdAt: new Date().toISOString(),
@@ -232,8 +220,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
           workout: false,
           study: false,
           journal: false,
-          hardTask: false,
-          specialMission: false
         });
       },
       (err: any) => {
@@ -258,8 +244,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
         workout: false,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         isSynced: false,
         revision: 1
       }
@@ -281,8 +265,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
         workout: true,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         revision: 3,
         updatedAt: '2026-09-05T12:00:00Z'
       }
@@ -345,12 +327,12 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
     // Case 2: CREATE_CYCLE appends brand new cycle to active state
     const createItem = {
       type: 'CREATE_CYCLE',
-      payload: { id: 'cycle_new_2', title: 'چرخه دوم' }
+      payload: { id: 'cycle_new_2', title: 'فصل دوم' }
     };
     const createServerResult = {
       cycle: {
         id: 'cycle_new_2',
-        title: 'چرخه دوم تأیید شده',
+        title: 'فصل دوم تأیید شده',
         startDate: '2026-12-01',
         endDate: '2027-02-28',
         targetTheme: 'استقامت',
@@ -377,7 +359,7 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
     const cycles: Cycle[] = [
       {
         id: 'cycle_delete_target',
-        title: 'چرخه در حال حذف',
+        title: 'فصل در حال حذف',
         startDate: '2026-09-01',
         endDate: '2026-11-29',
         targetTheme: 'حذف',
@@ -388,7 +370,7 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
       },
       {
         id: 'cycle_survivor',
-        title: 'چرخه باقی‌مانده',
+        title: 'فصل باقی‌مانده',
         startDate: '2026-12-01',
         endDate: '2027-02-28',
         targetTheme: 'بقا',
@@ -407,8 +389,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
         workout: true,
         study: true,
         journal: true,
-        hardTask: true,
-        specialMission: false
       },
       {
         date: '2026-12-01',
@@ -417,8 +397,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
         workout: true,
         study: true,
         journal: true,
-        hardTask: true,
-        specialMission: false
       }
     ];
 
@@ -461,8 +439,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false,
       revision: undefined as any // Unversioned or corrupted local state
     };
 
@@ -481,7 +457,7 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
   await t.test('10. Existing Cycle Without Valid Confirmed Revision is Blocked From Network Dispatch', async () => {
     const existingCycleWithoutRev: Cycle = {
       id: 'cycle_corrupted_rev',
-      title: 'چرخه بدون نسخه معتبر',
+      title: 'فصل بدون نسخه معتبر',
       startDate: '2026-09-01',
       endDate: '2026-11-29',
       targetTheme: 'نامعتبر',
@@ -510,8 +486,6 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false,
       revision: undefined as any
     };
 
@@ -554,7 +528,7 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
   await t.test('12. Invalid Existing Cycle Delete Triggers Rollback Prevention & Records PRECONDITION_REQUIRED (428)', async () => {
     const cycleToDelete: Cycle = {
       id: 'cycle_delete_corrupt',
-      title: 'چرخه بدون نسخه برای حذف',
+      title: 'فصل بدون نسخه برای حذف',
       startDate: '2026-09-01',
       endDate: '2026-11-29',
       targetTheme: 'خطا',
@@ -581,7 +555,7 @@ test('Phase 4A Corrective Contracts: Concurrency, Replay Propagation, and Revisi
       statusCode: 428,
       expectedRevision: undefined,
       currentRevision: undefined,
-      messageFa: 'نسخه تأیید شده این چرخه برای حذف معتبر نیست. در حال همگام‌سازی مجدد با سرور...',
+      messageFa: 'نسخه تأیید شده این فصل برای حذف معتبر نیست. در حال همگام‌سازی مجدد با سرور...',
       clientPayload: { id: cycleToDelete.id }
     });
 

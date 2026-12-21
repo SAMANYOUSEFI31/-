@@ -43,7 +43,7 @@ import {
   getScopedDemoConsumedKey,
   resolveBackendSyncDecision
 } from '../../src/sync/storageUtils.js';
-import { DailyLog, Cycle } from '../../src/types.js';
+import { DailyLog, Cycle } from '../../shared/types.js';
 
 describe('Phase 0A: Sync, Habit, Visibility & Seed Safety-Net Suite', () => {
   const testOwner = 'usr_phase0a_test_owner';
@@ -80,8 +80,6 @@ describe('Phase 0A: Sync, Habit, Visibility & Seed Safety-Net Suite', () => {
         workout: false,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         notes: 'صبحگاهی آرام',
         revision: 2,
         isSynced: true,
@@ -90,11 +88,11 @@ describe('Phase 0A: Sync, Habit, Visibility & Seed Safety-Net Suite', () => {
 
       const initialLogs: DailyLog[] = [initialLog];
 
-      // Optimistic update: toggle workout and hardTask to true, change notes
+      // Optimistic update: toggle workout, pick today's mission, change notes
       const optimisticPayload: DailyLog = {
         ...initialLog,
         workout: true,
-        hardTask: true,
+        focusGoalHabitId: 'goal-habit-1',
         notes: 'تمرین سنگین و تسلط کامل'
       };
 
@@ -106,14 +104,14 @@ describe('Phase 0A: Sync, Habit, Visibility & Seed Safety-Net Suite', () => {
       // Verify optimistic state
       assert.equal(nextLogs.length, 1);
       assert.equal(nextLogs[0].workout, true);
-      assert.equal(nextLogs[0].hardTask, true);
+      assert.equal(nextLogs[0].focusGoalHabitId, 'goal-habit-1');
       assert.equal(nextLogs[0].notes, 'تمرین سنگین و تسلط کامل');
       assert.equal(nextLogs[0].isSynced, false, 'Optimistic log must be marked isSynced: false');
 
       // Verify captured snapshot preserves exact pre-mutation state
       assert.ok(previousConfirmedSnapshot !== null);
       assert.equal(previousConfirmedSnapshot.workout, false);
-      assert.equal(previousConfirmedSnapshot.hardTask, false);
+      assert.equal(previousConfirmedSnapshot.focusGoalHabitId ?? null, null);
       assert.equal(previousConfirmedSnapshot.notes, 'صبحگاهی آرام');
       assert.equal(previousConfirmedSnapshot.revision, 2);
 
@@ -126,7 +124,7 @@ describe('Phase 0A: Sync, Habit, Visibility & Seed Safety-Net Suite', () => {
 
       assert.equal(rolledBackLogs.length, 1);
       assert.equal(rolledBackLogs[0].workout, false, 'Rollback must restore workout: false');
-      assert.equal(rolledBackLogs[0].hardTask, false, 'Rollback must restore hardTask: false');
+      assert.equal(rolledBackLogs[0].focusGoalHabitId ?? null, null, 'Rollback must restore the previous mission');
       assert.equal(rolledBackLogs[0].notes, 'صبحگاهی آرام', 'Rollback must restore original notes');
       assert.equal(rolledBackLogs[0].revision, 2, 'Rollback must restore original revision');
       assert.equal(rolledBackLogs[0].isSynced, true, 'Rollback must re-assert isSynced: true');
@@ -144,8 +142,6 @@ describe('Phase 0A: Sync, Habit, Visibility & Seed Safety-Net Suite', () => {
         workout: true,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false
       };
 
       const { nextLogs, previousConfirmedSnapshot } = applyOptimisticLogUpdate(
@@ -268,7 +264,7 @@ describe('Phase 0A: Sync, Habit, Visibility & Seed Safety-Net Suite', () => {
 
       const mockRemoteCycle: Cycle = {
         id: 'cycle-cloud-1',
-        title: 'چرخه ابری همگام‌شده',
+        title: 'فصل ابری همگام‌شده',
         startDate: '2026-09-01',
         endDate: '2026-11-29',
         targetTheme: 'انضباط ابری',
@@ -323,8 +319,6 @@ describe('Phase 0A: Sync, Habit, Visibility & Seed Safety-Net Suite', () => {
         workout: true,
         study: true,
         journal: true,
-        hardTask: true,
-        specialMission: false,
         notes: 'تغییر محلی ارسال‌نشده',
         revision: 2,
         isSynced: false
@@ -338,8 +332,6 @@ describe('Phase 0A: Sync, Habit, Visibility & Seed Safety-Net Suite', () => {
         workout: false,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         notes: 'یادداشت قدیمی سرور',
         revision: 1, // Older revision
         isSynced: true
@@ -375,8 +367,6 @@ describe('Phase 0A: Sync, Habit, Visibility & Seed Safety-Net Suite', () => {
         workout: true,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         revision: 1,
         isSynced: false
       };
@@ -390,8 +380,6 @@ describe('Phase 0A: Sync, Habit, Visibility & Seed Safety-Net Suite', () => {
           workout: true,
           study: true,
           journal: true,
-          hardTask: true,
-          specialMission: false,
           revision: 1,
           isSynced: true
         }
@@ -416,8 +404,6 @@ describe('Phase 0A: Sync, Habit, Visibility & Seed Safety-Net Suite', () => {
         workout: true,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         revision: 1,
         isSynced: false
       };
@@ -430,8 +416,6 @@ describe('Phase 0A: Sync, Habit, Visibility & Seed Safety-Net Suite', () => {
         workout: false,
         study: true,
         journal: true,
-        hardTask: true,
-        specialMission: true,
         notes: 'تایید سرور با نسخه بالاتر از دستگاه دیگر',
         revision: 3, // Higher revision from another operation
         isSynced: true
@@ -504,8 +488,8 @@ describe('Phase 0A: Sync, Habit, Visibility & Seed Safety-Net Suite', () => {
 
       // Settings and profile integrity
       assert.ok(state.settings.allTimeMaxStreak >= 0);
-      assert.ok(state.settings.allTimeMaxScore >= 0);
-      assert.equal(state.settings.nightOwlCutoffHour, 4);
+      assert.ok(state.settings.allTimeMaxMasteryDays >= 0);
+      assert.equal(state.settings.nightOwlCutoffHour, 3);
       assert.ok(state.userProfile.name.length > 0);
     });
 
@@ -549,7 +533,7 @@ describe('Phase 0A: Sync, Habit, Visibility & Seed Safety-Net Suite', () => {
       const serverCycles: Cycle[] = [
         {
           id: 'cycle-real-user-1',
-          title: 'چرخه واقعی کاربر',
+          title: 'فصل واقعی کاربر',
           startDate: '2026-09-01',
           endDate: '2026-11-29',
           targetTheme: 'هدف واقعی',
@@ -570,8 +554,6 @@ describe('Phase 0A: Sync, Habit, Visibility & Seed Safety-Net Suite', () => {
           workout: true,
           study: true,
           journal: true,
-          hardTask: true,
-          specialMission: false,
           revision: 1,
           isSynced: true
         }

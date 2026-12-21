@@ -1,8 +1,7 @@
 import React from 'react';
 
-export interface BadgeProps {
-  /** warning is deprecated in DS v6 (ADR-033). */
-  intent?: 'neutral' | 'brand' | 'danger' | 'success' | 'info';
+export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
+  intent?: 'neutral' | 'danger' | 'success' | 'info' | 'reward' | 'streak' | 'resolved';
   emphasis?: 'subtle' | 'bold';
   children: React.ReactNode;
   className?: string;
@@ -13,8 +12,9 @@ export const Badge: React.FC<BadgeProps> = ({
   emphasis = 'subtle',
   children,
   className = '',
+  ...rest
 }) => (
-  <span className={`bsh-badge bsh-badge--${intent} bsh-badge--${emphasis} label-sm ${className}`.trim()}>
+  <span className={`bsh-badge bsh-badge--${intent} bsh-badge--${emphasis} ds-badge ${className}`.trim()} {...rest}>
     {children}
   </span>
 );

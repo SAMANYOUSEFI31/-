@@ -2,7 +2,7 @@
 
 - **وضعیت:** پذیرفته (سپرده به Claude، ۲۴ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۵؛ موج سوم، بخش اول)
 - **بر پایهٔ:** [ADR-034](./034-one-interaction-language.md) بخش «خارج از دامنه»، [ADR-030](./030-experience-and-robustness-pass.md) §۲
-- **دامنه:** صفر کردن بدهی baseline گارد `lint:design` در لایهٔ محصول، جز `PaymentModal` (خط قرمز).
+- **دامنه:** صفر کردن بدهی baseline گارد `lint:design` در لایهٔ محصول، جز `PaymentModal` در زمان این تصمیم.
 
 ## تصمیم
 
@@ -13,7 +13,7 @@
 
 ## نتیجه
 
-baseline از ۴۰ به ۴ رسید. چهار مورد باقی‌مانده همه در `PaymentModal` است و با خط قرمز مالک (پلن/قیمت/VIP) و [`ds-gaps.md`](../design/ds-gaps.md) §۸ منتظر تصمیم می‌ماند.
+baseline از ۴۰ به ۴ رسید. چهار مورد باقی‌مانده در `PaymentModal` با لغو استثنای دیداری در [ADR-037](./037-native-responsive-design-language.md) بسته شد؛ baseline اکنون صفر است.
 
 ## چه چیز راستی‌آزمایی نشد
 

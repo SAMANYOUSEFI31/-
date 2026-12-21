@@ -1,9 +1,11 @@
-import { SystemState, Cycle, DailyLog, UserProfile, SystemSettings, AccentTheme } from '../types';
-import { SAMPLE_CYCLE_ID } from '../engine/sampleData';
-import { pickDefaultCycleId } from '../engine/cycleSelection';
-import { getLogicalTodayDate, resolveNightOwlCutoffHour } from '../shared/utils/dateUtils';
+import { SystemState, Cycle, DailyLog, UserProfile, SystemSettings, AccentTheme } from '../../shared/types';
+import { SAMPLE_CYCLE_ID } from '../../shared/engine/sampleData';
+import { pickDefaultCycleId } from '../../shared/engine/cycleSelection';
+import { MAX_NIGHT_OWL_CUTOFF_HOUR, resolveNightOwlCutoffHour } from '../../shared/utils/dateUtils';
+import { openLogicalTodayDate } from '../shared/utils/logicalDayLock';
 import { createInitialSystemState, createEmptySystemState, GUEST_USER_PROFILE } from '../data/initialData';
-import { clearOfflineQueue } from './offlineQueueUtils';
+import { passFieldsFromServer } from '../../shared/offer/entitlement';
+import { clearOfflineQueue, clearQuarantine } from './offlineQueueUtils';
 import {
   safeGetLocalStorage,
   safeSetLocalStorage,
@@ -34,6 +36,17 @@ import {
   isGuestQueueOwner,
   shouldQueueOfflineMutation
 } from './storageCore';
+
+// ADR-038 removed the fifth pillar, the special mission and the fifth-habit labels; copies of
+// them in old local storage must not ride along into state or back to the server.
+const LEGACY_CYCLE_KEYS = ['customHabitTitle', 'customHabitSubtitle', 'customHabitBankId'] as const;
+const LEGACY_LOG_KEYS = ['hardTask', 'specialMission'] as const;
+
+function omitLegacyKeys<T extends object>(raw: T, keys: readonly string[]): T {
+  const copy = { ...raw } as Record<string, unknown>;
+  for (const key of keys) delete copy[key];
+  return copy as T;
+}
 
 // Re-export all dependency-neutral storage primitives and constants
 export * from './storageCore';
@@ -268,7 +281,7 @@ export function resolveBackendSyncDecision(input: BackendSyncDecisionInput): Bac
     if (apiCycles.length > 0) {
       shouldMarkDemoConsumed = true;
       nextCycles = apiCycles;
-      nextActiveCycleId = pickDefaultCycleId(apiCycles, getLogicalTodayDate()) || apiCycles[0].id;
+      nextActiveCycleId = pickDefaultCycleId(apiCycles, openLogicalTodayDate()) || apiCycles[0].id;
     } else if (isDemoConsumed) {
       nextCycles = [];
     }
@@ -637,7 +650,7 @@ export function transitionAccountState(options: AccountTransitionOptions): Accou
 
   const nextActiveCycleId = pickDefaultCycleId(
     loadedState.cycles,
-    getLogicalTodayDate(resolveNightOwlCutoffHour(loadedState.userProfile, loadedState.settings))
+    openLogicalTodayDate(resolveNightOwlCutoffHour(loadedState.userProfile, loadedState.settings))
   );
 
   return {
@@ -661,10 +674,12 @@ export function resetAccountState(currentUserProfile?: UserProfile | null): { fr
   safeRemoveLocalStorage(scopedDemoKey);
   clearStoredStateRecoveryMetadata(ownerId);
   clearOfflineQueue(ownerId);
+  clearQuarantine(ownerId);
   if (!ownerId) {
     safeRemoveLocalStorage(LEGACY_DEMO_CONSUMED_KEY);
     safeRemoveLocalStorage(LEGACY_STORAGE_KEY);
     clearOfflineQueue(null);
+    clearQuarantine(null);
   }
 
   // 3. Create fresh initial state
@@ -851,11 +866,7 @@ export function recoverSystemState(
     // Explicitly enforce server-authoritative / security-relevant fields from trusted defaultProfile
     sanitizedProfile.id = defaultProfile.id;
     sanitizedProfile.isAdmin = Boolean(defaultProfile.isAdmin);
-    sanitizedProfile.isVip = Boolean(defaultProfile.isVip);
-    sanitizedProfile.tier = defaultProfile.tier || 'free';
-    sanitizedProfile.activeCycleLimit = typeof defaultProfile.activeCycleLimit === 'number' ? defaultProfile.activeCycleLimit : 1;
-    sanitizedProfile.vipSince = defaultProfile.vipSince;
-    sanitizedProfile.vipExpiresAt = defaultProfile.vipExpiresAt;
+    Object.assign(sanitizedProfile, passFieldsFromServer(defaultProfile as unknown as Record<string, unknown>));
     sanitizedProfile.paymentRefId = defaultProfile.paymentRefId;
     sanitizedProfile.email = defaultProfile.email;
     sanitizedProfile.phoneNumber = defaultProfile.phoneNumber;
@@ -879,18 +890,12 @@ export function recoverSystemState(
 
       const cycleId = rawCycle.id.trim();
       const sanitizedCycle: Cycle = {
-        ...rawCycle,
+        ...omitLegacyKeys(rawCycle, LEGACY_CYCLE_KEYS),
         id: cycleId,
         title: rawCycle.title.trim(),
         startDate: rawCycle.startDate,
         endDate: rawCycle.endDate,
         targetTheme: typeof rawCycle.targetTheme === 'string' ? rawCycle.targetTheme : '',
-        customHabitTitle: typeof rawCycle.customHabitTitle === 'string' && rawCycle.customHabitTitle.trim()
-          ? rawCycle.customHabitTitle.trim()
-          : undefined,
-        customHabitSubtitle: typeof rawCycle.customHabitSubtitle === 'string' && rawCycle.customHabitSubtitle.trim()
-          ? rawCycle.customHabitSubtitle.trim()
-          : undefined,
         inheritedStreak: typeof rawCycle.inheritedStreak === 'number' && Number.isFinite(rawCycle.inheritedStreak) && rawCycle.inheritedStreak >= 0 ? Math.floor(rawCycle.inheritedStreak) : 0,
         rules: Array.isArray(rawCycle.rules) ? rawCycle.rules.filter((r: any) => typeof r === 'string') : [],
         isArchived: Boolean(rawCycle.isArchived),
@@ -950,7 +955,7 @@ export function recoverSystemState(
       }
 
       const sanitizedLog: DailyLog = {
-        ...rawLog,
+        ...omitLegacyKeys(rawLog, LEGACY_LOG_KEYS),
         id: rawLog.id.trim(),
         cycleId,
         date,
@@ -958,8 +963,10 @@ export function recoverSystemState(
         workout: Boolean(rawLog.workout),
         study: Boolean(rawLog.study),
         journal: Boolean(rawLog.journal),
-        hardTask: Boolean(rawLog.hardTask),
-        specialMission: Boolean(rawLog.specialMission),
+        focusGoalHabitId:
+          typeof rawLog.focusGoalHabitId === 'string' && rawLog.focusGoalHabitId.trim()
+            ? rawLog.focusGoalHabitId
+            : null,
         isSynced: rawLog.isSynced !== undefined ? Boolean(rawLog.isSynced) : false,
         revision: typeof rawLog.revision === 'number' && Number.isInteger(rawLog.revision) && rawLog.revision > 0 ? rawLog.revision : undefined
       };
@@ -1005,9 +1012,9 @@ export function recoverSystemState(
       platformName: typeof rawS.platformName === 'string' && rawS.platformName.trim().length > 0 ? rawS.platformName : fallbackState.settings.platformName,
       centralEngineName: typeof rawS.centralEngineName === 'string' && rawS.centralEngineName.trim().length > 0 ? rawS.centralEngineName : fallbackState.settings.centralEngineName,
       allTimeMaxStreak: typeof rawS.allTimeMaxStreak === 'number' && Number.isFinite(rawS.allTimeMaxStreak) && rawS.allTimeMaxStreak >= 0 ? Math.floor(rawS.allTimeMaxStreak) : fallbackState.settings.allTimeMaxStreak,
-      allTimeMaxScore: typeof rawS.allTimeMaxScore === 'number' && Number.isFinite(rawS.allTimeMaxScore) && rawS.allTimeMaxScore >= 0 ? Math.floor(rawS.allTimeMaxScore) : fallbackState.settings.allTimeMaxScore,
+      allTimeMaxMasteryDays: typeof rawS.allTimeMaxMasteryDays === 'number' && Number.isFinite(rawS.allTimeMaxMasteryDays) && rawS.allTimeMaxMasteryDays >= 0 ? Math.floor(rawS.allTimeMaxMasteryDays) : fallbackState.settings.allTimeMaxMasteryDays,
       allTimeMaxStandardDays: typeof rawS.allTimeMaxStandardDays === 'number' && Number.isFinite(rawS.allTimeMaxStandardDays) && rawS.allTimeMaxStandardDays >= 0 ? Math.floor(rawS.allTimeMaxStandardDays) : fallbackState.settings.allTimeMaxStandardDays,
-      nightOwlCutoffHour: typeof rawS.nightOwlCutoffHour === 'number' && Number.isInteger(rawS.nightOwlCutoffHour) && rawS.nightOwlCutoffHour >= 0 && rawS.nightOwlCutoffHour <= 23 ? rawS.nightOwlCutoffHour : fallbackState.settings.nightOwlCutoffHour,
+      nightOwlCutoffHour: typeof rawS.nightOwlCutoffHour === 'number' && Number.isInteger(rawS.nightOwlCutoffHour) && rawS.nightOwlCutoffHour >= 0 && rawS.nightOwlCutoffHour <= MAX_NIGHT_OWL_CUTOFF_HOUR ? rawS.nightOwlCutoffHour : fallbackState.settings.nightOwlCutoffHour,
       accentTheme: typeof rawS.accentTheme === 'string' && ['amber', 'emerald', 'crimson', 'cyan'].includes(rawS.accentTheme) ? rawS.accentTheme : fallbackState.settings.accentTheme
     };
   } else {
@@ -1055,11 +1062,13 @@ export function clearUserLocalState(userId?: string | null): void {
   safeRemoveLocalStorage(scopedDemoKey);
   clearStoredStateRecoveryMetadata(normId);
   clearOfflineQueue(normId);
+  clearQuarantine(normId);
   if (!normId) {
     safeRemoveLocalStorage(LEGACY_STORAGE_KEY);
     safeRemoveLocalStorage(LEGACY_DEMO_CONSUMED_KEY);
     clearStoredStateRecoveryMetadata(null);
     clearOfflineQueue(null);
+    clearQuarantine(null);
   }
 }
 

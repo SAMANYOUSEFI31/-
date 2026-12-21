@@ -1,6 +1,7 @@
+import { holdsPass, passEndsAt } from '../adminPass';
 import React from 'react';
-import { AdminUserItem, AdminOverviewStats, DisciplineKpis } from '../../../types';
-import { toPersianDigits, formatPersianToman } from '../../../shared/utils/numberUtils';
+import { AdminUserItem, AdminOverviewStats, DisciplineKpis } from '../../../../shared/types';
+import { toPersianDigits, formatPersianToman } from '../../../../shared/utils/numberUtils';
 import { TrendCurvedChart, AnalyticsBucket } from '../../../shared/components/charts/TrendCurvedChart';
 import {
   TrendingUp,
@@ -20,12 +21,12 @@ import {
 import { soundFX } from '../../../utils/audioEffects';
 import { AdminDisciplineKpisPanel } from './AdminDisciplineKpisPanel';
 
-import { Button } from '../../../design-system';
+import { Button, Card, OptionButton, EmptyState } from '../../../design-system';
 export type AnalyticsTimeRange = '7d' | '30d' | '90d' | '1y' | 'all';
 
 export interface MacroAnalytics {
   windowSignups: number;
-  windowVips: number;
+  windowPassBuyers: number;
   windowConversionRate: number;
   windowRevenue: number;
   windowAOV: number;
@@ -37,7 +38,7 @@ export interface MacroAnalytics {
 export interface CohortBucket {
   count: number;
   activeRate: number;
-  vipCount: number;
+  passCount: number;
 }
 
 export interface CohortData {
@@ -77,10 +78,10 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
 }) => (
           <div className="space-y-4 animate-in fade-in duration-200">
             {/* Executive Growth & Revenue Banner */}
-            <div className="surface-z1 border-standard radius-container p-4 sm:p-5 shadow-raised space-y-4">
+            <Card className="space-y-4">
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 radius-control surface-z2 border-standard flex items-center justify-center text-role-primary shrink-0">
+                  <div className="ds-section-icon">
                     <TrendingUp className="w-5 h-5" />
                   </div>
                   <div>
@@ -88,7 +89,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                       دیدگاه کلان رشد، سلامت محصول و درآمد
                     </h2>
                     <p className="text-xs text-role-secondary mt-0.5">
-                      رصد بازه‌های زمانی، مقایسه همزمان روند جذب و تبدیل به VIP، و سلامت ماندگاری جنگجویان
+                      رصد بازه‌های زمانی، مقایسه همزمان روند جذب و خرید گذرنامه، و سلامت ماندگاری جنگجویان
                     </p>
                   </div>
                 </div>
@@ -97,7 +98,6 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   <Button variant="secondary"
                     type="button"
                     onClick={() => handleExportComprehensiveCSV('users')}
-                    className="min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical"
                     title="دانلود فایل اکسل کامل دیتابیس کاربران و رکوردها"
                   >
                     <FileSpreadsheet className="w-3.5 h-3.5 text-role-secondary" />
@@ -107,7 +107,6 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   <Button variant="secondary"
                     type="button"
                     onClick={() => handleExportComprehensiveCSV('subscriptions')}
-                    className="min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical"
                     title="دانلود فایل اکسل تراکنش‌های مالی و درگاه بانکی"
                   >
                     <CreditCard className="w-3.5 h-3.5 text-role-secondary" />
@@ -117,7 +116,6 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   <Button variant="secondary"
                     type="button"
                     onClick={handleCopyExecutiveSummary}
-                    className="min-h-9 text-xs font-bold px-3 py-2 inline-flex items-center gap-2 focus-ring-tactical"
                   >
                     {isCopiedReport ? (
                       <>
@@ -149,17 +147,17 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                       { id: '1y', label: '۱ سال' },
                       { id: 'all', label: 'کل تاریخچه' }
                     ].map(t => (
-                      <Button
+                      <OptionButton layout="tab"
                         key={t.id}
                         type="button"
                         onClick={() => {
                           setAnalyticsTimeRange(t.id as any);
                           soundFX.playCheck();
                         }}
-                        variant={analyticsTimeRange === t.id ? 'secondary' : 'ghost'} className={`px-2 py-1 text-xs font-bold radius-control transition-colors cursor-pointer ${analyticsTimeRange === t.id ? 'text-role-primary shadow-raised' : 'text-role-secondary hover:text-role-primary'}`}
+                        aria-pressed={analyticsTimeRange === t.id}
                       >
                         {t.label}
-                      </Button>
+                      </OptionButton>
                     ))}
                   </div>
                 </div>
@@ -175,23 +173,17 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   </span>
                 </div>
               </div>
-            </div>
+            </Card>
 
             {users.length === 0 ? (
-              <div className="surface-z1 border border-dashed border-standard radius-container p-8 text-center space-y-2">
-                <BarChart3 className="w-8 h-8 text-role-muted mx-auto" aria-hidden="true" />
-                <h3 className="font-bold text-sm text-role-primary">هنوز داده‌ای برای تحلیل نیست</h3>
-                <p className="text-xs text-role-muted leading-relaxed max-w-md mx-auto">
-                  پس از ثبت‌نام یا همگام‌سازی کاربران، قیف تبدیل و روند رشد اینجا ظاهر می‌شود.
-                </p>
-              </div>
+              <EmptyState icon={<BarChart3 />} title="هنوز داده‌ای برای تحلیل نیست" description="پس از ثبت‌نام یا همگام‌سازی کاربران، قیف تبدیل و روند رشد اینجا ظاهر می‌شود." />
             ) : (
             <>
             {/* Continuous Spline Curved Area Chart: Replaces Old Rectangular Bar Chart & wireframe boxes */}
             <TrendCurvedChart
               buckets={macroAnalytics.buckets}
               windowSignups={macroAnalytics.windowSignups}
-              windowVips={macroAnalytics.windowVips}
+              windowPassBuyers={macroAnalytics.windowPassBuyers}
               windowConversionRate={macroAnalytics.windowConversionRate}
               windowRevenue={macroAnalytics.windowRevenue}
               windowActiveUsers={macroAnalytics.windowActiveUsers}
@@ -207,7 +199,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
             {/* Funnel & Cohorts Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {/* Conversion Funnel */}
-              <div className="surface-z1 border-standard radius-container p-4 sm:p-5 flex flex-col justify-between shadow-raised space-y-4">
+              <Card className="flex flex-col justify-between space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Layers className="w-4 h-4 text-role-secondary" />
@@ -231,7 +223,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   {/* Step 2: Engaged */}
                   <div>
                     <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="text-role-primary font-semibold">۲. شروع نبرد و ثبت رکورد روزانه</span>
+                      <span className="text-role-primary font-semibold">۲. شروع فصل و ثبت روزانه</span>
                       <span className="font-mono font-bold text-role-primary">
                         {toPersianDigits(users.filter(u => (u.logsCount || 0) > 0).length)} (
                         {toPersianDigits(
@@ -255,15 +247,15 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                     </div>
                   </div>
 
-                  {/* Step 3: VIP Paid */}
+                  {/* Step 3: pass purchased */}
                   <div>
                     <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="text-role-primary font-semibold">۳. ارتقا به عضویت سامورایی VIP</span>
+                      <span className="text-role-primary font-semibold">۳. خرید گذرنامهٔ فصل</span>
                       <span className="font-mono font-bold text-reward">
-                        {toPersianDigits(users.filter(u => u.isVip).length)} (
+                        {toPersianDigits(users.filter(u => holdsPass(u)).length)} (
                         {toPersianDigits(
                           users.length > 0
-                            ? ((users.filter(u => u.isVip).length / users.length) * 100).toFixed(1)
+                            ? ((users.filter(u => holdsPass(u)).length / users.length) * 100).toFixed(1)
                             : 0
                         )}٪)
                       </span>
@@ -274,7 +266,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                         style={{
                           transform: `scaleX(${
                             users.length > 0
-                              ? Math.max(0, Math.min(1, users.filter(u => u.isVip).length / users.length))
+                              ? Math.max(0, Math.min(1, users.filter(u => holdsPass(u)).length / users.length))
                               : 0
                           })`,
                         }}
@@ -289,15 +281,15 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                     {formatPersianToman(stats?.totalRevenueToman || 0)}
                   </span>
                 </div>
-              </div>
+              </Card>
 
               {/* Cohort Lifecycle & Retention */}
-              <div className="surface-z1 border-standard radius-container p-4 sm:p-5 flex flex-col justify-between shadow-raised space-y-4">
+              <Card className="flex flex-col justify-between space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <PieChart className="w-4 h-4 text-role-secondary" />
                     <h3 className="font-bold text-sm text-role-primary">
-                      دسته‌بندی چرخه عمر کاربران
+                      دسته‌بندی فصل عمر کاربران
                     </h3>
                   </div>
                   <span className="text-xs text-role-secondary">پایداری و بقا</span>
@@ -311,7 +303,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                         تازه پیوسته (کمتر از ۷ روز)
                       </span>
                       <span className="text-xs text-role-secondary">
-                        {toPersianDigits(cohortData.newbies.count)} کاربر ({toPersianDigits(cohortData.newbies.vipCount)} VIP)
+                        {toPersianDigits(cohortData.newbies.count)} کاربر ({toPersianDigits(cohortData.newbies.passCount)} گذرنامه)
                       </span>
                     </div>
                     <div className="text-end">
@@ -325,10 +317,10 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   <div className="surface-z2 radius-control p-3 flex items-center justify-between">
                     <div>
                       <span className="text-xs font-bold text-role-primary block">
-                        مستقر در نبرد (۷ تا ۳۰ روز)
+                        پایدار (۷ تا ۳۰ روز)
                       </span>
                       <span className="text-xs text-role-secondary">
-                        {toPersianDigits(cohortData.settled.count)} کاربر ({toPersianDigits(cohortData.settled.vipCount)} VIP)
+                        {toPersianDigits(cohortData.settled.count)} کاربر ({toPersianDigits(cohortData.settled.passCount)} گذرنامه)
                       </span>
                     </div>
                     <div className="text-end">
@@ -345,7 +337,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                         کهنه‌سربازان بوشیدو (بیش از ۳۰ روز)
                       </span>
                       <span className="text-xs text-role-secondary">
-                        {toPersianDigits(cohortData.veterans.count)} کاربر ({toPersianDigits(cohortData.veterans.vipCount)} VIP)
+                        {toPersianDigits(cohortData.veterans.count)} کاربر ({toPersianDigits(cohortData.veterans.passCount)} گذرنامه)
                       </span>
                     </div>
                     <div className="text-end">
@@ -366,7 +358,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                     )}٪ دارای عادت پایدار (۳+ روز)
                   </span>
                 </div>
-              </div>
+              </Card>
             </div>
 
             <AdminDisciplineKpisPanel
@@ -376,7 +368,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
             />
 
             {/* Retention & Product Health Indicators */}
-            <div className="surface-z1 border-standard radius-container p-4 sm:p-5 shadow-raised space-y-4">
+            <Card className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Activity className="w-4 h-4 text-role-secondary" />
@@ -384,7 +376,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                     شاخص‌های ماندگاری و پیشگیری از ریزش
                   </h3>
                 </div>
-                <span className="text-xs text-role-secondary">پایش وفاداری به نبرد روزانه</span>
+                <span className="text-xs text-role-secondary">پایش پایبندی روزانه</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -412,14 +404,14 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                 {/* Cycle Completion Health */}
                 <div className="surface-z2 radius-control p-4 flex flex-col justify-between">
                   <div className="flex items-center justify-between text-xs font-bold text-role-primary">
-                    <span>نرخ استمرار چرخه‌ها</span>
+                    <span>نرخ استمرار فصل‌ها</span>
                     <Target className="w-4 h-4 text-role-secondary" aria-hidden="true" />
                   </div>
                   <div className="mt-2">
                     <span className="text-xl font-bold text-role-primary font-mono">
-                      {toPersianDigits(stats?.totalCycles ?? users.reduce((acc, u) => acc + (u.cyclesCount || 0), 0))}
+                      {toPersianDigits(stats?.activeCycles ?? users.reduce((acc, u) => acc + (u.cyclesCount || 0), 0))}
                     </span>
-                    <span className="text-xs text-role-secondary ms-1">چرخه نبرد</span>
+                    <span className="text-xs text-role-secondary ms-1">فصل</span>
                     <p className="text-xs text-role-secondary mt-0.5">پایگاه تعهدات جنگجویان</p>
                   </div>
                 </div>
@@ -435,11 +427,11 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                       {toPersianDigits(users.filter(u => (u.logsCount || 0) === 0).length)}
                     </span>
                     <span className="text-xs text-danger ms-1">نیازمند تشویق</span>
-                    <p className="text-xs text-role-secondary mt-0.5">بدون ثبت رکورد اولیه نبرد</p>
+                    <p className="text-xs text-role-secondary mt-0.5">بدون نخستین ثبت روز</p>
                   </div>
                 </div>
               </div>
-            </div>
+            </Card>
             </>
             )}
           </div>

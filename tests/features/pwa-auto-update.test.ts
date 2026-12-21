@@ -9,6 +9,7 @@ import {
   type UpdateDecisionInput
 } from '../../src/shared/pwa/swUpdateManager.js';
 import { getUpdateSafetySnapshot, hasActiveFormInput } from '../../src/shared/pwa/updateSafety.js';
+import { markFormDirty, setExportInProgress, resetUpdateSafetyRuntimeForTests } from '../../src/shared/pwa/formDrafts.js';
 import { isAnyOverlayOpen } from '../../src/shared/hooks/useBodyScrollLock.js';
 import { resetRuntimeInFlightState } from '../../src/sync/offlineQueueUtils.js';
 
@@ -103,6 +104,16 @@ test('Bushido OS — PWA silent update at a safe moment (ADR-028)', async (t) =>
 
     const safetySrc = read('src', 'shared', 'pwa', 'updateSafety.ts');
     assert.ok(!/localStorage|offline_queue/.test(safetySrc.replace(/\/\*[\s\S]*?\*\//g, '')), 'queue survives reload, never a gate');
+    resetUpdateSafetyRuntimeForTests();
+    markFormDirty('page-form', true);
+    assert.equal(getUpdateSafetySnapshot(fakeDoc(null)).blockers.includes('dirty-form'), true);
+    resetUpdateSafetyRuntimeForTests();
+    setExportInProgress(true);
+    assert.equal(getUpdateSafetySnapshot(fakeDoc(null)).blockers.includes('export'), true);
+    resetUpdateSafetyRuntimeForTests();
+    const sw = read('public', 'sw.js');
+    assert.ok(sw.includes("url.pathname.startsWith('/api/')"));
+    assert.ok(sw.includes('Purging outdated cache'));
   });
 
   await t.test('9. Service worker waits after install and honours SKIP_WAITING / CHECK_VERSION', () => {

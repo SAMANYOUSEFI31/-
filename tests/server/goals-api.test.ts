@@ -18,7 +18,7 @@ import { generateToken, hashPassword } from '../../server/auth.js';
 import { clearRateLimitStore } from '../../server/middleware/security.js';
 import { app } from '../../server.js';
 import { createGoalSchema } from '../../server/utils/validation.js';
-import { PRODUCT_LIMITS } from '../../src/config/limits.js';
+import { PRODUCT_LIMITS } from '../../shared/config/limits.js';
 
 describe('S3 Goals API + memory db + flag gating', () => {
   const originalEnv = { ...process.env };
@@ -78,8 +78,6 @@ describe('S3 Goals API + memory db + flag gating', () => {
       phoneNumber: '09125556677',
       name: 'جنگجوی اهداف',
       passwordHash: knownHash,
-      tier: 'free',
-      isVip: false,
       isAdmin: false,
     });
     const user = memoryStore.users.find((u) => u.phoneNumber === '09125556677');
@@ -92,8 +90,6 @@ describe('S3 Goals API + memory db + flag gating', () => {
     return generateToken({
       userId: uid,
       phoneNumber: '09125556677',
-      isVip: false,
-      tier: 'free',
       isAdmin: false,
       tokenVersion: 0,
     });
@@ -275,6 +271,7 @@ describe('S3 Goals API + memory db + flag gating', () => {
       body: JSON.stringify({
         goalHabitId: habit.body.id,
         date: '2026-01-05',
+        clientLogicalToday: '2026-01-05',
         state: 'done',
       }),
     });
@@ -369,6 +366,7 @@ describe('S3 Goals API + memory db + flag gating', () => {
       body: JSON.stringify({
         goalHabitId: habit.body.id,
         date: '2026-01-06',
+        clientLogicalToday: '2026-01-06',
         state: 'done',
       }),
     });
@@ -379,6 +377,7 @@ describe('S3 Goals API + memory db + flag gating', () => {
       body: JSON.stringify({
         goalHabitId: habit.body.id,
         date: '2026-01-06',
+        clientLogicalToday: '2026-01-06',
         expectedRevision: 999,
       }),
     });
@@ -390,6 +389,7 @@ describe('S3 Goals API + memory db + flag gating', () => {
         id: checkin.body.id,
         goalHabitId: habit.body.id,
         date: '2026-01-06',
+        clientLogicalToday: '2026-01-06',
         expectedRevision: checkin.body.revision || 1,
       }),
     });
@@ -401,6 +401,7 @@ describe('S3 Goals API + memory db + flag gating', () => {
       body: JSON.stringify({
         goalHabitId: habit.body.id,
         date: '2026-01-06',
+        clientLogicalToday: '2026-01-06',
         expectedRevision: 1,
       }),
     });

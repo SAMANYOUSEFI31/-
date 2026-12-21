@@ -1,14 +1,13 @@
 import React from 'react';
-import { intentChipClass, intentTextClass } from '../../../shared/ui/intent';
-import { HabitKey, Cycle } from '../../../types';
-import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { intentTextClass } from '../../../shared/ui/intent';
+import { HabitKey } from '../../../../shared/types';
+import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import {
   BUSHIDO_HABITS_PHILOSOPHY,
   BUSHIDO_SYSTEM_RULES,
-  BUSHIDO_SPECIAL_MISSION_GUIDE,
+  BUSHIDO_DAILY_MISSION_GUIDE,
 } from '../../../data/moreTabData';
 import {
-  Briefcase,
   Sun,
   Dumbbell,
   BookOpen,
@@ -28,13 +27,12 @@ import {
   Download,
 } from 'lucide-react';
 
-import { Button, CardButton, RowButton } from '../../../design-system';
+import { Button, CardButton, RowButton, Card, Badge } from '../../../design-system';
 const HABIT_ICONS_MAP: Record<HabitKey, React.ComponentType<{ className?: string }>> = {
   wakeUp: Sun,
   workout: Dumbbell,
   study: BookOpen,
   journal: PenTool,
-  hardTask: Briefcase,
 };
 
 const RULE_ICONS_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -44,43 +42,18 @@ const RULE_ICONS_MAP: Record<string, React.ComponentType<{ className?: string }>
 };
 
 export interface ProfileHabitsSectionProps {
-  currentCycle?: Cycle | null;
-  /** Fifth-habit editing lives in cycle settings (ADR-026 §2). */
-  onOpenCycleSettings?: () => void;
   expandedHabitKey: HabitKey | string | null;
   setExpandedHabitKey: React.Dispatch<React.SetStateAction<HabitKey | string | null>>;
   onReplayTour?: () => void;
 }
 
 export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
-  currentCycle,
-  onOpenCycleSettings,
   expandedHabitKey,
   setExpandedHabitKey,
   onReplayTour,
 }) => (
             <div className="space-y-4">
-              {currentCycle && onOpenCycleSettings ? (
-                <CardButton
-                  type="button"
-                  onClick={onOpenCycleSettings}
-                  className="w-full min-h-11 px-4 py-3 text-start focus-ring-tactical"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
-                      <Briefcase className="w-5 h-5 text-role-secondary" />
-                    </span>
-                    <div className="min-w-0">
-                      <span className="block text-sm font-bold text-role-primary">
-                        عادت پنجم: {currentCycle.customHabitTitle || 'عادت پنجم'}
-                      </span>
-                      <span className="block text-xs text-role-secondary mt-0.5">ویرایش در تنظیمات چرخه</span>
-                    </div>
-                  </div>
-                </CardButton>
-              ) : null}
-
-              <div className="surface-z1 border-standard radius-overlay p-5 sm:p-6 shadow-raised space-y-4">
+              <Card className="space-y-4">
                 <div className="flex items-center gap-4">
                   <div className="w-10 h-10 radius-container surface-z2 flex items-center justify-center text-role-secondary shrink-0">
                     <BookMarked className="w-5 h-5 text-role-secondary" />
@@ -104,16 +77,16 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                   {BUSHIDO_HABITS_PHILOSOPHY.map(item => {
                     const isExpanded = expandedHabitKey === item.key;
                     return (
-                      <div
+                      <Card nested
                         key={item.key}
-                        className="surface-z2 border-standard radius-container overflow-hidden transition"
+                        className="overflow-hidden"
                       >
                         <RowButton
                           type="button"
                           onClick={() => {
                             setExpandedHabitKey(isExpanded ? null : item.key);
                           }}
-                          className="w-full p-4 flex items-center justify-between gap-3 text-start group min-h-11 focus-ring-tactical"
+                          className="w-full group"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <div className={`w-9 h-9 radius-control flex items-center justify-center shrink-0 border transition ${
@@ -163,14 +136,14 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                             </div>
                           </div>
                         )}
-                      </div>
+                      </Card>
                     );
                   })}
                 </div>
-              </div>
+              </Card>
 
-              {/* Special Mission Philosophy & 90-Day Goal */}
-              <div id="guide-special-mission-card" className="surface-z1 border-standard radius-overlay p-5 sm:p-6 shadow-raised space-y-4">
+              {/* «مأموریت امروز» (ADR-038) */}
+              <Card id="guide-daily-mission-card" className="space-y-4">
                 <div className="flex items-center gap-4">
                   <div className="w-10 h-10 radius-container surface-z2 flex items-center justify-center text-role-secondary shrink-0">
                     <Target className="w-5 h-5 text-reward" />
@@ -178,42 +151,42 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <h3 className="text-base font-bold text-role-primary">
-                        {BUSHIDO_SPECIAL_MISSION_GUIDE.title}
+                        {BUSHIDO_DAILY_MISSION_GUIDE.title}
                       </h3>
-                      <span className="bg-reward-subtle border border-reward-subtle text-reward text-xs font-bold px-2 py-0.5 radius-pill whitespace-nowrap">
-                        +{toPersianDigits(2)} امتیاز تسلط
-                      </span>
+                      <Badge intent="reward">
+                        روز پیشرو
+                      </Badge>
                     </div>
                     <p className="text-xs text-role-secondary mt-0.5 leading-relaxed">
-                      {BUSHIDO_SPECIAL_MISSION_GUIDE.subtitle}
+                      {BUSHIDO_DAILY_MISSION_GUIDE.subtitle}
                     </p>
                   </div>
                 </div>
 
-                <div className="surface-z2 border-standard radius-container p-4 space-y-3">
+                <Card nested className="space-y-3">
                   <p className="text-sm text-role-secondary leading-relaxed text-start">
-                    {BUSHIDO_SPECIAL_MISSION_GUIDE.howItWorks}
+                    {BUSHIDO_DAILY_MISSION_GUIDE.howItWorks}
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     <div className="surface-z3 p-3 radius-control space-y-1">
-                      <span className="font-bold text-role-primary text-xs block">معیار ثبت ماموریت:</span>
+                      <span className="font-bold text-role-primary text-xs block">معیار مأموریت امروز:</span>
                       <p className="text-xs text-role-secondary leading-relaxed text-start">
-                        {BUSHIDO_SPECIAL_MISSION_GUIDE.criteria}
+                        {BUSHIDO_DAILY_MISSION_GUIDE.criteria}
                       </p>
                     </div>
                     <div className="surface-z3 p-3 radius-control space-y-1">
-                      <span className="font-bold text-role-primary text-xs block">تاکتیک نبرد:</span>
+                      <span className="font-bold text-role-primary text-xs block">راهکار:</span>
                       <p className="text-xs text-role-secondary leading-relaxed text-start">
-                        {BUSHIDO_SPECIAL_MISSION_GUIDE.tacticalTip}
+                        {BUSHIDO_DAILY_MISSION_GUIDE.tacticalTip}
                       </p>
                     </div>
                   </div>
-                </div>
-              </div>
+                </Card>
+              </Card>
 
               {/* 4 System Discipline Laws */}
-              <div id="guide-discipline-laws-card" className="surface-z1 border-standard radius-overlay p-5 sm:p-6 shadow-raised space-y-4">
+              <Card id="guide-discipline-laws-card" className="space-y-4">
                 <div className="flex items-center gap-4">
                   <div className="w-10 h-10 radius-container surface-z2 flex items-center justify-center text-role-secondary shrink-0">
                     <ShieldCheck className="w-5 h-5 text-role-secondary" />
@@ -231,13 +204,13 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                   {BUSHIDO_SYSTEM_RULES.map(rule => {
                     const IconComp = RULE_ICONS_MAP[rule.iconName] || ShieldCheck;
-                    const colorClass = intentChipClass(rule.intent);
+
                     const iconColor = intentTextClass(rule.intent);
 
                     return (
-                      <div
+                      <Card nested
                         key={rule.id}
-                        className="surface-z2 border-standard radius-container p-4 space-y-2 flex flex-col justify-between"
+                        className="space-y-2 flex flex-col justify-between"
                       >
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
@@ -249,45 +222,45 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                                 {rule.title}
                               </h4>
                             </div>
-                            <span className={`text-xs font-mono font-bold px-2 py-0.5 radius-pill border whitespace-nowrap shrink-0 ${colorClass}`}>
+                            <Badge intent={rule.intent}>
                               {rule.badge}
-                            </span>
+                            </Badge>
                           </div>
                           <p className="text-xs text-role-secondary leading-relaxed text-start">
                             {rule.description}
                           </p>
                         </div>
-                      </div>
+                      </Card>
                     );
                   })}
                 </div>
-              </div>
+              </Card>
 
               {/* Replay Tour Trigger Card */}
               {onReplayTour && (
-                <div id="guide-replay-tour-card" className="surface-z1 border-standard radius-container p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-raised">
+                <Card id="guide-replay-tour-card" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-0.5">
                     <h4 className="text-sm font-bold text-role-primary">
-                      راهنمای تصویری میدان نبرد (Coach Marks)
+                      راهنمای تصویری میدان (Coach Marks)
                     </h4>
                     <p className="text-xs text-role-secondary">
-                      مرور ۴ بخش کلیدی میدان نبرد: پایه‌ها، روز استاندارد، ماموریت ویژه و ناوبری
+                      مرور ۴ بخش کلیدی میدان: پایه‌ها، روز استاندارد، مأموریت امروز و ناوبری
                     </p>
                   </div>
                   <Button variant="secondary"
                     id="guide-replay-tour-btn"
                     type="button"
                     onClick={onReplayTour}
-                    className="min-h-9 font-bold text-xs px-4 py-2 inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap focus-ring-tactical"
+                    className="shrink-0"
                   >
                     <Compass className="w-4 h-4 text-role-secondary" />
                     <span>مشاهده مجدد راهنمای میدانی</span>
                   </Button>
-                </div>
+                </Card>
               )}
 
               {/* Cross-Platform Device Installation Guide */}
-              <div id="guide-install-device-card" className="surface-z1 border-standard radius-container p-4 sm:p-5 shadow-raised text-start space-y-4">
+              <Card id="guide-install-device-card" className="text-start space-y-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 radius-container surface-z2 flex items-center justify-center text-role-secondary shrink-0">
                     <Download className="w-5 h-5 text-role-secondary" />
@@ -307,9 +280,9 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                   <div id="guide-android-install-item" className="surface-z2 border-standard radius-control p-3 space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-role-primary">اندروید (Android)</span>
-                      <span className="text-xs font-mono surface-z1 px-2 py-0.5 radius-pill text-role-muted border-subtle select-none">
+                      <Badge>
                         Chrome
-                      </span>
+                      </Badge>
                     </div>
                     <p className="text-xs text-role-secondary leading-relaxed">
                       در صورت نمایش پیشنهاد نصب درون سامانه، آن را تایید کنید؛ در غیر این صورت از منوی مرورگر (مانند Chrome) گزینه «نصب برنامه» (Install app) یا «افزودن به صفحه اصلی» (Add to Home screen) را بزنید.
@@ -320,9 +293,9 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                   <div id="guide-ios-install-backup-card" className="surface-z2 border-standard radius-control p-3 space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-role-primary">آیفون و آیپد (iOS)</span>
-                      <span className="text-xs font-mono surface-z1 px-2 py-0.5 radius-pill text-role-muted border-subtle select-none">
+                      <Badge>
                         Safari
-                      </span>
+                      </Badge>
                     </div>
                     <p className="text-xs text-role-secondary leading-relaxed">
                       در مرورگر Safari دکمه اشتراک‌گذاری (Share) در نوار ابزار را لمس کرده و گزینه «افزودن به صفحه اصلی» (Add to Home Screen) را برای افزودن به صفحه اصلی در آیفون انتخاب کنید.
@@ -333,15 +306,15 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                   <div id="guide-desktop-install-item" className="surface-z2 border-standard radius-control p-3 space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-role-primary">ویندوز و رایانه (Desktop)</span>
-                      <span className="text-xs font-mono surface-z1 px-2 py-0.5 radius-pill text-role-muted border-subtle select-none">
+                      <Badge>
                         Chrome / Edge
-                      </span>
+                      </Badge>
                     </div>
                     <p className="text-xs text-role-secondary leading-relaxed">
                       در مرورگر Chrome یا Edge روی آیکون نصب در نوار آدرس کلیک کنید، یا از منوی مرورگر گزینه «نصب برنامه» (Install app) را برگزینید.
                     </p>
                   </div>
                 </div>
-              </div>
+              </Card>
             </div>
 );

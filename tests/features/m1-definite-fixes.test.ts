@@ -6,20 +6,21 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { computeCycleMetrics, resolveInheritedStreakForNewCycle } from '../../src/engine/bushidoCalculations.js';
-import { goalSummary } from '../../src/engine/goalsEngine.js';
+import { computeCycleMetrics, resolveInheritedStreakForNewCycle } from '../../shared/engine/bushidoCalculations.js';
+import { NO_GOAL_FOCUS } from '../../shared/engine/dayFocus.js';
+import { goalSummary } from '../../shared/engine/goalsEngine.js';
 import {
   isSampleCycle,
   clearSampleRecords,
-} from '../../src/engine/sampleData.js';
+} from '../../shared/engine/sampleData.js';
 import { resolveDueLayer } from '../../src/features/battlefield/dueQueue.js';
-import type { Cycle, SystemSettings } from '../../src/types.js';
+import type { Cycle, SystemSettings } from '../../shared/types.js';
 
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
 
 const realCycle = (over: Partial<Cycle> = {}): Cycle => ({
   id: 'cycle-real-1',
-  title: 'چرخه ۱۰ من',
+  title: 'فصل ۱۰ من',
   startDate: '2026-12-10',
   endDate: '2027-03-09',
   lengthDays: 90,
@@ -60,7 +61,7 @@ describe('M1-1 day in progress is not a failure (ADR-023 §1)', () => {
     const src = read('src/features/battlefield/BattlefieldView.tsx');
     // M4 (ADR-027 §2) adds `!isDemoCyclePreview` — the sample shows no failure layer either.
     // Owner wave 2026-12-15 item 5: no cycle-day review outside the cycle's range either.
-    assert.match(src, /!computed\.isStandard && !isFuture && !isDemoCyclePreview && !isBeforeCycleStart && !isAfterCycleEnd && \(!isToday \|\| computed\.statusType === 'reviewed'\)/);
+    assert.match(src, /!computed\.isStandard && computed\.l1Truth !== 'unlogged' && !isFuture && !isDemoCyclePreview && !isBeforeCycleStart && !isAfterCycleEnd && \(!isToday \|\| computed\.statusType === 'reviewed'\)/);
   });
 
   it('NextMove is bound to the missed-day queue step, not to any non-standard today', () => {
@@ -104,13 +105,13 @@ describe('M1-2 one due layer, never on sample data (ADR-023 §2–3)', () => {
 describe('M1-3 sample data never leaks into a real user record (ADR-023 §3)', () => {
   it('detects the client and server sample cycles structurally', () => {
     assert.equal(isSampleCycle({ id: 'cycle-1', title: 'x' }), true);
-    assert.equal(isSampleCycle({ id: 'sample-cycle-user-1', title: 'چرخه ۱ (نمونه) — پایه‌گذاری انضباط روزانه' }), true);
+    assert.equal(isSampleCycle({ id: 'sample-cycle-user-1', title: 'فصل ۱ (نمونه) — پایه‌گذاری انضباط روزانه' }), true);
     // Phase 2A: the title is user text and never decides — only the reserved id does.
-    assert.equal(isSampleCycle({ id: 'cycle-1765-12', title: 'چرخه ۱ (نمونه) — پایه‌گذاری انضباط روزانه' }), false);
+    assert.equal(isSampleCycle({ id: 'cycle-1765-12', title: 'فصل ۱ (نمونه) — پایه‌گذاری انضباط روزانه' }), false);
   });
 
-  it('does not mistake a real cycle titled «چرخه ۱۰» or «فونداسیون» for sample', () => {
-    assert.equal(isSampleCycle({ id: 'cycle-99', title: 'چرخه ۱۰ من' }), false);
+  it('does not mistake a real cycle titled «فصل ۱۰» or «فونداسیون» for sample', () => {
+    assert.equal(isSampleCycle({ id: 'cycle-99', title: 'فصل ۱۰ من' }), false);
     assert.equal(isSampleCycle({ id: 'cycle-98', title: 'فونداسیون بدن' }), false);
   });
 
@@ -126,13 +127,13 @@ describe('M1-3 sample data never leaks into a real user record (ADR-023 §3)', (
       platformName: 'x',
       centralEngineName: 'y',
       allTimeMaxStreak: 18,
-      allTimeMaxScore: 230,
+      allTimeMaxMasteryDays: 9,
       allTimeMaxStandardDays: 22,
       nightOwlCutoffHour: 4,
     } as SystemSettings;
     const cleared = clearSampleRecords(seeded);
     assert.equal(cleared.allTimeMaxStreak, 0);
-    assert.equal(cleared.allTimeMaxScore, 0);
+    assert.equal(cleared.allTimeMaxMasteryDays, 0);
     assert.equal(cleared.allTimeMaxStandardDays, 0);
     assert.equal(cleared.nightOwlCutoffHour, 4);
   });
@@ -144,7 +145,7 @@ describe('M1-3 sample data never leaks into a real user record (ADR-023 §3)', (
       'src/App.tsx',
     ]) {
       const src = read(rel);
-      assert.doesNotMatch(src, /title\.includes\('چرخه ۱'\)/, rel);
+      assert.doesNotMatch(src, /title\.includes\('فصل ۱'\)/, rel);
       assert.doesNotMatch(src, /title\.includes\('فونداسیون'\)/, rel);
     }
   });
@@ -153,25 +154,26 @@ describe('M1-3 sample data never leaks into a real user record (ADR-023 §3)', (
 describe('M1-4 no data, no verdict (ADR-023 §5)', () => {
   it('a cycle with zero closed days gets no praise and reports no evaluated days', () => {
     const cycle = realCycle();
-    const m = computeCycleMetrics(cycle, [], [cycle], '2026-12-10');
+    const m = computeCycleMetrics(cycle, [], [cycle], '2026-12-10', NO_GOAL_FOCUS);
     assert.equal(m.evaluatedDays, 0);
     assert.doesNotMatch(m.coachMessage, /انضباط آهنین/);
   });
 
   it('success rate shows no number when nothing is logged', () => {
-    const src = read('src/features/dashboard/components/DashboardOverviewTab.tsx');
-    assert.doesNotMatch(src, /metrics\.logsCount > 0 \? Math\.round\(\(metrics\.standardDaysCount \/ metrics\.logsCount\) \* 100\) : 0/);
+    const src = read('src/features/dashboard/CycleDashboardView.tsx');
+    assert.doesNotMatch(src, /standardDaysCount \/ metrics\.logsCount/);
+    assert.match(src, /rate == null \? 'هنوز روزی بسته نشده'/);
   });
 });
 
 describe('M1-5 buttons and labels keep their promise', () => {
   it('cycle meaning is never labelled «هدف»', () => {
-    assert.doesNotMatch(read('src/features/dashboard/CycleDashboardView.tsx'), /هدف این چرخه/);
+    assert.doesNotMatch(read('src/features/dashboard/CycleDashboardView.tsx'), /هدف این فصل/);
   });
 
   it('VIP copy claims only what the plan grants', () => {
     const src = read('src/features/profile/components/ProfileAccountSection.tsx');
-    assert.doesNotMatch(src, /چرخه‌های نامحدود/);
+    assert.doesNotMatch(src, /فصل‌های نامحدود/);
     assert.doesNotMatch(src, /تحلیل‌های سنسی/);
   });
 
@@ -183,6 +185,8 @@ describe('M1-5 buttons and labels keep their promise', () => {
 
   it('notes badge says «ذخیره شد» only when there is a note', () => {
     const src = read('src/features/battlefield/BattlefieldView.tsx');
-    assert.match(src, /notesValue && isSaved \?/);
+    // An empty note never claims «ذخیره شد»: the saved branch sits behind notesValue.
+    assert.match(src, /!isSaved\s*\?\s*'در حال ذخیره…'\s*:\s*notesValue\s*\?\s*\(pendingLogDates/);
+    assert.match(src, /:\s*'اختیاری'\}/);
   });
 });

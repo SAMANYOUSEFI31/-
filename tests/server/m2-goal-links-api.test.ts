@@ -65,13 +65,13 @@ describe('M2 links API (memory backend)', () => {
       [A, '09121110001'],
       [B, '09121110002'],
     ]) {
-      await createUser({ phoneNumber: phone, name: id, passwordHash: hashPassword('Pass12345!'), tier: 'free', isVip: false, isAdmin: false });
+      await createUser({ phoneNumber: phone, name: id, passwordHash: hashPassword('Pass12345!'), isAdmin: false });
       memoryStore.users.find((u) => u.phoneNumber === phone)!.id = id;
     }
   });
 
   function token(uid: string) {
-    return generateToken({ userId: uid, phoneNumber: '0912', isVip: false, tier: 'free', isAdmin: false, tokenVersion: 0 });
+    return generateToken({ userId: uid, phoneNumber: '0912', isAdmin: false, tokenVersion: 0 });
   }
 
   async function api(uid: string, p: string, init: { method?: string; body?: unknown } = {}) {
@@ -97,7 +97,7 @@ describe('M2 links API (memory backend)', () => {
 
   it('creating a habit under a goal makes an independent habit + one link (countFrom = goal start)', async () => {
     const { weight, habit } = await twoGoalsOneHabit();
-    assert.equal(habit.goalId ?? null, null, 'goalId is deprecated and never written');
+    assert.equal('goalId' in habit, false, 'a habit has no origin goal; goals reach it only via links');
     const links = await api(A, '/api/goal-habit-links');
     assert.equal(links.status, 200);
     assert.equal(links.body.length, 1);
@@ -129,7 +129,7 @@ describe('M2 links API (memory backend)', () => {
 
     const tick = await api(A, '/api/goal-checkins', {
       method: 'PUT',
-      body: { goalHabitId: habit.id, date: '2026-03-15', state: 'done' },
+      body: { goalHabitId: habit.id, date: '2026-03-15', clientLogicalToday: '2026-03-15', state: 'done' },
     });
     assert.equal(tick.status, 200);
     assert.equal(memoryStore.goalCheckins.length, 1);
@@ -137,7 +137,7 @@ describe('M2 links API (memory backend)', () => {
 
   it('unlink is a state with Undo; the habit and its history stay', async () => {
     const { weight, habit } = await twoGoalsOneHabit();
-    await api(A, '/api/goal-checkins', { method: 'PUT', body: { goalHabitId: habit.id, date: '2026-03-02', state: 'done' } });
+    await api(A, '/api/goal-checkins', { method: 'PUT', body: { goalHabitId: habit.id, date: '2026-03-02', clientLogicalToday: '2026-03-02', state: 'done' } });
     const off = await api(A, '/api/goal-habit-links/unlink', {
       method: 'POST',
       body: { goalId: weight.id, goalHabitId: habit.id, unlinkedOn: '2026-03-05' },
@@ -284,7 +284,7 @@ describe('M2 admin KPI — habits_per_goal counts links', () => {
           { id: 'g1', userId: 'u1', parentId: null, dimension: null, status: 'active', createdAt: at },
           { id: 'g2', userId: 'u1', parentId: null, dimension: null, status: 'active', createdAt: at },
         ],
-        habits: [{ id: 'h1', userId: 'u1', goalId: null, bankItemId: null, dimension: null, archivedAt: null, createdAt: at }],
+        habits: [{ id: 'h1', userId: 'u1', bankItemId: null, dimension: null, archivedAt: null, createdAt: at }],
         checkins: [],
         reviews: [],
         links: [

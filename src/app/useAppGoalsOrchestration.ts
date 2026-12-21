@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { toReviewRequestBody } from '../sync/reviewRequestBody';
+import { datasetGenerationHeaders } from '../sync/datasetGeneration';
 import type {
   Goal,
   GoalCheckin,
@@ -8,15 +9,14 @@ import type {
   GoalPillarLink,
   HabitKey,
   Review,
-} from '../types';
+} from '../../shared/types';
 import {
   linkCountFromFor,
   nextLinkStateOnLink,
   nextLinkStateOnUnlink,
   nextHabitArchiveState,
-  resolveHabitLinks,
   type LinkStateFields,
-} from '../engine/goalsEngine';
+} from '../../shared/engine/goalsEngine';
 import {
   archiveGoalRemote,
   createGoalHabitRemote,
@@ -37,6 +37,8 @@ import {
   type CreateGoalFlowResult,
 } from '../features/goals';
 import type { GoalEndDecision } from '../features/goals/GoalEndReviewCard';
+import { PassRequiredFromServer } from '../features/goals/goalsMutations';
+import { passRequiredMessageFa } from '../../shared/offer/entitlement';
 import {
   enqueueOfflineMutation,
   shouldQueueOfflineMutation,
@@ -54,14 +56,18 @@ export function useAppGoalsOrchestration(options: {
   navigateTab: (tab: string, opts?: { replace?: boolean }) => void;
   /** Logical today (night-owl cutoff applied) — link periods use the user's day. */
   getToday: () => string;
+  /** ADR-040: null when a new goal is allowed today; else the sentence to show (passGateClient). */
+  goalPassRefusal?: () => string | null;
+  /** Show a refused create (402 PASS_REQUIRED or the client preflight); the input is kept. */
+  onPassRequired?: (messageFa: string) => void;
 }) {
-  const { ownerId, authToken, navigateTab, getToday } = options;
+  const { ownerId, authToken, navigateTab, getToday, goalPassRefusal, onPassRequired } = options;
 
   const [reviews, setReviews] = useState<Review[]>([]);
   const [goals, setGoals] = useState<Goal[]>([]);
   const [goalHabits, setGoalHabits] = useState<GoalHabit[]>([]);
   const [goalCheckins, setGoalCheckins] = useState<GoalCheckin[]>([]);
-  const [rawGoalHabitLinks, setGoalHabitLinks] = useState<GoalHabitLink[]>([]);
+  const [goalHabitLinks, setGoalHabitLinks] = useState<GoalHabitLink[]>([]);
   const [goalPillarLinks, setGoalPillarLinks] = useState<GoalPillarLink[]>([]);
   const [goalsLoadState, setGoalsLoadState] = useState<GoalsLoadState>('ready');
   const [continueGoalDraft, setContinueGoalDraft] = useState<Partial<CreateGoalFlowResult> | null>(
@@ -86,12 +92,6 @@ export function useAppGoalsOrchestration(options: {
       setGoalsLoadState,
     }),
     []
-  );
-
-  /** Real link rows + synthesized links for un-migrated legacy habits (never resurrects). */
-  const goalHabitLinks = useMemo(
-    () => resolveHabitLinks(goalHabits, rawGoalHabitLinks, goals) as GoalHabitLink[],
-    [goalHabits, rawGoalHabitLinks, goals]
   );
 
   const putLocalHabitLink = useCallback(
@@ -216,10 +216,10 @@ export function useAppGoalsOrchestration(options: {
       try {
         const res = await fetch('/api/reviews', {
           method: 'POST',
-          headers: {
+          headers: datasetGenerationHeaders(ownerId, {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${authToken}`,
-          },
+          }),
           body: JSON.stringify(toReviewRequestBody(newReview)),
         });
         if (!res.ok) {
@@ -239,14 +239,34 @@ export function useAppGoalsOrchestration(options: {
 
   const handleCreateGoal = useCallback(
     async (result: CreateGoalFlowResult) => {
-      const created = await createGoalRemote(goalsAuth, {
-        title: result.title,
-        meaning: result.meaning,
-        dimension: result.dimension,
-        startDate: result.startDate,
-        endDate: result.endDate,
-        parentId: result.parentId,
-      });
+      // ADR-040: a new goal after the free season needs a pass. The flow reopens with the
+      // user's own input (never lost), and the reason is shown.
+      const keepInput = (messageFa: string) => {
+        setContinueGoalDraft({ ...result });
+        onPassRequired?.(messageFa);
+      };
+      const refusal = goalPassRefusal?.() ?? null;
+      if (refusal) {
+        keepInput(refusal);
+        return;
+      }
+      let created: Goal;
+      try {
+        created = await createGoalRemote(goalsAuth, {
+          title: result.title,
+          meaning: result.meaning,
+          dimension: result.dimension,
+          startDate: result.startDate,
+          endDate: result.endDate,
+          parentId: result.parentId,
+        });
+      } catch (error) {
+        if (error instanceof PassRequiredFromServer) {
+          keepInput(error.messageFa || passRequiredMessageFa('goal'));
+          return;
+        }
+        throw error;
+      }
       setGoals((prev) => [...prev, created]);
       // Habits made with the goal count from the goal start (the user chose that start).
       const countFrom = linkCountFromFor(created, getToday(), { withGoalCreation: true });
@@ -302,7 +322,7 @@ export function useAppGoalsOrchestration(options: {
         setGoals((prev) => prev.map((g) => (g.id === predecessor.id ? closed : g)));
       }
     },
-    [goals, goalsAuth, getToday, handleCreateReview, putLocalHabitLink, putLocalPillarLink]
+    [goals, goalsAuth, getToday, goalPassRefusal, onPassRequired, handleCreateReview, putLocalHabitLink, putLocalPillarLink]
   );
 
   const handleUpdateGoal = useCallback(
@@ -392,22 +412,23 @@ export function useAppGoalsOrchestration(options: {
       checkinsRef.current = optimistic;
       setGoalCheckins(optimistic);
 
+      const clientLogicalToday = getToday();
       if (intent === 'clear') {
         await deleteGoalCheckinRemote(goalsAuth, {
           goalHabitId: habit.id,
-          goalId: habit.goalId || undefined,
           date,
           existing: existing!,
+          clientLogicalToday,
         });
         return;
       }
       const saved = await upsertGoalCheckinRemote(goalsAuth, {
         goalHabitId: habit.id,
-        goalId: habit.goalId || undefined,
         date,
         state: intent,
         existing,
         id,
+        clientLogicalToday,
       });
       setGoalCheckins((prev) => {
         const next = reconcileCheckin(prev, saved);
@@ -415,7 +436,7 @@ export function useAppGoalsOrchestration(options: {
         return next;
       });
     },
-    [goalsAuth]
+    [goalsAuth, getToday]
   );
 
   const handleToggleGoalHabitDone = useCallback(

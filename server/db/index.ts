@@ -12,8 +12,9 @@ import {
   hashPassword,
   allowTestShortcuts,
   requiresDurableDatabase
-} from '../security.js';
+} from '../config/security.js';
 
+import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
 import * as usersModule from './users.js';
 import * as cyclesModule from './cycles.js';
 import * as logsModule from './logs.js';
@@ -87,7 +88,6 @@ export async function ensurePrismaAdmin(): Promise<void> {
       }
     });
 
-    const now = new Date();
     const nextYear = new Date(Date.now() + 365 * 86400000);
 
     if (!existing) {
@@ -98,13 +98,11 @@ export async function ensurePrismaAdmin(): Promise<void> {
           phoneNumber: SUPER_ADMIN_PHONE || null,
           name: SUPER_ADMIN_NAME,
           passwordHash: adminHashedPass,
-          tier: 'vip_samurai',
-          isVip: true,
           isAdmin: true,
-          nightOwlCutoffHour: 4,
+          nightOwlCutoffHour: DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
           accentTheme: 'amber',
-          vipSince: now,
-          vipExpiresAt: nextYear,
+          passPlanId: 'cycle_pass_annual',
+          passExpiresAt: nextYear,
           paymentRefId: 'REF-ADMIN-MASTER-001'
         }
       });
@@ -115,10 +113,8 @@ export async function ensurePrismaAdmin(): Promise<void> {
         data: {
           passwordHash: adminHashedPass,
           isAdmin: true,
-          isVip: true,
-          tier: 'vip_samurai',
           name: SUPER_ADMIN_NAME,
-          vipExpiresAt: existing.vipExpiresAt || nextYear
+          ...(existing.passExpiresAt ? {} : { passPlanId: 'cycle_pass_annual', passExpiresAt: nextYear })
         }
       });
     }
@@ -256,6 +252,16 @@ export async function adminUpdateUser(...args: Parameters<typeof usersModule.adm
 export async function adminCreateTestUser(...args: Parameters<typeof usersModule.adminCreateTestUser>) {
   assertPersistenceAvailable('adminCreateTestUser');
   return usersModule.adminCreateTestUser(...args);
+}
+
+export async function claimFreeSeason(...args: Parameters<typeof usersModule.claimFreeSeason>) {
+  assertPersistenceAvailable('claimFreeSeason');
+  return usersModule.claimFreeSeason(...args);
+}
+
+export async function releaseFreeSeason(...args: Parameters<typeof usersModule.releaseFreeSeason>) {
+  assertPersistenceAvailable('releaseFreeSeason');
+  return usersModule.releaseFreeSeason(...args);
 }
 
 // Cycles
@@ -431,7 +437,12 @@ export async function listProductEventsForUser(...args: Parameters<typeof events
   return eventsModule.listProductEventsForUser(...args);
 }
 
-export const deleteProductEventsForUser = eventsModule.deleteProductEventsForUser;
+export async function deleteProductEventsForUser(
+  ...args: Parameters<typeof eventsModule.deleteProductEventsForUser>
+) {
+  assertPersistenceAvailable('deleteProductEventsForUser');
+  return eventsModule.deleteProductEventsForUser(...args);
+}
 
 // Reviews (Home weekly in S2)
 export async function getUserReviews(...args: Parameters<typeof reviewsModule.getUserReviews>) {
@@ -449,7 +460,12 @@ export async function createReview(...args: Parameters<typeof reviewsModule.crea
   return reviewsModule.createReview(...args);
 }
 
-export const deleteReviewsForUser = reviewsModule.deleteReviewsForUser;
+export async function deleteReviewsForUser(
+  ...args: Parameters<typeof reviewsModule.deleteReviewsForUser>
+) {
+  assertPersistenceAvailable('deleteReviewsForUser');
+  return reviewsModule.deleteReviewsForUser(...args);
+}
 
 // Goals (S3)
 export async function getUserGoals(...args: Parameters<typeof goalsModule.getUserGoals>) {
@@ -518,7 +534,19 @@ export async function deleteGoalCheckin(
   return goalsModule.deleteGoalCheckin(...args);
 }
 
-export const deleteGoalsForUser = goalsModule.deleteGoalsForUser;
+export async function deleteGoalsForUser(
+  ...args: Parameters<typeof goalsModule.deleteGoalsForUser>
+) {
+  assertPersistenceAvailable('deleteGoalsForUser');
+  return goalsModule.deleteGoalsForUser(...args);
+}
+
+export async function deleteGoalLinksForUser(
+  ...args: Parameters<typeof goalLinksModule.deleteGoalLinksForUser>
+) {
+  assertPersistenceAvailable('deleteGoalLinksForUser');
+  return goalLinksModule.deleteGoalLinksForUser(...args);
+}
 
 // Goals M2 (ADR-024): independent habits + links
 export async function getUserGoalHabits(...args: Parameters<typeof goalsModule.getUserGoalHabits>) {
@@ -577,6 +605,8 @@ export async function resetUserTrainingData(...args: Parameters<typeof resetData
   assertPersistenceAvailable('resetUserTrainingData');
   return resetDataModule.resetUserTrainingData(...args);
 }
+
+export { deleteUserAccount } from './deleteAccount.js';
 
 // Live sync cursor (ADR-031)
 export const SYNC_CURSOR_TABLES = syncCursorModule.SYNC_CURSOR_TABLES;

@@ -18,9 +18,12 @@ import {
   validateStateTransition,
   PaymentStateTransitionError
 } from '../../server/payment/transitions.js';
-import {
-  calculateRenewalExpiration
-} from '../../server/payment/renewal.js';
+import { applyPassPurchase } from '../../shared/offer/entitlement.js';
+
+/** Expiry a pass purchase writes (the one rule in shared/offer/entitlement.ts). */
+function calculateRenewalExpiration(currentExp: Date | null, durationDays: number, now: Date): Date {
+  return new Date(applyPassPurchase({ passExpiresAt: currentExp }, 'cycle_pass_90d', durationDays, now).passExpiresAt!);
+}
 import {
   getPaymentAdapter,
   setPaymentAdapterOverride,
@@ -40,8 +43,6 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
   const userAToken = generateToken({
     userId: userAId,
     phoneNumber: '09121111111',
-    isVip: false,
-    tier: 'ronin_free',
     isAdmin: false,
     tokenVersion: 0
   });
@@ -49,8 +50,6 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
   const userBToken = generateToken({
     userId: userBId,
     phoneNumber: '09122222222',
-    isVip: false,
-    tier: 'ronin_free',
     isAdmin: false,
     tokenVersion: 0
   });
@@ -81,6 +80,15 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
     }
   });
 
+  function stubPrismaAuthUsers(): void {
+    setPrismaState({
+      user: {
+        findUnique: async ({ where }: { where: { id: string } }) =>
+          memoryStore.users.find((u) => u.id === where.id) || null,
+      },
+    } as any, true);
+  }
+
   beforeEach(() => {
     setPaymentAdapterOverride(null);
     setPrismaState(null, false);
@@ -91,12 +99,10 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
         phoneNumber: '09121111111',
         name: 'جنگجو الف',
         email: 'alpha@bushido.app',
-        tier: 'ronin_free',
-        isVip: false,
         isAdmin: false,
         tokenVersion: 0,
-        vipSince: null,
-        vipExpiresAt: null,
+        passPlanId: null,
+        passExpiresAt: null,
         paymentRefId: null,
         nightOwlCutoffHour: 4,
         createdAt: '2026-09-01T00:00:00.000Z',
@@ -107,12 +113,10 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
         phoneNumber: '09122222222',
         name: 'جنگجو ب',
         email: 'beta@bushido.app',
-        tier: 'ronin_free',
-        isVip: false,
         isAdmin: false,
         tokenVersion: 0,
-        vipSince: null,
-        vipExpiresAt: null,
+        passPlanId: null,
+        passExpiresAt: null,
         paymentRefId: null,
         nightOwlCutoffHour: 4,
         createdAt: '2026-09-01T00:00:00.000Z',
@@ -129,7 +133,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const res = await fetch(`${baseUrl}/api/payment/request`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ planId: 'samurai_90days' })
+        body: JSON.stringify({ planId: 'cycle_pass_90d' })
       });
       assert.equal(res.status, 401);
     });
@@ -147,7 +151,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const res = await fetch(`${baseUrl}/api/payment/request`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ planId: 'samurai_90days', userId: 'guest-warrior-1' })
+        body: JSON.stringify({ planId: 'cycle_pass_90d', userId: 'guest-warrior-1' })
       });
       assert.equal(res.status, 401);
       assert.equal(memoryStore.subscriptions.length, 0);
@@ -161,7 +165,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
           'Content-Type': 'application/json',
           Authorization: `Bearer ${userBToken}`
         },
-        body: JSON.stringify({ planId: 'samurai_90days' })
+        body: JSON.stringify({ planId: 'cycle_pass_90d' })
       });
       assert.equal(reqRes.status, 200);
       const { authority } = await reqRes.json();
@@ -185,8 +189,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       // Create subscription owned by User B
       await createSubscriptionRecord({
         userId: userBId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH_TEST_SPOOF_ADMIN'
       });
 
@@ -214,7 +218,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
           Authorization: `Bearer ${userAToken}`
         },
         body: JSON.stringify({
-          planId: 'samurai_90days',
+          planId: 'cycle_pass_90d',
           userId: userBId
         })
       });
@@ -228,7 +232,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       assert.notEqual(sub.userId, userBId);
     });
 
-    it('A07. Client-supplied tier or VIP fields are ignored or rejected', async () => {
+    it('A07. Client-supplied pass fields are ignored or rejected', async () => {
       const res = await fetch(`${baseUrl}/api/payment/request`, {
         method: 'POST',
         headers: {
@@ -236,21 +240,20 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
           Authorization: `Bearer ${userAToken}`
         },
         body: JSON.stringify({
-          planId: 'samurai_90days',
-          tier: 'super_vip_hacker',
-          isVip: true
+          planId: 'cycle_pass_90d',
+          passPlanId: 'cycle_pass_annual',
+          passExpiresAt: '2099-01-01T00:00:00.000Z'
         })
       });
       assert.equal(res.status, 200);
 
       // User in database must not have changed
       const user = await findUserById(userAId);
-      assert.equal(user?.isVip, false);
-      assert.equal(user?.tier, 'ronin_free');
+      assert.equal(user?.passExpiresAt ?? null, null);
     });
 
     it('A08. Client-supplied amount cannot override server Plan price', async () => {
-      // samurai_90days is 199000. Client tries to send 1000 tomans.
+      // cycle_pass_90d is 189000. Client tries to send 1000 tomans.
       const res = await fetch(`${baseUrl}/api/payment/request`, {
         method: 'POST',
         headers: {
@@ -258,7 +261,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
           Authorization: `Bearer ${userAToken}`
         },
         body: JSON.stringify({
-          planId: 'samurai_90days',
+          planId: 'cycle_pass_90d',
           amount: 1000
         })
       });
@@ -287,8 +290,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
         async () => {
           await createSubscriptionRecord({
             userId: userAId,
-            planId: 'samurai_90days',
-            amount: 199000,
+            planId: 'cycle_pass_90d',
+            amount: 189000,
             authority: 'AUTH_PRISMA_FAIL_001'
           });
         },
@@ -303,8 +306,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       memoryStore.subscriptions.push({
         id: 'sub-ghost-001',
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH_PRISMA_READ_FAIL',
         status: 'PENDING',
         createdAt: new Date().toISOString(),
@@ -343,10 +346,9 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
         /Prisma transaction rollback/
       );
 
-      // Memory user must remain ronin_free / non-VIP
+      // Memory user must remain free / non-VIP
       const user = memoryStore.users.find(u => u.id === userAId);
-      assert.equal(user?.isVip, false);
-      assert.equal(user?.tier, 'ronin_free');
+      assert.equal(user?.passExpiresAt ?? null, null);
     });
 
     it('B04. Prisma not-found remains not-found', async () => {
@@ -354,8 +356,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       memoryStore.subscriptions.push({
         id: 'sub-local-only',
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH_PRISMA_NOT_FOUND',
         status: 'PENDING',
         createdAt: new Date().toISOString(),
@@ -377,8 +379,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       setPrismaState(null, false);
       const sub = await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH_LOCAL_OK'
       });
       assert.equal(sub.authority, 'AUTH_LOCAL_OK');
@@ -397,8 +399,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
               findUnique: async () => ({
                 id: 'prisma-sub-1',
                 userId: userAId,
-                planId: 'samurai_90days',
-                amount: 199000,
+                planId: 'cycle_pass_90d',
+                amount: 189000,
                 authority: 'AUTH_ISOLATED',
                 status: 'PENDING',
                 createdAt: new Date(),
@@ -408,8 +410,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
               update: async () => ({
                 id: 'prisma-sub-1',
                 userId: userAId,
-                planId: 'samurai_90days',
-                amount: 199000,
+                planId: 'cycle_pass_90d',
+                amount: 189000,
                 authority: 'AUTH_ISOLATED',
                 status: 'SUCCESS',
                 refId: 'REF-PRISMA',
@@ -423,18 +425,14 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
               findUnique: async () => ({
                 id: userAId,
                 name: 'جنگجو الف',
-                isVip: false,
-                tier: 'ronin_free',
-                vipSince: null,
-                vipExpiresAt: null
+                passPlanId: null,
+                passExpiresAt: null
               }),
               update: async () => ({
                 id: userAId,
                 name: 'جنگجو الف',
-                isVip: true,
-                tier: 'vip_samurai',
-                vipSince: new Date(),
-                vipExpiresAt: new Date(Date.now() + 90 * 86400000),
+                passPlanId: 'cycle_pass_90d',
+                passExpiresAt: new Date(Date.now() + 90 * 86400000),
                 paymentRefId: 'REF-PRISMA'
               })
             }
@@ -460,8 +458,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
     it('C01. New payment begins as PENDING', async () => {
       const sub = await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH_STATE_01'
       });
       assert.equal(sub.status, 'PENDING');
@@ -474,8 +472,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
 
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH_STATE_02'
       });
       const completed = await completeSubscription('AUTH_STATE_02', 'REF_02', 'CARD_02');
@@ -489,8 +487,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
 
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH_STATE_03'
       });
       const failed = await markSubscriptionFailed('AUTH_STATE_03', 'کارت نامعتبر');
@@ -505,8 +503,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
 
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH_STATE_04'
       });
       await completeSubscription('AUTH_STATE_04', 'REF_04', 'CARD_04');
@@ -524,8 +522,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
 
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH_STATE_05'
       });
       await markSubscriptionFailed('AUTH_STATE_05', 'رد شد');
@@ -540,8 +538,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
 
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH_STATE_06'
       });
       const first = await completeSubscription('AUTH_STATE_06', 'REF_ORIG', 'CARD_ORIG');
@@ -558,8 +556,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
 
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH_STATE_07'
       });
       const first = await markSubscriptionFailed('AUTH_STATE_07', 'دلیل اول');
@@ -585,8 +583,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
               findUnique: async () => ({
                 id: 'sub-d01',
                 userId: userAId,
-                planId: 'samurai_90days',
-                amount: 199000,
+                planId: 'cycle_pass_90d',
+                amount: 189000,
                 authority: 'AUTH_D01',
                 status: 'PENDING',
                 createdAt: new Date(),
@@ -598,8 +596,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
                 return {
                   id: 'sub-d01',
                   userId: userAId,
-                  planId: 'samurai_90days',
-                  amount: 199000,
+                  planId: 'cycle_pass_90d',
+                  amount: 189000,
                   authority: 'AUTH_D01',
                   status: 'SUCCESS',
                   refId: 'REF_D01',
@@ -614,20 +612,16 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
               findUnique: async () => ({
                 id: userAId,
                 name: 'جنگجو',
-                isVip: false,
-                tier: 'ronin_free',
-                vipSince: null,
-                vipExpiresAt: null
+                passPlanId: null,
+                passExpiresAt: null
               }),
               update: async () => {
                 userUpdated = true;
                 return {
                   id: userAId,
                   name: 'جنگجو',
-                  isVip: true,
-                  tier: 'vip_samurai',
-                  vipSince: new Date(),
-                  vipExpiresAt: new Date(),
+                  passPlanId: 'cycle_pass_90d',
+                  passExpiresAt: new Date(),
                   paymentRefId: 'REF_D01'
                 };
               }
@@ -652,8 +646,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
               findUnique: async () => ({
                 id: 'sub-d02',
                 userId: userAId,
-                planId: 'samurai_90days',
-                amount: 199000,
+                planId: 'cycle_pass_90d',
+                amount: 189000,
                 authority: 'AUTH_D02',
                 status: 'PENDING',
                 createdAt: new Date(),
@@ -712,8 +706,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       setPrismaState(null, false);
       await createSubscriptionRecord({
         userId: 'non-existent-user-xyz',
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH_D04_NO_USER'
       });
 
@@ -725,12 +719,12 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       assert.equal(sub?.status, 'PENDING');
     });
 
-    it('D05. Successful completion persists refId, vipSince and vipExpiresAt', async () => {
+    it('D05. Successful completion persists refId and the pass', async () => {
       setPrismaState(null, false);
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH_D05'
       });
 
@@ -742,9 +736,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
 
       const user = await findUserById(userAId);
       assert.ok(user);
-      assert.equal(user.isVip, true);
-      assert.ok(user.vipSince);
-      assert.ok(user.vipExpiresAt);
+      assert.equal(user.passPlanId, 'cycle_pass_90d');
+      assert.equal(user.passExpiresAt, completed.expiresAt);
       assert.equal(user.paymentRefId, 'REF_D05_PROOF');
     });
   });
@@ -753,11 +746,11 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
   // Group E: Concurrent Verify and Idempotency
   // =========================================================================
   describe('Group E: Concurrent verify and idempotency', () => {
-    it('E01. Adapter-level: Concurrent completion calls result in idempotent VIP state', async () => {
+    it('E01. Adapter-level: Concurrent completion calls result in one pass extension', async () => {
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH_CONCURRENT_01'
       });
 
@@ -772,14 +765,16 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       assert.equal(res2.status, 'SUCCESS');
 
       const user = await findUserById(userAId);
-      assert.equal(user?.isVip, true);
+      assert.equal(user?.passPlanId, 'cycle_pass_90d');
+      const days = Math.round((new Date(user!.passExpiresAt!).getTime() - Date.now()) / 86400000);
+      assert.equal(days, 90, 'two concurrent completions must add the duration once');
     });
 
     it('E02. The second verify call returns the confirmed result', async () => {
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH_CONCURRENT_02'
       });
 
@@ -791,19 +786,19 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       assert.equal(second?.cardPan, first?.cardPan);
     });
 
-    it('E03. Duplicate verify does not extend vipExpiresAt twice', async () => {
+    it('E03. Duplicate verify does not extend the pass twice', async () => {
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH_CONCURRENT_03'
       });
 
       const first = await completeSubscription('AUTH_CONCURRENT_03', 'REF_E03', 'CARD_E03');
-      const firstExp = first?.user?.vipExpiresAt || first?.expiresAt;
+      const firstExp = first?.expiresAt;
 
       const second = await completeSubscription('AUTH_CONCURRENT_03', 'REF_E03', 'CARD_E03');
-      const secondExp = second?.user?.vipExpiresAt || second?.expiresAt;
+      const secondExp = second?.expiresAt;
 
       assert.equal(firstExp, secondExp);
     });
@@ -811,8 +806,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
     it('E04. Duplicate verify does not create duplicate Subscription rows', async () => {
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH_CONCURRENT_04'
       });
 
@@ -826,8 +821,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
     it('E05. Duplicate verify preserves original refId and cardPan', async () => {
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH_CONCURRENT_05'
       });
 
@@ -841,7 +836,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
     it('E06. Adapter-level: Concurrent completion under local fallback mode remains safe', async () => {
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_annual',
+        planId: 'cycle_pass_annual',
         amount: 590000,
         authority: 'AUTH_CONCURRENT_06'
       });
@@ -865,7 +860,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
   // Group F: Server-Authoritative Result and Renewal
   // =========================================================================
   describe('Group F: Server-authoritative result and renewal', () => {
-    it('F01. Server calculates vipExpiresAt from server Plan duration', () => {
+    it('F01. Server calculates passExpiresAt from server Plan duration', () => {
       const now = new Date('2026-09-01T12:00:00.000Z');
       const exp90 = calculateRenewalExpiration(null, 90, now);
       const diffDays90 = Math.round((exp90.getTime() - now.getTime()) / 86400000);
@@ -876,9 +871,9 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       assert.equal(diffDays365, 365);
     });
 
-    it('F02. Active VIP renewal extends from current vipExpiresAt', () => {
+    it('F02. Active pass renewal extends from current passExpiresAt', () => {
       const now = new Date('2026-09-01T12:00:00.000Z');
-      // User currently has VIP valid until 2026-10-01 (30 days from now)
+      // User currently has a pass valid until 2026-10-01 (30 days from now)
       const currentExp = new Date('2026-10-01T12:00:00.000Z');
 
       const renewedExp = calculateRenewalExpiration(currentExp, 90, now);
@@ -890,7 +885,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       assert.equal(diffDaysFromBase, 90);
     });
 
-    it('F03. Inactive or non-VIP renewal extends from server current time', () => {
+    it('F03. Ended or missing pass renewal extends from server current time', () => {
       const now = new Date('2026-09-01T12:00:00.000Z');
       // Already expired yesterday
       const expiredYesterday = new Date('2026-08-31T12:00:00.000Z');
@@ -909,8 +904,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
           Authorization: `Bearer ${userAToken}`
         },
         body: JSON.stringify({
-          planId: 'samurai_90days',
-          vipExpiresAt: clientWantedDate
+          planId: 'cycle_pass_90d',
+          passExpiresAt: clientWantedDate
         })
       });
       assert.equal(res.status, 200);
@@ -925,7 +920,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
         },
         body: JSON.stringify({
           authority: data.authority,
-          vipExpiresAt: clientWantedDate
+          passExpiresAt: clientWantedDate
         })
       });
       assert.equal(verifyRes.status, 200);
@@ -945,7 +940,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
           'Content-Type': 'application/json',
           Authorization: `Bearer ${userAToken}`
         },
-        body: JSON.stringify({ planId: 'samurai_90days' })
+        body: JSON.stringify({ planId: 'cycle_pass_90d' })
       });
       const { authority } = await reqRes.json();
 
@@ -963,10 +958,10 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       assert.ok(data.refId);
       assert.ok(data.cardPan);
       assert.ok(data.authority);
-      assert.equal(data.tier, 'vip_samurai');
+      assert.equal(data.planId, 'cycle_pass_90d');
       assert.ok(data.subscription);
       assert.ok(data.user);
-      assert.equal(data.user.isVip, true);
+      assert.equal(data.user.passPlanId, 'cycle_pass_90d');
     });
   });
 
@@ -985,7 +980,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
           'Content-Type': 'application/json',
           Authorization: `Bearer ${userAToken}`
         },
-        body: JSON.stringify({ planId: 'samurai_90days' })
+        body: JSON.stringify({ planId: 'cycle_pass_90d' })
       });
       assert.equal(res.status, 200);
       const data = await res.json();
@@ -1027,7 +1022,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
           'Content-Type': 'application/json',
           Authorization: `Bearer ${userAToken}`
         },
-        body: JSON.stringify({ planId: 'samurai_90days' })
+        body: JSON.stringify({ planId: 'cycle_pass_90d' })
       });
       const { authority } = await reqRes.json();
 
@@ -1071,8 +1066,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
 
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: 'AUTH_PROVIDER_FAIL'
       });
 
@@ -1103,7 +1098,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
           'Content-Type': 'application/json',
           Authorization: `Bearer ${userAToken}`
         },
-        body: JSON.stringify({ planId: 'samurai_90days' })
+        body: JSON.stringify({ planId: 'cycle_pass_90d' })
       });
       const data = await reqRes.json();
       assert.notEqual(data.mode, 'live');
@@ -1121,6 +1116,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
         process.env.NODE_ENV = 'production';
         process.env.ALLOW_TEST_SHORTCUTS = 'false';
         process.env.JWT_SECRET = 'a-super-secret-production-key-that-is-at-least-32-chars!';
+        stubPrismaAuthUsers();
 
         const adapter = getPaymentAdapter();
         assert.equal(adapter, null);
@@ -1129,8 +1125,6 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
         const validProdToken = generateToken({
           userId: userAId,
           phoneNumber: '09121111111',
-          isVip: false,
-          tier: 'ronin_free',
           isAdmin: false,
           tokenVersion: 0
         });
@@ -1141,7 +1135,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
             'Content-Type': 'application/json',
             Authorization: `Bearer ${validProdToken}`
           },
-          body: JSON.stringify({ planId: 'samurai_90days' })
+          body: JSON.stringify({ planId: 'cycle_pass_90d' })
         });
         assert.equal(res.status, 503);
         const data = await res.json();
@@ -1166,296 +1160,117 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
   // Corrective Pass: Focused Blockers Verification Suites (A, B, C, D)
   // =========================================================================
 
-  describe('Corrective Pass Suite A: Server-Authoritative vipSince Validation', () => {
+  describe('Corrective Pass Suite A: Server-Authoritative Cycle Pass Validation', () => {
     const baseClientUser = {
       id: userAId,
       name: 'سامورایی تست',
       phoneNumber: '09121111111',
-      isVip: false,
-      tier: 'ronin_free' as const,
-      vipSince: '2026-01-01T00:00:00.000Z',
-      vipExpiresAt: null,
-      activeCycleLimit: 1,
+      passPlanId: null,
+      passExpiresAt: null,
       createdAt: new Date().toISOString()
     };
 
     const validFutureExpiresAt = new Date(Date.now() + 90 * 86400000).toISOString();
-    const validServerVipSince = '2026-09-06T10:30:00.000Z';
+    const completedAt = '2026-09-06T15:45:00.000Z';
 
-    it('A01. Missing Server vipSince fails validation', () => {
-      const res = validateAuthoritativePaymentResponse(
+    function verifyWith(tag: string, user: Record<string, unknown>, subscription: Record<string, unknown> = {}) {
+      return validateAuthoritativePaymentResponse(
         {
           data: {
             status: 100,
             subscription: {
               status: 'SUCCESS',
               userId: userAId,
-              authority: 'AUTH_CP_A01',
-              refId: 'REF_CP_A01',
-              amount: 199000
+              authority: `AUTH_CP_${tag}`,
+              refId: `REF_CP_${tag}`,
+              amount: 189000,
+              updatedAt: completedAt,
+              ...subscription
             },
-            user: {
-              id: userAId,
-              isVip: true,
-              tier: 'vip_samurai',
-              vipExpiresAt: validFutureExpiresAt,
-              paymentRefId: 'REF_CP_A01'
-              // vipSince is missing
-            },
-            refId: 'REF_CP_A01'
+            user: { id: userAId, paymentRefId: `REF_CP_${tag}`, ...user },
+            refId: `REF_CP_${tag}`
           },
           currentUserId: userAId,
-          expectedAuthority: 'AUTH_CP_A01'
+          expectedAuthority: `AUTH_CP_${tag}`
         },
         baseClientUser
       );
+    }
 
+    it('A01. Missing server pass plan fails validation', () => {
+      const res = verifyWith('A01', { passExpiresAt: validFutureExpiresAt });
       assert.equal(res.valid, false);
-      assert.equal(res.errorCode, 'INVALID_VIP_SINCE');
+      assert.equal(res.errorCode, 'INVALID_PASS_PLAN');
       assert.equal(res.validatedUser, undefined);
       assert.equal(res.receipt, undefined);
     });
 
-    it('A02. Null Server vipSince fails validation', () => {
-      const res = validateAuthoritativePaymentResponse(
-        {
-          data: {
-            status: 100,
-            subscription: {
-              status: 'SUCCESS',
-              userId: userAId,
-              authority: 'AUTH_CP_A02',
-              refId: 'REF_CP_A02',
-              amount: 199000
-            },
-            user: {
-              id: userAId,
-              isVip: true,
-              tier: 'vip_samurai',
-              vipSince: null,
-              vipExpiresAt: validFutureExpiresAt,
-              paymentRefId: 'REF_CP_A02'
-            },
-            refId: 'REF_CP_A02'
-          },
-          currentUserId: userAId,
-          expectedAuthority: 'AUTH_CP_A02'
-        },
-        baseClientUser
-      );
-
-      assert.equal(res.valid, false);
-      assert.equal(res.errorCode, 'INVALID_VIP_SINCE');
-      assert.equal(res.validatedUser, undefined);
-      assert.equal(res.receipt, undefined);
+    it('A02. Unknown or legacy plan names are not recognized', () => {
+      for (const planId of ['samurai_90days', 'bootcamp_monthly', 'vip_samurai', 'daimyo_master']) {
+        const res = verifyWith('A02', { passPlanId: planId, passExpiresAt: validFutureExpiresAt });
+        assert.equal(res.valid, false, planId);
+        assert.equal(res.errorCode, 'INVALID_PASS_PLAN', planId);
+      }
     });
 
-    it('A03. Empty Server vipSince fails validation', () => {
-      const res = validateAuthoritativePaymentResponse(
-        {
-          data: {
-            status: 100,
-            subscription: {
-              status: 'SUCCESS',
-              userId: userAId,
-              authority: 'AUTH_CP_A03',
-              refId: 'REF_CP_A03',
-              amount: 199000
-            },
-            user: {
-              id: userAId,
-              isVip: true,
-              tier: 'vip_samurai',
-              vipSince: '   ',
-              vipExpiresAt: validFutureExpiresAt,
-              paymentRefId: 'REF_CP_A03'
-            },
-            refId: 'REF_CP_A03'
-          },
-          currentUserId: userAId,
-          expectedAuthority: 'AUTH_CP_A03'
-        },
-        baseClientUser
-      );
-
-      assert.equal(res.valid, false);
-      assert.equal(res.errorCode, 'INVALID_VIP_SINCE');
-      assert.equal(res.validatedUser, undefined);
-      assert.equal(res.receipt, undefined);
+    it('A03. Missing, empty or malformed server passExpiresAt fails validation', () => {
+      for (const passExpiresAt of [undefined, null, '   ', 'not-a-valid-iso-date-string']) {
+        const res = verifyWith('A03', { passPlanId: 'cycle_pass_90d', passExpiresAt });
+        assert.equal(res.valid, false, String(passExpiresAt));
+        assert.equal(res.errorCode, 'INVALID_PASS_EXPIRES_AT', String(passExpiresAt));
+      }
     });
 
-    it('A04. Malformed Server vipSince fails validation', () => {
-      const res = validateAuthoritativePaymentResponse(
-        {
-          data: {
-            status: 100,
-            subscription: {
-              status: 'SUCCESS',
-              userId: userAId,
-              authority: 'AUTH_CP_A04',
-              refId: 'REF_CP_A04',
-              amount: 199000
-            },
-            user: {
-              id: userAId,
-              isVip: true,
-              tier: 'vip_samurai',
-              vipSince: 'not-a-valid-iso-date-string',
-              vipExpiresAt: validFutureExpiresAt,
-              paymentRefId: 'REF_CP_A04'
-            },
-            refId: 'REF_CP_A04'
-          },
-          currentUserId: userAId,
-          expectedAuthority: 'AUTH_CP_A04'
-        },
-        baseClientUser
-      );
-
+    it('A04. A pass that already ended is not an entitlement', () => {
+      const res = verifyWith('A04', { passPlanId: 'cycle_pass_90d', passExpiresAt: '2020-01-01T00:00:00.000Z' });
       assert.equal(res.valid, false);
-      assert.equal(res.errorCode, 'INVALID_VIP_SINCE');
-      assert.equal(res.validatedUser, undefined);
-      assert.equal(res.receipt, undefined);
+      assert.equal(res.errorCode, 'NO_ENTITLEMENT_GRANTED');
     });
 
-    it('A05. Existing Client vipSince cannot rescue a missing Server vipSince', () => {
-      // baseClientUser has an existing vipSince: '2026-01-01T00:00:00.000Z'
+    it('A05. Client pass fields cannot rescue a missing server pass', () => {
       const res = validateAuthoritativePaymentResponse(
         {
           data: {
             status: 100,
-            subscription: {
-              status: 'SUCCESS',
-              userId: userAId,
-              authority: 'AUTH_CP_A05',
-              refId: 'REF_CP_A05',
-              amount: 199000
-            },
-            user: {
-              id: userAId,
-              isVip: true,
-              tier: 'vip_samurai',
-              vipSince: undefined,
-              vipExpiresAt: validFutureExpiresAt,
-              paymentRefId: 'REF_CP_A05'
-            },
+            subscription: { status: 'SUCCESS', userId: userAId, authority: 'AUTH_CP_A05', refId: 'REF_CP_A05', amount: 189000, updatedAt: completedAt },
+            user: { id: userAId, paymentRefId: 'REF_CP_A05' },
             refId: 'REF_CP_A05'
           },
           currentUserId: userAId,
           expectedAuthority: 'AUTH_CP_A05'
         },
-        baseClientUser
+        { ...baseClientUser, passPlanId: 'cycle_pass_annual', passExpiresAt: validFutureExpiresAt } as any
       );
-
       assert.equal(res.valid, false);
-      assert.equal(res.errorCode, 'INVALID_VIP_SINCE');
-      assert.equal(res.validatedUser, undefined);
-      assert.equal(res.receipt, undefined);
+      assert.equal(res.errorCode, 'INVALID_PASS_PLAN');
     });
 
-    it('A06. Valid Server vipSince is copied exactly', () => {
-      const res = validateAuthoritativePaymentResponse(
-        {
-          data: {
-            status: 100,
-            subscription: {
-              status: 'SUCCESS',
-              userId: userAId,
-              authority: 'AUTH_CP_A06',
-              refId: 'REF_CP_A06',
-              amount: 199000
-            },
-            user: {
-              id: userAId,
-              isVip: true,
-              tier: 'vip_samurai',
-              vipSince: validServerVipSince,
-              vipExpiresAt: validFutureExpiresAt,
-              paymentRefId: 'REF_CP_A06'
-            },
-            refId: 'REF_CP_A06'
-          },
-          currentUserId: userAId,
-          expectedAuthority: 'AUTH_CP_A06'
-        },
-        baseClientUser
-      );
-
+    it('A06. Valid server pass fields are copied exactly', () => {
+      const res = verifyWith('A06', { passPlanId: 'cycle_pass_annual', passExpiresAt: validFutureExpiresAt, freeSeasonEndsOn: '1405-02-01' });
       assert.equal(res.valid, true);
-      assert.ok(res.validatedUser);
-      assert.equal(res.validatedUser.vipSince, validServerVipSince);
+      assert.equal(res.validatedUser?.passPlanId, 'cycle_pass_annual');
+      assert.equal(res.validatedUser?.passExpiresAt, validFutureExpiresAt);
+      assert.equal(res.validatedUser?.freeSeasonEndsOn, '1405-02-01');
     });
 
-    it('A07. Receipt date derives only from validated Server vipSince', () => {
-      const testVipSince = '2026-09-06T15:45:00.000Z';
+    it('A07. Receipt date is the server completion time of this payment', () => {
       const expectedFormattedDate = new Intl.DateTimeFormat('fa-IR', {
         dateStyle: 'long',
         timeStyle: 'short'
-      }).format(new Date(testVipSince));
-
-      const res = validateAuthoritativePaymentResponse(
-        {
-          data: {
-            status: 100,
-            subscription: {
-              status: 'SUCCESS',
-              userId: userAId,
-              authority: 'AUTH_CP_A07',
-              refId: 'REF_CP_A07',
-              amount: 199000
-            },
-            user: {
-              id: userAId,
-              isVip: true,
-              tier: 'vip_samurai',
-              vipSince: testVipSince,
-              vipExpiresAt: validFutureExpiresAt,
-              paymentRefId: 'REF_CP_A07'
-            },
-            refId: 'REF_CP_A07'
-          },
-          currentUserId: userAId,
-          expectedAuthority: 'AUTH_CP_A07'
-        },
-        baseClientUser
-      );
-
+      }).format(new Date(completedAt));
+      const res = verifyWith('A07', { passPlanId: 'cycle_pass_90d', passExpiresAt: validFutureExpiresAt });
       assert.equal(res.valid, true);
       assert.ok(res.receipt);
       assert.equal(res.receipt.date, expectedFormattedDate);
     });
 
-    it('A08. Invalid vipSince prevents validatedUser and receipt creation', () => {
-      const res = validateAuthoritativePaymentResponse(
-        {
-          data: {
-            status: 100,
-            subscription: {
-              status: 'SUCCESS',
-              userId: userAId,
-              authority: 'AUTH_CP_A08',
-              refId: 'REF_CP_A08',
-              amount: 199000
-            },
-            user: {
-              id: userAId,
-              isVip: true,
-              tier: 'vip_samurai',
-              vipSince: 'invalid-date',
-              vipExpiresAt: validFutureExpiresAt,
-              paymentRefId: 'REF_CP_A08'
-            },
-            refId: 'REF_CP_A08'
-          },
-          currentUserId: userAId,
-          expectedAuthority: 'AUTH_CP_A08'
-        },
-        baseClientUser
-      );
-
-      assert.equal(res.valid, false);
-      assert.equal(res.validatedUser, undefined);
-      assert.equal(res.receipt, undefined);
+    it('A08. A paused pass is a usable entitlement (purchase while paused)', () => {
+      const res = verifyWith('A08', {
+        passPlanId: 'cycle_pass_annual',
+        passExpiresAt: validFutureExpiresAt,
+        passPausedAt: new Date(Date.now() - 86400000).toISOString()
+      });
+      assert.equal(res.valid, true);
     });
   });
 
@@ -1531,6 +1346,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       process.env.NODE_ENV = 'production';
       process.env.ALLOW_TEST_SHORTCUTS = 'true';
       setPaymentAdapterOverride(null);
+      stubPrismaAuthUsers();
 
       const res = await fetch(`${baseUrl}/api/payment/request`, {
         method: 'POST',
@@ -1538,7 +1354,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
           'Content-Type': 'application/json',
           Authorization: `Bearer ${userAToken}`
         },
-        body: JSON.stringify({ planId: 'samurai_90days' })
+        body: JSON.stringify({ planId: 'cycle_pass_90d' })
       });
 
       assert.equal(res.status, 503);
@@ -1582,8 +1398,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       assert.ok(active);
       const reqRes = await active.requestPayment({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000
+        planId: 'cycle_pass_90d',
+        amount: 189000
       });
 
       assert.notEqual(reqRes.mode, 'live');
@@ -1595,6 +1411,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       process.env.NODE_ENV = 'production';
       process.env.ALLOW_TEST_SHORTCUTS = 'true';
       setPaymentAdapterOverride(null);
+      stubPrismaAuthUsers();
 
       // Attempting to initiate payment via request endpoint in production fails closed
       const res = await fetch(`${baseUrl}/api/payment/request`, {
@@ -1604,7 +1421,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
           Authorization: `Bearer ${userAToken}`
         },
         body: JSON.stringify({
-          planId: 'samurai_90days',
+          planId: 'cycle_pass_90d',
           testShortcutPayload: { simulate: true }
         })
       });
@@ -1624,8 +1441,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const authority = 'AUTH_CP_C01_TIMEOUT';
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority
       });
 
@@ -1662,8 +1479,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const authority = 'AUTH_CP_C02_UNAVAIL';
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority
       });
 
@@ -1699,8 +1516,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const authority = 'AUTH_CP_C03_UNKNOWN';
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority
       });
 
@@ -1737,8 +1554,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const authority = 'AUTH_CP_C04_NORETRY';
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority
       });
 
@@ -1782,8 +1599,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const authority = 'AUTH_CP_C05_DEFINITIVE';
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority
       });
 
@@ -1829,8 +1646,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const authority = 'AUTH_CP_C06_AMBIGUOUS';
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority
       });
 
@@ -1876,8 +1693,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const authority = 'AUTH_CP_C07_VIP';
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority
       });
 
@@ -1902,22 +1719,20 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       });
 
       const user = await findUserById(userAId);
-      assert.equal(user?.isVip, false);
-      assert.equal(user?.tier, 'ronin_free');
+      assert.equal(user?.passExpiresAt ?? null, null);
     });
 
-    it('C08. No exception changes vipSince or vipExpiresAt', async () => {
+    it('C08. No exception changes the pass', async () => {
       const user = await findUserById(userAId);
-      assert.equal(user?.vipSince, null);
-      assert.equal(user?.vipExpiresAt, null);
+      assert.equal(user?.passExpiresAt ?? null, null);
     });
 
     it('C09. Raw Provider error message is absent', async () => {
       const authority = 'AUTH_CP_C09_LEAK';
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority
       });
 
@@ -1954,8 +1769,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const authority = 'AUTH_CP_C10_DIAG';
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority
       });
 
@@ -2027,7 +1842,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
 
       // The simulator only displays metadata (package title, amount, authority) and a single confirm button
       assert.ok(content.includes('شبیه‌ساز پرداخت (محیط توسعه)'));
-      assert.ok(content.includes('تایید پرداخت شبیه‌سازی‌شده'));
+      assert.ok(content.includes('پرداخت شبیه‌سازی‌شده'));
       assert.ok(content.includes('DEV ONLY'));
       assert.equal(content.includes('expMonth'), false);
       assert.equal(content.includes('expYear'), false);
@@ -2044,8 +1859,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const authority = 'AUTH_CP_E01_NO_REFID';
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority
       });
 
@@ -2082,9 +1897,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       assert.equal(sub?.refId, null);
 
       const user = await findUserById(userAId);
-      assert.equal(user?.isVip, false);
-      assert.equal(user?.vipSince, null);
-      assert.equal(user?.vipExpiresAt, null);
+      assert.equal(user?.passExpiresAt ?? null, null);
       assert.equal(user?.paymentRefId, null);
     });
 
@@ -2093,8 +1906,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const authorityEmpty = 'AUTH_CP_E02_EMPTY';
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: authorityEmpty
       });
 
@@ -2132,8 +1945,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const authorityWhitespace = 'AUTH_CP_E02_WHITESPACE';
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority: authorityWhitespace
       });
 
@@ -2168,7 +1981,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       assert.equal(subWhitespace?.status, 'PENDING');
 
       const user = await findUserById(userAId);
-      assert.equal(user?.isVip, false);
+      assert.equal(user?.passExpiresAt ?? null, null);
       assert.equal(user?.paymentRefId, null);
     });
 
@@ -2176,8 +1989,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const authority = 'AUTH_CP_E03_NO_PAN';
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority
       });
 
@@ -2217,7 +2030,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       assert.equal(sub?.cardPan, null);
 
       const user = await findUserById(userAId);
-      assert.equal(user?.isVip, true);
+      assert.equal(user?.passPlanId, 'cycle_pass_90d');
       assert.equal(user?.paymentRefId, 'CONFIRMED-TX-998811');
     });
 
@@ -2226,8 +2039,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const exactRefId = 'EXACT-PROV-REF-TOKEN-987654321';
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority
       });
 
@@ -2269,8 +2082,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const authority = 'AUTH_CP_E05_SANITIZE';
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority
       });
 
@@ -2314,8 +2127,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const authority = 'AUTH_CP_F01_UNKNOWN_VERIFY';
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority
       });
 
@@ -2354,9 +2167,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
 
       // User must remain untouched
       const user = await findUserById(userAId);
-      assert.equal(user?.isVip, false);
-      assert.equal(user?.vipSince, null);
-      assert.equal(user?.vipExpiresAt, null);
+      assert.equal(user?.passExpiresAt ?? null, null);
       assert.equal(user?.paymentRefId, null);
     });
 
@@ -2381,7 +2192,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
           'Content-Type': 'application/json',
           Authorization: `Bearer ${userAToken}`
         },
-        body: JSON.stringify({ planId: 'samurai_90days' })
+        body: JSON.stringify({ planId: 'cycle_pass_90d' })
       });
 
       assert.equal(res.status, 503);
@@ -2400,8 +2211,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const authority = 'AUTH_CP_F03_DEFINITIVE_REJECT';
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority
       });
 
@@ -2439,15 +2250,15 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       assert.equal(sub?.status, 'FAILED');
 
       const user = await findUserById(userAId);
-      assert.equal(user?.isVip, false);
+      assert.equal(user?.passExpiresAt ?? null, null);
     });
 
     it('F04. Network timeout regression remains retryable HTTP 503 and Subscription PENDING', async () => {
       const authority = 'AUTH_CP_F04_TIMEOUT';
       await createSubscriptionRecord({
         userId: userAId,
-        planId: 'samurai_90days',
-        amount: 199000,
+        planId: 'cycle_pass_90d',
+        amount: 189000,
         authority
       });
 
@@ -2480,7 +2291,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       assert.equal(sub?.status, 'PENDING');
 
       const user = await findUserById(userAId);
-      assert.equal(user?.isVip, false);
+      assert.equal(user?.passExpiresAt ?? null, null);
     });
   });
 });

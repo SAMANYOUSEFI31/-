@@ -18,16 +18,18 @@ import {
   isAllowedCycleEndDate,
   cycleEndDestination,
   continuePrefillFromCycle,
-} from '../../src/engine/cycleEnd.js';
-import { computeCycleMetrics } from '../../src/engine/bushidoCalculations.js';
-import { findOverlappingCycle, defaultCycleStartDate } from '../../src/utils/cycleValidation.js';
+} from '../../shared/engine/cycleEnd.js';
+import { computeCycleMetrics } from '../../shared/engine/bushidoCalculations.js';
+import { NO_DAY_GOAL_FOCUS, NO_GOAL_FOCUS, type GoalFocusLookup } from '../../shared/engine/dayFocus.js';
+import { findOverlappingCycle, defaultCycleStartDate } from '../../shared/engine/cycleValidation.js';
 import { toReviewRequestBody } from '../../src/sync/reviewRequestBody.js';
 import { createReviewSchema, updateCycleSchema } from '../../server/utils/validation.js';
 import {
   WEEKLY_REVIEW_COPY,
   CYCLE_END_REVIEW_COPY,
-} from '../../src/config/reviewStrategicTurnCopy.js';
-import type { Cycle, DailyLog, Review } from '../../src/types.js';
+} from '../../shared/config/reviewStrategicTurnCopy.js';
+import type { Cycle, DailyLog, Review } from '../../shared/types.js';
+import { readAppShellSource } from '../contracts/appShellSource';
 
 const root = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -41,14 +43,11 @@ function stripComments(src: string): string {
 function cycle(over: Partial<Cycle> = {}): Cycle {
   return {
     id: 'c-real',
-    title: 'چرخهٔ آزمون',
+    title: 'فصل آزمون',
     startDate: '2026-12-01',
     endDate: '2027-02-28',
     lengthDays: 90,
     targetTheme: 'معنای آزمون',
-    customHabitTitle: 'نوشتن',
-    customHabitSubtitle: 'روزی ۲۰۰ کلمه',
-    customHabitBankId: 'bank-1',
     ...over,
   };
 }
@@ -62,13 +61,11 @@ function log(date: string, over: Partial<DailyLog> = {}): DailyLog {
     workout: false,
     study: false,
     journal: false,
-    hardTask: false,
-    specialMission: false,
     ...over,
   } as DailyLog;
 }
 
-const full = { wakeUp: true, workout: true, study: true, journal: true, hardTask: true };
+const full = { wakeUp: true, workout: true, study: true, journal: true };
 
 const baseInput: DueLayerInput = {
   isToday: true,
@@ -80,20 +77,23 @@ const baseInput: DueLayerInput = {
   hasCycleEndDue: false,
 };
 
-describe('M3-1 due queue: cycle_end is the rest tier, after weekly and goal end (ذ۳)', () => {
-  it('goal end and weekly outrank cycle_end', () => {
+describe('M3-1 due queue → PRD 2.3: cycle_end leads once the period is over', () => {
+  it('cycle_end outranks every other due card', () => {
     assert.equal(
-      resolveDueLayer({ ...baseInput, hasCycleEndDue: true, hasGoalEndDue: true, hasWeeklyDue: true }),
-      'goal_end'
-    );
-    assert.equal(
-      resolveDueLayer({ ...baseInput, hasCycleEndDue: true, hasWeeklyDue: true }),
-      'weekly'
+      resolveDueLayer({
+        ...baseInput,
+        hasCycleEndDue: true,
+        hasMissedIncomplete: true,
+        hasMissedUnlogged: true,
+        hasGoalEndDue: true,
+        hasWeeklyDue: true,
+      }),
+      'cycle_end'
     );
     assert.equal(resolveDueLayer({ ...baseInput, hasCycleEndDue: true }), 'cycle_end');
   });
-  it('a missed day still comes first', () => {
-    assert.equal(resolveDueLayer({ ...baseInput, hasCycleEndDue: true, hasMissedUnlogged: true }), 'missed_unlogged');
+  it('without a season end, a missed day still comes first', () => {
+    assert.equal(resolveDueLayer({ ...baseInput, hasMissedUnlogged: true, hasWeeklyDue: true }), 'missed_unlogged');
   });
   it('never on sample data', () => {
     assert.equal(resolveDueLayer({ ...baseInput, isSample: true, hasCycleEndDue: true }), null);
@@ -133,25 +133,30 @@ describe('M3-2 review availability', () => {
 });
 
 describe('M3-3 honest summary', () => {
-  it('counts each closed day once; perfect days are a subset of standard', () => {
+  it('counts each closed day once; «روز پیشرو» days are a subset of standard', () => {
     const c = cycle({ startDate: '2026-12-01', endDate: '2026-12-05' });
+    const missionDoneOnFirst: GoalFocusLookup = (date) =>
+      date === '2026-12-01' ? { dueGoalHabitIds: ['gh-1'], doneGoalHabitIds: new Set(['gh-1']) } : NO_DAY_GOAL_FOCUS;
     const s = summarizeCycleEnd(c, [
-      log('2026-12-01', { ...full, specialMission: true }),
+      log('2026-12-01', { ...full }),
       log('2026-12-02', { ...full }),
       log('2026-12-03', { wakeUp: true }),
       log('2026-12-04', { wakeUp: true, failureReason: 'x', countermeasure: 'y' }),
-    ], '2026-12-10');
+    ], '2026-12-10', missionDoneOnFirst);
     assert.deepEqual(s, {
-      totalDays: 5, standard: 2, perfect: 1, incomplete: 2, reviewed: 1, unlogged: 1, loggedDays: 4,
+      totalDays: 5, standard: 2, mastery: 1, incomplete: 2, reviewed: 1, unlogged: 1, loggedDays: 4,
     });
   });
-  it('ignores virtual placeholders and logs of other cycles', () => {
-    const c = cycle({ startDate: '2026-12-01', endDate: '2026-12-02' });
+  it('ignores virtual placeholders and sample rows; a day counts by its date (ADR-039 §7)', () => {
+    const c = cycle({ startDate: '2026-12-01', endDate: '2026-12-03' });
     const s = summarizeCycleEnd(c, [
       log('2026-12-01', { id: 'virtual-x', isVirtual: true } as Partial<DailyLog>),
-      log('2026-12-02', { ...full, cycleId: 'other' }),
-    ], '2026-12-10');
-    assert.equal(s.loggedDays, 0);
+      log('2026-12-02', { ...full, cycleId: 'sample-cycle-u1' }),
+      // Written under the previous season's id while its end review was pending: still this season's day.
+      log('2026-12-03', { ...full, cycleId: 'previous-season' }),
+    ], '2026-12-10', NO_GOAL_FOCUS);
+    assert.equal(s.loggedDays, 1);
+    assert.equal(s.standard, 1);
     assert.equal(s.unlogged, 2);
   });
   it('review surface shows no percentage, grade or title', () => {
@@ -187,10 +192,10 @@ describe('M3-4 early end and unarchive', () => {
   });
   it('metrics of an early-ended cycle span only its real days', () => {
     const ended = applyEarlyEnd(cycle(), '2026-12-20', 't');
-    const m = computeCycleMetrics(ended, [], [ended], '2026-12-25');
+    const m = computeCycleMetrics(ended, [], [ended], '2026-12-25', NO_GOAL_FOCUS);
     assert.equal(m.elapsedDays, 20);
     assert.equal(m.remainingDays, 0);
-    const today = computeCycleMetrics(ended, [], [ended], '2026-12-20');
+    const today = computeCycleMetrics(ended, [], [ended], '2026-12-20', NO_GOAL_FOCUS);
     assert.equal(today.remainingDays, 0);
   });
   it('unarchive restores the planned end when nothing overlaps', () => {
@@ -257,24 +262,21 @@ describe('M3-5 review decision → destination', () => {
     assert.equal(cycleEndDestination('adjust'), 'create_with_reference');
     assert.equal(cycleEndDestination('stop'), 'battlefield');
   });
-  it('continue pre-fills meaning and the 5th habit, never dates or title', () => {
+  it('continue pre-fills meaning and length, never dates or title', () => {
     const p = continuePrefillFromCycle(cycle());
     assert.deepEqual(p, {
       targetTheme: 'معنای آزمون',
-      customHabitTitle: 'نوشتن',
-      customHabitSubtitle: 'روزی ۲۰۰ کلمه',
-      customHabitBankId: 'bank-1',
       lengthDays: 90,
     });
   });
   it('copy is one source with the shared triad labels', () => {
-    assert.equal(CYCLE_END_REVIEW_COPY.titleFa, 'مرور پایان چرخه');
+    assert.equal(CYCLE_END_REVIEW_COPY.titleFa, 'مرور پایان فصل');
     assert.equal(CYCLE_END_REVIEW_COPY.continue.labelFa, 'ادامه');
     assert.equal(CYCLE_END_REVIEW_COPY.adjust.labelFa, 'تنظیم مسیر');
     assert.equal(CYCLE_END_REVIEW_COPY.stop.labelFa, 'فعلاً نه');
   });
   it('App saves Review scope cycle_end, archives the cycle and routes by decision', () => {
-    assert.match(read('src/App.tsx'), /useAppCycleEnd\(/);
+    assert.match(readAppShellSource(), /useAppCycleEnd\(/);
     const app = read('src/app/useAppCycleEnd.ts');
     assert.match(app, /scope: 'cycle_end'/);
     assert.match(app, /cycleEndDestination\(/);
@@ -311,8 +313,8 @@ describe('M3-6 one name: no court words in shipped text', () => {
     return out;
   }
   // server/ is scanned too: API messageFa strings reach the user (an «دیوان» survived there).
-  it('src/ and server/ have no دیوان / دادگاه / قرارگاه / حکم outside comments', () => {
-    const hits = [...walk('src'), ...walk('server')]
+  it('src/, shared/ and server/ have no دیوان / دادگاه / قرارگاه / حکم outside comments', () => {
+    const hits = [...walk('src'), ...walk('shared'), ...walk('server')]
       .map((f) => ({ f, src: stripComments(read(f)) }))
       .filter(({ src }) => banned.test(src))
       .map(({ f }) => f);
@@ -341,12 +343,12 @@ describe('M3-7 weekly «پایان» is back and opens the early-end confirmatio
     // Owner wave 2026-12-15 item 4: one promise = one truth. Today stays in this cycle, so a
     // new cycle made now starts tomorrow; archive happens when the review is saved.
     assert.match(src, /روزهای باقی‌مانده ثبت‌نشده حساب نمی‌شوند/);
-    assert.match(src, /با ذخیرهٔ مرور پایان، چرخه بایگانی می‌شود/);
+    assert.match(src, /با ذخیرهٔ مرور پایان، فصل بایگانی می‌شود/);
     assert.match(src, /از فردا شروع می‌شود/);
-    assert.doesNotMatch(src, /بلافاصله چرخهٔ تازه/);
-    assert.match(src, /امروز آخرین روز این چرخه حساب می‌شود/);
-    assert.match(src, /پایان چرخه/);
-    assert.match(src, /انصراف/);
+    assert.doesNotMatch(src, /بلافاصله فصل تازه/);
+    assert.match(src, /امروز آخرین روز این فصل حساب می‌شود/);
+    assert.match(src, /پایان فصل/);
+    assert.match(src, /<ConfirmDialog/); // «انصراف» is the shared ConfirmDialog's second action
   });
   it('the weekly stop is stored only after the early end is confirmed', () => {
     const app = read('src/app/useAppCycleEnd.ts');
@@ -368,20 +370,26 @@ describe('M3-8 entries', () => {
   it('Command shows the review CTA instead of «رفتن به دیوان»', () => {
     const src = read('src/features/dashboard/CycleDashboardView.tsx');
     assert.match(src, /onOpenCycleEndReview/);
-    assert.match(src, /مرور پایان چرخه/);
+    assert.match(src, /مرور پایان فصل/);
   });
   it('Battlefield renders the cycle_end due card', () => {
     const src = read('src/features/battlefield/BattlefieldView.tsx');
     assert.match(src, /hasCycleEndDue/);
     assert.match(src, /dueLayer === 'cycle_end'/);
   });
-  it('Battlefield blocks logging after the cycle period (no orphan logs)', () => {
-    assert.match(read('src/features/battlefield/BattlefieldView.tsx'), /isAfterCycleEnd/);
+  it('→ ADR-039 (ت۷): a day after the cycle end stays writable and is never orphaned', () => {
+    const bf = read('src/features/battlefield/BattlefieldView.tsx');
+    // The period lock no longer includes the after-end days; the banner says where they count.
+    assert.match(bf, /const isPeriodLocked = isCycleArchived \|\| isFuture \|\| isBeforeCycleStart;/);
+    assert.match(bf, /isAfterCycleEnd\s*\?\s*'این روز بعد از پایان فصل است/);
+    // Membership is by date range (logBelongsToCycle), and a cycle delete adopts covered rows.
+    assert.match(read('server/db/cycles.ts'), /adoptionTargetOnCycleDelete/);
+    assert.match(read('src/app/useAppCycleActions.ts'), /adoptionTargetOnCycleDelete/);
   });
-  it('archived banner offers a next step («شروع چرخه»), not a dead end', () => {
+  it('archived banner offers a next step («شروع فصل»), not a dead end', () => {
     const src = read('src/features/battlefield/BattlefieldView.tsx');
     const banner = src.slice(src.indexOf('battlefield-archived-banner'), src.indexOf('showMissedDayReview ?'));
-    assert.match(banner, /شروع چرخه/);
+    assert.match(banner, /شروع فصل/);
   });
 });
 
@@ -393,23 +401,24 @@ describe('M3-9 delete cycle leaves no trace', () => {
     assert.match(del, /memoryStore\.reviews\s*=\s*memoryStore\.reviews\.filter/);
   });
   it('client drops the cycle reviews locally', () => {
-    assert.match(read('src/App.tsx'), /setReviews\(\(prev\) => prev\.filter\(\(r\) => r\.cycleId !== cycleId\)\)/);
+    assert.match(readAppShellSource(), /setReviews\(\(prev\) => prev\.filter\(\(r\) => r\.cycleId !== cycleId\)\)/);
   });
   it('delete text names exactly what is removed', () => {
     const src = read('src/features/archives/components/ArchivesCycleModals.tsx');
-    assert.match(src, /روزهای ثبت‌شده، کالبدشکافی‌ها و مرورهای این چرخه/);
+    assert.match(src, /روزهای ثبت‌شده، کالبدشکافی‌ها و مرورهای این فصل/);
   });
 });
 
 describe('M3-10 an early-ended cycle no longer reads as «active»', () => {
   it('status is review-ready on the early-end day', () => {
     const ended = applyEarlyEnd(cycle(), '2026-12-20', 't');
-    const m = computeCycleMetrics(ended, [], [ended], '2026-12-20');
+    const m = computeCycleMetrics(ended, [], [ended], '2026-12-20', NO_GOAL_FOCUS);
     assert.equal(m.status, 'ready_for_court');
-    assert.equal(m.statusLabelFa, 'آمادهٔ مرور پایان چرخه');
+    assert.equal(m.statusLabelFa, 'آمادهٔ مرور پایان فصل');
   });
   it('Command shows the real span, not the planned length', () => {
     const src = read('src/features/dashboard/CycleDashboardView.tsx');
-    assert.match(src, /cycleSpanDays = metrics\.elapsedDays \+ metrics\.remainingDays/);
+    // The day map is built from the season's real range (seasonDays), so an early end shortens it.
+    assert.match(src, /const spanDays = days\.length \|\| metrics\.elapsedDays \+ metrics\.remainingDays/);
   });
 });

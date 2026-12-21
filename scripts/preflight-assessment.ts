@@ -110,7 +110,6 @@ export const REQUIRED_TABLES = [
 
 export const REQUIRED_ENUMS = [
   "UserRole",
-  "UserTier",
   "DayStatus",
   "SubscriptionStatus"
 ] as const;
@@ -118,14 +117,15 @@ export const REQUIRED_ENUMS = [
 export const REQUIRED_CRITICAL_COLUMNS = [
   { table: "User", column: "tokenVersion" },
   { table: "User", column: "analyticsOptOut" },
+  { table: "User", column: "datasetGeneration" },
   { table: "Cycle", column: "revision" },
-  { table: "Cycle", column: "customHabitTitle" },
-  { table: "Cycle", column: "customHabitSubtitle" },
   { table: "DailyLog", column: "revision" },
   { table: "DailyLog", column: "lastClientOperationId" },
+  { table: "DailyLog", column: "focusGoalHabitId" },
   { table: "OtpCode", column: "purpose" },
   { table: "OtpCode", column: "codeHash" },
   { table: "Subscription", column: "authority" },
+  { table: "Subscription", column: "anonymizedAt" },
   { table: "ProductEvent", column: "name" },
   { table: "ProductEvent", column: "props" },
   { table: "ProductEvent", column: "clientTs" },
@@ -138,7 +138,6 @@ export const REQUIRED_CRITICAL_COLUMNS = [
   { table: "Goal", column: "endDate" },
   { table: "Goal", column: "status" },
   { table: "Goal", column: "revision" },
-  { table: "GoalHabit", column: "goalId" },
   { table: "GoalHabit", column: "daysOfWeek" },
   { table: "GoalHabit", column: "intentionCue" },
   { table: "GoalHabit", column: "intentionAction" },
@@ -156,14 +155,13 @@ export const REQUIRED_FOREIGN_KEYS: ForeignKeyContract[] = [
   { table: "DailyLog", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
   { table: "DailyLog", column: "cycleId", foreignTable: "Cycle", foreignColumn: "id", deleteRule: "CASCADE" },
   { table: "OtpCode", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
-  { table: "Subscription", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
+  { table: "Subscription", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "SET NULL" },
   { table: "BootcampProgress", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
   { table: "ProductEvent", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
   { table: "Review", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
   { table: "Goal", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
   { table: "Goal", column: "parentId", foreignTable: "Goal", foreignColumn: "id", deleteRule: "SET NULL" },
   { table: "GoalHabit", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
-  { table: "GoalHabit", column: "goalId", foreignTable: "Goal", foreignColumn: "id", deleteRule: "SET NULL" },
   { table: "GoalCheckin", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
   { table: "GoalCheckin", column: "goalHabitId", foreignTable: "GoalHabit", foreignColumn: "id", deleteRule: "CASCADE" },
   { table: "GoalHabitLink", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
@@ -200,7 +198,13 @@ export const EXPECTED_INCREMENTAL_MIGRATIONS = [
   "20261210_x_legacy_cleanup_terminology",
   "20261211_m2_habit_goal_links",
   "20261211_z_m3_cycle_early_end",
-  "20261215_habit_archive_periods"
+  "20261215_habit_archive_periods",
+  "20261220_wave2_generation_deletion",
+  "20261220_wave5_drop_goalhabit_goalid",
+  "20261220_wave5_free_tier_default",
+  "20261221_prd_wave1_four_pillars_focus",
+  "20261222_wave5_cycle_pass",
+  "20261223_logged_on_day"
 ];
 
 function arraysEqual(a: string[], b: string[]): boolean {
@@ -366,7 +370,7 @@ export function evaluatePreflightAssessment(input: PreflightAssessmentInput): Pr
     blockers.push(`Missing critical columns: ${missingColumns.join(", ")}`);
   }
   if (missingForeignKeys.length > 0) {
-    blockers.push(`Missing or non-CASCADE foreign keys: ${missingForeignKeys.join(", ")}`);
+    blockers.push(`Missing or mismatched foreign keys: ${missingForeignKeys.join(", ")}`);
   }
   if (missingUniqueContracts.length > 0) {
     blockers.push(`Missing or mismatched unique contracts: ${missingUniqueContracts.join(", ")}`);

@@ -16,7 +16,7 @@ import {
   performVisibilityRefetch,
   defaultVisibilityCoordinator
 } from '../../src/sync/visibilitySyncUtils.js';
-import { DailyLog, Cycle } from '../../src/types.js';
+import { DailyLog, Cycle } from '../../shared/types.js';
 
 describe('Phase 2A: Habit Tick Stability & Visibility Hardening', () => {
   const mockStorage: Record<string, string> = {};
@@ -53,8 +53,6 @@ describe('Phase 2A: Habit Tick Stability & Visibility Hardening', () => {
           workout: false,
           study: false,
           journal: false,
-          hardTask: false,
-          specialMission: false,
           revision: 1,
           isSynced: true
         }
@@ -85,8 +83,6 @@ describe('Phase 2A: Habit Tick Stability & Visibility Hardening', () => {
           workout: false,
           study: false,
           journal: false,
-          hardTask: false,
-          specialMission: false,
           revision: 1,
           isSynced: true
         }
@@ -104,15 +100,15 @@ describe('Phase 2A: Habit Tick Stability & Visibility Hardening', () => {
         study: true
       });
 
-      // Tap 3: specialMission (built on logsAfterTap2)
+      // Tap 3: journal (built on logsAfterTap2)
       const { nextLogs: logsAfterTap3 } = applyOptimisticLogUpdate(logsAfterTap2, {
         ...logsAfterTap2[0],
-        specialMission: true
+        journal: true
       });
 
       assert.equal(logsAfterTap3[0].workout, true);
       assert.equal(logsAfterTap3[0].study, true);
-      assert.equal(logsAfterTap3[0].specialMission, true);
+      assert.equal(logsAfterTap3[0].journal, true);
       assert.equal(logsAfterTap3[0].wakeUp, false);
       assert.equal(logsAfterTap3[0].isSynced, false);
     });
@@ -129,8 +125,6 @@ describe('Phase 2A: Habit Tick Stability & Visibility Hardening', () => {
           workout: true, // User optimistically checked workout
           study: false,
           journal: false,
-          hardTask: false,
-          specialMission: false,
           revision: 1,
           isSynced: false // Pending mutation
         }
@@ -146,8 +140,6 @@ describe('Phase 2A: Habit Tick Stability & Visibility Hardening', () => {
           workout: false, // Server does not have workout checked yet
           study: false,
           journal: false,
-          hardTask: false,
-          specialMission: false,
           revision: 2, // Server advanced revision from another operation
           isSynced: true
         }
@@ -230,8 +222,6 @@ describe('Phase 2A: Habit Tick Stability & Visibility Hardening', () => {
         workout: false,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         revision: 1,
         isSynced: true
       };
@@ -262,8 +252,6 @@ describe('Phase 2A: Habit Tick Stability & Visibility Hardening', () => {
           workout: true,
           study: false,
           journal: false,
-          hardTask: false,
-          specialMission: false,
           isSynced: false
         }
       ];
@@ -282,8 +270,6 @@ describe('Phase 2A: Habit Tick Stability & Visibility Hardening', () => {
         workout: true,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         revision: 1
       };
 
@@ -317,8 +303,6 @@ describe('Phase 2A: Habit Tick Stability & Visibility Hardening', () => {
         workout: true,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         revision: 1
       };
 

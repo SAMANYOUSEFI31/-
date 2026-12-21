@@ -1,18 +1,19 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeCycleMetrics } from '../../src/engine/bushidoCalculations.js';
+import { computeCycleMetrics } from '../../shared/engine/bushidoCalculations.js';
+import { NO_GOAL_FOCUS } from '../../shared/engine/dayFocus.js';
 import {
   cycleEndDateFromStart,
   resolveCycleLengthDays,
-} from '../../src/config/cycleConfig.js';
+} from '../../shared/config/cycleConfig.js';
 import {
   findDueWeeklyWindow,
   listWeeklyWindowsForCycle,
   weeklyReviewDue,
-} from '../../src/engine/reviewEngine.js';
-import { deriveIncompleteUnresolvedLogs } from '../../src/engine/incompleteAutopsy.js';
+} from '../../shared/engine/reviewEngine.js';
+import { deriveIncompleteUnresolvedLogs } from '../../shared/engine/incompleteAutopsy.js';
 import { deriveUnloggedDays } from '../../src/features/autopsy/unloggedDayUtils.js';
-import type { Cycle, DailyLog, Review } from '../../src/types.js';
+import type { Cycle, DailyLog, Review } from '../../shared/types.js';
 
 describe('S2 cycle lengthDays (30 / 90)', () => {
   it('resolves lengthDays and endDate span for 30 and 90', () => {
@@ -35,7 +36,7 @@ describe('S2 cycle lengthDays (30 / 90)', () => {
       isArchived: false,
       reportRead: false,
     };
-    const metrics = computeCycleMetrics(cycle, [], [cycle], '2026-09-10');
+    const metrics = computeCycleMetrics(cycle, [], [cycle], '2026-09-10', NO_GOAL_FOCUS);
     assert.equal(metrics.elapsedDays, 10);
     assert.equal(metrics.remainingDays, 20);
   });
@@ -52,7 +53,7 @@ describe('S2 cycle lengthDays (30 / 90)', () => {
       isArchived: false,
       reportRead: false,
     };
-    const metrics = computeCycleMetrics(cycle, [], [cycle], '2026-09-10');
+    const metrics = computeCycleMetrics(cycle, [], [cycle], '2026-09-10', NO_GOAL_FOCUS);
     assert.equal(metrics.elapsedDays, 10);
     assert.equal(metrics.remainingDays, 80);
   });
@@ -61,7 +62,7 @@ describe('S2 cycle lengthDays (30 / 90)', () => {
 describe('S2 unlogged ≠ incomplete', () => {
   const cycle: Cycle = {
     id: 'c-unlog',
-    title: 'چرخه',
+    title: 'فصل',
     startDate: '2026-09-01',
     endDate: '2026-11-29',
     lengthDays: 90,
@@ -72,7 +73,7 @@ describe('S2 unlogged ≠ incomplete', () => {
   };
 
   it('counts missing past days as unlogged, not unresolved debt', () => {
-    const metrics = computeCycleMetrics(cycle, [], [cycle], '2026-09-03');
+    const metrics = computeCycleMetrics(cycle, [], [cycle], '2026-09-03', NO_GOAL_FOCUS);
     assert.equal(metrics.unloggedDaysCount, 2);
     assert.equal(metrics.incompleteUnresolvedCount, 0);
     assert.equal(metrics.inactiveDaysCount, 2);
@@ -88,11 +89,9 @@ describe('S2 unlogged ≠ incomplete', () => {
         workout: false,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
       },
     ];
-    const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-09-02');
+    const metrics = computeCycleMetrics(cycle, logs, [cycle], '2026-09-02', NO_GOAL_FOCUS);
     assert.equal(metrics.incompleteDaysCount, 1);
     // Field retained for API compat — means incomplete-without-review, not a product-debt gate.
     assert.equal(metrics.incompleteUnresolvedCount, 1);
@@ -118,7 +117,7 @@ describe('S2 unlogged ≠ incomplete', () => {
       endDate: '2026-09-30',
       lengthDays: 30,
     };
-    const m30 = computeCycleMetrics(c30, [], [c30], '2026-10-01');
+    const m30 = computeCycleMetrics(c30, [], [c30], '2026-10-01', NO_GOAL_FOCUS);
     assert.equal(m30.remainingDays, 0);
     assert.equal(m30.isCourtReady, true);
     assert.ok(m30.unloggedDaysCount >= 1);
@@ -139,11 +138,9 @@ describe('S2 unlogged ≠ incomplete', () => {
         workout: false,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
       },
     ];
-    const m90 = computeCycleMetrics(c90, sparseLogs, [c90], '2026-11-30');
+    const m90 = computeCycleMetrics(c90, sparseLogs, [c90], '2026-11-30', NO_GOAL_FOCUS);
     assert.equal(m90.remainingDays, 0);
     assert.equal(m90.isCourtReady, true);
     assert.equal(m90.incompleteDaysCount, 1);
@@ -162,7 +159,7 @@ describe('S2 unlogged ≠ incomplete', () => {
 describe('S2 weekly review rolling windows', () => {
   const cycle: Cycle = {
     id: 'c-week',
-    title: 'چرخه',
+    title: 'فصل',
     startDate: '2026-09-01',
     endDate: '2026-09-30',
     lengthDays: 30,

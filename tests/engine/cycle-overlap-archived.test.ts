@@ -2,8 +2,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { findOverlappingCycle, validateCycleDates } from '../../src/utils/cycleValidation.js';
-import type { Cycle } from '../../src/types.js';
+import { findOverlappingCycle, validateCycleDates } from '../../shared/engine/cycleValidation.js';
+import type { Cycle } from '../../shared/types.js';
 
 function cycle(partial: Partial<Cycle> & Pick<Cycle, 'id' | 'title' | 'startDate'>): Cycle {
   return {
@@ -59,7 +59,7 @@ describe('Create-cycle overlap validation vs archived peers', () => {
   // CreateCycleModal, whose overlap check is findOverlappingCycle (archived peers excluded).
   it('the one create-cycle overlap check skips archived peers', () => {
     const src = fs.readFileSync(
-      path.join(process.cwd(), 'src/utils/cycleValidation.ts'),
+      path.join(process.cwd(), 'shared/engine/cycleValidation.ts'),
       'utf8'
     );
     assert.match(src, /!c\.isArchived/);
@@ -72,7 +72,7 @@ describe('Create-cycle overlap validation vs archived peers', () => {
 
   it('engine overlap filter excludes isArchived peers', () => {
     const engine = fs.readFileSync(
-      path.join(process.cwd(), 'src/engine/bushidoCalculations.ts'),
+      path.join(process.cwd(), 'shared/engine/bushidoCalculations.ts'),
       'utf8'
     );
     assert.match(engine, /c\.id !== cycle\.id && !c\.isArchived/);

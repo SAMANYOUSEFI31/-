@@ -1,5 +1,6 @@
 /**
- * M2 migration on a real PostgreSQL (ADR-024): pre-M2 data → M2 schema.
+ * M2 migration on a real PostgreSQL (ADR-024): pre-M2 data → M2 schema → the wave-5 drop of
+ * the legacy GoalHabit.goalId column.
  *
  * Proves on a scratch schema (dropped afterwards):
  *  - no Goal / GoalHabit / GoalCheckin / DailyLog row is lost, duplicated or rewritten
@@ -8,7 +9,9 @@
  *  - a cross-user (corrupt) habit → goal pointer is NOT linked;
  *  - re-running the migration SQL is a no-op (idempotent);
  *  - every goal summary is identical before and after (engine snapshot);
- *  - deleting a goal no longer deletes the habit (SET NULL); deleting a habit removes its
+ *  - the wave-5 migration links any origin pair still missing a link, then drops goalId
+ *    without touching any other habit data;
+ *  - deleting a goal never deletes a habit (only its links go); deleting a habit removes its
  *    links and checkins (CASCADE).
  *
  * Skips when no local/CI PostgreSQL is reachable (same URL rules as backup-restore-proof).
@@ -20,10 +23,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { PrismaClient } from '@prisma/client';
-import { goalSummary, goalLinkedSummary } from '../../src/engine/goalsEngine.js';
+import { goalSummary, goalLinkedSummary } from '../../shared/engine/goalsEngine.js';
 
 const ROOT = process.cwd();
 const M2 = '20261211_m2_habit_goal_links';
+const DROP_GOAL_ID = '20261220_wave5_drop_goalhabit_goalid';
 
 function baseUrl(): string {
   if (process.env.TEST_DATABASE_URL) return process.env.TEST_DATABASE_URL;
@@ -83,15 +87,24 @@ let available = false;
 let tmpDir = '';
 let db: PrismaClient;
 
-function stageMigrations(includeM2: boolean) {
+/** Stage every migration whose folder name sorts before `upTo` (or all when null). */
+function stageMigrationsBefore(upTo: string | null) {
   const src = path.join(ROOT, 'prisma/migrations');
   const dst = path.join(tmpDir, 'migrations');
   fs.rmSync(dst, { recursive: true, force: true });
   fs.mkdirSync(dst, { recursive: true });
   for (const name of fs.readdirSync(src)) {
-    if (!includeM2 && name === M2) continue;
+    if (upTo && name >= upTo) continue;
     fs.cpSync(path.join(src, name), path.join(dst, name), { recursive: true });
   }
+}
+
+async function hasGoalIdColumn(): Promise<boolean> {
+  const rows = await db.$queryRawUnsafe<Array<unknown>>(
+    `SELECT 1 FROM information_schema.columns
+     WHERE table_schema = current_schema() AND table_name = 'GoalHabit' AND column_name = 'goalId'`
+  );
+  return rows.length > 0;
 }
 
 async function snapshot(table: string, orderBy = 'id') {
@@ -104,7 +117,7 @@ describe('M2 migration — real PostgreSQL', () => {
     if (!available) return;
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'm2-mig-'));
     fs.copyFileSync(path.join(ROOT, 'prisma/schema.prisma'), path.join(tmpDir, 'schema.prisma'));
-    stageMigrations(false);
+    stageMigrationsBefore(M2);
     prismaCli(['migrate', 'deploy', '--schema', path.join(tmpDir, 'schema.prisma')], url);
     db = new PrismaClient({ datasourceUrl: url });
   });
@@ -149,8 +162,8 @@ describe('M2 migration — real PostgreSQL', () => {
       DailyLog: await snapshot('DailyLog'),
     };
 
-    // --- apply M2 ---
-    stageMigrations(true);
+    // --- apply M2 (and nothing after it) ---
+    stageMigrationsBefore(`${M2}~`);
     prismaCli(['migrate', 'deploy', '--schema', path.join(tmpDir, 'schema.prisma')], url);
 
     for (const table of Object.keys(before) as Array<keyof typeof before>) {
@@ -193,11 +206,39 @@ describe('M2 migration — real PostgreSQL', () => {
       assert.deepEqual(linked, legacy, `summary for ${g.id} must not change`);
     }
 
-    // --- FK behaviour after M2 ---
+    // --- wave 5: drop GoalHabit.goalId ---
+    // A pair that lost its link before the drop is linked again from the goal start.
+    await exec(`DELETE FROM "GoalHabitLink" WHERE "goalHabitId" = 'hA3'`);
+    const habitCore = `SELECT "id","userId","title","daysOfWeek","archivedAt","createdAt" FROM "GoalHabit" ORDER BY "id"`;
+    const habitsBeforeDrop = await db.$queryRawUnsafe<Array<Record<string, unknown>>>(habitCore);
+    stageMigrationsBefore(null);
+    prismaCli(['migrate', 'deploy', '--schema', path.join(tmpDir, 'schema.prisma')], url);
+    assert.equal(await hasGoalIdColumn(), false, 'GoalHabit.goalId is dropped');
+    assert.deepEqual(
+      await db.$queryRawUnsafe<Array<Record<string, unknown>>>(habitCore),
+      habitsBeforeDrop,
+      'no habit row is lost or rewritten'
+    );
+    const linksAfterDrop = await db.$queryRawUnsafe<Array<Record<string, any>>>(
+      `SELECT * FROM "GoalHabitLink" ORDER BY "goalHabitId"`
+    );
+    assert.deepEqual(
+      linksAfterDrop.map((l) => [l.userId, l.goalId, l.goalHabitId, l.countFrom, l.unlinkedAt]),
+      [
+        ['uA', 'gA1', 'hA1', '2026-03-01', null],
+        ['uA', 'gA2', 'hA2', '2026-02-01', null],
+        ['uA', 'gA1', 'hA3', '2026-03-01', null],
+        ['uB', 'gB1', 'hB1', '2026-03-05', null],
+      ],
+      'the missing origin link is restored; the cross-user pointer is still never linked'
+    );
+    const dropSql = path.join(ROOT, 'prisma/migrations', DROP_GOAL_ID, 'migration.sql');
+    prismaCli(['db', 'execute', '--file', dropSql, '--schema', path.join(tmpDir, 'schema.prisma')], url);
+
+    // --- FK behaviour after the drop ---
     await exec(`DELETE FROM "Goal" WHERE "id" = 'gA1'`);
-    const hA1 = await db.$queryRawUnsafe<Array<any>>(`SELECT "goalId" FROM "GoalHabit" WHERE "id"='hA1'`);
+    const hA1 = await db.$queryRawUnsafe<Array<any>>(`SELECT "id" FROM "GoalHabit" WHERE "id"='hA1'`);
     assert.equal(hA1.length, 1, 'deleting a goal keeps the (possibly shared) habit');
-    assert.equal(hA1[0].goalId, null);
     const linkLeft = await db.$queryRawUnsafe<Array<any>>(`SELECT 1 FROM "GoalHabitLink" WHERE "goalId"='gA1'`);
     assert.equal(linkLeft.length, 0, 'only the goal links go away');
     const checkinsLeft = await db.$queryRawUnsafe<Array<any>>(`SELECT 1 FROM "GoalCheckin" WHERE "goalHabitId"='hA1'`);

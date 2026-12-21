@@ -2,7 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { MoreHorizontal } from 'lucide-react';
 import { pushModal, removeModal, isModalTopmost } from '../../hooks/modalStack';
 
-import { Button } from '../../../design-system';
+import { Button, RowButton } from '../../../design-system';
 /**
  * Row overflow actions «⋯» (ADR-033, ds-gaps §7). A real menu: role="menu" / "menuitem",
  * focus moves into the menu, ArrowUp/ArrowDown/Home/End move, Escape closes and returns focus,
@@ -23,11 +23,17 @@ export interface OverflowMenuProps {
   label: string;
   items: OverflowMenuItem[];
   triggerTestId?: string;
+  /**
+   * `auto` (default) opens upward when the trigger sits in the lower part of the viewport, so the
+   * menu never hides under the bottom navigation or runs off the screen.
+   */
+  placement?: 'auto' | 'above' | 'below';
   className?: string;
 }
 
-export function OverflowMenu({ label, items, triggerTestId, className = '' }: OverflowMenuProps) {
+export function OverflowMenu({ label, items, triggerTestId, placement = 'auto', className = '' }: OverflowMenuProps) {
   const [open, setOpen] = useState(false);
+  const [opensAbove, setOpensAbove] = useState(placement === 'above');
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
@@ -83,15 +89,20 @@ export function OverflowMenu({ label, items, triggerTestId, className = '' }: Ov
 
   return (
     <div className={`relative ${className}`.trim()}>
-      <Button variant="ghost"
+      <Button variant="icon"
         ref={triggerRef}
         type="button"
         data-testid={triggerTestId}
         onClick={(e) => {
           e.stopPropagation();
+          if (!open && placement === 'auto' && triggerRef.current) {
+            const { bottom } = triggerRef.current.getBoundingClientRect();
+            setOpensAbove(bottom > window.innerHeight * 0.6);
+          } else if (placement !== 'auto') {
+            setOpensAbove(placement === 'above');
+          }
           setOpen((v) => !v);
         }}
-        className="w-11 h-11 inline-flex items-center justify-center radius-control-sm focus-ring-tactical"
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -105,10 +116,12 @@ export function OverflowMenu({ label, items, triggerTestId, className = '' }: Ov
           id={menuId}
           role="menu"
           aria-label={label}
-          className="absolute top-full end-0 mt-1 z-20 min-w-40 surface-z3 border-subtle radius-control shadow-overlay p-1"
+          className={`absolute ${opensAbove ? 'bottom-full mb-1' : 'top-full mt-1'} end-0 z-20 min-w-40 ds-menu`}
         >
           {items.map((item) => (
-            <button
+            <RowButton
+              layout="menu"
+              tone={item.tone}
               key={item.id}
               type="button"
               role="menuitem"
@@ -120,12 +133,9 @@ export function OverflowMenu({ label, items, triggerTestId, className = '' }: Ov
                 triggerRef.current?.focus();
                 item.onSelect();
               }}
-              className={`w-full min-h-11 px-3 text-start text-sm font-semibold radius-control-sm hover:surface-z2 focus-ring-tactical cursor-pointer whitespace-nowrap ${
-                item.tone === 'danger' ? 'text-danger' : 'text-role-primary'
-              }`}
             >
               {item.label}
-            </button>
+            </RowButton>
           ))}
         </div>
       ) : null}

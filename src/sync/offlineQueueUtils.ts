@@ -5,7 +5,6 @@ import {
   getScopedStorageKey,
   GUEST_QUEUE_OWNER,
   OFFLINE_QUEUE_PREFIX,
-  LEGACY_OFFLINE_QUEUE_KEY,
   shouldQueueOfflineMutation
 } from './storageCore';
 
@@ -16,7 +15,6 @@ export {
   getScopedStorageKey,
   GUEST_QUEUE_OWNER,
   OFFLINE_QUEUE_PREFIX,
-  LEGACY_OFFLINE_QUEUE_KEY,
   shouldQueueOfflineMutation
 };
 

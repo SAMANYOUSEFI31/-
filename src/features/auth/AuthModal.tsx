@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { backdropMotion, dialogMotion } from '../../shared/motion/presets';
 import { useTriggerOrigin } from '../../shared/motion/useTriggerOrigin';
-import { UserProfile } from '../../types';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
+import { UserProfile } from '../../../shared/types';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { haptics } from '../../utils/haptics';
 import { useBodyScrollLock } from '../../shared/hooks/useBodyScrollLock';
 import { useModalAccessibility } from '../../shared/hooks/useModalAccessibility';
@@ -33,7 +33,8 @@ import { AuthRegisterPanel } from './components/AuthRegisterPanel';
 import { AuthForgotPanel } from './components/AuthForgotPanel';
 import { AuthSecretDevPanel } from './components/AuthSecretDevPanel';
 
-import { Button } from '../../design-system';
+import { Button, OptionButton, Card } from '../../design-system';
+import { hasUsablePass, passFieldsFromServer, resolveOfferStatus } from '../../../shared/offer/entitlement';
 interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -183,13 +184,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         name: data.user.name || 'سامورایی دیسیپلین',
         email: data.user.email || undefined,
         phoneNumber: data.user.phoneNumber || undefined,
-        tier: data.user.tier || (data.user.isVip ? 'vip_samurai' : 'free'),
-        isVip: Boolean(data.user.isVip),
         isAdmin: Boolean(data.user.isAdmin),
-        vipSince: data.user.vipSince,
-        vipExpiresAt: data.user.vipExpiresAt,
-        paymentRefId: data.user.paymentRefId,
-        activeCycleLimit: data.user.isVip ? 999 : 1
+        ...passFieldsFromServer(data.user),
+        paymentRefId: data.user.paymentRefId
       };
 
       haptics.standardDaySuccess();
@@ -296,13 +293,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         name: data.user.name || 'سامورایی دیسیپلین',
         email: data.user.email || undefined,
         phoneNumber: data.user.phoneNumber || undefined,
-        tier: data.user.tier || (data.user.isVip ? 'vip_samurai' : 'free'),
-        isVip: Boolean(data.user.isVip),
         isAdmin: Boolean(data.user.isAdmin),
-        vipSince: data.user.vipSince,
-        vipExpiresAt: data.user.vipExpiresAt,
-        paymentRefId: data.user.paymentRefId,
-        activeCycleLimit: data.user.isVip ? 999 : 1
+        ...passFieldsFromServer(data.user),
+        paymentRefId: data.user.paymentRefId
       };
 
       haptics.standardDaySuccess();
@@ -407,13 +400,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         name: data.user.name || 'سامورایی دیسیپلین',
         email: data.user.email || undefined,
         phoneNumber: data.user.phoneNumber || undefined,
-        tier: data.user.tier || (data.user.isVip ? 'vip_samurai' : 'free'),
-        isVip: Boolean(data.user.isVip),
         isAdmin: Boolean(data.user.isAdmin),
-        vipSince: data.user.vipSince,
-        vipExpiresAt: data.user.vipExpiresAt,
-        paymentRefId: data.user.paymentRefId,
-        activeCycleLimit: data.user.isVip ? 999 : 1
+        ...passFieldsFromServer(data.user),
+        paymentRefId: data.user.paymentRefId
       };
 
       haptics.standardDaySuccess();
@@ -447,13 +436,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           name: data.user.name || (role === 'admin' ? 'فرمانده ارشد سامورایی (مدیر ارشد)' : 'کاربر آزمایشی'),
           email: data.user.email,
           phoneNumber: data.user.phoneNumber,
-          tier: data.user.tier || (data.user.isVip ? 'vip_samurai' : 'free'),
-          isVip: Boolean(data.user.isVip),
           isAdmin: Boolean(data.user.isAdmin),
-          vipSince: data.user.vipSince,
-          vipExpiresAt: data.user.vipExpiresAt,
-          paymentRefId: data.user.paymentRefId,
-          activeCycleLimit: data.user.isVip ? 999 : 1
+          ...passFieldsFromServer(data.user),
+          paymentRefId: data.user.paymentRefId
         };
 
         onAuthSuccess(data.token, userProfile);
@@ -483,12 +468,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         aria-busy={isLoading}
         tabIndex={-1}
         {...dialogMotion(Boolean(shouldReduceMotion))}
-        className="surface-z3 border-standard radius-overlay w-full max-w-md shadow-raised overflow-hidden flex flex-col modal-dialog-resilient my-auto focus-container"
+        className="ds-panel w-full max-w-md overflow-hidden flex flex-col modal-dialog-resilient my-auto focus-container"
         onClick={stopDialogPropagation}
       >
         {/* Header */}
-        <div className="px-5 sm:px-6 py-4 border-b border-standard flex items-center justify-between surface-z3 shrink-0">
-          <div className="flex items-center gap-3">
+        <div className="ds-panel-header">
+          <div className="flex items-center gap-3 min-w-0">
             <span
               className="w-10 h-10 radius-control surface-z2 border-standard inline-flex items-center justify-center gap-0 leading-none shadow-raised shrink-0"
               aria-hidden="true"
@@ -496,7 +481,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <BushidoLogo variant="mark-white" size={22} decorative />
             </span>
             <div className="min-w-0">
-              <h2 id="auth-title" className="text-base font-bold text-role-primary truncate">
+              <h2 id="auth-title" className="ds-section-title">
                 {currentUser?.id ? 'پروفایل و حساب کاربری' : 'مرام‌نامه رزمندگان بوشیدو'}
               </h2>
               <p id="auth-description" className="text-xs text-role-secondary leading-relaxed text-start">
@@ -504,10 +489,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </p>
             </div>
           </div>
-          <Button variant="ghost"
+          <Button variant="icon"
             type="button"
             onClick={onClose}
-            className="w-11 h-11 min-w-11 min-h-11 radius-control flex items-center justify-center shrink-0 touch-manipulation focus-ring-tactical"
+            className="shrink-0"
             title="بستن"
             aria-label="بستن"
           >
@@ -517,8 +502,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         {/* Navigation Tabs (Only when not logged in) */}
         {!currentUser?.id && (
-          <div role="tablist" aria-label="شیوه‌های احراز هویت" className="px-5 sm:px-6 pt-4 pb-2 surface-z2 border-b border-standard flex gap-2">
-            <Button
+          <div role="tablist" aria-label="شیوه‌های احراز هویت" className="ds-panel-tabs">
+            <OptionButton layout="tab"
               id="auth-tab-login"
               type="button"
               role="tab"
@@ -527,13 +512,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               tabIndex={activeTab === 'login' ? 0 : -1}
               onKeyDown={handleTabKeyDown}
               onClick={() => switchTab('login')}
-              variant={activeTab === 'login' ? 'mastery' : 'secondary'} className={`flex-1 min-h-11 py-2 radius-control text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${activeTab === 'login' ? 'shadow-raised' : ''}`}
+              className="flex-1"
             >
               <LogIn className="w-3.5 h-3.5" />
               <span>ورود با شماره</span>
-            </Button>
+            </OptionButton>
 
-            <Button
+            <OptionButton layout="tab"
               id="auth-tab-register"
               type="button"
               role="tab"
@@ -542,13 +527,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               tabIndex={activeTab === 'register' ? 0 : -1}
               onKeyDown={handleTabKeyDown}
               onClick={() => switchTab('register')}
-              variant={activeTab === 'register' ? 'mastery' : 'secondary'} className={`flex-1 min-h-11 py-2 radius-control text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${activeTab === 'register' ? 'shadow-raised' : ''}`}
+              className="flex-1"
             >
               <UserPlus className="w-3.5 h-3.5" />
               <span>ثبت‌نام پیامکی</span>
-            </Button>
+            </OptionButton>
 
-            <Button
+            <OptionButton layout="tab"
               id="auth-tab-forgot"
               type="button"
               role="tab"
@@ -557,20 +542,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               tabIndex={activeTab === 'forgot' ? 0 : -1}
               onKeyDown={handleTabKeyDown}
               onClick={() => switchTab('forgot')}
-              variant={activeTab === 'forgot' ? 'mastery' : 'secondary'} className={`flex-1 min-h-11 py-2 radius-control text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap focus-ring-tactical touch-manipulation ${activeTab === 'forgot' ? 'shadow-raised' : ''}`}
+              className="flex-1"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>بازیابی رمز</span>
-            </Button>
+            </OptionButton>
           </div>
         )}
 
         {/* Scrollable Content Body */}
-        <div className="p-5 sm:p-6 overflow-y-auto overscroll-contain flex-1 min-h-0">
+        <div className="ds-panel-body flex-1">
           {currentUser?.id ? (
             /* Logged in state */
             <div className="space-y-5">
-              <div className="surface-z2 border-standard radius-container p-4 space-y-3">
+              <Card nested className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className="w-10 h-10 radius-control surface-z3 flex items-center justify-center text-reward font-bold">
@@ -584,16 +569,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     </div>
                   </div>
 
-                  {currentUser.isVip ? (
-                    <span className="bg-reward-subtle text-reward text-xs font-bold px-2 py-1 radius-control flex items-center gap-1">
-                      <Crown className="w-3.5 h-3.5 text-reward" />
-                      VIP
-                    </span>
-                  ) : (
-                    <span className="surface-z3 text-role-secondary text-xs px-2 py-1 radius-control-sm">
-                      رایگان
-                    </span>
-                  )}
+                  <span className="surface-z3 text-role-secondary text-xs px-2 py-1 radius-control-sm">
+                    {hasUsablePass(resolveOfferStatus(currentUser)) ? 'گذرنامهٔ فعال' : 'بدون گذرنامه'}
+                  </span>
                 </div>
 
                 <div className="pt-2 border-t border-subtle grid grid-cols-2 gap-2 text-xs">
@@ -607,20 +585,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <div className="surface-z3 radius-control p-2 text-center">
                     <span className="text-xs text-role-muted block mb-0.5">سطح دسترسی</span>
                     <span className="text-reward font-bold">
-                      {currentUser.isAdmin ? 'فرمانده ارشد (مدیر)' : (currentUser.isVip ? 'سامورایی ویژه VIP' : 'کاربر عادی')}
+                      {currentUser.isAdmin ? 'فرمانده ارشد (مدیر)' : 'کاربر عادی'}
                     </span>
                   </div>
                 </div>
-              </div>
+              </Card>
 
               <div className="flex gap-3">
                 <Button variant="secondary"
                   type="button"
                   onClick={onLogout}
-                  className="w-full min-h-11 font-bold text-sm py-3 radius-container flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical"
+                  className="w-full"
                 >
                   <LogOut className="w-4 h-4 text-role-muted" />
-                  <span>خروج از حساب کاربری</span>
+                  <span>خروج از حساب</span>
                 </Button>
               </div>
             </div>

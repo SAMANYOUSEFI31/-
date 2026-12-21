@@ -1,4 +1,4 @@
-import type { FeatureFlags } from '../../config/featureFlags';
+import type { FeatureFlags } from '../../../shared/config/featureFlags';
 
 export type AnalyticsPropValue = boolean | number | string;
 

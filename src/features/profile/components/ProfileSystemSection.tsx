@@ -1,16 +1,7 @@
 import React from 'react';
-import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { soundFX } from '../../../utils/audioEffects';
-import {
-  Settings,
-  Clock,
-  AlertTriangle,
-  RotateCcw,
-  Check,
-  Moon,
-  ShieldCheck,
-} from 'lucide-react';
-import { Button, OptionButton } from '../../../design-system';
+import { Activity, Check, Moon } from 'lucide-react';
+import { OptionButton, Card, SectionHeader } from '../../../design-system';
 
 export interface ProfileSystemSectionProps {
   currentCutoff: number;
@@ -18,8 +9,6 @@ export interface ProfileSystemSectionProps {
   handleSelectCutoffHour: (hour: number) => void;
   analyticsOptOut: boolean;
   onToggleAnalyticsOptOut: (next: boolean) => void;
-  onResetData: () => void;
-  showNotice: (msg: string) => void;
 }
 
 export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
@@ -28,130 +17,61 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
   handleSelectCutoffHour,
   analyticsOptOut,
   onToggleAnalyticsOptOut,
-  onResetData,
-  showNotice,
 }) => (
-            <div className="space-y-4">
-              <div className="surface-z1 border-standard radius-overlay p-5 sm:p-6 shadow-raised space-y-6">
-                {/* Master Header */}
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 radius-container surface-z2 flex items-center justify-center text-role-secondary shrink-0">
-                    <Settings className="w-5 h-5 text-role-secondary" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="text-base font-bold text-role-primary">
-                      تنظیمات و پیکربندی سامانه
-                    </h3>
-                    <p className="text-xs text-role-secondary mt-0.5 leading-relaxed">
-                      مهلت کات‌آف شبانه، حریم داده و بازنشانی
-                    </p>
-                  </div>
-                </div>
+  // Settings page type (ADR-039): one section per subject, header outside the card, no icon boxes,
+  // no state color. Backup, reset and account deletion live in «حساب» › «حریم خصوصی و داده‌ها» (PRD 4.2).
+  <div className="ds-page-stack">
+    <section aria-labelledby="settings-day-end-title" className="space-y-2">
+      <SectionHeader id="settings-day-end-title" icon={<Moon aria-hidden="true" />} title="پایان روز" />
+      <Card className="space-y-3">
+        <p className="text-sm text-role-secondary leading-relaxed text-start">
+          تیک‌ها تا این ساعت هنوز برای روز قبل ثبت می‌شوند.
+        </p>
+        <div role="radiogroup" aria-labelledby="settings-day-end-title" className="grid grid-cols-1 @md:grid-cols-2 gap-2">
+          {cutoffHoursList.map((item) => {
+            const isSelected = currentCutoff === item.hour;
+            return (
+              <OptionButton
+                layout="tile"
+                role="radio"
+                aria-checked={isSelected}
+                aria-pressed={isSelected}
+                key={item.hour}
+                type="button"
+                onClick={() => handleSelectCutoffHour(item.hour)}
+              >
+                <span className="whitespace-nowrap">{item.label}</span>
+                {isSelected ? <Check className="w-4 h-4 shrink-0" aria-hidden="true" /> : null}
+              </OptionButton>
+            );
+          })}
+        </div>
+      </Card>
+    </section>
 
-                {/* Sub-Card 1: Cutoff Hour Configuration */}
-                <div className="surface-z2 border-standard radius-container p-4 sm:p-5 space-y-4">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 radius-control surface-z3 flex items-center justify-center text-role-secondary shrink-0">
-                      <Moon className="w-4 h-4 text-role-secondary" />
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-bold text-role-primary">
-                        مهلت پایانی شبانه (مرز کات‌آف)
-                      </h4>
-                      <p className="text-xs text-role-secondary mt-0.5">
-                        ثبت عادات تا پیش از این ساعت برای روز قبل محاسبه می‌شود.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-3 gap-2 pt-1">
-                    {cutoffHoursList.map(item => {
-                      const isSelected = currentCutoff === item.hour;
-                      return (
-                        <OptionButton aria-pressed={isSelected}
-                          key={item.hour}
-                          type="button"
-                          onClick={() => handleSelectCutoffHour(item.hour)}
-                          className="px-4 py-3 min-h-11 text-xs font-bold flex items-center justify-between focus-ring-tactical"
-                        >
-                          <span className="whitespace-nowrap">{item.label}</span>
-                          {isSelected ? (
-                            <span className="w-4 h-4 radius-pill bg-white text-canvas-root flex items-center justify-center font-bold shrink-0">
-                              <Check className="w-2.5 h-2.5" strokeWidth={3} />
-                            </span>
-                          ) : (
-                            <span className="w-4 h-4 radius-pill border border-standard surface-z3 shrink-0" />
-                          )}
-                        </OptionButton>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Sub-Card 2: Product analytics privacy */}
-                <div className="surface-z2 border-standard radius-container p-4 sm:p-5 space-y-4">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 radius-control surface-z3 flex items-center justify-center text-role-secondary shrink-0">
-                      <ShieldCheck className="w-4 h-4 text-role-secondary" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h4 className="text-sm font-bold text-role-primary">
-                        رویدادهای محصولی
-                      </h4>
-                      <p className="text-xs text-role-secondary mt-0.5 leading-relaxed text-start">
-                        فقط زمان‌های تصمیم (مثل باز شدن اپ یا حرکت بعدی) بدون متن آزاد تو ثبت می‌شود تا مسیر محصول روشن بماند.
-                      </p>
-                    </div>
-                  </div>
-
-                  <OptionButton aria-pressed={!analyticsOptOut}
-                    type="button"
-                    role="switch"
-                    aria-checked={!analyticsOptOut}
-                    onClick={() => {
-                      soundFX.playCheck();
-                      onToggleAnalyticsOptOut(!analyticsOptOut);
-                    }}
-                    className="w-full px-4 py-3 min-h-11 text-xs font-bold flex items-center justify-between focus-ring-tactical"
-                  >
-                    <span className="whitespace-nowrap">
-                      {!analyticsOptOut ? 'ارسال رویدادها روشن است' : 'ارسال رویدادها خاموش است'}
-                    </span>
-                    <span
-                      className={`w-4 h-4 radius-pill shrink-0 transition-colors ${
-                        !analyticsOptOut
-                          ? 'bg-white text-canvas-root flex items-center justify-center'
-                          : 'border border-standard surface-z3'
-                      }`}
-                      aria-hidden
-                    >
-                      {!analyticsOptOut ? <Check className="w-2.5 h-2.5" strokeWidth={3} /> : null}
-                    </span>
-                  </OptionButton>
-                </div>
-
-                {/* Sub-Card 4: Danger Zone */}
-                <div className="surface-z2 border border-danger-subtle radius-container p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-start sm:items-center gap-3">
-                    <div className="w-9 h-9 radius-container bg-danger-subtle border border-danger-subtle flex items-center justify-center text-danger shrink-0">
-                      <AlertTriangle className="w-4.5 h-4.5" />
-                    </div>
-                    <div className="space-y-0.5 text-start">
-                      <h4 className="font-bold text-sm text-danger">
-                        بازنشانی همهٔ داده‌ها
-                      </h4>
-                    </div>
-                  </div>
-
-                  <Button variant="danger-subtle"
-                    type="button"
-                    onClick={onResetData}
-                    className="font-bold px-4 py-3 radius-container text-xs flex items-center justify-center gap-2 whitespace-nowrap shrink-0 shadow-raised min-h-11 focus-ring-tactical"
-                  >
-                    <RotateCcw className="w-4 h-4" />
-                    <span>بازنشانی</span>
-                  </Button>
-                </div>
-              </div>
-            </div>
+    <section aria-labelledby="settings-analytics-title" className="space-y-2">
+      <SectionHeader id="settings-analytics-title" icon={<Activity aria-hidden="true" />} title="رویدادهای محصولی" />
+      <Card className="space-y-3">
+        <p className="text-sm text-role-secondary leading-relaxed text-start">
+          فقط زمان تصمیم‌ها (مثل باز شدن اپ یا حرکت بعدی) ثبت می‌شود، بدون هیچ متنی که نوشته‌ای.
+        </p>
+        <OptionButton
+          layout="tile"
+          type="button"
+          role="switch"
+          aria-checked={!analyticsOptOut}
+          aria-pressed={!analyticsOptOut}
+          id="settings-analytics-switch"
+          onClick={() => {
+            soundFX.playCheck();
+            onToggleAnalyticsOptOut(!analyticsOptOut);
+          }}
+          className="w-full"
+        >
+          <span>ارسال رویدادهای محصولی</span>
+          <span className="text-sm text-role-secondary">{!analyticsOptOut ? 'روشن' : 'خاموش'}</span>
+        </OptionButton>
+      </Card>
+    </section>
+  </div>
 );

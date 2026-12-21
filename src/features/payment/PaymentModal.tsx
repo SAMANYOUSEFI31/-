@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { useReducedMotion } from 'motion/react';
-import { UserProfile, SubscriptionPlan } from '../../types';
-import { PLANS } from '../../config/plans';
+import { Badge, Button, DialogActions, DialogBody, DialogHeader, List, ListRow, OptionButton } from '../../design-system';
+import { UserProfile, SubscriptionPlan } from '../../../shared/types';
+import { PLANS, per30DaysToman } from '../../../shared/config/plans';
+import { formatPersianPrice, toPersianDigits } from '../../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
 import { Dialog } from '../../shared/components/overlay/Dialog';
@@ -10,17 +11,7 @@ import {
   AuthoritativePaymentReceipt
 } from './paymentValidation';
 import { readSessionToken } from '../../shared/auth/sessionTokenStore';
-import { 
-  Crown, 
-  Check, 
-  Lock, 
-  CreditCard, 
-  CheckCircle2, 
-  AlertCircle, 
-  X, 
-  Loader2, 
-  FlaskConical
-} from 'lucide-react';
+import { Ticket, Check, Lock, CreditCard, CheckCircle2, AlertCircle, X, FlaskConical } from 'lucide-react';
 
 interface PaymentModalProps {
   userProfile: UserProfile;
@@ -42,8 +33,6 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const [paymentError, setPaymentError] = useState('');
   const [receiptData, setReceiptData] = useState<AuthoritativePaymentReceipt | null>(null);
 
-  const shouldReduceMotion = useReducedMotion();
-
   const titleId =
     step === 'plans'
       ? 'payment-modal-title'
@@ -58,14 +47,17 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       : 'payment-success-desc';
 
   const handlePlanKeyDown = (e: React.KeyboardEvent, index: number) => {
+    const radios = e.currentTarget.closest('[role="radiogroup"]')?.querySelectorAll<HTMLButtonElement>('[role="radio"]');
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
       e.preventDefault();
       const nextIndex = (index + 1) % PLANS.length;
       setSelectedPlan(PLANS[nextIndex]);
+      radios?.[nextIndex]?.focus();
     } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
       e.preventDefault();
       const prevIndex = (index - 1 + PLANS.length) % PLANS.length;
       setSelectedPlan(PLANS[prevIndex]);
+      radios?.[prevIndex]?.focus();
     }
   };
 
@@ -75,7 +67,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     try {
       const token = readSessionToken();
       if (!token) {
-        setPaymentError('برای ارتقا به VIP، ابتدا باید وارد حساب کاربری خود شوید.');
+        setPaymentError('برای خرید گذرنامه، ابتدا وارد حساب شو.');
         setIsLoading(false);
         return;
       }
@@ -198,103 +190,81 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       titleId={titleId}
       descriptionId={descriptionId}
       focusKey={step}
-      panelClassName="text-role-primary overflow-hidden flex flex-col max-h-[min(100dvh-1.5rem,52rem)]"
     >
         {/* STEP 1: PLANS SELECTION */}
         {step === 'plans' && (
           <div className="flex flex-col flex-1 overflow-hidden min-h-0">
-            {/* Header */}
-            <div className="p-4 sm:p-6 surface-z2 border-b border-standard flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-2 sm:gap-3">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 radius-control bg-reward-subtle text-reward border border-reward-subtle flex items-center justify-center shadow-raised shrink-0">
-                  <Crown className="w-5 h-5 sm:w-6 sm:h-6" />
-                </div>
-                <div>
-                  <h2 id="payment-modal-title" className="text-lg font-bold text-role-primary flex items-center gap-2">
-                    انتخاب اشتراک
-                  </h2>
-                  <p id="payment-modal-desc" className="text-xs text-role-secondary mt-0.5">
-                    هستهٔ ثبت آزاد است. پلن‌ها راهنمای ماهانه یا امکانات VIP را باز می‌کنند.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={isLoading}
-                className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 radius-control flex items-center justify-center shrink-0 touch-manipulation focus-ring-tactical"
-                title="بستن"
-                aria-label="بستن"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+            {/* Dialog anatomy (ADR-039): neutral icon, title, one line; close at the end edge. No crown, no amber: a pass is not a reward. */}
+            <DialogHeader
+              titleId="payment-modal-title"
+              title="گذرنامهٔ فصل"
+              icon={<Ticket aria-hidden="true" />}
+              descriptionId="payment-modal-desc"
+              description="ثبت، مرور و سوابق همیشه رایگان است. گذرنامه پس از فصل اول، فصل و هدف تازه و درس‌های راهنما را باز می‌کند."
+              trailing={
+                <Button variant="icon" onClick={onClose} disabled={isLoading} title="بستن" aria-label="بستن">
+                  <X aria-hidden="true" />
+                </Button>
+              }
+            />
 
-            {/* Scrollable Body */}
-            <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 overflow-y-auto overscroll-contain flex-1 min-h-0">
+            <DialogBody className="flex-1 space-y-4 overflow-y-auto overscroll-contain">
               {/* Plan Cards as accessible Radio Group */}
               <div 
                 role="radiogroup" 
                 aria-label="انتخاب طرح اشتراک"
-                className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+                className="grid gap-3"
               >
                 {PLANS.map((plan, index) => {
                   const isSelected = selectedPlan.id === plan.id;
                   return (
-                    <button
-                      type="button"
+                    <OptionButton
+                      layout="tile"
                       key={plan.id}
                       role="radio"
+                      tabIndex={isSelected ? 0 : -1}
+                      disabled={isLoading}
                       aria-checked={isSelected}
                       onClick={() => setSelectedPlan(plan)}
                       onKeyDown={(e) => handlePlanKeyDown(e, index)}
-                      className={`text-start w-full radius-container p-4 sm:p-5 border transition-colors cursor-pointer relative flex flex-col justify-between focus-ring-tactical touch-manipulation ${
-                        isSelected
-                          ? 'bg-reward-subtle border-reward shadow-raised'
-                          : 'surface-z2 hover:surface-z3 border-standard'
-                      }`}
                     >
-                      {plan.isPopular && (
-                        <div className="absolute -top-3 left-4 bg-reward-bold text-canvas-root text-xs font-bold px-2 py-0.5 radius-control-sm shadow-raised">
-                          {plan.badgeFa}
-                        </div>
-                      )}
-
-                      <div className="space-y-2 sm:space-y-3 w-full">
-                        <div className="flex items-center justify-between">
-                          <span className="font-bold text-sm text-role-primary">{plan.title}</span>
-                          <div className={`w-5 h-5 radius-pill border flex items-center justify-center shrink-0 transition-colors ${
-                            isSelected ? 'border-reward bg-reward-bold text-canvas-root' : 'border-standard surface-z3'
-                          }`}>
-                            {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
-                          </div>
-                        </div>
-
-                        <div className="flex items-baseline gap-1">
-                          <span className="text-3xl font-bold font-mono text-reward">
-                            {plan.formattedPrice}
+                      <span className="grid w-full gap-3">
+                        <span className="flex flex-col @md:flex-row @md:items-center justify-between gap-2">
+                          <span className="flex items-center gap-2">
+                            <span className="ds-choice-indicator" aria-hidden="true">
+                              {isSelected && <Check />}
+                            </span>
+                            <span className="font-bold text-role-primary">{plan.title}</span>
                           </span>
-                          <span className="text-xs text-role-secondary">تومان</span>
-                        </div>
-
-                        <ul className="space-y-2 pt-1 text-xs text-role-secondary">
-                          {plan.features.map((feat, i) => (
-                            <li key={i} className="flex items-start gap-2">
-                              <Check className="w-3.5 h-3.5 text-success shrink-0 mt-0.5" />
+                          <span className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-baseline gap-1 whitespace-nowrap">
+                              <span className="text-xl font-bold font-mono text-role-primary">{plan.formattedPrice}</span>
+                              <span className="text-xs text-role-secondary">تومان</span>
+                            </span>
+                            {plan.isPopular && <Badge>{plan.badgeFa}</Badge>}
+                          </span>
+                        </span>
+                        <span className="text-xs text-role-secondary font-normal">
+                          {toPersianDigits(plan.durationDays ?? 30)} روز؛ معادل هر ۳۰ روز {formatPersianPrice(per30DaysToman(plan))}
+                        </span>
+                        <span className="grid gap-1 text-sm text-role-secondary font-normal leading-relaxed">
+                          {plan.features.map((feat) => (
+                            <span key={feat} className="flex items-baseline gap-2">
+                              <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                               <span>{feat}</span>
-                            </li>
+                            </span>
                           ))}
-                        </ul>
-                      </div>
-                    </button>
+                        </span>
+                      </span>
+                    </OptionButton>
                   );
                 })}
               </div>
 
               {/* Secure Payment Note */}
-              <div className="surface-z2 radius-container p-3 sm:p-4 flex items-center justify-between text-xs text-role-secondary">
+              <div className="text-sm text-role-secondary">
                 <div className="flex items-center gap-2">
-                  <Lock className="w-4 h-4 text-success shrink-0" aria-hidden="true" />
+                  <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span className="text-xs">پرداخت امن از طریق درگاه رسمی بانکی</span>
                 </div>
               </div>
@@ -303,102 +273,67 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 <div 
                   role="alert" 
                   aria-live="assertive"
-                  className="bg-danger-subtle border border-danger-subtle radius-control p-3 text-xs text-danger flex items-center gap-2"
+                  className="ds-form-error"
                 >
                   <AlertCircle className="w-4 h-4 text-danger shrink-0" aria-hidden="true" />
                   <span>{paymentError}</span>
                 </div>
               )}
-            </div>
+            </DialogBody>
 
-            {/* Pinned Action Footer */}
-            <div className="p-4 sm:p-6 surface-z2 border-t border-standard flex items-center justify-start gap-2 sm:gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={isLoading}
-                className="btn-contract-secondary px-4 py-3 sm:px-5 min-h-11 radius-container text-xs font-semibold touch-manipulation focus-ring-tactical"
-              >
+            <DialogActions>
+              <Button variant="primary" onClick={handleStartPayment} loading={isLoading}>
+                <CreditCard aria-hidden="true" />
+                <span>پرداخت {selectedPlan.formattedPrice} تومان</span>
+              </Button>
+              <Button variant="ghost" onClick={onClose} disabled={isLoading}>
                 انصراف
-              </button>
-
-              <button
-                type="button"
-                onClick={handleStartPayment}
-                disabled={isLoading}
-                className="btn-contract-mastery text-sm px-5 py-3 sm:px-6 min-h-11 radius-container flex items-center gap-2 shadow-raised focus-ring-tactical"
-              >
-                {isLoading ? (
-                  <span className="flex items-center gap-2" aria-live="polite">
-                    <Loader2 className={`w-4 h-4 ${shouldReduceMotion ? '' : 'animate-spin'}`} aria-hidden="true" />
-                    <span>در حال اتصال به درگاه...</span>
-                  </span>
-                ) : (
-                  <>
-                    <CreditCard className="w-4 h-4" aria-hidden="true" />
-                    <span>پرداخت آنلاین {selectedPlan.formattedPrice} تومان</span>
-                  </>
-                )}
-              </button>
-            </div>
+              </Button>
+              <span className="sr-only" aria-live="polite">{isLoading && 'در حال اتصال به درگاه...'}</span>
+            </DialogActions>
           </div>
         )}
 
         {/* STEP 2: ISOLATED DEV SIMULATOR (Clearly labelled, zero realistic banking inputs) */}
         {step === 'simulator' && (
           <div className="flex flex-col flex-1 overflow-hidden min-h-0">
-            {/* Simulator Header */}
-            <div className="p-4 sm:p-5 surface-z2 border-b border-standard flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-2">
-                <div className="w-9 h-9 radius-control bg-reward-subtle text-reward border border-reward-subtle flex items-center justify-center shrink-0">
-                  <FlaskConical className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 id="payment-simulator-title" className="text-sm sm:base font-bold text-role-primary">
-                      شبیه‌ساز پرداخت (محیط توسعه)
-                    </h3>
-                    <span className="text-xs bg-reward-subtle text-reward border border-reward-subtle px-2 py-0.5 radius-control-sm font-mono">
-                      DEV ONLY
-                    </span>
-                  </div>
-                  <p id="payment-simulator-desc" className="text-xs text-role-secondary mt-0.5">
-                    تست فنی تایید تراکنش و صدور اشتراک، بدون ورود داده‌های حساس بانکی
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setStep('plans')}
-                disabled={isLoading}
-                className="btn-contract-ghost w-11 h-11 min-w-11 min-h-11 radius-control flex items-center justify-center shrink-0 focus-ring-tactical touch-manipulation"
-                title="بازگشت به پلن‌ها"
-                aria-label="بازگشت به پلن‌ها"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+            <DialogHeader
+              titleId="payment-simulator-title"
+              title={
+                <span className="inline-flex flex-wrap items-center gap-2">
+                  شبیه‌ساز پرداخت (محیط توسعه)
+                  <Badge>DEV ONLY</Badge>
+                </span>
+              }
+              icon={<FlaskConical aria-hidden="true" />}
+              descriptionId="payment-simulator-desc"
+              description="تست فنی تأیید تراکنش و صدور گذرنامه، بدون ورود داده‌های حساس بانکی"
+              trailing={
+                <Button variant="icon" onClick={() => setStep('plans')} disabled={isLoading} title="بازگشت به پلن‌ها" aria-label="بازگشت به پلن‌ها">
+                  <X aria-hidden="true" />
+                </Button>
+              }
+            />
 
-            {/* Simulator Content */}
-            <div className="p-4 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto overscroll-contain flex-1 min-h-0">
-              <div className="surface-z2 border-standard radius-container p-4 sm:p-5 space-y-3">
-                <div className="flex items-center justify-between text-xs border-b border-standard pb-2">
-                  <span className="text-role-secondary">بسته انتخابی:</span>
-                  <span className="font-bold text-role-primary">{selectedPlan.title}</span>
-                </div>
-                <div className="flex items-center justify-between text-xs border-b border-standard pb-2">
-                  <span className="text-role-secondary">مبلغ قابل تایید:</span>
-                  <span className="font-bold font-mono text-success text-sm">{selectedPlan.formattedPrice} تومان</span>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-role-secondary">شناسه تراکنش:</span>
-                  <span dir="ltr" className="font-mono text-reward text-xs break-all">{authority}</span>
-                </div>
-              </div>
+            <DialogBody className="flex-1 space-y-4 overflow-y-auto overscroll-contain">
+              <List aria-label="تراکنش">
+                <ListRow className="ds-row-item ds-row-static">
+                  <span className="ds-row-item__meta flex-1 text-start">بستهٔ انتخابی</span>
+                  <span className="ds-row-item__title">{selectedPlan.title}</span>
+                </ListRow>
+                <ListRow className="ds-row-item ds-row-static">
+                  <span className="ds-row-item__meta flex-1 text-start">مبلغ</span>
+                  <span className="ds-row-item__title">{selectedPlan.formattedPrice} تومان</span>
+                </ListRow>
+                <ListRow className="ds-row-item ds-row-static">
+                  <span className="ds-row-item__meta flex-1 text-start">شناسهٔ تراکنش</span>
+                  <span dir="ltr" className="ds-row-item__title font-mono break-all">{authority}</span>
+                </ListRow>
+              </List>
 
-              <div className="surface-z2 radius-control p-4 text-xs text-role-secondary leading-relaxed">
+              <div className="text-sm text-role-secondary leading-relaxed">
                 <p>
-                  این شبیه‌ساز تنها در محیط توسعه فعال است و هیچ‌گونه شماره کارت، رمز دوم یا کد اعتبارسنجی بانکی دریافت نمی‌کند. برای تکمیل چرخه و ارسال درخواست تایید به سرور، دکمه زیر را کلیک نمایید.
+                  این شبیه‌ساز تنها در محیط توسعه فعال است و هیچ‌گونه شماره کارت، رمز دوم یا کد اعتبارسنجی بانکی دریافت نمی‌کند. برای تکمیل فصل و ارسال درخواست تایید به سرور، دکمه زیر را کلیک نمایید.
                 </p>
               </div>
 
@@ -406,103 +341,68 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 <div 
                   role="alert" 
                   aria-live="assertive"
-                  className="bg-danger-subtle border border-danger-subtle radius-control p-3 text-xs text-danger flex items-center gap-2"
+                  className="ds-form-error"
                 >
                   <AlertCircle className="w-4 h-4 text-danger shrink-0" aria-hidden="true" />
                   <span>{paymentError}</span>
                 </div>
               )}
-            </div>
+            </DialogBody>
 
-            {/* Pinned Actions Footer */}
-            <div className="p-4 sm:p-6 surface-z2 border-t border-standard flex items-center justify-start gap-2 sm:gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={() => setStep('plans')}
-                disabled={isLoading}
-                className="btn-contract-secondary px-4 py-3 min-h-11 radius-container text-xs font-semibold focus-ring-tactical touch-manipulation"
-              >
-                انصراف و بازگشت
-              </button>
-
-              <button
-                type="button"
-                onClick={handleVerifyPayment}
-                disabled={isLoading}
-                className="btn-contract-mastery text-sm px-6 py-3 min-h-11 radius-control flex items-center gap-2 shadow-raised focus-ring-tactical touch-manipulation"
-              >
-                {isLoading ? (
-                  <span className="flex items-center gap-2" aria-live="polite">
-                    <Loader2 className={`w-4 h-4 ${shouldReduceMotion ? '' : 'animate-spin'}`} aria-hidden="true" />
-                    <span>در حال تایید با سرور...</span>
-                  </span>
-                ) : (
-                  <>
-                    <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                    <span>تایید پرداخت شبیه‌سازی‌شده</span>
-                  </>
-                )}
-              </button>
-            </div>
+            <DialogActions>
+              <Button variant="primary" onClick={handleVerifyPayment} loading={isLoading}>
+                <CheckCircle2 aria-hidden="true" />
+                <span>تأیید پرداخت شبیه‌سازی‌شده</span>
+              </Button>
+              <Button variant="ghost" onClick={() => setStep('plans')} disabled={isLoading}>
+                بازگشت
+              </Button>
+              <span className="sr-only" aria-live="polite">{isLoading && 'در حال تایید با سرور...'}</span>
+            </DialogActions>
           </div>
         )}
 
-        {/* STEP 3: PAYMENT SUCCESS RECEIPT */}
+        {/* STEP 3: PAYMENT SUCCESS RECEIPT — same dialog anatomy; the receipt is a list of facts. */}
         {step === 'success' && receiptData && (
-          <div 
-            role="status" 
-            aria-live="polite" 
-            className="p-6 sm:p-8 text-center space-y-5 sm:space-y-6 overflow-y-auto overscroll-contain flex-1 min-h-0"
-          >
-            <div className="w-16 h-16 sm:w-20 sm:h-20 radius-container bg-success-subtle text-success border border-success-subtle flex items-center justify-center mx-auto shadow-raised">
-              <CheckCircle2 className="w-8 h-8 sm:w-10 sm:h-10" aria-hidden="true" />
-            </div>
-
-            <div className="space-y-2">
-              <span className="text-xs bg-reward-subtle text-reward border border-reward-subtle px-3 py-1 radius-control-sm font-bold font-mono">
-                سامورایی ویژه (VIP) فعال شد
-              </span>
-              <h2 id="payment-success-title" className="text-2xl font-bold text-role-primary">
-                پرداخت با موفقیت انجام شد
-              </h2>
-              <p id="payment-success-desc" className="text-sm text-role-secondary max-w-md mx-auto leading-relaxed">
-                دسترسی VIP و بوت‌کمپ برای مدت اعتبار پلن شما فعال شد.
-              </p>
-            </div>
-
-            {/* Official Digital Receipt */}
-            <div className="surface-z2 border-standard radius-container p-4 sm:p-5 max-w-md mx-auto text-xs space-y-3 font-mono text-role-secondary">
-              <div className="flex items-center justify-between border-b border-standard pb-2">
-                <span className="text-role-muted font-sans">شماره پیگیری تراکنش (RefID):</span>
-                <span dir="ltr" className="text-reward font-bold">{receiptData.refId}</span>
-              </div>
-              <div className="flex items-center justify-between border-b border-standard pb-2">
-                <span className="text-role-muted font-sans">طرح اشتراک:</span>
-                <span className="text-role-primary font-sans font-bold">{selectedPlan.title}</span>
-              </div>
-              <div className="flex items-center justify-between border-b border-standard pb-2">
-                <span className="text-role-muted font-sans">مبلغ پرداخت شده:</span>
-                <span className="text-success font-bold">{selectedPlan.formattedPrice} تومان</span>
-              </div>
-              {receiptData.cardPan && (
-                <div className="flex items-center justify-between border-b border-standard pb-2">
-                  <span className="text-role-muted font-sans">شماره کارت:</span>
-                  <span dir="ltr">{receiptData.cardPan}</span>
-                </div>
-              )}
-              <div className="flex items-center justify-between">
-                <span className="text-role-muted font-sans">زمان ثبت:</span>
-                <span dir="ltr">{receiptData.date}</span>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="btn-contract-mastery text-sm px-8 py-3 min-h-11 radius-container shadow-raised focus-ring-tactical touch-manipulation"
-            >
-              ورود به میدان نبرد با اشتراک ویژه
-            </button>
+          <div className="flex flex-col flex-1 overflow-hidden min-h-0" role="status" aria-live="polite">
+            <DialogHeader
+              titleId="payment-success-title"
+              title="گذرنامهٔ فصل فعال شد"
+              icon={<CheckCircle2 aria-hidden="true" />}
+              descriptionId="payment-success-desc"
+              description="ساخت فصل و هدف تازه و درس‌های راهنما تا پایان اعتبار گذرنامه باز است."
+            />
+            <DialogBody className="flex-1 overflow-y-auto overscroll-contain">
+              <List aria-label="رسید پرداخت" id="payment-receipt">
+                <ListRow className="ds-row-item ds-row-static">
+                  <span className="ds-row-item__meta flex-1 text-start">شمارهٔ پیگیری</span>
+                  <span dir="ltr" className="ds-row-item__title font-mono break-all">{receiptData.refId}</span>
+                </ListRow>
+                <ListRow className="ds-row-item ds-row-static">
+                  <span className="ds-row-item__meta flex-1 text-start">گذرنامه</span>
+                  <span className="ds-row-item__title">{selectedPlan.title}</span>
+                </ListRow>
+                <ListRow className="ds-row-item ds-row-static">
+                  <span className="ds-row-item__meta flex-1 text-start">مبلغ</span>
+                  <span className="ds-row-item__title">{selectedPlan.formattedPrice} تومان</span>
+                </ListRow>
+                {receiptData.cardPan && (
+                  <ListRow className="ds-row-item ds-row-static">
+                    <span className="ds-row-item__meta flex-1 text-start">کارت</span>
+                    <span dir="ltr" className="ds-row-item__title font-mono">{receiptData.cardPan}</span>
+                  </ListRow>
+                )}
+                <ListRow className="ds-row-item ds-row-static">
+                  <span className="ds-row-item__meta flex-1 text-start">زمان</span>
+                  <span dir="ltr" className="ds-row-item__title font-mono">{receiptData.date}</span>
+                </ListRow>
+              </List>
+            </DialogBody>
+            <DialogActions>
+              <Button variant="primary" onClick={onClose}>
+                بستن
+              </Button>
+            </DialogActions>
           </div>
         )}
 

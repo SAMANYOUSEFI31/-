@@ -48,7 +48,7 @@ import {
   RestoreComparisonReport,
   seedRealisticProductionData
 } from "../../scripts/restore-verify";
-import { EXPECTED_INCREMENTAL_MIGRATIONS, REQUIRED_TABLES } from "../../scripts/preflight-assessment";
+import { EXPECTED_INCREMENTAL_MIGRATIONS, REQUIRED_FOREIGN_KEYS, REQUIRED_TABLES } from "../../scripts/preflight-assessment";
 
 function getLocalDbUrl(): string {
   if (process.env.TEST_DATABASE_URL) return process.env.TEST_DATABASE_URL;
@@ -86,13 +86,13 @@ function createMockValidReport(): RestoreComparisonReport {
       status: "MATCH"
     },
     enumParity: {
-      expectedEnums: ["UserRole", "UserTier", "DayStatus", "SubscriptionStatus"],
-      foundEnums: ["UserRole", "UserTier", "DayStatus", "SubscriptionStatus"],
+      expectedEnums: ["UserRole", "DayStatus", "SubscriptionStatus"],
+      foundEnums: ["UserRole", "DayStatus", "SubscriptionStatus"],
       missingEnums: [],
       status: "MATCH"
     },
     foreignKeyParity: {
-      verifiedCascadeFks: 19, // +5 link FKs (M2)
+      verifiedCascadeFks: 18, // +5 link FKs (M2), -1 GoalHabit.goalId (wave 5)
       missingFks: [],
       status: "MATCH"
     },
@@ -619,7 +619,13 @@ describe("Phase 2C.2: Live Local PostgreSQL Backup & Restore Proof", () => {
     assert.equal(report.tableParity.foundTables.length, 14);
     assert.equal(report.enumParity.status, "MATCH", "All 4 enums must exist in restored DB");
     assert.equal(report.foreignKeyParity.status, "MATCH", "All required FKs (CASCADE + SET NULL) must be verified");
-    assert.equal(report.foreignKeyParity.verifiedCascadeFks, 19);
+    assert.equal(report.foreignKeyParity.verifiedCascadeFks, 18);
+    assert.ok(
+      REQUIRED_FOREIGN_KEYS.some(
+        (fk) => fk.table === "Subscription" && fk.column === "userId" && fk.deleteRule === "SET NULL"
+      ),
+      "Subscription.userId must remain SET NULL so account deletion can detach financial rows"
+    );
     assert.equal(report.uniqueContractParity.status, "MATCH", "All 9 unique contracts must be verified");
     assert.equal(report.uniqueContractParity.verifiedContracts, 9);
 

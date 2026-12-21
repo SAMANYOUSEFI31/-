@@ -354,10 +354,10 @@ async function main() {
     const enums: Array<{ typname: string }> = await prisma.$queryRawUnsafe(`
       SELECT typname
       FROM pg_type
-      WHERE typname IN ('UserRole', 'UserTier', 'DayStatus', 'SubscriptionStatus');
+      WHERE typname IN ('UserRole', 'DayStatus', 'SubscriptionStatus');
     `);
     const enumNames = new Set(enums.map((e) => e.typname));
-    const requiredEnums = ["UserRole", "UserTier", "DayStatus", "SubscriptionStatus"];
+    const requiredEnums = ["UserRole", "DayStatus", "SubscriptionStatus"];
     for (const reqEnum of requiredEnums) {
       if (!enumNames.has(reqEnum)) {
         throw new Error(`Missing expected enum: ${reqEnum}`);
@@ -376,12 +376,14 @@ async function main() {
 
     if (!hasColumn("User", "tokenVersion")) throw new Error("Missing User.tokenVersion");
     if (!hasColumn("User", "analyticsOptOut")) throw new Error("Missing User.analyticsOptOut");
+    if (!hasColumn("User", "datasetGeneration")) throw new Error("Missing User.datasetGeneration");
     if (!hasColumn("Cycle", "revision")) throw new Error("Missing Cycle.revision");
     if (!hasColumn("DailyLog", "revision")) throw new Error("Missing DailyLog.revision");
     if (!hasColumn("DailyLog", "lastClientOperationId")) throw new Error("Missing DailyLog.lastClientOperationId");
     if (!hasColumn("OtpCode", "purpose")) throw new Error("Missing OtpCode.purpose");
     if (!hasColumn("OtpCode", "codeHash")) throw new Error("Missing OtpCode.codeHash");
     if (!hasColumn("Subscription", "authority")) throw new Error("Missing Subscription.authority");
+    if (!hasColumn("Subscription", "anonymizedAt")) throw new Error("Missing Subscription.anonymizedAt");
     if (!hasColumn("ProductEvent", "name")) throw new Error("Missing ProductEvent.name");
     if (!hasColumn("ProductEvent", "props")) throw new Error("Missing ProductEvent.props");
     if (!hasColumn("ProductEvent", "clientTs")) throw new Error("Missing ProductEvent.clientTs");
@@ -394,7 +396,7 @@ async function main() {
     if (!hasColumn("Goal", "endDate")) throw new Error("Missing Goal.endDate");
     if (!hasColumn("Goal", "status")) throw new Error("Missing Goal.status");
     if (!hasColumn("Goal", "revision")) throw new Error("Missing Goal.revision");
-    if (!hasColumn("GoalHabit", "goalId")) throw new Error("Missing GoalHabit.goalId");
+    if (hasColumn("GoalHabit", "goalId")) throw new Error("GoalHabit.goalId must be dropped (wave 5, ADR-024)");
     if (!hasColumn("GoalHabit", "daysOfWeek")) throw new Error("Missing GoalHabit.daysOfWeek");
     if (!hasColumn("GoalHabit", "intentionCue")) throw new Error("Missing GoalHabit.intentionCue");
     if (!hasColumn("GoalHabit", "intentionAction")) throw new Error("Missing GoalHabit.intentionAction");
@@ -439,14 +441,13 @@ async function main() {
       { table: "DailyLog", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
       { table: "DailyLog", column: "cycleId", foreignTable: "Cycle", foreignColumn: "id", deleteRule: "CASCADE" },
       { table: "OtpCode", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
-      { table: "Subscription", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
+      { table: "Subscription", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "SET NULL" },
       { table: "BootcampProgress", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
       { table: "ProductEvent", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
       { table: "Review", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
       { table: "Goal", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
       { table: "Goal", column: "parentId", foreignTable: "Goal", foreignColumn: "id", deleteRule: "SET NULL" },
       { table: "GoalHabit", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
-      { table: "GoalHabit", column: "goalId", foreignTable: "Goal", foreignColumn: "id", deleteRule: "SET NULL" },
       { table: "GoalCheckin", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
       { table: "GoalCheckin", column: "goalHabitId", foreignTable: "GoalHabit", foreignColumn: "id", deleteRule: "CASCADE" },
       { table: "GoalHabitLink", column: "userId", foreignTable: "User", foreignColumn: "id", deleteRule: "CASCADE" },
@@ -716,6 +717,7 @@ async function main() {
     const remainingSubs = await prisma.subscription.count({ where: { userId: synthUserIdA } });
     const remainingEvents = await prisma.productEvent.count({ where: { userId: synthUserIdA } });
     const remainingReviews = await prisma.review.count({ where: { userId: synthUserIdA } });
+    const detachedSub = await prisma.subscription.findUnique({ where: { authority: synthAuthKey } });
 
     if (
       remainingCycles !== 0 ||
@@ -729,7 +731,10 @@ async function main() {
         `Cascade delete failure: Remaining records found after user deletion (Cycles: ${remainingCycles}, Logs: ${remainingLogs}, Otps: ${remainingOtps}, Subs: ${remainingSubs}, Events: ${remainingEvents}, Reviews: ${remainingReviews})`
       );
     }
-    console.log(`  ✓ Cascade deletion verified: All child records deleted upon user deletion.`);
+    if (!detachedSub || detachedSub.userId !== null) {
+      throw new Error("Subscription.userId must SET NULL after user deletion so the financial row remains detached.");
+    }
+    console.log(`  ✓ Cascade deletion verified: practice records deleted; Subscription.userId set null.`);
 
     await prisma.$disconnect();
 

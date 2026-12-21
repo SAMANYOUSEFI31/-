@@ -4,5 +4,5 @@ export {
   getPlanById,
   isValidPlanId,
   getAllPlans
-} from '../../src/config/plans.js';
-export type { SubscriptionPlan as AuthoritativePlan } from '../../src/types.js';
+} from '../../shared/config/plans.js';
+export type { SubscriptionPlan as AuthoritativePlan } from '../../shared/types.js';

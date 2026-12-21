@@ -21,7 +21,9 @@ describe('ADR-033 shared patterns', () => {
 
   it('battlefield view-state banners are one InlineNotice (no hand-built copies)', () => {
     const bf = read('src/features/battlefield/BattlefieldView.tsx');
-    for (const id of ['battlefield-future-banner', 'battlefield-before-start-banner', 'battlefield-past-banner', 'battlefield-archived-banner']) {
+    // A future day has no banner: the day status panel says it (ADR-039).
+    assert.doesNotMatch(bf, /battlefield-future-banner/);
+    for (const id of ['battlefield-before-start-banner', 'battlefield-past-banner', 'battlefield-archived-banner']) {
       assert.match(bf, new RegExp(`<InlineNotice\\s+id="${id}"`), id);
     }
     // Archived is a neutral read-only fact, not «resolved» purple; the state is stated once.
@@ -72,8 +74,6 @@ describe('ADR-034 every button uses a DS contract', () => {
     'src/shared/components/layout/navbar/NavbarStatusControls.tsx',
     'src/shared/components/overlay/OverflowMenu.tsx',
     'src/shared/components/feedback/InfoTip.tsx',
-    // Plan cards: pricing/VIP surface is owner-only (red line); styled in place, not migrated.
-    'src/features/payment/PaymentModal.tsx',
   ]);
   const walk = (dir: string): string[] =>
     fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -94,7 +94,7 @@ describe('ADR-034 every button uses a DS contract', () => {
   it('pages render DS components; the raw contract class lives only in src/design-system', () => {
     const offenders: string[] = [];
     for (const f of walk('src')) {
-      if (f.startsWith('src/design-system/') || f === 'src/features/payment/PaymentModal.tsx') continue;
+      if (f.startsWith('src/design-system/')) continue;
       if (RAW_CONTRACT_CLASS.test(read(f))) offenders.push(f);
     }
     assert.deepEqual(offenders, [], 'use Button / OptionButton / RowButton / CardButton / ButtonLink / TextField / TextArea / SelectField');
@@ -126,7 +126,7 @@ describe('ADR-034 every button uses a DS contract', () => {
     }
     assert.deepEqual(offenders, []);
     // iOS Safari zooms into any field under 16px on focus: the contract pins 16px.
-    assert.match(read('src/styles/tokens.css'), /\.field-contract \{[^}]*font-size: var\(--font-size-16\)/);
+    assert.match(read('src/styles/tokens.css'), /\.field-contract \{[^}]*font-size: max\(1rem, var\(--font-size-16\)\)/);
   });
 
   it('a one-sided divider (border-t + border-standard) draws one side, not a box', () => {
@@ -144,9 +144,18 @@ describe('ADR-034 every button uses a DS contract', () => {
   it('selection inside option pickers is neutral and driven by ARIA state', () => {
     const css = read('src/styles/tokens.css');
     assert.match(css, /\.option-contract\[aria-pressed='true'\][\s\S]*?background-color: var\(--bg-selected\)/);
-    for (const f of ['src/features/goals/DimensionChips.tsx', 'src/features/goals/WeekdayPicker.tsx', 'src/features/autopsy/AutopsyModal.tsx']) {
+    for (const f of ['src/features/goals/DimensionChips.tsx', 'src/features/goals/WeekdayPicker.tsx', 'src/features/autopsy/AutopsyModal.tsx', 'src/features/payment/PaymentModal.tsx']) {
       assert.match(read(f), /<OptionButton/, f);
     }
+  });
+
+  it('payment has no visual exemption: neutral plan, price and feature list; one action language', () => {
+    const modal = read('src/features/payment/PaymentModal.tsx');
+    assert.match(modal, /<OptionButton\s+layout="tile"[\s\S]*?role="radio"[\s\S]*?aria-checked=\{isSelected\}/);
+    assert.doesNotMatch(modal, /(?:bg|text|border)-reward|variant="mastery"|<button\b/);
+    assert.doesNotMatch(modal.slice(modal.indexOf('role="radiogroup"'), modal.indexOf('Secure Payment Note')), /text-success/);
+    assert.match(modal, /<Button variant="primary" onClick=\{handleStartPayment\}/);
+    assert.match(modal, /<Button variant="primary" onClick=\{handleVerifyPayment\}/);
   });
 
   it('radio/checkbox OptionButtons use aria-checked only (no aria-pressed)', () => {
@@ -154,7 +163,6 @@ describe('ADR-034 every button uses a DS contract', () => {
       'src/features/goals/CreateGoalFlow.tsx',
       'src/features/goals/DimensionChips.tsx',
       'src/features/goals/GoalSoftChecks.tsx',
-      'src/features/habits/CustomHabitFields.tsx',
     ]) {
       const src = read(f);
       assert.match(src, /role="(?:radio|checkbox)"/, f);

@@ -1,9 +1,9 @@
 import React from 'react';
 import { Eye, ShieldCheck } from 'lucide-react';
-import { AdminUserItem } from '../types';
+import { AdminUserItem } from '../../shared/types';
 import { PageContainer } from '../shared/components/layout/PageContainer';
 
-import { Button } from '../design-system';
+import { Button, Badge } from '../design-system';
 export interface AppImpersonationBannerProps {
   impersonatingUser: AdminUserItem;
   onExitImpersonation: () => void;
@@ -28,14 +28,14 @@ export function AppImpersonationBanner({
           <span>
             حالت شبیه‌سازی کاربر: در حال بررسی سامانه از دید «{impersonatingUser.name}»
           </span>
-          <span className="text-xs surface-z1 text-info border border-info-subtle px-2 py-0.5 radius-pill font-mono hidden md:inline-block">
+          <Badge intent="info" className="hidden md:inline-block">
             {impersonatingUser.id}
-          </span>
+          </Badge>
         </div>
         <Button variant="inverse"
           onClick={onExitImpersonation}
           type="button"
-          className="min-h-9 font-bold text-xs px-4 py-2 inline-flex items-center gap-2 shrink-0 focus-ring-tactical"
+          className="shrink-0"
         >
           <ShieldCheck className="w-4 h-4" />
           <span>بازگشت به حساب مدیریت</span>

@@ -16,7 +16,7 @@ import {
   loadAnalyticsBuffer,
   clearAnalyticsBuffer,
 } from '../../src/shared/analytics/index.js';
-import { resolveFeatureFlags } from '../../src/config/featureFlags.js';
+import { resolveFeatureFlags } from '../../shared/config/featureFlags.js';
 
 describe('Security: product events validation, rate limit, guest, emitter safety', () => {
   const originalEnv = { ...process.env };
@@ -60,8 +60,6 @@ describe('Security: product events validation, rate limit, guest, emitter safety
       phoneNumber: '09126667788',
       name: 'امنیت',
       passwordHash: knownHash,
-      tier: 'free',
-      isVip: false,
       isAdmin: false,
     });
     const user = memoryStore.users.find((u) => u.phoneNumber === '09126667788');
@@ -78,8 +76,6 @@ describe('Security: product events validation, rate limit, guest, emitter safety
     return generateToken({
       userId,
       phoneNumber: '09126667788',
-      isVip: false,
-      tier: 'free',
       isAdmin: false,
       tokenVersion: 0,
     });

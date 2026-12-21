@@ -10,9 +10,9 @@ import {
   Check, 
   X 
 } from 'lucide-react';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
 
-import { Button } from '../../design-system';
+import { Button, Badge } from '../../design-system';
 export interface TourStep {
   id: string;
   targetId: string;
@@ -26,33 +26,33 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: 'step-foundations',
     targetId: 'battlefield-foundation-section',
-    title: 'پنج پایهٔ روزانه',
-    badge: '۸ از ۱۰',
-    description: 'چهار عادت اصلی به‌علاوهٔ عادت پنجم تو. وقتی هر پنج‌تا انجام شود، روز استاندارد ثبت می‌شود.',
+    title: 'چهار پایهٔ روزانه',
+    badge: '۴ پایه',
+    description: 'بیداری، تمرین، مطالعه و نوشتن. وقتی هر چهار پایه انجام شود، روز استاندارد ثبت می‌شود.',
     icon: Swords
   },
   {
-    id: 'step-score',
-    targetId: 'battlefield-score-card',
+    id: 'step-day-status',
+    targetId: 'battlefield-day-status',
     title: 'روز استاندارد',
-    badge: 'حداقل ۸ از ۱۰',
+    badge: '۴ از ۴ پایه',
     description: 'اگر روز کامل نشود، یک مرور اختیاری برای آن روز پیشنهاد می‌شود. دلیل اختیاری است؛ ثبت امروز باز می‌ماند.',
     icon: Award
   },
   {
-    id: 'step-special-mission',
-    targetId: 'battlefield-special-mission-card',
-    title: 'ماموریت ویژه',
-    badge: 'کمال ۱۰/۱۰',
-    description: 'یک قدم واقعی در راستای معنای چرخه. با این تیک، روز به کمال تعهد می‌رسد.',
+    id: 'step-daily-mission',
+    targetId: 'battlefield-goals-today',
+    title: 'مأموریت امروز',
+    badge: 'روز پیشرو',
+    description: 'یکی از عادت‌های هدفِ امروز. روز استاندارد به‌علاوهٔ انجام مأموریت امروز، روز پیشرو است.',
     icon: Target
   },
   {
     id: 'step-command-hub',
     targetId: 'top-hub-bar',
-    title: 'ناوبری و چرخه‌ها',
+    title: 'ناوبری و فصل‌ها',
     badge: 'مرکز کار',
-    description: 'از اینجا چرخه را عوض می‌کنی، زنجیره را می‌بینی و تا کات‌آف شبانه (۴ بامداد) تاریخ را جابه‌جا می‌کنی.',
+    description: 'از اینجا فصل را عوض می‌کنی، زنجیره را می‌بینی و تا کات‌آف شبانه (۳ بامداد) تاریخ را جابه‌جا می‌کنی.',
     icon: LayoutDashboard
   }
 ];
@@ -283,7 +283,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
       id="first-run-tour-container"
       className="fixed inset-0 layer-dialog pointer-events-none select-none"
       dir="rtl"
-      aria-label="راهنمای شروع نبرد بوشیدو"
+      aria-label="راهنمای شروع بوشیدو"
       role="region"
     >
       {/* 
@@ -348,7 +348,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 6, scale: 0.98 }}
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="pointer-events-auto z-20 surface-z3 border-standard radius-overlay p-4 sm:p-5 shadow-overlay space-y-4"
+          className="pointer-events-auto z-20 ds-panel ds-panel-body space-y-4"
           role="dialog"
           aria-modal="false"
           aria-labelledby="first-run-tour-title"
@@ -364,9 +364,9 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
                 <h3 id="first-run-tour-title" className="text-sm font-bold text-role-primary truncate">
                   {step.title}
                 </h3>
-                <span className="text-xs text-role-secondary font-mono font-bold surface-z2 border-subtle px-2 py-0.5 radius-pill inline-block mt-0.5">
+                <Badge>
                   {step.badge}
-                </span>
+                </Badge>
               </div>
             </div>
 
@@ -378,7 +378,6 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
                 id="first-run-tour-close-btn"
                 type="button"
                 onClick={onSkip}
-                className="w-9 h-9 focus-ring-tactical"
                 title="بستن راهنما"
                 aria-label="بستن راهنما"
               >
@@ -398,7 +397,6 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
               id="first-run-tour-skip-btn"
               type="button"
               onClick={onSkip}
-              className="min-h-9 text-xs font-semibold px-3 py-2 whitespace-nowrap focus-ring-tactical"
             >
               رد شدن
             </Button>
@@ -424,7 +422,6 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
                   id="first-run-tour-prev-btn"
                   type="button"
                   onClick={handlePrev}
-                  className="px-2 py-2 text-xs font-semibold whitespace-nowrap"
                 >
                   قبلی
                 </Button>
@@ -435,11 +432,10 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
                 id="first-run-tour-next-btn"
                 type="button"
                 onClick={handleNext}
-                className="font-bold px-4 py-2 text-sm shadow-raised whitespace-nowrap focus-ring-tactical inline-flex items-center gap-2"
               >
                 {isLastStep ? (
                   <>
-                    <span>شروع نبرد</span>
+                    <span>شروع</span>
                     <Check className="w-3.5 h-3.5" />
                   </>
                 ) : (

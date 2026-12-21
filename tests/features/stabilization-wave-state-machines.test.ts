@@ -13,10 +13,10 @@ import {
   isHabitArchivedOn,
   nextHabitArchiveState,
   summarizeGoalTracks,
-} from '../../src/engine/goalsEngine';
+} from '../../shared/engine/goalsEngine';
 import { applyCheckinIntent, reconcileCheckin } from '../../src/features/goals/goalCheckinState';
-import { isDateBeforeCycleStart } from '../../src/engine/cycleDayRange';
-import type { GoalCheckin } from '../../src/types';
+import { isDateBeforeCycleStart } from '../../shared/engine/cycleDayRange';
+import type { GoalCheckin } from '../../shared/types';
 
 const read = (p: string) => fs.readFileSync(path.resolve(process.cwd(), p), 'utf8');
 
@@ -129,8 +129,11 @@ describe('item 3 — optimistic goal check-ins and «نشد» → «ثبت‌ن�
     const commit = src.slice(src.indexOf('const commitGoalCheckin'), src.indexOf('const handleToggleGoalHabitDone'));
     assert.ok(commit.indexOf('setGoalCheckins(optimistic)') < commit.indexOf('await '), 'optimistic first');
     const block = read('src/features/goals/GoalsTodayBlock.tsx');
-    assert.match(block, /hasMenu = !isLocked && \(kind === 'unlogged' \|\| canClearMissed\)/);
-    assert.match(block, /if \(isMissed\) onClearMissed\?\.\(habit, selectedDate\)/);
+    // ADR-039: the «⋯» items are built per row; nothing while locked.
+    assert.match(block, /if \(!isLocked\) \{\s*if \(isMissed\) \{\s*if \(onClearMissed\)/);
+    assert.match(block, /label: 'ثبت‌نشده'[\s\S]*?onClearMissed\(habit, selectedDate\)/);
+    assert.match(block, /\} else if \(kind === 'unlogged'\) \{[\s\S]*?label: 'نشد'/);
+    assert.match(block, /menu\.length > 0 \?/);
   });
 });
 
@@ -151,10 +154,10 @@ describe('item 5 — home pillars locked before the cycle start; goals stay logg
     assert.match(read('server/routes/logs.routes.ts'), /code: 'LOG_BEFORE_CYCLE_START'/);
   });
 
-  it('battlefield: honest lock banner; goals block keeps only the future lock; no-cycle view has a day navigator', () => {
+  it('battlefield: honest lock banner; goals block locks only the future and closed days; no-cycle view has a day navigator', () => {
     const bf = read('src/features/battlefield/BattlefieldView.tsx');
     assert.match(bf, /id="battlefield-before-start-banner"/);
-    assert.match(bf, /isLocked=\{isFuture\}/);
+    assert.match(bf, /isLocked=\{isFuture \|\| isFactsClosed\}/);
     const noCycle = bf.slice(bf.indexOf('if (!currentCycle || !metrics)'), bf.indexOf('const isAfterCycleEnd'));
     assert.match(noCycle, /<BattlefieldDayNavigator/);
     assert.match(noCycle, /selectedDate=\{selectedDate\}/);

@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { firstUnsnoozedDueGoal } from '../../src/features/goals/goalEndReview.js';
 import { snoozeGoalEnd } from '../../src/features/battlefield/dueQueue.js';
-import type { Goal, Review } from '../../src/types.js';
+import type { Goal, Review } from '../../shared/types.js';
 
 const root = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -70,15 +70,35 @@ describe('Goals tab IA content (owner ذ)', () => {
     ];
     for (const rel of files) {
       const src = read(rel);
-      assert.doesNotMatch(src, /TacticalHeatmap90|PaymentModal|bootcamp|onUpdateLog|text-reward|Award|entity-card-habit|onToggleGoalHabitDone|GoalsTodayBlock/, rel);
+      assert.doesNotMatch(src, /TacticalHeatmap90|PaymentModal|bootcamp|onUpdateLog|text-reward|Award|entity-card-habit|CheckTile|PillarTiles|onToggleGoalHabitDone/, rel);
+      // PRD 3.2 (five-wave): only the goal's own detail ticks today's step, through the same
+      // block and handlers as the Battlefield; the list stays a list.
+      if (rel !== 'src/features/goals/GoalDetailView.tsx') assert.doesNotMatch(src, /GoalsTodayBlock/, rel);
     }
+  });
+
+  it('ticks today in goal detail through the Battlefield block, without the mission pick', () => {
+    const detail = read('src/features/goals/GoalDetailView.tsx');
+    const view = read('src/features/goals/GoalsView.tsx');
+    const shell = read('src/app/AppTabShell.tsx');
+    assert.match(detail, /<GoalsTodayBlock[\s\S]*?idPrefix="goal-detail-today"[\s\S]*?hideWhenEmpty/);
+    assert.doesNotMatch(detail, /onPinMission|missionHabitId|onOpenGoals/);
+    assert.match(view, /onToggleHabitDone=\{onToggleHabitDone\}/);
+    assert.match(shell, /onToggleHabitDone=\{onToggleGoalHabitDone\}/);
+  });
+
+  it('shows a calm, non-blocking notice above the overload threshold', () => {
+    const view = read('src/features/goals/GoalsView.tsx');
+    assert.match(view, /GOAL_OVERLOAD_THRESHOLD/);
+    assert.match(view, /id="goals-overload-notice"/);
+    assert.doesNotMatch(view, /goals-overload-notice[\s\S]{0,200}disabled/);
   });
 
   it('leaves today\'s due habits on the battlefield, with the link to this tab', () => {
     const today = read('src/features/goals/GoalsTodayBlock.tsx');
     const battlefield = read('src/features/battlefield/BattlefieldView.tsx');
     assert.match(today, /همهٔ اهداف/);
-    assert.match(today, /entity-card-habit/);
+    assert.match(today, /<ListRow[\s\S]*?<StatusMark /);
     assert.doesNotMatch(today, /parentId|CreateGoal/);
     assert.match(battlefield, /GoalsTodayBlock/);
     assert.match(battlefield, /GoalEndReviewCard/);

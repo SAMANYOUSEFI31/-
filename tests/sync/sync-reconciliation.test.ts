@@ -6,7 +6,8 @@ import {
   ReconcileBootStateInput,
   assertReconciliationInvariant
 } from '../../src/sync/syncReconciliation.js';
-import { Cycle, DailyLog, UserProfile, OfflineQueueItem } from '../../src/types.js';
+import { Cycle, DailyLog, UserProfile, OfflineQueueItem } from '../../shared/types.js';
+import { readAppShellSource } from '../contracts/appShellSource';
 
 function createSampleCycle(overrides: Partial<Cycle> = {}): Cycle {
   return {
@@ -36,10 +37,7 @@ function createSampleProfile(overrides: Partial<UserProfile> = {}): UserProfile 
   return {
     id: 'user-alpha',
     name: 'Samurai Alpha',
-    tier: 'free',
-    isVip: false,
     isAdmin: false,
-    activeCycleLimit: 1,
     accentTheme: 'amber',
     nightOwlCutoffHour: 4,
     ...overrides
@@ -439,14 +437,11 @@ describe('Phase 3C.2: Safe Boot Reconciliation with Pending Offline Mutations', 
   });
 
   describe('3. Profile Reconciliation & Privilege Immunity', () => {
-    it('(k) Pending UPDATE_PROFILE preserves ordinary user fields (name, accentTheme) but cannot elevate isAdmin, isVip, tier, or payment fields', () => {
+    it('(k) Pending UPDATE_PROFILE preserves ordinary user fields (name, accentTheme) but cannot elevate isAdmin, the Cycle Pass, or payment fields', () => {
       const serverProfile = createSampleProfile({
         id: 'user-alpha',
         name: 'Original Server Name',
-        tier: 'free',
-        isVip: false,
         isAdmin: false,
-        activeCycleLimit: 1,
         accentTheme: 'amber'
       });
 
@@ -457,15 +452,14 @@ describe('Phase 3C.2: Safe Boot Reconciliation with Pending Offline Mutations', 
         payload: {
           name: 'Updated Local Name',
           accentTheme: 'emerald',
-          nightOwlCutoffHour: 5,
+          nightOwlCutoffHour: 2,
           // Privileged and server-authoritative fields attempting escalation
           isAdmin: true,
-          isVip: true,
-          tier: 'vip_samurai',
           activeCycleLimit: 999,
           paymentRefId: 'fake-payment-ref',
-          vipSince: '2026-01-01',
-          vipExpiresAt: '2099-01-01'
+          passPlanId: 'cycle_pass_annual',
+          passExpiresAt: '2099-01-01T00:00:00.000Z',
+          freeSeasonEndsOn: null
         },
         timestamp: Date.now()
       };
@@ -488,16 +482,15 @@ describe('Phase 3C.2: Safe Boot Reconciliation with Pending Offline Mutations', 
       // Allowed user-customizable fields are updated
       assert.equal(result.userProfile.name, 'Updated Local Name');
       assert.equal(result.userProfile.accentTheme, 'emerald');
-      assert.equal(result.userProfile.nightOwlCutoffHour, 5);
+      assert.equal(result.userProfile.nightOwlCutoffHour, 2);
 
       // Privileged fields MUST remain strictly server-authoritative
       assert.equal(result.userProfile.isAdmin, false, 'isAdmin cannot be elevated by pending mutation');
-      assert.equal(result.userProfile.isVip, false, 'isVip cannot be elevated by pending mutation');
-      assert.equal(result.userProfile.tier, 'free', 'tier cannot be elevated by pending mutation');
-      assert.equal(result.userProfile.activeCycleLimit, 1, 'activeCycleLimit cannot be elevated by pending mutation');
+      assert.equal(result.userProfile.passPlanId ?? null, null, 'the pass cannot be granted by a pending mutation');
+      assert.equal(result.userProfile.passExpiresAt ?? null, null, 'the pass cannot be granted by a pending mutation');
+      assert.equal((result.userProfile as any).activeCycleLimit, undefined, 'unknown fields cannot ride in on a pending mutation');
       assert.equal(result.userProfile.paymentRefId, undefined);
-      assert.equal(result.userProfile.vipSince, undefined);
-      assert.equal(result.userProfile.vipExpiresAt, undefined);
+      assert.equal(result.userProfile.freeSeasonEndsOn ?? null, (serverProfile as any).freeSeasonEndsOn ?? null);
     });
   });
 
@@ -706,7 +699,7 @@ describe('Phase 3C.2: Safe Boot Reconciliation with Pending Offline Mutations', 
 
   describe('6. Production App Wiring & Source Contract Invariants', () => {
     it('App.tsx loads active owner queue, reconciles boot state, revalidates active account, and routes replay through SyncOrchestrator', () => {
-      const appContent = fs.readFileSync('src/App.tsx', 'utf-8');
+      const appContent = readAppShellSource();
 
       // 1. App.tsx imports and calls reconcileBootState
       assert.ok(
@@ -1145,7 +1138,7 @@ describe('Phase 3C.2: Safe Boot Reconciliation with Pending Offline Mutations', 
           currentLocalState: {
             cycles: [createSampleCycle({ id: 'c-std-1' })],
             logs: [createSampleLog({ date: '1403-02-01', cycleId: 'c-std-1' })],
-            userProfile: { id: 'user-standard', name: 'Warrior Alpha', isVip: false } as any
+            userProfile: { id: 'user-standard', name: 'Warrior Alpha' } as any
           },
           pendingQueue: [],
           isDemoConsumed: true

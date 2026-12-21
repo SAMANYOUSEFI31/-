@@ -7,10 +7,9 @@ import {
   DBUser,
   newEntityId,
 } from './base.js';
-import { findUserById } from './users.js';
+import { findUserById, mapPrismaUser, toPrismaPassDates } from './users.js';
 import { getPlanById } from '../config/plans.js';
-import { applyPlanEntitlementsToUser } from '../bootcamp/store.js';
-import { isBootcampPlan } from '../../src/config/plans.js';
+import { applyPassPurchase, effectivePassEndMs } from '../../shared/offer/entitlement.js';
 
 // -------------------------------------------------------------
 // Helper Mappers
@@ -18,7 +17,7 @@ import { isBootcampPlan } from '../../src/config/plans.js';
 export function mapPrismaSubscription(item: any): DBSubscription {
   return {
     id: item.id,
-    userId: item.userId,
+    userId: item.userId ?? null,
     planId: item.planId,
     amount: item.amount,
     authority: item.authority,
@@ -27,32 +26,13 @@ export function mapPrismaSubscription(item: any): DBSubscription {
     status: (item.status ? String(item.status).toUpperCase() : 'PENDING') as DBSubscriptionStatus,
     description: item.description ?? null,
     expiresAt: item.expiresAt instanceof Date ? item.expiresAt.toISOString() : (item.expiresAt ?? null),
+    anonymizedAt: item.anonymizedAt instanceof Date ? item.anonymizedAt.toISOString() : (item.anonymizedAt ?? null),
     createdAt: item.createdAt instanceof Date ? item.createdAt.toISOString() : (item.createdAt ?? new Date().toISOString()),
     updatedAt: item.updatedAt instanceof Date ? item.updatedAt.toISOString() : (item.updatedAt ?? new Date().toISOString())
   };
 }
 
-export function mapPrismaUser(u: any): DBUser {
-  return {
-    id: u.id,
-    name: u.name ?? null,
-    email: u.email ?? null,
-    phoneNumber: u.phoneNumber ?? null,
-    passwordHash: u.passwordHash ?? null,
-    tier: u.tier || 'free',
-    isVip: Boolean(u.isVip),
-    isAdmin: Boolean(u.isAdmin),
-    tokenVersion: u.tokenVersion ?? 0,
-    vipSince: u.vipSince instanceof Date ? u.vipSince.toISOString() : (u.vipSince ?? null),
-    vipExpiresAt: u.vipExpiresAt instanceof Date ? u.vipExpiresAt.toISOString() : (u.vipExpiresAt ?? null),
-    bootcampExpiresAt: u.bootcampExpiresAt instanceof Date ? u.bootcampExpiresAt.toISOString() : (u.bootcampExpiresAt ?? null),
-    paymentRefId: u.paymentRefId ?? null,
-    nightOwlCutoffHour: u.nightOwlCutoffHour ?? 4,
-    accentTheme: u.accentTheme ?? 'amber',
-    createdAt: u.createdAt instanceof Date ? u.createdAt.toISOString() : (u.createdAt ?? new Date().toISOString()),
-    updatedAt: u.updatedAt instanceof Date ? u.updatedAt.toISOString() : (u.updatedAt ?? new Date().toISOString())
-  };
-}
+export { mapPrismaUser };
 
 // -------------------------------------------------------------
 // Subscriptions & Payment Transactions (Phase 5A Core Authority)
@@ -111,10 +91,10 @@ export async function createSubscriptionRecord(data: {
 }
 
 /**
- * Completes a subscription and atomically activates VIP entitlement for the target user.
+ * Completes a subscription and atomically grants the Cycle Pass for the target user.
  * Phase 5A Work Package 4 & 5:
  * - Prisma path: completed in a single ACID transaction via prisma.$transaction.
- * - Idempotent: repeated verify returns confirmed result without re-extending VIP or duplicate side effects.
+ * - Idempotent: repeated verify returns confirmed result without re-extending the pass or duplicate side effects.
  * - Concurrency safe: only winning conditional transition applies side effects.
  * - Local fallback: atomic all-or-nothing rollback on any failure.
  */
@@ -181,32 +161,16 @@ export async function completeSubscription(
         return null;
       }
 
-      // Calculate authoritative renewal expiration (Work Package 9)
+      // Authoritative pass extension (ADR-040): the plan's days, added exactly once.
       const plan = getPlanById(match.planId);
-      const durationDays = plan?.durationDays ?? (plan?.durationMonths ? plan.durationMonths * 30 : 365);
-      const targetTier = plan?.tier || 'vip_samurai';
-
+      if (!plan || !plan.durationDays) {
+        throw Object.assign(new Error(`Unknown plan on a pending transaction: ${match.planId}`), { code: 'INVALID_PLAN' });
+      }
       const targetUser = await tx.user.findUnique({ where: { id: match.userId } });
       const now = new Date();
       const mappedUser = targetUser ? mapPrismaUser(targetUser) : null;
-      const entitled = applyPlanEntitlementsToUser(
-        {
-          isVip: Boolean(mappedUser?.isVip),
-          tier: mappedUser?.tier || 'free',
-          vipSince: mappedUser?.vipSince,
-          vipExpiresAt: mappedUser?.vipExpiresAt,
-          bootcampExpiresAt: mappedUser?.bootcampExpiresAt,
-          paymentRefId: mappedUser?.paymentRefId,
-        },
-        match.planId,
-        durationDays,
-        targetTier,
-        refId,
-        now
-      );
-      const calculatedExpiresAt = isBootcampPlan(match.planId)
-        ? new Date(entitled.bootcampExpiresAt || now)
-        : new Date(entitled.vipExpiresAt || now);
+      const pass = applyPassPurchase(mappedUser ?? {}, plan.id, plan.durationDays, now);
+      const calculatedExpiresAt = new Date(effectivePassEndMs(pass, now.getTime()) ?? now.getTime());
 
       // Persist calculated expiration on subscription
       const updatedSub = await tx.subscription.update({
@@ -216,17 +180,10 @@ export async function completeSubscription(
         }
       });
 
-      // Atomically apply plan entitlements (VIP and/or Bootcamp)
+      // Atomically apply the pass
       const updatedUser = await tx.user.update({
         where: { id: match.userId },
-        data: {
-          isVip: entitled.isVip,
-          tier: entitled.tier,
-          vipSince: entitled.vipSince ? new Date(entitled.vipSince) : null,
-          vipExpiresAt: entitled.vipExpiresAt ? new Date(entitled.vipExpiresAt) : null,
-          bootcampExpiresAt: entitled.bootcampExpiresAt ? new Date(entitled.bootcampExpiresAt) : null,
-          paymentRefId: refId
-        }
+        data: toPrismaPassDates({ ...pass, paymentRefId: refId })
       });
 
       return {
@@ -271,20 +228,12 @@ export async function completeSubscription(
 
   const targetUser = memoryStore.users[userIdx];
   const plan = getPlanById(existing.planId);
-  const durationDays = plan?.durationDays ?? (plan?.durationMonths ? plan.durationMonths * 30 : 365);
-  const targetTier = plan?.tier || 'vip_samurai';
+  if (!plan || !plan.durationDays) {
+    throw Object.assign(new Error(`Unknown plan on a pending transaction: ${existing.planId}`), { code: 'INVALID_PLAN' });
+  }
   const now = new Date();
-  const entitled = applyPlanEntitlementsToUser(
-    targetUser,
-    existing.planId,
-    durationDays,
-    targetTier,
-    refId,
-    now
-  );
-  const calculatedExpiresAt = isBootcampPlan(existing.planId)
-    ? (entitled.bootcampExpiresAt || now.toISOString())
-    : (entitled.vipExpiresAt || now.toISOString());
+  const entitled = { ...applyPassPurchase(targetUser, plan.id, plan.durationDays, now), paymentRefId: refId };
+  const calculatedExpiresAt = new Date(effectivePassEndMs(entitled, now.getTime()) ?? now.getTime()).toISOString();
   const nowStr = now.toISOString();
 
   // Snapshot for atomic rollback
@@ -470,30 +419,40 @@ export async function adminGetAllSubscriptions(): Promise<
  */
 export async function adminGetOverviewStats(): Promise<{
   totalUsers: number;
-  vipUsers: number;
+  passHolders: number;
   activeToday: number;
   totalRevenueToman: number;
   totalLogs: number;
   activeCycles: number;
 }> {
-  const todayIso = new Date().toISOString().split('T')[0];
+  const todayIso = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Tehran',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
 
   if (isPrismaAvailable && prisma) {
-    const [totalUsers, vipUsers, logsToday, completedSubs, totalLogs, activeCycles] = await Promise.all([
+    const [totalUsers, passHolders, logsToday, revenueAgg, totalLogs, activeCycles] = await Promise.all([
       prisma.user.count(),
-      prisma.user.count({ where: { isVip: true } }),
+      // Candidates only; the one pass rule (effectivePassEndMs) decides who holds a pass now.
+      prisma.user
+        .findMany({ where: { passExpiresAt: { not: null } }, select: { passExpiresAt: true, passPausedAt: true } })
+        .then((rows: Array<{ passExpiresAt: Date | null; passPausedAt: Date | null }>) =>
+          rows.filter((r) => (effectivePassEndMs(r) ?? 0) > Date.now()).length
+        ),
       prisma.dailyLog.findMany({ where: { date: todayIso }, select: { userId: true } }),
-      prisma.subscription.findMany({ where: { status: 'SUCCESS' }, select: { amount: true } }),
+      prisma.subscription.aggregate({ where: { status: 'SUCCESS' }, _sum: { amount: true } }),
       prisma.dailyLog.count(),
       prisma.cycle.count({ where: { isArchived: false } })
     ]);
 
     const activeUserIds = new Set(logsToday.map((l: any) => l.userId));
-    const totalRevenueToman = completedSubs.reduce((acc: number, curr: any) => acc + (curr.amount || 0), 0);
+    const totalRevenueToman = revenueAgg._sum.amount || 0;
 
     return {
       totalUsers,
-      vipUsers,
+      passHolders,
       activeToday: activeUserIds.size,
       totalRevenueToman,
       totalLogs,
@@ -502,8 +461,9 @@ export async function adminGetOverviewStats(): Promise<{
   }
 
   const users = memoryStore.users;
-  const vipUsers = users.filter(u => u.isVip).length;
+  const passHolders = users.filter(u => (effectivePassEndMs(u) ?? 0) > Date.now()).length;
   const logsToday = memoryStore.dailyLogs.filter(l => l.date === todayIso);
+  // todayIso is already Asia/Tehran civil date
   const activeUserIds = new Set(logsToday.map(l => l.userId));
   const completedSubs = memoryStore.subscriptions.filter(
     s => (s.status ? String(s.status).toUpperCase() : '') === 'SUCCESS'
@@ -512,7 +472,7 @@ export async function adminGetOverviewStats(): Promise<{
 
   return {
     totalUsers: users.length,
-    vipUsers,
+    passHolders,
     activeToday: activeUserIds.size,
     totalRevenueToman,
     totalLogs: memoryStore.dailyLogs.length,

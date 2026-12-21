@@ -16,7 +16,7 @@ import {
   getClientConflicts,
   clearClientConflicts
 } from '../../src/sync/offlineQueueUtils.js';
-import { DailyLog } from '../../src/types.js';
+import { DailyLog } from '../../shared/types.js';
 
 test('Phase 6.1A Corrective Pass: Stale inFlight Recovery and Direct HTTP Classification Matrix', async (suite) => {
   const userId = 'user_phase6_1a_corrective';
@@ -105,8 +105,6 @@ test('Phase 6.1A Corrective Pass: Stale inFlight Recovery and Direct HTTP Classi
     workout: true,
     study: false,
     journal: true,
-    hardTask: false,
-    specialMission: false
   };
 
   // =========================================================================

@@ -1,45 +1,46 @@
 import React from 'react';
 import { Flag } from 'lucide-react';
-import type { Cycle } from '../../types';
-import { formatPersianDate } from '../../shared/utils/dateUtils';
-import { CYCLE_END_REVIEW_COPY } from '../../config/reviewStrategicTurnCopy';
+import type { Cycle } from '../../../shared/types';
+import { formatPersianDate } from '../../../shared/utils/dateUtils';
+import { CYCLE_END_REVIEW_COPY } from '../../../shared/config/reviewStrategicTurnCopy';
 
-import { Button } from '../../design-system';
+import { Button, DueCard } from '../../design-system';
 export interface CycleEndDueCardProps {
   cycle: Cycle;
+  /** Logical today: says where today's log goes once the season's last day has passed. */
+  today: string;
   onOpen: () => void;
 }
 
-/** Battlefield due layer «پایان چرخه» (ADR-023 §2, priority 2). Opens the cycle-end review. */
-export const CycleEndDueCard: React.FC<CycleEndDueCardProps> = ({ cycle, onOpen }) => (
-  <div
+/**
+ * The card's one line (Gemini audit item 10). Today is open either way; after the last day it is
+ * no longer this season's (ADR-039 §7: a day belongs to the season whose range covers it), so the
+ * line says where it goes. An early end makes today the last day, so today is still this season's.
+ */
+export function cycleEndDueLine(cycle: Pick<Cycle, 'title' | 'endDate'>, today: string): string {
+  const head = `«${cycle.title}» تا ${formatPersianDate(cycle.endDate, { short: true })}.`;
+  if (today > cycle.endDate) {
+    return `${head} امروز دیگر جزو این فصل نیست؛ ثبتش باز است و اگر فصل بعد را از امروز یا زودتر شروع کنی، در آن شمرده می‌شود.`;
+  }
+  return `${head} ثبت امروز باز است؛ مرور هر وقت آماده بودی.`;
+}
+
+/**
+ * Battlefield due layer «پایان فصل» (ADR-025; PRD 2.3: first in the queue once the period is over).
+ * An invitation, not a gate: today's pillars stay open next to it (five-wave plan ت۷).
+ */
+export const CycleEndDueCard: React.FC<CycleEndDueCardProps> = ({ cycle, today, onOpen }) => (
+  <DueCard
     id="battlefield-cycle-end-card"
-    role="region"
-    aria-labelledby="cycle-end-due-title"
-    className="surface-z1 border-standard radius-container p-4 text-role-primary shadow-raised"
-    dir="rtl"
+    titleId="cycle-end-due-title"
+    icon={<Flag />}
+    title={cycle.endedEarlyAt ? 'این فصل زودتر بسته شد' : 'دورهٔ این فصل تمام شد'}
+    description={<p>{cycleEndDueLine(cycle, today)}</p>}
   >
-    <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-      <div className="flex items-start gap-3 min-w-0 flex-1">
-        <span className="w-9 h-9 radius-control surface-z2 border-standard flex items-center justify-center shrink-0">
-          <Flag className="w-4 h-4 text-role-secondary" aria-hidden="true" />
-        </span>
-        <div className="min-w-0 space-y-0.5">
-          <h3 id="cycle-end-due-title" className="text-sm font-bold text-role-primary leading-snug">
-            {cycle.endedEarlyAt ? 'این چرخه زودتر بسته شد' : 'دورهٔ این چرخه تمام شد'}
-          </h3>
-          <p className="text-xs text-role-secondary leading-relaxed">
-            «{cycle.title}» تا {formatPersianDate(cycle.endDate, { short: true })}
-          </p>
-        </div>
-      </div>
-      <Button variant="primary"
-        type="button"
-        onClick={onOpen}
-        className="min-h-11 px-4 radius-control-sm text-xs font-bold whitespace-nowrap focus-ring-tactical"
-      >
+    <div className="ds-due-card__actions">
+      <Button variant="primary" onClick={onOpen}>
         {CYCLE_END_REVIEW_COPY.titleFa}
       </Button>
     </div>
-  </div>
+  </DueCard>
 );

@@ -2,28 +2,24 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { backdropMotion, dialogMotion } from '../../shared/motion/presets';
 import { useTriggerOrigin } from '../../shared/motion/useTriggerOrigin';
-import { DailyLog, FailureReason, FailureTime } from '../../types';
-import { formatPersianDate } from '../../shared/utils/dateUtils';
-import { FOUNDATION_HABITS } from '../../engine/bushidoCalculations';
-import { getDeterministicAutopsy } from '../../engine/deterministicSensei';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
+import { DailyLog, FailureReason, FailureTime } from '../../../shared/types';
+import { formatPersianDate } from '../../../shared/utils/dateUtils';
+import { FOUNDATION_HABITS } from '../../../shared/engine/bushidoCalculations';
+import { getDeterministicAutopsy } from '../../../shared/engine/deterministicSensei';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
 import { useBodyScrollLock } from '../../shared/hooks/useBodyScrollLock';
 import { useModalAccessibility } from '../../shared/hooks/useModalAccessibility';
 import { 
   X, 
-  Sparkles, 
-  Clock, 
-  Brain, 
   Target, 
-  Loader2,
   ListOrdered,
   Check,
   ShieldCheck
 } from 'lucide-react';
 
-import { Button, OptionButton, TextArea, TextField } from '../../design-system';
+import { Button, OptionButton, TextArea, TextField, Card } from '../../design-system';
 interface AutopsyModalProps {
   log: DailyLog;
   cycleTheme?: string;
@@ -38,12 +34,6 @@ const FAILURE_REASONS: { key: FailureReason; label: string; desc: string }[] = [
   { key: 'بی‌برنامه بودم', label: 'بی‌برنامه بودم', desc: 'ندانستن اولویت‌ها و تسک بعدی' },
   { key: 'نیمه‌کاره رها کردم', label: 'نیمه‌کاره رها کردم', desc: 'خستگی یا کمال‌گرایی منفی در میانه کار' },
   { key: 'دلایل شخصی', label: 'دلایل شخصی', desc: 'شرایط بیرونی یا رویداد غیرمنتظره' }
-];
-
-const FAILURE_TIMES: { key: FailureTime; label: string; desc: string }[] = [
-  { key: 'اول روز', label: 'اول روز', desc: 'اینرسی و شروع دیرهنگام' },
-  { key: 'وسط روز', label: 'وسط روز', desc: 'افت انرژی بعدازظهر' },
-  { key: 'آخر روز', label: 'آخر روز', desc: 'به تعویق انداختن به شب' }
 ];
 
 export const AutopsyModal: React.FC<AutopsyModalProps> = ({
@@ -118,9 +108,6 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
         if (localResult.countermeasure && !countermeasure) {
           setCountermeasure(localResult.countermeasure);
         }
-        if (localResult.psychologicalTrap) {
-          setNotes(prev => prev ? `${prev}\n\n[تله شناختی]: ${localResult.psychologicalTrap}` : `[تله شناختی]: ${localResult.psychologicalTrap}`);
-        }
       }
 
       soundFX.playCheck();
@@ -180,11 +167,11 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
         aria-busy={isLoadingAi}
         tabIndex={-1}
         {...dialogMotion(Boolean(shouldReduceMotion))}
-        className="my-auto modal-dialog-resilient w-full max-w-2xl surface-z3 border-standard radius-overlay text-role-primary shadow-raised flex flex-col overflow-hidden focus-container"
+        className="my-auto modal-dialog-resilient w-full max-w-2xl ds-panel text-role-primary flex flex-col overflow-hidden focus-container"
         dir="rtl"
         onClick={stopDialogPropagation}
       >
-        <div className="px-4 sm:px-6 py-4 surface-z3 border-b border-standard flex items-center justify-between shrink-0 sticky top-0 z-20 backdrop-blur-md">
+        <div className="ds-panel-header">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <div className="w-10 h-10 radius-control flex items-center justify-center shrink-0 surface-z2 text-role-secondary border-standard">
               <ShieldCheck className="w-5 h-5 text-role-secondary" />
@@ -198,10 +185,10 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
               </p>
             </div>
           </div>
-          <Button variant="ghost"
+          <Button variant="icon"
             type="button"
             onClick={onClose}
-            className="w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
+            className="shrink-0"
             title="بستن"
             aria-label="بستن"
           >
@@ -225,7 +212,6 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                     type="button"
                     onClick={() => onSelectLog(item)}
                     aria-current={isSelected ? 'true' : undefined}
-                    className="min-h-11 px-3 py-2 text-xs font-bold whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical"
                   >
                     {formatPersianDate(item.date, { short: true })}
                   </OptionButton>
@@ -236,7 +222,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
         )}
 
         <form onSubmit={handleSave} className="flex flex-col flex-1 overflow-hidden min-h-0">
-          <div className="overflow-y-auto p-4 sm:p-6 space-y-4 sm:space-y-5 flex-1 overscroll-contain">
+          <div className="ds-panel-body flex-1 space-y-4">
             {missedHabits.length > 0 && (
               <div className="surface-z2 border border-danger-subtle radius-control p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <span className="text-xs text-role-muted font-semibold shrink-0">عادت‌های بر زمین مانده:</span>
@@ -258,12 +244,11 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
                 {FAILURE_REASONS.map(r => {
                   const selected = reason === r.key;
                   return (
-                    <OptionButton
+                    <OptionButton layout="tile"
                       type="button"
                       key={r.key}
                       onClick={() => setReason(selected ? '' : r.key)}
                       aria-pressed={selected}
-                      className="min-h-13 p-3 text-start text-sm font-semibold flex items-start justify-between gap-2 focus-ring-tactical"
                     >
                       <div className="flex flex-col gap-0.5 text-start min-w-0 flex-1">
                         <span className="font-semibold leading-tight text-role-primary">{r.label}</span>
@@ -282,76 +267,37 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
               </div>
             </div>
 
-            <div role="group" aria-labelledby="autopsy-time-group-label">
-              <span id="autopsy-time-group-label" className="block text-sm font-semibold text-role-primary mb-2">
-                {toPersianDigits(2)}. بازهٔ زمانی افت (اختیاری)
-              </span>
-              <div className="grid grid-cols-3 gap-2">
-                {FAILURE_TIMES.map(t => {
-                  const selected = time === t.key;
-                  return (
-                    <OptionButton
-                      type="button"
-                      key={t.key}
-                      onClick={() => setTime(selected ? '' : t.key)}
-                      aria-pressed={selected}
-                      className="min-h-14 p-3 text-center text-xs font-semibold flex flex-col items-center justify-center gap-1 focus-ring-tactical"
-                    >
-                      <Clock className="w-3.5 h-3.5 mx-auto opacity-70 shrink-0" />
-                      <span className="whitespace-nowrap font-semibold leading-none">{t.label}</span>
-                      <span className="text-xs text-role-muted leading-none hidden sm:inline">{t.desc}</span>
-                    </OptionButton>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="surface-z2 border-standard radius-container p-4 space-y-2">
+            <Card nested className="space-y-2">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <Brain className="w-5 h-5 text-info shrink-0" />
-                  <span className="font-semibold text-sm text-role-primary">تحلیل هوشمند سنسی بوشیدو</span>
-                </div>
+                <span className="font-semibold text-sm text-role-primary">پیشنهاد یک اقدام (اختیاری)</span>
                 <Button variant="secondary"
                   type="button"
                   onClick={handleAiAutopsy}
-                  disabled={isLoadingAi}
-                  aria-busy={isLoadingAi}
-                  className="min-h-11 w-full sm:w-auto font-bold text-xs px-4 py-3 flex items-center justify-center gap-2 whitespace-nowrap focus-ring-tactical"
+                  loading={isLoadingAi}
+                  className="w-full sm:w-auto"
                 >
-                  {isLoadingAi ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0" />
-                      <span className="whitespace-nowrap">در حال کالبدشکافی...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                      <span className="whitespace-nowrap">کالبدشکافی هوشمند سنسی (آنی و آفلاین)</span>
-                    </>
-                  )}
+                  <span className="whitespace-nowrap">یک اقدام کوتاه پیشنهاد بده</span>
                 </Button>
               </div>
 
               <div role="status" aria-live="polite" className="sr-only">
-                {isLoadingAi ? 'در حال کالبدشکافی هوشمند و تحلیل وضعیت روز...' : (aiFeedback ? 'تحلیل هوشمند سنسی ثبت شد.' : '')}
+                {isLoadingAi ? 'در حال ساخت پیشنهاد قاعده‌محور...' : (aiFeedback ? 'پیشنهاد ثبت شد.' : '')}
               </div>
 
               {aiFeedback ? (
                 <div className="mt-2 text-xs text-role-secondary leading-relaxed surface-z2 p-3 radius-control border-standard break-words">
-                  <p className="font-semibold text-info mb-1">تشخیص روانی سنسی:</p>
                   {aiFeedback}
                 </div>
               ) : (
                 <p className="text-xs text-role-muted leading-relaxed">
-                  در صورت تمایل، برای پیشنهاد پادزهر عملی دکمه بالا را بزنید — اجباری نیست.
+                  پیشنهاد قاعده‌محور و محلی است. اجباری نیست و دربارهٔ شخص داوری نمی‌کند.
                 </p>
               )}
-            </div>
+            </Card>
 
             <div>
               <label htmlFor="autopsy-notes-input" className="block text-sm font-semibold text-role-primary mb-1">
-                {toPersianDigits(3)}. یادداشت (اختیاری)
+                {toPersianDigits(2)}. یادداشت (اختیاری)
               </label>
               <TextArea
                 id="autopsy-notes-input"
@@ -366,7 +312,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
             <div>
               <label htmlFor="autopsy-countermeasure-input" className="block text-sm font-semibold text-role-primary mb-1 flex items-center gap-2">
                 <Target className="w-4 h-4 text-success shrink-0" />
-                <span>{toPersianDigits(4)}. اقدام فردا (اختیاری)</span>
+                <span>{toPersianDigits(3)}. اقدام فردا (اختیاری)</span>
               </label>
               <TextField
                 id="autopsy-countermeasure-input"
@@ -379,17 +325,15 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
             </div>
           </div>
 
-          <div className="px-4 sm:px-6 py-4 surface-z3 border-t border-standard flex items-center justify-start gap-2 sm:gap-3 shrink-0 sticky bottom-0 z-20 backdrop-blur-md">
+          <div className="ds-panel-actions">
             <Button variant="ghost"
               type="button"
               onClick={onClose}
-              className="min-h-11 px-4 py-3 radius-control text-sm font-semibold whitespace-nowrap inline-flex items-center justify-center focus-ring-tactical"
             >
               بعداً
             </Button>
             <Button variant="primary"
               type="submit"
-              className="min-h-11 font-bold text-sm px-5 sm:px-6 py-3 radius-control flex items-center justify-center gap-2 shadow-raised whitespace-nowrap focus-ring-tactical"
             >
               <ShieldCheck className="w-4 h-4 shrink-0" />
               <span className="whitespace-nowrap">بستن پرونده</span>

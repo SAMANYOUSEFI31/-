@@ -1,101 +1,128 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Badge, Button, Card, EmptyState, Progress, Spinner, TextArea } from '../../design-system';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { BookOpen, Check, Lock, Swords } from 'lucide-react';
+import { Alert, Badge, Button, Card, EmptyState, OptionButton, Progress, Spinner, TextArea } from '../../design-system';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import {
-  BOOTCAMP_PROGRAM_V1,
-  BootcampDayContent,
-  getBootcampProgram,
-} from './content/guide21';
+  civilDateInTimeZone,
+  daysBetween,
+  formatPersianDate,
+  getDeviceTimeZone,
+} from '../../../shared/utils/dateUtils';
+import { GUIDE_PROGRAM, guideDayForCycleDay } from '../../../shared/offer/guideProgram';
 import {
-  BOOTCAMP_MONTHLY_PLAN_ID,
-  canAccessBootcampDay,
-  resolveBootcampEntitlement,
-} from './entitlement';
+  GUIDE_LANDING_DAYS,
+  canMarkGuideLessons,
+  canReadGuideDay,
+  passFieldsFromServer,
+  resolveOfferStatus,
+  type OfferStatus,
+  type PassFields,
+} from '../../../shared/offer/entitlement';
 import {
-  cacheBootcampEntitlement,
-  cacheBootcampProgram,
-  enqueueBootcampProgressMutation,
-  readCachedBootcampEntitlement,
-  readCachedBootcampProgram,
+  flushPendingGuideProgress,
   readCachedProgressList,
+  sendGuideProgress,
   upsertCachedProgress,
 } from './bootcampOfflineCache';
 
 export interface BootcampViewProps {
   authToken?: string | null;
-  isVip?: boolean;
-  vipExpiresAt?: string | null;
-  bootcampExpiresAt?: string | null;
-  onOpenPayment?: (planId?: string) => void;
+  /** Server-owned pass fields from the profile (ADR-040); the server copy wins once loaded. */
+  pass?: PassFields;
+  /** The active real cycle (never the sample); the guide follows its day number. */
+  cycle?: { startDate: string; endDate: string } | null;
+  logicalToday: string;
+  onOpenPayment?: () => void;
+  /** Opens the battlefield: the day is logged there, never by reading a lesson. */
+  onLogToday?: () => void;
+}
+
+
+function persianDate(iso: string | null): string {
+  if (!iso) return '';
+  return formatPersianDate(civilDateInTimeZone(new Date(iso), getDeviceTimeZone()));
+}
+
+function statusBadge(offer: OfferStatus): string {
+  if (offer.guide === 'landing') return 'دورهٔ فرود';
+  if (offer.guide === 'preview') return 'پیش‌نمایش رایگان';
+  return offer.pass === 'paused' ? 'گذرنامه در مکث' : 'گذرنامهٔ فصل فعال';
 }
 
 export const BootcampView: React.FC<BootcampViewProps> = ({
   authToken,
-  isVip = false,
-  vipExpiresAt = null,
-  bootcampExpiresAt = null,
+  pass,
+  cycle = null,
+  logicalToday,
   onOpenPayment,
+  onLogToday,
 }) => {
-  const [selectedDay, setSelectedDay] = useState(1);
-  const [serverExpiresAt, setServerExpiresAt] = useState<string | null>(bootcampExpiresAt);
+  const program = GUIDE_PROGRAM;
+  const [serverAccess, setServerAccess] = useState<PassFields | null>(null);
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(typeof navigator !== 'undefined' ? !navigator.onLine : false);
-  const [progressMap, setProgressMap] = useState<Record<number, boolean>>({});
+  const [readMap, setReadMap] = useState<Record<number, boolean>>({});
   const [note, setNote] = useState('');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
-  const program = useMemo(() => readCachedBootcampProgram() ?? getBootcampProgram(), []);
+  const offer = useMemo(
+    () => resolveOfferStatus(serverAccess ?? pass ?? {}),
+    [serverAccess, pass]
+  );
 
-  const entitlement = useMemo(() => {
-    const live = resolveBootcampEntitlement({
-      isVip,
-      vipExpiresAt,
-      bootcampExpiresAt: serverExpiresAt ?? bootcampExpiresAt,
-    });
-    if (!live.entitled && offline) {
-      const cached = readCachedBootcampEntitlement();
-      if (cached?.entitled) {
-        return { ...live, entitled: true, reason: cached.reason as any, previewOnly: false };
-      }
+  const cycleDay = useMemo(() => {
+    if (!cycle || logicalToday < cycle.startDate || logicalToday > cycle.endDate) return null;
+    return {
+      day: daysBetween(cycle.startDate, logicalToday) + 1,
+      length: daysBetween(cycle.startDate, cycle.endDate) + 1,
+    };
+  }, [cycle, logicalToday]);
+  const todaysLesson = cycleDay ? guideDayForCycleDay(cycleDay.day, program) : null;
+
+  const [pickedDay, setPickedDay] = useState<number | null>(null);
+  const todaysLessonEntry = todaysLesson ? program.days.find((d) => d.dayIndex === todaysLesson) : undefined;
+  const defaultDay =
+    todaysLessonEntry && canReadGuideDay(offer.guide, Boolean(todaysLessonEntry.isPreview))
+      ? todaysLessonEntry.dayIndex
+      : 1;
+  // The cycle and server access arrive after mount; until the user picks a day, follow today's lesson.
+  const selectedDay = pickedDay ?? defaultDay;
+
+  const loadReadMap = useCallback(() => {
+    const next: Record<number, boolean> = {};
+    for (const item of readCachedProgressList()) {
+      if (item.programId === program.id) next[item.dayIndex] = Boolean(item.completed);
     }
-    return live;
-  }, [isVip, vipExpiresAt, serverExpiresAt, bootcampExpiresAt, offline]);
+    setReadMap(next);
+  }, [program.id]);
 
   useEffect(() => {
-    cacheBootcampProgram(BOOTCAMP_PROGRAM_V1);
-    const cachedProgress = readCachedProgressList().filter((p) => p.programId === program.id);
-    const mapFromCache: Record<number, boolean> = {};
-    for (const item of cachedProgress) mapFromCache[item.dayIndex] = Boolean(item.completed);
-    setProgressMap(mapFromCache);
+    loadReadMap();
 
     const onOffline = () => setOffline(true);
-    const onOnline = () => setOffline(false);
+    const onOnline = () => {
+      setOffline(false);
+      if (authToken) void flushPendingGuideProgress(authToken).then(loadReadMap);
+    };
     window.addEventListener('offline', onOffline);
     window.addEventListener('online', onOnline);
 
     async function hydrate() {
-      setLoading(true);
+      if (!authToken) {
+        setLoading(false);
+        return;
+      }
       try {
-        if (!authToken) {
-          setLoading(false);
-          return;
-        }
-        const res = await fetch('/api/bootcamp/me', {
-          headers: { Authorization: `Bearer ${authToken}` },
-        });
+        await flushPendingGuideProgress(authToken);
+        const res = await fetch('/api/bootcamp/me', { headers: { Authorization: `Bearer ${authToken}` } });
         if (res.ok) {
           const data = await res.json();
-          if (data?.entitlement?.expiresAt) setServerExpiresAt(data.entitlement.expiresAt);
-          cacheBootcampEntitlement({
-            entitled: Boolean(data?.entitlement?.entitled),
-            expiresAt: data?.entitlement?.expiresAt ?? null,
-            reason: data?.entitlement?.reason ?? 'none',
-            cachedAt: new Date().toISOString(),
-          });
+          if (data?.user) {
+            setServerAccess(passFieldsFromServer(data.user));
+          }
           if (Array.isArray(data?.progress)) {
-            const next: Record<number, boolean> = { ...mapFromCache };
             for (const row of data.progress) {
-              next[row.dayIndex] = Boolean(row.completed);
+              if (row.programId !== program.id) continue;
               upsertCachedProgress({
                 programId: program.id,
                 dayIndex: row.dayIndex,
@@ -105,8 +132,8 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
                 revision: row.revision ?? 1,
               });
             }
-            setProgressMap(next);
           }
+          loadReadMap();
         }
       } catch {
         setOffline(true);
@@ -115,22 +142,20 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
       }
     }
 
-    hydrate();
+    void hydrate();
     return () => {
       window.removeEventListener('offline', onOffline);
       window.removeEventListener('online', onOnline);
     };
-  }, [authToken, program.id]);
+  }, [authToken, program.id, loadReadMap]);
 
-  const day: BootcampDayContent | undefined = program.days.find((d) => d.dayIndex === selectedDay);
-  const canRead = day
-    ? canAccessBootcampDay(day.dayIndex, entitlement.entitled, Boolean(day.isPreview))
-    : false;
+  const day = program.days.find((d) => d.dayIndex === selectedDay);
+  const canRead = day ? canReadGuideDay(offer.guide, Boolean(day.isPreview)) : false;
+  const canMark = canMarkGuideLessons(offer.guide);
+  const readCount = program.days.filter((d) => readMap[d.dayIndex]).length;
 
-  const completedCount = program.days.filter((d) => progressMap[d.dayIndex]).length;
-
-  async function markDayComplete() {
-    if (!day || !canRead || !entitlement.entitled) return;
+  async function markLessonRead() {
+    if (!day || !canRead || !canMark) return;
     const entry = {
       programId: program.id,
       dayIndex: day.dayIndex,
@@ -139,171 +164,220 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
       note: note.trim() || null,
       revision: 1,
     };
+    setReadMap((prev) => ({ ...prev, [day.dayIndex]: true }));
 
-    setProgressMap((prev) => ({ ...prev, [day.dayIndex]: true }));
-    upsertCachedProgress(entry);
-
-    if (!navigator.onLine || !authToken) {
-      enqueueBootcampProgressMutation(entry);
-      setStatusMessage('پیشرفت به‌صورت آفلاین ذخیره شد و پس از اتصال همگام می‌شود.');
+    if (!authToken || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+      upsertCachedProgress({ ...entry, pendingSync: true });
+      setStatusMessage('علامت خواندن روی همین دستگاه ماند و با اتصال بعدی فرستاده می‌شود.');
       return;
     }
-
-    try {
-      const res = await fetch('/api/bootcamp/progress', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${authToken}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(entry),
-      });
-      if (!res.ok) throw new Error('progress_failed');
-      setStatusMessage('پیشرفت روز ثبت شد.');
-    } catch {
-      enqueueBootcampProgressMutation(entry);
-      setStatusMessage('ثبت آنلاین ممکن نشد؛ در صف آفلاین قرار گرفت.');
+    const result = await sendGuideProgress(authToken, entry);
+    if (result === 'saved') {
+      upsertCachedProgress(entry);
+      setStatusMessage('درس خوانده‌شده علامت خورد.');
+    } else if (result === 'retry') {
+      upsertCachedProgress({ ...entry, pendingSync: true });
+      setStatusMessage('ارسال ممکن نشد؛ علامت روی همین دستگاه ماند و بعداً فرستاده می‌شود.');
+    } else {
+      setReadMap((prev) => ({ ...prev, [day.dayIndex]: false }));
+      setStatusMessage('علامت خواندن این درس ثبت نشد.');
     }
   }
 
   if (loading) {
     return (
-      <div style={{ display: 'grid', placeItems: 'center', paddingBlock: 'var(--stack-3xl)' }}>
+      <div className="flex justify-center py-16">
         <Spinner label="بارگذاری راهنما" />
       </div>
     );
   }
 
   return (
-    <div className="w-full space-y-4" dir="rtl">
+    <div className="w-full ds-page-stack" dir="rtl">
       <header className="space-y-2">
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-sm)', alignItems: 'center' }}>
-          <h1 className="heading-md">{program.title}</h1>
-          <Badge intent={entitlement.entitled ? 'success' : 'neutral'} emphasis="subtle">
-            {entitlement.entitled
-              ? entitlement.inGrace
-                ? 'مهلت ارفاقی فعال'
-                : entitlement.reason === 'vip'
-                  ? 'دسترسی از مسیر سامورایی VIP'
-                  : 'اشتراک ماهانه فعال'
-              : 'پیش‌نمایش رایگان'}
-          </Badge>
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="ds-page-title">{program.title}</h1>
+          <Badge intent="neutral">{statusBadge(offer)}</Badge>
           {offline ? <Badge intent="info">آفلاین</Badge> : null}
         </div>
-        <p className="body-md" style={{ color: 'var(--text-subtle)' }}>{program.subtitle}</p>
+        <p className="body-md text-role-secondary leading-relaxed text-start">{program.subtitle}</p>
       </header>
 
-      <Card padding="lg">
-        <Progress
-          label={`پیشرفت دوره (${toPersianDigits(completedCount)} از ${toPersianDigits(program.durationDays)})`}
-          value={completedCount}
-          max={program.durationDays}
-          intent="brand"
-          showValue
-        />
+      <Card className="space-y-3">
+        <div className="flex items-start gap-3">
+          <div className="w-8 h-8 shrink-0 radius-control surface-z2 flex items-center justify-center">
+            <Swords className="w-4 h-4 text-role-secondary" aria-hidden />
+          </div>
+          <div className="min-w-0 flex-1 space-y-1">
+            {cycleDay && todaysLesson ? (
+              <>
+                <h2 className="text-sm font-bold text-role-primary">
+                  روز {toPersianDigits(cycleDay.day)} فصل — درس امروز: روز {toPersianDigits(todaysLesson)}
+                </h2>
+                <p className="text-xs text-role-secondary leading-relaxed text-start">
+                  خواندن درس روزت را ثبت نمی‌کند؛ روز فقط در میدان ثبت می‌شود.
+                </p>
+              </>
+            ) : cycleDay ? (
+              <>
+                <h2 className="text-sm font-bold text-role-primary">
+                  برنامهٔ راهنما ({toPersianDigits(program.durationDays)} درس) تمام شد؛ فصل ادامه دارد
+                </h2>
+                <p className="text-xs text-role-secondary leading-relaxed text-start">
+                  روز {toPersianDigits(cycleDay.day)} از {toPersianDigits(cycleDay.length)}. درس‌ها برای مرور باز می‌مانند و ثبت روز مثل قبل در میدان است.
+                </p>
+              </>
+            ) : (
+              <>
+                <h2 className="text-sm font-bold text-role-primary">راهنما همراه فصلت جلو می‌رود</h2>
+                <p className="text-xs text-role-secondary leading-relaxed text-start">
+                  با یک فصل فعال، درس هر روز با روز فصل یکی می‌شود. ثبت روز همیشه در میدان است.
+                </p>
+              </>
+            )}
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {onLogToday ? (
+            <Button variant="primary" onClick={onLogToday}>
+              {cycleDay ? 'ثبت امروز در میدان' : 'رفتن به میدان'}
+            </Button>
+          ) : null}
+          {todaysLesson && selectedDay !== todaysLesson ? (
+            <Button variant="secondary" onClick={() => setPickedDay(todaysLesson)}>
+              رفتن به درس امروز
+            </Button>
+          ) : null}
+        </div>
       </Card>
 
-      {!entitlement.entitled ? (
-        <Alert intent="info" title="اشتراک ماهانه راهنما">
-          هستهٔ ثبت عادت آزاد است. اشتراک ماهانه راهنما درس‌ها، پیشرفت و کش آفلاین را باز می‌کند. تمدید دستی است.
-          <div style={{ marginBlockStart: 'var(--stack-md)' }}>
-            <Button variant="primary" glow onClick={() => onOpenPayment?.(BOOTCAMP_MONTHLY_PLAN_ID)}>
-              فعال‌سازی اشتراک ماهانه
-            </Button>
-          </div>
+      {offer.guide === 'preview' ? (
+        <Alert intent="info" title="گذرنامهٔ فصل">
+          ثبت روزانه، مرور، سوابق و همگام‌سازی همیشه رایگان است. گذرنامهٔ فصل همهٔ درس‌ها را باز می‌کند و پس از
+          فصل اول رایگان، ساخت فصل و هدف تازه را؛ پیش‌پرداخت با تمدید دستی و بدون برداشت خودکار.
+          {onOpenPayment ? (
+            <div className="pt-3">
+              <Button variant="secondary" onClick={onOpenPayment}>
+                مشاهدهٔ گذرنامه
+              </Button>
+            </div>
+          ) : null}
         </Alert>
       ) : null}
 
-      <Card padding="md">
-        <div style={{ display: 'flex', gap: 'var(--inline-xs)', overflowX: 'auto', paddingBlock: 'var(--stack-xs)' }}>
+      {offer.guide === 'landing' ? (
+        <Alert intent="info" title="گذرنامهٔ فصل تمام شده">
+          درس‌ها تا {persianDate(offer.landingEndsAt)} ({toPersianDigits(offer.landingDaysLeft)} روز دیگر) خواندنی
+          می‌مانند؛ علامت خواندن بسته است. ثبت روزانه و همهٔ داده‌هایت دست‌نخورده می‌ماند.
+          {onOpenPayment ? (
+            <div className="pt-3">
+              <Button variant="secondary" onClick={onOpenPayment}>
+                تمدید دستی
+              </Button>
+            </div>
+          ) : null}
+        </Alert>
+      ) : null}
+
+      {offer.guide === 'full' && offer.endingSoon ? (
+        <Alert intent="info" title={`${toPersianDigits(offer.daysLeft)} روز تا پایان گذرنامه مانده`}>
+          پایان: {persianDate(offer.endsAt)}. تمدید دستی است و خودکار برداشت نمی‌شود. پس از پایان،
+          درس‌ها {toPersianDigits(GUIDE_LANDING_DAYS)} روز دیگر خواندنی می‌مانند.
+        </Alert>
+      ) : null}
+
+      <Card>
+        <Progress
+          label={`درس‌های خوانده‌شده (${toPersianDigits(readCount)} از ${toPersianDigits(program.durationDays)})`}
+          value={readCount}
+          max={program.durationDays}
+          intent="neutral"
+        />
+      </Card>
+
+      <Card>
+        <div className="flex gap-2 overflow-x-auto py-1" role="group" aria-label="درس‌های راهنما">
           {program.days.map((d) => {
-            const locked = !canAccessBootcampDay(d.dayIndex, entitlement.entitled, Boolean(d.isPreview));
-            const done = Boolean(progressMap[d.dayIndex]);
+            const locked = !canReadGuideDay(offer.guide, Boolean(d.isPreview));
+            const read = Boolean(readMap[d.dayIndex]);
+            const isToday = d.dayIndex === todaysLesson;
             return (
-              <button
+              <OptionButton
                 key={d.dayIndex}
-                type="button"
-                className={`bsh-btn bsh-btn--sm ${selectedDay === d.dayIndex ? 'bsh-btn--primary' : 'bsh-btn--secondary'}`}
-                style={{ minInlineSize: '3rem' }}
-                disabled={locked && selectedDay !== d.dayIndex}
-                onClick={() => setSelectedDay(d.dayIndex)}
-                title={locked ? 'قفل — نیاز به اشتراک' : d.title}
+                aria-pressed={selectedDay === d.dayIndex}
+                aria-label={`روز ${toPersianDigits(d.dayIndex)}: ${d.title}${read ? '، خوانده‌شده' : ''}${locked ? '، قفل' : ''}${isToday ? '، درس امروز' : ''}`}
+                disabled={locked}
+                onClick={() => setPickedDay(d.dayIndex)}
+                className={isToday ? 'underline underline-offset-4 shrink-0' : 'shrink-0'}
               >
-                {toPersianDigits(d.dayIndex)}
-                {done ? ' ✓' : locked ? ' 🔒' : ''}
-              </button>
+                <span>{toPersianDigits(d.dayIndex)}</span>
+                {read ? <Check className="w-3.5 h-3.5" aria-hidden /> : null}
+                {locked ? <Lock className="w-3.5 h-3.5" aria-hidden /> : null}
+              </OptionButton>
             );
           })}
         </div>
       </Card>
 
       {day && canRead ? (
-        <Card padding="xl" className="space-y-4">
-          <div>
-            <p className="caption" style={{ color: 'var(--text-subtlest)' }}>روز {toPersianDigits(day.dayIndex)}</p>
-            <h2 className="heading-sm">{day.title}</h2>
-            <p className="body-md" style={{ color: 'var(--text-subtle)', marginBlockStart: 'var(--stack-sm)' }}>
-              {day.summary}
-            </p>
+        <Card className="space-y-4">
+          <div className="space-y-1">
+            <p className="caption text-role-muted">روز {toPersianDigits(day.dayIndex)}</p>
+            <h2 className="heading-sm text-role-primary">{day.title}</h2>
+            <p className="body-md text-role-secondary leading-relaxed text-start">{day.summary}</p>
           </div>
-          <div className="body-md" style={{ whiteSpace: 'pre-wrap', color: 'var(--text-default)' }}>
-            {day.body}
-          </div>
-          <ul className="body-sm space-y-2" style={{ color: 'var(--text-subtle)', paddingInlineStart: 'var(--inset-lg)' }}>
+          <div className="body-md text-role-primary leading-relaxed text-start whitespace-pre-wrap">{day.body}</div>
+          <ul className="body-sm text-role-secondary space-y-2 list-disc ps-5">
             {day.checklist.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
 
-          {entitlement.entitled ? (
+          {canMark ? (
             <div className="space-y-3">
-              <label className="body-sm" style={{ display: 'block', color: 'var(--text-subtle)' }}>
-                یادداشت کوتاه اجرا (اختیاری)
-                <TextArea
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  rows={3}
-                  
-                  style={{ marginBlockStart: 'var(--stack-xs)' }}
-                />
+              <label className="body-sm text-role-secondary block space-y-1">
+                <span>یادداشت کوتاه دربارهٔ درس (اختیاری)</span>
+                <TextArea value={note} onChange={(e) => setNote(e.target.value)} rows={3} className="w-full" />
               </label>
-              <Button variant="primary" onClick={markDayComplete} disabled={Boolean(progressMap[day.dayIndex])}>
-                {progressMap[day.dayIndex] ? 'این روز ثبت شده' : 'ثبت تکمیل روز'}
+              <Button variant="secondary" onClick={markLessonRead} disabled={Boolean(readMap[day.dayIndex])}>
+                {readMap[day.dayIndex] ? 'این درس خوانده شده' : 'این درس را خواندم'}
               </Button>
             </div>
           ) : null}
         </Card>
       ) : (
         <EmptyState
-          title="این درس فعلاً قفل است"
-          description="با اشتراک ماهانه یا عضویت سامورایی VIP همهٔ درس‌های راهنما باز می‌شود."
+          title="این درس با گذرنامهٔ فصل باز می‌شود"
+          description="درس روز اول و قوانین راهنما برای همه باز است."
           action={
-            <Button variant="primary" onClick={() => onOpenPayment?.(BOOTCAMP_MONTHLY_PLAN_ID)}>
-              مشاهده اشتراک ماهانه
-            </Button>
+            onOpenPayment ? (
+              <Button variant="secondary" onClick={onOpenPayment}>
+                مشاهدهٔ گذرنامه
+              </Button>
+            ) : undefined
           }
         />
       )}
 
-      <Card padding="lg" className="space-y-3">
-        <h3 className="heading-xs">قوانین راهنما</h3>
-        <ul className="body-sm space-y-2" style={{ color: 'var(--text-subtle)', paddingInlineStart: 'var(--inset-lg)' }}>
+      <Card className="space-y-3">
+        <h3 className="text-sm font-bold text-role-primary inline-flex items-center gap-2 leading-none">
+          <BookOpen className="w-4 h-4 text-role-secondary" aria-hidden />
+          قوانین راهنما
+        </h3>
+        <ul className="body-sm text-role-secondary space-y-2 list-disc ps-5">
           {program.rulesOverview.map((rule) => (
             <li key={rule}>{rule}</li>
           ))}
         </ul>
-        <h3 className="heading-xs">استاندارد اجرا</h3>
-        <ul className="body-sm space-y-2" style={{ color: 'var(--text-subtle)', paddingInlineStart: 'var(--inset-lg)' }}>
-          {program.scoringSummary.map((rule) => (
+        <h3 className="text-sm font-bold text-role-primary">استاندارد اجرا</h3>
+        <ul className="body-sm text-role-secondary space-y-2 list-disc ps-5">
+          {program.standardSummary.map((rule) => (
             <li key={rule}>{rule}</li>
           ))}
         </ul>
-        <p className="body-sm" style={{ color: 'var(--text-subtle)' }}>
-          مکانیک‌های گروهی تلگرام (مثل جون یا دونیت) بخشی از این محصول دیجیتال نیستند.
-        </p>
       </Card>
 
-      {statusMessage ? <Alert intent="success" title={statusMessage} onClose={() => setStatusMessage(null)} /> : null}
+      {statusMessage ? <Alert intent="info" title={statusMessage} onClose={() => setStatusMessage(null)} /> : null}
     </div>
   );
 };

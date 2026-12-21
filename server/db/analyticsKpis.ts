@@ -18,11 +18,13 @@ import {
   DBProductEvent,
   DBUser,
 } from './base.js';
-import { addDaysToDate } from '../../src/shared/utils/dateUtils.js';
+import { requiresDurableDatabase } from '../config/security.js';
+import { addDaysToDate, DEFAULT_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
+import { isFactlessLog } from '../../shared/engine/bushidoCalculations.js';
 
 export const KPI_TIMEZONE = 'Asia/Tehran';
 /** Product default logical-day cutoff (types.ts nightOwlCutoffHour); the hour KPI tests it. */
-export const KPI_DEFAULT_CUTOFF_HOUR = 4;
+export const KPI_DEFAULT_CUTOFF_HOUR = DEFAULT_NIGHT_OWL_CUTOFF_HOUR;
 
 export type DisciplineKpiRange = '7d' | '30d' | '90d' | '1y' | 'all';
 
@@ -87,6 +89,11 @@ export interface DisciplineKpis {
    */
   ticks_by_hour_bucket: { hour: number; home: number; goal: number; n: number }[];
   backfilled_ticks_excluded: { home: number; goal: number; n: number };
+  /**
+   * On-time ticks made offline (device `loggedOnDay` = `date`) that reached the server on a later
+   * logical day: not backfills, but their server hour is the sync hour, so no hour bucket.
+   */
+  offline_live_ticks_excluded: { home: number; goal: number; n: number };
 }
 
 export interface KpiSnapshot {
@@ -100,23 +107,29 @@ export interface KpiSnapshot {
     | 'workout'
     | 'study'
     | 'journal'
-    | 'hardTask'
-    | 'specialMission'
+    | 'focusGoalHabitId'
+    | 'notes'
+    | 'failureReason'
+    | 'failureTime'
+    | 'countermeasure'
+    | 'autopsyNotes'
+    | 'aiFeedback'
+    | 'loggedOnDay'
     | 'createdAt'
     | 'updatedAt'
   >[];
   goals: Pick<DBGoal, 'id' | 'userId' | 'parentId' | 'dimension' | 'status' | 'createdAt'>[];
   habits: Pick<
     DBGoalHabit,
-    'id' | 'userId' | 'goalId' | 'bankItemId' | 'dimension' | 'archivedAt' | 'createdAt'
+    'id' | 'userId' | 'bankItemId' | 'dimension' | 'archivedAt' | 'createdAt'
   >[];
   checkins: Pick<
     DBGoalCheckin,
-    'id' | 'userId' | 'goalHabitId' | 'date' | 'state' | 'createdAt' | 'updatedAt'
+    'id' | 'userId' | 'goalHabitId' | 'date' | 'state' | 'loggedOnDay' | 'createdAt' | 'updatedAt'
   >[];
   reviews: Pick<DBReview, 'id' | 'userId' | 'scope' | 'decision' | 'createdAt'>[];
-  /** M2: habit ↔ goal links. When present, habits_per_goal counts attached links (not goalId). */
-  links?: Array<{ goalId: string; goalHabitId: string; unlinkedAt: string | null }>;
+  /** M2 (ADR-024): habit ↔ goal links; habits_per_goal counts attached links. */
+  links: Array<{ goalId: string; goalHabitId: string; unlinkedAt: string | null }>;
   events: Pick<DBProductEvent, 'id' | 'userId' | 'name' | 'props' | 'clientTs' | 'serverTs'>[];
 }
 
@@ -247,11 +260,39 @@ export function logicalDateOfWrite(
   return local.hour < cutoffHour ? addDaysToDate(local.date, -1) : local.date;
 }
 
-/** A row written on the logical day it records (not a backfill of an earlier day). */
-export function isLiveWrite(row: { date: string; createdAt?: string | null; updatedAt?: string | null }): boolean {
+type WrittenRow = {
+  date: string;
+  loggedOnDay?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
+
+/** The server saw the first write on the logical day it records (Tehran, KPI cutoff). */
+function serverSawLive(row: WrittenRow): boolean {
   const written = row.createdAt || row.updatedAt;
   if (!written) return false;
   return logicalDateOfWrite(written) === row.date;
+}
+
+/**
+ * A row written on the logical day it records (not a backfill of an earlier day). The device's
+ * own day of the first write (`loggedOnDay`, from clientLogicalToday) decides when it is known,
+ * so an on-time tick made offline and synced the next morning is not a backfill (Gemini audit
+ * item 6). Older rows without it fall back to the server's first-write time.
+ */
+export function isLiveWrite(row: WrittenRow): boolean {
+  if (row.loggedOnDay) return row.loggedOnDay === row.date;
+  return serverSawLive(row);
+}
+
+/**
+ * Where a ticked row goes in `ticks_by_hour_bucket`: its server hour when the server saw it live;
+ * `offline` when it was live on the device but reached the server on a later day (that hour is
+ * the sync hour, not the tap hour); `backfilled` when it records an earlier day.
+ */
+export function hourBucketKind(row: WrittenRow): 'live' | 'offline' | 'backfilled' {
+  if (!isLiveWrite(row)) return 'backfilled';
+  return serverSawLive(row) ? 'live' : 'offline';
 }
 
 function homeTickCount(log: Snapshot['logs'][number]): number {
@@ -260,8 +301,6 @@ function homeTickCount(log: Snapshot['logs'][number]): number {
   if (log.workout) n += 1;
   if (log.study) n += 1;
   if (log.journal) n += 1;
-  if (log.hardTask) n += 1;
-  if (log.specialMission) n += 1;
   return n;
 }
 
@@ -325,17 +364,13 @@ export function computeDisciplineKpis(
   const logsByUser = groupByUserId(snapshot.logs);
   const checkinsByUser = groupByUserId(snapshot.checkins);
   const habitsCountByGoal = new Map<string, number>();
-  if (snapshot.links) {
+  {
     // M2 (ADR-024): a shared habit counts once for every goal it is attached to.
-    const live = new Set(habitsInWindow.map((h) => h.id));
+    // Count every live (non-archived) linked habit, including habits created before the window.
+    const live = new Set(snapshot.habits.filter((h) => !h.archivedAt).map((h) => h.id));
     for (const l of snapshot.links) {
       if (l.unlinkedAt || !live.has(l.goalHabitId)) continue;
       habitsCountByGoal.set(l.goalId, (habitsCountByGoal.get(l.goalId) || 0) + 1);
-    }
-  } else {
-    for (const h of habitsInWindow) {
-      if (!h.goalId) continue;
-      habitsCountByGoal.set(h.goalId, (habitsCountByGoal.get(h.goalId) || 0) + 1);
     }
   }
 
@@ -377,7 +412,9 @@ export function computeDisciplineKpis(
   const misses: MissEvent[] = [];
   const isMatured = (date: string) => todayTehran !== null && addDaysToDate(date, 2) < todayTehran;
   for (const log of logsInWindow) {
-    if (homeTickCount(log) > 0 || !log.date || !isMatured(log.date)) continue;
+    // ADR-038 / م۳: a row that reports nothing (only the mission pick, or a tick taken back) is
+    // unlogged, not a zero-tick miss.
+    if (homeTickCount(log) > 0 || isFactlessLog(log) || !log.date || !isMatured(log.date)) continue;
     misses.push({ userId: log.userId, date: log.date });
   }
   for (const c of checkinsInWindow) {
@@ -492,12 +529,15 @@ export function computeDisciplineKpis(
     n: 0,
   }));
   const backfilled = { home: 0, goal: 0, n: 0 };
+  const offlineLive = { home: 0, goal: 0, n: 0 };
   for (const log of logsInWindow) {
     const ticks = homeTickCount(log);
     if (ticks <= 0) continue;
-    if (!isLiveWrite(log)) {
-      backfilled.home += ticks;
-      backfilled.n += ticks;
+    const kind = hourBucketKind(log);
+    if (kind !== 'live') {
+      const into = kind === 'offline' ? offlineLive : backfilled;
+      into.home += ticks;
+      into.n += ticks;
       continue;
     }
     const hour = hourInTimezone(log.createdAt || log.updatedAt);
@@ -507,9 +547,11 @@ export function computeDisciplineKpis(
   }
   for (const c of checkinsInWindow) {
     if (c.state !== 'done') continue;
-    if (!isLiveWrite(c)) {
-      backfilled.goal += 1;
-      backfilled.n += 1;
+    const kind = hourBucketKind(c);
+    if (kind !== 'live') {
+      const into = kind === 'offline' ? offlineLive : backfilled;
+      into.goal += 1;
+      into.n += 1;
       continue;
     }
     const hour = hourInTimezone(c.createdAt || c.updatedAt);
@@ -589,6 +631,7 @@ export function computeDisciplineKpis(
     dimension_distribution,
     ticks_by_hour_bucket: hourBuckets,
     backfilled_ticks_excluded: backfilled,
+    offline_live_ticks_excluded: offlineLive,
   };
 }
 
@@ -616,8 +659,14 @@ async function loadSnapshotPrisma(cutoffMs: number | null = null): Promise<Snaps
           workout: true,
           study: true,
           journal: true,
-          hardTask: true,
-          specialMission: true,
+          focusGoalHabitId: true,
+          notes: true,
+          failureReason: true,
+          failureTime: true,
+          countermeasure: true,
+          autopsyNotes: true,
+          aiFeedback: true,
+          loggedOnDay: true,
           createdAt: true,
           updatedAt: true,
         },
@@ -634,7 +683,7 @@ async function loadSnapshotPrisma(cutoffMs: number | null = null): Promise<Snaps
         },
       }),
       prisma.goalHabit.findMany({
-        where: gte ? { createdAt: gte } : undefined,
+        where: undefined,
         select: {
           id: true,
           userId: true,
@@ -653,6 +702,7 @@ async function loadSnapshotPrisma(cutoffMs: number | null = null): Promise<Snaps
           goalHabitId: true,
           date: true,
           state: true,
+          loggedOnDay: true,
           createdAt: true,
           updatedAt: true,
         },
@@ -692,8 +742,13 @@ async function loadSnapshotPrisma(cutoffMs: number | null = null): Promise<Snaps
         workout: l.workout,
         study: l.study,
         journal: l.journal,
-        hardTask: l.hardTask,
-        specialMission: l.specialMission,
+        focusGoalHabitId: l.focusGoalHabitId,
+        notes: l.notes,
+        failureReason: l.failureReason,
+        failureTime: l.failureTime,
+        countermeasure: l.countermeasure,
+        autopsyNotes: l.autopsyNotes,
+        aiFeedback: l.aiFeedback,
         createdAt: toIso(l.createdAt),
         updatedAt: toIso(l.updatedAt),
       })),
@@ -708,7 +763,6 @@ async function loadSnapshotPrisma(cutoffMs: number | null = null): Promise<Snaps
       habits: habits.map((h) => ({
         id: h.id,
         userId: h.userId,
-        goalId: h.goalId,
         bankItemId: h.bankItemId,
         dimension: h.dimension,
         archivedAt: h.archivedAt ? toIso(h.archivedAt) : null,
@@ -764,8 +818,14 @@ function loadSnapshotMemory(cutoffMs: number | null = null): Snapshot {
       workout: Boolean(l.workout),
       study: Boolean(l.study),
       journal: Boolean(l.journal),
-      hardTask: Boolean(l.hardTask),
-      specialMission: Boolean(l.specialMission),
+      focusGoalHabitId: l.focusGoalHabitId ?? null,
+      notes: l.notes ?? null,
+      failureReason: l.failureReason ?? null,
+      failureTime: l.failureTime ?? null,
+      countermeasure: l.countermeasure ?? null,
+      autopsyNotes: l.autopsyNotes ?? null,
+      aiFeedback: l.aiFeedback ?? null,
+      loggedOnDay: l.loggedOnDay ?? null,
       createdAt: l.createdAt,
       updatedAt: l.updatedAt,
     })),
@@ -780,7 +840,6 @@ function loadSnapshotMemory(cutoffMs: number | null = null): Snapshot {
     habits: (memoryStore.goalHabits || []).map((h) => ({
       id: h.id,
       userId: h.userId,
-      goalId: h.goalId,
       bankItemId: h.bankItemId,
       dimension: h.dimension,
       archivedAt: h.archivedAt ?? null,
@@ -792,6 +851,7 @@ function loadSnapshotMemory(cutoffMs: number | null = null): Snapshot {
       goalHabitId: c.goalHabitId,
       date: c.date,
       state: c.state,
+      loggedOnDay: c.loggedOnDay ?? null,
       createdAt: c.createdAt,
       updatedAt: c.updatedAt,
     })),
@@ -821,7 +881,7 @@ function loadSnapshotMemory(cutoffMs: number | null = null): Snapshot {
     users: full.users.filter((u) => inWindow(u.createdAt, cutoffMs)),
     logs: full.logs.filter((l) => inWindow(l.createdAt, cutoffMs)),
     goals: full.goals.filter((g) => inWindow(g.createdAt, cutoffMs)),
-    habits: full.habits.filter((h) => inWindow(h.createdAt, cutoffMs)),
+    habits: full.habits,
     checkins: full.checkins.filter((c) => inWindow(c.createdAt, cutoffMs)),
     reviews: full.reviews.filter((r) => inWindow(r.createdAt, cutoffMs)),
     links: full.links,
@@ -849,6 +909,14 @@ export async function loadDisciplineKpiSnapshot(
   const rangeDays = rangeToDays(range);
   const cutoffMs = rangeDays === null ? null : nowMs - rangeDays * MS_DAY;
   const started = Date.now();
+  if (requiresDurableDatabase() && (!isPrismaAvailable || !prisma)) {
+    const err: any = new Error(
+      'Database persistence unavailable in a deployed environment (loadDisciplineKpiSnapshot). Authoritative PostgreSQL datasource required.'
+    );
+    err.code = 'SERVICE_UNAVAILABLE';
+    err.statusCode = 503;
+    throw err;
+  }
   const fromPrisma = await loadSnapshotPrisma(cutoffMs);
   const snapshot = fromPrisma || loadSnapshotMemory(cutoffMs);
   return {

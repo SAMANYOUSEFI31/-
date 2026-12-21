@@ -1,6 +1,6 @@
 /**
  * M4 — first run (ADR-027, brief docs/design/briefs/M4.md): promise screen, read-only sample,
- * tour after the first real cycle, minimal create-cycle with a persisted draft, no auth wall,
+ * tour does not auto-open on day zero, minimal create-cycle with a persisted draft, no auth wall,
  * real reset. Static guards target the goal (not pixels); pure functions are tested directly.
  */
 import { describe, it, beforeEach } from 'node:test';
@@ -16,7 +16,7 @@ import {
   shouldShowPromiseScreen,
   shouldAutoOpenTour,
   isSampleReadOnly,
-} from '../../src/engine/firstRun.js';
+} from '../../shared/engine/firstRun.js';
 import {
   readCreateCycleDraft,
   writeCreateCycleDraft,
@@ -25,8 +25,9 @@ import {
   createCycleDraftKey,
 } from '../../src/features/cycles/createCycleDraft.js';
 import { RESET_EFFECT_COPY } from '../../src/features/cycles/ResetConfirmationModal.js';
-import { RESET_DATA_CONFIRM_PHRASE as CLIENT_PHRASE } from '../../src/config/resetData.js';
+import { RESET_DATA_CONFIRM_PHRASE as CLIENT_PHRASE } from '../../shared/config/resetData.js';
 import { RESET_DATA_CONFIRM_PHRASE as SERVER_PHRASE } from '../../server/utils/validation.js';
+import { readAppShellSource } from '../contracts/appShellSource';
 
 const root = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -41,13 +42,13 @@ function walk(dir: string): string[] {
   });
 }
 
-const sample = { id: 'cycle-1', title: 'چرخه ۱ (نمونه) — x' };
-const real = { id: 'cycle-real', title: 'چرخه من' };
+const sample = { id: 'cycle-1', title: 'فصل ۱ (نمونه) — x' };
+const real = { id: 'cycle-real', title: 'فصل من' };
 
 describe('M4-1 sample detection lives only in sampleData.ts (One Base)', () => {
   it('no other file hard-codes the sample id or title marker', () => {
     const offenders: string[] = [];
-    for (const file of [...walk('src'), ...walk('server')]) {
+    for (const file of [...walk('src'), ...walk('shared'), ...walk('server')]) {
       if (file.endsWith(path.join('engine', 'sampleData.ts'))) continue;
       const src = stripComments(read(file));
       if (/['"`]cycle-1['"`]/.test(src) || src.includes('(نمونه)')) offenders.push(file);
@@ -68,7 +69,7 @@ describe('M4-2 promise screen (ADR-027 §1, owner decisions 4 and 5)', () => {
   });
 
   it('the sentence in code is exactly the owner-approved text recorded in the decisions log', () => {
-    assert.equal(PROMISE_SENTENCE_FA, 'یک معنا انتخاب کن، هر روز پنج عادتش را صادق ثبت کن، و اگر لغزیدی برگرد.');
+    assert.equal(PROMISE_SENTENCE_FA, 'چهار پایهٔ انسان را حفظ کن، هر روز یک گام در مسیر هدفت بردار، و اگر لغزیدی برگرد.');
     assert.ok(read('docs/decisions/owner-decisions.md').includes(PROMISE_SENTENCE_FA));
     assert.ok(read('docs/decisions/027-first-run-and-reset.md').includes(PROMISE_SENTENCE_FA));
   });
@@ -78,7 +79,7 @@ describe('M4-2 promise screen (ADR-027 §1, owner decisions 4 and 5)', () => {
     assert.match(view, /PROMISE_SENTENCE_FA/);
     assert.match(view, /FIRST_RUN_COPY\.start/);
     assert.match(view, /canViewSample \? \(/);
-    assert.equal(FIRST_RUN_COPY.start, 'شروع چرخه');
+    assert.equal(FIRST_RUN_COPY.start, 'شروع فصل اول');
     assert.equal(FIRST_RUN_COPY.viewSample, 'اول نمونه را ببین');
     const wiring = read('src/app/useAppModalWiring.ts');
     assert.match(wiring, /shouldShowPromiseScreen\(/);
@@ -86,11 +87,11 @@ describe('M4-2 promise screen (ADR-027 §1, owner decisions 4 and 5)', () => {
   });
 });
 
-describe('M4-3 tour opens after the first real cycle, never on the sample', () => {
+describe('M4-3 tour does not auto-open, including after the first real cycle', () => {
   it('pure gate', () => {
     assert.equal(shouldAutoOpenTour({ cycles: [sample], tourSeen: false }), false);
     assert.equal(shouldAutoOpenTour({ cycles: [], tourSeen: false }), false);
-    assert.equal(shouldAutoOpenTour({ cycles: [sample, real], tourSeen: false }), true);
+    assert.equal(shouldAutoOpenTour({ cycles: [sample, real], tourSeen: false }), false);
     assert.equal(shouldAutoOpenTour({ cycles: [real], tourSeen: true }), false);
   });
 
@@ -105,7 +106,7 @@ describe('M4-4 sample is read-only with a fixed «شروع واقعی» bar', ()
   it('no tick, note or failure layer on the sample', () => {
     const bf = read('src/features/battlefield/BattlefieldView.tsx');
     assert.match(bf, /const isLocked = isPeriodLocked \|\| isDemoCyclePreview;/);
-    assert.match(bf, /!computed\.isStandard && !isFuture && !isDemoCyclePreview/);
+    assert.match(bf, /!computed\.isStandard && computed\.l1Truth !== 'unlogged' && !isFuture && !isDemoCyclePreview/);
     assert.match(bf, /id="battlefield-daily-notes"[\s\S]{0,300}disabled=\{isLocked\}/, 'notes are locked too');
     assert.ok(!bf.includes('battlefield-demo-banner'), 'the dismissible banner is gone');
     assert.ok(!bf.includes('bushido_demo_banner_dismissed'));
@@ -114,7 +115,7 @@ describe('M4-4 sample is read-only with a fixed «شروع واقعی» bar', ()
   });
 
   it('App refuses any log write into the sample (defense behind the view lock)', () => {
-    const app = read('src/App.tsx');
+    const app = readAppShellSource();
     const i = app.indexOf('const handleUpdateLog = useCallback(async (incomingLog: DailyLog) => {');
     assert.ok(i > 0);
     assert.match(app.slice(i, i + 400), /isSampleReadOnly\(/);
@@ -129,9 +130,9 @@ describe('M4-4 sample is read-only with a fixed «شروع واقعی» bar', ()
     assert.equal(FIRST_RUN_COPY.sampleBarAction, 'شروع واقعی');
   });
 
-  it('goal habits are the user\'s own data: their panel locks only the future (docs/reference/09 D2)', () => {
+  it('goal habits are the user\'s own data: their panel locks only the future and days outside the late-log window (D2, ADR-038)', () => {
     const bf = read('src/features/battlefield/BattlefieldView.tsx');
-    assert.match(bf, /isLocked=\{isFuture\}/);
+    assert.match(bf, /isLocked=\{isFuture \|\| isFactsClosed\}/);
     assert.doesNotMatch(bf, /today=\{logicalToday\}\s*isLocked=\{isPeriodLocked\}/);
   });
 });
@@ -152,7 +153,6 @@ describe('M4-5 create-cycle: minimal form, draft survives close / sign-in / roll
   it('draft round-trips per owner and clears', () => {
     writeCreateCycleDraft('u1', {
       lengthDays: 90, title: null, startDate: null, targetTheme: 'M4-DRAFT-MEANING-4471',
-      customHabitTitle: 'مدیتیشن', customHabitSubtitle: '', customHabitBankId: null,
     });
     assert.equal(readCreateCycleDraft('u1')?.targetTheme, 'M4-DRAFT-MEANING-4471');
     assert.equal(readCreateCycleDraft('u2'), null, 'scoped per owner');
@@ -162,7 +162,7 @@ describe('M4-5 create-cycle: minimal form, draft survives close / sign-in / roll
   });
 
   it('an empty draft is not stored', () => {
-    const empty = { targetTheme: '  ', customHabitTitle: '', customHabitSubtitle: '', customHabitBankId: null };
+    const empty = { targetTheme: '  ' };
     assert.equal(isCreateCycleDraftEmpty(empty), true);
     writeCreateCycleDraft('u1', empty);
     assert.equal(readCreateCycleDraft('u1'), null);
@@ -173,7 +173,7 @@ describe('M4-5 create-cycle: minimal form, draft survives close / sign-in / roll
     assert.match(modal, /readCreateCycleDraft\(draftOwnerId\)/);
     assert.match(modal, /writeCreateCycleDraft\(draftOwnerId,/);
     assert.ok(!modal.includes('clearCreateCycleDraft'), 'closing the form must not drop the draft');
-    const app = read('src/App.tsx');
+    const app = readAppShellSource();
     assert.match(app, /clearCreateCycleDraft\(draftOwner\)/);
     const rollback = app.slice(app.indexOf('const doRollback = () => {'));
     assert.match(rollback.slice(0, 400), /writeCreateCycleDraft\(draftOwner,/);
@@ -184,14 +184,14 @@ describe('M4-5 create-cycle: minimal form, draft survives close / sign-in / roll
     assert.match(modal, /disabled=\{targetTheme\.trim\(\)\.length === 0\}/);
   });
 
-  it('title and dates are shown under «جزئیات», after meaning and the fifth habit', () => {
+  it('title and dates are shown under «جزئیات», after the meaning; there is no fifth-habit field', () => {
     const modal = read('src/features/cycles/CreateCycleModal.tsx');
     const iMeaning = modal.indexOf('id="create-cycle-theme-input"');
-    const iHabit = modal.indexOf('<CustomHabitFields');
     const iDetails = modal.indexOf('id="create-cycle-details-panel"');
     const iTitle = modal.indexOf('id="create-cycle-title-input"');
     const iStart = modal.indexOf('id="create-cycle-start-date-input"');
-    assert.ok(iMeaning > 0 && iHabit > iMeaning && iDetails > iHabit && iTitle > iDetails && iStart > iDetails);
+    assert.ok(iMeaning > 0 && iDetails > iMeaning && iTitle > iDetails && iStart > iDetails);
+    assert.doesNotMatch(modal, /CustomHabitFields|customHabit/);
     assert.match(modal, /setDetailsOpen\(true\);\s*setTimeout\(\(\) => \{\s*startDateInputRef/, 'overlap error opens details');
   });
 });
@@ -211,10 +211,10 @@ describe('M4-6 no auth wall before first value', () => {
 });
 
 describe('M4-7 no dead end without an active cycle', () => {
-  it('empty state always offers «شروع چرخه»; no second name for the cycle anywhere', () => {
+  it('empty state always offers «شروع فصل»; no second name for the cycle anywhere', () => {
     const empty = read('src/features/cycles/CompactEmptyCycleState.tsx');
-    assert.match(empty, /buttonText = 'شروع چرخه'/);
-    const offenders = walk('src').filter((f) => read(f).includes('عهدنامه'));
+    assert.match(empty, /buttonText = 'شروع فصل'/);
+    const offenders = [...walk('src'), ...walk('shared')].filter((f) => read(f).includes('عهدنامه'));
     assert.deepEqual(offenders, []);
   });
 });
@@ -222,11 +222,11 @@ describe('M4-7 no dead end without an active cycle', () => {
 describe('M4-8 reset (ADR-027 §5, owner decisions 7 and 8)', () => {
   it('confirmation names the exact effect, what stays, and that it cannot be undone', () => {
     assert.match(RESET_EFFECT_COPY.signedIn, /سرور و این دستگاه/);
-    assert.match(RESET_EFFECT_COPY.signedIn, /حساب، اشتراک/);
+    assert.match(RESET_EFFECT_COPY.signedIn, /حساب، گذرنامهٔ فصل/);
     assert.match(RESET_EFFECT_COPY.guest, /این دستگاه/);
     assert.match(RESET_EFFECT_COPY.irreversible, /بازگرداندن/);
     const modal = read('src/features/cycles/ResetConfirmationModal.tsx');
-    assert.match(modal, /initialFocusRef=\{cancelButtonRef\}/);
+    assert.match(modal, /<ConfirmDialog[\s\S]*?tone="danger"/);
     assert.ok(!/خروجی|JSON/.test(modal), 'no export offer: the export was removed (decision 8)');
   });
 

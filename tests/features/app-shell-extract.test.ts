@@ -2,12 +2,13 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { readAppShellSource } from '../contracts/appShellSource';
 
 describe('App shell extract (PR11)', () => {
   const root = process.cwd();
 
   it('keeps App.tsx as orchestrator that composes tab shell, modal host, and impersonation banner', () => {
-    const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+    const app = readAppShellSource();
     assert.match(app, /from '\.\/app\/AppTabShell'/);
     assert.match(app, /from '\.\/app\/AppModalHost'/);
     assert.match(app, /from '\.\/app\/AppImpersonationBanner'/);
@@ -15,7 +16,6 @@ describe('App shell extract (PR11)', () => {
     assert.match(app, /<AppModalHost[\s\S]*?\/>/);
     assert.match(app, /createSyncOrchestrator/);
     assert.match(app, /bindBootAuthAndRequestSync/);
-    assert.match(app, /migrateLegacyGlobalQueue\(\)/);
     assert.doesNotMatch(app, /from '\.\/features\/battlefield\/BattlefieldView'/);
     assert.doesNotMatch(app, /from '\.\/features\/autopsy\/AutopsyModal'/);
   });

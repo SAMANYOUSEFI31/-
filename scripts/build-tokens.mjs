@@ -44,6 +44,35 @@ function cssName(name) {
   return name.replace(/\./g, '\\.');
 }
 
+// CSS variables can't be used in media conditions. Resolve the named thresholds at
+// build time and keep the responsive values themselves as semantic aliases.
+function responsiveCss(layout, names) {
+  const thresholds = new Map(layout.tokens.filter(t => t.name.startsWith('breakpoint-')).map(t => [t.name, t.value]));
+  const roles = layout.tokens.filter(t => t.at);
+  for (const role of roles) {
+    for (const [key, value] of Object.entries(role.at)) {
+      if (!thresholds.has(key)) throw new Error(`unknown breakpoint ${key} on ${role.name}`);
+      for (const [, alias] of value.matchAll(/\{([\w.-]+)\}/g)) {
+        if (!names.has(alias)) throw new Error(`unknown alias ${alias} on ${role.name} at ${key}`);
+      }
+    }
+  }
+  const lines = [];
+  const emit = (query, list, value) => {
+    lines.push(`@media ${query}{:root{`);
+    for (const role of list) lines.push(`--${cssName(role.name)}:${cssValue(value(role))};`);
+    lines.push('}}');
+  };
+  for (const [key, width] of [...thresholds].sort((a, b) => parseFloat(a[1]) - parseFloat(b[1]))) {
+    const changes = roles.filter(t => key in t.at);
+    if (changes.length) emit(`(min-width:${width})`, changes, t => t.at[key]);
+  }
+  // Short touch landscape uses the smallest compact profile, even above md.
+  const height = layout.tokens.find(t => t.name === 'layout-compact-landscape-max-height').value;
+  emit(`(pointer:coarse) and (orientation:landscape) and (max-height:${height})`, roles, t => t.value);
+  return lines;
+}
+
 export function buildCss(tokens) {
   const lines = [];
   lines.push('/* Bushido tokens (dark). GENERATED from tokens.json by scripts/build-tokens.mjs. Do not edit. */');
@@ -68,6 +97,7 @@ export function buildCss(tokens) {
     lines.push(`--font-${k}:${v};`);
   }
   lines.push('}');
+  lines.push(...responsiveCss(tokens.layout, seen));
   lines.push('html{font-family:var(--font-sans);background:var(--surface-page);color:var(--text-default)}');
   for (const g of tokens.type.groups) {
     for (const s of g.styles) {

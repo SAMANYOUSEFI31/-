@@ -1,5 +1,5 @@
-import { ANALYTICS_CONFIG } from '../../config/analyticsConfig';
-import { isFeatureEnabled, type FeatureFlags } from '../../config/featureFlags';
+import { ANALYTICS_CONFIG } from '../../../shared/config/analyticsConfig';
+import { isFeatureEnabled, type FeatureFlags } from '../../../shared/config/featureFlags';
 import {
   appendAnalyticsEvent,
   clearAnalyticsBuffer,
@@ -11,7 +11,7 @@ import {
   writeLastOpenedAt,
   resetAnalyticsBufferMemoryForTests,
 } from './buffer';
-import { bucketDaysSinceLast } from '../../config/analyticsConfig';
+import { bucketDaysSinceLast } from '../../../shared/config/analyticsConfig';
 import type {
   AnalyticsEventInput,
   AnalyticsRuntimeContext,

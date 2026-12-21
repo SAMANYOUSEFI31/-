@@ -41,16 +41,19 @@ describe('Phase 6.5B: Application Navigation & Accessibility Verification', () =
         dialogPrimitive.includes('useModalAccessibility'),
         'Dialog primitive must use useModalAccessibility hook'
       );
+      // الف۲: the reset uses the shared ConfirmDialog in danger tone, which owns the contract.
+      const confirm = fs.readFileSync(path.join(process.cwd(), 'src/shared/components/overlay/ConfirmDialog.tsx'), 'utf8');
+      assert.ok(resetModalContent.includes('tone="danger"'), 'Reset must use the danger (alert) confirm');
       assert.ok(
-        resetModalContent.includes('initialFocusRef={cancelButtonRef}'),
+        confirm.includes('initialFocusRef={destructive ? cancelRef : undefined}'),
         'Initial focus must be directed to safe cancel button'
       );
       assert.ok(
-        resetModalContent.includes('autoFocusFirst={false}'),
+        confirm.includes('autoFocusFirst={!destructive}'),
         'autoFocusFirst must be false to avoid accidental focus on destructive reset action'
       );
       assert.ok(
-        /\balert\b/.test(resetModalContent),
+        confirm.includes('alert={destructive}'),
         'Reset confirmation must enable Dialog alert mode (no backdrop dismiss)'
       );
     });
@@ -69,22 +72,11 @@ describe('Phase 6.5B: Application Navigation & Accessibility Verification', () =
         dialogPrimitive.includes('aria-modal="true"'),
         'Dialog primitive must declare aria-modal="true"'
       );
-      assert.ok(
-        resetModalContent.includes('titleId="reset-confirmation-title"'),
-        'Must reference title via titleId'
-      );
-      assert.ok(
-        resetModalContent.includes('id="reset-confirmation-title"'),
-        'Title element must have id="reset-confirmation-title"'
-      );
-      assert.ok(
-        resetModalContent.includes('descriptionId="reset-confirmation-description"'),
-        'Must reference warning description via descriptionId'
-      );
-      assert.ok(
-        resetModalContent.includes('id="reset-confirmation-description"'),
-        'Description element must have id="reset-confirmation-description"'
-      );
+      const confirm = fs.readFileSync(path.join(process.cwd(), 'src/shared/components/overlay/ConfirmDialog.tsx'), 'utf8');
+      assert.ok(resetModalContent.includes('id="reset-confirmation"'), 'Reset ids come from one prefix');
+      assert.ok(confirm.includes('titleId={`${id}-title`}'), 'Must reference title via titleId');
+      assert.ok(confirm.includes('descriptionId={`${id}-desc`}'), 'Must reference the effect via descriptionId');
+      assert.ok(confirm.includes('<DialogBody id={`${id}-desc`}'), 'The effect element carries the description id');
     });
 
     it('ensures alert Dialog mode blocks backdrop dismiss for destructive reset', () => {
@@ -97,8 +89,8 @@ describe('Phase 6.5B: Application Navigation & Accessibility Verification', () =
         'Dialog alert mode must ignore backdrop clicks'
       );
       assert.ok(
-        /\balert\b/.test(resetModalContent),
-        'Reset modal must opt into alert mode'
+        resetModalContent.includes('tone="danger"'),
+        'Reset modal must opt into alert mode (ConfirmDialog danger tone)'
       );
     });
 
@@ -136,22 +128,12 @@ describe('Phase 6.5B: Application Navigation & Accessibility Verification', () =
     });
 
     it('ensures cancel button has ref and triggers onClose, and destructive button triggers onConfirm', () => {
-      assert.ok(
-        resetModalContent.includes('ref={cancelButtonRef}'),
-        'Cancel button must attach cancelButtonRef'
-      );
-      assert.ok(
-        resetModalContent.includes('onClick={onClose}'),
-        'Cancel button must trigger onClose'
-      );
-      assert.ok(
-        resetModalContent.includes('onClick={onConfirm}'),
-        'Confirm button must trigger onConfirm'
-      );
-      assert.ok(
-        resetModalContent.includes('type="button"'),
-        'Action buttons must have explicit type="button"'
-      );
+      const confirm = fs.readFileSync(path.join(process.cwd(), 'src/shared/components/overlay/ConfirmDialog.tsx'), 'utf8');
+      assert.ok(confirm.includes('ref={cancelRef}'), 'Cancel button must attach the cancel ref');
+      assert.ok(confirm.includes('onClick={onCancel}'), 'Cancel button must trigger onCancel');
+      assert.ok(confirm.includes('onClick={onConfirm}'), 'Confirm button must trigger onConfirm');
+      assert.ok(resetModalContent.includes('onCancel={onClose}') && resetModalContent.includes('onConfirm={onConfirm}'), 'Reset wires both');
+      assert.ok(confirm.includes('type="button"'), 'Action buttons must have explicit type="button"');
     });
   });
 

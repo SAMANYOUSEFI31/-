@@ -5,14 +5,15 @@ import {
   allowTestShortcuts,
   isOtpDebugEnabled,
   isMockOtpEnabled
-} from '../security.js';
+} from '../config/security.js';
 
 export const OTP_PURPOSES = {
   PHONE_REGISTRATION: 'PHONE_REGISTRATION',
-  PASSWORD_RESET: 'PASSWORD_RESET'
+  PASSWORD_RESET: 'PASSWORD_RESET',
+  ACCOUNT_DELETION: 'ACCOUNT_DELETION'
 } as const;
 
-export type OtpPurposeType = 'PHONE_REGISTRATION' | 'PASSWORD_RESET';
+export type OtpPurposeType = 'PHONE_REGISTRATION' | 'PASSWORD_RESET' | 'ACCOUNT_DELETION';
 
 export interface SmsSendOptions {
   to: string; // Canonical phone number (09XXXXXXXXX)
@@ -157,6 +158,8 @@ export async function sendOtpSms(
     message = `کد تایید ثبت‌نام در مرام‌نامه دیسیپلین بوشیدو: ${otpCode}\nمدت اعتبار: ۳ دقیقه`;
   } else if (purpose === 'PASSWORD_RESET') {
     message = `کد تایید بازیابی رمز عبور در بوشیدو: ${otpCode}\nمدت اعتبار: ۳ دقیقه`;
+  } else if (purpose === 'ACCOUNT_DELETION') {
+    message = `کد تایید حذف حساب در بوشیدو: ${otpCode}\nمدت اعتبار: ۳ دقیقه`;
   } else {
     message = `کد تایید بوشیدو: ${otpCode}\nمدت اعتبار: ۳ دقیقه`;
   }

@@ -6,7 +6,9 @@ import {
   ConcurrencyConflictError,
   PreconditionRequiredError
 } from './base.js';
-import { isDateBeforeCycleStart, LOG_BEFORE_CYCLE_START } from '../../src/engine/cycleDayRange.js';
+import { isDateBeforeCycleStart, LOG_BEFORE_CYCLE_START } from '../../shared/engine/cycleDayRange.js';
+import { PILLAR_KEYS } from '../../shared/engine/bushidoCalculations.js';
+import { LateLogWindowClosedError } from '../utils/logDateWindow.js';
 
 /** A day before the cycle's start does not belong to it (item 5, One Base with the battlefield). */
 function assertLogInsideCycleStart(cycle: { startDate: string }, date: string): void {
@@ -15,6 +17,49 @@ function assertLogInsideCycleStart(cycle: { startDate: string }, date: string): 
     err.code = LOG_BEFORE_CYCLE_START;
     throw err;
   }
+}
+
+/**
+ * A day row's id is owned by the server and scoped to its user. Clients send `log-<date>`,
+ * which is the same for every account, so it must never become the primary key.
+ */
+function dailyLogIdFor(userId: string, date: string): string {
+  return `log-${userId}-${date}`;
+}
+
+type DayFacts = Pick<DBDailyLog, 'wakeUp' | 'workout' | 'study' | 'journal' | 'focusGoalHabitId'>;
+
+/** Pillar ticks and the mission are the day's facts; notes and autopsy are reflection (ADR-038). */
+function dayFactsDiffer(a: DayFacts, b: DayFacts): boolean {
+  return (
+    PILLAR_KEYS.some((key) => Boolean(a[key]) !== Boolean(b[key])) ||
+    (a.focusGoalHabitId || null) !== (b.focusGoalHabitId || null)
+  );
+}
+
+const NO_DAY_FACTS: DayFacts = { wakeUp: false, workout: false, study: false, journal: false, focusGoalHabitId: null };
+
+/**
+ * Late-log window (ADR-038): before `lateWindowStart` a write may keep the day's facts as they
+ * are (reflection only) but may not create, change or delete them. A missing row has no facts,
+ * so a note on an old day with no row is still allowed.
+ */
+function assertDayFactsEditable(
+  lateWindowStart: string | undefined,
+  date: string,
+  existing: DayFacts | null,
+  next: DayFacts | null
+): void {
+  if (!lateWindowStart || date >= lateWindowStart) return;
+  if (!dayFactsDiffer(existing ?? NO_DAY_FACTS, next ?? NO_DAY_FACTS)) return;
+  throw new LateLogWindowClosedError(date);
+}
+
+export interface DailyLogWriteOptions {
+  /** Oldest date whose facts may change (logDateWindow.earliestLoggableDate); omit = no bound. */
+  lateWindowStart?: string;
+  /** Device logical day of this write (deviceLoggedOnDay); stored only when the row is created. */
+  loggedOnDay?: string | null;
 }
 
 export async function getUserDailyLogs(userId: string, cycleId?: string): Promise<DBDailyLog[]> {
@@ -113,8 +158,7 @@ export async function upsertDailyLog(
     workout: boolean;
     study: boolean;
     journal: boolean;
-    hardTask: boolean;
-    specialMission: boolean;
+    focusGoalHabitId?: string | null;
     failureReason?: string | null;
     failureTime?: string | null;
     autopsyNotes?: string | null;
@@ -122,9 +166,17 @@ export async function upsertDailyLog(
     aiFeedback?: string | null;
     notes?: string | null;
   },
-  expectedRevision?: number
+  expectedRevision?: number,
+  options: DailyLogWriteOptions = {}
 ): Promise<DBDailyLog> {
   const now = new Date().toISOString();
+  const nextFacts: DayFacts = {
+    wakeUp: Boolean(data.wakeUp),
+    workout: Boolean(data.workout),
+    study: Boolean(data.study),
+    journal: Boolean(data.journal),
+    focusGoalHabitId: data.focusGoalHabitId || null,
+  };
 
   // -------------------------------------------------------------------------
   // RULE 4 & 5 & 8 & 9: Strict Parent Cycle Ownership Verification
@@ -159,6 +211,8 @@ export async function upsertDailyLog(
         };
       }
 
+      assertDayFactsEditable(options.lateWindowStart, data.date, existing, nextFacts);
+
       // First-create collision: client sent clientOperationId with undefined expectedRevision, but log already exists
       if (data.clientOperationId && expectedRevision === undefined) {
         throw new ConcurrencyConflictError({
@@ -189,8 +243,7 @@ export async function upsertDailyLog(
           workout: Boolean(data.workout),
           study: Boolean(data.study),
           journal: Boolean(data.journal),
-          hardTask: Boolean(data.hardTask),
-          specialMission: Boolean(data.specialMission),
+          focusGoalHabitId: nextFacts.focusGoalHabitId,
           failureReason: data.failureReason || null,
           failureTime: data.failureTime || null,
           autopsyNotes: data.autopsyNotes || null,
@@ -225,11 +278,12 @@ export async function upsertDailyLog(
         updatedAt: updated!.updatedAt instanceof Date ? updated!.updatedAt.toISOString() : updated!.updatedAt
       };
     } else {
+      assertDayFactsEditable(options.lateWindowStart, data.date, null, nextFacts);
       // First create attempt: exactly one database record created, starts at revision 1
       try {
         const created = await prisma.dailyLog.create({
           data: {
-            id: data.id || `log-${userId}-${data.date}`,
+            id: dailyLogIdFor(userId, data.date),
             userId,
             cycleId: data.cycleId,
             date: data.date,
@@ -237,8 +291,7 @@ export async function upsertDailyLog(
             workout: Boolean(data.workout),
             study: Boolean(data.study),
             journal: Boolean(data.journal),
-            hardTask: Boolean(data.hardTask),
-            specialMission: Boolean(data.specialMission),
+            focusGoalHabitId: nextFacts.focusGoalHabitId,
             failureReason: data.failureReason || null,
             failureTime: data.failureTime || null,
             autopsyNotes: data.autopsyNotes || null,
@@ -246,6 +299,7 @@ export async function upsertDailyLog(
             aiFeedback: data.aiFeedback || null,
             notes: data.notes || null,
             lastClientOperationId: data.clientOperationId || null,
+            loggedOnDay: options.loggedOnDay ?? null,
             revision: 1
           }
         });
@@ -306,8 +360,7 @@ export async function upsertDailyLog(
     workout: Boolean(data.workout),
     study: Boolean(data.study),
     journal: Boolean(data.journal),
-    hardTask: Boolean(data.hardTask),
-    specialMission: Boolean(data.specialMission),
+    focusGoalHabitId: nextFacts.focusGoalHabitId,
     failureReason: data.failureReason || null,
     failureTime: data.failureTime || null,
     autopsyNotes: data.autopsyNotes || null,
@@ -324,6 +377,8 @@ export async function upsertDailyLog(
     if (data.clientOperationId && existing.lastClientOperationId === data.clientOperationId) {
       return existing;
     }
+
+    assertDayFactsEditable(options.lateWindowStart, data.date, existing, nextFacts);
 
     // First-create collision: client sent clientOperationId with undefined expectedRevision, but log already exists
     if (data.clientOperationId && expectedRevision === undefined) {
@@ -365,7 +420,7 @@ export async function upsertDailyLog(
     return memoryStore.dailyLogs[existingIdx];
   } else {
     // Check if targetId or unique constraint collision exists in memoryStore
-    const targetId = data.id || `log-${userId}-${data.date}`;
+    const targetId = dailyLogIdFor(userId, data.date);
     const idCollided = memoryStore.dailyLogs.find(l => l.id === targetId || (l.userId === userId && l.date === data.date));
     if (idCollided) {
       if (data.clientOperationId && idCollided.lastClientOperationId === data.clientOperationId) {
@@ -379,11 +434,13 @@ export async function upsertDailyLog(
         message: 'گزارش این روز همزمان توسط دستگاه دیگری ایجاد شده است.'
       });
     }
+    assertDayFactsEditable(options.lateWindowStart, data.date, null, nextFacts);
 
     const newLog: DBDailyLog = {
       id: targetId,
       userId,
       ...cleanLogData,
+      loggedOnDay: options.loggedOnDay ?? null,
       revision: 1,
       createdAt: now,
       updatedAt: now
@@ -397,7 +454,8 @@ export async function updateDailyLog(
   userId: string,
   logId: string,
   data: Partial<Omit<DBDailyLog, 'id' | 'userId' | 'createdAt'>>,
-  expectedRevision?: number
+  expectedRevision?: number,
+  options: DailyLogWriteOptions = {}
 ): Promise<DBDailyLog | null> {
   const now = new Date().toISOString();
 
@@ -415,8 +473,7 @@ export async function updateDailyLog(
   if (typeof data.workout === 'boolean') safeData.workout = data.workout;
   if (typeof data.study === 'boolean') safeData.study = data.study;
   if (typeof data.journal === 'boolean') safeData.journal = data.journal;
-  if (typeof data.hardTask === 'boolean') safeData.hardTask = data.hardTask;
-  if (typeof data.specialMission === 'boolean') safeData.specialMission = data.specialMission;
+  if (data.focusGoalHabitId !== undefined) safeData.focusGoalHabitId = data.focusGoalHabitId || null;
   if (data.failureReason !== undefined) safeData.failureReason = data.failureReason;
   if (data.failureTime !== undefined) safeData.failureTime = data.failureTime;
   if (data.autopsyNotes !== undefined) safeData.autopsyNotes = data.autopsyNotes;
@@ -441,6 +498,8 @@ export async function updateDailyLog(
         updatedAt: existing.updatedAt instanceof Date ? existing.updatedAt.toISOString() : existing.updatedAt
       };
     }
+
+    assertDayFactsEditable(options.lateWindowStart, existing.date, existing, { ...existing, ...safeData });
 
     // If cycleId is being moved/updated, verify that target cycle also belongs to the authenticated user
     if (data.cycleId && data.cycleId !== existing.cycleId) {
@@ -508,6 +567,8 @@ export async function updateDailyLog(
     return existing;
   }
 
+  assertDayFactsEditable(options.lateWindowStart, existing.date, existing, { ...existing, ...safeData });
+
   // If cycleId is being moved/updated, verify that target cycle also belongs to the authenticated user
   if (data.cycleId && data.cycleId !== existing.cycleId) {
     const parentCycle = memoryStore.cycles.find(c => c.id === data.cycleId && c.userId === userId);
@@ -548,7 +609,12 @@ export async function updateDailyLog(
   return memoryStore.dailyLogs[existingIdx];
 }
 
-export async function deleteDailyLog(userId: string, logId: string, expectedRevision?: number): Promise<boolean> {
+export async function deleteDailyLog(
+  userId: string,
+  logId: string,
+  expectedRevision?: number,
+  options: DailyLogWriteOptions = {}
+): Promise<boolean> {
   if (expectedRevision === undefined || typeof expectedRevision !== 'number' || !Number.isInteger(expectedRevision) || expectedRevision <= 0) {
     throw new PreconditionRequiredError({
       entityType: 'DAILY_LOG',
@@ -561,6 +627,7 @@ export async function deleteDailyLog(userId: string, logId: string, expectedRevi
       where: { id: logId, userId }
     });
     if (!existing) return false;
+    assertDayFactsEditable(options.lateWindowStart, existing.date, existing, null);
 
     const result = await prisma.dailyLog.deleteMany({
       where: {
@@ -588,6 +655,7 @@ export async function deleteDailyLog(userId: string, logId: string, expectedRevi
   if (existingIdx === -1) return false;
 
   const existing = memoryStore.dailyLogs[existingIdx];
+  assertDayFactsEditable(options.lateWindowStart, existing.date, existing, null);
   const currentRev = existing.revision ?? 1;
 
   if (currentRev !== expectedRevision) {

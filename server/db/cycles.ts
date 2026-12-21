@@ -9,10 +9,13 @@ import {
   newEntityId,
 } from './base.js';
 import { ValidationError } from './errors.js';
-import { isAllowedCycleEndDate } from '../../src/engine/cycleEnd.js';
-import { findOverlappingCycle } from '../../src/utils/cycleValidation.js';
-import { isReservedSampleCycleId } from '../../src/engine/sampleData.js';
-import type { Cycle } from '../../src/types.js';
+import { isAllowedCycleEndDate } from '../../shared/engine/cycleEnd.js';
+import { findOverlappingCycle } from '../../shared/engine/cycleValidation.js';
+import { isReservedSampleCycleId } from '../../shared/engine/sampleData.js';
+import { adoptionTargetOnCycleDelete, isLiveSeasonRange } from '../../shared/engine/cycleDayRange.js';
+import type { Cycle } from '../../shared/types.js';
+import { earliestSeasonStart } from '../utils/logDateWindow.js';
+import { SEASON_START_TOO_EARLY_FA } from '../../shared/engine/dayEditWindow.js';
 
 /**
  * Product rule (domain-rules.md, ADR-026 §3): two live cycles may not share a calendar day.
@@ -25,12 +28,12 @@ export function assertNewCycleRangeAllowed(
   existing: DBCycle[]
 ): void {
   if (endDate < startDate) {
-    throw new ValidationError('تاریخ پایان چرخه نمی‌تواند قبل از تاریخ شروع باشد.');
+    throw new ValidationError('تاریخ پایان فصل نمی‌تواند قبل از تاریخ شروع باشد.');
   }
   const conflict = findOverlappingCycle(startDate, endDate, existing as unknown as Cycle[]);
   if (conflict) {
     throw new ValidationError(
-      `این بازه با چرخهٔ «${conflict.title}» هم‌پوشانی دارد؛ دو چرخهٔ فعال نمی‌توانند روز مشترک داشته باشند.`,
+      `این بازه با فصل «${conflict.title}» هم‌پوشانی دارد؛ دو فصل فعال نمی‌توانند روز مشترک داشته باشند.`,
       { code: 'CYCLE_OVERLAP' }
     );
   }
@@ -44,14 +47,13 @@ function assertCycleEndDateAllowed(existing: DBCycle, safeData: any): void {
     safeData.endDate
   );
   if (!ok) {
-    throw new ValidationError('تاریخ پایان چرخه فقط می‌تواند زودتر شود یا به پایان برنامه‌ریزی‌شده برگردد.');
+    throw new ValidationError('تاریخ پایان فصل فقط می‌تواند زودتر شود یا به پایان برنامه‌ریزی‌شده برگردد.');
   }
 }
 
 /** A cycle competes for calendar days unless it is archived (an early-ended cycle still owns its days). */
-function isLiveRange(c: { isArchived?: boolean | null; endedEarlyAt?: unknown }): boolean {
-  return !c.isArchived || Boolean(c.endedEarlyAt);
-}
+/** Same rule as the pause between seasons (shared/engine/cycleDayRange.ts). */
+export const isLiveRange = isLiveSeasonRange;
 
 /**
  * ADR-026 §3 on every update (unarchive, extended end, earlier start): the same overlap
@@ -124,11 +126,9 @@ export async function createCycle(
     targetTheme?: string | null;
     lengthDays?: number;
     meaningSource?: string;
-    customHabitBankId?: string | null;
-    customHabitTitle?: string | null;
-    customHabitSubtitle?: string | null;
     inheritedStreak?: number;
     rules?: string[];
+    clientLogicalToday?: string;
   }
 ): Promise<DBCycle> {
   const targetId = data.id || (data.clientOperationId ? `cyc_${userId}_${data.clientOperationId}` : undefined);
@@ -164,7 +164,16 @@ export async function createCycle(
 
   // Sample ids are reserved for the read-only preview (sampleData.ts): a stored cycle may never carry one.
   if (isReservedSampleCycleId(targetId)) {
-    throw new ValidationError('این شناسه برای چرخهٔ نمونه رزرو شده است.');
+    throw new ValidationError('این شناسه برای فصل نمونه رزرو شده است.');
+  }
+
+  // ت۶: a new season never starts on days that can no longer be logged, judged at the device's
+  // logical day when it was made (so a valid offline create is never rejected on replay). The app
+  // always sends that day (tests/contracts/season-start-floor); a request without it (server
+  // fixtures and tests that set up past seasons) is not judged, since the server cannot see the
+  // device's day and a wrong guess would refuse a valid season.
+  if (data.clientLogicalToday && data.startDate < earliestSeasonStart(Date.now(), data.clientLogicalToday)) {
+    throw new ValidationError(SEASON_START_TOO_EARLY_FA);
   }
 
   // After the idempotent replay check above: a retried create of the same cycle is not an overlap.
@@ -183,9 +192,6 @@ export async function createCycle(
     targetTheme: data.targetTheme || null,
     lengthDays,
     meaningSource,
-    customHabitBankId: data.customHabitBankId ?? null,
-    customHabitTitle: data.customHabitTitle?.trim() || null,
-    customHabitSubtitle: data.customHabitSubtitle?.trim() || null,
     inheritedStreak: data.inheritedStreak || 0,
     rules: data.rules || [],
     isArchived: false,
@@ -207,9 +213,6 @@ export async function createCycle(
           targetTheme: newCycle.targetTheme,
           lengthDays: newCycle.lengthDays,
           meaningSource: newCycle.meaningSource,
-          customHabitBankId: newCycle.customHabitBankId,
-          customHabitTitle: newCycle.customHabitTitle,
-          customHabitSubtitle: newCycle.customHabitSubtitle,
           inheritedStreak: newCycle.inheritedStreak,
           rules: newCycle.rules,
           isArchived: newCycle.isArchived,
@@ -279,24 +282,10 @@ export async function updateCycle(
   if (data.meaningSource !== undefined) {
     safeData.meaningSource = 'user';
   }
-  if (data.customHabitBankId !== undefined) safeData.customHabitBankId = data.customHabitBankId;
-  if (data.customHabitTitle !== undefined) {
-    safeData.customHabitTitle =
-      typeof data.customHabitTitle === 'string' && data.customHabitTitle.trim()
-        ? data.customHabitTitle.trim()
-        : null;
-  }
-  if (data.customHabitSubtitle !== undefined) {
-    safeData.customHabitSubtitle =
-      typeof data.customHabitSubtitle === 'string' && data.customHabitSubtitle.trim()
-        ? data.customHabitSubtitle.trim()
-        : null;
-  }
   if (typeof data.inheritedStreak === 'number') safeData.inheritedStreak = data.inheritedStreak;
   if (Array.isArray(data.rules)) safeData.rules = data.rules;
   if (typeof data.isArchived === 'boolean') safeData.isArchived = data.isArchived;
   if (typeof data.reportRead === 'boolean') safeData.reportRead = data.reportRead;
-  if (data.verdict !== undefined) safeData.verdict = data.verdict;
   if (data.plannedEndDate !== undefined) {
     safeData.plannedEndDate = typeof data.plannedEndDate === 'string' ? data.plannedEndDate : null;
   }
@@ -411,6 +400,26 @@ export async function deleteCycle(userId: string, cycleId: string, expectedRevis
       });
       if (!existing) return false;
 
+      // Between seasons (shared/engine/cycleDayRange.ts): rows written after this cycle's end that
+      // another cycle covers are that cycle's days; they move there instead of going with this one.
+      if (existing.revision === expectedRevision) {
+        const afterEnd = await tx.dailyLog.findMany({ where: { cycleId, userId, date: { gt: existing.endDate } } });
+        if (afterEnd.length > 0) {
+          const others = await tx.cycle.findMany({ where: { userId, id: { not: cycleId } } });
+          const otherLogs = await tx.dailyLog.findMany({
+            where: { userId, cycleId: { in: others.map((c: any) => c.id) }, date: { in: afterEnd.map((l: any) => l.date) } },
+            select: { cycleId: true, date: true },
+          });
+          const occupied = new Set(otherLogs.map((l: any) => `${l.cycleId}:${l.date}`));
+          for (const log of afterEnd) {
+            const target = adoptionTargetOnCycleDelete(log, existing, others, (id, date) => occupied.has(`${id}:${date}`));
+            if (!target) continue;
+            await tx.dailyLog.update({ where: { id: log.id }, data: { cycleId: target } });
+            occupied.add(`${target}:${log.date}`);
+          }
+        }
+      }
+
       const result = await tx.cycle.deleteMany({
         where: {
           id: cycleId,
@@ -453,6 +462,13 @@ export async function deleteCycle(userId: string, cycleId: string, expectedRevis
     });
   }
 
+  const others = memoryStore.cycles.filter(c => c.userId === userId && c.id !== cycleId);
+  for (const log of memoryStore.dailyLogs) {
+    if (log.userId !== userId) continue;
+    const target = adoptionTargetOnCycleDelete(log, existing, others, (id, date) =>
+      memoryStore.dailyLogs.some(l => l.userId === userId && l.cycleId === id && l.date === date));
+    if (target) log.cycleId = target;
+  }
   memoryStore.cycles.splice(existingIdx, 1);
   memoryStore.dailyLogs = memoryStore.dailyLogs.filter(l => !(l.cycleId === cycleId && l.userId === userId));
   memoryStore.reviews = memoryStore.reviews.filter(r => !(r.cycleId === cycleId && r.userId === userId));

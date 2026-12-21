@@ -20,8 +20,6 @@ describe('Phase 3A.3: Profile & Privilege Boundary Integrity Suite', () => {
   const normalUserToken = generateToken({
     userId: normalUserId,
     phoneNumber: '09123333333',
-    isVip: false,
-    tier: 'free',
     tokenVersion: 0
   });
 
@@ -54,14 +52,10 @@ describe('Phase 3A.3: Profile & Privilege Boundary Integrity Suite', () => {
         name: 'سامورایی معمولی',
         email: null,
         passwordHash: null,
-        tier: 'free',
-        isVip: false,
         isAdmin: false,
         tokenVersion: 0,
         nightOwlCutoffHour: 4,
         accentTheme: 'amber',
-        vipSince: null,
-        vipExpiresAt: null,
         paymentRefId: null,
         createdAt: '2026-09-01T00:00:00.000Z',
         updatedAt: '2026-09-01T00:00:00.000Z'
@@ -72,14 +66,10 @@ describe('Phase 3A.3: Profile & Privilege Boundary Integrity Suite', () => {
         name: 'قربانی احتمالی',
         email: null,
         passwordHash: null,
-        tier: 'free',
-        isVip: false,
         isAdmin: false,
         tokenVersion: 0,
         nightOwlCutoffHour: 4,
         accentTheme: 'amber',
-        vipSince: null,
-        vipExpiresAt: null,
         paymentRefId: null,
         createdAt: '2026-09-01T00:00:00.000Z',
         updatedAt: '2026-09-01T00:00:00.000Z'
@@ -118,8 +108,8 @@ describe('Phase 3A.3: Profile & Privilege Boundary Integrity Suite', () => {
     });
   });
 
-  describe('Scenario 2: Attempting to set isVip: true', () => {
-    it('strips isVip, returns non-VIP, and leaves DB isVip=false', async () => {
+  describe('Scenario 2: Attempting to grant oneself a Cycle Pass', () => {
+    it('strips the pass fields and leaves the DB without a pass', async () => {
       const res = await fetch(`${baseUrl}/api/auth/profile`, {
         method: 'PUT',
         headers: {
@@ -127,22 +117,27 @@ describe('Phase 3A.3: Profile & Privilege Boundary Integrity Suite', () => {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          isVip: true
+          passPlanId: 'cycle_pass_annual',
+          passExpiresAt: '2099-01-01T00:00:00.000Z',
+          passPausedAt: '2026-01-01T00:00:00.000Z'
         })
       });
 
       assert.equal(res.status, 200);
       const data: any = await res.json();
-      assert.equal(data.user.isVip, false);
+      assert.equal(data.user.passPlanId ?? null, null);
+      assert.equal(data.user.passExpiresAt ?? null, null);
 
       const persisted = await findUserById(normalUserId);
       assert.ok(persisted);
-      assert.equal(persisted.isVip, false);
+      assert.equal(persisted.passExpiresAt ?? null, null);
+      assert.equal(persisted.passPausedAt ?? null, null);
     });
   });
 
-  describe('Scenario 3: Attempting to set tier: "vip" or "vip_samurai"', () => {
-    it('strips tier, returns free tier, and leaves DB tier="free"', async () => {
+  describe('Scenario 3: Attempting to reset the used free season', () => {
+    it('strips freeSeasonEndsOn and keeps the server value', async () => {
+      memoryStore.users[0].freeSeasonEndsOn = '2026-10-01';
       const res = await fetch(`${baseUrl}/api/user/profile`, {
         method: 'PUT',
         headers: {
@@ -150,17 +145,17 @@ describe('Phase 3A.3: Profile & Privilege Boundary Integrity Suite', () => {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          tier: 'vip_samurai'
+          freeSeasonEndsOn: null
         })
       });
 
       assert.equal(res.status, 200);
       const data: any = await res.json();
-      assert.equal(data.user.tier, 'free');
+      assert.equal(data.user.freeSeasonEndsOn, '2026-10-01');
 
       const persisted = await findUserById(normalUserId);
       assert.ok(persisted);
-      assert.equal(persisted.tier, 'free');
+      assert.equal(persisted.freeSeasonEndsOn, '2026-10-01');
     });
   });
 
@@ -267,13 +262,12 @@ describe('Phase 3A.3: Profile & Privilege Boundary Integrity Suite', () => {
       const maliciousPayload = {
         name: 'جنگجوی پاک‌نیت',
         isAdmin: true,
-        isVip: true,
         role: 'ADMIN',
-        tier: 'daimyo_master',
+        passPlanId: 'cycle_pass_annual',
         tokenVersion: 42,
         paymentRefId: 'HACKED-REF-999',
-        vipSince: '2026-01-01T00:00:00.000Z',
-        vipExpiresAt: '2099-12-31T23:59:59.000Z',
+        passExpiresAt: '2099-12-31T23:59:59.000Z',
+        freeSeasonEndsOn: null,
         id: targetVictimId,
         userId: targetVictimId,
         phoneNumber: '09120000000',
@@ -299,12 +293,10 @@ describe('Phase 3A.3: Profile & Privilege Boundary Integrity Suite', () => {
       assert.equal(data.user.id, normalUserId);
       assert.equal(data.user.name, 'جنگجوی پاک‌نیت');
       assert.equal(data.user.isAdmin, false);
-      assert.equal(data.user.isVip, false);
-      assert.equal(data.user.tier, 'free');
+      assert.equal(data.user.passPlanId ?? null, null);
       assert.equal(data.user.tokenVersion, 0);
       assert.equal(data.user.paymentRefId, null);
-      assert.equal(data.user.vipSince, null);
-      assert.equal(data.user.vipExpiresAt, null);
+      assert.equal(data.user.passExpiresAt ?? null, null);
       assert.equal(data.user.phoneNumber, '09123333333');
       assert.equal(data.user.email, null);
       assert.equal(Object.prototype.hasOwnProperty.call(data.user, 'passwordHash'), false);
@@ -316,12 +308,10 @@ describe('Phase 3A.3: Profile & Privilege Boundary Integrity Suite', () => {
       assert.equal(dbUser.id, normalUserId);
       assert.equal(dbUser.name, 'جنگجوی پاک‌نیت');
       assert.equal(dbUser.isAdmin, false);
-      assert.equal(dbUser.isVip, false);
-      assert.equal(dbUser.tier, 'free');
+      assert.equal(dbUser.passPlanId ?? null, null);
       assert.equal(dbUser.tokenVersion, 0);
       assert.equal(dbUser.paymentRefId, null);
-      assert.equal(dbUser.vipSince, null);
-      assert.equal(dbUser.vipExpiresAt, null);
+      assert.equal(dbUser.passExpiresAt ?? null, null);
       assert.equal(dbUser.phoneNumber, '09123333333');
       assert.equal(dbUser.email, null);
       assert.equal(dbUser.passwordHash, null);
@@ -339,7 +329,7 @@ describe('Phase 3A.3: Profile & Privilege Boundary Integrity Suite', () => {
         },
         body: JSON.stringify({
           name: 'فرمانده سامورایی وفادار',
-          nightOwlCutoffHour: 5,
+          nightOwlCutoffHour: 2,
           accentTheme: 'emerald'
         })
       });
@@ -347,15 +337,27 @@ describe('Phase 3A.3: Profile & Privilege Boundary Integrity Suite', () => {
       assert.equal(res.status, 200);
       const data: any = await res.json();
       assert.equal(data.user.name, 'فرمانده سامورایی وفادار');
-      assert.equal(data.user.nightOwlCutoffHour, 5);
+      assert.equal(data.user.nightOwlCutoffHour, 2);
       assert.equal(data.user.accentTheme, 'emerald');
 
       // Verify persistence
       const dbUser = await findUserById(normalUserId);
       assert.ok(dbUser);
       assert.equal(dbUser.name, 'فرمانده سامورایی وفادار');
-      assert.equal(dbUser.nightOwlCutoffHour, 5);
+      assert.equal(dbUser.nightOwlCutoffHour, 2);
       assert.equal(dbUser.accentTheme, 'emerald');
+
+      // ADR-038: the cutoff is 0..4; a later hour is refused and nothing is saved.
+      const outOfRange = await fetch(`${baseUrl}/api/auth/profile`, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${normalUserToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ nightOwlCutoffHour: 5 })
+      });
+      assert.equal(outOfRange.status, 400);
+      assert.equal((await findUserById(normalUserId))?.nightOwlCutoffHour, 2);
     });
   });
 
@@ -443,8 +445,6 @@ describe('Phase 3A.3: Profile & Privilege Boundary Integrity Suite', () => {
             phoneNumber: '09123333333',
             email: null,
             name: 'نام پریزما',
-            tier: 'free',
-            isVip: false,
             isAdmin: false,
             tokenVersion: 0,
             createdAt: new Date('2026-09-01T00:00:00.000Z'),
@@ -460,14 +460,10 @@ describe('Phase 3A.3: Profile & Privilege Boundary Integrity Suite', () => {
               email: null,
               passwordHash: null,
               role: 'FREE',
-              tier: 'free',
-              isVip: false,
               isAdmin: false,
               tokenVersion: 0,
               nightOwlCutoffHour: 4,
               accentTheme: 'amber',
-              vipSince: null,
-              vipExpiresAt: null,
               paymentRefId: null,
               createdAt: new Date('2026-09-01T00:00:00.000Z'),
               updatedAt: new Date()

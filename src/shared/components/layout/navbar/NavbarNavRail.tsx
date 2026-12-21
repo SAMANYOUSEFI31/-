@@ -22,7 +22,7 @@ export interface NavbarNavRailProps {
   mainTabs: NavRailTab[];
   metrics: { elapsedDays: number; pureStreak: number };
   sizeClass: Extract<WindowSizeClass, 'medium' | 'expanded'>;
-  userProfile: { isVip: boolean; isAdmin?: boolean };
+  userProfile: { hasPass: boolean; isAdmin?: boolean };
   /** ADR-018: user-controlled label visibility */
   railExpanded: boolean;
   onToggleRailExpanded: () => void;
@@ -30,7 +30,7 @@ export interface NavbarNavRailProps {
   brand?: React.ReactNode;
   /** ADR-030 §3: cycle switcher and streak under the header. */
   hub?: React.ReactNode;
-  /** ADR-030 §3: account / VIP / admin at the foot of the rail. */
+  /** ADR-030 §3: account / pass / admin at the foot of the rail. */
   account?: React.ReactNode;
 }
 
@@ -91,11 +91,11 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
           Header: brand + collapse toggle together (sidebar convention). Expanded: one row,
           toggle at the inline end of the logo. Collapsed: toggle directly under the logo.
         */}
-        <div className={`w-full flex gap-1 ${railExpanded ? 'flex-row items-center' : 'flex-col items-center'}`}>
+        <div className={`w-full flex gap-1 shrink-0 ${railExpanded ? 'flex-row items-center' : 'flex-col items-center'}`}>
           {brand ? <div className={railExpanded ? 'flex-1 min-w-0' : 'w-full'}>{brand}</div> : null}
           <button
             type="button"
-            className="shrink-0 w-11 h-11 radius-control inline-flex items-center justify-center text-role-muted hover:text-role-primary hover:surface-z2 cursor-pointer touch-manipulation focus-ring-tactical transition-colors"
+            className="layout-nav-row shrink-0 w-12 radius-control inline-flex items-center justify-center text-role-muted hover:text-role-primary hover:surface-z2 cursor-pointer active:scale-95 touch-manipulation focus-ring-tactical transition-colors"
             aria-expanded={railExpanded}
             aria-controls="bushido-nav-rail"
             aria-label={railExpanded ? 'جمع کردن نوار ناوبری' : 'باز کردن نوار ناوبری'}
@@ -109,14 +109,14 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
             )}
           </button>
         </div>
-        {hub ? <div className="pb-2 mb-1 w-full">{hub}</div> : null}
-        <nav className="flex flex-col gap-1 w-full flex-1 min-h-0" aria-label="ناوبری اصلی">
+        {hub ? <div className="pb-2 mb-1 w-full shrink-0">{hub}</div> : null}
+        <nav className="flex flex-col gap-1 w-full shrink-0" aria-label="ناوبری اصلی">
           {mainTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = isCanonicalActive(activeTab, tab.id);
             const hasMilestoneAlert =
               tab.id === 'profile' &&
-              !userProfile.isVip &&
+              !userProfile.hasPass &&
               (metrics.elapsedDays >= 30 || metrics.pureStreak >= 7);
             const label = showFullLabel ? tab.label : tab.shortLabel;
 
@@ -129,7 +129,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
                 aria-current={isActive ? 'page' : undefined}
                 title={tab.label}
                 aria-label={tab.label}
-                className={`relative w-full min-h-11 px-3 py-2 radius-control ${showFullLabel ? NAV_ITEM_ROW_CLASS : NAV_ITEM_ROW_CLASS.replace('justify-start', 'justify-center')} gap-3 cursor-pointer z-10 transition-colors touch-manipulation focus-ring-tactical ${
+                className={`relative w-full layout-nav-row px-3 py-2 radius-control ${showFullLabel ? NAV_ITEM_ROW_CLASS : NAV_ITEM_ROW_CLASS.replace('justify-start', 'justify-center')} gap-3 cursor-pointer active:scale-95 z-10 transition-colors touch-manipulation focus-ring-tactical ${
                   isActive
                     ? 'text-role-primary font-bold'
                     : 'text-role-secondary hover:text-role-primary'
@@ -150,7 +150,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
 
                 <span className={`relative ${NAV_ITEM_ICON_BOX_CLASS}`}>
                   <Icon
-                    className={`w-5 h-5 shrink-0 transition-colors motion-fast ${
+                    className={`layout-nav-icon shrink-0 transition-colors motion-fast ${
                       isActive ? 'text-role-primary' : 'text-role-secondary'
                     }`}
                   />
@@ -167,7 +167,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
 
                 {showFullLabel ? (
                   <span
-                    className={`${NAV_ITEM_LABEL_CLASS} text-xs whitespace-nowrap transition-colors motion-fast ${
+                    className={`${NAV_ITEM_LABEL_CLASS} text-sm whitespace-nowrap transition-colors motion-fast ${
                       isActive ? 'text-role-primary font-bold' : 'text-role-secondary font-semibold'
                     }`}
                   >
@@ -181,7 +181,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
           })}
         </nav>
 
-        {account ? <div className="mt-auto w-full">{account}</div> : null}
+        {account ? <div className="mt-auto pt-3 w-full shrink-0">{account}</div> : null}
       </aside>
     </LayoutGroup>
   );

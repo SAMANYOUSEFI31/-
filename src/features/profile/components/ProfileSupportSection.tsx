@@ -1,6 +1,6 @@
 import React from 'react';
 import { SUPPORT_CONTACT_CHANNELS } from '../../../data/moreTabData';
-import { ButtonLink } from '../../../design-system';
+import { ButtonLink, Card, Badge } from '../../../design-system';
 import {
   Headphones,
   Send,
@@ -21,7 +21,7 @@ const CHANNEL_ICONS: Record<string, React.ComponentType<{ className?: string }>>
 
 export const ProfileSupportSection: React.FC = () => (
             <div className="space-y-4">
-              <div className="surface-z1 border-standard radius-overlay p-5 sm:p-6 shadow-raised space-y-5">
+              <Card className="space-y-5">
                 <div className="flex items-center gap-4">
                   <div className="w-10 h-10 radius-container surface-z2 flex items-center justify-center text-role-secondary shrink-0">
                     <Headphones className="w-5 h-5 text-role-secondary" />
@@ -38,9 +38,9 @@ export const ProfileSupportSection: React.FC = () => (
 
                 <div className="grid grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-3 gap-3">
                   {SUPPORT_CONTACT_CHANNELS.map(ch => (
-                    <div
+                    <Card nested
                       key={ch.channel}
-                      className="surface-z2 border-standard radius-container p-4 flex flex-col justify-between space-y-3"
+                      className="flex flex-col justify-between space-y-3"
                     >
                       <div className="space-y-2">
                         {/* RTL Header: Right=Brand Icon + Title, Left=Channel Badge */}
@@ -68,9 +68,9 @@ export const ProfileSupportSection: React.FC = () => (
                             </h4>
                           </div>
 
-                          <span className="text-xs font-mono text-role-muted surface-z3 px-2 py-0.5 radius-pill shrink-0 select-none pointer-events-none">
+                          <Badge className="shrink-0">
                             {ch.channel}
-                          </span>
+                          </Badge>
                         </div>
 
                         <p className="text-xs text-role-secondary leading-relaxed text-start">
@@ -87,16 +87,16 @@ export const ProfileSupportSection: React.FC = () => (
                             href={ch.link}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="w-full py-3 min-h-11 radius-container text-xs font-bold flex items-center justify-center gap-2 focus-ring-tactical"
+                            className="w-full"
                           >
                             <span>{ch.actionLabel}</span>
                             <ExternalLink className="w-3 h-3 text-role-muted" />
                           </ButtonLink>
                         )}
                       </div>
-                    </div>
+                    </Card>
                   ))}
                 </div>
-              </div>
+              </Card>
             </div>
 );

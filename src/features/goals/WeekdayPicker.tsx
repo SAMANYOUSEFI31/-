@@ -40,14 +40,13 @@ export const WeekdayPicker: React.FC<WeekdayPickerProps> = ({
       {order.map((day) => {
         const active = selected.has(day);
         return (
-          <OptionButton
+          <OptionButton layout="day"
             key={day}
             type="button"
             aria-pressed={active}
             aria-label={PERSIAN_WEEKDAY_FULL[day]}
             title={PERSIAN_WEEKDAY_FULL[day]}
             onClick={() => toggle(day)}
-            className="w-9 h-9 min-w-9 min-h-9 text-xs font-bold inline-flex items-center justify-center whitespace-nowrap focus-ring-tactical"
           >
             {PERSIAN_WEEKDAY_SHORT[day]}
           </OptionButton>

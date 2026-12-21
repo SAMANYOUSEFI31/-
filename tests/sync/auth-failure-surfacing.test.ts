@@ -9,6 +9,7 @@ import {
 } from '../../src/sync/authFailureSurfacing.js';
 import { createSyncOrchestrator } from '../../src/sync/syncOrchestrator.js';
 import type { ReplayResult } from '../../src/sync/offlineQueueUtils.js';
+import { readAppShellSource } from '../contracts/appShellSource';
 
 function sampleReplay(overrides?: Partial<ReplayResult>): ReplayResult {
   return {
@@ -88,7 +89,7 @@ describe('Auth failure surfacing', () => {
 
   describe('production wiring', () => {
     it('App.tsx surfaces AUTH_REQUIRED and boot 401 via session-expired helpers', () => {
-      const app = fs.readFileSync(path.join(process.cwd(), 'src/App.tsx'), 'utf8');
+      const app = readAppShellSource();
       assert.match(app, /shouldSurfaceAuthFailure/);
       assert.match(app, /surfaceSessionExpired/);
       assert.match(app, /isAuthRequiredMutationStatus/);

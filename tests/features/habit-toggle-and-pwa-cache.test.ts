@@ -14,7 +14,7 @@ import {
   clearFailedQueueItems,
   retryFailedQueueItems
 } from '../../src/sync/offlineQueueUtils.js';
-import { DailyLog } from '../../src/types.js';
+import { DailyLog } from '../../shared/types.js';
 
 test('Rapid Habit Toggles & PWA Deployment Caching Test Suite', async (t) => {
   const dummyOwner = 'user_habit_toggle_test';
@@ -83,8 +83,6 @@ test('Rapid Habit Toggles & PWA Deployment Caching Test Suite', async (t) => {
       workout: false,
       study: false,
       journal: false,
-      hardTask: false,
-      specialMission: false,
       revision: 1,
       createdAt: '2026-09-07T08:00:00Z',
       isSynced: false
@@ -108,8 +106,6 @@ test('Rapid Habit Toggles & PWA Deployment Caching Test Suite', async (t) => {
         workout: true,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         revision: 2,
         createdAt: '2026-09-07T08:00:00Z',
         updatedAt: '2026-09-07T08:01:00Z'
@@ -172,8 +168,6 @@ test('Rapid Habit Toggles & PWA Deployment Caching Test Suite', async (t) => {
         workout: false,
         study: true,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         revision: 3,
         createdAt: '2026-09-07T08:00:00Z',
         updatedAt: '2026-09-07T08:02:00Z'
@@ -206,8 +200,6 @@ test('Rapid Habit Toggles & PWA Deployment Caching Test Suite', async (t) => {
         workout: true,
         study: false,
         journal: false,
-        hardTask: false,
-        specialMission: false,
         revision: 1,
         isSynced: true,
         createdAt: '2026-09-07T08:00:00Z'

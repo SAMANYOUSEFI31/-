@@ -4,9 +4,9 @@ import {
   isoToJalali,
   jalaliToIso,
   jalaliMonthLength,
-  getLogicalTodayDate,
-} from '../../utils/dateUtils';
-import { toPersianDigits } from '../../utils/numberUtils';
+} from '../../../../shared/utils/dateUtils';
+import { openLogicalTodayDate } from '../../utils/logicalDayLock';
+import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 
 import { SelectField } from '../../../design-system';
 /**
@@ -34,7 +34,7 @@ export const JalaliDateInput = forwardRef<HTMLSelectElement, JalaliDateInputProp
   { id, value, onChange, min, max, disabled, invalid, describedBy, className = '' },
   dayRef
 ) {
-  const iso = value || getLogicalTodayDate();
+  const iso = value || openLogicalTodayDate();
   const [jy, jm, jd] = isoToJalali(iso);
 
   const [minY] = min ? isoToJalali(min) : [jy - 1];

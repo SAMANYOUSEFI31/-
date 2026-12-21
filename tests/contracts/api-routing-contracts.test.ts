@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { normalizeVercelUrl } from '../../api/index.js';
 import { maskPhoneNumber } from '../../server/utils/phone.js';
+import { grantTestPass } from '../server/pass-test-helper.js';
 
 describe('Bushido API Routing & Health Invariants Suite (Pre-Launch Lock)', () => {
   let server: http.Server;
@@ -32,6 +33,8 @@ describe('Bushido API Routing & Health Invariants Suite (Pre-Launch Lock)', () =
     if (loginRes.ok) {
       const loginBody = await loginRes.json();
       authToken = loginBody.token;
+      // A 90-day test season is longer than the free season (ADR-040).
+      grantTestPass(loginBody.user.id);
     }
   });
 
@@ -174,7 +177,7 @@ describe('Bushido API Routing & Health Invariants Suite (Pre-Launch Lock)', () =
       assert.ok(authToken, 'Auth token must be available from quick login');
 
       const cyclePayload = {
-        title: 'چرخه آزمایشی مسیر',
+        title: 'فصل آزمایشی مسیر',
         startDate: '1405-01-01',
         endDate: '1405-03-31',
         targetTheme: 'تمرکز و انضباط',
@@ -214,13 +217,13 @@ describe('Bushido API Routing & Health Invariants Suite (Pre-Launch Lock)', () =
           'Authorization': `Bearer ${authToken}`
         },
         body: JSON.stringify({
-          title: 'چرخه آزمایشی مسیر (ویرایش شده)',
+          title: 'فصل آزمایشی مسیر (ویرایش شده)',
           expectedRevision: createBody.cycle.revision || 1
         })
       });
       assert.strictEqual(updateRes.status, 200);
       const updateBody = await updateRes.json();
-      assert.strictEqual(updateBody.cycle.title, 'چرخه آزمایشی مسیر (ویرایش شده)');
+      assert.strictEqual(updateBody.cycle.title, 'فصل آزمایشی مسیر (ویرایش شده)');
 
       // 4. Delete Cycle via /api?path=cycles/${createdCycleId}
       const deleteRes = await fetch(`${baseUrl}/api?path=cycles/${createdCycleId}`, {
@@ -245,7 +248,7 @@ describe('Bushido API Routing & Health Invariants Suite (Pre-Launch Lock)', () =
 
       // Create parent cycle first
       const cyclePayload = {
-        title: 'چرخه گزارش‌ها',
+        title: 'فصل گزارش‌ها',
         startDate: '1405-01-01',
         endDate: '1405-03-31',
         targetTheme: 'معنا یا چرایی تست'
@@ -268,11 +271,11 @@ describe('Bushido API Routing & Health Invariants Suite (Pre-Launch Lock)', () =
       const logPayload = {
         cycleId: parentCycleId,
         date: uniqueDate,
+        clientLogicalToday: uniqueDate,
         wakeUp: true,
         workout: true,
         study: false,
         journal: true,
-        hardTask: true
       };
 
       // 1. Post Daily Log via /api?path=logs

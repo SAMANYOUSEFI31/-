@@ -8,8 +8,8 @@ import {
   getPathForTab,
 } from '../../src/app/routing/routerUtils.js';
 import { resolveDocumentTitle } from '../../src/shared/pwa/documentTitle.js';
-import { resolveFeatureFlags } from '../../src/config/featureFlags.js';
-import { goalReviewDue } from '../../src/engine/goalsEngine.js';
+import { resolveFeatureFlags } from '../../shared/config/featureFlags.js';
+import { goalReviewDue } from '../../shared/engine/goalsEngine.js';
 
 const root = process.cwd();
 
@@ -73,7 +73,7 @@ describe('S4 Goals UI + reviews + bank pickers', () => {
     assert.match(endCard, /copy\.adjust\.labelFa|تنظیم مسیر/);
     assert.match(endCard, /copy\.end\.labelFa|پایان/);
     assert.match(endCard, /onDecide\('stop'/);
-    assert.match(today, /اهداف امروز/);
+    assert.match(today, /گام‌های هدف امروز/);
     assert.match(today, /نشد/);
     assert.match(battlefield, /GoalsTodayBlock/);
     assert.match(battlefield, /GoalEndReviewCard/);
@@ -136,18 +136,13 @@ describe('S4 Goals UI + reviews + bank pickers', () => {
     );
   });
 
-  it('Home fifth-habit picker is every-day-only and flag-gated', () => {
-    const picker = fs.readFileSync(
-      path.join(root, 'src/features/goals/HomeFifthHabitBankPicker.tsx'),
-      'utf8'
-    );
+  it('the home has no fifth-habit bank picker; the bank serves goal habits only (ADR-038)', () => {
+    assert.equal(fs.existsSync(path.join(root, 'src/features/goals/HomeFifthHabitBankPicker.tsx')), false);
     const createCycle = fs.readFileSync(
       path.join(root, 'src/features/cycles/CreateCycleModal.tsx'),
       'utf8'
     );
-    assert.match(picker, /everyDayOnly/);
-    assert.match(picker, /habitBank/);
-    assert.match(createCycle, /HomeFifthHabitBankPicker/);
+    assert.doesNotMatch(createCycle, /HabitBankPicker|customHabit/);
   });
 
   it('goal mutation helpers and replay strip client-only keys for strict zod', () => {

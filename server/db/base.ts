@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { SAMPLE_TITLE_MARKER, sampleCycleIdForUser } from '../../src/engine/sampleData.js';
+import { SAMPLE_TITLE_MARKER, sampleCycleIdForUser } from '../../shared/engine/sampleData.js';
+import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
 import {
   SUPER_ADMIN_PHONE,
   SUPER_ADMIN_EMAIL,
@@ -8,7 +9,7 @@ import {
   isSuperAdminIdentifier,
   hashPassword,
   allowTestShortcuts
-} from '../security.js';
+} from '../config/security.js';
 
 // Prisma client state management (shared across all db modules)
 export let prisma: any = null;
@@ -104,16 +105,18 @@ export interface DBUser {
   phoneNumber?: string | null;
   name?: string | null;
   passwordHash?: string | null;
-  tier: string;
-  isVip: boolean;
   isAdmin?: boolean;
   tokenVersion?: number;
   nightOwlCutoffHour?: number;
   accentTheme?: string;
   analyticsOptOut?: boolean;
-  vipSince?: string | null;
-  vipExpiresAt?: string | null;
-  bootcampExpiresAt?: string | null;
+  datasetGeneration?: number;
+  /** Cycle Pass (ADR-040, shared/offer/entitlement.ts). */
+  passPlanId?: string | null;
+  passExpiresAt?: string | null;
+  passPausedAt?: string | null;
+  passLastPauseAt?: string | null;
+  freeSeasonEndsOn?: string | null;
   paymentRefId?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -153,9 +156,6 @@ export interface DBCycle {
   targetTheme?: string | null;
   lengthDays?: number;
   meaningSource?: string;
-  customHabitBankId?: string | null;
-  customHabitTitle?: string | null;
-  customHabitSubtitle?: string | null;
   inheritedStreak: number;
   rules: string[];
   plannedEndDate?: string | null;
@@ -204,8 +204,6 @@ export interface DBGoal {
 export interface DBGoalHabit {
   id: string;
   userId: string;
-  /** DEPRECATED (M2 / ADR-024): origin goal of pre-M2 rows; read only, never written. */
-  goalId?: string | null;
   title: string;
   doneDefinition?: string | null;
   minimumVersion?: string | null;
@@ -273,6 +271,8 @@ export interface DBGoalCheckin {
   state: string;
   revision: number;
   lastClientOperationId?: string | null;
+  /** Device logical day of the first write (clientLogicalToday); null = unknown (older rows). Analytics only. */
+  loggedOnDay?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -287,14 +287,16 @@ export interface DBDailyLog {
   workout: boolean;
   study: boolean;
   journal: boolean;
-  hardTask: boolean;
-  specialMission: boolean;
+  /** «مأموریت امروز» pick (ADR-038); null = none. */
+  focusGoalHabitId?: string | null;
   failureReason?: string | null;
   failureTime?: string | null;
   autopsyNotes?: string | null;
   countermeasure?: string | null;
   aiFeedback?: string | null;
   notes?: string | null;
+  /** Device logical day of the first write (clientLogicalToday); null = unknown (older rows). Analytics only. */
+  loggedOnDay?: string | null;
   revision: number;
   createdAt: string;
   updatedAt: string;
@@ -362,7 +364,7 @@ export type DBSubscriptionStatus = 'PENDING' | 'SUCCESS' | 'FAILED';
 
 export interface DBSubscription {
   id: string;
-  userId: string;
+  userId: string | null;
   planId: string;
   amount: number;
   authority: string;
@@ -371,6 +373,7 @@ export interface DBSubscription {
   status: DBSubscriptionStatus;
   description?: string | null;
   expiresAt?: string | null;
+  anonymizedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -437,7 +440,7 @@ export function seedUserData(userId: string): { cycle: DBCycle; logs: DBDailyLog
     // Reserved sample id (sampleData.ts): detection never depends on the title.
     id: sampleCycleIdForUser(userId),
     userId,
-    title: `چرخه ۱ ${SAMPLE_TITLE_MARKER} — پایه‌گذاری انضباط روزانه`,
+    title: `فصل ۱ ${SAMPLE_TITLE_MARKER} — پایه‌گذاری انضباط روزانه`,
     startDate: cycleStart,
     endDate: cycleEnd,
     lengthDays: 90,
@@ -447,7 +450,7 @@ export function seedUserData(userId: string): { cycle: DBCycle; logs: DBDailyLog
     rules: [
       'تنظیم خواب طبق برنامهٔ شخصی بدون بهانه‌تراشی',
       'حداقل یک نوبت تحرک یا ورزش در روز',
-      'ثبت صادق روز در میدان نبرد',
+      'ثبت صادق روز در میدان',
       'در صورت لغزش، بازگشت با کالبدشکافی اختیاری'
     ],
     isArchived: false,
@@ -473,8 +476,6 @@ export function seedUserData(userId: string): { cycle: DBCycle; logs: DBDailyLog
         workout: true,
         study: true,
         journal: false,
-        hardTask: true,
-        specialMission: true,
         notes: 'تمرکز بالا روی وظایف روزانه و شروع عالی صبح',
         revision: 1,
         createdAt: new Date().toISOString(),
@@ -490,8 +491,6 @@ export function seedUserData(userId: string): { cycle: DBCycle; logs: DBDailyLog
         workout: false,
         study: false,
         journal: true,
-        hardTask: false,
-        specialMission: false,
         failureReason: 'دلایل شخصی',
         failureTime: 'وسط روز',
         autopsyNotes: 'سفر کاری اضطراری و عدم دسترسی به امکانات عادی.',
@@ -510,8 +509,6 @@ export function seedUserData(userId: string): { cycle: DBCycle; logs: DBDailyLog
         workout: true,
         study: true,
         journal: true,
-        hardTask: false,
-        specialMission: false,
         failureReason: 'وقتم رو به خوبی مدیریت نکردم',
         failureTime: 'آخر روز',
         autopsyNotes: 'اتلاف وقت در شبکه‌های اجتماعی در ساعات اولیه صبح باعث به تعویق افتادن کار سخت شد.',
@@ -531,8 +528,6 @@ export function seedUserData(userId: string): { cycle: DBCycle; logs: DBDailyLog
         workout: true,
         study: true,
         journal: true,
-        hardTask: true,
-        specialMission: i % 3 === 0,
         notes: i % 4 === 0 ? 'انرژی و تمرکز فوق‌العاده. تسلط کامل بر زمان.' : undefined,
         revision: 1,
         createdAt: new Date(Date.now() - (24 - i) * 86400000).toISOString(),
@@ -583,13 +578,11 @@ export function ensureDefaultAdminAndUsers() {
       phoneNumber: SUPER_ADMIN_PHONE || null,
       name: SUPER_ADMIN_NAME,
       passwordHash: adminHashedPass,
-      tier: 'vip_samurai',
-      isVip: true,
       isAdmin: true,
-      nightOwlCutoffHour: 4,
+      nightOwlCutoffHour: DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
       accentTheme: 'amber',
-      vipSince: nowStr,
-      vipExpiresAt: nextYearStr,
+      passPlanId: 'cycle_pass_annual',
+      passExpiresAt: nextYearStr,
       paymentRefId: 'REF-ADMIN-MASTER-001',
       createdAt: nowStr,
       updatedAt: nowStr
@@ -602,9 +595,10 @@ export function ensureDefaultAdminAndUsers() {
     existingAdmin.name = SUPER_ADMIN_NAME;
     existingAdmin.passwordHash = adminHashedPass;
     existingAdmin.isAdmin = true;
-    existingAdmin.isVip = true;
-    existingAdmin.tier = 'vip_samurai';
-    if (!existingAdmin.vipExpiresAt) existingAdmin.vipExpiresAt = nextYearStr;
+    if (!existingAdmin.passExpiresAt) {
+      existingAdmin.passPlanId = 'cycle_pass_annual';
+      existingAdmin.passExpiresAt = nextYearStr;
+    }
   }
 
   // 2. کاربر تست (برای محیط توسعه / ALLOW_TEST_SHORTCUTS)
@@ -619,13 +613,9 @@ export function ensureDefaultAdminAndUsers() {
       phoneNumber: '09121111111',
       name: 'کاربر آزمایشی بوشیدو (دید کاربر)',
       passwordHash: testHashedPass,
-      tier: 'free',
-      isVip: false,
       isAdmin: false,
-      nightOwlCutoffHour: 4,
+      nightOwlCutoffHour: DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
       accentTheme: 'emerald',
-      vipSince: null,
-      vipExpiresAt: null,
       paymentRefId: null,
       createdAt: nowStr,
       updatedAt: nowStr

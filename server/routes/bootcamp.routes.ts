@@ -3,18 +3,19 @@ import {
   authMiddleware,
   AuthenticatedRequest
 } from '../auth.js';
+import { getGuideOfferForUser, listBootcampProgress, upsertBootcampProgress } from '../bootcamp/store.js';
+import { canMarkGuideLessons } from '../../shared/offer/entitlement.js';
+import { publicPassFields } from '../utils/publicUser.js';
+import { getGuideProgram } from '../../shared/offer/guideProgram.js';
 
 /**
- * Monthly bootcamp offer endpoints (catalog + entitlement + progress).
+ * Guide lessons (part of the Cycle Pass, ADR-040): program content, offer status, lesson-read marks.
+ * The Product core never calls these and is never gated by them.
  */
 export function registerBootcampRoutes(app: express.Express): void {
-  /* =========================================================================
-   * BOOTCAMP OFFER ENDPOINTS (guide10 → monthly subscription product)
-   * ========================================================================= */
   app.get('/api/bootcamp/program', async (_req, res, next) => {
     try {
-      const { getBootcampProgram } = await import('../../src/features/bootcamp/content/guide21.js');
-      res.json({ success: true, program: getBootcampProgram() });
+      res.json({ success: true, program: getGuideProgram() });
     } catch (error) {
       next(error);
     }
@@ -22,24 +23,17 @@ export function registerBootcampRoutes(app: express.Express): void {
 
   app.get('/api/bootcamp/me', authMiddleware, async (req: AuthenticatedRequest, res, next) => {
     try {
-      const { getBootcampEntitlementForUser, listBootcampProgress } = await import('../bootcamp/store.js');
-      const payload = await getBootcampEntitlementForUser(req.user!.userId);
+      const payload = await getGuideOfferForUser(req.user!.userId);
       if (!payload) {
         return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'کاربر یافت نشد.' });
       }
       const progress = await listBootcampProgress(req.user!.userId, payload.program.id);
       res.json({
         success: true,
-        entitlement: payload.entitlement,
+        offer: payload.offer,
         program: payload.program,
         progress,
-        user: {
-          id: payload.user.id,
-          isVip: payload.user.isVip,
-          vipExpiresAt: payload.user.vipExpiresAt,
-          bootcampExpiresAt: payload.user.bootcampExpiresAt,
-          tier: payload.user.tier,
-        },
+        user: { id: payload.user.id, ...publicPassFields(payload.user) },
       });
     } catch (error) {
       next(error);
@@ -48,19 +42,27 @@ export function registerBootcampRoutes(app: express.Express): void {
 
   app.post('/api/bootcamp/progress', authMiddleware, async (req: AuthenticatedRequest, res, next) => {
     try {
-      const { upsertBootcampProgress, getBootcampEntitlementForUser } = await import('../bootcamp/store.js');
       const userId = req.user!.userId;
-      const entitled = await getBootcampEntitlementForUser(userId);
-      if (!entitled?.entitlement.entitled) {
+      const payload = await getGuideOfferForUser(userId);
+      if (!payload) {
+        return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'کاربر یافت نشد.' });
+      }
+      if (!canMarkGuideLessons(payload.offer.guide)) {
         return res.status(403).json({
-          code: 'BOOTCAMP_LOCKED',
-          messageFa: 'برای ثبت پیشرفت بوت‌کمپ باید اشتراک ماهانه یا دسترسی سامورایی فعال باشد.',
+          code: 'GUIDE_LOCKED',
+          messageFa:
+            payload.offer.guide === 'landing'
+              ? 'گذرنامهٔ فصل تمام شده؛ درس‌ها هنوز خواندنی‌اند ولی علامت خواندن بسته است.'
+              : 'علامت خواندن درس با گذرنامهٔ فصل باز می‌شود.',
         });
       }
-      const programId = String(req.body?.programId || entitled.program.id);
+      const programId = String(req.body?.programId || payload.program.id);
+      if (programId !== payload.program.id) {
+        return res.status(400).json({ code: 'INVALID_PROGRAM', messageFa: 'برنامهٔ راهنما ناشناخته است.' });
+      }
       const dayIndex = Number(req.body?.dayIndex);
-      if (!Number.isInteger(dayIndex) || dayIndex < 1 || dayIndex > entitled.program.durationDays) {
-        return res.status(400).json({ code: 'INVALID_DAY', messageFa: 'شماره روز بوت‌کمپ نامعتبر است.' });
+      if (!Number.isInteger(dayIndex) || dayIndex < 1 || dayIndex > payload.program.durationDays) {
+        return res.status(400).json({ code: 'INVALID_DAY', messageFa: 'شمارهٔ روز راهنما نامعتبر است.' });
       }
       const row = await upsertBootcampProgress({
         userId,
@@ -76,5 +78,4 @@ export function registerBootcampRoutes(app: express.Express): void {
       next(error);
     }
   });
-
 }

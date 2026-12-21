@@ -1,0 +1,747 @@
+/*
+ * Geometry for the React bridge. Variants and state colors live in the
+ * product token contracts. Screen code owns placement only (ADR-036).
+ */
+.ds-action,
+.option-contract,
+.row-contract,
+.card-link-contract {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--inline-sm);
+  min-block-size: var(--layout-action-size);
+  min-inline-size: var(--touch-target-min);
+  padding-inline: var(--layout-action-inset);
+  font-size: var(--type-ui-label);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-normal);
+  touch-action: manipulation;
+}
+.ds-action {
+  white-space: nowrap;
+  box-shadow: none;
+}
+.ds-action-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+}
+.ds-action-content > svg,
+.ds-action > svg,
+.option-contract > svg,
+.ds-badge > svg {
+  flex-shrink: 0;
+  inline-size: var(--icon-md);
+  block-size: var(--icon-md);
+}
+.ds-action.layout-hub-control {
+  min-block-size: var(--layout-hub-control);
+  padding-inline: var(--inset-sm);
+  gap: var(--inline-xs);
+  font-size: var(--type-ui-meta);
+}
+.ds-action.btn-contract-icon {
+  padding: 0;
+  inline-size: var(--touch-target-min);
+  min-block-size: var(--touch-target-min);
+}
+.btn-contract-icon .ds-action-content > svg {
+  inline-size: var(--icon-lg);
+  block-size: var(--icon-lg);
+}
+.ds-action.btn-contract-link {
+  padding: 0;
+  min-inline-size: 0;
+  font-size: var(--type-ui-meta);
+  gap: var(--inline-xs);
+}
+.ds-action:has(.ds-action-busy) { cursor: progress; }
+.ds-action:has(.ds-action-busy) .ds-action-content { opacity: 0; }
+.ds-action-busy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.ds-option-chip, .ds-option-day, .ds-option-tab {
+  white-space: nowrap;
+  padding-inline: var(--inset-md);
+  min-block-size: var(--control-md);
+  font-size: var(--type-ui-meta);
+}
+.ds-option-day { inline-size: var(--control-md); padding: 0; }
+.ds-option-tab { padding-inline: var(--inset-sm); gap: var(--inline-xs); }
+.ds-choice-indicator {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--indicator-size);
+  block-size: var(--indicator-size);
+  border: var(--border-width-thin) solid var(--border-input);
+  border-radius: var(--radius-pill);
+  transition: background-color var(--duration-fast) var(--ease-move);
+}
+.option-contract[aria-checked='true'] .ds-choice-indicator {
+  background: var(--bg-neutral-bold);
+  color: var(--text-on-neutral);
+  border-color: var(--border-selected);
+}
+.ds-choice-indicator > svg { inline-size: var(--icon-sm); block-size: var(--icon-sm); }
+@container (inline-size < 22rem) {
+  .ds-option-tab { padding-inline: var(--inset-xs); }
+  .ds-option-tab > svg { display: none; }
+}
+.ds-option-tile, .row-contract, .card-link-contract {
+  text-align: start;
+  min-block-size: var(--control-lg);
+  justify-content: space-between;
+  padding: var(--inset-md);
+  gap: var(--inline-md);
+  font-weight: var(--font-weight-semibold);
+}
+.row-contract, .card-link-contract { inline-size: 100%; }
+.row-contract { border-radius: var(--radius-control); }
+.ds-row-inline { padding: 0; inline-size: auto; justify-content: flex-start; }
+.ds-row-menu { min-block-size: var(--control-md); padding-block: var(--inset-sm); white-space: nowrap; }
+.row-contract.ds-row-detail {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--stack-xs);
+  background-color: var(--surface-nested);
+}
+.ds-row-detail > :first-child { font-weight: var(--font-weight-bold); white-space: nowrap; }
+.ds-row-detail > :last-child:not(:first-child) { color: var(--text-subtle); font-weight: var(--font-weight-regular); line-height: var(--line-height-relaxed); }
+.card-link-contract { display: block; }
+.row-contract:disabled, .card-link-contract:disabled {
+  cursor: not-allowed;
+  color: var(--text-disabled);
+  opacity: var(--opacity-disabled);
+}
+
+.ds-card, .card-link-contract {
+  padding: var(--layout-card-inset);
+  background: var(--surface-raised);
+  border: var(--border-width-thin) solid var(--border-subtle);
+  border-radius: var(--radius-container);
+}
+.ds-card-nested, .card-link-contract.is-nested {
+  padding: var(--inset-md);
+  background: var(--surface-nested);
+  border: none;
+  border-radius: var(--radius-control);
+}
+.ds-card-flush { padding: 0; overflow: hidden; }
+.ds-card-metric { min-block-size: calc(var(--space-24) + var(--stack-md)); }
+.ds-card-placeholder { min-block-size: calc(var(--space-40) + var(--stack-md)); }
+.ds-card-copy {
+  font-size: var(--type-ui-label);
+  color: var(--text-subtle);
+  line-height: var(--line-height-relaxed);
+  text-align: start;
+}
+.ds-badge {
+  justify-content: center;
+  font-size: var(--type-ui-meta);
+  line-height: var(--line-height-normal);
+  font-weight: var(--font-weight-semibold);
+  user-select: none;
+  cursor: default;
+  pointer-events: none;
+}
+.ds-spinner {
+  display: inline-block;
+  flex: none;
+  inline-size: var(--spinner-size);
+  block-size: var(--spinner-size);
+  border: var(--border-width-thick) solid var(--border-bold);
+  border-inline-end-color: var(--icon-default);
+  border-radius: var(--radius-pill);
+}
+.ds-spinner-sm { --spinner-size: var(--icon-md); }
+.ds-spinner-md { --spinner-size: var(--icon-xl); }
+.ds-spinner-lg { --spinner-size: var(--icon-2xl); }
+.ds-spinner-xl { --spinner-size: var(--icon-3xl); }
+
+.ds-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--stack-md);
+  padding: var(--stack-lg) var(--layout-card-inset);
+}
+.ds-empty-copy { max-inline-size: var(--layout-prose-measure); }
+.ds-empty-copy > :not(:first-child) { margin-block-start: var(--stack-sm); }
+.ds-empty-copy p { font-size: var(--type-ui-label); line-height: var(--line-height-relaxed); color: var(--text-subtle); }
+.ds-field-error {
+  color: var(--text-danger);
+  font-size: var(--type-ui-meta);
+  line-height: var(--line-height-relaxed);
+  text-align: start;
+}
+.ds-form-error {
+  display: flex;
+  align-items: center;
+  gap: var(--inline-sm);
+  background-color: var(--bg-danger-subtle);
+  border: var(--border-width-thin) solid var(--border-danger-subtle);
+  border-radius: var(--radius-control);
+  padding: var(--inset-md);
+  color: var(--text-subtle);
+  font-size: var(--type-ui-label);
+  line-height: var(--line-height-relaxed);
+}
+.ds-panel {
+  container-type: inline-size;
+  background-color: var(--surface-overlay);
+  border: var(--border-width-thin) solid var(--border-subtle);
+  border-radius: var(--radius-overlay);
+  box-shadow: var(--shadow-overlay);
+}
+.ds-panel-header, .ds-panel-body, .ds-panel-actions { padding: var(--layout-panel-inset); }
+.ds-panel-header, .ds-panel-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--inline-sm);
+  background-color: var(--surface-nested);
+}
+.ds-panel-header { justify-content: space-between; }
+.ds-panel-tabs {
+  display: flex;
+  gap: var(--inline-xs);
+  padding: var(--inset-sm) var(--layout-panel-inset);
+  background-color: var(--surface-nested);
+}
+.ds-panel-actions { flex-wrap: wrap; }
+@container (inline-size < 26rem) {
+  .ds-panel-actions > .ds-action { flex: 1 1 auto; }
+}
+.ds-panel-body { overflow-y: auto; min-block-size: 0; overscroll-behavior: contain; }
+/* Dialog header (DialogHeader): icon, title and one line; an optional visual above, in a band. */
+.ds-dialog-header { flex-direction: column; align-items: stretch; gap: 0; }
+.ds-dialog-header.has-visual { position: relative; overflow: hidden; padding-block-start: 0; }
+.ds-dialog-header__visual {
+  block-size: var(--layout-dialog-visual);
+  margin-inline: calc(var(--layout-panel-inset) * -1);
+  color: var(--icon-subtle);
+  pointer-events: none;
+}
+.ds-dialog-header__visual > svg { inline-size: 100%; block-size: 100%; }
+.ds-dialog-header__row { display: flex; align-items: flex-start; gap: var(--inline-md); }
+.ds-dialog-header__icon {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  inline-size: var(--layout-tile-chip); block-size: var(--layout-tile-chip);
+  border-radius: var(--radius-control); background-color: var(--bg-neutral-subtle); color: var(--icon-subtle);
+}
+.ds-dialog-header__icon > svg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }
+.ds-dialog-header__text { display: flex; flex-direction: column; justify-content: center; gap: var(--stack-xs); flex: 1 1 auto; min-inline-size: 0; min-block-size: var(--layout-tile-chip); }
+.ds-dialog-header__description { font-size: var(--type-ui-meta); line-height: var(--line-height-relaxed); color: var(--text-subtle); unicode-bidi: plaintext; text-align: start; }
+.ds-dialog-body > * + * { margin-block-start: var(--stack-md); }
+/* ConfirmDialog body: the effect, in body text. */
+.ds-confirm-body { font-size: var(--type-ui-body); line-height: var(--line-height-relaxed); color: var(--text-subtle); }
+/* Season story preview (الف۳): the 9:16 picture at the height the dialog allows, centred. */
+.ds-story-preview {
+  display: block;
+  aspect-ratio: 9 / 16;
+  block-size: min(56dvh, 40rem);
+  inline-size: auto;
+  max-inline-size: 100%;
+  margin-inline: auto;
+  border-radius: var(--radius-container);
+  border: var(--border-width-thin) solid var(--border-default);
+}
+.ds-story-preview--pending { display: grid; place-items: center; background-color: var(--surface-nested); }
+.ds-sheet { max-block-size: 90dvh; }
+html[data-size-class='compact'] .ds-sheet {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  padding-block-end: var(--safe-bottom);
+}
+.ds-menu {
+  border-radius: var(--radius-control);
+  background-color: var(--surface-overlay);
+  border: var(--border-width-thin) solid var(--border-subtle);
+  box-shadow: var(--shadow-overlay);
+  padding: var(--inset-xs);
+}
+.ds-floating-notice {
+  inset-block-end: var(--dock-clearance);
+  inset-inline: var(--layout-page-gutter);
+  max-inline-size: var(--overlay-width-sm);
+  padding: var(--layout-card-inset);
+  background-color: var(--surface-raised);
+  border: var(--border-width-thin) solid var(--border-subtle);
+  border-radius: var(--radius-container);
+  box-shadow: var(--shadow-overlay);
+}
+html[data-shell-chrome='docked'] .ds-floating-notice {
+  inset-block-end: calc(var(--safe-area-bottom) + var(--stack-md));
+  inset-inline-start: calc(var(--layout-rail-current) + 2 * var(--layout-rail-inset));
+}
+.ds-page-stack > :not([hidden]) ~ :not([hidden]) { margin-block-start: var(--layout-section-gap); }
+.ds-page-title { font-size: var(--type-ui-page); line-height: var(--line-height-normal); font-weight: var(--font-weight-bold); }
+/* Page header (ADR-039 §2): plain title on the page surface; back at the start, actions at the end. */
+.ds-page-header { display: flex; align-items: flex-start; gap: var(--inline-sm); min-block-size: var(--touch-target-min); }
+.ds-page-header > .btn-contract-icon { margin-inline-start: calc(var(--inset-sm) * -1); }
+.ds-page-header__text { display: flex; flex-direction: column; justify-content: center; gap: var(--stack-xs); flex: 1 1 auto; min-inline-size: 0; min-block-size: var(--touch-target-min); }
+.ds-page-header__text > .ds-page-title { overflow-wrap: anywhere; unicode-bidi: plaintext; text-align: start; }
+.ds-page-header__subtitle { font-size: var(--type-ui-meta); line-height: var(--line-height-relaxed); color: var(--text-subtle); unicode-bidi: plaintext; text-align: start; }
+.ds-page-header__actions { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--inline-sm); flex: none; }
+.ds-section-title { font-size: var(--type-ui-body); line-height: var(--line-height-normal); font-weight: var(--font-weight-bold); }
+.ds-section-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: var(--icon-subtle);
+  background-color: var(--surface-nested);
+  inline-size: var(--space-10);
+  block-size: var(--space-10);
+  border-radius: var(--radius-control);
+}
+.ds-section-icon > svg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }
+
+/*
+ * ADR-039 role forms (Astra language). One look per role; screens never restyle them.
+ * Sizes come from the layout family, so every breakpoint step lives in tokens.json.
+ */
+
+/* Section header: icon 20 + title 16 bold at the start, a counter or one action at the end, 44 high. */
+.ds-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--inline-sm);
+  min-block-size: var(--touch-target-min);
+}
+.ds-section-header__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--inline-sm);
+  min-inline-size: 0;
+  font-size: var(--type-ui-body);
+  line-height: var(--line-height-normal);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-default);
+}
+.ds-section-header__title > svg {
+  flex: none;
+  inline-size: var(--icon-lg);
+  block-size: var(--icon-lg);
+  color: var(--icon-subtle);
+}
+.ds-section-header__title > span { display: inline-flex; align-items: center; gap: var(--inline-xs); min-inline-size: 0; }
+.ds-section-header__trailing {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--inline-sm);
+  flex: none;
+  font-size: var(--type-ui-meta);
+  color: var(--text-subtlest);
+  font-variant-numeric: tabular-nums;
+}
+.ds-section-header + * { margin-block-start: var(--stack-xs); }
+/* One calm helper line between a section header and its content (e.g. the mission pick hint). */
+.ds-section-hint + * { margin-block-start: var(--stack-xs); }
+/* Long lists only (ADR-039 ت۴): the header stays under the app chrome while its list scrolls. */
+.ds-section-header[data-sticky] {
+  position: sticky;
+  inset-block-start: calc(var(--header-offset-mobile) + var(--sample-bar-offset, 0px));
+  z-index: var(--layer-raised);
+  background-color: var(--surface-page);
+}
+
+/* Status mark: the one done / missed / open sign for tiles and rows. */
+.ds-status-mark {
+  flex: none;
+  inline-size: var(--layout-status-mark);
+  block-size: var(--layout-status-mark);
+  color: var(--icon-subtle);
+  transition: color var(--duration-fast) var(--ease-move);
+}
+.ds-status-mark[data-state='done'] { color: var(--icon-success); }
+
+/* Hub control (ADR-039 §2): status and account controls in the app chrome (top bar on phones, rail
+   on wider screens). Quiet at rest, no fill and no border, so the page content, not the chrome,
+   carries emphasis. A status keeps its own colour on icon and text (streak), never a filled box. */
+.ds-hub-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--inline-xs);
+  flex-shrink: 0;
+  min-block-size: var(--layout-hub-control);
+  padding-inline: var(--inset-sm);
+  color: var(--text-subtle);
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+  font-size: var(--type-ui-meta);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition-property: background-color, color, transform;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-move);
+}
+.ds-hub-control > svg { flex-shrink: 0; inline-size: var(--icon-md); block-size: var(--icon-md); }
+.ds-hub-control > svg.ds-hub-control__caret { inline-size: var(--icon-sm); block-size: var(--icon-sm); color: var(--icon-subtle); }
+.ds-hub-control[data-tone='default'] { color: var(--text-default); }
+.ds-hub-control[data-tone='streak'] { color: var(--text-streak); }
+.ds-hub-control[aria-current='page'], .ds-hub-control[aria-expanded='true'] {
+  background-color: var(--interaction-hover);
+  color: var(--text-default);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-hub-control:hover { background-color: var(--interaction-hover); color: var(--text-default); }
+  .ds-hub-control[data-tone='streak']:hover { color: var(--text-streak); }
+}
+.ds-hub-control:active { background-color: var(--interaction-pressed); transform: scale(var(--scale-press)); }
+/* Rail placement: a full-width row, same quiet form. */
+.ds-hub-control[data-placement='rail'] {
+  inline-size: 100%;
+  min-block-size: var(--nav-row-size);
+  padding-inline: var(--inset-md);
+  gap: var(--inline-sm);
+  font-size: var(--type-ui-label);
+}
+.ds-hub-control[data-placement='rail'][data-expanded='true'] { justify-content: flex-start; }
+
+/* Check tile (ADR-039 §2): one form at every width, icon chip, name, status mark on one row. The name
+   is the tile's identity and is never cut off or moved. The group picks the most columns at which
+   every tile keeps that row: 1 column when narrow, 2 from 22rem, 4 only from 52rem (wider than the
+   page column today, so phones, tablets and desktop show 2×2). A container query on the group, so
+   a group inside a card reacts to the card, not to the viewport. */
+.ds-check-tile-group { container-type: inline-size; }
+.ds-check-tile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--layout-tile-gap);
+}
+@container (inline-size >= 22rem) {
+  .ds-check-tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (inline-size >= 52rem) {
+  .ds-check-tile-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.ds-check-tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--inline-sm);
+  inline-size: 100%;
+  min-block-size: var(--touch-target-min);
+  padding-block: var(--layout-tile-inset);
+  padding-inline: var(--layout-tile-inset-inline);
+  text-align: start;
+  color: var(--text-default);
+  background-color: var(--surface-raised);
+  border: var(--border-width-thin) solid var(--border-subtle);
+  border-radius: var(--radius-container);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition-property: background-color, border-color, transform;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-move);
+}
+.ds-check-tile__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: var(--layout-tile-chip);
+  block-size: var(--layout-tile-chip);
+  border-radius: var(--radius-control);
+  background-color: var(--bg-neutral-subtle);
+  color: var(--icon-default);
+  transition: background-color var(--duration-fast) var(--ease-move), color var(--duration-fast) var(--ease-move);
+}
+.ds-check-tile__chip > svg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }
+.ds-check-tile__mark { justify-self: end; }
+.ds-check-tile__label {
+  min-inline-size: 0;
+  font-size: var(--type-ui-label);
+  line-height: var(--line-height-normal);
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: break-word;
+}
+.ds-check-tile[aria-pressed='true'] { border-color: var(--border-success-subtle); }
+.ds-check-tile[aria-pressed='true'] .ds-check-tile__chip {
+  background-color: var(--bg-success-subtle);
+  color: var(--icon-success);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-check-tile:hover:not(:disabled):not([data-readonly]) { border-color: var(--border-default-hover); }
+}
+.ds-check-tile:active:not(:disabled):not([data-readonly]) { transform: scale(var(--scale-press)); }
+.ds-check-tile:disabled:not([data-readonly]) {
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
+}
+.ds-check-tile[data-readonly] { cursor: default; }
+
+/* Hero visual halo (ADR-039 §8): one ring when the user's own tap lifts the status a tier.
+   CSS, not the motion library: a parent's `initial={false}` would skip a JS entry animation. */
+@keyframes ds-hero-halo {
+  from { transform: scale(1); opacity: 0.6; }
+  to { transform: scale(1.9); opacity: 0; }
+}
+.ds-hero__halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  animation: ds-hero-halo calc(var(--duration-slower) * 2) var(--ease-enter) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-hero__halo { animation: none; }
+}
+
+/* Page hero: one panel, one status title, one message line, one non-numeric visual. */
+.ds-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--surface-raised);
+  border: var(--border-width-thin) solid var(--border-subtle);
+  border-radius: var(--radius-container);
+}
+.ds-hero__visual {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: -1;
+  inline-size: 50%;
+  max-inline-size: 20rem;
+  pointer-events: none;
+  color: var(--icon-subtle);
+}
+.ds-hero__visual > svg { inline-size: 100%; block-size: 100%; }
+.ds-hero__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-xs);
+  padding-block: var(--layout-hero-block);
+  padding-inline: var(--layout-hero-inset);
+}
+.ds-hero__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--inline-sm);
+  font-size: var(--type-display-3xl);
+  line-height: var(--line-height-snug);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-default);
+}
+.ds-hero__title > svg { flex: none; inline-size: var(--icon-xl); block-size: var(--icon-xl); }
+.ds-hero__title[data-intent='success'] { color: var(--text-success); }
+.ds-hero__title[data-intent='reward'] { color: var(--text-reward); }
+.ds-hero__message {
+  max-inline-size: var(--layout-prose-measure);
+  font-size: var(--type-ui-label);
+  line-height: var(--line-height-relaxed);
+  color: var(--text-subtle);
+  text-align: start;
+}
+.ds-hero__footer { padding: 0 var(--layout-hero-inset) var(--layout-hero-inset); }
+
+/* Due card: one form for every due layer (missed day, goal end, weekly, season end). */
+.ds-due-card { display: flex; flex-direction: column; gap: var(--stack-md); }
+.ds-due-card__head { display: flex; align-items: flex-start; gap: var(--inline-md); }
+.ds-due-card__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: var(--layout-tile-chip);
+  block-size: var(--layout-tile-chip);
+  border-radius: var(--radius-control);
+  background-color: var(--bg-neutral-subtle);
+  color: var(--icon-subtle);
+}
+.ds-due-card__chip > svg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }
+.ds-due-card__text { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--stack-xs); }
+.ds-due-card__title-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--inline-sm); min-block-size: var(--layout-tile-chip); }
+.ds-due-card__title { font-size: var(--type-ui-body); line-height: var(--line-height-normal); font-weight: var(--font-weight-bold); color: var(--text-default); }
+.ds-due-card__meta { font-size: var(--type-ui-meta); color: var(--text-subtlest); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ds-due-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-xs);
+  font-size: var(--type-ui-label);
+  line-height: var(--line-height-relaxed);
+  color: var(--text-subtle);
+  text-align: start;
+}
+.ds-due-card__content { display: flex; flex-direction: column; gap: var(--stack-sm); }
+.ds-due-card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--inline-sm); }
+
+/* In-page notice (InlineNotice): a fact about the current view. Same chip as the due card. */
+.ds-notice {
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--stack-sm) var(--inline-md);
+  padding: var(--layout-card-inset);
+  background-color: var(--surface-raised);
+  border: var(--border-width-thin) solid var(--border-subtle);
+  border-radius: var(--radius-container);
+}
+.ds-notice[data-tone='info'] { background-color: var(--bg-info-subtle); border-color: var(--border-info-subtle); }
+.ds-notice[data-tone='danger'] { background-color: var(--bg-danger-subtle); border-color: var(--border-danger-subtle); }
+.ds-notice[data-tone='success'] { background-color: var(--bg-success-subtle); border-color: var(--border-success-subtle); }
+.ds-notice__main { display: flex; align-items: flex-start; gap: var(--inline-md); flex: 1 1 16rem; min-inline-size: 0; }
+.ds-notice__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: var(--layout-tile-chip);
+  block-size: var(--layout-tile-chip);
+  border-radius: var(--radius-control);
+  background-color: var(--surface-nested);
+  color: var(--icon-subtle);
+}
+.ds-notice[data-tone='info'] .ds-notice__chip { color: var(--icon-info); }
+.ds-notice[data-tone='danger'] .ds-notice__chip { color: var(--icon-danger); }
+.ds-notice[data-tone='success'] .ds-notice__chip { color: var(--icon-success); }
+.ds-notice__chip > svg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }
+.ds-notice__text { display: flex; flex-direction: column; justify-content: center; gap: var(--stack-xs); min-inline-size: 0; min-block-size: var(--layout-tile-chip); }
+.ds-notice__title { font-size: var(--type-ui-label); line-height: var(--line-height-normal); font-weight: var(--font-weight-bold); color: var(--text-default); }
+.ds-notice__body { font-size: var(--type-ui-label); line-height: var(--line-height-relaxed); color: var(--text-subtle); text-align: start; }
+.ds-notice__action { flex: none; }
+@container (inline-size < 30rem) {
+  .ds-notice__action { flex-basis: 100%; }
+  .ds-notice__action > .ds-action { inline-size: 100%; }
+}
+
+/* Stepped progress: equal dividers over the track (four pillars = four steps). */
+.ds-progress-segments {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-evenly;
+  pointer-events: none;
+}
+.ds-progress-segments > span { inline-size: var(--space-1); background-color: var(--surface-raised); }
+
+/* List inside one card: rows have no card of their own; the featured row is one surface step up. */
+.ds-list { display: flex; flex-direction: column; gap: var(--stack-xs); }
+.ds-list-row {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-control);
+}
+.ds-list-row.is-featured { background-color: var(--surface-nested); }
+/* A child item (sub-goal) sits under its parent in the same list, one step in. */
+.ds-list-row--child { padding-inline-start: var(--inset-lg); }
+.ds-row-item {
+  justify-content: flex-start;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  min-block-size: var(--touch-target-min);
+  padding-block: var(--layout-row-block);
+  padding-inline: var(--inset-md);
+  gap: var(--inline-md);
+}
+.ds-row-item__text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--stack-xs); min-inline-size: 0; }
+.ds-row-item__heading { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--inline-sm); }
+.ds-row-item__title { font-size: var(--type-ui-label); font-weight: var(--font-weight-semibold); color: var(--text-default); }
+.ds-row-item__meta { font-size: var(--type-ui-meta); font-weight: var(--font-weight-regular); color: var(--text-subtlest); }
+/* A row that only shows a fact (no action): same geometry as an actionable row, no press state. */
+.ds-row-static > .ds-row-item__text { align-items: stretch; flex: 1 1 auto; }
+.ds-row-static .ds-row-item__heading { justify-content: space-between; }
+.ds-row-item__chip { display: inline-flex; flex: none; color: var(--icon-subtle); }
+.ds-row-item__chip > svg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }
+/* A detail row with several lines (habit in goal detail): title, meta lines, one quiet action. */
+.ds-row-block { flex-direction: column; align-items: stretch; gap: var(--stack-xs); }
+.ds-row-block > .ds-action { align-self: flex-start; }
+.ds-row-item__value { flex: none; font-size: var(--type-ui-body); font-weight: var(--font-weight-bold); color: var(--text-default); font-variant-numeric: tabular-nums; }
+
+/* Season day map (ADR-039 §2 «نقشهٔ روزها»): one cell per day, color AND shape per state so it
+   reads without color. Standard = solid green; «روز پیشرو» = solid green with an amber dot (it is
+   a standard day); incomplete = hollow; reviewed = hollow with a dot; unlogged = dashed; today =
+   ring; future = faint. Ten columns, fifteen once its own width allows. */
+.ds-day-map { container-type: inline-size; display: flex; flex-direction: column; gap: var(--stack-md); }
+.ds-day-map__grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: var(--inline-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@container (inline-size >= 36rem) {
+  .ds-day-map__grid { grid-template-columns: repeat(15, minmax(0, 1fr)); }
+}
+.ds-day-cell {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--radius-control-sm);
+  background-color: var(--bg-neutral-subtle);
+  border: var(--border-width-thin) solid transparent;
+}
+.ds-day-cell[data-state='standard'],
+.ds-day-cell[data-state='mastery'] { background-color: var(--bg-success-bold); }
+.ds-day-cell[data-state='incomplete'],
+.ds-day-cell[data-state='reviewed'],
+.ds-day-cell[data-state='open'] { background-color: transparent; border-color: var(--border-bold); }
+.ds-day-cell[data-state='unlogged'] { background-color: transparent; border-style: dashed; border-color: var(--border-default); }
+.ds-day-cell[data-state='future'] { background-color: var(--surface-nested); }
+.ds-day-cell[data-state='mastery']::after,
+.ds-day-cell[data-state='reviewed']::after {
+  content: '';
+  position: absolute;
+  inset: 30%;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-reward-bold);
+}
+.ds-day-cell[data-state='reviewed']::after { background-color: var(--icon-subtle); }
+.ds-day-cell[data-today] { outline: var(--border-width-thick) solid var(--border-selected); outline-offset: var(--border-width-thin); }
+.ds-day-map__legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--stack-sm) var(--inline-md);
+  margin: 0;
+}
+@container (inline-size >= 36rem) {
+  .ds-day-map__legend { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.ds-day-map__key { display: flex; align-items: center; gap: var(--inline-sm); min-inline-size: 0; }
+.ds-day-map__key dt { display: inline-flex; align-items: center; gap: var(--inline-sm); font-size: var(--type-ui-meta); color: var(--text-subtle); }
+.ds-day-map__key .ds-day-cell { flex: none; inline-size: var(--icon-md); }
+/* The same day glyph as a row chip (archive day list): one sign for a day's state everywhere. */
+.ds-row-item__chip > .ds-day-cell { flex: none; inline-size: var(--icon-md); }
+.ds-day-map__key dd {
+  margin: 0;
+  margin-inline-start: auto;
+  font-size: var(--type-ui-label);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-default);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-action, .option-contract, .row-contract, .card-link-contract, .ds-check-tile, .ds-check-tile__chip, .ds-status-mark {
+    transition: none;
+    scale: none;
+  }
+  .ds-check-tile:active:not(:disabled) { transform: none; }
+  .ds-action:active:not(:disabled):not(.is-disabled),
+  .option-contract:active:not(:disabled),
+  .card-link-contract:active:not(:disabled) { transform: none; }
+  .ds-spinner.bsh-spin { animation: none; }
+}
+
+/* Promise screen scene (ADR-039 §8 «پیش از سپیده»): the ridge above the sentence, width from the
+   column, height from the scene's own ratio. */
+.ds-promise-scene { inline-size: 100%; margin-inline: auto; }
+.ds-promise-scene > svg { display: block; inline-size: 100%; block-size: auto; }

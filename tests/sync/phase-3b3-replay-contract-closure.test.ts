@@ -31,7 +31,7 @@ import {
   REPLAY_LOCK_HEARTBEAT_INTERVAL_MS,
   ReplayTimingDependencies
 } from '../../src/sync/offlineQueueUtils.js';
-import { OfflineQueueItem, ReplayFailureClassification } from '../../src/types.js';
+import { OfflineQueueItem, ReplayFailureClassification } from '../../shared/types.js';
 
 interface ScheduledInterval {
   id: number;
@@ -187,7 +187,7 @@ describe('Phase 3B.3: Replay Contract Final Closure Suite', () => {
       let netCalls = 0;
       const countingFetch = async (url?: any, init?: any) => {
         netCalls++;
-        return { ok: true, status: 200, json: async () => ({ success: true, log: { date: '1403-12-16', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false, hardTask: false, specialMission: false }, cycle: { id: 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }) } as any;
+        return { ok: true, status: 200, json: async () => ({ success: true, log: { date: '1403-12-16', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false }, cycle: { id: 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }) } as any;
       };
 
       // Call replay normal
@@ -245,7 +245,7 @@ describe('Phase 3B.3: Replay Contract Final Closure Suite', () => {
 
       assert.equal(tab2AcquisitionAttempt, null, 'Second tab must not acquire lease while first tab holds it');
 
-      resolveFetch({ ok: true, status: 200, json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false, hardTask: false, specialMission: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; } }); });
+      resolveFetch({ ok: true, status: 200, json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; } }); });
 
     it('in-flight successful-response takeover safety: suppresses queue removal, onItemSuccess, and stops replay', async () => {
       clearOfflineQueue(testUser);
@@ -299,7 +299,7 @@ describe('Phase 3B.3: Replay Contract Final Closure Suite', () => {
       scheduler.advanceTime(3000);
 
       // 4. Resolve the original fetch as a successful HTTP response
-      resolveFetch({ ok: true, status: 200, json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false, hardTask: false, specialMission: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; } }); });
+      resolveFetch({ ok: true, status: 200, json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; } }); });
 
     it('in-flight network-exception takeover safety: lock loss takes precedence over network error processing', async () => {
       clearOfflineQueue(testUser);
@@ -400,7 +400,7 @@ describe('Phase 3B.3: Replay Contract Final Closure Suite', () => {
         assert.ok(invocationsDuringFlight >= 1);
 
         // Resolve fetch successfully
-        resolveFetch({ ok: true, status: 200, json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false, hardTask: false, specialMission: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; } }); });
+        resolveFetch({ ok: true, status: 200, json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; } }); });
 
       it('scenario 2: retryable HTTP failure (500) cleans up timer handle and runs no post-settlement callbacks', async () => {
         clearOfflineQueue(testUser);
@@ -494,7 +494,7 @@ describe('Phase 3B.3: Replay Contract Final Closure Suite', () => {
 
         // Account changes during flight
         currentActiveUser = 'usr_another_account';
-        resolveFetch({ ok: true, status: 200, json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false, hardTask: false, specialMission: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; } }); });
+        resolveFetch({ ok: true, status: 200, json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; } }); });
 
       it('scenario 5: lock loss cleans up timer handle and runs no post-settlement callbacks', async () => {
         clearOfflineQueue(testUser);
@@ -526,7 +526,7 @@ describe('Phase 3B.3: Replay Contract Final Closure Suite', () => {
         // Advance fake time: heartbeat fires, renewReplayLock detects lockId mismatch and clears the heartbeatTimer!
         scheduler.advanceTime(3000);
 
-        resolveFetch({ ok: true, status: 200, json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false, hardTask: false, specialMission: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; } }); });
+        resolveFetch({ ok: true, status: 200, json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || b.id || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false }, cycle: { id: b.id || b.date || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; } }); });
 
       it('scenario 6: normal replay completion (empty queue) leaves no open timer handles', async () => {
         clearOfflineQueue(testUser);
@@ -535,7 +535,7 @@ describe('Phase 3B.3: Replay Contract Final Closure Suite', () => {
         const res = await replayAccountOfflineQueue({
           activeAccountId: testUser,
           authToken: testToken,
-          fetchFn: (async () => ({ ok: true, status: 200, json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false, hardTask: false, specialMission: false }, cycle: { id: b.id || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; } })) as any,
+          fetchFn: (async () => ({ ok: true, status: 200, json: async () => { const b = typeof init !== 'undefined' && init?.body ? JSON.parse(init.body) : {}; return { success: true, log: { date: b.date || '1403-12-01', cycleId: 'cyc_test', revision: 2, wakeUp: true, workout: true, study: false, journal: false }, cycle: { id: b.id || 'cyc_test', revision: 2, title: 'test', startDate: '2026-09-01', endDate: '2026-09-30' } }; } })) as any,
           timing: scheduler.getTimingDependencies()
         });
 

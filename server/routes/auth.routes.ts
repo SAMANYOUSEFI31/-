@@ -25,7 +25,7 @@ import {
   DUMMY_PASSWORD_HASH,
   allowTestShortcuts,
   isQuickLoginEnabled
-} from '../security.js';
+} from '../config/security.js';
 import {
   validateBody,
   registerRequestOtpSchema,
@@ -33,13 +33,15 @@ import {
   forgotPasswordRequestOtpSchema,
   resetPasswordWithOtpSchema,
   loginSchema,
-  updateProfileSchema
+  updateProfileSchema,
+  sendOtpSchema
 } from '../utils/validation.js';
 import { normalizePhoneNumber, maskPhoneNumber } from '../utils/phone.js';
 import { toPublicUser } from '../utils/publicUser.js';
 import { setAuthCookie, clearAuthCookie } from '../utils/authCookie.js';
 import { createOtpChallenge, verifyOtpChallenge, consumeOtpChallenge } from '../otp/index.js';
-import { resolveFeatureFlags } from '../../src/config/featureFlags.js';
+import { resolveFeatureFlags } from '../../shared/config/featureFlags.js';
+import { MAX_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
 
 export function registerAuthRoutes(app: express.Express): void {
   /* =========================================================================
@@ -150,7 +152,7 @@ export function registerAuthRoutes(app: express.Express): void {
       const hashedPassword = await hashPassword(password);
 
       // GAP 4: Public registration ALWAYS creates free unprivileged user:
-      // isAdmin = false, isVip = false, tier = 'free'
+      // isAdmin = false, no pass (ADR-040)
       // Super Admin must never be created through ordinary public registration privilege logic.
       let user;
       try {
@@ -159,8 +161,6 @@ export function registerAuthRoutes(app: express.Express): void {
           email: undefined, // Public email registration is not supported
           name: name?.trim() || `کاربر ${canonicalPhone.slice(-4)}`,
           passwordHash: hashedPassword,
-          tier: 'free',
-          isVip: false,
           isAdmin: false
         });
       } catch (createErr: any) {
@@ -193,8 +193,6 @@ export function registerAuthRoutes(app: express.Express): void {
         userId: user.id,
         email: user.email,
         phoneNumber: user.phoneNumber,
-        isVip: user.isVip,
-        tier: user.tier,
         isAdmin: Boolean(user.isAdmin),
         tokenVersion: user.tokenVersion ?? 0
       });
@@ -244,21 +242,16 @@ export function registerAuthRoutes(app: express.Express): void {
             phoneNumber: SUPER_ADMIN_PHONE,
             name: SUPER_ADMIN_NAME,
             passwordHash: hashedPassword,
-            tier: 'vip_samurai',
-            isVip: true,
             isAdmin: true
           });
         } else {
           masterAdmin.isAdmin = true;
-          masterAdmin.isVip = true;
         }
 
         const token = generateToken({
           userId: masterAdmin.id,
           email: masterAdmin.email,
           phoneNumber: masterAdmin.phoneNumber,
-          isVip: true,
-          tier: 'vip_samurai',
           isAdmin: true,
           tokenVersion: masterAdmin.tokenVersion ?? 0
         });
@@ -304,8 +297,6 @@ export function registerAuthRoutes(app: express.Express): void {
         userId: user.id,
         email: user.email,
         phoneNumber: user.phoneNumber,
-        isVip: user.isVip,
-        tier: user.tier,
         isAdmin: Boolean(user.isAdmin),
         tokenVersion: user.tokenVersion ?? 0
       });
@@ -402,7 +393,8 @@ export function registerAuthRoutes(app: express.Express): void {
       const verifyRes = await verifyOtpChallenge({
         phoneNumber: canonicalPhone,
         code: String(code || ''),
-        purpose: 'PASSWORD_RESET'
+        purpose: 'PASSWORD_RESET',
+        consume: false
       });
 
       if (!verifyRes.success) {
@@ -430,13 +422,15 @@ export function registerAuthRoutes(app: express.Express): void {
         tokenVersion: nextTokenVersion
       });
 
+      if (verifyRes.challengeId) {
+        await consumeOtpChallenge(verifyRes.challengeId);
+      }
+
       // Issue new session token bearing the incremented tokenVersion
       const token = generateToken({
         userId: user.id,
         email: user.email,
         phoneNumber: user.phoneNumber,
-        isVip: user.isVip,
-        tier: user.tier,
         isAdmin: Boolean(user.isAdmin),
         tokenVersion: nextTokenVersion
       });
@@ -454,7 +448,7 @@ export function registerAuthRoutes(app: express.Express): void {
   });
 
   // 6. Send OTP (Restricted Purpose-Specific Adapter - No generic auto-auth)
-  app.post('/api/auth/send-otp', async (req, res, next) => {
+  app.post('/api/auth/send-otp', validateBody(sendOtpSchema), async (req, res, next) => {
     try {
       const rawId = req.body.phoneNumber || req.body.identifier || '';
       const purpose = req.body.purpose;
@@ -574,9 +568,8 @@ export function registerAuthRoutes(app: express.Express): void {
         userId: user.id,
         email: user.email,
         phoneNumber: user.phoneNumber,
-        isVip: user.isVip,
-        tier: user.tier,
-        isAdmin: Boolean(user.isAdmin)
+        isAdmin: Boolean(user.isAdmin),
+        tokenVersion: user.tokenVersion ?? 0
       });
 
       setAuthCookie(res, token);
@@ -630,7 +623,7 @@ export function registerAuthRoutes(app: express.Express): void {
       if (typeof name === 'string' && name.trim()) {
         updatePayload.name = name.trim().slice(0, 80);
       }
-      if (typeof nightOwlCutoffHour === 'number' && Number.isInteger(nightOwlCutoffHour) && nightOwlCutoffHour >= 0 && nightOwlCutoffHour <= 23) {
+      if (typeof nightOwlCutoffHour === 'number' && Number.isInteger(nightOwlCutoffHour) && nightOwlCutoffHour >= 0 && nightOwlCutoffHour <= MAX_NIGHT_OWL_CUTOFF_HOUR) {
         updatePayload.nightOwlCutoffHour = nightOwlCutoffHour;
       }
       if (typeof accentTheme === 'string' && ['amber', 'emerald', 'crimson', 'cyan'].includes(accentTheme)) {

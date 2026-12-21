@@ -2,19 +2,20 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { JalaliDateInput } from '../../shared/components/form/JalaliDateInput';
 import { Target, X } from 'lucide-react';
 import { Dialog } from '../../shared/components/overlay/Dialog';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
-import { addDaysToDate, getLogicalTodayDate } from '../../shared/utils/dateUtils';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { addDaysToDate } from '../../../shared/utils/dateUtils';
+import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
 import { GOAL_WHY_LABEL_FA } from './goalsLabels';
-import { validateGoalPlacement } from '../../engine/goalsEngine';
+import { validateGoalPlacement } from '../../../shared/engine/goalsEngine';
 import {
   HABIT_BANK_VERSION,
   type HabitBankItem,
   type HabitDimensionId,
-} from '../../data/habitBank';
+} from '../../../shared/data/habitBank';
 import { trackProductEvent } from '../../shared/analytics';
-import type { Goal, GoalHabit, HabitKey } from '../../types';
-import type { GoalHabitLinkLike } from '../../engine/goalsEngine';
-import { FOUNDATION_HABITS } from '../../engine/bushidoCalculations';
+import type { Goal, GoalHabit, HabitKey } from '../../../shared/types';
+import type { GoalHabitLinkLike } from '../../../shared/engine/goalsEngine';
+import { FOUNDATION_HABITS } from '../../../shared/engine/bushidoCalculations';
 import { ExistingHabitsPicker } from './ExistingHabitsPicker';
 import { DimensionChips } from './DimensionChips';
 import { HabitBankPicker } from './HabitBankPicker';
@@ -29,11 +30,11 @@ import { GoalSoftChecks } from './GoalSoftChecks';
 import {
   createEmptyGoalSoftChecksState,
   type GoalSoftChecksState,
-} from '../../config/goalSoftChecksCopy';
+} from '../../../shared/config/goalSoftChecksCopy';
 import { GOAL_PERIOD_PRESETS, type GoalPeriodPreset } from './goalsLabels';
-import { isFeatureEnabled, type FeatureFlags } from '../../config/featureFlags';
+import { isFeatureEnabled, type FeatureFlags } from '../../../shared/config/featureFlags';
 
-import { Button, OptionButton, SelectField, TextArea, TextField } from '../../design-system';
+import { Button, DialogActions, DialogHeader, OptionButton, SelectField, TextArea, TextField } from '../../design-system';
 export interface DraftGoalHabit {
   key: string;
   title: string;
@@ -110,7 +111,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
   continueFrom = null,
   nightOwlCutoffHour = 4,
 }) => {
-  const today = getLogicalTodayDate(nightOwlCutoffHour);
+  const today = openLogicalTodayDate(nightOwlCutoffHour);
   const hierarchyOn = isFeatureEnabled(featureFlags, 'goalHierarchy');
   const bankOn = isFeatureEnabled(featureFlags, 'habitBank');
 
@@ -298,37 +299,23 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
       descriptionId="create-goal-description"
       panelClassName="overflow-hidden"
     >
-      <div className="px-5 sm:px-7 py-4 border-b border-standard flex items-center justify-between surface-z3 shrink-0 relative">
-        <div className="flex items-center gap-3 pe-1 min-w-0">
-          <div className="w-12 h-12 radius-control surface-z2 border-standard flex items-center justify-center text-role-primary shrink-0">
-            <Target className="w-6 h-6 text-role-primary" />
-          </div>
-          <div className="min-w-0">
-            <h3 id="create-goal-title" className="text-lg font-bold text-role-primary truncate">
-              {step === 1 ? 'هدف تازه' : 'عادت‌های هدف'}
-            </h3>
-            <p
-              id="create-goal-description"
-              className="text-xs text-role-secondary mt-0.5 leading-relaxed text-start"
-            >
-              گام {toPersianDigits(step)} از {toPersianDigits(2)}
-            </p>
-          </div>
-        </div>
-        <Button variant="ghost"
-          type="button"
-          onClick={handleClose}
-          className="w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
-          aria-label="بستن"
-        >
-          <X className="w-5 h-5" />
-        </Button>
-      </div>
+      <DialogHeader
+        titleId="create-goal-title"
+        title={step === 1 ? 'هدف تازه' : 'عادت‌های هدف'}
+        icon={<Target aria-hidden="true" />}
+        descriptionId="create-goal-description"
+        description={<>گام {toPersianDigits(step)} از {toPersianDigits(2)}</>}
+        trailing={
+          <Button variant="icon" type="button" onClick={handleClose} aria-label="بستن" title="بستن">
+            <X className="w-5 h-5" aria-hidden="true" />
+          </Button>
+        }
+      />
 
       <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
-        <div className="p-5 sm:p-7 space-y-4 sm:space-y-5 overflow-y-auto overscroll-contain flex-1 min-h-0">
+        <div className="ds-panel-body flex-1 space-y-4">
           {error ? (
-            <div role="alert" className="surface-z2 border-standard radius-container p-3 text-xs text-role-secondary leading-relaxed">
+            <div role="alert" className="ds-form-error">
               {error}
             </div>
           ) : null}
@@ -359,7 +346,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                   onChange={(e) => setMeaning(e.target.value)}
                   rows={2}
                   
-                  placeholder="اختیاری؛ جدا از معنای چرخه"
+                  placeholder="اختیاری؛ جدا از معنای فصل"
                 />
               </div>
 
@@ -383,7 +370,6 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                           setPreset(days);
                           setCustomEnd(endForPreset(startDate, days));
                         }}
-                        className="min-h-11 px-3 py-2 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                       >
                         {toPersianDigits(days)} روز
                       </OptionButton>
@@ -394,7 +380,6 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                     role="radio"
                     aria-checked={preset === 'custom'}
                     onClick={() => setPreset('custom')}
-                    className="min-h-11 px-3 py-2 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                   >
                     سفارشی
                   </OptionButton>
@@ -491,7 +476,6 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                 <Button variant="secondary"
                   type="button"
                   onClick={() => setShowBank(true)}
-                  className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                 >
                   باز کردن بانک عادت‌ها
                 </Button>
@@ -523,7 +507,6 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                 <Button variant="secondary"
                   type="button"
                   onClick={addCustomHabit}
-                  className="min-h-11 px-3 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                 >
                   افزودن عادت سفارشی
                 </Button>
@@ -556,7 +539,6 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                         <Button variant="ghost"
                           type="button"
                           onClick={() => setHabits((prev) => prev.filter((x) => x.key !== h.key))}
-                          className="min-h-11 px-2 text-xs font-bold whitespace-nowrap focus-ring-tactical"
                         >
                           حذف
                         </Button>
@@ -575,12 +557,28 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
           )}
         </div>
 
-        <div className="px-5 sm:px-7 py-4 border-t border-standard flex flex-wrap items-center justify-end gap-2 shrink-0">
+        <DialogActions>
+          {step === 1 ? (
+            <Button variant="primary"
+              type="button"
+              onClick={goStep2}
+              disabled={title.trim().length < 2}
+              aria-disabled={title.trim().length < 2}
+            >
+              ادامه به عادت‌ها
+            </Button>
+          ) : (
+            <Button variant="primary"
+              type="button"
+              onClick={finish}
+            >
+              افزودن هدف
+            </Button>
+          )}
           {step === 2 ? (
             <Button variant="ghost"
               type="button"
               onClick={() => setStep(1)}
-              className="min-h-11 px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               بازگشت
             </Button>
@@ -588,28 +586,8 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
             <Button variant="ghost"
               type="button"
               onClick={handleClose}
-              className="min-h-11 px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical"
             >
               انصراف
-            </Button>
-          )}
-          {step === 1 ? (
-            <Button variant="secondary"
-              type="button"
-              onClick={goStep2}
-              disabled={title.trim().length < 2}
-              aria-disabled={title.trim().length < 2}
-              className="min-h-11 px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical disabled:opacity-60"
-            >
-              ادامه به عادت‌ها
-            </Button>
-          ) : (
-            <Button variant="secondary"
-              type="button"
-              onClick={finish}
-              className="min-h-11 px-4 text-xs font-bold whitespace-nowrap focus-ring-tactical"
-            >
-              افزودن هدف
             </Button>
           )}
           {step === 1 && title.trim().length < 2 ? (
@@ -617,7 +595,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
               برای ادامه، عنوان هدف را بنویس.
             </p>
           ) : null}
-        </div>
+        </DialogActions>
       </div>
     </Dialog>
   );

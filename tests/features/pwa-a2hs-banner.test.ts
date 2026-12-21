@@ -18,6 +18,7 @@ import {
   PWA_INSTALLED_KEY,
   FIRST_VALUE_KEY
 } from '../../src/sync/storageUtils.js';
+import { readAppShellSource } from '../contracts/appShellSource';
 
 test('Bushido OS — Phase 3A: PWA A2HS Banner & First-Value Governance', async (t) => {
   const storageMock: Record<string, string> = {};
@@ -158,7 +159,7 @@ test('Bushido OS — Phase 3A: PWA A2HS Banner & First-Value Governance', async 
 
     // Rule: Never block habit ticking (floating region, no modal backdrop)
     assert.ok(
-      content.includes('fixed bottom-20') || content.includes('fixed bottom-'),
+      content.includes('ds-floating-notice fixed'),
       'Must be a non-blocking floating card at bottom of viewport'
     );
     assert.ok(
@@ -168,7 +169,7 @@ test('Bushido OS — Phase 3A: PWA A2HS Banner & First-Value Governance', async 
   });
 
   await t.test('6. Source code verification: App.tsx wiring and habit tick first-value trigger', () => {
-    const appContent = fs.readFileSync(path.join(process.cwd(), 'src', 'App.tsx'), 'utf8');
+    const appContent = readAppShellSource();
     const modalHost = fs.readFileSync(path.join(process.cwd(), 'src', 'app', 'AppModalHost.tsx'), 'utf8');
     const shell = `${appContent}\n${modalHost}`;
 

@@ -143,7 +143,7 @@ export function registerPaymentRoutes(app: express.Express): void {
           authority: existingSub.authority,
           amount: existingSub.amount,
           messageFa: 'این تراکنش قبلاً با موفقیت ثبت و تایید شده است.',
-          tier: user?.tier || 'vip_samurai',
+          planId: existingSub.planId,
           subscription: existingSub,
           user: user ? toPublicUser(user) : undefined
         });
@@ -176,7 +176,7 @@ export function registerPaymentRoutes(app: express.Express): void {
       } catch (error) {
         const normalized = adapter.normalizeProviderError(error);
         // Thrown exception (timeout, transport drop, generic error) during verify:
-        // Subscription MUST REMAIN PENDING! Do NOT mark failed. Do NOT activate VIP.
+        // Subscription MUST REMAIN PENDING! Do NOT mark failed. Do NOT grant the pass.
         const statusCode = normalized.retryable ? 503 : 400;
         return res.status(statusCode).json({
           code: normalized.code,
@@ -206,7 +206,7 @@ export function registerPaymentRoutes(app: express.Express): void {
           });
         } else {
           // Retryable timeout, transport failure, temporary unavailability, or ambiguous result:
-          // Subscription MUST REMAIN PENDING! Do NOT mark failed. Do NOT activate VIP.
+          // Subscription MUST REMAIN PENDING! Do NOT mark failed. Do NOT grant the pass.
           return res.status(503).json({
             code: verifyResult?.errorCode || 'PAYMENT_TEMPORARY_ERROR',
             messageFa: verifyResult?.errorMessageFa || 'پاسخ قطعی از درگاه دریافت نشد. وضعیت تراکنش در انتظار تایید باقی ماند.',
@@ -250,8 +250,8 @@ export function registerPaymentRoutes(app: express.Express): void {
         cardPan: completed.cardPan,
         authority: completed.authority,
         amount: completed.amount,
-        messageFa: 'تراکنش با موفقیت تایید شد و حساب شما ارتقا یافت.',
-        tier: completed.user?.tier || 'vip_samurai',
+        messageFa: 'پرداخت تأیید شد و گذرنامهٔ فصل فعال است.',
+        planId: completed.planId,
         subscription: {
           ...completed,
           user: completed.user ? toPublicUser(completed.user) : completed.user

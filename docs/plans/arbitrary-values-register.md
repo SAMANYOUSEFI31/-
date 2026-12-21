@@ -10,15 +10,14 @@
 
 | Value | Where | Origin | Goal | How to check | Suggestion |
 |---|---|---|---|---|---|
-| +1 per foundation habit (5 max) | `bushidoCalculations.computeDailyProperties` | `unknown` (product canon; also BUSINESS_LOGIC doc) | Equal weight pillars | engine tests | **keep** `[decided: §0]` |
-| +2 special mission | same | `unknown` | Mastery accelerator without replacing habits | engine tests | **keep** |
-| +3 standard-day bonus when H=5 | same | `unknown` | Make 5/5 → 8/10 | engine tests | **keep** |
-| Cap score 10 | same | `unknown` | Fixed scale | engine tests | **keep** |
-| Standard = H==5 → 8/10 | same + UI | `unknown` | Non-negotiable daily bar | engine + UI | **keep** |
-| Mastery = 10/10 with mission | same | `unknown` | Stretch | engine + UI | **keep** |
+| ~~0..10 day score (+1 per habit, +2 special mission, +3 standard bonus, cap 10)~~ | — | — | — | — | **removed** by the owner's standalone PRD ([ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md)): no numeric score |
+| Standard = all 4 pillars (`pillarsDoneCount === 4`) | `bushidoCalculations.computeDailyProperties` | owner PRD | Non-negotiable daily bar | engine + UI | **keep** |
+| «روز پیشرو» = Standard + today's mission done | `shared/engine/dayFocus.ts` | owner PRD | Stretch through a goal habit | engine tests | **keep** |
+| Late-log window = today + 2 previous logical days | `shared/engine/dayEditWindow.ts` | owner boundary م۲ | Honest backfill without rewriting old days | engine + server tests | **keep** |
+| Streak breather = 3 days (E+1..E+3) | `STREAK_BREATHER_DAYS` | owner boundary م۱ | Gap between cycles without losing streak | engine tests | **keep** |
 | Vulnerable habit if ratePct < 70 | `bushidoCalculations` (~OCR comment) | `copied` (OCR page note) / unverified | Surface weak pillars | metrics.vulnerableHabits | **keep** until measured; label working default |
 | Discipline level bands (e.g. پایدار ۶۰–۷۹٪) | engine + ADMIN/BUSINESS docs | `unknown` / docs claim OCR | Coach + admin labels | compare doc vs code constants | audit in S2b/S5; shelved index UI stays shelved |
-| Sensei / court grade thresholds (e.g. ≥85 → A+) | `deterministicSensei.ts`, `ai.routes.ts` | `unknown` | Verdict colour | unit snapshots | **keep** pending coach audit D11 |
+| Sensei / court grade thresholds (e.g. ≥85 → A+) | `deterministicSensei.ts` | `unknown` | Verdict colour | unit snapshots | **keep** pending coach audit D11 |
 
 ---
 
@@ -31,7 +30,7 @@
 | `elapsedDays`/`remainingDays` capped to 90 | `bushidoCalculations` | same | Progress | engine | **change** use lengthDays |
 | `isCourtReady` logsCount ≥ **85** | `bushidoCalculations:553` | `unknown` | Prevent verdict with sparse data | engine; breaks for 30-day | **remove** gate in S2b `[decided: D9]` |
 | `needsIntervention` if incompleteUnresolvedCount ≥ 2 | engine coachMessage | `unknown` | Nudge review | coach copy | **change/remove** with D9 |
-| VIP plan `durationDays: 90` / annual 365 | `src/config/plans.ts` | Offer pricing | Billing period | payment tests | **keep** (not Cycle.lengthDays) |
+| VIP plan `durationDays: 90` / annual 365 | `shared/config/plans.ts` | Offer pricing | Billing period | payment tests | **keep** (not Cycle.lengthDays) |
 | Admin tier extend default 90 days | AdminView / AdminUsersTab | `unknown` | Ops convenience | admin manual | **keep** (ops) |
 | Analytics UI range `90d` | AdminView | `unknown` | Chart window | admin | **keep** |
 

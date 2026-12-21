@@ -1,8 +1,8 @@
 import type { GoalLinksModel } from '../features/goals/goalLinksModel';
-import { isSampleCycle } from '../engine/sampleData';
+import { isSampleCycle } from '../../shared/engine/sampleData';
 import { SampleModeBar } from '../features/tour/SampleModeBar';
 import React, { Suspense } from 'react';
-import type { EarlyEndRequest } from '../engine/cycleEnd';
+import type { EarlyEndRequest } from '../../shared/engine/cycleEnd';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   AdminUserItem,
@@ -16,13 +16,13 @@ import {
   Review,
   SystemSettings,
   UserProfile
-} from '../types';
+} from '../../shared/types';
 import { BattlefieldView } from '../features/battlefield/BattlefieldView';
 import { ViewLoadingSkeleton } from '../shared/components/feedback/ViewLoadingSkeleton';
 import { PageContainer } from '../shared/components/layout/PageContainer';
 import type { MotionTransition } from '../shared/motion/presets';
-import type { FeatureFlags } from '../config/featureFlags';
-import { isFeatureEnabled } from '../config/featureFlags';
+import type { FeatureFlags } from '../../shared/config/featureFlags';
+import { isFeatureEnabled } from '../../shared/config/featureFlags';
 import type { CreateGoalFlowResult } from '../features/goals';
 
 const CycleDashboardView = React.lazy(() =>
@@ -69,6 +69,7 @@ export interface AppTabShellProps {
   goalsLoadState?: 'loading' | 'ready' | 'error' | 'offline';
   onRetryGoalsLoad?: () => void;
   selectedDate: string;
+  logicalToday: string;
   nightOwlCutoffHour: number;
   featureFlags?: FeatureFlags | null;
   ownerId?: string | null;
@@ -76,7 +77,7 @@ export interface AppTabShellProps {
   onContinueGoalDraftConsumed?: () => void;
   dashboardAllTimeSettings: {
     allTimeMaxStreak: number;
-    allTimeMaxScore: number;
+    allTimeMaxMasteryDays: number;
     allTimeMaxStandardDays: number;
   };
   userProfile: UserProfile;
@@ -136,6 +137,8 @@ export interface AppTabShellProps {
   onUpdateUserProfile: (profile: UserProfile) => void;
   onUpdateSettings: (settings: SystemSettings) => void;
   onOpenPaymentModal: () => void;
+  /** The server's user after a pass pause/resume (same merge as a purchase). */
+  onPassUpdated?: (user: UserProfile) => void;
   onOpenAuthModal: () => void;
   /** Signed in (account before real data, owner-decisions row 17). */
   isSignedIn?: boolean;
@@ -171,6 +174,7 @@ export function AppTabShell({
   goalsLoadState = 'ready',
   onRetryGoalsLoad,
   selectedDate,
+  logicalToday,
   nightOwlCutoffHour,
   featureFlags = null,
   ownerId = null,
@@ -209,6 +213,7 @@ export function AppTabShell({
   onUpdateUserProfile,
   onUpdateSettings,
   onOpenPaymentModal,
+  onPassUpdated,
   onOpenAuthModal,
   isSignedIn = true,
   onQuickLogin,
@@ -236,7 +241,7 @@ export function AppTabShell({
       {currentCycle && isSampleCycle(currentCycle) && onOpenCreateCycle ? (
         <SampleModeBar onStartReal={onOpenCreateCycle} />
       ) : null}
-      <PageContainer padding="main" wide={activeTab === 'admin'} className="pt-3">
+      <PageContainer padding="main" wide={activeTab === 'admin'} className="layout-page-start">
       <AnimatePresence mode="wait">
         {activeTab === 'battlefield' && (
           <motion.div key="battlefield" {...pageMotion} className="w-full">
@@ -261,7 +266,6 @@ export function AppTabShell({
               cycles={cycles}
               onSelectCycle={onSelectCycle}
               onNavigateToHabitsGuide={onNavigateToHabitsGuide}
-              onUpdateCycle={onUpdateCycle}
               onCreateReview={onCreateReview}
               onOpenCycleSettings={onOpenCycleSettings}
               onOpenCycleEndReview={
@@ -304,6 +308,9 @@ export function AppTabShell({
                 continueDraft={continueGoalDraft}
                 onContinueDraftConsumed={onContinueGoalDraftConsumed}
                 onGoalEndDecide={onGoalEndDecide}
+                onToggleHabitDone={onToggleGoalHabitDone}
+                onMarkHabitMissed={onMarkGoalHabitMissed}
+                onClearHabitMissed={onClearGoalHabitMissed}
               />
             </Suspense>
           </motion.div>
@@ -313,7 +320,7 @@ export function AppTabShell({
           <motion.div key="dashboard" {...pageMotion} className="w-full">
             <Suspense
               fallback={
-                <ViewLoadingSkeleton title="در حال بارگذاری اتاق فرماندهی و نمودارهای چرخه..." />
+                <ViewLoadingSkeleton title="در حال بارگذاری مسیر فصل…" />
               }
             >
               <CycleDashboardView
@@ -321,6 +328,7 @@ export function AppTabShell({
                 metrics={cycleMetrics}
                 logs={logs}
                 cycles={cycles}
+                goals={goalsEnabled ? goals : []}
                 nightOwlCutoffHour={nightOwlCutoffHour}
                 allTimeSettings={dashboardAllTimeSettings}
                 onNavigateTab={onDashboardNavigateTab}
@@ -367,7 +375,6 @@ export function AppTabShell({
               <ProfileSettingsView
                 userProfile={userProfile}
                 settings={settings}
-                currentCycle={currentCycle}
                 onUpdateCycle={onUpdateCycle}
                 onUpdateUserProfile={onUpdateUserProfile}
                 onUpdateSettings={onUpdateSettings}
@@ -380,10 +387,20 @@ export function AppTabShell({
                 onNavigateToBootcamp={onNavigateToBootcamp}
                 onNavigateToGoals={onNavigateToGoals}
                 onNavigateToArchives={onNavigateToArchives}
-                onOpenCycleSettings={onOpenCycleSettings}
                 featureFlags={featureFlags}
                 onReplayTour={onReplayTour}
                 onShowToast={onShowToast}
+                cycles={cycles}
+                logs={logs}
+                reviews={reviews}
+                goals={goals}
+                goalHabits={goalHabits}
+                goalCheckins={goalCheckins}
+                goalHabitLinks={goalLinks?.links ?? []}
+                goalPillarLinks={goalLinks?.pillarLinks ?? []}
+                logicalToday={logicalToday}
+                onPassUpdated={onPassUpdated}
+                authToken={authToken}
               />
             </Suspense>
           </motion.div>
@@ -394,10 +411,14 @@ export function AppTabShell({
             <Suspense fallback={<ViewLoadingSkeleton title="در حال بارگذاری راهنمای ماهانه..." />}>
               <BootcampView
                 authToken={authToken}
-                isVip={Boolean(userProfile?.isVip)}
-                vipExpiresAt={userProfile?.vipExpiresAt ?? null}
-                bootcampExpiresAt={userProfile?.bootcampExpiresAt ?? null}
+                pass={userProfile ?? undefined}
+                cycle={currentCycle && !isSampleCycle(currentCycle) && !currentCycle.isArchived ? currentCycle : null}
+                logicalToday={logicalToday}
                 onOpenPayment={onOpenPaymentModal}
+                onLogToday={() => {
+                  onSelectDate(logicalToday);
+                  onDashboardNavigateTab('battlefield');
+                }}
               />
             </Suspense>
           </motion.div>

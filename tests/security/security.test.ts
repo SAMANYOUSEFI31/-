@@ -20,7 +20,7 @@ import {
   generateToken,
   verifyToken,
   isSuperAdminIdentifier
-} from '../../server/security.js';
+} from '../../server/config/security.js';
 import {
   MockSmsProvider,
   clearSmsHistory,
@@ -37,7 +37,56 @@ import {
   createOtpChallenge,
   verifyOtpChallenge
 } from '../../server/otp/index.js';
-import { memoryStore } from '../../server/db/index.js';
+import { memoryStore, setPrismaState } from '../../server/db/index.js';
+
+/** Staging/production OTP now fail-closes without Prisma; these capability tests stub the store. */
+function stubPrismaOtpStore(): void {
+  const rows: any[] = [];
+  setPrismaState({
+    otpCode: {
+      findFirst: async ({ where }: any) => {
+        const matches = rows.filter((r) => {
+          if (where?.identifier && r.identifier !== where.identifier) return false;
+          if (where?.purpose && r.purpose !== where.purpose) return false;
+          if (where?.verified === false && r.verified) return false;
+          if (where?.consumedAt === null && r.consumedAt) return false;
+          return true;
+        });
+        matches.sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
+        return matches[0] || null;
+      },
+      updateMany: async ({ where, data }: any) => {
+        let count = 0;
+        for (const row of rows) {
+          if (where?.identifier && row.identifier !== where.identifier) continue;
+          if (where?.purpose && row.purpose !== where.purpose) continue;
+          if (where?.verified === false && row.verified) continue;
+          Object.assign(row, data);
+          count += 1;
+        }
+        return { count };
+      },
+      create: async ({ data }: any) => {
+        const row = { ...data, createdAt: new Date(), updatedAt: new Date() };
+        rows.push(row);
+        return row;
+      },
+      update: async ({ where, data }: any) => {
+        const row = rows.find((r) => r.id === where.id);
+        if (!row) throw new Error('otp row missing');
+        Object.assign(row, data);
+        return row;
+      },
+      deleteMany: async ({ where }: any) => {
+        const before = rows.length;
+        for (let i = rows.length - 1; i >= 0; i -= 1) {
+          if (!where?.id || rows[i].id === where.id) rows.splice(i, 1);
+        }
+        return { count: before - rows.length };
+      },
+    },
+  }, true);
+}
 
 describe('Phase 2A: Production Safety Boundaries & Security Matrix', () => {
   describe('Persian / Arabic Digit Normalization', () => {
@@ -399,7 +448,7 @@ describe('Phase 2A: Production Safety Boundaries & Security Matrix', () => {
 
   describe('JWT Token Contract', () => {
     it('generates and verifies signed token payload', () => {
-      const payload = { userId: 'user-123', email: 'test@bushido.app', isVip: true };
+      const payload = { userId: 'user-123', email: 'test@bushido.app', isAdmin: true };
       const token = generateToken(payload, '1h');
 
       assert.ok(typeof token === 'string' && token.length > 20);
@@ -407,7 +456,7 @@ describe('Phase 2A: Production Safety Boundaries & Security Matrix', () => {
       assert.ok(decoded);
       assert.equal(decoded.userId, 'user-123');
       assert.equal(decoded.email, 'test@bushido.app');
-      assert.equal(decoded.isVip, true);
+      assert.equal(decoded.isAdmin, true);
     });
 
     it('rejects tampered or malformed tokens', () => {
@@ -448,6 +497,7 @@ describe('Phase 2A: Production Safety Boundaries & Security Matrix', () => {
       memoryStore.otpCodes = [];
       clearSmsHistory();
       setSmsProvider(new MockSmsProvider());
+      setPrismaState(null, false);
     };
 
     it('Vercel Staging (NODE_ENV=production, APP_ENV=staging) returns generated 5-digit debugCode when authorized', async () => {
@@ -458,6 +508,7 @@ describe('Phase 2A: Production Safety Boundaries & Security Matrix', () => {
         process.env.ALLOW_TEST_SHORTCUTS = 'true';
         process.env.ENABLE_OTP_DEBUG = 'true';
         process.env.JWT_SECRET = 'valid-staging-jwt-secret-with-minimum-32-characters!';
+        stubPrismaOtpStore();
 
         const res = await createOtpChallenge({
           phoneNumber: '09123456789',
@@ -495,6 +546,7 @@ describe('Phase 2A: Production Safety Boundaries & Security Matrix', () => {
         process.env.ALLOW_TEST_SHORTCUTS = 'true';
         process.env.ENABLE_OTP_DEBUG = 'true';
         process.env.JWT_SECRET = 'valid-production-jwt-secret-with-minimum-32-characters!';
+        stubPrismaOtpStore();
 
         // Under production, SMS dispatch to MockSmsProvider fails-closed
         const res = await createOtpChallenge({
@@ -517,6 +569,7 @@ describe('Phase 2A: Production Safety Boundaries & Security Matrix', () => {
         process.env.ALLOW_TEST_SHORTCUTS = 'true';
         delete process.env.ENABLE_OTP_DEBUG;
         process.env.JWT_SECRET = 'valid-staging-jwt-secret-with-minimum-32-characters!';
+        stubPrismaOtpStore();
 
         const res = await createOtpChallenge({
           phoneNumber: '09123456789',
@@ -540,6 +593,7 @@ describe('Phase 2A: Production Safety Boundaries & Security Matrix', () => {
         delete process.env.ALLOW_TEST_SHORTCUTS;
         process.env.ENABLE_OTP_DEBUG = 'true';
         process.env.JWT_SECRET = 'valid-staging-jwt-secret-with-minimum-32-characters!';
+        stubPrismaOtpStore();
 
         const res = await createOtpChallenge({
           phoneNumber: '09123456789',
@@ -560,6 +614,7 @@ describe('Phase 2A: Production Safety Boundaries & Security Matrix', () => {
         process.env.ALLOW_TEST_SHORTCUTS = 'true';
         process.env.ENABLE_OTP_DEBUG = 'true';
         process.env.JWT_SECRET = 'valid-staging-jwt-secret-with-minimum-32-characters!';
+        stubPrismaOtpStore();
 
         const res = await createOtpChallenge({
           phoneNumber: '09123456789',

@@ -1,7 +1,7 @@
-import type { Cycle, DailyLog, UserProfile, OfflineQueueItem } from '../types';
+import type { Cycle, DailyLog, UserProfile, OfflineQueueItem } from '../../shared/types';
 import { resolveBackendSyncDecision } from './storageUtils';
-import { pickDefaultCycleId } from '../engine/cycleSelection';
-import { getLogicalTodayDate } from '../shared/utils/dateUtils';
+import { pickDefaultCycleId } from '../../shared/engine/cycleSelection';
+import { openLogicalTodayDate } from '../shared/utils/logicalDayLock';
 import { normalizeQueueOwner, isGuestQueueOwner, isDevelopmentEnvironment } from './storageCore';
 import {
   emitSyncDiagnostic,
@@ -33,23 +33,15 @@ export interface ReconciledBootState {
 }
 
 /**
- * Server-authoritative profile, entitlement, and identity fields that
- * CANNOT be overridden or elevated by pending client mutations.
+ * The only profile fields a pending client mutation may change (the same set
+ * `updateProfileSchema` accepts on the server). Identity, role and entitlement
+ * fields stay server-authoritative.
  */
-const IMMUTABLE_PROFILE_FIELDS = new Set([
-  'id',
-  'isAdmin',
-  'isVip',
-  'tier',
-  'vipSince',
-  'vipExpiresAt',
-  'paymentRefId',
-  'activeCycleLimit',
-  'tokenVersion',
-  'email',
-  'phoneNumber',
-  'createdAt',
-  'updatedAt'
+const EDITABLE_PROFILE_FIELDS = new Set([
+  'name',
+  'nightOwlCutoffHour',
+  'accentTheme',
+  'analyticsOptOut'
 ]);
 
 /**
@@ -75,7 +67,7 @@ export function assertReconciliationInvariant(condition: boolean, message: strin
  *    Guest and other user mutations are ignored.
  * 3. Dependency Order: Pending mutations are applied in their exact chronological queue order.
  * 4. Truthful Sync State: All pending or modified items are marked `isSynced: false`.
- * 5. Privilege Immunity: Pending profile updates cannot elevate isAdmin, isVip, tier, etc.
+ * 5. Privilege Immunity: Pending profile updates cannot elevate isAdmin or the Cycle Pass fields.
  * 6. Idempotency: Repeated execution with identical inputs produces identical outputs without side effects.
  * 7. Privacy: Emits strictly aggregate counts without entity IDs, personal content, or payload details.
  */
@@ -201,8 +193,10 @@ export function reconcileBootState(input: ReconcileBootStateInput): ReconciledBo
         if (cyclePayload && typeof cyclePayload === 'object' && typeof cyclePayload.id === 'string') {
           shouldMarkDemoConsumed = true;
           const existingIdx = workingCycles.findIndex(c => c.id === cyclePayload.id);
+          // clientLogicalToday is request metadata (ت۶), not a cycle field.
+          const { clientLogicalToday: _requestDay, ...cycleFields } = cyclePayload;
           const cycleToAdd: Cycle = {
-            ...cyclePayload,
+            ...cycleFields,
             id: cyclePayload.id,
             isSynced: false
           };
@@ -303,7 +297,7 @@ export function reconcileBootState(input: ReconcileBootStateInput): ReconciledBo
         if (profilePayload && typeof profilePayload === 'object' && workingProfile) {
           const safePayload: Record<string, any> = {};
           for (const [key, val] of Object.entries(profilePayload)) {
-            if (!IMMUTABLE_PROFILE_FIELDS.has(key) && val !== undefined) {
+            if (EDITABLE_PROFILE_FIELDS.has(key) && val !== undefined) {
               safePayload[key] = val;
             }
           }
@@ -396,7 +390,7 @@ export function reconcileBootState(input: ReconcileBootStateInput): ReconciledBo
     if (nextActiveCycleId && workingCycles.some(c => c.id === nextActiveCycleId)) {
       resolvedActiveCycleId = nextActiveCycleId;
     } else {
-      resolvedActiveCycleId = pickDefaultCycleId(workingCycles, getLogicalTodayDate()) || workingCycles[0].id;
+      resolvedActiveCycleId = pickDefaultCycleId(workingCycles, openLogicalTodayDate()) || workingCycles[0].id;
     }
   }
 

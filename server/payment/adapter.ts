@@ -18,7 +18,7 @@ import {
   PaymentVerificationResult,
   NormalizedPaymentError
 } from './types.js';
-import { isPublicProduction, getAppEnvironment, isMockPaymentEnabled } from '../security.js';
+import { isPublicProduction, getAppEnvironment, isMockPaymentEnabled } from '../config/security.js';
 
 export class ProviderNeutralSimulatorAdapter implements PaymentGatewayAdapter {
   public readonly name = 'Provider Neutral Dev Simulator';

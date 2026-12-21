@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-15T19:55:48.080Z",
+  "generatedAt": "2026-12-20T20:48:29.906Z",
   "generator": "scripts/check-design.mjs",
-  "total": 4,
+  "total": 0,
   "byRule": {
-    "arbitrary_tw": 2,
+    "arbitrary_tw": 0,
     "default_palette": 0,
     "half_step_spacing": 0,
-    "icon_margin_nudge": 1,
+    "icon_margin_nudge": 0,
     "non_token_transition": 0,
     "outline_none": 0,
     "phantom_logical_inset": 0,
     "physical_border": 0,
-    "physical_inset": 1,
+    "physical_inset": 0,
     "physical_margin": 0,
     "physical_padding": 0,
     "raw_hex": 0,
@@ -22,12 +22,6 @@
     "touch_target_under_44": 0,
     "z_index": 0
   },
-  "byDirectory": {
-    "features": {
-      "arbitrary_tw": 2,
-      "icon_margin_nudge": 1,
-      "physical_inset": 1
-    }
-  },
+  "byDirectory": {},
   "notes": "Ratchet: CI fails only when a byRule or byDirectory[dir][rule] count increases. Lower counts print a hint to refresh this file with --write-baseline."
 }

@@ -6,7 +6,7 @@ import {
   GOAL_SOFT_CHECKS_SECTION_LABEL_FA,
   type GoalSoftCheckId,
   type GoalSoftChecksState,
-} from '../../config/goalSoftChecksCopy';
+} from '../../../shared/config/goalSoftChecksCopy';
 
 import { OptionButton } from '../../design-system';
 export interface GoalSoftChecksProps {
@@ -52,14 +52,14 @@ export const GoalSoftChecks: React.FC<GoalSoftChecksProps> = ({
           const inputId = `${idPrefix}-${check.id}`;
           return (
             <li key={check.id}>
-              <OptionButton
+              <OptionButton layout="tile"
                 type="button"
                 id={inputId}
                 role="checkbox"
                 aria-checked={active}
                 aria-describedby={`${inputId}-hint`}
                 onClick={() => toggle(check.id)}
-                className="w-full min-h-11 px-3 py-3 text-start flex items-start gap-2 focus-ring-tactical"
+                className="w-full"
               >
                 <span
                   className={`mt-0.5 w-4 h-4 shrink-0 radius-control-sm border transition-colors inline-flex items-center justify-center ${

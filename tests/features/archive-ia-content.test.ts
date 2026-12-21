@@ -8,7 +8,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Cycle, DailyLog } from '../../src/types.js';
+import type { Cycle, DailyLog } from '../../shared/types.js';
+import { NO_DAY_GOAL_FOCUS, NO_GOAL_FOCUS, type GoalFocusLookup } from '../../shared/engine/dayFocus.js';
 import {
   buildArchiveLedger,
   countArchiveLedger,
@@ -21,7 +22,7 @@ const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 const cycle: Cycle = {
   id: 'c1',
-  title: 'چرخه',
+  title: 'فصل',
   startDate: '2026-12-01',
   endDate: '2026-12-31',
   targetTheme: 'معنا',
@@ -36,8 +37,6 @@ function log(date: string, habits: Partial<DailyLog> = {}): DailyLog {
     workout: false,
     study: false,
     journal: false,
-    hardTask: false,
-    specialMission: false,
     ...habits,
   };
 }
@@ -47,23 +46,27 @@ const full = {
   workout: true,
   study: true,
   journal: true,
-  hardTask: true,
 };
 
 describe('Archive ledger (IA §۴.۵)', () => {
   const logs = [
-    log('2026-12-05', { ...full, specialMission: true }),
-    log('2026-12-04', { ...full, specialMission: true }),
+    log('2026-12-05', { ...full }),
+    log('2026-12-04', { ...full }),
     log('2026-12-03', full),
     log('2026-12-02', { wakeUp: true, failureReason: 'دلایل شخصی', autopsyNotes: 'فردا زودتر' }),
   ];
 
+  const missionDone: GoalFocusLookup = (date) =>
+    date === '2026-12-04' || date === '2026-12-05'
+      ? { dueGoalHabitIds: ['gh-1'], doneGoalHabitIds: new Set(['gh-1']) }
+      : NO_DAY_GOAL_FOCUS;
+
   it('omits today and labels past days, including a missing day as ثبت‌نشده', () => {
-    const rows = buildArchiveLedger(cycle, logs, '2026-12-05');
+    const rows = buildArchiveLedger(cycle, logs, '2026-12-05', missionDone);
     assert.deepEqual(
       rows.map((row) => [row.date, row.kind, row.label]),
       [
-        ['2026-12-04', 'mastery', 'کمال تعهد'],
+        ['2026-12-04', 'mastery', 'روز پیشرو'],
         ['2026-12-03', 'standard', 'روز استاندارد'],
         ['2026-12-02', 'reviewed', 'مرورشده'],
         ['2026-12-01', 'unlogged', 'ثبت‌نشده'],
@@ -73,14 +76,14 @@ describe('Archive ledger (IA §۴.۵)', () => {
   });
 
   it('does not call a day with no row ناقص', () => {
-    const rows = buildArchiveLedger(cycle, [], '2026-12-03');
+    const rows = buildArchiveLedger(cycle, [], '2026-12-03', NO_GOAL_FOCUS);
     assert.ok(rows.length > 0);
     assert.ok(rows.every((row) => row.kind === 'unlogged' && row.label === 'ثبت‌نشده'));
     assert.equal(countArchiveLedger(rows).incomplete, 0);
   });
 
   it('filters by the labeled kind and refuses a today query', () => {
-    const rows = buildArchiveLedger(cycle, logs, '2026-12-05');
+    const rows = buildArchiveLedger(cycle, logs, '2026-12-05', missionDone);
     assert.equal(filterArchiveRows(rows, logs, 'mastery', '', cycle.startDate).length, 1);
     assert.equal(filterArchiveRows(rows, logs, 'unlogged', '', cycle.startDate)[0]?.date, '2026-12-01');
     assert.equal(queryAsksForToday('امروز'), true);
@@ -89,7 +92,7 @@ describe('Archive ledger (IA §۴.۵)', () => {
   });
 
   it('has no past days on the first day of the cycle', () => {
-    assert.deepEqual(buildArchiveLedger(cycle, logs, '2026-12-01'), []);
+    assert.deepEqual(buildArchiveLedger(cycle, logs, '2026-12-01', NO_GOAL_FOCUS), []);
   });
 });
 
@@ -98,7 +101,7 @@ describe('Archive page IA content (owner ذ)', () => {
     const nav = read('src/shared/components/layout/Navbar.tsx');
     assert.match(nav, /id: 'profile', label: 'بیشتر'/);
     assert.doesNotMatch(nav, /id: 'archives'/);
-    assert.match(nav, /سوابق چرخه‌ها/);
+    assert.match(nav, /سوابق فصل‌ها/);
 
     for (const rel of [
       'src/shared/components/layout/navbar/NavbarMobileNav.tsx',
@@ -114,8 +117,8 @@ describe('Archive page IA content (owner ذ)', () => {
   });
 
   it('keeps the More entry and the command shortcut', () => {
-    assert.match(read('src/features/profile/ProfileSettingsView.tsx'), /سوابق چرخه‌ها/);
-    assert.match(read('src/features/dashboard/CycleDashboardView.tsx'), /همهٔ چرخه‌ها/);
+    assert.match(read('src/features/profile/ProfileSettingsView.tsx'), /سوابق فصل‌ها/);
+    assert.match(read('src/features/dashboard/CycleDashboardView.tsx'), /همهٔ فصل‌ها/);
   });
 
   it('does not put habit ticks or a busy create control in the day list', () => {
@@ -124,13 +127,13 @@ describe('Archive page IA content (owner ذ)', () => {
     const page = read('src/features/archives/ArchivesView.tsx');
     const ledger = read('src/features/archives/archiveLedger.ts');
 
-    assert.doesNotMatch(list, /۵ پایه و ماموریت|wakeUp|specialMission|soundFX|چرخهٔ تازه/);
-    assert.doesNotMatch(record, /چرخهٔ تازه|onOpenNewCycle/);
+    assert.doesNotMatch(list, /۵ پایه|wakeUp|focusGoalHabitId|soundFX|فصل تازه/);
+    assert.doesNotMatch(record, /فصل تازه|onOpenNewCycle/);
     assert.match(page, /id="archives-new-cycle-btn"/);
-    for (const label of ['روز استاندارد', 'کمال تعهد', 'روز ناقص', 'مرورشده', 'ثبت‌نشده']) {
+    for (const label of ['روز استاندارد', 'روز پیشرو', 'روز ناقص', 'مرورشده', 'ثبت‌نشده']) {
       assert.match(ledger, new RegExp(label));
     }
-    assert.match(record, /مرور پایان چرخه پس از تمام شدن دوره باز می‌شود/);
+    assert.match(record, /مرور پایان فصل پس از تمام شدن دوره باز می‌شود/);
     assert.doesNotMatch(`${list}\n${record}\n${page}`, /دیوان|دادگاه|قرارگاه|صدور حکم/);
   });
 });

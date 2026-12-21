@@ -55,28 +55,28 @@ describe('Phase 1B: First-Run Coach Marks on Battlefield', () => {
     const step1 = TOUR_STEPS[0];
     assert.strictEqual(step1.id, 'step-foundations');
     assert.strictEqual(step1.targetId, 'battlefield-foundation-section');
-    assert.ok(step1.title.includes('پنج پایه'));
-    assert.ok(step1.description.includes('عادت پنجم') || step1.description.includes('پنج'));
+    assert.ok(step1.title.includes('چهار پایه'));
+    assert.ok(step1.description.includes('هر چهار پایه'));
 
-    // Step 2: Score & Standard Day
+    // Step 2: the day status panel (ADR-039 hero; no number score)
     const step2 = TOUR_STEPS[1];
-    assert.strictEqual(step2.id, 'step-score');
-    assert.strictEqual(step2.targetId, 'battlefield-score-card');
+    assert.strictEqual(step2.id, 'step-day-status');
+    assert.strictEqual(step2.targetId, 'battlefield-day-status');
     assert.ok(step2.title.includes('روز استاندارد'));
-    assert.ok(step2.badge.includes('۸ از ۱۰') || step2.description.includes('پرونده'));
+    assert.strictEqual(step2.badge, '۴ از ۴ پایه');
 
-    // Step 3: Special Mission
+    // Step 3: today's mission (ADR-038) lives in the goals-today block
     const step3 = TOUR_STEPS[2];
-    assert.strictEqual(step3.id, 'step-special-mission');
-    assert.strictEqual(step3.targetId, 'battlefield-special-mission-card');
-    assert.ok(step3.title.includes('ماموریت ویژه'));
-    assert.ok(step3.description.includes('۱۰') || step3.description.includes('کمال'));
+    assert.strictEqual(step3.id, 'step-daily-mission');
+    assert.strictEqual(step3.targetId, 'battlefield-goals-today');
+    assert.ok(step3.title.includes('مأموریت امروز'));
+    assert.ok(step3.description.includes('روز پیشرو'));
 
     // Step 4: Command Hub / Navigation
     const step4 = TOUR_STEPS[3];
     assert.strictEqual(step4.id, 'step-command-hub');
     assert.strictEqual(step4.targetId, 'top-hub-bar');
-    assert.ok(step4.title.includes('ناوبری') || step4.title.includes('چرخه'));
+    assert.ok(step4.title.includes('ناوبری') || step4.title.includes('فصل'));
     assert.ok(step4.description.includes('کات‌آف'));
   });
 
@@ -92,8 +92,9 @@ describe('Phase 1B: First-Run Coach Marks on Battlefield', () => {
     ].join('\n');
 
     assert.ok(bfContent.includes('id="battlefield-foundation-section"'), 'BattlefieldView must have battlefield-foundation-section');
-    assert.ok(bfContent.includes('id="battlefield-score-card"'), 'BattlefieldView must have battlefield-score-card');
-    assert.ok(bfContent.includes('id="battlefield-special-mission-card"'), 'BattlefieldView must have battlefield-special-mission-card');
+    assert.ok(bfContent.includes('id="battlefield-day-status"'), 'BattlefieldView must have battlefield-day-status');
+    const goalsToday = fs.readFileSync(path.resolve(process.cwd(), 'src/features/goals/GoalsTodayBlock.tsx'), 'utf-8');
+    assert.ok(goalsToday.includes('id="battlefield-goals-today"'), 'GoalsTodayBlock must have battlefield-goals-today');
 
     const navPath = path.resolve(process.cwd(), 'src/shared/components/layout/Navbar.tsx');
     const navContent = fs.readFileSync(navPath, 'utf-8');

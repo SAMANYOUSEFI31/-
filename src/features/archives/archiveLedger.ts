@@ -1,8 +1,10 @@
-import type { Cycle, DailyLog } from '../../types';
-import { computeDailyProperties } from '../../engine/bushidoCalculations';
-import { isVirtualIncompletePlaceholder } from '../../engine/incompleteAutopsy';
-import { addDaysToDate, daysBetween, formatPersianDate } from '../../shared/utils/dateUtils';
-import { normalizeSearchText, toEnglishDigits, toPersianDigits } from '../../shared/utils/numberUtils';
+import { logBelongsToCycle } from '../../../shared/engine/cycleDayRange';
+import type { Cycle, DailyLog } from '../../../shared/types';
+import { computeDailyProperties } from '../../../shared/engine/bushidoCalculations';
+import type { GoalFocusLookup } from '../../../shared/engine/dayFocus';
+import { isVirtualIncompletePlaceholder } from '../../../shared/engine/incompleteAutopsy';
+import { addDaysToDate, daysBetween, formatPersianDate } from '../../../shared/utils/dateUtils';
+import { normalizeSearchText, toEnglishDigits, toPersianDigits } from '../../../shared/utils/numberUtils';
 
 /** Labeled day status on «سوابق». Unlogged is not incomplete. */
 export type ArchiveDayKind = 'mastery' | 'standard' | 'incomplete' | 'reviewed' | 'unlogged';
@@ -12,9 +14,7 @@ export interface ArchiveDayRow {
   date: string;
   kind: ArchiveDayKind;
   label: string;
-  habitsCount: number;
-  score: number;
-  mission: boolean;
+  pillarsDoneCount: number;
   note: string;
   antidote: string;
   failureTime: string;
@@ -24,7 +24,7 @@ export interface ArchiveDayRow {
 export const ARCHIVE_STATUS_FILTERS = [
   { id: 'all', label: 'همه' },
   { id: 'standard', label: 'روز استاندارد' },
-  { id: 'mastery', label: 'کمال تعهد' },
+  { id: 'mastery', label: 'روز پیشرو' },
   { id: 'incomplete', label: 'روز ناقص' },
   { id: 'reviewed', label: 'مرورشده' },
   { id: 'unlogged', label: 'ثبت‌نشده' },
@@ -41,7 +41,7 @@ export interface ArchiveLedgerCounts {
 }
 
 const KIND_LABEL: Record<ArchiveDayKind, string> = {
-  mastery: 'کمال تعهد',
+  mastery: 'روز پیشرو',
   standard: 'روز استاندارد',
   incomplete: 'روز ناقص',
   reviewed: 'مرورشده',
@@ -54,7 +54,7 @@ function trimmed(value?: string | null): string {
 
 function cycleLogsFor(cycle: Cycle, logs: DailyLog[]): DailyLog[] {
   return logs.filter(
-    (log) => log.cycleId === cycle.id || (log.date >= cycle.startDate && log.date <= cycle.endDate)
+    (log) => logBelongsToCycle(log, cycle)
   );
 }
 
@@ -75,16 +75,14 @@ function blankDay(cycleId: string, date: string): DailyLog {
     workout: false,
     study: false,
     journal: false,
-    hardTask: false,
-    specialMission: false,
     isVirtual: true,
   };
 }
 
-function kindFor(log: DailyLog, score: number, statusType: string): ArchiveDayKind {
+function kindFor(log: DailyLog, isMastery: boolean, statusType: string): ArchiveDayKind {
   const unlogged = !log.isSyncing && isVirtualIncompletePlaceholder(log);
-  if (unlogged) return 'unlogged';
-  if (score === 10) return 'mastery';
+  if (unlogged || statusType === 'unlogged') return 'unlogged';
+  if (isMastery) return 'mastery';
   if (statusType === 'standard') return 'standard';
   if (statusType === 'reviewed') return 'reviewed';
   return 'incomplete';
@@ -94,7 +92,12 @@ function kindFor(log: DailyLog, score: number, statusType: string): ArchiveDayKi
  * Past days of one cycle, newest first. Today is omitted: its ticks belong on the battlefield.
  * A missing row is «ثبت‌نشده», never «روز ناقص».
  */
-export function buildArchiveLedger(cycle: Cycle, logs: DailyLog[], logicalToday: string): ArchiveDayRow[] {
+export function buildArchiveLedger(
+  cycle: Cycle,
+  logs: DailyLog[],
+  logicalToday: string,
+  goalFocus: GoalFocusLookup
+): ArchiveDayRow[] {
   const end = pastLedgerEnd(cycle, logicalToday);
   if (!end) return [];
 
@@ -108,8 +111,8 @@ export function buildArchiveLedger(cycle: Cycle, logs: DailyLog[], logicalToday:
       (log) => log.date === cursor && !isVirtualIncompletePlaceholder(log)
     );
     const log = existing ?? blankDay(cycle.id, cursor);
-    const computed = computeDailyProperties(log, cycleLogs, logicalToday, cycle.startDate);
-    const kind = kindFor(log, computed.score, computed.statusType);
+    const computed = computeDailyProperties(log, logicalToday, goalFocus(cursor));
+    const kind = kindFor(log, computed.isMastery, computed.statusType);
     const note = trimmed(log.failureReason);
     const antidote = trimmed(log.countermeasure) || trimmed(log.autopsyNotes);
 
@@ -118,9 +121,7 @@ export function buildArchiveLedger(cycle: Cycle, logs: DailyLog[], logicalToday:
       date: log.date,
       kind,
       label: KIND_LABEL[kind],
-      habitsCount: kind === 'unlogged' ? 0 : computed.habitsCount,
-      score: kind === 'unlogged' ? 0 : computed.score,
-      mission: kind !== 'unlogged' && Boolean(log.specialMission),
+      pillarsDoneCount: kind === 'unlogged' ? 0 : computed.pillarsDoneCount,
       note,
       antidote,
       failureTime: trimmed(log.failureTime),
@@ -188,7 +189,7 @@ function rowMatchesQuery(row: ArchiveDayRow, log: DailyLog | undefined, query: s
     return true;
   }
   if (
-    (qNorm.includes('کمال') || qNorm.includes('شاهکار') || qNorm.includes('10/10') || qNorm.includes('۱۰ از ۱۰')) &&
+    (qNorm.includes('پیشرو') || qNorm.includes('کمال') || qNorm.includes('ماموریت') || qNorm.includes('مأموریت') || qNorm.includes('mastery')) &&
     row.kind === 'mastery'
   ) {
     return true;
@@ -206,22 +207,12 @@ function rowMatchesQuery(row: ArchiveDayRow, log: DailyLog | undefined, query: s
     return true;
   }
 
-  const scoreEn = String(row.score);
-  const scoreFa = toPersianDigits(row.score);
-  if (qDigitsEn === scoreEn || qNorm === `امتیاز ${scoreEn}` || qNorm === `امتیاز ${scoreFa}`) {
-    return true;
-  }
-
   if (!log) return false;
 
   if ((qNorm.includes('سحر') || qNorm.includes('بیدار') || qNorm.includes('wakeup')) && log.wakeUp) return true;
   if ((qNorm.includes('ورزش') || qNorm.includes('تمرین') || qNorm.includes('workout')) && log.workout) return true;
   if ((qNorm.includes('مطالعه') || qNorm.includes('کتاب') || qNorm.includes('study')) && log.study) return true;
   if ((qNorm.includes('ژورنال') || qNorm.includes('یادداشت') || qNorm.includes('journal')) && log.journal) return true;
-  if ((qNorm.includes('عادت پنجم') || qNorm.includes('عمیق') || qNorm.includes('hard')) && log.hardTask) return true;
-  if ((qNorm.includes('ماموریت') || qNorm.includes('ویژه') || qNorm.includes('mission')) && log.specialMission) {
-    return true;
-  }
 
   const blob = [log.failureReason, log.notes, log.countermeasure, log.autopsyNotes, log.failureTime]
     .map((part) => normalizeSearchText(part))

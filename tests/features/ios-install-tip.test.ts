@@ -161,7 +161,7 @@ test('Bushido OS — Phase 3B: Honest iOS Add-to-Home-Screen Tip & Guide Backup'
 
     // Rule: Non-blocking positioning
     assert.ok(
-      content.includes('fixed bottom-20') || content.includes('fixed bottom-'),
+      content.includes('ds-floating-notice fixed'),
       'Must be non-blocking floating card'
     );
     assert.ok(!content.includes('fixed inset-0 bg-black/'), 'Must NOT be a blocking modal');

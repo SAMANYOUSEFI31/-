@@ -9,12 +9,11 @@ import {
   goalLinkedSummary,
   isHabitDueOn,
   dueGoalsForHabitOn,
-  resolveHabitLinks,
   linkCoversDate,
   linkCountFromFor,
   type GoalHabitLinkLike,
   type GoalPillarLinkLike,
-} from '../../src/engine/goalsEngine.js';
+} from '../../shared/engine/goalsEngine.js';
 
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 
@@ -149,7 +148,7 @@ describe('M2 engine — home pillar link (read-only)', () => {
 
 describe('M2 engine — legacy data equivalence (migration snapshot)', () => {
   it('a migrated one-habit-one-goal link gives the same summary as before', () => {
-    const legacyHabit = { id: 'h1', goalId: weight.id, daysOfWeek: [0, 2, 4], archivedAt: null };
+    const legacyHabit = { id: 'h1', daysOfWeek: [0, 2, 4], archivedAt: null };
     const checkins = [
       { goalHabitId: 'h1', date: '2026-03-01', state: 'done' },
       { goalHabitId: 'h1', date: '2026-03-03', state: 'missed' },
@@ -162,21 +161,11 @@ describe('M2 engine — legacy data equivalence (migration snapshot)', () => {
     const after = goalLinkedSummary(weight, { habits: [legacyHabit], checkins, links: migrated }, today);
     assert.deepEqual(after, before);
   });
-
-  it('resolveHabitLinks synthesizes a link only for un-migrated legacy rows', () => {
-    const legacyHabit = { id: 'h1', goalId: weight.id, daysOfWeek: EVERY_DAY, archivedAt: null };
-    const synthesized = resolveHabitLinks([legacyHabit], [], [weight]);
-    assert.equal(synthesized.length, 1);
-    assert.equal(synthesized[0].countFrom, weight.startDate);
-    // A real row (even unlinked) wins; nothing is resurrected.
-    const real = [{ goalId: weight.id, goalHabitId: 'h1', countFrom: '2026-03-05', unlinkedAt: 'x', unlinkedOn: '2026-03-06' }];
-    assert.deepEqual(resolveHabitLinks([legacyHabit], real, [weight]), real);
-  });
 });
 
 describe('M2 engine — link/unlink transitions (Undo)', () => {
   it('Undo of an unlink on the same day continues the same period', async () => {
-    const { nextLinkStateOnLink, nextLinkStateOnUnlink } = await import('../../src/engine/goalsEngine.js');
+    const { nextLinkStateOnLink, nextLinkStateOnUnlink } = await import('../../shared/engine/goalsEngine.js');
     const base = nextLinkStateOnLink(null, '2026-03-01')!;
     const off = nextLinkStateOnUnlink(base, '2026-03-10', '2026-03-10T09:00:00Z')!;
     assert.equal(off.unlinkedOn, '2026-03-10');
@@ -187,7 +176,7 @@ describe('M2 engine — link/unlink transitions (Undo)', () => {
   });
 
   it('re-link on a later day keeps the earlier period', async () => {
-    const { nextLinkStateOnLink, nextLinkStateOnUnlink } = await import('../../src/engine/goalsEngine.js');
+    const { nextLinkStateOnLink, nextLinkStateOnUnlink } = await import('../../shared/engine/goalsEngine.js');
     const off = nextLinkStateOnUnlink(nextLinkStateOnLink(null, '2026-03-01')!, '2026-03-04', 't')!;
     const again = nextLinkStateOnLink(off, '2026-03-10')!;
     assert.deepEqual(again, {
@@ -201,7 +190,7 @@ describe('M2 engine — link/unlink transitions (Undo)', () => {
 
 describe('M2 engine — expectation audit: root aggregate counts one tick once', () => {
   it('a habit shared by a root and its child is not double-counted in the root total', async () => {
-    const { rootLinkedSummary } = await import('../../src/engine/goalsEngine.js');
+    const { rootLinkedSummary } = await import('../../shared/engine/goalsEngine.js');
     const root = { id: 'r', startDate: '2026-03-01', endDate: '2026-03-31', status: 'active', parentId: null };
     const child = { id: 'c', startDate: '2026-03-01', endDate: '2026-03-10', status: 'active', parentId: 'r' };
     const links = [link('r', '2026-03-01'), link('c', '2026-03-01')];

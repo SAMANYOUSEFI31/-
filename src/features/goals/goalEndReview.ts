@@ -2,13 +2,13 @@
  * Which goal-end review the Goals tab shows, and the counts on that card.
  * The battlefield queue uses the same due rule and the same 24-hour snooze.
  */
-import type { Goal, Review } from '../../types';
+import type { Goal, Review } from '../../../shared/types';
 import {
   goalLinkedSummary,
   goalReviewDue,
   type GoalLinkContext,
   type GoalSummaryCounts,
-} from '../../engine/goalsEngine';
+} from '../../../shared/engine/goalsEngine';
 import { isGoalEndSnoozed, type GoalEndSnoozes } from '../battlefield/dueQueue';
 
 export function firstUnsnoozedDueGoal(

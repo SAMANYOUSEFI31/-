@@ -1,4 +1,4 @@
-import { DailyLog, OfflineQueueItem } from '../../types';
+import { DailyLog, OfflineQueueItem } from '../../../shared/types';
 import {
   normalizeQueueOwner,
   isValidLogResponse,
@@ -22,12 +22,15 @@ import {
   verifyActiveAccount,
   safeMergeReconciledLogs,
 } from './helpers';
+import { applyStaleDatasetGeneration, datasetGenerationHeaders } from '../datasetGeneration';
 export interface ExecuteDirectDailyLogMutationParams {
   updatedLog: DailyLog;
   existingLog: DailyLog | null | undefined;
   ownerId: string | null | undefined;
   authToken: string | null | undefined;
   activeCycleId?: string;
+  /** The device's logical today at tap time; the server judges the late-log window by it (ADR-038). */
+  clientLogicalToday?: string;
   fetchFn?: typeof fetch;
   activeAccountRef?: { current: string | null };
 }
@@ -77,6 +80,7 @@ export async function executeDirectDailyLogMutation(
     existingLog,
     activeCycleId
   );
+  if (params.clientLogicalToday) logPayload.clientLogicalToday = params.clientLogicalToday;
 
   if (isExisting && !isValid) {
     recordClientConflict(ownerId, {
@@ -150,10 +154,10 @@ export async function executeDirectDailyLogMutation(
   try {
     const res = await activeFetch('/api/logs', {
       method: 'POST',
-      headers: {
+      headers: datasetGenerationHeaders(ownerId, {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${authToken}`
-      },
+      }),
       body: JSON.stringify(requestBody)
     });
 
@@ -280,6 +284,7 @@ export async function executeDirectDailyLogMutation(
         removeReplayedQueueItems(ownerId, [queueItem.id]);
 
         const conflictJson = await res.json().catch(() => null);
+        applyStaleDatasetGeneration(ownerId, conflictJson);
         const parsedConflict = parseSafeConflictDetails(res.status, conflictJson, 'DAILY_LOG', updatedLog.date);
         recordClientConflict(ownerId, {
           mutationType: 'UPDATE_LOG',

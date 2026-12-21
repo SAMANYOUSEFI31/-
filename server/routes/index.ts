@@ -3,7 +3,6 @@ import { registerHealthRoutes } from './health.routes.js';
 import { registerAuthRoutes } from './auth.routes.js';
 import { registerCyclesRoutes } from './cycles.routes.js';
 import { registerLogsRoutes } from './logs.routes.js';
-import { registerAiRoutes } from './ai.routes.js';
 import { registerBootcampRoutes } from './bootcamp.routes.js';
 import { registerPaymentRoutes } from './payment.routes.js';
 import { registerAdminRoutes } from './admin.routes.js';
@@ -12,6 +11,7 @@ import { registerReviewsRoutes } from './reviews.routes.js';
 import { registerGoalsRoutes } from './goals.routes.js';
 import { registerAccountRoutes } from './account.routes.js';
 import { registerSyncRoutes } from './sync.routes.js';
+import { registerPassRoutes } from './pass.routes.js';
 
 /**
  * Mount modular API route clusters onto the root Express app.
@@ -29,8 +29,8 @@ export function mountApiRoutes(app: Express): void {
   registerSyncRoutes(app);
   registerCyclesRoutes(app);
   registerLogsRoutes(app);
-  registerAiRoutes(app);
   registerBootcampRoutes(app);
   registerPaymentRoutes(app);
+  registerPassRoutes(app);
   registerAdminRoutes(app);
 }

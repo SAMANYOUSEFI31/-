@@ -4,7 +4,7 @@ import {
   ReplayFailureClassification,
   ConflictType,
   ClientConflictMetadata
-} from '../../types';
+} from '../../../shared/types';
 import {
   normalizeUserId,
   normalizeQueueOwner,
@@ -16,9 +16,9 @@ import {
   safeRemoveLocalStorage,
   GUEST_QUEUE_OWNER,
   OFFLINE_QUEUE_PREFIX,
-  LEGACY_OFFLINE_QUEUE_KEY,
   shouldQueueOfflineMutation
 } from '../storageCore';
+import { persistQueueToIndexedDb, clearIndexedDbQueue } from './queueIdb';
 
 import {
   OFFLINE_QUARANTINE_PREFIX,
@@ -130,6 +130,135 @@ export function buildDedupKey(ownerId: string, mutation: EnqueueMutationInput): 
   }
 }
 
+const CONFLICT_ENTITY_TYPES = [
+  'CYCLE',
+  'DAILY_LOG',
+  'GOAL',
+  'GOAL_HABIT',
+  'GOAL_CHECKIN',
+  'USER_PROFILE',
+] as const;
+
+export type ConflictEntityType = (typeof CONFLICT_ENTITY_TYPES)[number];
+
+/**
+ * Maps a trusted local mutation type to the conflict entity recorded for 409/428.
+ * Untrusted HTTP bodies must not override this mapping.
+ */
+export function conflictEntityTypeForMutation(
+  mutationType: string | undefined | null,
+  fallback: string = 'CYCLE'
+): ConflictEntityType {
+  const raw = String(mutationType || fallback || '').toUpperCase().trim();
+  if (raw === 'UPDATE_LOG' || raw.includes('DAILY_LOG') || raw === 'DAILYLOG' || raw.includes('LOG')) {
+    return 'DAILY_LOG';
+  }
+  if (raw.includes('CHECKIN')) return 'GOAL_CHECKIN';
+  if (raw.includes('GOAL_HABIT') || raw.includes('HABIT')) return 'GOAL_HABIT';
+  if (raw.includes('GOAL')) return 'GOAL';
+  if (raw.includes('PROFILE')) return 'USER_PROFILE';
+  if (raw.includes('CYCLE')) return 'CYCLE';
+  const fallbackRaw = String(fallback || '').toUpperCase().trim();
+  if ((CONFLICT_ENTITY_TYPES as readonly string[]).includes(fallbackRaw)) {
+    return fallbackRaw as ConflictEntityType;
+  }
+  return 'CYCLE';
+}
+
+/**
+ * Collects every descendant queue item whose parentOperationId chain leads to rootId.
+ */
+export function collectDependentQueueItems(
+  queue: OfflineQueueItem[],
+  rootId: string
+): OfflineQueueItem[] {
+  if (!rootId) return [];
+  const collected: OfflineQueueItem[] = [];
+  const seen = new Set<string>([rootId]);
+  const walk = (parentId: string) => {
+    for (const item of queue) {
+      if (item.parentOperationId === parentId && !seen.has(item.id)) {
+        seen.add(item.id);
+        collected.push(item);
+        walk(item.id);
+      }
+    }
+  };
+  walk(rootId);
+  return collected;
+}
+
+/**
+ * Quarantines a permanently failed item and every recursive parentOperationId descendant.
+ * Used only for permanent 400/403/404-class failures, never for 409/428 or retryable errors.
+ */
+export function quarantineItemAndDependents(
+  ownerId: string | null | undefined,
+  item: OfflineQueueItem,
+  classification: ReplayFailureClassification,
+  reason: string
+): string[] {
+  const normOwner = normalizeQueueOwner(ownerId);
+  const dependents = collectDependentQueueItems(getOfflineQueue(normOwner), item.id);
+  const quarantined = [
+    { ...item, classification },
+    ...dependents.map((dep) => ({ ...dep, classification })),
+  ];
+  quarantineQueueItems(quarantined, reason, normOwner);
+  const ids = quarantined.map((q) => q.id);
+  removeReplayedQueueItems(normOwner, ids);
+  return ids;
+}
+
+function mergeDefinedPatchPayload(base: any, patch: any): any {
+  const merged: Record<string, unknown> = {
+    ...(base && typeof base === 'object' && !Array.isArray(base) ? base : {}),
+  };
+  if (!patch || typeof patch !== 'object' || Array.isArray(patch)) {
+    return merged;
+  }
+  for (const [key, value] of Object.entries(patch)) {
+    if (value !== undefined) {
+      merged[key] = value;
+    }
+  }
+  return merged;
+}
+
+function cycleIdFromMutation(mutation: EnqueueMutationInput): string | undefined {
+  if (mutation.type === 'UPDATE_CYCLE' || mutation.type === 'DELETE_CYCLE') {
+    return typeof mutation.payload === 'string' ? mutation.payload : mutation.payload?.id;
+  }
+  if (mutation.type === 'UPDATE_LOG') {
+    return mutation.payload?.cycleId;
+  }
+  return undefined;
+}
+
+function hasPendingCycleDelete(queue: OfflineQueueItem[], cycleId: string | undefined): boolean {
+  if (!cycleId) return false;
+  return queue.some(
+    (item) =>
+      item.type === 'DELETE_CYCLE' &&
+      (typeof item.payload === 'string' ? item.payload : item.payload?.id) === cycleId
+  );
+}
+
+/**
+ * Reads the raw owner queue without sanitizing mismatched owners.
+ * Durable write-ahead must inspect storage as verifyDurableQueueItemPersistence does.
+ */
+function readRawOwnerQueue(ownerId: string): any[] {
+  const raw = safeGetLocalStorage(getScopedOfflineQueueKey(ownerId));
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 /**
  * Loads the account-scoped offline queue for a specific owner.
  * Strictly verifies embedded item owner matches expected owner, quarantining any mismatched items.
@@ -222,7 +351,22 @@ export function saveOfflineQueue(ownerId: string | null | undefined, queue: Offl
       ok = false;
     }
   }
+  // Dual-write: IndexedDB is the durable target; localStorage stays until counts match.
+  void persistQueueToIndexedDb(normOwner, cleanItems);
   return ok;
+}
+
+const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Each compacted day write was valid on the device day it was made (ADR-038 م۲), so the
+ * merged item keeps the earliest one; a later note edit must not close the window on an
+ * earlier queued tick.
+ */
+function earliestClientLogicalToday(a: unknown, b: unknown): string | undefined {
+  const valid = [a, b].filter((v): v is string => typeof v === 'string' && YMD_RE.test(v));
+  if (valid.length === 0) return undefined;
+  return valid.reduce((min, v) => (v < min ? v : min));
 }
 
 /**
@@ -280,6 +424,15 @@ export function enqueueOfflineMutation(
 
   // Compaction & Dependency Ordering Rules:
 
+  // Rule 2b: If cycle is already pending deletion, drop subsequent updates to prevent revived ghost mutations.
+  // Must run before Rule 1 / Rule 2 so a later PATCH cannot compact into a surviving pre-delete item.
+  if (mutation.type === 'UPDATE_CYCLE' || mutation.type === 'UPDATE_LOG') {
+    const targetCycleId = cycleIdFromMutation(mutation);
+    if (hasPendingCycleDelete(currentQueue, targetCycleId)) {
+      return newItem;
+    }
+  }
+
   // Rule 1: UPDATE_LOG compaction (keep latest log payload for same cycle/date, but NEVER overwrite in-flight requests)
   if (mutation.type === 'UPDATE_LOG') {
     // Find the latest non-in-flight queue item for this dedupKey
@@ -299,10 +452,15 @@ export function enqueueOfflineMutation(
     if (existingIdx >= 0) {
       const existingItem = currentQueue[existingIdx];
       const mergedRev = expectedRev ?? existingItem.expectedRevision;
+      const keptClaim = earliestClientLogicalToday(
+        existingItem.payload?.clientLogicalToday,
+        mutation.payload?.clientLogicalToday
+      );
       const updatedItem: OfflineQueueItem = {
         ...existingItem,
         payload: {
           ...mutation.payload,
+          ...(keptClaim ? { clientLogicalToday: keptClaim } : {}),
           clientOperationId: existingItem.id
         },
         timestamp: Date.now(),
@@ -424,22 +582,6 @@ export function enqueueOfflineMutation(
     }
   }
 
-  // Rule 2b: If cycle is already pending deletion, drop subsequent updates to prevent revived ghost mutations
-  if (mutation.type === 'UPDATE_CYCLE' || mutation.type === 'UPDATE_LOG') {
-    const targetCycleId = mutation.type === 'UPDATE_CYCLE' 
-      ? (typeof mutation.payload === 'string' ? mutation.payload : mutation.payload?.id)
-      : mutation.payload?.cycleId;
-    if (targetCycleId) {
-      const hasPendingDelete = currentQueue.some(item =>
-        item.type === 'DELETE_CYCLE' &&
-        (typeof item.payload === 'string' ? item.payload : item.payload?.id) === targetCycleId
-      );
-      if (hasPendingDelete) {
-        return newItem;
-      }
-    }
-  }
-
   // Rule 3: CREATE_CYCLE followed by DELETE_CYCLE before sync (in-flight aware)
   if (mutation.type === 'DELETE_CYCLE') {
     const targetCycleId = typeof mutation.payload === 'string' ? mutation.payload : mutation.payload?.id;
@@ -456,6 +598,7 @@ export function enqueueOfflineMutation(
         if (item.type === 'CREATE_CYCLE' && item.payload?.id === targetCycleId) return false;
         if (item.type === 'UPDATE_CYCLE' && item.payload?.id === targetCycleId) return false;
         if (item.type === 'UPDATE_LOG' && item.payload?.cycleId === targetCycleId) return false;
+        if (item.type === 'CREATE_REVIEW' && item.payload?.cycleId === targetCycleId) return false;
         return true;
       });
       const persisted = saveOfflineQueue(normOwner, prunedQueue);
@@ -470,6 +613,7 @@ export function enqueueOfflineMutation(
 
       if (item.type === 'UPDATE_CYCLE' && item.payload?.id === targetCycleId) return false;
       if (item.type === 'UPDATE_LOG' && item.payload?.cycleId === targetCycleId) return false;
+      if (item.type === 'CREATE_REVIEW' && item.payload?.cycleId === targetCycleId) return false;
       if (item.type === 'DELETE_CYCLE' && (
         item.dedupKey === dedupKey ||
         (typeof item.payload === 'string' ? item.payload : item.payload?.id) === targetCycleId
@@ -489,7 +633,11 @@ export function enqueueOfflineMutation(
   // Rule 4: UPDATE_PROFILE / UPDATE_SETTINGS compaction
   if (mutation.type === 'UPDATE_PROFILE' || mutation.type === 'UPDATE_SETTINGS') {
     const existingIdx = currentQueue.findIndex(
-      item => item.type === mutation.type && item.dedupKey === dedupKey
+      item =>
+        item.type === mutation.type &&
+        item.dedupKey === dedupKey &&
+        !isQueueItemInFlight(normOwner, item.id) &&
+        !item.inFlight
     );
     if (existingIdx >= 0) {
       const updatedItem: OfflineQueueItem = {
@@ -568,7 +716,7 @@ export function enqueueOfflineMutation(
       const updatedItem: OfflineQueueItem = {
         ...existingItem,
         payload: {
-          ...mutation.payload,
+          ...mergeDefinedPatchPayload(existingItem.payload, mutation.payload),
           clientOperationId: existingItem.id,
         },
         timestamp: Date.now(),
@@ -755,7 +903,7 @@ export function enqueueOfflineMutation(
       const updatedItem: OfflineQueueItem = {
         ...existingItem,
         payload: {
-          ...mutation.payload,
+          ...mergeDefinedPatchPayload(existingItem.payload, mutation.payload),
           clientOperationId: existingItem.id,
         },
         timestamp: Date.now(),
@@ -1181,6 +1329,18 @@ export function enqueueDurableDailyLogWriteAhead(
       };
     }
 
+    // Rule 2b intentional drop: a pending DELETE_CYCLE means this UPDATE_LOG must not revive.
+    const rawLogQueue = readRawOwnerQueue(normOwner);
+    if (hasPendingCycleDelete(rawLogQueue, mutation.payload?.cycleId)) {
+      const stillQueued = rawLogQueue.some((item) => item && item.id === candidateItem.id);
+      if (!stillQueued) {
+        return {
+          success: true,
+          queueItem: candidateItem
+        };
+      }
+    }
+
     // Authoritative read-back verification
     const verified = verifyDurableQueueItemPersistence(normOwner, candidateItem.id, mutation);
     if (verified.success === false) {
@@ -1255,6 +1415,21 @@ export function enqueueDurableCycleWriteAhead(
           success: true,
           queueItem: candidateItem
         };
+      }
+    }
+
+    // Rule 2b intentional drop: UPDATE_CYCLE after a pending DELETE_CYCLE is not persisted.
+    if (mutation.type === 'UPDATE_CYCLE') {
+      const targetCycleId = typeof mutation.payload === 'string' ? mutation.payload : mutation.payload?.id;
+      const rawCycleQueue = readRawOwnerQueue(normOwner);
+      if (hasPendingCycleDelete(rawCycleQueue, targetCycleId)) {
+        const stillQueued = rawCycleQueue.some((item) => item && item.id === candidateItem.id);
+        if (!stillQueued) {
+          return {
+            success: true,
+            queueItem: candidateItem
+          };
+        }
       }
     }
 
@@ -1368,6 +1543,7 @@ export function clearOfflineQueue(ownerId?: string | null): void {
   const normOwner = normalizeQueueOwner(ownerId);
   const key = getScopedOfflineQueueKey(normOwner);
   safeRemoveLocalStorage(key);
+  void clearIndexedDbQueue(normOwner);
   for (const flightKey of runtimeInFlightOperations) {
     if (flightKey.startsWith(`${normOwner}:`)) {
       runtimeInFlightOperations.delete(flightKey);
@@ -1602,6 +1778,54 @@ export function getQuarantinedItems(ownerId?: string | null): any[] {
 }
 
 /**
+ * ADR-040: put the creates the pass gate refused (classification PASS_REQUIRED) and their dependents
+ * back into the owner's queue, in their original order, after a purchase. Other quarantined items
+ * stay where they are. Returns how many items were re-queued.
+ */
+export function requeuePassHeldItems(ownerId: string | null | undefined): number {
+  const owner = normalizeQueueOwner(ownerId);
+  if (!owner) return 0;
+  try {
+    const key = getScopedQuarantineKey(owner);
+    const raw = safeGetLocalStorage(key);
+    if (!raw) return 0;
+    const groups: any[] = JSON.parse(raw);
+    const all: any[] = groups.flatMap((g) => (Array.isArray(g?.items) ? g.items : []));
+    const heldIds = new Set(
+      all.filter((it) => it?.classification === 'PASS_REQUIRED').map((it) => it?.payload?.id ?? it?.id)
+    );
+    // Writes made on the device after the hold to the same not-yet-created season or goal reach the
+    // server as 404 (ENTITY_MISSING); they belong to the held create and come back with it.
+    const belongsToHold = (it: any) =>
+      it?.classification === 'PASS_REQUIRED' ||
+      (it?.classification === 'ENTITY_MISSING' &&
+        [it?.payload?.cycleId, it?.payload?.goalId, it?.payload?.id].some((ref) => ref && heldIds.has(ref)));
+    const held: OfflineQueueItem[] = [];
+    const kept: any[] = [];
+    for (const group of groups) {
+      const items: any[] = Array.isArray(group?.items) ? group.items : [];
+      const mine = items.filter(belongsToHold);
+      const rest = items.filter((it) => !belongsToHold(it));
+      held.push(...mine);
+      if (rest.length > 0) kept.push({ ...group, items: rest });
+    }
+    if (held.length === 0) return 0;
+    const restored = held
+      .map(({ classification: _c, lastError: _e, nextRetryAt: _n, ...item }) => ({ ...item, retryCount: 0 }) as OfflineQueueItem)
+      .sort((a, b) => (a.timestamp ?? 0) - (b.timestamp ?? 0));
+    const existingIds = new Set(getOfflineQueue(owner).map((q) => q.id));
+    const merged = [...restored.filter((it) => !existingIds.has(it.id)), ...getOfflineQueue(owner)];
+    if (!saveOfflineQueue(owner, merged)) return 0;
+    if (kept.length > 0) safeSetLocalStorage(key, JSON.stringify(kept));
+    else safeRemoveLocalStorage(key);
+    return restored.length;
+  } catch (err) {
+    console.warn('[Offline Queue] Failed to re-queue pass-held items:', err);
+    return 0;
+  }
+}
+
+/**
  * Clears the quarantine storage partition for a specific owner, or legacy ambiguous quarantine.
  */
 export function clearQuarantine(ownerId?: string | null): void {
@@ -1657,7 +1881,7 @@ export function buildConflictIdentity(
 /**
  * Parses safe conflict metadata from HTTP 409/428 error payloads using a closed runtime contract.
  * - Allowed codes: CONFLICT (409) and PRECONDITION_REQUIRED (428).
- * - Allowed entity types: CYCLE and DAILY_LOG.
+ * - Allowed entity types: CYCLE, DAILY_LOG, GOAL, GOAL_HABIT, GOAL_CHECKIN, USER_PROFILE.
  * - For direct mutation handlers, entity type and entity ID must come from the trusted
  *   local call context. Untrusted HTTP responses cannot override them.
  * - Revisions are accepted only as positive integers.
@@ -1673,7 +1897,7 @@ export function parseSafeConflictDetails(
   statusCode: 409 | 428;
   currentRevision?: number;
   expectedRevision?: number;
-  entityType: 'CYCLE' | 'DAILY_LOG';
+  entityType: ConflictEntityType;
   entityId: string;
   messageFa: string;
   code: 'CONFLICT' | 'PRECONDITION_REQUIRED';
@@ -1683,15 +1907,8 @@ export function parseSafeConflictDetails(
   const statusCode: 409 | 428 = is428 ? 428 : 409;
   const code: 'CONFLICT' | 'PRECONDITION_REQUIRED' = is428 ? 'PRECONDITION_REQUIRED' : 'CONFLICT';
 
-  // Allowed entity types for this package: 'CYCLE' | 'DAILY_LOG'
   // Trusted call context cannot be overridden by untrusted response body!
-  let normalizedEntity: 'CYCLE' | 'DAILY_LOG' = 'CYCLE';
-  const rawDefaultType = String(defaultEntityType || '').toUpperCase().trim();
-  if (rawDefaultType.includes('LOG') || rawDefaultType === 'DAILYLOG') {
-    normalizedEntity = 'DAILY_LOG';
-  } else {
-    normalizedEntity = 'CYCLE';
-  }
+  const normalizedEntity = conflictEntityTypeForMutation(defaultEntityType, defaultEntityType);
 
   // Trusted entity ID from local call context: bounded, trimmed
   let safeEntityId = String(defaultEntityId || 'unknown').trim().slice(0, 128);
@@ -1738,7 +1955,7 @@ export function parseSafeConflictDetails(
  * - HTTP status code
  * - verified owner ID
  * - mutation type
- * - trusted entity type ('CYCLE' | 'DAILY_LOG')
+ * - trusted entity type ('CYCLE' | 'DAILY_LOG' | 'GOAL' | 'GOAL_HABIT' | 'GOAL_CHECKIN' | 'USER_PROFILE')
  * - trusted entity ID
  * - expected revision & current revision
  * - detected timestamp & stable operation ID
@@ -1772,9 +1989,7 @@ export function recordClientConflict(
   const statusCode: 409 | 428 = is428 ? 428 : 409;
   const classification: ReplayFailureClassification = is428 ? 'PRECONDITION_REQUIRED' : 'CONFLICT_DEFERRED';
 
-  // Allowed entity types for this package: CYCLE | DAILY_LOG
-  const rawEntity = String(input.entityType || '').toUpperCase().trim();
-  const entityType = (rawEntity.includes('LOG') || rawEntity === 'DAILYLOG') ? 'DAILY_LOG' : 'CYCLE';
+  const entityType = conflictEntityTypeForMutation(input.entityType, input.entityType);
   const entityId = String(input.entityId || 'unknown').trim().slice(0, 128) || 'unknown';
 
   const expectedRevision = typeof input.expectedRevision === 'number' && Number.isInteger(input.expectedRevision) && input.expectedRevision > 0
@@ -1998,17 +2213,4 @@ export function clearClientConflicts(ownerId?: string | null): void {
   } else {
     safeRemoveLocalStorage(quarantineKey);
   }
-}
-
-
-/**
- * Purges residual unscoped offline queue key (`bushido_offline_queue`).
- * No adopt/migrate path — app has no active users requiring old-queue salvage.
- * Kept as `migrateLegacyGlobalQueue` export name only where callers still invoke boot purge.
- */
-export function migrateLegacyGlobalQueue(): { migratedCount: number; quarantinedCount: number } {
-  const raw = safeGetLocalStorage(LEGACY_OFFLINE_QUEUE_KEY);
-  if (!raw) return { migratedCount: 0, quarantinedCount: 0 };
-  safeRemoveLocalStorage(LEGACY_OFFLINE_QUEUE_KEY);
-  return { migratedCount: 0, quarantinedCount: 0 };
 }

@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ClipboardList, X } from 'lucide-react';
-import { toPersianDigits } from '../../shared/utils/numberUtils';
-import { formatPersianDate } from '../../shared/utils/dateUtils';
+import { ClipboardList } from 'lucide-react';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { formatPersianDate } from '../../../shared/utils/dateUtils';
 import { trackProductEvent } from '../../shared/analytics';
-import { REVIEW_CONFIG } from '../../config/reviewConfig';
-import { GOAL_END_REVIEW_COPY } from '../../config/reviewStrategicTurnCopy';
-import type { GoalSummaryCounts } from '../../engine/goalsEngine';
+import { REVIEW_CONFIG } from '../../../shared/config/reviewConfig';
+import { GOAL_END_REVIEW_COPY } from '../../../shared/config/reviewStrategicTurnCopy';
+import type { GoalSummaryCounts } from '../../../shared/engine/goalsEngine';
 
-import { Button, TextArea } from '../../design-system';
+import { TextArea, DueCard, RowButton } from '../../design-system';
 export type GoalEndDecision = 'complete' | 'continue' | 'adjust' | 'stop';
 
 export interface GoalEndReviewCardProps {
@@ -57,56 +57,34 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
   const copy = GOAL_END_REVIEW_COPY;
 
   return (
-    <div
+    <DueCard
       id={id}
-      role="region"
-      aria-labelledby="goal-end-review-title"
-      aria-describedby="goal-end-review-framing"
-      className="surface-z1 border-standard radius-container p-4 text-role-primary shadow-raised"
-      dir="rtl"
+      titleId="goal-end-review-title"
+      descriptionId="goal-end-review-framing"
+      icon={<ClipboardList />}
+      title={copy.titleFa}
+      meta={<>{formatPersianDate(periodStart, { short: true })} تا {formatPersianDate(periodEnd, { short: true })}</>}
+      description={
+        <>
+          <p>
+            «{goalTitle}»: انجام {toPersianDigits(counts.done)}، نشد {toPersianDigits(counts.missed)}، ثبت‌نشده{' '}
+            {toPersianDigits(counts.unlogged)} از {toPersianDigits(counts.expected)}.
+          </p>
+          {childOutcomes.length > 0 ? (
+            <ul>
+              {childOutcomes.map((c) => (
+                <li key={c.title}>
+                  فرزند «{c.title}»: انجام {toPersianDigits(c.counts.done)}، نشد{' '}
+                  {toPersianDigits(c.counts.missed)}، ثبت‌نشده {toPersianDigits(c.counts.unlogged)}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <p>{copy.framingFa}</p>
+        </>
+      }
+      dismiss={{ label: copy.later.dismissAriaFa, title: copy.later.dismissTitleFa, onDismiss: onDismissLater }}
     >
-      <div className="flex items-start gap-3">
-        <div className="w-9 h-9 radius-control surface-z2 text-role-secondary border-standard flex items-center justify-center shrink-0">
-          <ClipboardList className="w-4 h-4 text-role-secondary" aria-hidden="true" />
-        </div>
-
-        <div className="flex-1 min-w-0 space-y-2">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0 space-y-1">
-              <h3 id="goal-end-review-title" className="text-sm font-bold text-role-primary">
-                {copy.titleFa}
-              </h3>
-              <p className="text-xs text-role-secondary leading-relaxed">
-                «{goalTitle}» — بازهٔ {formatPersianDate(periodStart, { short: true })} تا{' '}
-                {formatPersianDate(periodEnd, { short: true })}.
-                انجام {toPersianDigits(counts.done)}، نشد {toPersianDigits(counts.missed)}، ثبت‌نشده{' '}
-                {toPersianDigits(counts.unlogged)} از {toPersianDigits(counts.expected)}.
-              </p>
-              {childOutcomes.length > 0 ? (
-                <ul className="text-xs text-role-secondary leading-relaxed space-y-0.5">
-                  {childOutcomes.map((c) => (
-                    <li key={c.title}>
-                      فرزند «{c.title}»: انجام {toPersianDigits(c.counts.done)} / نشد{' '}
-                      {toPersianDigits(c.counts.missed)} / ثبت‌نشده {toPersianDigits(c.counts.unlogged)}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              <p id="goal-end-review-framing" className="text-xs text-role-secondary leading-relaxed">
-                {copy.framingFa}
-              </p>
-            </div>
-            <Button variant="ghost"
-              type="button"
-              onClick={onDismissLater}
-              className="w-11 h-11 min-w-11 min-h-11 flex items-center justify-center radius-control shrink-0 touch-manipulation focus-ring-tactical"
-              title={copy.later.dismissTitleFa}
-              aria-label={copy.later.dismissAriaFa}
-            >
-              <X className="w-4 h-4" aria-hidden="true" />
-            </Button>
-          </div>
-
           <TextArea
             value={note}
             onChange={(e) => setNote(e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars))}
@@ -115,50 +93,44 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
             
           />
 
-          <div className="flex flex-col gap-2" data-action-row="strategic-turn">
-            <Button variant="secondary"
+          <div className="ds-due-card__content" data-action-row="strategic-turn">
+            <RowButton layout="detail"
               type="button"
               onClick={() => onDecide('complete', trimmedNote || undefined)}
-              className="min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
-              <span className="text-xs font-bold whitespace-nowrap">{copy.complete.labelFa}</span>
-              <span className="text-xs font-semibold text-role-secondary leading-relaxed">
+              <span>{copy.complete.labelFa}</span>
+              <span>
                 {copy.complete.explanationFa}
               </span>
-            </Button>
-            <Button variant="ghost"
+            </RowButton>
+            <RowButton layout="detail"
               type="button"
               onClick={() => onDecide('continue', trimmedNote || undefined)}
-              className="min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
-              <span className="text-xs font-semibold whitespace-nowrap">{copy.continue.labelFa}</span>
-              <span className="text-xs font-semibold text-role-secondary leading-relaxed">
+              <span>{copy.continue.labelFa}</span>
+              <span>
                 {copy.continue.explanationFa}
               </span>
-            </Button>
-            <Button variant="ghost"
+            </RowButton>
+            <RowButton layout="detail"
               type="button"
               onClick={() => onDecide('adjust', trimmedNote || undefined)}
-              className="min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
-              <span className="text-xs font-semibold whitespace-nowrap">{copy.adjust.labelFa}</span>
-              <span className="text-xs font-semibold text-role-secondary leading-relaxed">
+              <span>{copy.adjust.labelFa}</span>
+              <span>
                 {copy.adjust.explanationFa}
               </span>
-            </Button>
-            <Button variant="ghost"
+            </RowButton>
+            <RowButton layout="detail"
               type="button"
               onClick={() => onDecide('stop', trimmedNote || undefined)}
-              className="min-h-11 w-full px-3 py-2 radius-control-sm inline-flex flex-col items-stretch justify-center gap-0.5 focus-ring-tactical"
             >
-              <span className="text-xs font-semibold whitespace-nowrap">{copy.end.labelFa}</span>
-              <span className="text-xs font-semibold text-role-secondary leading-relaxed">
+              <span>{copy.end.labelFa}</span>
+              <span>
                 {copy.end.explanationFa}
               </span>
-            </Button>
+            </RowButton>
           </div>
-        </div>
-      </div>
-    </div>
+    </DueCard>
   );
 };
