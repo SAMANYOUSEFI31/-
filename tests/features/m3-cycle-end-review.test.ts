@@ -348,7 +348,7 @@ describe('M3-7 weekly «پایان» is back and opens the early-end confirmatio
     assert.doesNotMatch(src, /بلافاصله فصل تازه/);
     assert.match(src, /امروز آخرین روز این فصل حساب می‌شود/);
     assert.match(src, /پایان فصل/);
-    assert.match(src, /انصراف/);
+    assert.match(src, /<ConfirmDialog/); // «انصراف» is the shared ConfirmDialog's second action
   });
   it('the weekly stop is stored only after the early end is confirmed', () => {
     const app = read('src/app/useAppCycleEnd.ts');

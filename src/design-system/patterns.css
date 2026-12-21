@@ -241,6 +241,8 @@
 .ds-dialog-header__text { display: flex; flex-direction: column; justify-content: center; gap: var(--stack-xs); flex: 1 1 auto; min-inline-size: 0; min-block-size: var(--layout-tile-chip); }
 .ds-dialog-header__description { font-size: var(--type-ui-meta); line-height: var(--line-height-relaxed); color: var(--text-subtle); unicode-bidi: plaintext; text-align: start; }
 .ds-dialog-body > * + * { margin-block-start: var(--stack-md); }
+/* ConfirmDialog body: the effect, in body text. */
+.ds-confirm-body { font-size: var(--type-ui-body); line-height: var(--line-height-relaxed); color: var(--text-subtle); }
 .ds-sheet { max-block-size: 90dvh; }
 html[data-size-class='compact'] .ds-sheet {
   border-end-start-radius: 0;

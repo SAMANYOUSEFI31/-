@@ -222,11 +222,11 @@ describe('M4-7 no dead end without an active cycle', () => {
 describe('M4-8 reset (ADR-027 §5, owner decisions 7 and 8)', () => {
   it('confirmation names the exact effect, what stays, and that it cannot be undone', () => {
     assert.match(RESET_EFFECT_COPY.signedIn, /سرور و این دستگاه/);
-    assert.match(RESET_EFFECT_COPY.signedIn, /حساب، اشتراک/);
+    assert.match(RESET_EFFECT_COPY.signedIn, /حساب، گذرنامهٔ فصل/);
     assert.match(RESET_EFFECT_COPY.guest, /این دستگاه/);
     assert.match(RESET_EFFECT_COPY.irreversible, /بازگرداندن/);
     const modal = read('src/features/cycles/ResetConfirmationModal.tsx');
-    assert.match(modal, /initialFocusRef=\{cancelButtonRef\}/);
+    assert.match(modal, /<ConfirmDialog[\s\S]*?tone="danger"/);
     assert.ok(!/خروجی|JSON/.test(modal), 'no export offer: the export was removed (decision 8)');
   });
 

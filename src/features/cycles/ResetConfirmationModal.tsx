@@ -1,8 +1,7 @@
-import React, { useRef } from 'react';
-import { Dialog } from '../../shared/components/overlay/Dialog';
+import React from 'react';
 import { RotateCcw } from 'lucide-react';
+import { ConfirmDialog } from '../../shared/components/overlay/ConfirmDialog';
 
-import { Button, Card } from '../../design-system';
 export interface ResetConfirmationModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -15,7 +14,7 @@ export interface ResetConfirmationModalProps {
 export const RESET_EFFECT_COPY = {
   title: 'بازنشانی همهٔ داده‌ها',
   signedIn:
-    'فصل‌ها، روزهای ثبت‌شده، مرورها و اهداف تو روی سرور و این دستگاه برای همیشه پاک می‌شوند. حساب، اشتراک و پیشرفت بوت‌کمپ می‌مانند.',
+    'فصل‌ها، روزهای ثبت‌شده، مرورها و اهداف تو روی سرور و این دستگاه برای همیشه پاک می‌شوند. حساب، گذرنامهٔ فصل و پیشرفت راهنما می‌مانند.',
   guest: 'فصل‌ها، روزهای ثبت‌شده، مرورها و اهداف روی این دستگاه برای همیشه پاک می‌شوند و نمونه برمی‌گردد.',
   irreversible: 'راه بازگرداندن نیست.',
   confirm: 'بازنشانی',
@@ -24,8 +23,8 @@ export const RESET_EFFECT_COPY = {
 } as const;
 
 /**
- * Irreversible reset confirmation: names the exact effect and what stays; focus starts on Cancel;
- * the backdrop never confirms.
+ * Irreversible reset confirmation: names the exact effect and what stays. Shared ConfirmDialog in
+ * danger tone: an alertdialog, focus starts on «انصراف», the backdrop never confirms.
  */
 export const ResetConfirmationModal: React.FC<ResetConfirmationModalProps> = ({
   isOpen,
@@ -33,59 +32,21 @@ export const ResetConfirmationModal: React.FC<ResetConfirmationModalProps> = ({
   onConfirm,
   isSignedIn = false,
   isBusy = false,
-}) => {
-  const cancelButtonRef = useRef<HTMLButtonElement>(null);
-
-  return (
-    <Dialog
-      open={isOpen}
-      onClose={isBusy ? () => {} : onClose}
-      alert
-      size="md"
-      titleId="reset-confirmation-title"
-      descriptionId="reset-confirmation-description"
-      initialFocusRef={cancelButtonRef}
-      autoFocusFirst={false}
-    >
-      <div className="ds-panel-header">
-        <div className="w-12 h-12 radius-control bg-danger-subtle border border-danger-subtle flex items-center justify-center text-danger shrink-0">
-          <RotateCcw className="w-6 h-6" />
-        </div>
-        <h3 id="reset-confirmation-title" className="font-bold text-base text-role-primary">
-          {RESET_EFFECT_COPY.title}
-        </h3>
-      </div>
-
-      <div className="ds-panel-body flex-1">
-        <Card nested
-          id="reset-confirmation-description"
-          layout="copy" className="space-y-2"
-        >
-          <p>{isSignedIn ? RESET_EFFECT_COPY.signedIn : RESET_EFFECT_COPY.guest}</p>
-          <p className="font-bold text-danger">{RESET_EFFECT_COPY.irreversible}</p>
-        </Card>
-      </div>
-
-      <div className="ds-panel-actions">
-        <Button variant="secondary"
-          ref={cancelButtonRef}
-          type="button"
-          onClick={onClose}
-          disabled={isBusy}
-        >
-          {RESET_EFFECT_COPY.cancel}
-        </Button>
-        <Button variant="danger"
-          id="reset-confirmation-confirm-btn"
-          type="button"
-          onClick={onConfirm}
-          disabled={isBusy}
-          aria-busy={isBusy}
-        >
-          <RotateCcw className="w-4 h-4" />
-          <span>{isBusy ? RESET_EFFECT_COPY.busy : RESET_EFFECT_COPY.confirm}</span>
-        </Button>
-      </div>
-    </Dialog>
-  );
-};
+}) => (
+  <ConfirmDialog
+    open={isOpen}
+    id="reset-confirmation"
+    tone="danger"
+    icon={<RotateCcw aria-hidden="true" />}
+    title={RESET_EFFECT_COPY.title}
+    confirmLabel={isBusy ? RESET_EFFECT_COPY.busy : RESET_EFFECT_COPY.confirm}
+    confirmIcon={<RotateCcw className="w-4 h-4" aria-hidden="true" />}
+    cancelLabel={RESET_EFFECT_COPY.cancel}
+    busy={isBusy}
+    onConfirm={onConfirm}
+    onCancel={onClose}
+  >
+    <p>{isSignedIn ? RESET_EFFECT_COPY.signedIn : RESET_EFFECT_COPY.guest}</p>
+    <p className="font-bold text-role-primary">{RESET_EFFECT_COPY.irreversible}</p>
+  </ConfirmDialog>
+);

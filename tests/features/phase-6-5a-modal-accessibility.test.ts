@@ -519,7 +519,7 @@ describe('Phase 6.5A: Modal Accessibility & Cycle Overlap Invariant Verification
       assert.ok(authContent.includes('onClick={stopDialogPropagation}'), 'AuthModal must stop propagation on dialog');
 
       const resetContent = fs.readFileSync(path.resolve('src/features/cycles/ResetConfirmationModal.tsx'), 'utf-8');
-      assert.ok(resetContent.includes('alert'), 'ResetConfirmationModal must use alert Dialog mode');
+      assert.ok(resetContent.includes('tone="danger"'), 'ResetConfirmationModal must use the alert (danger) confirm');
 
       const navbarContent = fs.readFileSync(
         path.resolve('src/shared/components/layout/navbar/NavbarStreakInfoModal.tsx'),
