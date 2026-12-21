@@ -12,6 +12,7 @@ import { ValidationError } from './errors.js';
 import { isAllowedCycleEndDate } from '../../shared/engine/cycleEnd.js';
 import { findOverlappingCycle } from '../../shared/engine/cycleValidation.js';
 import { isReservedSampleCycleId } from '../../shared/engine/sampleData.js';
+import { adoptionTargetOnCycleDelete } from '../../shared/engine/cycleDayRange.js';
 import type { Cycle } from '../../shared/types.js';
 
 /**
@@ -388,6 +389,26 @@ export async function deleteCycle(userId: string, cycleId: string, expectedRevis
       });
       if (!existing) return false;
 
+      // Between seasons (shared/engine/cycleDayRange.ts): rows written after this cycle's end that
+      // another cycle covers are that cycle's days; they move there instead of going with this one.
+      if (existing.revision === expectedRevision) {
+        const afterEnd = await tx.dailyLog.findMany({ where: { cycleId, userId, date: { gt: existing.endDate } } });
+        if (afterEnd.length > 0) {
+          const others = await tx.cycle.findMany({ where: { userId, id: { not: cycleId } } });
+          const otherLogs = await tx.dailyLog.findMany({
+            where: { userId, cycleId: { in: others.map((c: any) => c.id) }, date: { in: afterEnd.map((l: any) => l.date) } },
+            select: { cycleId: true, date: true },
+          });
+          const occupied = new Set(otherLogs.map((l: any) => `${l.cycleId}:${l.date}`));
+          for (const log of afterEnd) {
+            const target = adoptionTargetOnCycleDelete(log, existing, others, (id, date) => occupied.has(`${id}:${date}`));
+            if (!target) continue;
+            await tx.dailyLog.update({ where: { id: log.id }, data: { cycleId: target } });
+            occupied.add(`${target}:${log.date}`);
+          }
+        }
+      }
+
       const result = await tx.cycle.deleteMany({
         where: {
           id: cycleId,
@@ -430,6 +451,13 @@ export async function deleteCycle(userId: string, cycleId: string, expectedRevis
     });
   }
 
+  const others = memoryStore.cycles.filter(c => c.userId === userId && c.id !== cycleId);
+  for (const log of memoryStore.dailyLogs) {
+    if (log.userId !== userId) continue;
+    const target = adoptionTargetOnCycleDelete(log, existing, others, (id, date) =>
+      memoryStore.dailyLogs.some(l => l.userId === userId && l.cycleId === id && l.date === date));
+    if (target) log.cycleId = target;
+  }
   memoryStore.cycles.splice(existingIdx, 1);
   memoryStore.dailyLogs = memoryStore.dailyLogs.filter(l => !(l.cycleId === cycleId && l.userId === userId));
   memoryStore.reviews = memoryStore.reviews.filter(r => !(r.cycleId === cycleId && r.userId === userId));

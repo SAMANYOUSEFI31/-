@@ -20,7 +20,7 @@ export const OptionButton: React.FC<ButtonAttrs & { layout?: 'chip' | 'tile' | '
 );
 
 /** Full-width list row that acts as a button. */
-export const RowButton: React.FC<ButtonAttrs & { layout?: 'row' | 'detail' | 'inline' | 'menu'; tone?: 'default' | 'danger' }> = ({
+export const RowButton: React.FC<ButtonAttrs & { layout?: 'row' | 'item' | 'detail' | 'inline' | 'menu'; tone?: 'default' | 'danger' }> = ({
   layout = 'row', tone, className, type = 'button', ...rest
 }) => (
   <button type={type} className={join('row-contract focus-ring-tactical', `ds-row-${layout}`, tone === 'danger' && 'text-danger', className)} {...rest} />

@@ -396,6 +396,13 @@
 --layout-card-inset:var(--inset-md);
 --layout-panel-inset:var(--inset-md);
 --layout-section-gap:var(--space-3);
+--layout-hero-inset:var(--inset-lg);
+--layout-hero-block:var(--inset-lg);
+--layout-tile-inset:var(--inset-sm);
+--layout-tile-gap:var(--inline-sm);
+--layout-tile-chip:var(--control-sm);
+--layout-status-mark:var(--icon-lg);
+--layout-row-block:var(--inset-sm);
 --layout-page-start:var(--inset-sm);
 --layout-hub-height:var(--touch-target-comfortable);
 --layout-hub-control:var(--space-8);
@@ -470,6 +477,8 @@
 --layout-card-inset:var(--inset-lg);
 --layout-panel-inset:var(--inset-lg);
 --layout-section-gap:var(--stack-md);
+--layout-tile-inset:var(--inset-md);
+--layout-tile-chip:var(--avatar-md);
 --layout-page-start:var(--inset-md);
 --layout-hub-height:calc(var(--control-lg) + var(--space-1));
 --layout-hub-gap:var(--inline-sm);
@@ -478,6 +487,10 @@
 }}
 @media (min-width:412px){:root{
 --layout-panel-inset:var(--space-5);
+--layout-hero-block:var(--space-5);
+--layout-tile-gap:var(--inline-md);
+--layout-status-mark:var(--icon-xl);
+--layout-row-block:var(--inset-md);
 --layout-page-start:var(--inset-lg);
 --layout-hub-gap:var(--inline-md);
 --layout-nav-target:var(--control-lg);
@@ -491,6 +504,9 @@
 @media (min-width:768px){:root{
 --layout-card-inset:var(--space-5);
 --layout-panel-inset:var(--inset-xl);
+--layout-hero-inset:var(--inset-xl);
+--layout-hero-block:var(--inset-2xl);
+--layout-tile-inset:var(--inset-lg);
 --layout-hub-control:var(--control-md);
 --layout-hub-gap:var(--inline-sm);
 --layout-nav-target:var(--touch-target-comfortable);
@@ -507,6 +523,13 @@
 --layout-card-inset:var(--inset-md);
 --layout-panel-inset:var(--inset-md);
 --layout-section-gap:var(--space-3);
+--layout-hero-inset:var(--inset-lg);
+--layout-hero-block:var(--inset-lg);
+--layout-tile-inset:var(--inset-sm);
+--layout-tile-gap:var(--inline-sm);
+--layout-tile-chip:var(--control-sm);
+--layout-status-mark:var(--icon-lg);
+--layout-row-block:var(--inset-sm);
 --layout-page-start:var(--inset-sm);
 --layout-hub-height:var(--touch-target-comfortable);
 --layout-hub-control:var(--space-8);

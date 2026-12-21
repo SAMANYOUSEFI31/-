@@ -112,7 +112,8 @@
   gap: var(--stack-xs);
   background-color: var(--surface-nested);
 }
-.ds-row-detail > :last-child { color: var(--text-subtle); font-weight: var(--font-weight-regular); }
+.ds-row-detail > :first-child { font-weight: var(--font-weight-bold); white-space: nowrap; }
+.ds-row-detail > :last-child:not(:first-child) { color: var(--text-subtle); font-weight: var(--font-weight-regular); line-height: var(--line-height-relaxed); }
 .card-link-contract { display: block; }
 .row-contract:disabled, .card-link-contract:disabled {
   cursor: not-allowed;
@@ -263,11 +264,297 @@ html[data-shell-chrome='docked'] .ds-floating-notice {
 }
 .ds-section-icon > svg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }
 
+/*
+ * ADR-039 role forms (Astra language). One look per role; screens never restyle them.
+ * Sizes come from the layout family, so every breakpoint step lives in tokens.json.
+ */
+
+/* Section header: icon 20 + title 16 bold at the start, a counter or one action at the end, 44 high. */
+.ds-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--inline-sm);
+  min-block-size: var(--touch-target-min);
+}
+.ds-section-header__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--inline-sm);
+  min-inline-size: 0;
+  font-size: var(--type-ui-body);
+  line-height: var(--line-height-normal);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-default);
+}
+.ds-section-header__title > svg {
+  flex: none;
+  inline-size: var(--icon-lg);
+  block-size: var(--icon-lg);
+  color: var(--icon-subtle);
+}
+.ds-section-header__title > span { display: inline-flex; align-items: center; gap: var(--inline-xs); min-inline-size: 0; }
+.ds-section-header__trailing {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--inline-sm);
+  flex: none;
+  font-size: var(--type-ui-meta);
+  color: var(--text-subtlest);
+  font-variant-numeric: tabular-nums;
+}
+.ds-section-header + * { margin-block-start: var(--stack-xs); }
+/* Long lists only (ADR-039 ت۴): the header stays under the app chrome while its list scrolls. */
+.ds-section-header[data-sticky] {
+  position: sticky;
+  inset-block-start: calc(var(--header-offset-mobile) + var(--sample-bar-offset, 0px));
+  z-index: var(--layer-raised);
+  background-color: var(--surface-page);
+}
+
+/* Status mark: the one done / missed / open sign for tiles and rows. */
+.ds-status-mark {
+  flex: none;
+  inline-size: var(--layout-status-mark);
+  block-size: var(--layout-status-mark);
+  color: var(--icon-subtle);
+  transition: color var(--duration-fast) var(--ease-move);
+}
+.ds-status-mark[data-state='done'] { color: var(--icon-success); }
+
+/* Check tile: icon chip, name, status mark. Done = success border and chip, no extra shadow. */
+.ds-check-tile-group {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--layout-tile-gap);
+}
+@container (inline-size >= 36rem) {
+  .ds-check-tile-group { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.ds-check-tile {
+  display: flex;
+  align-items: center;
+  gap: var(--inline-sm);
+  inline-size: 100%;
+  min-block-size: var(--touch-target-min);
+  padding: var(--layout-tile-inset);
+  text-align: start;
+  color: var(--text-default);
+  background-color: var(--surface-raised);
+  border: var(--border-width-thin) solid var(--border-subtle);
+  border-radius: var(--radius-container);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition-property: background-color, border-color, transform;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-move);
+}
+@container (inline-size >= 36rem) {
+  .ds-check-tile {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    row-gap: var(--stack-md);
+  }
+  .ds-check-tile__mark { justify-self: end; }
+  .ds-check-tile__label { grid-column: 1 / -1; grid-row: 2; }
+}
+.ds-check-tile__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: var(--layout-tile-chip);
+  block-size: var(--layout-tile-chip);
+  border-radius: var(--radius-control);
+  background-color: var(--bg-neutral-subtle);
+  color: var(--icon-default);
+  transition: background-color var(--duration-fast) var(--ease-move), color var(--duration-fast) var(--ease-move);
+}
+.ds-check-tile__chip > svg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }
+.ds-check-tile__label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font-size: var(--type-ui-label);
+  line-height: var(--line-height-normal);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ds-check-tile[aria-pressed='true'] { border-color: var(--border-success-subtle); }
+.ds-check-tile[aria-pressed='true'] .ds-check-tile__chip {
+  background-color: var(--bg-success-subtle);
+  color: var(--icon-success);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-check-tile:hover:not(:disabled):not([data-readonly]) { border-color: var(--border-default-hover); }
+}
+.ds-check-tile:active:not(:disabled):not([data-readonly]) { transform: scale(var(--scale-press)); }
+.ds-check-tile:disabled:not([data-readonly]) {
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
+}
+.ds-check-tile[data-readonly] { cursor: default; }
+
+/* Page hero: one panel, one status title, one message line, one non-numeric visual. */
+.ds-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--surface-raised);
+  border: var(--border-width-thin) solid var(--border-subtle);
+  border-radius: var(--radius-container);
+}
+.ds-hero__visual {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: -1;
+  inline-size: 50%;
+  max-inline-size: 20rem;
+  pointer-events: none;
+  color: var(--icon-subtle);
+}
+.ds-hero__visual > svg { inline-size: 100%; block-size: 100%; }
+.ds-hero__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-xs);
+  padding-block: var(--layout-hero-block);
+  padding-inline: var(--layout-hero-inset);
+}
+.ds-hero__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--inline-sm);
+  font-size: var(--type-display-3xl);
+  line-height: var(--line-height-snug);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-default);
+}
+.ds-hero__title > svg { flex: none; inline-size: var(--icon-xl); block-size: var(--icon-xl); }
+.ds-hero__title[data-intent='success'] { color: var(--text-success); }
+.ds-hero__title[data-intent='reward'] { color: var(--text-reward); }
+.ds-hero__message {
+  max-inline-size: var(--layout-prose-measure);
+  font-size: var(--type-ui-label);
+  line-height: var(--line-height-relaxed);
+  color: var(--text-subtle);
+  text-align: start;
+}
+.ds-hero__footer { padding: 0 var(--layout-hero-inset) var(--layout-hero-inset); }
+
+/* Due card: one form for every due layer (missed day, goal end, weekly, season end). */
+.ds-due-card { display: flex; flex-direction: column; gap: var(--stack-md); }
+.ds-due-card__head { display: flex; align-items: flex-start; gap: var(--inline-md); }
+.ds-due-card__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: var(--layout-tile-chip);
+  block-size: var(--layout-tile-chip);
+  border-radius: var(--radius-control);
+  background-color: var(--bg-neutral-subtle);
+  color: var(--icon-subtle);
+}
+.ds-due-card__chip > svg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }
+.ds-due-card__text { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--stack-xs); }
+.ds-due-card__title-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--inline-sm); min-block-size: var(--layout-tile-chip); }
+.ds-due-card__title { font-size: var(--type-ui-body); line-height: var(--line-height-normal); font-weight: var(--font-weight-bold); color: var(--text-default); }
+.ds-due-card__meta { font-size: var(--type-ui-meta); color: var(--text-subtlest); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ds-due-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-xs);
+  font-size: var(--type-ui-label);
+  line-height: var(--line-height-relaxed);
+  color: var(--text-subtle);
+  text-align: start;
+}
+.ds-due-card__content { display: flex; flex-direction: column; gap: var(--stack-sm); }
+.ds-due-card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--inline-sm); }
+
+/* In-page notice (InlineNotice): a fact about the current view. Same chip as the due card. */
+.ds-notice {
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--stack-sm) var(--inline-md);
+  padding: var(--layout-card-inset);
+  background-color: var(--surface-raised);
+  border: var(--border-width-thin) solid var(--border-subtle);
+  border-radius: var(--radius-container);
+}
+.ds-notice[data-tone='info'] { background-color: var(--bg-info-subtle); border-color: var(--border-info-subtle); }
+.ds-notice[data-tone='danger'] { background-color: var(--bg-danger-subtle); border-color: var(--border-danger-subtle); }
+.ds-notice[data-tone='success'] { background-color: var(--bg-success-subtle); border-color: var(--border-success-subtle); }
+.ds-notice__main { display: flex; align-items: flex-start; gap: var(--inline-md); flex: 1 1 16rem; min-inline-size: 0; }
+.ds-notice__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: var(--layout-tile-chip);
+  block-size: var(--layout-tile-chip);
+  border-radius: var(--radius-control);
+  background-color: var(--surface-nested);
+  color: var(--icon-subtle);
+}
+.ds-notice[data-tone='info'] .ds-notice__chip { color: var(--icon-info); }
+.ds-notice[data-tone='danger'] .ds-notice__chip { color: var(--icon-danger); }
+.ds-notice[data-tone='success'] .ds-notice__chip { color: var(--icon-success); }
+.ds-notice__chip > svg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }
+.ds-notice__text { display: flex; flex-direction: column; justify-content: center; gap: var(--stack-xs); min-inline-size: 0; min-block-size: var(--layout-tile-chip); }
+.ds-notice__title { font-size: var(--type-ui-label); line-height: var(--line-height-normal); font-weight: var(--font-weight-bold); color: var(--text-default); }
+.ds-notice__body { font-size: var(--type-ui-label); line-height: var(--line-height-relaxed); color: var(--text-subtle); text-align: start; }
+.ds-notice__action { flex: none; }
+@container (inline-size < 30rem) {
+  .ds-notice__action { flex-basis: 100%; }
+  .ds-notice__action > .ds-action { inline-size: 100%; }
+}
+
+/* Stepped progress: equal dividers over the track (four pillars = four steps). */
+.ds-progress-segments {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-evenly;
+  pointer-events: none;
+}
+.ds-progress-segments > span { inline-size: var(--space-1); background-color: var(--surface-raised); }
+
+/* List inside one card: rows have no card of their own; the featured row is one surface step up. */
+.ds-list { display: flex; flex-direction: column; gap: var(--stack-xs); }
+.ds-list-row {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-control);
+}
+.ds-list-row.is-featured { background-color: var(--surface-nested); }
+.ds-row-item {
+  justify-content: flex-start;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  min-block-size: var(--touch-target-min);
+  padding-block: var(--layout-row-block);
+  padding-inline: var(--inset-md);
+  gap: var(--inline-md);
+}
+.ds-row-item__text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--stack-xs); min-inline-size: 0; }
+.ds-row-item__heading { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--inline-sm); }
+.ds-row-item__title { font-size: var(--type-ui-label); font-weight: var(--font-weight-semibold); color: var(--text-default); }
+.ds-row-item__meta { font-size: var(--type-ui-meta); font-weight: var(--font-weight-regular); color: var(--text-subtlest); }
+
 @media (prefers-reduced-motion: reduce) {
-  .ds-action, .option-contract, .row-contract, .card-link-contract {
+  .ds-action, .option-contract, .row-contract, .card-link-contract, .ds-check-tile, .ds-check-tile__chip, .ds-status-mark {
     transition: none;
     scale: none;
   }
+  .ds-check-tile:active:not(:disabled) { transform: none; }
   .ds-action:active:not(:disabled):not(.is-disabled),
   .option-contract:active:not(:disabled),
   .card-link-contract:active:not(:disabled) { transform: none; }

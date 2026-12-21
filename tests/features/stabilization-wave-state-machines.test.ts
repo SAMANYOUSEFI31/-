@@ -129,8 +129,11 @@ describe('item 3 — optimistic goal check-ins and «نشد» → «ثبت‌ن�
     const commit = src.slice(src.indexOf('const commitGoalCheckin'), src.indexOf('const handleToggleGoalHabitDone'));
     assert.ok(commit.indexOf('setGoalCheckins(optimistic)') < commit.indexOf('await '), 'optimistic first');
     const block = read('src/features/goals/GoalsTodayBlock.tsx');
-    assert.match(block, /hasMenu = !isLocked && \(kind === 'unlogged' \|\| canClearMissed\)/);
-    assert.match(block, /if \(isMissed\) onClearMissed\?\.\(habit, selectedDate\)/);
+    // ADR-039: the «⋯» items are built per row; nothing while locked.
+    assert.match(block, /if \(!isLocked\) \{\s*if \(isMissed\) \{\s*if \(onClearMissed\)/);
+    assert.match(block, /label: 'ثبت‌نشده'[\s\S]*?onClearMissed\(habit, selectedDate\)/);
+    assert.match(block, /\} else if \(kind === 'unlogged'\) \{[\s\S]*?label: 'نشد'/);
+    assert.match(block, /menu\.length > 0 \?/);
   });
 });
 

@@ -1,3 +1,4 @@
+import { logBelongsToCycle } from './cycleDayRange';
 import { Cycle, DailyLog } from '../types.js';
 import { addDaysToDate } from '../utils/dateUtils.js';
 import { computeDailyProperties } from './bushidoCalculations.js';
@@ -191,8 +192,11 @@ export function deriveIncompleteUnresolvedLogs(
   const cycleLogsByDate = new Map<string, DailyLog>();
 
   for (const log of logs) {
-    const isCycleMatch = log.cycleId === currentCycle.id ||
-      (!log.cycleId && log.date >= currentCycle.startDate && log.date <= cycleEndDateFallback);
+    const isCycleMatch = logBelongsToCycle(log, {
+      id: currentCycle.id,
+      startDate: currentCycle.startDate,
+      endDate: cycleEndDateFallback,
+    });
 
     if (!isCycleMatch) continue;
 

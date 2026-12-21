@@ -105,7 +105,7 @@ describe('PR-W1 implementation intention', () => {
       'utf8'
     );
     const battlefieldHabit = fs.readFileSync(
-      path.join(root, 'src/features/battlefield/components/BattlefieldHabitCard.tsx'),
+      path.join(root, 'src/features/battlefield/components/PillarTiles.tsx'),
       'utf8'
     );
     assert.doesNotMatch(todayBlock, /intentionCue|قصد اجرا|ImplementationIntention/);

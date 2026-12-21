@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* ADR-039 ت۴: hover belongs to a precise pointer only; a finger never leaves a stuck hover. */
+@custom-variant hover (@media (hover: hover) and (pointer: fine) { &:hover });
+
 /*
  * Global base styles. Values come only from design tokens (design-system/tokens.json →
  * design-system/tokens.css); utilities that read tokens live in src/styles/tokens.css (ADR-033).
@@ -58,8 +61,8 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-offset-mobile) + var(--sample-bar-offset, 0px) + var(--space-1));
   scroll-padding-bottom: var(--dock-clearance);
-  overscroll-behavior-x: none;
-  overscroll-behavior-y: auto;
+  /* ADR-039 ت۴: no rubber-band or pull-to-refresh on the whole page; live sync replaces reload. */
+  overscroll-behavior: none;
   scrollbar-gutter: stable;
   touch-action: manipulation;
   width: 100%;
@@ -86,8 +89,7 @@ body {
   text-rendering: optimizeLegibility;
   min-height: 100vh;
   min-height: 100dvh;
-  overscroll-behavior-x: none;
-  overscroll-behavior-y: auto;
+  overscroll-behavior: none;
   width: 100%;
   max-width: 100%;
 }
@@ -101,6 +103,18 @@ body {
   display: flex;
   flex-direction: column;
 }
+
+/*
+ * ADR-039 ت۴, installed-software feel: controls are not text. No selection, no long-press callout,
+ * no tap flash on anything the user presses; text fields and content stay selectable.
+ */
+button, [role='button'], [role='menuitem'], [role='tab'], nav, label,
+.ds-action, .option-contract, .row-contract, .card-link-contract, .ds-check-tile, .ds-badge, .ds-section-header {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+img, svg { -webkit-user-drag: none; }
 
 /* iOS Retina SVG & icon crisp rendering */
 svg {

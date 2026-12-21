@@ -29,11 +29,10 @@ describe('Adaptive per-view layouts (BA-24 PR3)', () => {
     assert.match(primitives, /\.layout-sticky-aside\b/);
   });
 
-  it('Battlefield shares the page column with compact score strip (BA-64 — no hollow start-align)', () => {
-    assert.match(battlefield, /battlefield-day-adaptive-layout/);
-    assert.match(battlefield, /data-layout="page-column"/);
-    assert.match(battlefield, /battlefield-day-score-strip/);
-    assert.match(battlefield, /variant="strip"/);
+  it('Battlefield shares the page column; the day status is one hero, not a score strip (BA-64 → ADR-039)', () => {
+    assert.match(battlefield, /id="battlefield-view-root"\s+data-layout="page-column"/);
+    assert.match(battlefield, /<DayStatusHero\b/);
+    assert.doesNotMatch(battlefield, /battlefield-day-score-strip/);
     assert.doesNotMatch(battlefield, /max-w-2xl ms-0 me-auto/);
     assert.doesNotMatch(battlefield, /lg:grid-cols-12/);
     assert.doesNotMatch(battlefield, /battlefield-day-score-aside/);

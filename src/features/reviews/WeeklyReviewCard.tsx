@@ -4,9 +4,9 @@ import { formatPersianDate } from '../../../shared/utils/dateUtils';
 import { REVIEW_CONFIG } from '../../../shared/config/reviewConfig';
 import { WEEKLY_REVIEW_COPY } from '../../../shared/config/reviewStrategicTurnCopy';
 import { trackProductEvent } from '../../shared/analytics';
-import { ClipboardList, X } from 'lucide-react';
+import { ClipboardList } from 'lucide-react';
 
-import { Button, TextArea, Card, RowButton } from '../../design-system';
+import { Button, TextArea, DueCard, RowButton } from '../../design-system';
 import { NoteConflictChoice } from '../battlefield/NoteConflictChoice';
 import { clearNoteConflict, readNoteConflict } from '../../sync/conflictIntent';
 import { markFormDirty, readNamespacedDraft, writeNamespacedDraft } from '../../shared/pwa/formDrafts';
@@ -70,53 +70,25 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
   const copy = WEEKLY_REVIEW_COPY;
 
   return (
-    <Card
+    <DueCard
       id="battlefield-weekly-review-card"
-      role="region"
-      aria-labelledby="weekly-review-title"
-      aria-describedby="weekly-review-description weekly-review-framing"
-      className="text-role-primary"
-      dir="rtl"
+      titleId="weekly-review-title"
+      descriptionId="weekly-review-description"
+      icon={<ClipboardList />}
+      title={copy.titleFa}
+      meta={<>{formatPersianDate(periodStart, { short: true })} تا {formatPersianDate(periodEnd, { short: true })}</>}
+      description={
+        <>
+          <p>
+            استاندارد {toPersianDigits(counts.standard)}، ناقص {toPersianDigits(counts.incomplete)}،
+            ثبت‌نشده {toPersianDigits(counts.unlogged)}.
+          </p>
+          {meaningLine.trim() ? <p>معنا یا چرایی چرخه: {meaningLine.trim()}</p> : null}
+          <p id="weekly-review-framing">{copy.framingFa}</p>
+        </>
+      }
+      dismiss={{ label: copy.later.dismissAriaFa, title: copy.later.dismissTitleFa, onDismiss: onLater }}
     >
-      <div className="flex items-start gap-3">
-        <div className="w-9 h-9 radius-control surface-z2 text-role-secondary border-standard flex items-center justify-center shrink-0">
-          <ClipboardList className="w-4 h-4 text-role-secondary" aria-hidden="true" />
-        </div>
-
-        <div className="flex-1 min-w-0 space-y-2">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0 space-y-1">
-              <h3 id="weekly-review-title" className="text-sm font-bold text-role-primary">
-                {copy.titleFa}
-              </h3>
-              <p
-                id="weekly-review-description"
-                className="text-xs text-role-secondary leading-relaxed"
-              >
-                بازهٔ {formatPersianDate(periodStart, { short: true })} تا {formatPersianDate(periodEnd, { short: true })}: استاندارد{' '}
-                {toPersianDigits(counts.standard)}، ناقص {toPersianDigits(counts.incomplete)}،
-                ثبت‌نشده {toPersianDigits(counts.unlogged)}.
-              </p>
-              {meaningLine.trim() ? (
-                <p className="text-xs text-role-secondary leading-relaxed">
-                  معنا یا چرایی چرخه: {meaningLine.trim()}
-                </p>
-              ) : null}
-              <p id="weekly-review-framing" className="text-xs text-role-secondary leading-relaxed">
-                {copy.framingFa}
-              </p>
-            </div>
-            <Button variant="icon"
-              type="button"
-              onClick={onLater}
-              className="shrink-0"
-              title={copy.later.dismissTitleFa}
-              aria-label={copy.later.dismissAriaFa}
-            >
-              <X className="w-4 h-4" aria-hidden="true" />
-            </Button>
-          </div>
-
           {noteConflict ? (
             <NoteConflictChoice
               conflict={noteConflict}
@@ -148,7 +120,7 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
             placeholder={copy.notePlaceholderFa}
           />
 
-          <div className="flex flex-col gap-2" data-action-row="strategic-turn">
+          <div className="ds-due-card__content" data-action-row="strategic-turn">
             <RowButton layout="detail"
               type="button"
               onClick={() => {
@@ -157,8 +129,8 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
                 onContinue(trimmedNote || undefined);
               }}
             >
-              <span className="text-xs font-bold whitespace-nowrap">{copy.continue.labelFa}</span>
-              <span className="text-xs font-semibold text-role-secondary leading-relaxed">
+              <span>{copy.continue.labelFa}</span>
+              <span>
                 {copy.continue.explanationFa}
               </span>
             </RowButton>
@@ -170,8 +142,8 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
                 onAdjust(trimmedNote || undefined);
               }}
             >
-              <span className="text-xs font-semibold whitespace-nowrap">{copy.adjust.labelFa}</span>
-              <span className="text-xs font-semibold text-role-secondary leading-relaxed">
+              <span>{copy.adjust.labelFa}</span>
+              <span>
                 {copy.adjust.explanationFa}
               </span>
             </RowButton>
@@ -182,14 +154,12 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
                 onEnd(trimmedNote || undefined);
               }}
             >
-              <span className="text-xs font-semibold whitespace-nowrap">{copy.end.labelFa}</span>
-              <span className="text-xs font-semibold text-role-secondary leading-relaxed">
+              <span>{copy.end.labelFa}</span>
+              <span>
                 {copy.end.explanationFa}
               </span>
             </RowButton>
           </div>
-        </div>
-      </div>
-    </Card>
+    </DueCard>
   );
 };

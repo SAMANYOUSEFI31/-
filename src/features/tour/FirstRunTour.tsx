@@ -32,8 +32,8 @@ export const TOUR_STEPS: TourStep[] = [
     icon: Swords
   },
   {
-    id: 'step-score',
-    targetId: 'battlefield-score-card',
+    id: 'step-day-status',
+    targetId: 'battlefield-day-status',
     title: 'روز استاندارد',
     badge: '۴ از ۴ پایه',
     description: 'اگر روز کامل نشود، یک مرور اختیاری برای آن روز پیشنهاد می‌شود. دلیل اختیاری است؛ ثبت امروز باز می‌ماند.',
