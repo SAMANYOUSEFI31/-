@@ -1,6 +1,6 @@
 # مدل داده و قوانین پایگاه داده (Data Model SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): حذف `hardTask`، `specialMission` و `customHabit*`، افزودن `DailyLog.focusGoalHabitId`، کات‌آف پیش‌فرض ۳ با بازهٔ ۰..۴؛ موج ۵: حذف `GoalHabit.goalId`؛ L1 مشتق است و در اسکیما enum سه‌مقداری نیست؛ تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/`، `server/utils/validation.ts`، `shared/utils/clientCycleId.ts` و قفل مدنی `DailyLog.date`)
+> **آخرین هم‌ترازی با کد:** ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (مهاجرت `20261223_logged_on_day`؛ موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): حذف `hardTask`، `specialMission` و `customHabit*`، افزودن `DailyLog.focusGoalHabitId`، کات‌آف پیش‌فرض ۳ با بازهٔ ۰..۴؛ موج ۵: حذف `GoalHabit.goalId`؛ L1 مشتق است و در اسکیما enum سه‌مقداری نیست؛ تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/`، `server/utils/validation.ts`، `shared/utils/clientCycleId.ts` و قفل مدنی `DailyLog.date`)
 >
 > **منبع حقیقت برای:** ساختار ۱۳ مدل و ۴ Enum پایگاه داده، روابط حذف (`Cascade` / `SetNull`)، کلیدهای یکتا، ایندکس‌ها و فهرست کامل مایگریشن‌ها.
 >
@@ -81,6 +81,7 @@ erDiagram
         string focusGoalHabitId
         int revision
         string lastClientOperationId
+        string loggedOnDay
     }
 
     Goal {
@@ -134,6 +135,7 @@ erDiagram
         string date
         string state
         int revision
+        string loggedOnDay
     }
 
     Review {
@@ -154,7 +156,7 @@ erDiagram
 | ------------------ | ------------------------------------ | ------------------------------------- | ----------------------------------------------------------------------------- |
 | `User`             | `email`، `phoneNumber`               | ریشهٔ آبشاری                          | دارای `tokenVersion`، `analyticsOptOut`، `datasetGeneration` (پیش‌فرض ۱) و `nightOwlCutoffHour` (پیش‌فرض ۳، بازهٔ ۰..۴ در Zod) |
 | `Cycle`            | —                                    | `User → Cascade`                      | دارای `lengthDays` (۳۰|۹۰)، `plannedEndDate` و `endedEarlyAt`. شناسهٔ ساخت کلاینت `cycle-` به‌اضافهٔ UUID است، نه فقط `Date.now()` |
-| `DailyLog`         | `(cycleId, date)` و `(userId, date)` | `User` و `Cycle → Cascade`            | `date` رشتهٔ مدنی قفل‌شدهٔ `YYYY-MM-DD` است؛ هر تاریخ فقط مال یک فصل؛ چهار پایهٔ بولی؛ `focusGoalHabitId` (`TEXT` اختیاری، بی‌FK) = انتخاب «مأموریت امروز» بین چند عادت سررسید، که موتور با سررسید همان روز می‌سنجد؛ `DayStatus` فقط `STANDARD` | `INCOMPLETE` |
+| `DailyLog`         | `(cycleId, date)` و `(userId, date)` | `User` و `Cycle → Cascade`            | `date` رشتهٔ مدنی قفل‌شدهٔ `YYYY-MM-DD` است؛ هر تاریخ فقط مال یک فصل؛ چهار پایهٔ بولی؛ `focusGoalHabitId` (`TEXT` اختیاری، بی‌FK) = انتخاب «مأموریت امروز» بین چند عادت سررسید، که موتور با سررسید همان روز می‌سنجد؛ `DayStatus` فقط `STANDARD` | `INCOMPLETE`؛ `loggedOnDay` (`TEXT` اختیاری) = روز منطقی دستگاه در نخستین نوشتن (`clientLogicalToday`)، فقط برای KPI |
 | `OtpCode`          | —                                    | `User → Cascade` (اختیاری)            | چالش ۵ رقمی با سقف ۵ تلاش و `purpose`                                         |
 | `Subscription`     | `authority`                          | `User → SetNull`                      | `userId` پس از حذف حساب nullable؛ `anonymizedAt`؛ وضعیت `PENDING` | `SUCCESS` | `FAILED` |
 | `BootcampProgress` | `(userId, programId, dayIndex)`      | `User → Cascade`                      | پیشرفت درس‌های راهنمای ماهانه با `revision` و idempotency                     |
@@ -164,7 +166,7 @@ erDiagram
 | `GoalHabit`        | —                                    | `User → Cascade`                      | عادت مستقل است و ستون هدف ندارد؛ هدف فقط از راه `GoalHabitLink` به عادت می‌رسد (ستون قدیمی `goalId` در مهاجرت `20261220_wave5_drop_goalhabit_goalid` حذف شد؛ پیش از حذف، هر جفت بی‌پیوند همان‌طور که M2 می‌ساخت پیوند گرفت). `archivedAt` = وضعیت فعلی؛ `archivedPeriods` (JSON، پیش‌فرض `[]`) = تاریخچهٔ بایگانی: روزهای پیش از بایگانی در شمارش اهداف می‌مانند (مهاجرت `20261215_habit_archive_periods`) |
 | `GoalHabitLink`    | `(goalId, goalHabitId)`              | `User`، `Goal`، `GoalHabit → Cascade` | پیوند چند-به-چند با `pastPeriods` JSON؛ جدا کردن = تغییر وضعیت، نه حذف ردیف   |
 | `GoalPillarLink`   | `(goalId, pillarKey)`                | `User`، `Goal → Cascade`              | پیوند فقط‌خواندنی به ۴ پایهٔ خانه (`wakeUp`، `workout`، `study`، `journal`)؛ پیوندهای `hardTask` در مهاجرت موج ۱ PRD پاک شدند |
-| `GoalCheckin`      | `(goalHabitId, date)`                | `User`، `GoalHabit → Cascade`         | `state` = `done` | `missed`؛ نبود ردیف = ثبت‌نشده                             |
+| `GoalCheckin`      | `(goalHabitId, date)`                | `User`، `GoalHabit → Cascade`         | `state` = `done` | `missed`؛ نبود ردیف = ثبت‌نشده؛ `loggedOnDay` مثل `DailyLog` |
 
 ### Enumهای فعال در اسکیما
 
@@ -193,6 +195,7 @@ erDiagram
 17. `20261220_wave5_free_tier_default`
 18. `20261221_prd_wave1_four_pillars_focus` — حذف `DailyLog.hardTask`، `DailyLog.specialMission` و `Cycle.customHabit{BankId,Title,Subtitle}`؛ افزودن `DailyLog.focusGoalHabitId`؛ حذف پیوندهای `GoalPillarLink` به `hardTask`؛ پیش‌فرض `User.nightOwlCutoffHour` = ۳ و برگرداندن مقدار بیرون ۰..۴ به ۳ (پیشوند `20261221` فقط برای ترتیب پس از مهاجرت‌های `20261220_wave5_*` است)
 19. `20261222_wave5_cycle_pass` — گذرنامهٔ فصل ([ADR-040](../decisions/040-cycle-pass.md)): افزودن `User.passPlanId`، `passExpiresAt`، `passPausedAt`، `passLastPauseAt`، `freeSeasonEndsOn`؛ انتقال هر پایان قبلی VIP یا راهنما به `passExpiresAt`؛ حذف `tier`، `isVip`، `vipSince`، `vipExpiresAt`، `bootcampExpiresAt`، مقدار `VIP` از `UserRole` و نوع `UserTier`
+20. `20261223_logged_on_day` — افزودن ستون اختیاری `loggedOnDay` به `DailyLog` و `GoalCheckin`: روز منطقی دستگاه در نخستین نوشتن، تا KPI تیک به‌موقعِ آفلاین را از ثبت تأخیری جدا کند (ممیزی Gemini بند ۶). ردیف‌های قبلی `null` می‌مانند و KPI برایشان قاعدهٔ `createdAt` را نگه می‌دارد
 
 ## ۳. نقشه کد (Code Map)
 

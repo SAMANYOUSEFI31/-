@@ -271,6 +271,8 @@ export interface DBGoalCheckin {
   state: string;
   revision: number;
   lastClientOperationId?: string | null;
+  /** Device logical day of the first write (clientLogicalToday); null = unknown (older rows). Analytics only. */
+  loggedOnDay?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -293,6 +295,8 @@ export interface DBDailyLog {
   countermeasure?: string | null;
   aiFeedback?: string | null;
   notes?: string | null;
+  /** Device logical day of the first write (clientLogicalToday); null = unknown (older rows). Analytics only. */
+  loggedOnDay?: string | null;
   revision: number;
   createdAt: string;
   updatedAt: string;

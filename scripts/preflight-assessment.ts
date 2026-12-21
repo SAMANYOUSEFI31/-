@@ -203,7 +203,8 @@ export const EXPECTED_INCREMENTAL_MIGRATIONS = [
   "20261220_wave5_drop_goalhabit_goalid",
   "20261220_wave5_free_tier_default",
   "20261221_prd_wave1_four_pillars_focus",
-  "20261222_wave5_cycle_pass"
+  "20261222_wave5_cycle_pass",
+  "20261223_logged_on_day"
 ];
 
 function arraysEqual(a: string[], b: string[]): boolean {

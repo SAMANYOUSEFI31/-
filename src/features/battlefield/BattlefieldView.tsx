@@ -82,7 +82,6 @@ import {
 import { useUndoNotice } from '../goals/UndoNotice';
 import { isAnyOverlayOpen } from '../../shared/hooks/useBodyScrollLock';
 import { resolveBattlefieldArrowDayDelta, resolvePillarShortcut } from './dayNavKeyboard';
-import { isVirtualIncompletePlaceholder } from '../../../shared/engine/incompleteAutopsy';
 interface BattlefieldViewProps {
   currentCycle: Cycle | null;
   metrics?: CycleMetrics | null;
@@ -203,7 +202,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
 
   // Local optimistic state for zero-latency synchronous habit check toggles
   const [optimisticLog, setOptimisticLog] = useState<DailyLog | null>(null);
-  const undo = useUndoNotice();
   const yesterdayUndo = useUndoNotice();
   const [isOnline, setIsOnline] = useState(
     typeof navigator === 'undefined' ? true : navigator.onLine
@@ -729,13 +727,9 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
       haptics.lightTap();
     }
 
+    // No header Undo (Gemini audit item 8): the tile stays where it was, so a second tap is the
+    // undo and writes the same day state; a second control for it was noise.
     onUpdateLog(updated);
-    const previous = { ...baseLog };
-    undo.show(nextVal ? 'پایه ثبت شد.' : 'تیک پایه برداشته شد.', () => {
-      latestActiveLogRef.current = previous;
-      setOptimisticLog(isVirtualIncompletePlaceholder(previous) ? null : previous);
-      onUpdateLog(previous);
-    });
   };
 
   pillarShortcutRef.current = isPillarsLocked ? null : toggleHabit;
@@ -808,7 +802,9 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
       .sort(compareCycleLogs(currentCycle.id))[0];
   const yesterdayLog = findYesterdayRow() ?? createVirtualIncompletePlaceholder(currentCycle.id, yesterday);
   // PRD 2.3: yesterday's forgotten pillars are ticked inside its due card (ADR-038 window: yesterday
-  // is always inside it), with the same Undo as today's tiles.
+  // is always inside it). Unlike today's tiles this keeps a 10s Undo: the card changes or leaves
+  // the queue as the tick lands (unlogged → incomplete, four pillars → gone), so the tile that was
+  // tapped may no longer be there to tap again.
   const toggleYesterdayPillar = (key: HabitKey) => {
     if (isCycleArchived || isDemoCyclePreview) return;
     const base = findYesterdayRow() ?? yesterdayLog;
@@ -979,7 +975,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               سوابق این فصل در «سوابق» می‌ماند؛ ثبت روز تازه در فصل بعد انجام می‌شود.
             </InlineNotice>
           ) : showCycleEndReview && onOpenCycleEndReview ? (
-            <CycleEndDueCard cycle={currentCycle} onOpen={onOpenCycleEndReview} />
+            <CycleEndDueCard cycle={currentCycle} today={logicalToday} onOpen={onOpenCycleEndReview} />
           ) : showMissedDayReview ? (
             <MissedDayReviewCard
               unresolvedLogs={unresolvedPastLogs}
@@ -1089,21 +1085,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                     <span id="battlefield-foundation-standard-helper">هر {toPersianDigits(PILLAR_COUNT)} پایه انجام شود = روز استاندارد</span>؛ با انجام مأموریت امروز، روز پیشرو.
                   </InfoTip>
                 </>
-              }
-              trailing={
-                undo.notice ? (
-                  <span role="status">
-                    <Button
-                      variant="ghost"
-                      id="battlefield-pillar-undo-btn"
-                      aria-label={`بازگردانی: ${undo.notice.message}`}
-                      onClick={() => { undo.notice?.undo(); undo.clear(); }}
-                    >
-                      <Undo2 aria-hidden="true" />
-                      بازگردانی
-                    </Button>
-                  </span>
-                ) : null
               }
             />
             <PillarTiles

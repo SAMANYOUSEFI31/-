@@ -18,7 +18,7 @@
 | سوایپ جایگزین دارد | هر سوایپ روز یا تب دکمهٔ تک‌اشاره‌گر دارد. | [`docs/current/flows/03-battlefield-and-day.md`](./docs/current/flows/03-battlefield-and-day.md) |
 | کیبورد | Tab به کنترل‌ها می‌رسد. میانبر ناوبری `Alt+رقم` است و هنگام تایپ در فیلد اجرا نمی‌شود. میانبر تک‌حرفی نیست. روی میدان، جهت افقی روز را عوض می‌کند. | [`docs/current/ux-shell.md`](./docs/current/ux-shell.md) |
 | اجرای تیک روی up-event | تیک با `click` تمام می‌شود، نه با پایین آمدن اشاره‌گر. | [`docs/current/ux-shell.md`](./docs/current/ux-shell.md) |
-| Undo کوتاه | پس از تیک خانه، بازگردانی حدود ۱۰ ثانیه روی همان صفحه هست. تاریخچهٔ Undo جلسه ساخته نمی‌شود. حقیقت روز عوض نمی‌شود. | [`docs/current/flows/03-battlefield-and-day.md`](./docs/current/flows/03-battlefield-and-day.md) |
+| Undo کوتاه | تیک خانه همان‌جا برمی‌گردد، بی دیالوگ تأیید: کاشی امروز با ضربهٔ دوباره (همان حالت روز را می‌نویسد)، و کاشی دیروز در کارت سررسید با بازگردانی حدود ۱۰ ثانیه، چون آن کارت با نشستن تیک عوض می‌شود یا می‌رود. تاریخچهٔ Undo جلسه ساخته نمی‌شود. حقیقت روز عوض نمی‌شود. | [`docs/current/flows/03-battlefield-and-day.md`](./docs/current/flows/03-battlefield-and-day.md) |
 | قفل اسکرول مودال | مودال اسکرول پس‌زمینه را قفل می‌کند و `Escape` بالاترین لایه را می‌بندد. | [`docs/current/ux-shell.md`](./docs/current/ux-shell.md) |
 | توضیح بریده نشود | شرح کارت با `truncate` قطع نمی‌شود. | [`AGENTS.md`](./AGENTS.md) |
 | رقم و RTL | ریشه `lang=fa` `dir=rtl` است. عدد نمایشی فارسی است. | [`docs/current/ux-shell.md`](./docs/current/ux-shell.md) |

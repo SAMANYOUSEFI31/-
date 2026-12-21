@@ -44,6 +44,8 @@ interface TodayItem {
 }
 
 const PIN_LABEL = 'انتخاب به‌عنوان مأموریت امروز';
+/** Shown while several goal steps are due and none is the day's mission yet. */
+export const MISSION_PICK_HINT = 'چند گام سررسید است؛ یکی را با ستاره مأموریت امروز کن تا روز استاندارد، روز پیشرو شود.';
 
 /**
  * «گام‌های هدف امروز» (PRD 2.2): the Battlefield's second block. One card, one row per due goal
@@ -119,6 +121,9 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
   const doneCount = items.filter((item) => item.kind === 'done').length;
   // Picking matters only when there is a choice; one due habit is the mission by itself.
   const canPin = Boolean(onPinMission) && !isLocked && items.length > 1;
+  // Gemini audit item 9: with a choice and no pick yet there is no mission, so «روز پیشرو» is out
+  // of reach until one is starred. One calm line says how; it leaves once a habit is picked.
+  const showPickHint = canPin && !missionHabitId;
 
   return (
     <section id={idPrefix} aria-labelledby={`${idPrefix}-heading`} dir="rtl">
@@ -139,6 +144,11 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
           </>
         }
       />
+      {showPickHint ? (
+        <p id={`${idPrefix}-pick-hint`} className="ds-section-hint text-sm text-role-secondary leading-relaxed text-start">
+          {MISSION_PICK_HINT}
+        </p>
+      ) : null}
       <Card>
         <List>
           {items.map(({ habit, goals: habitGoals, kind }) => {
