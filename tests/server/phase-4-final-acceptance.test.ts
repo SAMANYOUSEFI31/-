@@ -30,8 +30,8 @@ describe('Phase 4 Final Acceptance', () => {
 
   const ambUser = 'usr_ambiguous_tester';
   const userBeta = 'usr_beta_tester';
-  const ambToken = generateToken({ userId: ambUser, phoneNumber: '09129998877', isVip: true, tier: 'VIP' });
-  const betaToken = generateToken({ userId: userBeta, phoneNumber: '09129998888', isVip: true, tier: 'VIP' });
+  const ambToken = generateToken({ userId: ambUser, phoneNumber: '09129998877' });
+  const betaToken = generateToken({ userId: userBeta, phoneNumber: '09129998888' });
 
   let server: http.Server;
   let baseUrl = '';
@@ -68,12 +68,12 @@ describe('Phase 4 Final Acceptance', () => {
     memoryStore.dailyLogs.length = 0;
     memoryStore.users = [{
       id: ambUser, phoneNumber: '09129998877', email: 'test@local', name: 'Test',
-      passwordHash: '', tier: 'vip', isVip: true, isAdmin: false, tokenVersion: 0,
+      passwordHash: '', isAdmin: false, tokenVersion: 0,
       createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
     },
     {
       id: userBeta, phoneNumber: '09129998888', email: 'beta@local', name: 'Beta',
-      passwordHash: '', tier: 'vip', isVip: true, isAdmin: false, tokenVersion: 0,
+      passwordHash: '', isAdmin: false, tokenVersion: 0,
       createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
     }];
   });

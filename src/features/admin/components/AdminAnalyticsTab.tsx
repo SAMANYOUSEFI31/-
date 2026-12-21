@@ -1,3 +1,4 @@
+import { holdsPass, passEndsAt } from '../adminPass';
 import React from 'react';
 import { AdminUserItem, AdminOverviewStats, DisciplineKpis } from '../../../../shared/types';
 import { toPersianDigits, formatPersianToman } from '../../../../shared/utils/numberUtils';
@@ -25,7 +26,7 @@ export type AnalyticsTimeRange = '7d' | '30d' | '90d' | '1y' | 'all';
 
 export interface MacroAnalytics {
   windowSignups: number;
-  windowVips: number;
+  windowPassBuyers: number;
   windowConversionRate: number;
   windowRevenue: number;
   windowAOV: number;
@@ -37,7 +38,7 @@ export interface MacroAnalytics {
 export interface CohortBucket {
   count: number;
   activeRate: number;
-  vipCount: number;
+  passCount: number;
 }
 
 export interface CohortData {
@@ -88,7 +89,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                       دیدگاه کلان رشد، سلامت محصول و درآمد
                     </h2>
                     <p className="text-xs text-role-secondary mt-0.5">
-                      رصد بازه‌های زمانی، مقایسه همزمان روند جذب و تبدیل به VIP، و سلامت ماندگاری جنگجویان
+                      رصد بازه‌های زمانی، مقایسه همزمان روند جذب و خرید گذرنامه، و سلامت ماندگاری جنگجویان
                     </p>
                   </div>
                 </div>
@@ -182,7 +183,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
             <TrendCurvedChart
               buckets={macroAnalytics.buckets}
               windowSignups={macroAnalytics.windowSignups}
-              windowVips={macroAnalytics.windowVips}
+              windowPassBuyers={macroAnalytics.windowPassBuyers}
               windowConversionRate={macroAnalytics.windowConversionRate}
               windowRevenue={macroAnalytics.windowRevenue}
               windowActiveUsers={macroAnalytics.windowActiveUsers}
@@ -246,15 +247,15 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                     </div>
                   </div>
 
-                  {/* Step 3: VIP Paid */}
+                  {/* Step 3: pass purchased */}
                   <div>
                     <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="text-role-primary font-semibold">۳. ارتقا به عضویت سامورایی VIP</span>
+                      <span className="text-role-primary font-semibold">۳. خرید گذرنامهٔ فصل</span>
                       <span className="font-mono font-bold text-reward">
-                        {toPersianDigits(users.filter(u => u.isVip).length)} (
+                        {toPersianDigits(users.filter(u => holdsPass(u)).length)} (
                         {toPersianDigits(
                           users.length > 0
-                            ? ((users.filter(u => u.isVip).length / users.length) * 100).toFixed(1)
+                            ? ((users.filter(u => holdsPass(u)).length / users.length) * 100).toFixed(1)
                             : 0
                         )}٪)
                       </span>
@@ -265,7 +266,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                         style={{
                           transform: `scaleX(${
                             users.length > 0
-                              ? Math.max(0, Math.min(1, users.filter(u => u.isVip).length / users.length))
+                              ? Math.max(0, Math.min(1, users.filter(u => holdsPass(u)).length / users.length))
                               : 0
                           })`,
                         }}
@@ -302,7 +303,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                         تازه پیوسته (کمتر از ۷ روز)
                       </span>
                       <span className="text-xs text-role-secondary">
-                        {toPersianDigits(cohortData.newbies.count)} کاربر ({toPersianDigits(cohortData.newbies.vipCount)} VIP)
+                        {toPersianDigits(cohortData.newbies.count)} کاربر ({toPersianDigits(cohortData.newbies.passCount)} گذرنامه)
                       </span>
                     </div>
                     <div className="text-end">
@@ -319,7 +320,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                         مستقر در نبرد (۷ تا ۳۰ روز)
                       </span>
                       <span className="text-xs text-role-secondary">
-                        {toPersianDigits(cohortData.settled.count)} کاربر ({toPersianDigits(cohortData.settled.vipCount)} VIP)
+                        {toPersianDigits(cohortData.settled.count)} کاربر ({toPersianDigits(cohortData.settled.passCount)} گذرنامه)
                       </span>
                     </div>
                     <div className="text-end">
@@ -336,7 +337,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                         کهنه‌سربازان بوشیدو (بیش از ۳۰ روز)
                       </span>
                       <span className="text-xs text-role-secondary">
-                        {toPersianDigits(cohortData.veterans.count)} کاربر ({toPersianDigits(cohortData.veterans.vipCount)} VIP)
+                        {toPersianDigits(cohortData.veterans.count)} کاربر ({toPersianDigits(cohortData.veterans.passCount)} گذرنامه)
                       </span>
                     </div>
                     <div className="text-end">
@@ -408,7 +409,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   </div>
                   <div className="mt-2">
                     <span className="text-xl font-bold text-role-primary font-mono">
-                      {toPersianDigits(stats?.totalCycles ?? users.reduce((acc, u) => acc + (u.cyclesCount || 0), 0))}
+                      {toPersianDigits(stats?.activeCycles ?? users.reduce((acc, u) => acc + (u.cyclesCount || 0), 0))}
                     </span>
                     <span className="text-xs text-role-secondary ms-1">چرخه نبرد</span>
                     <p className="text-xs text-role-secondary mt-0.5">پایگاه تعهدات جنگجویان</p>

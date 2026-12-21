@@ -32,16 +32,12 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
 
   const tokenUserA = generateToken({
     userId: userA,
-    phoneNumber: '09121111111',
-    isVip: false,
-    tier: 'FREE'
+    phoneNumber: '09121111111'
   });
 
   const tokenUserB = generateToken({
     userId: userB,
-    phoneNumber: '09122222222',
-    isVip: false,
-    tier: 'FREE'
+    phoneNumber: '09122222222'
   });
 
   before(async () => {
@@ -73,14 +69,10 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
         name: 'کاربر آلفا',
         email: null,
         passwordHash: null,
-        tier: 'free',
-        isVip: false,
         isAdmin: false,
         tokenVersion: 0,
         nightOwlCutoffHour: 4,
         accentTheme: 'amber',
-        vipSince: null,
-        vipExpiresAt: null,
         paymentRefId: null,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
@@ -91,14 +83,10 @@ describe('Phase 3A.2: Server-Side Cycle and DailyLog Ownership Integrity Suite',
         name: 'کاربر بتا',
         email: null,
         passwordHash: null,
-        tier: 'free',
-        isVip: false,
         isAdmin: false,
         tokenVersion: 0,
         nightOwlCutoffHour: 4,
         accentTheme: 'amber',
-        vipSince: null,
-        vipExpiresAt: null,
         paymentRefId: null,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()

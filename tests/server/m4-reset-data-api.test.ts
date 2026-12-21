@@ -24,8 +24,8 @@ const MARK_B = 'M4-RESET-PRIVATE-BETA-8834';
 function user(id: string, phone: string) {
   const now = new Date().toISOString();
   return {
-    id, phoneNumber: phone, name: id, email: null, passwordHash: null, tier: 'free', isVip: false, isAdmin: false,
-    tokenVersion: 0, nightOwlCutoffHour: 4, accentTheme: 'amber', vipSince: null, vipExpiresAt: null,
+    id, phoneNumber: phone, name: id, email: null, passwordHash: null, isAdmin: false,
+    tokenVersion: 0, nightOwlCutoffHour: 4, accentTheme: 'amber', passPlanId: null, passExpiresAt: null,
     paymentRefId: null, createdAt: now, updatedAt: now,
   };
 }
@@ -49,7 +49,7 @@ function rowsFor(userId: string, mark: string) {
 describe('M4 server: POST /api/me/reset-data', () => {
   let server: http.Server;
   let baseUrl = '';
-  const tokenA = generateToken({ userId: userA, phoneNumber: '09120000011', isVip: false, tier: 'FREE' });
+  const tokenA = generateToken({ userId: userA, phoneNumber: '09120000011' });
 
   before(async () => {
     server = http.createServer(app);

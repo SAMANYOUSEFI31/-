@@ -21,7 +21,8 @@ import {
   clearSessionToken
 } from '../shared/auth/sessionTokenStore';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
-import type { SystemState, UserSubscriptionTier } from '../../shared/types';
+import type { SystemState } from '../../shared/types';
+import { passFieldsFromServer } from '../../shared/offer/entitlement';
 
 export const IMPERSONATOR_TOKEN_KEY = 'bushido_impersonator_token';
 export const IMPERSONATING_USER_KEY = 'bushido_impersonating_user';
@@ -35,10 +36,8 @@ export type ExitImpersonationResult =
         name: string;
         email?: string | null;
         phoneNumber?: string | null;
-        isVip: boolean;
         isAdmin: boolean;
-        tier?: UserSubscriptionTier;
-      };
+      } & ReturnType<typeof passFieldsFromServer>;
       adminToken: string;
       messageFa: string;
     }
@@ -202,9 +201,8 @@ export async function validateAdminTokenForExit(
         name: user.name || 'مدیر سامانه',
         email: user.email || null,
         phoneNumber: user.phoneNumber || null,
-        isVip: Boolean(user.isVip),
         isAdmin: true,
-        tier: user.tier || 'vip_samurai'
+        ...passFieldsFromServer(user),
       },
       adminToken: cleanToken,
       messageFa: 'به حساب مدیریت بازگشتید.'
@@ -230,10 +228,8 @@ export function buildExitImpersonationSuccessState(
     name: string;
     email?: string | null;
     phoneNumber?: string | null;
-    isVip: boolean;
     isAdmin: boolean;
-    tier?: UserSubscriptionTier;
-  }
+  } & Partial<ReturnType<typeof passFieldsFromServer>>
 ) {
   return transitionAccountState({
     currentSystemState,

@@ -38,16 +38,12 @@ describe('Phase 3B.2: Replay Idempotency & Retry Safety Suite', () => {
   
   const ambToken = generateToken({
     userId: ambUser,
-    phoneNumber: '09129998877',
-    isVip: true,
-    tier: 'VIP'
+    phoneNumber: '09129998877'
   });
 
   const betaToken = generateToken({
     userId: userBeta,
-    phoneNumber: '09129998888',
-    isVip: true,
-    tier: 'VIP'
+    phoneNumber: '09129998888'
   });
 
   let server: http.Server;
@@ -91,8 +87,6 @@ describe('Phase 3B.2: Replay Idempotency & Retry Safety Suite', () => {
         email: 'ambiguous@bushido.local',
         name: 'Ambiguous Master',
         passwordHash: 'hashed_pwd',
-        tier: 'vip_samurai',
-        isVip: true,
         isAdmin: false,
         tokenVersion: 0,
         createdAt: new Date().toISOString(),
@@ -104,8 +98,6 @@ describe('Phase 3B.2: Replay Idempotency & Retry Safety Suite', () => {
         email: 'beta@bushido.local',
         name: 'Beta Master',
         passwordHash: 'hashed_pwd_beta',
-        tier: 'vip_samurai',
-        isVip: true,
         isAdmin: false,
         tokenVersion: 0,
         createdAt: new Date().toISOString(),

@@ -51,6 +51,8 @@ interface CreateCycleModalProps {
   onOpenDisciplineRules?: () => void;
   /** Owner scope for the persisted draft (ADR-027 §4). */
   draftOwnerId?: string | null;
+  /** Length to open with when no draft or prefill says otherwise (the app layer decides it). */
+  defaultLengthDays?: CycleLengthDays | null;
 }
 
 export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
@@ -64,7 +66,8 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   onClose,
   onCreateCycle,
   onOpenDisciplineRules,
-  draftOwnerId = null
+  draftOwnerId = null,
+  defaultLengthDays = null
 }) => {
   const startDateInputRef = useRef<HTMLSelectElement>(null);
   const allowThirty = isFeatureEnabled(featureFlags, 'cycleLength30');
@@ -98,8 +101,10 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     const restoredLength = allowThirty && (wantedLength === 30 || wantedLength === 90)
       ? (wantedLength as CycleLengthDays)
       : null;
-    if (restoredLength) setLengthDays(restoredLength);
-    const days = restoredLength ?? (allowThirty ? lengthDays : DEFAULT_CYCLE_LENGTH_DAYS);
+    const openingLength = allowThirty && defaultLengthDays ? defaultLengthDays : null;
+    const initialLength = restoredLength ?? openingLength;
+    if (initialLength) setLengthDays(initialLength);
+    const days = initialLength ?? (allowThirty ? lengthDays : DEFAULT_CYCLE_LENGTH_DAYS);
     const draftTitle = draft?.title?.trim() ? draft.title : null;
     setTitle(draftTitle ?? defaultCycleTitle(days, nonDemoCycles.length + 1));
     setTitleTouched(Boolean(draftTitle));
@@ -113,7 +118,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     setOverlapCycleId(null);
     setHydrated(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset form when modal opens
-  }, [isOpen, allowThirty, nightOwlCutoffHour, prefill, draftOwnerId]);
+  }, [isOpen, allowThirty, nightOwlCutoffHour, prefill, draftOwnerId, defaultLengthDays]);
 
   // Persist every edit so closing, sign-in, 401 or a server rollback never loses input.
   useEffect(() => {

@@ -58,8 +58,6 @@ describe('Security: auth hygiene — no PII logs + anti-enumeration', () => {
       name: 'Hygiene Fighter',
       phoneNumber: knownPhone,
       passwordHash: hashPassword('SecretPass123!'),
-      isVip: false,
-      tier: 'FREE',
       isAdmin: false
     });
   });

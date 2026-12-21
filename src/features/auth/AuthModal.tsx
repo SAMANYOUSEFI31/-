@@ -34,6 +34,7 @@ import { AuthForgotPanel } from './components/AuthForgotPanel';
 import { AuthSecretDevPanel } from './components/AuthSecretDevPanel';
 
 import { Button, OptionButton, Card } from '../../design-system';
+import { hasUsablePass, passFieldsFromServer, resolveOfferStatus } from '../../../shared/offer/entitlement';
 interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -183,11 +184,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         name: data.user.name || 'سامورایی دیسیپلین',
         email: data.user.email || undefined,
         phoneNumber: data.user.phoneNumber || undefined,
-        tier: data.user.tier || (data.user.isVip ? 'vip_samurai' : 'free'),
-        isVip: Boolean(data.user.isVip),
         isAdmin: Boolean(data.user.isAdmin),
-        vipSince: data.user.vipSince,
-        vipExpiresAt: data.user.vipExpiresAt,
+        ...passFieldsFromServer(data.user),
         paymentRefId: data.user.paymentRefId
       };
 
@@ -295,11 +293,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         name: data.user.name || 'سامورایی دیسیپلین',
         email: data.user.email || undefined,
         phoneNumber: data.user.phoneNumber || undefined,
-        tier: data.user.tier || (data.user.isVip ? 'vip_samurai' : 'free'),
-        isVip: Boolean(data.user.isVip),
         isAdmin: Boolean(data.user.isAdmin),
-        vipSince: data.user.vipSince,
-        vipExpiresAt: data.user.vipExpiresAt,
+        ...passFieldsFromServer(data.user),
         paymentRefId: data.user.paymentRefId
       };
 
@@ -405,11 +400,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         name: data.user.name || 'سامورایی دیسیپلین',
         email: data.user.email || undefined,
         phoneNumber: data.user.phoneNumber || undefined,
-        tier: data.user.tier || (data.user.isVip ? 'vip_samurai' : 'free'),
-        isVip: Boolean(data.user.isVip),
         isAdmin: Boolean(data.user.isAdmin),
-        vipSince: data.user.vipSince,
-        vipExpiresAt: data.user.vipExpiresAt,
+        ...passFieldsFromServer(data.user),
         paymentRefId: data.user.paymentRefId
       };
 
@@ -444,11 +436,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           name: data.user.name || (role === 'admin' ? 'فرمانده ارشد سامورایی (مدیر ارشد)' : 'کاربر آزمایشی'),
           email: data.user.email,
           phoneNumber: data.user.phoneNumber,
-          tier: data.user.tier || (data.user.isVip ? 'vip_samurai' : 'free'),
-          isVip: Boolean(data.user.isVip),
           isAdmin: Boolean(data.user.isAdmin),
-          vipSince: data.user.vipSince,
-          vipExpiresAt: data.user.vipExpiresAt,
+          ...passFieldsFromServer(data.user),
           paymentRefId: data.user.paymentRefId
         };
 
@@ -580,16 +569,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     </div>
                   </div>
 
-                  {currentUser.isVip ? (
-                    <span className="bg-reward-subtle text-reward text-xs font-bold px-2 py-1 radius-control flex items-center gap-1">
-                      <Crown className="w-3.5 h-3.5 text-reward" />
-                      VIP
-                    </span>
-                  ) : (
-                    <span className="surface-z3 text-role-secondary text-xs px-2 py-1 radius-control-sm">
-                      رایگان
-                    </span>
-                  )}
+                  <span className="surface-z3 text-role-secondary text-xs px-2 py-1 radius-control-sm">
+                    {hasUsablePass(resolveOfferStatus(currentUser)) ? 'گذرنامهٔ فعال' : 'بدون گذرنامه'}
+                  </span>
                 </div>
 
                 <div className="pt-2 border-t border-subtle grid grid-cols-2 gap-2 text-xs">
@@ -603,7 +585,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <div className="surface-z3 radius-control p-2 text-center">
                     <span className="text-xs text-role-muted block mb-0.5">سطح دسترسی</span>
                     <span className="text-reward font-bold">
-                      {currentUser.isAdmin ? 'فرمانده ارشد (مدیر)' : (currentUser.isVip ? 'سامورایی ویژه VIP' : 'کاربر عادی')}
+                      {currentUser.isAdmin ? 'فرمانده ارشد (مدیر)' : 'کاربر عادی'}
                     </span>
                   </div>
                 </div>

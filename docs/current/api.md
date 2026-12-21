@@ -71,7 +71,7 @@ flowchart TD
 | متد      | مسیر                                                       | دسترسی | کاربرد                                                             |
 | -------- | ---------------------------------------------------------- | ------ | ------------------------------------------------------------------ |
 | `GET`    | `/api/cycles` · `/api/cycles/:id`                          | کاربر  | لیست یا جزئیات چرخه‌های کاربر                                      |
-| `POST`   | `/api/cycles`                                              | کاربر  | ساخت چرخه (ایدمپوتنت با `clientOperationId`)                       |
+| `POST`   | `/api/cycles`                                              | کاربر  | ساخت چرخه (ایدمپوتنت با `clientOperationId`)؛ پس از فصل اول رایگان بدون گذرنامه `402 PASS_REQUIRED` (§گذرنامه) |
 | `PUT`    | `/api/cycles/:id`                                          | کاربر  | ویرایش چرخه / پایان زودهنگام (نیازمند `expectedRevision`)؛ فیلد `verdict` پذیرفته نمی‌شود |
 | `PUT`    | `/api/cycles/:id/archive` · `/restore`                     | کاربر  | بایگانی یا خروج از بایگانی (نیازمند `expectedRevision`)            |
 | `DELETE` | `/api/cycles/:id`                                          | کاربر  | حذف دائمی چرخه، لاگ‌ها و مرورهایش (نیازمند `expectedRevision`)     |
@@ -85,7 +85,7 @@ flowchart TD
 | متد                    | مسیر                                 | دسترسی | کاربرد                                                    |
 | ---------------------- | ------------------------------------ | ------ | --------------------------------------------------------- |
 | `GET`                  | `/api/goals` · `/api/goals/:id`      | کاربر  | فهرست یا جزئیات اهداف                                     |
-| `POST`                 | `/api/goals`                         | کاربر  | ساخت هدف (فلگ `goalHierarchy` برای `parentId`؛ ایدمپوتنت با `id`/`clientOperationId` پیش از سقف) |
+| `POST`                 | `/api/goals`                         | کاربر  | ساخت هدف (فلگ `goalHierarchy` برای `parentId`؛ ایدمپوتنت با `id`/`clientOperationId` پیش از سقف)؛ پس از پایان فصل رایگان بدون گذرنامه `402 PASS_REQUIRED` |
 | `PATCH`                | `/api/goals/:id`                     | کاربر  | ویرایش هدف (نیازمند `expectedRevision`؛ نوشتن شرطی روی `revision`) |
 | `POST`                 | `/api/goals/:id/archive`             | کاربر  | بایگانی هدف (مسیر `DELETE` عمداً وجود ندارد)              |
 | `GET`                  | `/api/goals/:id/habits`              | کاربر  | عادت‌های پیوندخورده به یک هدف                             |
@@ -109,20 +109,22 @@ flowchart TD
 | `GET`          | `/api/sync/cursor`                      | کاربر  | اثر انگشت داده‌های کاربر برای Live Sync (`Cache-Control: no-store`)              |
 | `POST`         | `/api/me/reset-data`                    | کاربر  | پاک‌سازی دائمی داده‌های تمرین؛ `datasetGeneration` یکی زیاد می‌شود                |
 | `POST`         | `/api/me/delete-account/send-otp`       | کاربر  | ارسال OTP حذف حساب (`ACCOUNT_DELETION`)                                          |
-| `POST`         | `/api/me/delete-account`                | کاربر  | حذف حساب پس از رمز یا OTP؛ اشتراک ناشناس می‌ماند                                  |
+| `POST`         | `/api/me/delete-account`                | کاربر  | حذف حساب پس از رمز یا OTP؛ تراکنش‌ها ناشناس می‌مانند                                 |
 
-#### راهنمای ماهانه، پرداخت و مدیریت (`bootcamp` · `payment` · `admin`)
+#### گذرنامهٔ فصل، راهنما، پرداخت و مدیریت (`pass` · `bootcamp` · `payment` · `admin`)
 
 | متد            | مسیر                                                                            | دسترسی          | کاربرد                                                   |
 | -------------- | ------------------------------------------------------------------------------- | --------------- | -------------------------------------------------------- |
-| `GET`          | `/api/bootcamp/program`                                                         | عمومی           | کاتالوگ درس‌های راهنمای ماهانه                           |
+| `GET`          | `/api/pass`                                                                     | کاربر           | `offer` (خروجی `resolveOfferStatus`) و نمایهٔ عمومی کاربر |
+| `POST`         | `/api/pass/pause` · `/api/pass/resume`                                          | کاربر           | مکث بین دو فصل (یک بار در هر فاصله، حداکثر ۳۰ روز؛ رد: `409 PAUSE_NOT_ALLOWED` با `reason` و `messageFa`) · پایان مکث (بی‌اثر اگر مکثی نیست) |
+| `GET`          | `/api/bootcamp/program`                                                         | عمومی           | کاتالوگ درس‌های راهنما                                   |
 | `GET` / `POST` | `/api/bootcamp/me` · `/api/bootcamp/progress`                                   | کاربر           | `me`: `offer` (خروجی `resolveOfferStatus`) و پیشرفت · `progress`: علامت خواندن درس، فقط با دسترسی `full`؛ وگرنه `403 GUIDE_LOCKED`، برنامهٔ ناشناخته `400 INVALID_PROGRAM` |
-| `GET`          | `/api/plans` · `/api/payment/plans`                                             | عمومی           | کاتالوگ مرجع پلن‌ها                                      |
-| `POST`         | `/api/payment/request` · `/api/payment/verify`                                  | کاربر           | شروع و راستی‌آزمایی تراکنش پرداخت؛ `tier` و `user` پاسخ فقط از کاربر سرور می‌آیند (مقدار ساختگی ندارد) |
-| `GET`          | `/api/user/subscriptions` · `/api/subscriptions/my`                             | کاربر           | تاریخچهٔ اشتراک‌های کاربر                                |
+| `GET`          | `/api/plans` · `/api/payment/plans`                                             | عمومی           | کاتالوگ مرجع دو گذرنامه (`cycle_pass_90d`، `cycle_pass_annual`) |
+| `POST`         | `/api/payment/request` · `/api/payment/verify`                                  | کاربر           | شروع و راستی‌آزمایی تراکنش پرداخت؛ `user` پاسخ (با فیلدهای گذرنامه) فقط از کاربر سرور می‌آید و مقدار ساختگی ندارد |
+| `GET`          | `/api/user/subscriptions` · `/api/subscriptions/my`                             | کاربر           | تاریخچهٔ خریدهای گذرنامهٔ کاربر                          |
 | `GET`          | `/api/admin/stats` · `/users` · `/role` · `/subscriptions` · `/discipline-kpis` | ادمین           | آمار، لیست کاربران، نقش، تراکنش‌ها و KPIهای حلقهٔ انضباط |
-| `PUT`          | `/api/admin/users/:id`                                                          | ادمین           | ویرایش نقش/اشتراک کاربر (Zod: `tier` فقط `free` · `bootcamp` · `vip_samurai`، `name`، `daysExtension` متناهی؛ شیلد Super Admin) |
-| `POST`         | `/api/admin/users/create-test`                                                  | ادمین (غیرپرود) | ساخت کاربر آزمایشی؛ توکن `tokenVersion` کاربر را دارد    |
+| `PUT`          | `/api/admin/users/:id`                                                          | ادمین           | ویرایش کاربر: `isAdmin`، `name`، `grantPassDays` (عدد صحیح ۱ تا ۳۶۵۰، قاعدهٔ خرید)، `revokePass` (پایان = اکنون)؛ `tier` و `isVip` رد می‌شوند؛ شیلد Super Admin |
+| `POST`         | `/api/admin/users/create-test`                                                  | ادمین (غیرپرود) | ساخت کاربر آزمایشی (اختیاری `grantPassDays`)؛ توکن `tokenVersion` کاربر را دارد |
 | `POST`         | `/api/admin/impersonate` · `/impersonate/exit` · `/exit-impersonation`          | ادمین           | ورود و خروج امن از حالت شبیه‌سازی کاربر                  |
 
 ## ۳. نقشه کد (Code Map)
@@ -138,6 +140,7 @@ flowchart TD
 ## ۴. موارد باز و فرض‌ها (Open Questions & Assumptions)
 
 - **اعتبارسنجی سروری تاریخ‌ها (فاز ۲A):**
+  - **گذرنامهٔ فصل ([ADR-040](../decisions/040-cycle-pass.md)):** فقط `POST /api/cycles` و `POST /api/goals` ممکن است `402` بدهند، با بدنهٔ `{ code: 'PASS_REQUIRED', reason, messageFa }`. فصل: `reason` یکی از `free_season_used` (فصل رایگان مصرف شده و گذرنامهٔ قابل‌استفاده نیست) یا `free_season_length` (فصل بی‌گذرنامهٔ بیش از ۳۰ روز؛ فصل رایگان مصرف نمی‌شود). هدف: پس از روز آخر فصل رایگان بدون گذرنامه. تکرار ساختِ موجود هرگز `402` نمی‌گیرد. هیچ مسیر دیگری به گذرنامه وابسته نیست (`tests/contracts/core-never-gated.test.ts`).
   - `POST /api/cycles`: اگر بازه با چرخهٔ زندهٔ دیگری روز مشترک داشته باشد ← `400` با `code: 'CYCLE_OVERLAP'`؛ پایان پیش از شروع یا شناسهٔ رزروشدهٔ نمونه ← `400 VALIDATION_ERROR`. گزارهٔ تداخل همان `findOverlappingCycle` کلاینت است (One Base). تکرار همان ساخت (همان `id`/`clientOperationId`) تداخل نیست و همان چرخه برمی‌گردد. صف آفلاین `400` را قرنطینه می‌کند و دوباره نمی‌فرستد.
   - `POST /api/goals` و `POST /api/goals/:id/habits`: تکرار همان ساخت (همان `id`/`clientOperationId`) پیش از `assertWithinLimit` بررسی می‌شود و رکورد ساخته‌شده را برمی‌گرداند، حتی اگر سقف آزمایشی پر باشد.
   - `POST /api/logs` (و نام‌های مستعار) و `POST|PUT /api/goal-checkins`: اگر بدنه `timeZone` معتبر IANA داشته باشد، تاریخی بعد از امروز مدنی همان منطقه ← `400 VALIDATION_ERROR` با «ثبت برای روزی که هنوز نرسیده ممکن نیست.» امروز صادق `Asia/Tehran` پذیرفته می‌شود. بدون `timeZone` مرز پشتیبان تاریخ مدنی `Pacific/Kiritimati` است (قواعد IANA، نه تفریق ثابت ۲۴ ساعت). `timeZone` ذخیره نمی‌شود.

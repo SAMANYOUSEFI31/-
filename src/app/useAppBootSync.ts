@@ -171,7 +171,6 @@ export function useAppBootSync(options: {
               }
               fetchedUserProfile = {
                 ...userData.user,
-                isVip: Boolean(userData.user.isVip),
                 isAdmin: Boolean(userData.user.isAdmin),
                 analyticsOptOut: Boolean(userData.user.analyticsOptOut),
                 datasetGeneration: typeof userData.user.datasetGeneration === 'number' ? userData.user.datasetGeneration : 1,

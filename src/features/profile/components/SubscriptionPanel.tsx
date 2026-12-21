@@ -3,7 +3,14 @@ import { CreditCard } from 'lucide-react';
 import type { UserProfile } from '../../../../shared/types';
 import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import { civilDateInTimeZone, formatPersianDate, getDeviceTimeZone } from '../../../../shared/utils/dateUtils';
-import { GUIDE_LANDING_DAYS, resolveOfferStatus, type OfferStatus } from '../../../../shared/offer/entitlement';
+import {
+  FREE_SEASON_DAYS,
+  GUIDE_LANDING_DAYS,
+  hasUsablePass,
+  resolveOfferStatus,
+  type OfferStatus,
+} from '../../../../shared/offer/entitlement';
+import { getPlanById } from '../../../../shared/config/plans';
 import { Alert, Button } from '../../../design-system';
 
 export interface SubscriptionPanelProps {
@@ -13,11 +20,13 @@ export interface SubscriptionPanelProps {
   now?: Date;
 }
 
+/** ADR-040: what never needs a pass. Season and goal creation after the first season are not here. */
 const ALWAYS_FREE = [
-  'ثبت روزانه، چرخه‌ها و ساخت چرخهٔ بعدی',
-  'اهداف، مرورها و کل تاریخچه',
+  `فصل اول تا ${toPersianDigits(FREE_SEASON_DAYS)} روز، با اهدافش`,
+  'ثبت روزهای فصل باز و تیک اهداف موجود',
+  'مرورها، مسیر و کل سوابق',
   'همگام‌سازی بین دستگاه‌ها و کار آفلاین',
-  'خروجی JSON و CSV',
+  'خروجی داده و حذف حساب',
 ];
 
 function persianDate(iso: string | null): string {
@@ -26,9 +35,11 @@ function persianDate(iso: string | null): string {
 }
 
 function planName(offer: OfferStatus): string {
-  if (offer.plan === 'vip') return 'سامورایی VIP (همراه راهنما)';
-  if (offer.plan === 'guide') return 'راهنمای ماهانه';
-  return 'بدون اشتراک';
+  if (offer.pass === 'none') return 'بدون گذرنامه';
+  const title = (offer.planId && getPlanById(offer.planId)?.title) || 'گذرنامهٔ فصل';
+  if (offer.pass === 'paused') return `${title} (در مکث)`;
+  if (offer.pass === 'ended') return `${title} (تمام شده)`;
+  return title;
 }
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
@@ -41,17 +52,13 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 /**
- * Subscription status in one place: plan, exact end date, days left, what stays free and what
- * stops. Plans are prepaid with manual renewal, so there is nothing to cancel.
+ * Cycle Pass status in one place (ADR-040): plan, exact end date, days left, pause, what stays free
+ * and what needs a pass. Passes are prepaid with manual renewal, so there is nothing to cancel.
+ * Visual redesign and the pause control are step الف۳ of the five-wave plan.
  */
 export const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ userProfile, onOpenPaymentModal, now }) => {
-  const offer = resolveOfferStatus({
-    isVip: userProfile.isVip,
-    vipExpiresAt: userProfile.vipExpiresAt ?? null,
-    bootcampExpiresAt: userProfile.bootcampExpiresAt ?? null,
-    now,
-  });
-  const active = offer.plan !== 'none';
+  const offer = resolveOfferStatus(userProfile, now);
+  const active = hasUsablePass(offer);
 
   return (
     <section
@@ -61,7 +68,7 @@ export const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ userProfil
     >
       <h4 id="subscription-panel-title" className="text-sm font-bold text-role-primary inline-flex items-center gap-2 leading-none">
         <CreditCard className="w-4 h-4 text-role-secondary" aria-hidden />
-        اشتراک
+        گذرنامهٔ فصل
       </h4>
 
       <div className="space-y-2">
@@ -70,13 +77,16 @@ export const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ userProfil
         {active && offer.daysLeft !== null ? (
           <Row label="باقی‌مانده" value={`${toPersianDigits(offer.daysLeft)} روز`} />
         ) : null}
+        {offer.pass === 'paused' && offer.pauseEndsAt ? (
+          <Row label="پایان خودکار مکث" value={persianDate(offer.pauseEndsAt)} />
+        ) : null}
         {offer.guide === 'landing' ? (
           <Row label="خواندن درس‌ها تا" value={`${persianDate(offer.landingEndsAt)} (${toPersianDigits(offer.landingDaysLeft)} روز)`} />
         ) : null}
       </div>
 
       {active && offer.endingSoon ? (
-        <Alert intent="info" title={`${toPersianDigits(offer.daysLeft)} روز تا پایان اشتراک مانده`}>
+        <Alert intent="info" title={`${toPersianDigits(offer.daysLeft)} روز تا پایان گذرنامه مانده`}>
           اگر می‌خواهی ادامه بدهی، تمدید دستی کن. اگر نه، کاری لازم نیست.
         </Alert>
       ) : null}
@@ -92,15 +102,15 @@ export const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ userProfil
             <li key={item}>{item}</li>
           ))}
         </ul>
-        <p className="text-xs font-bold text-role-primary pt-1">با پایان اشتراک فقط این بسته می‌شود</p>
+        <p className="text-xs font-bold text-role-primary pt-1">بدون گذرنامه فقط این‌ها بسته است</p>
         <p className="text-xs text-role-secondary leading-relaxed text-start">
-          درس‌های راهنما: {toPersianDigits(GUIDE_LANDING_DAYS)} روز پس از پایان هنوز خواندنی‌اند و علامت خواندن
-          بسته می‌شود؛ بعد از آن درس روز اول و قوانین باز می‌مانند.
+          ساخت فصل تازه و هدف تازه پس از فصل اول. درس‌های راهنما {toPersianDigits(GUIDE_LANDING_DAYS)} روز پس از
+          پایان گذرنامه هنوز خواندنی‌اند و علامت خواندن بسته می‌شود؛ بعد از آن درس روز اول و قوانین باز می‌مانند.
         </p>
       </div>
 
       <Button variant="secondary" fullWidth onClick={onOpenPaymentModal}>
-        {active || offer.guide === 'landing' ? 'تمدید دستی' : 'مشاهدهٔ اشتراک‌ها'}
+        {offer.pass === 'none' ? 'مشاهدهٔ گذرنامه‌ها' : 'تمدید دستی'}
       </Button>
     </section>
   );

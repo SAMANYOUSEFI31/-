@@ -67,8 +67,6 @@ describe('S1: Product events batch + flags + limits', () => {
       phoneNumber: '09123334455',
       name: 'جنگجوی تست',
       passwordHash: knownHash,
-      tier: 'free',
-      isVip: false,
       isAdmin: false,
     });
     const user = memoryStore.users.find((u) => u.phoneNumber === '09123334455');
@@ -85,8 +83,6 @@ describe('S1: Product events batch + flags + limits', () => {
     return generateToken({
       userId: uid,
       phoneNumber: '09123334455',
-      isVip: false,
-      tier: 'free',
       isAdmin: false,
       tokenVersion: 0,
     });

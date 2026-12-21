@@ -1,10 +1,6 @@
-import { UserProfile, UserSubscriptionTier } from '../../../shared/types';
-
-export const RECOGNIZED_TIERS: readonly UserSubscriptionTier[] = ['free', 'bootcamp', 'vip_samurai'];
-
-function isFutureIso(value: unknown): value is string {
-  return typeof value === 'string' && !isNaN(Date.parse(value)) && Date.parse(value) > Date.now();
-}
+import { UserProfile } from '../../../shared/types';
+import { isValidPlanId } from '../../../shared/config/plans';
+import { passFieldsFromServer, resolveOfferStatus, hasUsablePass } from '../../../shared/offer/entitlement';
 
 export interface AuthoritativePaymentValidationParams {
   data: any;
@@ -29,9 +25,8 @@ export interface AuthoritativePaymentValidationResult {
 
 /**
  * Validates that the payment verification response contains a valid, authoritative server user and subscription result.
- * Plan-aware: a guide-only plan grants `bootcampExpiresAt` and leaves `isVip` false; a VIP plan grants
- * `isVip` + VIP dates. Every entitlement field comes from the server response, never from the client
- * (no invented tier, no hardcoded isVip, no invented dates, no fallback refId).
+ * The server must have granted a usable Cycle Pass of a known plan. Every pass field comes from the
+ * server response, never from the client (no invented plan, no invented dates, no fallback refId).
  */
 export function validateAuthoritativePaymentResponse(
   params: AuthoritativePaymentValidationParams,
@@ -77,60 +72,28 @@ export function validateAuthoritativePaymentResponse(
     };
   }
 
-  // 4. user.tier must be a recognized application tier
-  if (!RECOGNIZED_TIERS.includes(serverUser.tier)) {
+  // 4. The server granted a usable Cycle Pass of a known plan (ADR-040).
+  const pass = passFieldsFromServer(serverUser);
+  if (!pass.passPlanId || !isValidPlanId(pass.passPlanId)) {
     return {
       valid: false,
-      errorCode: 'INVALID_USER_TIER',
-      errorMessageFa: 'سطح کاربری ارتقا یافته توسط سرور ناشناخته است.'
+      errorCode: 'INVALID_PASS_PLAN',
+      errorMessageFa: 'گذرنامهٔ ثبت‌شده توسط سرور ناشناخته است.'
     };
   }
-
-  // 5. The server must have granted something: VIP (with its dates) or the guide (bootcampExpiresAt).
-  const grantsVip = serverUser.isVip === true;
-  const grantsGuide = isFutureIso(serverUser.bootcampExpiresAt);
-  if (!grantsVip && !grantsGuide) {
+  if (!pass.passExpiresAt || isNaN(Date.parse(pass.passExpiresAt))) {
+    return {
+      valid: false,
+      errorCode: 'INVALID_PASS_EXPIRES_AT',
+      errorMessageFa: 'تاریخ پایان گذرنامه نامعتبر است.'
+    };
+  }
+  if (!hasUsablePass(resolveOfferStatus(pass))) {
     return {
       valid: false,
       errorCode: 'NO_ENTITLEMENT_GRANTED',
-      errorMessageFa: 'سرور دسترسی تازه‌ای برای این پرداخت ثبت نکرده است.'
+      errorMessageFa: 'سرور گذرنامهٔ فعالی برای این پرداخت ثبت نکرده است.'
     };
-  }
-
-  if (grantsVip) {
-    // 6. VIP grants need a valid vipSince
-    if (
-      !serverUser.vipSince ||
-      typeof serverUser.vipSince !== 'string' ||
-      serverUser.vipSince.trim() === '' ||
-      isNaN(Date.parse(serverUser.vipSince))
-    ) {
-      return {
-        valid: false,
-        errorCode: 'INVALID_VIP_SINCE',
-        errorMessageFa: 'تاریخ شروع اشتراک توسط سرور ارسال نشده یا نامعتبر است.'
-      };
-    }
-
-    // 7. VIP grants need a valid future vipExpiresAt
-    if (
-      !serverUser.vipExpiresAt ||
-      typeof serverUser.vipExpiresAt !== 'string' ||
-      isNaN(Date.parse(serverUser.vipExpiresAt))
-    ) {
-      return {
-        valid: false,
-        errorCode: 'INVALID_VIP_EXPIRES_AT',
-        errorMessageFa: 'تاریخ انقضای اشتراک نامعتبر است.'
-      };
-    }
-    if (Date.parse(serverUser.vipExpiresAt) <= Date.now()) {
-      return {
-        valid: false,
-        errorCode: 'EXPIRED_VIP_DATE',
-        errorMessageFa: 'تاریخ انقضای اشتراک در آینده قرار ندارد.'
-      };
-    }
   }
 
   // 8. user.paymentRefId must be a non-empty string
@@ -193,7 +156,7 @@ export function validateAuthoritativePaymentResponse(
     };
   }
 
-  // The receipt shows when the server completed this payment, not when VIP first started.
+  // The receipt shows when the server completed this payment.
   const paidAt = [serverSub.updatedAt, serverSub.createdAt].find(
     (v) => typeof v === 'string' && !isNaN(Date.parse(v))
   );
@@ -212,11 +175,7 @@ export function validateAuthoritativePaymentResponse(
     name: typeof serverUser.name === 'string' ? serverUser.name : currentUserProfile.name,
     email: typeof serverUser.email === 'string' ? serverUser.email : currentUserProfile.email,
     phoneNumber: typeof serverUser.phoneNumber === 'string' ? serverUser.phoneNumber : currentUserProfile.phoneNumber,
-    isVip: grantsVip,
-    tier: serverUser.tier as UserSubscriptionTier,
-    vipSince: grantsVip ? serverUser.vipSince : undefined,
-    vipExpiresAt: grantsVip ? serverUser.vipExpiresAt : undefined,
-    bootcampExpiresAt: typeof serverUser.bootcampExpiresAt === 'string' ? serverUser.bootcampExpiresAt : undefined,
+    ...pass,
     paymentRefId: serverUser.paymentRefId
   };
 

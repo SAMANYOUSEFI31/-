@@ -62,16 +62,12 @@ describe('Phase 6.2: Multi-Device Reliability and Convergence Hardening', () => 
   const tokenAlpha = generateToken({
     userId: userAlpha,
     phoneNumber: '09121112233',
-    isVip: true,
-    tier: 'VIP',
     isAdmin: false
   });
 
   const tokenBeta = generateToken({
     userId: userBeta,
     phoneNumber: '09124445566',
-    isVip: true,
-    tier: 'VIP',
     isAdmin: false
   });
 
@@ -115,8 +111,8 @@ describe('Phase 6.2: Multi-Device Reliability and Convergence Hardening', () => 
         email: 'alpha@bushido.local',
         name: 'Alpha Device User',
         passwordHash: 'hashed_pwd_alpha',
-        tier: 'vip',
-        isVip: true,
+        passPlanId: 'cycle_pass_annual',
+        passExpiresAt: '2099-01-01T00:00:00.000Z',
         isAdmin: false,
         tokenVersion: 0,
         createdAt: new Date().toISOString(),
@@ -128,8 +124,6 @@ describe('Phase 6.2: Multi-Device Reliability and Convergence Hardening', () => 
         email: 'beta@bushido.local',
         name: 'Beta Device User',
         passwordHash: 'hashed_pwd_beta',
-        tier: 'vip',
-        isVip: true,
         isAdmin: false,
         tokenVersion: 0,
         createdAt: new Date().toISOString(),
@@ -639,15 +633,14 @@ describe('Phase 6.2: Multi-Device Reliability and Convergence Hardening', () => 
       body: JSON.stringify({
         name: 'Honest Warrior',
         isAdmin: true,
-        isVip: true,
-        tier: 'SUPER_ADMIN_CUSTOM'
+        passExpiresAt: '2100-01-01T00:00:00.000Z'
       })
     });
     assert.equal(profileRes.status, 200);
     const updatedUser = (await profileRes.json() as any).user;
     assert.equal(updatedUser.name, 'Honest Warrior');
     assert.equal(updatedUser.isAdmin, false, 'Server authority strips client isAdmin elevation');
-    assert.equal(updatedUser.tier, 'vip', 'Server authority preserves authoritative tier');
+    assert.equal(updatedUser.passExpiresAt, '2099-01-01T00:00:00.000Z', 'Server authority preserves the authoritative pass');
   });
 
   // =========================================================================
@@ -699,7 +692,7 @@ describe('Phase 6.2: Multi-Device Reliability and Convergence Hardening', () => 
       authenticatedOwnerId: userAlpha,
       remoteCycles: remoteCycles as any,
       remoteLogs: remoteLogs as any,
-      remoteUserProfile: { name: 'Alpha User', tier: 'vip' as const },
+      remoteUserProfile: { name: 'Alpha User' },
       currentLocalState: {
         cycles: [],
         logs: []

@@ -5,5 +5,4 @@
 
 export * from './types.js';
 export * from './transitions.js';
-export * from './renewal.js';
 export * from './adapter.js';

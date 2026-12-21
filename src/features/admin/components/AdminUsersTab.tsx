@@ -1,3 +1,4 @@
+import { holdsPass, passEndsAt } from '../adminPass';
 import React, { useEffect, useState } from 'react';
 import { AdminUserItem, UserProfile } from '../../../../shared/types';
 import { toPersianDigits } from '../../../../shared/utils/numberUtils';
@@ -21,23 +22,23 @@ export interface AdminUsersTabProps {
   isCallerSuperAdmin: boolean;
   searchQuery: string;
   setSearchQuery: (q: string) => void;
-  filterTier: 'all' | 'vip' | 'free';
-  setFilterTier: (tier: 'all' | 'vip' | 'free') => void;
+  filterPass: 'all' | 'pass' | 'none';
+  setFilterPass: (filter: 'all' | 'pass' | 'none') => void;
   isCreateUserOpen: boolean;
   setIsCreateUserOpen: (open: boolean) => void;
   newUserName: string;
   setNewUserName: (v: string) => void;
   newUserContact: string;
   setNewUserContact: (v: string) => void;
-  newUserTier: 'free' | 'vip_samurai';
-  setNewUserTier: (v: 'free' | 'vip_samurai') => void;
+  newUserPass: 'none' | 'pass';
+  setNewUserPass: (v: 'none' | 'pass') => void;
   newUserIsAdmin: boolean;
   setNewUserIsAdmin: (v: boolean) => void;
   isCreatingUser: boolean;
   isUpdatingUser: string | null;
   handleCreateTestUser: (e: React.FormEvent) => void;
   handleExportComprehensiveCSV: (type: 'users' | 'subscriptions') => void;
-  handleUpdateUserTier: (userId: string, targetTier: 'vip_samurai' | 'free', daysExtension?: number) => void;
+  handleUpdateUserPass: (userId: string, grants: boolean, grantDays?: number) => void;
   handleToggleAdminStatus: (userId: string, currentAdminStatus: boolean) => void;
   onImpersonateUser?: (user: AdminUserItem) => void;
 }
@@ -47,7 +48,7 @@ interface UserActionProps {
   currentUser: UserProfile;
   isCallerSuperAdmin: boolean;
   isUpdatingUser: string | null;
-  handleUpdateUserTier: AdminUsersTabProps['handleUpdateUserTier'];
+  handleUpdateUserPass: AdminUsersTabProps['handleUpdateUserPass'];
   handleToggleAdminStatus: AdminUsersTabProps['handleToggleAdminStatus'];
   onImpersonateUser?: AdminUsersTabProps['onImpersonateUser'];
 }
@@ -57,12 +58,12 @@ function UserAdminActions({
   currentUser,
   isCallerSuperAdmin,
   isUpdatingUser,
-  handleUpdateUserTier,
+  handleUpdateUserPass,
   handleToggleAdminStatus,
   onImpersonateUser,
 }: UserActionProps) {
   const isCurrentUser = user.id === currentUser?.id;
-  const isVip = user.isVip;
+  const hasPass = holdsPass(user);
 
   if (user.isSuperAdmin) {
     return (
@@ -104,7 +105,7 @@ function UserAdminActions({
         )}
         <Button variant="secondary"
           type="button"
-          onClick={() => handleUpdateUserTier(user.id, 'vip_samurai', 90)}
+          onClick={() => handleUpdateUserPass(user.id, true, 90)}
           disabled={isUpdatingUser === user.id}
           title="تمدید ۹۰ روزه اشتراک"
         >
@@ -139,11 +140,11 @@ function UserAdminActions({
         </Button>
       )}
 
-      {isVip ? (
+      {hasPass ? (
         <>
           <Button variant="secondary"
             type="button"
-            onClick={() => handleUpdateUserTier(user.id, 'vip_samurai', 90)}
+            onClick={() => handleUpdateUserPass(user.id, true, 90)}
             disabled={isUpdatingUser === user.id}
             title="تمدید ۹۰ روزه اشتراک"
           >
@@ -151,7 +152,7 @@ function UserAdminActions({
           </Button>
           <Button variant="danger-ghost"
             type="button"
-            onClick={() => handleUpdateUserTier(user.id, 'free')}
+            onClick={() => handleUpdateUserPass(user.id, false)}
             disabled={isUpdatingUser === user.id}
             title="تنزل به حساب رایگان"
           >
@@ -161,11 +162,11 @@ function UserAdminActions({
       ) : (
         <Button variant="mastery"
           type="button"
-          onClick={() => handleUpdateUserTier(user.id, 'vip_samurai', 90)}
+          onClick={() => handleUpdateUserPass(user.id, true, 90)}
           disabled={isUpdatingUser === user.id}
         >
           <Crown className="w-3 h-3 text-canvas-root" />
-          <span>ارتقا VIP</span>
+          <span>افزودن ۹۰ روز گذرنامه</span>
         </Button>
       )}
     </>
@@ -179,23 +180,23 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
   isCallerSuperAdmin,
   searchQuery,
   setSearchQuery,
-  filterTier,
-  setFilterTier,
+  filterPass,
+  setFilterPass,
   isCreateUserOpen,
   setIsCreateUserOpen,
   newUserName,
   setNewUserName,
   newUserContact,
   setNewUserContact,
-  newUserTier,
-  setNewUserTier,
+  newUserPass,
+  setNewUserPass,
   newUserIsAdmin,
   setNewUserIsAdmin,
   isCreatingUser,
   isUpdatingUser,
   handleCreateTestUser,
   handleExportComprehensiveCSV,
-  handleUpdateUserTier,
+  handleUpdateUserPass,
   handleToggleAdminStatus,
   onImpersonateUser,
 }) => {
@@ -220,7 +221,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
     currentUser,
     isCallerSuperAdmin,
     isUpdatingUser,
-    handleUpdateUserTier,
+    handleUpdateUserPass,
     handleToggleAdminStatus,
     onImpersonateUser,
   };
@@ -236,7 +237,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
               <span>ایجاد حساب کاربری آزمایشی و تست چندکاربره</span>
             </h3>
             <p className="text-xs text-role-secondary mt-0.5">
-              می‌توانید برای شبیه‌سازی کاربران مختلف (عادی، VIP یا مدیر) حساب جدید ایجاد نمایید و سامانه را از دید آنها بررسی کنید.
+              می‌توانید برای شبیه‌سازی کاربران مختلف (بدون گذرنامه، با گذرنامه یا مدیر) حساب جدید ایجاد نمایید و سامانه را از دید آنها بررسی کنید.
             </p>
           </div>
 
@@ -281,11 +282,11 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
             <div>
               <label className="block text-xs font-bold text-role-primary mb-1">نوع اشتراک اولیه</label>
               <SelectField
-                value={newUserTier}
-                onChange={(e) => setNewUserTier(e.target.value as 'free' | 'vip_samurai')}
+                value={newUserPass}
+                onChange={(e) => setNewUserPass(e.target.value as 'none' | 'pass')}
               >
-                <option value="free">رونین عادی (رایگان)</option>
-                <option value="vip_samurai">سامورایی ویژه (VIP)</option>
+                <option value="none">بدون گذرنامه</option>
+                <option value="pass">با گذرنامهٔ ۹۰روزه</option>
               </SelectField>
             </div>
 
@@ -335,25 +336,25 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <OptionButton layout="tab"
             type="button"
-            onClick={() => setFilterTier('all')}
-            aria-pressed={filterTier === 'all'}
+            onClick={() => setFilterPass('all')}
+            aria-pressed={filterPass === 'all'}
           >
             همه ({toPersianDigits(users.length)})
           </OptionButton>
           <OptionButton layout="tab"
             type="button"
-            onClick={() => setFilterTier('vip')}
-            aria-pressed={filterTier === 'vip'}
+            onClick={() => setFilterPass('pass')}
+            aria-pressed={filterPass === 'pass'}
           >
             <Crown className="w-3.5 h-3.5 text-reward" />
-            <span>ویژه VIP ({toPersianDigits(users.filter((u) => u.isVip).length)})</span>
+            <span>دارای گذرنامه ({toPersianDigits(users.filter((u) => holdsPass(u)).length)})</span>
           </OptionButton>
           <OptionButton layout="tab"
             type="button"
-            onClick={() => setFilterTier('free')}
-            aria-pressed={filterTier === 'free'}
+            onClick={() => setFilterPass('none')}
+            aria-pressed={filterPass === 'none'}
           >
-            رایگان ({toPersianDigits(users.filter((u) => !u.isVip).length)})
+            رایگان ({toPersianDigits(users.filter((u) => !holdsPass(u)).length)})
           </OptionButton>
 
           <Button variant="secondary"
@@ -379,7 +380,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                   <th className="py-3 px-4">اطلاعات تماس</th>
                   <th className="py-3 px-4">وضعیت اشتراک</th>
                   <th className="py-3 px-4">عملکرد (چرخه / روز)</th>
-                  <th className="py-3 px-4">انقضای VIP</th>
+                  <th className="py-3 px-4">پایان گذرنامه</th>
                   <th className="py-3 px-4 text-center">اقدام مدیریتی / سوییچ</th>
                 </tr>
               </thead>
@@ -393,7 +394,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                 ) : (
                   filteredUsers.map((user) => {
                     const isCurrentUser = user.id === currentUser?.id;
-                    const isVip = user.isVip;
+                    const hasPass = holdsPass(user);
 
                     return (
                       <tr key={user.id} className="hover:surface-z2 transition-colors">
@@ -443,10 +444,10 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                         </td>
 
                         <td className="py-4 px-4">
-                          {isVip ? (
+                          {hasPass ? (
                             <span className="inline-flex items-center gap-1 bg-reward-subtle text-reward border border-reward-subtle px-2 py-0.5 radius-control-sm text-xs font-bold">
                               <Crown className="w-3 h-3 text-reward" />
-                              <span>سامورایی VIP</span>
+                              <span>دارای گذرنامه</span>
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 surface-z2 text-role-muted px-2 py-0.5 radius-control-sm text-xs">
@@ -462,9 +463,9 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                         </td>
 
                         <td className="py-4 px-4 text-role-muted text-xs">
-                          {user.vipExpiresAt ? (
+                          {passEndsAt(user) ? (
                             <span className="text-role-primary font-mono">
-                              {new Date(user.vipExpiresAt).toLocaleDateString('fa-IR')}
+                              {new Date(passEndsAt(user)).toLocaleDateString('fa-IR')}
                             </span>
                           ) : (
                             <span className="text-role-muted">—</span>
@@ -525,7 +526,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                               شما
                             </span>
                           )}
-                          {user.isVip && <Crown className="w-3 h-3 text-reward shrink-0" />}
+                          {holdsPass(user) && <Crown className="w-3 h-3 text-reward shrink-0" />}
                         </div>
                         <p className="text-xs text-role-muted font-mono truncate mt-0.5">
                           {user.phoneNumber || user.email || user.id}
@@ -583,7 +584,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                     <div className="surface-z2 radius-control p-3 space-y-1">
                       <dt className="text-xs text-role-muted font-semibold">اشتراک</dt>
                       <dd className="text-role-primary font-bold">
-                        {selectedUser.isVip ? 'سامورایی VIP' : 'رونین (رایگان)'}
+                        {holdsPass(selectedUser) ? 'دارای گذرنامه' : 'بدون گذرنامه'}
                       </dd>
                     </div>
                     <div className="surface-z2 radius-control p-3 space-y-1">
@@ -594,10 +595,10 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                       </dd>
                     </div>
                     <div className="surface-z2 radius-control p-3 space-y-1">
-                      <dt className="text-xs text-role-muted font-semibold">انقضای VIP</dt>
+                      <dt className="text-xs text-role-muted font-semibold">پایان گذرنامه</dt>
                       <dd className="font-mono text-role-primary">
-                        {selectedUser.vipExpiresAt
-                          ? new Date(selectedUser.vipExpiresAt).toLocaleDateString('fa-IR')
+                        {passEndsAt(selectedUser)
+                          ? new Date(passEndsAt(selectedUser)).toLocaleDateString('fa-IR')
                           : '—'}
                       </dd>
                     </div>

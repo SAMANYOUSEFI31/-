@@ -16,6 +16,7 @@ import { FirstRunTour } from '../features/tour/FirstRunTour';
 import { OnboardingWelcomeView } from '../features/tour/OnboardingWelcomeView';
 import { PwaInstallBanner } from '../shared/components/pwa/PwaInstallBanner';
 import { IosInstallTip } from '../shared/components/pwa/IosInstallTip';
+import { seasonFormDefaultLength } from './passGateClient';
 import { AppUpdateBanner } from '../shared/components/pwa/AppUpdateBanner';
 
 export interface AppModalHostProps {
@@ -198,6 +199,7 @@ export function AppModalHost({
         onCreateCycle={onCreateCycle}
         onOpenDisciplineRules={onOpenDisciplineRules}
         draftOwnerId={currentOwnerId}
+        defaultLengthDays={seasonFormDefaultLength(userProfile)}
       />
 
       <DisciplineRulesModal isOpen={isDisciplineRulesOpen} onClose={onCloseDisciplineRules} />

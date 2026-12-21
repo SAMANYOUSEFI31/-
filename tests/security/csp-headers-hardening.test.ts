@@ -110,7 +110,7 @@ describe('Security: CSP and headers hardening', () => {
       process.env.APP_ENV = 'test';
       process.env.JWT_SECRET = 'test-secret-for-hs256-lock';
 
-      const token = generateToken({ userId: 'u1', isVip: false, tier: 'free' }, '1h');
+      const token = generateToken({ userId: 'u1' }, '1h');
       const ok = verifyToken<{ userId: string }>(token);
       assert.ok(ok);
       assert.equal(ok!.userId, 'u1');

@@ -6,10 +6,8 @@ import {
 } from '../db/base.js';
 import { findUserById } from '../db/index.js';
 import { requiresDurableDatabase } from '../config/security.js';
-import { resolveOfferStatus, BOOTCAMP_MONTHLY_PLAN_ID } from '../../shared/offer/entitlement.js';
+import { resolveOfferStatus } from '../../shared/offer/entitlement.js';
 import { getGuideProgram } from '../../shared/offer/guideProgram.js';
-import { calculateRenewalExpiration } from '../payment/renewal.js';
-import { isBootcampPlan } from '../../shared/config/plans.js';
 
 export function mapPrismaBootcampProgress(row: any): DBBootcampProgress {
   return {
@@ -32,11 +30,7 @@ export async function getGuideOfferForUser(userId: string) {
   if (!user) return null;
   return {
     user,
-    offer: resolveOfferStatus({
-      isVip: user.isVip,
-      vipExpiresAt: user.vipExpiresAt,
-      bootcampExpiresAt: user.bootcampExpiresAt,
-    }),
+    offer: resolveOfferStatus(user),
     program: getGuideProgram(),
   };
 }
@@ -149,46 +143,3 @@ export async function upsertBootcampProgress(input: {
   memoryStore.bootcampProgress.push(created);
   return { ...created };
 }
-
-/**
- * Extend bootcamp and/or VIP expiry after a successful payment.
- * Bootcamp-only plans do not force isVip; VIP plans also extend bootcamp (union).
- */
-export function applyPlanEntitlementsToUser(
-  user: {
-    isVip: boolean;
-    tier: string;
-    vipSince?: string | null;
-    vipExpiresAt?: string | null;
-    bootcampExpiresAt?: string | null;
-    paymentRefId?: string | null;
-  },
-  planId: string,
-  durationDays: number,
-  tier: string,
-  refId: string,
-  now: Date = new Date()
-) {
-  const nowIso = now.toISOString();
-  const next = { ...user };
-
-  if (isBootcampPlan(planId) || planId === BOOTCAMP_MONTHLY_PLAN_ID) {
-    const bootExpires = calculateRenewalExpiration(user.bootcampExpiresAt, durationDays, now);
-    next.bootcampExpiresAt = bootExpires.toISOString();
-    if (next.tier === 'free') next.tier = 'bootcamp';
-    next.paymentRefId = refId;
-    return next;
-  }
-
-  // VIP (and any other non-bootcamp paid plan): elevate VIP and union-unlock Bootcamp
-  const vipExpires = calculateRenewalExpiration(user.vipExpiresAt, durationDays, now);
-  next.isVip = true;
-  next.tier = tier || 'vip_samurai';
-  next.vipSince = user.vipSince || nowIso;
-  next.vipExpiresAt = vipExpires.toISOString();
-  next.bootcampExpiresAt = calculateRenewalExpiration(user.bootcampExpiresAt ?? user.vipExpiresAt, durationDays, now).toISOString();
-  next.paymentRefId = refId;
-  return next;
-}
-
-export { BOOTCAMP_MONTHLY_PLAN_ID };

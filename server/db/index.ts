@@ -88,7 +88,6 @@ export async function ensurePrismaAdmin(): Promise<void> {
       }
     });
 
-    const now = new Date();
     const nextYear = new Date(Date.now() + 365 * 86400000);
 
     if (!existing) {
@@ -99,13 +98,11 @@ export async function ensurePrismaAdmin(): Promise<void> {
           phoneNumber: SUPER_ADMIN_PHONE || null,
           name: SUPER_ADMIN_NAME,
           passwordHash: adminHashedPass,
-          tier: 'vip_samurai',
-          isVip: true,
           isAdmin: true,
           nightOwlCutoffHour: DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
           accentTheme: 'amber',
-          vipSince: now,
-          vipExpiresAt: nextYear,
+          passPlanId: 'cycle_pass_annual',
+          passExpiresAt: nextYear,
           paymentRefId: 'REF-ADMIN-MASTER-001'
         }
       });
@@ -116,10 +113,8 @@ export async function ensurePrismaAdmin(): Promise<void> {
         data: {
           passwordHash: adminHashedPass,
           isAdmin: true,
-          isVip: true,
-          tier: 'vip_samurai',
           name: SUPER_ADMIN_NAME,
-          vipExpiresAt: existing.vipExpiresAt || nextYear
+          ...(existing.passExpiresAt ? {} : { passPlanId: 'cycle_pass_annual', passExpiresAt: nextYear })
         }
       });
     }
@@ -257,6 +252,16 @@ export async function adminUpdateUser(...args: Parameters<typeof usersModule.adm
 export async function adminCreateTestUser(...args: Parameters<typeof usersModule.adminCreateTestUser>) {
   assertPersistenceAvailable('adminCreateTestUser');
   return usersModule.adminCreateTestUser(...args);
+}
+
+export async function claimFreeSeason(...args: Parameters<typeof usersModule.claimFreeSeason>) {
+  assertPersistenceAvailable('claimFreeSeason');
+  return usersModule.claimFreeSeason(...args);
+}
+
+export async function releaseFreeSeason(...args: Parameters<typeof usersModule.releaseFreeSeason>) {
+  assertPersistenceAvailable('releaseFreeSeason');
+  return usersModule.releaseFreeSeason(...args);
 }
 
 // Cycles

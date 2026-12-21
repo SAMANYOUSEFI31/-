@@ -9,6 +9,7 @@ import {
 import {
   parseSafeConflictDetails,
   recordClientConflict,
+  requeuePassHeldItems,
 } from '../sync/offlineQueueUtils';
 import { verifyActiveAccount } from '../sync/directMutationUtils';
 
@@ -127,14 +128,17 @@ export function useAppProfileActions(options: {
       userProfile: {
         ...prev.userProfile,
         ...updatedProfile,
-        isVip: Boolean(updatedProfile.isVip),
         isAdmin: Boolean(updatedProfile.isAdmin ?? prev.userProfile?.isAdmin),
         analyticsOptOut: typeof updatedProfile.analyticsOptOut === 'boolean'
           ? updatedProfile.analyticsOptOut
           : Boolean(prev.userProfile?.analyticsOptOut),
       }
     }));
-  }, [userProfile?.id, activeAccountRef, setSystemState]);
+    // ADR-040: seasons or goals the pass gate held on this device go out now that a pass exists.
+    if (initialOwner && requeuePassHeldItems(initialOwner) > 0) {
+      requestSync('MANUAL_FORCE', initialOwner, authToken, true);
+    }
+  }, [userProfile?.id, activeAccountRef, setSystemState, requestSync, authToken]);
 
   const handleRefreshUserProfile = useCallback(() => {
     if (!authToken) return;
@@ -160,7 +164,6 @@ export function useAppProfileActions(options: {
           userProfile: {
             ...prev.userProfile,
             ...data.user,
-            isVip: !!data.user.isVip,
             isAdmin: !!data.user.isAdmin,
             analyticsOptOut: Boolean(data.user.analyticsOptOut),
           }

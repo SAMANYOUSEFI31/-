@@ -1,5 +1,6 @@
 import React from 'react';
 import { AdminSubscriptionItem } from '../../../../shared/types';
+import { getPlanById } from '../../../../shared/config/plans';
 import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import {
   Coins,
@@ -140,7 +141,7 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                           {toPersianDigits(sub.amount.toLocaleString())} تومان
                         </td>
                         <td className="py-4 px-4 text-role-secondary font-sans text-xs">
-                          {sub.planId === 'samurai_annual' ? 'سالانه دلاوران' : 'فصل ۹۰ روزه VIP'}
+                          {getPlanById(sub.planId)?.titleFa ?? sub.planId}
                         </td>
                         <td className="py-4 px-4 text-role-muted text-xs">
                           {sub.cardPan || '—'}

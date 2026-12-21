@@ -92,7 +92,7 @@ export async function assertBackupPreflight(prisma: PrismaClient, databaseUrl: s
   try {
     const enumsRes: Array<{ typname: string }> = await prisma.$queryRawUnsafe(`
       SELECT typname FROM pg_type
-      WHERE typname IN ('UserRole', 'UserTier', 'DayStatus', 'SubscriptionStatus');
+      WHERE typname IN ('UserRole', 'DayStatus', 'SubscriptionStatus');
     `);
     const foundEnums = enumsRes.map((e) => e.typname);
     for (const reqEnum of REQUIRED_ENUMS) {

@@ -50,7 +50,7 @@ function assertCycleEndDateAllowed(existing: DBCycle, safeData: any): void {
 }
 
 /** A cycle competes for calendar days unless it is archived (an early-ended cycle still owns its days). */
-function isLiveRange(c: { isArchived?: boolean | null; endedEarlyAt?: unknown }): boolean {
+export function isLiveRange(c: { isArchived?: boolean | null; endedEarlyAt?: unknown }): boolean {
   return !c.isArchived || Boolean(c.endedEarlyAt);
 }
 
