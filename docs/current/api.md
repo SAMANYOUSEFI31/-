@@ -16,7 +16,7 @@
 
 ## ۲. وضعیت فعلی (Current State)
 
-### چرخهٔ حیات درخواست در Vercel و Express
+### فصل حیات درخواست در Vercel و Express
 
 ```mermaid
 flowchart TD
@@ -66,15 +66,15 @@ flowchart TD
 | `GET`  | `/api/auth/me` · `/api/me`                              | کاربر       | پروفایل کاربر + `featureFlags` فعال محیط                              |
 | `PUT`  | `/api/auth/profile` · `/api/user/profile`               | کاربر       | ویرایش `name`، `nightOwlCutoffHour` (عدد صحیح ۰..۴؛ بیرون بازه `400`)، `accentTheme`، `analyticsOptOut` |
 
-#### چرخه‌ها و لاگ روزانه (`cycles.routes.ts` · `logs.routes.ts`)
+#### فصل‌ها و لاگ روزانه (`cycles.routes.ts` · `logs.routes.ts`)
 
 | متد      | مسیر                                                       | دسترسی | کاربرد                                                             |
 | -------- | ---------------------------------------------------------- | ------ | ------------------------------------------------------------------ |
-| `GET`    | `/api/cycles` · `/api/cycles/:id`                          | کاربر  | لیست یا جزئیات چرخه‌های کاربر                                      |
-| `POST`   | `/api/cycles`                                              | کاربر  | ساخت چرخه (ایدمپوتنت با `clientOperationId`)؛ پس از فصل اول رایگان بدون گذرنامه `402 PASS_REQUIRED` (§گذرنامه) |
-| `PUT`    | `/api/cycles/:id`                                          | کاربر  | ویرایش چرخه / پایان زودهنگام (نیازمند `expectedRevision`)؛ فیلد `verdict` پذیرفته نمی‌شود |
+| `GET`    | `/api/cycles` · `/api/cycles/:id`                          | کاربر  | لیست یا جزئیات فصل‌های کاربر                                      |
+| `POST`   | `/api/cycles`                                              | کاربر  | ساخت فصل (ایدمپوتنت با `clientOperationId`)؛ پس از فصل اول رایگان بدون گذرنامه `402 PASS_REQUIRED` (§گذرنامه). `clientLogicalToday` اختیاری: اگر باشد، `startDate` پیش از «امروز منطقی منهای ۲» با `400` رد می‌شود (کف شروع ت۶) |
+| `PUT`    | `/api/cycles/:id`                                          | کاربر  | ویرایش فصل / پایان زودهنگام (نیازمند `expectedRevision`)؛ فیلد `verdict` پذیرفته نمی‌شود |
 | `PUT`    | `/api/cycles/:id/archive` · `/restore`                     | کاربر  | بایگانی یا خروج از بایگانی (نیازمند `expectedRevision`)            |
-| `DELETE` | `/api/cycles/:id`                                          | کاربر  | حذف دائمی چرخه، لاگ‌ها و مرورهایش (نیازمند `expectedRevision`)     |
+| `DELETE` | `/api/cycles/:id`                                          | کاربر  | حذف دائمی فصل، لاگ‌ها و مرورهایش (نیازمند `expectedRevision`)     |
 | `GET`    | `/api/logs` · `/api/logs/:id` *(+* `/api/daily-logs`*)*    | کاربر  | دریافت لاگ‌های روزانه (فیلتر اختیاری `?cycleId=`)                  |
 | `POST`   | `/api/logs` · `/api/logs/upsert` *(+* `/api/daily-logs`*)* | کاربر  | ساخت یا به‌روزرسانی لاگ روزانه با `revision` و `clientOperationId`؛ بدنه: چهار پایهٔ بولی، `focusGoalHabitId` (رشتهٔ ۱..۱۲۰ یا `null`)، یادداشت و کالبدشکافی، و `clientLogicalToday` اختیاری. ردیف با `(userId, date)` پیدا می‌شود و شناسه‌اش را سرور می‌سازد (`log-<userId>-<date>`)؛ `id` ارسالی کلاینت (`log-<date>`، برای همهٔ حساب‌ها یکسان) کلید اصلی نمی‌شود |
 | `PUT`    | `/api/logs/:id` *(+* `/api/daily-logs/:id`*)*              | کاربر  | ویرایش لاگ روزانه (نیازمند `expectedRevision`؛ همان فیلدهای `POST`)  |
@@ -141,15 +141,15 @@ flowchart TD
 
 - **اعتبارسنجی سروری تاریخ‌ها (فاز ۲A):**
   - **گذرنامهٔ فصل ([ADR-040](../decisions/040-cycle-pass.md)):** فقط `POST /api/cycles` و `POST /api/goals` ممکن است `402` بدهند، با بدنهٔ `{ code: 'PASS_REQUIRED', reason, messageFa }`. فصل: `reason` یکی از `free_season_used` (فصل رایگان مصرف شده و گذرنامهٔ قابل‌استفاده نیست) یا `free_season_length` (فصل بی‌گذرنامهٔ بیش از ۳۰ روز؛ فصل رایگان مصرف نمی‌شود). هدف: پس از روز آخر فصل رایگان بدون گذرنامه. تکرار ساختِ موجود هرگز `402` نمی‌گیرد. هیچ مسیر دیگری به گذرنامه وابسته نیست (`tests/contracts/core-never-gated.test.ts`).
-  - `POST /api/cycles`: اگر بازه با چرخهٔ زندهٔ دیگری روز مشترک داشته باشد ← `400` با `code: 'CYCLE_OVERLAP'`؛ پایان پیش از شروع یا شناسهٔ رزروشدهٔ نمونه ← `400 VALIDATION_ERROR`. گزارهٔ تداخل همان `findOverlappingCycle` کلاینت است (One Base). تکرار همان ساخت (همان `id`/`clientOperationId`) تداخل نیست و همان چرخه برمی‌گردد. صف آفلاین `400` را قرنطینه می‌کند و دوباره نمی‌فرستد.
+  - `POST /api/cycles`: اگر بازه با فصل زندهٔ دیگری روز مشترک داشته باشد ← `400` با `code: 'CYCLE_OVERLAP'`؛ پایان پیش از شروع یا شناسهٔ رزروشدهٔ نمونه ← `400 VALIDATION_ERROR`. گزارهٔ تداخل همان `findOverlappingCycle` کلاینت است (One Base). تکرار همان ساخت (همان `id`/`clientOperationId`) تداخل نیست و همان فصل برمی‌گردد. صف آفلاین `400` را قرنطینه می‌کند و دوباره نمی‌فرستد.
   - `POST /api/goals` و `POST /api/goals/:id/habits`: تکرار همان ساخت (همان `id`/`clientOperationId`) پیش از `assertWithinLimit` بررسی می‌شود و رکورد ساخته‌شده را برمی‌گرداند، حتی اگر سقف آزمایشی پر باشد.
   - `POST /api/logs` (و نام‌های مستعار) و `POST|PUT /api/goal-checkins`: اگر بدنه `timeZone` معتبر IANA داشته باشد، تاریخی بعد از امروز مدنی همان منطقه ← `400 VALIDATION_ERROR` با «ثبت برای روزی که هنوز نرسیده ممکن نیست.» امروز صادق `Asia/Tehran` پذیرفته می‌شود. بدون `timeZone` مرز پشتیبان تاریخ مدنی `Pacific/Kiritimati` است (قواعد IANA، نه تفریق ثابت ۲۴ ساعت). `timeZone` ذخیره نمی‌شود.
   - **پنجرهٔ ثبت با تأخیر ([ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md) §۳، م۲):** واقعیت‌های روز فقط برای امروز و دو روز منطقی قبل پذیرفته می‌شوند. روز منطقی مبنا `clientLogicalToday` بدنه است (روز منطقی دستگاه در لحظهٔ ثبت؛ ذخیره نمی‌شود) به شرط آنکه رشتهٔ `YYYY-MM-DD` باشد و جایی روی زمین شروع شده باشد؛ وگرنه زودترین امروزِ منطقی روی زمین (`Etc/GMT+12` با حداکثر کات‌آف ۴). بیرون پنجره ← `400` با `code: 'LATE_LOG_WINDOW_CLOSED'` و `messageFa` «ثبت این روز بسته شده است؛ پایه‌ها، مأموریت و عادت‌های هدف فقط تا دو روز گذشته ثبت می‌شوند.» (`server/utils/logDateWindow.ts`).
     - لاگ روزانه (`POST`/`PUT`/`DELETE /api/logs`): فقط وقتی رد می‌شود که چهار پایه یا `focusGoalHabitId` عوض شوند، یا ردیفی که واقعیت دارد ساخته/حذف شود (`server/db/logs.ts`، `assertDayFactsEditable`). یادداشت و کالبدشکافی روی هر روز گذشته باز است و ساخت ردیف فقط‌یادداشت روی روز قدیمی مجاز است.
     - چک‌این هدف (`POST|PUT|DELETE /api/goal-checkins`): هر نوشتن بیرون پنجره در Zod رد می‌شود (`400 VALIDATION_ERROR` با همان متن فارسی).
     - صف آفلاین `400` را قرنطینه می‌کند؛ چون کلاینت `clientLogicalToday` لحظهٔ ثبت را روی آیتم صف نگه می‌دارد، تیک آفلاینِ معتبر بعداً رد نمی‌شود ([`offline-sync.md`](./offline-sync.md)).
-  - `POST /api/logs` (و نام‌های مستعار) و `PUT /api/logs/:id` وقتی `cycleId` عوض می‌شود: تاریخی **پیش از `startDate` چرخه** ← `400` با `code: 'LOG_BEFORE_CYCLE_START'` و «این روز پیش از شروع چرخه است؛ پایه‌های خانه از روز شروع چرخه ثبت می‌شوند.» گزاره همان `isDateBeforeCycleStart` کلاینت است (`shared/engine/cycleDayRange.ts`، One Base). بعد از پایان چرخه هنوز فقط در رابط قفل است (موج تثبیت ۲۰۲۶-۱۲-۱۵، بند ۵).
-  - `PUT /api/cycles/:id` و `PUT /api/cycles/:id/restore` (از ۲۰۲۶-۱۲-۱۵): اگر چرخه دوباره زنده شود (خروج از بایگانی) یا بازه‌اش بزرگ‌تر شود (شروع زودتر، پایان دیرتر، بازگرداندن پایان برنامه‌ریزی‌شده) و با چرخهٔ زندهٔ دیگری روز مشترک پیدا کند ← `400 CYCLE_OVERLAP` و هیچ تغییری ذخیره نمی‌شود. کوتاه کردن و بایگانی هرگز چک نمی‌شوند تا تداخل قدیمی هیچ‌وقت جلوی پایان دادن را نگیرد (`assertCycleUpdateRangeAllowed` در `server/db/cycles.ts`، همان `findOverlappingCycle`).
-  - هنوز چک نمی‌شود: بازهٔ ثبت روز **بعد از پایان** چرخه (پیش از شروع از ۲۰۲۶-۱۲-۱۵ رد می‌شود)، و `inheritedStreak` (۰۹ §۴).
-- **نسل داده:** ساخت چرخه، upsert روز، ساخت هدف/عادت/پیوند، چک‌این و ثبت مرور هدر `X-Dataset-Generation` را با نسل فعلی کاربر مقایسه می‌کنند. نسل کهنه ← `409 DATASET_GENERATION_STALE`. نبود هدر = نسل ۱.
+  - `POST /api/logs` (و نام‌های مستعار) و `PUT /api/logs/:id` وقتی `cycleId` عوض می‌شود: تاریخی **پیش از `startDate` فصل** ← `400` با `code: 'LOG_BEFORE_CYCLE_START'` و «این روز پیش از شروع فصل است؛ پایه‌های خانه از روز شروع فصل ثبت می‌شوند.» گزاره همان `isDateBeforeCycleStart` کلاینت است (`shared/engine/cycleDayRange.ts`، One Base). بعد از پایان فصل هنوز فقط در رابط قفل است (موج تثبیت ۲۰۲۶-۱۲-۱۵، بند ۵).
+  - `PUT /api/cycles/:id` و `PUT /api/cycles/:id/restore` (از ۲۰۲۶-۱۲-۱۵): اگر فصل دوباره زنده شود (خروج از بایگانی) یا بازه‌اش بزرگ‌تر شود (شروع زودتر، پایان دیرتر، بازگرداندن پایان برنامه‌ریزی‌شده) و با فصل زندهٔ دیگری روز مشترک پیدا کند ← `400 CYCLE_OVERLAP` و هیچ تغییری ذخیره نمی‌شود. کوتاه کردن و بایگانی هرگز چک نمی‌شوند تا تداخل قدیمی هیچ‌وقت جلوی پایان دادن را نگیرد (`assertCycleUpdateRangeAllowed` در `server/db/cycles.ts`، همان `findOverlappingCycle`).
+  - هنوز چک نمی‌شود: بازهٔ ثبت روز **بعد از پایان** فصل (پیش از شروع از ۲۰۲۶-۱۲-۱۵ رد می‌شود)، و `inheritedStreak` (۰۹ §۴).
+- **نسل داده:** ساخت فصل، upsert روز، ساخت هدف/عادت/پیوند، چک‌این و ثبت مرور هدر `X-Dataset-Generation` را با نسل فعلی کاربر مقایسه می‌کنند. نسل کهنه ← `409 DATASET_GENERATION_STALE`. نبود هدر = نسل ۱.
 - **حذف حساب:** `POST /api/me/delete-account` جزئیات در [`data-retention.md`](./data-retention.md).

@@ -154,7 +154,7 @@ erDiagram
 | ------------------ | ------------------------------------ | ------------------------------------- | ----------------------------------------------------------------------------- |
 | `User`             | `email`، `phoneNumber`               | ریشهٔ آبشاری                          | دارای `tokenVersion`، `analyticsOptOut`، `datasetGeneration` (پیش‌فرض ۱) و `nightOwlCutoffHour` (پیش‌فرض ۳، بازهٔ ۰..۴ در Zod) |
 | `Cycle`            | —                                    | `User → Cascade`                      | دارای `lengthDays` (۳۰|۹۰)، `plannedEndDate` و `endedEarlyAt`. شناسهٔ ساخت کلاینت `cycle-` به‌اضافهٔ UUID است، نه فقط `Date.now()` |
-| `DailyLog`         | `(cycleId, date)` و `(userId, date)` | `User` و `Cycle → Cascade`            | `date` رشتهٔ مدنی قفل‌شدهٔ `YYYY-MM-DD` است؛ هر تاریخ فقط مال یک چرخه؛ چهار پایهٔ بولی؛ `focusGoalHabitId` (`TEXT` اختیاری، بی‌FK) = انتخاب «مأموریت امروز» بین چند عادت سررسید، که موتور با سررسید همان روز می‌سنجد؛ `DayStatus` فقط `STANDARD` | `INCOMPLETE` |
+| `DailyLog`         | `(cycleId, date)` و `(userId, date)` | `User` و `Cycle → Cascade`            | `date` رشتهٔ مدنی قفل‌شدهٔ `YYYY-MM-DD` است؛ هر تاریخ فقط مال یک فصل؛ چهار پایهٔ بولی؛ `focusGoalHabitId` (`TEXT` اختیاری، بی‌FK) = انتخاب «مأموریت امروز» بین چند عادت سررسید، که موتور با سررسید همان روز می‌سنجد؛ `DayStatus` فقط `STANDARD` | `INCOMPLETE` |
 | `OtpCode`          | —                                    | `User → Cascade` (اختیاری)            | چالش ۵ رقمی با سقف ۵ تلاش و `purpose`                                         |
 | `Subscription`     | `authority`                          | `User → SetNull`                      | `userId` پس از حذف حساب nullable؛ `anonymizedAt`؛ وضعیت `PENDING` | `SUCCESS` | `FAILED` |
 | `BootcampProgress` | `(userId, programId, dayIndex)`      | `User → Cascade`                      | پیشرفت درس‌های راهنمای ماهانه با `revision` و idempotency                     |
@@ -206,4 +206,4 @@ erDiagram
 ## ۴. موارد باز و فرض‌ها (Open Questions & Assumptions)
 
 - **طرح یکسان‌سازی Dual-Backend (**`Prisma` **در برابر** `memoryStore`**):** در حال حاضر هر عملیات در `server/db/*` دو بار پیاده‌سازی شده و یکسان‌سازی آن عمداً معوق است (`ADR-012`، `plans/db-dual-backend-options.md`).
-- **تأثیر حذف** `Cycle` **روی** `Review`**:** چون `Review.cycleId` کلید خارجی ندارد، پاک‌سازی مرورهای یک چرخه هنگام حذف چرخه به‌صورت دستی درون تراکنش `deleteCycle` در `server/db/cycles.ts` انجام می‌شود.
+- **تأثیر حذف** `Cycle` **روی** `Review`**:** چون `Review.cycleId` کلید خارجی ندارد، پاک‌سازی مرورهای یک فصل هنگام حذف فصل به‌صورت دستی درون تراکنش `deleteCycle` در `server/db/cycles.ts` انجام می‌شود.
