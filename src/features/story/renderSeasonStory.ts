@@ -238,15 +238,23 @@ export async function renderSeasonStory(model: SeasonStoryModel): Promise<Blob> 
     ctx.fill();
   });
 
-  // The days of the season, first day at the top start (right), like the «مسیر» map.
-  const cols = model.days.length > 45 ? 15 : 10;
-  const gap = cols === 15 ? 12 : 16;
-  const size = (STORY_WIDTH - MARGIN * 2 - gap * (cols - 1)) / cols;
+  // The days of the season, first day at the top start (right), like the «مسیر» map. The grid
+  // fits the room left above the footer, so a 90-day season never runs into it.
+  const long = model.days.length > 45;
+  const cols = long ? 18 : 10;
+  const gap = long ? 10 : 16;
+  const rows = Math.max(1, Math.ceil(model.days.length / cols));
   const gridTop = y + 130;
+  const room = STORY_HEIGHT - 150 - gridTop;
+  const size = Math.min(
+    (STORY_WIDTH - MARGIN * 2 - gap * (cols - 1)) / cols,
+    (room - gap * (rows - 1)) / rows
+  );
+  const gridRight = cx + (cols * size + (cols - 1) * gap) / 2;
   model.days.forEach((state, i) => {
     const r = Math.floor(i / cols);
     const c = i % cols;
-    drawDay(ctx, p, state, right - size - c * (size + gap), gridTop + r * (size + gap), size);
+    drawDay(ctx, p, state, gridRight - size - c * (size + gap), gridTop + r * (size + gap), size);
   });
 
   // Footer: where the season stands.
