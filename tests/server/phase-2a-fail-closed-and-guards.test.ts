@@ -173,7 +173,7 @@ describe('2A-2 durable database requirement follows NODE_ENV OR APP_ENV', () => 
 describe('2A-3 day zero has no discipline verdict', () => {
   const cycle: Cycle = {
     id: 'c-zero',
-    title: 'چرخه',
+    title: 'فصل',
     startDate: '2026-12-15',
     endDate: '2027-03-14',
     targetTheme: 'x',
@@ -234,7 +234,7 @@ describe('2A-3 sample cycle is detected by reserved id, never by title', () => {
 
 describe('2A-4 server rejects overlapping cycles', () => {
   const user = 'u-overlap-2a';
-  const base = { title: 'چرخهٔ اول', targetTheme: 'معنا', lengthDays: 90 };
+  const base = { title: 'فصل اول', targetTheme: 'معنا', lengthDays: 90 };
 
   afterEach(() => {
     memoryStore.cycles = memoryStore.cycles.filter((c) => c.userId !== user);

@@ -50,10 +50,14 @@ describe('2.1 day status panel', () => {
     assert.doesNotMatch(view, /BattlefieldScoreHeader|score10|\/ ?۱۰/);
   });
 
-  it('the horizon SVG ids are unique per instance (useId)', () => {
+  it('the horizon SVG ids are unique per instance (useId, in the one shared scene)', () => {
     const horizon = read('src/features/battlefield/components/DayHorizon.tsx');
-    assert.match(horizon, /useId\(\)/);
-    assert.doesNotMatch(horizon, /\sid="[a-z-]+"/);
+    const scene = read('src/shared/components/scene/Landscape.tsx');
+    assert.match(horizon, /<Landscape\b/);
+    for (const src of [horizon, scene, read('src/shared/components/scene/SeasonTrail.tsx')]) {
+      assert.doesNotMatch(src, /\sid="[a-z-]+"/);
+    }
+    assert.match(scene, /useId\(\)/);
     // Signature moment: one halo when the user's own tap lifts the day a tier; never on load or a
     // day switch (no recent tap), never on the way down, never under reduced motion.
     assert.match(horizon, /if \(!reduced && byUser && order\[tier\] > order\[previousTier\.current\]\) setHalo/);
@@ -98,7 +102,7 @@ describe('2.2 today’s goal steps and today’s mission', () => {
 
   it('with no goal, one calm line invites the first goal', () => {
     assert.match(goalsToday, /برای فعال شدن مأموریت امروز، /);
-    assert.match(goalsToday, /یک هدف برای این چرخه تعریف کن\./);
+    assert.match(goalsToday, /یک هدف برای این فصل تعریف کن\./);
   });
 });
 

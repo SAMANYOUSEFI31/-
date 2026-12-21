@@ -19,17 +19,29 @@
       "pattern": "هدف \\(اختیاری\\) — چرا این بازه مهم است",
       "message": "Collides «هدف» entity with cycle «معنا/چرایی»; use «چرایی این بازه (اختیاری)»",
       "allow": []
+    },
+    {
+      "id": "season-not-cycle",
+      "pattern": "چرخه",
+      "message": "UI says «فصل», never «چرخه» (five-wave ت۵, owner-decisions row 55); code names stay `cycle`",
+      "allow": []
+    },
+    {
+      "id": "old-tab-names",
+      "pattern": "نبرد|اتاق فرماندهی",
+      "message": "The four tabs are میدان · مسیر · اهداف · بیشتر (PRD 3.1); a season is «فصل», a day is «روز», never «نبرد» (الف۲)",
+      "allow": []
     }
   ],
   "requiredPhrases": [
     {
       "id": "cycle-meaning-label",
-      "pattern": "معنا یا چرایی چرخه",
+      "pattern": "معنا یا چرایی فصل",
       "mustAppearIn": [
         "src/features/cycles/CreateCycleModal.tsx",
         "src/features/goals/goalsLabels.ts"
       ],
-      "message": "Cycle meaning must keep the Home-only label «معنا یا چرایی چرخه»"
+      "message": "Cycle meaning must keep the Home-only label «معنا یا چرایی فصل»"
     },
     {
       "id": "goal-why-label",

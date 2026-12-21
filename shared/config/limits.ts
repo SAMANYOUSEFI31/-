@@ -80,3 +80,9 @@ export function wouldExceedLimit(
   if (!Number.isFinite(limit) || limit < 0) return false;
   return currentCount + 1 > limit;
 }
+
+/**
+ * PRD 3.2: above this many goals running at once, «اهداف» shows a calm, non-blocking note.
+ * A note, not a limit: nothing is refused (see `maxActiveRootGoals` for a real cap, unset).
+ */
+export const GOAL_OVERLOAD_THRESHOLD = 3;

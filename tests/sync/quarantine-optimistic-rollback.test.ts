@@ -187,7 +187,7 @@ test('quarantined replay adopts the server day', async (t) => {
     assert.equal(outcome.dropLogDate, date);
     assert.equal(
       REPLAY_QUARANTINE_COPY.missing,
-      'این روز یا چرخه‌اش دیگر وجود ندارد.'
+      'این روز یا فصلش دیگر وجود ندارد.'
     );
 
     const dropped = optimistic.date === outcome.dropLogDate

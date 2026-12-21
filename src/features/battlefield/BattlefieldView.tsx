@@ -102,7 +102,7 @@ interface BattlefieldViewProps {
   onOpenAutopsy: (log: DailyLog) => void;
   onNavigateToArchives?: () => void;
   onOpenCreateCycle?: () => void;
-  /** All cycles: an archived cycle's banner points to the live one instead of «شروع چرخه». */
+  /** All cycles: an archived cycle's banner points to the live one instead of «شروع فصل». */
   cycles?: Cycle[];
   /** Switches the viewed cycle (archived banner → live cycle). */
   onSelectCycle?: (cycle: Cycle) => void;
@@ -938,7 +938,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               icon={Lock}
               title={<>«{currentCycle.title}» از {formatPersianDate(currentCycle.startDate, { short: true })} شروع می‌شود</>}
             >
-              این روز جزو این چرخه نیست؛ پایه‌ها از روز شروع ثبت می‌شوند. گام‌های هدف همین روز پایین‌تر ثبت‌شدنی‌اند.
+              این روز جزو این فصل نیست؛ پایه‌ها از روز شروع ثبت می‌شوند. گام‌های هدف همین روز پایین‌تر ثبت‌شدنی‌اند.
             </InlineNotice>
           ) : isPast && !isCycleArchived ? (
             <InlineNotice
@@ -949,7 +949,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               {isFactsClosed
                 ? 'پایه‌ها و گام‌های هدف فقط تا دو روز گذشته ثبت می‌شوند؛ یادداشت و مرور این روز باز است.'
                 : isAfterCycleEnd
-                  ? 'این روز بعد از پایان چرخه است؛ اگر چرخهٔ بعد از همین روز یا پیش از آن شروع شود، در آن حساب می‌شود.'
+                  ? 'این روز بعد از پایان فصل است؛ اگر فصل بعد از همین روز یا پیش از آن شروع شود، در آن حساب می‌شود.'
                   : 'این روز هنوز قابل ثبت است.'}
             </InlineNotice>
           ) : isCycleArchived ? (
@@ -957,26 +957,26 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             <InlineNotice
               id="battlefield-archived-banner"
               icon={Lock}
-              title="این چرخه بایگانی شده است (فقط‌خواندنی)"
+              title="این فصل بایگانی شده است (فقط‌خواندنی)"
               action={
                 liveCycleElsewhere && onSelectCycle ? (
                   <Button variant="primary"
                     id="battlefield-archived-go-live-cycle-btn"
                     onClick={() => onSelectCycle(liveCycleElsewhere)}
                   >
-                    رفتن به چرخهٔ فعال
+                    رفتن به فصل فعال
                   </Button>
                 ) : !liveCycleElsewhere && onOpenCreateCycle ? (
                   <Button variant="primary"
                     id="battlefield-archived-start-cycle-btn"
                     onClick={onOpenCreateCycle}
                   >
-                    شروع چرخه
+                    شروع فصل
                   </Button>
                 ) : null
               }
             >
-              سوابق این چرخه در «سوابق» می‌ماند؛ ثبت روز تازه در چرخهٔ بعد انجام می‌شود.
+              سوابق این فصل در «سوابق» می‌ماند؛ ثبت روز تازه در فصل بعد انجام می‌شود.
             </InlineNotice>
           ) : showCycleEndReview && onOpenCycleEndReview ? (
             <CycleEndDueCard cycle={currentCycle} onOpen={onOpenCycleEndReview} />

@@ -221,6 +221,28 @@
   .ds-panel-actions > .ds-action { flex: 1 1 auto; }
 }
 .ds-panel-body { overflow-y: auto; min-block-size: 0; overscroll-behavior: contain; }
+/* Dialog header (DialogHeader): icon, title and one line; an optional visual above, in a band. */
+.ds-dialog-header { flex-direction: column; align-items: stretch; gap: 0; }
+.ds-dialog-header.has-visual { position: relative; overflow: hidden; padding-block-start: 0; }
+.ds-dialog-header__visual {
+  block-size: var(--layout-dialog-visual);
+  margin-inline: calc(var(--layout-panel-inset) * -1);
+  color: var(--icon-subtle);
+  pointer-events: none;
+}
+.ds-dialog-header__visual > svg { inline-size: 100%; block-size: 100%; }
+.ds-dialog-header__row { display: flex; align-items: flex-start; gap: var(--inline-md); }
+.ds-dialog-header__icon {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  inline-size: var(--layout-tile-chip); block-size: var(--layout-tile-chip);
+  border-radius: var(--radius-control); background-color: var(--bg-neutral-subtle); color: var(--icon-subtle);
+}
+.ds-dialog-header__icon > svg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }
+.ds-dialog-header__text { display: flex; flex-direction: column; justify-content: center; gap: var(--stack-xs); flex: 1 1 auto; min-inline-size: 0; min-block-size: var(--layout-tile-chip); }
+.ds-dialog-header__description { font-size: var(--type-ui-meta); line-height: var(--line-height-relaxed); color: var(--text-subtle); unicode-bidi: plaintext; text-align: start; }
+.ds-dialog-body > * + * { margin-block-start: var(--stack-md); }
+/* ConfirmDialog body: the effect, in body text. */
+.ds-confirm-body { font-size: var(--type-ui-body); line-height: var(--line-height-relaxed); color: var(--text-subtle); }
 .ds-sheet { max-block-size: 90dvh; }
 html[data-size-class='compact'] .ds-sheet {
   border-end-start-radius: 0;
@@ -250,6 +272,13 @@ html[data-shell-chrome='docked'] .ds-floating-notice {
 }
 .ds-page-stack > :not([hidden]) ~ :not([hidden]) { margin-block-start: var(--layout-section-gap); }
 .ds-page-title { font-size: var(--type-ui-page); line-height: var(--line-height-normal); font-weight: var(--font-weight-bold); }
+/* Page header (ADR-039 §2): plain title on the page surface; back at the start, actions at the end. */
+.ds-page-header { display: flex; align-items: flex-start; gap: var(--inline-sm); min-block-size: var(--touch-target-min); }
+.ds-page-header > .btn-contract-icon { margin-inline-start: calc(var(--inset-sm) * -1); }
+.ds-page-header__text { display: flex; flex-direction: column; justify-content: center; gap: var(--stack-xs); flex: 1 1 auto; min-inline-size: 0; min-block-size: var(--touch-target-min); }
+.ds-page-header__text > .ds-page-title { overflow-wrap: anywhere; unicode-bidi: plaintext; text-align: start; }
+.ds-page-header__subtitle { font-size: var(--type-ui-meta); line-height: var(--line-height-relaxed); color: var(--text-subtle); unicode-bidi: plaintext; text-align: start; }
+.ds-page-header__actions { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--inline-sm); flex: none; }
 .ds-section-title { font-size: var(--type-ui-body); line-height: var(--line-height-normal); font-weight: var(--font-weight-bold); }
 .ds-section-icon {
   display: inline-flex;
@@ -546,6 +575,8 @@ html[data-shell-chrome='docked'] .ds-floating-notice {
   border-radius: var(--radius-control);
 }
 .ds-list-row.is-featured { background-color: var(--surface-nested); }
+/* A child item (sub-goal) sits under its parent in the same list, one step in. */
+.ds-list-row--child { padding-inline-start: var(--inset-lg); }
 .ds-row-item {
   justify-content: flex-start;
   flex: 1 1 auto;
@@ -559,6 +590,78 @@ html[data-shell-chrome='docked'] .ds-floating-notice {
 .ds-row-item__heading { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--inline-sm); }
 .ds-row-item__title { font-size: var(--type-ui-label); font-weight: var(--font-weight-semibold); color: var(--text-default); }
 .ds-row-item__meta { font-size: var(--type-ui-meta); font-weight: var(--font-weight-regular); color: var(--text-subtlest); }
+/* A row that only shows a fact (no action): same geometry as an actionable row, no press state. */
+.ds-row-static > .ds-row-item__text { align-items: stretch; flex: 1 1 auto; }
+.ds-row-static .ds-row-item__heading { justify-content: space-between; }
+.ds-row-item__chip { display: inline-flex; flex: none; color: var(--icon-subtle); }
+.ds-row-item__chip > svg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }
+/* A detail row with several lines (habit in goal detail): title, meta lines, one quiet action. */
+.ds-row-block { flex-direction: column; align-items: stretch; gap: var(--stack-xs); }
+.ds-row-block > .ds-action { align-self: flex-start; }
+.ds-row-item__value { flex: none; font-size: var(--type-ui-body); font-weight: var(--font-weight-bold); color: var(--text-default); font-variant-numeric: tabular-nums; }
+
+/* Season day map (ADR-039 §2 «نقشهٔ روزها»): one cell per day, color AND shape per state so it
+   reads without color. Standard = solid green; «روز پیشرو» = solid green with an amber dot (it is
+   a standard day); incomplete = hollow; reviewed = hollow with a dot; unlogged = dashed; today =
+   ring; future = faint. Ten columns, fifteen once its own width allows. */
+.ds-day-map { container-type: inline-size; display: flex; flex-direction: column; gap: var(--stack-md); }
+.ds-day-map__grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: var(--inline-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@container (inline-size >= 36rem) {
+  .ds-day-map__grid { grid-template-columns: repeat(15, minmax(0, 1fr)); }
+}
+.ds-day-cell {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--radius-control-sm);
+  background-color: var(--bg-neutral-subtle);
+  border: var(--border-width-thin) solid transparent;
+}
+.ds-day-cell[data-state='standard'],
+.ds-day-cell[data-state='mastery'] { background-color: var(--bg-success-bold); }
+.ds-day-cell[data-state='incomplete'],
+.ds-day-cell[data-state='reviewed'],
+.ds-day-cell[data-state='open'] { background-color: transparent; border-color: var(--border-bold); }
+.ds-day-cell[data-state='unlogged'] { background-color: transparent; border-style: dashed; border-color: var(--border-default); }
+.ds-day-cell[data-state='future'] { background-color: var(--surface-nested); }
+.ds-day-cell[data-state='mastery']::after,
+.ds-day-cell[data-state='reviewed']::after {
+  content: '';
+  position: absolute;
+  inset: 30%;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-reward-bold);
+}
+.ds-day-cell[data-state='reviewed']::after { background-color: var(--icon-subtle); }
+.ds-day-cell[data-today] { outline: var(--border-width-thick) solid var(--border-selected); outline-offset: var(--border-width-thin); }
+.ds-day-map__legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--stack-sm) var(--inline-md);
+  margin: 0;
+}
+@container (inline-size >= 36rem) {
+  .ds-day-map__legend { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.ds-day-map__key { display: flex; align-items: center; gap: var(--inline-sm); min-inline-size: 0; }
+.ds-day-map__key dt { display: inline-flex; align-items: center; gap: var(--inline-sm); font-size: var(--type-ui-meta); color: var(--text-subtle); }
+.ds-day-map__key .ds-day-cell { flex: none; inline-size: var(--icon-md); }
+/* The same day glyph as a row chip (archive day list): one sign for a day's state everywhere. */
+.ds-row-item__chip > .ds-day-cell { flex: none; inline-size: var(--icon-md); }
+.ds-day-map__key dd {
+  margin: 0;
+  margin-inline-start: auto;
+  font-size: var(--type-ui-label);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-default);
+  font-variant-numeric: tabular-nums;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .ds-action, .option-contract, .row-contract, .card-link-contract, .ds-check-tile, .ds-check-tile__chip, .ds-status-mark {
@@ -571,3 +674,8 @@ html[data-shell-chrome='docked'] .ds-floating-notice {
   .card-link-contract:active:not(:disabled) { transform: none; }
   .ds-spinner.bsh-spin { animation: none; }
 }
+
+/* Promise screen scene (ADR-039 §8 «پیش از سپیده»): the ridge above the sentence, width from the
+   column, height from the scene's own ratio. */
+.ds-promise-scene { inline-size: 100%; margin-inline: auto; }
+.ds-promise-scene > svg { display: block; inline-size: 100%; block-size: auto; }

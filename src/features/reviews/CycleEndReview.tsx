@@ -8,9 +8,11 @@ import { REVIEW_CONFIG } from '../../../shared/config/reviewConfig';
 import { CYCLE_END_REVIEW_COPY } from '../../../shared/config/reviewStrategicTurnCopy';
 import { summarizeCycleEnd, type CycleEndDecision } from '../../../shared/engine/cycleEnd';
 import { useGoalFocus } from '../goals/GoalFocusContext';
+import { seasonDays, seasonGoalsSentenceFa, summarizeSeasonGoals } from '../../../shared/engine/seasonDays';
+import { SeasonTrail } from '../../shared/components/scene/SeasonTrail';
 import { trackProductEvent } from '../../shared/analytics';
 
-import { TextArea, RowButton } from '../../design-system';
+import { TextArea, RowButton, DialogHeader, DialogBody, List, ListRow } from '../../design-system';
 export interface CycleEndReviewProps {
   open: boolean;
   cycle: Cycle | null;
@@ -20,6 +22,8 @@ export interface CycleEndReviewProps {
   savedReview?: Review | null;
   onClose: () => void;
   onDecide: (cycle: Cycle, decision: CycleEndDecision, note?: string) => void;
+  /** Goals for the one-line goal summary (PRD 3.2); same sentence as «مسیر». */
+  goals?: ReadonlyArray<{ startDate: string; endDate: string; status: string }>;
 }
 
 const DECISION_LABEL: Record<string, string> = {
@@ -29,7 +33,7 @@ const DECISION_LABEL: Record<string, string> = {
 };
 
 /**
- * «مرور پایان چرخه» (ADR-025): honest counts, an optional note, three decisions.
+ * «مرور پایان فصل» (ADR-025): honest counts, an optional note, three decisions.
  * Counts only; nothing here grades the user. Saving archives the cycle (App).
  */
 export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
@@ -40,6 +44,7 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
   savedReview = null,
   onClose,
   onDecide,
+  goals = [],
 }) => {
   const [note, setNote] = useState('');
   const [happened, setHappened] = useState('');
@@ -64,7 +69,13 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
     [cycle, logs, logicalToday, goalFocus]
   );
 
+  const trailDays = useMemo(
+    () => (cycle ? seasonDays(cycle, logs, logicalToday, goalFocus) : []),
+    [cycle, logs, logicalToday, goalFocus]
+  );
+
   if (!cycle || !summary) return null;
+  const goalsLine = seasonGoalsSentenceFa(summarizeSeasonGoals(goals, cycle));
   const copy = CYCLE_END_REVIEW_COPY;
   const composedNote = [happened.trim(), control.trim(), change.trim(), note.trim()]
     .filter(Boolean)
@@ -84,43 +95,42 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
   return (
     <Dialog open={open} onClose={onClose} size="md" titleId="cycle-end-review-title" descriptionId="cycle-end-review-period">
       <div className="flex flex-col min-h-0 flex-1" dir="rtl">
-        <div className="px-5 pt-5 pb-3 flex items-start gap-3 border-b border-subtle shrink-0">
-          <span className="inline-flex h-[1lh] w-[1lh] shrink-0 items-center justify-center">
-            <Flag className="w-5 h-5 text-role-secondary" aria-hidden="true" />
-          </span>
-          <div className="min-w-0 space-y-0.5">
-            <h2 id="cycle-end-review-title" className="text-base font-bold text-role-primary leading-snug">
-              {copy.titleFa}
-            </h2>
-            <p id="cycle-end-review-period" className="text-xs text-role-secondary leading-relaxed" style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}>
-              «{cycle.title}»، {formatPersianDate(cycle.startDate, { short: true })} تا {formatPersianDate(cycle.endDate, { short: true })}
+        {/* Signature moment (ADR-039 §8, «غروب»): the whole trail walked, the sun low beyond the pass. */}
+        <DialogHeader
+          titleId="cycle-end-review-title"
+          title={copy.titleFa}
+          icon={<Flag aria-hidden="true" />}
+          descriptionId="cycle-end-review-period"
+          description={
+            <>
+              فصل «{cycle.title}»، {formatPersianDate(cycle.startDate, { short: true })} تا {formatPersianDate(cycle.endDate, { short: true })}
               {cycle.endedEarlyAt ? ' (پایان زودهنگام)' : ''}
-            </p>
-          </div>
-        </div>
+            </>
+          }
+          visual={<SeasonTrail days={trailDays} moment="dusk" surface="nested" fadeStart={false} fit="band" />}
+        />
 
-        <div className="px-5 py-4 space-y-4 overflow-y-auto overscroll-contain">
+        <DialogBody className="overflow-y-auto overscroll-contain">
           {summary.loggedDays === 0 ? (
             <p className="text-sm text-role-secondary leading-relaxed">
               در این {n(summary.totalDays)} روز، روزی ثبت نشد.
             </p>
           ) : (
-            <dl className="surface-z0 border-standard radius-container p-4 space-y-2 text-sm" aria-label={`${n(summary.totalDays)} روز`}>
-              <div className="flex items-baseline justify-between gap-3 text-role-primary font-bold">
-                <dt>کل روزها</dt>
-                <dd className="tabular-nums">{n(summary.totalDays)}</dd>
-              </div>
+            <List aria-label={`${n(summary.totalDays)} روز`} id="cycle-end-review-counts">
+              <ListRow className="ds-row-item ds-row-static">
+                <span className="ds-row-item__title flex-1 text-start">کل روزها</span>
+                <span className="ds-row-item__value">{n(summary.totalDays)}</span>
+              </ListRow>
               {rows.map((r) => (
-                <div
-                  key={r.label}
-                  className={`flex items-baseline justify-between gap-3 ${r.sub ? 'ps-4 text-xs text-role-muted' : 'text-role-secondary'}`}
-                >
-                  <dt>{r.label}</dt>
-                  <dd className="tabular-nums">{n(r.value)}</dd>
-                </div>
+                <ListRow key={r.label} className={`ds-row-item ds-row-static${r.sub ? ' ds-list-row--child' : ''}`}>
+                  <span className={`${r.sub ? 'ds-row-item__meta' : 'ds-row-item__title'} flex-1 text-start`}>{r.label}</span>
+                  <span className={r.sub ? 'ds-row-item__meta' : 'ds-row-item__value'}>{n(r.value)}</span>
+                </ListRow>
               ))}
-            </dl>
+            </List>
           )}
+
+          <p className="text-sm text-role-secondary leading-relaxed" id="cycle-end-review-goals">{goalsLine}</p>
 
           {readOnly ? (
             savedReview ? (
@@ -133,7 +143,7 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
                 ) : null}
               </div>
             ) : (
-              <p className="text-xs text-role-muted leading-relaxed">برای این چرخه مروری ثبت نشده است.</p>
+              <p className="text-xs text-role-muted leading-relaxed">برای این فصل مروری ثبت نشده است.</p>
             )
           ) : (
             <>
@@ -187,7 +197,7 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
               </div>
             </>
           )}
-        </div>
+        </DialogBody>
       </div>
     </Dialog>
   );

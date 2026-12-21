@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
 import { Star, Target } from 'lucide-react';
 import { OverflowMenu, type OverflowMenuItem } from '../../shared/components/overlay/OverflowMenu';
-import type { Goal, GoalCheckin, GoalHabit, GoalHabitLink } from '../../../shared/types';
-import { dueGoalsForHabitOn, goalHabitDayKind } from '../../../shared/engine/goalsEngine';
+import type { Goal, GoalCheckin, GoalHabit } from '../../../shared/types';
+import { dueGoalsForHabitOn, goalHabitDayKind, type GoalHabitLinkLike } from '../../../shared/engine/goalsEngine';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
@@ -14,7 +14,7 @@ export interface GoalsTodayBlockProps {
   habits: GoalHabit[];
   checkins: GoalCheckin[];
   /** M2: habit ↔ goal links. */
-  links?: GoalHabitLink[];
+  links?: GoalHabitLinkLike[];
   selectedDate: string;
   today: string;
   isLocked?: boolean;
@@ -29,6 +29,11 @@ export interface GoalsTodayBlockProps {
   onPinMission?: (habit: GoalHabit) => void;
   /** The day is already standard: finishing the mission makes it «روز پیشرو» (sound/haptic only). */
   dayIsStandard?: boolean;
+  /** Ids and title for a second place this block appears (goal detail, PRD 3.2). */
+  idPrefix?: string;
+  title?: string;
+  /** Goal detail: nothing due today = no block (the Battlefield keeps its one-line invitation). */
+  hideWhenEmpty?: boolean;
 }
 
 interface TodayItem {
@@ -61,6 +66,9 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
   missionHabitId = null,
   onPinMission,
   dayIsStandard = false,
+  idPrefix = 'battlefield-goals-today',
+  title = 'گام‌های هدف امروز',
+  hideWhenEmpty = false,
 }) => {
   const items = useMemo(() => {
     const out: TodayItem[] = [];
@@ -86,6 +94,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
   }, [goals, habits, links, checkins, selectedDate, today, missionHabitId]);
 
   if (items.length === 0) {
+    if (hideWhenEmpty) return null;
     const hasActiveGoal = goals.some((g) => g.status === 'active');
     return (
       <p id="battlefield-goals-today" className="text-sm text-role-secondary leading-relaxed text-start" dir="rtl">
@@ -100,7 +109,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
               onOpenGoals();
             }}
           >
-            {hasActiveGoal ? 'همهٔ اهداف' : 'یک هدف برای این چرخه تعریف کن.'}
+            {hasActiveGoal ? 'همهٔ اهداف' : 'یک هدف برای این فصل تعریف کن.'}
           </ButtonLink>
         ) : null}
       </p>
@@ -112,14 +121,14 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
   const canPin = Boolean(onPinMission) && !isLocked && items.length > 1;
 
   return (
-    <section id="battlefield-goals-today" aria-labelledby="battlefield-goals-today-heading" dir="rtl">
+    <section id={idPrefix} aria-labelledby={`${idPrefix}-heading`} dir="rtl">
       <SectionHeader
-        id="battlefield-goals-today-heading"
+        id={`${idPrefix}-heading`}
         icon={<Target aria-hidden="true" />}
-        title="گام‌های هدف امروز"
+        title={title}
         trailing={
           <>
-            <span id="battlefield-goals-today-count">
+            <span id={`${idPrefix}-count`}>
               {toPersianDigits(doneCount)} از {toPersianDigits(items.length)}
             </span>
             {onOpenGoals ? (

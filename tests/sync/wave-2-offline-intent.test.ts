@@ -111,7 +111,7 @@ describe('Wave 2 offline durability and intent', () => {
 
   it('builds free offline JSON and CSV with locked civil dates', () => {
     const payload = buildExportPayload({
-      cycles: [{ id: 'c1', title: 'چرخه' } as any],
+      cycles: [{ id: 'c1', title: 'فصل' } as any],
       logs: [{ date: '2026-12-19', cycleId: 'c1', notes: 'یادداشت', wakeUp: true } as any],
     });
     assert.equal(payload.civilDatesLocked, true);

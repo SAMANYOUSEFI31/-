@@ -36,7 +36,7 @@
 | پوشه               | حوزهٔ پوشش                                                          | تعداد تقریبی فایل‌ها |
 | ------------------ | ------------------------------------------------------------------- | -------------------- |
 | `tests/contracts/` | قراردادهای دامنه، کالبدشکافی، ریسپانسیو و اینواریانت‌ها             | ۱۷                   |
-| `tests/engine/`    | موتور امتیاز، طول چرخه، `goalsEngine`، `goalProgress`، روز مدنی قفل‌شده و حقیقت L1 | ۱۳                   |
+| `tests/engine/`    | موتور امتیاز، طول فصل، `goalsEngine`، `goalProgress`، روز مدنی قفل‌شده و حقیقت L1 | ۱۳                   |
 | `tests/features/`  | UI/شل، اهداف، PWA، ادمین، تور، واژگان ممنوع، اصلاحات D1–D14 و کف موج ۴ | ۵۷                   |
 | `tests/security/`  | احراز هویت، Impersonation و مرزهای دسترسی                           | ۸                    |
 | `tests/server/`    | مسیرهای API، KPIها، `RepoError`، رپر Vercel و دیتابیس               | ۲۸                   |
@@ -87,7 +87,7 @@ flowchart TD
 | اهداف و Undo چک‌این | `tests/server/goals-api.test.ts` · `tests/sync/offline-goals-queue.test.ts` · `tests/features/goals-fetch-bundle.test.ts` |
 | قفل اتمیک اهداف موج ۱.۲ (۴۰۹ هم‌زمان، Retry پیش از سقف، miss پریزما) | `tests/server/wave-1-2-goals-concurrency.test.ts` |
 | صف آفلاین موج ۱.۳ (revision زنجیره‌ای هدف، پاک‌سازی کش حذف، کمپکشن، قرنطینهٔ آبشاری) | `tests/sync/wave-1-3-offline-queue.test.ts` |
-| پایداری کلاینت موج ۱.۴ (`analyticsOptOut`، پرداخت محلی، ۴۰۱/۴۰۰ پروفایل، بوت مهمان، تازه‌سازی نمایه، شناسهٔ چرخه) | `tests/features/wave-1-4-client-stability.test.ts` |
+| پایداری کلاینت موج ۱.۴ (`analyticsOptOut`، پرداخت محلی، ۴۰۱/۴۰۰ پروفایل، بوت مهمان، تازه‌سازی نمایه، شناسهٔ فصل) | `tests/features/wave-1-4-client-stability.test.ts` |
 | خطاهای تایپ‌شدهٔ مخزن | `tests/server/repo-errors.test.ts` |
 | سخت‌سازی موج ۱.۱ (سانسور لاگ، ریت‌لیمیت، Fail-Closed، تاریخ) | `tests/security/wave-1-1-hardening.test.ts` |
 | KPI انضباط | `tests/server/discipline-kpis.test.ts` |

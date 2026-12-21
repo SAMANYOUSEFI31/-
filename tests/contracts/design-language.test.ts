@@ -9,6 +9,8 @@ const bridge = new Set([
   'Card', 'Badge', 'TextField', 'SelectField', 'TextArea',
   // ADR-039 roles: same category, same form; pages never restyle them.
   'SectionHeader', 'StatusMark', 'CheckTile', 'CheckTileGroup', 'HeroPanel', 'List', 'ListRow', 'DueCard',
+  // الف۲: page header and dialog anatomy (one form for every list/detail/settings page and dialog).
+  'PageHeader', 'InlineNotice', 'DialogHeader', 'DialogBody', 'DialogActions',
 ]);
 const fields = new Set(['TextField', 'TextArea', 'SelectField']);
 const skin = /(?:^|[\s:'"`])(?:radius-|rounded|bg-|surface-|shadow-|ring-|border(?:-|\s)|outline-|active:|disabled:|hover:|transition|animate-|motion-|focus-ring-|p[xy]?-\d|h-\d|min-h-|max-h-|text-(?:xs|sm|base|lg|xl|\dxl))/;
@@ -76,7 +78,7 @@ describe('Product design language', () => {
     const files = fs.readdirSync('src', { recursive: true, encoding: 'utf8' })
       .filter(file => file.endsWith('.tsx') && !file.startsWith('design-system/'));
     // Block classes belong to the bridge; element slots (ds-row-item__title, ds-due-card__actions) are content.
-    const block = /\bds-(?:check-tile|check-tile-group|hero|due-card|notice|section-header|list|list-row|status-mark)(?![\w-])/;
+    const block = /\bds-(?:check-tile|check-tile-group|hero|due-card|notice|section-header|list|list-row|status-mark|page-header|dialog-header)(?![\w-])/;
     const offenders = files.filter(file => {
       const src = read(`src/${file}`);
       return [...src.matchAll(/className=(?:"([^"]*)"|\{`([^`]*)`\}|\{'([^']*)'\})/g)]
@@ -98,5 +100,25 @@ describe('Product design language', () => {
     assert.match(css, /\.ds-status-mark\[data-state='done'\] \{ color: var\(--icon-success\); \}/);
     const tile = css.slice(css.indexOf('.ds-check-tile {'), css.indexOf('.ds-hero'));
     assert.doesNotMatch(tile, /box-shadow:\s*var\(--shadow/);
+  });
+
+  it('amber is reward only: no amber (mastery) button anywhere; the day and the mission own the color', () => {
+    const files = fs.readdirSync('src', { recursive: true, encoding: 'utf8' })
+      .filter(file => file.endsWith('.tsx') && !file.startsWith('design-system/'));
+    const offenders = files.filter(file => /variant="mastery"/.test(read(`src/${file}`)));
+    assert.deepEqual(offenders, []);
+  });
+
+  it('list, detail and settings pages open with PageHeader, not a hero card', () => {
+    for (const file of [
+      'src/features/goals/GoalsView.tsx',
+      'src/features/goals/GoalDetailView.tsx',
+      'src/features/profile/ProfileSettingsView.tsx',
+      'src/features/dashboard/CycleDashboardView.tsx',
+    ]) {
+      const src = read(file);
+      assert.match(src, /<PageHeader\b/, file);
+      assert.doesNotMatch(src, /ds-section-icon/, file);
+    }
   });
 });

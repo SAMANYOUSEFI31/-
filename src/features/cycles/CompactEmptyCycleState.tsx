@@ -15,11 +15,11 @@ export interface CompactEmptyCycleStateProps {
   };
 }
 
-/** «No active cycle» — never a dead end (brief M4 §5): always one «شروع چرخه» action. */
+/** «No active cycle» — never a dead end (brief M4 §5): always one «شروع فصل» action. */
 export const CompactEmptyCycleState: React.FC<CompactEmptyCycleStateProps> = ({
-  title = 'هنوز چرخه‌ای نیست',
+  title = 'هنوز فصلی نیست',
   description,
-  buttonText = 'شروع چرخه',
+  buttonText = 'شروع فصل',
   onOpenCreateCycle,
   secondaryAction
 }) => {

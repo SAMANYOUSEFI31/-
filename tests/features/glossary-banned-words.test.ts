@@ -44,7 +44,7 @@ describe('Glossary banned / ambiguous UI words (D2, principle 18)', () => {
     assert.ok(ids.has('goal-why-collision-label'));
     assert.ok(glossary.proposedGoalWhyLabel.includes('چرایی این بازه'));
     assert.ok(
-      glossary.requiredPhrases.some((r) => r.pattern.includes('معنا یا چرایی چرخه'))
+      glossary.requiredPhrases.some((r) => r.pattern.includes('معنا یا چرایی فصل'))
     );
     assert.ok(
       glossary.requiredPhrases.some((r) => r.id === 'goal-why-label')
@@ -93,7 +93,7 @@ describe('Glossary banned / ambiguous UI words (D2, principle 18)', () => {
       path.join(root, 'src/features/goals/goalsLabels.ts'),
       'utf8'
     );
-    assert.match(goalsLabels, /never «معنا یا چرایی چرخه»/);
+    assert.match(goalsLabels, /never «معنا یا چرایی فصل»/);
     assert.match(goalsLabels, /GOAL_WHY_LABEL_FA/);
     assert.match(goalsLabels, /CYCLE_MEANING_LABEL_FA/);
   });

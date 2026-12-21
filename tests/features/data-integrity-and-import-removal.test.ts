@@ -260,14 +260,14 @@ describe('Phase 6.3A: Data Integrity Hardening & JSON Import Removal', () => {
       const userBKey = getScopedStorageKey('user-b');
 
       storageMock[userAKey] = JSON.stringify({
-        cycles: [{ id: 'c-a', title: 'چرخه A', startDate: '2026-09-01', endDate: '2026-11-29', targetTheme: 'amber', isArchived: false, reportRead: false, inheritedStreak: 1 }],
+        cycles: [{ id: 'c-a', title: 'فصل A', startDate: '2026-09-01', endDate: '2026-11-29', targetTheme: 'amber', isArchived: false, reportRead: false, inheritedStreak: 1 }],
         logs: [],
         settings: { id: 's-a', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 1, allTimeMaxMasteryDays: 1, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: { id: 'user-a', name: 'کاربر A' }
       });
 
       storageMock[userBKey] = JSON.stringify({
-        cycles: [{ id: 'c-b', title: 'چرخه B', startDate: '2026-09-01', endDate: '2026-11-29', targetTheme: 'crimson', isArchived: false, reportRead: false, inheritedStreak: 2 }],
+        cycles: [{ id: 'c-b', title: 'فصل B', startDate: '2026-09-01', endDate: '2026-11-29', targetTheme: 'crimson', isArchived: false, reportRead: false, inheritedStreak: 2 }],
         logs: [],
         settings: { id: 's-b', platformName: 'OS', centralEngineName: 'E', allTimeMaxStreak: 2, allTimeMaxMasteryDays: 2, allTimeMaxStandardDays: 0, nightOwlCutoffHour: 4 },
         userProfile: { id: 'user-b', name: 'کاربر B' }

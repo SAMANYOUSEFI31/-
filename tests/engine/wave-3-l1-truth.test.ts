@@ -16,7 +16,7 @@ import type { Cycle, DailyLog } from '../../shared/types.js';
 
 const cycle: Cycle = {
   id: 'c-wave3',
-  title: 'چرخه',
+  title: 'فصل',
   startDate: '2026-09-01',
   endDate: '2026-11-29',
   lengthDays: 90,
@@ -133,7 +133,7 @@ describe('Wave 3 calm return', () => {
     assert.equal(absenceBandFromGapDays(30), 'month');
     assert.match(returnNoticeFa('short', false) || '', /تاریخچه پاک نشده/);
     assert.match(returnNoticeFa('month', true) || '', /آرشیو می‌ماند/);
-    assert.match(returnNoticeFa('month', true) || '', /مرور پایان چرخه/);
+    assert.match(returnNoticeFa('month', true) || '', /مرور پایان فصل/);
   });
 
   it('counts days since the last real log', () => {

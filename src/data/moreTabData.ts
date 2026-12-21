@@ -81,7 +81,7 @@ export const SUPPORT_CONTACT_CHANNELS: SupportContactInfo[] = [
   },
   {
     title: 'کانال رسمی جامعه بوشیدو',
-    description: 'دریافت آپدیت‌ها، نکات انضباطی و راهنماهای چرخه‌های ۹۰ روزه',
+    description: 'دریافت آپدیت‌ها، نکات انضباطی و راهنماهای فصل‌های ۹۰ روزه',
     channel: 'Telegram Channel',
     value: '@BushidoDiscipline',
     actionLabel: 'عضویت در کانال',

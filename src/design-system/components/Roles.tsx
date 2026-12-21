@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, Circle, CircleMinus, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Circle, CircleMinus, X } from 'lucide-react';
 import { Button } from './Button';
 
 /**
@@ -41,6 +41,39 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ id, icon, title, l
     </div>
   );
 };
+
+export interface PageHeaderProps {
+  /** Page title (h1). On a detail page, the item's name. */
+  title: React.ReactNode;
+  /** One short line under the title: a fact about the page or the item, never a tagline. */
+  subtitle?: React.ReactNode;
+  /** Detail pages: the way back to the list (one icon action at the start edge). */
+  back?: { label: string; onBack: () => void; id?: string };
+  /** At most one main action and one icon action, at the end edge. */
+  actions?: React.ReactNode;
+  id?: string;
+  titleId?: string;
+}
+
+/**
+ * Page header (ADR-039 §2, «سرتیتر صفحه»): the one top of every page that is not a status page.
+ * Plain text on the page surface (no card, no icon chip: the navigation already names the tab),
+ * like an installed app's title bar. Status pages (میدان، مسیر) lead with their hero instead.
+ */
+export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, back, actions, id, titleId }) => (
+  <header id={id} className="ds-page-header">
+    {back ? (
+      <Button variant="icon" id={back.id} onClick={back.onBack} aria-label={back.label} title={back.label}>
+        <ArrowRight aria-hidden="true" />
+      </Button>
+    ) : null}
+    <div className="ds-page-header__text">
+      <h1 id={titleId} className="ds-page-title">{title}</h1>
+      {subtitle ? <p className="ds-page-header__subtitle">{subtitle}</p> : null}
+    </div>
+    {actions ? <div className="ds-page-header__actions">{actions}</div> : null}
+  </header>
+);
 
 export type StatusMarkState = 'done' | 'missed' | 'open';
 

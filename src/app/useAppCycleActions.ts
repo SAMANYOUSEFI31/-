@@ -262,7 +262,7 @@ export function useAppCycleActions(options: {
 
     if (result.status === 'IGNORED_NO_AUTH_NO_QUEUE') {
       // Unauthenticated / guest state: show success toast directly
-      showAppToast(remainingCycles.length === 0 ? 'چرخه با موفقیت حذف شد. می‌توانید چرخه جدیدی تعریف کنید.' : 'چرخه مورد نظر با موفقیت حذف شد.', 'success');
+      showAppToast(remainingCycles.length === 0 ? 'فصل با موفقیت حذف شد. می‌توانید فصل جدیدی تعریف کنید.' : 'فصل مورد نظر با موفقیت حذف شد.', 'success');
       return;
     }
 
@@ -280,7 +280,7 @@ export function useAppCycleActions(options: {
     }
 
     if (result.status === 'QUEUED_OFFLINE') {
-      showAppToast('اینترنت در دسترس نیست؛ حذف چرخه روی دستگاه ثبت شد.', 'info');
+      showAppToast('اینترنت در دسترس نیست؛ حذف فصل روی دستگاه ثبت شد.', 'info');
       return;
     }
 
@@ -289,13 +289,13 @@ export function useAppCycleActions(options: {
     }
 
     if (result.status === 'SUCCESS') {
-      showAppToast(remainingCycles.length === 0 ? 'چرخه با موفقیت حذف شد. می‌توانید چرخه جدیدی تعریف کنید.' : 'چرخه مورد نظر با موفقیت حذف شد.', 'success');
+      showAppToast(remainingCycles.length === 0 ? 'فصل با موفقیت حذف شد. می‌توانید فصل جدیدی تعریف کنید.' : 'فصل مورد نظر با موفقیت حذف شد.', 'success');
       return;
     }
 
     if (result.status === 'CONFLICT') {
       rollbackDelete();
-      showAppToast(result.conflictDetails.messageFa || 'این چرخه در دستگاه دیگری تغییر کرده بود؛ اطلاعات آن بازگردانده شد.', 'error');
+      showAppToast(result.conflictDetails.messageFa || 'این فصل در دستگاه دیگری تغییر کرده بود؛ اطلاعات آن بازگردانده شد.', 'error');
       requestSync('NETWORK_ONLINE', ownerId, authToken, true);
       return;
     }
@@ -313,7 +313,7 @@ export function useAppCycleActions(options: {
     }
 
     if (result.status === 'RATE_LIMITED' || result.status === 'SERVER_RETRYABLE' || result.status === 'NETWORK_ERROR') {
-      showAppToast('ارسال به سرور انجام نشد؛ حذف چرخه روی دستگاه ذخیره مانده است.', 'info');
+      showAppToast('ارسال به سرور انجام نشد؛ حذف فصل روی دستگاه ذخیره مانده است.', 'info');
       return;
     }
   }, [authToken, activeCycleId, setActiveCycleId, setSelectedDate, systemState.cycles, systemState.logs, systemState.settings, systemState.userProfile, reviews, setReviews, setSystemState, activeAccountRef, showAppToast, requestSync, surfaceSessionExpired]);
@@ -387,7 +387,8 @@ export function useAppCycleActions(options: {
       newCycle,
       ownerId,
       authToken,
-      activeAccountRef
+      activeAccountRef,
+      clientLogicalToday: logicalToday
     });
 
     const doRollback = () => {
@@ -421,7 +422,7 @@ export function useAppCycleActions(options: {
     };
 
     if (result.status === 'IGNORED_NO_AUTH_NO_QUEUE') {
-      showAppToast('چرخه جدید با موفقیت ایجاد شد.', 'success');
+      showAppToast('فصل جدید با موفقیت ایجاد شد.', 'success');
       return;
     }
 
@@ -438,7 +439,7 @@ export function useAppCycleActions(options: {
     }
 
     if (result.status === 'QUEUED_OFFLINE') {
-      showAppToast('اینترنت در دسترس نیست؛ چرخه جدید روی دستگاه ذخیره شد.', 'info');
+      showAppToast('اینترنت در دسترس نیست؛ فصل جدید روی دستگاه ذخیره شد.', 'info');
       return;
     }
 
@@ -457,7 +458,7 @@ export function useAppCycleActions(options: {
           cycles: prev.cycles.map(c => c.id === newCycle.id ? { ...c, ...result.serverCycle, isSynced: true } : c)
         };
       });
-      showAppToast('چرخه جدید با موفقیت ایجاد شد.', 'success');
+      showAppToast('فصل جدید با موفقیت ایجاد شد.', 'success');
       if (result.hasNewerIntent) {
         requestSync('NETWORK_ONLINE', ownerId, authToken);
       }
@@ -495,7 +496,7 @@ export function useAppCycleActions(options: {
     }
 
     if (result.status === 'RATE_LIMITED' || result.status === 'SERVER_RETRYABLE' || result.status === 'NETWORK_ERROR') {
-      showAppToast('ارسال به سرور انجام نشد؛ چرخه جدید روی دستگاه ذخیره مانده است.', 'info');
+      showAppToast('ارسال به سرور انجام نشد؛ فصل جدید روی دستگاه ذخیره مانده است.', 'info');
       return;
     }
   }, [authToken, currentOwnerId, logicalToday, systemState.userProfile?.id, systemState.cycles, systemState.logs, activeCycleId, setActiveCycleId, selectedDate, setSelectedDate, activeTab, navigateTab, setSystemState, activeAccountRef, showAppToast, requestSync, surfaceSessionExpired]);

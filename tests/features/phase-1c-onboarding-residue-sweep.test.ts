@@ -80,7 +80,7 @@ describe('Phase 1C: Onboarding Residue Sweep & Unified Empty State Contract', ()
     const realState = createEmptySystemState();
     realState.cycles = [{
       id: 'cycle-real-90',
-      title: 'چرخه بهار بوشیدو',
+      title: 'فصل بهار بوشیدو',
       startDate: '2026-03-21',
       endDate: '2026-06-20',
       targetTheme: 'تسلط بر روتین صبح و تمرکز کاری',

@@ -1,6 +1,6 @@
 /**
  * Canonical Alt+digit main-nav shortcuts (BA-24 PR5 / Adaptive Shell §4.3).
- * Alt+1 نبرد · Alt+2 داشبورد · Alt+3 پروفایل · Alt+4 بایگانی · Alt+0 ادمین
+ * Alt+1 میدان · Alt+2 مسیر · Alt+3 بیشتر · Alt+4 سوابق · Alt+0 ادمین
  */
 
 export type AppShortcutTab =

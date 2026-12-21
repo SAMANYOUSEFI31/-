@@ -24,3 +24,15 @@ export function dayEditState(date: string, logicalToday: string): DayEditState {
   if (date === logicalToday) return 'today';
   return date >= earliestEditableDate(logicalToday) ? 'late' : 'closed';
 }
+
+/**
+ * Earliest start of a new season (five-wave ت۶): the same floor as the late-log window. A season
+ * that started on days whose facts can no longer be logged would carry closed, unloggable days
+ * from its first day, so its start is never before `logicalToday − LATE_LOG_WINDOW_DAYS`.
+ * Server: `assertSeasonStartAllowed` (logDateWindow.ts), judged at the device's own logical today.
+ */
+export function earliestSeasonStartDate(logicalToday: string): string {
+  return earliestEditableDate(logicalToday);
+}
+
+export const SEASON_START_TOO_EARLY_FA = 'شروع فصل حداکثر دو روز پیش می‌تواند باشد؛ روزهای قدیمی‌تر دیگر ثبت نمی‌شوند.';

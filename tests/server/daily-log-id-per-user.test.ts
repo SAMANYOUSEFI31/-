@@ -45,7 +45,7 @@ describe('DailyLog id is server-owned and scoped to its user', () => {
     for (const u of USERS) {
       await createUser({ phoneNumber: u.phone, name: u.id, passwordHash: hashPassword('Pass12345!'), isAdmin: false });
       memoryStore.users.find((x) => x.phoneNumber === u.phone)!.id = u.id;
-      cycleOf[u.id] = (await createCycle(u.id, { title: 'چرخه', startDate: '2026-03-01', endDate: '2026-05-29' })).id;
+      cycleOf[u.id] = (await createCycle(u.id, { title: 'فصل', startDate: '2026-03-01', endDate: '2026-05-29' })).id;
     }
   });
 

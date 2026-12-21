@@ -257,7 +257,7 @@ describe('Phase 3A.5: Admin & Impersonation Boundary Suite', () => {
 
     const cyclePayload = {
       id: 'cycle-imp-001',
-      title: 'چرخه ایجاد شده در شبیه‌سازی',
+      title: 'فصل ایجاد شده در شبیه‌سازی',
       startDate: '2026-09-01',
       endDate: '2026-09-30',
       targetTheme: 'amber'
@@ -286,7 +286,7 @@ describe('Phase 3A.5: Admin & Impersonation Boundary Suite', () => {
     memoryStore.cycles.push({
       id: 'cycle-imp-001',
       userId: normalUserId,
-      title: 'چرخه کاربر هدف',
+      title: 'فصل کاربر هدف',
       startDate: '2026-09-01',
       endDate: '2026-09-30',
       isArchived: false,

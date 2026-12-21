@@ -1,16 +1,10 @@
 import type React from 'react';
-import { BookOpen, Dumbbell, MoonStar, NotebookPen } from 'lucide-react';
+import { PILLAR_ICONS } from '../../../shared/components/brand/pillarIcons';
 import type { DailyLog, HabitKey } from '../../../../shared/types';
 import { FOUNDATION_HABITS } from '../../../../shared/engine/bushidoCalculations';
 import { CheckTile, CheckTileGroup } from '../../../design-system';
 
-/** One icon per pillar, everywhere a pillar is shown as a tile (Battlefield, yesterday card). */
-export const PILLAR_ICONS: Record<HabitKey, React.ReactNode> = {
-  wakeUp: <MoonStar />,
-  workout: <Dumbbell />,
-  study: <BookOpen />,
-  journal: <NotebookPen />,
-};
+export { PILLAR_ICONS };
 
 export interface PillarTilesProps {
   log: Pick<DailyLog, HabitKey>;

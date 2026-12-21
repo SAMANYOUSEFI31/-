@@ -33,8 +33,8 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
                 type="button"
                 onClick={() => setShowStreakInfo(true)}
                 className={`relative hit-y-44 layout-hub-control ${streakTone(metrics.pureStreak)} px-2 radius-control inline-flex items-center justify-center gap-1 text-xs font-bold shrink-0 cursor-pointer transition active:scale-95 touch-manipulation focus-ring-tactical`}
-                title="زنجیرهٔ این چرخه: روزهای استاندارد پیاپی — برای جزئیات بزن"
-                aria-label={`زنجیرهٔ این چرخه: ${toPersianDigits(metrics.pureStreak)} روز`}
+                title="زنجیرهٔ این فصل: روزهای استاندارد پیاپی — برای جزئیات بزن"
+                aria-label={`زنجیرهٔ این فصل: ${toPersianDigits(metrics.pureStreak)} روز`}
               >
                 <Flame className={`w-4 h-4 shrink-0 ${metrics.pureStreak ? 'fill-current animate-flame-flicker' : ''}`} />
                 <span className="whitespace-nowrap">{toPersianDigits(metrics.pureStreak)}<span className="layout-hub-detail"> روز</span></span>
@@ -42,14 +42,14 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
 
               {/* Cycle Pass entry (only without a usable pass; ADR-040) */}
               {!userProfile.hasPass && (
-                <Button variant="mastery"
+                <Button variant="secondary"
                   type="button"
                   onClick={onOpenPaymentModal}
                   placement="hub"
                   title="گذرنامهٔ فصل"
                   aria-label="گذرنامهٔ فصل"
                 >
-                  <Ticket className="w-4 h-4 text-canvas-root shrink-0" />
+                  <Ticket className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span className="layout-hub-detail font-bold">گذرنامه</span>
                 </Button>
               )}
@@ -98,8 +98,8 @@ export const NavbarRailStreak: React.FC<{ pureStreak: number; expanded: boolean;
     className={`layout-nav-row w-full ${streakTone(pureStreak)} radius-control inline-flex items-center font-bold cursor-pointer active:scale-95 touch-manipulation focus-ring-tactical transition-colors ${
       expanded ? 'justify-start px-3 gap-2 text-sm' : 'justify-center gap-1 text-xs'
     }`}
-    aria-label={`زنجیرهٔ این چرخه: ${toPersianDigits(pureStreak)} روز`}
-    title="زنجیرهٔ این چرخه"
+    aria-label={`زنجیرهٔ این فصل: ${toPersianDigits(pureStreak)} روز`}
+    title="زنجیرهٔ این فصل"
   >
     <Flame className={`w-4 h-4 shrink-0 ${pureStreak ? 'fill-current' : ''}`} />
     <span className="whitespace-nowrap">

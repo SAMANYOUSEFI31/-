@@ -48,7 +48,7 @@ describe('Bushido Storage & Seed Preservation', () => {
         cycles: [
           {
             id: 'my-custom-cycle',
-            title: 'چرخه اختصاصی من',
+            title: 'فصل اختصاصی من',
             startDate: '2026-09-01',
             endDate: '2026-11-29',
             targetTheme: 'تمرکز کاری',
@@ -82,7 +82,7 @@ describe('Bushido Storage & Seed Preservation', () => {
       const loaded = loadStoredSystemState('user-custom-1');
       assert.equal(loaded.cycles.length, 1);
       assert.equal(loaded.cycles[0].id, 'my-custom-cycle');
-      assert.equal(loaded.cycles[0].title, 'چرخه اختصاصی من');
+      assert.equal(loaded.cycles[0].title, 'فصل اختصاصی من');
       // Preserves intentionally empty logs array!
       assert.equal(loaded.logs.length, 0);
       assert.equal(loaded.userProfile.id, 'user-custom-1');
@@ -203,7 +203,7 @@ describe('Bushido Storage & Seed Preservation', () => {
     it('prioritizes real server data over local state and instructs marking demo as consumed', () => {
       const serverCycle = {
         id: 'cycle-real-cloud-99',
-        title: 'چرخه ابری واقعی',
+        title: 'فصل ابری واقعی',
         startDate: '2026-09-02',
         endDate: '2026-11-30',
         userId: 'user-1'
@@ -237,7 +237,7 @@ describe('Bushido Storage & Seed Preservation', () => {
     it('clears leftover demo logs when server has real cycles but 0 logs', () => {
       const serverCycle = {
         id: 'cycle-real-new',
-        title: 'چرخه جدید بدون لاگ',
+        title: 'فصل جدید بدون لاگ',
         startDate: '2026-09-02',
         endDate: '2026-11-30'
       } as any;
@@ -289,7 +289,7 @@ describe('Bushido Storage & Seed Preservation', () => {
         },
         userProfile: {
           id: testUserId,
-          name: 'کاربر بدون چرخه',
+          name: 'کاربر بدون فصل',
           email: 'zero@bushido.local',
           phoneNumber: '',
           isAdmin: false,

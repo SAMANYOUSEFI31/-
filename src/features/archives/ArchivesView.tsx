@@ -5,7 +5,7 @@ import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR, formatPersianDate } from '../../../share
 import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
 import { useGoalFocus } from '../goals/GoalFocusContext';
 import { soundFX } from '../../utils/audioEffects';
-import { Button } from '../../design-system';
+import { Button, PageHeader } from '../../design-system';
 import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
 import { ArchivesCycleEndPanel } from './components/ArchivesCycleEndPanel';
 import { ArchivesLogsPanel } from './components/ArchivesLogsPanel';
@@ -77,16 +77,11 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   if (!currentCycle || !metrics) {
     return (
       <div className="ds-page-stack animate-in fade-in motion-reduce:animate-none duration-200" dir="rtl">
-        <header className="space-y-1">
-          <h1 className="ds-page-title">سوابق</h1>
-          <p className="text-xs text-role-secondary leading-relaxed">
-            روزهای گذشته و بستن پروندهٔ چرخه، بعد از ساخت چرخه اینجا می‌مانند.
-          </p>
-        </header>
+        <PageHeader id="archives-page-header" title="سوابق" subtitle="روزهای گذشته و مرور هر فصل، بعد از ساخت فصل اینجا می‌مانند." />
         <CompactEmptyCycleState
           title="هنوز سابقه‌ای نیست"
-          description="یک چرخه بساز. ثبت امروز روی میدان می‌ماند و روزهای گذشته‌اش بعداً اینجا می‌آیند."
-          buttonText="شروع چرخه"
+          description="یک فصل بساز. ثبت امروز روی میدان می‌ماند و روزهای گذشته‌اش بعداً اینجا می‌آیند."
+          buttonText="شروع فصل"
           onOpenCreateCycle={onOpenCreateCycle}
         />
       </div>
@@ -101,7 +96,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   const unarchiveConflict = unarchive && 'conflict' in unarchive ? unarchive.conflict : null;
   const restoredCycle = unarchive && 'next' in unarchive ? unarchive.next : null;
   const unarchiveBlockedReason = unarchiveConflict
-    ? `خروج ممکن نیست: بازهٔ این چرخه با «${unarchiveConflict.title}» (${formatPersianDate(unarchiveConflict.startDate, { short: true })} تا ${formatPersianDate(unarchiveConflict.endDate, { short: true })}) تداخل پیدا می‌کند.`
+    ? `خروج ممکن نیست: بازهٔ این فصل با «${unarchiveConflict.title}» (${formatPersianDate(unarchiveConflict.startDate, { short: true })} تا ${formatPersianDate(unarchiveConflict.endDate, { short: true })}) تداخل پیدا می‌کند.`
     : null;
 
   const showNotice = (msg: string) => {
@@ -114,7 +109,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
     onUpdateCycle(restoredCycle);
     soundFX.playCheck();
     setShowUnarchiveConfirmModal(false);
-    showNotice('چرخه از بایگانی خارج شد.');
+    showNotice('فصل از بایگانی خارج شد.');
   };
 
   const handleConfirmDelete = () => {
@@ -131,12 +126,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
 
   return (
     <div id="archives-adaptive-layout" className="ds-page-stack animate-in fade-in duration-200 touch-pan-y w-full select-none" dir="rtl">
-      <header className="space-y-1">
-        <h1 className="ds-page-title">سوابق</h1>
-        <p className="text-xs text-role-secondary leading-relaxed">
-          روزهای گذشتهٔ این چرخه، با نام وضعیت هر روز. ثبت امروز در میدان است.
-        </p>
-      </header>
+      <PageHeader id="archives-page-header" title="سوابق" subtitle="روزهای گذشتهٔ این فصل. ثبت امروز در میدان است." />
 
       <ArchivesCycleEndPanel
         currentCycle={currentCycle}
@@ -179,7 +169,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
           onClick={onOpenCreateCycle}
         >
           <Plus className="w-4 h-4 text-role-secondary shrink-0" aria-hidden="true" />
-          <span>چرخهٔ تازه</span>
+          <span>فصل تازه</span>
         </Button>
       </div>
 

@@ -40,11 +40,10 @@ describe('Adaptive per-view layouts (BA-24 PR3)', () => {
     assert.doesNotMatch(battlefield, /max-w-5xl mx-auto/);
   });
 
-  it('Dashboard hero splits by its own container width (ADR-030 §6)', () => {
+  it('«مسیر» is a status page in the page column: one hero, container-width day map (ADR-039 §1)', () => {
     assert.doesNotMatch(dashboard, /layout-view-wide/);
-    assert.match(dashboard, /@2xl:grid-cols-12/);
-    assert.match(dashboard, /@2xl:col-span-8/);
-    assert.match(dashboard, /@2xl:col-span-4/);
+    assert.match(dashboard, /<HeroPanel\b/);
+    assert.match(dashboard, /<SeasonDayMap\b/);
     assert.doesNotMatch(dashboard, /max-w-5xl mx-auto/);
   });
 

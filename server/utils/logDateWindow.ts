@@ -21,7 +21,7 @@ import {
   isValidIanaTimeZone,
   MAX_NIGHT_OWL_CUTOFF_HOUR,
 } from '../../shared/utils/dateUtils.js';
-import { earliestEditableDate } from '../../shared/engine/dayEditWindow.js';
+import { earliestEditableDate, earliestSeasonStartDate } from '../../shared/engine/dayEditWindow.js';
 
 export const EARTH_MAX_TIME_ZONE = 'Pacific/Kiritimati';
 export const EARTH_MIN_TIME_ZONE = 'Etc/GMT+12';
@@ -100,4 +100,9 @@ export class LateLogWindowClosedError extends Error {
   constructor(readonly date: string) {
     super(`Day facts for ${date} are outside the late-log window`);
   }
+}
+
+/** Oldest start date the server accepts for a season created on `clientLogicalToday` (ت۶). */
+export function earliestSeasonStart(nowMs: number = Date.now(), clientLogicalToday?: unknown): string {
+  return earliestSeasonStartDate(lateWindowLogicalToday(clientLogicalToday, nowMs));
 }

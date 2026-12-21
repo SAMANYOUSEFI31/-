@@ -212,7 +212,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
             {cycleDay && todaysLesson ? (
               <>
                 <h2 className="text-sm font-bold text-role-primary">
-                  روز {toPersianDigits(cycleDay.day)} چرخه — درس امروز: روز {toPersianDigits(todaysLesson)}
+                  روز {toPersianDigits(cycleDay.day)} فصل — درس امروز: روز {toPersianDigits(todaysLesson)}
                 </h2>
                 <p className="text-xs text-role-secondary leading-relaxed text-start">
                   خواندن درس روزت را ثبت نمی‌کند؛ روز فقط در میدان ثبت می‌شود.
@@ -221,7 +221,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
             ) : cycleDay ? (
               <>
                 <h2 className="text-sm font-bold text-role-primary">
-                  برنامهٔ راهنما ({toPersianDigits(program.durationDays)} درس) تمام شد؛ چرخه ادامه دارد
+                  برنامهٔ راهنما ({toPersianDigits(program.durationDays)} درس) تمام شد؛ فصل ادامه دارد
                 </h2>
                 <p className="text-xs text-role-secondary leading-relaxed text-start">
                   روز {toPersianDigits(cycleDay.day)} از {toPersianDigits(cycleDay.length)}. درس‌ها برای مرور باز می‌مانند و ثبت روز مثل قبل در میدان است.
@@ -229,9 +229,9 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
               </>
             ) : (
               <>
-                <h2 className="text-sm font-bold text-role-primary">راهنما همراه چرخه‌ات جلو می‌رود</h2>
+                <h2 className="text-sm font-bold text-role-primary">راهنما همراه فصلت جلو می‌رود</h2>
                 <p className="text-xs text-role-secondary leading-relaxed text-start">
-                  با یک چرخهٔ فعال، درس هر روز با روز چرخه یکی می‌شود. ثبت روز همیشه در میدان است.
+                  با یک فصل فعال، درس هر روز با روز فصل یکی می‌شود. ثبت روز همیشه در میدان است.
                 </p>
               </>
             )}

@@ -6,7 +6,7 @@ import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { Dialog } from '../../shared/components/overlay/Dialog';
 import { applyCycleSettings, draftFromCycle, type CycleSettingsDraft } from './cycleSettings';
 
-import { Button, TextArea, TextField } from '../../design-system';
+import { Button, DialogActions, DialogHeader, TextArea, TextField } from '../../design-system';
 export interface CycleSettingsSheetProps {
   open: boolean;
   cycle: Cycle | null;
@@ -62,7 +62,7 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
     e.preventDefault();
     if (!isValidCycleMeaning(draft.targetTheme)) {
       setMeaningError(
-        `معنا یا چرایی چرخه باید حداقل ${toPersianDigits(MEANING_MIN_NON_SPACE_CHARS)} نویسه باشد.`
+        `معنا یا چرایی فصل باید حداقل ${toPersianDigits(MEANING_MIN_NON_SPACE_CHARS)} نویسه باشد.`
       );
       return;
     }
@@ -71,7 +71,7 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
     void onUpdateCycle(next);
     draftCycleIdRef.current = null; // re-seed from the saved cycle next time
     onClose();
-    showToast('تنظیمات چرخه ذخیره شد.', 'success', CYCLE_SETTINGS_UNDO_MS, {
+    showToast('تنظیمات فصل ذخیره شد.', 'success', CYCLE_SETTINGS_UNDO_MS, {
       label: 'بازگردانی',
       onClick: () => {
         void onUpdateCycle(previous);
@@ -88,19 +88,12 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
       titleId="cycle-settings-title"
     >
       <form onSubmit={handleSave} className="flex flex-col min-h-0 max-h-full" dir="rtl">
-        <div className="ds-panel-header">
-          <span className="ds-section-icon">
-            <Settings2 className="w-5 h-5 text-role-secondary" aria-hidden="true" />
-          </span>
-          <h2 id="cycle-settings-title" className="ds-section-title flex-1">
-            تنظیمات چرخه
-          </h2>
-        </div>
+        <DialogHeader titleId="cycle-settings-title" title="تنظیمات فصل" icon={<Settings2 aria-hidden="true" />} />
 
         <div className="ds-panel-body space-y-4">
           <div className="space-y-2">
             <label htmlFor="cycle-settings-meaning" className="text-xs font-bold text-role-primary block">
-              معنا یا چرایی چرخه
+              معنا یا چرایی فصل
             </label>
             <TextArea
               id="cycle-settings-meaning"
@@ -141,20 +134,20 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
             <div className="space-y-2 pt-1">
               <h3 className="text-xs font-bold text-role-primary">پایان زودهنگام</h3>
               <p className="text-xs text-role-secondary leading-relaxed">
-                چرخه را امروز می‌بندی و به مرور پایان چرخه می‌روی.
+                فصل را امروز می‌بندی و به مرور پایان فصل می‌روی.
               </p>
               <Button variant="secondary"
                 id="cycle-settings-end-early-btn"
                 type="button"
                 onClick={() => onRequestEarlyEnd(cycle.id)}
               >
-                پایان چرخه
+                پایان فصل
               </Button>
             </div>
           ) : null}
         </div>
 
-        <div className="ds-panel-actions">
+        <DialogActions>
           <Button variant="primary"
             type="submit"
             disabled={draft.targetTheme.trim().length === 0}
@@ -167,7 +160,7 @@ export const CycleSettingsSheet: React.FC<CycleSettingsSheetProps> = ({
           >
             انصراف
           </Button>
-        </div>
+        </DialogActions>
       </form>
     </Dialog>
   );

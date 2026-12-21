@@ -33,6 +33,8 @@ export interface ExecuteDirectCreateCycleMutationParams {
   authToken: string | null | undefined;
   fetchFn?: typeof fetch;
   activeAccountRef?: { current: string | null };
+  /** The device's logical day now (ت۶): the server judges the start floor at it, also on replay. */
+  clientLogicalToday?: string;
 }
 
 export interface ExecuteDirectUpdateCycleMutationParams {
@@ -86,10 +88,11 @@ export async function executeDirectCreateCycleMutation(
   }
 
   const { payload: cyclePayload, isValid } = prepareDirectCreateCyclePayload(newCycle);
+  if (params.clientLogicalToday) cyclePayload.clientLogicalToday = params.clientLogicalToday;
   if (!isValid) {
     return {
       status: 'INVALID_PRECONDITION',
-      messageFa: 'اطلاعات چرخه جدید نامعتبر است.',
+      messageFa: 'اطلاعات فصل جدید نامعتبر است.',
       clientPayload: cyclePayload
     };
   }
@@ -415,12 +418,12 @@ export async function executeDirectUpdateCycleMutation(
       statusCode: 428,
       expectedRevision: undefined,
       currentRevision: undefined,
-      messageFa: 'نسخه تأیید شده این چرخه در حافظه محلی معتبر نیست. در حال همگام‌سازی مجدد با سرور...',
+      messageFa: 'نسخه تأیید شده این فصل در حافظه محلی معتبر نیست. در حال همگام‌سازی مجدد با سرور...',
       clientPayload: cyclePayload
     });
     return {
       status: 'INVALID_PRECONDITION',
-      messageFa: 'نسخه تأیید شده این چرخه در حافظه محلی معتبر نیست. در حال همگام‌سازی مجدد با سرور...',
+      messageFa: 'نسخه تأیید شده این فصل در حافظه محلی معتبر نیست. در حال همگام‌سازی مجدد با سرور...',
       clientPayload: cyclePayload
     };
   }
@@ -727,12 +730,12 @@ export async function executeDirectDeleteCycleMutation(
       statusCode: 428,
       expectedRevision: undefined,
       currentRevision: undefined,
-      messageFa: 'نسخه تأیید شده این چرخه برای حذف معتبر نیست. در حال همگام‌سازی مجدد با سرور...',
+      messageFa: 'نسخه تأیید شده این فصل برای حذف معتبر نیست. در حال همگام‌سازی مجدد با سرور...',
       clientPayload: deletePayload
     });
     return {
       status: 'INVALID_PRECONDITION',
-      messageFa: 'نسخه تأیید شده این چرخه برای حذف معتبر نیست. در حال همگام‌سازی مجدد با سرور...',
+      messageFa: 'نسخه تأیید شده این فصل برای حذف معتبر نیست. در حال همگام‌سازی مجدد با سرور...',
       clientPayload: deletePayload
     };
   }

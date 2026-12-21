@@ -19,7 +19,7 @@ export const CycleEndDueCard: React.FC<CycleEndDueCardProps> = ({ cycle, onOpen 
     id="battlefield-cycle-end-card"
     titleId="cycle-end-due-title"
     icon={<Flag />}
-    title={cycle.endedEarlyAt ? 'این چرخه زودتر بسته شد' : 'دورهٔ این چرخه تمام شد'}
+    title={cycle.endedEarlyAt ? 'این فصل زودتر بسته شد' : 'دورهٔ این فصل تمام شد'}
     description={<p>«{cycle.title}» تا {formatPersianDate(cycle.endDate, { short: true })}. ثبت امروز باز است؛ مرور هر وقت آماده بودی.</p>}
   >
     <div className="ds-due-card__actions">

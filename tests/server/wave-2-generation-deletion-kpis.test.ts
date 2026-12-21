@@ -71,7 +71,7 @@ describe('Wave 2 generation, deletion, KPI, telemetry', () => {
       },
       body: JSON.stringify({
         id: 'cycle-stale-gen',
-        title: 'چرخه کهنه',
+        title: 'فصل کهنه',
         startDate: '2026-12-20',
         endDate: '2027-03-19',
         targetTheme: 'معنای کافی برای ساخت',
@@ -92,7 +92,7 @@ describe('Wave 2 generation, deletion, KPI, telemetry', () => {
       },
       body: JSON.stringify({
         id: 'cycle-fresh-gen',
-        title: 'چرخه تازه',
+        title: 'فصل تازه',
         startDate: '2026-12-20',
         endDate: '2027-01-18',
         targetTheme: 'معنای کافی برای ساخت',

@@ -31,7 +31,7 @@ export const GOAL_SOFT_CHECKS = {
   },
   cycle_meaning: {
     id: 'cycle_meaning',
-    questionFa: 'آیا این هدف به معنای چرخه یا چرایی‌ات وصل است؟',
+    questionFa: 'آیا این هدف به معنای فصل یا چرایی‌ات وصل است؟',
     hintFa: 'چرایی این بازه می‌تواند جدا بماند؛ فقط بپرس آیا وصل است یا نه.',
   },
   timeframe_clear: {

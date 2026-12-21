@@ -62,7 +62,7 @@ describe('S2 cycle lengthDays (30 / 90)', () => {
 describe('S2 unlogged ≠ incomplete', () => {
   const cycle: Cycle = {
     id: 'c-unlog',
-    title: 'چرخه',
+    title: 'فصل',
     startDate: '2026-09-01',
     endDate: '2026-11-29',
     lengthDays: 90,
@@ -159,7 +159,7 @@ describe('S2 unlogged ≠ incomplete', () => {
 describe('S2 weekly review rolling windows', () => {
   const cycle: Cycle = {
     id: 'c-week',
-    title: 'چرخه',
+    title: 'فصل',
     startDate: '2026-09-01',
     endDate: '2026-09-30',
     lengthDays: 30,
