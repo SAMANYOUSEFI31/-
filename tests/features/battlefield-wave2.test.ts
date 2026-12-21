@@ -53,7 +53,10 @@ describe('2.1 day status panel', () => {
   it('the horizon SVG ids are unique per instance (useId)', () => {
     const horizon = read('src/features/battlefield/components/DayHorizon.tsx');
     assert.match(horizon, /useId\(\)/);
-    assert.doesNotMatch(horizon, /id="[a-z-]+"/);
+    assert.doesNotMatch(horizon, /\sid="[a-z-]+"/);
+    // Signature moment: one halo when the day climbs a tier on screen; never on mount, never reduced.
+    assert.match(horizon, /if \(!reduced && order\[tier\] > order\[previousTier\.current\]\) setHalo/);
+    assert.doesNotMatch(horizon, /repeat:\s*Infinity/);
   });
 
   it('the day note folds to one row and keeps its draft', () => {

@@ -1,7 +1,7 @@
-import { useId } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { PILLAR_COUNT } from '../../../../shared/engine/bushidoCalculations';
-import { moveTransition, MOTION_DURATION } from '../../../shared/motion/presets';
+import { enterTransition, moveTransition, MOTION_DURATION } from '../../../shared/motion/presets';
 
 /** How far the sun climbs above the ridge per pillar, in viewBox units; «روز پیشرو» clears it. */
 const RISE_PER_PILLAR = 8;
@@ -17,7 +17,17 @@ export function DayHorizon({ pillarsDone, mastery }: { pillarsDone: number; mast
   const uid = useId().replace(/:/g, '');
   const ids = { mist: `${uid}-mist`, haze: `${uid}-haze`, valley: `${uid}-valley`, hatch: `${uid}-hatch`, pine: `${uid}-pine` };
   const rise = mastery ? MASTERY_RISE : Math.min(pillarsDone, PILLAR_COUNT) * RISE_PER_PILLAR;
-  const sunTone = mastery ? 'text-reward' : pillarsDone === PILLAR_COUNT ? 'text-success' : 'text-role-primary';
+  const tier = mastery ? 'mastery' : pillarsDone >= PILLAR_COUNT ? 'standard' : 'open';
+  const sunTone = tier === 'mastery' ? 'text-reward' : tier === 'standard' ? 'text-success' : 'text-role-primary';
+  // A one-time halo when the day reaches a new tier while it is on screen (not on mount, not on the
+  // way down, never under reduced motion): the milestone is felt once, then the panel is calm again.
+  const previousTier = useRef(tier);
+  const [halo, setHalo] = useState(0);
+  useEffect(() => {
+    const order = { open: 0, standard: 1, mastery: 2 } as const;
+    if (!reduced && order[tier] > order[previousTier.current]) setHalo((n) => n + 1);
+    previousTier.current = tier;
+  }, [tier, reduced]);
   return (
     <svg viewBox="0 0 260 128" preserveAspectRatio="xMinYMax meet" focusable="false">
       <defs>
@@ -44,6 +54,20 @@ export function DayHorizon({ pillarsDone, mastery }: { pillarsDone: number; mast
         transition={moveTransition(MOTION_DURATION.normal, Boolean(reduced))}
         className={sunTone}
       >
+        {halo > 0 ? (
+          <motion.circle
+            key={halo}
+            cx="82"
+            cy="76"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            initial={{ r: 23, opacity: 0.6 }}
+            animate={{ r: 44, opacity: 0 }}
+            transition={enterTransition(MOTION_DURATION.slower * 2)}
+            data-testid="day-horizon-halo"
+          />
+        ) : null}
         <circle cx="82" cy="76" r="23" fill="currentColor" opacity=".9" />
         <circle cx="82" cy="76" r="23" fill={`url(#${ids.hatch})`} opacity=".64" />
       </motion.g>
