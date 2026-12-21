@@ -52,6 +52,9 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
   const conflictId = `${cycleId}:${periodStart}`;
   const [noteConflict, setNoteConflict] = useState(() => readNoteConflict(ownerId, 'review-note', conflictId));
   const shownRef = useRef(false);
+  // A due card stays calm (ADR-039 §2): summary + one action. The decision opens in place;
+  // a saved draft or a conflict opens it at once so nothing the user wrote is hidden.
+  const [isOpen, setIsOpen] = useState(() => note.trim().length > 0 || noteConflict !== null);
 
   useEffect(() => {
     if (shownRef.current) return;
@@ -83,12 +86,26 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
             استاندارد {toPersianDigits(counts.standard)}، ناقص {toPersianDigits(counts.incomplete)}،
             ثبت‌نشده {toPersianDigits(counts.unlogged)}.
           </p>
-          {meaningLine.trim() ? <p>معنا یا چرایی چرخه: {meaningLine.trim()}</p> : null}
-          <p id="weekly-review-framing">{copy.framingFa}</p>
+          {isOpen && meaningLine.trim() ? <p>معنا یا چرایی چرخه: {meaningLine.trim()}</p> : null}
+          {isOpen ? <p id="weekly-review-framing">{copy.framingFa}</p> : null}
         </>
       }
       dismiss={{ label: copy.later.dismissAriaFa, title: copy.later.dismissTitleFa, onDismiss: onLater }}
     >
+      {!isOpen ? (
+        <div className="ds-due-card__actions">
+          <Button
+            id="weekly-review-open"
+            variant="secondary"
+            aria-expanded={false}
+            aria-controls="weekly-review-decision"
+            onClick={() => setIsOpen(true)}
+          >
+            {copy.openFa}
+          </Button>
+        </div>
+      ) : (
+        <div id="weekly-review-decision" className="ds-due-card__content">
           {noteConflict ? (
             <NoteConflictChoice
               conflict={noteConflict}
@@ -160,6 +177,8 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
               </span>
             </RowButton>
           </div>
+        </div>
+      )}
     </DueCard>
   );
 };

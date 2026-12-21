@@ -113,3 +113,10 @@ describe('2.3 yesterday in place and the season end', () => {
     assert.match(card, /ثبت امروز باز است/);
   });
 });
+
+it('weekly review due card is calm: summary + one action; the decision opens in place and a draft opens it at once', () => {
+  const src = read('src/features/reviews/WeeklyReviewCard.tsx');
+  assert.match(src, /id="weekly-review-open"/);
+  assert.match(src, /useState\(\(\) => note\.trim\(\)\.length > 0 \|\| noteConflict !== null\)/);
+  assert.match(src, /id="weekly-review-decision"/);
+});
