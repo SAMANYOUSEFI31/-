@@ -672,3 +672,8 @@ html[data-shell-chrome='docked'] .ds-floating-notice {
   .card-link-contract:active:not(:disabled) { transform: none; }
   .ds-spinner.bsh-spin { animation: none; }
 }
+
+/* Promise screen scene (ADR-039 §8 «پیش از سپیده»): the ridge above the sentence, width from the
+   column, height from the scene's own ratio. */
+.ds-promise-scene { inline-size: 100%; margin-inline: auto; }
+.ds-promise-scene > svg { display: block; inline-size: 100%; block-size: auto; }

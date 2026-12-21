@@ -6,6 +6,7 @@
  * never «ناقص»; «روز پیشرو» is a standard day whose «مأموریت امروز» was done (ADR-038).
  */
 import type { Cycle, DailyLog, HabitKey } from '../types';
+import { toPersianDigits } from '../utils/numberUtils';
 import { addDaysToDate } from '../utils/dateUtils';
 import { computeDailyProperties, isUnloggedDayLog, PILLAR_KEYS } from './bushidoCalculations';
 import type { GoalFocusLookup } from './dayFocus';
@@ -114,4 +115,17 @@ export function summarizeSeasonGoals(
     else if (g.status === 'completed' || g.status === 'stopped') s.ended += 1;
   }
   return s;
+}
+
+/** One sentence for the season's goals, shared by «مسیر» and «مرور پایان فصل» (One Base). */
+export function seasonGoalsSentenceFa(s: SeasonGoalSummary): string {
+  if (s.active + s.ended === 0) return 'برای این فصل هدفی تعریف نشده است.';
+  return (
+    [
+      s.active > 0 ? `${toPersianDigits(s.active)} هدف فعال` : null,
+      s.ended > 0 ? `${toPersianDigits(s.ended)} هدف پایان‌یافته` : null,
+    ]
+      .filter(Boolean)
+      .join('، ') + ' در بازهٔ این فصل.'
+  );
 }

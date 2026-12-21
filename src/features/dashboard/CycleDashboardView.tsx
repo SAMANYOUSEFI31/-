@@ -3,7 +3,7 @@ import { Archive, CalendarDays, Flag, Layers, Settings2, Target, Trophy } from '
 import type { Cycle, CycleMetrics, DailyLog, Goal, Review } from '../../../shared/types';
 import { isCycleEndReviewDue } from '../../../shared/engine/cycleEnd';
 import { FOUNDATION_HABITS } from '../../../shared/engine/bushidoCalculations';
-import { countSeasonDays, seasonDays, summarizeSeasonGoals } from '../../../shared/engine/seasonDays';
+import { countSeasonDays, seasonDays, summarizeSeasonGoals, seasonGoalsSentenceFa } from '../../../shared/engine/seasonDays';
 import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR, formatPersianDate } from '../../../shared/utils/dateUtils';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
@@ -93,15 +93,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
         : `روز ${n(elapsed)} از ${n(spanDays)}؛ ${n(counts.standard)} روز استاندارد از ${n(closedDays)} روز بسته.`;
 
   const seasonGoals = summarizeSeasonGoals(goals, currentCycle);
-  const goalsLine =
-    seasonGoals.active + seasonGoals.ended === 0
-      ? 'برای این فصل هدفی تعریف نشده است.'
-      : [
-          seasonGoals.active > 0 ? `${n(seasonGoals.active)} هدف فعال` : null,
-          seasonGoals.ended > 0 ? `${n(seasonGoals.ended)} هدف پایان‌یافته` : null,
-        ]
-          .filter(Boolean)
-          .join('، ') + ' در بازهٔ این فصل.';
+  const goalsLine = seasonGoalsSentenceFa(seasonGoals);
 
   const pillarDone = (key: (typeof FOUNDATION_HABITS)[number]['key']) =>
     days.filter((d) => d.state !== 'future' && d.state !== 'open' && d.pillars.includes(key)).length;

@@ -79,7 +79,7 @@ describe('M4-2 promise screen (ADR-027 §1, owner decisions 4 and 5)', () => {
     assert.match(view, /PROMISE_SENTENCE_FA/);
     assert.match(view, /FIRST_RUN_COPY\.start/);
     assert.match(view, /canViewSample \? \(/);
-    assert.equal(FIRST_RUN_COPY.start, 'شروع فصل');
+    assert.equal(FIRST_RUN_COPY.start, 'شروع فصل اول');
     assert.equal(FIRST_RUN_COPY.viewSample, 'اول نمونه را ببین');
     const wiring = read('src/app/useAppModalWiring.ts');
     assert.match(wiring, /shouldShowPromiseScreen\(/);
