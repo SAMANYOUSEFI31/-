@@ -8,6 +8,8 @@ import type { FeatureFlags } from '../../shared/config/featureFlags';
 import { AutopsyModal } from '../features/autopsy/AutopsyModal';
 import { PaymentModal } from '../features/payment/PaymentModal';
 import { PassRequiredDialog, type PassRequiredNotice } from '../features/payment/PassRequiredDialog';
+import { LogoutUnsentDialog } from '../features/auth/LogoutUnsentDialog';
+import type { UnsentWrites } from '../sync/unsentWrites';
 import { AuthModal } from '../features/auth/AuthModal';
 import { CreateCycleModal } from '../features/cycles/CreateCycleModal';
 import { DisciplineRulesModal } from '../features/court/DisciplineRulesModal';
@@ -56,6 +58,10 @@ export interface AppModalHostProps {
   onCloseAuth: () => void;
   onAuthSuccess: (token: string, user: UserProfile) => void;
   onLogout: () => void;
+  /** Writes the last send before logout could not deliver (null = no question open). */
+  unsentAtLogout?: UnsentWrites | null;
+  onCancelLogout?: () => void;
+  onConfirmLogout?: () => void;
   onCloseCreateCycle: () => void;
   onCreateCycle: (input: CreateCycleInput) => void | Promise<void>;
   onOpenDisciplineRules: () => void;
@@ -120,6 +126,9 @@ export function AppModalHost({
   onCloseAuth,
   onAuthSuccess,
   onLogout,
+  unsentAtLogout = null,
+  onCancelLogout,
+  onConfirmLogout,
   onCloseCreateCycle,
   onCreateCycle,
   onOpenDisciplineRules,
@@ -177,14 +186,13 @@ export function AppModalHost({
 
       </AnimatePresence>
 
-      {isPaymentModalOpen && (
-        <PaymentModal
-          userProfile={userProfile}
-          isOpen={isPaymentModalOpen}
-          onClose={onClosePayment}
-          onUpgradeSuccess={onUpgradeSuccess}
-        />
-      )}
+      {/* Always mounted so the exit motion can finish; it starts clean each time it opens. */}
+      <PaymentModal
+        userProfile={userProfile}
+        isOpen={isPaymentModalOpen}
+        onClose={onClosePayment}
+        onUpgradeSuccess={onUpgradeSuccess}
+      />
 
       <PassRequiredDialog
         notice={passRequired ?? null}
@@ -205,6 +213,12 @@ export function AppModalHost({
         />
       )}
       </AnimatePresence>
+
+      <LogoutUnsentDialog
+        unsent={unsentAtLogout}
+        onCancel={() => onCancelLogout?.()}
+        onConfirm={() => onConfirmLogout?.()}
+      />
 
       {/* Create Cycle + Rules: always mounted so Dialog exit motion can finish */}
       <CreateCycleModal

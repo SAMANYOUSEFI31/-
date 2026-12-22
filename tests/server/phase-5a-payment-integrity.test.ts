@@ -1841,9 +1841,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const content = await fs.readFile('./src/features/payment/PaymentModal.tsx', 'utf-8');
 
       // The simulator only displays metadata (package title, amount, authority) and a single confirm button
-      assert.ok(content.includes('شبیه‌ساز پرداخت (محیط توسعه)'));
+      assert.match(content, /شبیه‌ساز پرداخت\s*<Badge>آزمایشی<\/Badge>/);
       assert.ok(content.includes('پرداخت شبیه‌سازی‌شده'));
-      assert.ok(content.includes('DEV ONLY'));
       assert.equal(content.includes('expMonth'), false);
       assert.equal(content.includes('expYear'), false);
       assert.equal(content.includes('رمز اینترنتی'), false);

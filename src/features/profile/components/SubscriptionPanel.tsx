@@ -118,8 +118,15 @@ export const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({
       <Card className="space-y-4">
         <List aria-label="وضعیت گذرنامه">
           <Fact id="pass-plan-row" label="وضعیت" value={planName(offer)} />
-          {active && offer.endsAt ? <Fact label="تاریخ پایان" value={persianDate(offer.endsAt)} /> : null}
-          {active && offer.daysLeft !== null ? <Fact label="باقی‌مانده" value={`${toPersianDigits(offer.daysLeft)} روز`} /> : null}
+          {/* While paused the end date moves one day every day, so only the kept days are a fact. */}
+          {active && !paused && offer.endsAt ? <Fact label="تاریخ پایان" value={persianDate(offer.endsAt)} /> : null}
+          {active && offer.daysLeft !== null ? (
+            <Fact
+              id="pass-days-row"
+              label={paused ? 'روزهای محفوظ' : 'باقی‌مانده'}
+              value={`${toPersianDigits(offer.daysLeft)} روز`}
+            />
+          ) : null}
           {paused && offer.pauseEndsAt ? <Fact label="پایان خودکار مکث" value={persianDate(offer.pauseEndsAt)} /> : null}
           {offer.guide === 'landing' ? (
             <Fact
@@ -137,26 +144,26 @@ export const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({
 
         {paused ? (
           <div className="space-y-2" id="pass-pause-block">
-            <p className="text-sm text-role-secondary leading-relaxed text-start">
-              روزهای گذرنامه در مکث نمی‌سوزند. با شروع فصل تازه، مکث خودش تمام می‌شود.
+            <p className="ds-list-note">
+              تا پایان مکث از این روزها کم نمی‌شود. با شروع فصل تازه، مکث خودش تمام می‌شود.
             </p>
-            <Button variant="secondary" type="button" id="pass-resume-btn" disabled={busy} onClick={() => callPass('/api/pass/resume', 'گذرنامه دوباره در جریان است.')}>
+            <Button variant="secondary" fullWidth type="button" id="pass-resume-btn" disabled={busy} onClick={() => callPass('/api/pass/resume', 'گذرنامه دوباره در جریان است.')}>
               <Play aria-hidden="true" />
               <span>پایان مکث</span>
             </Button>
           </div>
         ) : canPause ? (
           <div className="space-y-2" id="pass-pause-block">
-            <p className="text-sm text-role-secondary leading-relaxed text-start">
+            <p className="ds-list-note">
               بین دو فصل می‌توانی گذرنامه را تا {toPersianDigits(PASS_PAUSE_MAX_DAYS)} روز نگه داری تا روزهایش نسوزد؛ در هر فاصله یک بار.
             </p>
-            <Button variant="secondary" type="button" id="pass-pause-btn" disabled={busy} onClick={() => callPass('/api/pass/pause', 'گذرنامه در مکث است.')}>
+            <Button variant="secondary" fullWidth type="button" id="pass-pause-btn" disabled={busy} onClick={() => callPass('/api/pass/pause', 'گذرنامه در مکث است.')}>
               <Pause aria-hidden="true" />
               <span>مکث گذرنامه</span>
             </Button>
           </div>
         ) : active && 'reason' in pause && pause.reason === 'paused_this_gap' ? (
-          <p className="text-sm text-role-secondary leading-relaxed text-start" id="pass-pause-used">
+          <p className="ds-list-note" id="pass-pause-used">
             {PAUSE_REFUSAL_MESSAGES_FA.paused_this_gap}
           </p>
         ) : null}

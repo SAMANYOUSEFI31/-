@@ -6,6 +6,7 @@
  * (server/bootcamp/guideLessons.ts) and reach a device through GET /api/bootcamp/me (ADR-043).
  * Discipline OS (Battlefield) remains the Product core; reading a lesson never logs a day.
  */
+import { toPersianDigits } from '../utils/numberUtils';
 
 export type GuideHabitFocus =
   | 'wakeUp'
@@ -102,7 +103,7 @@ export const GUIDE_PROGRAM: GuideProgramContent = {
   id: 'guide-v1',
   slug: 'bushido-monthly-guide',
   title: 'راهنمای انضباط بوشیدو',
-  subtitle: 'یک درس کوتاه برای هر روز فصل؛ بخشی از گذرنامهٔ فصل',
+  subtitle: `${toPersianDigits(DAYS.length)} درس کوتاه، هم‌قدم با روزهای فصل`,
   durationDays: DAYS.length,
   version: '1.1.0',
   rulesOverview: [

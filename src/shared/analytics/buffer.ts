@@ -108,6 +108,15 @@ export function writeLastOpenedAt(ts = Date.now()): void {
   safeSetLocalStorage(ANALYTICS_LAST_OPENED_KEY, String(ts));
 }
 
+/** Forget everything tied to the account that just left: events, session id, last-opened time. */
+export function clearAnalyticsIdentity(): void {
+  clearAnalyticsBuffer();
+  memorySessionId = null;
+  memoryLastOpenedAt = null;
+  safeRemoveLocalStorage(ANALYTICS_SESSION_KEY);
+  safeRemoveLocalStorage(ANALYTICS_LAST_OPENED_KEY);
+}
+
 /** Test helper */
 export function resetAnalyticsBufferMemoryForTests(): void {
   memoryBuffer = [];

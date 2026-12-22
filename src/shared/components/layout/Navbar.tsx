@@ -517,9 +517,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
           displayedIncompleteCount={displayedIncompleteCount}
           handleTabClick={handleTabClick}
           mainTabs={mainTabs}
-          metrics={metrics}
           shouldReduceMotion={shouldReduceMotion}
-          userProfile={navProfile}
         />
       )}
 
@@ -529,9 +527,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
           displayedIncompleteCount={displayedIncompleteCount}
           handleTabClick={handleTabClick}
           mainTabs={railTabs}
-          metrics={metrics}
           sizeClass={sizeClass}
-          userProfile={navProfile}
           railExpanded={railExpanded}
           onToggleRailExpanded={toggleRailExpanded}
           brand={

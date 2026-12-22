@@ -520,7 +520,7 @@ export function loadStoredSystemState(userId?: string | null): SystemState {
   const authFallbackUser: UserProfile = {
     ...GUEST_USER_PROFILE,
     id: normId,
-    name: 'کاربر سامورایی'
+    name: 'کاربر'
   };
   const authFallback = createEmptySystemState(authFallbackUser);
 
@@ -684,7 +684,7 @@ export function resetAccountState(currentUserProfile?: UserProfile | null): { fr
 
   // 3. Create fresh initial state
   const freshState = ownerId
-    ? createInitialSystemState({ ...GUEST_USER_PROFILE, id: ownerId, name: currentUserProfile?.name || 'کاربر سامورایی' })
+    ? createInitialSystemState({ ...GUEST_USER_PROFILE, id: ownerId, name: currentUserProfile?.name || 'کاربر' })
     : createInitialSystemState(currentUserProfile || GUEST_USER_PROFILE);
 
   // 4. Directly persist fresh state under the designated owner

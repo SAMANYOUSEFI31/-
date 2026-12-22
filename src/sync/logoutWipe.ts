@@ -1,13 +1,17 @@
 /**
  * Explicit logout on a shared device must not leave the previous account's
- * training data, offline queue, quarantine, or private caches in localStorage.
+ * training data, offline queue (localStorage and IndexedDB), quarantine, analytics buffer or
+ * private caches. Unsent writes are never dropped silently: `useLogout` sends them first and asks
+ * once when some cannot be sent.
  * Session expiry is not a logout: that path keeps the partition so the same
  * person can recover unsynced work after signing in again.
  */
 import { clearCreateCycleDraft } from '../features/cycles/createCycleDraft';
+import { GUIDE_LESSONS_KEY, PROGRESS_KEY as BOOTCAMP_PROGRESS_KEY } from '../features/bootcamp/bootcampOfflineCache';
 import { promiseSeenStorageKey } from '../../shared/engine/firstRun';
 import { GOAL_END_SNOOZE_KEY } from '../features/battlefield/dueQueue';
 import { MISSED_DAY_REVIEW_DISMISSAL_PREFIX } from '../features/autopsy/missedDayReviewDismissal';
+import { endAnalyticsAccount } from '../shared/analytics/emitter';
 import {
   cancelPendingStorageSave,
   clearQuarantine,
@@ -20,9 +24,6 @@ import {
   normalizeUserId,
   safeRemoveLocalStorage,
 } from './storageUtils';
-
-const BOOTCAMP_PROGRESS_KEY = 'bushido_bootcamp_progress_cache_v1';
-const GUIDE_LESSONS_KEY = 'bushido_guide_lessons_cache_v1';
 
 const SESSION_PRIVATE_PREFIXES = [
   'bushido_weekly_snooze_',
@@ -68,6 +69,7 @@ export function wipeAccountScopedLocalData(userId?: string | null): void {
   if (!ownerId) return;
 
   cancelPendingStorageSave();
+  // Also deletes the owner's IndexedDB queue (clearOfflineQueue → clearIndexedDbQueue).
   clearUserLocalState(ownerId);
   clearQuarantine(ownerId);
 
@@ -82,5 +84,6 @@ export function wipeAccountScopedLocalData(userId?: string | null): void {
   safeRemoveLocalStorage(BOOTCAMP_PROGRESS_KEY);
   safeRemoveLocalStorage(GUIDE_LESSONS_KEY);
   safeRemoveLocalStorage(GOAL_END_SNOOZE_KEY);
+  endAnalyticsAccount();
   removePrefixedKeys(SESSION_PRIVATE_PREFIXES);
 }
