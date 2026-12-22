@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Archive, CalendarDays, Flag, ImageIcon, Layers, Settings2, Target, Trophy } from 'lucide-react';
-import type { Cycle, CycleMetrics, DailyLog, Goal, Review } from '../../../shared/types';
+import type { Cycle, CycleMetrics, DailyLog, Goal, GoalHabit, Review } from '../../../shared/types';
 import { isCycleEndReviewDue } from '../../../shared/engine/cycleEnd';
 import { FOUNDATION_HABITS } from '../../../shared/engine/bushidoCalculations';
 import { countSeasonDays, seasonDays, summarizeSeasonGoals, seasonGoalsSentenceFa, seasonRecords } from '../../../shared/engine/seasonDays';
@@ -8,6 +8,7 @@ import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR, formatPersianDate } from '../../../share
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
 import { isSampleCycle } from '../../../shared/engine/sampleData';
+import { seasonMissionRows } from '../../../shared/engine/seasonMission';
 import { SeasonTrail } from '../../shared/components/scene/SeasonTrail';
 import { buildSeasonStory, seasonStoryFileName } from '../../../shared/engine/seasonStory';
 import { SeasonStoryDialog } from '../story/SeasonStoryDialog';
@@ -15,7 +16,7 @@ import { SeasonDayMap } from '../../shared/components/charts/SeasonDayMap';
 import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
 import { useGoalFocus } from '../goals/GoalFocusContext';
 import { PILLAR_ICONS } from '../../shared/components/brand/pillarIcons';
-import { Button, Card, HeroPanel, List, ListRow, PageHeader, Progress, SectionHeader } from '../../design-system';
+import { Button, Card, HeroPanel, List, ListRow, PageHeader, Progress, RowButton, SectionHeader } from '../../design-system';
 
 interface CycleDashboardViewProps {
   currentCycle?: Cycle | null;
@@ -23,6 +24,8 @@ interface CycleDashboardViewProps {
   logs: DailyLog[];
   cycles?: Cycle[];
   goals?: Goal[];
+  /** Goal steps, for the titles of «مأموریت این فصل». */
+  goalHabits?: GoalHabit[];
   nightOwlCutoffHour?: number;
   /** @deprecated Stored all-time numbers were never updated; records come from the data (seasonRecords). */
   allTimeSettings?: unknown;
@@ -37,11 +40,14 @@ interface CycleDashboardViewProps {
 
 const n = toPersianDigits;
 
+/** «مأموریت این فصل» shows this many steps; the rest live on the goals tab. */
+const SEASON_MISSION_ROWS = 3;
+
 /**
  * «مسیر» (PRD part 2, tab 2; ADR-039 §1 status page): where the season stands, at a glance.
  * One hero (adherence in the title, the season as a trail up the ridge, the calendar progress as
  * its bar), then the day map whose legend is the day counts, the four pillars across the season,
- * the goals of the season in one line, and the all-time records. Every number on the page points
+ * the season's mission per goal step, and the all-time records. Every number on the page points
  * at exactly what it counts; mastery and reviewed days are subsets and are drawn as such.
  */
 const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
@@ -49,6 +55,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
   metrics,
   logs,
   goals = [],
+  goalHabits = [],
   cycles = [],
   nightOwlCutoffHour = DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
   onNavigateTab,
@@ -67,6 +74,13 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
   const story = useMemo(
     () => (currentCycle ? buildSeasonStory(currentCycle, logs, cycles, logicalToday, goalFocus) : null),
     [currentCycle, logs, cycles, logicalToday, goalFocus]
+  );
+  const missionRows = useMemo(
+    () =>
+      currentCycle
+        ? seasonMissionRows({ season: currentCycle, goalFocus, habits: goalHabits, logicalToday })
+        : [],
+    [currentCycle, goalFocus, goalHabits, logicalToday]
   );
   const [storyOpen, setStoryOpen] = useState(false);
 
@@ -97,7 +111,10 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
         : `روز ${n(elapsed)} از ${n(spanDays)}؛ ${n(counts.standard)} روز استاندارد از ${n(closedDays)} روز بسته.`;
 
   const seasonGoals = summarizeSeasonGoals(goals, currentCycle);
-  const goalsLine = seasonGoalsSentenceFa(seasonGoals);
+  const goalsLine =
+    seasonGoals.active + seasonGoals.ended > 0
+      ? 'هنوز روز برنامه‌ریزی‌شده‌ای نگذشته.'
+      : seasonGoalsSentenceFa(seasonGoals);
 
   const pillarDone = (key: (typeof FOUNDATION_HABITS)[number]['key']) =>
     days.filter((d) => d.state !== 'future' && d.state !== 'open' && d.pillars.includes(key)).length;
@@ -263,7 +280,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
         <SectionHeader
           id="path-goals-title"
           icon={<Target aria-hidden="true" />}
-          title="اهداف این فصل"
+          title="مأموریت این فصل"
           trailing={
             <Button variant="ghost" id="path-goals-link" onClick={() => onNavigateTab('goals')}>
               اهداف
@@ -271,7 +288,38 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
           }
         />
         <Card>
-          <p className="text-sm text-role-secondary leading-relaxed" id="path-goals-summary">{goalsLine}</p>
+          {missionRows.length === 0 ? (
+            <p className="text-sm text-role-secondary leading-relaxed" id="path-goals-summary">{goalsLine}</p>
+          ) : (
+            <List aria-label="گام‌های مأموریت">
+              {missionRows.slice(0, SEASON_MISSION_ROWS).map((row) => {
+                const text = `${n(row.done)} از ${n(row.planned)} روز برنامه‌ریزی‌شده`;
+                return (
+                  <ListRow key={row.habitId} className="ds-row-item ds-row-static" data-testid="path-mission-row">
+                    <span className="ds-row-item__chip" aria-hidden="true">
+                      <Target />
+                    </span>
+                    <span className="ds-row-item__text">
+                      <span className="ds-row-item__heading">
+                        <span className="ds-row-item__title">{row.title}</span>
+                        <span className="ds-row-item__meta tabular-nums">{text}</span>
+                      </span>
+                      <Progress value={row.done} max={row.planned} intent="neutral" aria-label={`${row.title}: ${text}`} />
+                    </span>
+                  </ListRow>
+                );
+              })}
+              {missionRows.length > SEASON_MISSION_ROWS ? (
+                <ListRow>
+                  <RowButton layout="item" id="path-mission-all" onClick={() => onNavigateTab('goals')}>
+                    <span className="ds-row-item__text">
+                      <span className="ds-row-item__title">همهٔ گام‌ها در اهداف</span>
+                    </span>
+                  </RowButton>
+                </ListRow>
+              ) : null}
+            </List>
+          )}
         </Card>
       </section>
 

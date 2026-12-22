@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Star, Target } from 'lucide-react';
 import { OverflowMenu, type OverflowMenuItem } from '../../shared/components/overlay/OverflowMenu';
 import type { Goal, GoalCheckin, GoalHabit } from '../../../shared/types';
@@ -7,6 +7,8 @@ import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
 
+import { MissionField } from './MissionField';
+import { emptyMission, missionTextIssue, type MissionDraft } from './missionGoal';
 import { Badge, Button, ButtonLink, Card, List, ListRow, RowButton, SectionHeader, StatusMark } from '../../design-system';
 
 export interface GoalsTodayBlockProps {
@@ -34,6 +36,11 @@ export interface GoalsTodayBlockProps {
   title?: string;
   /** Goal detail: nothing due today = no block (the Battlefield keeps its one-line invitation). */
   hideWhenEmpty?: boolean;
+  /**
+   * Add a step in place (ADR-041 §4): offered only for today, unlocked, with nothing due.
+   * Resolves to false when nothing was stored, so the text stays. Absent = no field.
+   */
+  onQuickAddMission?: (input: MissionDraft) => Promise<boolean>;
 }
 
 interface TodayItem {
@@ -47,11 +54,59 @@ const PIN_LABEL = 'انتخاب به‌عنوان مأموریت امروز';
 /** Shown while several goal steps are due and none is the day's mission yet. */
 export const MISSION_PICK_HINT = 'چند گام سررسید است؛ یکی را با ستاره مأموریت امروز کن تا روز استاندارد، روز پیشرو شود.';
 
+/** One line and «افزودن»; nothing else of the goal form belongs on the Battlefield (ADR-019, ADR-022). */
+const QuickMission: React.FC<{ id: string; onAdd: (input: MissionDraft) => Promise<boolean> }> = ({ id, onAdd }) => {
+  const [mission, setMission] = useState<MissionDraft>(emptyMission);
+  const [error, setError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (isSaving || !mission.text.trim()) return;
+    const issue = missionTextIssue(mission.text);
+    if (issue) {
+      setError(issue);
+      document.getElementById(id)?.focus();
+      return;
+    }
+    setIsSaving(true);
+    try {
+      if (await onAdd({ ...mission, text: mission.text.trim() })) setMission(emptyMission());
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <Card>
+      <form onSubmit={submit}>
+        <MissionField
+          id={id}
+          label="مأموریت امروز"
+          value={mission}
+          onChange={(next) => {
+            setMission(next);
+            setError(null);
+          }}
+          error={error}
+          disabled={isSaving}
+          action={
+            <Button variant="secondary" type="submit" disabled={isSaving || !mission.text.trim()}>
+              افزودن
+            </Button>
+          }
+        />
+      </form>
+    </Card>
+  );
+};
+
 /**
  * «گام‌های هدف امروز» (PRD 2.2): the Battlefield's second block. One card, one row per due goal
  * habit (ADR-039 «فهرست درون یک کارت»). The day's mission sits first, one surface step up, with
  * the amber «مأموریت امروز» badge. Tap = done / undo; star = pick as mission; «⋯» = «نشد» /
- * «ثبت‌نشده» / pick as mission. Without any due step: one calm line, never an empty card.
+ * «ثبت‌نشده» / pick as mission. Without any due step: one calm line and, for
+ * today, the one-line field that writes a step.
  */
 export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
   goals,
@@ -71,6 +126,7 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
   idPrefix = 'battlefield-goals-today',
   title = 'گام‌های هدف امروز',
   hideWhenEmpty = false,
+  onQuickAddMission,
 }) => {
   const items = useMemo(() => {
     const out: TodayItem[] = [];
@@ -98,9 +154,14 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
   if (items.length === 0) {
     if (hideWhenEmpty) return null;
     const hasActiveGoal = goals.some((g) => g.status === 'active');
-    return (
+    const canQuickAdd = Boolean(onQuickAddMission) && !isLocked && selectedDate === today;
+    const line = (
       <p id="battlefield-goals-today" className="text-sm text-role-secondary leading-relaxed text-start" dir="rtl">
-        {hasActiveGoal ? 'برای این روز گامی از اهداف فعال برنامه‌ریزی نشده. ' : 'برای فعال شدن مأموریت امروز، '}
+        {hasActiveGoal
+          ? 'برای این روز گامی از اهداف فعال برنامه‌ریزی نشده. '
+          : canQuickAdd
+            ? 'امروز هنوز مأموریتی ندارد. '
+            : 'برای فعال شدن مأموریت امروز، '}
         {onOpenGoals ? (
           <ButtonLink
             variant="link"
@@ -111,10 +172,17 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
               onOpenGoals();
             }}
           >
-            {hasActiveGoal ? 'همهٔ اهداف' : 'یک هدف برای این فصل تعریف کن.'}
+            {hasActiveGoal || canQuickAdd ? 'همهٔ اهداف' : 'یک هدف برای این فصل تعریف کن.'}
           </ButtonLink>
         ) : null}
       </p>
+    );
+    if (!canQuickAdd || !onQuickAddMission) return line;
+    return (
+      <div className="space-y-3" dir="rtl">
+        {line}
+        <QuickMission id={`${idPrefix}-mission-input`} onAdd={onQuickAddMission} />
+      </div>
     );
   }
 
@@ -186,7 +254,11 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                 menu.push({ id: 'pin', label: PIN_LABEL, testId: 'goal-today-pin', onSelect: () => onPinMission?.(habit) });
               }
             }
-            const meta = habitGoals.map((g) => g.title).join('، ');
+            // A mission written as one line names its goal and its step alike: say it once.
+            const meta = [
+              ...habitGoals.map((g) => g.title).filter((goalTitle) => goalTitle !== habit.title),
+              ...(isMissed ? ['نشد'] : []),
+            ].join('، ');
             return (
               <ListRow key={habit.id} featured={isMission} data-testid="goal-today-row">
                 <RowButton
@@ -222,10 +294,9 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
                         </Badge>
                       ) : null}
                     </span>
-                    <span className="ds-row-item__meta" data-testid="goal-today-chips">
-                      {meta}
-                      {isMissed ? '، نشد' : ''}
-                    </span>
+                    {meta ? (
+                      <span className="ds-row-item__meta" data-testid="goal-today-chips">{meta}</span>
+                    ) : null}
                     {habit.doneDefinition ? (
                       <span className="ds-row-item__meta">{habit.doneDefinition}</span>
                     ) : null}

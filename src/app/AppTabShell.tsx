@@ -6,7 +6,6 @@ import type { EarlyEndRequest } from '../../shared/engine/cycleEnd';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   AdminUserItem,
-  CreateCycleInput,
   Cycle,
   CycleMetrics,
   DailyLog,
@@ -24,6 +23,7 @@ import type { MotionTransition } from '../shared/motion/presets';
 import type { FeatureFlags } from '../../shared/config/featureFlags';
 import { isFeatureEnabled } from '../../shared/config/featureFlags';
 import type { CreateGoalFlowResult } from '../features/goals';
+import type { MissionDraft } from '../features/goals/missionGoal';
 
 const CycleDashboardView = React.lazy(() =>
   import('../features/dashboard/CycleDashboardView').then(m => ({ default: m.CycleDashboardView }))
@@ -124,6 +124,10 @@ export interface AppTabShellProps {
   onMarkGoalHabitMissed?: (habit: GoalHabit, date: string) => void;
   onClearGoalHabitMissed?: (habit: GoalHabit, date: string) => void;
   onNavigateToGoals?: () => void;
+  /** ADR-041 §4: write today's step on the Battlefield. */
+  onQuickAddMission?: (input: MissionDraft) => Promise<boolean>;
+  /** Last day of the running season (default end of a new goal). */
+  seasonEnd?: string | null;
   onGoalEndDecide?: (
     goal: Goal,
     decision: 'complete' | 'continue' | 'adjust' | 'stop',
@@ -135,7 +139,6 @@ export interface AppTabShellProps {
   onDashboardNavigateTab: (tab: string) => void;
   onSelectCycle: (cycle: Cycle) => void;
   onDeleteCycle: (cycleId: string) => void;
-  onCreateNewCycle: (input: CreateCycleInput) => void | Promise<void>;
   onUpdateUserProfile: (profile: UserProfile) => void;
   onUpdateSettings: (settings: SystemSettings) => void;
   onOpenPaymentModal: () => void;
@@ -206,13 +209,14 @@ export function AppTabShell({
   onMarkGoalHabitMissed,
   onClearGoalHabitMissed,
   onNavigateToGoals,
+  onQuickAddMission,
+  seasonEnd = null,
   onGoalEndDecide,
   seasonGapNotice,
   onDashboardSelectDate,
   onDashboardNavigateTab,
   onSelectCycle,
   onDeleteCycle,
-  onCreateNewCycle,
   onUpdateUserProfile,
   onUpdateSettings,
   onOpenPaymentModal,
@@ -280,6 +284,10 @@ export function AppTabShell({
                   : undefined
               }
               onNavigateToGoals={onNavigateToGoals}
+              // Unknown goals (loading, failed) must not invite a duplicate.
+              onQuickAddMission={
+                isSignedIn && (goalsLoadState === 'ready' || goalsLoadState === 'offline') ? onQuickAddMission : undefined
+              }
               onToggleGoalHabitDone={onToggleGoalHabitDone}
               onMarkGoalHabitMissed={onMarkGoalHabitMissed}
               onClearGoalHabitMissed={onClearGoalHabitMissed}
@@ -297,6 +305,7 @@ export function AppTabShell({
                 habits={goalHabits}
                 checkins={goalCheckins}
                 goalLinks={goalLinks}
+                season={currentCycle && !isSampleCycle(currentCycle) && !currentCycle.isArchived ? currentCycle : null}
                 reviews={reviews}
                 featureFlags={featureFlags}
                 nightOwlCutoffHour={nightOwlCutoffHour}
@@ -310,6 +319,7 @@ export function AppTabShell({
                 onAddHabit={onAddGoalHabit || (() => {})}
                 onUpdateHabit={onUpdateGoalHabit || (() => {})}
                 continueDraft={continueGoalDraft}
+                seasonEnd={seasonEnd}
                 onContinueDraftConsumed={onContinueGoalDraftConsumed}
                 onGoalEndDecide={onGoalEndDecide}
                 onToggleHabitDone={onToggleGoalHabitDone}
@@ -333,6 +343,7 @@ export function AppTabShell({
                 logs={logs}
                 cycles={cycles}
                 goals={goalsEnabled ? goals : []}
+                goalHabits={goalsEnabled ? goalHabits : []}
                 nightOwlCutoffHour={nightOwlCutoffHour}
                 allTimeSettings={dashboardAllTimeSettings}
                 onNavigateTab={onDashboardNavigateTab}

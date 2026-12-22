@@ -121,6 +121,8 @@ export interface CreateCycleInput {
   targetTheme: string;
   lengthDays?: number;
   meaningSource?: string;
+  /** «مأموریت این فصل» (ADR-041 §3): becomes a goal after the season; never sent to /api/cycles. */
+  mission?: { text: string; daysOfWeek: number[] };
 }
 
 /** Decision-bearing review row (weekly Home in S2; goal_end/cycle_end later). */

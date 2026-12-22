@@ -124,6 +124,8 @@ interface BattlefieldViewProps {
   onRequestEarlyEnd?: (weekly?: { periodStart: string; periodEnd: string; note?: string }) => void;
   onNavigateToGoals?: () => void;
   onToggleGoalHabitDone?: (habit: GoalHabit, date: string) => void;
+  /** ADR-041 §4: write today's step in place; absent = not offered. */
+  onQuickAddMission?: React.ComponentProps<typeof GoalsTodayBlock>['onQuickAddMission'];
   onMarkGoalHabitMissed?: (habit: GoalHabit, date: string) => void;
   onClearGoalHabitMissed?: (habit: GoalHabit, date: string) => void;
   onGoalEndDecide?: (goal: Goal, decision: GoalEndDecision, note?: string) => void;
@@ -158,6 +160,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   onRequestEarlyEnd,
   onNavigateToGoals,
   onToggleGoalHabitDone,
+  onQuickAddMission,
   onMarkGoalHabitMissed,
   onClearGoalHabitMissed,
   onGoalEndDecide,
@@ -607,6 +610,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             onMarkMissed={(habit, date) => onMarkGoalHabitMissed?.(habit, date)}
             onClearMissed={(habit, date) => onClearGoalHabitMissed?.(habit, date)}
             onOpenGoals={onNavigateToGoals}
+            onQuickAddMission={onQuickAddMission}
           />
           </>
         ) : null}
@@ -1141,6 +1145,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               onMarkMissed={(habit, date) => onMarkGoalHabitMissed?.(habit, date)}
               onClearMissed={(habit, date) => onClearGoalHabitMissed?.(habit, date)}
               onOpenGoals={onNavigateToGoals}
+              onQuickAddMission={isDemoCyclePreview ? undefined : onQuickAddMission}
               missionHabitId={missionHabitId}
               onPinMission={
                 isPillarsLocked

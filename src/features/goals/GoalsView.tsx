@@ -4,6 +4,7 @@ import { GOAL_OVERLOAD_THRESHOLD } from '../../../shared/config/limits';
 import { InlineNotice, InlineNoticeAction } from '../../shared/components/feedback/InlineNotice';
 import type { Goal, GoalCheckin, GoalHabit, Review } from '../../../shared/types';
 import { goalLinkedSummary, goalProgress, goalReviewDue, rootLinkedSummary } from '../../../shared/engine/goalsEngine';
+import { partitionGoalsBySeason } from '../../../shared/engine/seasonGoals';
 import { GoalProgressLine } from './GoalProgressLine';
 import {
   EMPTY_GOAL_LINKS,
@@ -37,6 +38,8 @@ export interface GoalsViewProps {
   reviews: Review[];
   /** M2 links (ADR-024). */
   goalLinks?: GoalLinksModel;
+  /** The running season (real, not archived); its goals come first (ADR-041 §6). */
+  season?: { startDate: string; endDate: string } | null;
   featureFlags?: FeatureFlags | null;
   nightOwlCutoffHour?: number;
   /** Five-states load surface (principle 12). Defaults to ready. */
@@ -49,6 +52,8 @@ export interface GoalsViewProps {
   onUpdateHabit: React.ComponentProps<typeof GoalDetailView>['onUpdateHabit'];
   initialDetailGoalId?: string | null;
   continueDraft?: Partial<CreateGoalFlowResult> | null;
+  /** Last day of the running season (default end of a new goal). */
+  seasonEnd?: string | null;
   onContinueDraftConsumed?: () => void;
   /** Account before real data (owner-decisions row 17): signed out, «افزودن هدف» opens sign-in. */
   isSignedIn?: boolean;
@@ -67,6 +72,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   checkins,
   reviews,
   goalLinks = EMPTY_GOAL_LINKS,
+  season = null,
   featureFlags = null,
   nightOwlCutoffHour = 4,
   loadState = 'ready',
@@ -78,6 +84,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   onUpdateHabit,
   initialDetailGoalId = null,
   continueDraft = null,
+  seasonEnd = null,
   onContinueDraftConsumed,
   isSignedIn = true,
   onRequireAccount,
@@ -229,6 +236,38 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   // PRD 3.2: a calm, non-blocking note when more than three goals run at once (no gate).
   const overloaded = runningGoals.length > GOAL_OVERLOAD_THRESHOLD;
 
+  const goalGroup = (key: string, title: string, list: Goal[], count: number) => (
+    <section key={key} aria-labelledby={`${key}-title`}>
+      <SectionHeader
+        id={`${key}-title`}
+        icon={<Target aria-hidden="true" />}
+        title={title}
+        trailing={<span>{toPersianDigits(count)}</span>}
+        sticky={list.length > GOALS_STICKY_AFTER}
+      />
+      <Card>
+        <List id={key === 'goals-list' ? 'goals-state-list' : `${key}-list`} aria-labelledby={`${key}-title`}>
+          {list.map((root) => goalRow(root, false))}
+        </List>
+      </Card>
+    </section>
+  );
+
+  /** A group's count: its roots plus the children listed under them. */
+  const listedCount = (list: Goal[]) =>
+    list.reduce((sum, g) => sum + 1 + (hierarchyOn ? childrenByParent.get(g.id)?.length ?? 0 : 0), 0);
+
+  const goalList = () => {
+    if (!season) return goalGroup('goals-list', 'هدف‌ها', roots, activeOrRecent.length);
+    const { inSeason, others } = partitionGoalsBySeason(roots, hierarchyOn ? activeOrRecent : [], season);
+    return (
+      <>
+        {inSeason.length > 0 ? goalGroup('goals-season', 'هدف‌های این فصل', inSeason, listedCount(inSeason)) : null}
+        {others.length > 0 ? goalGroup('goals-other', 'هدف‌های دیگر', others, listedCount(others)) : null}
+      </>
+    );
+  };
+
   const goalRow = (goal: Goal, child: boolean) => {
     const kids = !child && hierarchyOn ? childrenByParent.get(goal.id) || [] : [];
     const isOpen = expanded[goal.id] ?? kids.length > 0;
@@ -337,20 +376,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             </p>
           </EmptyState>
         ) : (
-          <section aria-labelledby="goals-list-title">
-            <SectionHeader
-              id="goals-list-title"
-              icon={<Target aria-hidden="true" />}
-              title="هدف‌ها"
-              trailing={<span>{toPersianDigits(activeOrRecent.length)}</span>}
-              sticky={roots.length > GOALS_STICKY_AFTER}
-            />
-            <Card>
-              <List id="goals-state-list" aria-labelledby="goals-list-title">
-                {roots.map((root) => goalRow(root, false))}
-              </List>
-            </Card>
-          </section>
+          goalList()
         )
       ) : null}
 
@@ -481,6 +507,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
         habitLinks={ctx.links}
         featureFlags={featureFlags}
         continueFrom={continueDraft}
+        seasonEnd={seasonEnd}
         nightOwlCutoffHour={nightOwlCutoffHour}
       />
     </div>

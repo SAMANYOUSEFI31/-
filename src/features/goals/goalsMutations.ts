@@ -13,7 +13,7 @@ import type {
   HabitKey,
   OfflineMutationType,
 } from '../../../shared/types';
-import { enqueueOfflineMutation } from '../../sync/offlineQueue/queueState';
+import { enqueueOfflineMutation, getOfflineQueue } from '../../sync/offlineQueue/queueState';
 import { shouldQueueOfflineMutation } from '../../sync/storageCore';
 import { getDeviceTimeZone } from '../../../shared/utils/dateUtils';
 import { datasetGenerationHeaders } from '../../sync/datasetGeneration';
@@ -35,13 +35,27 @@ export class PassRequiredFromServer extends Error {
   }
 }
 
+/**
+ * A write never overtakes the queued create it depends on: replay runs in queue order, so it
+ * waits behind it. A goal waits for a season not confirmed yet (ADR-041 §3; the free season is
+ * claimed by the season), and a goal's habits and links wait for the goal.
+ */
+function waitsBehind(ownerId: string | null | undefined, dependsOn: { season: true } | { goalId: string }): boolean {
+  return getOfflineQueue(ownerId).some((item) =>
+    'season' in dependsOn
+      ? item.type === 'CREATE_CYCLE'
+      : item.type === 'CREATE_GOAL' && item.payload?.id === dependsOn.goalId
+  );
+}
+
 async function postOrQueue<T>(
   ctx: GoalsAuthContext,
   type: OfflineMutationType,
   /** Queue + wire payload — already schema-safe. */
   payload: Record<string, unknown>,
   endpoint: string,
-  method: 'POST' | 'PATCH' | 'PUT'
+  method: 'POST' | 'PATCH' | 'PUT',
+  dependsOn?: { season: true } | { goalId: string }
 ): Promise<{ ok: boolean; data?: T; queued: boolean }> {
   const guard = shouldQueueOfflineMutation({
     ownerId: ctx.ownerId,
@@ -52,7 +66,7 @@ async function postOrQueue<T>(
     return { ok: false, queued: false };
   }
 
-  if (guard.shouldQueue) {
+  if (guard.shouldQueue || (dependsOn && waitsBehind(ctx.ownerId, dependsOn))) {
     enqueueOfflineMutation(ctx.ownerId!, { type, payload });
     return { ok: true, queued: true };
   }
@@ -122,7 +136,7 @@ export async function createGoalRemote(
     isSynced: false,
   };
 
-  const result = await postOrQueue<Goal>(ctx, 'CREATE_GOAL', apiBody, '/api/goals', 'POST');
+  const result = await postOrQueue<Goal>(ctx, 'CREATE_GOAL', apiBody, '/api/goals', 'POST', { season: true });
   if (result.data) return { ...local, ...result.data, isSynced: true };
   return local;
 }
@@ -272,7 +286,7 @@ export async function createGoalHabitRemote(
   if (!guard.canSendToServer && !guard.shouldQueue) {
     return local;
   }
-  if (guard.shouldQueue) {
+  if (guard.shouldQueue || waitsBehind(ctx.ownerId, { goalId: input.goalId })) {
     enqueueOfflineMutation(ctx.ownerId!, { type: 'CREATE_GOAL_HABIT', payload: queuePayload });
     return local;
   }
@@ -552,7 +566,8 @@ export async function linkGoalHabitRemote(
     'LINK_GOAL_HABIT',
     { clientOperationId: makeClientId('ghlink'), ...input },
     '/api/goal-habit-links',
-    'PUT'
+    'PUT',
+    { goalId: input.goalId }
   );
 }
 
@@ -578,7 +593,8 @@ export async function linkGoalPillarRemote(
     'LINK_GOAL_PILLAR',
     { clientOperationId: makeClientId('gplink'), ...input },
     '/api/goal-pillar-links',
-    'PUT'
+    'PUT',
+    { goalId: input.goalId }
   );
 }
 
