@@ -1,6 +1,6 @@
 # قرارداد API و روتینگ سرور (API SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-043](../decisions/043-server-decides-gate-and-limits.md))؛ پیش از آن ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (ممیزی Gemini: `loggedOnDay`؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل: `focusGoalHabitId`، پنجرهٔ ثبت با تأخیر و `clientLogicalToday`، کات‌آف ۰..۴؛ تأییدشده مستقیم از فایل‌های `server/routes/*.routes.ts`، `server.ts`، `api/index.js`، `server/middleware/security.ts`، `server/utils/validation.ts`، `server/utils/logDateWindow.ts` و `server/db/goals.ts`)
+> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (N6: یادآور تقویم؛ [ADR-043](../decisions/043-server-decides-gate-and-limits.md)؛ ممیزی Gemini: `loggedOnDay`؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل: `focusGoalHabitId`، پنجرهٔ ثبت با تأخیر و `clientLogicalToday`، کات‌آف ۰..۴؛ تأییدشده مستقیم از فایل‌های `server/routes/*.routes.ts`، `server.ts`، `api/index.js`، `server/middleware/security.ts`، `server/utils/validation.ts`، `server/utils/logDateWindow.ts` و `server/db/goals.ts`)
 >
 > **منبع حقیقت برای:** فهرست کامل مسیرهای `/api/*`، سطح دسترسی، کدهای خطای استاندارد، محدودیت نرخ (Rate Limit) و قرارداد روتینگ Vercel (`?path=`).
 >
@@ -102,6 +102,12 @@ flowchart TD
 | `POST`                 | `/api/goal-pillar-links/unlink`      | کاربر  | جدا کردن پایهٔ خانه از هدف                                |
 | `GET` / `POST` / `PUT` | `/api/goal-checkins`                 | کاربر  | دریافت یا ثبت/ویرایش چک‌این (`done` / `missed`)           |
 | `DELETE`               | `/api/goal-checkins`                 | کاربر  | بازگرداندن تیک به ثبت‌نشده (Undo با `expectedRevision`)   |
+
+#### یادآور تقویم (`calendar.routes.ts`)
+
+| متد   | مسیر                        | دسترسی | کاربرد |
+| ----- | --------------------------- | ------ | ------ |
+| `GET` | `/api/calendar/evening.ics` | عمومی  | فایل `.ics` یادآور شبانه؛ بی‌حساب، بی‌حالت و بدون دیتابیس (پیش از میان‌افزار اتصال دیتابیس رد می‌شود). پارامترهای `time=HH:MM`، `from` و `until` (`YYYY-MM-DD`)؛ `until ≥ from` و فاصله حداکثر ۹۰ روز؛ پارامتر اضافه، تکراری یا نامعتبر `400`. `path` بازنویسی ورسل نادیده گرفته می‌شود. پاسخ `text/calendar; charset=utf-8` با `Content-Disposition: inline; filename="bushido.ics"`. آدرس اپ داخل فایل فقط از پیکربندی سرور (`server/config/appUrl.ts`: `APP_ORIGIN`، `ALLOWED_ORIGINS` یا نشانی ورسل) می‌آید، نه از `Host`؛ اگر پیکربندی نباشد رویداد بی‌توضیح ساخته می‌شود. سقف عمومی API رویش اعمال است |
 
 #### مرورها، رویدادها، همگام‌سازی و بازنشانی
 
