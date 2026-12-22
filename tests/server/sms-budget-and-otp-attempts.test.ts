@@ -1,5 +1,5 @@
 /**
- * ADR-043: what an SMS costs is capped (per phone and for the whole product), and a code can never
+ * ADR-044: what an SMS costs is capped (per phone and for the whole product), and a code can never
  * be guessed more than OTP_MAX_ATTEMPTS times, however many requests arrive together.
  */
 import { describe, it, beforeEach, after } from 'node:test';

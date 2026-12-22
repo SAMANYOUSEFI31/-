@@ -3,7 +3,7 @@
  * Lesson count is data-driven from `days.length` — not a product identity claim.
  * This file ships in the public client bundle, so it holds only what everyone may read: the
  * titles, the rules and the preview lesson. The other lessons live on the server
- * (server/bootcamp/guideLessons.ts) and reach a device through GET /api/bootcamp/me (ADR-043).
+ * (server/bootcamp/guideLessons.ts) and reach a device through GET /api/bootcamp/me (ADR-044).
  * Discipline OS (Battlefield) remains the Product core; reading a lesson never logs a day.
  */
 import { toPersianDigits } from '../utils/numberUtils';

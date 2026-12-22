@@ -1,6 +1,6 @@
 # قوانین خالص دامنه و موتورهای منطقی (Domain Rules SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-043](../decisions/043-server-decides-gate-and-limits.md))؛ پیش از آن ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (ممیزی Gemini: تنفس زنجیره بسته، `loggedOnDay`؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): چهار پایه، وضعیت ساختاری روز، «مأموریت امروز»، پنجرهٔ ثبت با تأخیر، تنفس زنجیره؛ تأییدشده از `shared/engine/bushidoCalculations.ts`، `dayFocus.ts`، `dayEditWindow.ts`، `returnAbsence.ts`، `cycleEnd.ts`، `firstRun.ts` و `incompleteAutopsy.ts`)
+> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-044](../decisions/044-server-decides-gate-and-limits.md))؛ پیش از آن ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (ممیزی Gemini: تنفس زنجیره بسته، `loggedOnDay`؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): چهار پایه، وضعیت ساختاری روز، «مأموریت امروز»، پنجرهٔ ثبت با تأخیر، تنفس زنجیره؛ تأییدشده از `shared/engine/bushidoCalculations.ts`، `dayFocus.ts`، `dayEditWindow.ts`، `returnAbsence.ts`، `cycleEnd.ts`، `firstRun.ts` و `incompleteAutopsy.ts`)
 >
 > **منبع حقیقت برای:** وضعیت ساختاری روز (پایه‌ها، روز استاندارد، روز پیشرو)، «مأموریت امروز»، پنجرهٔ ثبت با تأخیر، الگوریتم زنجیره، ماشین حالت فصل و روز، قوانین جایگذاری و پیوند اهداف، و پنجره‌های مرور.
 >

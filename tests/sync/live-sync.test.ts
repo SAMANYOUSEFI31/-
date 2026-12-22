@@ -8,6 +8,7 @@ import http from 'node:http';
 import {
   isDataWriteRequest,
   installDataWriteObserver,
+  onRemoteDataChange,
   getDataWritesInFlight,
   onLocalDataWrite,
   resetDataWriteObserverForTests,
@@ -41,6 +42,9 @@ describe('ADR-031 client — which requests count as data writes', () => {
     assert.equal(isDataWriteRequest('POST', '/api/goal-checkins'), true);
     assert.equal(isDataWriteRequest('POST', '/api/goal-habit-links/unlink'), true);
     assert.equal(isDataWriteRequest('POST', 'https://app.example/api/reviews'), true);
+    for (const url of ['/api/pass/pause', '/api/pass/resume', '/api/payment/verify', '/api/bootcamp/progress'])
+      assert.equal(isDataWriteRequest('POST', url), true, url);
+    assert.equal(isDataWriteRequest('POST', '/api/payment/request'), false);
     assert.equal(isDataWriteRequest('GET', '/api/logs'), false);
     assert.equal(isDataWriteRequest('POST', '/api/auth/login'), false);
     assert.equal(isDataWriteRequest('POST', '/api/events'), false);
@@ -109,6 +113,8 @@ describe('ADR-031 client — live sync controller', () => {
     const fetchImpl = (async () => new Response(JSON.stringify({ cursor }), { status: 200 })) as unknown as typeof fetch;
     const results = [false, true];
     let calls = 0;
+    let announced = 0;
+    const off = onRemoteDataChange(() => (announced += 1));
     const h = startLiveSync(base({ fetchImpl, onRemoteChange: async () => results[calls++] }) as any);
     await tick(); // baseline read on start
     await h.pollNow();
@@ -120,6 +126,8 @@ describe('ADR-031 client — live sync controller', () => {
     assert.equal(calls, 2, 'skipped refetch is retried on the next tick');
     await h.pollNow();
     assert.equal(calls, 2, 'applied: no more refetch');
+    assert.equal(announced, 1, 'views hear only an applied change');
+    off();
     h.stop();
   });
 
@@ -194,6 +202,16 @@ describe('ADR-031 server — GET /api/sync/cursor', () => {
 
     memoryStore.dailyLogs = (memoryStore.dailyLogs as any[]).filter((l) => l.id !== 'a2') as any;
     assert.notEqual((await getCursor()).cursor, c2);
+  });
+
+  it('moves when the account or guide progress changes on another device', async () => {
+    const c0 = (await getCursor()).cursor;
+    const me = (memoryStore.users as any[]).find((u) => u.id === userA);
+    me.updatedAt = '2027-01-01T00:00:00.000Z';
+    const c1 = (await getCursor()).cursor;
+    assert.notEqual(c1, c0);
+    (memoryStore.bootcampProgress as any[]).push({ id: 'bp1', userId: userA, revision: 1, updatedAt: '2027-01-01T00:00:00.000Z' });
+    assert.notEqual((await getCursor()).cursor, c1);
   });
 
   it('covers every table a reset clears (anything the UI shows)', () => {

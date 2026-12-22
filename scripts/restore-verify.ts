@@ -238,6 +238,30 @@ export interface RestoreVerificationOptions {
 }
 
 /**
+ * A column that is NULL in every seeded row matches trivially after a restore and would hide its loss.
+ * A new nullable column therefore fails here until the seed fills it.
+ */
+async function assertSeedFillsEveryColumn(prisma: PrismaClient): Promise<void> {
+  const columns = await prisma.$queryRawUnsafe<{ table_name: string; column_name: string }[]>(
+    `SELECT table_name::text, column_name::text FROM information_schema.columns
+     WHERE table_schema = current_schema() AND is_nullable = 'YES' AND table_name <> '_prisma_migrations'`
+  );
+  const byTable = new Map<string, string[]>();
+  for (const c of columns) byTable.set(c.table_name, [...(byTable.get(c.table_name) ?? []), c.column_name]);
+
+  const empty: string[] = [];
+  for (const [table, names] of byTable) {
+    const [filled] = await prisma.$queryRawUnsafe<Record<string, boolean>[]>(
+      `SELECT ${names.map((n) => `COALESCE(bool_or("${n}" IS NOT NULL), false) AS "${n}"`).join(", ")} FROM "${table}"`
+    );
+    empty.push(...names.filter((n) => !filled?.[n]).map((n) => `${table}.${n}`));
+  }
+  if (empty.length > 0) {
+    throw new Error(`Restore seed leaves columns empty, so losing them would go unnoticed: ${empty.join(", ")}`);
+  }
+}
+
+/**
  * Seed a realistic production dataset for end-to-end backup & restore proof.
  */
 export async function seedRealisticProductionData(prisma: PrismaClient): Promise<{
@@ -265,7 +289,10 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       role: "FREE",
       tokenVersion: 1,
       accentTheme: "amber",
-      nightOwlCutoffHour: 4
+      nightOwlCutoffHour: 4,
+      passwordHash: "scrypt$seed$not-a-real-hash",
+      analyticsOptOut: true,
+      datasetGeneration: 2
     }
   });
 
@@ -279,7 +306,9 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       passPlanId: "cycle_pass_90d",
       passExpiresAt: new Date("2026-11-01T10:00:00Z"),
       passLastPauseAt: new Date("2026-10-01T10:00:00Z"),
+      passPausedAt: new Date("2026-10-05T10:00:00Z"),
       freeSeasonEndsOn: "2026-07-30",
+      paymentRefId: "REF-987654321",
       tokenVersion: 2,
       accentTheme: "orange",
       nightOwlCutoffHour: 3
@@ -309,6 +338,11 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       endDate: "2026-09-21",
       inheritedStreak: 0,
       rules: ["بیداری ۵ صبح", "۴۵ دقیقه ورزش", "مطالعه کایزن"],
+      targetTheme: "ساختن ریتم صبح",
+      lengthDays: 21,
+      plannedEndDate: "2026-09-30",
+      endedEarlyAt: new Date("2026-09-21T18:00:00Z"),
+      isArchived: true,
       revision: 1
     }
   });
@@ -342,6 +376,8 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       study: true,
       journal: true,
       focusGoalHabitId: "seed-goal-habit-1",
+      loggedOnDay: "2026-09-01",
+      notes: "شروع آرام و پیوسته",
       lastClientOperationId: "op-seed-001",
       revision: 1
     }
@@ -391,6 +427,7 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       expiresAt: new Date("2026-09-20T18:00:00Z"),
       verified: true,
       attempts: 1,
+      consumedAt: new Date("2026-09-20T17:50:00Z"),
       userId: u1.id
     }
   });
@@ -426,7 +463,20 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       planId: "cycle_pass_annual",
       amount: 150000,
       authority: "A000000000000000000000000002",
-      status: "PENDING"
+      status: "PENDING",
+      description: "گذرنامهٔ سالانه"
+    }
+  });
+
+  // The kept financial record of a deleted account: no owner, no card.
+  await prisma.subscription.create({
+    data: {
+      userId: null,
+      planId: "cycle_pass_90d",
+      amount: 189000,
+      authority: "A000000000000000000000000003",
+      status: "SUCCESS",
+      anonymizedAt: new Date("2026-09-15T10:00:00Z")
     }
   });
 
@@ -440,7 +490,8 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       dayIndex: 1,
       completed: true,
       completedAt: new Date("2026-09-02T07:00:00Z"),
-      note: "درس روز اول خوانده شد"
+      note: "درس روز اول خوانده شد",
+      lastClientOperationId: "op-seed-004"
     }
   });
 
@@ -470,7 +521,8 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       meaning: "انرژی پایدار برای کار",
       dimension: "health",
       startDate: "2026-09-01",
-      endDate: "2026-11-29"
+      endDate: "2026-11-29",
+      lastClientOperationId: "op-seed-005"
     }
   });
   const g2 = await prisma.goal.create({
@@ -494,12 +546,20 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       minimumVersion: "۵ دقیقه",
       intentionCue: "بعد از قهوهٔ صبح",
       intentionAction: "کفش می‌پوشم",
+      intentionObstacle: "باران",
+      intentionFallback: "طناب در خانه",
+      bankItemId: "seed-bank-item",
+      bankVersion: 1,
+      dimension: "health",
+      archivedAt: new Date("2026-09-28T10:00:00Z"),
+      archivedPeriods: [{ from: "2026-09-12", untilExclusive: "2026-09-15" }],
+      lastClientOperationId: "op-seed-006",
       daysOfWeek: [0, 2, 4]
     }
   });
 
   await prisma.goalCheckin.create({
-    data: { userId: u2.id, goalHabitId: h1.id, date: "2026-09-02", state: "done" }
+    data: { userId: u2.id, goalHabitId: h1.id, date: "2026-09-02", state: "done", loggedOnDay: "2026-09-02", lastClientOperationId: "op-seed-007" }
   });
   await prisma.goalCheckin.create({
     data: { userId: u2.id, goalHabitId: h1.id, date: "2026-09-04", state: "missed" }
@@ -511,12 +571,24 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       goalId: g2.id,
       goalHabitId: h1.id,
       countFrom: "2026-09-10",
-      pastPeriods: [{ from: "2026-09-01", untilExclusive: "2026-09-05" }]
+      pastPeriods: [{ from: "2026-09-01", untilExclusive: "2026-09-05" }],
+      unlinkedAt: new Date("2026-09-25T10:00:00Z"),
+      unlinkedOn: "2026-09-25",
+      lastClientOperationId: "op-seed-008"
     }
   });
 
   await prisma.goalPillarLink.create({
-    data: { userId: u2.id, goalId: g1.id, pillarKey: "workout", countFrom: "2026-09-01" }
+    data: {
+      userId: u2.id,
+      goalId: g1.id,
+      pillarKey: "workout",
+      countFrom: "2026-09-10",
+      pastPeriods: [{ from: "2026-09-01", untilExclusive: "2026-09-04" }],
+      unlinkedAt: new Date("2026-09-26T10:00:00Z"),
+      unlinkedOn: "2026-09-26",
+      lastClientOperationId: "op-seed-009"
+    }
   });
 
   await prisma.review.create({
@@ -527,7 +599,8 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       periodStart: "2026-09-01",
       periodEnd: "2026-09-21",
       decision: "continue",
-      note: "ریتم صبح حفظ شود"
+      note: "ریتم صبح حفظ شود",
+      lastClientOperationId: "op-seed-010"
     }
   });
   await prisma.review.create({
@@ -544,12 +617,13 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
   await prisma.rateLimitBucket.create({
     data: { key: "restore-proof-bucket", count: 3, resetAt: new Date("2026-09-04T00:00:00Z") }
   });
+  await assertSeedFillsEveryColumn(prisma);
 
   const usersCount = 3;
   const cyclesCount = 2;
   const dailyLogsCount = 3;
   const otpCodesCount = 2;
-  const subscriptionsCount = 2;
+  const subscriptionsCount = 3;
   const bootcampProgressCount = 1;
   const productEventsCount = 2;
   const reviewsCount = 2;

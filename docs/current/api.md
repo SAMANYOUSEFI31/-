@@ -1,6 +1,6 @@
 # قرارداد API و روتینگ سرور (API SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (N6: یادآور تقویم؛ [ADR-043](../decisions/043-server-decides-gate-and-limits.md)؛ ممیزی Gemini: `loggedOnDay`؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل: `focusGoalHabitId`، پنجرهٔ ثبت با تأخیر و `clientLogicalToday`، کات‌آف ۰..۴؛ تأییدشده مستقیم از فایل‌های `server/routes/*.routes.ts`، `server.ts`، `api/index.js`، `server/middleware/security.ts`، `server/utils/validation.ts`، `server/utils/logDateWindow.ts` و `server/db/goals.ts`)
+> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-043](../decisions/043-postgres-aggregates-and-scale.md)؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ N6: یادآور تقویم؛ ممیزی Gemini: `loggedOnDay`؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل: `focusGoalHabitId`، پنجرهٔ ثبت با تأخیر و `clientLogicalToday`، کات‌آف ۰..۴؛ تأییدشده مستقیم از فایل‌های `server/routes/*.routes.ts`، `server.ts`، `api/index.js`، `server/middleware/security.ts`، `server/utils/validation.ts`، `server/utils/logDateWindow.ts` و `server/db/goals.ts`)
 >
 > **منبع حقیقت برای:** فهرست کامل مسیرهای `/api/*`، سطح دسترسی، کدهای خطای استاندارد، محدودیت نرخ (Rate Limit) و قرارداد روتینگ Vercel (`?path=`).
 >
@@ -40,7 +40,7 @@ flowchart TD
 | **پیامک**           | هر مسیری که OTP می‌فرستد            | ۱۰ در روز برای هر شماره · ۵۰۰ در روز کل (`SMS_DAILY_MAX`) | `server/sms/budget.ts` ← `429 SMS_DAILY_LIMIT` |
 | **دستهٔ رویدادها**  | `POST /api/events/batch`            | ۳۰ درخواست در دقیقه                               | ترکیبی (`eventsBatchRateLimiter`)       |
 
-شمارندهٔ «تلاش اعتبارنامه» و «پیامک» در جدول `RateLimitBucket` است و بین همهٔ نمونه‌های سرور مشترک؛ اگر دیتابیس پاسخ ندهد به حافظهٔ همان نمونه برمی‌گردد. دو سقف دیگر عمداً در حافظه‌اند (`server/db/rateLimit.ts`، [ADR-043](../decisions/043-server-decides-gate-and-limits.md) §۵).
+شمارندهٔ «تلاش اعتبارنامه» و «پیامک» در جدول `RateLimitBucket` است و بین همهٔ نمونه‌های سرور مشترک؛ اگر دیتابیس پاسخ ندهد به حافظهٔ همان نمونه برمی‌گردد. دو سقف دیگر عمداً در حافظه‌اند (`server/db/rateLimit.ts`، [ADR-044](../decisions/044-server-decides-gate-and-limits.md) §۵).
 
 ### فهرست کامل مسیرهای `/api/*`
 
@@ -74,7 +74,7 @@ flowchart TD
 | متد      | مسیر                                                       | دسترسی | کاربرد                                                             |
 | -------- | ---------------------------------------------------------- | ------ | ------------------------------------------------------------------ |
 | `GET`    | `/api/cycles` · `/api/cycles/:id`                          | کاربر  | لیست یا جزئیات فصل‌های کاربر                                      |
-| `POST`   | `/api/cycles`                                              | کاربر  | ساخت فصل (ایدمپوتنت با `clientOperationId`)؛ پس از فصل اول رایگان بدون گذرنامه `402 PASS_REQUIRED` (§گذرنامه). `startDate` پیش از «امروز منطقی منهای ۲» یا بیش از ۳۰ روز جلوتر ← `400`؛ بی `clientLogicalToday` با آسان‌گیرترین روز سنجیده می‌شود. بازه باید ۳۰ یا ۹۰ روز و برابر `lengthDays` باشد. `inheritedStreak` کلاینت نادیده گرفته می‌شود ([ADR-043](../decisions/043-server-decides-gate-and-limits.md)) |
+| `POST`   | `/api/cycles`                                              | کاربر  | ساخت فصل (ایدمپوتنت با `clientOperationId`)؛ پس از فصل اول رایگان بدون گذرنامه `402 PASS_REQUIRED` (§گذرنامه). `startDate` پیش از «امروز منطقی منهای ۲» یا بیش از ۳۰ روز جلوتر ← `400`؛ بی `clientLogicalToday` با آسان‌گیرترین روز سنجیده می‌شود. بازه باید ۳۰ یا ۹۰ روز و برابر `lengthDays` باشد. `inheritedStreak` کلاینت نادیده گرفته می‌شود ([ADR-044](../decisions/044-server-decides-gate-and-limits.md)) |
 | `PUT`    | `/api/cycles/:id`                                          | کاربر  | ویرایش فصل / پایان زودهنگام (نیازمند `expectedRevision`)؛ فیلد `verdict` پذیرفته نمی‌شود |
 | `PUT`    | `/api/cycles/:id/archive` · `/restore`                     | کاربر  | بایگانی یا خروج از بایگانی (نیازمند `expectedRevision`)            |
 | `DELETE` | `/api/cycles/:id`                                          | کاربر  | حذف دائمی فصل، لاگ‌ها و مرورهایش (نیازمند `expectedRevision`)     |
@@ -130,7 +130,8 @@ flowchart TD
 | `GET`          | `/api/plans` · `/api/payment/plans`                                             | عمومی           | کاتالوگ مرجع دو گذرنامه (`cycle_pass_90d`، `cycle_pass_annual`) |
 | `POST`         | `/api/payment/request` · `/api/payment/verify`                                  | کاربر           | شروع و راستی‌آزمایی تراکنش پرداخت؛ فیلد ناشناخته در `request` ← `400`؛ `user` پاسخ (با فیلدهای گذرنامه) فقط از کاربر سرور می‌آید و مقدار ساختگی ندارد |
 | `GET`          | `/api/user/subscriptions` · `/api/subscriptions/my`                             | کاربر           | تاریخچهٔ خریدهای گذرنامهٔ کاربر                          |
-| `GET`          | `/api/admin/stats` · `/users` · `/role` · `/subscriptions` · `/discipline-kpis` | ادمین           | آمار، لیست کاربران، نقش، تراکنش‌ها و KPIهای حلقهٔ انضباط |
+| `GET`          | `/api/admin/stats` · `/role` · `/discipline-kpis?range=` · `/growth?range=`      | ادمین           | آمار، نقش، KPIهای حلقهٔ انضباط و شاخص‌های رشد (`7d`، `30d`، `90d`، `1y`، `all`) |
+| `GET`          | `/api/admin/users?limit&offset&q&pass` · `/api/admin/subscriptions?limit&offset` | ادمین           | فهرست صفحه‌ای: `{ users, total }` و `{ subscriptions, total }`؛ پیش‌فرض ۵۰ و سقف ۵۰۰ ردیف؛ `q` در نام، تماس و شناسه؛ `pass` = `all`، `pass`، `none`. تراکنش حساب حذف‌شده `userId: null` دارد |
 | `PUT`          | `/api/admin/users/:id`                                                          | ادمین           | ویرایش کاربر: `isAdmin`، `name`، `grantPassDays` (عدد صحیح ۱ تا ۳۶۵۰، قاعدهٔ خرید)، `revokePass` (پایان = اکنون)؛ `tier` و `isVip` رد می‌شوند؛ شیلد Super Admin |
 | `POST`         | `/api/admin/users/create-test`                                                  | ادمین (غیرپرود) | ساخت کاربر آزمایشی (اختیاری `grantPassDays`)؛ توکن `tokenVersion` کاربر را دارد |
 | `POST`         | `/api/admin/impersonate` · `/impersonate/exit` · `/exit-impersonation`          | ادمین           | ورود و خروج امن از حالت شبیه‌سازی کاربر                  |

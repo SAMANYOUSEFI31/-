@@ -1,5 +1,5 @@
 /**
- * Commercial gate and season rules the server must decide itself (owner-decisions, ADR-043):
+ * Commercial gate and season rules the server must decide itself (owner-decisions, ADR-044):
  * - goals need a season first (or a pass): no endless free goals before the free season starts;
  * - a season starts at most SEASON_START_LEAD_DAYS ahead, so the free window cannot be parked years away;
  * - floor and ceiling hold when `clientLogicalToday` is missing;

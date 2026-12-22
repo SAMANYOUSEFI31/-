@@ -1,6 +1,6 @@
 # مدل داده و قوانین پایگاه داده (Data Model SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ [ADR-043](../decisions/043-server-decides-gate-and-limits.md)؛ مهاجرت `20261223_logged_on_day`؛ موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): حذف `hardTask`، `specialMission` و `customHabit*`، افزودن `DailyLog.focusGoalHabitId`، کات‌آف پیش‌فرض ۳ با بازهٔ ۰..۴؛ موج ۵: حذف `GoalHabit.goalId`؛ L1 مشتق است و در اسکیما enum سه‌مقداری نیست؛ تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/`، `server/utils/validation.ts`، `shared/utils/clientCycleId.ts` و قفل مدنی `DailyLog.date`)
+> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-043](../decisions/043-postgres-aggregates-and-scale.md)؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ مهاجرت `20261223_logged_on_day`؛ موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): حذف `hardTask`، `specialMission` و `customHabit*`، افزودن `DailyLog.focusGoalHabitId`، کات‌آف پیش‌فرض ۳ با بازهٔ ۰..۴؛ موج ۵: حذف `GoalHabit.goalId`؛ L1 مشتق است و در اسکیما enum سه‌مقداری نیست؛ تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/`، `server/utils/validation.ts`، `shared/utils/clientCycleId.ts` و قفل مدنی `DailyLog.date`)
 >
 > **منبع حقیقت برای:** ساختار ۱۴ مدل و ۴ Enum پایگاه داده، روابط حذف (`Cascade` / `SetNull`)، کلیدهای یکتا، ایندکس‌ها و فهرست کامل مایگریشن‌ها.
 >
@@ -197,7 +197,7 @@ erDiagram
 18. `20261221_prd_wave1_four_pillars_focus` — حذف `DailyLog.hardTask`، `DailyLog.specialMission` و `Cycle.customHabit{BankId,Title,Subtitle}`؛ افزودن `DailyLog.focusGoalHabitId`؛ حذف پیوندهای `GoalPillarLink` به `hardTask`؛ پیش‌فرض `User.nightOwlCutoffHour` = ۳ و برگرداندن مقدار بیرون ۰..۴ به ۳ (پیشوند `20261221` فقط برای ترتیب پس از مهاجرت‌های `20261220_wave5_*` است)
 19. `20261222_wave5_cycle_pass` — گذرنامهٔ فصل ([ADR-040](../decisions/040-cycle-pass.md)): افزودن `User.passPlanId`، `passExpiresAt`، `passPausedAt`، `passLastPauseAt`، `freeSeasonEndsOn`؛ انتقال هر پایان قبلی VIP یا راهنما به `passExpiresAt`؛ حذف `tier`، `isVip`، `vipSince`، `vipExpiresAt`، `bootcampExpiresAt`، مقدار `VIP` از `UserRole` و نوع `UserTier`
 20. `20261223_logged_on_day` — افزودن ستون اختیاری `loggedOnDay` به `DailyLog` و `GoalCheckin`: روز منطقی دستگاه در نخستین نوشتن، تا KPI تیک به‌موقعِ آفلاین را از ثبت تأخیری جدا کند (ممیزی Gemini بند ۶). ردیف‌های قبلی `null` می‌مانند و KPI برایشان قاعدهٔ `createdAt` را نگه می‌دارد
-21. `20261224_rate_limit_bucket` — جدول تازهٔ `RateLimitBucket` برای شمارندهٔ مشترک ورود و پیامک ([ADR-043](../decisions/043-server-decides-gate-and-limits.md) §۵). افزایشی است و `five-wave` روی همان دیتابیس بدون تغییر کار می‌کند
+21. `20261224_rate_limit_bucket` — جدول تازهٔ `RateLimitBucket` برای شمارندهٔ مشترک ورود و پیامک ([ADR-044](../decisions/044-server-decides-gate-and-limits.md) §۵). افزایشی است و `five-wave` روی همان دیتابیس بدون تغییر کار می‌کند
 
 ## ۳. نقشه کد (Code Map)
 
@@ -206,9 +206,10 @@ erDiagram
 | اسکیمای اصلی و مایگریشن‌ها                | `prisma/schema.prisma` · `prisma/migrations/`                                                            |
 | نقطهٔ ورود دیتابیس و Fail-Closed پروداکشن | `server/db/index.ts` · `server/db/base.ts`                                                               |
 | خطاهای تایپ‌شدهٔ مخزن (`RepoError`)       | `server/db/errors.ts`                                                                                    |
-| ماژول‌های CRUD به تفکیک دامنه             | `server/db/{users,cycles,logs,goals,goalLinks,reviews,subscriptions,otp,events,resetData,syncCursor}.ts` |
+| ماژول‌های CRUD به تفکیک دامنه             | `server/db/{users,cycles,logs,goals,goalLinks,reviews,subscriptions,otp,events,resetData,syncCursor,adminLists,analyticsKpis,analyticsKpisSql,sqlFragments}.ts` |
 
 ## ۴. موارد باز و فرض‌ها (Open Questions & Assumptions)
 
 - **طرح یکسان‌سازی Dual-Backend (**`Prisma` **در برابر** `memoryStore`**):** در حال حاضر هر عملیات در `server/db/*` دو بار پیاده‌سازی شده و یکسان‌سازی آن عمداً معوق است (`ADR-012`، `plans/db-dual-backend-options.md`).
+- **ستون مرده و ایندکس‌های تکراری:** `Cycle.verdict` و ایندکس‌های هم‌پوشان عمداً مانده‌اند تا شاخه انتخاب شود ([`after-branch-choice.md`](../plans/after-branch-choice.md)).
 - **تأثیر حذف** `Cycle` **روی** `Review`**:** چون `Review.cycleId` کلید خارجی ندارد، پاک‌سازی مرورهای یک فصل هنگام حذف فصل به‌صورت دستی درون تراکنش `deleteCycle` در `server/db/cycles.ts` انجام می‌شود.

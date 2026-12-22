@@ -1,5 +1,5 @@
 /**
- * ADR-043 on a real PostgreSQL: rate-limit counters are shared by every instance (they do not live
+ * ADR-044 on a real PostgreSQL: rate-limit counters are shared by every instance (they do not live
  * in this process's memory), exact under parallel hits, and store no phone number or IP address.
  * OTP attempts are exact under parallel guesses too.
  *

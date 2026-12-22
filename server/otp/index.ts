@@ -128,7 +128,7 @@ export async function createOtpChallenge(
     }
   }
 
-  // Cost cap (ADR-043): counted before anything is stored or sent, given back if the send fails.
+  // Cost cap (ADR-044): counted before anything is stored or sent, given back if the send fails.
   const reservation = await reserveSms(normalizedPhone, nowTime);
   if ('scope' in reservation) {
     return {

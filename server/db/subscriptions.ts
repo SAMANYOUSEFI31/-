@@ -7,7 +7,9 @@ import {
   DBUser,
   newEntityId,
 } from './base.js';
-import { findUserById, mapPrismaUser, toPrismaPassDates } from './users.js';
+import { mapPrismaUser, toPrismaPassDates } from './users.js';
+import { paymentStep } from '../payment/transitions.js';
+import { holdsPass, utcParam } from './sqlFragments.js';
 import { getPlanById } from '../config/plans.js';
 import { applyPassPurchase, effectivePassEndMs } from '../../shared/offer/entitlement.js';
 
@@ -121,21 +123,18 @@ export async function completeSubscription(
         throw err;
       }
 
-      const currentStatus = (match.status ? String(match.status).toUpperCase() : 'PENDING') as DBSubscriptionStatus;
+      // userId is null once the account is deleted (the financial row stays): no user to load.
+      const withOwner = async (sub: typeof match) => {
+        const owner = sub.userId ? await tx.user.findUnique({ where: { id: sub.userId } }) : null;
+        return { ...mapPrismaSubscription(sub), user: owner ? mapPrismaUser(owner) : undefined };
+      };
 
-      // Idempotency: SUCCESS is terminal; return authoritative record without duplicate extension
-      if (currentStatus === 'SUCCESS') {
-        const existingUser = await tx.user.findUnique({ where: { id: match.userId } });
-        return {
-          ...mapPrismaSubscription(match),
-          user: existingUser ? mapPrismaUser(existingUser) : undefined
-        };
-      }
-
-      // Terminal FAILED cannot become SUCCESS
-      if (currentStatus === 'FAILED') {
-        return null;
-      }
+      const step = paymentStep(match.status, 'SUCCESS');
+      // Idempotent: a settled purchase returns the authoritative record, never a second extension.
+      if (step === 'noop') return withOwner(match);
+      if (step === 'refused') return null;
+      // Nobody is left to receive the pass: leave the row pending instead of marking it paid.
+      if (!match.userId) return null;
 
       // Atomic conditional update: only transition if still PENDING
       const updateResult = await tx.subscription.updateMany({
@@ -151,14 +150,7 @@ export async function completeSubscription(
       if (updateResult.count === 0) {
         // Concurrency loser: re-check and return authoritative result if winner finished
         const recheck = await tx.subscription.findUnique({ where: { authority } });
-        if (recheck && String(recheck.status).toUpperCase() === 'SUCCESS') {
-          const u = await tx.user.findUnique({ where: { id: recheck.userId } });
-          return {
-            ...mapPrismaSubscription(recheck),
-            user: u ? mapPrismaUser(u) : undefined
-          };
-        }
-        return null;
+        return recheck && paymentStep(recheck.status, 'SUCCESS') === 'noop' ? withOwner(recheck) : null;
       }
 
       // Authoritative pass extension (ADR-040): the plan's days, added exactly once.
@@ -206,9 +198,9 @@ export async function completeSubscription(
     throw err;
   }
 
-  const currentStatus = (existing.status ? String(existing.status).toUpperCase() : 'PENDING') as DBSubscriptionStatus;
+  const step = paymentStep(existing.status, 'SUCCESS');
 
-  if (currentStatus === 'SUCCESS') {
+  if (step === 'noop') {
     const u = memoryStore.users.find(u => u.id === existing.userId);
     return {
       ...existing,
@@ -217,7 +209,7 @@ export async function completeSubscription(
     };
   }
 
-  if (currentStatus === 'FAILED') {
+  if (step === 'refused') {
     return null;
   }
 
@@ -286,15 +278,8 @@ export async function markSubscriptionFailed(
       return null;
     }
 
-    const status = (match.status ? String(match.status).toUpperCase() : 'PENDING') as DBSubscriptionStatus;
-    if (status === 'SUCCESS') {
-      // Terminal: cannot downgrade SUCCESS to FAILED
-      return mapPrismaSubscription(match);
-    }
-    if (status === 'FAILED') {
-      // Idempotent duplicate FAILED
-      return mapPrismaSubscription(match);
-    }
+    // Settled either way: a duplicate FAILED is a no-op and SUCCESS is never downgraded.
+    if (paymentStep(match.status, 'FAILED') !== 'apply') return mapPrismaSubscription(match);
 
     // Conditional write, like activateSubscription: a SUCCESS that lands between the read above
     // and this write must never be downgraded to FAILED (terminal states, transitions.ts).
@@ -317,13 +302,7 @@ export async function markSubscriptionFailed(
     return null;
   }
   const existing = memoryStore.subscriptions[idx];
-  const status = (existing.status ? String(existing.status).toUpperCase() : 'PENDING') as DBSubscriptionStatus;
-  if (status === 'SUCCESS') {
-    return existing;
-  }
-  if (status === 'FAILED') {
-    return existing;
-  }
+  if (paymentStep(existing.status, 'FAILED') !== 'apply') return existing;
 
   memoryStore.subscriptions[idx] = {
     ...existing,
@@ -370,50 +349,6 @@ export async function getUserSubscriptions(userId: string): Promise<DBSubscripti
 }
 
 /**
- * Admin: Get all subscriptions with enriched user details.
- */
-export async function adminGetAllSubscriptions(): Promise<
-  (DBSubscription & { userName?: string; userEmail?: string; userPhone?: string })[]
-> {
-  if (isPrismaAvailable && prisma) {
-    const subs = await prisma.subscription.findMany({
-      orderBy: { createdAt: 'desc' }
-    });
-    const userIds = Array.from(new Set(subs.map(s => s.userId)));
-    const users = await prisma.user.findMany({
-      where: { id: { in: userIds } }
-    });
-    const userMap = new Map(users.map(u => [u.id, u]));
-
-    return subs.map(s => {
-      const u = userMap.get(s.userId);
-      return {
-        ...mapPrismaSubscription(s),
-        userName: u?.name || 'ناشناس',
-        userEmail: u?.email || undefined,
-        userPhone: u?.phoneNumber || undefined
-      };
-    });
-  }
-
-  const subs = [...memoryStore.subscriptions].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-  );
-
-  return Promise.all(
-    subs.map(async s => {
-      const u = await findUserById(s.userId);
-      return {
-        ...s,
-        userName: u?.name || 'ناشناس',
-        userEmail: u?.email || undefined,
-        userPhone: u?.phoneNumber || undefined
-      };
-    })
-  );
-}
-
-/**
  * Admin: Overview statistics.
  * Uses authoritative database counts and revenue calculations.
  */
@@ -433,28 +368,24 @@ export async function adminGetOverviewStats(): Promise<{
   }).format(new Date());
 
   if (isPrismaAvailable && prisma) {
-    const [totalUsers, passHolders, logsToday, revenueAgg, totalLogs, activeCycles] = await Promise.all([
+    const [totalUsers, [{ passHolders }], activeToday, revenueAgg, totalLogs, activeCycles] = await Promise.all([
       prisma.user.count(),
-      // Candidates only; the one pass rule (effectivePassEndMs) decides who holds a pass now.
-      prisma.user
-        .findMany({ where: { passExpiresAt: { not: null } }, select: { passExpiresAt: true, passPausedAt: true } })
-        .then((rows: Array<{ passExpiresAt: Date | null; passPausedAt: Date | null }>) =>
-          rows.filter((r) => (effectivePassEndMs(r) ?? 0) > Date.now()).length
-        ),
-      prisma.dailyLog.findMany({ where: { date: todayIso }, select: { userId: true } }),
+      prisma.$queryRawUnsafe<[{ passHolders: number }]>(
+        `select count(*)::int as "passHolders" from "User" u where ${holdsPass('u', utcParam(1))}`,
+        new Date().toISOString()
+      ),
+      // One row per user and day (@@unique([userId, date])), so rows = users.
+      prisma.dailyLog.count({ where: { date: todayIso } }),
       prisma.subscription.aggregate({ where: { status: 'SUCCESS' }, _sum: { amount: true } }),
       prisma.dailyLog.count(),
       prisma.cycle.count({ where: { isArchived: false } })
     ]);
 
-    const activeUserIds = new Set(logsToday.map((l: any) => l.userId));
-    const totalRevenueToman = revenueAgg._sum.amount || 0;
-
     return {
       totalUsers,
       passHolders,
-      activeToday: activeUserIds.size,
-      totalRevenueToman,
+      activeToday,
+      totalRevenueToman: revenueAgg._sum.amount || 0,
       totalLogs,
       activeCycles
     };

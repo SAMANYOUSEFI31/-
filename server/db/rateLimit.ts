@@ -1,5 +1,5 @@
 /**
- * Fixed-window counters for rate limits and the SMS budget (ADR-043).
+ * Fixed-window counters for rate limits and the SMS budget (ADR-044).
  *
  * On serverless every instance has its own memory, so a counter that must hold for the whole
  * product (sign-in attempts, SMS cost) lives in Postgres: one atomic upsert per hit. Without a
@@ -73,7 +73,7 @@ function logFallback(error: unknown): void {
 
 /** Count one hit and return the window's state. */
 export async function hitBucket(key: string, windowMs: number, now: number = Date.now()): Promise<RateLimitHit> {
-  if (!hasSharedBuckets()) return hitMemoryBucket(key, windowMs, now);
+  if (!prisma || !hasSharedBuckets()) return hitMemoryBucket(key, windowMs, now);
   try {
     // UTC text, not a Date parameter: "resetAt" has no zone, so a session time zone may not shift it.
     const nowUtc = new Date(now).toISOString().slice(0, 23);
@@ -97,7 +97,7 @@ export async function hitBucket(key: string, windowMs: number, now: number = Dat
 
 /** Give one hit back (the counted thing did not happen, e.g. the SMS was never sent). */
 export async function releaseBucketHit(key: string): Promise<void> {
-  if (hasSharedBuckets()) {
+  if (prisma && hasSharedBuckets()) {
     try {
       await prisma.rateLimitBucket.updateMany({
         where: { key: storedKey(key), count: { gt: 0 } },

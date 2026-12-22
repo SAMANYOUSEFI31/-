@@ -1,5 +1,5 @@
 /**
- * The guide lessons that need a Cycle Pass (ADR-040, ADR-043). Server only: nothing here may be
+ * The guide lessons that need a Cycle Pass (ADR-040, ADR-044). Server only: nothing here may be
  * imported by `src/` or `shared/`, or the text would ship in the public client bundle
  * (tests/contracts/guide-lessons-not-in-client.test.ts). Titles come from the shared outline.
  */

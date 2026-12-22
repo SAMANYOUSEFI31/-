@@ -22,6 +22,19 @@ export class PaymentStateTransitionError extends Error {
   }
 }
 
+export type PaymentStep = 'apply' | 'noop' | 'refused';
+
+/**
+ * The one state machine (PENDING -> SUCCESS | FAILED; both final), as an answer instead of an
+ * exception. Repositories branch on it; validateStateTransition throws on 'refused'.
+ */
+export function paymentStep(rawCurrent: string | null | undefined, rawTarget: string): PaymentStep {
+  const current = (rawCurrent || 'PENDING').toUpperCase();
+  const target = rawTarget.toUpperCase();
+  if (current === target) return 'noop';
+  return current === 'PENDING' && (target === 'SUCCESS' || target === 'FAILED') ? 'apply' : 'refused';
+}
+
 /**
  * Validates state transition according to Phase 5A closed transition contract:
  * - New payment begins as PENDING.
@@ -41,18 +54,8 @@ export function validateStateTransition(
   const current = (rawCurrent || 'PENDING').toUpperCase() as PaymentStatus;
   const target = rawTarget.toUpperCase() as PaymentStatus;
 
-  // Idempotent duplicate check
-  if (current === target) {
-    return { isNoop: true, valid: true };
-  }
-
-  // Legal transitions from PENDING
-  if (current === 'PENDING') {
-    if (target === 'SUCCESS' || target === 'FAILED') {
-      return { isNoop: false, valid: true };
-    }
-    throw new PaymentStateTransitionError(current, target);
-  }
+  const step = paymentStep(current, target);
+  if (step !== 'refused') return { isNoop: step === 'noop', valid: true };
 
   // Terminal states cannot transition to another state
   if (current === 'SUCCESS' && target === 'FAILED') {

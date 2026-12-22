@@ -1,5 +1,5 @@
 /**
- * ADR-043 over HTTP, on two accounts: account deletion counts guesses like sign-in, answers a wait
+ * ADR-044 over HTTP, on two accounts: account deletion counts guesses like sign-in, answers a wait
  * with 429 and ends the session cookie; a review only points at the caller's own season or goal;
  * a payment request is a strict body.
  */

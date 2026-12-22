@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { BookOpen, Check, Lock, Swords } from 'lucide-react';
 import { Alert, Badge, Button, Card, EmptyState, OptionButton, Progress, Spinner, TextArea } from '../../design-system';
+import { onRemoteDataChange } from '../../sync/liveSync';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import {
   civilDateInTimeZone,
@@ -134,7 +135,9 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
     }
 
     void hydrate();
+    const stopRemote = onRemoteDataChange(() => void hydrate());
     return () => {
+      stopRemote();
       window.removeEventListener('offline', onOffline);
       window.removeEventListener('online', onOnline);
     };

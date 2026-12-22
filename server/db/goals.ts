@@ -101,7 +101,6 @@ function mapGoal(row: GoalRow): DBGoal {
     endedAt: toIso(row.endedAt),
     revision: row.revision ?? 1,
     lastClientOperationId: row.lastClientOperationId ?? null,
-    loggedOnDay: row.loggedOnDay ?? null,
     createdAt: toIso(row.createdAt)!,
     updatedAt: toIso(row.updatedAt)!,
   };
@@ -149,6 +148,7 @@ function mapCheckin(row: CheckinRow): DBGoalCheckin {
     state: row.state,
     revision: row.revision ?? 1,
     lastClientOperationId: row.lastClientOperationId ?? null,
+    loggedOnDay: row.loggedOnDay ?? null,
     createdAt: toIso(row.createdAt)!,
     updatedAt: toIso(row.updatedAt)!,
   };
@@ -295,7 +295,6 @@ export async function createGoal(userId: string, data: CreateGoalInput): Promise
     endedAt: null,
     revision: 1,
     lastClientOperationId: data.clientOperationId ?? null,
-    loggedOnDay: data.loggedOnDay ?? null,
     createdAt: now,
     updatedAt: now,
   };
@@ -1001,7 +1000,7 @@ export async function deleteGoalCheckin(
   let existing: DBGoalCheckin | null = null;
 
   if (isPrismaAvailable && prisma) {
-    let row = null;
+    let row: CheckinRow | null = null;
     if (data.id) {
       row = await prisma.goalCheckin.findFirst({ where: { id: data.id, userId } });
     }

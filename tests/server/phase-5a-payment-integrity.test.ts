@@ -222,7 +222,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
           userId: userBId
         })
       });
-      // Strict body (ADR-043): refused before any record exists, for either account.
+      // Strict body (ADR-044): refused before any record exists, for either account.
       assert.equal(res.status, 400);
       assert.equal(memoryStore.subscriptions.length, 0);
     });

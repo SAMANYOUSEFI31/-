@@ -1,6 +1,6 @@
 # استقرار، پیکربندی محیط‌ها و به‌روزرسانی PWA (Deployment & PWA SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ [ADR-043](../decisions/043-server-decides-gate-and-limits.md)؛ تأییدشده مستقیم از `public/sw.js`، بنر نصب، `src/shared/pwa/{swUpdateManager,updateSafety,formDrafts}.ts` و `ADR-028`)
+> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ تأییدشده مستقیم از `public/sw.js`، بنر نصب، `src/shared/pwa/{swUpdateManager,updateSafety,formDrafts}.ts` و `ADR-028`)
 >
 > **منبع حقیقت برای:** فرآیند بیلد و استقرار روی Vercel، پیکربندی Staging برای تسترها، چک‌لیست پروداکشن و مدل به‌روزرسانی خاموش PWA.
 >

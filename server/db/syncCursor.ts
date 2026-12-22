@@ -6,43 +6,40 @@
  */
 import { prisma, isPrismaAvailable, memoryStore } from './base.js';
 
-/** Tables whose rows appear in the UI; keep in step with RESET_DATA_TABLES. */
+/**
+ * [memory collection, PostgreSQL table, owner column]. Every table a reset clears, plus the account
+ * itself (name, day cutoff, pass, pause) and guide progress, which change on other devices too.
+ */
 export const SYNC_CURSOR_TABLES = [
-  ['cycles', 'cycle'],
-  ['dailyLogs', 'dailyLog'],
-  ['reviews', 'review'],
-  ['goals', 'goal'],
-  ['goalHabits', 'goalHabit'],
-  ['goalCheckins', 'goalCheckin'],
-  ['goalHabitLinks', 'goalHabitLink'],
-  ['goalPillarLinks', 'goalPillarLink'],
+  ['cycles', 'Cycle', 'userId'],
+  ['dailyLogs', 'DailyLog', 'userId'],
+  ['reviews', 'Review', 'userId'],
+  ['goals', 'Goal', 'userId'],
+  ['goalHabits', 'GoalHabit', 'userId'],
+  ['goalCheckins', 'GoalCheckin', 'userId'],
+  ['goalHabitLinks', 'GoalHabitLink', 'userId'],
+  ['goalPillarLinks', 'GoalPillarLink', 'userId'],
+  ['users', 'User', 'id'],
+  ['bootcampProgress', 'BootcampProgress', 'userId'],
 ] as const;
 
-function part(count: number, maxUpdated: unknown): string {
-  const ts = maxUpdated ? new Date(maxUpdated as string | Date).getTime() : 0;
-  return `${count}.${Number.isFinite(ts) ? ts : 0}`;
-}
+/** One round trip for all tables: each poll used to hold a pooled connection eight times. */
+const CURSOR_SQL = `select concat_ws('-', ${SYNC_CURSOR_TABLES.map(
+  ([, table, owner]) =>
+    `(select count(*) || '.' || coalesce((extract(epoch from max("updatedAt")) * 1000)::bigint, 0) from "${table}" where "${owner}" = $1)`
+).join(', ')}) as cursor`;
 
 export async function getUserSyncCursor(userId: string): Promise<string> {
   if (!userId) throw new Error('getUserSyncCursor requires a userId');
 
   if (isPrismaAvailable && prisma) {
-    const parts = await Promise.all(
-      SYNC_CURSOR_TABLES.map(async ([, model]) => {
-        const agg = await prisma[model].aggregate({
-          where: { userId },
-          _count: { _all: true },
-          _max: { updatedAt: true },
-        });
-        return part(agg?._count?._all ?? 0, agg?._max?.updatedAt);
-      })
-    );
-    return parts.join('-');
+    const [row] = await prisma.$queryRawUnsafe<[{ cursor: string }]>(CURSOR_SQL, userId);
+    return row.cursor;
   }
 
-  const store = memoryStore as unknown as Record<string, Array<{ userId?: string | null; updatedAt?: string; revision?: number }>>;
-  return SYNC_CURSOR_TABLES.map(([table]) => {
-    const rows = (Array.isArray(store[table]) ? store[table] : []).filter((r) => r.userId === userId);
+  const store = memoryStore as unknown as Record<string, Array<Record<string, any>>>;
+  return SYNC_CURSOR_TABLES.map(([table, , owner]) => {
+    const rows = (Array.isArray(store[table]) ? store[table] : []).filter((r) => r[owner] === userId);
     let max = 0;
     let revisions = 0;
     for (const row of rows) {

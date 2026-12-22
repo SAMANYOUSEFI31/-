@@ -1,5 +1,5 @@
 /**
- * ADR-043: the paid lesson text never ships in the public client bundle. Closing an API route is
+ * ADR-044: the paid lesson text never ships in the public client bundle. Closing an API route is
  * not enough while the same text sits in a file everyone downloads, so the text lives in
  * server/bootcamp/guideLessons.ts and no client or shared file may contain or import it.
  */

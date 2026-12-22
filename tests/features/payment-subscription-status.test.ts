@@ -10,7 +10,7 @@ import {
   markSubscriptionFailed,
   findSubscriptionByAuthority,
   getUserSubscriptions,
-  adminGetAllSubscriptions,
+  adminListSubscriptions,
   adminGetOverviewStats,
   getPlanById,
   isValidPlanId,
@@ -140,7 +140,7 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
 
   it('C. Unknown authority: rejects unknown authority without modifying users or creating subscriptions', async () => {
     // Arrange: capture initial baseline
-    const initialSubs = await adminGetAllSubscriptions();
+    const initialSubs = (await adminListSubscriptions()).items;
     const initialStats = await adminGetOverviewStats();
 
     // Act: attempt completion on non-existent authority
@@ -154,7 +154,7 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
     assert.equal(result, null);
 
     // Assert: no side effects on subscriptions or revenue
-    const subsAfter = await adminGetAllSubscriptions();
+    const subsAfter = (await adminListSubscriptions()).items;
     const statsAfter = await adminGetOverviewStats();
     assert.equal(subsAfter.length, initialSubs.length);
     assert.equal(statsAfter.totalRevenueToman, initialStats.totalRevenueToman);
@@ -280,7 +280,7 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
     assert.equal(subFailed.status, 'FAILED');
 
     // 4. Admin query returns canonical uppercase statuses
-    const adminSubs = await adminGetAllSubscriptions();
+    const adminSubs = (await adminListSubscriptions()).items;
     assert.equal(adminSubs.length, 2);
 
     const statuses = adminSubs.map(s => s.status);

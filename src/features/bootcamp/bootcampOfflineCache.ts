@@ -3,7 +3,7 @@ import { safeGetLocalStorage, safeSetLocalStorage } from '../../sync/storageUtil
 
 export const PROGRESS_KEY = 'bushido_bootcamp_progress_cache_v1';
 
-/** Lessons this account may read, kept for offline reading (ADR-043). Wiped on logout. */
+/** Lessons this account may read, kept for offline reading (ADR-044). Wiped on logout. */
 export const GUIDE_LESSONS_KEY = 'bushido_guide_lessons_cache_v1';
 
 export type GuideLessonMap = Record<number, GuideDayContent>;

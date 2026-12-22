@@ -17,7 +17,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '../..');
 
 describe('Security: CSP and headers hardening', () => {
-  it('vercel.json sends the same security headers for the page and files the CDN serves (ADR-043)', () => {
+  it('vercel.json sends the same security headers for the page and files the CDN serves (ADR-044)', () => {
     const vercel = JSON.parse(fs.readFileSync(path.join(rootDir, 'vercel.json'), 'utf8')) as {
       headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
     };

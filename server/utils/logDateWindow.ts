@@ -120,7 +120,7 @@ export function earliestSeasonStart(nowMs: number = Date.now(), clientLogicalTod
 /** A create that did not say its device day: judged at the most lenient day on each side. */
 export const UNKNOWN_DEVICE_DAY = 'unknown';
 
-/** The logical day a new season's latest start is measured from (ADR-043, latestSeasonStartDate). */
+/** The logical day a new season's latest start is measured from (ADR-044, latestSeasonStartDate). */
 export function seasonStartCeilingDay(clientLogicalToday: unknown, nowMs: number = Date.now()): string {
   return deviceLoggedOnDay(clientLogicalToday, nowMs) ?? latestLoggableDate(nowMs);
 }

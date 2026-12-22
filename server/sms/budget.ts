@@ -1,5 +1,5 @@
 /**
- * SMS cost cap (ADR-043). Every OTP message costs money, and an attacker who can make the server
+ * SMS cost cap (ADR-044). Every OTP message costs money, and an attacker who can make the server
  * send them («SMS pumping») would spend it. Two daily windows, counted in the shared store:
  * one per phone number, one for the whole product. A refused or failed send costs nothing.
  */

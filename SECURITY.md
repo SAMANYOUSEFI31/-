@@ -58,7 +58,7 @@
    - تمامی مسیرهای عمومی تحت پوشش محافظت در برابر اسپم و حملات Brute-force قرار دارند.
    - ورود و ثبت‌نام دارای سقف سخت‌گیرانه برای جلوگیری از حدس مکرر رمز عبور است.
    - کلید ترکیبی IP + شناسه، شماره موبایل را با `normalizePhoneNumber` (`server/utils/phone.ts`) یکسان می‌کند تا شکل‌های `+98`، `0098`، ارقام فارسی/عربی و خط تیره سقف جدا نسازند.
-   - شمارندهٔ ورود، حذف حساب و پیامک در Postgres مشترک است، نه در حافظهٔ هر نمونه ([ADR-043](docs/decisions/043-server-decides-gate-and-limits.md)). پیامک سقف روزانه دارد (`SMS_DAILY_MAX`).
+   - شمارندهٔ ورود، حذف حساب و پیامک در Postgres مشترک است، نه در حافظهٔ هر نمونه ([ADR-044](docs/decisions/044-server-decides-gate-and-limits.md)). پیامک سقف روزانه دارد (`SMS_DAILY_MAX`).
    - هدرهای امنیتی صفحه روی Vercel از `vercel.json` می‌آیند و باید با `productionSecurityHeaders()` برابر بمانند (تست `csp-headers-hardening`).
 
 5. **خطاهای ورود بدون امکان شمارش کاربر (Non-Enumerating Login Errors & Anti-Enumeration):**

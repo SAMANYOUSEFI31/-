@@ -1,6 +1,6 @@
 # لایهٔ فروش، گذرنامهٔ فصل و دسترسی (Offer SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ [ADR-043](../decisions/043-server-decides-gate-and-limits.md)؛ الف۳ دفتر ۵۹؛ بریف ب موج ۵: `shared/config/plans.ts`، `shared/offer/entitlement.ts`، `server/offer/passGate.ts`، `server/routes/pass.routes.ts`، مهاجرت `20261222_wave5_cycle_pass`)
+> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ الف۳ دفتر ۵۹؛ بریف ب موج ۵: `shared/config/plans.ts`، `shared/offer/entitlement.ts`، `server/offer/passGate.ts`، `server/routes/pass.routes.ts`، مهاجرت `20261222_wave5_cycle_pass`)
 >
 > **منبع حقیقت برای:** مرز رایگان و پولی، کاتالوگ گذرنامه و قیمت، ماشین وضعیت گذرنامه و مکث، دسترسی راهنما و قرارداد تجاری پرداخت. تصمیم و گزینه‌های ردشده: [ADR-040](../decisions/040-cycle-pass.md).
 >
@@ -76,7 +76,7 @@ flowchart TD
     L -- "نه" --> CL["ادعای اتمیک freeSeasonEndsOn ← ساخت (شکست ⇐ آزادسازی همان ادعا)"]
 ```
 
-- **هدف تازه** (`decideGoalCreate`): با گذرنامهٔ قابل‌استفاده آزاد است. بی‌گذرنامه فقط از شروع تا روز آخر فصل رایگان (شامل همان روز) آزاد است. پیش از شروع فصل رایگان `402` با `reason: season_first` و پس از پایانش `402` می‌آید ([ADR-043](../decisions/043-server-decides-gate-and-limits.md) §۱). روز داوری `passGateToday()` است: زودترین روز منطقی روی زمین، یعنی `Etc/GMT+12` منهای بیشترین کات‌آف. کلاینت پیش از ارسال همین را با `goalCreateRefusal` (`src/app/passGateClient.ts`) می‌سنجد.
+- **هدف تازه** (`decideGoalCreate`): با گذرنامهٔ قابل‌استفاده آزاد است. بی‌گذرنامه فقط از شروع تا روز آخر فصل رایگان (شامل همان روز) آزاد است. پیش از شروع فصل رایگان `402` با `reason: season_first` و پس از پایانش `402` می‌آید ([ADR-044](../decisions/044-server-decides-gate-and-limits.md) §۱). روز داوری `passGateToday()` است: زودترین روز منطقی روی زمین، یعنی `Etc/GMT+12` منهای بیشترین کات‌آف. کلاینت پیش از ارسال همین را با `goalCreateRefusal` (`src/app/passGateClient.ts`) می‌سنجد.
 - پاسخ `402`: `{ code: 'PASS_REQUIRED', reason, messageFa }`. متن‌ها در `PASS_REQUIRED_MESSAGES_FA` هستند و همیشه یادآوری می‌کنند که سوابق و ثبت فصل باز در دسترس‌اند.
 - فرم ساخت فصل تا وقتی فصل رایگان مصرف نشده و گذرنامهٔ قابل‌استفاده نیست، با ۳۰ روز باز می‌شود (`defaultSeasonLengthDays` ← `seasonFormDefaultLength` در `AppModalHost`)، تا «شروع» ساده هرگز به `402` نخورد. انتخاب ۹۰ روز در همین حالت پیش از ارسال با پیام `free_season_length` رد می‌شود و ورودی فرم می‌ماند.
 - حذف فصل رایگان یا بازنشانی، فصل رایگان را برنمی‌گرداند. حذف حساب همه چیز را پاک می‌کند.
