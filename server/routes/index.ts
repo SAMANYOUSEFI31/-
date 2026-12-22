@@ -12,6 +12,7 @@ import { registerGoalsRoutes } from './goals.routes.js';
 import { registerAccountRoutes } from './account.routes.js';
 import { registerSyncRoutes } from './sync.routes.js';
 import { registerPassRoutes } from './pass.routes.js';
+import { registerCalendarRoutes } from './calendar.routes.js';
 
 /**
  * Mount modular API route clusters onto the root Express app.
@@ -21,6 +22,7 @@ import { registerPassRoutes } from './pass.routes.js';
  */
 export function mountApiRoutes(app: Express): void {
   registerHealthRoutes(app);
+  registerCalendarRoutes(app);
   registerAuthRoutes(app);
   registerEventsRoutes(app);
   registerReviewsRoutes(app);

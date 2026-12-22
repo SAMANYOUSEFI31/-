@@ -2,6 +2,7 @@ import React from 'react';
 import { soundFX } from '../../../utils/audioEffects';
 import { Activity, Check, Moon } from 'lucide-react';
 import { OptionButton, Card, SectionHeader } from '../../../design-system';
+import { EveningReminderSection } from './EveningReminderSection';
 
 export interface ProfileSystemSectionProps {
   currentCutoff: number;
@@ -9,6 +10,8 @@ export interface ProfileSystemSectionProps {
   handleSelectCutoffHour: (hour: number) => void;
   analyticsOptOut: boolean;
   onToggleAnalyticsOptOut: (next: boolean) => void;
+  /** Days the evening reminder would cover; null without a live season. */
+  reminderRange: { from: string; until: string } | null;
 }
 
 export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
@@ -17,6 +20,7 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
   handleSelectCutoffHour,
   analyticsOptOut,
   onToggleAnalyticsOptOut,
+  reminderRange,
 }) => (
   // Settings page type (ADR-039): one section per subject, header outside the card, no icon boxes,
   // no state color. Backup, reset and account deletion live in «حساب» › «حریم خصوصی و داده‌ها» (PRD 4.2).
@@ -48,6 +52,8 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
         </div>
       </Card>
     </section>
+
+    <EveningReminderSection range={reminderRange} />
 
     <section aria-labelledby="settings-analytics-title" className="space-y-2">
       <SectionHeader id="settings-analytics-title" icon={<Activity aria-hidden="true" />} title="رویدادهای محصولی" />
