@@ -206,7 +206,7 @@ export async function createUser(data: {
     updatedAt: now
   };
 
-  if (prismaActive) {
+  if (prismaActive && prisma) {
     // A Prisma error (including P2002 unique conflict) propagates; never a silent memory copy.
     const created = await prisma.user.create({
       data: {
@@ -264,7 +264,7 @@ export async function updateUser(
   delete safeData.userId;
   delete safeData.createdAt;
 
-  if (prismaActive) {
+  if (prismaActive && prisma) {
     if (!existingUser) return null;
     const prismaUpdatePayload: any = toPrismaPassDates({ ...safeData, updatedAt: new Date() });
 
@@ -334,19 +334,6 @@ export async function deleteUser(id: string): Promise<boolean> {
 // -------------------------------------------------------------
 // Admin Portal User Management
 // -------------------------------------------------------------
-export async function adminGetAllUsers(): Promise<DBUser[]> {
-  if (isPrismaAvailable && prisma) {
-    const list = await prisma.user.findMany({
-      orderBy: { createdAt: 'desc' }
-    });
-    return list.map(mapPrismaUser);
-  }
-
-  return [...memoryStore.users].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-  );
-}
-
 export async function adminUpdateUser(
   userId: string,
   data: {

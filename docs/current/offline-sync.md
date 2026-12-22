@@ -1,6 +1,6 @@
 # صف آفلاین، کنترل هم‌زمانی و همگام‌سازی زنده (Offline & Sync SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (PRD موج ۱: مأموریت امروز و پنجرهٔ ثبت روی صف روز، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md)؛ تأییدشده از `src/App.tsx`، `src/sync/offlineQueue/{queueState,queueIdb,replay}.ts`، `src/sync/conflictIntent.ts`، `src/sync/datasetGeneration.ts`، `server/utils/datasetGeneration.ts`، `docs/current/flows/08-offline-sync-update.md` و `ADR-030` / `ADR-031`)
+> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-043](../decisions/043-postgres-aggregates-and-scale.md)) · پیش از آن ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (PRD موج ۱: مأموریت امروز و پنجرهٔ ثبت روی صف روز، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md)؛ تأییدشده از `src/App.tsx`، `src/sync/offlineQueue/{queueState,queueIdb,replay}.ts`، `src/sync/conflictIntent.ts`، `src/sync/datasetGeneration.ts`، `server/utils/datasetGeneration.ts`، `docs/current/flows/08-offline-sync-update.md` و `ADR-030` / `ADR-031`)
 >
 > **منبع حقیقت برای:** معماری Offline-First، صف پیش‌نویس (`write-ahead`)، مدیریت تیک‌های پشت‌سرهم، قرنطینه، آشتی داده (Reconciliation) و همگام‌سازی زنده بین تب‌ها و دستگاه‌ها.
 >
@@ -52,7 +52,7 @@ flowchart TD
     DEV["Other Device (Visible): Poll GET /api/sync/cursor every 10s"]
     VIS["Tab Resume: visibilitychange / focus"]
     GUARD{"Any local write in flight? (installDataWriteObserver)"}
-    PULL["Refetch Cycles, Logs, Reviews & Goals + Reconcile"]
+    PULL["Refetch Profile, Cycles, Logs, Reviews, Goals & Guide + Reconcile"]
     SKIP["Skip & retry on next tick"]
 
     W --> TAB --> GUARD
@@ -63,7 +63,8 @@ flowchart TD
 
 ```
 
-- **اثر انگشت (**`GET /api/sync/cursor`**):** برای تمام جدول‌های کاربری، تعداد رکورد و بیشینهٔ `updatedAt` را (محدود به `userId`) محاسبه می‌کند تا بدون نیاز به WebSocket روی سرور Serverless ورسل، تغییرها با تأخیر حداکثر ۱۰ ثانیه کشف شوند.
+- **اثر انگشت (**`GET /api/sync/cursor`**):** با یک کوئری، برای تمام جدول‌های کاربری به‌اضافهٔ خود حساب (نمایه، گذرنامه، مکث) و پیشرفت راهنما، تعداد رکورد و بیشینهٔ `updatedAt` را (محدود به `userId`) محاسبه می‌کند تا بدون نیاز به WebSocket روی سرور Serverless ورسل، تغییرها با تأخیر حداکثر ۱۰ ثانیه کشف شوند.
+- **مسیرهای نوشتن که خبر می‌دهند (`DATA_WRITE_PATH`):** علاوه بر دادهٔ تمرین، `/api/pass/*`، `/api/payment/verify` و `/api/bootcamp/progress`. صفحهٔ راهنما با `onRemoteDataChange` پیشرفت را دوباره می‌خواند.
 - **حالت غیرفعال:** وقتی اپ مخفی، آفلاین یا خارج از حساب است، هیچ درخواست پولینگی ارسال نمی‌شود.
 - **رد شدن پخش روی صفحهٔ باز:** اگر `UPDATE_LOG` با ۴۰۹ یا ۴۲۸ قرنطینه شود، تیک خوش‌بین همان روز برنده نمی‌ماند. پس از پایان پخش، صفحه جملهٔ «این روز روی دستگاه دیگری هم تغییر کرد؛ وضعیت تازه آمد.» را نشان می‌دهد و بلافاصله روز را از سرور می‌خواند. ردپای آخرین تیک محلی نگه داشته می‌شود. اگر یادداشت دو طرف فرق کند، متن محلی کنار متن سرور می‌ماند تا کاربر یکی را انتخاب کند. اگر هدف نوشته دیگر نیست (۴۰۴، از جمله پس از بازنشانی)، همان روز خوش‌بین همان لحظه از صفحه می‌رود، دوباره ساخته نمی‌شود، و جملهٔ «این روز یا فصلش دیگر وجود ندارد.» می‌آید. ۴۰۰ و ۴۰۳ هم جملهٔ «این تغییر پذیرفته نشد.» را می‌گویند و روز سرور را می‌نشانند. خطای شبکه، ۵xx و ۴۲۹ این کار را نمی‌کنند: تیک می‌ماند و صف هم می‌ماند.
 
@@ -86,4 +87,4 @@ flowchart TD
 - **تعارض آفلاین دو دستگاه روی یک روز واحد:** قراردادی که کد اجرا می‌کند این است: آخرین نوشتنی که سرور پذیرفته برنده است، دستگاه بازنده تیک ردشده را نگه نمی‌دارد و روز سرور را بدون بارگذاری دوباره می‌نشاند (ادغام سطح فیلد همچنان رد است، ADR-031). این مسیر با تست `tests/sync/quarantine-optimistic-rollback.test.ts` پوشش دارد؛ دو گوشی واقعی هنوز آزموده نشده.
 - **مرورگرهای بدون** `BroadcastChannel` **(مثل Safari iOS قدیمی‌تر از ۱۵.۴):** در این مرورگرها فقط مسیر اثر انگشت (`sync/cursor`) عمل می‌کند.
 - **بازنشانی در حضور دستگاه دومِ آفلاین:** `CREATE_*` و upsertهای صف با نسل کهنه `409 DATASET_GENERATION_STALE` می‌گیرند و داده را زنده نمی‌کنند. دو گوشی واقعی هنوز آزموده نشده.
-- **حجم فایل‌های صف:** فایل‌های `queueState.ts` (۷۳ KB) و `replay.ts` (۴۵ KB) بسیار بزرگ‌اند و هرگونه بازآرایی آن‌ها نیازمند حفظ کامل تست‌های قرارداد موجود است.
+- **حجم فایل‌های صف:** فایل‌های `queueState.ts` (۷۳ KB) و `replay.ts` (۴۵ KB) بسیار بزرگ‌اند و هرگونه بازآرایی آن‌ها نیازمند حفظ کامل تست‌های قرارداد موجود است. شکستنشان بررسی و رد شد ([ADR-043](../decisions/043-postgres-aggregates-and-scale.md) §ردشده‌ها).

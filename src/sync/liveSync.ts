@@ -7,7 +7,7 @@
  *
  * Three signals, cheapest first:
  * 1. Same browser, other tab: BroadcastChannel ping after every confirmed data write (instant).
- * 2. Other device, this tab visible: poll GET /api/sync/cursor (one indexed aggregate) and
+ * 2. Other device, this tab visible: poll GET /api/sync/cursor (one indexed query) and
  *    refetch only when it moved. Serverless-safe: no held connection, no pub/sub service.
  * 3. Returning to the app: the existing visibility/focus refetch (visibilitySyncUtils).
  *
@@ -20,7 +20,7 @@ export const LIVE_SYNC_CHANNEL = 'bushido-live-sync';
 export const DEFAULT_CURSOR_POLL_MS = 10000;
 
 /** Paths whose successful writes change what another tab or device shows. */
-const DATA_WRITE_PATH = /^\/api\/(cycles|logs|daily-logs|reviews|goals|goal-habits|goal-checkins|goal-habit-links|goal-pillar-links|me\/reset-data|auth\/profile|user\/profile)(\/|\?|$)/;
+const DATA_WRITE_PATH = /^\/api\/(cycles|logs|daily-logs|reviews|goals|goal-habits|goal-checkins|goal-habit-links|goal-pillar-links|me\/reset-data|pass|payment\/verify|bootcamp\/progress|auth\/profile|user\/profile)(\/|\?|$)/;
 
 export function isDataWriteRequest(method: string | undefined, url: string): boolean {
   const m = (method || 'GET').toUpperCase();
@@ -35,6 +35,14 @@ export function isDataWriteRequest(method: string | undefined, url: string): boo
 }
 
 type WriteListener = () => void;
+
+const remoteChangeListeners = new Set<() => void>();
+
+/** A view that loads its own data (the guide) refetches when another tab or device changed it. */
+export function onRemoteDataChange(listener: () => void): () => void {
+  remoteChangeListeners.add(listener);
+  return () => remoteChangeListeners.delete(listener);
+}
 
 let inFlightDataWrites = 0;
 const writeListeners = new Set<WriteListener>();
@@ -133,9 +141,15 @@ export function startLiveSync(options: LiveSyncOptions): LiveSyncHandle {
 
   const refresh = (source: 'tab' | 'device'): Promise<boolean> => {
     if (!refreshing) {
-      refreshing = options.onRemoteChange(source).finally(() => {
-        refreshing = null;
-      });
+      refreshing = options
+        .onRemoteChange(source)
+        .then((applied) => {
+          if (applied) remoteChangeListeners.forEach((l) => l());
+          return applied;
+        })
+        .finally(() => {
+          refreshing = null;
+        });
     }
     return refreshing;
   };

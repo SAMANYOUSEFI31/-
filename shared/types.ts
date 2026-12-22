@@ -378,7 +378,9 @@ export type SubscriptionStatus = 'PENDING' | 'SUCCESS' | 'FAILED';
 
 export interface AdminSubscriptionItem {
   id: string;
-  userId: string;
+  /** Null after the account was deleted: the financial row stays, detached. */
+  userId: string | null;
+  userName?: string;
   planId: string;
   amount: number;
   authority: string;
@@ -439,6 +441,37 @@ export interface DisciplineKpis {
   };
   dimension_distribution: { key: string; count: number }[];
   ticks_by_hour_bucket: { hour: number; home: number; goal: number; n: number }[];
+  pass_convert_14d: { n: number; value: number | null; unit: string };
+  pass_renew_14d: { n: number; value: number | null; unit: string };
+  second_season_start: { n: number; value: number | null; unit: string };
+}
+
+/** One list page: `total` counts every match, not only the rows sent. */
+export interface AdminPage<T> {
+  items: T[];
+  total: number;
+}
+
+export interface AdminCohort {
+  count: number;
+  /** Accounts with at least one reported day. */
+  active: number;
+  passHolders: number;
+}
+
+/** GET /api/admin/growth: every number the growth tab shows, aggregated on the server. */
+export interface AdminGrowth {
+  range: DisciplineKpis['range'];
+  totals: AdminCohort & {
+    /** Accounts with three or more reported days. */
+    steady: number;
+    transactions: number;
+    paidTransactions: number;
+  };
+  window: AdminCohort & { revenueToman: number; paidTransactions: number };
+  cohorts: { newbies: AdminCohort; settled: AdminCohort; veterans: AdminCohort };
+  /** Oldest first; days are Asia/Tehran calendar days, `ago` counts buckets back from now. */
+  buckets: { ago: number; fromDay: string; signups: number; passHolders: number; revenueToman: number }[];
 }
 
 export interface SubscriptionPlan {

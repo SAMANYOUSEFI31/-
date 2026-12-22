@@ -551,7 +551,7 @@ export function registerAuthRoutes(app: express.Express): void {
       const { role, userId } = req.body;
       ensureDefaultAdminAndUsers();
 
-      let user = null;
+      let user: Awaited<ReturnType<typeof findUserById>> = null;
       if (userId) {
         user = await findUserById(userId);
       } else if (role === 'admin') {

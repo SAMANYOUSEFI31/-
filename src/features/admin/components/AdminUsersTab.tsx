@@ -1,6 +1,6 @@
 import { holdsPass, passEndsAt } from '../adminPass';
 import React, { useEffect, useState } from 'react';
-import { AdminUserItem, UserProfile } from '../../../../shared/types';
+import { AdminGrowth, AdminUserItem, UserProfile } from '../../../../shared/types';
 import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import { useWindowSizeClass } from '../../../shared/hooks/useWindowSizeClass';
 import {
@@ -17,8 +17,13 @@ import {
 import { Button, RowButton, SelectField, TextField, Card, OptionButton, EmptyState } from '../../../design-system';
 export interface AdminUsersTabProps {
   currentUser: UserProfile;
-  users: AdminUserItem[];
+  totals: AdminGrowth['totals'];
+  /** The loaded pages of the current search and filter (the server filters). */
   filteredUsers: AdminUserItem[];
+  /** How many accounts match in all. */
+  matchCount: number;
+  isLoadingMore: boolean;
+  onLoadMore: () => void;
   isCallerSuperAdmin: boolean;
   searchQuery: string;
   setSearchQuery: (q: string) => void;
@@ -173,10 +178,28 @@ function UserAdminActions({
   );
 }
 
+/** Paging control shared by the admin lists; disappears once every match is loaded. */
+export function LoadMoreRow({ shown, total, loading, onLoadMore }: { shown: number; total: number; loading: boolean; onLoadMore: () => void }) {
+  if (shown >= total) return null;
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-xs text-role-secondary">
+        {toPersianDigits(shown)} از {toPersianDigits(total)}
+      </span>
+      <Button variant="secondary" type="button" onClick={onLoadMore} loading={loading}>
+        نمایش بیشتر
+      </Button>
+    </div>
+  );
+}
+
 export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
   currentUser,
-  users,
+  totals,
   filteredUsers,
+  matchCount,
+  isLoadingMore,
+  onLoadMore,
   isCallerSuperAdmin,
   searchQuery,
   setSearchQuery,
@@ -339,7 +362,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
             onClick={() => setFilterPass('all')}
             aria-pressed={filterPass === 'all'}
           >
-            همه ({toPersianDigits(users.length)})
+            همه ({toPersianDigits(totals.count)})
           </OptionButton>
           <OptionButton layout="tab"
             type="button"
@@ -347,14 +370,14 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
             aria-pressed={filterPass === 'pass'}
           >
             <Crown className="w-3.5 h-3.5 text-reward" />
-            <span>دارای گذرنامه ({toPersianDigits(users.filter((u) => holdsPass(u)).length)})</span>
+            <span>دارای گذرنامه ({toPersianDigits(totals.passHolders)})</span>
           </OptionButton>
           <OptionButton layout="tab"
             type="button"
             onClick={() => setFilterPass('none')}
             aria-pressed={filterPass === 'none'}
           >
-            رایگان ({toPersianDigits(users.filter((u) => !holdsPass(u)).length)})
+            رایگان ({toPersianDigits(totals.count - totals.passHolders)})
           </OptionButton>
 
           <Button variant="secondary"
@@ -613,6 +636,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
           </aside>
         </div>
       )}
+      <LoadMoreRow shown={filteredUsers.length} total={matchCount} loading={isLoadingMore} onLoadMore={onLoadMore} />
     </div>
   );
 };
