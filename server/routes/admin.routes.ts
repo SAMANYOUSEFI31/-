@@ -1,10 +1,11 @@
 import express from 'express';
 import {
   findUserById,
-  adminGetAllUsers,
+  adminListUsers,
   adminUpdateUser,
   adminCreateTestUser,
-  adminGetAllSubscriptions,
+  adminListSubscriptions,
+  adminGetGrowth,
   adminGetOverviewStats,
   adminGetDisciplineKpis,
 } from '../db/index.js';
@@ -40,6 +41,17 @@ export function registerAdminRoutes(app: express.Express): void {
     return false;
   }
 
+  /** ?limit=&offset= ; bounds live in server/db/adminLists.ts. */
+  function pageQuery(req: AuthenticatedRequest): { limit?: number; offset?: number } {
+    const num = (v: unknown) => (typeof v === 'string' && v.trim() ? Number(v) : undefined);
+    return { limit: num(req.query.limit), offset: num(req.query.offset) };
+  }
+
+  function rangeQuery(req: AuthenticatedRequest): DisciplineKpiRange {
+    const allowed: DisciplineKpiRange[] = ['7d', '30d', '90d', '1y', 'all'];
+    return allowed.find((r) => r === req.query.range) ?? '30d';
+  }
+
   app.get('/api/admin/stats', adminMiddleware, async (req: AuthenticatedRequest, res, next) => {
     try {
       const callerUser = await findUserById(req.user!.userId);
@@ -58,14 +70,19 @@ export function registerAdminRoutes(app: express.Express): void {
     try {
       const callerUser = await findUserById(req.user!.userId);
       const isCallerSuperAdmin = checkIsSuperAdminUser(callerUser);
-      const rawUsers = await adminGetAllUsers();
+      const { items, total } = await adminListUsers({
+        ...pageQuery(req),
+        search: typeof req.query.q === 'string' ? req.query.q.slice(0, 100) : undefined,
+        pass: req.query.pass === 'pass' || req.query.pass === 'none' ? req.query.pass : 'all',
+      });
 
-      const users = toPublicUsers(rawUsers, (u) => ({
+      const users = toPublicUsers(items, (u) => ({
         isSuperAdmin: checkIsSuperAdminUser(u)
       }));
 
       res.json({ 
         users,
+        total,
         isCallerSuperAdmin
       });
     } catch (error) {
@@ -416,8 +433,8 @@ export function registerAdminRoutes(app: express.Express): void {
 
   app.get('/api/admin/subscriptions', adminMiddleware, async (req: AuthenticatedRequest, res, next) => {
     try {
-      const subscriptions = await adminGetAllSubscriptions();
-      res.json({ subscriptions });
+      const { items, total } = await adminListSubscriptions(pageQuery(req));
+      res.json({ subscriptions: items, total });
     } catch (error) {
       next(error);
     }
@@ -429,13 +446,16 @@ export function registerAdminRoutes(app: express.Express): void {
    */
   app.get('/api/admin/discipline-kpis', adminMiddleware, async (req: AuthenticatedRequest, res, next) => {
     try {
-      const raw = typeof req.query.range === 'string' ? req.query.range : '30d';
-      const allowed: DisciplineKpiRange[] = ['7d', '30d', '90d', '1y', 'all'];
-      const range: DisciplineKpiRange = (allowed as string[]).includes(raw)
-        ? (raw as DisciplineKpiRange)
-        : '30d';
-      const kpis = await adminGetDisciplineKpis(range);
-      res.json({ kpis });
+      res.json({ kpis: await adminGetDisciplineKpis(rangeQuery(req)) });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  /** Growth tab numbers, aggregated on the server (the lists are paged). */
+  app.get('/api/admin/growth', adminMiddleware, async (req: AuthenticatedRequest, res, next) => {
+    try {
+      res.json({ growth: await adminGetGrowth(rangeQuery(req)) });
     } catch (error) {
       next(error);
     }

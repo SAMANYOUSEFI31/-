@@ -1,6 +1,5 @@
-import { holdsPass, passEndsAt } from '../adminPass';
 import React from 'react';
-import { AdminUserItem, AdminOverviewStats, DisciplineKpis } from '../../../../shared/types';
+import { AdminGrowth, AdminOverviewStats, DisciplineKpis } from '../../../../shared/types';
 import { toPersianDigits, formatPersianToman } from '../../../../shared/utils/numberUtils';
 import { TrendCurvedChart, AnalyticsBucket } from '../../../shared/components/charts/TrendCurvedChart';
 import {
@@ -49,7 +48,7 @@ export interface CohortData {
 
 export interface AdminAnalyticsTabProps {
   stats: AdminOverviewStats | null;
-  users: AdminUserItem[];
+  totals: AdminGrowth['totals'];
   analyticsTimeRange: AnalyticsTimeRange;
   setAnalyticsTimeRange: (range: AnalyticsTimeRange) => void;
   macroAnalytics: MacroAnalytics;
@@ -64,7 +63,7 @@ export interface AdminAnalyticsTabProps {
 
 export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
   stats,
-  users,
+  totals,
   analyticsTimeRange,
   setAnalyticsTimeRange,
   macroAnalytics,
@@ -175,7 +174,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
               </div>
             </Card>
 
-            {users.length === 0 ? (
+            {totals.count === 0 ? (
               <EmptyState icon={<BarChart3 />} title="هنوز داده‌ای برای تحلیل نیست" description="پس از ثبت‌نام یا همگام‌سازی کاربران، قیف تبدیل و روند رشد اینجا ظاهر می‌شود." />
             ) : (
             <>
@@ -213,7 +212,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   <div>
                     <div className="flex items-center justify-between text-xs mb-1">
                       <span className="text-role-primary font-semibold">۱. ثبت‌نام اولیه</span>
-                      <span className="font-mono font-bold text-role-primary">{toPersianDigits(users.length)} (۱۰۰٪)</span>
+                      <span className="font-mono font-bold text-role-primary">{toPersianDigits(totals.count)} (۱۰۰٪)</span>
                     </div>
                     <div className="w-full h-2 surface-z2 radius-control overflow-hidden">
                       <div className="h-full bg-text-muted w-full" />
@@ -225,10 +224,10 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                     <div className="flex items-center justify-between text-xs mb-1">
                       <span className="text-role-primary font-semibold">۲. شروع فصل و ثبت روزانه</span>
                       <span className="font-mono font-bold text-role-primary">
-                        {toPersianDigits(users.filter(u => (u.logsCount || 0) > 0).length)} (
+                        {toPersianDigits(totals.active)} (
                         {toPersianDigits(
-                          users.length > 0
-                            ? Math.round((users.filter(u => (u.logsCount || 0) > 0).length / users.length) * 100)
+                          totals.count > 0
+                            ? Math.round((totals.active / totals.count) * 100)
                             : 0
                         )}٪)
                       </span>
@@ -238,8 +237,8 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                         className="h-full w-full origin-right bg-text-muted transition-transform duration-[var(--duration-slow)] motion-reduce:transition-none"
                         style={{
                           transform: `scaleX(${
-                            users.length > 0
-                              ? Math.max(0, Math.min(1, users.filter(u => (u.logsCount || 0) > 0).length / users.length))
+                            totals.count > 0
+                              ? Math.max(0, Math.min(1, totals.active / totals.count))
                               : 0
                           })`,
                         }}
@@ -252,10 +251,10 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                     <div className="flex items-center justify-between text-xs mb-1">
                       <span className="text-role-primary font-semibold">۳. خرید گذرنامهٔ فصل</span>
                       <span className="font-mono font-bold text-reward">
-                        {toPersianDigits(users.filter(u => holdsPass(u)).length)} (
+                        {toPersianDigits(totals.passHolders)} (
                         {toPersianDigits(
-                          users.length > 0
-                            ? ((users.filter(u => holdsPass(u)).length / users.length) * 100).toFixed(1)
+                          totals.count > 0
+                            ? ((totals.passHolders / totals.count) * 100).toFixed(1)
                             : 0
                         )}٪)
                       </span>
@@ -265,8 +264,8 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                         className="h-full w-full origin-right bg-reward-bold transition-transform duration-[var(--duration-slow)] motion-reduce:transition-none"
                         style={{
                           transform: `scaleX(${
-                            users.length > 0
-                              ? Math.max(0, Math.min(1, users.filter(u => holdsPass(u)).length / users.length))
+                            totals.count > 0
+                              ? Math.max(0, Math.min(1, totals.passHolders / totals.count))
                               : 0
                           })`,
                         }}
@@ -352,8 +351,8 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   <span>شاخص سلامت چسبندگی محصول:</span>
                   <span className="font-bold text-role-primary font-mono">
                     {toPersianDigits(
-                      users.length > 0 
-                        ? Math.round((users.filter(u => (u.logsCount || 0) >= 3).length / users.length) * 100)
+                      totals.count > 0 
+                        ? Math.round((totals.steady / totals.count) * 100)
                         : 0
                     )}٪ دارای عادت پایدار (۳+ روز)
                   </span>
@@ -388,13 +387,13 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   </div>
                   <div className="mt-2">
                     <span className="text-xl font-bold text-role-primary font-mono">
-                      {toPersianDigits(users.filter(u => (u.logsCount || 0) > 0).length)}
+                      {toPersianDigits(totals.active)}
                     </span>
                     <span className="text-xs text-role-muted ms-1">کاربر فعال</span>
                     <p className="text-xs text-role-secondary mt-0.5">
                       {toPersianDigits(
-                        (users.length > 0
-                          ? ((users.filter(u => (u.logsCount || 0) > 0).length / users.length) * 100).toFixed(0)
+                        (totals.count > 0
+                          ? ((totals.active / totals.count) * 100).toFixed(0)
                           : '۰')
                       )}٪ از کل ثبت‌نام‌شدگان
                     </p>
@@ -409,7 +408,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   </div>
                   <div className="mt-2">
                     <span className="text-xl font-bold text-role-primary font-mono">
-                      {toPersianDigits(stats?.activeCycles ?? users.reduce((acc, u) => acc + (u.cyclesCount || 0), 0))}
+                      {toPersianDigits(stats?.activeCycles ?? 0)}
                     </span>
                     <span className="text-xs text-role-secondary ms-1">فصل</span>
                     <p className="text-xs text-role-secondary mt-0.5">پایگاه تعهدات جنگجویان</p>
@@ -424,7 +423,7 @@ export const AdminAnalyticsTab: React.FC<AdminAnalyticsTabProps> = ({
                   </div>
                   <div className="mt-2">
                     <span className="text-xl font-bold text-danger font-mono">
-                      {toPersianDigits(users.filter(u => (u.logsCount || 0) === 0).length)}
+                      {toPersianDigits(totals.count - totals.active)}
                     </span>
                     <span className="text-xs text-danger ms-1">نیازمند تشویق</span>
                     <p className="text-xs text-role-secondary mt-0.5">بدون نخستین ثبت روز</p>

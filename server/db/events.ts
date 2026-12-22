@@ -37,7 +37,7 @@ export interface CreateProductEventInput {
   userId: string;
   name: string;
   props: Record<string, boolean | number | string>;
-  clientTs: Date | string;
+  clientTs: Date | string | number;
   sessionId?: string | null;
   appVersion?: string | null;
 }

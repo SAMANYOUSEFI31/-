@@ -4,6 +4,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   AdminUserItem, 
   AdminSubscriptionItem, 
+  AdminCohort,
+  AdminGrowth,
   AdminOverviewStats, 
   UserProfile,
   AdminSubTab,
@@ -35,6 +37,20 @@ import { AdminSubscriptionsTab } from './components/AdminSubscriptionsTab';
 
 import { Button, Card, PageHeader } from '../../design-system';
 import { downloadBlob } from '../../shared/utils/downloadBlob';
+
+/** Rows per list page on screen, and per request while exporting (the server caps a page at 500). */
+const ADMIN_LIST_PAGE = 50;
+const ADMIN_EXPORT_PAGE = 500;
+const EMPTY_TOTALS: AdminGrowth['totals'] = {
+  count: 0, active: 0, passHolders: 0, steady: 0, transactions: 0, paidTransactions: 0,
+};
+
+/** Offset pages can repeat a row when a new one arrives in between; keep the first copy. */
+function appendNew<T extends { id: string }>(prev: T[], next: T[]): T[] {
+  const seen = new Set(prev.map((r) => r.id));
+  return [...prev, ...next.filter((r) => !seen.has(r.id))];
+}
+
 interface AdminViewProps {
   currentUser: UserProfile;
   authToken?: string | null;
@@ -53,10 +69,15 @@ export const AdminView: React.FC<AdminViewProps> = ({
   const [stats, setStats] = useState<AdminOverviewStats | null>(null);
   const [users, setUsers] = useState<AdminUserItem[]>([]);
   const [subscriptions, setSubscriptions] = useState<AdminSubscriptionItem[]>([]);
+  const [usersTotal, setUsersTotal] = useState(0);
+  const [subscriptionsTotal, setSubscriptionsTotal] = useState(0);
+  const [growth, setGrowth] = useState<AdminGrowth | null>(null);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isCallerSuperAdmin, setIsCallerSuperAdmin] = useState(Boolean(currentUser?.isSuperAdmin));
   const [activeSubTab, setActiveSubTab] = useState<AdminSubTab>('analytics');
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [filterPass, setFilterPass] = useState<'all' | 'pass' | 'none'>('all');
   const [isUpdatingUser, setIsUpdatingUser] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
@@ -85,14 +106,14 @@ export const AdminView: React.FC<AdminViewProps> = ({
     },
     {
       id: 'users',
-      label: `مدیریت کاربران (${toPersianDigits(users.length)})`,
+      label: `مدیریت کاربران (${toPersianDigits(growth?.totals.count ?? 0)})`,
       shortLabel: 'کاربران',
       icon: Users,
       activeColor: 'text-role-primary'
     },
     {
       id: 'subscriptions',
-      label: `تراکنش‌های مالی (${toPersianDigits(subscriptions.length)})`,
+      label: `تراکنش‌های مالی (${toPersianDigits(subscriptionsTotal)})`,
       shortLabel: 'تراکنش‌ها',
       icon: CreditCard,
       activeColor: 'text-role-primary'
@@ -149,53 +170,84 @@ export const AdminView: React.FC<AdminViewProps> = ({
     return headers;
   };
 
-  const fetchAdminData = async () => {
-    setIsLoading(true);
-    setLoadError(null);
-    try {
-      const headers = getHeaders();
-      const [statsRes, usersRes, subsRes] = await Promise.all([
-        fetch('/api/admin/stats', { headers }),
-        fetch('/api/admin/users', { headers }),
-        fetch('/api/admin/subscriptions', { headers })
-      ]);
+  /** One page of a list. The server searches, filters and counts; the browser never holds every row. */
+  const fetchPage = async (list: 'users' | 'subscriptions', offset: number, limit: number, query = '') => {
+    const res = await fetch(`/api/admin/${list}?limit=${limit}&offset=${offset}${query}`, { headers: getHeaders() });
+    if (!res.ok) throw new Error(`admin ${list}: ${res.status}`);
+    const data = await res.json();
+    return { items: data[list] || [], total: data.total ?? 0 };
+  };
 
-      let anyOk = false;
-      if (statsRes.ok) {
-        anyOk = true;
-        const statsData = await statsRes.json();
-        setStats(statsData.stats);
-        if (typeof statsData.isCallerSuperAdmin === 'boolean') {
-          setIsCallerSuperAdmin(statsData.isCallerSuperAdmin);
-        }
-      }
-      if (usersRes.ok) {
-        anyOk = true;
-        const usersData = await usersRes.json();
-        setUsers(usersData.users || []);
-        if (typeof usersData.isCallerSuperAdmin === 'boolean') {
-          setIsCallerSuperAdmin(usersData.isCallerSuperAdmin);
-        }
-      }
-      if (subsRes.ok) {
-        anyOk = true;
-        const subsData = await subsRes.json();
-        setSubscriptions(subsData.subscriptions || []);
-      }
-      if (!anyOk) {
-        setLoadError('بارگذاری دادهٔ ادمین ناموفق بود. اتصال را بررسی کنید.');
-      }
-    } catch (err) {
-      console.error('Failed to fetch admin data:', err);
-      setLoadError('ارتباط با سرور برقرار نشد؛ لطفاً مجدداً تلاش نمایید.');
+  const usersQuery = `&q=${encodeURIComponent(debouncedSearch)}&pass=${filterPass}`;
+  const usersRequestRef = useRef(0);
+
+  const loadUsers = async (offset: number, limit = ADMIN_LIST_PAGE) => {
+    const request = ++usersRequestRef.current;
+    const page = await fetchPage('users', offset, limit, usersQuery);
+    if (request !== usersRequestRef.current) return; // a newer search or filter answered
+    setUsers((prev) => (offset === 0 ? page.items : appendNew(prev, page.items)));
+    setUsersTotal(page.total);
+  };
+
+  const loadSubscriptions = async (offset: number) => {
+    const page = await fetchPage('subscriptions', offset, ADMIN_LIST_PAGE);
+    setSubscriptions((prev) => (offset === 0 ? page.items : appendNew(prev, page.items)));
+    setSubscriptionsTotal(page.total);
+  };
+
+  const loadMore = async (list: 'users' | 'subscriptions') => {
+    setIsLoadingMore(true);
+    try {
+      await (list === 'users' ? loadUsers(users.length) : loadSubscriptions(subscriptions.length));
+    } catch {
+      setActionTone('error');
+      setActionMessage('ادامهٔ فهرست بارگذاری نشد؛ دوباره امتحان کنید.');
     } finally {
-      setIsLoading(false);
+      setIsLoadingMore(false);
     }
   };
 
+  const fetchAdminData = async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    const loadStats = async () => {
+      const res = await fetch('/api/admin/stats', { headers: getHeaders() });
+      if (!res.ok) throw new Error(`admin stats: ${res.status}`);
+      const data = await res.json();
+      setStats(data.stats);
+      if (typeof data.isCallerSuperAdmin === 'boolean') setIsCallerSuperAdmin(data.isCallerSuperAdmin);
+    };
+    const results = await Promise.allSettled([
+      loadStats(),
+      // After an action the list keeps its length, so the row just changed stays on screen.
+      loadUsers(0, Math.min(ADMIN_EXPORT_PAGE, Math.max(ADMIN_LIST_PAGE, users.length))),
+      loadSubscriptions(0),
+    ]);
+    // One failed part must not look like «no users» or «no transactions».
+    if (results.some((r) => r.status === 'rejected')) {
+      setLoadError('بخشی از دادهٔ ادمین بارگذاری نشد. اتصال را بررسی کنید.');
+    }
+    setGrowthVersion((v) => v + 1);
+    setIsLoading(false);
+  };
+
   useEffect(() => {
-    fetchAdminData();
+    void fetchAdminData();
   }, [authToken]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchQuery.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  const isFirstUsersQuery = useRef(true);
+  useEffect(() => {
+    if (isFirstUsersQuery.current) {
+      isFirstUsersQuery.current = false; // the first page comes with fetchAdminData
+      return;
+    }
+    loadUsers(0).catch(() => setLoadError('جستجوی کاربران ناموفق بود. اتصال را بررسی کنید.'));
+  }, [usersQuery]);
 
   const handleCreateTestUser = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -350,223 +402,72 @@ export const AdminView: React.FC<AdminViewProps> = ({
     // getHeaders closes over authToken; re-fetch when range or token changes
   }, [analyticsTimeRange, authToken]);
 
+  const [growthVersion, setGrowthVersion] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/admin/growth?range=${analyticsTimeRange}`, { headers: getHeaders() })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then((data) => {
+        if (!cancelled) setGrowth(data.growth);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setGrowth(null);
+        setLoadError('آمار رشد بارگذاری نشد. اتصال را بررسی کنید.');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [analyticsTimeRange, authToken, growthVersion]);
+
   // Macro Timeframe & Comparative Analytics (Signups vs pass purchases & Revenue)
   const macroAnalytics = React.useMemo(() => {
-    const now = new Date();
-    const MS_PER_DAY = 24 * 60 * 60 * 1000;
-
-    let daysLimit = 30;
-    if (analyticsTimeRange === '7d') daysLimit = 7;
-    else if (analyticsTimeRange === '30d') daysLimit = 30;
-    else if (analyticsTimeRange === '90d') daysLimit = 90;
-    else if (analyticsTimeRange === '1y') daysLimit = 365;
-    else if (analyticsTimeRange === 'all') daysLimit = 0; // all time
-
-    const filterByDate = (dateIsoStr?: string | null) => {
-      if (!dateIsoStr) return false;
-      if (daysLimit === 0) return true;
-      const itemTime = new Date(dateIsoStr).getTime();
-      return (now.getTime() - itemTime) <= (daysLimit * MS_PER_DAY);
+    const percent = (part: number, whole: number) => (whole > 0 ? (part / whole) * 100 : 0);
+    const window = growth?.window ?? { count: 0, active: 0, passHolders: 0, revenueToman: 0, paidTransactions: 0 };
+    const rows = growth?.buckets ?? [];
+    const weekDay = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('fa-IR', { weekday: 'long' });
+    const label = (ago: number, fromDay: string) => {
+      if (analyticsTimeRange === '7d') return ago === 0 ? 'امروز' : ago === 1 ? 'دیروز' : weekDay(fromDay);
+      if (analyticsTimeRange === '30d')
+        return ago === 0 ? '۳ روز اخیر' : `${toPersianDigits(ago * 3 + 1)}-${toPersianDigits((ago + 1) * 3)} روز پیش`;
+      const unit = analyticsTimeRange === '90d' ? 'هفته' : 'ماه';
+      return ago === 0 ? `${unit} جاری` : `${unit} ${toPersianDigits(rows.length - ago)}`;
     };
-
-    const windowUsers = users.filter(u => filterByDate(u.createdAt));
-    const windowSubs = subscriptions.filter(s => filterByDate(s.createdAt) && s.status === 'SUCCESS');
-    
-    const windowSignups = windowUsers.length;
-    const windowPassBuyers = windowUsers.filter(u => holdsPass(u)).length;
-    const windowRevenue = windowSubs.reduce((sum, s) => sum + (s.amount || 0), 0);
-    const windowConversionRate = windowSignups > 0 ? Number(((windowPassBuyers / windowSignups) * 100).toFixed(1)) : 0;
-    const windowAOV = windowSubs.length > 0 ? Math.round(windowRevenue / windowSubs.length) : (windowPassBuyers > 0 ? Math.round(windowRevenue / windowPassBuyers) : 0);
-    const windowActiveUsers = windowUsers.filter(u => (u.logsCount || 0) > 0).length;
-
-    // Generate Comparative Buckets (Signups vs pass purchases vs Revenue)
-    interface Bucket {
-      key: string;
-      label: string;
-      subLabel?: string;
-      signups: number;
-      passConversions: number;
-      revenue: number;
-      conversionRate: number;
-      isCurrentPeriod?: boolean;
-    }
-
-    const buckets: Bucket[] = [];
-
-    if (analyticsTimeRange === '7d') {
-      const weekDayNames = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'];
-      for (let i = 6; i >= 0; i--) {
-        const d = new Date(now);
-        d.setDate(d.getDate() - i);
-        const iso = d.toISOString().split('T')[0];
-        const dayLabel = i === 0 ? 'امروز' : i === 1 ? 'دیروز' : weekDayNames[d.getDay()];
-        
-        const bUsers = users.filter(u => u.createdAt && u.createdAt.split('T')[0] === iso);
-        const bSubs = subscriptions.filter(s => s.createdAt && s.createdAt.split('T')[0] === iso && s.status === 'SUCCESS');
-        const signups = bUsers.length;
-        const passConversions = bUsers.filter(u => holdsPass(u)).length || bSubs.length;
-        const revenue = bSubs.reduce((sum, s) => sum + (s.amount || 0), 0);
-        const conversionRate = signups > 0 ? Math.round((passConversions / signups) * 100) : (passConversions > 0 ? 100 : 0);
-
-        buckets.push({
-          key: iso,
-          label: dayLabel,
-          subLabel: formatPersianDate(iso, { short: true }),
-          signups,
-          passConversions,
-          revenue,
-          conversionRate,
-          isCurrentPeriod: i === 0
-        });
-      }
-    } else if (analyticsTimeRange === '30d') {
-      // 10 intervals of 3 days
-      const bucketSizeDays = 3;
-      const numBuckets = 10;
-      for (let b = numBuckets - 1; b >= 0; b--) {
-        const startDayOffset = (b + 1) * bucketSizeDays - 1;
-        const endDayOffset = b * bucketSizeDays;
-        
-        const dStart = new Date(now);
-        dStart.setDate(dStart.getDate() - startDayOffset);
-        const dEnd = new Date(now);
-        dEnd.setDate(dEnd.getDate() - endDayOffset);
-
-        const isoStart = dStart.toISOString().split('T')[0];
-        const isoEnd = dEnd.toISOString().split('T')[0];
-
-        const bUsers = users.filter(u => {
-          if (!u.createdAt) return false;
-          const uIso = u.createdAt.split('T')[0];
-          return uIso >= isoStart && uIso <= isoEnd;
-        });
-        const bSubs = subscriptions.filter(s => {
-          if (!s.createdAt || s.status !== 'SUCCESS') return false;
-          const sIso = s.createdAt.split('T')[0];
-          return sIso >= isoStart && sIso <= isoEnd;
-        });
-
-        const signups = bUsers.length;
-        const passConversions = bUsers.filter(u => holdsPass(u)).length || bSubs.length;
-        const revenue = bSubs.reduce((sum, s) => sum + (s.amount || 0), 0);
-        const conversionRate = signups > 0 ? Math.round((passConversions / signups) * 100) : (passConversions > 0 ? 100 : 0);
-
-        buckets.push({
-          key: `3d-${b}`,
-          label: b === 0 ? '۳ روز اخیر' : `${toPersianDigits((b * 3) + 1)}-${toPersianDigits((b + 1) * 3)} روز پیش`,
-          subLabel: `${formatPersianDate(isoStart, { short: true })}`,
-          signups,
-          passConversions,
-          revenue,
-          conversionRate,
-          isCurrentPeriod: b === 0
-        });
-      }
-    } else if (analyticsTimeRange === '90d') {
-      // 12 weekly intervals
-      const numBuckets = 12;
-      for (let b = numBuckets - 1; b >= 0; b--) {
-        const startDayOffset = (b + 1) * 7 - 1;
-        const endDayOffset = b * 7;
-        
-        const dStart = new Date(now);
-        dStart.setDate(dStart.getDate() - startDayOffset);
-        const dEnd = new Date(now);
-        dEnd.setDate(dEnd.getDate() - endDayOffset);
-
-        const isoStart = dStart.toISOString().split('T')[0];
-        const isoEnd = dEnd.toISOString().split('T')[0];
-
-        const bUsers = users.filter(u => {
-          if (!u.createdAt) return false;
-          const uIso = u.createdAt.split('T')[0];
-          return uIso >= isoStart && uIso <= isoEnd;
-        });
-        const bSubs = subscriptions.filter(s => {
-          if (!s.createdAt || s.status !== 'SUCCESS') return false;
-          const sIso = s.createdAt.split('T')[0];
-          return sIso >= isoStart && sIso <= isoEnd;
-        });
-
-        const signups = bUsers.length;
-        const passConversions = bUsers.filter(u => holdsPass(u)).length || bSubs.length;
-        const revenue = bSubs.reduce((sum, s) => sum + (s.amount || 0), 0);
-        const conversionRate = signups > 0 ? Math.round((passConversions / signups) * 100) : (passConversions > 0 ? 100 : 0);
-
-        buckets.push({
-          key: `w-${b}`,
-          label: b === 0 ? 'هفته جاری' : `هفته ${toPersianDigits(numBuckets - b)}`,
-          subLabel: formatPersianDate(isoStart, { short: true }),
-          signups,
-          passConversions,
-          revenue,
-          conversionRate,
-          isCurrentPeriod: b === 0
-        });
-      }
-    } else {
-      // 12 periodic / monthly intervals for 1y and all
-      const numBuckets = 12;
-      for (let b = numBuckets - 1; b >= 0; b--) {
-        const startDayOffset = (b + 1) * 30 - 1;
-        const endDayOffset = b * 30;
-        
-        const dStart = new Date(now);
-        dStart.setDate(dStart.getDate() - startDayOffset);
-        const dEnd = new Date(now);
-        dEnd.setDate(dEnd.getDate() - endDayOffset);
-
-        const isoStart = dStart.toISOString().split('T')[0];
-        const isoEnd = dEnd.toISOString().split('T')[0];
-
-        const bUsers = users.filter(u => {
-          if (!u.createdAt) return false;
-          const uIso = u.createdAt.split('T')[0];
-          return uIso >= isoStart && uIso <= isoEnd;
-        });
-        const bSubs = subscriptions.filter(s => {
-          if (!s.createdAt || s.status !== 'SUCCESS') return false;
-          const sIso = s.createdAt.split('T')[0];
-          return sIso >= isoStart && sIso <= isoEnd;
-        });
-
-        const signups = bUsers.length;
-        const passConversions = bUsers.filter(u => holdsPass(u)).length || bSubs.length;
-        const revenue = bSubs.reduce((sum, s) => sum + (s.amount || 0), 0);
-        const conversionRate = signups > 0 ? Math.round((passConversions / signups) * 100) : (passConversions > 0 ? 100 : 0);
-
-        buckets.push({
-          key: `m-${b}`,
-          label: b === 0 ? 'ماه جاری' : `ماه ${toPersianDigits(numBuckets - b)}`,
-          subLabel: formatPersianDate(isoStart, { short: true }),
-          signups,
-          passConversions,
-          revenue,
-          conversionRate,
-          isCurrentPeriod: b === 0
-        });
-      }
-    }
-
-    const maxBucketSignups = Math.max(1, ...buckets.map(b => b.signups));
-    const maxBucketVips = Math.max(1, ...buckets.map(b => b.passConversions));
-    const maxBucketVolume = Math.max(1, maxBucketSignups, maxBucketVips);
+    const buckets = rows.map((b) => ({
+      key: b.fromDay,
+      label: label(b.ago, b.fromDay),
+      subLabel: formatPersianDate(b.fromDay, { short: true }),
+      signups: b.signups,
+      passConversions: b.passHolders,
+      revenue: b.revenueToman,
+      conversionRate: Math.round(percent(b.passHolders, b.signups)),
+      isCurrentPeriod: b.ago === 0,
+    }));
 
     return {
-      windowSignups,
-      windowPassBuyers,
-      windowRevenue,
-      windowConversionRate,
-      windowAOV,
-      windowActiveUsers,
+      windowSignups: window.count,
+      windowPassBuyers: window.passHolders,
+      windowRevenue: window.revenueToman,
+      windowConversionRate: Number(percent(window.passHolders, window.count).toFixed(1)),
+      windowAOV: window.paidTransactions > 0 ? Math.round(window.revenueToman / window.paidTransactions) : 0,
+      windowActiveUsers: window.active,
       buckets,
-      maxBucketVolume
+      maxBucketVolume: Math.max(1, ...buckets.map((b) => Math.max(b.signups, b.passConversions))),
     };
-  }, [users, subscriptions, analyticsTimeRange]);
+  }, [growth, analyticsTimeRange]);
 
   // Comprehensive Excel/CSV Exporter (UTF-8 with BOM for Excel Persian Compatibility)
-  const handleExportComprehensiveCSV = (type: 'users' | 'subscriptions') => {
+  const handleExportComprehensiveCSV = async (type: 'users' | 'subscriptions') => {
     try {
+      // The file holds every row, so it walks all pages; the screen keeps only what it shows.
+      const everyRow = async <T extends { id: string }>(): Promise<T[]> => {
+        let all: T[] = [];
+        for (let offset = 0; ; offset += ADMIN_EXPORT_PAGE) {
+          const page = await fetchPage(type, offset, ADMIN_EXPORT_PAGE);
+          all = appendNew(all, page.items as T[]);
+          if (page.items.length === 0 || offset + page.items.length >= page.total) return all;
+        }
+      };
       let csvContent = '';
       let fileName = '';
 
@@ -588,7 +489,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
           'تعداد تراکنش‌های پرداخت'
         ];
 
-        const rows = users.map(u => {
+        const rows = (await everyRow<AdminUserItem>()).map(u => {
           const role = u.isSuperAdmin ? 'سوپر ادمین (فرمانده ارشد)' : u.isAdmin ? 'مدیر سامانه' : 'کاربر عادی';
           const passLabel = holdsPass(u) ? 'دارای گذرنامه' : 'بدون گذرنامه';
           const jalaliCreated = u.createdAt ? formatPersianDate(u.createdAt.split('T')[0]) : '---';
@@ -601,8 +502,6 @@ export const AdminView: React.FC<AdminViewProps> = ({
             const diff = Math.ceil((new Date(passEnd).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
             remainingDays = diff > 0 ? String(diff) : 'منقضی‌شده';
           }
-
-          const userSubsCount = subscriptions.filter(s => s.userId === u.id && s.status === 'SUCCESS').length;
 
           return [
             `"${u.id}"`,
@@ -618,7 +517,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
             `"${remainingDays}"`,
             `"${u.logsCount || 0}"`,
             `"${u.cyclesCount || 0}"`,
-            `"${userSubsCount}"`
+            `"${u.subscriptionsCount || 0}"`
           ].join(',');
         });
 
@@ -638,17 +537,16 @@ export const AdminView: React.FC<AdminViewProps> = ({
           'تاریخ و ساعت (میلادی)'
         ];
 
-        const rows = subscriptions.map(s => {
+        const rows = (await everyRow<AdminSubscriptionItem>()).map(s => {
           const jalaliDate = s.createdAt ? formatPersianDate(s.createdAt.split('T')[0]) : '---';
           const statusFa = s.status === 'SUCCESS' ? 'موفق' : s.status === 'FAILED' ? 'ناموفق' : 'در انتظار';
           const planTitle = getPlanById(s.planId)?.titleFa ?? s.planId;
-          const matchedUser = users.find(u => u.id === s.userId);
-          const userName = matchedUser?.name || 'کاربر';
+          const userName = s.userName || 'کاربر';
 
           return [
             `"${s.id}"`,
             `"${userName.replace(/"/g, '""')}"`,
-            `"${s.userId}"`,
+            `"${s.userId ?? '---'}"`,
             `"${planTitle}"`,
             `"${s.amount}"`,
             `"${statusFa}"`,
@@ -666,58 +564,34 @@ export const AdminView: React.FC<AdminViewProps> = ({
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       downloadBlob(blob, fileName);
       soundFX.playCheck();
+      setActionTone('success');
       setActionMessage(`فایل اکسل/CSV جامع (${fileName}) با موفقیت دانلود گردید.`);
     } catch (err) {
       console.error('Export error:', err);
+      setActionTone('error');
       setActionMessage('ایجاد فایل گزارش اکسل ناموفق بود؛ لطفاً دسترسی مرورگر را بررسی کرده و مجدداً امتحان نمایید.');
     }
   };
 
-  // Phase 2: Derive Cohort Lifecycle Data
   const cohortData = React.useMemo(() => {
-    const now = new Date().getTime();
-    const MS_PER_DAY = 24 * 60 * 60 * 1000;
-
-    const newUsers = users.filter(u => (now - new Date(u.createdAt).getTime()) <= 7 * MS_PER_DAY);
-    const middleUsers = users.filter(u => {
-      const diff = now - new Date(u.createdAt).getTime();
-      return diff > 7 * MS_PER_DAY && diff <= 30 * MS_PER_DAY;
+    const view = (c?: AdminCohort) => ({
+      count: c?.count ?? 0,
+      activeRate: c?.count ? Math.round((c.active / c.count) * 100) : 0,
+      passCount: c?.passHolders ?? 0,
     });
-    const veteranUsers = users.filter(u => (now - new Date(u.createdAt).getTime()) > 30 * MS_PER_DAY);
-
-    const calcActiveRate = (arr: AdminUserItem[]) => {
-      if (arr.length === 0) return 0;
-      const active = arr.filter(u => (u.logsCount || 0) > 0).length;
-      return Math.round((active / arr.length) * 100);
-    };
-
     return {
-      newbies: {
-        count: newUsers.length,
-        activeRate: calcActiveRate(newUsers),
-        passCount: newUsers.filter(u => holdsPass(u)).length
-      },
-      settled: {
-        count: middleUsers.length,
-        activeRate: calcActiveRate(middleUsers),
-        passCount: middleUsers.filter(u => holdsPass(u)).length
-      },
-      veterans: {
-        count: veteranUsers.length,
-        activeRate: calcActiveRate(veteranUsers),
-        passCount: veteranUsers.filter(u => holdsPass(u)).length
-      }
+      newbies: view(growth?.cohorts.newbies),
+      settled: view(growth?.cohorts.settled),
+      veterans: view(growth?.cohorts.veterans),
     };
-  }, [users]);
+  }, [growth]);
 
   // Copy Executive KPI Summary Report for Product Manager / Management
   const handleCopyExecutiveSummary = () => {
-    const passCount = users.filter(u => holdsPass(u)).length;
-    const conversionRate = users.length > 0 ? ((passCount / users.length) * 100).toFixed(1) : '۰';
-    const totalRev = stats?.totalRevenueToman || 0;
-    const successfulSubs = subscriptions.filter(s => s.status === 'SUCCESS').length;
-    const activeUsersCount = users.filter(u => (u.logsCount || 0) > 0).length;
-    const activeRate = users.length > 0 ? ((activeUsersCount / users.length) * 100).toFixed(0) : '۰';
+    if (!growth) return;
+    const { count, active, paidTransactions: successfulSubs } = growth.totals;
+    const activeUsersCount = active;
+    const activeRate = count > 0 ? ((active / count) * 100).toFixed(0) : '۰';
 
     const report = `گزارش تحلیلی و عملکرد سیستم دیسیپلین بوشیدو
 بازه زمانی گزارش: ${analyticsTimeRange === '7d' ? '۷ روز اخیر' : analyticsTimeRange === '30d' ? '۳۰ روز اخیر' : analyticsTimeRange === '90d' ? '۹۰ روز اخیر (فصل)' : analyticsTimeRange === '1y' ? '۱ سال اخیر' : 'کل تاریخچه'}
@@ -744,20 +618,6 @@ export const AdminView: React.FC<AdminViewProps> = ({
       console.error('Copy report error:', err);
     });
   };
-
-  const filteredUsers = users.filter(u => {
-    const matchesSearch = 
-      (u.name && u.name.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (u.email && u.email.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (u.phoneNumber && u.phoneNumber.includes(searchQuery)) ||
-      u.id.includes(searchQuery);
-
-    if (!matchesSearch) return false;
-
-    if (filterPass === 'pass') return holdsPass(u);
-    if (filterPass === 'none') return !holdsPass(u);
-    return true;
-  });
 
   return (
     <div className="ds-page-stack animate-in fade-in duration-200 w-full layout-view-wide" dir="rtl">
@@ -844,7 +704,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
           </div>
           <div className="mt-3">
             <span className="text-2xl font-bold text-role-primary font-mono">
-              {toPersianDigits(stats?.totalUsers ?? users.length ?? 0)}
+              {toPersianDigits(stats?.totalUsers ?? 0)}
             </span>
             <span className="text-xs text-role-muted ms-2">کاربر</span>
           </div>
@@ -858,7 +718,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
           </div>
           <div className="mt-3">
             <span className="text-2xl font-bold text-role-primary font-mono">
-              {toPersianDigits(stats?.passHolders ?? users.filter(u => holdsPass(u)).length)}
+              {toPersianDigits(stats?.passHolders ?? 0)}
             </span>
             <span className="text-xs text-role-muted ms-2">کاربر</span>
           </div>
@@ -914,7 +774,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
         {activeSubTab === 'analytics' && (
           <AdminAnalyticsTab
             stats={stats}
-            users={users}
+            totals={growth?.totals ?? EMPTY_TOTALS}
             analyticsTimeRange={analyticsTimeRange}
             setAnalyticsTimeRange={setAnalyticsTimeRange}
             macroAnalytics={macroAnalytics}
@@ -932,8 +792,11 @@ export const AdminView: React.FC<AdminViewProps> = ({
         {activeSubTab === 'users' && (
           <AdminUsersTab
             currentUser={currentUser}
-            users={users}
-            filteredUsers={filteredUsers}
+            totals={growth?.totals ?? EMPTY_TOTALS}
+            filteredUsers={users}
+            matchCount={usersTotal}
+            isLoadingMore={isLoadingMore}
+            onLoadMore={() => void loadMore('users')}
             isCallerSuperAdmin={isCallerSuperAdmin}
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
@@ -963,6 +826,10 @@ export const AdminView: React.FC<AdminViewProps> = ({
         {activeSubTab === 'subscriptions' && (
           <AdminSubscriptionsTab
             subscriptions={subscriptions}
+            totals={growth?.totals ?? EMPTY_TOTALS}
+            totalRevenueToman={stats?.totalRevenueToman ?? 0}
+            isLoadingMore={isLoadingMore}
+            onLoadMore={() => void loadMore('subscriptions')}
             handleExportComprehensiveCSV={handleExportComprehensiveCSV}
           />
         )}

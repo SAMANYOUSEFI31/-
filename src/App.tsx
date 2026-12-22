@@ -510,11 +510,6 @@ export default function App() {
     remoteRefetchRef,
   });
 
-  // ADR-031: live updates from other tabs and devices.
-  useLiveSync({
-    authToken, featureFlags, activeAccountRef, authTokenRef, remoteRefetchRef, setReviews, goalsSetters,
-  });
-
   const currentCycle = useMemo(() => {
     return systemState.cycles.find(c => c.id === activeCycleId) || systemState.cycles[0] || null;
   }, [systemState.cycles, activeCycleId]);
@@ -595,6 +590,12 @@ export default function App() {
     showAppToast,
     requestSync,
     surfaceSessionExpired,
+  });
+
+  // ADR-031: live updates from other tabs and devices.
+  useLiveSync({
+    authToken, featureFlags, activeAccountRef, authTokenRef, remoteRefetchRef, setReviews, goalsSetters,
+    refreshProfile: handleRefreshUserProfile,
   });
 
   const {

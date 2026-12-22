@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "strictNullChecks": true },
+  "include": ["server", "server.ts", "api", "src/vite-env.d.ts"]
+}
