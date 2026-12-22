@@ -178,8 +178,9 @@ describe('Bushido API Routing & Health Invariants Suite (Pre-Launch Lock)', () =
 
       const cyclePayload = {
         title: 'فصل آزمایشی مسیر',
-        startDate: '1405-01-01',
-        endDate: '1405-03-31',
+        startDate: '2026-09-01',
+        endDate: '2026-11-29',
+        clientLogicalToday: '2026-09-01',
         targetTheme: 'تمرکز و انضباط',
         rules: ['تنظیم خواب ساعت ۵']
       };
@@ -249,8 +250,9 @@ describe('Bushido API Routing & Health Invariants Suite (Pre-Launch Lock)', () =
       // Create parent cycle first
       const cyclePayload = {
         title: 'فصل گزارش‌ها',
-        startDate: '1405-01-01',
-        endDate: '1405-03-31',
+        startDate: '2026-09-01',
+        endDate: '2026-11-29',
+        clientLogicalToday: '2026-09-01',
         targetTheme: 'معنا یا چرایی تست'
       };
       const cycleRes = await fetch(`${baseUrl}/api?path=cycles`, {
@@ -266,8 +268,7 @@ describe('Bushido API Routing & Health Invariants Suite (Pre-Launch Lock)', () =
       const parentCycleId = cycleData.cycle.id;
 
       const day = String(Math.floor(1 + Math.random() * 28)).padStart(2, '0');
-      const month = String(Math.floor(1 + Math.random() * 12)).padStart(2, '0');
-      const uniqueDate = `1406-${month}-${day}`;
+      const uniqueDate = `2026-10-${day}`;
       const logPayload = {
         cycleId: parentCycleId,
         date: uniqueDate,

@@ -38,7 +38,8 @@ import {
 } from '../features/goals';
 import type { GoalEndDecision } from '../features/goals/GoalEndReviewCard';
 import { PassRequiredFromServer } from '../features/goals/goalsMutations';
-import { passRequiredMessageFa } from '../../shared/offer/entitlement';
+import type { GoalRefusal } from './passGateClient';
+import { passRequiredMessageFa, type PassGateReason } from '../../shared/offer/entitlement';
 import {
   enqueueOfflineMutation,
   shouldQueueOfflineMutation,
@@ -50,6 +51,15 @@ import {
 } from './goalsLoadHelpers';
 import { readSessionToken } from '../shared/auth/sessionTokenStore';
 
+export type GoalCreateOutcome = 'created' | 'refused';
+
+export interface CreateGoalOptions {
+  /** ADR-041 §3: right after a new season the client profile may be stale; the server decides. */
+  skipClientGate?: boolean;
+  /** false when the caller keeps the refused text itself (the Battlefield field). */
+  keepRefusedInput?: boolean;
+}
+
 export function useAppGoalsOrchestration(options: {
   ownerId: string | null | undefined;
   authToken: string | null;
@@ -57,9 +67,9 @@ export function useAppGoalsOrchestration(options: {
   /** Logical today (night-owl cutoff applied) — link periods use the user's day. */
   getToday: () => string;
   /** ADR-040: null when a new goal is allowed today; else the sentence to show (passGateClient). */
-  goalPassRefusal?: () => string | null;
+  goalPassRefusal?: () => GoalRefusal | null;
   /** Show a refused create (402 PASS_REQUIRED or the client preflight); the input is kept. */
-  onPassRequired?: (messageFa: string) => void;
+  onPassRequired?: (messageFa: string, reason?: PassGateReason) => void;
 }) {
   const { ownerId, authToken, navigateTab, getToday, goalPassRefusal, onPassRequired } = options;
 
@@ -238,17 +248,19 @@ export function useAppGoalsOrchestration(options: {
   );
 
   const handleCreateGoal = useCallback(
-    async (result: CreateGoalFlowResult) => {
+    async (result: CreateGoalFlowResult, options: CreateGoalOptions = {}): Promise<GoalCreateOutcome> => {
       // ADR-040: a new goal after the free season needs a pass. The flow reopens with the
       // user's own input (never lost), and the reason is shown.
-      const keepInput = (messageFa: string) => {
-        setContinueGoalDraft({ ...result });
-        onPassRequired?.(messageFa);
+      const keepInput = (messageFa: string, reason?: PassGateReason) => {
+        if (options.keepRefusedInput !== false) setContinueGoalDraft({ ...result });
+        onPassRequired?.(messageFa, reason);
       };
-      const refusal = goalPassRefusal?.() ?? null;
+      const refusal = options.skipClientGate ? null : (goalPassRefusal?.() ?? null);
       if (refusal) {
-        keepInput(refusal);
-        return;
+        // The form that called this clears its draft as it closes; put the input back after that.
+        await Promise.resolve();
+        keepInput(refusal.messageFa, refusal.reason);
+        return 'refused';
       }
       let created: Goal;
       try {
@@ -262,8 +274,8 @@ export function useAppGoalsOrchestration(options: {
         });
       } catch (error) {
         if (error instanceof PassRequiredFromServer) {
-          keepInput(error.messageFa || passRequiredMessageFa('goal'));
-          return;
+          keepInput(error.messageFa || passRequiredMessageFa('goal', error.reason), error.reason);
+          return 'refused';
         }
         throw error;
       }
@@ -321,6 +333,7 @@ export function useAppGoalsOrchestration(options: {
         });
         setGoals((prev) => prev.map((g) => (g.id === predecessor.id ? closed : g)));
       }
+      return 'created';
     },
     [goals, goalsAuth, getToday, goalPassRefusal, onPassRequired, handleCreateReview, putLocalHabitLink, putLocalPillarLink]
   );

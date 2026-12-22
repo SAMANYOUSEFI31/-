@@ -331,6 +331,7 @@ describe('Phase 6.2: Multi-Device Reliability and Convergence Hardening', () => 
         clientOperationId: cycleOpId,
         title: 'Idempotent Cycle',
         startDate: '2026-09-01',
+        clientLogicalToday: '2026-09-01',
         endDate: '2026-09-30'
       ,
           targetTheme: 'معنا یا چرایی تست'
@@ -349,6 +350,7 @@ describe('Phase 6.2: Multi-Device Reliability and Convergence Hardening', () => 
         clientOperationId: cycleOpId,
         title: 'Idempotent Cycle',
         startDate: '2026-09-01',
+        clientLogicalToday: '2026-09-01',
         endDate: '2026-09-30'
       ,
           targetTheme: 'معنا یا چرایی تست'

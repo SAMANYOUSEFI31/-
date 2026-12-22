@@ -4,10 +4,11 @@ import { CreateCycleInput, Cycle, DailyLog, Review, UserProfile } from '../../sh
 import type { CreateCyclePrefill, CycleEndDecision } from '../../shared/engine/cycleEnd';
 import { EarlyEndConfirmDialog } from '../features/reviews/EarlyEndConfirmDialog';
 import { CycleEndReview } from '../features/reviews/CycleEndReview';
+import type { MissionDraft } from '../features/goals/missionGoal';
 import type { FeatureFlags } from '../../shared/config/featureFlags';
 import { AutopsyModal } from '../features/autopsy/AutopsyModal';
 import { PaymentModal } from '../features/payment/PaymentModal';
-import { PassRequiredDialog } from '../features/payment/PassRequiredDialog';
+import { PassRequiredDialog, type PassRequiredNotice } from '../features/payment/PassRequiredDialog';
 import { LogoutUnsentDialog } from '../features/auth/LogoutUnsentDialog';
 import type { UnsentWrites } from '../sync/unsentWrites';
 import { AuthModal } from '../features/auth/AuthModal';
@@ -49,10 +50,11 @@ export interface AppModalHostProps {
   onSaveAutopsyLog: (log: DailyLog) => void;
   onCloseAutopsy: () => void;
   onClosePayment: () => void;
-  /** ADR-040: the pass gate's reason (null = closed). */
-  passRequiredMessage?: string | null;
+  /** ADR-040: the pass gate's answer (null = closed). */
+  passRequired?: PassRequiredNotice | null;
   onClosePassRequired?: () => void;
   onSeePassesFromPassRequired?: () => void;
+  onStartSeasonFromPassRequired?: () => void;
   onUpgradeSuccess: (profile: UserProfile) => void;
   onCloseAuth: () => void;
   onAuthSuccess: (token: string, user: UserProfile) => void;
@@ -75,6 +77,8 @@ export interface AppModalHostProps {
   promise?: { visible: boolean; canViewSample: boolean; onStart: () => void; onViewSample: () => void };
   /** M3 cycle end (ADR-025, ADR-023 §4). */
   createCyclePrefill?: CreateCyclePrefill | null;
+  /** «ادامه»: the previous season's one mission (ADR-041 §3). */
+  missionPrefill?: MissionDraft | null;
   canEndCurrentCycleEarly?: boolean;
   onRequestEarlyEnd?: (cycleId: string) => void;
   earlyEndCycle?: Cycle | null;
@@ -119,9 +123,10 @@ export function AppModalHost({
   onSaveAutopsyLog,
   onCloseAutopsy,
   onClosePayment,
-  passRequiredMessage = null,
+  passRequired = null,
   onClosePassRequired,
   onSeePassesFromPassRequired,
+  onStartSeasonFromPassRequired,
   onUpgradeSuccess,
   onCloseAuth,
   onAuthSuccess,
@@ -145,6 +150,7 @@ export function AppModalHost({
   onTourSkip,
   promise,
   createCyclePrefill = null,
+  missionPrefill = null,
   canEndCurrentCycleEarly = false,
   onRequestEarlyEnd,
   earlyEndCycle = null,
@@ -196,10 +202,10 @@ export function AppModalHost({
       />
 
       <PassRequiredDialog
-        open={Boolean(passRequiredMessage)}
-        messageFa={passRequiredMessage ?? ''}
+        notice={passRequired ?? null}
         onClose={() => onClosePassRequired?.()}
         onSeePasses={() => onSeePassesFromPassRequired?.()}
+        onStartSeason={() => onStartSeasonFromPassRequired?.()}
       />
 
       <AnimatePresence>
@@ -229,6 +235,7 @@ export function AppModalHost({
         featureFlags={featureFlags}
         previousMeaning={previousMeaning}
         prefill={createCyclePrefill}
+        missionPrefill={missionPrefill}
         onRequestEarlyEnd={onRequestEarlyEnd}
         onClose={onCloseCreateCycle}
         onCreateCycle={onCreateCycle}

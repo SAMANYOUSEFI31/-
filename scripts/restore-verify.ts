@@ -614,6 +614,9 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
     }
   });
 
+  await prisma.rateLimitBucket.create({
+    data: { key: "restore-proof-bucket", count: 3, resetAt: new Date("2026-09-04T00:00:00Z") }
+  });
   await assertSeedFillsEveryColumn(prisma);
 
   const usersCount = 3;
@@ -629,10 +632,11 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
   const goalCheckinsCount = 2;
   const goalHabitLinksCount = 1;
   const goalPillarLinksCount = 1;
+  const rateLimitBucketsCount = 1;
   const totalRows =
     usersCount + cyclesCount + dailyLogsCount + otpCodesCount + subscriptionsCount +
     bootcampProgressCount + productEventsCount + reviewsCount + goalsCount + goalHabitsCount +
-    goalCheckinsCount + goalHabitLinksCount + goalPillarLinksCount;
+    goalCheckinsCount + goalHabitLinksCount + goalPillarLinksCount + rateLimitBucketsCount;
 
   return {
     usersCount,
@@ -1076,8 +1080,8 @@ export async function runRestoreVerification(
     } else if (sourcePrisma) {
       let deepMismatch = false;
       for (const table of REQUIRED_TABLES) {
-        const srcRecords: any[] = await sourcePrisma.$queryRawUnsafe(`SELECT * FROM "${table}" ORDER BY id ASC;`);
-        const dstRecords: any[] = await restoredPrisma.$queryRawUnsafe(`SELECT * FROM "${table}" ORDER BY id ASC;`);
+        const srcRecords: any[] = await sourcePrisma.$queryRawUnsafe(`SELECT * FROM "${table}" ORDER BY 1 ASC;`);
+        const dstRecords: any[] = await restoredPrisma.$queryRawUnsafe(`SELECT * FROM "${table}" ORDER BY 1 ASC;`);
 
         if (srcRecords.length !== dstRecords.length) {
           deepMismatch = true;
@@ -1103,7 +1107,7 @@ export async function runRestoreVerification(
           missingDigest = true;
           break;
         }
-        const dstRecords: any[] = await restoredPrisma.$queryRawUnsafe(`SELECT * FROM "${table}" ORDER BY id ASC;`);
+        const dstRecords: any[] = await restoredPrisma.$queryRawUnsafe(`SELECT * FROM "${table}" ORDER BY 1 ASC;`);
         const dstDigest = computeDeterministicTableDigest(dstRecords);
         if (dstDigest !== expectedDigest) {
           digestMismatch = true;

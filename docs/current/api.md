@@ -1,6 +1,6 @@
 # قرارداد API و روتینگ سرور (API SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-043](../decisions/043-postgres-aggregates-and-scale.md)؛ N4: سقف یادداشت مرور؛ N6: یادآور تقویم؛ ممیزی Gemini: `loggedOnDay`؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل: `focusGoalHabitId`، پنجرهٔ ثبت با تأخیر و `clientLogicalToday`، کات‌آف ۰..۴؛ تأییدشده مستقیم از فایل‌های `server/routes/*.routes.ts`، `server.ts`، `api/index.js`، `server/middleware/security.ts`، `server/utils/validation.ts`، `server/utils/logDateWindow.ts` و `server/db/goals.ts`)
+> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-043](../decisions/043-postgres-aggregates-and-scale.md)؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ N4: سقف یادداشت مرور؛ N6: یادآور تقویم؛ ممیزی Gemini: `loggedOnDay`؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل: `focusGoalHabitId`، پنجرهٔ ثبت با تأخیر و `clientLogicalToday`، کات‌آف ۰..۴؛ تأییدشده مستقیم از فایل‌های `server/routes/*.routes.ts`، `server.ts`، `api/index.js`، `server/middleware/security.ts`، `server/utils/validation.ts`، `server/utils/logDateWindow.ts` و `server/db/goals.ts`)
 >
 > **منبع حقیقت برای:** فهرست کامل مسیرهای `/api/*`، سطح دسترسی، کدهای خطای استاندارد، محدودیت نرخ (Rate Limit) و قرارداد روتینگ Vercel (`?path=`).
 >
@@ -36,8 +36,11 @@ flowchart TD
 | لایه                | مسیر پوشش                           | سقف مجاز                                          | دامنه                                   |
 | ------------------- | ----------------------------------- | ------------------------------------------------- | --------------------------------------- |
 | **عمومی API**       | `/api/*`                            | ۶۰۰ درخواست در دقیقه                              | بر اساس IP (`apiRateLimiter`)           |
-| **تلاش اعتبارنامه** | `POST /api/auth/*` (به‌جز `logout`) | ۴۰ در ۱۵ دقیقه (IP) + ۱۰ در ۱۵ دقیقه (IP + شناسه) | ترکیبی (`credentialAttemptRateLimiter`)؛ شماره موبایل پیش از ساخت باکت با `normalizePhoneNumber` یکسان می‌شود |
+| **تلاش اعتبارنامه** | `POST /api/auth/*` (به‌جز `logout`) و دو مسیر حذف حساب | ۴۰ در ۱۵ دقیقه (IP) + ۱۰ در ۱۵ دقیقه (IP + شناسه) | ترکیبی (`credentialAttemptRateLimiter`)؛ شماره موبایل پیش از ساخت باکت با `normalizePhoneNumber` یکسان می‌شود |
+| **پیامک**           | هر مسیری که OTP می‌فرستد            | ۱۰ در روز برای هر شماره · ۵۰۰ در روز کل (`SMS_DAILY_MAX`) | `server/sms/budget.ts` ← `429 SMS_DAILY_LIMIT` |
 | **دستهٔ رویدادها**  | `POST /api/events/batch`            | ۳۰ درخواست در دقیقه                               | ترکیبی (`eventsBatchRateLimiter`)       |
+
+شمارندهٔ «تلاش اعتبارنامه» و «پیامک» در جدول `RateLimitBucket` است و بین همهٔ نمونه‌های سرور مشترک؛ اگر دیتابیس پاسخ ندهد به حافظهٔ همان نمونه برمی‌گردد. دو سقف دیگر عمداً در حافظه‌اند (`server/db/rateLimit.ts`، [ADR-044](../decisions/044-server-decides-gate-and-limits.md) §۵).
 
 ### فهرست کامل مسیرهای `/api/*`
 
@@ -71,7 +74,7 @@ flowchart TD
 | متد      | مسیر                                                       | دسترسی | کاربرد                                                             |
 | -------- | ---------------------------------------------------------- | ------ | ------------------------------------------------------------------ |
 | `GET`    | `/api/cycles` · `/api/cycles/:id`                          | کاربر  | لیست یا جزئیات فصل‌های کاربر                                      |
-| `POST`   | `/api/cycles`                                              | کاربر  | ساخت فصل (ایدمپوتنت با `clientOperationId`)؛ پس از فصل اول رایگان بدون گذرنامه `402 PASS_REQUIRED` (§گذرنامه). `clientLogicalToday` اختیاری: اگر باشد، `startDate` پیش از «امروز منطقی منهای ۲» با `400` رد می‌شود (کف شروع ت۶) |
+| `POST`   | `/api/cycles`                                              | کاربر  | ساخت فصل (ایدمپوتنت با `clientOperationId`)؛ پس از فصل اول رایگان بدون گذرنامه `402 PASS_REQUIRED` (§گذرنامه). `startDate` پیش از «امروز منطقی منهای ۲» یا بیش از ۳۰ روز جلوتر ← `400`؛ بی `clientLogicalToday` با آسان‌گیرترین روز سنجیده می‌شود. بازه باید ۳۰ یا ۹۰ روز و برابر `lengthDays` باشد. `inheritedStreak` کلاینت نادیده گرفته می‌شود ([ADR-044](../decisions/044-server-decides-gate-and-limits.md)) |
 | `PUT`    | `/api/cycles/:id`                                          | کاربر  | ویرایش فصل / پایان زودهنگام (نیازمند `expectedRevision`)؛ فیلد `verdict` پذیرفته نمی‌شود |
 | `PUT`    | `/api/cycles/:id/archive` · `/restore`                     | کاربر  | بایگانی یا خروج از بایگانی (نیازمند `expectedRevision`)            |
 | `DELETE` | `/api/cycles/:id`                                          | کاربر  | حذف دائمی فصل، لاگ‌ها و مرورهایش (نیازمند `expectedRevision`)     |
@@ -110,12 +113,12 @@ flowchart TD
 
 | متد            | مسیر                                    | دسترسی | کاربرد                                                                           |
 | -------------- | --------------------------------------- | ------ | -------------------------------------------------------------------------------- |
-| `GET` / `POST` | `/api/reviews` · `GET /api/reviews/:id` | کاربر  | دریافت و ثبت مرور (`weekly` / `goal_end` / `cycle_end`). سقف `note`: ۲۸۰ نویسه، برای `cycle_end` ۱۵۰۰ (`reviewNoteCeiling` در `shared/config/reviewConfig.ts`)؛ بلندتر ← `400`                          |
+| `GET` / `POST` | `/api/reviews` · `GET /api/reviews/:id` | کاربر  | دریافت و ثبت مرور (`weekly` / `goal_end` / `cycle_end`). `cycleId` برای `weekly` و `cycle_end` الزامی است و فصل یا هدفی که مال کاربر نیست `404` می‌گیرد. سقف `note`: ۲۸۰ نویسه، برای `cycle_end` ۱۵۰۰ (`reviewNoteCeiling` در `shared/config/reviewConfig.ts`)؛ بلندتر ← `400`                          |
 | `POST`         | `/api/events/batch`                     | کاربر  | ارسال دسته‌ای `ProductEvent` (حداکثر ۵۰ رویداد؛ با `analyticsOptOut` پاسخ `204`) |
 | `GET`          | `/api/sync/cursor`                      | کاربر  | اثر انگشت داده‌های کاربر برای Live Sync (`Cache-Control: no-store`)              |
 | `POST`         | `/api/me/reset-data`                    | کاربر  | پاک‌سازی دائمی داده‌های تمرین؛ `datasetGeneration` یکی زیاد می‌شود                |
-| `POST`         | `/api/me/delete-account/send-otp`       | کاربر  | ارسال OTP حذف حساب (`ACCOUNT_DELETION`)                                          |
-| `POST`         | `/api/me/delete-account`                | کاربر  | حذف حساب پس از رمز یا OTP؛ تراکنش‌ها ناشناس می‌مانند                                 |
+| `POST`         | `/api/me/delete-account/send-otp`       | کاربر  | ارسال OTP حذف حساب (`ACCOUNT_DELETION`)؛ فاصله یا سقف پیامک ← `429` با `retryAfterSeconds` |
+| `POST`         | `/api/me/delete-account`                | کاربر  | حذف حساب پس از رمز یا OTP؛ تراکنش‌ها ناشناس می‌مانند و کوکی نشست پاک می‌شود |
 
 #### گذرنامهٔ فصل، راهنما، پرداخت و مدیریت (`pass` · `bootcamp` · `payment` · `admin`)
 
@@ -123,10 +126,9 @@ flowchart TD
 | -------------- | ------------------------------------------------------------------------------- | --------------- | -------------------------------------------------------- |
 | `GET`          | `/api/pass`                                                                     | کاربر           | `offer` (خروجی `resolveOfferStatus`) و نمایهٔ عمومی کاربر |
 | `POST`         | `/api/pass/pause` · `/api/pass/resume`                                          | کاربر           | مکث بین دو فصل (یک بار در هر فاصله، حداکثر ۳۰ روز؛ رد: `409 PAUSE_NOT_ALLOWED` با `reason` و `messageFa`) · پایان مکث (بی‌اثر اگر مکثی نیست) |
-| `GET`          | `/api/bootcamp/program`                                                         | عمومی           | کاتالوگ درس‌های راهنما                                   |
-| `GET` / `POST` | `/api/bootcamp/me` · `/api/bootcamp/progress`                                   | کاربر           | `me`: `offer` (خروجی `resolveOfferStatus`) و پیشرفت · `progress`: علامت خواندن درس، فقط با دسترسی `full`؛ وگرنه `403 GUIDE_LOCKED`، برنامهٔ ناشناخته `400 INVALID_PROGRAM` |
+| `GET` / `POST` | `/api/bootcamp/me` · `/api/bootcamp/progress`                                   | کاربر           | `me`: `offer` (خروجی `resolveOfferStatus`)، پیشرفت و متن درس‌ها به اندازهٔ دسترسی (متن کامل در هیچ مسیر عمومی نیست) · `progress`: علامت خواندن درس، فقط با دسترسی `full`؛ وگرنه `403 GUIDE_LOCKED`، برنامهٔ ناشناخته `400 INVALID_PROGRAM` |
 | `GET`          | `/api/plans` · `/api/payment/plans`                                             | عمومی           | کاتالوگ مرجع دو گذرنامه (`cycle_pass_90d`، `cycle_pass_annual`) |
-| `POST`         | `/api/payment/request` · `/api/payment/verify`                                  | کاربر           | شروع و راستی‌آزمایی تراکنش پرداخت؛ `user` پاسخ (با فیلدهای گذرنامه) فقط از کاربر سرور می‌آید و مقدار ساختگی ندارد |
+| `POST`         | `/api/payment/request` · `/api/payment/verify`                                  | کاربر           | شروع و راستی‌آزمایی تراکنش پرداخت؛ فیلد ناشناخته در `request` ← `400`؛ `user` پاسخ (با فیلدهای گذرنامه) فقط از کاربر سرور می‌آید و مقدار ساختگی ندارد |
 | `GET`          | `/api/user/subscriptions` · `/api/subscriptions/my`                             | کاربر           | تاریخچهٔ خریدهای گذرنامهٔ کاربر                          |
 | `GET`          | `/api/admin/stats` · `/role` · `/discipline-kpis?range=` · `/growth?range=`      | ادمین           | آمار، نقش، KPIهای حلقهٔ انضباط و شاخص‌های رشد (`7d`، `30d`، `90d`، `1y`، `all`) |
 | `GET`          | `/api/admin/users?limit&offset&q&pass` · `/api/admin/subscriptions?limit&offset` | ادمین           | فهرست صفحه‌ای: `{ users, total }` و `{ subscriptions, total }`؛ پیش‌فرض ۵۰ و سقف ۵۰۰ ردیف؛ `q` در نام، تماس و شناسه؛ `pass` = `all`، `pass`، `none`. تراکنش حساب حذف‌شده `userId: null` دارد |
@@ -157,6 +159,6 @@ flowchart TD
     - صف آفلاین `400` را قرنطینه می‌کند؛ چون کلاینت `clientLogicalToday` لحظهٔ ثبت را روی آیتم صف نگه می‌دارد، تیک آفلاینِ معتبر بعداً رد نمی‌شود ([`offline-sync.md`](./offline-sync.md)).
   - `POST /api/logs` (و نام‌های مستعار) و `PUT /api/logs/:id` وقتی `cycleId` عوض می‌شود: تاریخی **پیش از `startDate` فصل** ← `400` با `code: 'LOG_BEFORE_CYCLE_START'` و «این روز پیش از شروع فصل است؛ پایه‌های خانه از روز شروع فصل ثبت می‌شوند.» گزاره همان `isDateBeforeCycleStart` کلاینت است (`shared/engine/cycleDayRange.ts`، One Base). بعد از پایان فصل هنوز فقط در رابط قفل است (موج تثبیت ۲۰۲۶-۱۲-۱۵، بند ۵).
   - `PUT /api/cycles/:id` و `PUT /api/cycles/:id/restore` (از ۲۰۲۶-۱۲-۱۵): اگر فصل دوباره زنده شود (خروج از بایگانی) یا بازه‌اش بزرگ‌تر شود (شروع زودتر، پایان دیرتر، بازگرداندن پایان برنامه‌ریزی‌شده) و با فصل زندهٔ دیگری روز مشترک پیدا کند ← `400 CYCLE_OVERLAP` و هیچ تغییری ذخیره نمی‌شود. کوتاه کردن و بایگانی هرگز چک نمی‌شوند تا تداخل قدیمی هیچ‌وقت جلوی پایان دادن را نگیرد (`assertCycleUpdateRangeAllowed` در `server/db/cycles.ts`، همان `findOverlappingCycle`).
-  - هنوز چک نمی‌شود: بازهٔ ثبت روز **بعد از پایان** فصل (پیش از شروع از ۲۰۲۶-۱۲-۱۵ رد می‌شود)، و `inheritedStreak` (۰۹ §۴).
+  - هنوز چک نمی‌شود: بازهٔ ثبت روز **بعد از پایان** فصل (پیش از شروع از ۲۰۲۶-۱۲-۱۵ رد می‌شود).
 - **نسل داده:** ساخت فصل، upsert روز، ساخت هدف/عادت/پیوند، چک‌این و ثبت مرور هدر `X-Dataset-Generation` را با نسل فعلی کاربر مقایسه می‌کنند. نسل کهنه ← `409 DATASET_GENERATION_STALE`. نبود هدر = نسل ۱.
 - **حذف حساب:** `POST /api/me/delete-account` جزئیات در [`data-retention.md`](./data-retention.md).

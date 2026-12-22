@@ -341,6 +341,7 @@ async function main() {
       "GoalCheckin",
       "GoalHabitLink",
       "GoalPillarLink",
+      "RateLimitBucket",
       "_prisma_migrations"
     ];
     for (const reqTable of requiredTables) {

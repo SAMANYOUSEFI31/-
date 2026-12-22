@@ -2,6 +2,12 @@ import React, { useState } from 'react';
 import { Button, TextField } from '../../design-system';
 import { wipeAccountScopedLocalData } from '../../sync/logoutWipe';
 
+/** The server's own sentence (wait time, wrong code, admin account), else the general one. */
+async function refusalMessage(res: Response | null, fallbackFa: string): Promise<string> {
+  const body = await res?.json().catch(() => null);
+  return typeof body?.messageFa === 'string' && body.messageFa ? body.messageFa : fallbackFa;
+}
+
 export function DeleteAccountPanel({
   authToken,
   ownerId,
@@ -28,7 +34,7 @@ export function DeleteAccountPanel({
       headers: { Authorization: `Bearer ${authToken}` },
     }).catch(() => null);
     if (!res || !res.ok) {
-      onShowToast?.('ارسال کد تأیید انجام نشد.', 'error');
+      onShowToast?.(await refusalMessage(res, 'ارسال کد تأیید انجام نشد.'), 'error');
       return;
     }
     onShowToast?.('کد تأیید حذف حساب فرستاده شد.', 'info');
@@ -48,7 +54,10 @@ export function DeleteAccountPanel({
         }),
       }).catch(() => null);
       if (!res || !res.ok) {
-        onShowToast?.('حذف حساب انجام نشد. رمز یا کد را دوباره بررسی کن.', 'error');
+        onShowToast?.(
+          await refusalMessage(res, 'حذف حساب انجام نشد. رمز یا کد را دوباره بررسی کن.'),
+          'error'
+        );
         return;
       }
       wipeAccountScopedLocalData(ownerId);
