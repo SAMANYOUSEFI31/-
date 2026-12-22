@@ -293,6 +293,26 @@ export function buildContentSecurityPolicy(profile: SecurityHeaderProfile): stri
 export const PRODUCTION_PERMISSIONS_POLICY =
   'camera=(), microphone=(), geolocation=(), gyroscope=(), magnetometer=(), payment=(self), usb=(), interest-cohort=()';
 
+/**
+ * Headers of the production profile, for every response. On Vercel the page, scripts and icons are
+ * served by the CDN and never reach this server, so `vercel.json` carries the same values; the
+ * contract test in tests/security/csp-headers-hardening.test.ts keeps the two equal.
+ */
+export function productionSecurityHeaders(): Record<string, string> {
+  return {
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
+    'Content-Security-Policy': buildContentSecurityPolicy('production'),
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Permissions-Policy': PRODUCTION_PERMISSIONS_POLICY,
+    'Cross-Origin-Opener-Policy': 'same-origin',
+    'Cross-Origin-Resource-Policy': 'same-origin',
+    'X-Permitted-Cross-Domain-Policies': 'none',
+    'X-Content-Type-Options': 'nosniff',
+    'X-XSS-Protection': '1; mode=block',
+    'Referrer-Policy': 'strict-origin-when-cross-origin'
+  };
+}
+
 export const JSON_BODY_LIMIT = '256kb';
 
 /**
@@ -304,30 +324,31 @@ export const JSON_BODY_LIMIT = '256kb';
 export function setSecurityHeaders(req: Request, res: Response, next: NextFunction): void {
   const isDevOrTest = allowTestShortcuts();
   const profile: SecurityHeaderProfile = isDevOrTest ? 'development' : 'production';
+  const production = productionSecurityHeaders();
 
   // HTTP Strict Transport Security (HSTS) on public production and staging HTTPS surfaces
   if (isProduction() || isPublicProduction() || isStaging()) {
-    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+    res.setHeader('Strict-Transport-Security', production['Strict-Transport-Security']);
   }
 
   res.setHeader('Content-Security-Policy', buildContentSecurityPolicy(profile));
 
   if (profile === 'production') {
-    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-    res.setHeader('Permissions-Policy', PRODUCTION_PERMISSIONS_POLICY);
-    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
-    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
-    res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
+    res.setHeader('X-Frame-Options', production['X-Frame-Options']);
+    res.setHeader('Permissions-Policy', production['Permissions-Policy']);
+    res.setHeader('Cross-Origin-Opener-Policy', production['Cross-Origin-Opener-Policy']);
+    res.setHeader('Cross-Origin-Resource-Policy', production['Cross-Origin-Resource-Policy']);
+    res.setHeader('X-Permitted-Cross-Domain-Policies', production['X-Permitted-Cross-Domain-Policies']);
   }
 
   // Prevent MIME-type sniffing
-  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Content-Type-Options', production['X-Content-Type-Options']);
 
   // Legacy XSS filter hint (defense-in-depth; CSP is authoritative)
-  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('X-XSS-Protection', production['X-XSS-Protection']);
 
   // Strict Referrer Policy
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Referrer-Policy', production['Referrer-Policy']);
 
   // Strip framework signature
   res.removeHeader('X-Powered-By');

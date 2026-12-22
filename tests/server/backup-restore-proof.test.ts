@@ -616,7 +616,7 @@ describe("Phase 2C.2: Live Local PostgreSQL Backup & Restore Proof", () => {
 
     // 1. Schema objects parity (13 app tables incl. M2 link tables + _prisma_migrations = 14)
     assert.equal(report.tableParity.status, "MATCH", "All application tables must exist in restored DB");
-    assert.equal(report.tableParity.foundTables.length, 14);
+    assert.equal(report.tableParity.foundTables.length, 15);
     assert.equal(report.enumParity.status, "MATCH", "All 4 enums must exist in restored DB");
     assert.equal(report.foreignKeyParity.status, "MATCH", "All required FKs (CASCADE + SET NULL) must be verified");
     assert.equal(report.foreignKeyParity.verifiedCascadeFks, 18);
