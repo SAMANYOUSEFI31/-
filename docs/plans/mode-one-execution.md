@@ -75,7 +75,7 @@
 |---|---|---|---|---|---|
 | **N1** | [بریف](../design/briefs/N1.md) | مأموریت در فرم فصل، افزودن درجا، فرم یک‌صفحه‌ای هدف | — | Opus، medium | آماده |
 | **N2** | [بریف](../design/briefs/N2.md) | هدف‌های این فصل اول؛ کارت مأموریت در مسیر | — | Sonnet، medium | آماده |
-| **N3** | [بریف](../design/briefs/N3.md) | حرکت بعدی قابل‌تیک؛ افت ظرفیت (تنها مهاجرت) | مرج ترد Postgres (`analyticsKpis.ts`، `restore-verify.ts`) | Opus، medium | آماده |
+| **N3** | [بریف](../design/briefs/N3.md) | حرکت بعدی قابل‌تیک؛ افت ظرفیت (تنها مهاجرت) | مرج ترد Postgres (`analyticsKpis.ts`، `restore-verify.ts`) | Opus، medium | انجام شد (۱ دی ۱۴۰۵) |
 | **N4** | [بریف](../design/briefs/N4.md) | روز آخر، متن مرور، پل مکث | — | Opus، medium | انجام شد (۱ دی ۱۴۰۵) |
 | **N5** | [بریف](../design/briefs/N5.md) | بقایای میراثی، محافظ روز بسته، خط راهنما | N3 و N4 | Sonnet، medium | منتظر |
 | **N6** | [بریف](../design/briefs/N6.md) | یادآور تقویم | — | Sonnet، medium | انجام شد (۲۰۲۶-۱۲-۲۲) |
