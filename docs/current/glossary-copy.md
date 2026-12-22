@@ -1,6 +1,6 @@
 # واژه‌نامهٔ معیار و راهنمای لحن و کپی (Glossary & Copy SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): چهار پایه، «مأموریت امروز»، «روز پیشرو»، جملهٔ وعدهٔ تازه؛ تأییدشده از `shared/engine/deterministicSensei.ts`، `shared/config/reviewStrategicTurnCopy.ts`، `shared/config/goalSoftChecksCopy.ts`، `shared/engine/firstRun.ts` و بنر ثبت دیرهنگام میدان)
+> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (موج N2: «مأموریت این فصل»؛ پیش از آن: الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): چهار پایه، «مأموریت امروز»، «روز پیشرو»، جملهٔ وعدهٔ تازه؛ تأییدشده از `shared/engine/deterministicSensei.ts`، `shared/config/reviewStrategicTurnCopy.ts`، `shared/config/goalSoftChecksCopy.ts`، `shared/engine/firstRun.ts` و بنر ثبت دیرهنگام میدان)
 >
 > **منبع حقیقت برای:** نام‌گذاری رسمی مفاهیم در رابط کاربری، واژگان ممنوع، لحن برند و الگوهای کپی فارسی.
 >
@@ -36,6 +36,7 @@
 | **زنجیرهٔ کل**               | Global live streak       | `globalLiveStreak`              | زنجیرهٔ ارثی + زنجیرهٔ این فصل                               |
 | **روز جاری میدان**           | Today (Battlefield)      | `getRelativeDateLabel`          | عنوان ناوبر روز برای امروز منطقی (جایگزین «روز جاری نبرد»)؛ دیروز = «دیروز»، بقیه «n روز قبل/بعد» |
 | **وضعیت روز**                | Day status               | `DayStatusHero`                 | قهرمان میدان: «n از ۴ پایه» / «روز استاندارد» / «روز پیشرو» / «ثبت‌نشده» / «هنوز نرسیده» + یک خط گام بعد؛ بدون عدد امتیاز |
+| **مأموریت این فصل**          | Season's mission         | `seasonMissionRows`             | گام‌های هدف در طول فصل که «مأموریت امروز» از میانشان می‌آید (کارت «مسیر»)؛ نه «گام اصلی»، نه «مأموریت ویژه» |
 | **گام‌های هدف امروز**        | Today's goal steps       | `GoalsTodayBlock`               | عادت‌های هدف سررسید روز در میدان (جایگزین «اهداف امروز»)؛ ردیف «مأموریت امروز» در صدر |
 | **کات‌آف شبانه**             | Night-owl cutoff         | `nightOwlCutoffHour`            | ساعت مرز روز منطقی (پیش‌فرض ۳ بامداد، بازهٔ ۰ تا ۴)           |
 | **ثبت با تأخیر**             | Late log                 | `dayEditState === 'late'`       | ثبت دیروز یا پریروز منطقی؛ زمان جعلی نشان داده نمی‌شود. روز قدیمی‌تر: «ثبت این روز بسته شده» (یادداشت و مرور باز) |

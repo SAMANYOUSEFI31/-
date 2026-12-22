@@ -293,6 +293,7 @@ export function AppTabShell({
                 habits={goalHabits}
                 checkins={goalCheckins}
                 goalLinks={goalLinks}
+                season={currentCycle && !isSampleCycle(currentCycle) && !currentCycle.isArchived ? currentCycle : null}
                 reviews={reviews}
                 featureFlags={featureFlags}
                 nightOwlCutoffHour={nightOwlCutoffHour}
@@ -329,6 +330,7 @@ export function AppTabShell({
                 logs={logs}
                 cycles={cycles}
                 goals={goalsEnabled ? goals : []}
+                goalHabits={goalsEnabled ? goalHabits : []}
                 nightOwlCutoffHour={nightOwlCutoffHour}
                 allTimeSettings={dashboardAllTimeSettings}
                 onNavigateTab={onDashboardNavigateTab}

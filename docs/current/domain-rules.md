@@ -1,6 +1,6 @@
 # قوانین خالص دامنه و موتورهای منطقی (Domain Rules SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (ممیزی Gemini: تنفس زنجیره بسته، `loggedOnDay`؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): چهار پایه، وضعیت ساختاری روز، «مأموریت امروز»، پنجرهٔ ثبت با تأخیر، تنفس زنجیره؛ تأییدشده از `shared/engine/bushidoCalculations.ts`، `dayFocus.ts`، `dayEditWindow.ts`، `returnAbsence.ts`، `cycleEnd.ts`، `firstRun.ts` و `incompleteAutopsy.ts`)
+> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (موج N2: هدف‌های فصل و شمارش «مأموریت این فصل»؛ پیش از آن: ممیزی Gemini: تنفس زنجیره بسته، `loggedOnDay`؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): چهار پایه، وضعیت ساختاری روز، «مأموریت امروز»، پنجرهٔ ثبت با تأخیر، تنفس زنجیره؛ تأییدشده از `shared/engine/bushidoCalculations.ts`، `dayFocus.ts`، `dayEditWindow.ts`، `returnAbsence.ts`، `cycleEnd.ts`، `firstRun.ts` و `incompleteAutopsy.ts`)
 >
 > **منبع حقیقت برای:** وضعیت ساختاری روز (پایه‌ها، روز استاندارد، روز پیشرو)، «مأموریت امروز»، پنجرهٔ ثبت با تأخیر، الگوریتم زنجیره، ماشین حالت فصل و روز، قوانین جایگذاری و پیوند اهداف، و پنجره‌های مرور.
 >
@@ -101,6 +101,13 @@ stateDiagram-v2
 
 $$\text{executionPercent} = \begin{cases} \text{null} & \text{if } \text{expected} = 0 \\ \text{round}\left(\frac{\min(\text{done}, \text{expected}) \times 100}{\text{expected}}\right) & \text{if } \text{expected} > 0 \end{cases}$$
 
+### ۲.۴.۱. هدف‌های فصل و «مأموریت این فصل» (ADR-041 §۶ و §۷)
+
+- **هدف این فصل** (`partitionGoalsBySeason`، `shared/engine/seasonGoals.ts`): ریشه‌ای که بازهٔ خودش یا یکی از فرزندانش با بازهٔ فصل دست‌کم یک روز مشترک دارد. از تاریخ مشتق می‌شود و ذخیره نمی‌شود.
+- **شمارش هر گام** (`seasonMissionRows`، `shared/engine/seasonMission.ts`): از روز اول فصل تا کوچک‌ترِ امروز و روز آخر، `planned` = روزهایی که گام سررسید بوده (همان `dueGoalHabitIds` که «روز پیشرو» می‌خواند) و `done` = روزهای سررسیدی که انجام شده. امروز فقط وقتی شمرده می‌شود که انجام شده باشد. ترتیب: `planned` نزولی، سپس عنوان. گامی که روز برنامه‌ریزی‌شده ندارد ردیف ندارد.
+- اگر هیچ گامی ردیف نداشت: با هدف هم‌پوشان «هنوز روز برنامه‌ریزی‌شده‌ای نگذشته.»، وگرنه جملهٔ `seasonGoalsSentenceFa`. مرور پایان فصل همان یک جمله را نگه می‌دارد.
+- اثری بر روز استاندارد، نرخ پایبندی یا زنجیره ندارد.
+
 ### ۲.۵. قوانین مرورها (`reviewEngine.ts` و `goalsEngine.ts`)
 
 - **مرور هفتگی:** پنجره‌های غلتان ۷ روزه از شروع فصل (`[start + 7k, start + 7k + 6]`). فقط **آخرین** پنجرهٔ تمام‌شده (`logicalToday > periodEnd`) که مرور کامل ندارد سررسید می‌شود (بدون انباشت هفته‌های قدیمی). مهلت «بعداً» = ۲۴ ساعت.
@@ -131,6 +138,7 @@ $$\text{executionPercent} = \begin{cases} \text{null} & \text{if } \text{expecte
 | -------------------------------------------- | ----------------------------------- |
 | وضعیت ساختاری روز، حقیقت L1، نرخ پایبندی، تنفس زنجیره و متریک‌های فصل | `shared/engine/bushidoCalculations.ts` |
 | «مأموریت امروز»، سررسید روز باز و بسته، روز پیشرو | `shared/engine/dayFocus.ts` |
+| هدف‌های فصل، شمارش «مأموریت این فصل» | `shared/engine/seasonGoals.ts`، `seasonMission.ts` |
 | پنجرهٔ ثبت با تأخیر | `shared/engine/dayEditWindow.ts` · سرور: `server/utils/logDateWindow.ts` |
 | پایان فصل، پایان زودهنگام و خروج از بایگانی | `shared/engine/cycleEnd.ts`            |
 | تعلق روز به فصل، روزهای بین دو فصل، انتقال هنگام حذف | `shared/engine/cycleDayRange.ts` |
