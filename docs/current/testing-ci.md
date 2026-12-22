@@ -44,11 +44,11 @@
 
 ### خط لولهٔ اجباری CI (`.github/workflows/ci.yml`)
 
-روی `push` و `pull_request` به شاخه‌های `main` و `master` با `concurrency` (لغو اجرای قبلی در جریان) دو جاب اجرا می‌شود:
+روی `push` به `main` و `master` و روی `pull_request` به `main`، `master` و شاخهٔ یکپارچه‌سازی `mode-one` با `concurrency` (لغو اجرای قبلی در جریان) دو جاب اجرا می‌شود:
 
 ```mermaid
 flowchart TD
-    PUSH["Push / Pull Request (main, master)"]
+    PUSH["Push (main, master) / Pull Request (main, master, mode-one)"]
     subgraph VERIFY["Job 1: verify (ubuntu-24.04 + Node 22 + postgres:15-alpine)"]
         G1["1. npm ci"]
         G2["2. npm audit --audit-level=high"]

@@ -9,6 +9,8 @@ on:
     branches:
       - main
       - master
+      # Integration branch of the «mode-one» wave: its PRs merge only when green.
+      - mode-one
 
 permissions:
   contents: read
