@@ -1052,6 +1052,24 @@ export function sanitizeSystemState(
   return recoverSystemState(parsed, fallbackState, defaultProfile).state;
 }
 
+export const SET_ASIDE_STATE_PREFIX = 'bushido_set_aside:';
+
+/**
+ * Crash screen only (ADR-045): move the saved copy of the account's state out of the way so the
+ * next start reads it fresh from the server. Nothing is deleted: the copy stays under its own key,
+ * and the unsent queue, quarantine, drafts and session are not touched.
+ */
+export function setAsideStoredState(userId?: string | null): boolean {
+  const key = getScopedStorageKey(normalizeUserId(userId));
+  // A pending save would write the same state back on the way out.
+  flushPendingStorageSave();
+  const saved = safeGetLocalStorage(key);
+  if (!saved) return false;
+  if (!safeSetLocalStorage(`${SET_ASIDE_STATE_PREFIX}${key}`, saved)) return false;
+  safeRemoveLocalStorage(key);
+  return true;
+}
+
 /**
  * Clears local state partition for a specific user.
  * Does NOT touch server-side data or other users' storage.

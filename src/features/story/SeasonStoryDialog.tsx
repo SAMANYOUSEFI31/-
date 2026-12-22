@@ -3,6 +3,7 @@ import { Download, ImageIcon, Share2 } from 'lucide-react';
 import type { SeasonStoryModel } from '../../../shared/engine/seasonStory';
 import { Dialog } from '../../shared/components/overlay/Dialog';
 import { Button, DialogActions, DialogBody, DialogHeader, Spinner } from '../../design-system';
+import { importWithRetry } from '../../shared/pwa/chunkRecovery';
 import { downloadBlob } from '../../shared/utils/downloadBlob';
 import { trackProductEvent } from '../../shared/analytics';
 
@@ -36,7 +37,7 @@ export const SeasonStoryDialog: React.FC<SeasonStoryDialogProps> = ({ open, mode
     let cancelled = false;
     let url: string | null = null;
     setState({ kind: 'busy' });
-    import('./renderSeasonStory')
+    importWithRetry(() => import('./renderSeasonStory'))
       .then(({ renderSeasonStory }) => renderSeasonStory(model))
       .then((blob) => {
         if (cancelled) return;
@@ -92,7 +93,7 @@ export const SeasonStoryDialog: React.FC<SeasonStoryDialogProps> = ({ open, mode
             />
           ) : state.kind === 'failed' ? (
             <p className="text-sm text-role-secondary leading-relaxed" role="alert">
-              ساختن تصویر روی این مرورگر ممکن نشد.
+              تصویر ساخته نشد؛ این پنجره را ببند و چند لحظهٔ دیگر دوباره امتحان کن.
             </p>
           ) : (
             <div className="ds-story-preview ds-story-preview--pending" aria-busy="true">

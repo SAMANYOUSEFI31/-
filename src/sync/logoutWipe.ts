@@ -23,6 +23,7 @@ import {
   getScopedTourSeenKey,
   normalizeUserId,
   safeRemoveLocalStorage,
+  SET_ASIDE_STATE_PREFIX,
 } from './storageUtils';
 
 const SESSION_PRIVATE_PREFIXES = [
@@ -34,6 +35,7 @@ const SESSION_PRIVATE_PREFIXES = [
   'bushido_tick_trace_',
   'bushido_note_conflict_',
   'bushido_draft:',
+  SET_ASIDE_STATE_PREFIX,
   'bushido_offline_queue_idb_migrated_',
 ] as const;
 
