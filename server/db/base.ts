@@ -297,6 +297,9 @@ export interface DBDailyLog {
   countermeasure?: string | null;
   aiFeedback?: string | null;
   notes?: string | null;
+  /** «حرکت بازگشت» of this day (ADR-042 §1); not a fact of the day. */
+  returnMove?: string | null;
+  returnMoveDone?: boolean | null;
   /** Device logical day of the first write (clientLogicalToday); null = unknown (older rows). Analytics only. */
   loggedOnDay?: string | null;
   revision: number;
@@ -493,7 +496,7 @@ export function seedUserData(userId: string): { cycle: DBCycle; logs: DBDailyLog
         workout: false,
         study: false,
         journal: true,
-        failureReason: 'دلایل شخصی',
+        failureReason: 'افت ظرفیت',
         failureTime: 'وسط روز',
         autopsyNotes: 'سفر کاری اضطراری و عدم دسترسی به امکانات عادی.',
         countermeasure: 'حفظ استانداردهای ذهنی و ژورنال‌نویسی شبانه در شرایط بحران.',

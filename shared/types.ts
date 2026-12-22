@@ -14,6 +14,8 @@ export type FailureReason =
   | 'وقتم رو به خوبی مدیریت نکردم'
   | 'نیمه‌کاره رها کردم'
   | 'بی‌برنامه بودم'
+  | 'افت ظرفیت'
+  /** Label of «افت ظرفیت» before ADR-042; still stored on older rows. */
   | 'دلایل شخصی'
   | '';
 
@@ -72,6 +74,10 @@ export interface DailyLog {
 
   // Daily reflection notes
   notes?: string;
+
+  /** «حرکت بازگشت» of this day (ADR-042 §1, shared/engine/returnMove.ts); not a fact of the day. */
+  returnMove?: string | null;
+  returnMoveDone?: boolean | null;
 }
 
 export interface CycleVerdict {

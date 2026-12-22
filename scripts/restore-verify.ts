@@ -378,6 +378,8 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       focusGoalHabitId: "seed-goal-habit-1",
       loggedOnDay: "2026-09-01",
       notes: "شروع آرام و پیوسته",
+      returnMove: "ده دقیقه پیاده‌روی",
+      returnMoveDone: true,
       lastClientOperationId: "op-seed-001",
       revision: 1
     }

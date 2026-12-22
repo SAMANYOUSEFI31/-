@@ -1,6 +1,6 @@
 # مدل داده و قوانین پایگاه داده (Data Model SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-043](../decisions/043-postgres-aggregates-and-scale.md)؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ مهاجرت `20261223_logged_on_day`؛ موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): حذف `hardTask`، `specialMission` و `customHabit*`، افزودن `DailyLog.focusGoalHabitId`، کات‌آف پیش‌فرض ۳ با بازهٔ ۰..۴؛ موج ۵: حذف `GoalHabit.goalId`؛ L1 مشتق است و در اسکیما enum سه‌مقداری نیست؛ تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/`، `server/utils/validation.ts`، `shared/utils/clientCycleId.ts` و قفل مدنی `DailyLog.date`)
+> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-043](../decisions/043-postgres-aggregates-and-scale.md)؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ [ADR-042](../decisions/042-return-capacity-season-end.md)؛ مهاجرت‌های `20261223_logged_on_day`، `20261224_rate_limit_bucket` و `20261225_return_move`؛ موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): حذف `hardTask`، `specialMission` و `customHabit*`، افزودن `DailyLog.focusGoalHabitId`، کات‌آف پیش‌فرض ۳ با بازهٔ ۰..۴؛ موج ۵: حذف `GoalHabit.goalId`؛ L1 مشتق است و در اسکیما enum سه‌مقداری نیست؛ تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/`، `server/utils/validation.ts`، `shared/utils/clientCycleId.ts` و قفل مدنی `DailyLog.date`)
 >
 > **منبع حقیقت برای:** ساختار ۱۴ مدل و ۴ Enum پایگاه داده، روابط حذف (`Cascade` / `SetNull`)، کلیدهای یکتا، ایندکس‌ها و فهرست کامل مایگریشن‌ها.
 >
@@ -79,6 +79,8 @@ erDiagram
         boolean study
         boolean journal
         string focusGoalHabitId
+        string returnMove
+        boolean returnMoveDone
         int revision
         string lastClientOperationId
         string loggedOnDay
@@ -175,7 +177,7 @@ erDiagram
 - `DayStatus`**:** `STANDARD` | `INCOMPLETE` *(مقادیر قدیمی* `FROZEN` *و* `BURNED` *حذف شده‌اند؛ ثبت‌نشده مقدار ذخیره‌شده نیست)*
 - `SubscriptionStatus`**:** `PENDING` | `SUCCESS` | `FAILED`
 
-### زنجیرهٔ ۲۱ مایگریشن موجود (`prisma/migrations/`)
+### زنجیرهٔ ۲۲ مایگریشن موجود (`prisma/migrations/`)
 
 1. `20260901_initial_baseline`
 2. `20260903_phase2b_otp_persistence`
@@ -198,6 +200,7 @@ erDiagram
 19. `20261222_wave5_cycle_pass` — گذرنامهٔ فصل ([ADR-040](../decisions/040-cycle-pass.md)): افزودن `User.passPlanId`، `passExpiresAt`، `passPausedAt`، `passLastPauseAt`، `freeSeasonEndsOn`؛ انتقال هر پایان قبلی VIP یا راهنما به `passExpiresAt`؛ حذف `tier`، `isVip`، `vipSince`، `vipExpiresAt`، `bootcampExpiresAt`، مقدار `VIP` از `UserRole` و نوع `UserTier`
 20. `20261223_logged_on_day` — افزودن ستون اختیاری `loggedOnDay` به `DailyLog` و `GoalCheckin`: روز منطقی دستگاه در نخستین نوشتن، تا KPI تیک به‌موقعِ آفلاین را از ثبت تأخیری جدا کند (ممیزی Gemini بند ۶). ردیف‌های قبلی `null` می‌مانند و KPI برایشان قاعدهٔ `createdAt` را نگه می‌دارد
 21. `20261224_rate_limit_bucket` — جدول تازهٔ `RateLimitBucket` برای شمارندهٔ مشترک ورود و پیامک ([ADR-044](../decisions/044-server-decides-gate-and-limits.md) §۵). افزایشی است و `five-wave` روی همان دیتابیس بدون تغییر کار می‌کند
+22. `20261225_return_move` — افزودن دو ستون اختیاری `returnMove` (`TEXT`، سقف ۱۲۰ نویسه در Zod) و `returnMoveDone` (`BOOLEAN`) به `DailyLog` ([ADR-042](../decisions/042-return-capacity-season-end.md) §۱). فقط افزایشی: کد `five-wave` که این ستون‌ها را نمی‌شناسد روی همین دیتابیس می‌خواند و می‌نویسد و مقدارشان دست نمی‌خورد
 
 ## ۳. نقشه کد (Code Map)
 

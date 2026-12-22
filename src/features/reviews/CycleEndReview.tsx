@@ -123,6 +123,7 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
     { label: 'روز پیشرو', value: summary.mastery, sub: true },
     { label: 'روز ناقص', value: summary.incomplete },
     { label: 'مرورشده', value: summary.reviewed, sub: true },
+    ...(summary.capacityDrop > 0 ? [{ label: 'با افت ظرفیت', value: summary.capacityDrop, sub: true }] : []),
     { label: 'ثبت‌نشده', value: summary.unlogged },
   ];
 

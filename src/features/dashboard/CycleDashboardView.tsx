@@ -268,6 +268,11 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
               بیشترین دلیلی که در کالبدشکافی‌ها نوشته‌ای: {metrics.dominantFailureReason}
             </p>
           ) : null}
+          {counts.capacityDrop > 0 ? (
+            <p id="path-capacity-drop" className="text-xs text-role-muted leading-relaxed mt-1">
+              روز ناقص با افت ظرفیت: {n(counts.capacityDrop)}
+            </p>
+          ) : null}
         </Card>
       </section>
 

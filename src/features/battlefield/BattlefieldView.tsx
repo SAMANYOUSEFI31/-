@@ -29,6 +29,7 @@ import { haptics } from '../../utils/haptics';
 import { safeGetLocalStorage, safeSetLocalStorage } from '../../sync/storageUtils';
 import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
 import { NextMoveCard } from '../return-path/NextMoveCard';
+import { ReturnMoveTile } from '../return-path/ReturnMoveTile';
 import { MissedDayReviewCard } from '../autopsy/MissedDayReviewCard';
 import { createVirtualIncompletePlaceholder, deriveIncompleteUnresolvedLogs } from '../../../shared/engine/incompleteAutopsy';
 import { deriveUnloggedDays } from '../autopsy/unloggedDayUtils';
@@ -449,6 +450,8 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   const nextMoveKey = `bushido_next_move_${logicalToday}`;
   const [nextMoveClosedOn, setNextMoveClosedOn] = useState<string | null>(null);
   const isNextMoveClosed =
+    // Accepted on another device: the move is already on today's row.
+    (isToday && Boolean(currentActiveLog.returnMove)) ||
     nextMoveClosedOn === logicalToday ||
     Boolean(safeGetLocalStorage(nextMoveKey)) ||
     Boolean(safeGetLocalStorage(`${nextMoveKey}_dismissed`));
@@ -647,6 +650,15 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
 
   const goalsEnabled = isFeatureEnabled(featureFlags, 'goals');
 
+  // ADR-042 §1: only the move and its tick; the note, the pillars and the autopsy stay as they are.
+  const writeReturnMove = (fields: Pick<DailyLog, 'returnMove' | 'returnMoveDone'>) => {
+    const base = latestActiveLogRef.current?.date === selectedDate ? latestActiveLogRef.current : currentActiveLog;
+    const updated: DailyLog = { ...base, ...fields };
+    latestActiveLogRef.current = updated;
+    setOptimisticLog(updated);
+    onUpdateLog(updated);
+  };
+
   // ADR-023 §2: the next move is part of the missed-day step — folded inside that one card,
   // never a second return card at the bottom of the battlefield (owner wave item 6).
   const nextMoveSlot =
@@ -657,22 +669,11 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
           safeSetLocalStorage(`${nextMoveKey}_dismissed`, '1');
           setNextMoveClosedOn(logicalToday);
         }}
-        onAccept={(move, contextId) => {
-          // Only a flag here: the move text lives in the day note (synced, deleted by
-          // reset); a text copy in localStorage outlived reset and logout.
-          void contextId;
+        onAccept={(move) => {
+          // Only a flag here: the text lives on today's row (synced, deleted by reset).
           safeSetLocalStorage(nextMoveKey, '1');
           setNextMoveClosedOn(logicalToday);
-          if (activeLog) {
-            // Only the day note. Writing `countermeasure` here made today «مرورشده» (an
-            // autopsy field) while it was still in progress — docs/reference/09 D8.
-            onUpdateLog({
-              ...activeLog,
-              notes: activeLog.notes
-                ? `${activeLog.notes}\n\nحرکت بعدی: ${move}`
-                : `حرکت بعدی: ${move}`,
-            });
-          }
+          writeReturnMove({ returnMove: move, returnMoveDone: false });
         }}
       />
     ) : null;
@@ -1091,6 +1092,13 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
           })() : null}
 
           <DayStatusHero computed={computed} isFuture={isFuture} lastActionAt={lastTierActionAt} />
+
+          {/* ADR-042 §1: only on a day that has a move; a plain tick, never a tier of the day. */}
+          <ReturnMoveTile
+            log={currentActiveLog}
+            readOnly={!isToday || isLocked}
+            onChange={writeReturnMove}
+          />
 
           <section id="battlefield-foundation-section" aria-labelledby="battlefield-foundation-heading">
             <SectionHeader

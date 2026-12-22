@@ -15,6 +15,7 @@ import { computeDailyProperties, isUnloggedDayLog } from './bushidoCalculations'
 import type { GoalFocusLookup } from './dayFocus';
 import { isSampleCycle } from './sampleData';
 import { isVirtualIncompletePlaceholder } from './incompleteAutopsy';
+import { isCapacityDropReason } from './capacityDrop';
 import { findOverlappingCycle } from './cycleValidation';
 import { compareCycleLogs, logBelongsToCycle } from './cycleDayRange';
 import { resolveCycleLengthDays } from '../config/cycleConfig';
@@ -65,6 +66,8 @@ export interface CycleEndSummary {
   incomplete: number;
   /** Subset of `incomplete` with an autopsy. */
   reviewed: number;
+  /** Subset of `reviewed` whose reason is «افت ظرفیت» (ADR-042 §2). */
+  capacityDrop: number;
   /** No real log row. */
   unlogged: number;
   loggedDays: number;
@@ -85,7 +88,7 @@ export function summarizeCycleEnd(
     if (isVirtualIncompletePlaceholder(log)) continue;
     if (!byDate.has(log.date)) byDate.set(log.date, log);
   }
-  const s: CycleEndSummary = { totalDays: 0, standard: 0, mastery: 0, incomplete: 0, reviewed: 0, unlogged: 0, loggedDays: 0 };
+  const s: CycleEndSummary = { totalDays: 0, standard: 0, mastery: 0, incomplete: 0, reviewed: 0, capacityDrop: 0, unlogged: 0, loggedDays: 0 };
   for (let d = cycle.startDate; d <= last; d = addDaysToDate(d, 1)) {
     s.totalDays += 1;
     const log = byDate.get(d);
@@ -100,7 +103,10 @@ export function summarizeCycleEnd(
       if (c.isMastery) s.mastery += 1;
     } else {
       s.incomplete += 1;
-      if (c.statusType === 'reviewed') s.reviewed += 1;
+      if (c.statusType === 'reviewed') {
+        s.reviewed += 1;
+        if (isCapacityDropReason(log.failureReason)) s.capacityDrop += 1;
+      }
     }
   }
   return s;

@@ -18,6 +18,7 @@ import {
 } from '../config/cycleConfig';
 import { toPersianDigits } from '../utils/numberUtils';
 import { isSampleCycle } from './sampleData';
+import { normalizeFailureReason } from './capacityDrop';
 import { compareCycleLogs, logBelongsToCycle } from './cycleDayRange';
 import {
   isMasteryDay,
@@ -103,7 +104,8 @@ type IntentOnlyFields = Pick<DailyLog, HabitKey> &
  * A real row that reports nothing about the day: no pillar, no note, no autopsy. It is
  * «ثبت‌نشده», never «ناقص» (ADR-038 L1: an unlogged day never turns into a failure). It
  * happens when a pillar is ticked and taken back on a day that had no row (the row stays with
- * zero pillars), or when the row only carries the «مأموریت امروز» pick.
+ * zero pillars), or when the row only carries the «مأموریت امروز» pick or a «حرکت بازگشت»
+ * (ADR-042 §1), done or not.
  */
 export function isFactlessLog(log: IntentOnlyFields): boolean {
   return countDonePillars(log) === 0 && !log.notes?.trim() && !hasAutopsyRecord(log);
@@ -571,7 +573,8 @@ export function computeCycleMetrics(
 
   cycleLogs.forEach(l => {
     if (l.failureReason && l.failureReason.trim()) {
-      reasonCounts[l.failureReason] = (reasonCounts[l.failureReason] || 0) + 1;
+      const reason = normalizeFailureReason(l.failureReason);
+      reasonCounts[reason] = (reasonCounts[reason] || 0) + 1;
     }
     if (l.failureTime) {
       timeCounts[l.failureTime] = (timeCounts[l.failureTime] || 0) + 1;

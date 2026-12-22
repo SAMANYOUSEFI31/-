@@ -5,6 +5,7 @@ import { useTriggerOrigin } from '../../shared/motion/useTriggerOrigin';
 import { DailyLog, FailureReason, FailureTime } from '../../../shared/types';
 import { formatPersianDate } from '../../../shared/utils/dateUtils';
 import { FOUNDATION_HABITS } from '../../../shared/engine/bushidoCalculations';
+import { CAPACITY_DROP_REASON, normalizeFailureReason } from '../../../shared/engine/capacityDrop';
 import { getDeterministicAutopsy } from '../../../shared/engine/deterministicSensei';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
@@ -33,7 +34,7 @@ const FAILURE_REASONS: { key: FailureReason; label: string; desc: string }[] = [
   { key: 'وقتم رو به خوبی مدیریت نکردم', label: 'وقتم رو به خوبی مدیریت نکردم', desc: 'اتلاف وقت در شبکه‌های اجتماعی یا کارهای فرعی' },
   { key: 'بی‌برنامه بودم', label: 'بی‌برنامه بودم', desc: 'ندانستن اولویت‌ها و تسک بعدی' },
   { key: 'نیمه‌کاره رها کردم', label: 'نیمه‌کاره رها کردم', desc: 'خستگی یا کمال‌گرایی منفی در میانه کار' },
-  { key: 'دلایل شخصی', label: 'دلایل شخصی', desc: 'شرایط بیرونی یا رویداد غیرمنتظره' }
+  { key: CAPACITY_DROP_REASON, label: CAPACITY_DROP_REASON, desc: 'بیماری، سفر، بحران' }
 ];
 
 export const AutopsyModal: React.FC<AutopsyModalProps> = ({
@@ -46,7 +47,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
 }) => {
   useBodyScrollLock(true);
 
-  const [reason, setReason] = useState<FailureReason>(log.failureReason || '');
+  const [reason, setReason] = useState<FailureReason>(normalizeFailureReason(log.failureReason || ''));
   const [time, setTime] = useState<FailureTime>(log.failureTime || '');
   const [notes, setNotes] = useState(log.autopsyNotes || '');
   const [countermeasure, setCountermeasure] = useState(log.countermeasure || '');
@@ -66,7 +67,7 @@ export const AutopsyModal: React.FC<AutopsyModalProps> = ({
   useTriggerOrigin(true, containerRef);
 
   useEffect(() => {
-    setReason(log.failureReason || '');
+    setReason(normalizeFailureReason(log.failureReason || ''));
     setTime(log.failureTime || '');
     setNotes(log.autopsyNotes || '');
     setCountermeasure(log.countermeasure || '');

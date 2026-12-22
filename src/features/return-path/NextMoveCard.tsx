@@ -1,5 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Button, Card, Tag } from '../../design-system';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { RETURN_MOVE_MAX_CHARS } from '../../../shared/engine/returnMove';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
+import { Button, Card, Tag, TextField } from '../../design-system';
 import { trackProductEvent } from '../../shared/analytics';
 import { NEXT_MOVE_PLAYBOOK, MissContextId, getNextMoveByContext } from './nextMovePlaybook';
 
@@ -21,8 +23,13 @@ export const NextMoveCard: React.FC<NextMoveCardProps> = ({ onAccept, onDismiss,
   const [contextId, setContextId] = useState<MissContextId>('unknown');
   const shownEmittedRef = useRef(false);
   const suggestion = getNextMoveByContext(contextId);
-  const finalMove = suggestion.nextMoveFa;
-  const usedCustom = false;
+  const [customMove, setCustomMove] = useState('');
+  const fieldId = useId();
+  const typedMove = customMove.trim();
+  const usedCustom = typedMove.length > 0;
+  const finalMove = typedMove || suggestion.nextMoveFa;
+  // Longer text is shown and counted, never cut (ADR-042 §4).
+  const isTooLong = typedMove.length > RETURN_MOVE_MAX_CHARS;
 
   useEffect(() => {
     if (shownEmittedRef.current) return;
@@ -34,6 +41,7 @@ export const NextMoveCard: React.FC<NextMoveCardProps> = ({ onAccept, onDismiss,
   }, []);
 
   const handleAccept = () => {
+    if (isTooLong) return;
     trackProductEvent({
       name: usedCustom ? 'return_next_move_custom' : 'return_next_move_accepted',
       props: { contextId },
@@ -62,10 +70,32 @@ export const NextMoveCard: React.FC<NextMoveCardProps> = ({ onAccept, onDismiss,
 
       <p className="body-md" style={{ color: 'var(--text-default)' }}>{suggestion.nextMoveFa}</p>
 
+      <div className="flex flex-col gap-1">
+        <label htmlFor={fieldId} className="text-sm text-role-secondary text-start">
+          یا حرکت خودت (اختیاری)
+        </label>
+        <TextField
+          id={fieldId}
+          type="text"
+          value={customMove}
+          onChange={(e) => setCustomMove(e.target.value)}
+          aria-invalid={isTooLong || undefined}
+          aria-describedby={isTooLong ? `${fieldId}-limit` : undefined}
+          autoComplete="off"
+          style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
+        />
+        {isTooLong ? (
+          <p id={`${fieldId}-limit`} role="status" className="text-xs text-danger leading-relaxed text-start">
+            {toPersianDigits(typedMove.length)} از {toPersianDigits(RETURN_MOVE_MAX_CHARS)} نویسه؛ کمی کوتاه‌ترش کن.
+          </p>
+        ) : null}
+      </div>
+
       <div style={{ display: 'flex', gap: 'var(--inline-sm)', flexWrap: 'wrap' }}>
         <Button
           variant="primary"
           onClick={handleAccept}
+          disabled={isTooLong}
         >
           قبول حرکت بعدی
         </Button>

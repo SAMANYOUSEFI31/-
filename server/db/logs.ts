@@ -8,6 +8,7 @@ import {
 } from './base.js';
 import { isDateBeforeCycleStart, LOG_BEFORE_CYCLE_START } from '../../shared/engine/cycleDayRange.js';
 import { PILLAR_KEYS } from '../../shared/engine/bushidoCalculations.js';
+import { mergeReturnMove } from '../../shared/engine/returnMove.js';
 import { LateLogWindowClosedError } from '../utils/logDateWindow.js';
 
 /** A day before the cycle's start does not belong to it (item 5, One Base with the battlefield). */
@@ -165,6 +166,9 @@ export async function upsertDailyLog(
     countermeasure?: string | null;
     aiFeedback?: string | null;
     notes?: string | null;
+    /** Absent = keep the stored value; null = clear it (ADR-042 §1). */
+    returnMove?: string | null;
+    returnMoveDone?: boolean | null;
   },
   expectedRevision?: number,
   options: DailyLogWriteOptions = {}
@@ -250,6 +254,7 @@ export async function upsertDailyLog(
           countermeasure: data.countermeasure || null,
           aiFeedback: data.aiFeedback || null,
           notes: data.notes || null,
+          ...mergeReturnMove(existing, data),
           revision: { increment: 1 },
           lastClientOperationId: data.clientOperationId || null,
           updatedAt: new Date()
@@ -298,6 +303,7 @@ export async function upsertDailyLog(
             countermeasure: data.countermeasure || null,
             aiFeedback: data.aiFeedback || null,
             notes: data.notes || null,
+            ...mergeReturnMove(null, data),
             lastClientOperationId: data.clientOperationId || null,
             loggedOnDay: options.loggedOnDay ?? null,
             revision: 1
@@ -411,6 +417,7 @@ export async function upsertDailyLog(
     memoryStore.dailyLogs[existingIdx] = {
       ...existing,
       ...cleanLogData,
+      ...mergeReturnMove(existing, data),
       revision: nextRev,
       id: existing.id,
       userId: existing.userId,
@@ -440,6 +447,7 @@ export async function upsertDailyLog(
       id: targetId,
       userId,
       ...cleanLogData,
+      ...mergeReturnMove(null, data),
       loggedOnDay: options.loggedOnDay ?? null,
       revision: 1,
       createdAt: now,
@@ -480,6 +488,7 @@ export async function updateDailyLog(
   if (data.countermeasure !== undefined) safeData.countermeasure = data.countermeasure;
   if (data.aiFeedback !== undefined) safeData.aiFeedback = data.aiFeedback;
   if (data.notes !== undefined) safeData.notes = data.notes;
+  const touchesReturnMove = data.returnMove !== undefined || data.returnMoveDone !== undefined;
 
   if (isPrismaAvailable && prisma) {
     const existing = await prisma.dailyLog.findFirst({
@@ -500,6 +509,7 @@ export async function updateDailyLog(
     }
 
     assertDayFactsEditable(options.lateWindowStart, existing.date, existing, { ...existing, ...safeData });
+    if (touchesReturnMove) Object.assign(safeData, mergeReturnMove(existing, data));
 
     // If cycleId is being moved/updated, verify that target cycle also belongs to the authenticated user
     if (data.cycleId && data.cycleId !== existing.cycleId) {
@@ -568,6 +578,7 @@ export async function updateDailyLog(
   }
 
   assertDayFactsEditable(options.lateWindowStart, existing.date, existing, { ...existing, ...safeData });
+  if (touchesReturnMove) Object.assign(safeData, mergeReturnMove(existing, data));
 
   // If cycleId is being moved/updated, verify that target cycle also belongs to the authenticated user
   if (data.cycleId && data.cycleId !== existing.cycleId) {

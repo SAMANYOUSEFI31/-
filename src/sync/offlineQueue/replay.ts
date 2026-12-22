@@ -197,7 +197,9 @@ export function isValidLogResponse(serverLog: any, targetDate: string): boolean 
     typeof serverLog.workout === 'boolean' &&
     typeof serverLog.study === 'boolean' &&
     typeof serverLog.journal === 'boolean' &&
-    (serverLog.focusGoalHabitId == null || typeof serverLog.focusGoalHabitId === 'string');
+    (serverLog.focusGoalHabitId == null || typeof serverLog.focusGoalHabitId === 'string') &&
+    (serverLog.returnMove == null || typeof serverLog.returnMove === 'string') &&
+    (serverLog.returnMoveDone == null || typeof serverLog.returnMoveDone === 'boolean');
 }
 
 export function isValidCycleResponse(serverCycle: any, targetId: string): boolean {

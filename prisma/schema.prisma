@@ -143,6 +143,10 @@ model DailyLog {
   countermeasure String?
   aiFeedback     String?
   notes          String?
+
+  /// «حرکت بازگشت» of this one day (ADR-042 §1); never a fact of the day, never counted.
+  returnMove     String?
+  returnMoveDone Boolean?
   
   lastClientOperationId String?
   /// Device logical day of the first write (clientLogicalToday). Tells an on-time offline

@@ -967,6 +967,8 @@ export function recoverSystemState(
           typeof rawLog.focusGoalHabitId === 'string' && rawLog.focusGoalHabitId.trim()
             ? rawLog.focusGoalHabitId
             : null,
+        returnMove: typeof rawLog.returnMove === 'string' ? rawLog.returnMove : null,
+        returnMoveDone: typeof rawLog.returnMoveDone === 'boolean' ? rawLog.returnMoveDone : null,
         isSynced: rawLog.isSynced !== undefined ? Boolean(rawLog.isSynced) : false,
         revision: typeof rawLog.revision === 'number' && Number.isInteger(rawLog.revision) && rawLog.revision > 0 ? rawLog.revision : undefined
       };

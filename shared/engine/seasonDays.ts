@@ -13,6 +13,7 @@ import { isSampleCycle } from './sampleData';
 import type { GoalFocusLookup } from './dayFocus';
 import { compareCycleLogs, logBelongsToCycle } from './cycleDayRange';
 import { isVirtualIncompletePlaceholder } from './incompleteAutopsy';
+import { isCapacityDropReason } from './capacityDrop';
 
 /**
  * - `standard` / `mastery`: all four pillars (mastery = plus today's mission). Mastery is a
@@ -32,6 +33,8 @@ export interface SeasonDay {
   pillarsDone: number;
   /** Pillars done on a real row (empty for unlogged and future days). */
   pillars: HabitKey[];
+  /** A reviewed day whose reason is «افت ظرفیت» (ADR-042 §2). A label; the state never changes. */
+  capacityDrop: boolean;
 }
 
 export interface SeasonDayCounts {
@@ -43,6 +46,8 @@ export interface SeasonDayCounts {
   incomplete: number;
   /** Subset of `incomplete`. */
   reviewed: number;
+  /** Subset of `reviewed` whose reason is «افت ظرفیت». */
+  capacityDrop: number;
   /** Past days with no real row. */
   unlogged: number;
 }
@@ -77,18 +82,20 @@ export function seasonDays(
     else if (!computed) state = 'unlogged';
     else state = computed.statusType === 'reviewed' ? 'reviewed' : 'incomplete';
     const pillars = computed && log ? PILLAR_KEYS.filter((k) => Boolean(log[k])) : [];
-    out.push({ day, date, state, isToday, pillarsDone, pillars });
+    const capacityDrop = state === 'reviewed' && isCapacityDropReason(log?.failureReason);
+    out.push({ day, date, state, isToday, pillarsDone, pillars, capacityDrop });
   }
   return out;
 }
 
 export function countSeasonDays(days: SeasonDay[]): SeasonDayCounts {
-  const c: SeasonDayCounts = { standard: 0, mastery: 0, incomplete: 0, reviewed: 0, unlogged: 0 };
+  const c: SeasonDayCounts = { standard: 0, mastery: 0, incomplete: 0, reviewed: 0, capacityDrop: 0, unlogged: 0 };
   for (const d of days) {
     if (d.state === 'standard' || d.state === 'mastery') c.standard += 1;
     if (d.state === 'mastery') c.mastery += 1;
     if (d.state === 'incomplete' || d.state === 'reviewed') c.incomplete += 1;
     if (d.state === 'reviewed') c.reviewed += 1;
+    if (d.capacityDrop) c.capacityDrop += 1;
     if (d.state === 'unlogged') c.unlogged += 1;
   }
   return c;
