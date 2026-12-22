@@ -3,6 +3,7 @@
  * Lesson count is data-driven from `days.length` — not a product identity claim.
  * Discipline OS (Battlefield) remains the Product core; reading a lesson never logs a day.
  */
+import { toPersianDigits } from '../utils/numberUtils';
 
 export type GuideHabitFocus =
   | 'wakeUp'
@@ -86,7 +87,7 @@ export const GUIDE_PROGRAM: GuideProgramContent = {
   id: 'guide-v1',
   slug: 'bushido-monthly-guide',
   title: 'راهنمای انضباط بوشیدو',
-  subtitle: 'برنامهٔ اجرایی دیجیتال با اشتراک ماهانه',
+  subtitle: `${toPersianDigits(DAYS.length)} درس کوتاه، هم‌قدم با روزهای فصل`,
   durationDays: DAYS.length,
   version: '1.1.0',
   rulesOverview: [

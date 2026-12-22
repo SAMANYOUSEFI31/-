@@ -80,7 +80,7 @@ export const AuthRegisterPanel: React.FC<AuthRegisterPanelProps> = ({
 
                       <div>
                         <label htmlFor="auth-register-name" className="block text-xs font-bold text-role-secondary mb-2">
-                          نام یا لقب سامورایی (اختیاری)
+                          نام یا لقب (اختیاری)
                         </label>
                         <TextField
                           id="auth-register-name"

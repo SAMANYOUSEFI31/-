@@ -3,6 +3,7 @@ import { Download, ImageIcon, Share2 } from 'lucide-react';
 import type { SeasonStoryModel } from '../../../shared/engine/seasonStory';
 import { Dialog } from '../../shared/components/overlay/Dialog';
 import { Button, DialogActions, DialogBody, DialogHeader, Spinner } from '../../design-system';
+import { downloadBlob } from '../../shared/utils/downloadBlob';
 import { trackProductEvent } from '../../shared/analytics';
 
 export interface SeasonStoryDialogProps {
@@ -56,10 +57,8 @@ export const SeasonStoryDialog: React.FC<SeasonStoryDialogProps> = ({ open, mode
 
   const save = () => {
     if (state.kind !== 'ready') return;
-    const a = document.createElement('a');
-    a.href = state.url;
-    a.download = fileName;
-    a.click();
+    // Its own URL: closing the dialog revokes the preview's, which would cut a slow save short.
+    downloadBlob(state.blob, fileName);
     trackProductEvent({ name: 'season_story_saved', props: { via: 'download' } });
   };
 

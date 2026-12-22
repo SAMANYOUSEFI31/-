@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useState } from 'react';
 import { Badge, Button, DialogActions, DialogBody, DialogHeader, List, ListRow, OptionButton } from '../../design-system';
 import { UserProfile, SubscriptionPlan } from '../../../shared/types';
 import { PLANS, per30DaysToman } from '../../../shared/config/plans';
@@ -11,7 +11,7 @@ import {
   AuthoritativePaymentReceipt
 } from './paymentValidation';
 import { readSessionToken } from '../../shared/auth/sessionTokenStore';
-import { Ticket, Check, Lock, CreditCard, CheckCircle2, AlertCircle, X, FlaskConical } from 'lucide-react';
+import { Ticket, Check, CreditCard, CheckCircle2, AlertCircle, X, FlaskConical } from 'lucide-react';
 
 interface PaymentModalProps {
   userProfile: UserProfile;
@@ -26,12 +26,34 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   onClose,
   onUpgradeSuccess
 }) => {
-  const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan>(PLANS[0]);
+  const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
   const [step, setStep] = useState<'plans' | 'simulator' | 'success'>('plans');
   const [isLoading, setIsLoading] = useState(false);
   const [authority, setAuthority] = useState<string>('');
   const [paymentError, setPaymentError] = useState('');
   const [receiptData, setReceiptData] = useState<AuthoritativePaymentReceipt | null>(null);
+
+  // Every opening is a new purchase: no plan chosen for the user, first step, no old error (offer.md §2).
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    setSelectedPlan(null);
+    setStep('plans');
+    setIsLoading(false);
+    setAuthority('');
+    setPaymentError('');
+    setReceiptData(null);
+  }, [isOpen]);
+
+  const selectPlan = (plan: SubscriptionPlan) => {
+    setSelectedPlan(plan);
+    setPaymentError('');
+  };
+
+  const backToPlans = () => {
+    setStep('plans');
+    setAuthority('');
+    setPaymentError('');
+  };
 
   const titleId =
     step === 'plans'
@@ -51,17 +73,18 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
       e.preventDefault();
       const nextIndex = (index + 1) % PLANS.length;
-      setSelectedPlan(PLANS[nextIndex]);
+      selectPlan(PLANS[nextIndex]);
       radios?.[nextIndex]?.focus();
     } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
       e.preventDefault();
       const prevIndex = (index - 1 + PLANS.length) % PLANS.length;
-      setSelectedPlan(PLANS[prevIndex]);
+      selectPlan(PLANS[prevIndex]);
       radios?.[prevIndex]?.focus();
     }
   };
 
   const handleStartPayment = async () => {
+    if (!selectedPlan) return;
     setIsLoading(true);
     setPaymentError('');
     try {
@@ -82,8 +105,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         body: JSON.stringify({
           planId: selectedPlan.id,
           amount: selectedPlan.priceToman,
-          description: `ارتقا به ${selectedPlan.title}`,
-          userEmail: userProfile.email
+          description: `خرید ${selectedPlan.title}`
         })
       });
 
@@ -110,11 +132,11 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           setPaymentError('درگاه پرداخت پیکربندی نشده است.');
         }
       } else {
-        setPaymentError(data.messageFa || data.message || 'ارتباط با درگاه پرداخت برقرار نشد؛ لطفاً اتصال اینترنت را بررسی کرده و دوباره تلاش فرمایید.');
+        setPaymentError(data.messageFa || data.message || 'ارتباط با درگاه پرداخت برقرار نشد؛ دوباره امتحان کن.');
       }
     } catch (err) {
       console.error('Payment request error:', err);
-      setPaymentError('عدم دسترسی به سرور پرداخت؛ لطفاً اتصال اینترنت خود را بررسی کرده و مجدداً تلاش نمایید.');
+      setPaymentError('اتصال برقرار نشد و پرداختی انجام نشد؛ اینترنت را بررسی کن و دوباره امتحان کن.');
     } finally {
       setIsLoading(false);
     }
@@ -122,7 +144,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
   const handleVerifyPayment = async () => {
     if (!authority) {
-      setPaymentError('شناسه پرداخت یافت نشد.');
+      setPaymentError('شناسهٔ پرداخت پیدا نشد.');
       return;
     }
 
@@ -132,7 +154,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     try {
       const token = readSessionToken();
       if (!token) {
-        setPaymentError('نشست کاربری نامعتبر است. لطفاً مجدداً وارد شوید.');
+        setPaymentError('نشست تمام شده است؛ دوباره وارد حساب شو.');
         setIsLoading(false);
         return;
       }
@@ -161,7 +183,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       );
 
       if (!validation.valid || !validation.validatedUser || !validation.receipt) {
-        setPaymentError(validation.errorMessageFa || 'پاسخ تایید تراکنش نامعتبر است.');
+        setPaymentError(validation.errorMessageFa || 'پاسخ تأیید تراکنش نامعتبر است.');
         haptics.warningAlert();
         return;
       }
@@ -174,12 +196,23 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       haptics.masterySuccess();
     } catch (err) {
       console.error('Verify error:', err);
-      setPaymentError('ارتباط با سرور تایید پرداخت برقرار نشد؛ لطفاً اتصال اینترنت را بررسی کرده و دوباره تلاش فرمایید.');
+      setPaymentError('پاسخ تأیید پرداخت نرسید؛ اینترنت را بررسی کن و دوباره تأیید را بزن.');
       haptics.warningAlert();
     } finally {
       setIsLoading(false);
     }
   };
+
+  // Outside the scrolling body: on a phone the plans fill the dialog and an error at their end is
+  // cut off exactly when it matters.
+  const errorNotice = paymentError ? (
+    <div className="ds-dialog-error">
+      <div role="alert" aria-live="assertive" className="ds-form-error">
+        <AlertCircle className="w-4 h-4 text-danger shrink-0" aria-hidden="true" />
+        <span>{paymentError}</span>
+      </div>
+    </div>
+  ) : null;
 
   return (
     <Dialog
@@ -212,20 +245,20 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               {/* Plan Cards as accessible Radio Group */}
               <div 
                 role="radiogroup" 
-                aria-label="انتخاب طرح اشتراک"
+                aria-label="انتخاب گذرنامه"
                 className="grid gap-3"
               >
                 {PLANS.map((plan, index) => {
-                  const isSelected = selectedPlan.id === plan.id;
+                  const isSelected = selectedPlan?.id === plan.id;
                   return (
                     <OptionButton
                       layout="tile"
                       key={plan.id}
                       role="radio"
-                      tabIndex={isSelected ? 0 : -1}
+                      tabIndex={isSelected || (!selectedPlan && index === 0) ? 0 : -1}
                       disabled={isLoading}
                       aria-checked={isSelected}
-                      onClick={() => setSelectedPlan(plan)}
+                      onClick={() => selectPlan(plan)}
                       onKeyDown={(e) => handlePlanKeyDown(e, index)}
                     >
                       <span className="grid w-full gap-3">
@@ -241,19 +274,10 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                               <span className="text-xl font-bold font-mono text-role-primary">{plan.formattedPrice}</span>
                               <span className="text-xs text-role-secondary">تومان</span>
                             </span>
-                            {plan.isPopular && <Badge>{plan.badgeFa}</Badge>}
                           </span>
                         </span>
                         <span className="text-xs text-role-secondary font-normal">
                           {toPersianDigits(plan.durationDays ?? 30)} روز؛ معادل هر ۳۰ روز {formatPersianPrice(per30DaysToman(plan))}
-                        </span>
-                        <span className="grid gap-1 text-sm text-role-secondary font-normal leading-relaxed">
-                          {plan.features.map((feat) => (
-                            <span key={feat} className="flex items-baseline gap-2">
-                              <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                              <span>{feat}</span>
-                            </span>
-                          ))}
                         </span>
                       </span>
                     </OptionButton>
@@ -261,30 +285,29 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 })}
               </div>
 
-              {/* Secure Payment Note */}
-              <div className="text-sm text-role-secondary">
-                <div className="flex items-center gap-2">
-                  <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span className="text-xs">پرداخت امن از طریق درگاه رسمی بانکی</span>
-                </div>
+              {/* Both passes open the same things (offer.md §2), so the list is said once. */}
+              <div className="space-y-2" id="payment-pass-features">
+                <p className="text-sm font-bold text-role-primary">هر دو گذرنامه یک چیز را باز می‌کنند</p>
+                <ul className="grid gap-1 text-sm text-role-secondary leading-relaxed">
+                  {PLANS[0].features.map((feat) => (
+                    <li key={feat} className="flex items-baseline gap-2">
+                      <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
 
-              {paymentError && (
-                <div 
-                  role="alert" 
-                  aria-live="assertive"
-                  className="ds-form-error"
-                >
-                  <AlertCircle className="w-4 h-4 text-danger shrink-0" aria-hidden="true" />
-                  <span>{paymentError}</span>
-                </div>
-              )}
+              <p className="text-sm text-role-secondary leading-relaxed">
+                پرداخت یک‌باره است و خودکار تمدید نمی‌شود.
+              </p>
             </DialogBody>
 
+            {errorNotice}
             <DialogActions>
-              <Button variant="primary" onClick={handleStartPayment} loading={isLoading}>
+              <Button variant="primary" onClick={handleStartPayment} loading={isLoading} disabled={!selectedPlan}>
                 <CreditCard aria-hidden="true" />
-                <span>پرداخت {selectedPlan.formattedPrice} تومان</span>
+                <span>{selectedPlan ? `پرداخت ${selectedPlan.formattedPrice} تومان` : 'پرداخت'}</span>
               </Button>
               <Button variant="ghost" onClick={onClose} disabled={isLoading}>
                 انصراف
@@ -295,21 +318,21 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         )}
 
         {/* STEP 2: ISOLATED DEV SIMULATOR (Clearly labelled, zero realistic banking inputs) */}
-        {step === 'simulator' && (
+        {step === 'simulator' && selectedPlan && (
           <div className="flex flex-col flex-1 overflow-hidden min-h-0">
             <DialogHeader
               titleId="payment-simulator-title"
               title={
                 <span className="inline-flex flex-wrap items-center gap-2">
-                  شبیه‌ساز پرداخت (محیط توسعه)
-                  <Badge>DEV ONLY</Badge>
+                  شبیه‌ساز پرداخت
+                  <Badge>آزمایشی</Badge>
                 </span>
               }
               icon={<FlaskConical aria-hidden="true" />}
               descriptionId="payment-simulator-desc"
-              description="تست فنی تأیید تراکنش و صدور گذرنامه، بدون ورود داده‌های حساس بانکی"
+              description="فقط برای آزمایش؛ در نسخهٔ عمومی نیست."
               trailing={
-                <Button variant="icon" onClick={() => setStep('plans')} disabled={isLoading} title="بازگشت به پلن‌ها" aria-label="بازگشت به پلن‌ها">
+                <Button variant="icon" onClick={backToPlans} disabled={isLoading} title="بازگشت" aria-label="بازگشت">
                   <X aria-hidden="true" />
                 </Button>
               }
@@ -318,7 +341,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             <DialogBody className="flex-1 space-y-4 overflow-y-auto overscroll-contain">
               <List aria-label="تراکنش">
                 <ListRow className="ds-row-item ds-row-static">
-                  <span className="ds-row-item__meta flex-1 text-start">بستهٔ انتخابی</span>
+                  <span className="ds-row-item__meta flex-1 text-start">گذرنامه</span>
                   <span className="ds-row-item__title">{selectedPlan.title}</span>
                 </ListRow>
                 <ListRow className="ds-row-item ds-row-static">
@@ -333,37 +356,27 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
               <div className="text-sm text-role-secondary leading-relaxed">
                 <p>
-                  این شبیه‌ساز تنها در محیط توسعه فعال است و هیچ‌گونه شماره کارت، رمز دوم یا کد اعتبارسنجی بانکی دریافت نمی‌کند. برای تکمیل فصل و ارسال درخواست تایید به سرور، دکمه زیر را کلیک نمایید.
+                  پولی جابه‌جا نمی‌شود و اطلاعات کارت پرسیده نمی‌شود. با تأیید، سرور همین خرید را ثبت و گذرنامه را صادر می‌کند.
                 </p>
               </div>
-
-              {paymentError && (
-                <div 
-                  role="alert" 
-                  aria-live="assertive"
-                  className="ds-form-error"
-                >
-                  <AlertCircle className="w-4 h-4 text-danger shrink-0" aria-hidden="true" />
-                  <span>{paymentError}</span>
-                </div>
-              )}
             </DialogBody>
 
+            {errorNotice}
             <DialogActions>
               <Button variant="primary" onClick={handleVerifyPayment} loading={isLoading}>
                 <CheckCircle2 aria-hidden="true" />
                 <span>تأیید پرداخت شبیه‌سازی‌شده</span>
               </Button>
-              <Button variant="ghost" onClick={() => setStep('plans')} disabled={isLoading}>
+              <Button variant="ghost" onClick={backToPlans} disabled={isLoading}>
                 بازگشت
               </Button>
-              <span className="sr-only" aria-live="polite">{isLoading && 'در حال تایید با سرور...'}</span>
+              <span className="sr-only" aria-live="polite">{isLoading && 'در حال تأیید با سرور...'}</span>
             </DialogActions>
           </div>
         )}
 
         {/* STEP 3: PAYMENT SUCCESS RECEIPT — same dialog anatomy; the receipt is a list of facts. */}
-        {step === 'success' && receiptData && (
+        {step === 'success' && receiptData && selectedPlan && (
           <div className="flex flex-col flex-1 overflow-hidden min-h-0" role="status" aria-live="polite">
             <DialogHeader
               titleId="payment-success-title"
@@ -394,7 +407,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 )}
                 <ListRow className="ds-row-item ds-row-static">
                   <span className="ds-row-item__meta flex-1 text-start">زمان</span>
-                  <span dir="ltr" className="ds-row-item__title font-mono">{receiptData.date}</span>
+                  <span className="ds-row-item__title">{receiptData.date}</span>
                 </ListRow>
               </List>
             </DialogBody>

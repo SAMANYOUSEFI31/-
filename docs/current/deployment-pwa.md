@@ -1,6 +1,6 @@
 # استقرار، پیکربندی محیط‌ها و به‌روزرسانی PWA (Deployment & PWA SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از `public/sw.js`، بنر نصب، `src/shared/pwa/{swUpdateManager,updateSafety,formDrafts}.ts` و `ADR-028`)
+> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ تأییدشده مستقیم از `public/sw.js`، بنر نصب، `src/shared/pwa/{swUpdateManager,updateSafety,formDrafts}.ts` و `ADR-028`)
 >
 > **منبع حقیقت برای:** فرآیند بیلد و استقرار روی Vercel، پیکربندی Staging برای تسترها، چک‌لیست پروداکشن و مدل به‌روزرسانی خاموش PWA.
 >
@@ -48,7 +48,7 @@
 | صفحات HTML (`mode === 'navigate'`) | شبکه-اول (Network-First، `no-store`) | بازگشت به کش صفحه یا `/index.html`             |
 | باندل‌های هش‌شده (`/assets/*`)     | کش-اول (Cache-First)                 | `503` در نبود کش                               |
 | `manifest.json`                    | شبکه-اول (`no-cache`)                | بازگشت به کش یا `{}`                           |
-| فونت‌های بیرونی و مدیا/آیکون‌ها    | Stale-While-Revalidate               | پاسخ از کش + به‌روزرسانی پس‌زمینه              |
+| مدیا و آیکون‌ها (فونت‌ها محلی‌اند) | Stale-While-Revalidate               | پاسخ از کش + به‌روزرسانی پس‌زمینه              |
 
 ### فصل به‌روزرسانی خاموش PWA (`swUpdateManager.ts` و `updateSafety.ts`)
 

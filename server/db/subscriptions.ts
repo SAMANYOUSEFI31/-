@@ -60,7 +60,7 @@ export async function createSubscriptionRecord(data: {
     refId: null,
     cardPan: null,
     status: 'PENDING',
-    description: data.description || 'اشتراک ویژه سامورایی دیسیپلین',
+    description: data.description || 'گذرنامهٔ فصل',
     expiresAt: null,
     createdAt: now,
     updatedAt: now

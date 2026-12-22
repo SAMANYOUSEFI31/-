@@ -22,6 +22,7 @@ import { GoalFocusProvider } from './features/goals/GoalFocusContext';
 import { isSampleCycle } from '../shared/engine/sampleData';
 import { pickDefaultCycleId } from '../shared/engine/cycleSelection';
 import { useAppReset } from './app/useAppReset';
+import { useLogout } from './app/useLogout';
 import { hydrateQueueFromIndexedDb } from './sync/offlineQueue/queueIdb';
 import { resolveNightOwlCutoffHour } from '../shared/utils/dateUtils';
 import { openLogicalTodayDate } from './shared/utils/logicalDayLock';
@@ -700,7 +701,7 @@ export default function App() {
         if (transition.nextState.cycles.length > 0) {
           setActiveCycleId(transition.nextActiveCycleId);
         }
-        showAppToast(role === 'admin' ? 'به عنوان مدیر ارشد سیستم وارد شدید.' : 'به عنوان کاربر تستی وارد شدید.');
+        showAppToast(role === 'admin' ? 'به‌عنوان مدیر وارد شدی.' : 'به عنوان کاربر تستی وارد شدید.');
         // Explicit binding: Replay verified target user queue through single orchestrator gateway
         activeAccountRef.current = data.user.id;
         authTokenRef.current = data.token;
@@ -843,7 +844,7 @@ export default function App() {
     showAppToast(result.messageFa);
   };
 
-  const handleLogout = () => {
+  const leaveAccount = () => {
     const outgoingOwnerId = normalizeUserId(systemState.userProfile?.id);
     void flushAnalytics();
     configureAnalytics({
@@ -866,8 +867,15 @@ export default function App() {
     setSystemState(transition.nextState);
     setActiveCycleId(transition.nextActiveCycleId);
     setIsAuthModalOpen(false);
-    showAppToast('با موفقیت از حساب کاربری خارج شدید.');
+    showAppToast('از حساب خارج شدی.');
   };
+
+  const { handleLogout, unsentAtLogout, cancelLogout, confirmLogout } = useLogout({
+    getOwnerId: () => normalizeUserId(systemStateRef.current.userProfile?.id),
+    getToken: () => authTokenRef.current || readSessionToken(),
+    sendWaiting: (ownerId, token) => requestSync('MANUAL_FORCE', ownerId, token, true),
+    leaveAccount,
+  });
 
   const dashboardAllTimeSettings = useMemo(() => ({
     allTimeMaxStreak: systemState.settings?.allTimeMaxStreak ?? 0,
@@ -1070,6 +1078,9 @@ export default function App() {
           onCloseAuth={() => handleCloseAuth(Boolean(authTokenRef.current))}
           onAuthSuccess={handleAuthSuccess}
           onLogout={handleLogout}
+          unsentAtLogout={unsentAtLogout}
+          onCancelLogout={cancelLogout}
+          onConfirmLogout={confirmLogout}
           onCloseCreateCycle={() => {
             setIsCreateCycleModalOpen(false);
             setCreateCyclePrefill(null);

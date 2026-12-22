@@ -3,6 +3,7 @@ import { isFeatureEnabled, type FeatureFlags } from '../../../shared/config/feat
 import {
   appendAnalyticsEvent,
   clearAnalyticsBuffer,
+  clearAnalyticsIdentity,
   getOrCreateAnalyticsSessionId,
   loadAnalyticsBuffer,
   readLastOpenedAt,
@@ -29,6 +30,8 @@ let runtime: AnalyticsRuntimeContext = {
 
 let flushTimer: ReturnType<typeof setInterval> | null = null;
 let flushInFlight = false;
+/** Bumped when an account leaves; a batch that fails afterwards is dropped, not put back. */
+let accountEpoch = 0;
 let visibilityBound = false;
 let appOpenedEmittedForSession = false;
 
@@ -135,6 +138,7 @@ export async function flushAnalytics(): Promise<void> {
   if (!canEmit()) return;
 
   flushInFlight = true;
+  const epoch = accountEpoch;
   try {
     // Drain in batches until empty or a send fails
     for (;;) {
@@ -144,12 +148,14 @@ export async function flushAnalytics(): Promise<void> {
       saveAnalyticsBuffer(remaining);
       try {
         const ok = await postBatch(batch);
+        if (epoch !== accountEpoch) break;
         if (!ok) {
           // Restore failed batch at the front
           saveAnalyticsBuffer([...batch, ...loadAnalyticsBuffer()]);
           break;
         }
       } catch {
+        if (epoch !== accountEpoch) break;
         saveAnalyticsBuffer([...batch, ...loadAnalyticsBuffer()]);
         break;
       }
@@ -157,8 +163,21 @@ export async function flushAnalytics(): Promise<void> {
   } catch {
     // never break UI
   } finally {
-    flushInFlight = false;
+    // After an account change the flag belongs to the next account's flush.
+    if (epoch === accountEpoch) flushInFlight = false;
   }
+}
+
+/**
+ * The signed-in account left this device (explicit logout, account deletion). Buffered events,
+ * the session id and the last-opened time must never be sent or read under the next account.
+ */
+export function endAnalyticsAccount(): void {
+  accountEpoch += 1;
+  flushInFlight = false;
+  appOpenedEmittedForSession = false;
+  runtime = { ...runtime, isAuthenticated: false, authToken: null, sessionId: null };
+  clearAnalyticsIdentity();
 }
 
 function ensureFlushLoop(): void {
