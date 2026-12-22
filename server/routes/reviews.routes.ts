@@ -1,6 +1,6 @@
 import type { Express, Response, NextFunction } from 'express';
 import { authMiddleware, AuthenticatedRequest } from '../auth.js';
-import { createReview, getUserReviews, getReviewById, getGoalById } from '../db/index.js';
+import { createReview, getUserReviews, getReviewById, getGoalById, getCycleById } from '../db/index.js';
 import { validateBody, createReviewSchema } from '../utils/validation.js';
 import { resolveFeatureFlags } from '../../shared/config/featureFlags.js';
 import { rejectStaleDatasetGeneration } from '../utils/datasetGeneration.js';
@@ -90,7 +90,7 @@ export function registerReviewsRoutes(app: Express): void {
             messageFa: access.messageFa,
           });
         }
-        if (req.body.scope === 'goal_end' && req.body.goalId) {
+        if (req.body.goalId) {
           const goal = await getGoalById(req.user!.userId, req.body.goalId);
           if (!goal) {
             return res.status(404).json({
@@ -98,6 +98,13 @@ export function registerReviewsRoutes(app: Express): void {
               messageFa: 'هدف برای مرور یافت نشد.',
             });
           }
+        }
+        // A review may only point at the caller's own season (Review.cycleId has no foreign key).
+        if (req.body.cycleId && !(await getCycleById(req.user!.userId, req.body.cycleId))) {
+          return res.status(404).json({
+            code: 'NOT_FOUND',
+            messageFa: 'فصل این مرور یافت نشد.',
+          });
         }
         const created = await createReview(req.user!.userId, req.body);
         return res.status(201).json(created);

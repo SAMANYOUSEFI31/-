@@ -21,7 +21,8 @@ import {
   passRequiredMessageFa,
   resolveOfferStatus,
 } from '../../shared/offer/entitlement.js';
-import { getGuideDay, getGuideProgram, guideDayForCycleDay } from '../../shared/offer/guideProgram.js';
+import { GUIDE_PROGRAM, getGuideProgram, guideDayForCycleDay } from '../../shared/offer/guideProgram.js';
+import { guideProgramFor } from '../../server/bootcamp/guideLessons.js';
 import { getNextMoveByContext, NEXT_MOVE_PLAYBOOK } from '../../src/features/return-path/nextMovePlaybook.js';
 import { CYCLE_PASS_PLAN_IDS, getPlanById, isValidPlanId, per30DaysToman, PLANS, tomanToRial } from '../../shared/config/plans.js';
 
@@ -35,13 +36,13 @@ describe('Cycle Pass offer: status, landing, content, plans', () => {
     assert.equal(program.durationDays, program.days.length);
     assert.ok(program.days.length >= 1);
     assert.doesNotMatch(program.title, /۲۱/);
-    const day1 = getGuideDay(1);
+    const day1 = GUIDE_PROGRAM.days.find((d) => d.dayIndex === 1);
     assert.ok(day1);
     assert.equal(day1?.isPreview, true);
   });
 
   it('guide content never claims scoring outside the battlefield', () => {
-    const text = JSON.stringify(getGuideProgram());
+    const text = JSON.stringify(guideProgramFor('full'));
     assert.doesNotMatch(text, /(^|[\s"«])جان([\s»"،]|$)|اهدا|امتیاز می‌گیری/);
   });
 
@@ -206,18 +207,21 @@ describe('Cycle Pass: the two gated creates (402 PASS_REQUIRED)', () => {
     }
   });
 
-  it('goals: free until the last day of the free season, then a pass', () => {
-    assert.equal(decideGoalCreate({ status: none, freeSeasonEndsOn: null, today: '2027-03-01' }), true);
-    assert.equal(decideGoalCreate({ status: none, freeSeasonEndsOn: '2027-01-30', today: '2027-01-30' }), true);
-    assert.equal(decideGoalCreate({ status: none, freeSeasonEndsOn: '2027-01-30', today: '2027-01-31' }), false);
-    assert.equal(decideGoalCreate({ status: active, freeSeasonEndsOn: '2027-01-30', today: '2027-06-01' }), true);
-    assert.equal(decideGoalCreate({ status: paused, freeSeasonEndsOn: '2027-01-30', today: '2027-06-01' }), true);
+  it('goals: free from the free season to its last day; before it the season comes first, after it a pass', () => {
+    const open = { allowed: true };
+    assert.deepEqual(decideGoalCreate({ status: none, freeSeasonEndsOn: null, today: '2027-03-01' }), { allowed: false, reason: 'season_first' });
+    assert.deepEqual(decideGoalCreate({ status: none, freeSeasonEndsOn: '2027-01-30', today: '2027-01-30' }), open);
+    assert.deepEqual(decideGoalCreate({ status: none, freeSeasonEndsOn: '2027-01-30', today: '2027-01-31' }), { allowed: false, reason: 'free_season_used' });
+    assert.deepEqual(decideGoalCreate({ status: active, freeSeasonEndsOn: null, today: '2027-06-01' }), open);
+    assert.deepEqual(decideGoalCreate({ status: active, freeSeasonEndsOn: '2027-01-30', today: '2027-06-01' }), open);
+    assert.deepEqual(decideGoalCreate({ status: paused, freeSeasonEndsOn: '2027-01-30', today: '2027-06-01' }), open);
   });
 
   it('every refusal has a Persian message that says what stays open', () => {
     assert.match(passRequiredMessageFa('cycle'), /سوابق/);
     assert.match(passRequiredMessageFa('cycle', 'free_season_length'), /۳۰ روز/);
     assert.match(passRequiredMessageFa('goal'), /تیک اهداف فعلی/);
+    assert.doesNotMatch(passRequiredMessageFa('goal', 'season_first'), /گذرنامه/);
     assert.equal(PASS_REQUIRED, 'PASS_REQUIRED');
   });
 
@@ -293,11 +297,16 @@ describe('Cycle Pass: client preflight asks the same decisions as the server', (
     assert.match(cycleCreateRefusal(fresh, { startDate: '2027-02-10', endDate: '2027-05-10' }, now)!, /۳۰ روز/);
     const used = { ...fresh, freeSeasonEndsOn: '2027-01-30' };
     assert.match(cycleCreateRefusal(used, { startDate: '2027-02-10', endDate: '2027-03-11' }, now)!, /سوابق/);
-    assert.ok(goalCreateRefusal(used, now));
-    assert.equal(goalCreateRefusal({ ...fresh, freeSeasonEndsOn: today }, now), null);
+    assert.equal(goalCreateRefusal(used, [], now)?.reason, 'free_season_used');
+    assert.equal(goalCreateRefusal({ ...fresh, freeSeasonEndsOn: today }, [], now), null);
+    assert.equal(goalCreateRefusal(fresh, [], now)?.reason, 'season_first');
+    // A free season just made on this device (profile not refreshed yet) already opens its goals.
+    const made = { id: 'c1', title: 'فصل', startDate: '2027-02-10', endDate: '2027-03-11' } as any;
+    assert.equal(goalCreateRefusal(fresh, [made], now), null);
+    assert.equal(goalCreateRefusal(fresh, [{ ...made, id: 'cycle-1' }], now)?.reason, 'season_first', 'the sample is not a season');
     const paid = { ...used, passPlanId: 'cycle_pass_90d', passExpiresAt: '2027-04-01T00:00:00.000Z' };
     assert.equal(cycleCreateRefusal(paid, { startDate: '2027-02-10', endDate: '2027-05-10' }, now), null);
-    assert.equal(goalCreateRefusal(paid, now), null);
+    assert.equal(goalCreateRefusal(paid, [], now), null);
     // The season form opens at the free length only while the free season is unused and no pass is usable,
     // so a plain «start» never meets a 402; afterwards (or with a pass) the form keeps its own default.
     assert.equal(seasonFormDefaultLength(fresh, now), 30);

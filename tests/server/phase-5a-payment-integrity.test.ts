@@ -222,14 +222,9 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
           userId: userBId
         })
       });
-      assert.equal(res.status, 200);
-      const data = await res.json();
-
-      // Check database: record MUST belong strictly to User A
-      const sub = memoryStore.subscriptions.find(s => s.authority === data.authority);
-      assert.ok(sub);
-      assert.equal(sub.userId, userAId);
-      assert.notEqual(sub.userId, userBId);
+      // Strict body (ADR-044): refused before any record exists, for either account.
+      assert.equal(res.status, 400);
+      assert.equal(memoryStore.subscriptions.length, 0);
     });
 
     it('A07. Client-supplied pass fields are ignored or rejected', async () => {
@@ -245,7 +240,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
           passExpiresAt: '2099-01-01T00:00:00.000Z'
         })
       });
-      assert.equal(res.status, 200);
+      assert.equal(res.status, 400);
 
       // User in database must not have changed
       const user = await findUserById(userAId);
@@ -897,6 +892,12 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
 
     it('F04. Client cannot choose expiration date', async () => {
       const clientWantedDate = '2099-12-31T23:59:59.000Z';
+      const refused = await fetch(`${baseUrl}/api/payment/request`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${userAToken}` },
+        body: JSON.stringify({ planId: 'cycle_pass_90d', passExpiresAt: clientWantedDate })
+      });
+      assert.equal(refused.status, 400);
       const res = await fetch(`${baseUrl}/api/payment/request`, {
         method: 'POST',
         headers: {
@@ -904,8 +905,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
           Authorization: `Bearer ${userAToken}`
         },
         body: JSON.stringify({
-          planId: 'cycle_pass_90d',
-          passExpiresAt: clientWantedDate
+          planId: 'cycle_pass_90d'
         })
       });
       assert.equal(res.status, 200);
@@ -1422,7 +1422,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
         },
         body: JSON.stringify({
           planId: 'cycle_pass_90d',
-          testShortcutPayload: { simulate: true }
+          description: '{"simulate":true}'
         })
       });
 

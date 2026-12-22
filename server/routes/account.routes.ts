@@ -4,6 +4,8 @@ import { resetUserTrainingData, findUserById, deleteUserAccount } from '../db/in
 import { validateBody, resetDataSchema, deleteAccountSchema } from '../utils/validation.js';
 import { createOtpChallenge } from '../otp/index.js';
 import { isOtpDebugEnabled } from '../config/security.js';
+import { credentialAttemptRateLimiter } from '../middleware/security.js';
+import { clearAuthCookie } from '../utils/authCookie.js';
 
 /**
  * ADR-027 §5: POST /api/me/reset-data permanently deletes the signed-in user's cycles, days,
@@ -21,7 +23,7 @@ export function registerAccountRoutes(app: Express): void {
     }
   });
 
-  app.post('/api/me/delete-account/send-otp', authMiddleware, async (req: AuthenticatedRequest, res, next) => {
+  app.post('/api/me/delete-account/send-otp', authMiddleware, credentialAttemptRateLimiter, async (req: AuthenticatedRequest, res, next) => {
     try {
       if (req.user?.isImpersonated) {
         return res.status(403).json({
@@ -42,7 +44,12 @@ export function registerAccountRoutes(app: Express): void {
         userId: user.id,
       });
       if (!created.success) {
-        return res.status(400).json(created);
+        const wait = created.code === 'COOLDOWN_ACTIVE' || created.code === 'SMS_DAILY_LIMIT';
+        return res.status(wait ? 429 : 400).json({
+          code: created.code,
+          messageFa: created.messageFa,
+          ...(wait ? { retryAfterSeconds: created.retryAfterSeconds } : {}),
+        });
       }
       res.json({
         ok: true,
@@ -54,7 +61,8 @@ export function registerAccountRoutes(app: Express): void {
     }
   });
 
-  app.post('/api/me/delete-account', authMiddleware, validateBody(deleteAccountSchema), async (req: AuthenticatedRequest, res, next) => {
+  // Password or code guesses, so the same limiter as sign-in (it sits outside /api/auth).
+  app.post('/api/me/delete-account', authMiddleware, credentialAttemptRateLimiter, validateBody(deleteAccountSchema), async (req: AuthenticatedRequest, res, next) => {
     try {
       const result = await deleteUserAccount({
         userId: req.user!.userId,
@@ -65,6 +73,7 @@ export function registerAccountRoutes(app: Express): void {
       if (!result.ok) {
         return res.status(result.status).json({ code: result.code, messageFa: result.messageFa });
       }
+      clearAuthCookie(res);
       res.json({ ok: true });
     } catch (error) {
       next(error);

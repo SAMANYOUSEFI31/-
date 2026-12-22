@@ -105,7 +105,8 @@ export const REQUIRED_TABLES = [
   "GoalHabit",
   "GoalCheckin",
   "GoalHabitLink",
-  "GoalPillarLink"
+  "GoalPillarLink",
+  "RateLimitBucket"
 ] as const;
 
 export const REQUIRED_ENUMS = [
@@ -207,6 +208,7 @@ export const EXPECTED_INCREMENTAL_MIGRATIONS = [
   "20261221_prd_wave1_four_pillars_focus",
   "20261222_wave5_cycle_pass",
   "20261223_logged_on_day",
+  "20261224_rate_limit_bucket",
   "20261225_return_move"
 ];
 

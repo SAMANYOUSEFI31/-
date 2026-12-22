@@ -87,6 +87,7 @@ describe('Wave 5 guide routes (memory backend)', () => {
     assert.equal(me.json.offer.guide, 'landing');
     assert.ok(me.json.offer.landingDaysLeft <= GUIDE_LANDING_DAYS);
     assert.equal(me.json.program.days.length, GUIDE_PROGRAM.durationDays);
+    assert.ok(me.json.program.days.every((d: any) => typeof d.body === 'string'), 'every lesson readable');
 
     const res = await mark();
     assert.equal(res.status, 403);
@@ -108,6 +109,33 @@ describe('Wave 5 guide routes (memory backend)', () => {
     const res = await mark({ dayIndex: 1 });
     assert.equal(res.status, 403);
     assert.equal(res.json.code, 'GUIDE_LOCKED');
+  });
+
+  it('preview: /me carries titles only, and there is no public program route', async () => {
+    setGuideEnd(null);
+    const me = await api('/api/bootcamp/me');
+    const withBody = me.json.program.days.filter((d: any) => d.body !== undefined || d.summary !== undefined);
+    assert.deepEqual(withBody.map((d: any) => d.dayIndex), [1]);
+    assert.ok(me.json.program.days.every((d: any) => d.title));
+    assert.equal((await fetch(`${baseUrl}/api/bootcamp/program`)).status, 404);
+    assert.equal((await api('/api/bootcamp/program')).status, 404);
+  });
+
+  it('a mark is a strict body: wrong types and unknown fields are 400, the app body is accepted', async () => {
+    setGuideEnd(fromNow(10));
+    for (const bad of [{ dayIndex: '2' }, { dayIndex: 0 }, { completed: 'yes' }, { note: 'x'.repeat(2001) }, { userId: 'other' }]) {
+      const res = await mark(bad);
+      assert.equal(res.status, 400, JSON.stringify(bad));
+    }
+    assert.equal(memoryStore.bootcampProgress.length, 0);
+    const appBody = { completed: true, completedAt: new Date().toISOString(), note: null, revision: 1 };
+    assert.equal((await mark(appBody)).status, 200);
+  });
+
+  it('a mark made before a data reset on another device is kept (reset keeps lesson marks)', async () => {
+    setGuideEnd(fromNow(10));
+    memoryStore.users.find((u) => u.id === U)!.datasetGeneration = 5;
+    assert.equal((await mark()).status, 200);
   });
 
   it('rejects an unknown program and an out-of-range day', async () => {

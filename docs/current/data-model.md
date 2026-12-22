@@ -1,8 +1,8 @@
 # مدل داده و قوانین پایگاه داده (Data Model SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-043](../decisions/043-postgres-aggregates-and-scale.md)؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ مهاجرت‌های `20261223_logged_on_day` و `20261225_return_move`؛ موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): حذف `hardTask`، `specialMission` و `customHabit*`، افزودن `DailyLog.focusGoalHabitId`، کات‌آف پیش‌فرض ۳ با بازهٔ ۰..۴؛ موج ۵: حذف `GoalHabit.goalId`؛ L1 مشتق است و در اسکیما enum سه‌مقداری نیست؛ تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/`، `server/utils/validation.ts`، `shared/utils/clientCycleId.ts` و قفل مدنی `DailyLog.date`)
+> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-043](../decisions/043-postgres-aggregates-and-scale.md)؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ [ADR-042](../decisions/042-return-capacity-season-end.md)؛ مهاجرت‌های `20261223_logged_on_day`، `20261224_rate_limit_bucket` و `20261225_return_move`؛ موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): حذف `hardTask`، `specialMission` و `customHabit*`، افزودن `DailyLog.focusGoalHabitId`، کات‌آف پیش‌فرض ۳ با بازهٔ ۰..۴؛ موج ۵: حذف `GoalHabit.goalId`؛ L1 مشتق است و در اسکیما enum سه‌مقداری نیست؛ تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/`، `server/utils/validation.ts`، `shared/utils/clientCycleId.ts` و قفل مدنی `DailyLog.date`)
 >
-> **منبع حقیقت برای:** ساختار ۱۳ مدل و ۴ Enum پایگاه داده، روابط حذف (`Cascade` / `SetNull`)، کلیدهای یکتا، ایندکس‌ها و فهرست کامل مایگریشن‌ها.
+> **منبع حقیقت برای:** ساختار ۱۴ مدل و ۴ Enum پایگاه داده، روابط حذف (`Cascade` / `SetNull`)، کلیدهای یکتا، ایندکس‌ها و فهرست کامل مایگریشن‌ها.
 >
 > **آنچه در این سند نیست:** دستورات بکاپ/بازیابی و پرفلایت (`database-ops.md`)، قرارداد حقوقی حذف حساب (`data-retention.md`) و فرمول‌های موتور (`domain-rules.md`).
 
@@ -152,7 +152,7 @@ erDiagram
 
 ```
 
-### جدول خلاصهٔ ۱۳ مدل و قیدهای یکتا
+### جدول خلاصهٔ ۱۴ مدل و قیدهای یکتا
 
 | مدل                | کلید یکتا (`@@unique`)               | رفتار حذف (`onDelete`)                | نکات کلیدی                                                                    |
 | ------------------ | ------------------------------------ | ------------------------------------- | ----------------------------------------------------------------------------- |
@@ -169,6 +169,7 @@ erDiagram
 | `GoalHabitLink`    | `(goalId, goalHabitId)`              | `User`، `Goal`، `GoalHabit → Cascade` | پیوند چند-به-چند با `pastPeriods` JSON؛ جدا کردن = تغییر وضعیت، نه حذف ردیف   |
 | `GoalPillarLink`   | `(goalId, pillarKey)`                | `User`، `Goal → Cascade`              | پیوند فقط‌خواندنی به ۴ پایهٔ خانه (`wakeUp`، `workout`، `study`، `journal`)؛ پیوندهای `hardTask` در مهاجرت موج ۱ PRD پاک شدند |
 | `GoalCheckin`      | `(goalHabitId, date)`                | `User`، `GoalHabit → Cascade`         | `state` = `done` | `missed`؛ نبود ردیف = ثبت‌نشده؛ `loggedOnDay` مثل `DailyLog` |
+| `RateLimitBucket`  | کلید اصلی `key`                      | ندارد (بی‌ارتباط با `User`)            | شمارندهٔ موقت سقف ورود و پیامک؛ `key` یک HMAC است و شماره یا IP نگه نمی‌دارد؛ پس از `resetAt` پاک می‌شود |
 
 ### Enumهای فعال در اسکیما
 
@@ -176,7 +177,7 @@ erDiagram
 - `DayStatus`**:** `STANDARD` | `INCOMPLETE` *(مقادیر قدیمی* `FROZEN` *و* `BURNED` *حذف شده‌اند؛ ثبت‌نشده مقدار ذخیره‌شده نیست)*
 - `SubscriptionStatus`**:** `PENDING` | `SUCCESS` | `FAILED`
 
-### زنجیرهٔ ۲۱ مایگریشن موجود (`prisma/migrations/`)
+### زنجیرهٔ ۲۲ مایگریشن موجود (`prisma/migrations/`)
 
 1. `20260901_initial_baseline`
 2. `20260903_phase2b_otp_persistence`
@@ -198,7 +199,8 @@ erDiagram
 18. `20261221_prd_wave1_four_pillars_focus` — حذف `DailyLog.hardTask`، `DailyLog.specialMission` و `Cycle.customHabit{BankId,Title,Subtitle}`؛ افزودن `DailyLog.focusGoalHabitId`؛ حذف پیوندهای `GoalPillarLink` به `hardTask`؛ پیش‌فرض `User.nightOwlCutoffHour` = ۳ و برگرداندن مقدار بیرون ۰..۴ به ۳ (پیشوند `20261221` فقط برای ترتیب پس از مهاجرت‌های `20261220_wave5_*` است)
 19. `20261222_wave5_cycle_pass` — گذرنامهٔ فصل ([ADR-040](../decisions/040-cycle-pass.md)): افزودن `User.passPlanId`، `passExpiresAt`، `passPausedAt`، `passLastPauseAt`، `freeSeasonEndsOn`؛ انتقال هر پایان قبلی VIP یا راهنما به `passExpiresAt`؛ حذف `tier`، `isVip`، `vipSince`، `vipExpiresAt`، `bootcampExpiresAt`، مقدار `VIP` از `UserRole` و نوع `UserTier`
 20. `20261223_logged_on_day` — افزودن ستون اختیاری `loggedOnDay` به `DailyLog` و `GoalCheckin`: روز منطقی دستگاه در نخستین نوشتن، تا KPI تیک به‌موقعِ آفلاین را از ثبت تأخیری جدا کند (ممیزی Gemini بند ۶). ردیف‌های قبلی `null` می‌مانند و KPI برایشان قاعدهٔ `createdAt` را نگه می‌دارد
-21. `20261225_return_move` — افزودن دو ستون اختیاری `returnMove` (`TEXT`، سقف ۱۲۰ نویسه در Zod) و `returnMoveDone` (`BOOLEAN`) به `DailyLog` ([ADR-042](../decisions/042-return-capacity-season-end.md) §۱). فقط افزایشی: کد `five-wave` که این ستون‌ها را نمی‌شناسد روی همین دیتابیس می‌خواند و می‌نویسد و مقدارشان دست نمی‌خورد
+21. `20261224_rate_limit_bucket` — جدول تازهٔ `RateLimitBucket` برای شمارندهٔ مشترک ورود و پیامک ([ADR-044](../decisions/044-server-decides-gate-and-limits.md) §۵). افزایشی است و `five-wave` روی همان دیتابیس بدون تغییر کار می‌کند
+22. `20261225_return_move` — افزودن دو ستون اختیاری `returnMove` (`TEXT`، سقف ۱۲۰ نویسه در Zod) و `returnMoveDone` (`BOOLEAN`) به `DailyLog` ([ADR-042](../decisions/042-return-capacity-season-end.md) §۱). فقط افزایشی: کد `five-wave` که این ستون‌ها را نمی‌شناسد روی همین دیتابیس می‌خواند و می‌نویسد و مقدارشان دست نمی‌خورد
 
 ## ۳. نقشه کد (Code Map)
 
