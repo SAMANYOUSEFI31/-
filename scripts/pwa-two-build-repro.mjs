@@ -40,8 +40,11 @@ try {
 
 const port = 4188; let cur = path.join(tmp, 'v1');
 const ct = f => f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.js')?'application/javascript':f.endsWith('.css')?'text/css':f.endsWith('.json')?'application/json':f.endsWith('.svg')?'image/svg+xml':f.endsWith('.png')?'image/png':'application/octet-stream';
+// Same response headers as the CDN (vercel.json), so a CSP that blocks the worker or the app fails here.
+const hostRules = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')).headers.map((r) => ({ re: new RegExp(`^${r.source}$`), headers: r.headers }));
 const server = http.createServer((req,res)=>{
   const u = new URL(req.url,'http://x');
+  for (const r of hostRules) if (r.re.test(u.pathname)) for (const h of r.headers) res.setHeader(h.key, h.value);
   if (u.pathname==='/__switch'){ cur = path.join(tmp, u.searchParams.get('to')); res.end('ok'); return; }
   if (u.pathname.startsWith('/api')){ res.writeHead(404,{'content-type':'application/json'}); res.end('{}'); return; }
   let p = path.join(cur, u.pathname);

@@ -1,6 +1,6 @@
 # سیاست نگهداری داده و قرارداد حذف حساب (Data Retention & Deletion SSOT)
 
-> **آخرین هم‌ترازی با کد و اسناد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (N6: یادآور تقویم؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ الف۳: پشتیبان JSON فقط در «حریم خصوصی و داده‌ها»، بی CSV؛ بر پایهٔ `SECURITY.md`، `prisma/schema.prisma`، `server/routes/account.routes.ts`، `server/db/deleteAccount.ts`، `src/sync/logoutWipe.ts`، `src/features/profile/DeleteAccountPanel.tsx` و `src/App.tsx`)
+> **آخرین هم‌ترازی با کد و اسناد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (N6: یادآور تقویم؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ الف۳: پشتیبان JSON فقط در «حریم خصوصی و داده‌ها»، بی CSV؛ بر پایهٔ `SECURITY.md`، `prisma/schema.prisma`، `server/routes/account.routes.ts`، `server/db/deleteAccount.ts`، `src/sync/logoutWipe.ts`، `src/features/profile/DeleteAccountPanel.tsx` و `src/App.tsx`)
 >
 > **وضعیت فاز:** حذف حساب پیاده شده است. بلاکر اشتراک با جدا کردن و ناشناس‌سازی ردیف مالی حل شد.
 >
@@ -46,6 +46,7 @@ flowchart TD
 | **پروفایل و اطلاعات ورود (**`User`**)**                | PostgreSQL    | `DELETE`               | حذف اتمیک؛ توکن‌های قبلی کاربر دیگر کاربری معتبر پیدا نمی‌کنند. |
 | **فصل‌ها، لاگ‌ها، کالبدشکافی، مرورها و اهداف**        | PostgreSQL    | `DELETE`               | حذف کامل آبشاری (`Cascade`)؛ تنها مسیر حذف سخت `Goal`.          |
 | **کدهای OTP و پیشرفت راهنما (**`BootcampProgress`**)** | PostgreSQL    | `DELETE`               | حذف کامل آبشاری.                                                |
+| **شمارندهٔ سقف ورود و پیامک (**`RateLimitBucket`**)** | PostgreSQL | بی‌هویت (HMAC) | می‌ماند تا پایان پنجره‌اش (حداکثر یک روز)، تا حذف حساب سقف را دور نزند. |
 | **رویدادهای محصولی (**`ProductEvent`**)**              | PostgreSQL    | `DELETE`               | حذف کامل آبشاری.                                                |
 | **حافظهٔ کلاینت، صف آفلاین و قرنطینه**                 | Browser / PWA | `DELETE`               | پاک‌سازی کامل داده‌های محلی حساب و جلوگیری از پخش مجدد صف.      |
 | **سوابق اشتراک و پرداخت (**`Subscription`**)**         | PostgreSQL    | `ANONYMIZE`            | جدا از کاربر؛ PAN و توضیح پاک؛ مبلغ و وضعیت برای حسابرسی می‌ماند. |

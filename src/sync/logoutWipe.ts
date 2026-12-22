@@ -7,7 +7,7 @@
  * person can recover unsynced work after signing in again.
  */
 import { clearCreateCycleDraft } from '../features/cycles/createCycleDraft';
-import { PROGRESS_KEY as BOOTCAMP_PROGRESS_KEY } from '../features/bootcamp/bootcampOfflineCache';
+import { GUIDE_LESSONS_KEY, PROGRESS_KEY as BOOTCAMP_PROGRESS_KEY } from '../features/bootcamp/bootcampOfflineCache';
 import { promiseSeenStorageKey } from '../../shared/engine/firstRun';
 import { GOAL_END_SNOOZE_KEY } from '../features/battlefield/dueQueue';
 import { MISSED_DAY_REVIEW_DISMISSAL_PREFIX } from '../features/autopsy/missedDayReviewDismissal';
@@ -82,6 +82,7 @@ export function wipeAccountScopedLocalData(userId?: string | null): void {
   clearCreateCycleDraft(ownerId);
 
   safeRemoveLocalStorage(BOOTCAMP_PROGRESS_KEY);
+  safeRemoveLocalStorage(GUIDE_LESSONS_KEY);
   safeRemoveLocalStorage(GOAL_END_SNOOZE_KEY);
   endAnalyticsAccount();
   removePrefixedKeys(SESSION_PRIVATE_PREFIXES);

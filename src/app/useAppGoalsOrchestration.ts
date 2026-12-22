@@ -38,7 +38,8 @@ import {
 } from '../features/goals';
 import type { GoalEndDecision } from '../features/goals/GoalEndReviewCard';
 import { PassRequiredFromServer } from '../features/goals/goalsMutations';
-import { passRequiredMessageFa } from '../../shared/offer/entitlement';
+import type { GoalRefusal } from './passGateClient';
+import { passRequiredMessageFa, type PassGateReason } from '../../shared/offer/entitlement';
 import {
   enqueueOfflineMutation,
   shouldQueueOfflineMutation,
@@ -66,9 +67,9 @@ export function useAppGoalsOrchestration(options: {
   /** Logical today (night-owl cutoff applied) — link periods use the user's day. */
   getToday: () => string;
   /** ADR-040: null when a new goal is allowed today; else the sentence to show (passGateClient). */
-  goalPassRefusal?: () => string | null;
+  goalPassRefusal?: () => GoalRefusal | null;
   /** Show a refused create (402 PASS_REQUIRED or the client preflight); the input is kept. */
-  onPassRequired?: (messageFa: string) => void;
+  onPassRequired?: (messageFa: string, reason?: PassGateReason) => void;
 }) {
   const { ownerId, authToken, navigateTab, getToday, goalPassRefusal, onPassRequired } = options;
 
@@ -250,15 +251,15 @@ export function useAppGoalsOrchestration(options: {
     async (result: CreateGoalFlowResult, options: CreateGoalOptions = {}): Promise<GoalCreateOutcome> => {
       // ADR-040: a new goal after the free season needs a pass. The flow reopens with the
       // user's own input (never lost), and the reason is shown.
-      const keepInput = (messageFa: string) => {
+      const keepInput = (messageFa: string, reason?: PassGateReason) => {
         if (options.keepRefusedInput !== false) setContinueGoalDraft({ ...result });
-        onPassRequired?.(messageFa);
+        onPassRequired?.(messageFa, reason);
       };
       const refusal = options.skipClientGate ? null : (goalPassRefusal?.() ?? null);
       if (refusal) {
         // The form that called this clears its draft as it closes; put the input back after that.
         await Promise.resolve();
-        keepInput(refusal);
+        keepInput(refusal.messageFa, refusal.reason);
         return 'refused';
       }
       let created: Goal;
@@ -273,7 +274,7 @@ export function useAppGoalsOrchestration(options: {
         });
       } catch (error) {
         if (error instanceof PassRequiredFromServer) {
-          keepInput(error.messageFa || passRequiredMessageFa('goal'));
+          keepInput(error.messageFa || passRequiredMessageFa('goal', error.reason), error.reason);
           return 'refused';
         }
         throw error;

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import {
   buildContentSecurityPolicy,
   PRODUCTION_PERMISSIONS_POLICY,
+  productionSecurityHeaders,
   JSON_BODY_LIMIT,
   setSecurityHeaders
 } from '../../server/middleware/security.js';
@@ -16,6 +17,19 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '../..');
 
 describe('Security: CSP and headers hardening', () => {
+  it('vercel.json sends the same security headers for the page and files the CDN serves (ADR-044)', () => {
+    const vercel = JSON.parse(fs.readFileSync(path.join(rootDir, 'vercel.json'), 'utf8')) as {
+      headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
+    };
+    const rules = vercel.headers.filter((r) => r.headers.some((h) => h.key === 'Content-Security-Policy'));
+    assert.equal(rules.length, 1);
+    assert.deepEqual(Object.fromEntries(rules[0].headers.map((h) => [h.key, h.value])), productionSecurityHeaders());
+    const source = new RegExp(`^${rules[0].source}$`);
+    for (const p of ['/', '/index.html', '/sw.js', '/assets/a.js', '/icons/x.png', '/goals', '/apiary']) assert.ok(source.test(p), p);
+    // API answers carry the server's own headers (it also has a staging profile).
+    for (const p of ['/api', '/api/health']) assert.ok(!source.test(p), p);
+  });
+
   it('production CSP drops script unsafe-inline and unsafe-eval', () => {
     const csp = buildContentSecurityPolicy('production');
     assert.match(csp, /script-src 'self'/);

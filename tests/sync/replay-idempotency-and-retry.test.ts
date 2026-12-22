@@ -130,6 +130,7 @@ describe('Phase 3B.2: Replay Idempotency & Retry Safety Suite', () => {
           clientOperationId: sharedOpId,
           title: 'User A Idempotent Cycle',
           startDate: '2025-12-01',
+          clientLogicalToday: '2025-12-01',
           endDate: '2025-12-30'
         ,
           targetTheme: 'معنا یا چرایی تست'
@@ -151,6 +152,7 @@ describe('Phase 3B.2: Replay Idempotency & Retry Safety Suite', () => {
           clientOperationId: sharedOpId,
           title: 'User A Idempotent Cycle',
           startDate: '2025-12-01',
+          clientLogicalToday: '2025-12-01',
           endDate: '2025-12-30'
         ,
           targetTheme: 'معنا یا چرایی تست'
@@ -172,6 +174,7 @@ describe('Phase 3B.2: Replay Idempotency & Retry Safety Suite', () => {
           clientOperationId: sharedOpId,
           title: 'User B Distinct Cycle',
           startDate: '2025-12-01',
+          clientLogicalToday: '2025-12-01',
           endDate: '2025-12-30'
         ,
           targetTheme: 'معنا یا چرایی تست'

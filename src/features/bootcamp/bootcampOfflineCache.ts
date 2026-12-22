@@ -1,6 +1,40 @@
+import { isGuideLesson, type GuideDayContent } from '../../../shared/offer/guideProgram';
 import { safeGetLocalStorage, safeSetLocalStorage } from '../../sync/storageUtils';
 
 export const PROGRESS_KEY = 'bushido_bootcamp_progress_cache_v1';
+
+/** Lessons this account may read, kept for offline reading (ADR-044). Wiped on logout. */
+export const GUIDE_LESSONS_KEY = 'bushido_guide_lessons_cache_v1';
+
+export type GuideLessonMap = Record<number, GuideDayContent>;
+
+function toLessonMap(days: unknown): GuideLessonMap {
+  const map: GuideLessonMap = {};
+  if (!Array.isArray(days)) return map;
+  for (const day of days) {
+    if (day && Number.isInteger(day.dayIndex) && isGuideLesson(day)) map[day.dayIndex] = day;
+  }
+  return map;
+}
+
+export function readCachedLessons(programId: string): GuideLessonMap {
+  const raw = safeGetLocalStorage(GUIDE_LESSONS_KEY);
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed?.programId === programId ? toLessonMap(parsed.days) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Replace the kept lessons with what the server returned: only what is readable now stays. */
+export function cacheLessonsFromServer(program: { id?: unknown; days?: unknown } | null | undefined): GuideLessonMap | null {
+  if (typeof program?.id !== 'string' || !Array.isArray(program.days)) return null;
+  const map = toLessonMap(program.days);
+  safeSetLocalStorage(GUIDE_LESSONS_KEY, JSON.stringify({ programId: program.id, days: Object.values(map) }));
+  return map;
+}
 
 export interface CachedGuideProgress {
   programId: string;
@@ -85,13 +119,14 @@ export async function flushPendingGuideProgress(authToken: string): Promise<{ sa
 }
 
 /**
- * Bring the server's marks into this device's cache. Marks not yet accepted by the server stay
+ * Bring the server's marks and readable lessons into this device's cache. Marks not yet accepted by the server stay
  * as they are. Returns the response body (the guide screen reads its pass fields), or null when refused.
  */
 export async function refreshGuideProgressCache(authToken: string): Promise<Record<string, unknown> | null> {
   const res = await fetch('/api/bootcamp/me', { headers: { Authorization: `Bearer ${authToken}` } });
   if (!res.ok) return null;
   const data = await res.json();
+  cacheLessonsFromServer(data?.program);
   const pending = new Set(
     readCachedProgressList().filter((p) => p.pendingSync).map((p) => `${p.programId}:${p.dayIndex}`)
   );

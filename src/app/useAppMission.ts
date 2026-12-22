@@ -18,6 +18,8 @@ import {
   type ContinuedMission,
   type MissionDraft,
 } from '../features/goals/missionGoal';
+import { isSampleCycle } from '../../shared/engine/sampleData';
+import { readCreateCycleDraft, writeCreateCycleDraft } from '../features/cycles/createCycleDraft';
 import type { CycleCreateOutcome } from './useAppCycleActions';
 import type { CreateGoalOptions, GoalCreateOutcome } from './useAppGoalsOrchestration';
 import type { ShowAppToast } from './useAppToasts';
@@ -72,6 +74,8 @@ export async function addQuickMission(
     createGoal: CreateGoal;
     addHabit: (goal: Goal, input: { title: string; daysOfWeek: number[] }) => Promise<unknown>;
     showToast: ShowAppToast;
+    /** The gate said no; the text also stays in the field. */
+    onRefused?: (mission: MissionDraft) => void;
   }
 ): Promise<boolean> {
   const title = mission.text.trim();
@@ -89,7 +93,10 @@ export async function addQuickMission(
         // The text stays in the field, so it is not also parked in the goal form.
         { keepRefusedInput: false }
       );
-      if (outcome === 'refused') return false;
+      if (outcome === 'refused') {
+        deps.onRefused?.({ ...mission, text: title });
+        return false;
+      }
     }
     deps.showToast(`«${title}» اضافه شد.`, 'success');
     return true;
@@ -100,7 +107,19 @@ export async function addQuickMission(
   }
 }
 
+/**
+ * Without any season the gate answers «اول یک فصل شروع کن» (ADR-044): the line just written waits
+ * in the season form as its mission, unless the user already wrote one there.
+ */
+export function carryMissionToSeasonDraft(ownerId: string | null, cycles: Cycle[], mission: MissionDraft): void {
+  if (cycles.some((c) => !isSampleCycle(c))) return;
+  const draft = readCreateCycleDraft(ownerId);
+  if (draft?.mission?.text.trim()) return;
+  writeCreateCycleDraft(ownerId, { ...(draft ?? { targetTheme: '' }), mission });
+}
+
 export function useAppMission(options: {
+  ownerId: string | null;
   logicalToday: string;
   cycles: Cycle[];
   goals: Goal[];
@@ -116,7 +135,7 @@ export function useAppMission(options: {
   showAppToast: ShowAppToast;
 }) {
   const {
-    logicalToday, cycles, goals, goalHabits, goalHabitLinks, goalPillarLinks, isContinuing,
+    ownerId, logicalToday, cycles, goals, goalHabits, goalHabitLinks, goalPillarLinks, isContinuing,
     createCycle, createGoal, addHabit, setContinueGoalDraft, showAppToast,
   } = options;
   const [continuedSeasonEnd, setContinuedSeasonEnd] = useState<string | null>(null);
@@ -169,8 +188,9 @@ export function useAppMission(options: {
         createGoal,
         addHabit,
         showToast: showAppToast,
+        onRefused: (refused) => carryMissionToSeasonDraft(ownerId, cycles, refused),
       }),
-    [logicalToday, cycles, goals, goalHabits, goalHabitLinks, goalPillarLinks, createGoal, addHabit, showAppToast]
+    [ownerId, logicalToday, cycles, goals, goalHabits, goalHabitLinks, goalPillarLinks, createGoal, addHabit, showAppToast]
   );
 
   return {

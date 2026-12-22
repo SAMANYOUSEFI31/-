@@ -83,6 +83,7 @@ import { useAppShellRouting } from './app/useAppShellRouting';
 import { useAppProfileActions } from './app/useAppProfileActions';
 import { useReplayQuarantineNotices } from './app/replayQuarantine';
 import { goalCreateRefusal } from './app/passGateClient';
+import type { PassRequiredNotice } from './features/payment/PassRequiredDialog';
 import { passPauseOffer } from './app/passPauseOffer';
 import { SeasonGapNotice } from './app/SeasonGapNotice';
 import { usePassPause } from './app/usePassPause';
@@ -151,8 +152,12 @@ export default function App() {
     setActiveTab(safeTab);
   }, [featureFlags]);
 
-  /** ADR-040 (الف۳): the pass gate's reason, shown in PassRequiredDialog; null when closed. */
-  const [passRequiredMessage, setPassRequiredMessage] = useState<string | null>(null);
+  /** ADR-040 (الف۳): the pass gate's answer, shown in PassRequiredDialog; null when closed. */
+  const [passRequired, setPassRequired] = useState<PassRequiredNotice | null>(null);
+  const showPassRequired = useCallback(
+    (messageFa: string, reason?: PassRequiredNotice['reason']) => setPassRequired({ messageFa, reason }),
+    []
+  );
 
   const {
     reviews,
@@ -188,9 +193,9 @@ export default function App() {
     navigateTab,
     getToday: () =>
       openLogicalTodayDate(resolveNightOwlCutoffHour(systemState.userProfile, systemState.settings)),
-    goalPassRefusal: () => goalCreateRefusal(systemState.userProfile),
+    goalPassRefusal: () => goalCreateRefusal(systemState.userProfile, systemState.cycles),
     // ADR-040: a calm dialog, not an error toast (الف۳).
-    onPassRequired: (messageFa) => setPassRequiredMessage(messageFa),
+    onPassRequired: showPassRequired,
   });
 
   const { toasts, showAppToast, pauseToast, resumeToast, dismissToast } = useAppToasts();
@@ -579,7 +584,7 @@ export default function App() {
     showAppToast,
     requestSync,
     surfaceSessionExpired,
-    onPassRequired: setPassRequiredMessage,
+    onPassRequired: showPassRequired,
   });
 
   const {
@@ -590,6 +595,7 @@ export default function App() {
     handleCreateSeason,
     handleQuickAddMission,
   } = useAppMission({
+    ownerId: currentOwnerId,
     logicalToday,
     cycles: systemState.cycles,
     goals,
@@ -1018,8 +1024,8 @@ export default function App() {
           nightOwlCutoffHour={nightOwlCutoffHour}
           featureFlags={featureFlags}
           ownerId={systemState.userProfile?.id || null}
-          // The kept goal reopens once the pass dialog is gone: opened under it, Escape would close the form and lose it.
-          continueGoalDraft={passRequiredMessage || isPaymentModalOpen ? null : continueGoalDraft}
+          // The kept goal reopens once the pass dialog and what it leads to are gone: opened under them, Escape would close the form and lose it.
+          continueGoalDraft={passRequired || isPaymentModalOpen || isCreateCycleModalOpen ? null : continueGoalDraft}
           onContinueGoalDraftConsumed={() => setContinueGoalDraft(null)}
           onRetryGoalsLoad={retryGoalsLoad}
           dashboardAllTimeSettings={dashboardAllTimeSettings}
@@ -1081,11 +1087,15 @@ export default function App() {
           currentCycle={currentCycle}
           cycles={systemState.cycles}
           isPaymentModalOpen={isPaymentModalOpen}
-          passRequiredMessage={passRequiredMessage}
-          onClosePassRequired={() => setPassRequiredMessage(null)}
+          passRequired={passRequired}
+          onClosePassRequired={() => setPassRequired(null)}
           onSeePassesFromPassRequired={() => {
-            setPassRequiredMessage(null);
+            setPassRequired(null);
             setIsPaymentModalOpen(true);
+          }}
+          onStartSeasonFromPassRequired={() => {
+            setPassRequired(null);
+            setIsCreateCycleModalOpen(true);
           }}
           isAuthModalOpen={isAuthModalOpen || createCycleGate.showAuth}
           isCreateCycleModalOpen={createCycleGate.showForm}

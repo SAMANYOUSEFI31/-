@@ -13,7 +13,7 @@ import { addDaysToDate } from '../../shared/utils/dateUtils.js';
 import { openLogicalTodayDate } from '../../src/shared/utils/logicalDayLock.js';
 import { useAppCycleActions } from '../../src/app/useAppCycleActions.js';
 import { useAppGoalsOrchestration } from '../../src/app/useAppGoalsOrchestration.js';
-import { addQuickMission, createSeasonWithMission } from '../../src/app/useAppMission.js';
+import { addQuickMission, carryMissionToSeasonDraft, createSeasonWithMission } from '../../src/app/useAppMission.js';
 import { readCreateCycleDraft, isCreateCycleDraftEmpty } from '../../src/features/cycles/createCycleDraft.js';
 import {
   activeSeasonEnd,
@@ -117,7 +117,8 @@ describe('N1: mission in one step', () => {
         authToken: 'token',
         navigateTab: () => {},
         getToday: () => TODAY,
-        goalPassRefusal: () => options.goalRefusal ?? null,
+        goalPassRefusal: () =>
+          options.goalRefusal ? { messageFa: options.goalRefusal, reason: 'season_first' } : null,
         onPassRequired: (m) => seen.passMessages.push(m),
       });
       cycleActions = useAppCycleActions({
@@ -333,6 +334,17 @@ describe('N1: mission in one step', () => {
     assert.deepEqual(posts(), []);
   });
 
+  it('6d. with no season yet, the refused line waits in the season form; a typed one is kept', () => {
+    const line = { text: 'مطالعه', daysOfWeek: [1, 2] };
+    const sample = { id: 'cycle-1', startDate: TODAY, endDate: END_30 } as Cycle;
+    carryMissionToSeasonDraft(OWNER, [{ ...sample, id: 'real' }], line);
+    assert.equal(readCreateCycleDraft(OWNER), null, 'a user who has a season needs a pass, not a season form');
+    carryMissionToSeasonDraft(OWNER, [sample], line);
+    assert.deepEqual(readCreateCycleDraft(OWNER)?.mission, line);
+    carryMissionToSeasonDraft(OWNER, [], { ...line, text: 'ورزش' });
+    assert.equal(readCreateCycleDraft(OWNER)?.mission?.text, 'مطالعه');
+  });
+
   const block = (props: Record<string, unknown> = {}) =>
     renderToStaticMarkup(
       React.createElement(GoalsTodayBlock, {
@@ -386,6 +398,6 @@ describe('N1: mission in one step', () => {
 
   it('8. a refused goal reopens after the pass dialog, never under it (Escape would drop the text)', () => {
     const appSource = fs.readFileSync(new URL('../../src/App.tsx', import.meta.url), 'utf8');
-    assert.match(appSource, /continueGoalDraft=\{passRequiredMessage \|\| isPaymentModalOpen \? null : continueGoalDraft\}/);
+    assert.match(appSource, /continueGoalDraft=\{passRequired \|\| isPaymentModalOpen \|\| isCreateCycleModalOpen \? null : continueGoalDraft\}/);
   });
 });

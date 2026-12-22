@@ -422,6 +422,11 @@ export async function createOtpRecord(...args: Parameters<typeof otpModule.creat
   return otpModule.createOtpRecord(...args);
 }
 
+export async function takeOtpAttempt(...args: Parameters<typeof otpModule.takeOtpAttempt>) {
+  assertPersistenceAvailable('takeOtpAttempt');
+  return otpModule.takeOtpAttempt(...args);
+}
+
 export async function updateOtpRecord(...args: Parameters<typeof otpModule.updateOtpRecord>) {
   assertPersistenceAvailable('updateOtpRecord');
   return otpModule.updateOtpRecord(...args);

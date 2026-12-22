@@ -614,9 +614,9 @@ describe("Phase 2C.2: Live Local PostgreSQL Backup & Restore Proof", () => {
       e2eMode: true
     });
 
-    // 1. Schema objects parity (13 app tables incl. M2 link tables + _prisma_migrations = 14)
+    // 1. Schema objects parity (14 app tables + _prisma_migrations = 15)
     assert.equal(report.tableParity.status, "MATCH", "All application tables must exist in restored DB");
-    assert.equal(report.tableParity.foundTables.length, 14);
+    assert.equal(report.tableParity.foundTables.length, 15);
     assert.equal(report.enumParity.status, "MATCH", "All 4 enums must exist in restored DB");
     assert.equal(report.foreignKeyParity.status, "MATCH", "All required FKs (CASCADE + SET NULL) must be verified");
     assert.equal(report.foreignKeyParity.verifiedCascadeFks, 18);
@@ -638,8 +638,8 @@ describe("Phase 2C.2: Live Local PostgreSQL Backup & Restore Proof", () => {
 
     // 3. Row count parity
     assert.equal(report.rowCountParity.status, "MATCH", "Row counts must match exactly between source and restore");
-    assert.equal(report.rowCountParity.totalActual, 25, "Total seeded application rows must be 25");
-    assert.equal(report.rowCountParity.totalExpected, 25);
+    assert.equal(report.rowCountParity.totalActual, 26, "Total seeded application rows must be 26");
+    assert.equal(report.rowCountParity.totalExpected, 26);
 
     // Every app table must be seeded: an empty table matches trivially and would hide data loss.
     for (const table of REQUIRED_TABLES) {
