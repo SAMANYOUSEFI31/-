@@ -1,3 +1,4 @@
+import type { Cycle as PrismaCycle } from '@prisma/client';
 import {
   prisma,
   isPrismaAvailable,
@@ -16,6 +17,17 @@ import { adoptionTargetOnCycleDelete, isLiveSeasonRange } from '../../shared/eng
 import type { Cycle } from '../../shared/types.js';
 import { earliestSeasonStart } from '../utils/logDateWindow.js';
 import { SEASON_START_TOO_EARLY_FA } from '../../shared/engine/dayEditWindow.js';
+
+/** Prisma row → DBCycle; timestamps become the ISO strings every other mapper returns. */
+function mapPrismaCycle(row: PrismaCycle): DBCycle {
+  return {
+    ...row,
+    revision: row.revision ?? 1,
+    rules: Array.isArray(row.rules) ? row.rules : [],
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
 
 /**
  * Product rule (domain-rules.md, ADR-026 §3): two live cycles may not share a calendar day.
@@ -85,11 +97,7 @@ export async function getUserCycles(userId: string): Promise<DBCycle[]> {
       where: { userId },
       orderBy: { startDate: 'asc' }
     });
-    return cycles.map((c: any) => ({
-      ...c,
-      revision: c.revision ?? 1,
-      rules: Array.isArray(c.rules) ? c.rules : []
-    }));
+    return cycles.map(mapPrismaCycle);
   }
 
   const cycles = memoryStore.cycles.filter(c => c.userId === userId);
@@ -104,11 +112,7 @@ export async function getCycleById(userId: string, cycleId: string): Promise<DBC
       where: { id: cycleId, userId }
     });
     if (!cycle) return null;
-    return {
-      ...cycle,
-      revision: cycle.revision ?? 1,
-      rules: Array.isArray(cycle.rules) ? cycle.rules : []
-    };
+    return mapPrismaCycle(cycle);
   }
 
   const cycle = memoryStore.cycles.find(c => c.id === cycleId && c.userId === userId);
@@ -139,11 +143,7 @@ export async function createCycle(
       });
       if (globalCycle) {
         if (globalCycle.userId === userId) {
-          return {
-            ...globalCycle,
-            revision: globalCycle.revision ?? 1,
-            rules: Array.isArray(globalCycle.rules) ? globalCycle.rules : []
-          };
+          return mapPrismaCycle(globalCycle);
         }
         const err: any = new Error('Cycle ID collision: ID already belongs to another user');
         err.code = 'CYCLE_ID_COLLISION';
@@ -220,11 +220,7 @@ export async function createCycle(
           revision: 1
         }
       });
-      return {
-        ...created,
-        revision: created.revision ?? 1,
-        rules: Array.isArray(created.rules) ? created.rules : []
-      };
+      return mapPrismaCycle(created);
     } catch (e: any) {
       if (e?.code === 'P2002' || e?.message?.includes('Unique constraint failed') || e?.message?.includes('P2002')) {
         if (targetId) {
@@ -233,11 +229,7 @@ export async function createCycle(
           });
           if (authoritative) {
             if (authoritative.userId === userId) {
-              return {
-                ...authoritative,
-                revision: authoritative.revision ?? 1,
-                rules: Array.isArray(authoritative.rules) ? authoritative.rules : []
-              };
+              return mapPrismaCycle(authoritative);
             }
             const err: any = new Error('Cycle ID collision: ID already belongs to another user');
             err.code = 'CYCLE_ID_COLLISION';
@@ -332,11 +324,7 @@ export async function updateCycle(
       where: { id: cycleId, userId }
     });
     if (!updated) return null;
-    return {
-      ...updated,
-      revision: updated.revision ?? 1,
-      rules: Array.isArray(updated.rules) ? updated.rules : []
-    };
+    return mapPrismaCycle(updated);
   }
 
   const idx = memoryStore.cycles.findIndex(c => c.id === cycleId && c.userId === userId);

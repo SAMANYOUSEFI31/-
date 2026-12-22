@@ -16,7 +16,7 @@
     "db:restore:verify": "tsx scripts/restore-verify.ts",
     "start": "node dist/server.cjs",
     "preview": "vite preview",
-    "lint": "tsc --noEmit",
+    "lint": "tsc --noEmit && tsc --noEmit -p tsconfig.server.json",
     "lint:design-tokens": "node scripts/lint-design-tokens.mjs",
     "tokens:build": "node scripts/build-tokens.mjs",
     "tokens:check": "node scripts/build-tokens.mjs --check",

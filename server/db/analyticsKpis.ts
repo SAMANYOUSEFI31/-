@@ -1,6 +1,7 @@
 /**
  * S5 discipline-loop KPIs for the existing Admin analytics tab.
- * Tables first, ProductEvent second. Dual-backend (Prisma + memory).
+ * Tables first, ProductEvent second. PostgreSQL aggregates in SQL (analyticsKpisSql.ts); the memory
+ * store (dev/tests) uses collectKpiCounters below. Both end in assembleKpis.
  * Counts always include n. Timezone for hour buckets: Asia/Tehran.
  *
  * source: working default (prompt §7.3 / Saman #8 — no invented tripwires here)
@@ -17,10 +18,16 @@ import {
   DBReview,
   DBProductEvent,
   DBUser,
+  DBCycle,
+  DBSubscription,
 } from './base.js';
 import { requiresDurableDatabase } from '../config/security.js';
 import { addDaysToDate, DEFAULT_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
 import { isFactlessLog } from '../../shared/engine/bushidoCalculations.js';
+import { effectivePassEndMs } from '../../shared/offer/entitlement.js';
+import { isReservedSampleCycleId } from '../../shared/engine/sampleData.js';
+import { collectKpiCountersSql } from './analyticsKpisSql.js';
+import { PASS_FOLLOWUP_DAYS } from './sqlFragments.js';
 
 export const KPI_TIMEZONE = 'Asia/Tehran';
 /** Product default logical-day cutoff (types.ts nightOwlCutoffHour); the hour KPI tests it. */
@@ -94,10 +101,42 @@ export interface DisciplineKpis {
    * logical day: not backfills, but their server hour is the sync hour, so no hour bucket.
    */
   offline_live_ticks_excluded: { home: number; goal: number; n: number };
+  /** Of accounts whose free season ended 14 full days ago: share with a confirmed purchase by then. */
+  pass_convert_14d: CountedValue & { unit: 'rate' };
+  /**
+   * Of purchased passes that ended 14 full days ago: share followed by another purchase by then
+   * (an early renewal counts). A pause closed before a later purchase is not stored per pass, so
+   * such a pass is judged by the end stored at purchase: the rate can only be understated.
+   */
+  pass_renew_14d: CountedValue & { unit: 'rate' };
+  /** Of accounts that bought a pass in the window: share that has started a second season. */
+  second_season_start: CountedValue & { unit: 'rate' };
+}
+
+/** What either backend counts; assembleKpis turns it into the published KPIs. */
+export interface KpiCounters {
+  firstTick: { n: number; median: number | null };
+  firstSevenDays: { n: number; median: number | null };
+  misses: { n: number; returned: number };
+  reviews: Record<'weekly' | 'goal_end', { shown: number; decided: number }>;
+  goals: { n: number; owners: number; withParent: number; habitsMedian: number | null };
+  habits: { bank: number; custom: number };
+  unlogged: { edited: number; absent: number; later: number; other: number };
+  dimensions: NamedCount[];
+  ticks: { side: 'home' | 'goal'; kind: 'live' | 'offline' | 'backfilled'; hour: number; n: number }[];
+  pass: {
+    convertN: number;
+    converted: number;
+    renewN: number;
+    renewed: number;
+    holders: number;
+    secondSeason: number;
+  };
 }
 
 export interface KpiSnapshot {
-  users: Pick<DBUser, 'id' | 'createdAt'>[];
+  users: (Pick<DBUser, 'id' | 'createdAt'> &
+    Partial<Pick<DBUser, 'passExpiresAt' | 'passPausedAt' | 'freeSeasonEndsOn'>>)[];
   logs: Pick<
     DBDailyLog,
     | 'id'
@@ -131,6 +170,8 @@ export interface KpiSnapshot {
   /** M2 (ADR-024): habit ↔ goal links; habits_per_goal counts attached links. */
   links: Array<{ goalId: string; goalHabitId: string; unlinkedAt: string | null }>;
   events: Pick<DBProductEvent, 'id' | 'userId' | 'name' | 'props' | 'clientTs' | 'serverTs'>[];
+  subscriptions?: Pick<DBSubscription, 'id' | 'userId' | 'status' | 'expiresAt' | 'createdAt'>[];
+  cycles?: Pick<DBCycle, 'id' | 'userId' | 'startDate'>[];
 }
 
 /** @deprecated alias kept for local readability */
@@ -189,11 +230,6 @@ function median(nums: number[]): number | null {
     return (sorted[mid - 1] + sorted[mid]) / 2;
   }
   return sorted[mid];
-}
-
-function mean(nums: number[]): number | null {
-  if (!nums.length) return null;
-  return nums.reduce((a, b) => a + b, 0) / nums.length;
 }
 
 function roundNullable(v: number | null, digits = 2): number | null {
@@ -335,15 +371,62 @@ function firstTickMsFromIndexed(
   return earliest;
 }
 
-/**
- * Pure KPI computation from an in-memory snapshot (used by both backends + tests).
- * D3: per-user maps replace nested full-table scans (output-identical).
- */
+/** Offer KPIs (definitions: docs/current/analytics-kpi.md). */
+function countPass(snapshot: Snapshot, cutoffMs: number | null, nowMs: number): KpiCounters['pass'] {
+  const tehranDate = (iso: string) => localDateAndHour(iso)?.date ?? '';
+  const today = tehranDate(new Date(nowMs).toISOString());
+  const cutoffDay = cutoffMs === null ? null : tehranDate(new Date(cutoffMs).toISOString());
+  const followupMs = PASS_FOLLOWUP_DAYS * MS_DAY;
+  const out = { convertN: 0, converted: 0, renewN: 0, renewed: 0, holders: 0, secondSeason: 0 };
+
+  const boughtBy = groupByUserId(
+    (snapshot.subscriptions ?? [])
+      .filter((s): s is typeof s & { userId: string } => s.status === 'SUCCESS' && Boolean(s.userId))
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
+  );
+  const cyclesBy = groupByUserId(
+    (snapshot.cycles ?? []).filter((c) => !isReservedSampleCycleId(c.id) && c.startDate <= today)
+  );
+
+  for (const user of snapshot.users) {
+    const bought = boughtBy.get(user.id) ?? [];
+    const freeEnd = user.freeSeasonEndsOn;
+    if (freeEnd) {
+      const due = addDaysToDate(freeEnd, PASS_FOLLOWUP_DAYS);
+      if (due < today && (cutoffDay === null || due >= cutoffDay)) {
+        out.convertN += 1;
+        if (bought.some((s) => tehranDate(s.createdAt) <= due)) out.converted += 1;
+      }
+    }
+    bought.forEach((sub, i) => {
+      const planned = parseIso(sub.expiresAt);
+      if (planned === null) return;
+      const next = bought[i + 1];
+      const end = next ? planned : Math.max(planned, effectivePassEndMs(user, nowMs) ?? 0);
+      const due = end + followupMs;
+      if (due >= nowMs || (cutoffMs !== null && due < cutoffMs)) return;
+      out.renewN += 1;
+      if (next && (parseIso(next.createdAt) ?? Infinity) <= due) out.renewed += 1;
+    });
+    if (bought.some((s) => inWindow(s.createdAt, cutoffMs))) {
+      out.holders += 1;
+      const seasons = cyclesBy.get(user.id) ?? [];
+      if (seasons.length >= 2 || (freeEnd && seasons.some((c) => c.startDate > freeEnd))) out.secondSeason += 1;
+    }
+  }
+  return out;
+}
+
+/** KPIs from an in-memory snapshot (memory store, and the reference side of the parity test). */
 export function computeDisciplineKpis(
   snapshot: Snapshot,
   range: DisciplineKpiRange = '30d',
   nowMs: number = Date.now()
 ): DisciplineKpis {
+  return assembleKpis(collectKpiCounters(snapshot, range, nowMs), range, nowMs);
+}
+
+function collectKpiCounters(snapshot: Snapshot, range: DisciplineKpiRange, nowMs: number): KpiCounters {
   const rangeDays = rangeToDays(range);
   const cutoffMs = rangeDays === null ? null : nowMs - rangeDays * MS_DAY;
 
@@ -455,19 +538,6 @@ export function computeDisciplineKpis(
     else if (r.scope === 'goal_end') decidedGoalEnd += 1;
   }
 
-  // --- goals_per_active_user ---
-  const goalsByUser = new Map<string, number>();
-  for (const g of goalsInWindow) {
-    goalsByUser.set(g.userId, (goalsByUser.get(g.userId) || 0) + 1);
-  }
-  const goalsPerUser = [...goalsByUser.values()];
-
-  // --- habits_per_goal median ---
-  const habitCounts: number[] = [];
-  for (const g of goalsInWindow) {
-    habitCounts.push(habitsCountByGoal.get(g.id) || 0);
-  }
-
   // --- bank_vs_custom_ratio ---
   let bank = 0;
   let custom = 0;
@@ -475,7 +545,6 @@ export function computeDisciplineKpis(
     if (h.bankItemId) bank += 1;
     else custom += 1;
   }
-  const bankN = bank + custom;
 
   // --- goal_with_parent_rate ---
   let withParent = 0;
@@ -497,319 +566,112 @@ export function computeDisciplineKpis(
     else other += 1;
   }
 
-  // --- goal_habit_vs_home_habit_tick_counts ---
-  let homeTicks = 0;
-  for (const log of logsInWindow) homeTicks += homeTickCount(log);
-  let goalTicks = 0;
-  for (const c of checkinsInWindow) {
-    if (c.state === 'done') goalTicks += 1;
-  }
-
   // --- dimension_distribution (goals + habits with dimension) ---
   const dimMap = new Map<string, number>();
-  for (const g of goalsInWindow) {
-    const d = (g.dimension || '').trim();
-    if (!d) continue;
-    dimMap.set(d, (dimMap.get(d) || 0) + 1);
+  for (const row of [...goalsInWindow, ...habitsInWindow]) {
+    const d = (row.dimension || '').trim();
+    if (d) dimMap.set(d, (dimMap.get(d) || 0) + 1);
   }
-  for (const h of habitsInWindow) {
-    const d = (h.dimension || '').trim();
-    if (!d) continue;
-    dimMap.set(d, (dimMap.get(d) || 0) + 1);
-  }
-  const dimension_distribution = [...dimMap.entries()]
-    .map(([key, count]) => ({ key, count }))
-    .sort((a, b) => b.count - a.count || a.key.localeCompare(b.key));
 
-  // --- ticks_by_hour_bucket ---
-  const hourBuckets = Array.from({ length: 24 }, (_, hour) => ({
-    hour,
-    home: 0,
-    goal: 0,
-    n: 0,
-  }));
-  const backfilled = { home: 0, goal: 0, n: 0 };
-  const offlineLive = { home: 0, goal: 0, n: 0 };
+  // --- ticks by side, kind and hour of the first write ---
+  const ticks: KpiCounters['ticks'] = [];
+  const addTicks = (side: 'home' | 'goal', row: WrittenRow, n: number) => {
+    const hour = hourInTimezone(row.createdAt || row.updatedAt || '');
+    if (hour !== null) ticks.push({ side, kind: hourBucketKind(row), hour, n });
+  };
   for (const log of logsInWindow) {
-    const ticks = homeTickCount(log);
-    if (ticks <= 0) continue;
-    const kind = hourBucketKind(log);
-    if (kind !== 'live') {
-      const into = kind === 'offline' ? offlineLive : backfilled;
-      into.home += ticks;
-      into.n += ticks;
-      continue;
-    }
-    const hour = hourInTimezone(log.createdAt || log.updatedAt);
-    if (hour === null) continue;
-    hourBuckets[hour].home += ticks;
-    hourBuckets[hour].n += ticks;
+    const n = homeTickCount(log);
+    if (n > 0) addTicks('home', log, n);
   }
-  for (const c of checkinsInWindow) {
-    if (c.state !== 'done') continue;
-    const kind = hourBucketKind(c);
-    if (kind !== 'live') {
-      const into = kind === 'offline' ? offlineLive : backfilled;
-      into.goal += 1;
-      into.n += 1;
-      continue;
-    }
-    const hour = hourInTimezone(c.createdAt || c.updatedAt);
-    if (hour === null) continue;
-    hourBuckets[hour].goal += 1;
-    hourBuckets[hour].n += 1;
-  }
-
-  const missN = misses.length;
-  const parentN = goalsInWindow.length;
+  for (const c of checkinsInWindow) if (c.state === 'done') addTicks('goal', c, 1);
 
   return {
-    range,
-    rangeDays,
-    timezone: KPI_TIMEZONE,
-    computedAt: new Date(nowMs).toISOString(),
-    time_to_first_tick: {
-      n: hoursToFirst.length,
-      value: roundNullable(median(hoursToFirst)),
-      unit: 'hours_median',
+    firstTick: { n: hoursToFirst.length, median: median(hoursToFirst) },
+    firstSevenDays: { n: first7Counts.length, median: median(first7Counts) },
+    misses: { n: misses.length, returned },
+    reviews: {
+      weekly: { shown: shownWeekly, decided: decidedWeekly },
+      goal_end: { shown: shownGoalEnd, decided: decidedGoalEnd },
     },
-    ticks_in_first_7_days: {
-      n: first7Counts.length,
-      value: roundNullable(median(first7Counts), 1),
-      unit: 'median',
+    goals: {
+      n: goalsInWindow.length,
+      owners: new Set(goalsInWindow.map((g) => g.userId)).size,
+      withParent,
+      habitsMedian: median(goalsInWindow.map((g) => habitsCountByGoal.get(g.id) || 0)),
     },
-    return_48h_after_miss: {
-      n: missN,
-      value: missN > 0 ? roundNullable(returned / missN, 4) : null,
-      unit: 'rate',
-    },
-    review_decided_vs_shown: {
-      weekly: {
-        shown: shownWeekly,
-        decided: decidedWeekly,
-        rate: shownWeekly > 0 ? roundNullable(decidedWeekly / shownWeekly, 4) : null,
-      },
-      goal_end: {
-        shown: shownGoalEnd,
-        decided: decidedGoalEnd,
-        rate: shownGoalEnd > 0 ? roundNullable(decidedGoalEnd / shownGoalEnd, 4) : null,
-      },
-    },
-    goals_per_active_user: {
-      n: goalsPerUser.length,
-      value: roundNullable(mean(goalsPerUser), 2),
-      unit: 'mean',
-    },
-    habits_per_goal: {
-      n: habitCounts.length,
-      value: roundNullable(median(habitCounts), 1),
-      unit: 'median',
-    },
-    bank_vs_custom_ratio: {
-      bank,
-      custom,
-      bankShare: bankN > 0 ? roundNullable(bank / bankN, 4) : null,
-      n: bankN,
-    },
-    goal_with_parent_rate: {
-      n: parentN,
-      value: parentN > 0 ? roundNullable(withParent / parentN, 4) : null,
-      unit: 'rate',
-    },
-    unlogged_resolution_mix: {
-      edited,
-      absent,
-      later,
-      other,
-      n: edited + absent + later + other,
-    },
-    goal_habit_vs_home_habit_tick_counts: {
-      homeTicks,
-      goalTicks,
-      n: homeTicks + goalTicks,
-    },
-    dimension_distribution,
-    ticks_by_hour_bucket: hourBuckets,
-    backfilled_ticks_excluded: backfilled,
-    offline_live_ticks_excluded: offlineLive,
+    habits: { bank, custom },
+    unlogged: { edited, absent, later, other },
+    dimensions: [...dimMap.entries()].map(([key, count]) => ({ key, count })),
+    ticks,
+    pass: countPass(snapshot, cutoffMs, nowMs),
   };
 }
 
-function createdAtGte(cutoffMs: number | null): { gte: Date } | undefined {
-  if (cutoffMs === null) return undefined;
-  return { gte: new Date(cutoffMs) };
-}
-
-async function loadSnapshotPrisma(cutoffMs: number | null = null): Promise<Snapshot | null> {
-  if (!isPrismaAvailable || !prisma) return null;
-  try {
-    const gte = createdAtGte(cutoffMs);
-    const [users, logs, goals, habits, checkins, reviews, events, links] = await Promise.all([
-      prisma.user.findMany({
-        where: gte ? { createdAt: gte } : undefined,
-        select: { id: true, createdAt: true },
-      }),
-      prisma.dailyLog.findMany({
-        where: gte ? { createdAt: gte } : undefined,
-        select: {
-          id: true,
-          userId: true,
-          date: true,
-          wakeUp: true,
-          workout: true,
-          study: true,
-          journal: true,
-          focusGoalHabitId: true,
-          notes: true,
-          failureReason: true,
-          failureTime: true,
-          countermeasure: true,
-          autopsyNotes: true,
-          aiFeedback: true,
-          loggedOnDay: true,
-          createdAt: true,
-          updatedAt: true,
-        },
-      }),
-      prisma.goal.findMany({
-        where: gte ? { createdAt: gte } : undefined,
-        select: {
-          id: true,
-          userId: true,
-          parentId: true,
-          dimension: true,
-          status: true,
-          createdAt: true,
-        },
-      }),
-      prisma.goalHabit.findMany({
-        where: undefined,
-        select: {
-          id: true,
-          userId: true,
-          goalId: true,
-          bankItemId: true,
-          dimension: true,
-          archivedAt: true,
-          createdAt: true,
-        },
-      }),
-      prisma.goalCheckin.findMany({
-        where: gte ? { createdAt: gte } : undefined,
-        select: {
-          id: true,
-          userId: true,
-          goalHabitId: true,
-          date: true,
-          state: true,
-          loggedOnDay: true,
-          createdAt: true,
-          updatedAt: true,
-        },
-      }),
-      prisma.review.findMany({
-        where: gte ? { createdAt: gte } : undefined,
-        select: { id: true, userId: true, scope: true, decision: true, createdAt: true },
-      }),
-      prisma.productEvent.findMany({
-        where: gte
-          ? { OR: [{ serverTs: gte }, { clientTs: gte }] }
-          : undefined,
-        select: {
-          id: true,
-          userId: true,
-          name: true,
-          props: true,
-          clientTs: true,
-          serverTs: true,
-        },
-      }),
-      prisma.goalHabitLink.findMany({
-        select: { goalId: true, goalHabitId: true, unlinkedAt: true },
-      }),
-    ]);
-
-    const toIso = (d: Date | string) =>
-      d instanceof Date ? d.toISOString() : String(d);
-
-    return {
-      users: users.map((u) => ({ id: u.id, createdAt: toIso(u.createdAt) })),
-      logs: logs.map((l) => ({
-        id: l.id,
-        userId: l.userId,
-        date: l.date,
-        wakeUp: l.wakeUp,
-        workout: l.workout,
-        study: l.study,
-        journal: l.journal,
-        focusGoalHabitId: l.focusGoalHabitId,
-        notes: l.notes,
-        failureReason: l.failureReason,
-        failureTime: l.failureTime,
-        countermeasure: l.countermeasure,
-        autopsyNotes: l.autopsyNotes,
-        aiFeedback: l.aiFeedback,
-        createdAt: toIso(l.createdAt),
-        updatedAt: toIso(l.updatedAt),
-      })),
-      goals: goals.map((g) => ({
-        id: g.id,
-        userId: g.userId,
-        parentId: g.parentId,
-        dimension: g.dimension,
-        status: g.status,
-        createdAt: toIso(g.createdAt),
-      })),
-      habits: habits.map((h) => ({
-        id: h.id,
-        userId: h.userId,
-        bankItemId: h.bankItemId,
-        dimension: h.dimension,
-        archivedAt: h.archivedAt ? toIso(h.archivedAt) : null,
-        createdAt: toIso(h.createdAt),
-      })),
-      checkins: checkins.map((c) => ({
-        id: c.id,
-        userId: c.userId,
-        goalHabitId: c.goalHabitId,
-        date: c.date,
-        state: c.state,
-        createdAt: toIso(c.createdAt),
-        updatedAt: toIso(c.updatedAt),
-      })),
-      reviews: reviews.map((r) => ({
-        id: r.id,
-        userId: r.userId,
-        scope: r.scope,
-        decision: r.decision,
-        createdAt: toIso(r.createdAt),
-      })),
-      links: links.map((l) => ({
-        goalId: l.goalId,
-        goalHabitId: l.goalHabitId,
-        unlinkedAt: l.unlinkedAt ? toIso(l.unlinkedAt) : null,
-      })),
-      events: events.map((e) => ({
-        id: e.id,
-        userId: e.userId,
-        name: e.name,
-        props:
-          e.props && typeof e.props === 'object' && !Array.isArray(e.props)
-            ? (e.props as Record<string, boolean | number | string>)
-            : {},
-        clientTs: toIso(e.clientTs),
-        serverTs: toIso(e.serverTs),
-      })),
-    };
-  } catch (e) {
-    // Fail-closed: an empty memory snapshot would show the admin zeros that look like real data.
-    throw e;
+function assembleKpis(c: KpiCounters, range: DisciplineKpiRange, nowMs: number): DisciplineKpis {
+  const rate = (part: number, n: number) => ({
+    n,
+    value: n > 0 ? roundNullable(part / n, 4) : null,
+    unit: 'rate' as const,
+  });
+  const review = ({ shown, decided }: { shown: number; decided: number }) => ({
+    shown,
+    decided,
+    rate: rate(decided, shown).value,
+  });
+  const hours = Array.from({ length: 24 }, (_, hour) => ({ hour, home: 0, goal: 0, n: 0 }));
+  const backfilled = { home: 0, goal: 0, n: 0 };
+  const offlineLive = { home: 0, goal: 0, n: 0 };
+  const total = { home: 0, goal: 0, n: 0 };
+  for (const t of c.ticks) {
+    const into = t.kind === 'live' ? hours[t.hour] : t.kind === 'offline' ? offlineLive : backfilled;
+    for (const bucket of [into, total]) {
+      bucket[t.side] += t.n;
+      bucket.n += t.n;
+    }
   }
+  const habitN = c.habits.bank + c.habits.custom;
+  const u = c.unlogged;
+
+  return {
+    range,
+    rangeDays: rangeToDays(range),
+    timezone: KPI_TIMEZONE,
+    computedAt: new Date(nowMs).toISOString(),
+    time_to_first_tick: { n: c.firstTick.n, value: roundNullable(c.firstTick.median), unit: 'hours_median' },
+    ticks_in_first_7_days: { n: c.firstSevenDays.n, value: roundNullable(c.firstSevenDays.median, 1), unit: 'median' },
+    return_48h_after_miss: rate(c.misses.returned, c.misses.n),
+    review_decided_vs_shown: { weekly: review(c.reviews.weekly), goal_end: review(c.reviews.goal_end) },
+    goals_per_active_user: {
+      n: c.goals.owners,
+      value: c.goals.owners > 0 ? roundNullable(c.goals.n / c.goals.owners, 2) : null,
+      unit: 'mean',
+    },
+    habits_per_goal: { n: c.goals.n, value: roundNullable(c.goals.habitsMedian, 1), unit: 'median' },
+    bank_vs_custom_ratio: { ...c.habits, bankShare: rate(c.habits.bank, habitN).value, n: habitN },
+    goal_with_parent_rate: rate(c.goals.withParent, c.goals.n),
+    unlogged_resolution_mix: { ...u, n: u.edited + u.absent + u.later + u.other },
+    goal_habit_vs_home_habit_tick_counts: { homeTicks: total.home, goalTicks: total.goal, n: total.n },
+    dimension_distribution: [...c.dimensions].sort((a, b) => b.count - a.count || a.key.localeCompare(b.key)),
+    ticks_by_hour_bucket: hours,
+    backfilled_ticks_excluded: backfilled,
+    offline_live_ticks_excluded: offlineLive,
+    pass_convert_14d: rate(c.pass.converted, c.pass.convertN),
+    pass_renew_14d: rate(c.pass.renewed, c.pass.renewN),
+    second_season_start: rate(c.pass.secondSeason, c.pass.holders),
+  };
 }
 
 function loadSnapshotMemory(cutoffMs: number | null = null): Snapshot {
   const full: Snapshot = {
-    users: (memoryStore.users || []).map((u) => ({ id: u.id, createdAt: u.createdAt })),
+    users: (memoryStore.users || []).map((u) => ({
+      id: u.id,
+      createdAt: u.createdAt,
+      passExpiresAt: u.passExpiresAt,
+      passPausedAt: u.passPausedAt,
+      freeSeasonEndsOn: u.freeSeasonEndsOn,
+    })),
+    subscriptions: memoryStore.subscriptions || [],
+    cycles: memoryStore.cycles || [],
     logs: (memoryStore.dailyLogs || []).map((l) => ({
       id: l.id,
       userId: l.userId,
@@ -878,13 +740,12 @@ function loadSnapshotMemory(cutoffMs: number | null = null): Snapshot {
   };
   if (cutoffMs === null) return full;
   return {
-    users: full.users.filter((u) => inWindow(u.createdAt, cutoffMs)),
+    // Accounts, purchases and seasons stay whole: the offer KPIs judge old accounts too.
+    ...full,
     logs: full.logs.filter((l) => inWindow(l.createdAt, cutoffMs)),
     goals: full.goals.filter((g) => inWindow(g.createdAt, cutoffMs)),
-    habits: full.habits,
     checkins: full.checkins.filter((c) => inWindow(c.createdAt, cutoffMs)),
     reviews: full.reviews.filter((r) => inWindow(r.createdAt, cutoffMs)),
-    links: full.links,
     events: full.events.filter(
       (e) => inWindow(e.serverTs, cutoffMs) || inWindow(e.clientTs, cutoffMs)
     ),
@@ -892,52 +753,57 @@ function loadSnapshotMemory(cutoffMs: number | null = null): Snapshot {
 }
 
 export type KpiLoadMeta = {
-  backend: 'prisma' | 'memory';
   cutoffMs: number | null;
   rowsRead: number;
   loadMs: number;
 };
 
-/**
- * Load a window-bounded KPI snapshot (Prisma when available, else memory).
- * Exported for D3 measurements / tests.
- */
+function assertKpiBackend(): void {
+  if (!requiresDurableDatabase() || (isPrismaAvailable && prisma)) return;
+  const err: any = new Error(
+    'Database persistence unavailable in a deployed environment (discipline KPIs). Authoritative PostgreSQL datasource required.'
+  );
+  err.code = 'SERVICE_UNAVAILABLE';
+  err.statusCode = 503;
+  throw err;
+}
+
+/** Window-bounded snapshot of the memory store (dev/tests). PostgreSQL never loads rows here. */
 export async function loadDisciplineKpiSnapshot(
   range: DisciplineKpiRange = '30d',
   nowMs: number = Date.now()
 ): Promise<{ snapshot: KpiSnapshot; meta: KpiLoadMeta }> {
+  assertKpiBackend();
   const rangeDays = rangeToDays(range);
   const cutoffMs = rangeDays === null ? null : nowMs - rangeDays * MS_DAY;
   const started = Date.now();
-  if (requiresDurableDatabase() && (!isPrismaAvailable || !prisma)) {
-    const err: any = new Error(
-      'Database persistence unavailable in a deployed environment (loadDisciplineKpiSnapshot). Authoritative PostgreSQL datasource required.'
-    );
-    err.code = 'SERVICE_UNAVAILABLE';
-    err.statusCode = 503;
-    throw err;
-  }
-  const fromPrisma = await loadSnapshotPrisma(cutoffMs);
-  const snapshot = fromPrisma || loadSnapshotMemory(cutoffMs);
+  const snapshot = loadSnapshotMemory(cutoffMs);
   return {
     snapshot,
-    meta: {
-      backend: fromPrisma ? 'prisma' : 'memory',
-      cutoffMs,
-      rowsRead: countSnapshotRows(snapshot),
-      loadMs: Date.now() - started,
-    },
+    meta: { cutoffMs, rowsRead: countSnapshotRows(snapshot), loadMs: Date.now() - started },
   };
 }
 
-/**
- * Admin entry: load snapshot from Prisma when available, else memory store.
- * D3: data read is bounded to the selected window (`all` still loads everything).
- */
+/** Admin entry: SQL aggregates on PostgreSQL (errors propagate, never zeros), else the memory store. */
 export async function adminGetDisciplineKpis(
   range: DisciplineKpiRange = '30d',
   nowMs: number = Date.now()
 ): Promise<DisciplineKpis> {
+  assertKpiBackend();
+  if (isPrismaAvailable && prisma) {
+    const rangeDays = rangeToDays(range);
+    const cutoffIso = rangeDays === null ? null : new Date(nowMs - rangeDays * MS_DAY).toISOString();
+    const nowIso = new Date(nowMs).toISOString();
+    const todayTehran = localDateAndHour(nowIso)!.date;
+    const counters = await collectKpiCountersSql(prisma, {
+      cutoffIso,
+      nowIso,
+      todayTehran,
+      maturedBefore: addDaysToDate(todayTehran, -2),
+      cutoffDay: cutoffIso === null ? null : localDateAndHour(cutoffIso)!.date,
+    });
+    return assembleKpis(counters, range, nowMs);
+  }
   const { snapshot } = await loadDisciplineKpiSnapshot(range, nowMs);
   return computeDisciplineKpis(snapshot, range, nowMs);
 }

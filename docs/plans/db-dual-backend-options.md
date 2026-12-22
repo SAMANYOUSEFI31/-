@@ -27,7 +27,7 @@
 3. catch روی `P2002` / اتصال → fallback حافظه  
 4. شاخهٔ حافظه (بدون فایل از M4؛ `saveLocalStore` حذف شد)
 
-KPI (`analyticsKpis.ts`) تکرار را با `computeDisciplineKpis(snapshot)` کم کرده؛ دو loader (`loadSnapshotPrisma` / `loadSnapshotMemory`) هنوز موازی‌اند ولی خروجی از یک تابع خالص می‌آید — الگوی هدف برای بقیه.
+KPI (`analyticsKpis.ts`) تکرار را با `computeDisciplineKpis(snapshot)` کم کرده؛ از ۲۰۲۶-۱۲-۲۲ Postgres شمارنده‌ها را با SQL می‌دهد (`collectKpiCountersSql`) و حافظه با TypeScript؛ خروجی از یک تابع خالص (`assembleKpis`) می‌آید و تست برابری دارد — الگوی هدف برای بقیه.
 
 ## ۲. رابط پیشنهادی مخزن (هر دو بک‌اند پیاده می‌کنند)
 
