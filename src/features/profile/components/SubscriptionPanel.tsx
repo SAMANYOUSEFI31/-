@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { CalendarClock, Pause, Play, Ticket } from 'lucide-react';
 import type { Cycle, UserProfile } from '../../../../shared/types';
 import { toPersianDigits } from '../../../../shared/utils/numberUtils';
@@ -17,6 +17,7 @@ import {
 import { getPlanById } from '../../../../shared/config/plans';
 import { Button, Card, List, ListRow, SectionHeader } from '../../../design-system';
 import { InlineNotice } from '../../../shared/components/feedback/InlineNotice';
+import { usePassPause } from '../../../app/usePassPause';
 import { Disclosure } from '../../../shared/components/layout/Disclosure';
 
 export interface SubscriptionPanelProps {
@@ -81,36 +82,13 @@ export const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({
   onShowToast,
   now,
 }) => {
-  const [busy, setBusy] = useState(false);
+  const { busy, pausePass, resumePass } = usePassPause({ authToken, logicalToday, onPassUpdated, onShowToast });
   const offer = resolveOfferStatus(userProfile, now);
   const active = hasUsablePass(offer);
 
   const pause = decidePause(userProfile, pauseSeasonFacts(cycles, logicalToday ?? ''), now);
   const canPause = Boolean(authToken) && pause.allowed;
   const paused = offer.pass === 'paused';
-
-  const callPass = async (path: '/api/pass/pause' | '/api/pass/resume', done: string) => {
-    if (!authToken || busy) return;
-    setBusy(true);
-    try {
-      const res = await fetch(path, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
-        body: JSON.stringify(logicalToday ? { clientLogicalToday: logicalToday } : {}),
-      });
-      const body = await res.json().catch(() => null);
-      if (!res.ok || !body?.user) {
-        onShowToast?.(body?.messageFa || 'تغییر انجام نشد؛ دوباره امتحان کن.', 'error');
-        return;
-      }
-      onPassUpdated?.(body.user as UserProfile);
-      onShowToast?.(done, 'success');
-    } catch {
-      onShowToast?.('اتصال برقرار نشد؛ دوباره امتحان کن.', 'error');
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <section id="subscription-panel" aria-labelledby="subscription-panel-title" className="space-y-2">
@@ -147,7 +125,7 @@ export const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({
             <p className="ds-list-note">
               تا پایان مکث از این روزها کم نمی‌شود. با شروع فصل تازه، مکث خودش تمام می‌شود.
             </p>
-            <Button variant="secondary" fullWidth type="button" id="pass-resume-btn" disabled={busy} onClick={() => callPass('/api/pass/resume', 'گذرنامه دوباره در جریان است.')}>
+            <Button variant="secondary" fullWidth type="button" id="pass-resume-btn" disabled={busy} onClick={resumePass}>
               <Play aria-hidden="true" />
               <span>پایان مکث</span>
             </Button>
@@ -157,7 +135,7 @@ export const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({
             <p className="ds-list-note">
               بین دو فصل می‌توانی گذرنامه را تا {toPersianDigits(PASS_PAUSE_MAX_DAYS)} روز نگه داری تا روزهایش نسوزد؛ در هر فاصله یک بار.
             </p>
-            <Button variant="secondary" fullWidth type="button" id="pass-pause-btn" disabled={busy} onClick={() => callPass('/api/pass/pause', 'گذرنامه در مکث است.')}>
+            <Button variant="secondary" fullWidth type="button" id="pass-pause-btn" disabled={busy} onClick={pausePass}>
               <Pause aria-hidden="true" />
               <span>مکث گذرنامه</span>
             </Button>

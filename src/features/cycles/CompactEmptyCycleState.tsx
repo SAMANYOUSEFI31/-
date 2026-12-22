@@ -13,6 +13,8 @@ export interface CompactEmptyCycleStateProps {
     label: string;
     onClick: () => void;
   };
+  /** Ready content under the actions (ADR-042 §5); this screen does not know what it says. */
+  seasonGapNotice?: React.ReactNode;
 }
 
 /** «No active cycle» — never a dead end (brief M4 §5): always one «شروع فصل» action. */
@@ -21,7 +23,8 @@ export const CompactEmptyCycleState: React.FC<CompactEmptyCycleStateProps> = ({
   description,
   buttonText = 'شروع فصل',
   onOpenCreateCycle,
-  secondaryAction
+  secondaryAction,
+  seasonGapNotice,
 }) => {
   return (
     <div
@@ -35,27 +38,30 @@ export const CompactEmptyCycleState: React.FC<CompactEmptyCycleStateProps> = ({
         title={title}
         description={description}
         action={
-          <div id="compact-empty-cycle-actions" className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2">
-            <Button variant="primary"
-              id="compact-empty-cycle-create-btn"
-              type="button"
-              onClick={onOpenCreateCycle}
-              className="w-full sm:w-auto"
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>{buttonText}</span>
-            </Button>
-            {secondaryAction && (
-              <Button variant="secondary"
-                id="compact-empty-cycle-secondary-btn"
+          <>
+            <div id="compact-empty-cycle-actions" className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2">
+              <Button variant="primary"
+                id="compact-empty-cycle-create-btn"
                 type="button"
-                onClick={secondaryAction.onClick}
+                onClick={onOpenCreateCycle}
                 className="w-full sm:w-auto"
               >
-                <span>{secondaryAction.label}</span>
+                <Sparkles className="w-4 h-4" />
+                <span>{buttonText}</span>
               </Button>
-            )}
-          </div>
+              {secondaryAction && (
+                <Button variant="secondary"
+                  id="compact-empty-cycle-secondary-btn"
+                  type="button"
+                  onClick={secondaryAction.onClick}
+                  className="w-full sm:w-auto"
+                >
+                  <span>{secondaryAction.label}</span>
+                </Button>
+              )}
+            </div>
+            {seasonGapNotice ? <div className="pt-4">{seasonGapNotice}</div> : null}
+          </>
         }
       />
     </div>

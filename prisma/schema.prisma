@@ -253,7 +253,7 @@ model Review {
   periodStart           String   // YYYY-MM-DD
   periodEnd             String   // YYYY-MM-DD
   decision              String   // continue | adjust | later | complete | stop | reset
-  note                  String?  // optional, <= 280; never sent in events
+  note                  String?  // optional; ceiling per scope in shared/config/reviewConfig.ts; never sent in events
   revision              Int      @default(1)
   lastClientOperationId String?
   createdAt             DateTime @default(now())
