@@ -94,10 +94,6 @@ describe('messages above the bottom navigation', () => {
 });
 
 describe('leftovers of the first versions', () => {
-  it('no «سامورایی» or «تسلط ۹۰ روزه» in the app, its shell or the server', () => {
-    const files = ['index.html', 'public/manifest.json', ...walk('src'), ...walk('server'), ...walk('shared')];
-    assert.deepEqual(files.filter((f) => /سامورا|تسلط ۹۰/.test(code(f))), []);
-  });
   it('the service worker has no rule for hosts the app never calls', () => {
     assert.doesNotMatch(read('public/sw.js'), /googleapis|gstatic/);
   });

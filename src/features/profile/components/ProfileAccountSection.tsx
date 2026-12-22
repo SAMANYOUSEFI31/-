@@ -58,7 +58,7 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
         <List aria-label="مشخصات حساب">
           <ListRow className="ds-row-item ds-row-static">
             <span className="ds-row-item__meta flex-1 text-start">نام</span>
-            <span className="ds-row-item__title">{userProfile.name || 'کاربر بوشیدو'}</span>
+            <span className="ds-row-item__title">{userProfile.name || 'کاربر'}</span>
           </ListRow>
           <ListRow className="ds-row-item ds-row-static">
             <span className="ds-row-item__meta flex-1 text-start">شماره یا ایمیل</span>

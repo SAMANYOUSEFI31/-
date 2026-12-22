@@ -701,7 +701,7 @@ export default function App() {
         if (transition.nextState.cycles.length > 0) {
           setActiveCycleId(transition.nextActiveCycleId);
         }
-        showAppToast(role === 'admin' ? 'به عنوان مدیر ارشد سیستم وارد شدید.' : 'به عنوان کاربر تستی وارد شدید.');
+        showAppToast(role === 'admin' ? 'به‌عنوان مدیر وارد شدی.' : 'به عنوان کاربر تستی وارد شدید.');
         // Explicit binding: Replay verified target user queue through single orchestrator gateway
         activeAccountRef.current = data.user.id;
         authTokenRef.current = data.token;

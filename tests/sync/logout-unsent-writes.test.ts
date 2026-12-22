@@ -39,7 +39,7 @@ const originalWindow = (globalThis as any).window;
 const originalLocalStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
 
 const enqueueLog = (date: string) =>
-  enqueueOfflineMutation(OWNER, 'UPSERT_LOG', { date, cycleId: 'c1', wakeUp: true } as never);
+  enqueueOfflineMutation(OWNER, { type: 'UPDATE_LOG', payload: { cycleId: 'c1', date, wakeUp: true } } as never);
 
 before(() => {
   Object.defineProperty(globalThis, 'localStorage', { value: mockLocalStorage, configurable: true, writable: true });
@@ -63,7 +63,7 @@ describe('what only this device holds', () => {
     upsertCachedProgress({ programId: 'p', dayIndex: 1, completed: true, revision: 0, pendingSync: true });
     upsertCachedProgress({ programId: 'p', dayIndex: 2, completed: true, revision: 1 });
     quarantineQueueItems([{ id: 'q1', type: 'CREATE_CYCLE', ownerId: OWNER, payload: { id: 'c9' }, classification: 'PASS_REQUIRED' }], 'HTTP 402', OWNER);
-    quarantineQueueItems([{ id: 'q2', type: 'UPSERT_LOG', ownerId: OWNER, payload: {}, classification: 'VALIDATION' }], 'HTTP 400', OWNER);
+    quarantineQueueItems([{ id: 'q2', type: 'UPDATE_LOG', ownerId: OWNER, payload: {}, classification: 'VALIDATION' }], 'HTTP 400', OWNER);
     assert.deepEqual(countUnsentWrites(OWNER), { waiting: 2, heldForPass: 1 });
     assert.deepEqual(countUnsentWrites('usr_other_02').heldForPass, 0);
   });

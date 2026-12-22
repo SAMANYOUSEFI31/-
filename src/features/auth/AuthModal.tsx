@@ -181,7 +181,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
       const userProfile: UserProfile = {
         id: data.user.id,
-        name: data.user.name || 'کاربر بوشیدو',
+        name: data.user.name || 'کاربر',
         email: data.user.email || undefined,
         phoneNumber: data.user.phoneNumber || undefined,
         isAdmin: Boolean(data.user.isAdmin),
@@ -290,7 +290,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
       const userProfile: UserProfile = {
         id: data.user.id,
-        name: data.user.name || 'کاربر بوشیدو',
+        name: data.user.name || 'کاربر',
         email: data.user.email || undefined,
         phoneNumber: data.user.phoneNumber || undefined,
         isAdmin: Boolean(data.user.isAdmin),
@@ -397,7 +397,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
       const userProfile: UserProfile = {
         id: data.user.id,
-        name: data.user.name || 'کاربر بوشیدو',
+        name: data.user.name || 'کاربر',
         email: data.user.email || undefined,
         phoneNumber: data.user.phoneNumber || undefined,
         isAdmin: Boolean(data.user.isAdmin),
@@ -433,7 +433,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       if (res.ok && data.user && data.token) {
         const userProfile: UserProfile = {
           id: data.user.id,
-          name: data.user.name || (role === 'admin' ? 'مدیر ارشد' : 'کاربر آزمایشی'),
+          name: data.user.name || (role === 'admin' ? 'مدیر' : 'کاربر آزمایشی'),
           email: data.user.email,
           phoneNumber: data.user.phoneNumber,
           isAdmin: Boolean(data.user.isAdmin),
