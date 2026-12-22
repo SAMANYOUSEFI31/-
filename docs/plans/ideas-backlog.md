@@ -12,6 +12,8 @@
 - Bridge should be optional and time-bounded to the bootcamp cohort window.
 - Prefer linking entitlements / deep links over duplicating the whole group UX.
 
+**Boundaries accepted 2026-12-22** ([ADR-041 §9](../decisions/041-single-core-season-mission.md)): entry by activation code through the shared pass purchase rule; group rules never enter `shared/engine`; the season story card doubles as the graduation report.
+
 **Open design questions:**
 - Who is source of truth for check-ins during the bridge window?
 - Does Bootcamp registration auto-grant `bootcamp_monthly` entitlement, or a separate cohort flag?

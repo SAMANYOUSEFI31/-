@@ -1,6 +1,6 @@
 # ADR-022 — سه چک نرم اختیاری روی فرم هدف (PR-W3)
 
-- **وضعیت:** پذیرفته
+- **وضعیت:** پذیرفته (بند ۱ دربارهٔ جای پرسش‌ها جایگزین شد: زیر «جزئیات پیشرفته»، [ADR-041](./041-single-core-season-mission.md) §۵)
 - **تاریخ:** ۲۰ آذر ۱۴۰۵ (۱۰ دسامبر ۲۰۲۶، Asia/Tehran)
 - **مراجع:** [`../research/workbook-ideas-evaluation.md`](../research/workbook-ideas-evaluation.md) ایده ۱ / PR-W3 · [`./product-decisions.store-snapshot-2026-12-10.md`](./product-decisions.store-snapshot-2026-12-10.md) ط۳ گزینه الف · [`../design/information-architecture.md`](../design/information-architecture.md) (M-Goals؛ میدان تک‌شغله) · ADR-008 · ADR-019 · ADR-020 · ADR-021
 
