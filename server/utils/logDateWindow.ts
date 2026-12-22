@@ -116,3 +116,11 @@ export class LateLogWindowClosedError extends Error {
 export function earliestSeasonStart(nowMs: number = Date.now(), clientLogicalToday?: unknown): string {
   return earliestSeasonStartDate(lateWindowLogicalToday(clientLogicalToday, nowMs));
 }
+
+/** A create that did not say its device day: judged at the most lenient day on each side. */
+export const UNKNOWN_DEVICE_DAY = 'unknown';
+
+/** The logical day a new season's latest start is measured from (ADR-041, latestSeasonStartDate). */
+export function seasonStartCeilingDay(clientLogicalToday: unknown, nowMs: number = Date.now()): string {
+  return deviceLoggedOnDay(clientLogicalToday, nowMs) ?? latestLoggableDate(nowMs);
+}

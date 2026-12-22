@@ -12,7 +12,8 @@ import {
   FUTURE_LOG_DATE_MESSAGE_FA,
   LATE_LOG_WINDOW_MESSAGE_FA,
 } from './logDateWindow';
-import { isValidIanaTimeZone, MAX_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
+import { daysBetween, isValidIanaTimeZone, MAX_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
+import { isAllowedCycleLengthDays } from '../../shared/config/cycleConfig.js';
 import { ANALYTICS_CONFIG } from '../../shared/config/analyticsConfig.js';
 
 /**
@@ -314,13 +315,25 @@ export const createCycleSchema = z.object({
   startDate: dateStringSchema,
   endDate: dateStringSchema,
   targetTheme: meaningRequiredSchema,
-  lengthDays: z.union([z.literal(30), z.literal(90)]).optional().default(90),
+  lengthDays: z.union([z.literal(30), z.literal(90)]).optional(),
   meaningSource: z.enum(['user']).optional().default('user'),
-  inheritedStreak: z.number().int().min(0).optional().default(0),
   rules: z.array(z.string().max(200)).max(20).optional().default([]),
   /** The device's logical day when the season was made (ت۶ start floor; offline replay keeps it). */
   clientLogicalToday: dateStringSchema.optional(),
-});
+})
+.superRefine((data, ctx) => {
+  // The range is the length (cycleEndDateFromStart, inclusive): one season is 30 or 90 days, and
+  // `lengthDays` can never say something else than the range (ADR-041).
+  const span = daysBetween(data.startDate, data.endDate) + 1;
+  if (!isAllowedCycleLengthDays(span) || (data.lengthDays !== undefined && data.lengthDays !== span)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'فصل ۳۰ یا ۹۰ روز است و تاریخ پایان باید با طول آن یکی باشد.',
+      path: ['endDate'],
+    });
+  }
+})
+.transform((data) => ({ ...data, lengthDays: daysBetween(data.startDate, data.endDate) + 1 }));
 
 /**
  * Update Cycle Schema

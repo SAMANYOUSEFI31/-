@@ -13,9 +13,15 @@ import { isAllowedCycleEndDate } from '../../shared/engine/cycleEnd.js';
 import { findOverlappingCycle } from '../../shared/engine/cycleValidation.js';
 import { isReservedSampleCycleId } from '../../shared/engine/sampleData.js';
 import { adoptionTargetOnCycleDelete, isLiveSeasonRange } from '../../shared/engine/cycleDayRange.js';
-import type { Cycle } from '../../shared/types.js';
-import { earliestSeasonStart } from '../utils/logDateWindow.js';
-import { SEASON_START_TOO_EARLY_FA } from '../../shared/engine/dayEditWindow.js';
+import type { Cycle, DailyLog } from '../../shared/types.js';
+import { earliestSeasonStart, lateWindowLogicalToday, seasonStartCeilingDay } from '../utils/logDateWindow.js';
+import {
+  latestSeasonStartDate,
+  SEASON_START_TOO_EARLY_FA,
+  SEASON_START_TOO_LATE_FA,
+} from '../../shared/engine/dayEditWindow.js';
+import { resolveInheritedStreakForStart } from '../../shared/engine/bushidoCalculations.js';
+import { getUserDailyLogs } from './logs.js';
 
 /**
  * Product rule (domain-rules.md, ADR-026 §3): two live cycles may not share a calendar day.
@@ -39,8 +45,22 @@ export function assertNewCycleRangeAllowed(
   }
 }
 
+/**
+ * The planned end only remembers where an early-ended season was going to end; it is the ceiling
+ * `endDate` may return to. Raising it would lengthen a season past what was admitted (ADR-041).
+ */
+function assertPlannedEndNotRaised(existing: DBCycle, safeData: any): void {
+  if (typeof safeData.plannedEndDate !== 'string') return;
+  const planned = existing.plannedEndDate ?? existing.endDate;
+  const ceiling = planned > existing.endDate ? planned : existing.endDate;
+  if (safeData.plannedEndDate > ceiling) {
+    throw new ValidationError('پایان برنامه‌ریزی‌شدهٔ فصل را نمی‌شود دیرتر کرد.');
+  }
+}
+
 /** ADR-023 §4: an end date may only shorten the cycle or restore its planned end. */
 function assertCycleEndDateAllowed(existing: DBCycle, safeData: any): void {
+  assertPlannedEndNotRaised(existing, safeData);
   if (typeof safeData.endDate !== 'string' || safeData.endDate === existing.endDate) return;
   const ok = isAllowedCycleEndDate(
     { startDate: existing.startDate, endDate: existing.endDate, plannedEndDate: existing.plannedEndDate ?? null },
@@ -126,8 +146,8 @@ export async function createCycle(
     targetTheme?: string | null;
     lengthDays?: number;
     meaningSource?: string;
-    inheritedStreak?: number;
     rules?: string[];
+    /** Logical day the start is judged at; the route always sets it (server fixtures may omit it). */
     clientLogicalToday?: string;
   }
 ): Promise<DBCycle> {
@@ -168,16 +188,31 @@ export async function createCycle(
   }
 
   // ت۶: a new season never starts on days that can no longer be logged, judged at the device's
-  // logical day when it was made (so a valid offline create is never rejected on replay). The app
-  // always sends that day (tests/contracts/season-start-floor); a request without it (server
-  // fixtures and tests that set up past seasons) is not judged, since the server cannot see the
-  // device's day and a wrong guess would refuse a valid season.
-  if (data.clientLogicalToday && data.startDate < earliestSeasonStart(Date.now(), data.clientLogicalToday)) {
-    throw new ValidationError(SEASON_START_TOO_EARLY_FA);
+  // logical day when it was made (so a valid offline create is never rejected on replay). ADR-041:
+  // nor is it parked in the far future. Every HTTP create is judged (UNKNOWN_DEVICE_DAY = the
+  // most lenient day); only server fixtures that set up past seasons call this without it.
+  const userCycles = await getUserCycles(userId);
+  if (data.clientLogicalToday) {
+    if (data.startDate < earliestSeasonStart(Date.now(), data.clientLogicalToday)) {
+      throw new ValidationError(SEASON_START_TOO_EARLY_FA);
+    }
+    if (data.startDate > latestSeasonStartDate(seasonStartCeilingDay(data.clientLogicalToday), userCycles)) {
+      throw new ValidationError(SEASON_START_TOO_LATE_FA);
+    }
   }
 
   // After the idempotent replay check above: a retried create of the same cycle is not an overlap.
-  assertNewCycleRangeAllowed(data.startDate, data.endDate, await getUserCycles(userId));
+  assertNewCycleRangeAllowed(data.startDate, data.endDate, userCycles);
+
+  // The streak a season inherits is a fact of the stored days, never a number the client sends.
+  const inheritedStreak = userCycles.length
+    ? resolveInheritedStreakForStart(
+        userCycles as unknown as Cycle[],
+        (await getUserDailyLogs(userId)) as unknown as DailyLog[],
+        data.startDate,
+        lateWindowLogicalToday(data.clientLogicalToday)
+      )
+    : 0;
 
   const now = new Date().toISOString();
   const lengthDays = data.lengthDays === 30 ? 30 : 90;
@@ -192,7 +227,7 @@ export async function createCycle(
     targetTheme: data.targetTheme || null,
     lengthDays,
     meaningSource,
-    inheritedStreak: data.inheritedStreak || 0,
+    inheritedStreak,
     rules: data.rules || [],
     isArchived: false,
     reportRead: false,
@@ -272,17 +307,16 @@ export async function updateCycle(
     });
   }
 
-  // Explicitly sanitize update payload to prevent foreign userId or immutable field mutations
+  // Explicitly sanitize update payload to prevent foreign userId or immutable field mutations.
+  // `lengthDays` and `inheritedStreak` are set once at create (a full-season payload may carry them).
   const safeData: any = {};
   if (typeof data.title === 'string') safeData.title = data.title;
   if (typeof data.startDate === 'string') safeData.startDate = data.startDate;
   if (typeof data.endDate === 'string') safeData.endDate = data.endDate;
   if (data.targetTheme !== undefined) safeData.targetTheme = data.targetTheme;
-  if (data.lengthDays !== undefined) safeData.lengthDays = data.lengthDays === 30 ? 30 : 90;
   if (data.meaningSource !== undefined) {
     safeData.meaningSource = 'user';
   }
-  if (typeof data.inheritedStreak === 'number') safeData.inheritedStreak = data.inheritedStreak;
   if (Array.isArray(data.rules)) safeData.rules = data.rules;
   if (typeof data.isArchived === 'boolean') safeData.isArchived = data.isArchived;
   if (typeof data.reportRead === 'boolean') safeData.reportRead = data.reportRead;

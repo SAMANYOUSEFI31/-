@@ -36,6 +36,7 @@ export const PASS_REQUIRED = 'PASS_REQUIRED' as const;
 export const PASS_REQUIRED_MESSAGES_FA = {
   cycle: 'فصل اول رایگان استفاده شده است؛ برای شروع فصل تازه گذرنامهٔ فصل لازم است. همهٔ سوابق و ثبت فصل باز همچنان در دسترس‌اند.',
   cycleLength: 'فصل اول رایگان حداکثر ۳۰ روز است؛ برای فصل ۹۰روزه گذرنامهٔ فصل لازم است.',
+  goalSeasonFirst: 'هدف تازه کنار یک فصل ساخته می‌شود؛ فصل اول ۳۰روزه رایگان است و هدف‌های همان فصل هم رایگان‌اند.',
   goal: 'هدف تازه پس از فصل اول رایگان گذرنامهٔ فصل می‌خواهد. تیک اهداف فعلی، مرور و سوابق همچنان باز است.',
 } as const;
 
@@ -183,11 +184,14 @@ export function canMarkGuideLessons(access: GuideAccess): boolean {
  * Gate decisions (402 PASS_REQUIRED). Only season creation and goal creation ask these.
  * ---------------------------------------------------------------------------------------- */
 
-export type PassGateReason = 'free_season_used' | 'free_season_length';
+/** `season_first`: no season yet and no pass; the free first season opens goals, not a purchase. */
+export type PassGateReason = 'free_season_used' | 'free_season_length' | 'season_first';
 
 export type CycleCreateDecision =
   | { allowed: true; consumesFreeSeason: boolean }
   | { allowed: false; reason: PassGateReason };
+
+export type GoalCreateDecision = { allowed: true } | { allowed: false; reason: PassGateReason };
 
 /** Inclusive day count between two YYYY-MM-DD dates (UTC arithmetic, no time zone). */
 export function inclusiveDaySpan(startDate: string, endDate: string): number {
@@ -216,17 +220,19 @@ export function decideCycleCreate(input: {
 }
 
 /**
- * A new goal: free before and during the free season (until its last day), else a usable pass.
+ * A new goal: a usable pass, or the free season from its creation until its last day. Before the
+ * free season is started the answer is `season_first` (ADR-041): without it, an account that never
+ * starts a season could create goals for free forever.
  * `today` is the logical day the request is judged at (YYYY-MM-DD).
  */
 export function decideGoalCreate(input: {
   status: OfferStatus;
   freeSeasonEndsOn: string | null | undefined;
   today: string;
-}): boolean {
-  if (hasUsablePass(input.status)) return true;
-  if (!input.freeSeasonEndsOn) return true;
-  return input.today <= input.freeSeasonEndsOn;
+}): GoalCreateDecision {
+  if (hasUsablePass(input.status)) return { allowed: true };
+  if (!input.freeSeasonEndsOn) return { allowed: false, reason: 'season_first' };
+  return input.today <= input.freeSeasonEndsOn ? { allowed: true } : { allowed: false, reason: 'free_season_used' };
 }
 
 /**
@@ -242,7 +248,9 @@ export function defaultSeasonLengthDays(input: {
 }
 
 export function passRequiredMessageFa(kind: 'cycle' | 'goal', reason?: PassGateReason): string {
-  if (kind === 'goal') return PASS_REQUIRED_MESSAGES_FA.goal;
+  if (kind === 'goal') {
+    return reason === 'season_first' ? PASS_REQUIRED_MESSAGES_FA.goalSeasonFirst : PASS_REQUIRED_MESSAGES_FA.goal;
+  }
   return reason === 'free_season_length' ? PASS_REQUIRED_MESSAGES_FA.cycleLength : PASS_REQUIRED_MESSAGES_FA.cycle;
 }
 

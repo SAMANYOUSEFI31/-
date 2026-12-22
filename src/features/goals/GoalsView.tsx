@@ -471,9 +471,10 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
           onContinueDraftConsumed?.();
         }}
         onSubmit={(result) => {
-          onCreateGoal(result);
           setCreateOpen(false);
+          // First: a refused create (ADR-040) puts this input back as the draft and reopens the flow.
           onContinueDraftConsumed?.();
+          onCreateGoal(result);
         }}
         existingGoals={goals}
         existingHabits={habits}
