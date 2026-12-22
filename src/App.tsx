@@ -63,6 +63,7 @@ import { prefersBottomNavigation } from './shared/layout/windowSizeClass';
 import { Toast } from './shared/components/feedback/Toast';
 import { useAppToasts } from './app/useAppToasts';
 import { useAppLogActions } from './app/useAppLogActions';
+import { useAppMission } from './app/useAppMission';
 import { useAppCycleActions } from './app/useAppCycleActions';
 import { useAppBootSync } from './app/useAppBootSync';
 import { toPersianDigits } from '../shared/utils/numberUtils';
@@ -584,6 +585,28 @@ export default function App() {
   });
 
   const {
+    seasonEnd,
+    continuedMission,
+    isSeasonMissionPending,
+    rememberContinuedSeason,
+    handleCreateSeason,
+    handleQuickAddMission,
+  } = useAppMission({
+    logicalToday,
+    cycles: systemState.cycles,
+    goals,
+    goalHabits,
+    goalHabitLinks,
+    goalPillarLinks,
+    isContinuing: createCyclePrefill !== null,
+    createCycle: handleCreateNewCycle,
+    createGoal: handleCreateGoal,
+    addHabit: handleAddGoalHabit,
+    setContinueGoalDraft,
+    showAppToast,
+  });
+
+  const {
     handleUpdateUserProfile,
     handleUpgradeSuccess,
     handleRefreshUserProfile,
@@ -987,7 +1010,8 @@ export default function App() {
           nightOwlCutoffHour={nightOwlCutoffHour}
           featureFlags={featureFlags}
           ownerId={systemState.userProfile?.id || null}
-          continueGoalDraft={continueGoalDraft}
+          // The kept goal reopens once the pass dialog is gone: opened under it, Escape would close the form and lose it.
+          continueGoalDraft={passRequiredMessage || isPaymentModalOpen ? null : continueGoalDraft}
           onContinueGoalDraftConsumed={() => setContinueGoalDraft(null)}
           onRetryGoalsLoad={retryGoalsLoad}
           dashboardAllTimeSettings={dashboardAllTimeSettings}
@@ -1014,12 +1038,13 @@ export default function App() {
           onMarkGoalHabitMissed={handleMarkGoalHabitMissed}
           onClearGoalHabitMissed={handleClearGoalHabitMissed}
           onNavigateToGoals={() => navigateTab('goals')}
+          onQuickAddMission={isSeasonMissionPending ? undefined : handleQuickAddMission}
+          seasonEnd={seasonEnd}
           onGoalEndDecide={handleGoalEndDecide}
           onDashboardSelectDate={handleDashboardSelectDate}
           onDashboardNavigateTab={handleDashboardNavigateTab}
           onSelectCycle={c => setActiveCycleId(c.id)}
           onDeleteCycle={handleDeleteCycle}
-          onCreateNewCycle={handleCreateNewCycle}
           onUpdateUserProfile={handleUpdateUserProfile}
           onUpdateSettings={handleUpdateSettings}
           onOpenPaymentModal={() => setIsPaymentModalOpen(true)}
@@ -1085,7 +1110,7 @@ export default function App() {
             setIsCreateCycleModalOpen(false);
             setCreateCyclePrefill(null);
           }}
-          onCreateCycle={handleCreateNewCycle}
+          onCreateCycle={handleCreateSeason}
           onOpenDisciplineRules={() => setIsDisciplineRulesOpen(true)}
           onCloseDisciplineRules={() => setIsDisciplineRulesOpen(false)}
           onCloseResetConfirm={() => setIsResetConfirmOpen(false)}
@@ -1100,6 +1125,7 @@ export default function App() {
           onTourSkip={handleTourSkip}
           promise={{ visible: isPromiseVisible, canViewSample, onStart: handlePromiseStart, onViewSample: handlePromiseViewSample }}
           createCyclePrefill={createCyclePrefill}
+          missionPrefill={continuedMission}
           canEndCurrentCycleEarly={Boolean(currentCycle && canEndCycleEarly(currentCycle, logicalToday))}
           onRequestEarlyEnd={(cycleId) => handleRequestEarlyEnd({ cycleId })}
           earlyEndCycle={earlyEndCycle}
@@ -1111,7 +1137,10 @@ export default function App() {
           logs={systemState.logs}
           logicalToday={logicalToday}
           onCloseCycleEndReview={() => setCycleEndReviewCycleId(null)}
-          onCycleEndDecide={handleCycleEndDecide}
+          onCycleEndDecide={(cycle, decision, note) => {
+            rememberContinuedSeason(decision === 'continue' ? cycle.endDate : null);
+            handleCycleEndDecide(cycle, decision, note);
+          }}
         />
       </div>
       </GoalFocusProvider>

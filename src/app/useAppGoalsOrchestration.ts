@@ -50,6 +50,15 @@ import {
 } from './goalsLoadHelpers';
 import { readSessionToken } from '../shared/auth/sessionTokenStore';
 
+export type GoalCreateOutcome = 'created' | 'refused';
+
+export interface CreateGoalOptions {
+  /** ADR-041 §3: right after a new season the client profile may be stale; the server decides. */
+  skipClientGate?: boolean;
+  /** false when the caller keeps the refused text itself (the Battlefield field). */
+  keepRefusedInput?: boolean;
+}
+
 export function useAppGoalsOrchestration(options: {
   ownerId: string | null | undefined;
   authToken: string | null;
@@ -238,17 +247,19 @@ export function useAppGoalsOrchestration(options: {
   );
 
   const handleCreateGoal = useCallback(
-    async (result: CreateGoalFlowResult) => {
+    async (result: CreateGoalFlowResult, options: CreateGoalOptions = {}): Promise<GoalCreateOutcome> => {
       // ADR-040: a new goal after the free season needs a pass. The flow reopens with the
       // user's own input (never lost), and the reason is shown.
       const keepInput = (messageFa: string) => {
-        setContinueGoalDraft({ ...result });
+        if (options.keepRefusedInput !== false) setContinueGoalDraft({ ...result });
         onPassRequired?.(messageFa);
       };
-      const refusal = goalPassRefusal?.() ?? null;
+      const refusal = options.skipClientGate ? null : (goalPassRefusal?.() ?? null);
       if (refusal) {
+        // The form that called this clears its draft as it closes; put the input back after that.
+        await Promise.resolve();
         keepInput(refusal);
-        return;
+        return 'refused';
       }
       let created: Goal;
       try {
@@ -263,7 +274,7 @@ export function useAppGoalsOrchestration(options: {
       } catch (error) {
         if (error instanceof PassRequiredFromServer) {
           keepInput(error.messageFa || passRequiredMessageFa('goal'));
-          return;
+          return 'refused';
         }
         throw error;
       }
@@ -321,6 +332,7 @@ export function useAppGoalsOrchestration(options: {
         });
         setGoals((prev) => prev.map((g) => (g.id === predecessor.id ? closed : g)));
       }
+      return 'created';
     },
     [goals, goalsAuth, getToday, goalPassRefusal, onPassRequired, handleCreateReview, putLocalHabitLink, putLocalPillarLink]
   );

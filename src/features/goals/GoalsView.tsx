@@ -49,6 +49,8 @@ export interface GoalsViewProps {
   onUpdateHabit: React.ComponentProps<typeof GoalDetailView>['onUpdateHabit'];
   initialDetailGoalId?: string | null;
   continueDraft?: Partial<CreateGoalFlowResult> | null;
+  /** Last day of the running season (default end of a new goal). */
+  seasonEnd?: string | null;
   onContinueDraftConsumed?: () => void;
   /** Account before real data (owner-decisions row 17): signed out, «افزودن هدف» opens sign-in. */
   isSignedIn?: boolean;
@@ -78,6 +80,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   onUpdateHabit,
   initialDetailGoalId = null,
   continueDraft = null,
+  seasonEnd = null,
   onContinueDraftConsumed,
   isSignedIn = true,
   onRequireAccount,
@@ -480,6 +483,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
         habitLinks={ctx.links}
         featureFlags={featureFlags}
         continueFrom={continueDraft}
+        seasonEnd={seasonEnd}
         nightOwlCutoffHour={nightOwlCutoffHour}
       />
     </div>
