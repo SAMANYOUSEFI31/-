@@ -124,7 +124,7 @@ describe('Phase 6.5C: Payment Modal Accessibility Verification', () => {
         'Plan collection must declare role="radiogroup"'
       );
       assert.ok(
-        paymentModalContent.includes('aria-label="انتخاب طرح اشتراک"'),
+        paymentModalContent.includes('aria-label="انتخاب گذرنامه"'),
         'Radiogroup must have descriptive aria-label'
       );
       assert.ok(

@@ -1,6 +1,6 @@
 # مدل داده و قوانین پایگاه داده (Data Model SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-043](../decisions/043-postgres-aggregates-and-scale.md)) · پیش از آن ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (مهاجرت `20261223_logged_on_day`؛ موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): حذف `hardTask`، `specialMission` و `customHabit*`، افزودن `DailyLog.focusGoalHabitId`، کات‌آف پیش‌فرض ۳ با بازهٔ ۰..۴؛ موج ۵: حذف `GoalHabit.goalId`؛ L1 مشتق است و در اسکیما enum سه‌مقداری نیست؛ تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/`، `server/utils/validation.ts`، `shared/utils/clientCycleId.ts` و قفل مدنی `DailyLog.date`)
+> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-043](../decisions/043-postgres-aggregates-and-scale.md)؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ مهاجرت `20261223_logged_on_day`؛ موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): حذف `hardTask`، `specialMission` و `customHabit*`، افزودن `DailyLog.focusGoalHabitId`، کات‌آف پیش‌فرض ۳ با بازهٔ ۰..۴؛ موج ۵: حذف `GoalHabit.goalId`؛ L1 مشتق است و در اسکیما enum سه‌مقداری نیست؛ تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/`، `server/utils/validation.ts`، `shared/utils/clientCycleId.ts` و قفل مدنی `DailyLog.date`)
 >
 > **منبع حقیقت برای:** ساختار ۱۳ مدل و ۴ Enum پایگاه داده، روابط حذف (`Cascade` / `SetNull`)، کلیدهای یکتا، ایندکس‌ها و فهرست کامل مایگریشن‌ها.
 >

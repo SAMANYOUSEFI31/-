@@ -1,5 +1,5 @@
 import type { Cycle, DailyLog, SystemState } from '../../shared/types';
-import { setExportInProgress } from '../shared/pwa/formDrafts';
+import { downloadBlob } from '../shared/utils/downloadBlob';
 
 /**
  * «نسخهٔ پشتیبان داده‌ها» (PRD 4.2, الف۳): one JSON file of everything the user wrote, built on this
@@ -22,6 +22,8 @@ export type ExportPayload = {
   goalCheckins: unknown[];
   goalHabitLinks: unknown[];
   goalPillarLinks: unknown[];
+  /** Lessons marked read in «راهنما» (per lesson: completed, date, note). */
+  bootcampProgress: unknown[];
 };
 
 export type ExportSource = Pick<SystemState, 'cycles' | 'logs'> & {
@@ -31,6 +33,7 @@ export type ExportSource = Pick<SystemState, 'cycles' | 'logs'> & {
   goalCheckins?: unknown[];
   goalHabitLinks?: unknown[];
   goalPillarLinks?: unknown[];
+  bootcampProgress?: unknown[];
 };
 
 export function buildExportPayload(state: ExportSource): ExportPayload {
@@ -47,20 +50,11 @@ export function buildExportPayload(state: ExportSource): ExportPayload {
     goalCheckins: state.goalCheckins || [],
     goalHabitLinks: state.goalHabitLinks || [],
     goalPillarLinks: state.goalPillarLinks || [],
+    bootcampProgress: state.bootcampProgress || [],
   };
 }
 
 export function downloadJsonExport(payload: ExportPayload): void {
-  setExportInProgress(true);
-  try {
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `bushido-backup-${payload.exportedAt.slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  } finally {
-    setExportInProgress(false);
-  }
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  downloadBlob(blob, `bushido-backup-${payload.exportedAt.slice(0, 10)}.json`);
 }

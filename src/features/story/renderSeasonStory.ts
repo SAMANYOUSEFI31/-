@@ -19,7 +19,7 @@ const SCENE_RATIO = 128 / 260;
 const MARGIN = 100;
 
 type Palette = Record<
-  'page' | 'nested' | 'text' | 'subtle' | 'subtlest' | 'success' | 'reward' | 'borderBold' | 'border',
+  'page' | 'nested' | 'text' | 'subtle' | 'subtlest' | 'success' | 'reward' | 'borderBold',
   string
 >;
 
@@ -35,7 +35,6 @@ function readPalette(): Palette {
     success: v('--bg-success-bold'),
     reward: v('--bg-reward-bold'),
     borderBold: v('--border-bold'),
-    border: v('--border-default'),
   };
 }
 
@@ -117,9 +116,26 @@ function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number
   return lines;
 }
 
-function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+export function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
+  if (typeof ctx.roundRect === 'function') {
+    ctx.roundRect(x, y, w, h, r);
+    return;
+  }
+  // Safari before 16, Chrome before 99 and Firefox before 112 have no roundRect.
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function dot(ctx: CanvasRenderingContext2D, color: string, x: number, y: number, r: number) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 function drawDay(ctx: CanvasRenderingContext2D, p: Palette, state: SeasonDayState, x: number, y: number, s: number) {
@@ -130,10 +146,10 @@ function drawDay(ctx: CanvasRenderingContext2D, p: Palette, state: SeasonDayStat
     roundedRect(ctx, x, y, s, s, r);
     ctx.fill();
     if (state === 'mastery') {
-      ctx.fillStyle = p.reward;
-      ctx.beginPath();
-      ctx.arc(x + s / 2, y + s / 2, s * 0.2, 0, Math.PI * 2);
-      ctx.fill();
+      // Amber on green is almost one lightness; the page-coloured ring keeps the dot readable
+      // when the card is seen small, and for colour-blind viewers.
+      dot(ctx, p.page, x + s / 2, y + s / 2, s * 0.36);
+      dot(ctx, p.reward, x + s / 2, y + s / 2, s * 0.24);
     }
     return;
   }
@@ -144,16 +160,14 @@ function drawDay(ctx: CanvasRenderingContext2D, p: Palette, state: SeasonDayStat
     return;
   }
   ctx.lineWidth = line;
-  ctx.strokeStyle = state === 'unlogged' ? p.border : p.borderBold;
+  // One step stronger than the in-app map: a shared picture is seen small and without a legend.
+  ctx.strokeStyle = state === 'unlogged' ? p.borderBold : p.subtlest;
   ctx.setLineDash(state === 'unlogged' ? [line * 2, line * 2] : []);
   roundedRect(ctx, x + line / 2, y + line / 2, s - line, s - line, r);
   ctx.stroke();
   ctx.setLineDash([]);
   if (state === 'reviewed') {
-    ctx.fillStyle = p.subtlest;
-    ctx.beginPath();
-    ctx.arc(x + s / 2, y + s / 2, s * 0.2, 0, Math.PI * 2);
-    ctx.fill();
+    dot(ctx, p.subtle, x + s / 2, y + s / 2, s * 0.24);
   }
 }
 
@@ -223,7 +237,7 @@ export async function renderSeasonStory(model: SeasonStoryModel): Promise<Blob> 
     [model.standardDays, 'روز استاندارد', p.success],
     [model.masteryDays, 'روز پیشرو', p.reward],
   ];
-  counts.forEach(([value, label, dot], i) => {
+  counts.forEach(([value, label, color], i) => {
     const mid = right - col * i - col / 2;
     ctx.fillStyle = p.text;
     ctx.font = font(700, 88);
@@ -232,10 +246,7 @@ export async function renderSeasonStory(model: SeasonStoryModel): Promise<Blob> 
     const w = ctx.measureText(label).width;
     ctx.fillStyle = p.subtle;
     ctx.fillText(label, mid - 14, y + 60);
-    ctx.fillStyle = dot;
-    ctx.beginPath();
-    ctx.arc(mid + w / 2 + 6, y + 47, 10, 0, Math.PI * 2);
-    ctx.fill();
+    dot(ctx, color, mid + w / 2 + 6, y + 47, 10);
   });
 
   // The days of the season, first day at the top start (right), like the «مسیر» map. The grid

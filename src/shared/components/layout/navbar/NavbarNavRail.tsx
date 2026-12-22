@@ -20,9 +20,7 @@ export interface NavbarNavRailProps {
   displayedIncompleteCount: number;
   handleTabClick: (tabId: string) => void;
   mainTabs: NavRailTab[];
-  metrics: { elapsedDays: number; pureStreak: number };
   sizeClass: Extract<WindowSizeClass, 'medium' | 'expanded'>;
-  userProfile: { hasPass: boolean; isAdmin?: boolean };
   /** ADR-018: user-controlled label visibility */
   railExpanded: boolean;
   onToggleRailExpanded: () => void;
@@ -65,9 +63,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
   activeTab,
   handleTabClick,
   mainTabs,
-  metrics,
   sizeClass,
-  userProfile,
   railExpanded,
   onToggleRailExpanded,
   brand,
@@ -114,10 +110,6 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
           {mainTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = isCanonicalActive(activeTab, tab.id);
-            const hasMilestoneAlert =
-              tab.id === 'profile' &&
-              !userProfile.hasPass &&
-              (metrics.elapsedDays >= 30 || metrics.pureStreak >= 7);
             const label = showFullLabel ? tab.label : tab.shortLabel;
 
             return (
@@ -154,15 +146,6 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
                       isActive ? 'text-role-primary' : 'text-role-secondary'
                     }`}
                   />
-                  {hasMilestoneAlert && !isActive && (
-                    <>
-                      <span
-                        className="w-2 h-2 radius-pill bg-reward-bold animate-pulse motion-reduce:animate-none absolute -top-0.5 -end-1 z-20 shadow-raised"
-                        aria-hidden="true"
-                      />
-                      <span className="sr-only">(نقطه عطف جدید در دسترس است)</span>
-                    </>
-                  )}
                 </span>
 
                 {showFullLabel ? (

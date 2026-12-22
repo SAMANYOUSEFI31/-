@@ -240,6 +240,8 @@
 .ds-dialog-header__icon > svg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }
 .ds-dialog-header__text { display: flex; flex-direction: column; justify-content: center; gap: var(--stack-xs); flex: 1 1 auto; min-inline-size: 0; min-block-size: var(--layout-tile-chip); }
 .ds-dialog-header__description { font-size: var(--type-ui-meta); line-height: var(--line-height-relaxed); color: var(--text-subtle); unicode-bidi: plaintext; text-align: start; }
+/* An error of the step, between the scrolling body and the actions: always in view. */
+.ds-dialog-error { flex: none; padding-inline: var(--layout-panel-inset); padding-block-end: var(--inset-md); }
 .ds-dialog-body > * + * { margin-block-start: var(--stack-md); }
 /* ConfirmDialog body: the effect, in body text. */
 .ds-confirm-body { font-size: var(--type-ui-body); line-height: var(--line-height-relaxed); color: var(--text-subtle); }
@@ -282,6 +284,12 @@ html[data-shell-chrome='docked'] .ds-floating-notice {
   inset-block-end: calc(var(--safe-area-bottom) + var(--stack-md));
   inset-inline-start: calc(var(--layout-rail-current) + 2 * var(--layout-rail-inset));
 }
+/* Transient messages sit above the dock by the dock's own geometry (safe area and coarse pointer
+   included), so a taller dock can never slide under them. The undo row clears one toast. */
+.ds-toast-region { inset-block-end: var(--dock-clearance); }
+.ds-undo-region { inset-block-end: calc(var(--dock-clearance) + var(--space-24)); }
+html[data-shell-chrome='docked'] .ds-toast-region { inset-block-end: calc(var(--safe-area-bottom) + var(--stack-md)); }
+html[data-shell-chrome='docked'] .ds-undo-region { inset-block-end: calc(var(--safe-area-bottom) + var(--stack-md) + var(--space-24)); }
 .ds-page-stack > :not([hidden]) ~ :not([hidden]) { margin-block-start: var(--layout-section-gap); }
 .ds-page-title { font-size: var(--type-ui-page); line-height: var(--line-height-normal); font-weight: var(--font-weight-bold); }
 /* Page header (ADR-039 §2): plain title on the page surface; back at the start, actions at the end. */
@@ -659,6 +667,8 @@ html[data-shell-chrome='docked'] .ds-floating-notice {
 /* A row that only shows a fact (no action): same geometry as an actionable row, no press state. */
 .ds-row-static > .ds-row-item__text { align-items: stretch; flex: 1 1 auto; }
 .ds-row-static .ds-row-item__heading { justify-content: space-between; }
+/* A sentence that explains the rows above it: same inline inset as the rows' own text. */
+.ds-list-note { padding-inline: var(--inset-md); font-size: var(--type-ui-label); line-height: var(--line-height-relaxed); color: var(--text-subtle); text-align: start; }
 .ds-row-item__chip { display: inline-flex; flex: none; color: var(--icon-subtle); }
 .ds-row-item__chip > svg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }
 /* A detail row with several lines (habit in goal detail): title, meta lines, one quiet action. */

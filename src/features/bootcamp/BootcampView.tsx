@@ -21,6 +21,7 @@ import {
 } from '../../../shared/offer/entitlement';
 import {
   flushPendingGuideProgress,
+  refreshGuideProgressCache,
   readCachedProgressList,
   sendGuideProgress,
   upsertCachedProgress,
@@ -115,24 +116,10 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
       }
       try {
         await flushPendingGuideProgress(authToken);
-        const res = await fetch('/api/bootcamp/me', { headers: { Authorization: `Bearer ${authToken}` } });
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.user) {
-            setServerAccess(passFieldsFromServer(data.user));
-          }
-          if (Array.isArray(data?.progress)) {
-            for (const row of data.progress) {
-              if (row.programId !== program.id) continue;
-              upsertCachedProgress({
-                programId: program.id,
-                dayIndex: row.dayIndex,
-                completed: Boolean(row.completed),
-                completedAt: row.completedAt,
-                note: row.note,
-                revision: row.revision ?? 1,
-              });
-            }
+        const data = await refreshGuideProgressCache(authToken);
+        if (data) {
+          if (data.user) {
+            setServerAccess(passFieldsFromServer(data.user as Record<string, unknown>));
           }
           loadReadMap();
         }

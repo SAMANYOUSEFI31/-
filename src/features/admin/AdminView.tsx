@@ -36,6 +36,8 @@ import { AdminUsersTab } from './components/AdminUsersTab';
 import { AdminSubscriptionsTab } from './components/AdminSubscriptionsTab';
 
 import { Button, Card, PageHeader } from '../../design-system';
+import { downloadBlob } from '../../shared/utils/downloadBlob';
+
 /** Rows per list page on screen, and per request while exporting (the server caps a page at 500). */
 const ADMIN_LIST_PAGE = 50;
 const ADMIN_EXPORT_PAGE = 500;
@@ -560,13 +562,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
       }
 
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement('a');
-      const url = URL.createObjectURL(blob);
-      link.setAttribute('href', url);
-      link.setAttribute('download', fileName);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      downloadBlob(blob, fileName);
       soundFX.playCheck();
       setActionTone('success');
       setActionMessage(`فایل اکسل/CSV جامع (${fileName}) با موفقیت دانلود گردید.`);

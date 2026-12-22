@@ -113,18 +113,18 @@ export async function persistQueueToIndexedDb(
   items: OfflineQueueItem[]
 ): Promise<{ matched: boolean; localCount: number; idbCount: number }> {
   const owner = normalizeQueueOwner(ownerId);
-  const record: QueueRecord = {
-    ownerId: owner,
-    items,
-    count: items.length,
-    updatedAt: Date.now(),
-  };
-  await idbPut(record);
+  // An empty queue leaves no record: a row with the account's id would outlive logout, because a
+  // replay still finishing after the wipe saves an empty queue.
+  if (items.length === 0) {
+    await idbDelete(owner);
+  } else {
+    await idbPut({ ownerId: owner, items, count: items.length, updatedAt: Date.now() });
+  }
   const stored = await idbGet(owner);
   const localCount = readLocalQueue(owner).length;
   const idbCount = stored?.count ?? stored?.items.length ?? 0;
   const matched = queueCountsMatch(localCount, idbCount);
-  if (matched && typeof localStorage !== 'undefined') {
+  if (matched && idbCount > 0 && typeof localStorage !== 'undefined') {
     try {
       localStorage.setItem(migrationKey(owner), '1');
     } catch {

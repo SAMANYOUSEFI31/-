@@ -188,7 +188,7 @@ export async function createUser(data: {
     id: isMasterAccount ? 'admin-master-001' : id,
     email: cleanEmail || null,
     phoneNumber: cleanPhone || null,
-    name: data.name || (cleanPhone ? `کاربر ${cleanPhone.slice(-4)}` : (cleanEmail ? cleanEmail.split('@')[0] : 'سامورایی دیسیپلین')),
+    name: data.name || (cleanPhone ? `کاربر ${cleanPhone.slice(-4)}` : (cleanEmail ? cleanEmail.split('@')[0] : 'کاربر')),
     passwordHash: data.passwordHash || null,
     isAdmin,
     tokenVersion: data.tokenVersion !== undefined && data.tokenVersion !== null ? data.tokenVersion : 0,
