@@ -125,7 +125,9 @@ export function convertVirtualIncompleteLogForMutation(
     ...(incomingLog.autopsyNotes !== undefined ? { autopsyNotes: incomingLog.autopsyNotes } : {}),
     ...(incomingLog.countermeasure !== undefined ? { countermeasure: incomingLog.countermeasure } : {}),
     ...(incomingLog.aiFeedback !== undefined ? { aiFeedback: incomingLog.aiFeedback } : {}),
-    ...(incomingLog.notes !== undefined ? { notes: incomingLog.notes } : {})
+    ...(incomingLog.notes !== undefined ? { notes: incomingLog.notes } : {}),
+    ...(incomingLog.returnMove !== undefined ? { returnMove: incomingLog.returnMove } : {}),
+    ...(incomingLog.returnMoveDone !== undefined ? { returnMoveDone: incomingLog.returnMoveDone } : {})
   };
 
   // Strip presentation-only marker

@@ -13,6 +13,7 @@ import {
   LATE_LOG_WINDOW_MESSAGE_FA,
 } from './logDateWindow';
 import { isValidIanaTimeZone, MAX_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
+import { RETURN_MOVE_MAX_CHARS } from '../../shared/engine/returnMove.js';
 import { ANALYTICS_CONFIG } from '../../shared/config/analyticsConfig.js';
 
 /**
@@ -118,6 +119,12 @@ function rejectClosedLateLogWindow(
 
 /** «مأموریت امروز» pick; any id string, resolved by the engine against that day's due habits. */
 const focusGoalHabitIdSchema = z.string().min(1).max(120).nullable().optional();
+
+/** «حرکت بازگشت» (ADR-042 §1). Absent = keep the stored value; null = clear it. */
+const returnMoveShape = {
+  returnMove: z.string().trim().max(RETURN_MOVE_MAX_CHARS).nullable().optional(),
+  returnMoveDone: z.boolean().nullable().optional(),
+};
 
 /**
  * Exact five-digit OTP format validator
@@ -380,6 +387,7 @@ export const upsertDailyLogSchema = z.object({
   countermeasure: z.string().max(2000).optional().nullable(),
   aiFeedback: z.string().max(2000).optional().nullable(),
   notes: z.string().max(2000).optional().nullable(),
+  ...returnMoveShape,
   expectedRevision: z.number().int().positive().optional(),
   revision: z.number().int().positive().optional(),
 })
@@ -747,6 +755,7 @@ export const updateDailyLogSchema = z.object({
   countermeasure: z.string().max(2000).optional().nullable(),
   aiFeedback: z.string().max(2000).optional().nullable(),
   notes: z.string().max(2000).optional().nullable(),
+  ...returnMoveShape,
   expectedRevision: z.number().int().positive().optional(),
   revision: z.number().int().positive().optional(),
 })

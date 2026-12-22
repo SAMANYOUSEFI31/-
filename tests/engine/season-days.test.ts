@@ -42,7 +42,7 @@ describe('seasonDays', () => {
   });
 
   it('counts mastery inside standard and leaves today and the future out', () => {
-    assert.deepEqual(countSeasonDays(days), { standard: 2, mastery: 1, incomplete: 1, reviewed: 0, unlogged: 1 });
+    assert.deepEqual(countSeasonDays(days), { standard: 2, mastery: 1, incomplete: 1, reviewed: 0, capacityDrop: 0, unlogged: 1 });
   });
 
   it('reads a day by its date, whatever cycle id the row carries', () => {

@@ -61,7 +61,7 @@ async function seed(db: ScratchDb['db']) {
       const written = { createdAt: at(ago - pick(0, 0, 0, 1, 3), rnd(24) - 12), loggedOnDay: pick(null, day(ago), day(ago - 1)) };
       if (written.createdAt.getTime() > NOW) written.createdAt = at(0);
       const tick = () => report > 1 && rnd(3) > 0;
-      d.dailyLog.push({ id: `l${i}-${ago}`, userId: id, cycleId: `c${i}-0`, date: day(ago), wakeUp: tick(), workout: tick(), study: tick(), journal: tick(), notes: pick(null, '  \n', 'یادداشت'), focusGoalHabitId: pick(null, `h${i}-0`), failureReason: pick(null, null, 'خواب'), ...written });
+      d.dailyLog.push({ id: `l${i}-${ago}`, userId: id, cycleId: `c${i}-0`, date: day(ago), wakeUp: tick(), workout: tick(), study: tick(), journal: tick(), notes: pick(null, '  \n', 'یادداشت'), focusGoalHabitId: pick(null, `h${i}-0`), failureReason: pick(null, null, 'خواب'), ...(ago % 3 ? {} : { returnMove: 'حرکت', returnMoveDone: ago % 2 === 0 }), ...written });
       if (rnd(2)) d.goalCheckin.push({ id: `x${i}-${ago}`, userId: id, goalHabitId: `h${i}-0`, date: day(ago), state: pick('done', 'done', 'missed'), ...written });
     }
     d.review.push({ id: `r${i}`, userId: id, scope: pick('weekly', 'goal_end', 'cycle_end'), periodStart: day(9), periodEnd: day(3), decision: 'continue', createdAt: at(rnd(100)) });

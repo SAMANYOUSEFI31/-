@@ -1,3 +1,5 @@
+import { isCapacityDropReason } from './capacityDrop';
+
 export interface DeterministicAutopsyResult {
   analysis: string;
   psychologicalTrap: string;
@@ -19,12 +21,13 @@ export function getDeterministicAutopsy(params: {
 }): DeterministicAutopsyResult {
   const { missedHabits, failureReason, failureTime, userNotes } = params;
 
-  if (failureReason === 'دلایل شخصی') {
+  if (isCapacityDropReason(failureReason)) {
+    const smallStep = 'فردا فقط یک پایه را با کوچک‌ترین نسخهٔ معتبرش انجام بده.';
     return {
-      analysis: 'شرایط بیرونی یا رویداد غیرمنتظره مسیر روز را قطع کرده است. حقیقت عریان را بپذیر و بدون توجیه به ریتم برگرد.',
-      psychologicalTrap: 'تله سرزنش بیهوده خود در شرایط اضطراری بیرونی',
-      countermeasure: 'قانون مقابله: بازگشت پرقدرت به ریتم اصلی از فردا صبح بدون اتلاف وقت.',
-      tacticalActionTomorrow: 'اجرای بدون درنگ اولین پایهٔ روز (تنظیم خواب و آب‌رسانی) در ثانیه اول بیداری.'
+      analysis: 'این روز ظرفیت کمتری داشتی. بیماری، سفر و بحران پیش می‌آیند؛ روز همان‌طور که بود ثبت می‌ماند و جبران لازم ندارد.',
+      psychologicalTrap: 'سرزنش خود برای روزی که توان کمتری داشتی',
+      countermeasure: smallStep,
+      tacticalActionTomorrow: smallStep
     };
   }
 

@@ -74,7 +74,7 @@ export function createInitialSystemState(customProfile?: UserProfile): {
         workout: false,
         study: false,
         journal: true,
-        failureReason: 'دلایل شخصی',
+        failureReason: 'افت ظرفیت',
         failureTime: 'وسط روز',
         autopsyNotes: 'سفر کاری اضطراری و عدم دسترسی به امکانات عادی.',
         countermeasure: 'حفظ استانداردهای ذهنی و ژورنال‌نویسی شبانه در شرایط بحران.'

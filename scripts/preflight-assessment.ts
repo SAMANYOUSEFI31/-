@@ -122,6 +122,8 @@ export const REQUIRED_CRITICAL_COLUMNS = [
   { table: "DailyLog", column: "revision" },
   { table: "DailyLog", column: "lastClientOperationId" },
   { table: "DailyLog", column: "focusGoalHabitId" },
+  { table: "DailyLog", column: "returnMove" },
+  { table: "DailyLog", column: "returnMoveDone" },
   { table: "OtpCode", column: "purpose" },
   { table: "OtpCode", column: "codeHash" },
   { table: "Subscription", column: "authority" },
@@ -204,7 +206,8 @@ export const EXPECTED_INCREMENTAL_MIGRATIONS = [
   "20261220_wave5_free_tier_default",
   "20261221_prd_wave1_four_pillars_focus",
   "20261222_wave5_cycle_pass",
-  "20261223_logged_on_day"
+  "20261223_logged_on_day",
+  "20261225_return_move"
 ];
 
 function arraysEqual(a: string[], b: string[]): boolean {

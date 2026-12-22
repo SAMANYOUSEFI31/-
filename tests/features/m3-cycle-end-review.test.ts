@@ -144,7 +144,7 @@ describe('M3-3 honest summary', () => {
       log('2026-12-04', { wakeUp: true, failureReason: 'x', countermeasure: 'y' }),
     ], '2026-12-10', missionDoneOnFirst);
     assert.deepEqual(s, {
-      totalDays: 5, standard: 2, mastery: 1, incomplete: 2, reviewed: 1, unlogged: 1, loggedDays: 4,
+      totalDays: 5, standard: 2, mastery: 1, incomplete: 2, reviewed: 1, capacityDrop: 0, unlogged: 1, loggedDays: 4,
     });
   });
   it('ignores virtual placeholders and sample rows; a day counts by its date (ADR-039 §7)', () => {

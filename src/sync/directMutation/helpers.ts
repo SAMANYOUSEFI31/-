@@ -11,6 +11,7 @@
 
 
 import { Cycle, DailyLog, OfflineQueueItem } from '../../../shared/types';
+import { withReturnMoveIntent } from '../../../shared/engine/returnMove';
 import { getDeviceTimeZone } from '../../../shared/utils/dateUtils';
 import {
   normalizeQueueOwner,
@@ -226,6 +227,7 @@ export function prepareDirectLogPayload(
   isValid: boolean;
 } {
   const cycleId = updatedLog.cycleId || activeCycleId;
+  const wireLog = withReturnMoveIntent(updatedLog);
   const isVirtual = Boolean(
     existingLog?.isVirtual ||
     (existingLog?.id && typeof existingLog.id === 'string' && existingLog.id.startsWith('virtual-'))
@@ -236,7 +238,7 @@ export function prepareDirectLogPayload(
 
   if (isExisting && !hasValidRev) {
     const payload: Record<string, any> = {
-      ...updatedLog,
+      ...wireLog,
       cycleId,
       ...(clientOperationId ? { clientOperationId } : {})
     };
@@ -259,7 +261,7 @@ export function prepareDirectLogPayload(
     // New entity or virtual placeholder: omit expectedRevision
     // so backend can create or upsert cleanly without 428 Precondition Required.
     const payload: Record<string, any> = {
-      ...updatedLog,
+      ...wireLog,
       cycleId,
       ...(clientOperationId ? { clientOperationId } : {})
     };
@@ -274,7 +276,7 @@ export function prepareDirectLogPayload(
   }
 
   const payload: Record<string, any> = {
-    ...updatedLog,
+    ...wireLog,
     cycleId,
     expectedRevision: rev,
     ...(clientOperationId ? { clientOperationId } : {})
