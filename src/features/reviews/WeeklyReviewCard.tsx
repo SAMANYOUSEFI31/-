@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { formatPersianDate } from '../../../shared/utils/dateUtils';
-import { REVIEW_CONFIG } from '../../../shared/config/reviewConfig';
+import { REVIEW_CONFIG, isReviewNoteTooLong } from '../../../shared/config/reviewConfig';
 import { WEEKLY_REVIEW_COPY } from '../../../shared/config/reviewStrategicTurnCopy';
 import { trackProductEvent } from '../../shared/analytics';
 import { ClipboardList } from 'lucide-react';
 
-import { Button, TextArea, DueCard, RowButton } from '../../design-system';
+import { Button, DueCard, RowButton } from '../../design-system';
+import { ReviewNoteField, TooLongNotice } from './ReviewNoteField';
 import { NoteConflictChoice } from '../battlefield/NoteConflictChoice';
 import { clearNoteConflict, readNoteConflict } from '../../sync/conflictIntent';
 import { markFormDirty, readNamespacedDraft, writeNamespacedDraft } from '../../shared/pwa/formDrafts';
@@ -69,7 +70,8 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
     });
   }, [cycleId, periodStart, periodEnd]);
 
-  const trimmedNote = note.trim().slice(0, REVIEW_CONFIG.noteMaxChars);
+  const trimmedNote = note.trim();
+  const isTooLong = isReviewNoteTooLong(note);
   const copy = WEEKLY_REVIEW_COPY;
 
   return (
@@ -124,22 +126,22 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
               }}
             />
           ) : null}
-          <TextArea
+          <ReviewNoteField
             id="weekly-review-note"
             value={note}
-            onChange={(e) => {
-              const next = e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars);
+            onChange={(next) => {
               setNote(next);
               writeNamespacedDraft(ownerId, draftId, next);
               markFormDirty(draftId, next.trim().length > 0);
             }}
-            rows={2}
-            placeholder={copy.notePlaceholderFa}
+            label={copy.notePlaceholderFa}
           />
+          <TooLongNotice id="weekly-review-too-long" labels={isTooLong ? [copy.notePlaceholderFa] : []} />
 
           <div className="ds-due-card__content" data-action-row="strategic-turn">
             <RowButton layout="detail"
               type="button"
+              disabled={isTooLong}
               onClick={() => {
                 markFormDirty(draftId, false);
                 writeNamespacedDraft(ownerId, draftId, '');
@@ -153,6 +155,7 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
             </RowButton>
             <RowButton layout="detail"
               type="button"
+              disabled={isTooLong}
               onClick={() => {
                 markFormDirty(draftId, false);
                 writeNamespacedDraft(ownerId, draftId, '');
@@ -166,6 +169,7 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
             </RowButton>
             <RowButton layout="detail"
               type="button"
+              disabled={isTooLong}
               onClick={() => {
                 markFormDirty(draftId, false);
                 onEnd(trimmedNote || undefined);
