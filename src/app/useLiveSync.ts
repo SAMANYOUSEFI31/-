@@ -19,10 +19,14 @@ export function useLiveSync(options: {
   remoteRefetchRef: MutableRefObject<(force?: boolean) => Promise<VisibilityRefetchOutcome>>;
   setReviews: (reviews: Review[]) => void;
   goalsSetters: GoalsBundleSetters;
+  /** Re-reads the account: a pass bought or paused, a name or day cutoff changed elsewhere. */
+  refreshProfile: () => void;
 }): void {
   const { authToken, featureFlags, activeAccountRef, authTokenRef, remoteRefetchRef, setReviews, goalsSetters } = options;
   const featureFlagsRef = useRef(featureFlags);
   featureFlagsRef.current = featureFlags;
+  const refreshProfileRef = useRef(options.refreshProfile);
+  refreshProfileRef.current = options.refreshProfile;
 
   useEffect(() => {
     if (!authToken) return;
@@ -34,6 +38,7 @@ export function useLiveSync(options: {
         if (outcome.status !== 'FETCHED') return false;
         const token = authTokenRef.current || readSessionToken();
         if (!token || getDataWritesInFlight() > 0) return true;
+        refreshProfileRef.current();
         try {
           const reviewsRes = await fetch('/api/reviews', { headers: { Authorization: `Bearer ${token}` } });
           if (reviewsRes.ok) {

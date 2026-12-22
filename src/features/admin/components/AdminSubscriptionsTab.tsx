@@ -1,5 +1,5 @@
 import React from 'react';
-import { AdminSubscriptionItem } from '../../../../shared/types';
+import { AdminGrowth, AdminSubscriptionItem } from '../../../../shared/types';
 import { getPlanById } from '../../../../shared/config/plans';
 import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import {
@@ -14,22 +14,30 @@ import {
 } from 'lucide-react';
 
 import { Button, Card, EmptyState } from '../../../design-system';
+import { LoadMoreRow } from './AdminUsersTab';
 export interface AdminSubscriptionsTabProps {
   subscriptions: AdminSubscriptionItem[];
+  totals: AdminGrowth['totals'];
+  totalRevenueToman: number;
+  isLoadingMore: boolean;
+  onLoadMore: () => void;
   handleExportComprehensiveCSV: (type: 'users' | 'subscriptions') => void;
 }
 
 export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
   subscriptions,
+  totals,
+  totalRevenueToman,
+  isLoadingMore,
+  onLoadMore,
   handleExportComprehensiveCSV,
 }) => (
         <div className="space-y-4 animate-in fade-in duration-200">
           {/* Financial Key Performance Metrics */}
           {(() => {
-            const successfulSubs = subscriptions.filter(s => s.status === 'SUCCESS');
-            const totalRev = successfulSubs.reduce((acc, s) => acc + (s.amount || 0), 0);
-            const successRate = subscriptions.length > 0 ? Math.round((successfulSubs.length / subscriptions.length) * 100) : 100;
-            const avgTicket = successfulSubs.length > 0 ? Math.round(totalRev / successfulSubs.length) : 0;
+            const { transactions, paidTransactions } = totals;
+            const successRate = transactions > 0 ? Math.round((paidTransactions / transactions) * 100) : 100;
+            const avgTicket = paidTransactions > 0 ? Math.round(totalRevenueToman / paidTransactions) : 0;
 
             return (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -40,7 +48,7 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                   </div>
                   <div className="mt-3">
                     <span className="text-2xl font-bold text-role-primary font-mono">
-                      {toPersianDigits(totalRev.toLocaleString('fa-IR'))}
+                      {toPersianDigits(totalRevenueToman.toLocaleString('fa-IR'))}
                     </span>
                     <span className="text-xs text-role-muted ms-2">تومان</span>
                   </div>
@@ -53,9 +61,9 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                   </div>
                   <div className="mt-3">
                     <span className="text-2xl font-bold text-role-primary font-mono">
-                      {toPersianDigits(successfulSubs.length)}
+                      {toPersianDigits(paidTransactions)}
                     </span>
-                    <span className="text-xs text-role-muted ms-2">از {toPersianDigits(subscriptions.length)} تراکنش</span>
+                    <span className="text-xs text-role-muted ms-2">از {toPersianDigits(transactions)} تراکنش</span>
                   </div>
                 </Card>
 
@@ -95,7 +103,7 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
                   گزارش تراکنش‌های درگاه پرداخت (زرین‌پال / شاپرک)
                 </span>
                 <span className="text-xs text-role-muted font-mono mt-0.5 block">
-                  {toPersianDigits(subscriptions.length)} تراکنش ثبت‌شده در پایگاه داده
+                  {toPersianDigits(totals.transactions)} تراکنش ثبت‌شده در پایگاه داده
                 </span>
               </div>
               <Button variant="secondary"
@@ -174,5 +182,6 @@ export const AdminSubscriptionsTab: React.FC<AdminSubscriptionsTabProps> = ({
               </table>
             </div>
           </Card>
+          <LoadMoreRow shown={subscriptions.length} total={totals.transactions} loading={isLoadingMore} onLoadMore={onLoadMore} />
         </div>
 );

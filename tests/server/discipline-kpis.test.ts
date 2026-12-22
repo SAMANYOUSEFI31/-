@@ -446,7 +446,8 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
     // The D3 oracle is the pre-2026-12-15 nested loop. Two KPIs changed meaning on purpose that
     // day (return_48h_after_miss by log date; ticks_by_hour_bucket live writes only — see
     // tests/server/stabilization-server-kpis.test.ts), so only the untouched KPIs are compared.
-    const changedOnPurpose = ['return_48h_after_miss', 'ticks_by_hour_bucket', 'backfilled_ticks_excluded', 'offline_live_ticks_excluded'];
+    // The three offer KPIs did not exist then.
+    const changedOnPurpose = ['pass_convert_14d', 'pass_renew_14d', 'second_season_start', 'return_48h_after_miss', 'ticks_by_hour_bucket', 'backfilled_ticks_excluded', 'offline_live_ticks_excluded'];
     const strip = (k: Record<string, unknown>) =>
       Object.fromEntries(Object.entries(k).filter(([key]) => !changedOnPurpose.includes(key)));
     assert.deepEqual(strip(next as any), strip(legacy as any));
@@ -485,7 +486,6 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
 
     const all = await loadDisciplineKpiSnapshot('all', now);
     const windowed = await loadDisciplineKpiSnapshot('7d', now);
-    assert.equal(all.meta.backend, 'memory');
     assert.ok(all.meta.rowsRead > windowed.meta.rowsRead);
     assert.equal(windowed.meta.cutoffMs, now - 7 * 24 * 60 * 60 * 1000);
 

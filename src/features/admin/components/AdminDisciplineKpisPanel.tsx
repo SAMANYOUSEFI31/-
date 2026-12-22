@@ -146,6 +146,22 @@ export const AdminDisciplineKpisPanel: React.FC<AdminDisciplineKpisPanelProps> =
               n={kpis.goal_habit_vs_home_habit_tick_counts.n}
               hint="خانه / هدف"
             />
+            <KpiRow
+              label="خرید تا ۱۴ روز پس از فصل رایگان"
+              primary={formatRate(kpis.pass_convert_14d.value)}
+              n={kpis.pass_convert_14d.n}
+            />
+            <KpiRow
+              label="شروع فصل دوم خریداران گذرنامه"
+              primary={formatRate(kpis.second_season_start.value)}
+              n={kpis.second_season_start.n}
+            />
+            <KpiRow
+              label="تمدید تا ۱۴ روز پس از پایان گذرنامه"
+              primary={formatRate(kpis.pass_renew_14d.value)}
+              n={kpis.pass_renew_14d.n}
+              hint="حداقل"
+            />
           </div>
 
           <div className="surface-z2 radius-control p-3 space-y-2">
