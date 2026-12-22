@@ -2,7 +2,7 @@
 
 > **جایگاه:** طرح اجرایی، نه وضعیت فعلی. وضعیت محصول فقط در [`docs/current/`](../current/) است. ستون «وضعیت» جدول موج‌ها در همان PR هر موج به‌روز می‌شود.
 > **تاریخ و پایه:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲، کامیت `c8ac79b`.
-> **تصمیم‌ها:** [ADR-041](../decisions/041-single-core-season-mission.md)، [ADR-042](../decisions/042-return-capacity-season-end.md)، [دفتر ردیف‌های ۶۰ تا ۶۹](../decisions/owner-decisions.md).
+> **تصمیم‌ها:** [ADR-041](../decisions/041-single-core-season-mission.md)، [ADR-042](../decisions/042-return-capacity-season-end.md)، [دفتر ردیف‌های ۶۰ تا ۷۰](../decisions/owner-decisions.md).
 
 ## ۱. ورودی، تقدم و روش
 
