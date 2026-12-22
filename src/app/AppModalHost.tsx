@@ -4,6 +4,7 @@ import { CreateCycleInput, Cycle, DailyLog, Review, UserProfile } from '../../sh
 import type { CreateCyclePrefill, CycleEndDecision } from '../../shared/engine/cycleEnd';
 import { EarlyEndConfirmDialog } from '../features/reviews/EarlyEndConfirmDialog';
 import { CycleEndReview } from '../features/reviews/CycleEndReview';
+import type { MissionDraft } from '../features/goals/missionGoal';
 import type { FeatureFlags } from '../../shared/config/featureFlags';
 import { AutopsyModal } from '../features/autopsy/AutopsyModal';
 import { PaymentModal } from '../features/payment/PaymentModal';
@@ -76,6 +77,8 @@ export interface AppModalHostProps {
   promise?: { visible: boolean; canViewSample: boolean; onStart: () => void; onViewSample: () => void };
   /** M3 cycle end (ADR-025, ADR-023 §4). */
   createCyclePrefill?: CreateCyclePrefill | null;
+  /** «ادامه»: the previous season's one mission (ADR-041 §3). */
+  missionPrefill?: MissionDraft | null;
   canEndCurrentCycleEarly?: boolean;
   onRequestEarlyEnd?: (cycleId: string) => void;
   earlyEndCycle?: Cycle | null;
@@ -147,6 +150,7 @@ export function AppModalHost({
   onTourSkip,
   promise,
   createCyclePrefill = null,
+  missionPrefill = null,
   canEndCurrentCycleEarly = false,
   onRequestEarlyEnd,
   earlyEndCycle = null,
@@ -231,6 +235,7 @@ export function AppModalHost({
         featureFlags={featureFlags}
         previousMeaning={previousMeaning}
         prefill={createCyclePrefill}
+        missionPrefill={missionPrefill}
         onRequestEarlyEnd={onRequestEarlyEnd}
         onClose={onCloseCreateCycle}
         onCreateCycle={onCreateCycle}

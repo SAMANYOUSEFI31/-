@@ -17,6 +17,8 @@ import {
 import { isSampleCycle } from '../../../shared/engine/sampleData';
 import { canEndCycleEarly, type CreateCyclePrefill } from '../../../shared/engine/cycleEnd';
 import { readCreateCycleDraft, writeCreateCycleDraft } from './createCycleDraft';
+import { MissionField } from '../goals/MissionField';
+import { emptyMission, missionTextIssue, type MissionDraft } from '../goals/missionGoal';
 import { DisciplineRulesModal } from '../court/DisciplineRulesModal';
 import {
   cycleEndDateFromStart,
@@ -51,6 +53,8 @@ interface CreateCycleModalProps {
   previousMeaning?: string | null;
   /** Cycle-end review «ادامه» (ADR-025): same meaning and 5th habit; dates stay the form's own. */
   prefill?: CreateCyclePrefill | null;
+  /** «ادامه»: the previous season's one mission, offered again (missionGoal.ts). */
+  missionPrefill?: MissionDraft | null;
   /** Overlap error action (ADR-023 §4): opens the early-end confirmation for the overlapping cycle. */
   onRequestEarlyEnd?: (cycleId: string) => void;
   onClose: () => void;
@@ -69,6 +73,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   featureFlags = null,
   previousMeaning = null,
   prefill = null,
+  missionPrefill = null,
   onRequestEarlyEnd,
   onClose,
   onCreateCycle,
@@ -77,6 +82,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   defaultLengthDays = null
 }) => {
   const startDateInputRef = useRef<HTMLSelectElement>(null);
+  const missionsOn = isFeatureEnabled(featureFlags, 'goals');
   const allowThirty = isFeatureEnabled(featureFlags, 'cycleLength30');
 
   const logicalToday = openLogicalTodayDate(nightOwlCutoffHour);
@@ -86,6 +92,8 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   const [title, setTitle] = useState('');
   const [startDate, setStartDate] = useState(logicalToday);
   const [targetTheme, setTargetTheme] = useState('');
+  const [mission, setMission] = useState<MissionDraft>(emptyMission);
+  const [missionError, setMissionError] = useState<string | null>(null);
   const [meaningError, setMeaningError] = useState<string | null>(null);
   const [overlapError, setOverlapError] = useState<string | null>(null);
   const [overlapCycleId, setOverlapCycleId] = useState<string | null>(null);
@@ -119,6 +127,13 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     setStartDate(draft?.startDate || defaultCycleStartDate(existingCycles, openLogicalTodayDate(nightOwlCutoffHour), days));
     setStartTouched(Boolean(draft?.startDate));
     setTargetTheme(source?.targetTheme ?? '');
+    const openingMission = prefill ? missionPrefill : draft?.mission;
+    setMission(
+      openingMission
+        ? { text: openingMission.text, daysOfWeek: [...openingMission.daysOfWeek] }
+        : emptyMission()
+    );
+    setMissionError(null);
     setDetailsOpen(false);
     setMeaningError(null);
     setOverlapError(null);
@@ -135,6 +150,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
       title: titleTouched ? title : null,
       startDate: startTouched ? startDate : null,
       targetTheme,
+      mission,
     });
   }, [
     isOpen,
@@ -146,6 +162,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     startDate,
     startTouched,
     targetTheme,
+    mission,
   ]);
 
   const effectiveLength: CycleLengthDays = allowThirty ? lengthDays : DEFAULT_CYCLE_LENGTH_DAYS;
@@ -172,6 +189,16 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
       return;
     }
     setMeaningError(null);
+
+    const missionIssue = missionsOn ? missionTextIssue(mission.text) : null;
+    if (missionIssue) {
+      soundFX.playWarning();
+      haptics.warningAlert();
+      setMissionError(missionIssue);
+      document.getElementById('create-cycle-mission-input')?.focus();
+      return;
+    }
+    setMissionError(null);
 
     // ت۶: never start on days that can no longer be logged (same floor as the late-log window).
     // ADR-044: and not parked in the far future. The server judges both with the same functions.
@@ -222,6 +249,9 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
       targetTheme: targetTheme.trim(),
       lengthDays: effectiveLength,
       meaningSource: 'user',
+      ...(missionsOn && mission.text.trim()
+        ? { mission: { text: mission.text.trim(), daysOfWeek: mission.daysOfWeek } }
+        : {}),
     });
     onClose();
   };
@@ -242,9 +272,11 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
             icon={<Flag aria-hidden="true" />}
             descriptionId="create-cycle-description"
             description={
-              prefill
+              prefill && missionPrefill
+                ? 'معنا و مأموریت از فصل قبل آمده‌اند؛ پیش از ساخت می‌توانی عوضشان کنی.'
+                : prefill
                 ? 'معنا از فصل قبل آمده؛ پیش از ساخت می‌توانی عوضش کنی.'
-                : 'چهار پایه ثابت‌اند؛ فقط معنای این فصل را بگو.'
+                : 'چهار پایه ثابت‌اند؛ فقط معنا لازم است.'
             }
             trailing={
               <Button variant="icon" type="button" onClick={onClose} title="بستن" aria-label="بستن">
@@ -348,7 +380,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   </div>
                 ) : null}
                 <span id="create-cycle-theme-helper" className="text-xs text-role-muted mt-1 block leading-relaxed">
-                  معنا چرایی این فصل است؛ مأموریت هر روز از عادت‌های هدف می‌آید.
+                  معنا چرایی این فصل است؛ مأموریت، کار هر روزش.
                 </span>
 
                 {referenceMeaning && (
@@ -369,6 +401,19 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   </Card>
                 )}
               </div>
+
+              {missionsOn ? (
+                <MissionField
+                  id="create-cycle-mission-input"
+                  label="مأموریت این فصل (اختیاری)"
+                  value={mission}
+                  onChange={(next) => {
+                    setMission(next);
+                    if (missionError) setMissionError(null);
+                  }}
+                  error={missionError}
+                />
+              ) : null}
 
               <Card nested id="create-cycle-details" >
                 <RowButton

@@ -69,10 +69,12 @@ describe('Discipline rules and «مأموریت امروز» (ADR-038)', () => {
     assert.doesNotMatch(content, /special-mission|specialMission|toggleSpecialMission/);
   });
 
-  it('6. CreateCycleModal asks only for meaning and names today\'s mission from goals', () => {
+  it('6. CreateCycleModal asks for meaning and one optional season mission (ADR-041 §3)', () => {
     const content = read('src/features/cycles/CreateCycleModal.tsx');
     assert.ok(content.includes('معنا یا چرایی فصل'));
-    assert.ok(content.includes('مأموریت هر روز از عادت‌های هدف می‌آید'));
+    // ADR-041 §3 replaced «مأموریت هر روز از عادت‌های هدف می‌آید»: the mission is written right here.
+    assert.ok(content.includes('معنا چرایی این فصل است؛ مأموریت، کار هر روزش.'));
+    assert.ok(content.includes('مأموریت این فصل (اختیاری)'));
     assert.doesNotMatch(content, /CustomHabitFields|عادت پنجم|ماموریت ویژه/);
   });
 });

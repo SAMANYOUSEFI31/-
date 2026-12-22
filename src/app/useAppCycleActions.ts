@@ -1,6 +1,6 @@
 import { adoptionTargetOnCycleDelete } from '../../shared/engine/cycleDayRange';
 import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
-import type { Cycle, DailyLog, Review, SystemState } from '../../shared/types';
+import type { CreateCycleInput, Cycle, DailyLog, Review, SystemState } from '../../shared/types';
 import { resolveInheritedStreakForStart } from '../../shared/engine/bushidoCalculations';
 import { isSampleCycle, clearSampleRecords } from '../../shared/engine/sampleData';
 import { pickDefaultCycleId } from '../../shared/engine/cycleSelection';
@@ -33,13 +33,11 @@ import type { ShowAppToast } from './useAppToasts';
 import { cycleCreateRefusal } from './passGateClient';
 import { requeuePassHeldItems } from '../sync/offlineQueue/queueState';
 
-export interface CreateCycleInput {
-  title: string;
-  startDate: string;
-  targetTheme: string;
-  lengthDays?: number;
-  meaningSource?: string;
-}
+/**
+ * `created`: the season exists or waits in the queue. `refused`: nothing was made and the form
+ * input is back in the draft. `abandoned`: the account changed mid-request; its queue owns it.
+ */
+export type CycleCreateOutcome = 'created' | 'refused' | 'abandoned';
 
 /**
  * Cycle writes (update, delete, create): optimistic, then the server; every rejection rolls
@@ -326,7 +324,7 @@ export function useAppCycleActions(options: {
     }
   }, [authToken, currentOwnerId, activeCycleId, setActiveCycleId, setSelectedDate, systemState.cycles, systemState.logs, systemState.settings, systemState.userProfile, reviews, setReviews, setSystemState, activeAccountRef, showAppToast, requestSync, surfaceSessionExpired]);
 
-  const handleCreateNewCycle = useCallback(async (input: CreateCycleInput) => {
+  const handleCreateNewCycle = useCallback(async (input: CreateCycleInput): Promise<CycleCreateOutcome> => {
     const { title, startDate, targetTheme } = input;
     const lengthDays = input.lengthDays === 30 ? 30 : DEFAULT_CYCLE_LENGTH_DAYS;
     const meaningSource = 'user';
@@ -343,7 +341,7 @@ export function useAppCycleActions(options: {
       writeCreateCycleDraft(currentOwnerId, { ...input, title, startDate });
       if (onPassRequired) onPassRequired(passRefusal);
       else showAppToast(passRefusal, 'error');
-      return;
+      return 'refused';
     }
     const scopedDemoKey = getScopedDemoConsumedKey(initialOwner);
     const previousDemoConsumed = safeGetLocalStorage(scopedDemoKey);
@@ -432,28 +430,28 @@ export function useAppCycleActions(options: {
 
     if (result.status === 'IGNORED_NO_AUTH_NO_QUEUE') {
       showAppToast('فصل جدید با موفقیت ایجاد شد.', 'success');
-      return;
+      return 'created';
     }
 
     if (result.status === 'STORAGE_WRITE_FAILED') {
       doRollback();
       showAppToast(result.messageFa, 'error');
-      return;
+      return 'refused';
     }
 
     if (result.status === 'INVALID_PRECONDITION') {
       doRollback();
       showAppToast(result.messageFa, 'error');
-      return;
+      return 'refused';
     }
 
     if (result.status === 'QUEUED_OFFLINE') {
       showAppToast('اینترنت در دسترس نیست؛ فصل جدید روی دستگاه ذخیره شد.', 'info');
-      return;
+      return 'created';
     }
 
     if (result.status === 'ACCOUNT_SWITCHED') {
-      return;
+      return 'abandoned';
     }
 
     if (result.status === 'SUCCESS') {
@@ -474,44 +472,46 @@ export function useAppCycleActions(options: {
       } else if (result.hasNewerIntent) {
         requestSync('NETWORK_ONLINE', ownerId, authToken);
       }
-      return;
+      return 'created';
     }
 
     if (result.status === 'CONFLICT') {
       doRollback();
       showAppToast(result.conflictDetails.messageFa, 'error');
       requestSync('NETWORK_ONLINE', ownerId, authToken, true);
-      return;
+      return 'refused';
     }
 
     if (result.status === 'INVALID_SUCCESS_RESPONSE') {
       console.warn('[Create Cycle Mutation] Invalid success response, state remains unconfirmed:', result.errorMsg);
-      return;
+      return 'created';
     }
 
     if (result.status === 'PASS_REQUIRED') {
       doRollback();
       if (onPassRequired) onPassRequired(result.messageFa);
       else showAppToast(result.messageFa, 'error');
-      return;
+      return 'refused';
     }
 
     if (result.status === 'FORBIDDEN' || result.status === 'VALIDATION_ERROR' || result.status === 'ENTITY_MISSING') {
       doRollback();
       console.warn('[Create Cycle Mutation] Non-retryable error, quarantined and rolled back:', result);
-      return;
+      return 'refused';
     }
 
     if (isAuthRequiredMutationStatus(result.status)) {
       console.warn('[Create Cycle Mutation] Auth required, mutation preserved in queue for re-auth:', result);
       surfaceSessionExpired();
-      return;
+      return 'created';
     }
 
     if (result.status === 'RATE_LIMITED' || result.status === 'SERVER_RETRYABLE' || result.status === 'NETWORK_ERROR') {
       showAppToast('ارسال به سرور انجام نشد؛ فصل جدید روی دستگاه ذخیره مانده است.', 'info');
-      return;
+      return 'created';
     }
+    // Every known status returned above; an unknown one left the season in place.
+    return 'created';
   }, [authToken, currentOwnerId, logicalToday, systemState.userProfile?.id, systemState.cycles, systemState.logs, activeCycleId, setActiveCycleId, selectedDate, setSelectedDate, activeTab, navigateTab, setSystemState, activeAccountRef, showAppToast, requestSync, surfaceSessionExpired, onPassRequired]);
 
   return { handleUpdateCycle, handleDeleteCycle, handleCreateNewCycle };

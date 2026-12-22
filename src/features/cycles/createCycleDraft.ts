@@ -11,6 +11,8 @@ export interface CreateCycleDraft {
   /** Set only when the user picked a date (otherwise the default is recomputed). */
   startDate?: string | null;
   targetTheme: string;
+  /** «مأموریت این فصل» as typed, one character included (never dropped silently). */
+  mission?: { text: string; daysOfWeek: number[] } | null;
 }
 
 export const CREATE_CYCLE_DRAFT_PREFIX = 'bushido_create_cycle_draft:';
@@ -23,9 +25,19 @@ export function isCreateCycleDraftEmpty(draft: CreateCycleDraft | null | undefin
   if (!draft) return true;
   return (
     !draft.targetTheme?.trim() &&
+    !draft.mission?.text.trim() &&
     !draft.title?.trim() &&
     !draft.startDate
   );
+}
+
+function readMission(value: unknown): CreateCycleDraft['mission'] {
+  const raw = value as { text?: unknown; daysOfWeek?: unknown } | null | undefined;
+  if (typeof raw?.text !== 'string' || !raw.text) return null;
+  const days = Array.isArray(raw.daysOfWeek)
+    ? raw.daysOfWeek.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6)
+    : [];
+  return { text: raw.text, daysOfWeek: days.length ? days : [0, 1, 2, 3, 4, 5, 6] };
 }
 
 export function readCreateCycleDraft(ownerId: string | null | undefined): CreateCycleDraft | null {
@@ -40,6 +52,7 @@ export function readCreateCycleDraft(ownerId: string | null | undefined): Create
       title: typeof parsed.title === 'string' ? parsed.title : null,
       startDate: typeof parsed.startDate === 'string' ? parsed.startDate : null,
       targetTheme: str(parsed.targetTheme),
+      mission: readMission(parsed.mission),
     };
   } catch {
     return null;
