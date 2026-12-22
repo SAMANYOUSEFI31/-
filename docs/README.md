@@ -72,6 +72,7 @@ flowchart TD
 
 - **دفتر تصمیم‌های مالک:** [`decisions/owner-decisions.md`](./decisions/owner-decisions.md)
 - **فهرست یکپارچهٔ ADRها:** [`decisions/README.md`](./decisions/README.md) (شامل `001` تا `034`)
+- **طرح جاری اجرا (برنچ `mode-one`):** [`plans/mode-one-execution.md`](./plans/mode-one-execution.md) — ماتریس ادعا، موج‌ها و بریف‌ها
 - **طرح‌های آینده و قفسه‌شده:** [`plans/`](./plans/)
 - **پژوهش‌ها:** [`research/`](./research/)
 - **بایگانی اسناد منسوخ:** [`archive/`](./archive/)

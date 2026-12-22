@@ -1,6 +1,6 @@
 # ADR-019 — قالب اختیاری قصد اجرا برای عادت هدف (PR-W1)
 
-- **وضعیت:** پذیرفته
+- **وضعیت:** پذیرفته (جای فیلدها در فرم هدف: زیر «جزئیات پیشرفته»، [ADR-041](./041-single-core-season-mission.md) §۵؛ ممنوعیت روی میدان پابرجاست)
 - **تاریخ:** ۲۰ آذر ۱۴۰۵ (۱۰ دسامبر ۲۰۲۶، Asia/Tehran)
 - **مراجع:** [`../research/workbook-ideas-evaluation.md`](../research/workbook-ideas-evaluation.md) ایده ۲ / PR-W1 · [`./product-decisions.store-snapshot-2026-12-10.md`](./product-decisions.store-snapshot-2026-12-10.md) ط۱ گزینه الف · [`../design/information-architecture.md`](../design/information-architecture.md) (میدان = فقط اجرا) · ADR-008 Goals
 

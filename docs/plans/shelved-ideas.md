@@ -30,6 +30,6 @@ Ideas removed from the live product surface but intentionally documented so we c
 ## Related notes
 - Day freeze: removed earlier; do not revive without a separate product decision.
 - PAUSED (simple pause, no quota, no history rewrite): parked in 2C. L1 stays derived so a later additive pause would not need a destructive migration.
-- SKIPPED / EXCUSED quota: not in code; do not build.
-- Floor vs Target: parked in 2C. Do not close L1 into a stored three-value enum.
+- SKIPPED / EXCUSED quota: not in code; do not build. Re-weighed 2026-12-22 (ADR-042 §2): the accepted «افت ظرفیت» is only an autopsy label with no effect on any number. If real return data is weak, a pre-declared weekly reserve is the first experiment to consider (Sharif & Shu field study, linked there).
+- Floor vs Target: parked in 2C; stays parked (ADR-042 §8). Do not close L1 into a stored three-value enum.
 - Jun / lives / donate pots: not product mechanics; see `docs/ideas-backlog.md` only as Telegram heritage context.
