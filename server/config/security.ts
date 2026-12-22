@@ -306,6 +306,6 @@ export const SUPER_ADMIN_EMAIL =
 export const SUPER_ADMIN_PASS =
   process.env.SUPER_ADMIN_PASS ||
   ((getAppEnvironment() === 'development' || getAppEnvironment() === 'test') ? 'AdminPass123!' : '');
-export const SUPER_ADMIN_NAME = process.env.SUPER_ADMIN_NAME || 'فرمانده ارشد سامورایی';
+export const SUPER_ADMIN_NAME = process.env.SUPER_ADMIN_NAME || 'مدیر';
 
 

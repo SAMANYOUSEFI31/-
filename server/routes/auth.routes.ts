@@ -259,7 +259,7 @@ export function registerAuthRoutes(app: express.Express): void {
         setAuthCookie(res, token);
         return res.json({
           success: true,
-          message: 'فرمانده ارشد سامورایی، ورود به سامانه تایید شد.',
+          message: 'ورود مدیر تأیید شد.',
           token,
           user: toPublicUser(masterAdmin)
         });

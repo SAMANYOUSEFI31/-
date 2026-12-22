@@ -31,6 +31,12 @@
       "pattern": "نبرد|اتاق فرماندهی",
       "message": "The four tabs are میدان · مسیر · اهداف · بیشتر (PRD 3.1); a season is «فصل», a day is «روز», never «نبرد» (الف۲)",
       "allow": []
+    },
+    {
+      "id": "first-version-brand-words",
+      "pattern": "سامورا|تسلط ۹۰ روزه|سامانه جامع ارزیابی",
+      "message": "Leftovers of the first versions (ADR-041 §8): the name is «بوشیدو», an unnamed user is «کاربر», the description is the approved promise sentence",
+      "allow": []
     }
   ],
   "requiredPhrases": [

@@ -34,6 +34,7 @@ import { AdminUsersTab } from './components/AdminUsersTab';
 import { AdminSubscriptionsTab } from './components/AdminSubscriptionsTab';
 
 import { Button, Card, PageHeader } from '../../design-system';
+import { downloadBlob } from '../../shared/utils/downloadBlob';
 interface AdminViewProps {
   currentUser: UserProfile;
   authToken?: string | null;
@@ -663,13 +664,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
       }
 
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement('a');
-      const url = URL.createObjectURL(blob);
-      link.setAttribute('href', url);
-      link.setAttribute('download', fileName);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      downloadBlob(blob, fileName);
       soundFX.playCheck();
       setActionMessage(`فایل اکسل/CSV جامع (${fileName}) با موفقیت دانلود گردید.`);
     } catch (err) {

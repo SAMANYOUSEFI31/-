@@ -203,32 +203,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 4. External Fonts & CDN Styles: Stale-While-Revalidate
-  const isExternalFontOrStyle =
-    url.hostname.includes('googleapis.com') ||
-    url.hostname.includes('gstatic.com') ||
-    request.destination === 'font';
-
-  if (isExternalFontOrStyle) {
-    event.respondWith(
-      caches.match(request).then((cachedResponse) => {
-        const fetchPromise = fetch(request)
-          .then((networkResponse) => {
-            if (networkResponse && (networkResponse.status === 200 || networkResponse.type === 'opaque')) {
-              const copy = networkResponse.clone();
-              caches.open(RUNTIME_CACHE_NAME).then((cache) => cache.put(request, copy));
-            }
-            return networkResponse;
-          })
-          .catch(() => cachedResponse);
-
-        return cachedResponse || fetchPromise;
-      })
-    );
-    return;
-  }
-
-  // 5. Other Static Assets (Images, Icons, Manifest): Stale-While-Revalidate
+  // 4. Other Static Assets (Images, Icons, Manifest): Stale-While-Revalidate
   // Manifest uses network-first preference via no-cache fetch when uncached.
   const isStaticMedia =
     url.origin === self.location.origin && (

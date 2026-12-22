@@ -183,7 +183,7 @@ export const TrendCurvedChart: React.FC<TrendCurvedChartProps> = ({
                 روند مقایسه‌ای و پیوسته جذب و خرید گذرنامه
               </h3>
               <p className="text-xs text-role-secondary mt-0.5">
-                جریان پیوسته تغییرات حجم ورودی و نرخ تبدیل سامورایی‌ها در {timeRangeLabel}
+                جریان پیوسته تغییرات حجم ورودی و نرخ تبدیل کاربران در {timeRangeLabel}
               </p>
             </div>
           </div>

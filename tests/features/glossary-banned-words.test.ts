@@ -36,7 +36,19 @@ function walkSrc(dir = path.join(root, 'src'), out: string[] = []): string[] {
 
 describe('Glossary banned / ambiguous UI words (D2, principle 18)', () => {
   const glossary = JSON.parse(fs.readFileSync(glossaryPath, 'utf8')) as Glossary;
-  const files = [...walkSrc(), ...walkSrc(path.join(root, 'shared'))];
+  const files = [
+    ...walkSrc(),
+    ...walkSrc(path.join(root, 'shared')),
+    ...['index.html', 'public/manifest.json'].map((f) => path.join(root, f)),
+  ];
+  const serverFiles = walkSrc(path.join(root, 'server'));
+
+  it('server texts and default names carry no first-version brand words (ADR-041 §8)', () => {
+    const ban = glossary.bannedPhrases.find((b) => b.id === 'first-version-brand-words');
+    assert.ok(ban);
+    const re = new RegExp(ban.pattern);
+    assert.deepEqual(serverFiles.filter((f) => re.test(fs.readFileSync(f, 'utf8'))), []);
+  });
 
   it('loads glossary-banned.json with debt + meaning/why entries', () => {
     const ids = new Set(glossary.bannedPhrases.map((b) => b.id));

@@ -13,9 +13,7 @@ export interface NavbarMobileNavProps {
   displayedIncompleteCount: number;
   handleTabClick: (tabId: string) => void;
   mainTabs: MobileNavTab[];
-  metrics: { elapsedDays: number; pureStreak: number };
   shouldReduceMotion: boolean | null;
-  userProfile: { hasPass: boolean; isAdmin?: boolean };
 }
 
 function isCanonicalActive(activeTab: string, tabId: string): boolean {
@@ -44,9 +42,7 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
   activeTab,
   handleTabClick,
   mainTabs,
-  metrics,
   shouldReduceMotion,
-  userProfile,
 }) => {
   const colsClass =
     mainTabs.length >= 4
@@ -71,10 +67,6 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
             {mainTabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = isCanonicalActive(activeTab, tab.id);
-              const hasMilestoneAlert =
-                tab.id === 'profile' &&
-                !userProfile.hasPass &&
-                (metrics.elapsedDays >= 30 || metrics.pureStreak >= 7);
               const label = tab.shortLabel || tab.label;
 
               return (
@@ -107,16 +99,6 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
                         isActive ? 'text-role-primary' : 'text-role-secondary'
                       }`}
                     />
-
-                    {hasMilestoneAlert && !isActive && (
-                      <>
-                        <span
-                          className="w-2 h-2 radius-pill bg-reward-bold animate-pulse motion-reduce:animate-none absolute -top-0.5 -end-1 z-20 shadow-raised"
-                          aria-hidden="true"
-                        />
-                        <span className="sr-only">(نقطه عطف جدید در دسترس است)</span>
-                      </>
-                    )}
                   </div>
 
                   <span
