@@ -18,10 +18,12 @@ import {
   JSON_BODY_LIMIT
 } from './server/middleware/security.js';
 import { mountApiRoutes } from './server/routes/index.js';
+import { REMINDER_ICS_PATH } from './shared/calendar/eveningReminder.js';
 
 dotenv.config();
 
 const app = express();
+const isStatelessApiPath = (requestPath: string) => requestPath === REMINDER_ICS_PATH;
 const PORT = 3000;
 
 // Trust proxy required for Cloud Run / reverse proxies and IP-based rate limiting
@@ -65,8 +67,8 @@ let lastDbInitAttempt = 0;
 const DB_INIT_RETRY_COOLDOWN_MS = 5000;
 
 app.use(async (req, res, next) => {
-  // Static assets and front-end bundles do not block on DB connectivity
-  if (!req.path.startsWith('/api')) {
+  // Static assets, front-end bundles and database-free routes do not block on DB connectivity
+  if (!req.path.startsWith('/api') || isStatelessApiPath(req.path)) {
     return next();
   }
 

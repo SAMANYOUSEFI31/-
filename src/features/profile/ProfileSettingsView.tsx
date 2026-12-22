@@ -59,6 +59,7 @@ import { ProfileHabitsSection } from './components/ProfileHabitsSection';
 import { ProfileSupportSection } from './components/ProfileSupportSection';
 import { isFeatureEnabled } from '../../../shared/config/featureFlags';
 import { resolveOfferStatus } from '../../../shared/offer/entitlement';
+import { reminderRange } from '../../../shared/calendar/eveningReminder';
 
 import { Card, List, ListRow, PageHeader, RowButton } from '../../design-system';
 
@@ -342,6 +343,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
               handleSelectCutoffHour={handleSelectCutoffHour}
               analyticsOptOut={Boolean(userProfile.analyticsOptOut)}
               onToggleAnalyticsOptOut={handleToggleAnalyticsOptOut}
+              reminderRange={logicalToday ? reminderRange(cycles, logicalToday) : null}
             />
           )}
 

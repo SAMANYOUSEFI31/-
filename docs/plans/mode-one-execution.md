@@ -78,7 +78,7 @@
 | **N3** | [بریف](../design/briefs/N3.md) | حرکت بعدی قابل‌تیک؛ افت ظرفیت (تنها مهاجرت) | مرج ترد Postgres (`analyticsKpis.ts`، `restore-verify.ts`) | Opus، medium | آماده |
 | **N4** | [بریف](../design/briefs/N4.md) | روز آخر، متن مرور، پل مکث | — | Opus، medium | آماده |
 | **N5** | [بریف](../design/briefs/N5.md) | بقایای میراثی، محافظ روز بسته، خط راهنما | N3 و N4 | Sonnet، medium | منتظر |
-| **N6** | [بریف](../design/briefs/N6.md) | یادآور تقویم | — | Sonnet، medium | آماده |
+| **N6** | [بریف](../design/briefs/N6.md) | یادآور تقویم | — | Sonnet، medium | انجام شد (۲۰۲۶-۱۲-۲۲) |
 
 **ترتیب:** N1، N2، N4 و N6 هم‌زمان. N3 پس از مرج ترد Postgres. N5 آخر. دو موج کد ظریف یا متن حساس دارند و یکی اسکیما؛ به همین دلیل N1، N3 و N4 سطح ۱ گرفته‌اند.
 

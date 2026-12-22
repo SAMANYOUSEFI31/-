@@ -52,6 +52,7 @@
     "@types/react-dom": "^19.2.5",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.7.1",
+    "ical.js": "^2.2.1",
     "tailwindcss": "^4.0.0",
     "tsx": "^4.23.15",
     "typescript": "~5.9.3",
