@@ -1,20 +1,31 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Flag, ImageIcon } from 'lucide-react';
+import { CalendarClock, Flag, ImageIcon } from 'lucide-react';
 import type { Cycle, DailyLog, Review } from '../../../shared/types';
 import { Dialog } from '../../shared/components/overlay/Dialog';
 import { formatPersianDate } from '../../../shared/utils/dateUtils';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
-import { REVIEW_CONFIG } from '../../../shared/config/reviewConfig';
+import { isReviewNoteTooLong } from '../../../shared/config/reviewConfig';
 import { CYCLE_END_REVIEW_COPY } from '../../../shared/config/reviewStrategicTurnCopy';
 import { summarizeCycleEnd, type CycleEndDecision } from '../../../shared/engine/cycleEnd';
+import { composeCycleEndNote } from '../../../shared/engine/cycleEndNote';
+import { openSeasonDays } from '../../../shared/engine/seasonLastDays';
 import { useGoalFocus } from '../goals/GoalFocusContext';
 import { seasonDays, seasonGoalsSentenceFa, summarizeSeasonGoals } from '../../../shared/engine/seasonDays';
 import { SeasonTrail } from '../../shared/components/scene/SeasonTrail';
 import { buildSeasonStory, seasonStoryFileName } from '../../../shared/engine/seasonStory';
 import { SeasonStoryDialog } from '../story/SeasonStoryDialog';
 import { trackProductEvent } from '../../shared/analytics';
+import { InlineNotice, InlineNoticeAction } from '../../shared/components/feedback/InlineNotice';
+import { ReviewNoteField, TooLongNotice } from './ReviewNoteField';
+import {
+  EMPTY_CYCLE_END_ANSWERS,
+  clearCycleEndDraft,
+  readCycleEndDraft,
+  writeCycleEndDraft,
+  type CycleEndAnswers,
+} from './cycleEndDraft';
 
-import { Button, TextArea, RowButton, DialogHeader, DialogBody, List, ListRow } from '../../design-system';
+import { Button, RowButton, DialogHeader, DialogBody, List, ListRow } from '../../design-system';
 export interface CycleEndReviewProps {
   open: boolean;
   cycle: Cycle | null;
@@ -26,6 +37,10 @@ export interface CycleEndReviewProps {
   onDecide: (cycle: Cycle, decision: CycleEndDecision, note?: string) => void;
   /** Goals for the one-line goal summary (PRD 3.2); same sentence as «مسیر». */
   goals?: ReadonlyArray<{ startDate: string; endDate: string; status: string }>;
+  /** Owner of the unsent answers (cycleEndDraft.ts). */
+  ownerId?: string | null;
+  /** Leaves the review for a day of this season that can still be logged; the answers stay. */
+  onLogDay?: (date: string) => void;
 }
 
 const DECISION_LABEL: Record<string, string> = {
@@ -47,23 +62,19 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
   onClose,
   onDecide,
   goals = [],
+  ownerId = null,
+  onLogDay,
 }) => {
-  const [note, setNote] = useState('');
-  const [happened, setHappened] = useState('');
-  const [control, setControl] = useState('');
-  const [change, setChange] = useState('');
+  const [answers, setAnswers] = useState<CycleEndAnswers>(EMPTY_CYCLE_END_ANSWERS);
   const readOnly = Boolean(savedReview) || Boolean(cycle?.isArchived);
 
   useEffect(() => {
     if (!open) return;
-    setNote('');
-    setHappened('');
-    setControl('');
-    setChange('');
+    setAnswers(cycle && !readOnly ? readCycleEndDraft(ownerId, cycle.id) : EMPTY_CYCLE_END_ANSWERS);
     if (!readOnly) {
       trackProductEvent({ name: 'review_shown', props: { scope: 'cycle_end', cycle_id_present: true } });
     }
-  }, [open, cycle?.id, readOnly]);
+  }, [open, cycle?.id, readOnly, ownerId]);
 
   const goalFocus = useGoalFocus();
   const summary = useMemo(
@@ -85,11 +96,26 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
   if (!cycle || !summary) return null;
   const goalsLine = seasonGoalsSentenceFa(summarizeSeasonGoals(goals, cycle));
   const copy = CYCLE_END_REVIEW_COPY;
-  const composedNote = [happened.trim(), control.trim(), change.trim(), note.trim()]
-    .filter(Boolean)
-    .join('\n')
-    .slice(0, REVIEW_CONFIG.noteMaxChars);
-  const trimmedNote = composedNote;
+  const fields: { key: keyof CycleEndAnswers; label: string }[] = [
+    { key: 'happened', label: copy.questionHappenedFa },
+    { key: 'control', label: copy.questionControlFa },
+    { key: 'change', label: copy.questionChangeFa },
+    { key: 'note', label: copy.notePlaceholderFa },
+  ];
+  const composedNote = composeCycleEndNote(fields.map((f) => ({ question: f.label, answer: answers[f.key] })));
+  const tooLong = fields.filter((f) => isReviewNoteTooLong(answers[f.key])).map((f) => f.label);
+  const setAnswer = (key: keyof CycleEndAnswers, value: string) => {
+    const next = { ...answers, [key]: value };
+    setAnswers(next);
+    writeCycleEndDraft(ownerId, cycle.id, next);
+  };
+  const decide = (decision: CycleEndDecision) => {
+    onDecide(cycle, decision, composedNote || undefined);
+    clearCycleEndDraft(ownerId, cycle.id);
+  };
+  const unloggedDay = onLogDay
+    ? openSeasonDays(cycle, logs, logicalToday).find((d) => d.state === 'unlogged')
+    : undefined;
   const n = (v: number) => toPersianDigits(v);
 
   const rows: { label: string; value: number; sub?: boolean }[] = [
@@ -154,7 +180,9 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
                   تصمیم: <span className="font-bold text-role-primary">{DECISION_LABEL[savedReview.decision] || savedReview.decision}</span>
                 </p>
                 {savedReview.note ? (
-                  <p style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}>{savedReview.note}</p>
+                  <p id="cycle-end-review-saved-note" className="whitespace-pre-line" style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}>
+                    {savedReview.note}
+                  </p>
                 ) : null}
               </div>
             ) : (
@@ -162,48 +190,36 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
             )
           ) : (
             <>
-              <TextArea
-                id="cycle-end-review-happened"
-                value={happened}
-                onChange={(e) => setHappened(e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars))}
-                rows={2}
-                placeholder={copy.questionHappenedFa}
-                aria-label={copy.questionHappenedFa}
-                style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
-              />
-              <TextArea
-                id="cycle-end-review-control"
-                value={control}
-                onChange={(e) => setControl(e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars))}
-                rows={2}
-                placeholder={copy.questionControlFa}
-                aria-label={copy.questionControlFa}
-                style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
-              />
-              <TextArea
-                id="cycle-end-review-change"
-                value={change}
-                onChange={(e) => setChange(e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars))}
-                rows={2}
-                placeholder={copy.questionChangeFa}
-                aria-label={copy.questionChangeFa}
-                style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
-              />
-              <TextArea
-                id="cycle-end-review-note"
-                value={note}
-                onChange={(e) => setNote(e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars))}
-                rows={2}
-                placeholder={copy.notePlaceholderFa}
-                aria-label={copy.notePlaceholderFa}
-                
-                style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
-              />
+              {fields.map((f) => (
+                <ReviewNoteField
+                  key={f.key}
+                  id={`cycle-end-review-${f.key}`}
+                  value={answers[f.key]}
+                  onChange={(value) => setAnswer(f.key, value)}
+                  label={f.label}
+                />
+              ))}
+              {unloggedDay && onLogDay ? (
+                <InlineNotice
+                  id="cycle-end-review-open-day"
+                  icon={CalendarClock}
+                  title={<>{formatPersianDate(unloggedDay.date, { short: true })} هنوز ثبت نشده.</>}
+                  action={
+                    <InlineNoticeAction type="button" onClick={() => onLogDay(unloggedDay.date)}>
+                      ثبت آن روز
+                    </InlineNoticeAction>
+                  }
+                >
+                  با ثبت این مرور، فصل بایگانی می‌شود و آن روز بسته می‌ماند.
+                </InlineNotice>
+              ) : null}
+              <TooLongNotice id="cycle-end-review-too-long" labels={tooLong} />
               <div className="flex flex-col gap-2" data-action-row="cycle-end">
                 {([copy.continue, copy.adjust, copy.stop] as const).map((opt) => (
                   <RowButton layout="detail"
                     key={opt.id}
-                    onClick={() => onDecide(cycle, opt.id, trimmedNote || undefined)}
+                    disabled={tooLong.length > 0}
+                    onClick={() => decide(opt.id)}
                   >
                     <span className="text-xs font-bold whitespace-nowrap">{opt.labelFa}</span>
                     <span className="text-xs font-semibold leading-relaxed opacity-90">{opt.explanationFa}</span>
