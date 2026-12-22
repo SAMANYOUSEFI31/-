@@ -1,6 +1,6 @@
 # حاکمیت، فلسفه و معماری مستندات (Docs Governance SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۴ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۵ (تأییدشده بر پایهٔ پوشهٔ `docs/`، `scripts/check-docs-links.mjs`، `scripts/check-docs-touched.mjs` و `AGENTS.md`)  
+> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (تأییدشده بر پایهٔ پوشهٔ `docs/`، `scripts/check-docs-links.mjs`، `scripts/check-docs-touched.mjs` و `AGENTS.md`)  
 > **منبع حقیقت برای:** فلسفهٔ مستندسازی، تفکیک لایه‌های پوشهٔ `docs/`، معیار ساخت سند جدید در برابر ویرایش سند موجود، و قالب ۵بخشی ثابت فایل‌ها.  
 > **آنچه در این سند نیست:** فهرست محتوای سندهای محصول ([`../README.md`](../README.md)) و تاریخچهٔ تصمیم‌های مالک ([`../decisions/owner-decisions.md`](../decisions/owner-decisions.md)).
 

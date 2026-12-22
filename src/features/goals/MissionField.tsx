@@ -3,7 +3,7 @@ import { TextField } from '../../design-system';
 import { WeekdayPicker } from './WeekdayPicker';
 import type { MissionDraft } from './missionGoal';
 
-export const MISSION_PLACEHOLDER_FA = 'مثلاً روزی ۴۵ دقیقه مطالعهٔ تخصصی';
+export const MISSION_PLACEHOLDER_FA = 'مثلاً ۴۵ دقیقه مطالعه';
 
 export interface MissionFieldProps {
   /** Id of the text input; the error and the weekday group derive theirs from it. */
