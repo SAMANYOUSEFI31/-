@@ -22,6 +22,7 @@ import {
   resolveOpenLogicalToday,
 } from '../../shared/utils/logicalDayLock';
 import { compareCycleLogs, isDateBeforeCycleStart, logBelongsToCycle } from '../../../shared/engine/cycleDayRange';
+import { openSeasonDays } from '../../../shared/engine/seasonLastDays';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
@@ -127,6 +128,8 @@ interface BattlefieldViewProps {
   onMarkGoalHabitMissed?: (habit: GoalHabit, date: string) => void;
   onClearGoalHabitMissed?: (habit: GoalHabit, date: string) => void;
   onGoalEndDecide?: (goal: Goal, decision: GoalEndDecision, note?: string) => void;
+  /** Ready content under «شروع فصل» between two seasons (src/app decides; ADR-042 §5). */
+  seasonGapNotice?: React.ReactNode;
 }
 
 const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
@@ -160,6 +163,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   onMarkGoalHabitMissed,
   onClearGoalHabitMissed,
   onGoalEndDecide,
+  seasonGapNotice,
 }) => {
   const [logicalDayEpoch, setLogicalDayEpoch] = useState(0);
   const openDay = resolveOpenLogicalToday(nightOwlCutoffHour);
@@ -563,6 +567,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
         <CompactEmptyCycleState
           onOpenCreateCycle={onOpenCreateCycle || onNavigateToArchives || (() => {})}
           onNavigateToHabitsGuide={onNavigateToHabitsGuide || (() => {})}
+          seasonGapNotice={seasonGapNotice}
         />
         {goalsOn && dueGoalEnd ? (
           <GoalEndReviewCard
@@ -967,19 +972,29 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                     رفتن به فصل فعال
                   </Button>
                 ) : !liveCycleElsewhere && onOpenCreateCycle ? (
-                  <Button variant="primary"
-                    id="battlefield-archived-start-cycle-btn"
-                    onClick={onOpenCreateCycle}
-                  >
-                    شروع فصل
-                  </Button>
+                  <div className="flex flex-col gap-4 sm:max-w-xs">
+                    <Button variant="primary"
+                      id="battlefield-archived-start-cycle-btn"
+                      fullWidth
+                      onClick={onOpenCreateCycle}
+                    >
+                      شروع فصل
+                    </Button>
+                    {seasonGapNotice}
+                  </div>
                 ) : null
               }
             >
               سوابق این فصل در «سوابق» می‌ماند؛ ثبت روز تازه در فصل بعد انجام می‌شود.
             </InlineNotice>
           ) : showCycleEndReview && onOpenCycleEndReview ? (
-            <CycleEndDueCard cycle={currentCycle} today={logicalToday} onOpen={onOpenCycleEndReview} />
+            <CycleEndDueCard
+              cycle={currentCycle}
+              today={logicalToday}
+              openDay={openSeasonDays(currentCycle, logs, logicalToday)[0]}
+              onOpen={onOpenCycleEndReview}
+              onSelectDate={onSelectDate}
+            />
           ) : showMissedDayReview ? (
             <MissedDayReviewCard
               unresolvedLogs={unresolvedPastLogs}

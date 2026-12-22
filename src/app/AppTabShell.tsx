@@ -133,6 +133,8 @@ export interface AppTabShellProps {
     decision: 'complete' | 'continue' | 'adjust' | 'stop',
     note?: string
   ) => void;
+  /** Ready content under «شروع فصل» between two seasons (ADR-042 §5). */
+  seasonGapNotice?: React.ReactNode;
   onDashboardSelectDate: (date: string) => void;
   onDashboardNavigateTab: (tab: string) => void;
   onSelectCycle: (cycle: Cycle) => void;
@@ -210,6 +212,7 @@ export function AppTabShell({
   onQuickAddMission,
   seasonEnd = null,
   onGoalEndDecide,
+  seasonGapNotice,
   onDashboardSelectDate,
   onDashboardNavigateTab,
   onSelectCycle,
@@ -289,6 +292,7 @@ export function AppTabShell({
               onMarkGoalHabitMissed={onMarkGoalHabitMissed}
               onClearGoalHabitMissed={onClearGoalHabitMissed}
               onGoalEndDecide={onGoalEndDecide}
+              seasonGapNotice={seasonGapNotice}
             />
           </motion.div>
         )}
