@@ -86,11 +86,11 @@ describe('Goals list typography and history', () => {
 });
 
 describe('Goals page says the new concept once (page-architecture §4.3)', () => {
-  it('the «بدون امتیاز خانه» line lives only in the empty state', () => {
+  it('the concept line lives only in the empty state', () => {
     const src = read('src/features/goals/GoalsView.tsx');
-    assert.equal(src.split('تعهدهای دوره‌ای جدا از خانهٔ فصل').length - 1, 1);
+    assert.equal(src.split('هدف، مقصد این فصل است').length - 1, 1);
     const emptyAt = src.indexOf('id="goals-state-empty"');
-    assert.ok(emptyAt > 0 && src.indexOf('تعهدهای دوره‌ای') > emptyAt);
+    assert.ok(emptyAt > 0 && src.indexOf('هدف، مقصد این فصل است') > emptyAt);
   });
 });
 

@@ -34,16 +34,13 @@ export function daysSinceLastHomeLog(
 }
 
 export function returnNoticeFa(band: AbsenceBand, cycleEnded: boolean): string | null {
-  if (band === 'none') {
-    if (cycleEnded) {
-      return 'تاریخچه سر جایش است. مرور پایان فصل می‌ماند و امروز از همان اجرا ادامه پیدا می‌کند.';
-    }
-    return null;
+  // Nobody was away: an ended season is already said by its due card, once.
+  if (band === 'none') return null;
+  if (cycleEnded && band !== 'month') {
+    return 'چند روز ثبت نشده. تاریخچه سر جایش است. مرور پایان فصل می‌ماند.';
   }
   if (band === 'short') {
-    return cycleEnded
-      ? 'چند روز ثبت نشده. تاریخچه سر جایش است. مرور پایان فصل می‌ماند.'
-      : 'چند روز ثبت نشده. تاریخچه پاک نشده. کارت دیروز می‌ماند و امروز از اجرا ادامه پیدا می‌کند.';
+    return 'چند روز ثبت نشده. تاریخچه پاک نشده. کارت دیروز می‌ماند و امروز از اجرا ادامه پیدا می‌کند.';
   }
   if (band === 'week') {
     return 'چند روز ثبت نشده. تاریخچه پاک نشده. اگر بار امروز سنگین است، تنظیم معنای فصل اختیاری است.';
@@ -51,4 +48,16 @@ export function returnNoticeFa(band: AbsenceBand, cycleEnded: boolean): string |
   return cycleEnded
     ? 'غیبت طولانی بوده. آرشیو می‌ماند و مرور پایان فصل حذف نمی‌شود. فصل تازه گذشته را پاک نمی‌کند.'
     : 'غیبت طولانی بوده. تاریخچه سر جایش است. می‌توانی از امروز ادامه بدهی؛ گذشته پاک نمی‌شود.';
+}
+
+/**
+ * The line for today's screen. An archived season has no review waiting and no day to log, so the
+ * gap until the next season (a paused pass included) is not an absence and gets no line.
+ */
+export function seasonReturnNoticeFa(cycle: Cycle, logs: DailyLog[], logicalToday: string): string | null {
+  if (cycle.isArchived) return null;
+  return returnNoticeFa(
+    absenceBandFromGapDays(daysSinceLastHomeLog(cycle, logs, logicalToday)),
+    Boolean(cycle.endedEarlyAt) || logicalToday > cycle.endDate
+  );
 }

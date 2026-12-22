@@ -40,11 +40,7 @@ import { GoalsTodayBlock } from '../goals/GoalsTodayBlock';
 import { GoalEndReviewCard, type GoalEndDecision } from '../goals/GoalEndReviewCard';
 import { useGoalEndSnooze } from '../goals/useGoalEndSnooze';
 import { findDueWeeklyWindow } from '../../../shared/engine/reviewEngine';
-import {
-  absenceBandFromGapDays,
-  daysSinceLastHomeLog,
-  returnNoticeFa,
-} from '../../../shared/engine/returnAbsence';
+import { seasonReturnNoticeFa } from '../../../shared/engine/returnAbsence';
 import { goalReviewDue, goalLinkedSummary } from '../../../shared/engine/goalsEngine';
 import { goalLinkContext, type GoalLinksModel } from '../goals/goalLinksModel';
 import { REVIEW_CONFIG } from '../../../shared/config/reviewConfig';
@@ -1079,11 +1075,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
           ) : null}
 
           {isToday && !isDemoCyclePreview && currentCycle ? (() => {
-            const gap = daysSinceLastHomeLog(currentCycle, logs, logicalToday);
-            const notice = returnNoticeFa(
-              absenceBandFromGapDays(gap),
-              Boolean(currentCycle.endedEarlyAt) || logicalToday > currentCycle.endDate
-            );
+            const notice = seasonReturnNoticeFa(currentCycle, logs, logicalToday);
             if (!notice) return null;
             return (
               <p
@@ -1095,7 +1087,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             );
           })() : null}
 
-          <DayStatusHero computed={computed} isFuture={isFuture} lastActionAt={lastTierActionAt} />
+          <DayStatusHero computed={computed} isFuture={isFuture} isClosed={isToday && isCycleArchived} lastActionAt={lastTierActionAt} />
 
           {/* ADR-042 §1: only on a day that has a move; a plain tick, never a tier of the day. */}
           <ReturnMoveTile
