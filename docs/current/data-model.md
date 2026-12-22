@@ -174,7 +174,7 @@ erDiagram
 - `DayStatus`**:** `STANDARD` | `INCOMPLETE` *(مقادیر قدیمی* `FROZEN` *و* `BURNED` *حذف شده‌اند؛ ثبت‌نشده مقدار ذخیره‌شده نیست)*
 - `SubscriptionStatus`**:** `PENDING` | `SUCCESS` | `FAILED`
 
-### زنجیرهٔ ۱۹ مایگریشن موجود (`prisma/migrations/`)
+### زنجیرهٔ ۲۰ مایگریشن موجود (`prisma/migrations/`)
 
 1. `20260901_initial_baseline`
 2. `20260903_phase2b_otp_persistence`
