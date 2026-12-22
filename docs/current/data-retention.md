@@ -1,6 +1,6 @@
 # سیاست نگهداری داده و قرارداد حذف حساب (Data Retention & Deletion SSOT)
 
-> **آخرین هم‌ترازی با کد و اسناد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ الف۳: پشتیبان JSON فقط در «حریم خصوصی و داده‌ها»، بی CSV؛ بر پایهٔ `SECURITY.md`، `prisma/schema.prisma`، `server/routes/account.routes.ts`، `server/db/deleteAccount.ts`، `src/sync/logoutWipe.ts`، `src/features/profile/DeleteAccountPanel.tsx` و `src/App.tsx`)
+> **آخرین هم‌ترازی با کد و اسناد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (N6: یادآور تقویم؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ الف۳: پشتیبان JSON فقط در «حریم خصوصی و داده‌ها»، بی CSV؛ بر پایهٔ `SECURITY.md`، `prisma/schema.prisma`، `server/routes/account.routes.ts`، `server/db/deleteAccount.ts`، `src/sync/logoutWipe.ts`، `src/features/profile/DeleteAccountPanel.tsx` و `src/App.tsx`)
 >
 > **وضعیت فاز:** حذف حساب پیاده شده است. بلاکر اشتراک با جدا کردن و ناشناس‌سازی ردیف مالی حل شد.
 >
@@ -23,6 +23,7 @@
 - **حذف حساب زنده است:** `POST /api/me/delete-account` با احراز هویت مجدد (رمز یا OTP با هدف `ACCOUNT_DELETION`). ارسال کد: `POST /api/me/delete-account/send-otp`. رابط داخل برنامه در «بیشتر ← حساب» و صفحهٔ وب `/delete-account`.
 - در `prisma/schema.prisma` روابط تمرین به `User` دارای `onDelete: Cascade` هستند. `Subscription.userId` پس از حذف حساب `onDelete: SetNull` دارد. در `server/db/users.ts` تابع `purgeUserOwnedCollections` پاک‌سازی مجموعه‌های وابسته به کاربر را در حافظهٔ محلی پوشش می‌دهد.
 - با توجه به هم‌ترازی با کد و تصمیم‌های ثبت‌شده، وضعیت `DayStatus` در اسکیما `STANDARD` و `INCOMPLETE` است و کد OTP پنج‌رقمی با اعتبار ۱۸۰ ثانیه و سقف ۵ تلاش است.
+- **یادآور تقویم چیزی نگه نمی‌دارد** (ADR-042 §۷): نه ساعت انتخابی و نه اینکه رویداد اضافه شده، در کلاینت یا دیتابیس ذخیره نمی‌شود و حذف حساب چیزی برای پاک کردن ندارد. رویداد تقویم دست کاربر است و فقط از خود تقویم پاک می‌شود. ساعت و بازهٔ تاریخ در نشانی درخواست `.ics` هستند (بی هیچ شناسهٔ کاربر)، پس ممکن است در لاگ درخواست میزبان بمانند؛ دکمهٔ Google همین دو و آدرس اپ را به گوگل می‌دهد.
 
 ```mermaid
 flowchart TD
