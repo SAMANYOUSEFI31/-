@@ -53,7 +53,7 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss, onPause, onResu
 
   return (
     <div
-      className="fixed bottom-20 md:bottom-6 inset-x-0 mx-auto layer-toast flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4 select-none"
+      className="ds-toast-region fixed inset-x-0 mx-auto layer-toast flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4 select-none"
       dir="rtl"
     >
       <AnimatePresence mode="sync">

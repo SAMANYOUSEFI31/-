@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import type { Cycle, UserProfile } from '../../../../shared/types';
 import { soundFX } from '../../../utils/audioEffects';
 import { AlertTriangle, Download, LogIn, LogOut, ShieldCheck, User } from 'lucide-react';
@@ -6,6 +6,7 @@ import { AlertTriangle, Download, LogIn, LogOut, ShieldCheck, User } from 'lucid
 import { Button, Card, List, ListRow, SectionHeader } from '../../../design-system';
 import { DeleteAccountPanel } from '../DeleteAccountPanel';
 import { SubscriptionPanel } from './SubscriptionPanel';
+import { readCachedProgressList, refreshGuideProgressCache } from '../../bootcamp/bootcampOfflineCache';
 import { buildExportPayload, downloadJsonExport, type ExportSource } from '../../../sync/dataExport';
 
 export interface ProfileAccountSectionProps {
@@ -42,7 +43,14 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
   logicalToday,
   onPassUpdated,
   backup,
-}) => (
+}) => {
+  // Lesson marks live in the guide's own cache, filled only when the guide is opened. Fetch them
+  // here so the backup is complete; the click itself stays synchronous (Safari drops a late one).
+  useEffect(() => {
+    if (authToken) void refreshGuideProgressCache(authToken).catch(() => {});
+  }, [authToken]);
+
+  return (
   <div className="ds-page-stack">
     <section aria-labelledby="settings-account-title" className="space-y-2">
       <SectionHeader id="settings-account-title" icon={<User aria-hidden="true" />} title="حساب" />
@@ -50,7 +58,7 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
         <List aria-label="مشخصات حساب">
           <ListRow className="ds-row-item ds-row-static">
             <span className="ds-row-item__meta flex-1 text-start">نام</span>
-            <span className="ds-row-item__title">{userProfile.name || 'سامورایی بوشیدو'}</span>
+            <span className="ds-row-item__title">{userProfile.name || 'کاربر بوشیدو'}</span>
           </ListRow>
           <ListRow className="ds-row-item ds-row-static">
             <span className="ds-row-item__meta flex-1 text-start">شماره یا ایمیل</span>
@@ -98,14 +106,14 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
       <Card className="space-y-4">
         <div className="space-y-2">
           <p className="text-sm text-role-secondary leading-relaxed text-start">
-            یک فایل JSON از همهٔ فصل‌ها، روزها، مرورها و اهدافت، از دادهٔ همین دستگاه و بدون اینترنت.
+            یک فایل JSON از همهٔ فصل‌ها، روزها، مرورها، اهداف و درس‌های خوانده‌ات، از دادهٔ همین دستگاه و بدون اینترنت.
           </p>
           <Button
             variant="ghost"
             type="button"
             id="settings-backup-json-btn"
             onClick={() => {
-              downloadJsonExport(buildExportPayload(backup ?? { cycles: [], logs: [] }));
+              downloadJsonExport(buildExportPayload({ ...(backup ?? { cycles: [], logs: [] }), bootcampProgress: readCachedProgressList() }));
               onShowToast?.('نسخهٔ پشتیبان آماده شد.', 'success');
             }}
           >
@@ -133,3 +141,4 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
     </section>
   </div>
 );
+};

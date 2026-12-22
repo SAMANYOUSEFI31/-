@@ -1,6 +1,6 @@
 import { safeGetLocalStorage, safeSetLocalStorage } from '../../sync/storageUtils';
 
-const PROGRESS_KEY = 'bushido_bootcamp_progress_cache_v1';
+export const PROGRESS_KEY = 'bushido_bootcamp_progress_cache_v1';
 
 export interface CachedGuideProgress {
   programId: string;
@@ -82,4 +82,29 @@ export async function flushPendingGuideProgress(authToken: string): Promise<{ sa
     }
   }
   return { saved, rejected };
+}
+
+/**
+ * Bring the server's marks into this device's cache. Marks not yet accepted by the server stay
+ * as they are. Returns the response body (the guide screen reads its pass fields), or null when refused.
+ */
+export async function refreshGuideProgressCache(authToken: string): Promise<Record<string, unknown> | null> {
+  const res = await fetch('/api/bootcamp/me', { headers: { Authorization: `Bearer ${authToken}` } });
+  if (!res.ok) return null;
+  const data = await res.json();
+  const pending = new Set(
+    readCachedProgressList().filter((p) => p.pendingSync).map((p) => `${p.programId}:${p.dayIndex}`)
+  );
+  for (const row of Array.isArray(data?.progress) ? data.progress : []) {
+    if (pending.has(`${row.programId}:${row.dayIndex}`)) continue;
+    upsertCachedProgress({
+      programId: row.programId,
+      dayIndex: row.dayIndex,
+      completed: Boolean(row.completed),
+      completedAt: row.completedAt,
+      note: row.note,
+      revision: row.revision ?? 1,
+    });
+  }
+  return data;
 }

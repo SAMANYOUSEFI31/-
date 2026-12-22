@@ -241,16 +241,13 @@ describe('Phase 6.5B: Application Navigation & Accessibility Verification', () =
       );
     });
 
-    it('provides screen-reader text for milestone indicator badges (S2b: debt hub badge removed)', () => {
+    it('navigation carries no debt badge and no blinking «buy a pass» dot (S2b D9, macro-architecture: one signal per fact)', () => {
       assert.equal(
         navbarContent.includes('بدهی باز'),
         false,
         'S2b D9: open-debt hub badge / sr-only بدهی must not remain in Navbar'
       );
-      assert.ok(
-        navbarContent.includes('نقطه عطف جدید در دسترس است'),
-        'Milestone alert must include accessible Persian description'
-      );
+      assert.doesNotMatch(navbarContent, /hasMilestoneAlert|نقطه عطف جدید/);
     });
   });
 
@@ -308,11 +305,8 @@ describe('Phase 6.5B: Application Navigation & Accessibility Verification', () =
       );
     });
 
-    it('applies motion-reduce:animate-none on pulse and ping badges', () => {
-      assert.ok(
-        navbarContent.includes('motion-reduce:animate-none'),
-        'Navbar must include motion-reduce:animate-none'
-      );
+    it('has no endless animation that would need a reduced-motion exception', () => {
+      assert.doesNotMatch(navbarContent, /animate-(?:ping|pulse|bounce)/);
       assert.ok(
         appShellContent.includes('motion-reduce:animate-none'),
         'App shell must include motion-reduce:animate-none'
