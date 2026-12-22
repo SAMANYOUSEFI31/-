@@ -74,7 +74,7 @@ describe('payment dialog', () => {
   it('sends only what the server needs', () => {
     assert.doesNotMatch(src, /userEmail/);
   });
-  it('says the 30-day pass is any 30 days, not a season remainder', () => {
+  it('never says a payment «completes the season»', () => {
     assert.doesNotMatch(src, /تکمیل فصل/);
   });
   it('shows a step error outside the scrolling body', () => {
