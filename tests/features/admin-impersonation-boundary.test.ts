@@ -260,6 +260,7 @@ describe('Phase 3A.5: Admin & Impersonation Boundary Suite', () => {
       title: 'فصل ایجاد شده در شبیه‌سازی',
       startDate: '2026-09-01',
       endDate: '2026-09-30',
+      clientLogicalToday: '2026-09-01',
       targetTheme: 'amber'
     };
 

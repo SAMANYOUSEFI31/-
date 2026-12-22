@@ -22,6 +22,7 @@ import {
 import { parseExpectedRevision } from './revision.js';
 import { isRepoError } from '../db/errors.js';
 import { rejectStaleDatasetGeneration } from '../utils/datasetGeneration.js';
+import { UNKNOWN_DEVICE_DAY } from '../utils/logDateWindow.js';
 import { admitCycleCreate } from '../offer/passGate.js';
 
 /**
@@ -74,7 +75,11 @@ export function registerCyclesRoutes(app: express.Express): void {
       if (!ticket) return;
       let newCycle;
       try {
-        newCycle = await createCycle(userId, req.body);
+        // Start floor and ceiling are always judged, also when the request leaves the day out.
+        newCycle = await createCycle(userId, {
+          ...req.body,
+          clientLogicalToday: req.body.clientLogicalToday ?? UNKNOWN_DEVICE_DAY,
+        });
       } catch (createError) {
         await ticket.release();
         throw createError;

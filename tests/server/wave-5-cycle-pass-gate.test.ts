@@ -121,6 +121,7 @@ describe('Cycle Pass gate (memory backend, two accounts)', () => {
   });
 
   it('goals: free during the first season, 402 after it ends, open again with a pass', async () => {
+    for (const u of [A, B]) memoryStore.users.find((x) => x.id === u.id)!.freeSeasonEndsOn = isoDay(29);
     assert.equal((await api(A.id, 'POST', '/api/goals', goal('g-a-1'))).status, 201);
     memoryStore.users.find((u) => u.id === A.id)!.freeSeasonEndsOn = '2020-01-01';
     const refused = await api(A.id, 'POST', '/api/goals', goal('g-a-2'));

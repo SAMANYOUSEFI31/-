@@ -91,11 +91,11 @@ export async function admitGoalCreate(userId: string, res: Response): Promise<bo
     res.status(404).json({ code: 'NOT_FOUND', messageFa: 'کاربر یافت نشد.' });
     return false;
   }
-  const allowed = decideGoalCreate({
+  const decision = decideGoalCreate({
     status: resolveOfferStatus(user),
     freeSeasonEndsOn: user.freeSeasonEndsOn,
     today: passGateToday(),
   });
-  if (!allowed) refuse(res, 'goal', 'free_season_used');
-  return allowed;
+  if ('reason' in decision) refuse(res, 'goal', decision.reason);
+  return decision.allowed;
 }

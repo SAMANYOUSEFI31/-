@@ -31,6 +31,7 @@ import type { SyncRunOutcome, SyncTrigger } from '../sync/syncOrchestrator';
 import { REPLAY_QUARANTINE_COPY } from './replayQuarantine';
 import type { ShowAppToast } from './useAppToasts';
 import { cycleCreateRefusal } from './passGateClient';
+import { requeuePassHeldItems } from '../sync/offlineQueue/queueState';
 
 export interface CreateCycleInput {
   title: string;
@@ -467,7 +468,10 @@ export function useAppCycleActions(options: {
         };
       });
       showAppToast('فصل جدید با موفقیت ایجاد شد.', 'success');
-      if (result.hasNewerIntent) {
+      // Goals the gate held for want of a season (`season_first`) go out now that one exists.
+      if (ownerId && requeuePassHeldItems(ownerId) > 0) {
+        requestSync('MANUAL_FORCE', ownerId, authToken, true);
+      } else if (result.hasNewerIntent) {
         requestSync('NETWORK_ONLINE', ownerId, authToken);
       }
       return;

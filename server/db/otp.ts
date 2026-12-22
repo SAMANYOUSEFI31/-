@@ -137,6 +137,29 @@ export async function createOtpRecord(data: DBOtpCode): Promise<DBOtpCode> {
 }
 
 /**
+ * Uses up one attempt if any is left, in one atomic update. Returns how many are used now, or null
+ * when the challenge has none left (or is gone).
+ */
+export async function takeOtpAttempt(id: string, maxAttempts: number): Promise<number | null> {
+  if (isPrismaAvailable && prisma) {
+    const taken = await prisma.otpCode.updateMany({
+      where: { id, attempts: { lt: maxAttempts }, verified: false, consumedAt: null },
+      data: { attempts: { increment: 1 }, updatedAt: new Date() }
+    });
+    if (taken.count === 0) return null;
+    // Only for «n attempts left»; the limit itself was decided by the update above.
+    const row = await prisma.otpCode.findFirst({ where: { id }, select: { attempts: true } });
+    return Number(row?.attempts) || maxAttempts;
+  }
+  const local = memoryStore.otpCodes.find((o) => o.id === id);
+  const used = local?.attempts ?? 0;
+  if (!local || used >= maxAttempts) return null;
+  local.attempts = used + 1;
+  local.updatedAt = new Date().toISOString();
+  return local.attempts;
+}
+
+/**
  * Updates OTP challenge attempts or consumed status
  */
 export async function updateOtpRecord(

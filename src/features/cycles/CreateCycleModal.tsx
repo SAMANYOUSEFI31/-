@@ -8,7 +8,12 @@ import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
 import { Dialog } from '../../shared/components/overlay/Dialog';
 import { findOverlappingCycle, defaultCycleStartDate } from '../../../shared/engine/cycleValidation';
-import { earliestSeasonStartDate, SEASON_START_TOO_EARLY_FA } from '../../../shared/engine/dayEditWindow';
+import {
+  earliestSeasonStartDate,
+  latestSeasonStartDate,
+  SEASON_START_TOO_EARLY_FA,
+  SEASON_START_TOO_LATE_FA,
+} from '../../../shared/engine/dayEditWindow';
 import { isSampleCycle } from '../../../shared/engine/sampleData';
 import { canEndCycleEarly, type CreateCyclePrefill } from '../../../shared/engine/cycleEnd';
 import { readCreateCycleDraft, writeCreateCycleDraft } from './createCycleDraft';
@@ -169,12 +174,14 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     setMeaningError(null);
 
     // ت۶: never start on days that can no longer be logged (same floor as the late-log window).
-    const startFloor = earliestSeasonStartDate(openLogicalTodayDate(nightOwlCutoffHour));
-    if (startDate < startFloor) {
+    // ADR-044: and not parked in the far future. The server judges both with the same functions.
+    const judgedToday = openLogicalTodayDate(nightOwlCutoffHour);
+    const tooEarly = startDate < earliestSeasonStartDate(judgedToday);
+    if (tooEarly || startDate > latestSeasonStartDate(judgedToday, existingCycles)) {
       soundFX.playWarning();
       haptics.warningAlert();
       setOverlapCycleId(null);
-      setOverlapError(SEASON_START_TOO_EARLY_FA);
+      setOverlapError(tooEarly ? SEASON_START_TOO_EARLY_FA : SEASON_START_TOO_LATE_FA);
       setDetailsOpen(true);
       setTimeout(() => startDateInputRef.current?.focus(), 50);
       return;
@@ -406,6 +413,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                     id="create-cycle-start-date-input"
                     value={startDate}
                     min={earliestSeasonStartDate(logicalToday)}
+                    max={latestSeasonStartDate(logicalToday, existingCycles)}
                     invalid={Boolean(overlapError)}
                     describedBy={overlapError ? "create-cycle-overlap-error" : undefined}
                     onChange={iso => {

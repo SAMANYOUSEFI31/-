@@ -1,6 +1,6 @@
 # لایهٔ فروش، گذرنامهٔ فصل و دسترسی (Offer SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (موج N4: پل مکث روی میدان؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ الف۳ دفتر ۵۹؛ بریف ب موج ۵: `shared/config/plans.ts`، `shared/offer/entitlement.ts`، `server/offer/passGate.ts`، `server/routes/pass.routes.ts`، مهاجرت `20261222_wave5_cycle_pass`)
+> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ موج N4: پل مکث روی میدان؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ الف۳ دفتر ۵۹؛ بریف ب موج ۵: `shared/config/plans.ts`، `shared/offer/entitlement.ts`، `server/offer/passGate.ts`، `server/routes/pass.routes.ts`، مهاجرت `20261222_wave5_cycle_pass`)
 >
 > **منبع حقیقت برای:** مرز رایگان و پولی، کاتالوگ گذرنامه و قیمت، ماشین وضعیت گذرنامه و مکث، دسترسی راهنما و قرارداد تجاری پرداخت. تصمیم و گزینه‌های ردشده: [ADR-040](../decisions/040-cycle-pass.md).
 >
@@ -76,7 +76,7 @@ flowchart TD
     L -- "نه" --> CL["ادعای اتمیک freeSeasonEndsOn ← ساخت (شکست ⇐ آزادسازی همان ادعا)"]
 ```
 
-- **هدف تازه** (`decideGoalCreate`): با گذرنامهٔ قابل‌استفاده آزاد است. پیش از مصرف فصل رایگان، و پس از آن تا روز آخر فصل رایگان (شامل همان روز)، آزاد است. بعد از آن `402 PASS_REQUIRED`. روز داوری `passGateToday()` است: زودترین روز منطقی روی زمین، یعنی `Etc/GMT+12` منهای بیشترین کات‌آف. کلاینت پیش از ارسال همین را با `goalCreateRefusal` (`src/app/passGateClient.ts`) می‌سنجد.
+- **هدف تازه** (`decideGoalCreate`): با گذرنامهٔ قابل‌استفاده آزاد است. بی‌گذرنامه فقط از شروع تا روز آخر فصل رایگان (شامل همان روز) آزاد است. پیش از شروع فصل رایگان `402` با `reason: season_first` و پس از پایانش `402` می‌آید ([ADR-044](../decisions/044-server-decides-gate-and-limits.md) §۱). روز داوری `passGateToday()` است: زودترین روز منطقی روی زمین، یعنی `Etc/GMT+12` منهای بیشترین کات‌آف. کلاینت پیش از ارسال همین را با `goalCreateRefusal` (`src/app/passGateClient.ts`) می‌سنجد.
 - پاسخ `402`: `{ code: 'PASS_REQUIRED', reason, messageFa }`. متن‌ها در `PASS_REQUIRED_MESSAGES_FA` هستند و همیشه یادآوری می‌کنند که سوابق و ثبت فصل باز در دسترس‌اند.
 - فرم ساخت فصل تا وقتی فصل رایگان مصرف نشده و گذرنامهٔ قابل‌استفاده نیست، با ۳۰ روز باز می‌شود (`defaultSeasonLengthDays` ← `seasonFormDefaultLength` در `AppModalHost`)، تا «شروع» ساده هرگز به `402` نخورد. انتخاب ۹۰ روز در همین حالت پیش از ارسال با پیام `free_season_length` رد می‌شود و ورودی فرم می‌ماند.
 - حذف فصل رایگان یا بازنشانی، فصل رایگان را برنمی‌گرداند. حذف حساب همه چیز را پاک می‌کند.
@@ -102,7 +102,7 @@ flowchart TD
 | بعد از آن، یا هرگز نخریده | `preview`: درس روز ۱ و قوانین |
 
 - `POST /api/bootcamp/progress` فقط با `guide = full` می‌نویسد. در غیر آن `403 GUIDE_LOCKED` و برای برنامهٔ ناشناخته `400 INVALID_PROGRAM` برمی‌گرداند (`tests/server/wave-5-guide-routes.test.ts`).
-- محتوای برنامه در باندل است و آفلاین خواندنی است. علامت خواندن روی دستگاه با `pendingSync` می‌ماند و ردِ قطعی سرور (۴xx) علامت محلی را برمی‌دارد (`src/features/bootcamp/bootcampOfflineCache.ts`).
+- متن درس‌ها فقط در سرور است (`server/bootcamp/guideLessons.ts`) و با `/api/bootcamp/me` به اندازهٔ دسترسی می‌آید. باندل فقط عنوان‌ها، درس نمونه و قوانین را دارد (`tests/contracts/guide-lessons-not-in-client.test.ts`). درس‌های گرفته‌شده روی دستگاه می‌مانند تا آفلاین خوانده شوند و خروج از حساب پاکشان می‌کند؛ اولین خواندن اینترنت می‌خواهد. علامت خواندن روی دستگاه با `pendingSync` می‌ماند و ردِ قطعی سرور (۴xx) علامت محلی را برمی‌دارد (`src/features/bootcamp/bootcampOfflineCache.ts`).
 - **پل راهنما به فصل:** صفحهٔ راهنما روز جاری فصل فعال را می‌خواند و درس همان روز را پیشنهاد می‌دهد. اقدام اصلی «ثبت امروز در میدان» است. خواندن درس هرگز روز را ثبت نمی‌کند. فصل نمونه یا بایگانی‌شده پلی نمی‌سازد.
 
 ### آفلاین: ساخت ردشده نگه داشته می‌شود
@@ -120,7 +120,7 @@ flowchart TD
 
 ### دیالوگ «گذرنامهٔ فصل لازم است» (پس از `402`)
 
-هر رد گیت (ساخت فصل یا هدف، هم پیش‌سنجی کلاینت هم پاسخ سرور) به‌جای Toast خطا یک `PassRequiredDialog` کوچک باز می‌کند: آیکون بلیت، عنوان «گذرنامهٔ فصل لازم است»، همان `messageFa` سرور، و جملهٔ «آنچه نوشته بودی روی همین دستگاه مانده است.» اقدام‌ها: «دیدن گذرنامه‌ها» (اصلی، مستقیم به `PaymentModal`) و «بعداً» (ghost). هیچ عدد `402`، کد انگلیسی یا رنگ خطر نشان داده نمی‌شود، چون این رد نتیجهٔ قاعده است، نه خطا (گارد `tests/features/alef3-pass-ui.test.ts`). فرم هدف ورودی‌اش را نگه می‌دارد.
+هر رد گیت (ساخت فصل یا هدف، هم پیش‌سنجی کلاینت هم پاسخ سرور) به‌جای Toast خطا یک `PassRequiredDialog` کوچک باز می‌کند: آیکون بلیت، عنوان «گذرنامهٔ فصل لازم است»، همان `messageFa` سرور، و جملهٔ «آنچه نوشته بودی روی همین دستگاه مانده است.» اقدام‌ها: «دیدن گذرنامه‌ها» (اصلی، مستقیم به `PaymentModal`) و «بعداً» (ghost). برای `season_first` عنوان «اول یک فصل شروع کن» و اقدام اصلی «شروع فصل» است، نه خرید. هیچ عدد `402`، کد انگلیسی یا رنگ خطر نشان داده نمی‌شود، چون این رد نتیجهٔ قاعده است، نه خطا (گارد `tests/features/alef3-pass-ui.test.ts`). فرم هدف ورودی‌اش را نگه می‌دارد.
 
 ### دیالوگ پرداخت
 
@@ -164,11 +164,11 @@ stateDiagram-v2
 | پرداخت | `server/routes/payment.routes.ts` · `server/payment/adapter.ts` · `transitions.ts` · `types.ts` |
 | رابط پرداخت، راهنما، پنل، پیش‌سنجی کلاینت | `src/features/payment/PaymentModal.tsx` · `PassRequiredDialog.tsx` · `src/features/bootcamp/BootcampView.tsx` · `src/features/profile/components/SubscriptionPanel.tsx` · `src/app/passGateClient.ts` · `src/app/useAppProfileActions.ts` |
 | نگه‌داشت آفلاین `402` | `src/sync/offlineQueue/replay.ts` · `queueState.ts` (`requeuePassHeldItems`) · `src/sync/directMutation/helpers.ts` |
-| محتوای برنامهٔ راهنما | `shared/offer/guideProgram.ts` |
+| برنامهٔ راهنما | عنوان‌ها، درس نمونه و قوانین: `shared/offer/guideProgram.ts` · متن درس‌ها: `server/bootcamp/guideLessons.ts` |
 
 ## ۴. موارد باز و فرض‌ها
 
-1. **درگاه زنده:** ارائه‌دهندهٔ نهایی پرداخت هنوز انتخاب و متصل نشده است و پروداکشن Fail-Closed است. کارمزدهای پژوهش قیمت بودجه‌اند، نه صورتحساب.
+1. **درگاه زنده:** ارائه‌دهندهٔ نهایی پرداخت هنوز انتخاب و متصل نشده است و پروداکشن Fail-Closed است. نیازها: [`live-sms-and-payment.md`](../plans/live-sms-and-payment.md). کارمزدهای پژوهش قیمت بودجه‌اند، نه صورتحساب.
 2. **بازبینی قیمت:** قیمت‌ها پیش از دادهٔ خرید واقعی تعیین شده‌اند. قاعدهٔ بازبینی در [`analytics-kpi.md`](./analytics-kpi.md) §گذرنامه است.
 3. **رابط (الف۳):** انجام شد (پنل، مکث، دیالوگ پس از `402`، آناتومی پرداخت؛ دفتر #59). باز: فقط آزمون روی گوشی واقعی.
 4. **طول فرود نرم:** ۱۴ روز پیش‌فرض کاری در بازهٔ ۱۴ تا ۳۰ روز است.

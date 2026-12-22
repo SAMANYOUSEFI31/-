@@ -49,8 +49,8 @@ export function canonicalizeRecordValue(val: any): any {
 
 export function computeDeterministicTableDigest(records: any[]): string {
   const sorted = [...records].sort((a, b) => {
-    const idA = String(a.id ?? "");
-    const idB = String(b.id ?? "");
+    const idA = String(a.id ?? a.key ?? "");
+    const idB = String(b.id ?? b.key ?? "");
     if (idA < idB) return -1;
     if (idA > idB) return 1;
     return 0;
@@ -471,7 +471,7 @@ export async function runBackupVerification(
     // 1b. Compute deterministic record-level digests for all tables
     var tableDigests: Record<string, string> = {};
     for (const table of REQUIRED_TABLES) {
-      const records: any[] = await prisma.$queryRawUnsafe(`SELECT * FROM "${table}" ORDER BY id ASC;`);
+      const records: any[] = await prisma.$queryRawUnsafe(`SELECT * FROM "${table}" ORDER BY 1 ASC;`);
       tableDigests[table] = computeDeterministicTableDigest(records);
     }
 

@@ -15,8 +15,7 @@ const code = (rel: string) => read(rel).replace(/\/\*[\s\S]*?\*\//g, '').replace
 describe('pass gate dialog', () => {
   it('season and goal refusals open PassRequiredDialog instead of an error toast', () => {
     const app = read('src/App.tsx');
-    assert.match(app, /onPassRequired: \(messageFa\) => setPassRequiredMessage\(messageFa\)/);
-    assert.match(app, /onPassRequired: setPassRequiredMessage/);
+    assert.equal((app.match(/onPassRequired: showPassRequired/g) || []).length, 2, 'season and goal');
     const host = read('src/app/AppModalHost.tsx');
     assert.match(host, /<PassRequiredDialog/);
     const actions = read('src/app/useAppCycleActions.ts');
@@ -29,6 +28,19 @@ describe('pass gate dialog', () => {
     assert.doesNotMatch(src, /402/);
     assert.doesNotMatch(src, /PASS_REQUIRED|variant="danger/);
     assert.match(src, /دیدن گذرنامه‌ها/);
+  });
+
+  it('before the free first season the dialog leads to the season form, not to a purchase', () => {
+    const src = code('src/features/payment/PassRequiredDialog.tsx');
+    assert.match(src, /season_first/);
+    assert.match(src, /شروع فصل/);
+    assert.match(read('src/App.tsx'), /onStartSeasonFromPassRequired=\{\(\) => \{\s*setPassRequired\(null\);\s*setIsCreateCycleModalOpen\(true\);/);
+  });
+
+  it('a refused goal keeps its input: the old draft is consumed before the create runs', () => {
+    const view = read('src/features/goals/GoalsView.tsx');
+    const submit = view.slice(view.indexOf('onSubmit={(result) => {'));
+    assert.ok(submit.indexOf('onContinueDraftConsumed?.()') < submit.indexOf('onCreateGoal(result)'));
   });
 });
 
