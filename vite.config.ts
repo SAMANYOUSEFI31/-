@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
 
 const BUILD_ID_PLACEHOLDER = '__BUSHIDO_BUILD_ID__';
+const BUILD_ASSETS_PLACEHOLDER = "'__BUSHIDO_BUILD_ASSETS__'";
 
 function resolveBushidoBuildId(): string {
   const fromEnv =
@@ -41,7 +42,7 @@ function bushidoSwBuildPlugin(buildId: string): Plugin {
           );
       return stamped.replace('<html', `<html data-bushido-build="${buildId}"`);
     },
-    writeBundle(outputOptions) {
+    writeBundle(outputOptions, bundle) {
       const outDir = outputOptions.dir || path.resolve('dist');
       const swPath = path.join(outDir, 'sw.js');
       if (!fs.existsSync(swPath)) {
@@ -52,7 +53,16 @@ function bushidoSwBuildPlugin(buildId: string): Plugin {
       if (!raw.includes(BUILD_ID_PLACEHOLDER)) {
         console.warn('[bushido-sw-build] placeholder not found in sw.js');
       }
-      const stamped = raw.split(BUILD_ID_PLACEHOLDER).join(buildId);
+      if (!raw.includes(BUILD_ASSETS_PLACEHOLDER)) {
+        throw new Error('[bushido-sw-build] build file list placeholder not found in sw.js');
+      }
+      const files = Object.keys(bundle)
+        .filter((file) => /^assets\/.*\.(js|css)$/.test(file))
+        .sort()
+        .map((file) => JSON.stringify(`/${file}`));
+      const stamped = raw
+        .split(BUILD_ID_PLACEHOLDER).join(buildId)
+        .replace(BUILD_ASSETS_PLACEHOLDER, files.join(', '));
       fs.writeFileSync(swPath, stamped, 'utf8');
     }
   };

@@ -45,27 +45,43 @@
   letter-spacing: 0.12em;
 }
 
-.bushido-boot-slow {
-  display: none;
+.bushido-boot-note {
+  display: flex;
   margin-top: 1.5rem;
+  max-width: 20rem;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
+  gap: 1rem;
 }
 
-.bushido-boot-slow-text {
-  font-size: 11px;
+.bushido-boot-note[hidden],
+.bushido-boot-retry[hidden] {
+  display: none;
+}
+
+.bushido-boot-text {
+  font-size: 14px;
+  line-height: 1.9;
   color: #a1a1aa;
   margin: 0;
 }
 
-.bushido-boot-reload {
-  padding: 0.4rem 0.8rem;
+.bushido-boot-retry {
+  min-height: 44px;
+  padding: 0 1.25rem;
   background: #27272a;
   border: 1px solid #3f3f46;
   color: #f4f4f5;
-  border-radius: 8px;
-  font-size: 11px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
   font-family: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bushido-boot-shell,
+  .bushido-boot-mark {
+    animation: none;
+  }
 }

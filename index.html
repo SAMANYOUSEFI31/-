@@ -39,6 +39,8 @@
 
     <!-- فونت‌ها: self-host از @fontsource در main.tsx؛ splash از /boot-shell.css (سازگار با CSP بدون Google Fonts) -->
     <link rel="stylesheet" href="/boot-shell.css" />
+    <!-- بی defer و پیش از باندل: خطای بار نشدن فایل‌ها را از اول می‌بیند (ADR-045) -->
+    <script src="/boot-shell.js"></script>
   </head>
   <body class="surface-z0 text-role-primary selection:bg-rose selection:text-white font-sans antialiased overflow-x-hidden">
     <div id="root">
@@ -53,15 +55,12 @@
         />
         <div class="bushido-boot-title">بوشیدو</div>
         <div class="bushido-boot-subtitle">BUSHIDO DISCIPLINE OS</div>
-        <div id="bushido-slow-loader" class="bushido-boot-slow">
-          <p class="bushido-boot-slow-text">بارگذاری بیش از حد معمول طول کشید</p>
-          <button id="bushido-force-reload" type="button" class="bushido-boot-reload">
-            پاک‌سازی کَش و بارگذاری مجدد
-          </button>
+        <div id="bushido-boot-note" class="bushido-boot-note" role="status" hidden>
+          <p id="bushido-boot-text" class="bushido-boot-text"></p>
+          <button id="bushido-boot-retry" type="button" class="bushido-boot-retry" hidden>دوباره امتحان کن</button>
         </div>
       </div>
     </div>
-    <script src="/boot-shell.js" defer></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

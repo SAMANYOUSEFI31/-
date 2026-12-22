@@ -18,6 +18,7 @@ import {
 } from '../../shared/types';
 import { BattlefieldView } from '../features/battlefield/BattlefieldView';
 import { ViewLoadingSkeleton } from '../shared/components/feedback/ViewLoadingSkeleton';
+import { lazyView } from '../shared/components/feedback/lazyView';
 import { PageContainer } from '../shared/components/layout/PageContainer';
 import type { MotionTransition } from '../shared/motion/presets';
 import type { FeatureFlags } from '../../shared/config/featureFlags';
@@ -25,22 +26,22 @@ import { isFeatureEnabled } from '../../shared/config/featureFlags';
 import type { CreateGoalFlowResult } from '../features/goals';
 import type { MissionDraft } from '../features/goals/missionGoal';
 
-const CycleDashboardView = React.lazy(() =>
+const CycleDashboardView = lazyView(() =>
   import('../features/dashboard/CycleDashboardView').then(m => ({ default: m.CycleDashboardView }))
 );
-const ArchivesView = React.lazy(() =>
+const ArchivesView = lazyView(() =>
   import('../features/archives/ArchivesView').then(m => ({ default: m.ArchivesView }))
 );
-const ProfileSettingsView = React.lazy(() =>
+const ProfileSettingsView = lazyView(() =>
   import('../features/profile/ProfileSettingsView').then(m => ({ default: m.ProfileSettingsView }))
 );
-const AdminView = React.lazy(() =>
+const AdminView = lazyView(() =>
   import('../features/admin/AdminView').then(m => ({ default: m.AdminView }))
 );
-const BootcampView = React.lazy(() =>
+const BootcampView = lazyView(() =>
   import('../features/bootcamp/BootcampView').then(m => ({ default: m.BootcampView }))
 );
-const GoalsView = React.lazy(() =>
+const GoalsView = lazyView(() =>
   import('../features/goals/GoalsView').then(m => ({ default: m.GoalsView }))
 );
 

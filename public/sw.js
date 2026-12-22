@@ -4,9 +4,14 @@ const SW_VERSION = '__BUSHIDO_BUILD_ID__';
 const STATIC_CACHE_NAME = 'bushido-static-' + SW_VERSION;
 const RUNTIME_CACHE_NAME = 'bushido-runtime-' + SW_VERSION;
 
+// Every script and style of this build, stamped by the same plugin. With all of them saved at
+// install, a page of this build keeps opening every section after a later deploy removed its
+// files from the server, and offline too (ADR-045).
+const BUILD_ASSETS = ['__BUSHIDO_BUILD_ASSETS__'];
+/** A navigation that gets no answer for this long opens the saved shell instead. */
+const NAVIGATION_TIMEOUT_MS = 5000;
+
 const PRECACHE_ASSETS = [
-  '/',
-  '/index.html',
   '/manifest.json',
   '/boot-shell.css',
   '/boot-shell.js',
@@ -23,9 +28,37 @@ const PRECACHE_ASSETS = [
 // worker takes over (swUpdateManager, ADR-028): immediately when the page
 // already runs this build, otherwise at a safe moment while the app is hidden.
 // A first install (no previous worker) activates on its own.
+//
+// The shell and its files are one set: if any of them cannot be saved, the
+// install fails, the previous worker stays, and the browser tries again later.
+async function precacheBuild(cache) {
+  const shell = await fetch('/index.html', { cache: 'no-cache' });
+  if (!shell.ok) throw new Error('[PWA] shell unavailable: ' + shell.status);
+  const html = await shell.clone().text();
+  if (!html.includes('data-bushido-build="' + SW_VERSION + '"')) {
+    throw new Error('[PWA] shell belongs to another build');
+  }
+  await Promise.all(
+    BUILD_ASSETS.map(async (url) => {
+      const response = await fetch(url);
+      if (!response.ok || response.headers.get('content-type')?.includes('text/html')) {
+        throw new Error('[PWA] build file unavailable: ' + url);
+      }
+      await cache.put(url, response);
+    })
+  );
+  await cache.put('/index.html', shell);
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(STATIC_CACHE_NAME).then(async (cache) => {
+      try {
+        await precacheBuild(cache);
+      } catch (err) {
+        await caches.delete(STATIC_CACHE_NAME);
+        throw err;
+      }
       await Promise.allSettled(
         PRECACHE_ASSETS.map(async (url) => {
           try {
@@ -41,6 +74,21 @@ self.addEventListener('install', (event) => {
     })
   );
 });
+
+// Network first; the saved shell when the network fails, errors or does not answer in time.
+// The shell is only ever the one saved at install, so it always matches the saved files.
+async function openShell(request) {
+  const network = fetch(request, { cache: 'no-store' });
+  const cache = await caches.open(STATIC_CACHE_NAME);
+  const saved = await cache.match('/index.html');
+  if (!saved) return network;
+  const answered = network.then(
+    (response) => (response.status >= 500 ? saved : response),
+    () => saved
+  );
+  const timedOut = new Promise((resolve) => setTimeout(() => resolve(saved), NAVIGATION_TIMEOUT_MS));
+  return Promise.race([answered, timedOut]);
+}
 
 // Activate: Clean up old caches from previous builds, then claim clients.
 self.addEventListener('activate', (event) => {
@@ -125,26 +173,7 @@ self.addEventListener('fetch', (event) => {
 
   // 2. Navigation Requests (HTML entry points): Network-First with Cache Fallback
   if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request, { cache: 'no-store' })
-        .then((response) => {
-          if (response && response.status === 200) {
-            const copy = response.clone();
-            caches.open(STATIC_CACHE_NAME).then((cache) => {
-              cache.put(request, copy);
-              cache.put('/index.html', copy.clone());
-            });
-          }
-          return response;
-        })
-        .catch(async () => {
-          const cached = await caches.match(request, { ignoreSearch: true });
-          if (cached) return cached;
-          const indexCached = await caches.match('/index.html', { ignoreSearch: true });
-          if (indexCached) return indexCached;
-          return caches.match('/', { ignoreSearch: true });
-        })
-    );
+    event.respondWith(openShell(request));
     return;
   }
 
@@ -162,7 +191,7 @@ self.addEventListener('fetch', (event) => {
 
   if (isHashedAsset) {
     event.respondWith(
-      caches.match(request).then((cached) => {
+      caches.match(request, { ignoreVary: true }).then((cached) => {
         if (cached) return cached;
         return fetch(request).then((networkResponse) => {
           if (

@@ -1,138 +1,112 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
-import { ShieldAlert, RotateCcw, RefreshCw, AlertTriangle, Home } from 'lucide-react';
-import { clearUserLocalState, getActiveAccountId, safeRemoveLocalStorage } from '../../../sync/storageUtils';
-import { clearSessionToken } from '../../auth/sessionTokenStore';
+import { RefreshCw } from 'lucide-react';
+import { getActiveAccountId, setAsideStoredState } from '../../../sync/storageUtils';
+import { canReloadAfterCrash, reloadAfterCrash } from '../../pwa/chunkRecovery';
 
-import { Button, Card } from '../../../design-system';
+import { Button, Card, Spinner } from '../../../design-system';
+
 interface Props {
   children: ReactNode;
 }
 
 interface State {
-  hasError: boolean;
   error: Error | null;
-  errorInfo: ErrorInfo | null;
+  /** The one silent reload is on its way; draw a loader, not a message. */
+  reloading: boolean;
+  componentStack: string | null;
 }
 
+/**
+ * Last resort for a crash while drawing (ADR-045). The first crash reloads the app silently; only
+ * if it crashes again does this screen appear. No button here deletes anything the user wrote.
+ */
 export class ErrorBoundary extends Component<Props, State> {
-  public state: State = {
-    hasError: false,
-    error: null,
-    errorInfo: null
-  };
+  public state: State = { error: null, reloading: false, componentStack: null };
 
-  public static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error, errorInfo: null };
+  public static getDerivedStateFromError(error: Error): Partial<State> {
+    // In development the error itself is what the developer needs to see.
+    return { error, reloading: !import.meta.env?.DEV && canReloadAfterCrash() };
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('Uncaught runtime error caught by Bushido ErrorBoundary:', error, errorInfo);
-    this.setState({ errorInfo });
+    this.setState({ componentStack: errorInfo.componentStack ?? null });
+    if (this.state.reloading) {
+      void reloadAfterCrash().then((ok) => {
+        if (!ok) this.setState({ reloading: false });
+      });
+    }
   }
 
-  private handleReload = () => {
-    window.location.reload();
-  };
-
-  private handleResetLocal = () => {
-    try {
-      const activeId = getActiveAccountId();
-      clearUserLocalState(activeId);
-      clearUserLocalState(null); // Clear guest storage too
-      safeRemoveLocalStorage('bushido_discipline_os_v1');
-      safeRemoveLocalStorage('bushido_system_state_v1');
-      safeRemoveLocalStorage('bushido_active_account_id');
-      clearSessionToken();
-      sessionStorage.clear();
-    } catch (e) {
-      console.warn('Failed to clear storage:', e);
-    }
-    window.location.reload();
-  };
-
   public render() {
-    if (this.state.hasError) {
+    const { error, reloading, componentStack } = this.state;
+    if (!error) return this.props.children;
+    if (reloading) {
       return (
-        <div 
-          className="min-h-dvh surface-z0 text-role-primary flex items-center justify-center p-4 font-sans"
-          dir="rtl"
-        >
-          <Card className="w-full max-w-lg space-y-6">
-            
-            {/* Header Icon & Title */}
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 radius-control bg-danger-subtle border border-danger-subtle flex items-center justify-center text-danger shrink-0 shadow-raised">
-                <ShieldAlert className="w-6 h-6" />
-              </div>
-              <div className="space-y-1">
-                <h1 className="ds-page-title">
-                  مهار خطای غیرمنتظره سامانه
-                </h1>
-                <p className="text-sm text-role-secondary leading-relaxed">
-                  سیستم محافظت بوشیدو خطای رندرینگ را کنترل کرده تا یکپارچگی داده‌های شما حفظ شود.
-                </p>
-              </div>
-            </div>
-
-            {/* Error detail banner */}
-            {import.meta.env.DEV ? (
-              <div className="surface-z0 border border-danger-subtle radius-container p-4 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-danger">
-                  <AlertTriangle className="w-4 h-4 text-danger shrink-0" />
-                  <span>پیام خطا (محیط توسعه):</span>
-                </div>
-                <p className="text-xs font-mono text-role-primary break-words leading-relaxed">
-                  {this.state.error?.message || 'یک خطای نامشخص در رابط کاربری رخ داده است.'}
-                </p>
-                {this.state.errorInfo?.componentStack && (
-                  <details className="mt-2 text-xs text-role-muted font-mono">
-                    <summary className="cursor-pointer text-role-secondary hover:text-role-primary">نمایش ردپای کامپوننت‌ها</summary>
-                    <pre className="mt-2 p-2 surface-z2 border-standard radius-control-sm overflow-x-auto text-xs text-role-secondary text-start whitespace-pre-wrap" dir="ltr">
-                      {this.state.errorInfo.componentStack}
-                    </pre>
-                  </details>
-                )}
-              </div>
-            ) : (
-              <div className="surface-z0 border-standard radius-container p-4 text-center space-y-2">
-                <p className="text-xs text-role-secondary leading-relaxed">
-                  اطلاعات و رکوردهای شما در حافظه محلی ذخیره شده‌اند. با کلیک روی دکمه زیر، سامانه به‌صورت خودکار بازیابی می‌شود.
-                </p>
-              </div>
-            )}
-
-            {/* Actions */}
-            <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
-              <Button variant="primary"
-                type="button"
-                onClick={this.handleReload}
-                className="w-full sm:flex-1"
-                title="بارگذاری مجدد بدون دستکاری و حذف داده‌های ثبت‌شده"
-              >
-                <RefreshCw className="w-4 h-4" />
-                <span>بارگذاری مجدد (حفظ تمام داده‌ها)</span>
-              </Button>
-
-              <Button variant="secondary"
-                type="button"
-                onClick={this.handleResetLocal}
-                className="w-full sm:w-auto"
-                title="پاکسازی کش محلی مرورگر و بازنشانی وضعیت اولیه"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>بازنشانی کامل حافظه موقت</span>
-              </Button>
-            </div>
-
-            {/* Footer notice */}
-            <p className="text-xs text-role-muted text-center leading-relaxed border-t border-standard pt-4">
-              داده‌های ثبت‌شده و گزارش‌های روزانه شما کاملاً امن هستند؛ دکمه «بارگذاری مجدد» صفحه را بدون پاکسازی داده‌ها بازیابی می‌کند.
-            </p>
-          </Card>
+        <div className="min-h-dvh surface-z0 flex items-center justify-center" dir="rtl">
+          <Spinner label="در حال باز کردن" />
         </div>
       );
     }
-
-    return this.props.children;
+    return <CrashScreen error={error} componentStack={componentStack} atHome={isAtHome()} signedIn={Boolean(getActiveAccountId())} online={navigator.onLine !== false} />;
   }
+}
+
+function isAtHome(): boolean {
+  return typeof window === 'undefined' || ['/', '/battlefield'].includes(window.location.pathname);
+}
+
+/** Starts from a fresh copy (account or sample); the old copy and the unsent queue are kept. */
+function reopenFresh() {
+  setAsideStoredState(getActiveAccountId());
+  window.location.reload();
+}
+
+export interface CrashScreenProps {
+  error: Error;
+  componentStack?: string | null;
+  /** Crashed on the home page, so «رفتن به میدان» would lead back here. */
+  atHome: boolean;
+  signedIn: boolean;
+  online: boolean;
+}
+
+export function CrashScreen({ error, componentStack, atHome, signedIn, online }: CrashScreenProps) {
+  return (
+    <div className="min-h-dvh surface-z0 text-role-primary flex items-center justify-center p-4 font-sans" dir="rtl">
+      <Card className="w-full max-w-lg space-y-6" role="alert">
+        <div className="space-y-2">
+          <h1 className="ds-page-title">صفحه درست باز نشد</h1>
+          <p className="text-sm text-role-secondary leading-relaxed">
+            مشکل از بوشیدو است، نه از تو. چیزی از نوشته‌های ذخیره‌شده‌ات پاک نشده است.
+          </p>
+        </div>
+
+        {import.meta.env?.DEV && (
+          <pre className="surface-z2 radius-control p-4 overflow-x-auto text-xs text-role-secondary whitespace-pre-wrap" dir="ltr">
+            {error.message}
+            {componentStack}
+          </pre>
+        )}
+
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Button variant="primary" onClick={() => window.location.reload()} className="w-full sm:flex-1">
+            <RefreshCw className="w-4 h-4" aria-hidden="true" />
+            <span>دوباره باز کن</span>
+          </Button>
+          {atHome ? (
+            online && (
+              <Button variant="secondary" onClick={reopenFresh} className="w-full sm:flex-1">
+                {signedIn ? 'گرفتن دوباره از حساب' : 'باز کردن نمونهٔ تازه'}
+              </Button>
+            )
+          ) : (
+            <Button variant="secondary" onClick={() => window.location.assign('/')} className="w-full sm:flex-1">
+              رفتن به میدان
+            </Button>
+          )}
+        </div>
+      </Card>
+    </div>
+  );
 }
