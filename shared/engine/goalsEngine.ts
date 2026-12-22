@@ -3,7 +3,7 @@
  * source: decided (prompt §5.4–5.5 / §2.2)
  */
 
-import { daysBetween } from '../utils/dateUtils';
+import { addDaysToDate, daysBetween } from '../utils/dateUtils';
 
 /** Max inclusive span: end = start + 89 → 90 calendar days. source: decided (prompt §2.2) */
 export const GOAL_MAX_DURATION_DAYS_EXCLUSIVE = 89;
@@ -78,6 +78,30 @@ function isValidYmd(date: string | null | undefined): boolean {
 export function weekdayForDate(dateStr: string): number {
   const [y, m, d] = dateStr.split('-').map(Number);
   return new Date(y, m - 1, d, 12, 0, 0).getDay();
+}
+
+/** Same weekly plan: order does not matter and an empty plan means every day. */
+export function sameWeekdays(a?: number[] | null, b?: number[] | null): boolean {
+  const key = (days?: number[] | null) =>
+    [0, 1, 2, 3, 4, 5, 6].filter((d) => !days?.length || days.map(Number).includes(d)).join(',');
+  return key(a) === key(b);
+}
+
+/**
+ * ADR-042 §6: true when moving a goal range from `current` to `next` adds or removes a day
+ * before the device's `today`. A closed day keeps the meaning it had; from today on is free.
+ */
+export function changesClosedGoalDays(
+  current: Pick<GoalLike, 'startDate' | 'endDate'>,
+  next: Pick<GoalLike, 'startDate' | 'endDate'>,
+  today: string
+): boolean {
+  const yesterday = addDaysToDate(today, -1);
+  const closedDays = ({ startDate, endDate }: Pick<GoalLike, 'startDate' | 'endDate'>) => {
+    const last = endDate < yesterday ? endDate : yesterday;
+    return startDate > last ? '' : `${startDate}..${last}`;
+  };
+  return closedDays(current) !== closedDays(next);
 }
 
 export function isHabitScheduledOn(habit: Pick<GoalHabitLike, 'daysOfWeek'>, dateStr: string): boolean {

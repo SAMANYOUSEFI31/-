@@ -135,6 +135,10 @@ export interface AppTabShellProps {
   ) => void;
   /** Ready content under «شروع فصل» between two seasons (ADR-042 §5). */
   seasonGapNotice?: React.ReactNode;
+  guideLesson?: { title: string; onOpen: () => void } | null;
+  /** A lesson a guide line asked for; the guide opens on it once. */
+  requestedGuideDay?: number | null;
+  onGuideDayShown?: () => void;
   onDashboardSelectDate: (date: string) => void;
   onDashboardNavigateTab: (tab: string) => void;
   onSelectCycle: (cycle: Cycle) => void;
@@ -213,6 +217,9 @@ export function AppTabShell({
   seasonEnd = null,
   onGoalEndDecide,
   seasonGapNotice,
+  guideLesson,
+  requestedGuideDay,
+  onGuideDayShown,
   onDashboardSelectDate,
   onDashboardNavigateTab,
   onSelectCycle,
@@ -293,6 +300,7 @@ export function AppTabShell({
               onClearGoalHabitMissed={onClearGoalHabitMissed}
               onGoalEndDecide={onGoalEndDecide}
               seasonGapNotice={seasonGapNotice}
+              guideLesson={guideLesson}
             />
           </motion.div>
         )}
@@ -427,6 +435,8 @@ export function AppTabShell({
               <BootcampView
                 authToken={authToken}
                 pass={userProfile ?? undefined}
+                initialDay={requestedGuideDay}
+                onInitialDayShown={onGuideDayShown}
                 cycle={currentCycle && !isSampleCycle(currentCycle) && !currentCycle.isArchived ? currentCycle : null}
                 logicalToday={logicalToday}
                 onOpenPayment={onOpenPaymentModal}

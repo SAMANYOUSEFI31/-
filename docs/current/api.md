@@ -1,6 +1,6 @@
 # قرارداد API و روتینگ سرور (API SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-043](../decisions/043-postgres-aggregates-and-scale.md)؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ N4: سقف یادداشت مرور؛ N6: یادآور تقویم؛ ممیزی Gemini: `loggedOnDay`؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل: `focusGoalHabitId`، پنجرهٔ ثبت با تأخیر و `clientLogicalToday`، کات‌آف ۰..۴؛ تأییدشده مستقیم از فایل‌های `server/routes/*.routes.ts`، `server.ts`، `api/index.js`، `server/middleware/security.ts`، `server/utils/validation.ts`، `server/utils/logDateWindow.ts` و `server/db/goals.ts`)
+> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (N5: محافظ روز بسته؛ [ADR-043](../decisions/043-postgres-aggregates-and-scale.md)؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ N4: سقف یادداشت مرور؛ N6: یادآور تقویم؛ ممیزی Gemini: `loggedOnDay`؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل: `focusGoalHabitId`، پنجرهٔ ثبت با تأخیر و `clientLogicalToday`، کات‌آف ۰..۴؛ تأییدشده مستقیم از فایل‌های `server/routes/*.routes.ts`، `server.ts`، `api/index.js`، `server/middleware/security.ts`، `server/utils/validation.ts`، `server/utils/logDateWindow.ts` و `server/db/goals.ts`)
 >
 > **منبع حقیقت برای:** فهرست کامل مسیرهای `/api/*`، سطح دسترسی، کدهای خطای استاندارد، محدودیت نرخ (Rate Limit) و قرارداد روتینگ Vercel (`?path=`).
 >
@@ -89,13 +89,13 @@ flowchart TD
 | ---------------------- | ------------------------------------ | ------ | --------------------------------------------------------- |
 | `GET`                  | `/api/goals` · `/api/goals/:id`      | کاربر  | فهرست یا جزئیات اهداف                                     |
 | `POST`                 | `/api/goals`                         | کاربر  | ساخت هدف (فلگ `goalHierarchy` برای `parentId`؛ ایدمپوتنت با `id`/`clientOperationId` پیش از سقف)؛ پس از پایان فصل رایگان بدون گذرنامه `402 PASS_REQUIRED` |
-| `PATCH`                | `/api/goals/:id`                     | کاربر  | ویرایش هدف (نیازمند `expectedRevision`؛ نوشتن شرطی روی `revision`) |
+| `PATCH`                | `/api/goals/:id`                     | کاربر  | ویرایش هدف (نیازمند `expectedRevision`؛ نوشتن شرطی روی `revision`). تغییر `startDate`/`endDate` که روزی پیش از امروزِ دستگاه را کم یا زیاد کند `400 VALIDATION_ERROR` است؛ «امروز» از `clientLogicalToday` اختیاری بدنه خوانده می‌شود (همان `lateWindowLogicalToday` ثبت روز: آینده یا بدشکل نادیده گرفته می‌شود و بی آن سهل‌گیرانه‌ترین امروزِ روی زمین) |
 | `POST`                 | `/api/goals/:id/archive`             | کاربر  | بایگانی هدف (مسیر `DELETE` عمداً وجود ندارد)              |
 | `GET`                  | `/api/goals/:id/habits`              | کاربر  | عادت‌های پیوندخورده به یک هدف                             |
 | `POST`                 | `/api/goals/:id/habits`              | کاربر  | ساخت عادت و پیوند به هدف (فلگ `habitBank` برای بانک؛ ایدمپوتنت با `id`/`clientOperationId` پیش از سقف) |
-| `PATCH`                | `/api/goals/:goalId/habits/:habitId` | کاربر  | ویرایش عادت در بافت هدف                                   |
+| `PATCH`                | `/api/goals/:goalId/habits/:habitId` | کاربر  | ویرایش عادت در بافت هدف؛ مجموعهٔ `daysOfWeek` متفاوت با مقدار فعلی `400 VALIDATION_ERROR` است |
 | `GET`                  | `/api/goal-habits`                   | کاربر  | همهٔ عادت‌های مستقل کاربر (M2)                            |
-| `PATCH`                | `/api/goal-habits/:habitId`          | کاربر  | ویرایش یا بایگانی عادت مستقل (نیازمند `expectedRevision`؛ بایگانی/بازگرداندن `archivedAt` و `archivedPeriods` را با هم می‌فرستد) |
+| `PATCH`                | `/api/goal-habits/:habitId`          | کاربر  | ویرایش یا بایگانی عادت مستقل (نیازمند `expectedRevision`؛ بایگانی/بازگرداندن `archivedAt` و `archivedPeriods` را با هم می‌فرستد؛ مجموعهٔ `daysOfWeek` متفاوت رد می‌شود) |
 | `GET` / `PUT`          | `/api/goal-habit-links`              | کاربر  | دریافت یا ایجاد/بازگردانی پیوند عادت ↔ هدف                |
 | `POST`                 | `/api/goal-habit-links/unlink`       | کاربر  | جدا کردن عادت از هدف (تغییر وضعیت، بدون حذف ردیف)         |
 | `GET` / `PUT`          | `/api/goal-pillar-links`             | کاربر  | دریافت یا ایجاد پیوند فقط‌خواندنی هدف → پایهٔ خانه        |

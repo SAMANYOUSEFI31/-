@@ -1,6 +1,6 @@
 # واژه‌نامهٔ معیار و راهنمای لحن و کپی (Glossary & Copy SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ («مأموریت این فصل»، ADR-041؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): چهار پایه، «مأموریت امروز»، «روز پیشرو»، جملهٔ وعدهٔ تازه؛ تأییدشده از `shared/engine/deterministicSensei.ts`، `shared/config/reviewStrategicTurnCopy.ts`، `shared/config/goalSoftChecksCopy.ts`، `shared/engine/firstRun.ts` و بنر ثبت دیرهنگام میدان)
+> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (N5: خط راهنما؛ «مأموریت این فصل»، ADR-041؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): چهار پایه، «مأموریت امروز»، «روز پیشرو»، جملهٔ وعدهٔ تازه؛ تأییدشده از `shared/engine/deterministicSensei.ts`، `shared/config/reviewStrategicTurnCopy.ts`، `shared/config/goalSoftChecksCopy.ts`، `shared/engine/firstRun.ts` و بنر ثبت دیرهنگام میدان)
 >
 > **منبع حقیقت برای:** نام‌گذاری رسمی مفاهیم در رابط کاربری، واژگان ممنوع، لحن برند و الگوهای کپی فارسی.
 >
@@ -58,7 +58,7 @@
 | **سوابق / بایگانی**          | Archives                 | مسیر `/archives`                | تاریخچهٔ فصل‌ها و روزهای گذشته                               |
 | **بیشتر**                    | More                     | تب `profile` (`/more`)          | حساب، تنظیمات، راهنما و سوابق                                 |
 | **مربی**                     | Coach / Sensei           | `deterministicSensei.ts`        | راهنمای قاعده‌محور محلی (بدون چت AI زنده)                     |
-| **راهنما**                   | Guide                    | `/api/bootcamp/*`، `GUIDE_PROGRAM` | درس‌های راهنما؛ با گذرنامهٔ فصل باز است                     |
+| **راهنما**                   | Guide                    | `/api/bootcamp/*`، `GUIDE_PROGRAM` | درس‌های راهنما؛ با گذرنامهٔ فصل باز است. خط درون‌بافتی: «درس امروز: {عنوان}» (مرور هفتگی) و «درس «{عنوان}»» + «خواندن» (پس از کالبدشکافی) |
 | **گذرنامهٔ فصل**             | Cycle Pass               | `cycle_pass_90d` · `cycle_pass_annual` | ساخت فصل و هدف تازه پس از فصل اول رایگان + درس‌ها ([ADR-040](../decisions/040-cycle-pass.md)) |
 | **فصل اول رایگان**           | Free first season        | `freeSeasonEndsOn`              | یک بار برای هر حساب، حداکثر ۳۰ روز                            |
 

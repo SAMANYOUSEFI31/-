@@ -85,6 +85,7 @@ import { useReplayQuarantineNotices } from './app/replayQuarantine';
 import { goalCreateRefusal } from './app/passGateClient';
 import type { PassRequiredNotice } from './features/payment/PassRequiredDialog';
 import { passPauseOffer } from './app/passPauseOffer';
+import { useGuideHints } from './app/useGuideHints';
 import { SeasonGapNotice } from './app/SeasonGapNotice';
 import { usePassPause } from './app/usePassPause';
 
@@ -626,6 +627,14 @@ export default function App() {
 
   // ADR-042 §5: src/app decides the pause bridge; the Battlefield gets ready content only.
   const passOffer = authToken ? passPauseOffer(systemState.userProfile, systemState.cycles, logicalToday) : 'none';
+  const guideHints = useGuideHints({
+    profile: authToken ? systemState.userProfile ?? null : null,
+    cycle: currentCycle,
+    logicalToday,
+    openGuide: () => navigateTab('bootcamp'),
+    showAppToast,
+    saveLog: handleUpdateLog,
+  });
   const passPause = usePassPause({ authToken, logicalToday, onPassUpdated: handleUpgradeSuccess, onShowToast: showAppToast });
 
   // ADR-031: live updates from other tabs and devices.
@@ -1055,6 +1064,9 @@ export default function App() {
           onQuickAddMission={isSeasonMissionPending ? undefined : handleQuickAddMission}
           seasonEnd={seasonEnd}
           onGoalEndDecide={handleGoalEndDecide}
+          guideLesson={guideHints.guideLesson}
+          requestedGuideDay={guideHints.requestedGuideDay}
+          onGuideDayShown={guideHints.onGuideDayShown}
           seasonGapNotice={
             passOffer === 'none' ? null : <SeasonGapNotice offer={passOffer} busy={passPause.busy} onPause={passPause.pausePass} />
           }
@@ -1116,7 +1128,7 @@ export default function App() {
           currentOwnerId={currentOwnerId}
           hasSessionFirstValue={hasSessionFirstValue}
           onSelectAutopsyLog={nextLog => setAutopsyTargetLog(nextLog)}
-          onSaveAutopsyLog={handleUpdateLog}
+          onSaveAutopsyLog={guideHints.saveAutopsyLog}
           onCloseAutopsy={() => setAutopsyTargetLog(null)}
           onClosePayment={() => setIsPaymentModalOpen(false)}
           onUpgradeSuccess={handleUpgradeSuccess}

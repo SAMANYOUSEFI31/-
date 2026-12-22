@@ -28,6 +28,8 @@ export interface WeeklyReviewCardProps {
   onAdjust: (note?: string) => void;
   /** «پایان» — opens the early-end confirmation; nothing is stored until it is confirmed. */
   onEnd: (note?: string) => void;
+  /** Today's guide lesson for a reader with access (ADR-041 §8); shown once the card is open. */
+  guideLesson?: { title: string; onOpen: () => void } | null;
   /** Snooze only (X). Not a course decision. */
   onLater: () => void;
 }
@@ -47,6 +49,7 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
   onAdjust,
   onEnd,
   onLater,
+  guideLesson = null,
 }) => {
   const draftId = `weekly-review:${cycleId}:${periodStart}`;
   const [note, setNote] = useState(() => readNamespacedDraft(ownerId, draftId) || '');
@@ -181,6 +184,14 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
               </span>
             </RowButton>
           </div>
+          {guideLesson ? (
+            <p className="text-sm text-role-secondary leading-relaxed text-start">
+              درس امروز:{' '}
+              <Button variant="link" type="button" id="weekly-review-guide-link" onClick={guideLesson.onOpen}>
+                {guideLesson.title}
+              </Button>
+            </p>
+          ) : null}
         </div>
       )}
     </DueCard>

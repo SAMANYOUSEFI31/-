@@ -16,7 +16,13 @@ import {
   ValidationError,
   isPrismaUniqueConflict,
 } from './errors.js';
-import { validateGoalPlacement, isLinkActive } from '../../shared/engine/goalsEngine.js';
+import {
+  validateGoalPlacement,
+  isLinkActive,
+  changesClosedGoalDays,
+  sameWeekdays,
+} from '../../shared/engine/goalsEngine.js';
+import { lateWindowLogicalToday } from '../utils/logDateWindow.js';
 import { linkGoalHabit, getUserGoalHabitLinks, deleteGoalLinksForUser } from './goalLinks.js';
 import {
   PRODUCT_LIMITS,
@@ -330,6 +336,10 @@ export async function createGoal(userId: string, data: CreateGoalInput): Promise
   return { ...newGoal };
 }
 
+const CLOSED_GOAL_RANGE_FA =
+  'روزهای گذشتهٔ هدف بسته است؛ شروع و پایان را فقط از امروز به بعد می‌شود جابه‌جا کرد.';
+const FROZEN_WEEKDAYS_FA = 'برای تغییر روزها، این گام را بایگانی کن و گام تازه بساز.';
+
 export interface UpdateGoalInput {
   clientOperationId?: string;
   title?: string;
@@ -339,6 +349,8 @@ export interface UpdateGoalInput {
   endDate?: string;
   parentId?: string | null;
   status?: string;
+  /** Device logical day of the change; missing or implausible = judged leniently. */
+  clientLogicalToday?: string;
   expectedRevision?: number;
   limits?: ProductLimits;
 }
@@ -389,6 +401,12 @@ export async function updateGoal(
     isUpdate: true,
   });
   if (issues.length) throw placementError(issues);
+
+  // ADR-042 §6: no day before the device's today may join or leave the range.
+  const today = lateWindowLogicalToday(data.clientLogicalToday);
+  if (changesClosedGoalDays(current, { startDate: nextStart, endDate: nextEnd }, today)) {
+    throw new ValidationError(CLOSED_GOAL_RANGE_FA);
+  }
 
   const now = isoNow();
   const endedAt =
@@ -696,6 +714,11 @@ export async function updateGoalHabit(
       currentRevision: current.revision,
       expectedRevision: data.expectedRevision,
     });
+  }
+
+  // ADR-042 §6: a new weekly plan would reread closed days; it needs a new step.
+  if (data.daysOfWeek !== undefined && !sameWeekdays(current.daysOfWeek, data.daysOfWeek)) {
+    throw new ValidationError(FROZEN_WEEKDAYS_FA);
   }
 
   const now = isoNow();

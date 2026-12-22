@@ -38,6 +38,9 @@ export interface BootcampViewProps {
   onOpenPayment?: () => void;
   /** Opens the battlefield: the day is logged there, never by reading a lesson. */
   onLogToday?: () => void;
+  /** Lesson to open on arrival (a guide line in the core asked for it). */
+  initialDay?: number | null;
+  onInitialDayShown?: () => void;
 }
 
 
@@ -59,6 +62,8 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
   logicalToday,
   onOpenPayment,
   onLogToday,
+  initialDay = null,
+  onInitialDayShown,
 }) => {
   const program = GUIDE_PROGRAM;
   const [serverAccess, setServerAccess] = useState<PassFields | null>(null);
@@ -84,7 +89,10 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
   }, [cycle, logicalToday]);
   const todaysLesson = cycleDay ? guideDayForCycleDay(cycleDay.day, program) : null;
 
-  const [pickedDay, setPickedDay] = useState<number | null>(null);
+  const [pickedDay, setPickedDay] = useState<number | null>(initialDay);
+  useEffect(() => {
+    if (initialDay !== null) onInitialDayShown?.();
+  }, [initialDay, onInitialDayShown]);
   const todaysLessonEntry = todaysLesson ? program.days.find((d) => d.dayIndex === todaysLesson) : undefined;
   const defaultDay =
     todaysLessonEntry && canReadGuideDay(offer.guide, Boolean(todaysLessonEntry.isPreview))

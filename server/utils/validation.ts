@@ -568,6 +568,8 @@ export const updateGoalSchema = z
     startDate: dateStringSchema.optional(),
     endDate: dateStringSchema.optional(),
     status: goalStatusSchema.optional(),
+    /** The device's day when the user made the change (closed-day guard, ADR-042 §6). */
+    clientLogicalToday: clientLogicalTodaySchema,
     expectedRevision: z.number().int().positive().optional(),
     revision: z.number().int().positive().optional(),
   })
