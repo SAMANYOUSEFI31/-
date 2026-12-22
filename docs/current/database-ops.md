@@ -1,6 +1,6 @@
 # عملیات پایگاه داده، مایگریشن و بکاپ (Database Ops SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از `scripts/backup-verify.ts`، `scripts/restore-verify.ts`، `scripts/preflight-assessment.ts` و `scripts/verify-migrations.ts`)
+> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-043](../decisions/043-postgres-aggregates-and-scale.md)) · پیش از آن ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از `scripts/backup-verify.ts`، `scripts/restore-verify.ts`، `scripts/preflight-assessment.ts` و `scripts/verify-migrations.ts`)
 >
 > **منبع حقیقت برای:** حاکمیت مایگریشن‌ها، پذیرش بیس‌لاین، گاردریل‌های دیتابیس یکبارمصرف، فرآیند رسمی بکاپ/بازیابی و عیب‌یابی دیتابیس.
 >
@@ -48,6 +48,7 @@ flowchart TD
 
 - **گاردریل‌های سخت‌گیرانه (**`assertSafety`**):** هر دو اسکریپت در صورت وجود `NODE_ENV=production`، `APP_ENV=production|staging`، `VERCEL=1`، نبود فلگ صریح `--disposable-acknowledged` (یا `DISPOSABLE_DB_ACKNOWLEDGED=true`)، هاست غیرمحلی (به‌جز `localhost`/`127.0.0.1`/`::1`) یا کلمات کلیدی ابری (`neon.tech`، `supabase`، `vercel`، `liara`، `render`، `aws`، `rds`، `prod`، `stage` و...) بلافاصله با `SAFETY_VIOLATION` متوقف می‌شوند.
 - **راستی‌آزمایی بکاپ (**`backup-verify.ts`**):** پیش از `pg_dump` پیش‌پرواز را اجرا می‌کند (`ALREADY_BASELINED` + `ZERO_DRIFT`)، دایجست SHA-256 قطعی رکوردها را می‌سازد، `pg_dump --format=custom` را بدون shell interpolation اجرا می‌کند، TOC را با `pg_restore --list` چک می‌کند و مانیفست `.manifest.json` می‌نویسد.
+- **سید بازیابی همهٔ ستون‌ها را پر می‌کند:** ستونی که در همهٔ ردیف‌ها `NULL` باشد بی‌دلیل برابر درمی‌آید. `assertSeedFillsEveryColumn` برای هر ستون اختیاری دست‌کم یک مقدار می‌خواهد، پس ستون تازه بدون سید CI را قرمز می‌کند.
 - **راستی‌آزمایی بازیابی (**`restore-verify.ts`**):** آرشیو را با SHA-256 و اندازه تطبیق می‌دهد، در دیتابیس موقت `bushido_restore_*` بازیابی می‌کند (فقط کد خروج `0` مجاز است)، تطابق جداول، Enumها، کلیدهای خارجی قرارداد (`CASCADE` برای دادهٔ تمرین و `SET NULL` برای `Subscription.userId`)، قیدهای یکتا، مایگریشن‌ها، شمارش سطرها، دایجست رکوردها (`VERIFIED_ZERO_DATA_LOSS`)، `prisma migrate diff` و تست‌های رفتاری (`P2002`، `CASCADE` دادهٔ تمرین، و `SET NULL` برای `Subscription.userId`) را ارزیابی کرده و دیتابیس موقت را پاک می‌کند.
 
 ### فرآیند رسمی بکاپ و بازیابی دستی (`pg_dump` / `pg_restore`)

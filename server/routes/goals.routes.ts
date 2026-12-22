@@ -285,8 +285,7 @@ export function registerGoalsRoutes(app: Express): void {
         const links = habit ? await getUserGoalHabitLinks(req.user!.userId) : [];
         const belongs =
           !!habit &&
-          (habit.goalId === req.params.goalId ||
-            links.some((l) => l.goalId === req.params.goalId && l.goalHabitId === habit.id));
+          links.some((l) => l.goalId === req.params.goalId && l.goalHabitId === habit.id);
         if (!habit || !belongs) {
           return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'عادت هدف یافت نشد.' });
         }

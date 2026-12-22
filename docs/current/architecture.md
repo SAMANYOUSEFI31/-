@@ -1,6 +1,6 @@
 # معماری سیستم، توپولوژی ریپو و Feature Flags (Architecture SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (موتور: حقیقت L1، نرخ پایبندی، بازگشت آرام؛ موج ۵: لایهٔ ریشهٔ `shared/` و حذف شیم‌های ریشهٔ `server/`؛ تأییدشده از `shared/*`، `server.ts`، `api/index.js`، `server/db/*`، `server/auth.ts`، `server/routes/*`، `src/App.tsx` و `shared/config/featureFlags.ts`)
+> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-043](../decisions/043-postgres-aggregates-and-scale.md)) · پیش از آن ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (موتور: حقیقت L1، نرخ پایبندی، بازگشت آرام؛ موج ۵: لایهٔ ریشهٔ `shared/` و حذف شیم‌های ریشهٔ `server/`؛ تأییدشده از `shared/*`، `server.ts`، `api/index.js`، `server/db/*`، `server/auth.ts`، `server/routes/*`، `src/App.tsx` و `shared/config/featureFlags.ts`)
 >
 > **منبع حقیقت برای:** ساختار پوشه‌ها، لایه‌های معماری فرانت‌اند و بک‌اند، الگوی Dual-Backend، مرز کد مشترک و پرچم‌های ویژگی (`Feature Flags`).
 >
@@ -68,7 +68,7 @@ flowchart TD
 | `shared/offer/` · `shared/utils/` · `shared/types.ts` | منطق دسترسی Offer و محتوای راهنما، ابزار تاریخ/رقم خالص، و تایپ‌های دامنه.                                                                                                                                                                       |
 | `src/data/`                           | دادهٔ ثابت فقط-کلاینت (حالت اولیه، فهرست «بیشتر»).                                                                                                                                                                                                      |
 | `server/routes/`                      | ۱۲ فایل روت ماژولار که مستقیماً روی `app` ثبت می‌شوند (`health`، `auth`، `events`، `reviews`، `goals`، `account`، `sync`، `cycles`، `logs`، `bootcamp`، `payment`، `admin`). مسیر `/api/ai/autopsy` حذف شد؛ کالبدشکافی فقط محلی است. |
-| `server/db/`                          | لایهٔ دسترسی داده با پشتیبانی دوگانه (Prisma + `memoryStore`) و خطاهای تایپ‌شده (`RepoError`).                                                                                                                                                         |
+| `server/db/`                          | لایهٔ دسترسی داده با پشتیبانی دوگانه (Prisma + `memoryStore`) و خطاهای تایپ‌شده (`RepoError`). گزارش‌های ادمین با aggregate در Postgres حساب می‌شوند (ADR-043).                                                                                                                                                         |
 | `server/payment/` **و** `server/otp/` | آداپتورهای خنثی برای جداسازی ارائه‌دهندگان بیرونی از هستهٔ برنامه.                                                                                                                                                                                     |
 
 ### پرچم‌های ویژگی (`shared/config/featureFlags.ts`)

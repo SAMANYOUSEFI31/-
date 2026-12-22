@@ -513,11 +513,6 @@ export default function App() {
     remoteRefetchRef,
   });
 
-  // ADR-031: live updates from other tabs and devices.
-  useLiveSync({
-    authToken, featureFlags, activeAccountRef, authTokenRef, remoteRefetchRef, setReviews, goalsSetters,
-  });
-
   const currentCycle = useMemo(() => {
     return systemState.cycles.find(c => c.id === activeCycleId) || systemState.cycles[0] || null;
   }, [systemState.cycles, activeCycleId]);
@@ -603,6 +598,12 @@ export default function App() {
   // ADR-042 §5: src/app decides the pause bridge; the Battlefield gets ready content only.
   const passOffer = authToken ? passPauseOffer(systemState.userProfile, systemState.cycles, logicalToday) : 'none';
   const passPause = usePassPause({ authToken, logicalToday, onPassUpdated: handleUpgradeSuccess, onShowToast: showAppToast });
+
+  // ADR-031: live updates from other tabs and devices.
+  useLiveSync({
+    authToken, featureFlags, activeAccountRef, authTokenRef, remoteRefetchRef, setReviews, goalsSetters,
+    refreshProfile: handleRefreshUserProfile,
+  });
 
   const {
     earlyEndCycle,

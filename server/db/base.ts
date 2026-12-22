@@ -1,3 +1,4 @@
+import type { PrismaClient } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import { SAMPLE_TITLE_MARKER, sampleCycleIdForUser } from '../../shared/engine/sampleData.js';
 import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
@@ -12,7 +13,8 @@ import {
 } from '../config/security.js';
 
 // Prisma client state management (shared across all db modules)
-export let prisma: any = null;
+// Typed (never `any`): tsconfig.server.json then rejects a query on a dropped column at lint time.
+export let prisma: PrismaClient | null = null;
 export let isPrismaAvailable = false;
 
 /**
@@ -24,7 +26,7 @@ export function newEntityId(prefix: string): string {
   return `${prefix}-${randomUUID()}`;
 }
 
-export function setPrismaState(client: any, available: boolean) {
+export function setPrismaState(client: PrismaClient | null, available: boolean) {
   prisma = client;
   isPrismaAvailable = available;
 }

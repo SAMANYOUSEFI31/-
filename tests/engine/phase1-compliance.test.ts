@@ -14,9 +14,9 @@ import {
   createSubscriptionRecord,
   completeSubscription,
   getUserSubscriptions,
-  adminGetAllUsers,
+  adminListUsers,
   adminUpdateUser,
-  adminGetAllSubscriptions,
+  adminListSubscriptions,
   adminGetOverviewStats,
   ensureDefaultAdminAndUsers,
   setPrismaState
@@ -183,8 +183,8 @@ describe('Phase 1 Core Compliance & Acceptance Criteria Verification', () => {
       await adminUpdateUser(admin.id, { grantPassDays: 30 });
       void user1;
 
-      const allUsers = await adminGetAllUsers();
-      assert.equal(allUsers.length, 2);
+      const allUsers = await adminListUsers();
+      assert.equal(allUsers.total, 2);
 
       const stats = await adminGetOverviewStats();
       assert.equal(stats.totalUsers, 2);

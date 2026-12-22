@@ -26,6 +26,7 @@ import * as goalsModule from './goals.js';
 import * as goalLinksModule from './goalLinks.js';
 import * as analyticsKpisModule from './analyticsKpis.js';
 import * as resetDataModule from './resetData.js';
+import * as adminListsModule from './adminLists.js';
 import * as syncCursorModule from './syncCursor.js';
 
 export let prisma: any = null;
@@ -239,9 +240,9 @@ export async function deleteUser(...args: Parameters<typeof usersModule.deleteUs
   return usersModule.deleteUser(...args);
 }
 
-export async function adminGetAllUsers(...args: Parameters<typeof usersModule.adminGetAllUsers>) {
-  assertPersistenceAvailable('adminGetAllUsers');
-  return usersModule.adminGetAllUsers(...args);
+export async function adminListUsers(...args: Parameters<typeof adminListsModule.adminListUsers>) {
+  assertPersistenceAvailable('adminListUsers');
+  return adminListsModule.adminListUsers(...args);
 }
 
 export async function adminUpdateUser(...args: Parameters<typeof usersModule.adminUpdateUser>) {
@@ -366,9 +367,14 @@ export async function getUserSubscriptions(...args: Parameters<typeof subsModule
   return subsModule.getUserSubscriptions(...args);
 }
 
-export async function adminGetAllSubscriptions(...args: Parameters<typeof subsModule.adminGetAllSubscriptions>) {
-  assertPersistenceAvailable('adminGetAllSubscriptions');
-  return subsModule.adminGetAllSubscriptions(...args);
+export async function adminListSubscriptions(...args: Parameters<typeof adminListsModule.adminListSubscriptions>) {
+  assertPersistenceAvailable('adminListSubscriptions');
+  return adminListsModule.adminListSubscriptions(...args);
+}
+
+export async function adminGetGrowth(...args: Parameters<typeof adminListsModule.adminGetGrowth>) {
+  assertPersistenceAvailable('adminGetGrowth');
+  return adminListsModule.adminGetGrowth(...args);
 }
 
 export async function adminGetOverviewStats(...args: Parameters<typeof subsModule.adminGetOverviewStats>) {

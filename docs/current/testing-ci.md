@@ -1,6 +1,6 @@
 # راهنمای تست، لینت طراحی و گیت‌های CI (Testing & CI SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (جدول نگهبان: تست ممیزی Gemini؛ تأییدشده مستقیم از `.github/workflows/ci.yml`، `package.json`، `tests/engine/wave-3-l1-truth.test.ts` و `tests/features/wave-4-ux-a11y.test.ts`)
+> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-043](../decisions/043-postgres-aggregates-and-scale.md)) · پیش از آن ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (جدول نگهبان: تست ممیزی Gemini؛ تأییدشده مستقیم از `.github/workflows/ci.yml`، `package.json`، `tests/engine/wave-3-l1-truth.test.ts` و `tests/features/wave-4-ux-a11y.test.ts`)
 >
 > **منبع حقیقت برای:** ساختار پوشهٔ تست‌ها، دستورات راستی‌آزمایی محلی، سیستم Design Ratchet و ۱۰ گام اجباری خط لولهٔ CI.
 >
@@ -21,7 +21,7 @@
 | دستور                          | کارکرد                                                                                                                        |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | `npm test`                     | اجرای بازگشتی تمام فایل‌های `*.test.ts` زیر `tests/` با `scripts/run-tests.mjs` (Node native runner + `tsx`، `concurrency=1`) |
-| `npm run lint`                 | بررسی تایپ‌های TypeScript در کل پروژه                                                                                         |
+| `npm run lint`                 | بررسی تایپ‌های TypeScript: کلاینت و `shared/`، سپس سرور با `tsconfig.server.json` (`strictNullChecks`)                                                                                         |
 | `npm run lint:design-tokens`   | یکپارچگی سیستم طراحی (ADR-033): `tokens.css` ساخته‌شده با `tokens.json` یکی است، کنتراست ۸۰۰ جفت، بدون رنگ خام/بازتعریف نام DS در CSS محصول، بدون `var()` بی‌تعریف، بدون `warning` منسوخ، بدون رنگ دلخواه در TS/TSX، هر کلاس نقشی تعریف شده باشد و پسوند شفافیت (`border-standard/40`) نداشته باشد (ADR-034) |
 | `npm run tokens:build` · `tokens:check` · `tokens:contrast` | ساخت `design-system/tokens.css` و کپی‌های `pack-for-ai-studio/` از `tokens.json`؛ بررسی یکسانی؛ گزارش کنتراست |
 | `npm run lint:design`          | اجرای Ratchet هم‌ترازی طراحی (`scripts/check-design.mjs`)                                                                     |
@@ -90,6 +90,7 @@ flowchart TD
 | پایداری کلاینت موج ۱.۴ (`analyticsOptOut`، پرداخت محلی، ۴۰۱/۴۰۰ پروفایل، بوت مهمان، تازه‌سازی نمایه، شناسهٔ فصل) | `tests/features/wave-1-4-client-stability.test.ts` |
 | خطاهای تایپ‌شدهٔ مخزن | `tests/server/repo-errors.test.ts` |
 | سخت‌سازی موج ۱.۱ (سانسور لاگ، ریت‌لیمیت، Fail-Closed، تاریخ) | `tests/security/wave-1-1-hardening.test.ts` |
+| KPI، فهرست‌ها و رشد ادمین، پرداخت بی‌صاحب و اثر انگشت روی Postgres واقعی (در CI بدون skip) | `tests/server/admin-postgres.test.ts` |
 | KPI انضباط | `tests/server/discipline-kpis.test.ts` · `tests/server/stabilization-server-kpis.test.ts` |
 | حکم‌های ممیزی Gemini (تنفس زنجیره، قفل آینده، تیک آفلاین به‌موقع و `loggedOnDay`، Undo پایه، راهنمای مأموریت، کارت پایان فصل) | `tests/server/gemini-audit-items.test.ts` |
 | واژگان ممنوع UI | `tests/features/glossary-banned-words.test.ts` |
