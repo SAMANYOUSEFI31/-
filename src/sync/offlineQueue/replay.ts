@@ -549,6 +549,7 @@ async function executeReplayLoop(
               ...(p.startDate !== undefined ? { startDate: p.startDate } : {}),
               ...(p.endDate !== undefined ? { endDate: p.endDate } : {}),
               ...(p.status !== undefined ? { status: p.status } : {}),
+              ...(p.clientLogicalToday ? { clientLogicalToday: p.clientLogicalToday } : {}),
               ...(typeof expectedRev === 'number' && Number.isInteger(expectedRev) && expectedRev > 0
                 ? { expectedRevision: expectedRev }
                 : {}),

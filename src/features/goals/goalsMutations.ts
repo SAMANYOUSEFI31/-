@@ -144,8 +144,14 @@ export async function createGoalRemote(
 export async function updateGoalRemote(
   ctx: GoalsAuthContext,
   goal: Goal,
-  patch: Partial<Goal> & { expectedRevision?: number; endedAt?: string | null }
+  patch: Partial<Goal> & {
+    expectedRevision?: number;
+    endedAt?: string | null;
+    /** Sent with a range change, so an offline edit is judged by the day it was made. */
+    clientLogicalToday?: string;
+  }
 ): Promise<Goal> {
+  const { clientLogicalToday, ...changes } = patch;
   const expectedRevision = patch.expectedRevision ?? goal.revision ?? 1;
   const apiBody: Record<string, unknown> = {
     clientOperationId: makeClientId('op'),
@@ -158,13 +164,14 @@ export async function updateGoalRemote(
   if (patch.endDate !== undefined) apiBody.endDate = patch.endDate;
   if (patch.status !== undefined) apiBody.status = patch.status;
   if (patch.parentId !== undefined) apiBody.parentId = patch.parentId;
+  if (clientLogicalToday) apiBody.clientLogicalToday = clientLogicalToday;
 
   // Queue needs id for compaction/replay routing; wire body must omit id (strict schema).
   const queuePayload = { id: goal.id, ...apiBody };
 
   const next: Goal = {
     ...goal,
-    ...patch,
+    ...changes,
     revision: (goal.revision ?? 1) + 1,
     isSynced: false,
   };

@@ -131,6 +131,8 @@ interface BattlefieldViewProps {
   onGoalEndDecide?: (goal: Goal, decision: GoalEndDecision, note?: string) => void;
   /** Ready content under «شروع فصل» between two seasons (src/app decides; ADR-042 §5). */
   seasonGapNotice?: React.ReactNode;
+  /** Today's guide lesson, ready made by src/app; null = no line. */
+  guideLesson?: { title: string; onOpen: () => void } | null;
 }
 
 const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
@@ -165,6 +167,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   onClearGoalHabitMissed,
   onGoalEndDecide,
   seasonGapNotice,
+  guideLesson,
 }) => {
   const [logicalDayEpoch, setLogicalDayEpoch] = useState(0);
   const openDay = resolveOpenLogicalToday(nightOwlCutoffHour);
@@ -1025,6 +1028,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               periodEnd={dueWeeklyWindow.periodEnd}
               meaningLine={currentCycle.targetTheme || ''}
               counts={weeklyCounts}
+              guideLesson={guideLesson}
               onContinue={(note) => {
                 onCreateReview?.({
                   scope: 'weekly',

@@ -340,10 +340,15 @@ export function useAppGoalsOrchestration(options: {
 
   const handleUpdateGoal = useCallback(
     async (goal: Goal, patch: Partial<Goal>) => {
-      const updated = await updateGoalRemote(goalsAuth, goal, patch);
+      const movesRange = patch.startDate !== undefined || patch.endDate !== undefined;
+      const updated = await updateGoalRemote(
+        goalsAuth,
+        goal,
+        movesRange ? { ...patch, clientLogicalToday: getToday() } : patch
+      );
       setGoals((prev) => prev.map((g) => (g.id === goal.id ? updated : g)));
     },
-    [goalsAuth]
+    [goalsAuth, getToday]
   );
 
   const handleArchiveGoal = useCallback(
