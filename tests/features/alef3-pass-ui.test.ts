@@ -47,8 +47,11 @@ describe('pass gate dialog', () => {
 describe('«گذرنامهٔ فصل» panel', () => {
   const src = code('src/features/profile/components/SubscriptionPanel.tsx');
   it('offers pause and resume through the pass API', () => {
-    assert.match(src, /'\/api\/pass\/pause'/);
-    assert.match(src, /'\/api\/pass\/resume'/);
+    // N4: the calls live in the shared handler, used by the panel and the pause bridge.
+    assert.match(src, /usePassPause\(/);
+    const handler = code('src/app/usePassPause.ts');
+    assert.match(handler, /'\/api\/pass\/pause'/);
+    assert.match(handler, /'\/api\/pass\/resume'/);
     assert.match(src, /pauseSeasonFacts\(/);
   });
   it('is a settings section: header outside the card, facts as rows, no amber', () => {

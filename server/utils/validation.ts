@@ -16,6 +16,8 @@ import { daysBetween, isValidIanaTimeZone, MAX_NIGHT_OWL_CUTOFF_HOUR } from '../
 import { isAllowedCycleLengthDays } from '../../shared/config/cycleConfig.js';
 import { GUIDE_NOTE_MAX_CHARS } from '../../shared/offer/guideProgram.js';
 import { ANALYTICS_CONFIG } from '../../shared/config/analyticsConfig.js';
+import { reviewNoteCeiling } from '../../shared/config/reviewConfig.js';
+import { toPersianDigits } from '../../shared/utils/numberUtils.js';
 
 /**
  * تابع کمکی پاک‌سازی و تبدیل اعداد فارسی/عربی به انگلیسی
@@ -433,14 +435,19 @@ export const createReviewSchema = z
     decision: z.enum(['continue', 'adjust', 'later', 'complete', 'stop', 'reset'], {
       errorMap: () => ({ message: 'تصمیم مرور نامعتبر است.' }),
     }),
-    note: z
-      .string()
-      .max(280, { message: 'یادداشت مرور حداکثر ۲۸۰ کاراکتر است.' })
-      .optional()
-      .nullable(),
+    note: z.string().optional().nullable(),
   })
   .strict({ message: 'فیلدهای اضافی در بدنهٔ مرور مجاز نیست.' })
   .superRefine((data, ctx) => {
+    // ADR-042 §4: the season-end note holds four answers, so its ceiling is its own.
+    const noteCeiling = reviewNoteCeiling(data.scope);
+    if (data.note && data.note.length > noteCeiling) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `یادداشت مرور حداکثر ${toPersianDigits(noteCeiling)} کاراکتر است.`,
+        path: ['note'],
+      });
+    }
     if (data.periodEnd < data.periodStart) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,

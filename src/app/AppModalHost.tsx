@@ -88,6 +88,8 @@ export interface AppModalHostProps {
   logs?: DailyLog[];
   logicalToday?: string;
   onCloseCycleEndReview?: () => void;
+  /** From the season-end review to a day of that season that can still be logged. */
+  onLogSeasonDay?: (date: string) => void;
   onCycleEndDecide?: (cycle: Cycle, decision: CycleEndDecision, note?: string) => void;
 }
 
@@ -156,6 +158,7 @@ export function AppModalHost({
   logs = [],
   logicalToday = '',
   onCloseCycleEndReview,
+  onLogSeasonDay,
   onCycleEndDecide
 }: AppModalHostProps) {
   const tourVisible =
@@ -262,6 +265,8 @@ export function AppModalHost({
         logicalToday={logicalToday}
         savedReview={cycleEndSavedReview}
         goals={goals}
+        ownerId={currentOwnerId}
+        onLogDay={onLogSeasonDay}
         onClose={onCloseCycleEndReview || (() => {})}
         onDecide={onCycleEndDecide || (() => {})}
       />

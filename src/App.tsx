@@ -83,6 +83,9 @@ import { useAppProfileActions } from './app/useAppProfileActions';
 import { useReplayQuarantineNotices } from './app/replayQuarantine';
 import { goalCreateRefusal } from './app/passGateClient';
 import type { PassRequiredNotice } from './features/payment/PassRequiredDialog';
+import { passPauseOffer } from './app/passPauseOffer';
+import { SeasonGapNotice } from './app/SeasonGapNotice';
+import { usePassPause } from './app/usePassPause';
 
 
 export default function App() {
@@ -597,6 +600,10 @@ export default function App() {
     surfaceSessionExpired,
   });
 
+  // ADR-042 §5: src/app decides the pause bridge; the Battlefield gets ready content only.
+  const passOffer = authToken ? passPauseOffer(systemState.userProfile, systemState.cycles, logicalToday) : 'none';
+  const passPause = usePassPause({ authToken, logicalToday, onPassUpdated: handleUpgradeSuccess, onShowToast: showAppToast });
+
   // ADR-031: live updates from other tabs and devices.
   useLiveSync({
     authToken, featureFlags, activeAccountRef, authTokenRef, remoteRefetchRef, setReviews, goalsSetters,
@@ -1021,6 +1028,9 @@ export default function App() {
           onClearGoalHabitMissed={handleClearGoalHabitMissed}
           onNavigateToGoals={() => navigateTab('goals')}
           onGoalEndDecide={handleGoalEndDecide}
+          seasonGapNotice={
+            passOffer === 'none' ? null : <SeasonGapNotice offer={passOffer} busy={passPause.busy} onPause={passPause.pausePass} />
+          }
           onDashboardSelectDate={handleDashboardSelectDate}
           onDashboardNavigateTab={handleDashboardNavigateTab}
           onSelectCycle={c => setActiveCycleId(c.id)}
@@ -1121,6 +1131,10 @@ export default function App() {
           logs={systemState.logs}
           logicalToday={logicalToday}
           onCloseCycleEndReview={() => setCycleEndReviewCycleId(null)}
+          onLogSeasonDay={(date) => {
+            setCycleEndReviewCycleId(null);
+            handleDashboardSelectDate(date);
+          }}
           onCycleEndDecide={handleCycleEndDecide}
         />
       </div>

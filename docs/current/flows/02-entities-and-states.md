@@ -81,7 +81,7 @@ erDiagram
     string decision
     string periodStart
     string periodEnd
-    string note "≤280"
+    string note "≤280, cycle_end ≤1500"
   }
 ```
 

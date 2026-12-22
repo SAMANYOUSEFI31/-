@@ -9,6 +9,7 @@ import { resolveNightOwlCutoffHour } from '../../shared/utils/dateUtils';
 import { makeClientCycleId } from '../../shared/utils/clientCycleId';
 import { openLogicalTodayDate } from '../shared/utils/logicalDayLock';
 import { clearCreateCycleDraft, writeCreateCycleDraft } from '../features/cycles/createCycleDraft';
+import { clearCycleEndDraft, readCycleEndDraft, writeCycleEndDraft } from '../features/reviews/cycleEndDraft';
 import {
   applyOptimisticCycleUpdate,
   executeDirectCreateCycleMutation,
@@ -207,6 +208,8 @@ export function useAppCycleActions(options: {
     // Permanent delete leaves no trace: the cycle's reviews go with it (server deletes them too).
     const targetReviews = reviews.filter(r => r.cycleId === cycleId);
     setReviews((prev) => prev.filter((r) => r.cycleId !== cycleId));
+    const targetReviewDraft = readCycleEndDraft(currentOwnerId, cycleId);
+    clearCycleEndDraft(currentOwnerId, cycleId);
     const previousActiveCycleId = activeCycleId;
 
     const ownerId = systemState.userProfile?.id;
@@ -227,6 +230,7 @@ export function useAppCycleActions(options: {
         setActiveCycleId(cycleId);
       }
       setReviews((prev) => [...prev, ...targetReviews.filter((t) => !prev.some((p) => p.id === t.id))]);
+      writeCycleEndDraft(currentOwnerId, cycleId, targetReviewDraft);
     };
 
     // 1. Calculate remaining cycles first
@@ -320,7 +324,7 @@ export function useAppCycleActions(options: {
       showAppToast('ارسال به سرور انجام نشد؛ حذف فصل روی دستگاه ذخیره مانده است.', 'info');
       return;
     }
-  }, [authToken, activeCycleId, setActiveCycleId, setSelectedDate, systemState.cycles, systemState.logs, systemState.settings, systemState.userProfile, reviews, setReviews, setSystemState, activeAccountRef, showAppToast, requestSync, surfaceSessionExpired]);
+  }, [authToken, currentOwnerId, activeCycleId, setActiveCycleId, setSelectedDate, systemState.cycles, systemState.logs, systemState.settings, systemState.userProfile, reviews, setReviews, setSystemState, activeAccountRef, showAppToast, requestSync, surfaceSessionExpired]);
 
   const handleCreateNewCycle = useCallback(async (input: CreateCycleInput) => {
     const { title, startDate, targetTheme } = input;

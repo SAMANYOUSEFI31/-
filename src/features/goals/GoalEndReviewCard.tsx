@@ -3,11 +3,12 @@ import { ClipboardList } from 'lucide-react';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { formatPersianDate } from '../../../shared/utils/dateUtils';
 import { trackProductEvent } from '../../shared/analytics';
-import { REVIEW_CONFIG } from '../../../shared/config/reviewConfig';
+import { isReviewNoteTooLong } from '../../../shared/config/reviewConfig';
 import { GOAL_END_REVIEW_COPY } from '../../../shared/config/reviewStrategicTurnCopy';
 import type { GoalSummaryCounts } from '../../../shared/engine/goalsEngine';
 
-import { TextArea, DueCard, RowButton } from '../../design-system';
+import { DueCard, RowButton } from '../../design-system';
+import { ReviewNoteField, TooLongNotice } from '../reviews/ReviewNoteField';
 export type GoalEndDecision = 'complete' | 'continue' | 'adjust' | 'stop';
 
 export interface GoalEndReviewCardProps {
@@ -53,7 +54,8 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
     });
   }, [goalId]);
 
-  const trimmedNote = note.trim().slice(0, REVIEW_CONFIG.noteMaxChars);
+  const trimmedNote = note.trim();
+  const isTooLong = isReviewNoteTooLong(note);
   const copy = GOAL_END_REVIEW_COPY;
 
   return (
@@ -85,17 +87,13 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
       }
       dismiss={{ label: copy.later.dismissAriaFa, title: copy.later.dismissTitleFa, onDismiss: onDismissLater }}
     >
-          <TextArea
-            value={note}
-            onChange={(e) => setNote(e.target.value.slice(0, REVIEW_CONFIG.noteMaxChars))}
-            rows={2}
-            placeholder={copy.notePlaceholderFa}
-            
-          />
+          <ReviewNoteField id={`${id}-note`} value={note} onChange={setNote} label={copy.notePlaceholderFa} />
+          <TooLongNotice id={`${id}-too-long`} labels={isTooLong ? [copy.notePlaceholderFa] : []} />
 
           <div className="ds-due-card__content" data-action-row="strategic-turn">
             <RowButton layout="detail"
               type="button"
+              disabled={isTooLong}
               onClick={() => onDecide('complete', trimmedNote || undefined)}
             >
               <span>{copy.complete.labelFa}</span>
@@ -105,6 +103,7 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
             </RowButton>
             <RowButton layout="detail"
               type="button"
+              disabled={isTooLong}
               onClick={() => onDecide('continue', trimmedNote || undefined)}
             >
               <span>{copy.continue.labelFa}</span>
@@ -114,6 +113,7 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
             </RowButton>
             <RowButton layout="detail"
               type="button"
+              disabled={isTooLong}
               onClick={() => onDecide('adjust', trimmedNote || undefined)}
             >
               <span>{copy.adjust.labelFa}</span>
@@ -123,6 +123,7 @@ export const GoalEndReviewCard: React.FC<GoalEndReviewCardProps> = ({
             </RowButton>
             <RowButton layout="detail"
               type="button"
+              disabled={isTooLong}
               onClick={() => onDecide('stop', trimmedNote || undefined)}
             >
               <span>{copy.end.labelFa}</span>
