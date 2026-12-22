@@ -1,6 +1,6 @@
 # استقرار، پیکربندی محیط‌ها و به‌روزرسانی PWA (Deployment & PWA SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از `public/sw.js`، بنر نصب، `src/shared/pwa/{swUpdateManager,updateSafety,formDrafts}.ts` و `ADR-028`)
+> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-043](../decisions/043-server-decides-gate-and-limits.md))؛ پیش از آن ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (تأییدشده مستقیم از `public/sw.js`، بنر نصب، `src/shared/pwa/{swUpdateManager,updateSafety,formDrafts}.ts` و `ADR-028`)
 >
 > **منبع حقیقت برای:** فرآیند بیلد و استقرار روی Vercel، پیکربندی Staging برای تسترها، چک‌لیست پروداکشن و مدل به‌روزرسانی خاموش PWA.
 >
@@ -20,6 +20,7 @@
 
 - **بیلد (**`npm run build`**):** بیلد کلاینت با Vite (و مهر زدن `__BUSHIDO_BUILD_ID__` در `sw.js`) ← باندل سرور با `esbuild` به `dist/server.cjs` ← تولید کلاینت با `prisma generate`. در Vercel اسکریپت `scripts/vercel-build.mjs` مایگریشن‌های Prisma را نیز اجرا می‌کند.
 - **اجرا:** روی سرور مستقل با `npm start` (`server.ts`)، و روی Vercel از طریق تابع Serverless در `api/index.js` با Rewriteهای `vercel.json` (`/api/*` به `?path=` و سایر مسیرها به `index.html`).
+- **هدر امنیتی صفحه:** CDN ورسل صفحه، `sw.js` و فایل‌ها را بدون عبور از Express می‌دهد، پس `vercel.json` همان هدرهای پروداکشن را می‌فرستد (CSP، HSTS، قاب، دسترسی‌ها). پاسخ‌های `/api` هدر خود سرور را دارند. تغییر یکی بدون دیگری تست را قرمز می‌کند. نوار ابزار پیش‌نمایش Vercel با این CSP بار نمی‌شود؛ آزمون مرورگری: `node scripts/pwa-two-build-repro.mjs`.
 
 ### پیکربندی محیط Staging برای تسترها (بدون پیامک واقعی)
 
