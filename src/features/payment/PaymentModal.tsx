@@ -82,8 +82,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         body: JSON.stringify({
           planId: selectedPlan.id,
           amount: selectedPlan.priceToman,
-          description: `ارتقا به ${selectedPlan.title}`,
-          userEmail: userProfile.email
+          description: `ارتقا به ${selectedPlan.title}`
         })
       });
 

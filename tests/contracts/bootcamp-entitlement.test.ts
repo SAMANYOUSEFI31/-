@@ -21,7 +21,8 @@ import {
   passRequiredMessageFa,
   resolveOfferStatus,
 } from '../../shared/offer/entitlement.js';
-import { getGuideDay, getGuideProgram, guideDayForCycleDay } from '../../shared/offer/guideProgram.js';
+import { GUIDE_PROGRAM, getGuideProgram, guideDayForCycleDay } from '../../shared/offer/guideProgram.js';
+import { guideProgramFor } from '../../server/bootcamp/guideLessons.js';
 import { getNextMoveByContext, NEXT_MOVE_PLAYBOOK } from '../../src/features/return-path/nextMovePlaybook.js';
 import { CYCLE_PASS_PLAN_IDS, getPlanById, isValidPlanId, per30DaysToman, PLANS, tomanToRial } from '../../shared/config/plans.js';
 
@@ -35,13 +36,13 @@ describe('Cycle Pass offer: status, landing, content, plans', () => {
     assert.equal(program.durationDays, program.days.length);
     assert.ok(program.days.length >= 1);
     assert.doesNotMatch(program.title, /۲۱/);
-    const day1 = getGuideDay(1);
+    const day1 = GUIDE_PROGRAM.days.find((d) => d.dayIndex === 1);
     assert.ok(day1);
     assert.equal(day1?.isPreview, true);
   });
 
   it('guide content never claims scoring outside the battlefield', () => {
-    const text = JSON.stringify(getGuideProgram());
+    const text = JSON.stringify(guideProgramFor('full'));
     assert.doesNotMatch(text, /(^|[\s"«])جان([\s»"،]|$)|اهدا|امتیاز می‌گیری/);
   });
 

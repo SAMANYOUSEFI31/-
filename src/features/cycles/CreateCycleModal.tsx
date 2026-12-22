@@ -174,7 +174,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     setMeaningError(null);
 
     // ت۶: never start on days that can no longer be logged (same floor as the late-log window).
-    // ADR-041: and not parked in the far future. The server judges both with the same functions.
+    // ADR-043: and not parked in the far future. The server judges both with the same functions.
     const judgedToday = openLogicalTodayDate(nightOwlCutoffHour);
     const tooEarly = startDate < earliestSeasonStartDate(judgedToday);
     if (tooEarly || startDate > latestSeasonStartDate(judgedToday, existingCycles)) {

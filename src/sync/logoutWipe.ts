@@ -22,6 +22,7 @@ import {
 } from './storageUtils';
 
 const BOOTCAMP_PROGRESS_KEY = 'bushido_bootcamp_progress_cache_v1';
+const GUIDE_LESSONS_KEY = 'bushido_guide_lessons_cache_v1';
 
 const SESSION_PRIVATE_PREFIXES = [
   'bushido_weekly_snooze_',
@@ -79,6 +80,7 @@ export function wipeAccountScopedLocalData(userId?: string | null): void {
   clearCreateCycleDraft(ownerId);
 
   safeRemoveLocalStorage(BOOTCAMP_PROGRESS_KEY);
+  safeRemoveLocalStorage(GUIDE_LESSONS_KEY);
   safeRemoveLocalStorage(GOAL_END_SNOOZE_KEY);
   removePrefixedKeys(SESSION_PRIVATE_PREFIXES);
 }

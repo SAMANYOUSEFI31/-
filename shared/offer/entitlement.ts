@@ -221,7 +221,7 @@ export function decideCycleCreate(input: {
 
 /**
  * A new goal: a usable pass, or the free season from its creation until its last day. Before the
- * free season is started the answer is `season_first` (ADR-041): without it, an account that never
+ * free season is started the answer is `season_first` (ADR-043): without it, an account that never
  * starts a season could create goals for free forever.
  * `today` is the logical day the request is judged at (YYYY-MM-DD).
  */

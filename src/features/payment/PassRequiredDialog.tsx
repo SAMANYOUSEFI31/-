@@ -21,7 +21,7 @@ export interface PassRequiredDialogProps {
 /**
  * The pass gate's answer (ADR-040, الف۳): a calm dialog instead of an error toast. It says why,
  * keeps what the user typed (the form's draft is already saved), and offers one way forward: the
- * passes, or the free first season when none was started yet (`season_first`, ADR-041).
+ * passes, or the free first season when none was started yet (`season_first`, ADR-043).
  * Nothing here is an error: no danger tone, no code, no number like 402.
  */
 export const PassRequiredDialog: React.FC<PassRequiredDialogProps> = ({ notice, onSeePasses, onStartSeason, onClose }) => {

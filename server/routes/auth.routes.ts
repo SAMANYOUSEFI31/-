@@ -39,7 +39,13 @@ import {
 import { normalizePhoneNumber, maskPhoneNumber } from '../utils/phone.js';
 import { toPublicUser } from '../utils/publicUser.js';
 import { setAuthCookie, clearAuthCookie } from '../utils/authCookie.js';
-import { createOtpChallenge, verifyOtpChallenge, consumeOtpChallenge } from '../otp/index.js';
+import {
+  createOtpChallenge,
+  verifyOtpChallenge,
+  consumeOtpChallenge,
+  OTP_COOLDOWN_SECONDS,
+  OTP_EXPIRATION_SECONDS,
+} from '../otp/index.js';
 import { resolveFeatureFlags } from '../../shared/config/featureFlags.js';
 import { MAX_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
 
@@ -75,7 +81,7 @@ export function registerAuthRoutes(app: express.Express): void {
       });
 
       if (!challengeRes.success) {
-        if (challengeRes.code === 'COOLDOWN_ACTIVE') {
+        if (challengeRes.code === 'COOLDOWN_ACTIVE' || challengeRes.code === 'SMS_DAILY_LIMIT') {
           return res.status(429).json({
             code: challengeRes.code,
             messageFa: challengeRes.messageFa,
@@ -327,8 +333,8 @@ export function registerAuthRoutes(app: express.Express): void {
         success: true as const,
         phoneNumber: maskedPhone,
         messageFa: 'اگر این شماره در سیستم ثبت شده باشد، کد بازیابی ارسال شد.',
-        expiresInSeconds: 300,
-        cooldownSeconds: 60
+        expiresInSeconds: OTP_EXPIRATION_SECONDS,
+        cooldownSeconds: OTP_COOLDOWN_SECONDS
       };
 
       const user = await findUserByPhoneNumber(canonicalPhone);
@@ -344,7 +350,7 @@ export function registerAuthRoutes(app: express.Express): void {
       });
 
       if (!challengeRes.success) {
-        if (challengeRes.code === 'COOLDOWN_ACTIVE') {
+        if (challengeRes.code === 'COOLDOWN_ACTIVE' || challengeRes.code === 'SMS_DAILY_LIMIT') {
           return res.status(429).json({
             code: challengeRes.code,
             messageFa: challengeRes.messageFa,
@@ -483,8 +489,8 @@ export function registerAuthRoutes(app: express.Express): void {
           phoneNumber: maskedPhone,
           purpose,
           messageFa: 'اگر این شماره در سیستم ثبت شده باشد، کد بازیابی ارسال شد.',
-          expiresInSeconds: 300,
-          cooldownSeconds: 60
+          expiresInSeconds: OTP_EXPIRATION_SECONDS,
+          cooldownSeconds: OTP_COOLDOWN_SECONDS
         });
       }
 
@@ -495,7 +501,7 @@ export function registerAuthRoutes(app: express.Express): void {
       });
 
       if (!challengeRes.success) {
-        if (challengeRes.code === 'COOLDOWN_ACTIVE') {
+        if (challengeRes.code === 'COOLDOWN_ACTIVE' || challengeRes.code === 'SMS_DAILY_LIMIT') {
           return res.status(429).json({
             code: challengeRes.code,
             messageFa: challengeRes.messageFa,

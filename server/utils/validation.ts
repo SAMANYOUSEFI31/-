@@ -14,6 +14,7 @@ import {
 } from './logDateWindow';
 import { daysBetween, isValidIanaTimeZone, MAX_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
 import { isAllowedCycleLengthDays } from '../../shared/config/cycleConfig.js';
+import { GUIDE_NOTE_MAX_CHARS } from '../../shared/offer/guideProgram.js';
 import { ANALYTICS_CONFIG } from '../../shared/config/analyticsConfig.js';
 
 /**
@@ -323,7 +324,7 @@ export const createCycleSchema = z.object({
 })
 .superRefine((data, ctx) => {
   // The range is the length (cycleEndDateFromStart, inclusive): one season is 30 or 90 days, and
-  // `lengthDays` can never say something else than the range (ADR-041).
+  // `lengthDays` can never say something else than the range (ADR-043).
   const span = daysBetween(data.startDate, data.endDate) + 1;
   if (!isAllowedCycleLengthDays(span) || (data.lengthDays !== undefined && data.lengthDays !== span)) {
     ctx.addIssue({
@@ -447,10 +448,10 @@ export const createReviewSchema = z
         path: ['periodEnd'],
       });
     }
-    if (data.scope === 'weekly' && !data.cycleId) {
+    if (data.scope !== 'goal_end' && !data.cycleId) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'مرور هفتگی به شناسهٔ فصل نیاز دارد.',
+        message: 'مرور هفتگی و مرور پایان فصل به شناسهٔ فصل نیاز دارند.',
         path: ['cycleId'],
       });
     }
@@ -880,7 +881,30 @@ export const paymentRequestSchema = z.object({
   planId: z.string().min(1, { message: 'شناسه طرح اشتراک الزامی است.' }),
   amount: z.number().positive({ message: 'مبلغ پرداخت باید یک عدد مثبت باشد.' }).optional(),
   description: z.string().max(200).optional(),
-});
+}).strict({ message: 'فیلدهای اضافی در درخواست پرداخت مجاز نیست.' });
+
+/**
+ * Lesson-read mark (POST /api/bootcamp/progress). `completedAt` and `revision` are the device's own
+ * copy: accepted because the app sends them, never stored (the server sets both).
+ */
+export const bootcampProgressSchema = z
+  .object({
+    programId: z.string().min(1).max(60).optional(),
+    dayIndex: z
+      .number({ invalid_type_error: 'شمارهٔ درس باید عدد باشد.', required_error: 'شمارهٔ درس الزامی است.' })
+      .int({ message: 'شمارهٔ درس نامعتبر است.' })
+      .min(1, { message: 'شمارهٔ درس نامعتبر است.' }),
+    completed: z.boolean().optional().default(true),
+    completedAt: z.string().max(40).optional().nullable(),
+    note: z
+      .string()
+      .max(GUIDE_NOTE_MAX_CHARS, { message: 'یادداشت درس بیش از حد طولانی است.' })
+      .optional()
+      .nullable(),
+    revision: z.number().int().positive().optional(),
+    lastClientOperationId: z.string().max(120).optional().nullable(),
+  })
+  .strict({ message: 'فیلدهای اضافی در علامت درس مجاز نیست.' });
 
 /**
  * Payment Verification Schema

@@ -7,7 +7,7 @@ import {
 import { findUserById } from '../db/index.js';
 import { requiresDurableDatabase } from '../config/security.js';
 import { resolveOfferStatus } from '../../shared/offer/entitlement.js';
-import { getGuideProgram } from '../../shared/offer/guideProgram.js';
+import { guideProgramFor } from './guideLessons.js';
 
 export function mapPrismaBootcampProgress(row: any): DBBootcampProgress {
   return {
@@ -28,11 +28,8 @@ export function mapPrismaBootcampProgress(row: any): DBBootcampProgress {
 export async function getGuideOfferForUser(userId: string) {
   const user = await findUserById(userId);
   if (!user) return null;
-  return {
-    user,
-    offer: resolveOfferStatus(user),
-    program: getGuideProgram(),
-  };
+  const offer = resolveOfferStatus(user);
+  return { user, offer, program: guideProgramFor(offer.guide) };
 }
 
 function assertBootcampPersistence(operationName: string): void {
@@ -68,7 +65,6 @@ export async function upsertBootcampProgress(input: {
   dayIndex: number;
   completed: boolean;
   note?: string | null;
-  revision?: number;
   lastClientOperationId?: string | null;
 }): Promise<DBBootcampProgress> {
   assertBootcampPersistence('upsertBootcampProgress');
@@ -91,7 +87,7 @@ export async function upsertBootcampProgress(input: {
         completed: input.completed,
         completedAt: input.completed ? now : null,
         note: input.note ?? null,
-        revision: input.revision ?? 1,
+        revision: 1,
         lastClientOperationId: input.lastClientOperationId ?? null,
       },
       update: {
@@ -135,7 +131,7 @@ export async function upsertBootcampProgress(input: {
     completed: input.completed,
     completedAt: input.completed ? nowIso : null,
     note: input.note ?? null,
-    revision: input.revision ?? 1,
+    revision: 1,
     lastClientOperationId: input.lastClientOperationId ?? null,
     createdAt: nowIso,
     updatedAt: nowIso,

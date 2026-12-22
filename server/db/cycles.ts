@@ -47,7 +47,7 @@ export function assertNewCycleRangeAllowed(
 
 /**
  * The planned end only remembers where an early-ended season was going to end; it is the ceiling
- * `endDate` may return to. Raising it would lengthen a season past what was admitted (ADR-041).
+ * `endDate` may return to. Raising it would lengthen a season past what was admitted (ADR-043).
  */
 function assertPlannedEndNotRaised(existing: DBCycle, safeData: any): void {
   if (typeof safeData.plannedEndDate !== 'string') return;
@@ -188,7 +188,7 @@ export async function createCycle(
   }
 
   // ت۶: a new season never starts on days that can no longer be logged, judged at the device's
-  // logical day when it was made (so a valid offline create is never rejected on replay). ADR-041:
+  // logical day when it was made (so a valid offline create is never rejected on replay). ADR-043:
   // nor is it parked in the far future. Every HTTP create is judged (UNKNOWN_DEVICE_DAY = the
   // most lenient day); only server fixtures that set up past seasons call this without it.
   const userCycles = await getUserCycles(userId);

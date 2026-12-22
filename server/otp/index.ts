@@ -6,10 +6,12 @@ import {
   findActiveOtpChallenge,
   findLatestOtpChallenge,
   createOtpRecord,
+  takeOtpAttempt,
   updateOtpRecord,
   removeOtpRecord
 } from '../db/index.js';
 import { normalizePhoneNumber } from '../utils/phone.js';
+import { reserveSms } from '../sms/budget.js';
 import { sendOtpSms, OTP_PURPOSES, type OtpPurposeType } from '../sms/index.js';
 import {
   getJwtSecret,
@@ -40,7 +42,7 @@ export type CreateOtpChallengeResult =
     }
   | {
       success: false;
-      code: 'INVALID_PHONE_NUMBER' | 'COOLDOWN_ACTIVE' | 'SMS_DISPATCH_FAILED';
+      code: 'INVALID_PHONE_NUMBER' | 'COOLDOWN_ACTIVE' | 'SMS_DAILY_LIMIT' | 'SMS_DISPATCH_FAILED';
       messageFa: string;
       retryAfterSeconds?: number;
     };
@@ -126,6 +128,20 @@ export async function createOtpChallenge(
     }
   }
 
+  // Cost cap (ADR-043): counted before anything is stored or sent, given back if the send fails.
+  const reservation = await reserveSms(normalizedPhone, nowTime);
+  if ('scope' in reservation) {
+    return {
+      success: false,
+      code: 'SMS_DAILY_LIMIT',
+      messageFa:
+        reservation.scope === 'phone'
+          ? 'سقف پیامک امروز برای این شماره پر شده است؛ فردا دوباره امتحان کن.'
+          : 'ارسال کد تأیید موقتاً متوقف شده است؛ کمی بعد دوباره امتحان کن.',
+      retryAfterSeconds: reservation.retryAfterSeconds
+    };
+  }
+
   // 2. Generate secure 5-digit OTP
   const code = crypto.randomInt(10000, 100000).toString();
   const codeHash = hashOtpCode(code, normalizedPhone);
@@ -155,6 +171,7 @@ export async function createOtpChallenge(
     // GAP 5: Failed SMS dispatch cleanup!
     // Remove the challenge so it does not remain usable and does not cause a stale cooldown.
     await removeOtpRecord(challenge.id);
+    await reservation.release();
     return {
       success: false,
       code: 'SMS_DISPATCH_FAILED',
@@ -226,11 +243,12 @@ export async function verifyOtpChallenge(
     };
   }
 
-  // Check max attempts
-  const currentAttempts = challenge.attempts || 0;
+  // Take one attempt before comparing, atomically: parallel guesses each use one up, so a code can
+  // never be tried more than maxAttempts times however many requests arrive together.
   const maxAttempts = challenge.maxAttempts || OTP_MAX_ATTEMPTS;
+  const usedAttempts = await takeOtpAttempt(challenge.id, maxAttempts);
 
-  if (currentAttempts >= maxAttempts) {
+  if (usedAttempts === null) {
     return {
       success: false,
       code: 'MAX_ATTEMPTS_EXCEEDED',
@@ -242,10 +260,7 @@ export async function verifyOtpChallenge(
   const isValid = verifyOtpCode(cleanCode, normalizedPhone, challenge.codeHash);
 
   if (!isValid) {
-    const newAttempts = currentAttempts + 1;
-    await updateOtpRecord(challenge.id, { attempts: newAttempts });
-
-    const remaining = maxAttempts - newAttempts;
+    const remaining = maxAttempts - usedAttempts;
     if (remaining <= 0) {
       return {
         success: false,

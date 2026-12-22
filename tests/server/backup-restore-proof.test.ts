@@ -638,8 +638,8 @@ describe("Phase 2C.2: Live Local PostgreSQL Backup & Restore Proof", () => {
 
     // 3. Row count parity
     assert.equal(report.rowCountParity.status, "MATCH", "Row counts must match exactly between source and restore");
-    assert.equal(report.rowCountParity.totalActual, 24, "Total seeded application rows must be 24");
-    assert.equal(report.rowCountParity.totalExpected, 24);
+    assert.equal(report.rowCountParity.totalActual, 25, "Total seeded application rows must be 25");
+    assert.equal(report.rowCountParity.totalExpected, 25);
 
     // Every app table must be seeded: an empty table matches trivially and would hide data loss.
     for (const table of REQUIRED_TABLES) {

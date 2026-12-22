@@ -8,7 +8,7 @@ import {
   formatPersianDate,
   getDeviceTimeZone,
 } from '../../../shared/utils/dateUtils';
-import { GUIDE_PROGRAM, guideDayForCycleDay } from '../../../shared/offer/guideProgram';
+import { GUIDE_NOTE_MAX_CHARS, GUIDE_PROGRAM, guideDayForCycleDay, isGuideLesson } from '../../../shared/offer/guideProgram';
 import {
   GUIDE_LANDING_DAYS,
   canMarkGuideLessons,
@@ -19,7 +19,9 @@ import {
   type PassFields,
 } from '../../../shared/offer/entitlement';
 import {
+  cacheLessonsFromServer,
   flushPendingGuideProgress,
+  readCachedLessons,
   readCachedProgressList,
   sendGuideProgress,
   upsertCachedProgress,
@@ -62,6 +64,8 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(typeof navigator !== 'undefined' ? !navigator.onLine : false);
   const [readMap, setReadMap] = useState<Record<number, boolean>>({});
+  // Lesson text comes from the server for whoever may read it; the last copy stays for offline.
+  const [lessons, setLessons] = useState(() => readCachedLessons(program.id));
   const [note, setNote] = useState('');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
@@ -120,6 +124,8 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
           if (data?.user) {
             setServerAccess(passFieldsFromServer(data.user));
           }
+          const fromServer = cacheLessonsFromServer(data?.program);
+          if (fromServer) setLessons(fromServer);
           if (Array.isArray(data?.progress)) {
             for (const row of data.progress) {
               if (row.programId !== program.id) continue;
@@ -149,8 +155,9 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
     };
   }, [authToken, program.id, loadReadMap]);
 
-  const day = program.days.find((d) => d.dayIndex === selectedDay);
-  const canRead = day ? canReadGuideDay(offer.guide, Boolean(day.isPreview)) : false;
+  const outline = program.days.find((d) => d.dayIndex === selectedDay);
+  const canRead = outline ? canReadGuideDay(offer.guide, Boolean(outline.isPreview)) : false;
+  const day = outline && isGuideLesson(outline) ? outline : lessons[selectedDay];
   const canMark = canMarkGuideLessons(offer.guide);
   const readCount = program.days.filter((d) => readMap[d.dayIndex]).length;
 
@@ -337,7 +344,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
             <div className="space-y-3">
               <label className="body-sm text-role-secondary block space-y-1">
                 <span>یادداشت کوتاه دربارهٔ درس (اختیاری)</span>
-                <TextArea value={note} onChange={(e) => setNote(e.target.value)} rows={3} className="w-full" />
+                <TextArea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={GUIDE_NOTE_MAX_CHARS} className="w-full" />
               </label>
               <Button variant="secondary" onClick={markLessonRead} disabled={Boolean(readMap[day.dayIndex])}>
                 {readMap[day.dayIndex] ? 'این درس خوانده شده' : 'این درس را خواندم'}
@@ -345,6 +352,11 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
             </div>
           ) : null}
         </Card>
+      ) : canRead ? (
+        <EmptyState
+          title="این درس هنوز روی این دستگاه نیست"
+          description="یک بار با اینترنت بازش کن؛ بعد از آن آفلاین هم خواندنی است."
+        />
       ) : (
         <EmptyState
           title="این درس با گذرنامهٔ فصل باز می‌شود"

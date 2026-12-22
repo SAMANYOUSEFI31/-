@@ -393,3 +393,13 @@ model GoalPillarLink {
   @@unique([goalId, pillarKey])
   @@index([userId])
 }
+
+/// ADR-043: fixed-window counters shared by every serverless instance (sign-in attempts, SMS
+/// budget). `key` is an HMAC, never a phone number or an IP address; expired rows are swept.
+model RateLimitBucket {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}

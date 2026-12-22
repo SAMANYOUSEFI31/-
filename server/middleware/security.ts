@@ -2,6 +2,14 @@ import crypto from 'crypto';
 import { Request, Response, NextFunction } from 'express';
 import { getAppEnvironment, isProduction, isStaging, allowTestShortcuts, isPublicProduction } from '../config/security.js';
 import { normalizePhoneNumber } from '../utils/phone.js';
+import {
+  clearMemoryBuckets,
+  hasSharedBuckets,
+  hitBucket,
+  hitMemoryBucket,
+  memoryBucketCount,
+  type RateLimitHit,
+} from '../db/rateLimit.js';
 
 declare global {
   namespace Express {
@@ -40,11 +48,6 @@ export function getRequestId(req?: Request | null): string {
   return req.requestId || req.id || '';
 }
 
-interface RateLimitEntry {
-  count: number;
-  resetTime: number;
-}
-
 export type RateLimitScope = 'ip' | 'compound';
 
 export interface RateLimiterOptions {
@@ -58,32 +61,22 @@ export interface RateLimiterOptions {
   scope?: RateLimitScope;
   /** Stable bucket namespace so mount path changes do not split counters. */
   bucket?: string;
-}
-
-// In-memory storage for rate limiting tracking
-const rateLimitStore = new Map<string, RateLimitEntry>();
-
-// Periodic cleanup of expired window entries to prevent memory leaks
-const rateLimitInterval = setInterval(() => {
-  const now = Date.now();
-  for (const [key, entry] of rateLimitStore.entries()) {
-    if (now > entry.resetTime) {
-      rateLimitStore.delete(key);
-    }
-  }
-}, 60000);
-if (typeof rateLimitInterval === 'object' && rateLimitInterval && 'unref' in rateLimitInterval) {
-  rateLimitInterval.unref();
+  /**
+   * Count in Postgres, shared by every serverless instance (server/db/rateLimit.ts). For the
+   * limits that guard credentials or money; it costs one query per request, so the general
+   * flood guard stays per instance.
+   */
+  shared?: boolean;
 }
 
 /** Test/ops helper: wipe all in-memory rate-limit buckets. */
 export function clearRateLimitStore(): void {
-  rateLimitStore.clear();
+  clearMemoryBuckets();
 }
 
-/** Test helper: current number of live rate-limit buckets. */
+/** Test helper: current number of live in-memory rate-limit buckets. */
 export function getRateLimitStoreSize(): number {
-  return rateLimitStore.size;
+  return memoryBucketCount();
 }
 
 function resolveClientIp(req: Request): string {
@@ -128,23 +121,13 @@ export function createRateLimiter(options: RateLimiterOptions) {
     max,
     messageFa = 'تعداد درخواست‌های شما بیش از حد مجاز است. لطفاً کمی صبر کنید.',
     scope = 'compound',
-    bucket = 'api'
+    bucket = 'api',
+    shared = false
   } = options;
 
-  return (req: Request, res: Response, next: NextFunction): void => {
-    const key = buildRateLimitKey(req, { scope, bucket });
-    const now = Date.now();
-    const record = rateLimitStore.get(key);
-
-    if (!record || now > record.resetTime) {
-      rateLimitStore.set(key, { count: 1, resetTime: now + windowMs });
-      return next();
-    }
-
-    record.count += 1;
-
-    if (record.count > max) {
-      const retryAfterSeconds = Math.ceil((record.resetTime - now) / 1000);
+  const answer = (hit: RateLimitHit, now: number, res: Response, next: NextFunction): void => {
+    if (hit.count > max) {
+      const retryAfterSeconds = Math.ceil((hit.resetTime - now) / 1000);
       res.setHeader('Retry-After', String(Math.max(retryAfterSeconds, 1)));
       res.status(429).json({
         code: 'RATE_LIMIT_EXCEEDED',
@@ -153,8 +136,17 @@ export function createRateLimiter(options: RateLimiterOptions) {
       });
       return;
     }
-
     next();
+  };
+
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const key = buildRateLimitKey(req, { scope, bucket });
+    const now = Date.now();
+    if (shared && hasSharedBuckets()) {
+      hitBucket(key, windowMs, now).then((hit) => answer(hit, now, res, next)).catch(next);
+      return;
+    }
+    answer(hitMemoryBucket(key, windowMs, now), now, res, next);
   };
 }
 
@@ -198,6 +190,7 @@ export const authIpRateLimiter = createRateLimiter({
   max: AUTH_IP_MAX,
   scope: 'ip',
   bucket: 'auth-ip',
+  shared: true,
   messageFa: AUTH_RATE_LIMIT_MESSAGE_FA,
 });
 
@@ -209,6 +202,7 @@ export const authIdentifierRateLimiter = createRateLimiter({
   max: AUTH_IDENTIFIER_MAX,
   scope: 'compound',
   bucket: 'auth-id',
+  shared: true,
   messageFa: AUTH_RATE_LIMIT_MESSAGE_FA,
 });
 

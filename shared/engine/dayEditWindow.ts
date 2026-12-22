@@ -43,7 +43,7 @@ export const SEASON_START_TOO_EARLY_FA = 'شروع فصل حداکثر دو رو
 export const SEASON_START_LEAD_DAYS = 30;
 
 /**
- * Latest start of a new season (ADR-041). A season is planned for the near future: at most
+ * Latest start of a new season (ADR-043). A season is planned for the near future: at most
  * SEASON_START_LEAD_DAYS after `logicalToday`, or after the end of the season that runs today (so
  * the next season can be chained to it). Seasons that have not started yet do not move the
  * ceiling; otherwise a chain of planned seasons would have no end.
