@@ -8,7 +8,10 @@
 import type { Cycle, UserProfile } from '../../shared/types';
 import {
   decideGoalCreate,
+  decideSeasonContinue,
   decideSeasonStart,
+  monthsToReturn,
+  MONTH_REFUSAL_MESSAGES_FA,
   passGateToday,
   passMonthsLeft,
   passRequiredMessageFa,
@@ -16,8 +19,9 @@ import {
   type PassGateReason,
 } from '../../shared/offer/entitlement';
 import { isSampleCycle } from '../../shared/engine/sampleData';
-import { SEASON_MONTHS, seasonMonthEnd } from '../../shared/engine/seasonMonths';
+import { SEASON_MONTHS, seasonMonthEnd, seasonMonthNameFa, seasonMonthOf } from '../../shared/engine/seasonMonths';
 import { formatPersianDate } from '../../shared/utils/dateUtils';
+import { toPersianDigits } from '../../shared/utils/numberUtils';
 
 export type SeasonOpening =
   | { allowed: true; endDate: string; passMonths: number; termsFa: string }
@@ -43,6 +47,15 @@ function openingTermsFa(free: boolean, passMonths: number, endDate: string, part
     : `${opened} بقیه‌اش گذرنامهٔ تازه می‌خواهد.`;
 }
 
+/** The account's pass fields; a first season made here (perhaps still queued) already started the window. */
+function passFieldsOf(profile: UserProfile | null | undefined, real: readonly Cycle[]) {
+  const firstStart = real.map((c) => c.startDate).sort()[0];
+  return {
+    ...(profile ?? {}),
+    freeSeasonEndsOn: profile?.freeSeasonEndsOn ?? (firstStart ? seasonMonthEnd(firstStart, 1) : null),
+  };
+}
+
 /** What a season starting on `startDate` opens for this account, said before it is created. */
 export function seasonOpening(
   profile: UserProfile | null | undefined,
@@ -50,12 +63,7 @@ export function seasonOpening(
   startDate: string
 ): SeasonOpening {
   const real = cycles.filter((c) => !isSampleCycle(c));
-  // A first season made here (perhaps still in the offline queue) has already started the window.
-  const firstStart = real.map((c) => c.startDate).sort()[0];
-  const fields = {
-    ...(profile ?? {}),
-    freeSeasonEndsOn: profile?.freeSeasonEndsOn ?? (firstStart ? seasonMonthEnd(firstStart, 1) : null),
-  };
+  const fields = passFieldsOf(profile, real);
   const decision = decideSeasonStart({ fields, seasons: real, startDate });
   if ('reason' in decision) {
     return { allowed: false, endDate: seasonMonthEnd(startDate, 1), termsFa: passRequiredMessageFa('cycle', decision.reason) };
@@ -64,6 +72,53 @@ export function seasonOpening(
   const free = passMonths === 0 || endDate > seasonMonthEnd(startDate, passMonths);
   const partial = endDate < seasonMonthEnd(startDate, 1);
   return { allowed: true, endDate, passMonths, termsFa: openingTermsFa(free, passMonths, endDate, partial, passMonthsLeft(fields)) };
+}
+
+/** «ماه دوم» or «ماه دوم و سوم»; a cut-short free month names its rest first. */
+export function openedMonthsFa(cycle: Pick<Cycle, 'startDate' | 'endDate'>, newEnd: string): string {
+  const from = seasonMonthOf(cycle.startDate, cycle.endDate);
+  const to = seasonMonthOf(cycle.startDate, newEnd);
+  const rest = cycle.endDate < seasonMonthEnd(cycle.startDate, from) ? `بقیهٔ ${seasonMonthNameFa(from)} و ` : '';
+  const months = to > from + 1 ? `${seasonMonthNameFa(from + 1)} و ${seasonMonthNameFa(to).replace('ماه ', '')}` : seasonMonthNameFa(from + 1);
+  return rest + months;
+}
+
+export interface SeasonGoOnTerms {
+  /** The balance is empty: going on starts with a pass. */
+  needsPass: boolean;
+  textFa: string;
+}
+
+/** What «ادامهٔ فصل» opens for this account, said beside the button. The server decides (402/409). */
+export function seasonGoOnTerms(
+  profile: UserProfile | null | undefined,
+  cycles: ReadonlyArray<Cycle>,
+  season: Cycle,
+  now: Date = new Date()
+): SeasonGoOnTerms {
+  const real = cycles.filter((c) => !isSampleCycle(c));
+  const decision = decideSeasonContinue({
+    season,
+    seasons: real,
+    fields: passFieldsOf(profile, real),
+    today: passGateToday(now.getTime()),
+  });
+  if (!('reason' in decision)) {
+    return {
+      needsPass: false,
+      textFa: `گذرنامه‌ات ${openedMonthsFa(season, decision.endDate)} را باز می‌کند، تا ${formatPersianDate(decision.endDate, { short: true })}.`,
+    };
+  }
+  if (decision.reason !== 'months_needed') return { needsPass: false, textFa: MONTH_REFUSAL_MESSAGES_FA[decision.reason] };
+  const rest = openedMonthsFa(season, seasonMonthEnd(season.startDate, SEASON_MONTHS));
+  return { needsPass: true, textFa: `${rest} با گذرنامهٔ فصل باز می‌شود.` };
+}
+
+/** Months an early end gives back to the pass, as a sentence; null when none. */
+export function monthsBackFa(profile: UserProfile | null | undefined, cycles: ReadonlyArray<Cycle>, season: Cycle, endDate: string): string | null {
+  const { freeSeasonEndsOn } = passFieldsOf(profile, cycles.filter((c) => !isSampleCycle(c)));
+  const { returned } = monthsToReturn(season, freeSeasonEndsOn, endDate, passGateToday());
+  return returned > 0 ? `${toPersianDigits(returned)} ماه استفاده‌نشده به گذرنامه‌ات برمی‌گردد.` : null;
 }
 
 export interface GoalRefusal {

@@ -118,7 +118,9 @@ $$\text{executionPercent} = \begin{cases} \text{null} & \text{if } \text{expecte
 
 ### ۲.۵. قوانین مرورها (`reviewEngine.ts` و `goalsEngine.ts`)
 
-- **مرور هفتگی:** پنجره‌های غلتان ۷ روزه از شروع فصل (`[start + 7k, start + 7k + 6]`). فقط **آخرین** پنجرهٔ تمام‌شده (`logicalToday > periodEnd`) که مرور کامل ندارد سررسید می‌شود (بدون انباشت هفته‌های قدیمی). مهلت «بعداً» = ۲۴ ساعت.
+- **ایستگاه‌ها (**`seasonStations`**):** هفته‌ها در پایان روزهای ۷، ۱۴ و ۲۱ هر ماه فصل، مرور ماه در پایان روز ۳۰ و ۶۰ و مرور پایان فصل در روز ۹۰؛ جمعاً ۱۲ ([ADR-046](../decisions/046-one-season-three-months.md) §۲). فقط **آخرین** ایستگاه تمام‌شده (`logicalToday > periodEnd`) می‌تواند سررسید باشد. مهلت «بعداً» = ۲۴ ساعت.
+- **مرور ماه (**`findDueMonthReview`**):** روز آخرِ باز تا وقتی `nextSeasonMonth` ماه بعدی می‌دهد مرور ماه است، وگرنه مرور پایان فصل. مرور `cycle_end` که آن ماه را پوشانده جای مرور ماه را می‌گیرد.
+- **بستن در پایان ماه:** اگر فصل با `reportRead` درست روی روز آخر ماهی که هنوز دارد بسته شود، سرور `endedEarlyAt` را خالی می‌کند. چیزی زودتر قطع نشده و «ادامهٔ فصل» ممکن می‌ماند.
 - **مرور پایان هدف (**`goalReviewDue`**):** هدف `active` با `endDate < today` و بدون مرور `goal_end` (جز `later`).
 
 ### ۲.۶. روزهای ارزیابی‌شده
@@ -152,7 +154,7 @@ $$\text{executionPercent} = \begin{cases} \text{null} & \text{if } \text{expecte
 | تعلق روز به فصل، روزهای بین دو فصل، انتقال هنگام حذف | `shared/engine/cycleDayRange.ts` |
 | انتخاب فصل پیش‌فرض                         | `shared/engine/cycleSelection.ts`      |
 | قوانین اهداف، پیوندها، شمارش و پیشرفت        | `shared/engine/goalsEngine.ts`         |
-| پنجره‌های مرور هفتگی                         | `shared/engine/reviewEngine.ts`        |
+| ایستگاه‌های مرور و مرور ماه                         | `shared/engine/reviewEngine.ts`        |
 | ورود اول و دروازهٔ حساب                      | `shared/engine/firstRun.ts`            |
 | تشخیص و پاک‌سازی دادهٔ نمونه                 | `shared/engine/sampleData.ts`          |
 | مربی قاعده‌محور محلی                         | `shared/engine/deterministicSensei.ts` |

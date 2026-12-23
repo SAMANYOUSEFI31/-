@@ -85,7 +85,7 @@ describe('a season that is over: dates decide, not the archive flag', () => {
       assert.equal(findDueWeeklyWindow(c, [endReview(c)], addDaysToDate(after, 5)), null);
     }
     assert.equal(findDueWeeklyWindow(applyEarlyEnd(season(), day(9), 't'), [], day(9)), null);
-    assert.equal(findDueWeeklyWindow(season(), [], day(90))?.periodEnd, day(84));
+    assert.equal(findDueWeeklyWindow(season(), [], day(90))?.periodEnd, day(81));
   });
   it('default season: today’s, then one awaiting review, then upcoming, then the completed one', () => {
     const done = season({ reportRead: true });

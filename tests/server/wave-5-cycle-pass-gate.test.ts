@@ -251,6 +251,33 @@ describe('Cycle Pass gate (memory backend, two accounts)', () => {
     assert.deepEqual([row(A.id).passMonthsLeft, row(A.id).freeSeasonEndsOn], [2, window]);
   });
 
+  it('«بستن فصل» of a month review: the opened month goes back whole, and «ادامه» can still follow', async () => {
+    seedFreeSeason(A.id, 'c-a', 32);
+    grantTestPass(A.id, 1);
+    assert.equal((await goOn(A.id, 'c-a')).status, 200);
+    assert.deepEqual([cycle('c-a').passMonths, row(A.id).passMonthsLeft], [1, 0]);
+    const monthEnd = addDaysToDate(cycle('c-a').startDate, 29);
+    const revision = cycle('c-a').revision;
+    const closed = await api(A.id, 'PUT', `/api/cycles/c-a?expectedRevision=${revision}`, {
+      endDate: monthEnd, plannedEndDate: cycle('c-a').endDate, endedEarlyAt: new Date().toISOString(), reportRead: true,
+    });
+    assert.equal(closed.status, 200, JSON.stringify(closed.json));
+    // Closed on the last day of a month it holds: complete, not cut short.
+    assert.deepEqual([closed.json.cycle.endDate, closed.json.cycle.endedEarlyAt ?? null, row(A.id).passMonthsLeft], [monthEnd, null, 1]);
+    const again = await goOn(A.id, 'c-a', monthEnd);
+    assert.deepEqual([again.status, again.json.cycle.passMonths, row(A.id).passMonthsLeft], [200, 1, 0]);
+  });
+
+  it('the month review is open on day 31 without a pass, and its note has the ordinary ceiling', async () => {
+    const startDate = seedFreeSeason(A.id, 'c-a', 31);
+    const review = (note: string) =>
+      api(A.id, 'POST', '/api/reviews', { scope: 'monthly', cycleId: 'c-a', periodStart: startDate, periodEnd: addDaysToDate(startDate, 29), decision: 'continue', note });
+    assert.equal((await review('ا'.repeat(281))).status, 400);
+    const saved = await review('خواب زودتر');
+    assert.ok(saved.status === 200 || saved.status === 201, JSON.stringify(saved.json));
+    assert.equal((await api(A.id, 'GET', '/api/reviews?scope=monthly')).json.length, 1);
+  });
+
   it('an old copy of the season in another edit never closes the months opened since', async () => {
     seedFreeSeason(A.id, 'c-a', 5);
     const old = cycle('c-a').endDate;

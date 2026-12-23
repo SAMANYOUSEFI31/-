@@ -79,7 +79,7 @@ erDiagram
     string state "done یا missed"
   }
   Review {
-    string scope "weekly goal_end cycle_end"
+    string scope "weekly monthly goal_end cycle_end"
     string decision
     string periodStart
     string periodEnd
@@ -266,8 +266,9 @@ stateDiagram-v2
 | scope | تصمیم‌ها (`decision`) | اثر | جزئیات |
 |---|---|---|---|
 | `weekly` | `continue`، `adjust`، `stop` (فقط پس از تأیید پایان زودهنگام) | کارت آن هفته می‌رود؛ `adjust` تنظیمات فصل را باز می‌کند. «بعداً» ذخیره نمی‌شود و ۲۴ ساعت پنهان می‌کند | ۰۶ §۵ |
+| `monthly` | `continue`، `adjust` («بستن فصل» به‌جایش `cycle_end` ثبت می‌کند) | کارت آن ماه می‌رود؛ `adjust` تنظیمات فصل را باز می‌کند | ۰۶ §۷ |
 | `goal_end` | `complete`، `continue`، `adjust`، `stop` | وضعیت هدف عوض می‌شود (۰۵ §۸). «بعداً» ذخیره نمی‌شود | ۰۶ §۶ |
-| `cycle_end` | `continue`، `adjust`، `stop` («فعلاً نه») | فصل تکمیل‌شده می‌شود | ۰۶ §۷، ۰۴ §۶ |
+| `cycle_end` | `continue`، `adjust`، `stop` («فعلاً نه») | فصل تکمیل‌شده می‌شود | ۰۶ §۷.۱، ۰۴ §۶ |
 
 `later` و `reset` در فهرست مجاز سرور هستند ولی UI فعلی آن‌ها را نمی‌نویسد.
 

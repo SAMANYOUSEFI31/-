@@ -16,7 +16,7 @@ import { isValidIanaTimeZone, MAX_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/uti
 import { GUIDE_NOTE_MAX_CHARS } from '../../shared/offer/guideProgram.js';
 import { RETURN_MOVE_MAX_CHARS } from '../../shared/engine/returnMove.js';
 import { ANALYTICS_CONFIG } from '../../shared/config/analyticsConfig.js';
-import { reviewNoteCeiling } from '../../shared/config/reviewConfig.js';
+import { REVIEW_SCOPES, reviewNoteCeiling } from '../../shared/config/reviewConfig.js';
 import { toPersianDigits } from '../../shared/utils/numberUtils.js';
 
 /**
@@ -418,13 +418,13 @@ export const upsertDailyLogSchema = z.object({
 });
 
 /**
- * Create Review Schema (weekly / goal_end / cycle_end)
+ * Create Review Schema (weekly / monthly / goal_end / cycle_end)
  */
 export const createReviewSchema = z
   .object({
     id: z.string().max(120).optional(),
     clientOperationId: z.string().max(120).optional(),
-    scope: z.enum(['weekly', 'goal_end', 'cycle_end'], {
+    scope: z.enum(REVIEW_SCOPES, {
       errorMap: () => ({ message: 'دامنهٔ مرور نامعتبر است.' }),
     }),
     cycleId: z.string().max(120).optional().nullable(),

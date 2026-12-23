@@ -107,6 +107,7 @@ export interface AppTabShellProps {
   onOpenCycleSettings?: () => void;
   /** ADR-025: opens the cycle-end review for a cycle (editable when due, read-only after). */
   onOpenCycleEndReview?: (cycleId: string) => void;
+  onOpenMonthReview?: (cycleId: string) => void;
   /** ADR-023 §4: opens the early-end confirmation. */
   onRequestEarlyEnd?: (request: EarlyEndRequest) => void;
   onCreateGoal?: (result: CreateGoalFlowResult) => void;
@@ -206,6 +207,7 @@ export function AppTabShell({
   onCreateReview,
   onOpenCycleSettings,
   onOpenCycleEndReview,
+  onOpenMonthReview,
   onRequestEarlyEnd,
   onCreateGoal,
   onUpdateGoal,
@@ -287,6 +289,9 @@ export function AppTabShell({
               onOpenCycleSettings={onOpenCycleSettings}
               onOpenCycleEndReview={
                 onOpenCycleEndReview && currentCycle ? () => onOpenCycleEndReview(currentCycle.id) : undefined
+              }
+              onOpenMonthReview={
+                onOpenMonthReview && currentCycle ? () => onOpenMonthReview(currentCycle.id) : undefined
               }
               onRequestEarlyEnd={
                 onRequestEarlyEnd && currentCycle

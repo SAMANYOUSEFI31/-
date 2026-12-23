@@ -77,8 +77,9 @@ import { configureAnalytics, emitAppOpenedIfNeeded, flushAnalytics } from './sha
 import { getClientBootFeatureFlags, isFeatureEnabled, type FeatureFlags } from '../shared/config/featureFlags';
 import { useAppGoalsOrchestration } from './app/useAppGoalsOrchestration';
 import { useAppModalWiring } from './app/useAppModalWiring';
-import { canEndCycleEarly } from '../shared/engine/cycleEnd';
+import { canEndCycleEarly, type CycleEndDecision } from '../shared/engine/cycleEnd';
 import { useAppCycleEnd } from './app/useAppCycleEnd';
+import { useAppMonthReview } from './app/useAppMonthReview';
 import { useAppShellRouting } from './app/useAppShellRouting';
 import { useAppProfileActions } from './app/useAppProfileActions';
 import { useReplayQuarantineNotices } from './app/replayQuarantine';
@@ -223,6 +224,8 @@ export default function App() {
     setEarlyEndRequest,
     cycleEndReviewCycleId,
     setCycleEndReviewCycleId,
+    monthReviewCycleId,
+    setMonthReviewCycleId,
     createCyclePrefill,
     setCreateCyclePrefill,
     isTourOpen,
@@ -651,12 +654,8 @@ export default function App() {
   });
 
   const {
-    earlyEndCycle,
-    cycleEndReviewCycle,
-    cycleEndSavedReview,
-    handleRequestEarlyEnd,
-    handleConfirmEarlyEnd,
-    handleCycleEndDecide,
+    earlyEndCycle, earlyEndMonthEnd, handleRequestEarlyEnd, handleConfirmEarlyEnd,
+    cycleEndReviewCycle, cycleEndSavedReview, handleCycleEndDecide,
   } = useAppCycleEnd({
     cycles: systemState.cycles,
     reviews,
@@ -674,6 +673,20 @@ export default function App() {
       navigateTab('battlefield');
       setSelectedDate(logicalToday);
     },
+  });
+  const decideCycleEnd = useCallback((cycle: Cycle, decision: CycleEndDecision, note?: string) => {
+    rememberContinuedSeason(decision === 'continue' ? cycle : null);
+    handleCycleEndDecide(cycle, decision, note);
+  }, [rememberContinuedSeason, handleCycleEndDecide]);
+  const { monthReview, openSeasonReview } = useAppMonthReview({
+    ownerId: currentOwnerId, authToken, userProfile: systemState.userProfile, cycles: systemState.cycles,
+    logs: systemState.logs, reviews, goalHabits, goalFocus, logicalToday,
+    cycleId: monthReviewCycleId, setCycleId: setMonthReviewCycleId, setCycleEndReviewCycleId, setSystemState, activeAccountRef,
+    onCreateReview: handleCreateReview, onCycleEndDecide: decideCycleEnd, onRequestEarlyEnd: handleRequestEarlyEnd,
+    onOpenCycleSettings: () => setIsCycleSettingsOpen(true),
+    onOpenPayment: () => setIsPaymentModalOpen(true),
+    onAuthRequired: () => setIsAuthModalOpen(true),
+    refreshPass: handleRefreshUserProfile, requestSync, showAppToast,
   });
 
   const handleUpdateSettings = useCallback(async (updatedSettings: SystemSettings) => {
@@ -1055,7 +1068,8 @@ export default function App() {
           onUpdateCycle={handleUpdateCycle}
           onCreateReview={handleCreateReview}
           onOpenCycleSettings={() => setIsCycleSettingsOpen(true)}
-          onOpenCycleEndReview={(cycleId) => setCycleEndReviewCycleId(cycleId)}
+          onOpenCycleEndReview={openSeasonReview}
+          onOpenMonthReview={setMonthReviewCycleId}
           onRequestEarlyEnd={handleRequestEarlyEnd}
           onCreateGoal={handleCreateGoal}
           onUpdateGoal={handleUpdateGoal}
@@ -1172,10 +1186,10 @@ export default function App() {
           logs={systemState.logs}
           logicalToday={logicalToday}
           onCloseCycleEndReview={() => setCycleEndReviewCycleId(null)}
-          onCycleEndDecide={(cycle, decision, note) => {
-            rememberContinuedSeason(decision === 'continue' ? cycle : null);
-            handleCycleEndDecide(cycle, decision, note);
-          }}
+          onCycleEndDecide={decideCycleEnd}
+          reviews={reviews}
+          earlyEndMonthEnd={earlyEndMonthEnd}
+          monthReview={monthReview}
         />
       </div>
       </GoalFocusProvider>
