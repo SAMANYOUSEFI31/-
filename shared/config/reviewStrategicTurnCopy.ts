@@ -126,7 +126,7 @@ export const CYCLE_END_REVIEW_COPY = {
   continue: {
     id: 'continue' as const,
     labelFa: STRATEGIC_TURN_OPTIONS.continue.labelFa,
-    explanationFa: 'فصل بعد با همین معنا و همین طول.',
+    explanationFa: 'فصل بعد با همین معنا.',
   },
   adjust: {
     id: 'adjust' as const,
@@ -170,6 +170,7 @@ export const MONTH_REVIEW_COPY = {
   fresh: {
     labelFa: 'فصل تازه',
     explanationFa: 'این فصل بسته می‌شود و فصل بعد را با همین معنا از نو شروع می‌کنی.',
+    needsPassFa: 'فصل تازه هم با گذرنامهٔ فصل باز می‌شود.',
   },
   close: {
     labelFa: 'بستن فصل',

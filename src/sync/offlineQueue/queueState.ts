@@ -225,6 +225,15 @@ function mergeDefinedPatchPayload(base: any, patch: any): any {
   return merged;
 }
 
+/**
+ * The revision the server last confirmed, for a goal, habit or tick edited again before its first
+ * edit was sent. Each unsent edit raises the local copy's revision by a guess, so the later number
+ * is one the server never had, and the merged edit would be refused (409) and lost.
+ */
+function serverRevisionBehind(pending: OfflineQueueItem, latest: number | undefined): number | undefined {
+  return pending.expectedRevision ?? pending.payload?.expectedRevision ?? latest;
+}
+
 function cycleIdFromMutation(mutation: EnqueueMutationInput): string | undefined {
   if (mutation.type === 'UPDATE_CYCLE' || mutation.type === 'DELETE_CYCLE') {
     return typeof mutation.payload === 'string' ? mutation.payload : mutation.payload?.id;
@@ -712,7 +721,7 @@ export function enqueueOfflineMutation(
     }
     if (existingIdx >= 0) {
       const existingItem = currentQueue[existingIdx];
-      const mergedRev = expectedRev ?? existingItem.expectedRevision;
+      const mergedRev = serverRevisionBehind(existingItem, expectedRev);
       const updatedItem: OfflineQueueItem = {
         ...existingItem,
         payload: {
@@ -899,7 +908,7 @@ export function enqueueOfflineMutation(
     }
     if (existingIdx >= 0) {
       const existingItem = currentQueue[existingIdx];
-      const mergedRev = expectedRev ?? existingItem.expectedRevision;
+      const mergedRev = serverRevisionBehind(existingItem, expectedRev);
       const updatedItem: OfflineQueueItem = {
         ...existingItem,
         payload: {
@@ -938,6 +947,12 @@ export function enqueueOfflineMutation(
         !isQueueItemInFlight(normOwner, item.id) &&
         !item.inFlight
       ) {
+        // The row is still on the server, so the new tick updates it instead of creating one.
+        const deletedRev = serverRevisionBehind(item, undefined);
+        if (typeof deletedRev === 'number') {
+          newItem.expectedRevision = deletedRev;
+          newItem.payload = { ...newItem.payload, expectedRevision: deletedRev };
+        }
         currentQueue.splice(i, 1);
       }
     }
@@ -956,7 +971,7 @@ export function enqueueOfflineMutation(
     }
     if (existingIdx >= 0) {
       const existingItem = currentQueue[existingIdx];
-      const mergedRev = expectedRev ?? existingItem.expectedRevision;
+      const mergedRev = serverRevisionBehind(existingItem, expectedRev);
       const updatedItem: OfflineQueueItem = {
         ...existingItem,
         payload: {

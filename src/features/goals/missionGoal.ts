@@ -168,3 +168,22 @@ export function continuedMissionOf(
     dimension: (goal.dimension as CreateGoalFlowResult['dimension']) || null,
   };
 }
+
+/**
+ * «ادامه» after a reload: the season form kept its text, not which goal it renews (a payment page in
+ * between is enough). The same line written again for the season after is that renewal, so the
+ * ended goal is closed by it instead of asking for its own review beside a copy of itself.
+ */
+export function renewedMissionOf(
+  text: string,
+  startDate: string,
+  cycles: Cycle[],
+  goals: Goal[],
+  ctx: Omit<LinksOfGoals, 'habits'> & { habits: GoalHabit[] }
+): ContinuedMission | null {
+  const last = cycles
+    .filter((c) => !isSampleCycle(c) && c.endDate < startDate)
+    .sort((a, b) => b.endDate.localeCompare(a.endDate))[0];
+  const mission = last ? continuedMissionOf(last, goals, ctx) : null;
+  return mission && mission.text.trim() === text.trim() ? mission : null;
+}

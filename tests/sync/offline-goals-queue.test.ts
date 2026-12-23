@@ -175,6 +175,33 @@ describe('S3 offline Goals queue: order, compaction, archive prune', () => {
     assert.equal(queue[0].payload.state, 'done');
   });
 
+  // Move a step, take it back, move it again, all offline: the local revision climbs by guesses
+  // while the server still has the first one.
+  for (const [type, key] of [
+    ['UPDATE_GOAL', { id: 'g1' }],
+    ['UPDATE_GOAL_HABIT', { id: 'h1' }],
+    ['UPSERT_GOAL_CHECKIN', { goalHabitId: 'h1', date: '2026-01-05' }],
+  ] as const) {
+    it(`${type}: unsent edits keep the revision the server has`, () => {
+      for (const expectedRevision of [4, 5, 6]) {
+        enqueueOfflineMutation(ownerId, { type, payload: { ...key, state: `s${expectedRevision}`, expectedRevision } });
+      }
+      const queue = getOfflineQueue(ownerId);
+      assert.equal(queue.length, 1);
+      assert.equal(queue[0].expectedRevision, 4);
+      assert.equal(queue[0].payload.state, 's6');
+    });
+  }
+
+  it('a tick cleared and set again offline updates the row the server still has', () => {
+    const day = { goalHabitId: 'h1', date: '2026-01-05' };
+    enqueueOfflineMutation(ownerId, { type: 'DELETE_GOAL_CHECKIN', payload: { ...day, expectedRevision: 3 } });
+    enqueueOfflineMutation(ownerId, { type: 'UPSERT_GOAL_CHECKIN', payload: { ...day, state: 'done' } });
+    const queue = getOfflineQueue(ownerId);
+    assert.equal(queue.length, 1);
+    assert.equal(queue[0].expectedRevision, 3);
+  });
+
   it('UPDATE_GOAL compaction keeps latest payload and expectedRevision', () => {
     enqueueOfflineMutation(ownerId, {
       type: 'UPDATE_GOAL',

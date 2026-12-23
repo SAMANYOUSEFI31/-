@@ -682,7 +682,7 @@ export default function App() {
     onOpenCycleSettings: () => setIsCycleSettingsOpen(true),
     onOpenPayment: () => setIsPaymentModalOpen(true), onOpenReminder: () => navigateTab('settings'),
     onAuthRequired: () => setIsAuthModalOpen(true),
-    refreshPass: handleRefreshUserProfile, requestSync, showAppToast,
+    refreshPass: handleRefreshUserProfile, requestSync, showAppToast, isPaymentOpen: isPaymentModalOpen,
   });
 
   const handleUpdateSettings = useCallback(async (updatedSettings: SystemSettings) => {

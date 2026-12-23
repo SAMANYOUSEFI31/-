@@ -228,6 +228,9 @@ describe('«افت ظرفیت» changes no number except its own count', () => {
       log('2026-12-05', { wakeUp: true, failureReason: 'افت ظرفیت' }),
     ];
     assert.equal(computeCycleMetrics(cycle, logs, [cycle], TODAY, NO_GOAL_FOCUS).dominantFailureReason, 'افت ظرفیت');
+    // Two reasons written equally often: neither is «بیشترین».
+    const tied = [logs[1], logs[3]];
+    assert.equal(computeCycleMetrics(cycle, tied, [cycle], TODAY, NO_GOAL_FOCUS).dominantFailureReason, 'بدون شکست');
   });
 
   it('its suggestion is calm, for both labels', () => {

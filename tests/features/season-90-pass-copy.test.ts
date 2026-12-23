@@ -45,6 +45,19 @@ describe('payment dialog: what this pass opens for this account', () => {
     assert.equal(out.coversFa, null);
     assert.match(out.whenFa, /ادامهٔ همین فصل یا فصل تازه/);
   });
+  it('after «ادامهٔ فصل» was asked, the late purchase names that season', () => {
+    const s = season(45);
+    const out = purchaseOutcome(profile(s), [s], pass90, NOW, { goingOnId: s.id });
+    assert.equal(out.coversFa, 'ماه دوم و سوم این فصل، و ۱ ماه برای فصل بعد');
+    assert.equal(out.whenFa.includes('فصل تازه'), false);
+    assert.equal(purchaseOutcome(profile(s), [s], pass90, NOW, { goingOnId: 'other' }).coversFa, null);
+  });
+  it('«خرید زودتر» follows the user\'s own day, not the gate\'s', () => {
+    const s = season(30);
+    const whenFa = (logicalToday: string) => purchaseOutcome(profile(s), [s], pass90, NOW, { logicalToday }).whenFa;
+    assert.ok(whenFa(today).includes('خرید زودتر'));
+    assert.equal(whenFa(addDaysToDate(today, 1)).includes('خرید زودتر'), false);
+  });
   it('no season to open: months wait, and the free month is never taken from the pass', () => {
     assert.match(purchaseOutcome(profile(null), [], pass90, NOW).whenFa, /ماه اولِ فصل اول رایگان است/);
     for (const s of [season(40, 3), season(61), season(20, 1, { reportRead: true })])

@@ -15,6 +15,7 @@ import {
   continuedMissionOf,
   defaultGoalEnd,
   quickMissionTarget,
+  renewedMissionOf,
   type ContinuedMission,
   type MissionDraft,
 } from '../features/goals/missionGoal';
@@ -161,7 +162,13 @@ export function useAppMission(options: {
       setIsSeasonMissionPending(Boolean(input.mission?.text.trim()));
       try {
         await createSeasonWithMission(input, {
-          continued: continuedMission,
+          continued:
+            continuedMission ??
+            renewedMissionOf(input.mission?.text ?? '', input.startDate, cycles, goals, {
+              habits: goalHabits,
+              links: goalHabitLinks,
+              pillarLinks: goalPillarLinks,
+            }),
           createCycle,
           createGoal,
           onMissionFailed: (result) => {
@@ -173,7 +180,7 @@ export function useAppMission(options: {
         setIsSeasonMissionPending(false);
       }
     },
-    [continuedMission, createCycle, createGoal, setContinueGoalDraft, showAppToast]
+    [continuedMission, cycles, goals, goalHabits, goalHabitLinks, goalPillarLinks, createCycle, createGoal, setContinueGoalDraft, showAppToast]
   );
 
   const handleQuickAddMission = useCallback(

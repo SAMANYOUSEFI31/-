@@ -41,7 +41,6 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const [authority, setAuthority] = useState<string>('');
   const [paymentError, setPaymentError] = useState('');
   const [receiptData, setReceiptData] = useState<AuthoritativePaymentReceipt | null>(null);
-  const [paidProfile, setPaidProfile] = useState<UserProfile | null>(null);
 
   // Every opening is a new purchase: no plan chosen for the user, first step, no old error (offer.md §2).
   useLayoutEffect(() => {
@@ -52,7 +51,6 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     setAuthority('');
     setPaymentError('');
     setReceiptData(null);
-    setPaidProfile(null);
     // An open purchase comes first: its result, not a second payment for the same thing.
     const open = returnedAuthority ?? readPendingPayment(userProfile.id);
     if (!open) return;
@@ -179,7 +177,6 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     if (result.status === 'paid') {
       // Validated strictly against server authoritative response
       setReceiptData(result.receipt);
-      setPaidProfile(result.user);
       setStep('success');
       onUpgradeSuccess(result.user);
       soundFX.playMastery();
@@ -194,7 +191,8 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   };
 
   // The receipt states what the server stored, not what was expected before paying.
-  const paidOffer = paidProfile ? resolveOfferStatus(paidProfile) : null;
+  // Read live: an «ادامهٔ فصل» that waited for this purchase opens its months while it is on screen.
+  const paidOffer = step === 'success' ? resolveOfferStatus(userProfile) : null;
   const openedThrough = paidOffer && paidOffer.daysLeft !== null ? paidOffer.openThrough : null;
   const receiptPlan = PLANS.find((plan) => plan.id === receiptData?.planId);
 

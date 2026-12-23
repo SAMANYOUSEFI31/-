@@ -79,14 +79,18 @@ export function useAppMonthReview(options: {
   refreshPass: () => void;
   requestSync: (trigger: SyncTrigger, ownerId?: string | null, token?: string | null, force?: boolean) => unknown;
   showAppToast: ShowAppToast;
+  /** The payment dialog is on screen: its receipt says what opened, so no toast covers it. */
+  isPaymentOpen: boolean;
 }): { monthReview: MonthReviewProps; openSeasonReview: (cycleId: string) => void } {
   const {
     ownerId, authToken, userProfile, cycles, logs, reviews, goalHabits, goalFocus, logicalToday, cycleId, setCycleId,
     setCycleEndReviewCycleId, setSystemState, activeAccountRef, onCreateReview, onCycleEndDecide, onRequestEarlyEnd, onOpenCycleSettings,
-    onOpenPayment, onOpenReminder, onAuthRequired, refreshPass, requestSync, showAppToast,
+    onOpenPayment, onOpenReminder, onAuthRequired, refreshPass, requestSync, showAppToast, isPaymentOpen,
   } = options;
   const [busy, setBusy] = useState(false);
   const inFlightRef = useRef(false);
+  const isPaymentOpenRef = useRef(isPaymentOpen);
+  isPaymentOpenRef.current = isPaymentOpen;
 
   const cycle = useMemo(() => cycles.find((c) => c.id === cycleId) ?? null, [cycles, cycleId]);
   const target = useMemo(() => (cycle ? monthReviewTarget(cycle, cycles, logicalToday) : null), [cycle, cycles, logicalToday]);
@@ -115,10 +119,15 @@ export function useAppMonthReview(options: {
     if (cycleId !== null && content === null) setCycleId(null);
   }, [cycleId, content, setCycleId]);
 
+  // A purchase opens the season on the server while this device also asks for it; both roads end
+  // here before `reviews` shows the first save, and a month has one review.
+  const savedMonthsRef = useRef(new Set<string>());
   const saveMonthReview = useCallback(
     (season: Cycle, station: Pick<MonthStation, 'periodStart' | 'periodEnd'>, decision: 'continue' | 'adjust', note: string) => {
       writeMonthNote(ownerId, season.id, { periodStart: station.periodStart, note: '' });
-      if (isMonthReviewed(season.id, station as MonthStation, reviews)) return;
+      const month = `${season.id}:${station.periodStart}`;
+      if (savedMonthsRef.current.has(month) || isMonthReviewed(season.id, station as MonthStation, reviews)) return;
+      savedMonthsRef.current.add(month);
       void onCreateReview({
         scope: 'monthly',
         cycleId: season.id,
@@ -164,7 +173,7 @@ export function useAppMonthReview(options: {
         saveMonthReview(season, station, decision, note);
         refreshPass();
         setCycleId(null);
-        showAppToast(
+        if (!isPaymentOpenRef.current) showAppToast(
           `${openedMonthsFa(season, result.cycle.endDate)} باز شد، تا ${formatPersianDate(result.cycle.endDate, { short: true })}.`,
           'success',
           undefined,

@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useState } from 'react';
-import { CalendarRange } from 'lucide-react';
+import { CalendarRange, X } from 'lucide-react';
 import type { Cycle } from '../../../shared/types';
 import { FOUNDATION_HABITS } from '../../../shared/engine/bushidoCalculations';
 import type { MonthReport } from '../../../shared/engine/monthReport';
@@ -11,7 +11,7 @@ import { formatPersianDate } from '../../../shared/utils/dateUtils';
 import { toPersianDigits as n } from '../../../shared/utils/numberUtils';
 import { Dialog } from '../../shared/components/overlay/Dialog';
 import { trackProductEvent } from '../../shared/analytics';
-import { DialogBody, DialogHeader, List, ListRow, RowButton } from '../../design-system';
+import { Button, DialogBody, DialogHeader, List, ListRow, RowButton } from '../../design-system';
 import { ReviewNoteField, TooLongNotice } from './ReviewNoteField';
 import { PreviousMonthNote } from './PreviousMonthNote';
 import { readMonthNote, writeMonthNote } from './monthReviewDraft';
@@ -105,7 +105,7 @@ export const MonthReview: React.FC<MonthReviewProps> = ({
     ? ` روزهای ${n(gap.fromDay)} تا ${n(gap.toDay)} هم در این فصل می‌آیند: ${n(gap.logged)} ثبت‌شده، ${n(gap.unlogged)} ثبت‌نشده.`
     : '';
   const goOnChoice = { id: 'continue' as const, label: goOnLabel, text: goOnText + gapText };
-  const freshChoice = { id: 'fresh' as const, label: copy.fresh.labelFa, text: copy.fresh.explanationFa };
+  const freshChoice = { id: 'fresh' as const, label: copy.fresh.labelFa, text: goOn?.needsPass ? `${copy.fresh.explanationFa} ${copy.fresh.needsPassFa}` : copy.fresh.explanationFa };
   // Away for days: a fresh season comes first. Whoever kept logging sees their own season first.
   const forward = !gap || isClosed ? [goOnChoice] : gap.logged > gap.unlogged ? [goOnChoice, freshChoice] : [freshChoice, goOnChoice];
   const decisions: { id: MonthReviewDecision; label: string; text: string }[] = [
@@ -127,6 +127,11 @@ export const MonthReview: React.FC<MonthReviewProps> = ({
             <>
               فصل «{cycle.title}»، {formatPersianDate(station.periodStart, { short: true })} تا {formatPersianDate(station.periodEnd, { short: true })}
             </>
+          }
+          trailing={
+            <Button variant="icon" id="month-review-close" onClick={onClose} disabled={busy} title="بستن" aria-label="بستن">
+              <X aria-hidden="true" />
+            </Button>
           }
         />
         <DialogBody className="overflow-y-auto overscroll-contain">
