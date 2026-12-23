@@ -8,7 +8,12 @@ export type PaymentStatus = 'PENDING' | 'SUCCESS' | 'FAILED';
 export type PaymentFailureClassification =
   | 'DEFINITIVE_REJECTION'
   | 'RETRYABLE_ERROR'
-  | 'AMBIGUOUS_RESULT';
+  | 'AMBIGUOUS_RESULT'
+  /**
+   * The gateway answers clearly that nobody has paid this transaction yet. Not a rejection: the
+   * payer may still be on the gateway page, so the row stays PENDING until it is too old to be paid.
+   */
+  | 'NOT_PAID';
 
 export interface PaymentRequestParams {
   userId: string;
@@ -19,6 +24,11 @@ export interface PaymentRequestParams {
    */
   amount: number;
   description?: string;
+  /**
+   * Where the gateway sends the payer back (`PAYMENT_CALLBACK_PATH` on this deployment). Null when
+   * the public address is unknown: a live adapter must then refuse instead of guessing one.
+   */
+  callbackUrl?: string | null;
 }
 
 export interface PaymentRequestResult {
@@ -72,6 +82,15 @@ export interface PaymentGatewayAdapter {
   mode: string;
   requestPayment(params: PaymentRequestParams): Promise<PaymentRequestResult>;
   buildRedirectUrl(authority: string): string;
+  /**
+   * The transaction id in the gateway's return request (query or form body), or null. Only the id:
+   * the «status» a return claims is never trusted, `verifyPayment` is asked instead.
+   */
+  readReturnAuthority(params: Record<string, unknown>): string | null;
+  /**
+   * Must answer SUCCESS again for a transaction that was already verified (gateways have a separate
+   * code for it): a timeout after the first success is retried through here.
+   */
   verifyPayment(params: PaymentVerifyParams): Promise<PaymentVerificationResult>;
   normalizeProviderError(error: unknown): NormalizedPaymentError;
 }

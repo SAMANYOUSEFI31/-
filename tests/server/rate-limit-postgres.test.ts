@@ -12,7 +12,10 @@ import { spawnSync } from 'node:child_process';
 import { PrismaClient } from '@prisma/client';
 import { setPrismaState } from '../../server/db/index.js';
 import { hitBucket, releaseBucketHit, clearMemoryBuckets, memoryBucketCount } from '../../server/db/rateLimit.js';
-import { takeOtpAttempt } from '../../server/db/otp.js';
+import { createOtpRecord, takeOtpAttempt } from '../../server/db/otp.js';
+import { deleteUserAccount } from '../../server/db/deleteAccount.js';
+import type { DBOtpCode } from '../../server/db/base.js';
+import { hashPassword } from '../../server/config/security.js';
 import { reserveSms, SMS_PER_PHONE_DAILY_MAX } from '../../server/sms/budget.js';
 
 const ROOT = process.cwd();
@@ -117,6 +120,29 @@ describe('shared rate-limit store on PostgreSQL', () => {
     const taken = await Promise.all(Array.from({ length: 25 }, () => takeOtpAttempt('otp-1', 5)));
     assert.equal(taken.filter((n) => n !== null).length, 5);
     assert.equal((await db.otpCode.findUnique({ where: { id: 'otp-1' } }))?.attempts, 5);
+  });
+
+  it('no phone number outlives its account or its day in the code table', async (t) => {
+    if (!available) return t.skip('no local PostgreSQL reachable');
+    const code = (id: string, identifier: string, expiresAt: Date) => ({ id, identifier, purpose: 'PHONE_REGISTRATION', codeHash: 'x', expiresAt });
+    const GONE = '09120000301';
+    await db.user.create({ data: { id: 'gone', phoneNumber: GONE, passwordHash: await hashPassword('Secret-123') } });
+    await db.otpCode.createMany({
+      data: [
+        code('signup', GONE, new Date()), // sign-up codes have no userId: the cascade misses them
+        code('old', '09120000302', new Date(Date.now() - 2 * 86_400_000)),
+        code('other', '09120000303', new Date()),
+      ],
+    });
+    assert.deepEqual(await deleteUserAccount({ userId: 'gone', password: 'Secret-123' }), { ok: true });
+    assert.equal(await db.otpCode.count({ where: { identifier: GONE } }), 0);
+    const now = new Date().toISOString();
+    await createOtpRecord({
+      ...code('new', '09120000304', new Date()), expiresAt: now, verified: false, attempts: 0, maxAttempts: 5,
+      userId: null, lastSentAt: now, createdAt: now, updatedAt: now,
+    } as DBOtpCode);
+    assert.equal(await db.otpCode.findUnique({ where: { id: 'old' } }), null);
+    assert.ok(await db.otpCode.findUnique({ where: { id: 'other' } }));
   });
 
   it('a broken store falls back to memory instead of blocking sign-in', async (t) => {

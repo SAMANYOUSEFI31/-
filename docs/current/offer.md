@@ -1,6 +1,6 @@
 # لایهٔ فروش، گذرنامهٔ فصل و دسترسی (Offer SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ موج N4: پل مکث روی میدان؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ الف۳ دفتر ۵۹؛ بریف ب موج ۵: `shared/config/plans.ts`، `shared/offer/entitlement.ts`، `server/offer/passGate.ts`، `server/routes/pass.routes.ts`، مهاجرت `20261222_wave5_cycle_pass`)
+> **آخرین هم‌ترازی با کد:** ۲ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۳ ([ADR-049](../decisions/049-payment-return-and-recheck.md)؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ موج N4: پل مکث روی میدان؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ الف۳ دفتر ۵۹؛ بریف ب موج ۵: `shared/config/plans.ts`، `shared/offer/entitlement.ts`، `server/offer/passGate.ts`، `server/routes/pass.routes.ts`، مهاجرت `20261222_wave5_cycle_pass`)
 >
 > **منبع حقیقت برای:** مرز رایگان و پولی، کاتالوگ گذرنامه و قیمت، ماشین وضعیت گذرنامه و مکث، دسترسی راهنما و قرارداد تجاری پرداخت. تصمیم و گزینه‌های ردشده: [ADR-040](../decisions/040-cycle-pass.md).
 >
@@ -141,10 +141,20 @@ stateDiagram-v2
     PENDING --> SUCCESS: Provider confirmed + valid refId (Atomic TX, applyPassPurchase)
     PENDING --> FAILED: Definitive non-retryable rejection
     PENDING --> PENDING: Network / Timeout / Ambiguous error (503)
+    PENDING --> PENDING: NOT_PAID, younger than one day
+    PENDING --> FAILED: NOT_PAID, one day or older
     SUCCESS --> SUCCESS: Repeat verify (Idempotent, HTTP 200 status 101)
     FAILED --> [*]
     SUCCESS --> [*]
 ```
+
+### برگشت از درگاه و خرید بلاتکلیف ([ADR-049](../decisions/049-payment-return-and-recheck.md))
+
+- درگاه مرورگر را به `/api/payment/callback` برمی‌گرداند. سرور بی‌نیاز به نشست از درگاه می‌پرسد، خرید را برای صاحبش نهایی می‌کند و به `/more?payment=<شناسه>` می‌فرستد. وضعیت داخل نشانی خوانده نمی‌شود.
+- اپ نشانی را می‌خواند (`src/app/usePaymentReturn.ts`)، پاکش می‌کند و دیالوگ پرداخت را روی نتیجه باز می‌کند: رسید، «پرداختی ثبت نشده» روی فهرست گذرنامه‌ها، یا «نتیجهٔ پرداخت هنوز معلوم نیست» با «بررسی دوباره». بی‌نشست، اول ورود می‌آید و نتیجه پس از آن.
+- شناسهٔ خرید پیش از رفتن به درگاه روی دستگاه می‌ماند (`bushido_pending_payment_<کاربر>`، تا یک روز؛ خروج پاکش می‌کند). باز کردن اپ آن را بی‌صدا بررسی می‌کند و فقط پرداخت تأییدشده پیام می‌دهد. باز کردن دیالوگ پرداخت هم اول همین خرید را بررسی می‌کند تا کسی دو بار پول ندهد.
+- جاروی روزانه (`/api/payment/reconcile`) خریدهای باز ۳۰ دقیقه تا ۳۰ روز پیش را دوباره می‌پرسد. شبیه‌ساز جارو نمی‌شود.
+- هر سه راه از `settlePayment` (`server/payment/settle.ts`) می‌گذرند.
 
 ### معماری درگاه پرداخت (Provider-Neutral)
 
@@ -161,8 +171,8 @@ stateDiagram-v2
 | گیت سرور (تنها جای `402`) | `server/offer/passGate.ts` · در `server/routes/cycles.routes.ts` و `goals.routes.ts` |
 | مکث و وضعیت | `server/routes/pass.routes.ts` |
 | ادعای فصل رایگان و اعمال گذرنامه | `server/db/users.ts` (`claimFreeSeason`، `releaseFreeSeason`) · `server/db/subscriptions.ts` |
-| پرداخت | `server/routes/payment.routes.ts` · `server/payment/adapter.ts` · `transitions.ts` · `types.ts` |
-| رابط پرداخت، راهنما، پنل، پیش‌سنجی کلاینت | `src/features/payment/PaymentModal.tsx` · `PassRequiredDialog.tsx` · `src/features/bootcamp/BootcampView.tsx` · `src/features/profile/components/SubscriptionPanel.tsx` · `src/app/passGateClient.ts` · `src/app/useAppProfileActions.ts` |
+| پرداخت | `server/routes/payment.routes.ts` · `server/payment/adapter.ts` · `settle.ts` · `transitions.ts` · `types.ts` |
+| رابط پرداخت، راهنما، پنل، پیش‌سنجی کلاینت | `src/features/payment/PaymentModal.tsx` · `confirmPayment.ts` · `pendingPayment.ts` · `src/app/usePaymentReturn.ts` · `PassRequiredDialog.tsx` · `src/features/bootcamp/BootcampView.tsx` · `src/features/profile/components/SubscriptionPanel.tsx` · `src/app/passGateClient.ts` · `src/app/useAppProfileActions.ts` |
 | نگه‌داشت آفلاین `402` | `src/sync/offlineQueue/replay.ts` · `queueState.ts` (`requeuePassHeldItems`) · `src/sync/directMutation/helpers.ts` |
 | برنامهٔ راهنما | عنوان‌ها، درس نمونه و قوانین: `shared/offer/guideProgram.ts` · متن درس‌ها: `server/bootcamp/guideLessons.ts` |
 

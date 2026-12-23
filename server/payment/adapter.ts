@@ -20,6 +20,8 @@ import {
 } from './types.js';
 import { isPublicProduction, getAppEnvironment, isMockPaymentEnabled } from '../config/security.js';
 
+export const SIMULATOR_MODE = 'provider-simulator-dev';
+
 export class ProviderNeutralSimulatorAdapter implements PaymentGatewayAdapter {
   public readonly name = 'Provider Neutral Dev Simulator';
   public readonly mode = 'provider-simulator-dev';
@@ -40,6 +42,10 @@ export class ProviderNeutralSimulatorAdapter implements PaymentGatewayAdapter {
 
   buildRedirectUrl(authority: string): string {
     return `/mock-gateway?authority=${encodeURIComponent(authority)}`;
+  }
+
+  readReturnAuthority(params: Record<string, unknown>): string | null {
+    return typeof params.authority === 'string' && params.authority ? params.authority : null;
   }
 
   async verifyPayment(params: PaymentVerifyParams): Promise<PaymentVerificationResult> {

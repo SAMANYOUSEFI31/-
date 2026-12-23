@@ -171,7 +171,8 @@ export async function createOtpChallenge(
     // GAP 5: Failed SMS dispatch cleanup!
     // Remove the challenge so it does not remain usable and does not cause a stale cooldown.
     await removeOtpRecord(challenge.id);
-    await reservation.release();
+    // A message that may have gone out still counts: it may have cost money.
+    if (!dispatchRes.maybeSent) await reservation.release();
     return {
       success: false,
       code: 'SMS_DISPATCH_FAILED',

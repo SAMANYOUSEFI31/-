@@ -11,6 +11,7 @@ import { GUIDE_LESSONS_KEY, PROGRESS_KEY as BOOTCAMP_PROGRESS_KEY } from '../fea
 import { promiseSeenStorageKey } from '../../shared/engine/firstRun';
 import { GOAL_END_SNOOZE_KEY } from '../features/battlefield/dueQueue';
 import { MISSED_DAY_REVIEW_DISMISSAL_PREFIX } from '../features/autopsy/missedDayReviewDismissal';
+import { PENDING_PAYMENT_PREFIX } from '../features/payment/pendingPayment';
 import { endAnalyticsAccount } from '../shared/analytics/emitter';
 import {
   cancelPendingStorageSave,
@@ -35,6 +36,7 @@ const SESSION_PRIVATE_PREFIXES = [
   'bushido_tick_trace_',
   'bushido_note_conflict_',
   'bushido_draft:',
+  PENDING_PAYMENT_PREFIX,
   SET_ASIDE_STATE_PREFIX,
   'bushido_offline_queue_idb_migrated_',
 ] as const;
