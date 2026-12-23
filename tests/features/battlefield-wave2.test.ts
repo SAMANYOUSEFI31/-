@@ -1,4 +1,5 @@
 import { describe, it } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { resolvePillarShortcut } from '../../src/features/battlefield/dayNavKeyboard.js';
@@ -7,7 +8,7 @@ import type { DailyLog } from '../../shared/types.js';
 
 /** PRD wave 2 on the real Battlefield (five-wave plan الف۱, ADR-039). */
 const read = (rel: string) => fs.readFileSync(rel, 'utf8');
-const view = read('src/features/battlefield/BattlefieldView.tsx');
+const view = readBattlefieldSource();
 const goalsToday = read('src/features/goals/GoalsTodayBlock.tsx');
 
 function day(date: string, over: Partial<DailyLog> = {}): DailyLog {

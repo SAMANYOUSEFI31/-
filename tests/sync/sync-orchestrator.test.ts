@@ -663,10 +663,10 @@ describe('Phase 3C.1: Single Sync Orchestrator and Trigger Ownership', () => {
   });
 
   describe('4. Production Wiring & App.tsx Source-Contract Invariants', () => {
-    it('App.tsx routes all 6 verified triggers through requestSync orchestrator gateway', () => {
+    it('App.tsx routes every wired trigger through requestSync orchestrator gateway', () => {
       const appContent = readAppShellSource();
 
-      // 1. All 6 triggers exist as closed vocabulary in App.tsx
+      // 1. The wired triggers. The dev quick-login lives in AuthModal and arrives as AUTH_SUCCESS.
       assert.ok(
         appContent.includes("requestSync('NETWORK_ONLINE')"),
         'App.tsx routes browser online through requestSync(NETWORK_ONLINE)'
@@ -678,10 +678,6 @@ describe('Phase 3C.1: Single Sync Orchestrator and Trigger Ownership', () => {
       assert.ok(
         appContent.includes("requestSync('AUTH_SUCCESS'"),
         'App.tsx routes handleAuthSuccess through requestSync(AUTH_SUCCESS)'
-      );
-      assert.ok(
-        appContent.includes("requestSync('QUICK_LOGIN_SUCCESS'"),
-        'App.tsx routes handleQuickLogin through requestSync(QUICK_LOGIN_SUCCESS)'
       );
       assert.ok(
         appContent.includes("requestSync('IMPERSONATION_START'"),

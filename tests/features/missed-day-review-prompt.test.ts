@@ -1,4 +1,5 @@
 import { describe, it, beforeEach, afterEach } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -67,8 +68,7 @@ describe('Missed-day optional review prompt', () => {
   });
 
   it('BattlefieldView uses calm review card and no longer hard-locks today on open debt', () => {
-    const filePath = path.resolve('src/features/battlefield/BattlefieldView.tsx');
-    const content = fs.readFileSync(filePath, 'utf-8');
+    const content = readBattlefieldSource();
 
     assert.ok(content.includes('MissedDayReviewCard'), 'must render MissedDayReviewCard');
     assert.ok(content.includes('battlefield-missed-day-review-card') || content.includes('showMissedDayReview'));

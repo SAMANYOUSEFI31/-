@@ -3,6 +3,7 @@
  * Written red before the implementation.
  */
 import { describe, it } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -330,7 +331,7 @@ describe('M3-7 weekly «پایان» is back and opens the early-end confirmatio
     assert.match(WEEKLY_REVIEW_COPY.framingFa, /پایان/);
   });
   it('Battlefield wires weekly end to the early-end request', () => {
-    const bf = read('src/features/battlefield/BattlefieldView.tsx');
+    const bf = readBattlefieldSource();
     const weeklyStart = bf.indexOf('<WeeklyReviewCard');
     const weeklyBlock = bf.slice(weeklyStart, bf.indexOf('<GoalEndReviewCard', weeklyStart));
     assert.match(weeklyBlock, /onEnd=/);
@@ -372,12 +373,12 @@ describe('M3-8 entries', () => {
     assert.match(src, /مرور پایان فصل/);
   });
   it('Battlefield renders the cycle_end due card', () => {
-    const src = read('src/features/battlefield/BattlefieldView.tsx');
+    const src = readBattlefieldSource();
     assert.match(src, /hasCycleEndDue/);
     assert.match(src, /dueLayer === 'cycle_end'/);
   });
   it('→ ADR-039 (ت۷): a day after the cycle end stays writable and is never orphaned', () => {
-    const bf = read('src/features/battlefield/BattlefieldView.tsx');
+    const bf = readBattlefieldSource();
     // The period lock no longer includes the after-end days; the banner says where they count.
     assert.match(bf, /const isPeriodLocked = isFuture \|\| isBeforeCycleStart;/);
     assert.match(bf, /isAfterCycleEnd\s*\?[\s\S]{0,160}'این روز بعد از پایان فصل است/);

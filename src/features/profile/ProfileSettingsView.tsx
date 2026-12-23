@@ -50,7 +50,6 @@ interface ProfileSettingsViewProps {
   onUpdateSettings: (updated: SystemSettings) => void;
   onOpenPaymentModal: () => void;
   onOpenAuthModal: () => void;
-  onQuickLogin?: (role: 'admin' | 'test_user') => void;
   onLogout: () => void;
   onResetData: () => void;
   onNavigateToAdmin: () => void;
@@ -89,7 +88,6 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
   onUpdateSettings,
   onOpenPaymentModal,
   onOpenAuthModal,
-  onQuickLogin,
   onLogout,
   onResetData,
   onNavigateToAdmin,

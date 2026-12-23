@@ -1,4 +1,5 @@
 import { describe, it, beforeEach } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -81,15 +82,7 @@ describe('Phase 1B: First-Run Coach Marks on Battlefield', () => {
   });
 
   it('2. Target elements actually exist in BattlefieldView and Navbar DOM markup', () => {
-    const bfDir = path.resolve(process.cwd(), 'src/features/battlefield');
-    const bfContent = [
-      fs.readFileSync(path.join(bfDir, 'BattlefieldView.tsx'), 'utf-8'),
-      ...fs
-        .readdirSync(path.join(bfDir, 'components'))
-        .filter((f) => f.endsWith('.tsx'))
-        .sort()
-        .map((f) => fs.readFileSync(path.join(bfDir, 'components', f), 'utf-8')),
-    ].join('\n');
+    const bfContent = readBattlefieldSource();
 
     assert.ok(bfContent.includes('id="battlefield-foundation-section"'), 'BattlefieldView must have battlefield-foundation-section');
     assert.ok(bfContent.includes('id="battlefield-day-status"'), 'BattlefieldView must have battlefield-day-status');

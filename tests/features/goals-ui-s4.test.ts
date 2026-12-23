@@ -1,4 +1,5 @@
 import { describe, it } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'path';
@@ -51,10 +52,7 @@ describe('S4 Goals UI + reviews + bank pickers', () => {
       'utf8'
     );
     const bank = fs.readFileSync(path.join(root, 'src/features/goals/HabitBankPicker.tsx'), 'utf8');
-    const battlefield = fs.readFileSync(
-      path.join(root, 'src/features/battlefield/BattlefieldView.tsx'),
-      'utf8'
-    );
+    const battlefield = readBattlefieldSource();
     const shell = fs.readFileSync(path.join(root, 'src/app/AppTabShell.tsx'), 'utf8');
     const profile = fs.readFileSync(
       path.join(root, 'src/features/profile/ProfileSettingsView.tsx'),

@@ -1,4 +1,5 @@
 import { describe, it } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,7 +28,7 @@ describe('PageContainer shared column (BA-64)', () => {
   });
 
   it('battlefield day body shares full page column (no start-aligned hollow)', () => {
-    const bf = read('src/features/battlefield/BattlefieldView.tsx');
+    const bf = readBattlefieldSource();
     assert.match(bf, /data-layout="page-column"/);
     assert.doesNotMatch(bf, /max-w-2xl ms-0 me-auto/);
     assert.doesNotMatch(bf, /layout-battlefield-desk/);

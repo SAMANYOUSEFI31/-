@@ -3,6 +3,7 @@
  * Each block pins one definite fix so it cannot regress.
  */
 import { describe, it } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,7 +42,7 @@ describe('Archived-cycle banner does not offer «شروع فصل» while another
 
   it('banner switches to the live cycle instead of starting a new one', () => {
     // The banner itself is rendered in season-completion.test.ts; here only its wiring.
-    assert.match(read('src/features/battlefield/BattlefieldView.tsx'), /<SeasonOverNotice[\s\S]*?cycles=\{cycles\}/);
+    assert.match(readBattlefieldSource(), /<SeasonOverNotice[\s\S]*?cycles=\{cycles\}/);
     const shell = read('src/app/AppTabShell.tsx');
     assert.match(shell, /cycles=\{cycles\}\s*\n\s*onSelectCycle=\{onSelectCycle\}\s*\n\s*onNavigateToHabitsGuide/);
   });
@@ -129,7 +130,7 @@ describe('Due queue (macro §3.5): step 1 is yesterday only, weekly has no backl
   });
 
   it('Battlefield feeds both missed-day lists through onlyYesterday', () => {
-    const src = read('src/features/battlefield/BattlefieldView.tsx');
+    const src = readBattlefieldSource();
     assert.match(src, /onlyYesterday\(deriveIncompleteUnresolvedLogs\(/);
     assert.match(src, /onlyYesterday\(deriveUnloggedDays\(/);
   });

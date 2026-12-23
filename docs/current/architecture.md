@@ -1,6 +1,6 @@
 # معماری سیستم، توپولوژی ریپو و Feature Flags (Architecture SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۳ (حذف پرچم `cycleLength30`، [ADR-047](../decisions/047-pass-opens-season-months.md)؛ [ADR-043](../decisions/043-postgres-aggregates-and-scale.md)) · پیش از آن ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (موتور: حقیقت L1، نرخ پایبندی، بازگشت آرام؛ موج ۵: لایهٔ ریشهٔ `shared/` و حذف شیم‌های ریشهٔ `server/`؛ تأییدشده از `shared/*`، `server.ts`، `api/index.js`، `server/db/*`، `server/auth.ts`، `server/routes/*`، `src/App.tsx` و `shared/config/featureFlags.ts`)
+> **آخرین هم‌ترازی با کد:** ۲ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۳ (موج F7: جدا شدن حساب از `App.tsx`؛ حذف پرچم `cycleLength30`، [ADR-047](../decisions/047-pass-opens-season-months.md)؛ [ADR-043](../decisions/043-postgres-aggregates-and-scale.md)) · پیش از آن ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (موتور: حقیقت L1، نرخ پایبندی، بازگشت آرام؛ موج ۵: لایهٔ ریشهٔ `shared/` و حذف شیم‌های ریشهٔ `server/`؛ تأییدشده از `shared/*`، `server.ts`، `api/index.js`، `server/db/*`، `server/auth.ts`، `server/routes/*`، `src/App.tsx` و `shared/config/featureFlags.ts`)
 >
 > **منبع حقیقت برای:** ساختار پوشه‌ها، لایه‌های معماری فرانت‌اند و بک‌اند، الگوی Dual-Backend، مرز کد مشترک و پرچم‌های ویژگی (`Feature Flags`).
 >
@@ -87,7 +87,7 @@ flowchart TD
 
 | بخش                                           | مسیر کد                                    |
 | --------------------------------------------- | ------------------------------------------ |
-| نقطهٔ ورود فرانت‌اند و هماهنگ‌کنندهٔ اصلی     | `src/main.tsx` · `src/App.tsx` · هوک‌های `src/app/` (`useAppBootSync`، `useAppLogActions`، `useAppCycleActions`، `useAppToasts`، …) |
+| نقطهٔ ورود فرانت‌اند و هماهنگ‌کنندهٔ اصلی     | `src/main.tsx` · `src/App.tsx` · هوک‌های `src/app/` (`useAppBootSync`، `useAppLogActions`، `useAppCycleActions`، `useAppAccountActions`، `useAppToasts`، …) |
 | نقطهٔ ورود سرور و رپر Vercel                  | `server.ts` · `api/index.js`               |
 | دارایی برند و قلم زمان اجرا                   | `public/brand/` · `public/icon-*` · `@fontsource-variable/vazirmatn` (کپی‌های بستهٔ طراحی در `design-system/` سرو نمی‌شوند؛ [`01-brand.md`](../../design-system/01-brand.md)، [`04-typography.md`](../../design-system/04-typography.md)) |
 | مدیریت Dual-Backend و اتصال Prisma            | `server/db/index.ts` · `server/db/base.ts` |
@@ -102,5 +102,5 @@ flowchart TD
 3. ~~شیلد `isMaster` فقط روی `memoryStore`~~ — **حل‌شده:** `updateUser` کاربر را از منبع فعال می‌خواند و هر دو شیلد از یک تابع `isMasterUser` استفاده می‌کنند.
 4. ~~فراخوانی `baseLoadLocalStore()`~~ — **حذف شد.**
 5. ~~ناهماهنگی `isProduction()` و `isPublicProduction()`~~ — **حل‌شده با یک گزارهٔ واحد** `requiresDurableDatabase()` (اصل ۲ بالا). جایگزینی صرف با `isPublicProduction()` عمداً انجام نشد: staging روی Vercel (`NODE_ENV=production`, `APP_ENV=staging`) آن‌وقت بی‌صدا روی حافظه می‌افتاد و دادهٔ تسترها گم می‌شد.
-6. **تورم فایل** `src/App.tsx` **(موج ۵: از ۲۱۵۴ به حدود ۱۰۸۰ خط):** بوت و همگام (`useAppBootSync`)، نوشتن روز (`useAppLogActions`)، جهش‌های فصل (`useAppCycleActions`) و توست‌ها (`useAppToasts`) به `src/app/` رفتند و رفتارشان دست نخورد. `App.tsx` هنوز وضعیت ریشه، ورود/خروج و جانشینی ادمین را نگه می‌دارد و حدود ۵۰ پراپ به `AppTabShell` و `AppModalHost` پاس می‌دهد؛ گروه‌بندی پراپ‌ها قدم بعدی است. تست‌های سیم‌کشی متن `App.tsx` به‌اضافهٔ `src/app/` را با `tests/contracts/appShellSource.ts` می‌خوانند و `tests/features/app-goals-decompose.test.ts` سقف ۱۲۰۰ خط را نگه می‌دارد.
+6. **تورم فایل** `src/App.tsx` **(موج ۵: از ۲۱۵۴ خط؛ پس از F7 حدود ۹۵۰):** بوت و همگام (`useAppBootSync`)، نوشتن روز (`useAppLogActions`)، جهش‌های فصل (`useAppCycleActions`) ، توست‌ها (`useAppToasts`) و ورود، خروج و جانشینی ادمین (`useAppAccountActions`) به `src/app/` رفتند و رفتارشان دست نخورد. `App.tsx` هنوز وضعیت ریشه و سیم‌کشی همگام‌سازی را نگه می‌دارد و حدود ۵۰ پراپ به `AppTabShell` و `AppModalHost` پاس می‌دهد؛ گروه‌بندی پراپ‌ها قدم بعدی است. تست‌های سیم‌کشی متن `App.tsx` به‌اضافهٔ `src/app/` را با `tests/contracts/appShellSource.ts` می‌خوانند و `tests/features/app-goals-decompose.test.ts` سقف ۱۲۰۰ خط را نگه می‌دارد.
 7. ~~درخواست خودکار `quick-login` در بوت پروداکشن~~ — **حل‌شده در فاز ۲A:** فقط در بیلد توسعهٔ Vite (`import.meta.env.DEV`) فرستاده می‌شود (`src/app/bootAutoLogin.ts`)؛ هیچ بیلد production یا staging آن را نمی‌فرستد. دکمه‌های دستی ورود سریع همچنان با `isQuickLoginEnabled()` سرور کنترل می‌شوند.

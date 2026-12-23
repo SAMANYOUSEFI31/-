@@ -3,6 +3,8 @@
  * Each block pins one class of defect so it cannot silently return.
  */
 import { describe, it } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
+import { readAppShellSource } from '../contracts/appShellSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -58,14 +60,14 @@ describe('M1-1 day in progress is not a failure (ADR-023 §1)', () => {
   });
 
   it('today autopsy card only appears for today when a review already exists', () => {
-    const src = read('src/features/battlefield/BattlefieldView.tsx');
+    const src = readBattlefieldSource();
     // M4 (ADR-027 §2) adds `!isDemoCyclePreview` — the sample shows no failure layer either.
     // Owner wave 2026-12-15 item 5: no cycle-day review outside the cycle's range either.
     assert.match(src, /!computed\.isStandard && computed\.l1Truth !== 'unlogged' && !isFuture && !isDemoCyclePreview && !isBeforeCycleStart && !isAfterCycleEnd && \(!isToday \|\| computed\.statusType === 'reviewed'\)/);
   });
 
   it('NextMove is bound to the missed-day queue step, not to any non-standard today', () => {
-    const src = read('src/features/battlefield/BattlefieldView.tsx');
+    const src = readBattlefieldSource();
     assert.doesNotMatch(src, /!computed\.isStandard && isToday && !isFuture && !isCycleArchived \? \(\s*<NextMoveCard/);
     assert.match(src, /isMissedDayLayer\(dueLayer\)[\s\S]{0,200}<NextMoveCard/);
     const card = read('src/features/return-path/NextMoveCard.tsx');
@@ -139,12 +141,11 @@ describe('M1-3 sample data never leaks into a real user record (ADR-023 §3)', (
   });
 
   it('every sample check goes through isSampleCycle (no title heuristics left)', () => {
-    for (const rel of [
-      'src/features/battlefield/BattlefieldView.tsx',
-      'src/features/dashboard/CycleDashboardView.tsx',
-      'src/App.tsx',
+    for (const [rel, src] of [
+      ['battlefield', readBattlefieldSource()],
+      ['dashboard', read('src/features/dashboard/CycleDashboardView.tsx')],
+      ['app shell', readAppShellSource()],
     ]) {
-      const src = read(rel);
       assert.doesNotMatch(src, /title\.includes\('فصل ۱'\)/, rel);
       assert.doesNotMatch(src, /title\.includes\('فونداسیون'\)/, rel);
     }
@@ -184,9 +185,9 @@ describe('M1-5 buttons and labels keep their promise', () => {
   });
 
   it('notes badge says «ذخیره شد» only when there is a note', () => {
-    const src = read('src/features/battlefield/BattlefieldView.tsx');
+    const src = readBattlefieldSource();
     // An empty note never claims «ذخیره شد»: the saved branch sits behind notesValue.
-    assert.match(src, /!isSaved\s*\?\s*'در حال ذخیره…'\s*:\s*notesValue\s*\?\s*\(pendingLogDates/);
+    assert.match(src, /!isSaved\s*\?\s*'در حال ذخیره…'\s*:\s*notesValue\s*\?\s*\(isPendingSync/);
     assert.match(src, /:\s*'اختیاری'\}/);
   });
 });

@@ -5,6 +5,7 @@
  * Today's due habits stay on the battlefield with a link here.
  */
 import { describe, it } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -96,7 +97,7 @@ describe('Goals tab IA content (owner ذ)', () => {
 
   it('leaves today\'s due habits on the battlefield, with the link to this tab', () => {
     const today = read('src/features/goals/GoalsTodayBlock.tsx');
-    const battlefield = read('src/features/battlefield/BattlefieldView.tsx');
+    const battlefield = readBattlefieldSource();
     assert.match(today, /همهٔ اهداف/);
     assert.match(today, /<ListRow[\s\S]*?<StatusMark /);
     assert.doesNotMatch(today, /parentId|CreateGoal/);

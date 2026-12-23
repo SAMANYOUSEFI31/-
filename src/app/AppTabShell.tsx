@@ -156,7 +156,6 @@ export interface AppTabShellProps {
   onOpenAuthModal: () => void;
   /** Signed in (account before real data, owner-decisions row 17). */
   isSignedIn?: boolean;
-  onQuickLogin: (role: 'admin' | 'test_user') => void;
   onLogout: () => void;
   onResetData: () => void;
   onNavigateToAdmin: () => void;
@@ -234,7 +233,6 @@ export function AppTabShell({
   onOpenPaymentModal,
   onOpenAuthModal,
   isSignedIn = true,
-  onQuickLogin,
   onLogout,
   onResetData,
   onNavigateToAdmin,
@@ -417,7 +415,6 @@ export function AppTabShell({
                 onUpdateSettings={onUpdateSettings}
                 onOpenPaymentModal={onOpenPaymentModal}
                 onOpenAuthModal={onOpenAuthModal}
-                onQuickLogin={onQuickLogin}
                 onLogout={onLogout}
                 onResetData={onResetData}
                 onNavigateToAdmin={onNavigateToAdmin}

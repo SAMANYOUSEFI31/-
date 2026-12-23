@@ -255,7 +255,7 @@ model Review {
   id                    String   @id @default(cuid())
   userId                String
   user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  scope                 String   // weekly | goal_end | cycle_end
+  scope                 String   // weekly | monthly | goal_end | cycle_end
   cycleId               String?
   goalId                String?
   periodStart           String   // YYYY-MM-DD

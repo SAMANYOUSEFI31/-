@@ -1,4 +1,5 @@
 import { describe, it, before, after, beforeEach } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { memoryStore, setPrismaState, createUser, computeDisciplineKpis } from '../../server/db/index.js';
@@ -198,7 +199,7 @@ describe('Wave 2 generation, deletion, KPI, telemetry', () => {
     const path = await import('node:path');
     const emitter = fs.readFileSync(path.join(process.cwd(), 'src/shared/analytics/emitter.ts'), 'utf8');
     assert.match(emitter, /typeof value === 'string'/);
-    const battlefield = fs.readFileSync(path.join(process.cwd(), 'src/features/battlefield/BattlefieldView.tsx'), 'utf8');
+    const battlefield = readBattlefieldSource();
     assert.doesNotMatch(battlefield, /trackProductEvent\([\s\S]*notes:/);
   });
 });

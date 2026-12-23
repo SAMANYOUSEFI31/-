@@ -3,6 +3,7 @@
  * unused autopsy route, and shelved discipline math.
  */
 import { describe, it, beforeEach, afterEach } from 'node:test';
+import { readAppShellSource } from '../contracts/appShellSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -95,7 +96,7 @@ describe('Wave 1.5 blind spots', () => {
   });
 
   it('App logout calls the shared-device wipe after leaving the account', () => {
-    const src = read('src/App.tsx');
+    const src = readAppShellSource();
     assert.match(src, /wipeAccountScopedLocalData\(outgoingOwnerId\)/);
     assert.match(src, /handleLogout/);
   });

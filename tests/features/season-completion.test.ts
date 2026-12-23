@@ -3,6 +3,7 @@
  * date alone, and yesterday comes before the season's end in the due queue.
  */
 import { describe, it } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import React from 'react';
@@ -149,7 +150,7 @@ describe('after the review nothing is locked', () => {
     assert.equal(isCycleEndReviewDue(done, [endReview(done)], day(91)), false);
   });
   it('the Battlefield never reads the archive flag', () => {
-    assert.doesNotMatch(fs.readFileSync('src/features/battlefield/BattlefieldView.tsx', 'utf8'), /isArchived/);
+    assert.doesNotMatch(readBattlefieldSource(), /isArchived/);
   });
   it('the line says where today is counted', () => {
     assert.match(seasonOverLine(done, [done], day(91)), /فعلاً در هیچ فصلی شمرده نمی‌شوند/);

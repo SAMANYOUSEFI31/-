@@ -4,6 +4,7 @@
  * real reset. Static guards target the goal (not pixels); pure functions are tested directly.
  */
 import { describe, it, beforeEach } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -104,7 +105,7 @@ describe('M4-3 tour does not auto-open, including after the first real cycle', (
 
 describe('M4-4 sample is read-only with a fixed «شروع واقعی» bar', () => {
   it('no tick, note or failure layer on the sample', () => {
-    const bf = read('src/features/battlefield/BattlefieldView.tsx');
+    const bf = readBattlefieldSource();
     assert.match(bf, /const isLocked = isPeriodLocked \|\| isDemoCyclePreview;/);
     assert.match(bf, /!computed\.isStandard && computed\.l1Truth !== 'unlogged' && !isFuture && !isDemoCyclePreview/);
     assert.match(bf, /id="battlefield-daily-notes"[\s\S]{0,300}disabled=\{isLocked\}/, 'notes are locked too');
@@ -131,7 +132,7 @@ describe('M4-4 sample is read-only with a fixed «شروع واقعی» bar', ()
   });
 
   it('goal habits are the user\'s own data: their panel locks only the future and days outside the late-log window (D2, ADR-038)', () => {
-    const bf = read('src/features/battlefield/BattlefieldView.tsx');
+    const bf = readBattlefieldSource();
     assert.match(bf, /isLocked=\{isFuture \|\| isFactsClosed\}/);
     assert.doesNotMatch(bf, /today=\{logicalToday\}\s*isLocked=\{isPeriodLocked\}/);
   });

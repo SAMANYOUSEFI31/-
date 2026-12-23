@@ -1,4 +1,5 @@
 import { describe, it } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
@@ -116,7 +117,7 @@ describe('due queue: yesterday, then the season end, without locking today', () 
     );
   });
   it('the Battlefield period lock leaves after-end days open', () => {
-    const bf = fs.readFileSync('src/features/battlefield/BattlefieldView.tsx', 'utf8');
+    const bf = readBattlefieldSource();
     assert.match(bf, /const isPeriodLocked = isFuture \|\| isBeforeCycleStart;/);
   });
 });
