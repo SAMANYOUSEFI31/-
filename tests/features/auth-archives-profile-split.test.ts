@@ -4,14 +4,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 describe('Auth / Archives / Profile presentational splits (PR7)', () => {
-  it('AuthModal composes login/register/forgot/secret panels', () => {
+  // One door, no tabs (ADR-051): a new and a returning person take the same two steps.
+  it('AuthModal composes its fields and has no login/register split', () => {
     const shell = fs.readFileSync(path.resolve(process.cwd(), 'src/features/auth/AuthModal.tsx'), 'utf8');
-    for (const name of ['AuthLoginPanel', 'AuthRegisterPanel', 'AuthForgotPanel', 'AuthSecretDevPanel']) {
-      assert.match(shell, new RegExp(`from '\\./components/${name}'`));
+    for (const name of ['PhoneField', 'CodeField', 'PasswordField', 'AuthError', 'AuthDevPanel']) {
       assert.match(shell, new RegExp(`<${name}[\\s\\S]*?/>`));
-      assert.ok(fs.existsSync(path.resolve(process.cwd(), `src/features/auth/components/${name}.tsx`)));
     }
-    assert.ok(!shell.includes('حساب کاربری ندارید؟'));
+    assert.doesNotMatch(shell, /role="tab|'register'/);
+    assert.match(shell, /import\.meta\.env\.DEV[^\n]*<AuthDevPanel/);
   });
 
   // M3 (ADR-025): the verdict panel became the cycle-end panel (no court, no mid-cycle verdict).

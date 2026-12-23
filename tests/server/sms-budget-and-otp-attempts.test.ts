@@ -47,8 +47,8 @@ describe('SMS budget and OTP attempts', () => {
 
   it('the product cap stops every SMS; nothing is stored or sent past it', async () => {
     process.env.SMS_DAILY_MAX = '1';
-    assert.equal((await createOtpChallenge({ phoneNumber: PHONE, purpose: 'PHONE_REGISTRATION' })).success, true);
-    const over = await createOtpChallenge({ phoneNumber: '09121117733', purpose: 'PHONE_REGISTRATION' });
+    assert.equal((await createOtpChallenge({ phoneNumber: PHONE, purpose: 'SIGN_IN' })).success, true);
+    const over = await createOtpChallenge({ phoneNumber: '09121117733', purpose: 'SIGN_IN' });
     assert.equal(over.success, false);
     assert.equal('code' in over && over.code, 'SMS_DAILY_LIMIT');
     assert.equal(smsDispatchHistory.length, 1);
@@ -84,10 +84,10 @@ describe('SMS budget and OTP attempts', () => {
   it('a failed send costs nothing from the budget', async () => {
     process.env.SMS_DAILY_MAX = '1';
     setSmsProvider({ name: 'down', sendSms: async () => ({ success: false, provider: 'down', error: 'x' }) });
-    const failed = await createOtpChallenge({ phoneNumber: PHONE, purpose: 'PHONE_REGISTRATION' });
+    const failed = await createOtpChallenge({ phoneNumber: PHONE, purpose: 'SIGN_IN' });
     assert.equal('code' in failed && failed.code, 'SMS_DISPATCH_FAILED');
     setSmsProvider(new MockSmsProvider());
-    assert.equal((await createOtpChallenge({ phoneNumber: PHONE, purpose: 'PHONE_REGISTRATION' })).success, true);
+    assert.equal((await createOtpChallenge({ phoneNumber: PHONE, purpose: 'SIGN_IN' })).success, true);
   });
 
   it('parallel guesses each use an attempt: after the last one even the right code is refused', async () => {

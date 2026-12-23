@@ -13,12 +13,6 @@ import {
   getFocusableElements,
   trapTabKey
 } from '../../src/shared/hooks/useModalAccessibility.ts';
-import {
-  getNextTab,
-  handleTabListKeyDown,
-  AUTH_TABS,
-  AuthTab
-} from '../../src/app/routing/authTabNavigation.ts';
 import { Cycle } from '../../shared/types.ts';
 
 describe('Phase 6.5A: Modal Accessibility & Cycle Overlap Invariant Verification', () => {
@@ -395,49 +389,6 @@ describe('Phase 6.5A: Modal Accessibility & Cycle Overlap Invariant Verification
     });
   });
 
-  describe('Auth Tab Navigation - Pure RTL Behavior', () => {
-    it('defines the three canonical auth tabs in order', () => {
-      assert.deepStrictEqual(AUTH_TABS, ['login', 'register', 'forgot']);
-    });
-
-    it('navigates next, prev, first, and last with wrap-around support', () => {
-      assert.strictEqual(getNextTab('login', 'next'), 'register');
-      assert.strictEqual(getNextTab('register', 'next'), 'forgot');
-      assert.strictEqual(getNextTab('forgot', 'next'), 'login'); // wraps cyclically
-
-      assert.strictEqual(getNextTab('forgot', 'prev'), 'register');
-      assert.strictEqual(getNextTab('register', 'prev'), 'login');
-      assert.strictEqual(getNextTab('login', 'prev'), 'forgot'); // wraps cyclically
-
-      assert.strictEqual(getNextTab('register', 'first'), 'login');
-      assert.strictEqual(getNextTab('register', 'last'), 'forgot');
-    });
-
-    it('handles RTL keyboard arrows correctly (ArrowLeft moves next, ArrowRight moves prev)', () => {
-      // In RTL reading direction, ArrowLeft is moving forward (next)
-      const nextTab = handleTabListKeyDown('ArrowLeft', 'login', true);
-      assert.strictEqual(nextTab, 'register');
-
-      // In RTL, ArrowRight moves backwards (prev)
-      const prevTab = handleTabListKeyDown('ArrowRight', 'register', true);
-      assert.strictEqual(prevTab, 'login');
-    });
-
-    it('handles Home and End keys for rapid navigation', () => {
-      const firstTab = handleTabListKeyDown('Home', 'forgot', true);
-      assert.strictEqual(firstTab, 'login');
-
-      const lastTab = handleTabListKeyDown('End', 'login', true);
-      assert.strictEqual(lastTab, 'forgot');
-    });
-
-    it('ignores unrelated keys like Tab, Space, or Enter in tablist navigation', () => {
-      assert.strictEqual(handleTabListKeyDown('Tab', 'login', true), null);
-      assert.strictEqual(handleTabListKeyDown('Enter', 'login', true), null);
-      assert.strictEqual(handleTabListKeyDown(' ', 'login', true), null);
-    });
-  });
-
   describe('Modal Accessibility Implementation Audit in Codebase', () => {
     it('verifies CreateCycleModal uses Dialog primitive with labelled content and alerts', () => {
       const filePath = path.resolve('src/features/cycles/CreateCycleModal.tsx');
@@ -466,29 +417,20 @@ describe('Phase 6.5A: Modal Accessibility & Cycle Overlap Invariant Verification
       assert.ok(content.includes('aria-busy='), 'AutopsyModal must mark aria-busy when AI analysis is loading');
     });
 
-    it('verifies AuthModal has dialog semantics, tabs semantics, roving tabIndex, keydown handling, field-specific aria-invalid, and password toggle', () => {
-      const filePath = path.resolve('src/features/auth/AuthModal.tsx');
-      const componentsDir = path.resolve('src/features/auth/components');
-      const content = [
-        fs.readFileSync(filePath, 'utf-8'),
-        ...fs.readdirSync(componentsDir).filter((f) => f.endsWith('.tsx')).sort()
-          .map((f) => fs.readFileSync(path.join(componentsDir, f), 'utf-8')),
-      ].join('\n');
+    it('verifies AuthModal uses the Dialog primitive, moves focus per step, and ties errors to fields', () => {
+      const shell = fs.readFileSync(path.resolve('src/features/auth/AuthModal.tsx'), 'utf-8');
+      const fields = fs.readFileSync(path.resolve('src/features/auth/components/AuthFields.tsx'), 'utf-8');
 
-      assert.ok(content.includes('role="dialog"'), 'AuthModal must have role="dialog"');
-      assert.ok(content.includes('aria-modal="true"'), 'AuthModal must have aria-modal="true"');
-      assert.ok(content.includes('aria-labelledby="auth-title"'), 'AuthModal must have aria-labelledby');
-      assert.ok(content.includes('useModalAccessibility'), 'AuthModal must use useModalAccessibility hook');
-      assert.ok(content.includes('role="tablist"'), 'AuthModal navigation must have role="tablist"');
-      assert.ok(content.includes('role="tab"'), 'AuthModal tabs must have role="tab"');
-      assert.ok(content.includes('role="tabpanel"'), 'AuthModal content panels must have role="tabpanel"');
-      assert.ok(content.includes('onKeyDown={handleTabKeyDown}'), 'AuthModal tabs must have keyboard navigation handler');
-      assert.ok(content.includes("tabIndex={activeTab === 'login' ? 0 : -1}"), 'AuthModal login tab must have roving tabIndex');
-      assert.ok(content.includes("aria-invalid={errorField === 'phone'}"), 'AuthModal phone input must have field-specific aria-invalid');
-      assert.ok(content.includes("aria-invalid={errorField === 'password'}"), 'AuthModal password input must have field-specific aria-invalid');
-      assert.ok(content.includes("aria-invalid={errorField === 'otp'}"), 'AuthModal otp input must have field-specific aria-invalid');
-      assert.ok(content.includes('aria-pressed={showPassword}'), 'AuthModal password visibility toggle must have aria-pressed');
-      assert.ok(content.includes('role="alert"'), 'AuthModal must announce errors with role="alert"');
+      assert.match(shell, /<Dialog [^>]*isBusy=\{busy\}[^>]*titleId="auth-title"[^>]*focusKey=\{step\}/);
+      for (const field of ['phone', 'code', 'password']) {
+        assert.ok(shell.includes(`invalid={error.field === '${field}'}`), `${field} must have field-specific aria-invalid`);
+      }
+      assert.equal((fields.match(/aria-invalid=\{invalid\}/g) ?? []).length, 3);
+      assert.equal((fields.match(/aria-describedby=\{errorId\}/g) ?? []).length, 3);
+      assert.ok(fields.includes('aria-pressed={shown}'), 'password visibility toggle must have aria-pressed');
+      assert.ok(fields.includes('role="alert"'), 'errors must be announced');
+      // The phone offers the code out of the SMS only with these two.
+      assert.match(fields, /inputMode="numeric"\s+autoComplete="one-time-code"/);
     });
 
     it('verifies modals use Dialog primitive or keep backdrop dismiss contracts', () => {
@@ -504,6 +446,7 @@ describe('Phase 6.5A: Modal Accessibility & Cycle Overlap Invariant Verification
         'src/shared/components/layout/navbar/NavbarStreakInfoModal.tsx',
         'src/features/archives/components/ArchivesCycleModals.tsx',
         'src/features/payment/PaymentModal.tsx',
+        'src/features/auth/AuthModal.tsx',
       ]) {
         const content = fs.readFileSync(path.resolve(rel), 'utf-8');
         assert.ok(content.includes('Dialog'), `${rel} must use Dialog primitive`);
@@ -513,10 +456,6 @@ describe('Phase 6.5A: Modal Accessibility & Cycle Overlap Invariant Verification
       const autopsyContent = fs.readFileSync(path.resolve('src/features/autopsy/AutopsyModal.tsx'), 'utf-8');
       assert.ok(autopsyContent.includes('onClick={handleBackdropClick}'), 'AutopsyModal must have onClick={handleBackdropClick} on backdrop');
       assert.ok(autopsyContent.includes('onClick={stopDialogPropagation}'), 'AutopsyModal must stop propagation on dialog');
-
-      const authContent = fs.readFileSync(path.resolve('src/features/auth/AuthModal.tsx'), 'utf-8');
-      assert.ok(authContent.includes('onClick={handleBackdropClick}'), 'AuthModal must have onClick={handleBackdropClick} on backdrop');
-      assert.ok(authContent.includes('onClick={stopDialogPropagation}'), 'AuthModal must stop propagation on dialog');
 
       const resetContent = fs.readFileSync(path.resolve('src/features/cycles/ResetConfirmationModal.tsx'), 'utf-8');
       assert.ok(resetContent.includes('tone="danger"'), 'ResetConfirmationModal must use the alert (danger) confirm');

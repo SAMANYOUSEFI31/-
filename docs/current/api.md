@@ -1,6 +1,6 @@
 # قرارداد API و روتینگ سرور (API SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۳ (دفتر ۸۶: شمارش پیامک، بازگشت پرداخت؛ موج F2: ماه‌های فصل، [ADR-047](../decisions/047-pass-opens-season-months.md)؛ موج F1: تکمیل جدا از بایگانی، [ADR-046](../decisions/046-one-season-three-months.md))؛ پیش از آن ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (N5: محافظ روز بسته؛ [ADR-043](../decisions/043-postgres-aggregates-and-scale.md)؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ N4: سقف یادداشت مرور؛ N6: یادآور تقویم؛ ممیزی Gemini: `loggedOnDay`؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل: `focusGoalHabitId`، پنجرهٔ ثبت با تأخیر و `clientLogicalToday`، کات‌آف ۰..۴؛ تأییدشده مستقیم از فایل‌های `server/routes/*.routes.ts`، `server.ts`، `api/index.js`، `server/middleware/security.ts`، `server/utils/validation.ts`، `server/utils/logDateWindow.ts` و `server/db/goals.ts`)
+> **آخرین هم‌ترازی با کد:** ۲ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۳ (دفتر ۸۷ و ۸۸: ورود؛ دفتر ۸۶: شمارش پیامک، بازگشت پرداخت؛ موج F2: ماه‌های فصل، [ADR-047](../decisions/047-pass-opens-season-months.md)؛ موج F1: تکمیل جدا از بایگانی، [ADR-046](../decisions/046-one-season-three-months.md))؛ پیش از آن ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (N5: محافظ روز بسته؛ [ADR-043](../decisions/043-postgres-aggregates-and-scale.md)؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ N4: سقف یادداشت مرور؛ N6: یادآور تقویم؛ ممیزی Gemini: `loggedOnDay`؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل: `focusGoalHabitId`، پنجرهٔ ثبت با تأخیر و `clientLogicalToday`، کات‌آف ۰..۴؛ تأییدشده مستقیم از فایل‌های `server/routes/*.routes.ts`، `server.ts`، `api/index.js`، `server/middleware/security.ts`، `server/utils/validation.ts`، `server/utils/logDateWindow.ts` و `server/db/goals.ts`)
 >
 > **منبع حقیقت برای:** فهرست کامل مسیرهای `/api/*`، سطح دسترسی، کدهای خطای استاندارد، محدودیت نرخ (Rate Limit) و قرارداد روتینگ Vercel (`?path=`).
 >
@@ -10,7 +10,7 @@
 
 1. **قرارداد روتینگ Vercel (**`ADR-007`**):** تمام درخواست‌های `/api/*` در Vercel به یک تابع Serverless واحد (`api/index.js`) با پارامتر `?path=$1` هدایت می‌شوند و `normalizeVercelUrl` مسیر اصلی را بازسازی می‌کند. مسیرها در Express مستقیماً روی `app` ثبت می‌شوند (نه Routerهای تودرتو).
 2. **پاسخ JSON یکپارچه برای مسیرهای ناشناخته:** هر مسیر ناشناخته زیر `/api/*` همیشه JSON با وضعیت `404` و کد `NOT_FOUND` برمی‌گرداند (هرگز HTML صفحهٔ SPA برنمی‌گرداند).
-3. **اعتبارسنجی سخت‌گیرانهٔ ورودی:** بدنهٔ درخواست‌ها با اسکیمای Zod (`server/utils/validation.ts`) اعتبارسنجی می‌شود و مسیرهای حساس با `.strict()` فیلدهای اضافی را رد می‌کنند؛ سقف بدنهٔ JSON برابر `256kb` است. تاریخ `YYYY-MM-DD` باید روز تقویمی واقعی باشد (`2026-02-31` رد می‌شود). `PUT /api/admin/users/:id` و `POST /api/auth/send-otp` هم اسکیمای بسته دارند.
+3. **اعتبارسنجی سخت‌گیرانهٔ ورودی:** بدنهٔ درخواست‌ها با اسکیمای Zod (`server/utils/validation.ts`) اعتبارسنجی می‌شود و مسیرهای حساس با `.strict()` فیلدهای اضافی را رد می‌کنند؛ سقف بدنهٔ JSON برابر `256kb` است. تاریخ `YYYY-MM-DD` باید روز تقویمی واقعی باشد (`2026-02-31` رد می‌شود). `PUT /api/admin/users/:id` و `POST /api/auth/code/*` هم اسکیمای بسته دارند.
 4. **کنترل هم‌زمانی با** `expectedRevision`**:** ویرایش و حذف موجودیت‌های همگام‌سازی‌شده بدون `expectedRevision` با `428 PRECONDITION_REQUIRED` و در صورت عدم تطابق نسخه با `409 CONFLICT` رد می‌شود. نوشتن هدف، عادت هدف و چک‌این (`updateGoal`، `updateGoalHabit`، `upsertGoalCheckin`، `deleteGoalCheckin`) شرط `id + userId + revision` را در همان به‌روزرسانی/حذف اعمال می‌کند؛ دو نویسندهٔ هم‌زمان با یک `expectedRevision` یکی موفق می‌شود و دیگری `409` می‌گیرد.
 5. **شناسهٔ ردیابی سرورمحور:** هر پاسخ سرور دارای هدر `X-Request-ID` با مقدار UUID یکتا است.
 
@@ -36,7 +36,7 @@ flowchart TD
 | لایه                | مسیر پوشش                           | سقف مجاز                                          | دامنه                                   |
 | ------------------- | ----------------------------------- | ------------------------------------------------- | --------------------------------------- |
 | **عمومی API**       | `/api/*`                            | ۶۰۰ درخواست در دقیقه                              | بر اساس IP (`apiRateLimiter`)           |
-| **تلاش اعتبارنامه** | `POST /api/auth/*` (به‌جز `logout`) و دو مسیر حذف حساب | ۴۰ در ۱۵ دقیقه (IP) + ۱۰ در ۱۵ دقیقه (IP + شناسه) | ترکیبی (`credentialAttemptRateLimiter`)؛ شماره موبایل پیش از ساخت باکت با `normalizePhoneNumber` یکسان می‌شود |
+| **تلاش اعتبارنامه** | `POST /api/auth/*` (به‌جز `logout` و `logout-others`) و دو مسیر حذف حساب | ۴۰ در ۱۵ دقیقه (IP؛ دو مسیر `code/*` با شمارش جدا ۱۲۰) + ۱۰ در ۱۵ دقیقه (IP + شناسه) | ترکیبی (`credentialAttemptRateLimiter`)؛ شماره موبایل پیش از ساخت باکت با `normalizePhoneNumber` یکسان می‌شود |
 | **پیامک**           | هر مسیری که OTP می‌فرستد            | ۱۰ در روز برای هر شماره · ۵۰۰ در روز کل (`SMS_DAILY_MAX`) | `server/sms/budget.ts` ← `429 SMS_DAILY_LIMIT` |
 | **دستهٔ رویدادها**  | `POST /api/events/batch`            | ۳۰ درخواست در دقیقه                               | ترکیبی (`eventsBatchRateLimiter`)       |
 
@@ -59,13 +59,12 @@ flowchart TD
 
 | متد    | مسیر                                                    | دسترسی      | کاربرد                                                                |
 | ------ | ------------------------------------------------------- | ----------- | --------------------------------------------------------------------- |
-| `POST` | `/api/auth/register/request-otp` · `/register/send-otp` | عمومی       | گام ۱ ثبت‌نام: ارسال کد ۵ رقمی OTP                                    |
-| `POST` | `/api/auth/register/verify-otp` · `/api/auth/register`  | عمومی       | گام ۲ ثبت‌نام: تأیید کد، ساخت کاربر رایگان و صدور توکن                |
+| `POST` | `/api/auth/code/request` | عمومی | فرستادن کد ورود؛ پاسخ برای شمارهٔ تازه و آشنا یکی است ([ADR-051](../decisions/051-one-door-sign-in.md)) |
+| `POST` | `/api/auth/code/verify` | عمومی | ورود با کد؛ اگر حساب نباشد ساخته می‌شود (`isNewAccount`). حساب مدیر ← `403 ADMIN_PASSWORD_REQUIRED` |
 | `POST` | `/api/auth/login`                                       | عمومی       | ورود با شماره موبایل + رمز (یا Super Admin)                           |
 | `POST` | `/api/auth/forgot-password`                             | عمومی       | گام ۱ بازیابی رمز (ضد شمارش کاربر / Anti-enumeration)                 |
-| `POST` | `/api/auth/reset-password`                              | عمومی       | گام ۲ بازیابی رمز + افزایش `tokenVersion`؛ OTP فقط پس از پیدا شدن کاربر و ثبت رمز مصرف می‌شود |
-| `POST` | `/api/auth/send-otp`                                    | عمومی       | ارسال OTP فقط برای `PHONE_REGISTRATION` یا `PASSWORD_RESET` (Zod)     |
-| `POST` | `/api/auth/verify-otp`                                  | منسوخ       | همیشه `400 DEPRECATED_ROUTE` برمی‌گرداند                              |
+| `POST` | `/api/auth/reset-password` | عمومی | گذاشتن رمز تازه + افزایش `tokenVersion`؛ کد فقط پس از ثبت رمز مصرف می‌شود. حساب مدیر ← `403 ADMIN_PASSWORD_REQUIRED` |
+| `POST` | `/api/auth/logout-others` | کاربر | افزایش `tokenVersion` و توکن تازه برای همین دستگاه؛ در شبیه‌سازی `403` |
 | `POST` | `/api/auth/quick-login`                                 | غیرپروداکشن | ورود سریع تستی (در پروداکشن `403`)؛ توکن `tokenVersion` کاربر را دارد |
 | `POST` | `/api/auth/logout`                                      | نشست        | پاک‌سازی کوکی نشست؛ کلاینت در خروج صریح پارتیشن محلی همان حساب را هم پاک می‌کند |
 | `GET`  | `/api/auth/me` · `/api/me`                              | کاربر       | پروفایل کاربر + `featureFlags` فعال محیط                              |

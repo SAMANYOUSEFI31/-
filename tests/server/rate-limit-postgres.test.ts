@@ -149,7 +149,7 @@ describe('shared rate-limit store on PostgreSQL', () => {
 
   it('no phone number outlives its account or its day in the code table', async (t) => {
     if (!available) return t.skip('no local PostgreSQL reachable');
-    const code = (id: string, identifier: string, expiresAt: Date) => ({ id, identifier, purpose: 'PHONE_REGISTRATION', codeHash: 'x', expiresAt });
+    const code = (id: string, identifier: string, expiresAt: Date) => ({ id, identifier, purpose: 'SIGN_IN', codeHash: 'x', expiresAt });
     const GONE = '09120000301';
     await db.user.create({ data: { id: 'gone', phoneNumber: GONE, passwordHash: await hashPassword('Secret-123') } });
     await db.otpCode.createMany({

@@ -24,7 +24,7 @@ import {
   allowTestShortcuts
 } from '../config/security.js';
 import { toPublicUser, toPublicUsers, publicPassFields } from '../utils/publicUser.js';
-import { clearAuthCookie, setAuthCookie } from '../utils/authCookie.js';
+import { clearAuthCookie, extractAuthToken, setAuthCookie } from '../utils/authCookie.js';
 import { validateBody, adminUpdateUserSchema, MAX_GRANT_PASS_MONTHS } from '../utils/validation.js';
 /**
  * Admin telemetry, RBAC mutations, and impersonation controls.
@@ -152,6 +152,13 @@ export function registerAdminRoutes(app: express.Express): void {
           return res.status(403).json({
             code: 'SUPER_ADMIN_REQUIRED',
             messageFa: 'تغییر سطح دسترسی مدیران و ارتقا یا تنزل نقش ادمین منحصراً در صلاحیت سوپر ادمین (فرمانده کل سامانه) می‌باشد.'
+          });
+        }
+        // Admin accounts open with a password only (ADR-051 §4), so one without it would be locked out.
+        if (isAdmin && !targetUser.passwordHash) {
+          return res.status(400).json({
+            code: 'ADMIN_NEEDS_PASSWORD',
+            messageFa: 'این کاربر هنوز رمز ندارد. اول خودش در «حساب» رمز بگذارد، بعد مدیر شود.'
           });
         }
       }
@@ -293,12 +300,15 @@ export function registerAdminRoutes(app: express.Express): void {
         result: 'success'
       });
 
-      // Impersonation must not leave an admin HttpOnly cookie active (Bearer-only for target).
+      // Impersonation must not leave an admin HttpOnly cookie active (Bearer-only for target). An
+      // admin who came in with that cookie gets its token back for this tab, to be able to return.
+      const adminSession = extractAuthToken(req);
       clearAuthCookie(res);
 
       res.json({
         success: true,
         token,
+        ...(adminSession.source === 'cookie' ? { adminToken: adminSession.token } : {}),
         user: {
           id: targetUser.id,
           name: targetUser.name,

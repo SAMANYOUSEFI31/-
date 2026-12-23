@@ -187,21 +187,4 @@ describe('ADR-034 every button uses a DS contract', () => {
       assert.doesNotMatch(read(f), /ds-page-stack[^"'`]*select-none/, f);
     }
   });
-
-  it('OTP send-status boxes use a single success intent (no reward/info mix)', () => {
-    for (const f of [
-      'src/features/auth/components/AuthForgotPanel.tsx',
-      'src/features/auth/components/AuthRegisterPanel.tsx',
-    ]) {
-      const src = read(f);
-      assert.match(src, /bg-success-subtle border border-success-subtle/, f);
-      assert.match(src, /text-success/, f);
-      assert.doesNotMatch(src, /border-reward-subtle/, f);
-      assert.doesNotMatch(
-        src,
-        /bg-success-subtle[\s\S]{0,800}text-info/,
-        `${f} must not mix success box with text-info`
-      );
-    }
-  });
 });

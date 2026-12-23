@@ -203,6 +203,8 @@ export default function App() {
     reopenPromise,
     createCycleGate,
     handleCloseAuth,
+    authEntry,
+    setAuthEntry,
   } = useAppModalWiring({
     currentOwnerId,
     isSignedIn: Boolean(authToken),
@@ -684,7 +686,7 @@ export default function App() {
   });
 
   const {
-    impersonatingUser, handleAuthSuccess, handleImpersonateUser,
+    impersonatingUser, handleAuthSuccess, handleLogoutOthers, handleImpersonateUser,
     handleExitImpersonation, leaveAccount,
   } = useAppAccountActions({
     authToken, setAuthToken, authTokenRef, activeAccountRef, lastRemotePullTimestampRef,
@@ -847,6 +849,8 @@ export default function App() {
           onUpdateSettings={handleUpdateSettings}
           onOpenPaymentModal={() => setIsPaymentModalOpen(true)}
           onOpenAuthModal={() => setIsAuthModalOpen(true)}
+          onSetPassword={() => { setAuthEntry('new-password'); setIsAuthModalOpen(true); }}
+          onLogoutOthers={handleLogoutOthers}
           isSignedIn={Boolean(authToken)}
           onLogout={handleLogout}
           onResetData={handleResetData}
@@ -879,6 +883,8 @@ export default function App() {
             setIsCreateCycleModalOpen(true);
           }}
           isAuthModalOpen={isAuthModalOpen || createCycleGate.showAuth}
+          authEntry={authEntry}
+          authForSeason={createCycleGate.showAuth}
           isCreateCycleModalOpen={createCycleGate.showForm}
           isDisciplineRulesOpen={isDisciplineRulesOpen}
           isResetConfirmOpen={isResetConfirmOpen}

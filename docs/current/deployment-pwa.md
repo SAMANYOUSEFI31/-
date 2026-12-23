@@ -31,7 +31,7 @@
    - `ALLOW_TEST_SHORTCUTS=true`
    - `ENABLE_OTP_DEBUG=true` *(نمایش کد ۵ رقمی تأیید روی صفحه)*
    - `JWT_SECRET` *(رشتهٔ تصادفی حداقل ۳۲ کاراکتر)*
-   - اختیاری: `SUPER_ADMIN_PHONE`
+   - برای مدیر: `SUPER_ADMIN_PHONE` و `SUPER_ADMIN_PASS`. حساب مدیر فقط با رمز باز می‌شود، نه با کد روی صفحه ([ADR-051](../decisions/051-one-door-sign-in.md) §۵)
    - **تذکر مهم:** متغیر `ENABLE_QUICK_LOGIN` را روی Staging تنظیم نکنید تا کسی بدون رمز وارد حساب ادمین نشود (`owner-decisions.md` #21).
 
 ### چک‌لیست انتشار پروداکشن عمومی

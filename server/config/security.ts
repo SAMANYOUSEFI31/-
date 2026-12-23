@@ -263,7 +263,11 @@ export function verifyPassword(password: string, storedHash?: string | null): bo
   }
 }
 
-export function generateToken(payload: Record<string, any>, expiresIn: string | number = '7d'): string {
+/** An account stays signed in for 30 days after its last use; an admin for 7 days (ADR-051 §3). */
+export const SESSION_SECONDS = 30 * 24 * 60 * 60;
+export const ADMIN_SESSION_SECONDS = 7 * 24 * 60 * 60;
+
+export function generateToken(payload: Record<string, any>, expiresIn: string | number = ADMIN_SESSION_SECONDS): string {
   const secret = getJwtSecret();
   return jwt.sign(payload, secret, {
     algorithm: 'HS256',
