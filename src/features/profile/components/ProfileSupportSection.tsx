@@ -1,23 +1,9 @@
 import React from 'react';
 import { SUPPORT_CONTACT_CHANNELS } from '../../../data/moreTabData';
 import { ButtonLink, Card, Badge } from '../../../design-system';
-import {
-  Headphones,
-  Send,
-  Radio,
-  Mail,
-  ExternalLink,
-  Info,
-} from 'lucide-react';
+import { ExternalLink, Headphones, Mail, Radio, Send } from 'lucide-react';
 
-const CHANNEL_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
-  Send,
-  Radio,
-  Mail,
-  Headphones,
-  ExternalLink,
-  Info,
-};
+const CHANNEL_ICONS = { Send, Radio, Mail };
 
 export const ProfileSupportSection: React.FC = () => (
             <div className="space-y-4">
@@ -37,31 +23,19 @@ export const ProfileSupportSection: React.FC = () => (
                 </div>
 
                 <div className="grid grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-3 gap-3">
-                  {SUPPORT_CONTACT_CHANNELS.map(ch => (
+                  {SUPPORT_CONTACT_CHANNELS.map(ch => {
+                    const Icon = CHANNEL_ICONS[ch.iconName];
+                    return (
                     <Card nested
                       key={ch.channel}
                       className="flex flex-col justify-between space-y-3"
                     >
                       <div className="space-y-2">
-                        {/* RTL Header: Right=Brand Icon + Title, Left=Channel Badge */}
+                        {/* RTL Header: Right=Icon + Title, Left=Channel Badge */}
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2 min-w-0">
-                            <div className="w-8 h-8 radius-control flex items-center justify-center shrink-0">
-                              {ch.iconName === 'Send' && (
-                                <div className="w-8 h-8 radius-control bg-info-subtle border border-info-subtle flex items-center justify-center text-info shadow-raised">
-                                  <Send className="w-4 h-4" />
-                                </div>
-                              )}
-                              {ch.iconName === 'Radio' && (
-                                <div className="w-8 h-8 radius-control surface-z2 border-standard flex items-center justify-center text-brand shadow-raised">
-                                  <Radio className="w-4 h-4" />
-                                </div>
-                              )}
-                              {ch.iconName === 'Mail' && (
-                                <div className="w-8 h-8 radius-control bg-reward-subtle border border-reward-subtle flex items-center justify-center text-reward shadow-raised">
-                                  <Mail className="w-4 h-4" />
-                                </div>
-                              )}
+                            <div className="w-8 h-8 radius-control surface-z2 border-standard flex items-center justify-center text-role-secondary shrink-0">
+                              <Icon className="w-4 h-4" aria-hidden="true" />
                             </div>
                             <h4 className="text-sm font-bold text-role-primary truncate">
                               {ch.title}
@@ -95,7 +69,8 @@ export const ProfileSupportSection: React.FC = () => (
                         )}
                       </div>
                     </Card>
-                  ))}
+                    );
+                  })}
                 </div>
               </Card>
             </div>

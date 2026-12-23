@@ -625,7 +625,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
             {`، پایگاه داده: ${stats?.databaseMode || 'PostgreSQL'}`}
           </>
         }
-        back={onBack ? { label: 'بازگشت به بیشتر', onBack } : undefined}
+        back={onBack ? { label: 'بازگشت به حساب', onBack } : undefined}
         actions={
           <Button variant="secondary" onClick={fetchAdminData} loading={isLoading}>
             <RefreshCw aria-hidden="true" />

@@ -15,6 +15,7 @@ import {
   reconcilePendingPayments,
   settlePayment
 } from '../payment/index.js';
+import { logPaymentFault } from '../payment/faultLog.js';
 import { isCronRequest } from '../utils/cronAuth.js';
 import { PAYMENT_RETURN_PATH, PAYMENT_RETURN_PARAM } from '../../shared/config/paymentReturn.js';
 import {
@@ -97,13 +98,24 @@ export function registerPaymentRoutes(app: express.Express): void {
         });
       }
 
-      await createSubscriptionRecord({
-        userId,
-        planId: plan.id,
-        amount: trustedAmount,
-        authority: requestResult.authority,
-        description: trustedDescription
-      });
+      try {
+        await createSubscriptionRecord({
+          userId,
+          planId: plan.id,
+          amount: trustedAmount,
+          authority: requestResult.authority,
+          description: trustedDescription
+        });
+      } catch (error) {
+        // The gateway holds a transaction we have no row for. The payer never gets its address, so
+        // nobody can pay it; the line explains the orphan in the gateway's panel.
+        logPaymentFault('payment_record_failed', requestResult.authority, error, {
+          requestId: req.requestId,
+          planId: plan.id,
+          amount: trustedAmount
+        });
+        throw error;
+      }
 
       res.json({
         status: 100,
@@ -216,7 +228,7 @@ export function registerPaymentRoutes(app: express.Express): void {
       else if (adapter && sub.status === 'PENDING') await settlePayment(sub, adapter);
     } catch (error) {
       // The row is still PENDING: the app asks again on arrival, and the daily sweep after that.
-      console.error(JSON.stringify({ event: 'payment_return_failed', errorName: error instanceof Error ? error.name : 'unknown' }));
+      logPaymentFault('payment_return_failed', authority, error, { requestId: req.requestId });
     }
     const query = authority ? `?${PAYMENT_RETURN_PARAM}=${encodeURIComponent(authority)}` : '';
     res.setHeader('Cache-Control', 'no-store');

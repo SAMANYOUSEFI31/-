@@ -10,7 +10,7 @@ import { Button, DueCard, RowButton } from '../../design-system';
 import { ReviewNoteField, TooLongNotice } from './ReviewNoteField';
 import { NoteConflictChoice } from '../battlefield/NoteConflictChoice';
 import { clearNoteConflict, readNoteConflict } from '../../sync/conflictIntent';
-import { markFormDirty, readNamespacedDraft, writeNamespacedDraft } from '../../shared/pwa/formDrafts';
+import { readNamespacedDraft, writeNamespacedDraft } from '../../shared/pwa/formDrafts';
 export interface WeeklyReviewCounts {
   standard: number;
   incomplete: number;
@@ -125,7 +125,6 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
                 writeNamespacedDraft(ownerId, draftId, '');
                 clearNoteConflict(ownerId, 'review-note', conflictId);
                 setNoteConflict(null);
-                markFormDirty(draftId, false);
               }}
             />
           ) : null}
@@ -135,7 +134,6 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
             onChange={(next) => {
               setNote(next);
               writeNamespacedDraft(ownerId, draftId, next);
-              markFormDirty(draftId, next.trim().length > 0);
             }}
             label={copy.notePlaceholderFa}
           />
@@ -146,7 +144,6 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
               type="button"
               disabled={isTooLong}
               onClick={() => {
-                markFormDirty(draftId, false);
                 writeNamespacedDraft(ownerId, draftId, '');
                 onContinue(trimmedNote || undefined);
               }}
@@ -160,7 +157,6 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
               type="button"
               disabled={isTooLong}
               onClick={() => {
-                markFormDirty(draftId, false);
                 writeNamespacedDraft(ownerId, draftId, '');
                 onAdjust(trimmedNote || undefined);
               }}
@@ -174,7 +170,6 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
               type="button"
               disabled={isTooLong}
               onClick={() => {
-                markFormDirty(draftId, false);
                 onEnd(trimmedNote || undefined);
               }}
             >

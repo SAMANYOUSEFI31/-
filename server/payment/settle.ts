@@ -16,6 +16,7 @@ import { resolvePublicAppUrl } from '../config/appUrl.js';
 import { withTimeout } from '../utils/withTimeout.js';
 import { PAYMENT_NOT_PAID_CODE } from '../../shared/config/paymentReturn.js';
 import { getPaymentAdapter, SIMULATOR_MODE } from './adapter.js';
+import { logPaymentFault } from './faultLog.js';
 import type { PaymentFailureClassification, PaymentGatewayAdapter } from './types.js';
 
 export const PAYMENT_CALLBACK_PATH = '/api/payment/callback';
@@ -117,7 +118,14 @@ export async function settlePayment(
 
   // The card number may be absent; never invent one.
   const cardPan = typeof result.cardPan === 'string' && result.cardPan.trim() ? result.cardPan.trim() : null;
-  const completed = await completeSubscription(authority, refId, cardPan, { expectedUserId: options.expectedUserId });
+  let completed: Completed | null;
+  try {
+    completed = await completeSubscription(authority, refId, cardPan, { expectedUserId: options.expectedUserId });
+  } catch (error) {
+    // Paid at the gateway, not recorded here. The row stays PENDING and the sweep asks again.
+    logPaymentFault('payment_complete_failed', authority, error, { refId });
+    throw error;
+  }
   return completed
     ? { status: 'paid', completed }
     : { status: 'missing', httpStatus: 404, code: 'NOT_FOUND', messageFa: 'رکورد تراکنش یافت نشد.' };
@@ -152,8 +160,9 @@ export async function reconcilePendingPayments(now: number = Date.now()): Promis
       if (status === 'paid') summary.paid += 1;
       else if (status === 'rejected' || abandoned) summary.closed += 1;
       else summary.stillPending += 1;
-    } catch {
+    } catch (error) {
       // One bad row must not stop the others; it stays PENDING for the next sweep.
+      logPaymentFault('payment_reconcile_row_failed', row.authority, error);
       summary.stillPending += 1;
     }
   }

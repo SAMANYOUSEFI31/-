@@ -7,6 +7,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const read = (p: string) => fs.readFileSync(p, 'utf8');
+const tsxFiles = (dir: string) =>
+  (fs.readdirSync(dir, { recursive: true }) as string[])
+    .filter((f) => f.endsWith('.tsx'))
+    .map((f) => `${dir}/${f.split('\\').join('/')}`);
 
 describe('ADR-033 shared patterns', () => {
   it('«⋯» is a real menu: role=menu/menuitem, Escape via the modal stack, outside press closes', () => {
@@ -158,16 +162,29 @@ describe('ADR-034 every button uses a DS contract', () => {
     assert.match(modal, /<Button variant="primary" onClick=\{\(\) => handleVerifyPayment\(authority\)\}/);
   });
 
-  it('radio/checkbox OptionButtons use aria-checked only (no aria-pressed)', () => {
-    for (const f of [
-      'src/features/goals/CreateGoalFlow.tsx',
-      'src/features/goals/DimensionChips.tsx',
-      'src/features/goals/GoalSoftChecks.tsx',
-    ]) {
-      const src = read(f);
-      assert.match(src, /role="(?:radio|checkbox)"/, f);
-      assert.match(src, /aria-checked=\{/, f);
-      assert.doesNotMatch(src, /aria-pressed=\{/, `${f} must not set aria-pressed on radio/checkbox`);
+  it('radio, switch, checkbox, tab and option roles never carry aria-pressed (WAI-ARIA 1.2)', () => {
+    let seen = 0;
+    for (const f of tsxFiles('src')) {
+      // Split at every element start: the attributes of one tag stay in one piece.
+      for (const tag of read(f).split(/<(?=[A-Za-z])/)) {
+        if (!/^\w+[\s\S]*?\brole="(?:radio|switch|checkbox|tab|option)"/.test(tag)) continue;
+        seen += 1;
+        assert.doesNotMatch(tag, /aria-pressed=/, `${f}: use aria-checked or aria-selected only`);
+      }
+    }
+    assert.ok(seen > 8, 'the scan still finds the roles');
+  });
+
+  it('text fields, selects and checkboxes come from the bridge, never as raw elements', () => {
+    for (const f of tsxFiles('src')) {
+      if (f.includes('design-system')) continue;
+      assert.doesNotMatch(read(f), /<(?:input|textarea|select)\b/, f);
+    }
+  });
+
+  it('page content stays selectable: only controls opt out (index.css)', () => {
+    for (const f of tsxFiles('src/features')) {
+      assert.doesNotMatch(read(f), /ds-page-stack[^"'`]*select-none/, f);
     }
   });
 
