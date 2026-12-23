@@ -85,6 +85,8 @@ export interface AppModalHostProps {
   createCyclePrefill?: CreateCyclePrefill | null;
   /** «ادامه»: the previous season's one mission (ADR-041 §3). */
   missionPrefill?: MissionDraft | null;
+  /** ADR-052 §۷ (sharedStart.ts). */
+  sharedStartDate?: string | null;
   canEndCurrentCycleEarly?: boolean;
   onRequestEarlyEnd?: (cycleId: string) => void;
   earlyEndCycle?: Cycle | null;
@@ -164,6 +166,7 @@ export function AppModalHost({
   promise,
   createCyclePrefill = null,
   missionPrefill = null,
+  sharedStartDate = null,
   canEndCurrentCycleEarly = false,
   onRequestEarlyEnd,
   earlyEndCycle = null,
@@ -256,6 +259,7 @@ export function AppModalHost({
         previousMeaning={previousMeaning}
         prefill={createCyclePrefill}
         missionPrefill={missionPrefill}
+        sharedStartDate={sharedStartDate}
         onRequestEarlyEnd={onRequestEarlyEnd}
         onClose={onCloseCreateCycle}
         onCreateCycle={onCreateCycle}

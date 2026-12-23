@@ -16,6 +16,7 @@ import {
   SEASON_START_TOO_LATE_FA,
 } from '../../../shared/engine/dayEditWindow';
 import { isSampleCycle } from '../../../shared/engine/sampleData';
+import { judgeSharedStart, SHARED_START_PAST_FA } from '../../../shared/engine/sharedStart';
 import { canEndCycleEarly, type CreateCyclePrefill } from '../../../shared/engine/cycleEnd';
 import { readCreateCycleDraft, writeCreateCycleDraft } from './createCycleDraft';
 import { MissionField } from '../goals/MissionField';
@@ -53,6 +54,8 @@ interface CreateCycleModalProps {
   prefill?: CreateCyclePrefill | null;
   /** «ادامه»: the previous season's one mission, offered again (missionGoal.ts). */
   missionPrefill?: MissionDraft | null;
+  /** The date a shared start link brought (ADR-052 §۷); a season's own prefill or draft date wins. */
+  sharedStartDate?: string | null;
   /** Overlap error action (ADR-023 §4): opens the early-end confirmation for the overlapping cycle. */
   onRequestEarlyEnd?: (cycleId: string) => void;
   onClose: () => void;
@@ -72,6 +75,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   previousMeaning = null,
   prefill = null,
   missionPrefill = null,
+  sharedStartDate = null,
   onRequestEarlyEnd,
   onClose,
   onCreateCycle,
@@ -99,6 +103,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   const [titleTouched, setTitleTouched] = useState(false);
   const [startTouched, setStartTouched] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [sharedStartPassed, setSharedStartPassed] = useState(false);
 
   useEffect(() => {
     if (!isOpen) {
@@ -112,7 +117,10 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     setTitle(draftTitle ?? defaultCycleTitle(nonDemoCycles.length + 1));
     setTitleTouched(Boolean(draftTitle));
     // ADR-026 §3: never pre-fill a date that collides with an active cycle.
-    setStartDate(draft?.startDate || defaultCycleStartDate(existingCycles, openLogicalTodayDate(nightOwlCutoffHour), SEASON_MONTH_DAYS));
+    const today = openLogicalTodayDate(nightOwlCutoffHour);
+    const shared = prefill || draft?.startDate ? null : judgeSharedStart(sharedStartDate, today, existingCycles);
+    setStartDate(draft?.startDate || shared?.startDate || defaultCycleStartDate(existingCycles, today, SEASON_MONTH_DAYS));
+    setSharedStartPassed(shared?.passed ?? false);
     setStartTouched(Boolean(draft?.startDate));
     setTargetTheme(source?.targetTheme ?? '');
     const openingMission = prefill ? missionPrefill : draft?.mission;
@@ -383,6 +391,12 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   }}
                   error={missionError}
                 />
+              ) : null}
+
+              {sharedStartPassed && !startTouched ? (
+                <p id="create-cycle-shared-start-passed" className="text-sm text-role-secondary leading-relaxed text-start">
+                  {SHARED_START_PAST_FA}
+                </p>
               ) : null}
 
               <Card nested id="create-cycle-details" >
