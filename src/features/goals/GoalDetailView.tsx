@@ -34,6 +34,7 @@ import { GoalDayKindCalendar } from './GoalDayKindCalendar';
 import { HabitBankPicker } from './HabitBankPicker';
 import { stepMoveOf } from './missionGoal';
 import { WeekdayPicker } from './WeekdayPicker';
+import { HardDayEdit, HardDayField, hardDayIssue } from './HardDayField';
 import { ImplementationIntentionFields } from './ImplementationIntentionFields';
 import {
   formatImplementationIntention,
@@ -139,6 +140,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
   const [showMove, setShowMove] = useState(false);
   const [customTitle, setCustomTitle] = useState('');
   const [customDone, setCustomDone] = useState('');
+  const [customMinimum, setCustomMinimum] = useState('');
   const [customIntention, setCustomIntention] =
     useState<ImplementationIntentionSlots>(EMPTY_INTENTION);
   const [customDays, setCustomDays] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
@@ -245,17 +247,19 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
   };
 
   const addCustom = () => {
-    if (customTitle.trim().length < 2) return;
+    if (customTitle.trim().length < 2 || hardDayIssue(customMinimum)) return;
     const intention = normalizeIntentionSlots(customIntention);
     onAddHabit(goal, {
       title: customTitle.trim(),
       doneDefinition: customDone.trim() || undefined,
+      minimumVersion: customMinimum.trim() || undefined,
       dimension: dimension || goal.dimension || null,
       ...intention,
       daysOfWeek: customDays,
     });
     setCustomTitle('');
     setCustomDone('');
+    setCustomMinimum('');
     setCustomIntention(EMPTY_INTENTION);
     setShowAddHabit(false);
   };
@@ -385,6 +389,11 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                   {h.doneDefinition ? (
                     <p className="text-xs text-role-secondary leading-relaxed">{h.doneDefinition}</p>
                   ) : null}
+                  {h.minimumVersion ? (
+                    <p className="text-xs text-role-secondary leading-relaxed text-start [unicode-bidi:plaintext]">
+                      روز سخت: {h.minimumVersion}
+                    </p>
+                  ) : null}
                   {intentionLine ? (
                     <p className="text-xs text-role-secondary leading-relaxed text-start">
                       {intentionLine}
@@ -399,6 +408,9 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                     <p className="text-xs text-role-muted leading-relaxed text-start">
                       اهداف دیگر: {otherGoals.map((g) => g.title).join('، ')}
                     </p>
+                  ) : null}
+                  {goalIsOpen ? (
+                    <HardDayEdit habit={h} onSave={(minimumVersion) => onUpdateHabit(h, { minimumVersion })} />
                   ) : null}
                   {otherGoals.length > 0 ? (
                     // Shared habit: detaching keeps it (and its history) for the other goals.
@@ -653,6 +665,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
               placeholder="تعریف انجام‌شدن (اختیاری)"
               
             />
+            <HardDayField id="goal-detail-hard-day" value={customMinimum} onChange={setCustomMinimum} />
             <ImplementationIntentionFields
               value={customIntention}
               onChange={setCustomIntention}

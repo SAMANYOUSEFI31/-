@@ -21,6 +21,7 @@ import { ExistingHabitsPicker } from './ExistingHabitsPicker';
 import { DimensionChips } from './DimensionChips';
 import { HabitBankPicker } from './HabitBankPicker';
 import { WeekdayPicker } from './WeekdayPicker';
+import { HardDayField, hardDayIssue } from './HardDayField';
 import { MissionField } from './MissionField';
 import {
   DEFAULT_GOAL_DAYS,
@@ -130,6 +131,7 @@ export function prefillNeedsAdvanced(
       prefill.linkPillarKeys?.length ||
       (prefill.habits?.length ?? 0) > (step ? 1 : 0) ||
       step?.doneDefinition ||
+      step?.minimumVersion ||
       (step && formatImplementationIntention(step)) ||
       (prefill.startDate && prefill.startDate !== defaults.startDate) ||
       (prefill.endDate && prefill.endDate !== defaults.endDate)
@@ -163,6 +165,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
   const [mission, setMission] = useState<MissionDraft>(emptyMission);
   const [missionError, setMissionError] = useState<string | null>(null);
   const [missionDone, setMissionDone] = useState('');
+  const [missionMinimum, setMissionMinimum] = useState('');
   const [missionIntention, setMissionIntention] =
     useState<ImplementationIntentionSlots>(EMPTY_INTENTION);
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -175,6 +178,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
   const [linkPillarKeys, setLinkPillarKeys] = useState<HabitKey[]>([]);
   const [customTitle, setCustomTitle] = useState('');
   const [customDone, setCustomDone] = useState('');
+  const [customMinimum, setCustomMinimum] = useState('');
   const [customIntention, setCustomIntention] =
     useState<ImplementationIntentionSlots>(EMPTY_INTENTION);
   const [customDays, setCustomDays] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
@@ -207,6 +211,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
     setMission(step ? { text: step.title, daysOfWeek: [...step.daysOfWeek] } : emptyMission());
     setMissionError(null);
     setMissionDone(step?.doneDefinition || '');
+    setMissionMinimum(step?.minimumVersion || '');
     setMissionIntention({
       intentionCue: step?.intentionCue || '',
       intentionAction: step?.intentionAction || '',
@@ -218,6 +223,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
     setLinkPillarKeys(continueFrom?.linkPillarKeys || []);
     setCustomTitle('');
     setCustomDone('');
+    setCustomMinimum('');
     setCustomIntention(EMPTY_INTENTION);
     setCustomDays([0, 1, 2, 3, 4, 5, 6]);
     setShowBank(false);
@@ -295,6 +301,19 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
       focusField(isPeriod ? 'goal-start-date' : 'goal-parent');
       return;
     }
+    // The field says what is wrong with its own text; here it is only brought into view.
+    const longHardDay =
+      mission.text.trim() && hardDayIssue(missionMinimum)
+        ? 'goal-mission-hard-day'
+        : customTitle.trim() && hardDayIssue(customMinimum)
+          ? 'goal-extra-step-hard-day'
+          : null;
+    if (longHardDay) {
+      setError(null);
+      setAdvancedOpen(true);
+      focusField(longHardDay);
+      return;
+    }
     // A further step typed but not added yet still belongs to the goal.
     const pendingIssue = missionTextIssue(customTitle);
     if (pendingIssue) {
@@ -329,12 +348,13 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
   };
 
   const customHabit = (
-    draft: { title: string; done: string; intention: ImplementationIntentionSlots; daysOfWeek: number[] },
+    draft: { title: string; done: string; minimum: string; intention: ImplementationIntentionSlots; daysOfWeek: number[] },
     key = `custom-${Date.now()}`
   ): DraftGoalHabit => ({
     key,
     title: draft.title.trim(),
     doneDefinition: draft.done.trim() || undefined,
+    minimumVersion: draft.minimum.trim() || undefined,
     dimension: dimension || null,
     ...normalizeIntentionSlots(draft.intention),
     daysOfWeek: draft.daysOfWeek,
@@ -342,7 +362,13 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
   });
 
   const extraStep = () =>
-    customHabit({ title: customTitle, done: customDone, intention: customIntention, daysOfWeek: customDays });
+    customHabit({
+      title: customTitle,
+      done: customDone,
+      minimum: customMinimum,
+      intention: customIntention,
+      daysOfWeek: customDays,
+    });
 
   const addCustomHabit = () => {
     const issue = customTitle.trim() ? missionTextIssue(customTitle) : 'عنوان گام را بنویس.';
@@ -350,7 +376,13 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
       setError(issue);
       return;
     }
+    if (hardDayIssue(customMinimum)) {
+      setError(null);
+      focusField('goal-extra-step-hard-day');
+      return;
+    }
     setHabits((prev) => [...prev, extraStep()]);
+    setCustomMinimum('');
     setCustomTitle('');
     setCustomDone('');
     setCustomIntention(EMPTY_INTENTION);
@@ -373,6 +405,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                 {
                   title: mission.text,
                   done: missionDone,
+                  minimum: missionMinimum,
                   intention: missionIntention,
                   daysOfWeek: mission.daysOfWeek,
                 },
@@ -608,6 +641,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                     aria-label="تعریف انجام‌شدن گام"
                     placeholder="تعریف انجام‌شدن (اختیاری)"
                   />
+                  <HardDayField id="goal-mission-hard-day" value={missionMinimum} onChange={setMissionMinimum} />
                   <ImplementationIntentionFields
                     value={missionIntention}
                     onChange={setMissionIntention}
@@ -667,6 +701,7 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                   placeholder="تعریف انجام‌شدن (اختیاری)"
                   
                 />
+                <HardDayField id="goal-extra-step-hard-day" value={customMinimum} onChange={setCustomMinimum} />
                 <ImplementationIntentionFields
                   value={customIntention}
                   onChange={setCustomIntention}
@@ -696,6 +731,11 @@ export const CreateGoalFlow: React.FC<CreateGoalFlowProps> = ({
                           <div className="text-xs text-role-muted">
                             {h.source === 'bank' ? 'از بانک' : 'سفارشی'}
                           </div>
+                          {h.minimumVersion ? (
+                            <p className="text-xs text-role-secondary leading-relaxed text-start mt-1">
+                              روز سخت: {h.minimumVersion}
+                            </p>
+                          ) : null}
                           {intentionLine ? (
                             <p className="text-xs text-role-secondary leading-relaxed text-start mt-1">
                               {intentionLine}

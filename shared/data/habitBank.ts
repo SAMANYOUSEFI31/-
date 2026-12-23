@@ -1,5 +1,5 @@
 /**
- * Habit Bank v1 — static library copied into user habits on choose.
+ * Habit Bank — static library copied into user habits on choose.
  * Later bank edits never mutate stored user rows (bankItemId + bankVersion).
  *
  * Dimension labels: decided D5.
@@ -7,7 +7,8 @@
  * Weekdays: JS getDay() 0-6 (D3).
  */
 
-export const HABIT_BANK_VERSION = 1; // source: working default (prompt §6)
+/** 2: the four steps about leaving something out say what to do instead (ADR-052 §1). */
+export const HABIT_BANK_VERSION = 2;
 
 export type HabitDimensionId =
   | 'body'
@@ -88,6 +89,8 @@ export const HABIT_BANK: readonly HabitBankItem[] = [
     titleFa: 'بدون نوشیدنی شیرین',
     doneFa: 'تا پایان روز نوشیدنی شیرین نخوردی.',
     minimumFa: 'تا ظهر.',
+    intentionCue: 'هوس نوشیدنی شیرین کردی',
+    intentionAction: 'یک لیوان آب یا چای بی‌قند بخور',
   },
   {
     id: 'meal_planned',
@@ -193,6 +196,8 @@ export const HABIT_BANK: readonly HabitBankItem[] = [
     titleFa: '۲۴ ساعت صبر قبل از خرید غیرضروری',
     doneFa: 'خرید غیرضروری را حداقل ۲۴ ساعت عقب انداختی.',
     minimumFa: 'یک خرید را عقب بینداز.',
+    intentionCue: 'چیز غیرضروری دیدی و خواستی بخری',
+    intentionAction: 'در فهرست فردا بنویسش',
   },
   {
     id: 'save_fixed',
@@ -287,6 +292,8 @@ export const HABIT_BANK: readonly HabitBankItem[] = [
     titleFa: 'یک ساعت آخر شب بدون صفحه',
     doneFa: 'یک ساعت قبل از خواب صفحه خاموش بود.',
     minimumFa: '۲۰ دقیقه.',
+    intentionCue: 'یک ساعت تا خواب ماند',
+    intentionAction: 'گوشی را بیرون از اتاق خواب به شارژ بزن',
   },
   // order
   {
@@ -302,6 +309,8 @@ export const HABIT_BANK: readonly HabitBankItem[] = [
     titleFa: 'یک ساعت اول بدون گوشی',
     doneFa: 'تا یک ساعت بعد از بیداری گوشی را باز نکردی.',
     minimumFa: '۲۰ دقیقه.',
+    intentionCue: 'بیدار شدی و دستت سمت گوشی رفت',
+    intentionAction: 'اول آب بخور و پنجره را باز کن',
   },
   {
     id: 'home_chore',

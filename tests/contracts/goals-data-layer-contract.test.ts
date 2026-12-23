@@ -94,7 +94,7 @@ describe('S3 Goals data-layer contracts', () => {
   });
 
   it('habit bank version/dimensions locked for S3 (+ W1 intention template item)', () => {
-    assert.equal(HABIT_BANK_VERSION, 1);
+    assert.equal(HABIT_BANK_VERSION, 2);
     assert.equal(DIMENSIONS.length, 7);
     assert.equal(HABIT_BANK.length, 36);
     assert.ok(HABIT_BANK.some((i) => i.id === 'focus_if_then' && i.intentionCue));

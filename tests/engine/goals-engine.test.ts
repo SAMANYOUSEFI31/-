@@ -142,8 +142,8 @@ describe('S3 goalsEngine + habitBank + limits', () => {
     assert.equal(summary.childSummaries[0].goalId, 'child');
   });
 
-  it('habit bank v1 has 7 dimensions and expected items', () => {
-    assert.equal(HABIT_BANK_VERSION, 1);
+  it('habit bank has 7 dimensions and expected items', () => {
+    assert.equal(HABIT_BANK_VERSION, 2);
     assert.equal(DIMENSIONS.length, 7);
     assert.ok(HABIT_BANK.some((i) => i.id === 'walk_30'));
     assert.ok(HABIT_BANK.some((i) => i.id === 'strength_session' && i.daysOfWeek?.includes(6)));
