@@ -1,7 +1,7 @@
 import type { GoalLinksModel } from '../features/goals/goalLinksModel';
 import { isSampleCycle } from '../../shared/engine/sampleData';
 import { SampleModeBar } from '../features/tour/SampleModeBar';
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import type { EarlyEndRequest } from '../../shared/engine/cycleEnd';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -19,6 +19,8 @@ import {
 import { BattlefieldView } from '../features/battlefield/BattlefieldView';
 import { ViewLoadingSkeleton } from '../shared/components/feedback/ViewLoadingSkeleton';
 import { lazyView } from '../shared/components/feedback/lazyView';
+import { SectionBoundary } from '../shared/components/feedback/SectionBoundary';
+import { notifySectionChange } from '../shared/pwa/swUpdateManager';
 import { PageContainer } from '../shared/components/layout/PageContainer';
 import type { MotionTransition } from '../shared/motion/presets';
 import type { FeatureFlags } from '../../shared/config/featureFlags';
@@ -244,6 +246,7 @@ export function AppTabShell({
   onShowToast
 }: AppTabShellProps) {
   const goalsEnabled = isFeatureEnabled(featureFlags, 'goals');
+  useEffect(() => notifySectionChange(), [activeTab]);
   return (
     <main
       id="main-content"
@@ -258,6 +261,7 @@ export function AppTabShell({
         <SampleModeBar onStartReal={onOpenCreateCycle} />
       ) : null}
       <PageContainer padding="main" wide={activeTab === 'admin'} className="layout-page-start">
+      <SectionBoundary section={activeTab}>
       <AnimatePresence mode="wait">
         {activeTab === 'battlefield' && (
           <motion.div key="battlefield" {...pageMotion} className="w-full">
@@ -467,6 +471,7 @@ export function AppTabShell({
           </motion.div>
         )}
       </AnimatePresence>
+      </SectionBoundary>
       </PageContainer>
     </main>
   );

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CloudOff } from 'lucide-react';
-import { loadSection } from '../../pwa/chunkRecovery';
+import { loadSection, reopenOnNewBuild } from '../../pwa/chunkRecovery';
 import { InlineNotice, InlineNoticeAction } from './InlineNotice';
 
 type Reason = 'offline' | 'unavailable';
@@ -17,6 +17,7 @@ const COPY: Record<Reason, { title: string; body: string }> = {
 };
 
 export function ViewUnavailable({ reason, busy, onRetry }: { reason: Reason; busy: boolean; onRetry: () => void }) {
+  useEffect(() => reopenOnNewBuild(), []);
   return (
     <div data-testid="view-unavailable">
       <InlineNotice

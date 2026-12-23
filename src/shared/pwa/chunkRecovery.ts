@@ -105,6 +105,33 @@ export async function loadSection<T>(load: () => Promise<T>, asked = false): Pro
   return { ok: false, reason: action === 'show-offline' ? 'offline' : 'unavailable' };
 }
 
+const REOPENED_KEY = 'bushido_reopened_for';
+const NEW_BUILD_POLL_MS = 60 * 1000;
+
+/**
+ * While something is broken on screen, the fix usually arrives as the next deploy. Watches for it
+ * and opens it without a tap; at most one reload per new build. Returns the stop function.
+ */
+export function reopenOnNewBuild(): () => void {
+  let stopped = false;
+  const check = async () => {
+    if (stopped || document.visibilityState === 'hidden' || navigator.onLine === false) return;
+    const html = await fetch('/index.html', { cache: 'no-store' }).then((r) => (r.ok ? r.text() : ''), () => '');
+    const build = html.match(/data-bushido-build="([^"]+)"/)?.[1];
+    if (stopped || !build || build === APP_BUILD_ID || readSession(REOPENED_KEY) === build) return;
+    if (isSafeToApplyAppUpdate() && rememberSession(REOPENED_KEY, build)) window.location.reload();
+  };
+  const run = () => void check();
+  const timer = setInterval(run, NEW_BUILD_POLL_MS);
+  document.addEventListener('visibilitychange', run);
+  run();
+  return () => {
+    stopped = true;
+    clearInterval(timer);
+    document.removeEventListener('visibilitychange', run);
+  };
+}
+
 /** A crash gets one silent reload; a second one within ten minutes gets the crash screen. */
 export function canReloadAfterCrash(now = Date.now()): boolean {
   if (typeof window === 'undefined') return false;
