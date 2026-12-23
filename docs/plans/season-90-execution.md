@@ -54,7 +54,7 @@ flowchart LR
 | F2 | فصل ۹۰ با ماه‌های باز، `POST /api/cycles/:id/continue`، موجودی گذرنامه، شروع دوبارهٔ رایگان، فرم فصل بی‌انتخاب طول، مأموریت تا روز ۹۰ | `entitlement.ts`، `passGate.ts`، `server/db/cycles.ts`، `cycleConfig.ts`، `CreateCycleModal.tsx`، `missionGoal.ts` | F1 | مرج شد در `season-90` (PR #171) |
 | F3 | ایستگاه‌ها به‌جای پنجره‌های غلتان، `scope = monthly`، صفحهٔ مرور ماه، کارت پایان ماه و «ادامه/بستن» | `reviewEngine.ts`، `reviewConfig.ts`، `src/features/reviews/*`، `BattlefieldView.tsx` | F1، F2 | — |
 | F4 | یادآوری ماه اول از روز ۲۴ در «مسیر»، «اولین درس نخوانده»، یادآور گوشی پس از باز شدن ماه، KPIهای `month_two_*`، سناریوی پنجرهٔ پرداخت (پنل ماه‌ها، حذف مکث و باز شدن پس از پرداخت در F2 انجام شد) | `SubscriptionPanel.tsx`، `PaymentModal.tsx`، `BootcampView.tsx`، `guideHint.ts`، `analyticsKpis*.ts` | F2 | — |
-| F5 | «بردن زیر هدف دیگر»، تب اهداف بی‌فصل، رویداد `goal_season_first_shown` | `GoalDetailView.tsx`، `GoalsView.tsx` | F2 | ساخته شد، PR #PRNUM به `season-90` |
+| F5 | «بردن زیر هدف دیگر»، تب اهداف بی‌فصل، رویداد `goal_season_first_shown` | `GoalDetailView.tsx`، `GoalsView.tsx` | F2 | ساخته شد، PR #173 به `season-90` |
 | F6 | پیمایش ۱۸۰ روز با ساعت ساختگی در ۳۹۰ و ۱۲۸۰، همهٔ مسیرهای خرید، اسناد `docs/current` | تست و اسناد | همه | — |
 | F7 | §۵ | — | F6 | — |
 
