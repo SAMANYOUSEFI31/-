@@ -73,6 +73,7 @@ flowchart TD
 - **دفتر تصمیم‌های مالک:** [`decisions/owner-decisions.md`](./decisions/owner-decisions.md)
 - **فهرست یکپارچهٔ ADRها:** [`decisions/README.md`](./decisions/README.md) (شامل `001` تا `034`)
 - **طرح جاری اجرا (برنچ `mode-one`):** [`plans/mode-one-execution.md`](./plans/mode-one-execution.md) — ماتریس ادعا، موج‌ها و بریف‌ها
+- **طرح بعدی، فصل ۹۰روزه و مرور ماه:** [`plans/season-90-execution.md`](./plans/season-90-execution.md) — حکم هر مورد، ایرادهای پیداشده، موج‌ها و ترتیب مرج
 - **آمادگی پیامک و درگاه زنده:** [`plans/live-sms-and-payment.md`](./plans/live-sms-and-payment.md) — چه چیزی آماده است و سامان چه بدهد
 - **طرح‌های آینده و قفسه‌شده:** [`plans/`](./plans/)
 - **پژوهش‌ها:** [`research/`](./research/)
