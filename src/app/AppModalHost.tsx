@@ -4,6 +4,8 @@ import { CreateCycleInput, Cycle, DailyLog, Review, UserProfile } from '../../sh
 import type { CreateCyclePrefill, CycleEndDecision } from '../../shared/engine/cycleEnd';
 import { EarlyEndConfirmDialog } from '../features/reviews/EarlyEndConfirmDialog';
 import { CycleEndReview } from '../features/reviews/CycleEndReview';
+import { MonthReview, type MonthReviewProps } from '../features/reviews/MonthReview';
+import { previousMonthNote } from '../../shared/engine/reviewEngine';
 import type { MissionDraft } from '../features/goals/missionGoal';
 import type { FeatureFlags } from '../../shared/config/featureFlags';
 import { AutopsyModal } from '../features/autopsy/AutopsyModal';
@@ -20,7 +22,8 @@ import { FirstRunTour } from '../features/tour/FirstRunTour';
 import { OnboardingWelcomeView } from '../features/tour/OnboardingWelcomeView';
 import { PwaInstallBanner } from '../shared/components/pwa/PwaInstallBanner';
 import { IosInstallTip } from '../shared/components/pwa/IosInstallTip';
-import { seasonFormDefaultLength } from './passGateClient';
+import { readGoOnRequest } from '../features/reviews/monthReviewDraft';
+import { monthsBackFa, purchaseOutcome, seasonOpening } from './passGateClient';
 
 export interface AppModalHostProps {
   autopsyTargetLog: DailyLog | null;
@@ -50,6 +53,8 @@ export interface AppModalHostProps {
   onSaveAutopsyLog: (log: DailyLog) => void;
   onCloseAutopsy: () => void;
   onClosePayment: () => void;
+  /** «یادآور شبانه» in settings: a calendar reminder ends with the part that was open when it was made. */
+  onOpenReminder: () => void;
   /** ADR-040: the pass gate's answer (null = closed). */
   passRequired?: PassRequiredNotice | null;
   onClosePassRequired?: () => void;
@@ -91,8 +96,12 @@ export interface AppModalHostProps {
   logicalToday?: string;
   onCloseCycleEndReview?: () => void;
   /** From the season-end review to a day of that season that can still be logged. */
-  onLogSeasonDay?: (date: string) => void;
   onCycleEndDecide?: (cycle: Cycle, decision: CycleEndDecision, note?: string) => void;
+  reviews?: Review[];
+  /** «بستن فصل» of a month review: the last day it closes on. */
+  earlyEndMonthEnd?: string | null;
+  /** ADR-046 §3: built whole by useAppMonthReview. */
+  monthReview?: MonthReviewProps;
 }
 
 /**
@@ -123,6 +132,7 @@ export function AppModalHost({
   onSaveAutopsyLog,
   onCloseAutopsy,
   onClosePayment,
+  onOpenReminder,
   passRequired = null,
   onClosePassRequired,
   onSeePassesFromPassRequired,
@@ -161,8 +171,10 @@ export function AppModalHost({
   logs = [],
   logicalToday = '',
   onCloseCycleEndReview,
-  onLogSeasonDay,
-  onCycleEndDecide
+  onCycleEndDecide,
+  reviews = [],
+  earlyEndMonthEnd = null,
+  monthReview,
 }: AppModalHostProps) {
   const tourVisible =
     isTourOpen && activeTab === 'battlefield' && !isAnyModalOpen && cycles.length > 0;
@@ -199,6 +211,13 @@ export function AppModalHost({
         onClose={onClosePayment}
         onUpgradeSuccess={onUpgradeSuccess}
         returnedAuthority={returnedPaymentAuthority}
+        outcomeOf={(plan) =>
+          purchaseOutcome(userProfile, cycles, plan, new Date(), {
+            logicalToday: logicalToday || undefined,
+            goingOnId: readGoOnRequest(currentOwnerId)?.cycleId,
+          })
+        }
+        onOpenReminder={onOpenReminder}
       />
 
       <PassRequiredDialog
@@ -231,6 +250,7 @@ export function AppModalHost({
         existingCycles={cycles}
         nightOwlCutoffHour={nightOwlCutoffHour}
         featureFlags={featureFlags}
+        describeOpening={(startDate) => seasonOpening(userProfile, cycles, startDate)}
         previousMeaning={previousMeaning}
         prefill={createCyclePrefill}
         missionPrefill={missionPrefill}
@@ -239,7 +259,6 @@ export function AppModalHost({
         onCreateCycle={onCreateCycle}
         onOpenDisciplineRules={onOpenDisciplineRules}
         draftOwnerId={currentOwnerId}
-        defaultLengthDays={seasonFormDefaultLength(userProfile)}
       />
 
       <DisciplineRulesModal isOpen={isDisciplineRulesOpen} onClose={onCloseDisciplineRules} />
@@ -257,6 +276,8 @@ export function AppModalHost({
       <EarlyEndConfirmDialog
         open={earlyEndCycle !== null}
         cycle={earlyEndCycle}
+        monthEnd={earlyEndMonthEnd}
+        monthsBackFa={earlyEndCycle ? monthsBackFa(userProfile, cycles, earlyEndCycle, earlyEndMonthEnd ?? logicalToday) : null}
         onCancel={onCancelEarlyEnd || (() => {})}
         onConfirm={onConfirmEarlyEnd || (() => {})}
       />
@@ -269,10 +290,12 @@ export function AppModalHost({
         savedReview={cycleEndSavedReview}
         goals={goals}
         ownerId={currentOwnerId}
-        onLogDay={onLogSeasonDay}
         onClose={onCloseCycleEndReview || (() => {})}
         onDecide={onCycleEndDecide || (() => {})}
+        previousNote={cycleEndReviewCycle ? previousMonthNote(cycleEndReviewCycle, cycleEndReviewCycle.endDate, reviews) : null}
       />
+
+      {monthReview ? <MonthReview {...monthReview} /> : null}
 
       <ResetConfirmationModal
         isOpen={isResetConfirmOpen}

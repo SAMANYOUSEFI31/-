@@ -1,6 +1,6 @@
 import React from 'react';
 import { ConfirmDialog } from '../../../shared/components/overlay/ConfirmDialog';
-import { Trash2, Unlock } from 'lucide-react';
+import { Trash2, Undo2 } from 'lucide-react';
 import { formatPersianDate } from '../../../../shared/utils/dateUtils';
 
 export interface ArchivesCycleModalsProps {
@@ -12,29 +12,28 @@ export const ArchivesCycleModals: React.FC<ArchivesCycleModalsProps> = (props) =
     currentCycle,
     restoredEndDate,
     handleConfirmDelete,
-    handleConfirmUnarchive,
+    handleConfirmReturn,
     setShowDeleteConfirmModal,
-    setShowUnarchiveConfirmModal,
+    setShowReturnConfirmModal,
     showDeleteConfirmModal,
-    showUnarchiveConfirmModal
+    showReturnConfirmModal
   } = props;
 
   return (
     <>
       <ConfirmDialog
-        open={Boolean(showUnarchiveConfirmModal)}
-        id="archives-unarchive"
-        icon={<Unlock aria-hidden="true" />}
-        title="خروج از بایگانی"
-        confirmLabel="خروج از بایگانی"
-        onConfirm={handleConfirmUnarchive}
-        onCancel={() => setShowUnarchiveConfirmModal(false)}
+        open={Boolean(showReturnConfirmModal)}
+        id="archives-return"
+        icon={<Undo2 aria-hidden="true" />}
+        title="بازگشت به فصل"
+        confirmLabel="بازگشت به فصل"
+        onConfirm={handleConfirmReturn}
+        onCancel={() => setShowReturnConfirmModal(false)}
       >
         <p>
-          فصل <strong className="text-role-primary">«{currentCycle?.title}»</strong> دوباره برای ثبت و ویرایش روز باز می‌شود.
-          {currentCycle?.endedEarlyAt && restoredEndDate ? (
-            <> تاریخ پایان به {formatPersianDate(restoredEndDate, { short: true })} برمی‌گردد.</>
-          ) : null}
+          فصل <strong className="text-role-primary">«{currentCycle?.title}»</strong> ادامه پیدا می‌کند
+          {restoredEndDate ? <> و پایانش به {formatPersianDate(restoredEndDate, { short: true })} برمی‌گردد</> : null}.
+          روزهایی که از پایان زودهنگام تا امروز ثبت نکرده‌ای، ثبت‌نشده حساب می‌شوند و مرور پایان فصل دوباره در آخر دوره می‌آید.
         </p>
       </ConfirmDialog>
 

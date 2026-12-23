@@ -1,5 +1,6 @@
 /**
- * N4 (ADR-042 §3–§5): a season ends without losing a day, a sentence or paid pass time.
+ * N4 (ADR-042 §4–§5): a season ends without losing a sentence. The last days are
+ * covered by season-completion.test.ts (ADR-046 §4).
  * Behaviour is tested on the pure base; screens are rendered to markup where they are pure.
  */
 import { afterEach, beforeEach, describe, it } from 'node:test';
@@ -7,16 +8,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import type { Cycle, DailyLog, UserProfile } from '../../shared/types.js';
-import { openSeasonDays } from '../../shared/engine/seasonLastDays.js';
+import type { Cycle, DailyLog } from '../../shared/types.js';
 import { composeCycleEndNote } from '../../shared/engine/cycleEndNote.js';
-import { applyEarlyEnd, summarizeCycleEnd } from '../../shared/engine/cycleEnd.js';
-import { NO_GOAL_FOCUS } from '../../shared/engine/dayFocus.js';
 import { REVIEW_CONFIG, isReviewNoteTooLong, reviewNoteCeiling } from '../../shared/config/reviewConfig.js';
 import { CYCLE_END_REVIEW_COPY } from '../../shared/config/reviewStrategicTurnCopy.js';
 import { addDaysToDate, formatPersianDate } from '../../shared/utils/dateUtils.js';
 import { createReviewSchema } from '../../server/utils/validation.js';
-import { CycleEndDueCard } from '../../src/features/reviews/CycleEndDueCard.js';
 import { ReviewNoteField, TooLongNotice } from '../../src/features/reviews/ReviewNoteField.js';
 import {
   EMPTY_CYCLE_END_ANSWERS,
@@ -24,7 +21,6 @@ import {
   readCycleEndDraft,
   writeCycleEndDraft,
 } from '../../src/features/reviews/cycleEndDraft.js';
-import { passPauseOffer } from '../../src/app/passPauseOffer.js';
 
 const read = (rel: string) => fs.readFileSync(rel, 'utf8');
 
@@ -37,70 +33,6 @@ const ALL = { wakeUp: true, workout: true, study: true, journal: true };
 const log = (date: string, over: Partial<DailyLog> = {}): DailyLog =>
   ({ id: `l-${date}`, cycleId: 'c-real', date, wakeUp: false, workout: false, study: false, journal: false, ...over }) as DailyLog;
 const full = (...days: number[]) => days.map((n) => log(day(n), ALL));
-
-describe('openSeasonDays: past days of the season still in the late-log window', () => {
-  it('day 31: day 30 unlogged, incomplete, reviewed, standard', () => {
-    const base = full(29);
-    assert.deepEqual(openSeasonDays(cycle(), base, day(31)), [{ date: LAST, state: 'unlogged' }]);
-    assert.deepEqual(openSeasonDays(cycle(), [...base, log(LAST, { study: true })], day(31)), [
-      { date: LAST, state: 'incomplete' },
-    ]);
-    const reviewed = log(LAST, { study: true, failureReason: 'خستگی', countermeasure: 'زودتر بخوابم' } as Partial<DailyLog>);
-    assert.deepEqual(openSeasonDays(cycle(), [...base, reviewed], day(31)), []);
-    assert.deepEqual(openSeasonDays(cycle(), full(29, 30), day(31)), []);
-  });
-
-  it('newest first; day 32 still reaches day 30, day 33 does not', () => {
-    assert.deepEqual(openSeasonDays(cycle(), [], day(31)).map((d) => d.date), [day(30), day(29)]);
-    assert.deepEqual(openSeasonDays(cycle(), [], day(32)).map((d) => d.date), [day(30)]);
-    assert.deepEqual(openSeasonDays(cycle(), [], day(33)), []);
-  });
-
-  it('an early end today has no open day: today is not a past day', () => {
-    const ended = applyEarlyEnd(cycle(), day(10), 't');
-    assert.deepEqual(openSeasonDays(ended, full(8, 9), day(10)), []);
-  });
-
-  it('never before the season start; archived and sample seasons have none', () => {
-    assert.deepEqual(openSeasonDays(cycle(), [], day(2)).map((d) => d.date), [day(1)]);
-    assert.deepEqual(openSeasonDays(cycle({ isArchived: true }), [], day(31)), []);
-    assert.deepEqual(openSeasonDays(cycle({ id: 'cycle-1' }), [], day(31)), []);
-  });
-
-  it('logging day 30 from there counts in this season and leaves only the review', () => {
-    const logs = full(29, 30);
-    assert.equal(summarizeCycleEnd(cycle(), logs, day(31), NO_GOAL_FOCUS).standard, 2);
-    assert.deepEqual(openSeasonDays(cycle(), logs, day(31)), []);
-  });
-});
-
-describe('CycleEndDueCard actions', () => {
-  const html = (openDay: Parameters<typeof CycleEndDueCard>[0]['openDay']) =>
-    renderToStaticMarkup(
-      React.createElement(CycleEndDueCard, { cycle: cycle(), today: day(31), openDay, onOpen: () => {}, onSelectDate: () => {} })
-    );
-  const primary = (markup: string) => /<button[^>]*btn-contract-primary[^>]*>([\s\S]*?)<\/button>/.exec(markup)?.[1].replace(/<[^>]+>/g, '');
-  const count = (markup: string) => (markup.match(/<button/g) || []).length;
-
-  it('unlogged last day leads; the review stays second and enabled', () => {
-    const out = html({ date: LAST, state: 'unlogged' });
-    assert.equal(primary(out), 'ثبت روز آخر');
-    assert.match(out, /مرور پایان فصل/);
-    assert.doesNotMatch(out, /disabled/);
-  });
-  it('incomplete last day: the review leads', () => {
-    const out = html({ date: LAST, state: 'incomplete' });
-    assert.equal(primary(out), 'مرور پایان فصل');
-    assert.match(out, /دیدن روز آخر/);
-  });
-  it('another day is named by its date', () => {
-    const out = html({ date: day(29), state: 'unlogged' });
-    assert.equal(primary(out), `ثبت ${formatPersianDate(day(29), { short: true })}`);
-  });
-  it('no open day: only the review', () => {
-    assert.equal(count(html(undefined)), 1);
-  });
-});
 
 describe('review text is never cut silently', () => {
   const Q = [
@@ -215,37 +147,5 @@ describe('cycle-end draft', () => {
   });
   it('deleting the season removes its draft too', () => {
     assert.match(read('src/app/useAppCycleActions.ts'), /clearCycleEndDraft\(/);
-  });
-});
-
-describe('pass pause bridge', () => {
-  const NOW = new Date('2027-01-05T10:00:00.000Z');
-  const TODAY = '2027-01-05';
-  const active = { passPlanId: 'cycle_pass_90d', passExpiresAt: '2027-03-01T00:00:00.000Z' } as unknown as UserProfile;
-  const season = (over: Partial<Cycle> = {}) => cycle({ createdAt: '2026-12-01T00:00:00.000Z', isArchived: true, ...over } as Partial<Cycle>);
-
-  it('active pass after archiving: available', () => {
-    assert.equal(passPauseOffer(active, [season()], TODAY, NOW), 'available');
-  });
-  it('no pass, an open season, or no season yet: none', () => {
-    assert.equal(passPauseOffer({} as UserProfile, [season()], TODAY, NOW), 'none');
-    assert.equal(passPauseOffer(active, [season({ isArchived: false, endDate: '2027-01-20' })], TODAY, NOW), 'none');
-    assert.equal(passPauseOffer(active, [], TODAY, NOW), 'none');
-    assert.equal(passPauseOffer(null, [season()], TODAY, NOW), 'none');
-  });
-  it('pause already used in this gap: none', () => {
-    const used = { ...active, passLastPauseAt: '2027-01-02T00:00:00.000Z' } as UserProfile;
-    assert.equal(passPauseOffer(used, [season()], TODAY, NOW), 'none');
-  });
-  it('paused now: paused', () => {
-    const paused = { ...active, passPausedAt: '2027-01-04T00:00:00.000Z', passLastPauseAt: '2027-01-04T00:00:00.000Z' } as UserProfile;
-    assert.equal(passPauseOffer(paused, [season()], TODAY, NOW), 'paused');
-  });
-  it('the Battlefield gets ready content only; one pause handler serves both places', () => {
-    assert.match(read('src/features/battlefield/BattlefieldView.tsx'), /seasonGapNotice\?: React\.ReactNode/);
-    for (const f of ['src/App.tsx', 'src/features/profile/components/SubscriptionPanel.tsx']) {
-      assert.match(read(f), /usePassPause\(/, f);
-      assert.doesNotMatch(read(f), /fetch\('\/api\/pass/, f);
-    }
   });
 });

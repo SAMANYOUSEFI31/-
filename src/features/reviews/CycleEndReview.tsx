@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CalendarClock, Flag, ImageIcon } from 'lucide-react';
+import { Flag, ImageIcon, X } from 'lucide-react';
 import type { Cycle, DailyLog, Review } from '../../../shared/types';
 import { Dialog } from '../../shared/components/overlay/Dialog';
 import { formatPersianDate } from '../../../shared/utils/dateUtils';
@@ -8,15 +8,14 @@ import { isReviewNoteTooLong } from '../../../shared/config/reviewConfig';
 import { CYCLE_END_REVIEW_COPY } from '../../../shared/config/reviewStrategicTurnCopy';
 import { summarizeCycleEnd, type CycleEndDecision } from '../../../shared/engine/cycleEnd';
 import { composeCycleEndNote } from '../../../shared/engine/cycleEndNote';
-import { openSeasonDays } from '../../../shared/engine/seasonLastDays';
 import { useGoalFocus } from '../goals/GoalFocusContext';
 import { seasonDays, seasonGoalsSentenceFa, summarizeSeasonGoals } from '../../../shared/engine/seasonDays';
 import { SeasonTrail } from '../../shared/components/scene/SeasonTrail';
 import { buildSeasonStory, seasonStoryFileName } from '../../../shared/engine/seasonStory';
 import { SeasonStoryDialog } from '../story/SeasonStoryDialog';
 import { trackProductEvent } from '../../shared/analytics';
-import { InlineNotice, InlineNoticeAction } from '../../shared/components/feedback/InlineNotice';
 import { ReviewNoteField, TooLongNotice } from './ReviewNoteField';
+import { PreviousMonthNote } from './PreviousMonthNote';
 import {
   EMPTY_CYCLE_END_ANSWERS,
   clearCycleEndDraft,
@@ -39,8 +38,8 @@ export interface CycleEndReviewProps {
   goals?: ReadonlyArray<{ startDate: string; endDate: string; status: string }>;
   /** Owner of the unsent answers (cycleEndDraft.ts). */
   ownerId?: string | null;
-  /** Leaves the review for a day of this season that can still be logged; the answers stay. */
-  onLogDay?: (date: string) => void;
+  /** The answer of the last month review, shown back (ADR-046 §3). */
+  previousNote?: string | null;
 }
 
 const DECISION_LABEL: Record<string, string> = {
@@ -51,7 +50,7 @@ const DECISION_LABEL: Record<string, string> = {
 
 /**
  * «مرور پایان فصل» (ADR-025): honest counts, an optional note, three decisions.
- * Counts only; nothing here grades the user. Saving archives the cycle (App).
+ * Counts only; nothing here grades the user. Saving completes the season (App); no day is locked.
  */
 export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
   open,
@@ -63,7 +62,7 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
   onDecide,
   goals = [],
   ownerId = null,
-  onLogDay,
+  previousNote = null,
 }) => {
   const [answers, setAnswers] = useState<CycleEndAnswers>(EMPTY_CYCLE_END_ANSWERS);
   const readOnly = Boolean(savedReview) || Boolean(cycle?.isArchived);
@@ -113,9 +112,6 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
     onDecide(cycle, decision, composedNote || undefined);
     clearCycleEndDraft(ownerId, cycle.id);
   };
-  const unloggedDay = onLogDay
-    ? openSeasonDays(cycle, logs, logicalToday).find((d) => d.state === 'unlogged')
-    : undefined;
   const n = (v: number) => toPersianDigits(v);
 
   const rows: { label: string; value: number; sub?: boolean }[] = [
@@ -143,9 +139,15 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
             </>
           }
           visual={<SeasonTrail days={trailDays} moment="dusk" surface="nested" fadeStart={false} fit="band" />}
+          trailing={
+            <Button variant="icon" id="cycle-end-review-close" onClick={onClose} title="بستن" aria-label="بستن">
+              <X aria-hidden="true" />
+            </Button>
+          }
         />
 
         <DialogBody className="overflow-y-auto overscroll-contain">
+          <PreviousMonthNote note={previousNote} />
           {summary.loggedDays === 0 ? (
             <p className="text-sm text-role-secondary leading-relaxed">
               در این {n(summary.totalDays)} روز، روزی ثبت نشد.
@@ -200,20 +202,6 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
                   label={f.label}
                 />
               ))}
-              {unloggedDay && onLogDay ? (
-                <InlineNotice
-                  id="cycle-end-review-open-day"
-                  icon={CalendarClock}
-                  title={<>{formatPersianDate(unloggedDay.date, { short: true })} هنوز ثبت نشده.</>}
-                  action={
-                    <InlineNoticeAction type="button" onClick={() => onLogDay(unloggedDay.date)}>
-                      ثبت آن روز
-                    </InlineNoticeAction>
-                  }
-                >
-                  با ثبت این مرور، فصل بایگانی می‌شود و آن روز بسته می‌ماند.
-                </InlineNotice>
-              ) : null}
               <TooLongNotice id="cycle-end-review-too-long" labels={tooLong} />
               <div className="flex flex-col gap-2" data-action-row="cycle-end">
                 {([copy.continue, copy.adjust, copy.stop] as const).map((opt) => (

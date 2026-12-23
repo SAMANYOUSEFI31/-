@@ -22,6 +22,7 @@ import {
   defaultGoalEnd,
   missionTextIssue,
   quickMissionTarget,
+  renewedMissionOf,
 } from '../../src/features/goals/missionGoal.js';
 import { GoalsTodayBlock } from '../../src/features/goals/GoalsTodayBlock.js';
 import { prefillNeedsAdvanced } from '../../src/features/goals/CreateGoalFlow.js';
@@ -34,6 +35,8 @@ import {
 const OWNER = 'usr_n1_mission';
 const TODAY = openLogicalTodayDate(4);
 const END_30 = addDaysToDate(TODAY, 29);
+const DAY_90 = addDaysToDate(TODAY, 89);
+const OPEN_MONTH = { startDate: TODAY, endDate: END_30 };
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 
 type Call = { method: string; path: string; url: string; body: any };
@@ -167,14 +170,14 @@ describe('N1: mission in one step', () => {
   const posts = () => calls.filter((c) => c.method !== 'GET').map((c) => c.path);
   const mission = { text: ' روزی ۴۵ دقیقه مطالعه ', daysOfWeek: [6, 0, 1] };
 
-  it('1. a season with a mission makes one goal with the season’s period and one step', async () => {
+  it('1. a season with a mission makes one goal planned to day 90 and one step', async () => {
     assert.equal(await app().createSeason({ mission }), 'created');
     assert.deepEqual(posts(), ['/api/cycles', '/api/goals', '/api/goals/:id/habits']);
     const [season, madeGoal, madeHabit] = calls.map((c) => c.body);
     assert.ok(!('mission' in season), 'the strict season body never carries the mission');
     assert.equal(madeGoal.title, 'روزی ۴۵ دقیقه مطالعه');
     assert.equal(madeHabit.title, madeGoal.title);
-    assert.deepEqual([madeGoal.startDate, madeGoal.endDate], [season.startDate, season.endDate]);
+    assert.deepEqual([madeGoal.startDate, madeGoal.endDate], [season.startDate, DAY_90]);
     assert.equal(calls[2].url, `/api/goals/${madeGoal.id}/habits`);
     assert.deepEqual(madeHabit.daysOfWeek, [6, 0, 1]);
   });
@@ -267,14 +270,16 @@ describe('N1: mission in one step', () => {
 
   it('5. «ادامه» offers exactly one goal with exactly one step, and nothing richer', () => {
     const ctx = { habits: [habit('h1', { title: 'مطالعه', daysOfWeek: [1, 2] }), habit('h2')], links: [link('g1', 'h1')], pillarLinks: [] };
-    const found = continuedMissionOf(END_30, [goal('g1')], ctx);
+    const found = continuedMissionOf(OPEN_MONTH, [goal('g1')], ctx);
     assert.deepEqual([found?.goalId, found?.text, found?.daysOfWeek], ['g1', 'مطالعه', [1, 2]]);
-    assert.equal(continuedMissionOf(END_30, [goal('g1'), goal('g2')], ctx), null, 'two goals');
-    assert.equal(continuedMissionOf(END_30, [goal('g1')], { ...ctx, links: [link('g1', 'h1'), link('g1', 'h2')] }), null, 'two steps');
-    assert.equal(continuedMissionOf(END_30, [goal('g1', { endDate: TODAY })], ctx), null, 'another end');
-    assert.equal(continuedMissionOf(END_30, [goal('g1', { parentId: 'p' })], ctx), null, 'a sub-goal');
+    // A mission planned to day 90 belongs to its season even when only the first month was opened.
+    assert.equal(continuedMissionOf(OPEN_MONTH, [goal('g1', { endDate: DAY_90 })], ctx)?.goalId, 'g1');
+    assert.equal(continuedMissionOf(OPEN_MONTH, [goal('g1'), goal('g2')], ctx), null, 'two goals');
+    assert.equal(continuedMissionOf(OPEN_MONTH, [goal('g1')], { ...ctx, links: [link('g1', 'h1'), link('g1', 'h2')] }), null, 'two steps');
+    assert.equal(continuedMissionOf(OPEN_MONTH, [goal('g1', { endDate: TODAY })], ctx), null, 'another end');
+    assert.equal(continuedMissionOf(OPEN_MONTH, [goal('g1', { parentId: 'p' })], ctx), null, 'a sub-goal');
     assert.equal(
-      continuedMissionOf(END_30, [goal('g1')], { ...ctx, pillarLinks: [{ goalId: 'g1', pillarKey: 'study', countFrom: TODAY } as any] }),
+      continuedMissionOf(OPEN_MONTH, [goal('g1')], { ...ctx, pillarLinks: [{ goalId: 'g1', pillarKey: 'study', countFrom: TODAY } as any] }),
       null,
       'a linked home pillar'
     );
@@ -288,6 +293,17 @@ describe('N1: mission in one step', () => {
     assert.deepEqual(same.continues, { goalId: 'g1', decision: 'continue' });
     const changed = buildMissionGoal({ text: 'مطالعه', daysOfWeek: [1], ...period });
     assert.deepEqual([changed.linkHabitIds, changed.habits.length], [[], 1]);
+  });
+
+  it('5c. after a reload the same line still renews the ended goal; another line does not', () => {
+    const ctx = { habits: [habit('h1', { title: 'مطالعه' })], links: [link('g1', 'h1')], pillarLinks: [] };
+    const ended = { id: 'c1', isArchived: false, ...OPEN_MONTH } as Cycle;
+    const next = addDaysToDate(END_30, 1);
+    assert.equal(renewedMissionOf(' مطالعه ', next, [ended], [goal('g1')], ctx)?.goalId, 'g1');
+    assert.equal(renewedMissionOf('ورزش', next, [ended], [goal('g1')], ctx), null);
+    assert.equal(renewedMissionOf('', next, [ended], [goal('g1')], ctx), null);
+    assert.equal(renewedMissionOf('مطالعه', next, [], [goal('g1')], ctx), null, 'no season before it');
+    assert.equal(renewedMissionOf('مطالعه', next, [ended], [goal('g1', { status: 'completed' })], ctx), null);
   });
 
   it('6. quick add: a lone goal with no step gets it, otherwise a new goal to the season’s end', async () => {

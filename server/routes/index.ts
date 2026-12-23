@@ -11,7 +11,6 @@ import { registerReviewsRoutes } from './reviews.routes.js';
 import { registerGoalsRoutes } from './goals.routes.js';
 import { registerAccountRoutes } from './account.routes.js';
 import { registerSyncRoutes } from './sync.routes.js';
-import { registerPassRoutes } from './pass.routes.js';
 import { registerCalendarRoutes } from './calendar.routes.js';
 
 /**
@@ -33,6 +32,5 @@ export function mountApiRoutes(app: Express): void {
   registerLogsRoutes(app);
   registerBootcampRoutes(app);
   registerPaymentRoutes(app);
-  registerPassRoutes(app);
   registerAdminRoutes(app);
 }

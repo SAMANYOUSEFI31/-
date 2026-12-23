@@ -2,7 +2,6 @@ import express from 'express';
 import {
   getUserCycles,
   getCycleById,
-  createCycle,
   updateCycle,
   archiveCycle,
   restoreCycle,
@@ -16,6 +15,7 @@ import {
 } from '../auth.js';
 import {
   validateBody,
+  continueCycleSchema,
   createCycleSchema,
   updateCycleSchema
 } from '../utils/validation.js';
@@ -23,7 +23,7 @@ import { parseExpectedRevision } from './revision.js';
 import { isRepoError } from '../db/errors.js';
 import { rejectStaleDatasetGeneration } from '../utils/datasetGeneration.js';
 import { UNKNOWN_DEVICE_DAY } from '../utils/logDateWindow.js';
-import { admitCycleCreate } from '../offer/passGate.js';
+import { continueGatedSeason, startGatedSeason } from '../offer/passGate.js';
 
 /**
  * Cycle CRUD routes.
@@ -70,22 +70,14 @@ export function registerCyclesRoutes(app: express.Express): void {
           return res.status(200).json({ cycle: existing, deduplicated: true });
         }
       }
-      // ADR-040: the one season gate (free first season, else a Cycle Pass → 402 PASS_REQUIRED).
-      const ticket = await admitCycleCreate(userId, req.body, res);
-      if (!ticket) return;
-      let newCycle;
-      try {
-        // Start floor and ceiling are always judged, also when the request leaves the day out.
-        newCycle = await createCycle(userId, {
-          ...req.body,
-          clientLogicalToday: req.body.clientLogicalToday ?? UNKNOWN_DEVICE_DAY,
-        });
-      } catch (createError) {
-        await ticket.release();
-        throw createError;
-      }
-      await ticket.confirm();
-      res.json({ cycle: newCycle });
+      // ADR-047: the season gate (free month, else pass months → 402 PASS_REQUIRED). The server
+      // writes the open range. Start floor and ceiling are judged also when the day is left out.
+      const newCycle = await startGatedSeason(
+        userId,
+        { ...req.body, clientLogicalToday: req.body.clientLogicalToday ?? UNKNOWN_DEVICE_DAY },
+        res
+      );
+      if (newCycle) res.json({ cycle: newCycle });
     } catch (error: any) {
       if (error?.code === 'CYCLE_ID_COLLISION') {
         return res.status(409).json({
@@ -101,6 +93,16 @@ export function registerCyclesRoutes(app: express.Express): void {
     }
   });
   
+  /** Open the season's next month(s) from the pass (ADR-047 §1); a repeat of one tap spends nothing. */
+  app.post('/api/cycles/:id/continue', authMiddleware, validateBody(continueCycleSchema), async (req: AuthenticatedRequest, res, next) => {
+    try {
+      const result = await continueGatedSeason(req.user!.userId, req.params.id, req.body.knownEndDate, res);
+      if (result) res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  });
+
   app.put('/api/cycles/:id', authMiddleware, validateBody(updateCycleSchema), async (req: AuthenticatedRequest, res, next) => {
     try {
       const userId = req.user!.userId;

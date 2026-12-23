@@ -343,9 +343,8 @@ export function computeCycleMetrics(
   let status: CycleStatusType = 'active';
   let statusLabelFa = 'فصل فعال';
 
-  // Check overlap with other *active* (non-archived) cycles only.
-  // Archived peers must not poison status into overlap_error / «خطای ساختار».
-  const otherCycles = allCycles.filter(c => c.id !== cycle.id && !c.isArchived);
+  // Every real season owns its days, archived or not (ADR-046 §4), so any shared day is an overlap.
+  const otherCycles = allCycles.filter(c => c.id !== cycle.id);
   const hasOverlap = otherCycles.some(oc => {
     const ocLen = resolveCycleLengthDays(oc);
     const ocEnd = oc.endDate || cycleEndDateFromStart(oc.startDate, ocLen);
@@ -355,17 +354,18 @@ export function computeCycleMetrics(
   if (hasOverlap) {
     status = 'overlap_error';
     statusLabelFa = 'تداخل تقویمی فصل';
-  } else if (cycle.isArchived) {
-    status = 'archived';
-    statusLabelFa = 'بایگانی شده';
   } else if (logicalToday < cycleStartDate) {
     status = 'upcoming';
     statusLabelFa = 'فصل آینده';
   } else if (logicalToday > cycleEndDate || cycle.endedEarlyAt) {
-    // Period over, or ended early (ADR-023 §4): no longer «active»; the review is due.
-    if (cycle.reportRead) {
+    // Period over, or ended early (ADR-023 §4): no longer «active». Dates decide; the archive flag
+    // only names a finished season that was put aside.
+    if (cycle.isArchived) {
       status = 'archived';
       statusLabelFa = 'بایگانی شده';
+    } else if (cycle.reportRead) {
+      status = 'completed';
+      statusLabelFa = 'تکمیل‌شده';
     } else {
       status = 'ready_for_court';
       statusLabelFa = 'آمادهٔ مرور پایان فصل';
@@ -587,6 +587,9 @@ export function computeCycleMetrics(
     if (c > maxRCount) {
       maxRCount = c;
       dominantFailureReason = r;
+    } else if (c === maxRCount) {
+      // Two reasons written equally often: neither is «بیشترین».
+      dominantFailureReason = 'بدون شکست';
     }
   });
 
@@ -630,7 +633,7 @@ export function computeCycleMetrics(
   } else if (status === 'active' && evaluated_days === 0) {
     // ADR-023 §5: no closed day yet → no verdict, no praise.
     coachMessage = 'آغاز فصل │ هنوز روز کاملی ثبت نشده؛ ارزیابی از اولین روز بسته شروع می‌شود.';
-  } else if (isCourtReady) {
+  } else if (isCourtReady && status !== 'completed' && status !== 'archived') {
     coachMessage = 'دورهٔ فصل تمام شد │ مرور پایان فصل آماده است.';
   } else {
     // Cycle fact only. The shelved discipline rank stays in the engine and is not spoken.

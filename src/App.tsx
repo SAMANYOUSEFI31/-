@@ -77,18 +77,16 @@ import { configureAnalytics, emitAppOpenedIfNeeded, flushAnalytics } from './sha
 import { getClientBootFeatureFlags, isFeatureEnabled, type FeatureFlags } from '../shared/config/featureFlags';
 import { useAppGoalsOrchestration } from './app/useAppGoalsOrchestration';
 import { useAppModalWiring } from './app/useAppModalWiring';
-import { canEndCycleEarly } from '../shared/engine/cycleEnd';
+import { canEndCycleEarly, type CycleEndDecision } from '../shared/engine/cycleEnd';
 import { useAppCycleEnd } from './app/useAppCycleEnd';
+import { useAppMonthReview } from './app/useAppMonthReview';
 import { useAppShellRouting } from './app/useAppShellRouting';
 import { useAppProfileActions } from './app/useAppProfileActions';
 import { useReplayQuarantineNotices } from './app/replayQuarantine';
 import { goalCreateRefusal } from './app/passGateClient';
 import type { PassRequiredNotice } from './features/payment/PassRequiredDialog';
-import { passPauseOffer } from './app/passPauseOffer';
 import { useGuideHints } from './app/useGuideHints';
-import { SeasonGapNotice } from './app/SeasonGapNotice';
 import { usePaymentReturn } from './app/usePaymentReturn';
-import { usePassPause } from './app/usePassPause';
 
 
 export default function App() {
@@ -185,10 +183,7 @@ export default function App() {
     handleMarkGoalHabitMissed,
     handleClearGoalHabitMissed,
     handleGoalEndDecide,
-    handleLinkGoalHabit,
-    handleUnlinkGoalHabit,
-    handleLinkGoalPillar,
-    handleUnlinkGoalPillar,
+    goalLinkActions,
   } = useAppGoalsOrchestration({
     ownerId: systemState.userProfile?.id,
     authToken,
@@ -226,6 +221,8 @@ export default function App() {
     setEarlyEndRequest,
     cycleEndReviewCycleId,
     setCycleEndReviewCycleId,
+    monthReviewCycleId,
+    setMonthReviewCycleId,
     createCyclePrefill,
     setCreateCyclePrefill,
     isTourOpen,
@@ -568,6 +565,23 @@ export default function App() {
     return deriveIncompleteUnresolvedLogs(currentCycle, systemState.logs, logicalToday);
   }, [currentCycle, systemState.logs, logicalToday]);
 
+  // A purchase opens months of the running season on the server (ADR-047 §3).
+  const refreshSeasons = useCallback(() => void remoteRefetchRef.current(true), [remoteRefetchRef]);
+  const {
+    handleUpdateUserProfile,
+    handleUpgradeSuccess,
+    handleRefreshUserProfile,
+  } = useAppProfileActions({
+    authToken,
+    userProfile: systemState.userProfile,
+    setSystemState,
+    activeAccountRef,
+    showAppToast,
+    requestSync,
+    surfaceSessionExpired,
+    refreshSeasons,
+  });
+
   const { handleUpdateCycle, handleDeleteCycle, handleCreateNewCycle } = useAppCycleActions({
     systemState,
     setSystemState,
@@ -587,6 +601,7 @@ export default function App() {
     requestSync,
     surfaceSessionExpired,
     onPassRequired: showPassRequired,
+    refreshPass: handleRefreshUserProfile,
   });
 
   const {
@@ -612,26 +627,9 @@ export default function App() {
     showAppToast,
   });
 
-  const {
-    handleUpdateUserProfile,
-    handleUpgradeSuccess,
-    handleRefreshUserProfile,
-  } = useAppProfileActions({
-    authToken,
-    userProfile: systemState.userProfile,
-    setSystemState,
-    activeAccountRef,
-    showAppToast,
-    requestSync,
-    surfaceSessionExpired,
-  });
-
-  // ADR-042 §5: src/app decides the pause bridge; the Battlefield gets ready content only.
-  const passOffer = authToken ? passPauseOffer(systemState.userProfile, systemState.cycles, logicalToday) : 'none';
   const guideHints = useGuideHints({
-    profile: authToken ? systemState.userProfile ?? null : null,
-    cycle: currentCycle,
-    logicalToday,
+    authToken, profile: authToken ? systemState.userProfile ?? null : null,
+    cycle: currentCycle, logicalToday,
     openGuide: () => navigateTab('bootcamp'),
     showAppToast,
     saveLog: handleUpdateLog,
@@ -645,8 +643,6 @@ export default function App() {
     showToast: showAppToast,
   });
 
-  const passPause = usePassPause({ authToken, logicalToday, onPassUpdated: handleUpgradeSuccess, onShowToast: showAppToast });
-
   // ADR-031: live updates from other tabs and devices.
   useLiveSync({
     authToken, featureFlags, activeAccountRef, authTokenRef, remoteRefetchRef, setReviews, goalsSetters,
@@ -654,12 +650,8 @@ export default function App() {
   });
 
   const {
-    earlyEndCycle,
-    cycleEndReviewCycle,
-    cycleEndSavedReview,
-    handleRequestEarlyEnd,
-    handleConfirmEarlyEnd,
-    handleCycleEndDecide,
+    earlyEndCycle, earlyEndMonthEnd, handleRequestEarlyEnd, handleConfirmEarlyEnd,
+    cycleEndReviewCycle, cycleEndSavedReview, handleCycleEndDecide,
   } = useAppCycleEnd({
     cycles: systemState.cycles,
     reviews,
@@ -677,6 +669,20 @@ export default function App() {
       navigateTab('battlefield');
       setSelectedDate(logicalToday);
     },
+  });
+  const decideCycleEnd = useCallback((cycle: Cycle, decision: CycleEndDecision, note?: string) => {
+    rememberContinuedSeason(decision === 'continue' ? cycle : null);
+    handleCycleEndDecide(cycle, decision, note);
+  }, [rememberContinuedSeason, handleCycleEndDecide]);
+  const { monthReview, openSeasonReview } = useAppMonthReview({
+    ownerId: currentOwnerId, authToken, userProfile: systemState.userProfile, cycles: systemState.cycles,
+    logs: systemState.logs, reviews, goalHabits, goalFocus, logicalToday,
+    cycleId: monthReviewCycleId, setCycleId: setMonthReviewCycleId, setCycleEndReviewCycleId, setSystemState, activeAccountRef,
+    onCreateReview: handleCreateReview, onCycleEndDecide: decideCycleEnd, onRequestEarlyEnd: handleRequestEarlyEnd,
+    onOpenCycleSettings: () => setIsCycleSettingsOpen(true),
+    onOpenPayment: () => setIsPaymentModalOpen(true), onOpenReminder: () => navigateTab('settings'),
+    onAuthRequired: () => setIsAuthModalOpen(true),
+    refreshPass: handleRefreshUserProfile, requestSync, showAppToast, isPaymentOpen: isPaymentModalOpen,
   });
 
   const handleUpdateSettings = useCallback(async (updatedSettings: SystemSettings) => {
@@ -1026,15 +1032,11 @@ export default function App() {
           goals={goals}
           goalHabits={goalHabits}
           goalCheckins={goalCheckins}
-          onPassUpdated={handleUpgradeSuccess}
           goalLinks={{
             links: goalHabitLinks,
             pillarLinks: goalPillarLinks,
             pillarLogs: systemState.logs,
-            onLinkHabit: handleLinkGoalHabit,
-            onUnlinkHabit: handleUnlinkGoalHabit,
-            onLinkPillar: handleLinkGoalPillar,
-            onUnlinkPillar: handleUnlinkGoalPillar,
+            ...goalLinkActions,
           }}
           goalsLoadState={goalsLoadState}
           selectedDate={selectedDate}
@@ -1059,7 +1061,8 @@ export default function App() {
           onUpdateCycle={handleUpdateCycle}
           onCreateReview={handleCreateReview}
           onOpenCycleSettings={() => setIsCycleSettingsOpen(true)}
-          onOpenCycleEndReview={(cycleId) => setCycleEndReviewCycleId(cycleId)}
+          onOpenCycleEndReview={openSeasonReview}
+          onOpenMonthReview={setMonthReviewCycleId}
           onRequestEarlyEnd={handleRequestEarlyEnd}
           onCreateGoal={handleCreateGoal}
           onUpdateGoal={handleUpdateGoal}
@@ -1076,9 +1079,6 @@ export default function App() {
           guideLesson={guideHints.guideLesson}
           requestedGuideDay={guideHints.requestedGuideDay}
           onGuideDayShown={guideHints.onGuideDayShown}
-          seasonGapNotice={
-            passOffer === 'none' ? null : <SeasonGapNotice offer={passOffer} busy={passPause.busy} onPause={passPause.pausePass} />
-          }
           onDashboardSelectDate={handleDashboardSelectDate}
           onDashboardNavigateTab={handleDashboardNavigateTab}
           onSelectCycle={c => setActiveCycleId(c.id)}
@@ -1141,6 +1141,7 @@ export default function App() {
           onSaveAutopsyLog={guideHints.saveAutopsyLog}
           onCloseAutopsy={() => setAutopsyTargetLog(null)}
           onClosePayment={closePayment}
+          onOpenReminder={() => { closePayment(); navigateTab('settings'); }}
           onUpgradeSuccess={handleUpgradeSuccess}
           // AuthModal calls onClose right after onAuthSuccess; the ref is already set then.
           onCloseAuth={() => handleCloseAuth(Boolean(authTokenRef.current))}
@@ -1179,14 +1180,10 @@ export default function App() {
           logs={systemState.logs}
           logicalToday={logicalToday}
           onCloseCycleEndReview={() => setCycleEndReviewCycleId(null)}
-          onLogSeasonDay={(date) => {
-            setCycleEndReviewCycleId(null);
-            handleDashboardSelectDate(date);
-          }}
-          onCycleEndDecide={(cycle, decision, note) => {
-            rememberContinuedSeason(decision === 'continue' ? cycle.endDate : null);
-            handleCycleEndDecide(cycle, decision, note);
-          }}
+          onCycleEndDecide={decideCycleEnd}
+          reviews={reviews}
+          earlyEndMonthEnd={earlyEndMonthEnd}
+          monthReview={monthReview}
         />
       </div>
       </GoalFocusProvider>

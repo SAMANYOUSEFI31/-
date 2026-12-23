@@ -44,7 +44,8 @@ import {
   assertPersistenceAvailable,
   setPrismaState
 } from '../../server/db/index.js';
-import { applyPassPurchase } from '../../shared/offer/entitlement.js';
+import { addPassMonths } from '../../shared/offer/entitlement.js';
+import { getPlanById } from '../../shared/config/plans.js';
 import {
   validateAuthoritativePaymentResponse
 } from '../../src/features/payment/paymentValidation.js';
@@ -339,11 +340,9 @@ describe('Phase 2C.5: Operational-Failure Invariant Audit Suite', () => {
   // ---------------------------------------------------------------------------
   // 12. VIP Activation Proof Requirements
   // ---------------------------------------------------------------------------
-  it('Invariant 12: pass purchase strictly calculates expiration from server-authoritative duration', () => {
-    const now = new Date('2026-09-01T12:00:00.000Z');
-    const exp90 = new Date(applyPassPurchase({}, 'cycle_pass_90d', 90, now).passExpiresAt!);
-    const diffDays = Math.round((exp90.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-    assert.equal(diffDays, 90);
+  it('Invariant 12: a pass purchase adds exactly the season months of the server plan', () => {
+    const plan = getPlanById('cycle_pass_90d')!;
+    assert.equal(addPassMonths({}, plan.id, plan.seasonMonths).passMonthsLeft, 3);
   });
 
   // ---------------------------------------------------------------------------

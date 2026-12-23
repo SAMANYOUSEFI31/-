@@ -133,6 +133,8 @@ export const REQUIRED_CRITICAL_COLUMNS = [
   { table: "ProductEvent", column: "props" },
   { table: "ProductEvent", column: "clientTs" },
   { table: "Cycle", column: "lengthDays" },
+  { table: "Cycle", column: "passMonths" },
+  { table: "User", column: "passMonthsLeft" },
   { table: "Cycle", column: "meaningSource" },
   { table: "Review", column: "scope" },
   { table: "Review", column: "decision" },
@@ -209,7 +211,8 @@ export const EXPECTED_INCREMENTAL_MIGRATIONS = [
   "20261222_wave5_cycle_pass",
   "20261223_logged_on_day",
   "20261224_rate_limit_bucket",
-  "20261225_return_move"
+  "20261225_return_move",
+  "20261226_season_months"
 ];
 
 function arraysEqual(a: string[], b: string[]): boolean {

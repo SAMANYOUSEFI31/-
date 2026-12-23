@@ -68,10 +68,8 @@ interface ProfileSettingsViewProps {
   goalCheckins?: unknown[];
   goalHabitLinks?: unknown[];
   goalPillarLinks?: unknown[];
-  /** Logical today (cutoff applied): the pause between seasons is judged on it. */
+  /** Logical today (cutoff applied): the evening reminder's range starts on it. */
   logicalToday?: string;
-  /** The server's user after a pass pause or resume. */
-  onPassUpdated?: (user: UserProfile) => void;
   authToken?: string | null;
 }
 
@@ -108,7 +106,6 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
   goalHabitLinks = [],
   goalPillarLinks = [],
   logicalToday,
-  onPassUpdated,
   authToken = null,
 }) => {
   const [expandedHabitKey, setExpandedHabitKey] = useState<HabitKey | string | null>('wakeUp');
@@ -213,9 +210,6 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
           authToken={authToken}
           onShowToast={onShowToast}
           onResetData={onResetData}
-          cycles={cycles}
-          logicalToday={logicalToday}
-          onPassUpdated={onPassUpdated}
           backup={{ cycles, logs, reviews, goals, goalHabits, goalCheckins, goalHabitLinks, goalPillarLinks }}
         />
       )}

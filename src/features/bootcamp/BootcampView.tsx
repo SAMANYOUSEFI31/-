@@ -3,13 +3,8 @@ import { BookOpen, Check, Lock, Swords } from 'lucide-react';
 import { Alert, Badge, Button, Card, EmptyState, OptionButton, Progress, Spinner, TextArea } from '../../design-system';
 import { onRemoteDataChange } from '../../sync/liveSync';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
-import {
-  civilDateInTimeZone,
-  daysBetween,
-  formatPersianDate,
-  getDeviceTimeZone,
-} from '../../../shared/utils/dateUtils';
-import { GUIDE_NOTE_MAX_CHARS, GUIDE_PROGRAM, guideDayForCycleDay, isGuideLesson } from '../../../shared/offer/guideProgram';
+import { formatPersianDate } from '../../../shared/utils/dateUtils';
+import { GUIDE_NOTE_MAX_CHARS, GUIDE_PROGRAM, isGuideLesson, nextUnreadLesson } from '../../../shared/offer/guideProgram';
 import {
   GUIDE_LANDING_DAYS,
   canMarkGuideLessons,
@@ -32,7 +27,7 @@ export interface BootcampViewProps {
   authToken?: string | null;
   /** Server-owned pass fields from the profile (ADR-040); the server copy wins once loaded. */
   pass?: PassFields;
-  /** The active real cycle (never the sample); the guide follows its day number. */
+  /** The active real cycle (never the sample). */
   cycle?: { startDate: string; endDate: string } | null;
   logicalToday: string;
   onOpenPayment?: () => void;
@@ -44,15 +39,14 @@ export interface BootcampViewProps {
 }
 
 
-function persianDate(iso: string | null): string {
-  if (!iso) return '';
-  return formatPersianDate(civilDateInTimeZone(new Date(iso), getDeviceTimeZone()));
+function persianDate(day: string | null): string {
+  return day ? formatPersianDate(day) : '';
 }
 
 function statusBadge(offer: OfferStatus): string {
   if (offer.guide === 'landing') return 'دورهٔ فرود';
   if (offer.guide === 'preview') return 'پیش‌نمایش رایگان';
-  return offer.pass === 'paused' ? 'گذرنامه در مکث' : 'گذرنامهٔ فصل فعال';
+  return 'گذرنامهٔ فصل فعال';
 }
 
 export const BootcampView: React.FC<BootcampViewProps> = ({
@@ -80,26 +74,17 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
     [serverAccess, pass]
   );
 
-  const cycleDay = useMemo(() => {
-    if (!cycle || logicalToday < cycle.startDate || logicalToday > cycle.endDate) return null;
-    return {
-      day: daysBetween(cycle.startDate, logicalToday) + 1,
-      length: daysBetween(cycle.startDate, cycle.endDate) + 1,
-    };
-  }, [cycle, logicalToday]);
-  const todaysLesson = cycleDay ? guideDayForCycleDay(cycleDay.day, program) : null;
+  const canMark = canMarkGuideLessons(offer.guide);
+  const inSeason = Boolean(cycle && logicalToday >= cycle.startDate && logicalToday <= cycle.endDate);
+  // Offered only to a reader who can mark it read; otherwise it would be the same lesson forever.
+  const nextLesson = canMark ? nextUnreadLesson((d) => Boolean(readMap[d]), program) : null;
 
   const [pickedDay, setPickedDay] = useState<number | null>(initialDay);
   useEffect(() => {
     if (initialDay !== null) onInitialDayShown?.();
   }, [initialDay, onInitialDayShown]);
-  const todaysLessonEntry = todaysLesson ? program.days.find((d) => d.dayIndex === todaysLesson) : undefined;
-  const defaultDay =
-    todaysLessonEntry && canReadGuideDay(offer.guide, Boolean(todaysLessonEntry.isPreview))
-      ? todaysLessonEntry.dayIndex
-      : 1;
-  // The cycle and server access arrive after mount; until the user picks a day, follow today's lesson.
-  const selectedDay = pickedDay ?? defaultDay;
+  // Marks and server access arrive after mount; until the user picks a lesson, follow the next one.
+  const selectedDay = pickedDay ?? nextLesson?.dayIndex ?? 1;
 
   const loadReadMap = useCallback(() => {
     const next: Record<number, boolean> = {};
@@ -154,7 +139,6 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
   const outline = program.days.find((d) => d.dayIndex === selectedDay);
   const canRead = outline ? canReadGuideDay(offer.guide, Boolean(outline.isPreview)) : false;
   const day = outline && isGuideLesson(outline) ? outline : lessons[selectedDay];
-  const canMark = canMarkGuideLessons(offer.guide);
   const readCount = program.days.filter((d) => readMap[d.dayIndex]).length;
 
   async function markLessonRead() {
@@ -167,6 +151,9 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
       note: note.trim() || null,
       revision: 1,
     };
+    // The page stays on this lesson; the next one is a button, not a jump. The note belongs to this one.
+    setPickedDay(day.dayIndex);
+    setNote('');
     setReadMap((prev) => ({ ...prev, [day.dayIndex]: true }));
 
     if (!authToken || (typeof navigator !== 'undefined' && !navigator.onLine)) {
@@ -183,6 +170,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
       setStatusMessage('ارسال ممکن نشد؛ علامت روی همین دستگاه ماند و بعداً فرستاده می‌شود.');
     } else {
       setReadMap((prev) => ({ ...prev, [day.dayIndex]: false }));
+      setNote(note);
       setStatusMessage('علامت خواندن این درس ثبت نشد.');
     }
   }
@@ -212,43 +200,28 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
             <Swords className="w-4 h-4 text-role-secondary" aria-hidden />
           </div>
           <div className="min-w-0 flex-1 space-y-1">
-            {cycleDay && todaysLesson ? (
-              <>
-                <h2 className="text-sm font-bold text-role-primary">
-                  روز {toPersianDigits(cycleDay.day)} فصل — درس امروز: روز {toPersianDigits(todaysLesson)}
-                </h2>
-                <p className="text-xs text-role-secondary leading-relaxed text-start">
-                  خواندن درس روزت را ثبت نمی‌کند؛ روز فقط در میدان ثبت می‌شود.
-                </p>
-              </>
-            ) : cycleDay ? (
-              <>
-                <h2 className="text-sm font-bold text-role-primary">
-                  برنامهٔ راهنما ({toPersianDigits(program.durationDays)} درس) تمام شد؛ فصل ادامه دارد
-                </h2>
-                <p className="text-xs text-role-secondary leading-relaxed text-start">
-                  روز {toPersianDigits(cycleDay.day)} از {toPersianDigits(cycleDay.length)}. درس‌ها برای مرور باز می‌مانند و ثبت روز مثل قبل در میدان است.
-                </p>
-              </>
-            ) : (
-              <>
-                <h2 className="text-sm font-bold text-role-primary">راهنما همراه فصلت جلو می‌رود</h2>
-                <p className="text-xs text-role-secondary leading-relaxed text-start">
-                  با یک فصل فعال، درس هر روز با روز فصل یکی می‌شود. ثبت روز همیشه در میدان است.
-                </p>
-              </>
-            )}
+            <h2 className="text-sm font-bold text-role-primary">
+              {nextLesson
+                ? `درس بعدی: ${nextLesson.title}`
+                : canMark
+                  ? `هر ${toPersianDigits(program.durationDays)} درس را خوانده‌ای`
+                  : 'راهنما کنار فصل توست'}
+            </h2>
+            <p className="text-xs text-role-secondary leading-relaxed text-start">
+              {canMark && !nextLesson ? 'درس‌ها برای مرور باز می‌مانند. ' : ''}
+              خواندن درس روزت را ثبت نمی‌کند؛ روز فقط در میدان ثبت می‌شود.
+            </p>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
           {onLogToday ? (
             <Button variant="primary" onClick={onLogToday}>
-              {cycleDay ? 'ثبت امروز در میدان' : 'رفتن به میدان'}
+              {inSeason ? 'ثبت امروز در میدان' : 'رفتن به میدان'}
             </Button>
           ) : null}
-          {todaysLesson && selectedDay !== todaysLesson ? (
-            <Button variant="secondary" onClick={() => setPickedDay(todaysLesson)}>
-              رفتن به درس امروز
+          {nextLesson && selectedDay !== nextLesson.dayIndex ? (
+            <Button variant="secondary" onClick={() => setPickedDay(nextLesson.dayIndex)}>
+              رفتن به درس بعدی
             </Button>
           ) : null}
         </div>
@@ -256,8 +229,8 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
 
       {offer.guide === 'preview' ? (
         <Alert intent="info" title="گذرنامهٔ فصل">
-          ثبت روزانه، مرور، سوابق و همگام‌سازی همیشه رایگان است. گذرنامهٔ فصل همهٔ درس‌ها را باز می‌کند و پس از
-          فصل اول رایگان، ساخت فصل و هدف تازه را؛ پیش‌پرداخت با تمدید دستی و بدون برداشت خودکار.
+          ثبت روزانه، مرور، سوابق و همگام‌سازی همیشه رایگان است. گذرنامهٔ فصل همهٔ درس‌ها و ماه‌های پس از ماه
+          اول رایگان را باز می‌کند؛ پیش‌پرداخت با تمدید دستی و بدون برداشت خودکار.
           {onOpenPayment ? (
             <div className="pt-3">
               <Button variant="secondary" onClick={onOpenPayment}>
@@ -270,7 +243,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
 
       {offer.guide === 'landing' ? (
         <Alert intent="info" title="گذرنامهٔ فصل تمام شده">
-          درس‌ها تا {persianDate(offer.landingEndsAt)} ({toPersianDigits(offer.landingDaysLeft)} روز دیگر) خواندنی
+          درس‌ها تا {persianDate(offer.landingEndsOn)} ({toPersianDigits(offer.landingDaysLeft)} روز دیگر) خواندنی
           می‌مانند؛ علامت خواندن بسته است. ثبت روزانه و همهٔ داده‌هایت دست‌نخورده می‌ماند.
           {onOpenPayment ? (
             <div className="pt-3">
@@ -283,8 +256,8 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
       ) : null}
 
       {offer.guide === 'full' && offer.endingSoon ? (
-        <Alert intent="info" title={`${toPersianDigits(offer.daysLeft)} روز تا پایان گذرنامه مانده`}>
-          پایان: {persianDate(offer.endsAt)}. تمدید دستی است و خودکار برداشت نمی‌شود. پس از پایان،
+        <Alert intent="info" title={`${toPersianDigits(offer.daysLeft)} روز تا پایان آخرین ماه گذرنامه مانده`}>
+          پایان: {persianDate(offer.openThrough)}. تمدید دستی است و خودکار برداشت نمی‌شود. پس از پایان،
           درس‌ها {toPersianDigits(GUIDE_LANDING_DAYS)} روز دیگر خواندنی می‌مانند.
         </Alert>
       ) : null}
@@ -303,15 +276,15 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
           {program.days.map((d) => {
             const locked = !canReadGuideDay(offer.guide, Boolean(d.isPreview));
             const read = Boolean(readMap[d.dayIndex]);
-            const isToday = d.dayIndex === todaysLesson;
+            const isNext = d.dayIndex === nextLesson?.dayIndex;
             return (
               <OptionButton
                 key={d.dayIndex}
                 aria-pressed={selectedDay === d.dayIndex}
-                aria-label={`روز ${toPersianDigits(d.dayIndex)}: ${d.title}${read ? '، خوانده‌شده' : ''}${locked ? '، قفل' : ''}${isToday ? '، درس امروز' : ''}`}
+                aria-label={`درس ${toPersianDigits(d.dayIndex)}: ${d.title}${read ? '، خوانده‌شده' : ''}${locked ? '، قفل' : ''}${isNext ? '، درس بعدی' : ''}`}
                 disabled={locked}
                 onClick={() => setPickedDay(d.dayIndex)}
-                className={isToday ? 'underline underline-offset-4 shrink-0' : 'shrink-0'}
+                className={isNext ? 'underline underline-offset-4 shrink-0' : 'shrink-0'}
               >
                 <span>{toPersianDigits(d.dayIndex)}</span>
                 {read ? <Check className="w-3.5 h-3.5" aria-hidden /> : null}
@@ -325,7 +298,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
       {day && canRead ? (
         <Card className="space-y-4">
           <div className="space-y-1">
-            <p className="caption text-role-muted">روز {toPersianDigits(day.dayIndex)}</p>
+            <p className="caption text-role-muted">درس {toPersianDigits(day.dayIndex)}</p>
             <h2 className="heading-sm text-role-primary">{day.title}</h2>
             <p className="body-md text-role-secondary leading-relaxed text-start">{day.summary}</p>
           </div>
@@ -356,7 +329,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
       ) : (
         <EmptyState
           title="این درس با گذرنامهٔ فصل باز می‌شود"
-          description="درس روز اول و قوانین راهنما برای همه باز است."
+          description="درس اول و قوانین راهنما برای همه باز است."
           action={
             onOpenPayment ? (
               <Button variant="secondary" onClick={onOpenPayment}>

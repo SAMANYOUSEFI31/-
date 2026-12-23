@@ -1,5 +1,7 @@
 import type { GoalLinksModel } from '../features/goals/goalLinksModel';
+import { goalSeasonOffer, monthEndNoteFa } from './passGateClient';
 import { isSampleCycle } from '../../shared/engine/sampleData';
+import { isSeasonSettled } from '../../shared/engine/cycleEnd';
 import { SampleModeBar } from '../features/tour/SampleModeBar';
 import React, { Suspense, useEffect } from 'react';
 import type { EarlyEndRequest } from '../../shared/engine/cycleEnd';
@@ -106,6 +108,7 @@ export interface AppTabShellProps {
   onOpenCycleSettings?: () => void;
   /** ADR-025: opens the cycle-end review for a cycle (editable when due, read-only after). */
   onOpenCycleEndReview?: (cycleId: string) => void;
+  onOpenMonthReview?: (cycleId: string) => void;
   /** ADR-023 §4: opens the early-end confirmation. */
   onRequestEarlyEnd?: (request: EarlyEndRequest) => void;
   onCreateGoal?: (result: CreateGoalFlowResult) => void;
@@ -138,7 +141,6 @@ export interface AppTabShellProps {
     note?: string
   ) => void;
   /** Ready content under «شروع فصل» between two seasons (ADR-042 §5). */
-  seasonGapNotice?: React.ReactNode;
   guideLesson?: { title: string; onOpen: () => void } | null;
   /** A lesson a guide line asked for; the guide opens on it once. */
   requestedGuideDay?: number | null;
@@ -151,7 +153,6 @@ export interface AppTabShellProps {
   onUpdateSettings: (settings: SystemSettings) => void;
   onOpenPaymentModal: () => void;
   /** The server's user after a pass pause/resume (same merge as a purchase). */
-  onPassUpdated?: (user: UserProfile) => void;
   onOpenAuthModal: () => void;
   /** Signed in (account before real data, owner-decisions row 17). */
   isSignedIn?: boolean;
@@ -207,6 +208,7 @@ export function AppTabShell({
   onCreateReview,
   onOpenCycleSettings,
   onOpenCycleEndReview,
+  onOpenMonthReview,
   onRequestEarlyEnd,
   onCreateGoal,
   onUpdateGoal,
@@ -220,7 +222,6 @@ export function AppTabShell({
   onQuickAddMission,
   seasonEnd = null,
   onGoalEndDecide,
-  seasonGapNotice,
   guideLesson,
   requestedGuideDay,
   onGuideDayShown,
@@ -231,7 +232,6 @@ export function AppTabShell({
   onUpdateUserProfile,
   onUpdateSettings,
   onOpenPaymentModal,
-  onPassUpdated,
   onOpenAuthModal,
   isSignedIn = true,
   onQuickLogin,
@@ -291,6 +291,9 @@ export function AppTabShell({
               onOpenCycleEndReview={
                 onOpenCycleEndReview && currentCycle ? () => onOpenCycleEndReview(currentCycle.id) : undefined
               }
+              onOpenMonthReview={
+                onOpenMonthReview && currentCycle ? () => onOpenMonthReview(currentCycle.id) : undefined
+              }
               onRequestEarlyEnd={
                 onRequestEarlyEnd && currentCycle
                   ? (weekly) => onRequestEarlyEnd({ cycleId: currentCycle.id, weekly })
@@ -305,7 +308,6 @@ export function AppTabShell({
               onMarkGoalHabitMissed={onMarkGoalHabitMissed}
               onClearGoalHabitMissed={onClearGoalHabitMissed}
               onGoalEndDecide={onGoalEndDecide}
-              seasonGapNotice={seasonGapNotice}
               guideLesson={guideLesson}
             />
           </motion.div>
@@ -319,7 +321,7 @@ export function AppTabShell({
                 habits={goalHabits}
                 checkins={goalCheckins}
                 goalLinks={goalLinks}
-                season={currentCycle && !isSampleCycle(currentCycle) && !currentCycle.isArchived ? currentCycle : null}
+                season={currentCycle && !isSampleCycle(currentCycle) && !isSeasonSettled(currentCycle, logicalToday) ? currentCycle : null}
                 reviews={reviews}
                 featureFlags={featureFlags}
                 nightOwlCutoffHour={nightOwlCutoffHour}
@@ -328,6 +330,9 @@ export function AppTabShell({
                 onCreateGoal={onCreateGoal || (() => {})}
                 isSignedIn={isSignedIn}
                 onRequireAccount={onOpenAuthModal}
+                seasonOffer={isSignedIn ? goalSeasonOffer(userProfile, cycles, logicalToday) : null}
+                onStartSeason={onOpenCreateCycle}
+                onSeePasses={onOpenPaymentModal}
                 onUpdateGoal={onUpdateGoal || (() => {})}
                 onArchiveGoal={onArchiveGoal || (() => {})}
                 onAddHabit={onAddGoalHabit || (() => {})}
@@ -354,6 +359,7 @@ export function AppTabShell({
               <CycleDashboardView
                 currentCycle={currentCycle}
                 metrics={cycleMetrics}
+                monthEndNote={monthEndNoteFa(userProfile, cycles, currentCycle, logicalToday)}
                 logs={logs}
                 cycles={cycles}
                 goals={goalsEnabled ? goals : []}
@@ -428,7 +434,6 @@ export function AppTabShell({
                 goalHabitLinks={goalLinks?.links ?? []}
                 goalPillarLinks={goalLinks?.pillarLinks ?? []}
                 logicalToday={logicalToday}
-                onPassUpdated={onPassUpdated}
                 authToken={authToken}
               />
             </Suspense>
@@ -443,7 +448,7 @@ export function AppTabShell({
                 pass={userProfile ?? undefined}
                 initialDay={requestedGuideDay}
                 onInitialDayShown={onGuideDayShown}
-                cycle={currentCycle && !isSampleCycle(currentCycle) && !currentCycle.isArchived ? currentCycle : null}
+                cycle={currentCycle && !isSampleCycle(currentCycle) ? currentCycle : null}
                 logicalToday={logicalToday}
                 onOpenPayment={onOpenPaymentModal}
                 onLogToday={() => {

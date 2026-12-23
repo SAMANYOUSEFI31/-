@@ -18,12 +18,7 @@ import {
   validateStateTransition,
   PaymentStateTransitionError
 } from '../../server/payment/transitions.js';
-import { applyPassPurchase } from '../../shared/offer/entitlement.js';
-
-/** Expiry a pass purchase writes (the one rule in shared/offer/entitlement.ts). */
-function calculateRenewalExpiration(currentExp: Date | null, durationDays: number, now: Date): Date {
-  return new Date(applyPassPurchase({ passExpiresAt: currentExp }, 'cycle_pass_90d', durationDays, now).passExpiresAt!);
-}
+import { addPassMonths } from '../../shared/offer/entitlement.js';
 import {
   getPaymentAdapter,
   setPaymentAdapterOverride,
@@ -390,6 +385,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const mockPrisma = {
         $transaction: async (fn: any) => {
           const tx = {
+            $queryRaw: async () => [],
+            cycle: { findMany: async () => [] },
             subscription: {
               findUnique: async () => ({
                 id: 'prisma-sub-1',
@@ -574,6 +571,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const mockPrisma = {
         $transaction: async (fn: any) => {
           const tx = {
+            $queryRaw: async () => [],
+            cycle: { findMany: async () => [] },
             subscription: {
               findUnique: async () => ({
                 id: 'sub-d01',
@@ -637,6 +636,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const mockPrisma = {
         $transaction: async (fn: any) => {
           const tx = {
+            $queryRaw: async () => [],
+            cycle: { findMany: async () => [] },
             subscription: {
               findUnique: async () => ({
                 id: 'sub-d02',
@@ -675,6 +676,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       const mockPrisma = {
         $transaction: async (fn: any) => {
           const tx = {
+            $queryRaw: async () => [],
+            cycle: { findMany: async () => [] },
             subscription: {
               findUnique: async () => {
                 throw new Error('Database disk error');
@@ -727,12 +730,11 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       assert.ok(completed);
       assert.equal(completed.refId, 'REF_D05_PROOF');
       assert.equal(completed.cardPan, '6037-99**-****-1111');
-      assert.ok(completed.expiresAt);
 
       const user = await findUserById(userAId);
       assert.ok(user);
       assert.equal(user.passPlanId, 'cycle_pass_90d');
-      assert.equal(user.passExpiresAt, completed.expiresAt);
+      assert.equal(user.passMonthsLeft, 3);
       assert.equal(user.paymentRefId, 'REF_D05_PROOF');
     });
   });
@@ -741,7 +743,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
   // Group E: Concurrent Verify and Idempotency
   // =========================================================================
   describe('Group E: Concurrent verify and idempotency', () => {
-    it('E01. Adapter-level: Concurrent completion calls result in one pass extension', async () => {
+    it('E01. Adapter-level: Concurrent completion calls add the season months once', async () => {
       await createSubscriptionRecord({
         userId: userAId,
         planId: 'cycle_pass_90d',
@@ -761,8 +763,7 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
 
       const user = await findUserById(userAId);
       assert.equal(user?.passPlanId, 'cycle_pass_90d');
-      const days = Math.round((new Date(user!.passExpiresAt!).getTime() - Date.now()) / 86400000);
-      assert.equal(days, 90, 'two concurrent completions must add the duration once');
+      assert.equal(user?.passMonthsLeft, 3, 'two concurrent completions must add the months once');
     });
 
     it('E02. The second verify call returns the confirmed result', async () => {
@@ -855,39 +856,22 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
   // Group F: Server-Authoritative Result and Renewal
   // =========================================================================
   describe('Group F: Server-authoritative result and renewal', () => {
-    it('F01. Server calculates passExpiresAt from server Plan duration', () => {
-      const now = new Date('2026-09-01T12:00:00.000Z');
-      const exp90 = calculateRenewalExpiration(null, 90, now);
-      const diffDays90 = Math.round((exp90.getTime() - now.getTime()) / 86400000);
-      assert.equal(diffDays90, 90);
-
-      const exp365 = calculateRenewalExpiration(null, 365, now);
-      const diffDays365 = Math.round((exp365.getTime() - now.getTime()) / 86400000);
-      assert.equal(diffDays365, 365);
+    it('F01. The server reads the season months from its own plan', () => {
+      for (const [planId, months] of [['cycle_pass_90d', 3], ['cycle_pass_annual', 12]] as const) {
+        assert.equal(getPlanById(planId)!.seasonMonths, months);
+        assert.equal(addPassMonths({}, planId, months).passMonthsLeft, months);
+      }
     });
 
-    it('F02. Active pass renewal extends from current passExpiresAt', () => {
-      const now = new Date('2026-09-01T12:00:00.000Z');
-      // User currently has a pass valid until 2026-10-01 (30 days from now)
-      const currentExp = new Date('2026-10-01T12:00:00.000Z');
-
-      const renewedExp = calculateRenewalExpiration(currentExp, 90, now);
-      // New expiration must be currentExp + 90 days = 120 days from now
-      const diffDaysFromNow = Math.round((renewedExp.getTime() - now.getTime()) / 86400000);
-      assert.equal(diffDaysFromNow, 120);
-
-      const diffDaysFromBase = Math.round((renewedExp.getTime() - currentExp.getTime()) / 86400000);
-      assert.equal(diffDaysFromBase, 90);
+    it('F02. A renewal adds to the months left and leaves the opened ones alone', () => {
+      const passExpiresAt = '2026-10-01T16:00:00.000Z';
+      assert.deepEqual(addPassMonths({ passPlanId: 'cycle_pass_annual', passMonthsLeft: 2, passExpiresAt }, 'cycle_pass_90d', 3), {
+        passPlanId: 'cycle_pass_90d', passMonthsLeft: 5, passExpiresAt,
+      });
     });
 
-    it('F03. Ended or missing pass renewal extends from server current time', () => {
-      const now = new Date('2026-09-01T12:00:00.000Z');
-      // Already expired yesterday
-      const expiredYesterday = new Date('2026-08-31T12:00:00.000Z');
-
-      const renewedExp = calculateRenewalExpiration(expiredYesterday, 90, now);
-      const diffDaysFromNow = Math.round((renewedExp.getTime() - now.getTime()) / 86400000);
-      assert.equal(diffDaysFromNow, 90);
+    it('F03. A renewal after the last month ended starts from zero, with every month still to open', () => {
+      assert.equal(addPassMonths({ passMonthsLeft: 0, passExpiresAt: '2020-01-01T00:00:00.000Z' }, 'cycle_pass_90d', 3).passMonthsLeft, 3);
     });
 
     it('F04. Client cannot choose expiration date', async () => {
@@ -928,9 +912,8 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
 
       // Client-supplied date is ignored
       assert.notEqual(verifyData.subscription.expiresAt, clientWantedDate);
-      const actualExp = new Date(verifyData.subscription.expiresAt).getTime();
-      const diffDays = Math.round((actualExp - Date.now()) / 86400000);
-      assert.equal(diffDays, 90);
+      assert.equal(verifyData.user.passMonthsLeft, 3);
+      assert.equal(verifyData.user.passExpiresAt ?? null, null);
     });
 
     it('F05. Payment success response includes server-confirmed receipt data', async () => {
@@ -1213,18 +1196,18 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       }
     });
 
-    it('A03. Missing, empty or malformed server passExpiresAt fails validation', () => {
-      for (const passExpiresAt of [undefined, null, '   ', 'not-a-valid-iso-date-string']) {
-        const res = verifyWith('A03', { passPlanId: 'cycle_pass_90d', passExpiresAt });
-        assert.equal(res.valid, false, String(passExpiresAt));
-        assert.equal(res.errorCode, 'INVALID_PASS_EXPIRES_AT', String(passExpiresAt));
-      }
+    it('A03. Season months waiting to be opened are an entitlement without any end date', () => {
+      const res = verifyWith('A03', { passPlanId: 'cycle_pass_90d', passMonthsLeft: 3, passExpiresAt: null });
+      assert.equal(res.valid, true);
+      assert.equal(res.validatedUser?.passMonthsLeft, 3);
     });
 
-    it('A04. A pass that already ended is not an entitlement', () => {
-      const res = verifyWith('A04', { passPlanId: 'cycle_pass_90d', passExpiresAt: '2020-01-01T00:00:00.000Z' });
-      assert.equal(res.valid, false);
-      assert.equal(res.errorCode, 'NO_ENTITLEMENT_GRANTED');
+    it('A04. No month left and nothing running (missing, malformed or past end) is not an entitlement', () => {
+      for (const passExpiresAt of [undefined, null, '   ', 'not-a-valid-iso-date-string', '2020-01-01T00:00:00.000Z']) {
+        const res = verifyWith('A04', { passPlanId: 'cycle_pass_90d', passMonthsLeft: 0, passExpiresAt });
+        assert.equal(res.valid, false, String(passExpiresAt));
+        assert.equal(res.errorCode, 'NO_ENTITLEMENT_GRANTED', String(passExpiresAt));
+      }
     });
 
     it('A05. Client pass fields cannot rescue a missing server pass', () => {
@@ -1262,15 +1245,6 @@ describe('Phase 5A: Provider-Neutral Payment Integrity Core Acceptance Suite', (
       assert.equal(res.valid, true);
       assert.ok(res.receipt);
       assert.equal(res.receipt.date, expectedFormattedDate);
-    });
-
-    it('A08. A paused pass is a usable entitlement (purchase while paused)', () => {
-      const res = verifyWith('A08', {
-        passPlanId: 'cycle_pass_annual',
-        passExpiresAt: validFutureExpiresAt,
-        passPausedAt: new Date(Date.now() - 86400000).toISOString()
-      });
-      assert.equal(res.valid, true);
     });
   });
 

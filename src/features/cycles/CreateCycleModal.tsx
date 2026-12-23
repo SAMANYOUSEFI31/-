@@ -1,7 +1,8 @@
 import React, { useMemo, useState, useRef, useEffect } from 'react';
 import { JalaliDateInput } from '../../shared/components/form/JalaliDateInput';
 import { CreateCycleInput, Cycle } from '../../../shared/types';
-import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR, formatPersianDate } from '../../../shared/utils/dateUtils';
+import { SEASON_DAYS, SEASON_MONTH_DAYS } from '../../../shared/engine/seasonMonths';
+import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR, daysBetween, formatPersianDate } from '../../../shared/utils/dateUtils';
 import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
@@ -22,12 +23,10 @@ import { emptyMission, missionTextIssue, type MissionDraft } from '../goals/miss
 import { DisciplineRulesModal } from '../court/DisciplineRulesModal';
 import {
   cycleEndDateFromStart,
-  DEFAULT_CYCLE_LENGTH_DAYS,
   isValidCycleMeaning,
   resolveCycleLengthDays,
   SAMPLE_MEANING_EXAMPLES,
   MEANING_SUGGESTIONS,
-  type CycleLengthDays,
 } from '../../../shared/config/cycleConfig';
 import { isFeatureEnabled, type FeatureFlags } from '../../../shared/config/featureFlags';
 import { 
@@ -41,8 +40,7 @@ import {
 } from 'lucide-react';
 
 import { Button, OptionButton, RowButton, TextArea, TextField, Badge, Card, DialogHeader, DialogActions } from '../../design-system';
-const defaultCycleTitle = (days: number, ordinal: number) =>
-  `فصل ${toPersianDigits(ordinal)} (${toPersianDigits(days)} روزه)`;
+const defaultCycleTitle = (ordinal: number) => `فصل ${toPersianDigits(ordinal)}`;
 
 interface CreateCycleModalProps {
   isOpen: boolean;
@@ -62,8 +60,8 @@ interface CreateCycleModalProps {
   onOpenDisciplineRules?: () => void;
   /** Owner scope for the persisted draft (ADR-027 §4). */
   draftOwnerId?: string | null;
-  /** Length to open with when no draft or prefill says otherwise (the app layer decides it). */
-  defaultLengthDays?: CycleLengthDays | null;
+  /** Last open day of a season starting on this date, and the sentence that says why (src/app). */
+  describeOpening: (startDate: string) => { endDate: string; termsFa: string };
 }
 
 export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
@@ -79,16 +77,14 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
   onCreateCycle,
   onOpenDisciplineRules,
   draftOwnerId = null,
-  defaultLengthDays = null
+  describeOpening
 }) => {
   const startDateInputRef = useRef<HTMLSelectElement>(null);
   const missionsOn = isFeatureEnabled(featureFlags, 'goals');
-  const allowThirty = isFeatureEnabled(featureFlags, 'cycleLength30');
 
   const logicalToday = openLogicalTodayDate(nightOwlCutoffHour);
   const nonDemoCycles = existingCycles.filter(c => !isSampleCycle(c));
   
-  const [lengthDays, setLengthDays] = useState<CycleLengthDays>(DEFAULT_CYCLE_LENGTH_DAYS);
   const [title, setTitle] = useState('');
   const [startDate, setStartDate] = useState(logicalToday);
   const [targetTheme, setTargetTheme] = useState('');
@@ -112,19 +108,11 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     // Prefill (cycle-end «ادامه») is an explicit intent; otherwise the owner's draft comes back.
     const draft = prefill ? null : readCreateCycleDraft(draftOwnerId);
     const source = prefill ?? draft;
-    const wantedLength = source?.lengthDays;
-    const restoredLength = allowThirty && (wantedLength === 30 || wantedLength === 90)
-      ? (wantedLength as CycleLengthDays)
-      : null;
-    const openingLength = allowThirty && defaultLengthDays ? defaultLengthDays : null;
-    const initialLength = restoredLength ?? openingLength;
-    if (initialLength) setLengthDays(initialLength);
-    const days = initialLength ?? (allowThirty ? lengthDays : DEFAULT_CYCLE_LENGTH_DAYS);
     const draftTitle = draft?.title?.trim() ? draft.title : null;
-    setTitle(draftTitle ?? defaultCycleTitle(days, nonDemoCycles.length + 1));
+    setTitle(draftTitle ?? defaultCycleTitle(nonDemoCycles.length + 1));
     setTitleTouched(Boolean(draftTitle));
     // ADR-026 §3: never pre-fill a date that collides with an active cycle.
-    setStartDate(draft?.startDate || defaultCycleStartDate(existingCycles, openLogicalTodayDate(nightOwlCutoffHour), days));
+    setStartDate(draft?.startDate || defaultCycleStartDate(existingCycles, openLogicalTodayDate(nightOwlCutoffHour), SEASON_MONTH_DAYS));
     setStartTouched(Boolean(draft?.startDate));
     setTargetTheme(source?.targetTheme ?? '');
     const openingMission = prefill ? missionPrefill : draft?.mission;
@@ -140,13 +128,12 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     setOverlapCycleId(null);
     setHydrated(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset form when modal opens
-  }, [isOpen, allowThirty, nightOwlCutoffHour, prefill, draftOwnerId, defaultLengthDays]);
+  }, [isOpen, nightOwlCutoffHour, prefill, draftOwnerId]);
 
   // Persist every edit so closing, sign-in, 401 or a server rollback never loses input.
   useEffect(() => {
     if (!isOpen || !hydrated) return;
     writeCreateCycleDraft(draftOwnerId, {
-      lengthDays,
       title: titleTouched ? title : null,
       startDate: startTouched ? startDate : null,
       targetTheme,
@@ -156,7 +143,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     isOpen,
     hydrated,
     draftOwnerId,
-    lengthDays,
     title,
     titleTouched,
     startDate,
@@ -165,8 +151,9 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
     mission,
   ]);
 
-  const effectiveLength: CycleLengthDays = allowThirty ? lengthDays : DEFAULT_CYCLE_LENGTH_DAYS;
-  const endDate = cycleEndDateFromStart(startDate, effectiveLength);
+  // The open part of the season; the server decides it again with the same function.
+  const opening = startDate ? describeOpening(startDate) : null;
+  const endDate = opening?.endDate ?? startDate;
 
   const referenceMeaning = useMemo(() => {
     const trimmed = (previousMeaning || '').trim();
@@ -180,7 +167,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
       setTimeout(() => startDateInputRef.current?.focus(), 50);
       return;
     }
-    const finalTitle = title.trim() || defaultCycleTitle(effectiveLength, nonDemoCycles.length + 1);
+    const finalTitle = title.trim() || defaultCycleTitle(nonDemoCycles.length + 1);
 
     if (!isValidCycleMeaning(targetTheme)) {
       soundFX.playWarning();
@@ -247,7 +234,6 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
       title: finalTitle,
       startDate,
       targetTheme: targetTheme.trim(),
-      lengthDays: effectiveLength,
       meaningSource: 'user',
       ...(missionsOn && mission.text.trim()
         ? { mission: { text: mission.text.trim(), daysOfWeek: mission.daysOfWeek } }
@@ -268,7 +254,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
       >
           <DialogHeader
             titleId="create-cycle-title"
-            title={<>شروع فصل {toPersianDigits(effectiveLength)} روزه</>}
+            title="شروع فصل"
             icon={<Flag aria-hidden="true" />}
             descriptionId="create-cycle-description"
             description={
@@ -310,31 +296,15 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                 </div>
               )}
 
-              {allowThirty && (
-                <div>
-                  <span className="text-xs font-bold text-role-secondary block mb-2">طول فصل:</span>
-                  <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="طول فصل">
-                    {([90, 30] as const).map((days) => {
-                      const active = effectiveLength === days;
-                      return (
-                        <OptionButton
-                          key={days}
-                          type="button"
-                          role="radio"
-                          aria-checked={active}
-                          onClick={() => {
-                            setLengthDays(days);
-                            if (!titleTouched) setTitle(defaultCycleTitle(days, nonDemoCycles.length + 1));
-                            if (overlapError) setOverlapError(null);
-                          }}
-                        >
-                          {toPersianDigits(days)} روز
-                        </OptionButton>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+              {/* The commitment is one month at a time, and what the later months need is said before the start (ADR-046 §1, ADR-047 §2). */}
+              <Card nested layout="copy" id="create-cycle-months" className="space-y-1">
+                <p className="text-sm text-role-primary leading-relaxed text-start">
+                  فصل {toPersianDigits(SEASON_DAYS)} روز است، در سه ماه. پایان هر ماه تصمیم می‌گیری ادامه بدهی یا ببندی.
+                </p>
+                {opening ? (
+                  <p id="create-cycle-terms" className="text-sm text-role-secondary leading-relaxed text-start">{opening.termsFa}</p>
+                ) : null}
+              </Card>
 
               <div>
                 <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
@@ -383,10 +353,10 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   معنا چرایی این فصل است؛ مأموریت، کار هر روزش.
                 </span>
 
-                {referenceMeaning && (
+                {referenceMeaning && referenceMeaning !== targetTheme.trim() && (
                   <Card nested className="mt-2 space-y-2">
                     <p className="text-xs text-role-secondary leading-relaxed text-start">
-                      معنای فصل قبل (فقط مرجع؛ خودکار کپی نمی‌شود):
+                      معنای فصل قبل (فقط مرجع):
                     </p>
                     <p className="text-xs text-role-secondary leading-relaxed text-start">{referenceMeaning}</p>
                     <Button variant="ghost"
@@ -471,7 +441,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
 
                 <div>
                   <label htmlFor="create-cycle-end-date-output" className="text-xs font-bold text-role-muted block mb-2">
-                    پایان دوره ({toPersianDigits(effectiveLength)} روزه):
+                    روزهای باز تا:
                   </label>
                   <output 
                     id="create-cycle-end-date-output"
@@ -479,7 +449,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                     className="w-full min-h-11 surface-z2 border-standard radius-control p-2 text-sm text-role-muted select-none flex items-center justify-between block"
                   >
                     <span>{formatPersianDate(endDate)}</span>
-                    <span className="text-xs text-role-secondary font-sans font-bold">{toPersianDigits(effectiveLength)} روز</span>
+                    <span className="text-xs text-role-secondary font-sans font-bold">{toPersianDigits(daysBetween(startDate, endDate) + 1)} روز</span>
                   </output>
                 </div>
               </div>

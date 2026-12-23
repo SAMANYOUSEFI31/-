@@ -1,4 +1,4 @@
-import { holdsPass, passEndsAt } from '../adminPass';
+import { holdsPass, passBalanceFa, passMonths } from '../adminPass';
 import React, { useEffect, useState } from 'react';
 import { AdminGrowth, AdminUserItem, UserProfile } from '../../../../shared/types';
 import { toPersianDigits } from '../../../../shared/utils/numberUtils';
@@ -43,7 +43,7 @@ export interface AdminUsersTabProps {
   isUpdatingUser: string | null;
   handleCreateTestUser: (e: React.FormEvent) => void;
   handleExportComprehensiveCSV: (type: 'users' | 'subscriptions') => void;
-  handleUpdateUserPass: (userId: string, grants: boolean, grantDays?: number) => void;
+  handleUpdateUserPass: (userId: string, grants: boolean) => void;
   handleToggleAdminStatus: (userId: string, currentAdminStatus: boolean) => void;
   onImpersonateUser?: (user: AdminUserItem) => void;
 }
@@ -110,11 +110,11 @@ function UserAdminActions({
         )}
         <Button variant="secondary"
           type="button"
-          onClick={() => handleUpdateUserPass(user.id, true, 90)}
+          onClick={() => handleUpdateUserPass(user.id, true)}
           disabled={isUpdatingUser === user.id}
-          title="تمدید ۹۰ روزه اشتراک"
+          title="افزودن ۳ ماه فصل به گذرنامه"
         >
-          +۹۰ روز
+          +۳ ماه
         </Button>
       </>
     );
@@ -149,29 +149,29 @@ function UserAdminActions({
         <>
           <Button variant="secondary"
             type="button"
-            onClick={() => handleUpdateUserPass(user.id, true, 90)}
+            onClick={() => handleUpdateUserPass(user.id, true)}
             disabled={isUpdatingUser === user.id}
-            title="تمدید ۹۰ روزه اشتراک"
+            title="افزودن ۳ ماه فصل به گذرنامه"
           >
-            +۹۰ روز
+            +۳ ماه
           </Button>
           <Button variant="danger-ghost"
             type="button"
             onClick={() => handleUpdateUserPass(user.id, false)}
-            disabled={isUpdatingUser === user.id}
-            title="تنزل به حساب رایگان"
+            disabled={isUpdatingUser === user.id || passMonths(user) === 0}
+            title="برداشتن ماه‌های بازنشدهٔ گذرنامه"
           >
-            تنزل
+            برداشتن ماه‌ها
           </Button>
         </>
       ) : (
         <Button variant="secondary"
           type="button"
-          onClick={() => handleUpdateUserPass(user.id, true, 90)}
+          onClick={() => handleUpdateUserPass(user.id, true)}
           disabled={isUpdatingUser === user.id}
         >
           <Crown className="w-3 h-3" aria-hidden="true" />
-          <span>افزودن ۹۰ روز گذرنامه</span>
+          <span>افزودن ۳ ماه گذرنامه</span>
         </Button>
       )}
     </>
@@ -309,7 +309,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                 onChange={(e) => setNewUserPass(e.target.value as 'none' | 'pass')}
               >
                 <option value="none">بدون گذرنامه</option>
-                <option value="pass">با گذرنامهٔ ۹۰روزه</option>
+                <option value="pass">با گذرنامهٔ فصل</option>
               </SelectField>
             </div>
 
@@ -486,13 +486,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                         </td>
 
                         <td className="py-4 px-4 text-role-muted text-xs">
-                          {passEndsAt(user) ? (
-                            <span className="text-role-primary font-mono">
-                              {new Date(passEndsAt(user)).toLocaleDateString('fa-IR')}
-                            </span>
-                          ) : (
-                            <span className="text-role-muted">—</span>
-                          )}
+                          <span className="text-role-primary">{passBalanceFa(user)}</span>
                         </td>
 
                         <td className="py-4 px-4 text-center">
@@ -618,11 +612,9 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                       </dd>
                     </div>
                     <div className="surface-z2 radius-control p-3 space-y-1">
-                      <dt className="text-xs text-role-muted font-semibold">پایان گذرنامه</dt>
-                      <dd className="font-mono text-role-primary">
-                        {passEndsAt(selectedUser)
-                          ? new Date(passEndsAt(selectedUser)).toLocaleDateString('fa-IR')
-                          : '—'}
+                      <dt className="text-xs text-role-muted font-semibold">ماه‌های گذرنامه</dt>
+                      <dd className="text-role-primary">
+                        {passBalanceFa(selectedUser)}
                       </dd>
                     </div>
                   </dl>

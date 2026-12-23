@@ -96,6 +96,10 @@ const NavbarComponent: React.FC<NavbarProps> = ({
     };
   }, [showNavRail, railExpanded]);
 
+  const [showArchivedCycles, setShowArchivedCycles] = useState(false);
+  useEffect(() => {
+    if (!isCycleDropdownOpen) setShowArchivedCycles(false);
+  }, [isCycleDropdownOpen]);
   const cycleDropdownButtonRef = useRef<HTMLButtonElement>(null);
   const cycleDropdownPanelRef = useRef<HTMLDivElement>(null);
   const [railPopoverPos, setRailPopoverPos] = useState<{ top: number; right: number; maxHeight: number } | null>(null);
@@ -255,6 +259,13 @@ const NavbarComponent: React.FC<NavbarProps> = ({
     ? cycles.findIndex(c => c.id === currentCycle.id)
     : -1;
 
+  // An archived season is one the user put aside (ADR-046 §4): the list folds it, unless it is the
+  // one on screen. The numbering above stays over all seasons.
+  const listedCycles = showArchivedCycles
+    ? cycles
+    : cycles.filter(c => !c.isArchived || c.id === currentCycle?.id);
+  const hiddenArchivedCount = cycles.length - listedCycles.length;
+
   const cycleTitleDisplay = currentCycle 
     ? `فصل ${toPersianDigits(currentCycleIndex >= 0 ? currentCycleIndex + 1 : 1)}`
     : 'تعریف فصل';
@@ -298,7 +309,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                   فصلی تعریف نشده است.
                 </div>
               ) : (
-                cycles.map((c, idx) => {
+                listedCycles.map((c, idx) => {
                   const isCurrent = currentCycle && c.id === currentCycle.id;
                   const isConfirming = confirmDeleteCycleId === c.id;
 
@@ -357,6 +368,17 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                   );
                 })
               )}
+              {hiddenArchivedCount > 0 ? (
+                <Button
+                  variant="ghost"
+                  type="button"
+                  id="cycle-menu-show-archived-btn"
+                  className="w-full"
+                  onClick={() => setShowArchivedCycles(true)}
+                >
+                  بایگانی ({toPersianDigits(hiddenArchivedCount)})
+                </Button>
+              ) : null}
             </div>
           
             <div className="p-2 border-t border-subtle space-y-2 surface-z2">

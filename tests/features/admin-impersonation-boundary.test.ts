@@ -410,7 +410,7 @@ describe('Phase 3A.5: Admin & Impersonation Boundary Suite', () => {
     const userInDb = await findUserById(normalUserId);
     assert.ok(userInDb);
     assert.equal(userInDb.passPlanId, 'cycle_pass_90d');
-    assert.ok(new Date(userInDb.passExpiresAt!).getTime() > Date.now());
+    assert.equal(userInDb.passMonthsLeft, 3);
     const adminInDb = await findUserById(adminId);
     assert.equal(adminInDb?.passExpiresAt, '2099-01-01T00:00:00.000Z');
   });

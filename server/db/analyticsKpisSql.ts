@@ -6,9 +6,9 @@
 import type { PrismaClient } from '@prisma/client';
 import type { KpiCounters } from './analyticsKpis.js';
 import {
+  MONTH_TWO_FIRST_DAYS,
   PASS_FOLLOWUP_DAYS,
   addDays,
-  effectivePassEnd,
   factless,
   logicalDay,
   pillarTicks,
@@ -123,33 +123,39 @@ const PASS = `
     from "Subscription" s where s."status" = 'SUCCESS' and s."userId" is not null
   ),
   free as (
-    select u."id", ${addDays('u."freeSeasonEndsOn"', PASS_FOLLOWUP_DAYS)} as due from "User" u where u."freeSeasonEndsOn" is not null
+    select u."id", u."freeSeasonEndsOn" as free_end, ${addDays('u."freeSeasonEndsOn"', PASS_FOLLOWUP_DAYS)} as due from "User" u where u."freeSeasonEndsOn" is not null
   ),
   free_cohort as (
-    select f."id", exists (
+    select f."id", f.free_end, exists (
       select 1 from bought b where b."userId" = f."id" and ${tehranDay('b."createdAt"')} <= f.due
-    ) as converted
+    ) as converted, exists (
+      select 1 from "Cycle" c where c."userId" = f."id" and ${realCycle('c')} and c."passMonths" > 0
+        and c."startDate" <= f.free_end and c."endDate" > f.free_end
+    ) as opened
     from free f where f.due < $3::text and ($4::text is null or f.due >= $4::text)
   ),
   ends as (
     select b.next_at, interval '${PASS_FOLLOWUP_DAYS} days' +
-      case when b.next_at is null then greatest(b."expiresAt", ${effectivePassEnd('u', utcParam(2))}) else b."expiresAt" end as due
-    from bought b join "User" u on u."id" = b."userId" where b."expiresAt" is not null
+      case when b.next_at is null then greatest(b."expiresAt", u."passExpiresAt") else b."expiresAt" end as due
+    from bought b join "User" u on u."id" = b."userId" 
+    where (b.next_at is not null and b."expiresAt" is not null)
+      or (b.next_at is null and u."passMonthsLeft" = 0 and coalesce(b."expiresAt", u."passExpiresAt") is not null)
   ),
   renew_cohort as (select next_at is not null and next_at <= due as renewed from ends where due < ${utcParam(2)} and ${inWindow('due')}),
-  holders as (select distinct "userId" from bought where ${inWindow('"createdAt"')}),
-  seasons as (
-    select h."userId", count(c."id") as n, max(c."startDate") as last_start, max(u."freeSeasonEndsOn") as free_end
-    from holders h join "User" u on u."id" = h."userId"
-    left join "Cycle" c on c."userId" = h."userId" and ${realCycle('c')} and c."startDate" <= $3::text
-    group by 1
+  month_two as (
+    select o."id" from free_cohort o where o.opened and (
+      exists (select 1 from "DailyLog" l where l."userId" = o."id" and not ${factless('l')}
+        and l."date" > o.free_end and l."date" <= ${addDays('o.free_end', MONTH_TWO_FIRST_DAYS)})
+      or exists (select 1 from "GoalCheckin" k where k."userId" = o."id" and k."state" in ('done', 'missed')
+        and k."date" > o.free_end and k."date" <= ${addDays('o.free_end', MONTH_TWO_FIRST_DAYS)})
+    )
   )
   select (select count(*) from free_cohort)::int as "convertN",
     (select count(*) from free_cohort where converted)::int as converted,
     (select count(*) from renew_cohort)::int as "renewN",
     (select count(*) from renew_cohort where renewed)::int as renewed,
-    (select count(*) from seasons)::int as "holders",
-    (select count(*) from seasons where n >= 2 or coalesce(last_start > free_end, false))::int as "secondSeason"`;
+    (select count(*) from free_cohort where opened)::int as "monthTwo",
+    (select count(*) from month_two)::int as "monthTwoLogged"`;
 
 export interface KpiSqlParams {
   cutoffIso: string | null;
@@ -188,6 +194,7 @@ export async function collectKpiCountersSql(prisma: PrismaClient, p: KpiSqlParam
     misses: ret,
     reviews: {
       weekly: { shown: count(shown, 'weekly'), decided: count(reviews, 'weekly') },
+      monthly: { shown: count(shown, 'monthly'), decided: count(reviews, 'monthly') },
       goal_end: { shown: count(shown, 'goal_end'), decided: count(reviews, 'goal_end') },
     },
     goals: { n: goals.goals, owners: goals.owners, withParent: goals.withParent, habitsMedian: goals.habitsMedian },

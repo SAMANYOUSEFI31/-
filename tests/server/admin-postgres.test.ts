@@ -10,6 +10,7 @@ import {
   memoryStore,
   adminGetDisciplineKpis,
   computeDisciplineKpis,
+  reportedDaysOf,
   adminGetGrowth,
   adminGetOverviewStats,
   adminListSubscriptions,
@@ -18,7 +19,6 @@ import {
   getUserSyncCursor,
   type KpiSnapshot,
 } from '../../server/db/index.js';
-import { applyPause } from '../../shared/offer/entitlement.js';
 import { openScratchDb, type ScratchDb } from './pg-test-helper.js';
 
 const NOW = Date.now();
@@ -41,12 +41,11 @@ async function seed(db: ScratchDb['db']) {
   for (let i = 0; i < 40; i += 1) {
     const id = `u${i}`;
     const joined = 1 + rnd(200);
-    const paused = i % 10 === 3;
     d.user.push({
       id, name: `کاربر ${i}`, phoneNumber: `0912000${String(i).padStart(4, '0')}`, createdAt: at(joined), updatedAt: at(joined),
       freeSeasonEndsOn: i % 4 ? day(rnd(90) - 10) : null,
-      passExpiresAt: i % 3 === 0 ? at(rnd(80) - 20) : paused ? at(-5) : null,
-      passPausedAt: paused ? at(rnd(40)) : null,
+      passExpiresAt: i % 3 === 0 ? at(rnd(80) - 20) : null,
+      passMonthsLeft: i % 10 === 3 ? 2 : 0,
     });
     for (let k = 0; k < 1 + rnd(2); k += 1)
       d.cycle.push({ id: `c${i}-${k}`, userId: id, title: 'فصل', startDate: day(joined - k * 31), endDate: day(joined - k * 31 - 29), createdAt: at(joined) });
@@ -64,14 +63,21 @@ async function seed(db: ScratchDb['db']) {
       d.dailyLog.push({ id: `l${i}-${ago}`, userId: id, cycleId: `c${i}-0`, date: day(ago), wakeUp: tick(), workout: tick(), study: tick(), journal: tick(), notes: pick(null, '  \n', 'یادداشت'), focusGoalHabitId: pick(null, `h${i}-0`), failureReason: pick(null, null, 'خواب'), ...(ago % 3 ? {} : { returnMove: 'حرکت', returnMoveDone: ago % 2 === 0 }), ...written });
       if (rnd(2)) d.goalCheckin.push({ id: `x${i}-${ago}`, userId: id, goalHabitId: `h${i}-0`, date: day(ago), state: pick('done', 'done', 'missed'), ...written });
     }
-    d.review.push({ id: `r${i}`, userId: id, scope: pick('weekly', 'goal_end', 'cycle_end'), periodStart: day(9), periodEnd: day(3), decision: 'continue', createdAt: at(rnd(100)) });
+    d.review.push({ id: `r${i}`, userId: id, scope: pick('weekly', 'goal_end', 'cycle_end', 'monthly'), periodStart: day(9), periodEnd: day(3), decision: 'continue', createdAt: at(rnd(100)) });
     for (let k = 0; k < 4; k += 1)
-      d.productEvent.push({ id: `e${i}-${k}`, userId: id, name: pick('review_shown', 'unlogged_resolved', 'app_opened'), props: pick<any>({ scope: 'weekly' }, { scope: 'goal_end' }, { resolution: 'edited' }, { resolution: 'odd' }, {}), clientTs: at(rnd(120)), serverTs: at(rnd(120)) });
+      d.productEvent.push({ id: `e${i}-${k}`, userId: id, name: pick('review_shown', 'unlogged_resolved', 'app_opened'), props: pick<any>({ scope: 'weekly' }, { scope: 'monthly' }, { scope: 'goal_end' }, { resolution: 'edited' }, { resolution: 'odd' }, {}), clientTs: at(rnd(120)), serverTs: at(rnd(120)) });
     for (let k = 0; k < rnd(4); k += 1) {
       const bought = at(rnd(200));
       d.subscription.push({ id: `s${i}-${k}`, userId: id, planId: 'cycle_pass_90d', amount: 189000, authority: `A${i}-${k}`, status: pick('SUCCESS', 'SUCCESS', 'FAILED'), createdAt: bought, expiresAt: new Date(bought.getTime() + pick(20, 40, 90) * DAY) });
     }
   }
+  // Seasons that went on past the free month; every other one with a day reported right after it.
+  d.user.filter((u) => u.freeSeasonEndsOn).forEach((u, i) => {
+    if (i % 3 === 0) return;
+    const freeEnd = Math.round((Date.parse(`${day(0)}T00:00:00Z`) - Date.parse(`${u.freeSeasonEndsOn}T00:00:00Z`)) / DAY);
+    d.cycle.push({ id: `mt-${u.id}`, userId: u.id, title: 'فصل', startDate: day(freeEnd + 29), endDate: day(freeEnd - 60), lengthDays: 90, passMonths: i % 3 === 1 ? 2 : 0 });
+    if (i % 2) d.goalCheckin.push({ id: `mt-${u.id}`, userId: u.id, goalHabitId: `h${u.id.slice(1)}-1`, date: day(freeEnd - 7), state: 'missed', createdAt: at(Math.max(0, freeEnd - 7)) });
+  });
   // Renewals: early, 10 days after the end, and 30 days after it (too late).
   [-5, 10, 30].forEach((gap, i) => {
     for (const [k, bought] of [150, 60 - gap].entries())
@@ -111,11 +117,15 @@ describe('admin and sync on a real PostgreSQL', () => {
       const sql = await adminGetDisciplineKpis(range, NOW);
       const cutoff = sql.rangeDays === null ? 0 : NOW - sql.rangeDays * DAY;
       const recent = <T extends { createdAt: string }>(list: T[]) => list.filter((r) => Date.parse(r.createdAt) >= cutoff);
-      const reference = computeDisciplineKpis({ ...rows, logs: recent(rows.logs), checkins: recent(rows.checkins) }, range, NOW);
+      const reference = computeDisciplineKpis(
+        { ...rows, reportedDays: reportedDaysOf(rows), logs: recent(rows.logs), checkins: recent(rows.checkins) },
+        range,
+        NOW
+      );
       assert.deepEqual(plain(sql), plain(reference), range);
     }
     const all = await adminGetDisciplineKpis('all', NOW);
-    for (const kpi of ['return_48h_after_miss', 'pass_convert_14d', 'pass_renew_14d', 'second_season_start'] as const)
+    for (const kpi of ['return_48h_after_miss', 'pass_convert_14d', 'pass_renew_14d', 'month_two_open', 'month_two_first_log'] as const)
       assert.ok(all[kpi].n > 0 && all[kpi].value! > 0 && all[kpi].value! < 1, `${kpi} must be exercised by the seed: ${JSON.stringify(all[kpi])}`);
     assert.ok(all.offline_live_ticks_excluded.n > 0, 'loggedOnDay reaches the KPI');
     assert.ok(all.backfilled_ticks_excluded.n > 0);
@@ -171,7 +181,7 @@ describe('admin and sync on a real PostgreSQL', () => {
     assert.equal(c0.split('-').length, 10);
     await db.user.update({ where: { id: 'u2' }, data: { name: 'دیگری' } });
     assert.equal(await getUserSyncCursor('u1'), c0);
-    await db.user.update({ where: { id: 'u1' }, data: { passPausedAt: applyPause({ passExpiresAt: at(-9) }).passPausedAt } });
+    await db.user.update({ where: { id: 'u1' }, data: { passMonthsLeft: 3 } });
     const c1 = await getUserSyncCursor('u1');
     assert.notEqual(c1, c0);
     await db.bootcampProgress.create({ data: { userId: 'u1', programId: 'p', dayIndex: 1, completed: true } });

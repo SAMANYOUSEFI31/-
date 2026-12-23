@@ -9,6 +9,7 @@ import path from 'node:path';
 import { defaultCycleStartDate } from '../../shared/engine/cycleValidation.js';
 import { applyCycleSettings } from '../../src/features/dashboard/cycleSettings.js';
 import { isModalTopmost, pushModal, removeModal } from '../../src/shared/hooks/modalStack.js';
+import { addDaysToDate } from '../../shared/utils/dateUtils.js';
 import type { Cycle } from '../../shared/types.js';
 
 const root = process.cwd();
@@ -169,8 +170,8 @@ describe('P1-10 default start date never collides with an active cycle', () => {
     assert.equal(defaultCycleStartDate([active({})], '2026-12-10', 90), '2027-03-01');
   });
 
-  it('archived and sample cycles do not push the date', () => {
-    assert.equal(defaultCycleStartDate([active({ isArchived: true })], '2026-12-10', 90), '2026-12-10');
+  it('the sample does not push the date; an archived season does (it owns its days)', () => {
+    assert.equal(defaultCycleStartDate([active({ isArchived: true })], '2026-12-10', 90), addDaysToDate(active({}).endDate, 1));
     assert.equal(defaultCycleStartDate([active({ id: 'cycle-1' })], '2026-12-10', 90), '2026-12-10');
   });
 

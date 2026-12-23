@@ -21,8 +21,7 @@ import {
   confirmTimeZoneShift,
   resolveOpenLogicalToday,
 } from '../../shared/utils/logicalDayLock';
-import { compareCycleLogs, isDateBeforeCycleStart, logBelongsToCycle } from '../../../shared/engine/cycleDayRange';
-import { openSeasonDays } from '../../../shared/engine/seasonLastDays';
+import { compareCycleLogs, isDateBeforeCycleStart, logBelongsToCycle, seasonCoveringDate } from '../../../shared/engine/cycleDayRange';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
@@ -35,11 +34,13 @@ import { createVirtualIncompletePlaceholder, deriveIncompleteUnresolvedLogs } fr
 import { deriveUnloggedDays } from '../autopsy/unloggedDayUtils';
 import { WeeklyReviewCard } from '../reviews/WeeklyReviewCard';
 import { CycleEndDueCard } from '../reviews/CycleEndDueCard';
-import { isCycleEndReviewDue, findLiveCycleOtherThan } from '../../../shared/engine/cycleEnd';
+import { MonthDueCard } from '../reviews/MonthDueCard';
+import { isCycleEndReviewDue, isSeasonOver } from '../../../shared/engine/cycleEnd';
 import { GoalsTodayBlock } from '../goals/GoalsTodayBlock';
 import { GoalEndReviewCard, type GoalEndDecision } from '../goals/GoalEndReviewCard';
 import { useGoalEndSnooze } from '../goals/useGoalEndSnooze';
-import { findDueWeeklyWindow } from '../../../shared/engine/reviewEngine';
+import { findDueMonthReview, findDueWeeklyWindow } from '../../../shared/engine/reviewEngine';
+import { nextSeasonMonth } from '../../../shared/engine/seasonMonths';
 import { seasonReturnNoticeFa } from '../../../shared/engine/returnAbsence';
 import { goalReviewDue, goalLinkedSummary } from '../../../shared/engine/goalsEngine';
 import { goalLinkContext, type GoalLinksModel } from '../goals/goalLinksModel';
@@ -56,6 +57,8 @@ import { InlineNotice, InlineNoticeAction } from '../../shared/components/feedba
 import { BattlefieldDayNavigator } from './components/BattlefieldDayNavigator';
 import { DayStatusHero } from './components/DayStatusHero';
 import { PillarTiles } from './components/PillarTiles';
+import { SeasonOverNotice } from './components/SeasonOverNotice';
+import { isSnoozed, useReviewSnooze } from './useReviewSnooze';
 import { Disclosure } from '../../shared/components/layout/Disclosure';
 import {
   resolveDueLayer,
@@ -99,9 +102,9 @@ interface BattlefieldViewProps {
   onOpenAutopsy: (log: DailyLog) => void;
   onNavigateToArchives?: () => void;
   onOpenCreateCycle?: () => void;
-  /** All cycles: an archived cycle's banner points to the live one instead of «شروع فصل». */
+  /** All cycles: a finished season's banner points to the live one instead of «شروع فصل». */
   cycles?: Cycle[];
-  /** Switches the viewed cycle (archived banner → live cycle). */
+  /** Switches the viewed cycle (finished season's banner → live cycle). */
   onSelectCycle?: (cycle: Cycle) => void;
   onNavigateToHabitsGuide?: () => void;
   onCreateReview?: (input: {
@@ -116,6 +119,8 @@ interface BattlefieldViewProps {
   onOpenCycleSettings?: () => void;
   /** Opens the cycle-end review (ADR-025). */
   onOpenCycleEndReview?: () => void;
+  /** Opens «مرور ماه» (ADR-046 §3), also to go on with a season closed at the end of a month. */
+  onOpenMonthReview?: () => void;
   /** Weekly «پایان»: opens the early-end confirmation; the weekly stop is stored on confirm. */
   onRequestEarlyEnd?: (weekly?: { periodStart: string; periodEnd: string; note?: string }) => void;
   onNavigateToGoals?: () => void;
@@ -126,7 +131,6 @@ interface BattlefieldViewProps {
   onClearGoalHabitMissed?: (habit: GoalHabit, date: string) => void;
   onGoalEndDecide?: (goal: Goal, decision: GoalEndDecision, note?: string) => void;
   /** Ready content under «شروع فصل» between two seasons (src/app decides; ADR-042 §5). */
-  seasonGapNotice?: React.ReactNode;
   /** Today's guide lesson, ready made by src/app; null = no line. */
   guideLesson?: { title: string; onOpen: () => void } | null;
 }
@@ -155,6 +159,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   onCreateReview,
   onOpenCycleSettings,
   onOpenCycleEndReview,
+  onOpenMonthReview,
   onRequestEarlyEnd,
   onNavigateToGoals,
   onToggleGoalHabitDone,
@@ -162,7 +167,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   onMarkGoalHabitMissed,
   onClearGoalHabitMissed,
   onGoalEndDecide,
-  seasonGapNotice,
   guideLesson,
 }) => {
   const [logicalDayEpoch, setLogicalDayEpoch] = useState(0);
@@ -170,10 +174,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   const logicalToday = openDay.logicalToday;
   void logicalDayEpoch;
   const isToday = selectedDate === logicalToday;
-  const isCycleArchived = !!currentCycle?.isArchived;
-  const liveCycleElsewhere = isCycleArchived
-    ? findLiveCycleOtherThan(cycles, currentCycle?.id, logicalToday)
-    : undefined;
   const isFuture = selectedDate > logicalToday;
   const isPast = selectedDate < logicalToday;
   // ADR-038: a day's facts (pillars, mission, goal check-ins) are written only for today and the
@@ -261,9 +261,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   const onUpdateLogRef = useRef(onUpdateLog);
   onUpdateLogRef.current = onUpdateLog;
 
-  const isCycleArchivedRef = useRef(isCycleArchived);
-  isCycleArchivedRef.current = isCycleArchived;
-
   const isFutureRef = useRef(isFuture);
   isFutureRef.current = isFuture;
 
@@ -283,9 +280,9 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   const flushPendingNotes = useCallback(() => {
     const notesDate = lastSyncDateRef.current;
     const cycle = currentCycleRef.current;
-    if (!notesDate || !cycle || isCycleArchivedRef.current || isDemoCyclePreviewRef.current) return;
+    if (!notesDate || !cycle || isDemoCyclePreviewRef.current) return;
     if (notesDate > logicalTodayRef.current) return;
-    // Days after the cycle's end stay writable until it is archived (between seasons, plan ت۷).
+    // Days after the cycle's end stay writable (between seasons, plan ت۷; ADR-046 §4).
     if (isDateBeforeCycleStart(cycle, notesDate)) return;
 
     const found = logsRef.current.find(l => l.date === notesDate);
@@ -351,7 +348,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
 
   // Debounced auto-save to global store
   useEffect(() => {
-    if (isCycleArchived || isFuture || isSaved || noteConflict) return;
+    if (isFuture || isSaved || noteConflict) return;
 
     const timer = setTimeout(() => {
       const currentActiveLog = (latestActiveLogRef.current && latestActiveLogRef.current.date === selectedDate)
@@ -371,7 +368,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     }, 450);
 
     return () => clearTimeout(timer);
-  }, [notesValue, isSaved, isCycleArchived, isFuture, selectedDate, activeLog, noteConflict, ownerId]);
+  }, [notesValue, isSaved, isFuture, selectedDate, activeLog, noteConflict, ownerId]);
 
   // Track navigation direction for directional slide animation (1: next, -1: prev)
   const [navDirection, setNavDirection] = useState<number>(0);
@@ -454,26 +451,23 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     nextMoveClosedOn === logicalToday ||
     Boolean(safeGetLocalStorage(nextMoveKey)) ||
     Boolean(safeGetLocalStorage(`${nextMoveKey}_dismissed`));
-  const [weeklySnoozeUntil, setWeeklySnoozeUntil] = useState<string | null>(() => {
-    try {
-      return safeGetLocalStorage(`bushido_weekly_snooze_${currentCycle?.id || 'none'}`);
-    } catch {
-      return null;
-    }
-  });
-
-  useEffect(() => {
-    try {
-      setWeeklySnoozeUntil(safeGetLocalStorage(`bushido_weekly_snooze_${currentCycle?.id || 'none'}`));
-    } catch {
-      setWeeklySnoozeUntil(null);
-    }
-  }, [currentCycle?.id, logicalToday]);
+  const { until: weeklySnoozeUntil, snooze: snoozeWeekly } = useReviewSnooze(
+    'bushido_weekly_snooze_', currentCycle?.id, logicalToday
+  );
+  const { until: cycleEndSnoozeUntil, snooze: snoozeCycleEnd } = useReviewSnooze(
+    'bushido_cycle_end_snooze_', currentCycle?.id, logicalToday
+  );
 
   const dueWeeklyWindow = useMemo(() => {
     if (!currentCycle || !isFeatureEnabled(featureFlags, 'weeklyReview')) return null;
     return findDueWeeklyWindow(currentCycle, reviews, logicalToday, weeklySnoozeUntil);
   }, [currentCycle, featureFlags, reviews, logicalToday, weeklySnoozeUntil]);
+
+  // ADR-046 §3: the month that just ended, whether the season already goes on or stops there.
+  const dueMonth = useMemo(
+    () => (currentCycle && onOpenMonthReview ? findDueMonthReview(currentCycle, cycles, reviews, logicalToday) : null),
+    [currentCycle, cycles, reviews, logicalToday, onOpenMonthReview]
+  );
 
   // «بعداً» hides the card for 24 hours on this device, including the Goals tab (09 D3).
   const { snoozes: goalEndSnoozes, snooze: snoozeGoalEnd } = useGoalEndSnooze();
@@ -569,7 +563,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
         <CompactEmptyCycleState
           onOpenCreateCycle={onOpenCreateCycle || onNavigateToArchives || (() => {})}
           onNavigateToHabitsGuide={onNavigateToHabitsGuide || (() => {})}
-          seasonGapNotice={seasonGapNotice}
         />
         {goalsOn && dueGoalEnd ? (
           <GoalEndReviewCard
@@ -617,15 +610,15 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     );
   }
 
-  // Incomplete past days no longer block today's toggles; only archive/future stay non-interactive.
-  // After the cycle's last day nothing is logged into it (a log there would be orphaned).
+  // Incomplete past days no longer block today's toggles; only the future stays non-interactive.
   const isAfterCycleEnd = selectedDate > currentCycle.endDate;
+  const selectedDaySeason = seasonCoveringDate(cycles, selectedDate);
   // A day before the cycle's start is not this cycle's day (item 5; server refuses it too).
   const isBeforeCycleStart = isDateBeforeCycleStart(currentCycle, selectedDate);
-  // Five-wave plan ت۷ / PRD 2.3: the season-end review is an invitation, not a gate. Days after
-  // the end stay open (inside the late-log window) until the cycle is archived; the next season
-  // that covers them counts them (shared/engine/cycleDayRange.ts logBelongsToCycle).
-  const isPeriodLocked = isCycleArchived || isFuture || isBeforeCycleStart;
+  // ADR-046 §4: completing or archiving a season locks no day. Its days close with the late-log
+  // window like any other, and days after its end stay open; the next season that covers them
+  // counts them (shared/engine/cycleDayRange.ts logBelongsToCycle).
+  const isPeriodLocked = isFuture || isBeforeCycleStart;
   // ADR-027 §2: the sample is a read-only preview (no tick, note or review). Goal habits are the
   // user's own data, independent of the cycle, so their panel keeps only the period lock.
   const isLocked = isPeriodLocked || isDemoCyclePreview;
@@ -638,14 +631,23 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     hasMissedUnlogged:
       unloggedPastLogs.length > 0 && unresolvedPastLogs.length === 0 && !isUnloggedHidden,
     hasGoalEndDue: Boolean(dueGoalEnd),
+    hasMonthDue:
+      Boolean(dueMonth && !dueMonth.atOpenEnd) &&
+      isFeatureEnabled(featureFlags, 'weeklyReview') &&
+      !isSnoozed(cycleEndSnoozeUntil, Date.now()),
     hasWeeklyDue: Boolean(dueWeeklyWindow),
-    hasCycleEndDue: Boolean(onOpenCycleEndReview) && isCycleEndReviewDue(currentCycle, reviews, logicalToday),
+    hasCycleEndDue:
+      Boolean(onOpenCycleEndReview) &&
+      isCycleEndReviewDue(currentCycle, reviews, logicalToday) &&
+      !isSnoozed(cycleEndSnoozeUntil, Date.now()),
   });
   const showMissedDayReview = dueLayer === 'missed_incomplete';
   const showUnloggedReview = dueLayer === 'missed_unlogged';
   const showWeeklyReview = dueLayer === 'weekly';
   const showGoalEndReview = dueLayer === 'goal_end';
   const showCycleEndReview = dueLayer === 'cycle_end';
+  // The end of the last open month is a month review while the season can still go on.
+  const showMonthReview = dueLayer === 'monthly' || (showCycleEndReview && dueMonth?.atOpenEnd);
 
   const goalsEnabled = isFeatureEnabled(featureFlags, 'goals');
 
@@ -661,7 +663,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   // ADR-023 §2: the next move is part of the missed-day step — folded inside that one card,
   // never a second return card at the bottom of the battlefield (owner wave item 6).
   const nextMoveSlot =
-    isMissedDayLayer(dueLayer) && !isCycleArchived && !isNextMoveClosed ? (
+    isMissedDayLayer(dueLayer) && !isNextMoveClosed ? (
       <NextMoveCard
         embedded
         onDismiss={() => {
@@ -682,11 +684,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   const markTierAction = () => setLastTierActionAt(Date.now());
 
   const toggleHabit = (key: HabitKey) => {
-    if (isCycleArchived) {
-      soundFX.playWarning();
-      return;
-    }
-
     if (isFuture) {
       soundFX.playWarning();
       haptics.warningAlert();
@@ -815,7 +812,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   // the queue as the tick lands (unlogged → incomplete, four pillars → gone), so the tile that was
   // tapped may no longer be there to tap again.
   const toggleYesterdayPillar = (key: HabitKey) => {
-    if (isCycleArchived || isDemoCyclePreview) return;
+    if (isDemoCyclePreview) return;
     const base = findYesterdayRow() ?? yesterdayLog;
     const nextVal = !base[key];
     const updated: DailyLog = { ...base, [key]: nextVal };
@@ -833,7 +830,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
       <PillarTiles
         idPrefix="battlefield-yesterday-pillar"
         log={yesterdayLog}
-        locked={isCycleArchived || isDemoCyclePreview}
+        locked={isDemoCyclePreview}
         onToggle={toggleYesterdayPillar}
         aria-label="پایه‌های دیروز"
       />
@@ -937,7 +934,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
           >
           {/* One notice or one due card at a time (ADR-023 §2). «پرش به روز جاری» lives in the navigator only. */}
           {/* A future day is said by the day status panel itself (ADR-039: one state, said once). */}
-          {isFuture ? null : isBeforeCycleStart && !isCycleArchived ? (
+          {isFuture ? null : isBeforeCycleStart ? (
             <InlineNotice
               id="battlefield-before-start-banner"
               icon={Lock}
@@ -945,7 +942,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             >
               این روز جزو این فصل نیست؛ پایه‌ها از روز شروع ثبت می‌شوند. گام‌های هدف همین روز پایین‌تر ثبت‌شدنی‌اند.
             </InlineNotice>
-          ) : isPast && !isCycleArchived ? (
+          ) : isPast ? (
             <InlineNotice
               id="battlefield-past-banner"
               icon={isFactsClosed ? Lock : Calendar}
@@ -954,46 +951,26 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               {isFactsClosed
                 ? 'پایه‌ها و گام‌های هدف فقط تا دو روز گذشته ثبت می‌شوند؛ یادداشت و مرور این روز باز است.'
                 : isAfterCycleEnd
-                  ? 'این روز بعد از پایان فصل است؛ اگر فصل بعد از همین روز یا پیش از آن شروع شود، در آن حساب می‌شود.'
+                  ? selectedDaySeason
+                    ? `این روز در فصل «${selectedDaySeason.title}» شمرده می‌شود.`
+                    : 'این روز بعد از پایان فصل است؛ اگر فصل بعد از همین روز یا پیش از آن شروع شود، در آن حساب می‌شود.'
                   : 'این روز هنوز قابل ثبت است.'}
             </InlineNotice>
-          ) : isCycleArchived ? (
-            // Archived = read-only, a neutral fact (not «resolved» purple); the state is said once.
-            <InlineNotice
-              id="battlefield-archived-banner"
-              icon={Lock}
-              title="این فصل بایگانی شده است (فقط‌خواندنی)"
-              action={
-                liveCycleElsewhere && onSelectCycle ? (
-                  <Button variant="primary"
-                    id="battlefield-archived-go-live-cycle-btn"
-                    onClick={() => onSelectCycle(liveCycleElsewhere)}
-                  >
-                    رفتن به فصل فعال
-                  </Button>
-                ) : !liveCycleElsewhere && onOpenCreateCycle ? (
-                  <div className="flex flex-col gap-4 sm:max-w-xs">
-                    <Button variant="primary"
-                      id="battlefield-archived-start-cycle-btn"
-                      fullWidth
-                      onClick={onOpenCreateCycle}
-                    >
-                      شروع فصل
-                    </Button>
-                    {seasonGapNotice}
-                  </div>
-                ) : null
-              }
-            >
-              سوابق این فصل در «سوابق» می‌ماند؛ ثبت روز تازه در فصل بعد انجام می‌شود.
-            </InlineNotice>
+          ) : showMonthReview && dueMonth && onOpenMonthReview ? (
+            <MonthDueCard
+              cycle={currentCycle}
+              station={dueMonth.station}
+              atOpenEnd={dueMonth.atOpenEnd}
+              onOpen={onOpenMonthReview}
+              onLater={() => snoozeCycleEnd(REVIEW_CONFIG.cycleEndSnoozeHours)}
+            />
           ) : showCycleEndReview && onOpenCycleEndReview ? (
             <CycleEndDueCard
               cycle={currentCycle}
               today={logicalToday}
-              openDay={openSeasonDays(currentCycle, logs, logicalToday)[0]}
+              todaySeason={seasonCoveringDate(cycles, logicalToday)}
               onOpen={onOpenCycleEndReview}
-              onSelectDate={onSelectDate}
+              onLater={() => snoozeCycleEnd(REVIEW_CONFIG.cycleEndSnoozeHours)}
             />
           ) : showMissedDayReview ? (
             <MissedDayReviewCard
@@ -1053,11 +1030,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                   note,
                 });
               }}
-              onLater={() => {
-                const until = new Date(Date.now() + REVIEW_CONFIG.weeklySnoozeHours * 3600 * 1000).toISOString();
-                safeSetLocalStorage(`bushido_weekly_snooze_${currentCycle.id}`, until);
-                setWeeklySnoozeUntil(until);
-              }}
+              onLater={() => snoozeWeekly(REVIEW_CONFIG.weeklySnoozeHours)}
             />
           ) : showGoalEndReview && dueGoalEnd ? (
             <GoalEndReviewCard
@@ -1071,6 +1044,15 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                 onGoalEndDecide?.(dueGoalEnd, decision, note);
               }}
               onDismissLater={() => snoozeGoalEnd(dueGoalEnd.id)}
+            />
+          ) : isToday && !isDemoCyclePreview && isSeasonOver(currentCycle, logicalToday) ? (
+            <SeasonOverNotice
+              cycle={currentCycle}
+              cycles={cycles}
+              today={logicalToday}
+              onSelectCycle={onSelectCycle}
+              onOpenCreateCycle={onOpenCreateCycle}
+              onOpenMonthReview={nextSeasonMonth(currentCycle, cycles, logicalToday) ? onOpenMonthReview : undefined}
             />
           ) : null}
 
@@ -1087,7 +1069,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             );
           })() : null}
 
-          <DayStatusHero computed={computed} isFuture={isFuture} isClosed={isToday && isCycleArchived} lastActionAt={lastTierActionAt} />
+          <DayStatusHero computed={computed} isFuture={isFuture} lastActionAt={lastTierActionAt} />
 
           {/* ADR-042 §1: only on a day that has a move; a plain tick, never a tier of the day. */}
           <ReturnMoveTile
@@ -1132,7 +1114,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               selectedDate={selectedDate}
               today={logicalToday}
               // Goal habits do not belong to the cycle (ADR-024): only the future and days past the
-              // late-log window are locked, not an ended/archived cycle (docs/reference/09 D2).
+              // late-log window are locked, not an ended cycle (docs/reference/09 D2).
               isLocked={isFuture || isFactsClosed}
               onToggleDone={(habit, date) => {
                 markTierAction();
@@ -1241,17 +1223,15 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             <p id="battlefield-notes-status-badge" role="status" className="text-xs text-role-muted leading-relaxed text-start">
               {isFuture
                 ? 'در خود روز باز می‌شود.'
-                : isCycleArchived
-                  ? 'بایگانی (فقط‌خواندنی)'
-                  : isDemoCyclePreview
-                    ? 'نمونه (فقط‌خواندنی)'
-                    : !isSaved
-                      ? 'در حال ذخیره…'
-                      : notesValue
-                        ? (pendingLogDates.has(selectedDate) || currentActiveLog.isSynced === false
-                          ? 'روی این دستگاه ذخیره شد'
-                          : 'همگام شد')
-                        : 'اختیاری'}
+                : isDemoCyclePreview
+                  ? 'نمونه (فقط‌خواندنی)'
+                  : !isSaved
+                    ? 'در حال ذخیره…'
+                    : notesValue
+                      ? (pendingLogDates.has(selectedDate) || currentActiveLog.isSynced === false
+                        ? 'روی این دستگاه ذخیره شد'
+                        : 'همگام شد')
+                      : 'اختیاری'}
             </p>
             </div>
           </Disclosure>

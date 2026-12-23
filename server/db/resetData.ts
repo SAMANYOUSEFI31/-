@@ -1,11 +1,13 @@
 /**
  * ADR-027 §5 (owner decision «همه‌جا، حساب بماند»): permanent reset of one user's training data.
  * Deletes every row this user owns in the training tables, in one transaction, always scoped by
- * userId. Account (User), Subscription, OTP codes, bootcamp progress and text-free ProductEvent
+ * userId. Pass months the deleted seasons had not used go back to the pass (ADR-047 §3). Account (User), Subscription, OTP codes, bootcamp progress and text-free ProductEvent
  * rows stay. Keep RESET_DATA_TABLES in sync with any new user-owned training table
  * (tests/server/m4-reset-data-api.test.ts scans every memory-store table).
  */
 import { prisma, isPrismaAvailable, memoryStore } from './base.js';
+import { getUserCycles } from './cycles.js';
+import { openMemoryLedger, openSeasonLedger, passAfterDeleting } from './seasonLedger.js';
 
 /** Memory-store tables cleared by a reset, in FK-safe order (children first). */
 export const RESET_DATA_TABLES = [
@@ -32,6 +34,9 @@ export async function resetUserTrainingData(userId: string): Promise<ResetDataCo
   if (isPrismaAvailable && prisma) {
     return prisma.$transaction(async (tx: any) => {
       const where = { where: { userId } };
+      const ledger = await openSeasonLedger(tx, userId);
+      const pass = ledger && passAfterDeleting(ledger.user, await getUserCycles(userId, tx), ledger.today);
+      if (ledger && pass) await ledger.save(pass);
       const goalCheckins = (await tx.goalCheckin.deleteMany(where)).count;
       const goalHabitLinks = (await tx.goalHabitLink.deleteMany(where)).count;
       const goalPillarLinks = (await tx.goalPillarLink.deleteMany(where)).count;
@@ -59,6 +64,9 @@ export async function resetUserTrainingData(userId: string): Promise<ResetDataCo
     });
   }
 
+  const ledger = openMemoryLedger(userId);
+  const pass = ledger && passAfterDeleting(ledger.user, await getUserCycles(userId), ledger.today);
+  if (ledger && pass) await ledger.save(pass);
   const counts = { datasetGeneration: 1 } as ResetDataCounts;
   const store = memoryStore as unknown as Record<string, Array<{ userId?: string | null }>>;
   for (const table of RESET_DATA_TABLES) {

@@ -132,8 +132,7 @@ describe('Wave 3 calm return', () => {
     assert.equal(absenceBandFromGapDays(7), 'week');
     assert.equal(absenceBandFromGapDays(30), 'month');
     assert.match(returnNoticeFa('short', false) || '', /تاریخچه پاک نشده/);
-    assert.match(returnNoticeFa('month', true) || '', /آرشیو می‌ماند/);
-    assert.match(returnNoticeFa('month', true) || '', /مرور پایان فصل/);
+    assert.match(returnNoticeFa('month', true) || '', /آرشیو و مرور این فصل می‌ماند/);
   });
 
   it('counts days since the last real log', () => {

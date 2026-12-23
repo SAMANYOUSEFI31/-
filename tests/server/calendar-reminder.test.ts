@@ -93,13 +93,12 @@ describe('evening reminder builder', () => {
     assert.equal([...url.searchParams.keys()].length, 6);
   });
 
-  it('offers a range only for a live season that covers today', () => {
+  it('offers a range only for a season that covers today', () => {
     const cycle = (over: Partial<Cycle>): Cycle => ({
       id: 'c1', title: 't', targetTheme: 'm', startDate: '2026-12-01', endDate: '2026-12-30', ...over,
     });
     assert.deepEqual(reminderRange([cycle({})], '2026-12-22'), { from: '2026-12-22', until: '2026-12-30' });
     assert.equal(reminderRange([], '2026-12-22'), null);
-    assert.equal(reminderRange([cycle({ isArchived: true })], '2026-12-22'), null);
     assert.equal(reminderRange([cycle({})], '2026-12-31'), null);
     assert.equal(reminderRange([cycle({ startDate: '2027-01-01', endDate: '2027-01-30' })], '2026-12-22'), null);
   });

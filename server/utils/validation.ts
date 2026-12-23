@@ -12,12 +12,11 @@ import {
   FUTURE_LOG_DATE_MESSAGE_FA,
   LATE_LOG_WINDOW_MESSAGE_FA,
 } from './logDateWindow';
-import { daysBetween, isValidIanaTimeZone, MAX_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
-import { isAllowedCycleLengthDays } from '../../shared/config/cycleConfig.js';
+import { isValidIanaTimeZone, MAX_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
 import { GUIDE_NOTE_MAX_CHARS } from '../../shared/offer/guideProgram.js';
 import { RETURN_MOVE_MAX_CHARS } from '../../shared/engine/returnMove.js';
 import { ANALYTICS_CONFIG } from '../../shared/config/analyticsConfig.js';
-import { reviewNoteCeiling } from '../../shared/config/reviewConfig.js';
+import { REVIEW_SCOPES, reviewNoteCeiling } from '../../shared/config/reviewConfig.js';
 import { toPersianDigits } from '../../shared/utils/numberUtils.js';
 
 /**
@@ -219,6 +218,9 @@ export const sendOtpSchema = z
     return { phoneNumber: normalized, purpose: val.purpose };
   });
 
+/** Ten annual passes: a typing slip never grants a lifetime. */
+export const MAX_GRANT_PASS_MONTHS = 120;
+
 /**
  * PUT /api/admin/users/:id — closed admin mutation body.
  */
@@ -226,15 +228,15 @@ export const adminUpdateUserSchema = z
   .object({
     isAdmin: z.boolean().optional(),
     name: z.string().max(80, { message: 'نام کاربری حداکثر می‌تواند ۸۰ کاراکتر باشد.' }).optional(),
-    /** End the Cycle Pass now (records stay readable; ADR-040). */
+    /** Take back the pass months not opened yet; opened months and records stay (ADR-047 §3). */
     revokePass: z.boolean().optional(),
-    /** Add days to the Cycle Pass with the purchase rule (ADR-040). */
-    grantPassDays: z
-      .number({ invalid_type_error: 'تمدید روز باید عدد باشد.' })
-      .finite({ message: 'تمدید روز باید عدد متناهی باشد.' })
-      .int({ message: 'تمدید روز باید عدد صحیح باشد.' })
-      .min(0, { message: 'تمدید روز نمی‌تواند منفی باشد.' })
-      .max(3650, { message: 'تمدید روز حداکثر ۳۶۵۰ روز است.' })
+    /** Add season months with the purchase rule (ADR-047). */
+    grantPassMonths: z
+      .number({ invalid_type_error: 'تعداد ماه باید عدد باشد.' })
+      .finite({ message: 'تعداد ماه باید عدد متناهی باشد.' })
+      .int({ message: 'تعداد ماه باید عدد صحیح باشد.' })
+      .min(0, { message: 'تعداد ماه نمی‌تواند منفی باشد.' })
+      .max(MAX_GRANT_PASS_MONTHS, { message: 'تعداد ماه حداکثر ۱۲۰ است.' })
       .optional(),
   })
   .strict({ message: 'فیلدهای اضافی در بدنه درخواست مجاز نیست.' });
@@ -313,7 +315,8 @@ const meaningRequiredSchema = z
   });
 
 /**
- * Create Cycle Schema
+ * Create Cycle Schema. No end or length: every season is 90 days and the server opens its months
+ * (ADR-046 §1, ADR-047 §1); a value sent for them is dropped.
  */
 export const createCycleSchema = z.object({
   id: z.string().max(120).optional(),
@@ -323,27 +326,15 @@ export const createCycleSchema = z.object({
     .min(1, { message: 'عنوان فصل الزامی است.' })
     .max(120, { message: 'عنوان فصل حداکثر ۱۲۰ کاراکتر می‌باشد.' }),
   startDate: dateStringSchema,
-  endDate: dateStringSchema,
   targetTheme: meaningRequiredSchema,
-  lengthDays: z.union([z.literal(30), z.literal(90)]).optional(),
   meaningSource: z.enum(['user']).optional().default('user'),
   rules: z.array(z.string().max(200)).max(20).optional().default([]),
   /** The device's logical day when the season was made (ت۶ start floor; offline replay keeps it). */
   clientLogicalToday: dateStringSchema.optional(),
-})
-.superRefine((data, ctx) => {
-  // The range is the length (cycleEndDateFromStart, inclusive): one season is 30 or 90 days, and
-  // `lengthDays` can never say something else than the range (ADR-044).
-  const span = daysBetween(data.startDate, data.endDate) + 1;
-  if (!isAllowedCycleLengthDays(span) || (data.lengthDays !== undefined && data.lengthDays !== span)) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: 'فصل ۳۰ یا ۹۰ روز است و تاریخ پایان باید با طول آن یکی باشد.',
-      path: ['endDate'],
-    });
-  }
-})
-.transform((data) => ({ ...data, lengthDays: daysBetween(data.startDate, data.endDate) + 1 }));
+});
+
+/** «ادامهٔ فصل»: `knownEndDate` is the open end the user saw when they asked. */
+export const continueCycleSchema = z.object({ knownEndDate: dateStringSchema.optional() });
 
 /**
  * Update Cycle Schema
@@ -427,13 +418,13 @@ export const upsertDailyLogSchema = z.object({
 });
 
 /**
- * Create Review Schema (weekly / goal_end / cycle_end)
+ * Create Review Schema (weekly / monthly / goal_end / cycle_end)
  */
 export const createReviewSchema = z
   .object({
     id: z.string().max(120).optional(),
     clientOperationId: z.string().max(120).optional(),
-    scope: z.enum(['weekly', 'goal_end', 'cycle_end'], {
+    scope: z.enum(REVIEW_SCOPES, {
       errorMap: () => ({ message: 'دامنهٔ مرور نامعتبر است.' }),
     }),
     cycleId: z.string().max(120).optional().nullable(),

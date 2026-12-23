@@ -95,12 +95,11 @@ describe('Wave 5 guide routes (memory backend)', () => {
     assert.equal(memoryStore.bootcampProgress.length, 0);
   });
 
-  it('paused: a paused pass keeps the full guide', async () => {
-    setGuideEnd(fromNow(10));
-    memoryStore.users.find((u) => u.id === U)!.passPausedAt = fromNow(-2);
+  it('waiting: a month not opened yet keeps the full guide between seasons', async () => {
+    setGuideEnd(fromNow(-200));
+    memoryStore.users.find((u) => u.id === U)!.passMonthsLeft = 1;
     const me = await api('/api/bootcamp/me');
-    assert.equal(me.json.offer.pass, 'paused');
-    assert.equal(me.json.offer.guide, 'full');
+    assert.equal(me.json.offer.pass, 'active');
     assert.equal((await mark()).status, 200);
   });
 

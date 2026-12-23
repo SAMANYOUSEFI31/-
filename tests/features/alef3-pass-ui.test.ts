@@ -1,12 +1,16 @@
 /**
  * الف۳ (ADR-040 UI, PRD 4.2/5.1): the pass gate answers with a calm dialog (never an error toast or
- * a status code), the pause between seasons is a control in «گذرنامهٔ فصل», the payment dialog has
- * the shared anatomy, and the pause facts are one base for the panel and the server.
+ * a status code), «گذرنامهٔ فصل» shows season months with nothing to pause or cancel (ADR-047), and
+ * the payment dialog has the shared anatomy.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { pauseSeasonFacts } from '../../shared/offer/entitlement.js';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { endOfPassDay, passGateToday } from '../../shared/offer/entitlement.js';
+import { addDaysToDate, formatPersianDate } from '../../shared/utils/dateUtils.js';
+import { SubscriptionPanel } from '../../src/features/profile/components/SubscriptionPanel.js';
 
 const read = (rel: string) => fs.readFileSync(rel, 'utf8');
 /** Source without comments, so a rule is checked on code and copy only. */
@@ -19,7 +23,7 @@ describe('pass gate dialog', () => {
     const host = read('src/app/AppModalHost.tsx');
     assert.match(host, /<PassRequiredDialog/);
     const actions = read('src/app/useAppCycleActions.ts');
-    assert.match(actions, /if \(onPassRequired\) onPassRequired\(passRefusal\)/);
+    assert.match(actions, /if \(onPassRequired\) onPassRequired\(opening\.termsFa\)/);
     assert.match(actions, /if \(onPassRequired\) onPassRequired\(result\.messageFa\)/);
   });
 
@@ -46,13 +50,23 @@ describe('pass gate dialog', () => {
 
 describe('«گذرنامهٔ فصل» panel', () => {
   const src = code('src/features/profile/components/SubscriptionPanel.tsx');
-  it('offers pause and resume through the pass API', () => {
-    // N4: the calls live in the shared handler, used by the panel and the pause bridge.
-    assert.match(src, /usePassPause\(/);
-    const handler = code('src/app/usePassPause.ts');
-    assert.match(handler, /'\/api\/pass\/pause'/);
-    assert.match(handler, /'\/api\/pass\/resume'/);
-    assert.match(src, /pauseSeasonFacts\(/);
+  const now = new Date('2027-02-10T12:00:00.000Z');
+  const panel = (pass: Record<string, unknown>) =>
+    renderToStaticMarkup(React.createElement(SubscriptionPanel, { userProfile: { id: 'u', ...pass } as any, onOpenPaymentModal: () => {}, now }));
+
+  it('shows the months left and how far the opened ones reach; no pause anywhere', () => {
+    const last = addDaysToDate(passGateToday(now.getTime()), 40);
+    const html = panel({ passPlanId: 'cycle_pass_90d', passMonthsLeft: 1, passExpiresAt: endOfPassDay(last) });
+    assert.match(html, /۱ ماه/);
+    assert.ok(html.includes(formatPersianDate(last)));
+    assert.doesNotMatch(html, /pass-ending-notice/);
+    assert.doesNotMatch(src, /مکث|[Pp]ause/);
+  });
+  it('the renewal notice comes only when nothing is left to open', () => {
+    const passExpiresAt = endOfPassDay(addDaysToDate(passGateToday(now.getTime()), 3));
+    assert.match(panel({ passPlanId: 'cycle_pass_90d', passMonthsLeft: 0, passExpiresAt }), /pass-ending-notice/);
+    assert.doesNotMatch(panel({ passPlanId: 'cycle_pass_90d', passMonthsLeft: 2, passExpiresAt }), /pass-ending-notice/);
+    assert.doesNotMatch(panel({}), /pass-ending-notice|pass-months-row/);
   });
   it('is a settings section: header outside the card, facts as rows, no amber', () => {
     assert.match(src, /<SectionHeader/);
@@ -67,27 +81,5 @@ describe('payment dialog anatomy', () => {
     assert.match(src, /<DialogHeader/);
     assert.match(src, /<DialogActions>/);
     assert.doesNotMatch(src, /Crown|ds-section-icon|ds-panel-header|ds-panel-actions/);
-  });
-});
-
-describe('pauseSeasonFacts (one base for server and panel)', () => {
-  const day = (id: string, endDate: string, extra: Record<string, unknown> = {}) => ({
-    id,
-    endDate,
-    createdAt: '2026-11-01T00:00:00.000Z',
-    ...extra,
-  });
-  it('ignores the sample and archived seasons, keeps an early-ended season live', () => {
-    const facts = pauseSeasonFacts(
-      [day('cycle-1', '2027-01-30'), day('a', '2027-01-30', { isArchived: true }), day('b', '2026-12-10')],
-      '2026-12-20'
-    );
-    assert.equal(facts.hasOpenOrUpcomingSeason, false);
-    assert.ok(facts.newestSeasonCreatedAt);
-    const early = pauseSeasonFacts([day('c', '2026-12-25', { isArchived: true, endedEarlyAt: '2026-12-15' })], '2026-12-20');
-    assert.equal(early.hasOpenOrUpcomingSeason, true);
-  });
-  it('the server route uses the same facts', () => {
-    assert.match(read('server/routes/pass.routes.ts'), /pauseSeasonFacts\(await getUserCycles\(userId\), today\)/);
   });
 });

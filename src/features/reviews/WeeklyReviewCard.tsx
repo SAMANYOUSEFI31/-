@@ -186,7 +186,7 @@ export const WeeklyReviewCard: React.FC<WeeklyReviewCardProps> = ({
           </div>
           {guideLesson ? (
             <p className="text-sm text-role-secondary leading-relaxed text-start">
-              درس امروز:{' '}
+              درس بعدی:{' '}
               <Button variant="link" type="button" id="weekly-review-guide-link" onClick={guideLesson.onOpen}>
                 {guideLesson.title}
               </Button>

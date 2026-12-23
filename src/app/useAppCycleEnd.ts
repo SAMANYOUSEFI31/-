@@ -23,7 +23,7 @@ type CreateReviewInput = {
 /**
  * Cycle end (ADR-025) and early end (ADR-023 §4) orchestration.
  * Early end: confirm → today is the last day → cycle-end review.
- * Review: save Review scope cycle_end → archive the cycle → route by decision.
+ * Review: save Review scope cycle_end → the season is completed → route by decision.
  */
 export function useAppCycleEnd(options: {
   cycles: Cycle[];
@@ -61,6 +61,9 @@ export function useAppCycleEnd(options: {
     () => (earlyEndRequest ? cycles.find((c) => c.id === earlyEndRequest.cycleId) || null : null),
     [earlyEndRequest, cycles]
   );
+  // Closing on today itself is an ordinary early end, and the confirmation says so.
+  const closeDate = earlyEndRequest?.month?.endDate;
+  const earlyEndMonthEnd = closeDate && closeDate < logicalToday ? closeDate : null;
   const cycleEndReviewCycle = useMemo(
     () => (cycleEndReviewCycleId ? cycles.find((c) => c.id === cycleEndReviewCycleId) || null : null),
     [cycleEndReviewCycleId, cycles]
@@ -87,6 +90,22 @@ export function useAppCycleEnd(options: {
     const target = cycles.find((c) => c.id === earlyEndRequest.cycleId);
     setEarlyEndRequest(null);
     if (!target || !canEndCycleEarly(target, logicalToday)) return;
+    const { month } = earlyEndRequest;
+    if (month) {
+      // «بستن فصل» of a month review is the season-end review itself; no second one opens.
+      const closed = applyEarlyEnd(target, month.endDate, new Date().toISOString());
+      void onUpdateCycle({ ...closed, reportRead: true });
+      void onCreateReview({
+        scope: 'cycle_end',
+        cycleId: target.id,
+        periodStart: target.startDate,
+        periodEnd: closed.endDate,
+        decision: 'stop',
+        note: month.note,
+      });
+      onStop();
+      return;
+    }
     void onUpdateCycle(applyEarlyEnd(target, logicalToday, new Date().toISOString()));
     // Weekly «پایان»: the weekly stop is stored only now that the end is real.
     if (earlyEndRequest.weekly) {
@@ -100,7 +119,7 @@ export function useAppCycleEnd(options: {
       });
     }
     setCycleEndReviewCycleId(target.id);
-  }, [earlyEndRequest, cycles, logicalToday, onUpdateCycle, onCreateReview, setEarlyEndRequest, setCycleEndReviewCycleId]);
+  }, [earlyEndRequest, cycles, logicalToday, onUpdateCycle, onCreateReview, setEarlyEndRequest, setCycleEndReviewCycleId, onStop]);
 
   const handleCycleEndDecide = useCallback(
     (cycle: Cycle, decision: CycleEndDecision, note?: string) => {
@@ -112,8 +131,8 @@ export function useAppCycleEnd(options: {
         decision,
         note,
       });
-      // Saving the cycle-end review archives the cycle (ADR-025).
-      void onUpdateCycle({ ...cycle, isArchived: true, reportRead: true });
+      // The review completes the season; it never archives it or locks its days (ADR-046 §4).
+      void onUpdateCycle({ ...cycle, reportRead: true });
       setCycleEndReviewCycleId(null);
       const destination = cycleEndDestination(decision);
       if (destination === 'create_prefilled') {
@@ -132,6 +151,7 @@ export function useAppCycleEnd(options: {
 
   return {
     earlyEndCycle,
+    earlyEndMonthEnd,
     cycleEndReviewCycle,
     cycleEndSavedReview,
     handleRequestEarlyEnd,

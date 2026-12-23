@@ -1,5 +1,6 @@
 import {
   memoryStore,
+  ADMIN_SEED_PASS_MONTHS,
   ensureDefaultAdminAndUsers as baseEnsureDefaultAdminAndUsers,
   setPrismaState as baseSetPrismaState,
   harmonizeDatabaseEnv
@@ -89,8 +90,6 @@ export async function ensurePrismaAdmin(): Promise<void> {
       }
     });
 
-    const nextYear = new Date(Date.now() + 365 * 86400000);
-
     if (!existing) {
       await prisma.user.create({
         data: {
@@ -103,7 +102,7 @@ export async function ensurePrismaAdmin(): Promise<void> {
           nightOwlCutoffHour: DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
           accentTheme: 'amber',
           passPlanId: 'cycle_pass_annual',
-          passExpiresAt: nextYear,
+          passMonthsLeft: ADMIN_SEED_PASS_MONTHS,
           paymentRefId: 'REF-ADMIN-MASTER-001'
         }
       });
@@ -115,7 +114,7 @@ export async function ensurePrismaAdmin(): Promise<void> {
           passwordHash: adminHashedPass,
           isAdmin: true,
           name: SUPER_ADMIN_NAME,
-          ...(existing.passExpiresAt ? {} : { passPlanId: 'cycle_pass_annual', passExpiresAt: nextYear })
+          ...(existing.passPlanId ? {} : { passPlanId: 'cycle_pass_annual', passMonthsLeft: ADMIN_SEED_PASS_MONTHS })
         }
       });
     }
@@ -255,16 +254,6 @@ export async function adminCreateTestUser(...args: Parameters<typeof usersModule
   return usersModule.adminCreateTestUser(...args);
 }
 
-export async function claimFreeSeason(...args: Parameters<typeof usersModule.claimFreeSeason>) {
-  assertPersistenceAvailable('claimFreeSeason');
-  return usersModule.claimFreeSeason(...args);
-}
-
-export async function releaseFreeSeason(...args: Parameters<typeof usersModule.releaseFreeSeason>) {
-  assertPersistenceAvailable('releaseFreeSeason');
-  return usersModule.releaseFreeSeason(...args);
-}
-
 // Cycles
 export async function getUserCycles(...args: Parameters<typeof cyclesModule.getUserCycles>) {
   assertPersistenceAvailable('getUserCycles');
@@ -299,6 +288,16 @@ export async function restoreCycle(...args: Parameters<typeof cyclesModule.resto
 export async function deleteCycle(...args: Parameters<typeof cyclesModule.deleteCycle>) {
   assertPersistenceAvailable('deleteCycle');
   return cyclesModule.deleteCycle(...args);
+}
+
+export async function startSeason(...args: Parameters<typeof cyclesModule.startSeason>) {
+  assertPersistenceAvailable('startSeason');
+  return cyclesModule.startSeason(...args);
+}
+
+export async function continueSeason(...args: Parameters<typeof cyclesModule.continueSeason>) {
+  assertPersistenceAvailable('continueSeason');
+  return cyclesModule.continueSeason(...args);
 }
 
 // Logs
@@ -397,6 +396,7 @@ export {
   KPI_TIMEZONE,
   countSnapshotRows,
   loadDisciplineKpiSnapshot,
+  reportedDaysOf,
 } from './analyticsKpis.js';
 export type {
   DisciplineKpis,

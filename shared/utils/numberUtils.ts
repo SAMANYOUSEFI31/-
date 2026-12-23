@@ -37,8 +37,8 @@ export function formatPersianNumber(value: number | string | null | undefined): 
   if (value === null || value === undefined) return '۰';
   const num = typeof value === 'number' ? value : parseFloat(String(value));
   if (isNaN(num)) return toPersianDigits(value);
-  const formatted = num.toLocaleString('en-US');
-  return toPersianDigits(formatted);
+  // The Persian thousands separator, the same as the catalog's prices (shared/config/plans.ts).
+  return toPersianDigits(num.toLocaleString('en-US').replace(/,/g, '٬'));
 }
 
 /**

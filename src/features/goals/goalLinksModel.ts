@@ -27,6 +27,8 @@ export interface GoalLinksModel {
   onUnlinkHabit: (goal: Goal, habitId: string) => void;
   onLinkPillar: (goal: Goal, pillarKey: HabitKey) => void;
   onUnlinkPillar: (goal: Goal, pillarKey: HabitKey) => void;
+  /** «بردن زیر هدف دیگر»: the step counts for `target` from today; returns the Undo. */
+  onMoveStep: (source: Goal, habitId: string, target: Goal) => () => void;
 }
 
 const noop = () => undefined;
@@ -39,6 +41,7 @@ export const EMPTY_GOAL_LINKS: GoalLinksModel = {
   onUnlinkHabit: noop,
   onLinkPillar: noop,
   onUnlinkPillar: noop,
+  onMoveStep: () => noop,
 };
 
 export function goalLinkContext(

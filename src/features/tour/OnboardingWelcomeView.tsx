@@ -5,8 +5,8 @@ import { SeasonTrail } from '../../shared/components/scene/SeasonTrail';
 import { FREE_SEASON_DAYS } from '../../../shared/offer/entitlement';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 
-/** PRD بخش ۲ + ADR-040: the first season is free; said once, under the action it is about. */
-const FREE_NOTE = `فصل اول ${toPersianDigits(FREE_SEASON_DAYS)} روزه و رایگان است، بدون کارت بانکی.`;
+/** PRD بخش ۲ + ADR-047: the first month is free; said once, under the action it is about. */
+const FREE_NOTE = `ماه اول، ${toPersianDigits(FREE_SEASON_DAYS)} روز، رایگان است؛ بدون کارت بانکی.`;
 
 import { Button } from '../../design-system';
 export interface OnboardingWelcomeViewProps {

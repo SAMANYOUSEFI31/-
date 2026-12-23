@@ -1,6 +1,6 @@
 # مدل داده و قوانین پایگاه داده (Data Model SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-043](../decisions/043-postgres-aggregates-and-scale.md)؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ [ADR-042](../decisions/042-return-capacity-season-end.md)؛ مهاجرت‌های `20261223_logged_on_day`، `20261224_rate_limit_bucket` و `20261225_return_move`؛ موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): حذف `hardTask`، `specialMission` و `customHabit*`، افزودن `DailyLog.focusGoalHabitId`، کات‌آف پیش‌فرض ۳ با بازهٔ ۰..۴؛ موج ۵: حذف `GoalHabit.goalId`؛ L1 مشتق است و در اسکیما enum سه‌مقداری نیست؛ تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/`، `server/utils/validation.ts`، `shared/utils/clientCycleId.ts` و قفل مدنی `DailyLog.date`)
+> **آخرین هم‌ترازی با کد:** ۲ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۳ (مهاجرت `20261226_season_months`، [ADR-047](../decisions/047-pass-opens-season-months.md)؛ [ADR-043](../decisions/043-postgres-aggregates-and-scale.md)؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ [ADR-042](../decisions/042-return-capacity-season-end.md)؛ مهاجرت‌های `20261223_logged_on_day`، `20261224_rate_limit_bucket` و `20261225_return_move`؛ موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): حذف `hardTask`، `specialMission` و `customHabit*`، افزودن `DailyLog.focusGoalHabitId`، کات‌آف پیش‌فرض ۳ با بازهٔ ۰..۴؛ موج ۵: حذف `GoalHabit.goalId`؛ L1 مشتق است و در اسکیما enum سه‌مقداری نیست؛ تأییدشده مستقیم از `prisma/schema.prisma`، پوشهٔ `prisma/migrations/`، `server/utils/validation.ts`، `shared/utils/clientCycleId.ts` و قفل مدنی `DailyLog.date`)
 >
 > **منبع حقیقت برای:** ساختار ۱۴ مدل و ۴ Enum پایگاه داده، روابط حذف (`Cascade` / `SetNull`)، کلیدهای یکتا، ایندکس‌ها و فهرست کامل مایگریشن‌ها.
 >
@@ -44,6 +44,7 @@ erDiagram
         UserRole role
         boolean isAdmin
         string passPlanId
+        int passMonthsLeft
         datetime passExpiresAt
         datetime passPausedAt
         datetime passLastPauseAt
@@ -60,6 +61,7 @@ erDiagram
         string startDate
         string endDate
         int lengthDays
+        int passMonths
         string targetTheme
         int inheritedStreak
         string plannedEndDate
@@ -157,13 +159,13 @@ erDiagram
 | مدل                | کلید یکتا (`@@unique`)               | رفتار حذف (`onDelete`)                | نکات کلیدی                                                                    |
 | ------------------ | ------------------------------------ | ------------------------------------- | ----------------------------------------------------------------------------- |
 | `User`             | `email`، `phoneNumber`               | ریشهٔ آبشاری                          | دارای `tokenVersion`، `analyticsOptOut`، `datasetGeneration` (پیش‌فرض ۱) و `nightOwlCutoffHour` (پیش‌فرض ۳، بازهٔ ۰..۴ در Zod) |
-| `Cycle`            | —                                    | `User → Cascade`                      | دارای `lengthDays` (۳۰|۹۰)، `plannedEndDate` و `endedEarlyAt`. شناسهٔ ساخت کلاینت `cycle-` به‌اضافهٔ UUID است، نه فقط `Date.now()` |
+| `Cycle`            | —                                    | `User → Cascade`                      | دارای `lengthDays` (۹۰؛ فصل‌های پیش از موج F2 شاید ۳۰)، `endDate` = آخرین روز باز، `passMonths` = ماه‌هایی که از گذرنامه آمده، `plannedEndDate` و `endedEarlyAt`. شناسهٔ ساخت کلاینت `cycle-` به‌اضافهٔ UUID است، نه فقط `Date.now()` |
 | `DailyLog`         | `(cycleId, date)` و `(userId, date)` | `User` و `Cycle → Cascade`            | `date` رشتهٔ مدنی قفل‌شدهٔ `YYYY-MM-DD` است؛ هر تاریخ فقط مال یک فصل؛ چهار پایهٔ بولی؛ `focusGoalHabitId` (`TEXT` اختیاری، بی‌FK) = انتخاب «مأموریت امروز» بین چند عادت سررسید، که موتور با سررسید همان روز می‌سنجد؛ `DayStatus` فقط `STANDARD` | `INCOMPLETE`؛ `loggedOnDay` (`TEXT` اختیاری) = روز منطقی دستگاه در نخستین نوشتن (`clientLogicalToday`)، فقط برای KPI |
 | `OtpCode`          | —                                    | `User → Cascade` (اختیاری)            | چالش ۵ رقمی با سقف ۵ تلاش و `purpose`                                         |
 | `Subscription`     | `authority`                          | `User → SetNull`                      | `userId` پس از حذف حساب nullable؛ `anonymizedAt`؛ وضعیت `PENDING` | `SUCCESS` | `FAILED` |
 | `BootcampProgress` | `(userId, programId, dayIndex)`      | `User → Cascade`                      | پیشرفت درس‌های راهنمای ماهانه با `revision` و idempotency                     |
 | `ProductEvent`     | —                                    | `User → Cascade` (اختیاری)            | رویدادهای بدون متن آزاد؛ ایندکس روی `(name, serverTs)` و `(userId, serverTs)` |
-| `Review`           | —                                    | `User → Cascade`                      | `scope` (`weekly`|`goal_end`|`cycle_end`)؛ بدون FK مستقیم به `Cycle`/`Goal`   |
+| `Review`           | —                                    | `User → Cascade`                      | `scope` (`weekly`|`monthly`|`goal_end`|`cycle_end`)؛ بدون FK مستقیم به `Cycle`/`Goal`   |
 | `Goal`             | —                                    | `User → Cascade`، `parent → SetNull`  | حذف سخت از API ممنوع (فقط `status='archived'`)                                |
 | `GoalHabit`        | —                                    | `User → Cascade`                      | عادت مستقل است و ستون هدف ندارد؛ هدف فقط از راه `GoalHabitLink` به عادت می‌رسد (ستون قدیمی `goalId` در مهاجرت `20261220_wave5_drop_goalhabit_goalid` حذف شد؛ پیش از حذف، هر جفت بی‌پیوند همان‌طور که M2 می‌ساخت پیوند گرفت). `archivedAt` = وضعیت فعلی؛ `archivedPeriods` (JSON، پیش‌فرض `[]`) = تاریخچهٔ بایگانی: روزهای پیش از بایگانی در شمارش اهداف می‌مانند (مهاجرت `20261215_habit_archive_periods`) |
 | `GoalHabitLink`    | `(goalId, goalHabitId)`              | `User`، `Goal`، `GoalHabit → Cascade` | پیوند چند-به-چند با `pastPeriods` JSON؛ جدا کردن = تغییر وضعیت، نه حذف ردیف   |
@@ -177,7 +179,7 @@ erDiagram
 - `DayStatus`**:** `STANDARD` | `INCOMPLETE` *(مقادیر قدیمی* `FROZEN` *و* `BURNED` *حذف شده‌اند؛ ثبت‌نشده مقدار ذخیره‌شده نیست)*
 - `SubscriptionStatus`**:** `PENDING` | `SUCCESS` | `FAILED`
 
-### زنجیرهٔ ۲۲ مایگریشن موجود (`prisma/migrations/`)
+### زنجیرهٔ ۲۳ مایگریشن موجود (`prisma/migrations/`)
 
 1. `20260901_initial_baseline`
 2. `20260903_phase2b_otp_persistence`
@@ -201,6 +203,7 @@ erDiagram
 20. `20261223_logged_on_day` — افزودن ستون اختیاری `loggedOnDay` به `DailyLog` و `GoalCheckin`: روز منطقی دستگاه در نخستین نوشتن، تا KPI تیک به‌موقعِ آفلاین را از ثبت تأخیری جدا کند (ممیزی Gemini بند ۶). ردیف‌های قبلی `null` می‌مانند و KPI برایشان قاعدهٔ `createdAt` را نگه می‌دارد
 21. `20261224_rate_limit_bucket` — جدول تازهٔ `RateLimitBucket` برای شمارندهٔ مشترک ورود و پیامک ([ADR-044](../decisions/044-server-decides-gate-and-limits.md) §۵). افزایشی است و `five-wave` روی همان دیتابیس بدون تغییر کار می‌کند
 22. `20261225_return_move` — افزودن دو ستون اختیاری `returnMove` (`TEXT`، سقف ۱۲۰ نویسه در Zod) و `returnMoveDone` (`BOOLEAN`) به `DailyLog` ([ADR-042](../decisions/042-return-capacity-season-end.md) §۱). فقط افزایشی: کد `five-wave` که این ستون‌ها را نمی‌شناسد روی همین دیتابیس می‌خواند و می‌نویسد و مقدارشان دست نمی‌خورد
+23. `20261226_season_months` — گذرنامه با ماه فصل ([ADR-047](../decisions/047-pass-opens-season-months.md) §۳): `User.passMonthsLeft` و `Cycle.passMonths` (هر دو `INTEGER NOT NULL DEFAULT 0`)؛ گذرنامهٔ در جریان یا در مکث به ماه گرد به بالا تبدیل می‌شود. افزایشی است: ستون‌های مکث می‌مانند و دیگر خوانده نمی‌شوند
 
 ## ۳. نقشه کد (Code Map)
 

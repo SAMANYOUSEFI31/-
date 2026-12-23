@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Star, Target } from 'lucide-react';
 import { OverflowMenu, type OverflowMenuItem } from '../../shared/components/overlay/OverflowMenu';
 import type { Goal, GoalCheckin, GoalHabit } from '../../../shared/types';
-import { dueGoalsForHabitOn, goalHabitDayKind, type GoalHabitLinkLike } from '../../../shared/engine/goalsEngine';
+import { dueGoalsForHabitOn, goalHabitDayKind, goalsCountingHabitOn, type GoalHabitLinkLike } from '../../../shared/engine/goalsEngine';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
@@ -132,7 +132,11 @@ export const GoalsTodayBlock: React.FC<GoalsTodayBlockProps> = ({
     const out: TodayItem[] = [];
     for (const habit of habits) {
       // One Base: the single due rule (active link + goal range + link period + weekday).
-      const dueGoals = dueGoalsForHabitOn(habit, links, goals, selectedDate);
+      // A past day keeps the steps it counted, the same list its mission is read from (dayFocus.ts).
+      const dueGoals =
+        selectedDate < today
+          ? goalsCountingHabitOn(habit, links, goals, selectedDate)
+          : dueGoalsForHabitOn(habit, links, goals, selectedDate);
       if (dueGoals.length === 0) continue;
       const kind = goalHabitDayKind(habit, selectedDate, checkins, today, habit.id);
       if (kind === 'off' || kind === 'future') continue;

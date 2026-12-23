@@ -900,6 +900,7 @@ export function recoverSystemState(
         rules: Array.isArray(rawCycle.rules) ? rawCycle.rules.filter((r: any) => typeof r === 'string') : [],
         isArchived: Boolean(rawCycle.isArchived),
         reportRead: Boolean(rawCycle.reportRead),
+        passMonths: Number.isInteger(rawCycle.passMonths) && rawCycle.passMonths > 0 ? rawCycle.passMonths : 0,
         isSynced: rawCycle.isSynced !== undefined ? Boolean(rawCycle.isSynced) : false,
         revision: typeof rawCycle.revision === 'number' && Number.isInteger(rawCycle.revision) && rawCycle.revision > 0 ? rawCycle.revision : undefined,
         verdict: rawCycle.verdict && typeof rawCycle.verdict === 'object' ? rawCycle.verdict : undefined

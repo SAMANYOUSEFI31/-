@@ -14,7 +14,7 @@ import {
 } from '../config/security.js';
 import { normalizePhoneNumber } from '../utils/phone';
 import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
-import { applyPassPurchase } from '../../shared/offer/entitlement.js';
+import { creditPassMonths, withSeasonLedger } from './seasonLedger.js';
 
 export function normalizeIdentifier(val: string): string {
   if (!val) return '';
@@ -47,15 +47,11 @@ function toIsoOrNull(value: unknown): string | null {
   return typeof value === 'string' ? value : null;
 }
 
-/** Pass date columns are DateTime in Prisma; ISO strings in DBUser. */
-export const PASS_DATE_FIELDS = ['passExpiresAt', 'passPausedAt', 'passLastPauseAt'] as const;
-
+/** `passExpiresAt` is a DateTime in Prisma and an ISO string in DBUser. */
 export function toPrismaPassDates<T extends Record<string, any>>(payload: T): T {
-  const next: any = { ...payload };
-  for (const key of PASS_DATE_FIELDS) {
-    if (typeof next[key] === 'string') next[key] = new Date(next[key]);
-  }
-  return next;
+  return typeof payload.passExpiresAt === 'string'
+    ? { ...payload, passExpiresAt: new Date(payload.passExpiresAt) }
+    : payload;
 }
 
 /** The one Prisma → DBUser mapper (users and the payment transaction share it). */
@@ -75,9 +71,8 @@ export function mapPrismaUser(user: any): DBUser {
     analyticsOptOut: Boolean(user.analyticsOptOut),
     datasetGeneration: typeof user.datasetGeneration === 'number' ? user.datasetGeneration : 1,
     passPlanId: user.passPlanId ?? null,
+    passMonthsLeft: user.passMonthsLeft ?? 0,
     passExpiresAt: toIsoOrNull(user.passExpiresAt),
-    passPausedAt: toIsoOrNull(user.passPausedAt),
-    passLastPauseAt: toIsoOrNull(user.passLastPauseAt),
     freeSeasonEndsOn: user.freeSeasonEndsOn ?? null,
     createdAt: user.createdAt instanceof Date ? user.createdAt.toISOString() : user.createdAt,
     updatedAt: user.updatedAt instanceof Date ? user.updatedAt.toISOString() : user.updatedAt
@@ -197,9 +192,8 @@ export async function createUser(data: {
     analyticsOptOut: false,
     datasetGeneration: 1,
     passPlanId: null,
+    passMonthsLeft: 0,
     passExpiresAt: null,
-    passPausedAt: null,
-    passLastPauseAt: null,
     freeSeasonEndsOn: null,
     paymentRefId: null,
     createdAt: now,
@@ -339,9 +333,9 @@ export async function adminUpdateUser(
   data: {
     name?: string;
     isAdmin?: boolean;
-    /** Add this many days to the Cycle Pass (same rule as a purchase, ADR-040). */
-    grantPassDays?: number;
-    /** End the pass now (records stay; only new seasons/goals need a pass again). */
+    /** Add season months to the pass and open the running season (same rule as a purchase, ADR-047). */
+    grantPassMonths?: number;
+    /** Take back the months not opened yet; an opened month stays open to its last day. */
     revokePass?: boolean;
   }
 ): Promise<DBUser | null> {
@@ -363,15 +357,15 @@ export async function adminUpdateUser(
   }
 
   if (data.revokePass) {
-    Object.assign(updatePayload, { passExpiresAt: new Date().toISOString(), passPausedAt: null });
-  } else if (typeof data.grantPassDays === 'number' && data.grantPassDays > 0) {
-    Object.assign(
-      updatePayload,
-      applyPassPurchase(targetUser, targetUser.passPlanId || 'cycle_pass_90d', data.grantPassDays)
-    );
+    updatePayload.passMonthsLeft = 0;
   }
-
-  return updateUser(userId, updatePayload);
+  const updated = await updateUser(userId, updatePayload);
+  if (!data.revokePass && typeof data.grantPassMonths === 'number' && data.grantPassMonths > 0) {
+    const months = data.grantPassMonths;
+    return withSeasonLedger(userId, (ledger) =>
+      creditPassMonths(ledger, ledger.user.passPlanId || 'cycle_pass_90d', months));
+  }
+  return updated;
 }
 
 export async function adminCreateTestUser(data: {
@@ -395,33 +389,3 @@ export async function adminCreateTestUser(data: {
   return user;
 }
 
-/**
- * Claim the free first season for a season ending on `endsOn` (ADR-040). Atomic: only an
- * unused free season is claimed, so two concurrent creates cannot both take it.
- */
-export async function claimFreeSeason(userId: string, endsOn: string): Promise<boolean> {
-  if (isPrismaAvailable && prisma) {
-    const result = await prisma.user.updateMany({
-      where: { id: userId, freeSeasonEndsOn: null },
-      data: { freeSeasonEndsOn: endsOn },
-    });
-    return result.count === 1;
-  }
-  const user = memoryStore.users.find((u) => u.id === userId);
-  if (!user || user.freeSeasonEndsOn) return false;
-  user.freeSeasonEndsOn = endsOn;
-  return true;
-}
-
-/** Undo a claim whose season was not created (only the same claim is released). */
-export async function releaseFreeSeason(userId: string, endsOn: string): Promise<void> {
-  if (isPrismaAvailable && prisma) {
-    await prisma.user.updateMany({
-      where: { id: userId, freeSeasonEndsOn: endsOn },
-      data: { freeSeasonEndsOn: null },
-    });
-    return;
-  }
-  const user = memoryStore.users.find((u) => u.id === userId);
-  if (user && user.freeSeasonEndsOn === endsOn) user.freeSeasonEndsOn = null;
-}

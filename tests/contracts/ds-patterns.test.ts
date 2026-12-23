@@ -23,13 +23,12 @@ describe('ADR-033 shared patterns', () => {
     const bf = read('src/features/battlefield/BattlefieldView.tsx');
     // A future day has no banner: the day status panel says it (ADR-039).
     assert.doesNotMatch(bf, /battlefield-future-banner/);
-    for (const id of ['battlefield-before-start-banner', 'battlefield-past-banner', 'battlefield-archived-banner']) {
-      assert.match(bf, new RegExp(`<InlineNotice\\s+id="${id}"`), id);
+    const over = read('src/features/battlefield/components/SeasonOverNotice.tsx');
+    for (const id of ['battlefield-before-start-banner', 'battlefield-past-banner', 'battlefield-season-over-banner']) {
+      assert.match(bf + over, new RegExp(`<InlineNotice\\s+id="${id}"`), id);
     }
-    // Archived is a neutral read-only fact, not «resolved» purple; the state is stated once.
-    const archived = bf.slice(bf.indexOf('id="battlefield-archived-banner"'), bf.indexOf('showMissedDayReview ?'));
-    assert.doesNotMatch(archived, /resolved/);
-    assert.doesNotMatch(archived, /سوابق قفل‌شده/);
+    // A finished season is a neutral fact, not «resolved» purple, and it locks nothing (ADR-046 §4).
+    assert.doesNotMatch(over, /resolved|tone=|قفل|فقط‌خواندنی/);
   });
 
   it('optional in-card sections use Disclosure (aria-expanded + aria-controls)', () => {

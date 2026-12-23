@@ -7,6 +7,7 @@ import type { Cycle, Goal, GoalHabit } from '../../../shared/types';
 import type { GoalHabitLinkLike, GoalPillarLinkLike } from '../../../shared/engine/goalsEngine';
 import { isGoalOpen } from '../../../shared/engine/goalsEngine';
 import { isSampleCycle } from '../../../shared/engine/sampleData';
+import { SEASON_MONTHS, seasonMonthEnd, seasonPlannedEnd } from '../../../shared/engine/seasonMonths';
 import { addDaysToDate } from '../../../shared/utils/dateUtils';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import type { CreateGoalFlowResult } from './CreateGoalFlow';
@@ -78,12 +79,14 @@ export function buildMissionGoal(input: {
   };
 }
 
-/** Last day of the real season running today, or null when none runs or today is its last day. */
+/**
+ * Last planned day (day 90) of the real season running today, also while fewer months are open
+ * (ADR-046 §6); null when none runs or today is that day.
+ */
 export function activeSeasonEnd(cycles: Cycle[], today: string): string | null {
-  const season = cycles.find(
-    (c) => !isSampleCycle(c) && !c.isArchived && c.startDate <= today && today < c.endDate
-  );
-  return season?.endDate ?? null;
+  const season = cycles.find((c) => !isSampleCycle(c) && c.startDate <= today && today <= c.endDate);
+  const end = season ? seasonPlannedEnd(season) : null;
+  return end && end > today ? end : null;
 }
 
 /** Default end of a goal that starts today: the season's last day, else 30 days. */
@@ -109,6 +112,26 @@ function hasPillarLink(goalId: string, ctx: LinksOfGoals): boolean {
 }
 
 /**
+ * «بردن زیر هدف دیگر» (ADR-046 §6): the step of a one-step goal and the goals it can move under.
+ * Offered only for a goal running today that stands alone (no parent, no child) and is exactly one
+ * live step without a linked pillar. null = not such a goal, or nowhere to go.
+ */
+export function stepMoveOf<H extends Pick<GoalHabit, 'id' | 'archivedAt'>>(
+  goal: Goal,
+  goals: Goal[],
+  ctx: Omit<LinksOfGoals, 'habits'> & { habits: H[] },
+  today: string
+): { habit: H; targets: Goal[] } | null {
+  const isRunning = (g: Goal) => isGoalOpen(g) && g.startDate <= today && today <= g.endDate;
+  if (!isRunning(goal) || goal.parentId || goals.some((g) => g.parentId === goal.id)) return null;
+  const ids = attachedHabitIds(goal.id, ctx);
+  if (ids.length !== 1 || hasPillarLink(goal.id, ctx)) return null;
+  const habit = ctx.habits.find((h) => h.id === ids[0]);
+  const targets = goals.filter((g) => g.id !== goal.id && isRunning(g));
+  return habit && targets.length > 0 ? { habit, targets } : null;
+}
+
+/**
  * Where a step written on the Battlefield goes: the one goal running today when it still has no
  * step at all, else null (= a new goal).
  */
@@ -120,15 +143,17 @@ export function quickMissionTarget(goals: Goal[], ctx: LinksOfGoals, today: stri
 }
 
 /**
- * «ادامه» of a season: exactly one running root goal ended with it and that goal is exactly one
+ * «ادامه» into a new season: exactly one running root goal ends with the season (on its last open
+ * day, or on day 90 of a season closed before it) and that goal is exactly one
  * step. Anything richer (two goals, two steps, a linked pillar) is left to its own goal-end review.
  */
 export function continuedMissionOf(
-  seasonEnd: string,
+  season: Pick<Cycle, 'startDate' | 'endDate'>,
   goals: Goal[],
   ctx: Omit<LinksOfGoals, 'habits'> & { habits: GoalHabit[] }
 ): ContinuedMission | null {
-  const ended = goals.filter((g) => !g.parentId && isGoalOpen(g) && g.endDate === seasonEnd);
+  const ends = [season.endDate, seasonMonthEnd(season.startDate, SEASON_MONTHS)];
+  const ended = goals.filter((g) => !g.parentId && isGoalOpen(g) && ends.includes(g.endDate));
   if (ended.length !== 1) return null;
   const [goal] = ended;
   const ids = attachedHabitIds(goal.id, ctx);
@@ -142,4 +167,23 @@ export function continuedMissionOf(
     daysOfWeek: habit.daysOfWeek?.length ? [...habit.daysOfWeek] : [...EVERY_WEEKDAY],
     dimension: (goal.dimension as CreateGoalFlowResult['dimension']) || null,
   };
+}
+
+/**
+ * «ادامه» after a reload: the season form kept its text, not which goal it renews (a payment page in
+ * between is enough). The same line written again for the season after is that renewal, so the
+ * ended goal is closed by it instead of asking for its own review beside a copy of itself.
+ */
+export function renewedMissionOf(
+  text: string,
+  startDate: string,
+  cycles: Cycle[],
+  goals: Goal[],
+  ctx: Omit<LinksOfGoals, 'habits'> & { habits: GoalHabit[] }
+): ContinuedMission | null {
+  const last = cycles
+    .filter((c) => !isSampleCycle(c) && c.endDate < startDate)
+    .sort((a, b) => b.endDate.localeCompare(a.endDate))[0];
+  const mission = last ? continuedMissionOf(last, goals, ctx) : null;
+  return mission && mission.text.trim() === text.trim() ? mission : null;
 }

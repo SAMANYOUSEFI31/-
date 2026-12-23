@@ -7,11 +7,12 @@ import {
   DBUser,
   newEntityId,
 } from './base.js';
-import { mapPrismaUser, toPrismaPassDates } from './users.js';
+import { mapPrismaUser } from './users.js';
+import { creditPassMonths, openSeasonLedger, withSeasonLedger } from './seasonLedger.js';
 import { paymentStep } from '../payment/transitions.js';
 import { holdsPass, utcParam } from './sqlFragments.js';
 import { getPlanById } from '../config/plans.js';
-import { applyPassPurchase, effectivePassEndMs } from '../../shared/offer/entitlement.js';
+import { hasUsablePass, resolveOfferStatus } from '../../shared/offer/entitlement.js';
 
 // -------------------------------------------------------------
 // Helper Mappers
@@ -92,13 +93,20 @@ export async function createSubscriptionRecord(data: {
   return newSub;
 }
 
+function planMonths(planId: string): number {
+  const plan = getPlanById(planId);
+  if (!plan) {
+    throw Object.assign(new Error(`Unknown plan on a pending transaction: ${planId}`), { code: 'INVALID_PLAN' });
+  }
+  return plan.seasonMonths;
+}
+
 /**
  * Completes a subscription and atomically grants the Cycle Pass for the target user.
  * Phase 5A Work Package 4 & 5:
  * - Prisma path: completed in a single ACID transaction via prisma.$transaction.
  * - Idempotent: repeated verify returns confirmed result without re-extending the pass or duplicate side effects.
  * - Concurrency safe: only winning conditional transition applies side effects.
- * - Local fallback: atomic all-or-nothing rollback on any failure.
  */
 export async function completeSubscription(
   authority: string,
@@ -153,112 +161,66 @@ export async function completeSubscription(
         return recheck && paymentStep(recheck.status, 'SUCCESS') === 'noop' ? withOwner(recheck) : null;
       }
 
-      // Authoritative pass extension (ADR-040): the plan's days, added exactly once.
-      const plan = getPlanById(match.planId);
-      if (!plan || !plan.durationDays) {
-        throw Object.assign(new Error(`Unknown plan on a pending transaction: ${match.planId}`), { code: 'INVALID_PLAN' });
-      }
-      const targetUser = await tx.user.findUnique({ where: { id: match.userId } });
-      const now = new Date();
-      const mappedUser = targetUser ? mapPrismaUser(targetUser) : null;
-      const pass = applyPassPurchase(mappedUser ?? {}, plan.id, plan.durationDays, now);
-      const calculatedExpiresAt = new Date(effectivePassEndMs(pass, now.getTime()) ?? now.getTime());
+      // The plan's season months, added exactly once, open the running season in the same
+      // transaction (ADR-047 §3), so closing the browser after paying loses nothing.
+      const months = planMonths(match.planId);
+      const ledger = await openSeasonLedger(tx, match.userId);
+      if (!ledger) return null;
+      const updatedUser = await creditPassMonths(ledger, match.planId, months, { paymentRefId: refId });
 
-      // Persist calculated expiration on subscription
+      // Persist where the pass reaches after this purchase
       const updatedSub = await tx.subscription.update({
         where: { authority },
         data: {
-          expiresAt: calculatedExpiresAt
+          expiresAt: updatedUser.passExpiresAt ? new Date(updatedUser.passExpiresAt) : null
         }
-      });
-
-      // Atomically apply the pass
-      const updatedUser = await tx.user.update({
-        where: { id: match.userId },
-        data: toPrismaPassDates({ ...pass, paymentRefId: refId })
       });
 
       return {
         ...mapPrismaSubscription(updatedSub),
-        user: mapPrismaUser(updatedUser)
+        user: updatedUser
       };
     });
   }
 
-  // Local fallback mode (atomic all-or-nothing with snapshot rollback)
-  const idx = memoryStore.subscriptions.findIndex(s => s.authority === authority);
-  if (idx === -1) {
+  // Local fallback mode: same steps, one purchase of a user at a time
+  const found = memoryStore.subscriptions.find(s => s.authority === authority);
+  if (!found) {
     return null;
   }
-
-  const existing = memoryStore.subscriptions[idx];
-  if (options?.expectedUserId && existing.userId !== options.expectedUserId) {
+  if (options?.expectedUserId && found.userId !== options.expectedUserId) {
     const err: any = new Error('شما دسترسی به تایید یا مشاهده تراکنش کاربر دیگری را ندارید.');
     err.code = 'FORBIDDEN';
     throw err;
   }
 
-  const step = paymentStep(existing.status, 'SUCCESS');
-
+  const step = paymentStep(found.status, 'SUCCESS');
   if (step === 'noop') {
-    const u = memoryStore.users.find(u => u.id === existing.userId);
-    return {
-      ...existing,
-      status: 'SUCCESS',
-      user: u ? { ...u } : undefined
-    };
+    const u = memoryStore.users.find(u => u.id === found.userId);
+    return { ...found, status: 'SUCCESS', user: u ? { ...u } : undefined };
   }
-
-  if (step === 'refused') {
+  if (step === 'refused' || !found.userId) {
     return null;
   }
 
-  const userIdx = memoryStore.users.findIndex(u => u.id === existing.userId);
-  if (userIdx === -1) {
-    return null;
-  }
-
-  const targetUser = memoryStore.users[userIdx];
-  const plan = getPlanById(existing.planId);
-  if (!plan || !plan.durationDays) {
-    throw Object.assign(new Error(`Unknown plan on a pending transaction: ${existing.planId}`), { code: 'INVALID_PLAN' });
-  }
-  const now = new Date();
-  const entitled = { ...applyPassPurchase(targetUser, plan.id, plan.durationDays, now), paymentRefId: refId };
-  const calculatedExpiresAt = new Date(effectivePassEndMs(entitled, now.getTime()) ?? now.getTime()).toISOString();
-  const nowStr = now.toISOString();
-
-  // Snapshot for atomic rollback
-  const subSnapshot = { ...memoryStore.subscriptions[idx] };
-  const userSnapshot = { ...memoryStore.users[userIdx] };
-
-  try {
+  const months = planMonths(found.planId);
+  return withSeasonLedger(found.userId, async (ledger) => {
+    const idx = memoryStore.subscriptions.findIndex(s => s.authority === authority);
+    const current = memoryStore.subscriptions[idx];
+    // Another verify of this purchase finished first.
+    const now = paymentStep(current.status, 'SUCCESS');
+    if (now !== 'apply') return now === 'noop' ? { ...current, status: 'SUCCESS', user: ledger.user } : null;
+    const user = await creditPassMonths(ledger, current.planId, months, { paymentRefId: refId });
     memoryStore.subscriptions[idx] = {
-      ...existing,
+      ...current,
       status: 'SUCCESS',
       refId,
       cardPan: cardPan ?? null,
-      expiresAt: calculatedExpiresAt,
-      updatedAt: nowStr
+      expiresAt: user.passExpiresAt ?? null,
+      updatedAt: new Date().toISOString()
     };
-
-    memoryStore.users[userIdx] = {
-      ...targetUser,
-      ...entitled,
-      updatedAt: nowStr
-    };
-
-
-    return {
-      ...memoryStore.subscriptions[idx],
-      user: memoryStore.users[userIdx]
-    };
-  } catch (error) {
-    // Rollback snapshot on failure
-    memoryStore.subscriptions[idx] = subSnapshot;
-    memoryStore.users[userIdx] = userSnapshot;
-    throw error;
-  }
+    return { ...memoryStore.subscriptions[idx], user };
+  });
 }
 
 /**
@@ -397,7 +359,9 @@ export async function adminGetOverviewStats(): Promise<{
       prisma.dailyLog.count({ where: { date: todayIso } }),
       prisma.subscription.aggregate({ where: { status: 'SUCCESS' }, _sum: { amount: true } }),
       prisma.dailyLog.count(),
-      prisma.cycle.count({ where: { isArchived: false } })
+      prisma.cycle.count({
+        where: { startDate: { lte: todayIso }, endDate: { gte: todayIso }, endedEarlyAt: null }
+      })
     ]);
 
     return {
@@ -411,7 +375,7 @@ export async function adminGetOverviewStats(): Promise<{
   }
 
   const users = memoryStore.users;
-  const passHolders = users.filter(u => (effectivePassEndMs(u) ?? 0) > Date.now()).length;
+  const passHolders = users.filter(u => hasUsablePass(resolveOfferStatus(u))).length;
   const logsToday = memoryStore.dailyLogs.filter(l => l.date === todayIso);
   // todayIso is already Asia/Tehran civil date
   const activeUserIds = new Set(logsToday.map(l => l.userId));
@@ -426,6 +390,8 @@ export async function adminGetOverviewStats(): Promise<{
     activeToday: activeUserIds.size,
     totalRevenueToman,
     totalLogs: memoryStore.dailyLogs.length,
-    activeCycles: memoryStore.cycles.filter(c => !c.isArchived).length
+    activeCycles: memoryStore.cycles.filter(
+      c => c.startDate <= todayIso && todayIso <= c.endDate && !c.endedEarlyAt
+    ).length
   };
 }

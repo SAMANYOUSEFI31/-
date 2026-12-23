@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Archive, ArchiveRestore, CalendarDays, GitBranch, History, Home, Pencil, Plus, Repeat, Unlink } from 'lucide-react';
+import { Archive, ArchiveRestore, CalendarDays, CornerUpLeft, GitBranch, History, Home, Pencil, Plus, Repeat, Unlink } from 'lucide-react';
 import { GoalsTodayBlock } from './GoalsTodayBlock';
 import type { Goal, GoalCheckin, GoalHabit, HabitKey, Review } from '../../../shared/types';
 import { buildGoalTracks, goalProgress, summarizeGoalTracks } from '../../../shared/engine/goalsEngine';
@@ -32,6 +32,7 @@ import { isFeatureEnabled, type FeatureFlags } from '../../../shared/config/feat
 import { DimensionChips } from './DimensionChips';
 import { GoalDayKindCalendar } from './GoalDayKindCalendar';
 import { HabitBankPicker } from './HabitBankPicker';
+import { stepMoveOf } from './missionGoal';
 import { WeekdayPicker } from './WeekdayPicker';
 import { ImplementationIntentionFields } from './ImplementationIntentionFields';
 import {
@@ -46,7 +47,7 @@ import {
   PERSIAN_WEEKDAY_SHORT,
 } from './goalsLabels';
 
-import { Button, TextArea, TextField, Card, DialogActions, DialogBody, DialogHeader, List, ListRow, PageHeader, SectionHeader } from '../../design-system';
+import { Button, TextArea, TextField, Card, DialogActions, DialogBody, DialogHeader, List, ListRow, PageHeader, RowButton, SectionHeader } from '../../design-system';
 export interface GoalDetailViewProps {
   goal: Goal;
   parent?: Goal | null;
@@ -65,6 +66,8 @@ export interface GoalDetailViewProps {
   onArchiveGoal: (goal: Goal) => void;
   /** Archived goals: back to the list (owner authority, docs/reference/09 D12). */
   onRestoreGoal?: (goal: Goal) => void;
+  /** «بردن زیر هدف دیگر»; the caller leaves this page and shows the Undo. */
+  onMoveStep?: (habit: GoalHabit, target: Goal) => void;
   onAddHabit: (
     goal: Goal,
     input: {
@@ -114,6 +117,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
   onSaveGoal,
   onArchiveGoal,
   onRestoreGoal,
+  onMoveStep,
   onAddHabit,
   onUpdateHabit,
   onGoalEndDecide,
@@ -132,6 +136,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
     (goal.dimension as HabitDimensionId | '') || ''
   );
   const [showAddHabit, setShowAddHabit] = useState(false);
+  const [showMove, setShowMove] = useState(false);
   const [customTitle, setCustomTitle] = useState('');
   const [customDone, setCustomDone] = useState('');
   const [customIntention, setCustomIntention] =
@@ -156,6 +161,10 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
   );
   const tracks = useMemo(() => buildGoalTracks(goal, ctx, today), [goal, ctx, today]);
   const summary = useMemo(() => summarizeGoalTracks(goal, tracks, today), [goal, tracks, today]);
+  const move = useMemo(
+    () => (onMoveStep ? stepMoveOf(goal, goalsForLinks, { ...ctx, habits, pillarLinks: goalLinks.pillarLinks }, today) : null),
+    [onMoveStep, goal, goalsForLinks, ctx, habits, goalLinks.pillarLinks, today]
+  );
   const goalIsOpen = (goal.status || 'active') === 'active';
   const undo = useUndoNotice();
 
@@ -345,7 +354,9 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
         <List>
           {goalHabits.length === 0 && goalPillars.length === 0 ? (
             <li className="text-sm text-role-secondary leading-relaxed">
-              هنوز عادتی برای این هدف نیست.
+              {tracks.length > 0
+                ? 'این هدف دیگر گامی ندارد؛ ثبت‌های قبلی‌اش در شمارش بالا مانده است.'
+                : 'هنوز عادتی برای این هدف نیست.'}
             </li>
           ) : (
             goalHabits.map((h) => {
@@ -406,6 +417,12 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                       بایگانی عادت
                     </Button>
                   )}
+                  {move?.habit.id === h.id ? (
+                    <Button variant="ghost" type="button" id="goal-detail-move-step" onClick={() => setShowMove(true)}>
+                      <CornerUpLeft aria-hidden="true" />
+                      بردن زیر هدف دیگر
+                    </Button>
+                  ) : null}
                 </ListRow>
               );
             })
@@ -543,6 +560,49 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             </Button>
           </DialogActions>
         </form>
+      </Dialog>
+
+      <Dialog
+        open={showMove && move !== null}
+        onClose={() => setShowMove(false)}
+        size="sm"
+        titleId="move-step-title"
+        descriptionId="move-step-desc"
+      >
+        <div className="flex flex-col min-h-0 flex-1" dir="rtl">
+          <DialogHeader
+            titleId="move-step-title"
+            icon={<CornerUpLeft />}
+            title="بردن زیر هدف دیگر"
+            descriptionId="move-step-desc"
+            description={`«${move?.habit.title ?? ''}» از امروز در هدفی که انتخاب می‌کنی شمرده می‌شود. روزهای قبل همین‌جا می‌مانند و این هدف بایگانی می‌شود.`}
+          />
+          <DialogBody>
+            <List id="move-step-targets">
+              {move?.targets.map((g) => (
+                <ListRow key={g.id}>
+                  <RowButton
+                    layout="item"
+                    onClick={() => {
+                      setShowMove(false);
+                      onMoveStep?.(move.habit, g);
+                    }}
+                  >
+                    <span className="ds-row-item__text">
+                      <span className="ds-row-item__title">{g.title}</span>
+                      <span className="ds-row-item__meta">تا {formatPersianDate(g.endDate, { short: true })}</span>
+                    </span>
+                  </RowButton>
+                </ListRow>
+              ))}
+            </List>
+          </DialogBody>
+          <DialogActions>
+            <Button variant="ghost" type="button" onClick={() => setShowMove(false)}>
+              انصراف
+            </Button>
+          </DialogActions>
+        </div>
       </Dialog>
 
       <Dialog

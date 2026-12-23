@@ -1,6 +1,6 @@
 # قوانین خالص دامنه و موتورهای منطقی (Domain Rules SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (N5: محافظ روز بسته؛ موج N2: هدف‌های فصل و شمارش «مأموریت این فصل»؛ ADR-042 §۱–۲: حرکت بازگشت و افت ظرفیت؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md))؛ پیش از آن ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (ممیزی Gemini: تنفس زنجیره بسته، `loggedOnDay`؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): چهار پایه، وضعیت ساختاری روز، «مأموریت امروز»، پنجرهٔ ثبت با تأخیر، تنفس زنجیره؛ تأییدشده از `shared/engine/bushidoCalculations.ts`، `dayFocus.ts`، `dayEditWindow.ts`، `returnAbsence.ts`، `cycleEnd.ts`، `firstRun.ts` و `incompleteAutopsy.ts`)
+> **آخرین هم‌ترازی با کد:** ۲ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۳ (موج F1: تکمیل جدا از بایگانی، [ADR-046](../decisions/046-one-season-three-months.md))؛ پیش از آن ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (N5: محافظ روز بسته؛ موج N2: هدف‌های فصل و شمارش «مأموریت این فصل»؛ ADR-042 §۱–۲: حرکت بازگشت و افت ظرفیت؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md))؛ پیش از آن ۳۰ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۱ (ممیزی Gemini: تنفس زنجیره بسته، `loggedOnDay`؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): چهار پایه، وضعیت ساختاری روز، «مأموریت امروز»، پنجرهٔ ثبت با تأخیر، تنفس زنجیره؛ تأییدشده از `shared/engine/bushidoCalculations.ts`، `dayFocus.ts`، `dayEditWindow.ts`، `returnAbsence.ts`، `cycleEnd.ts`، `firstRun.ts` و `incompleteAutopsy.ts`)
 >
 > **منبع حقیقت برای:** وضعیت ساختاری روز (پایه‌ها، روز استاندارد، روز پیشرو)، «مأموریت امروز»، پنجرهٔ ثبت با تأخیر، الگوریتم زنجیره، ماشین حالت فصل و روز، قوانین جایگذاری و پیوند اهداف، و پنجره‌های مرور.
 >
@@ -67,7 +67,7 @@ stateDiagram-v2
 
 ### ۲.۳. فصل عمر فصل، پایان زودهنگام و انتخاب پیش‌فرض
 
-طول فصل (`lengthDays`) برابر $30$ یا $90$ روز است و `endDate = startDate + (lengthDays - 1)`؛ سرور جز این را رد می‌کند. شروع حداکثر ۳۰ روز پس از امروز یا پس از پایان فصلِ در جریان است (`latestSeasonStartDate`). وضعیت فصل ذخیره نمی‌شود و به این ترتیب محاسبه می‌شود: `overlap_error` ← `archived` ← `upcoming` ← `ready_for_court` (وقتی `logicalToday > endDate` یا `endedEarlyAt` پر است و `reportRead === false`) ← `active`.
+فصل تازه همیشه $90$ روز (`lengthDays`) در سه ماه ۳۰روزه است و `endDate` آخرین روزِ باز آن؛ هر دو را سرور می‌نویسد و باز شدن ماه بعد فقط `endDate` را جلو می‌برد ([ADR-047](../decisions/047-pass-opens-season-months.md)، شبکهٔ ماه‌ها در `shared/engine/seasonMonths.ts`). فصل ۳۰روزهٔ قدیمی همان می‌ماند. مأموریت فصل تا روز ۹۰ برنامه می‌شود، حتی وقتی فقط ماه اول باز است. شروع حداکثر ۳۰ روز پس از امروز یا پس از پایان فصلِ در جریان است (`latestSeasonStartDate`). وضعیت فصل ذخیره نمی‌شود و به این ترتیب محاسبه می‌شود: `overlap_error` ← `upcoming` ← فصل تمام‌شده (`isSeasonOver`: `logicalToday > endDate` یا `endedEarlyAt` پر) که با `isArchived` می‌شود `archived`، با `reportRead` می‌شود `completed` و وگرنه `ready_for_court` ← `active`. تاریخ تصمیم می‌گیرد؛ پرچم بایگانی هیچ‌جا به معنای «زنده نیست» خوانده نمی‌شود ([ADR-046](../decisions/046-one-season-three-months.md) §۴).
 
 ```mermaid
 stateDiagram-v2
@@ -75,20 +75,26 @@ stateDiagram-v2
     [*] --> active: startDate <= today
     upcoming --> active: startDate reached
     active --> ready_for_review: today > endDate OR early end confirmed
-    ready_for_review --> archived: cycle_end review saved
-    archived --> active: unarchive (no overlap & range open)
-    archived --> ready_for_review: unarchive (no overlap & range past)
+    ready_for_review --> completed: cycle_end review saved
+    completed --> archived: manual archive
+    ready_for_review --> archived: manual archive
+    archived --> completed: unarchive (reviewed)
+    archived --> ready_for_review: unarchive (not reviewed)
+    ready_for_review --> active: return to season (early end only)
+    completed --> active: return to season (early end only)
+    archived --> active: return to season (early end only)
 
 ```
 
-- **پایان زودهنگام (**`applyEarlyEnd`**):** `plannedEndDate` مقدار قبلی `endDate` را نگه می‌دارد، `endDate` برابر `logicalToday` می‌شود و `endedEarlyAt` ثبت می‌گردد. بایگانی فقط با ثبت مرور پایان فصل انجام می‌شود.
-- **خروج از بایگانی (**`resolveUnarchive`**):** اگر بازهٔ بازیابی‌شده با فصل فعال دیگری تداخل نکند، `plannedEndDate` برمی‌گردد. سرور همین قاعده را مستقل چک می‌کند (`400 CYCLE_OVERLAP`، [`api.md`](./api.md) §۴).
-- **انتخاب فصل پیش‌فرض (**`pickDefaultCycleId`**):** اولویت ۱: فصل واقعی زندهٔ پوشش‌دهندهٔ امروز ← ۲: جدیدترین فصل تمام‌شدهٔ منتظر مرور ← ۳: نزدیک‌ترین فصل آینده ← ۴: جدیدترین فصل واقعی بایگانی‌شده ← ۵: نمونه.
+- **پایان زودهنگام (**`applyEarlyEnd`**):** `plannedEndDate` مقدار قبلی `endDate` را نگه می‌دارد، `endDate` برابر `logicalToday` می‌شود و `endedEarlyAt` ثبت می‌گردد.
+- **تکمیل و بایگانی:** ثبت مرور پایان `reportRead = true` می‌کند و چیزی را قفل نمی‌کند. `isArchived` انتخاب دستی کاربر برای کنار گذاشتن فصل تمام‌شده از فهرست است و مالکیت روز را عوض نمی‌کند.
+- **بازگشت به فصل (**`resolveReturnToSeason`**):** فقط برای پایان زودهنگام و تا وقتی `plannedEndDate` نگذشته؛ اگر آن روزها مال فصل دیگری نشده باشد، پایان برنامه‌ریزی‌شده برمی‌گردد. سرور همین قاعده را مستقل چک می‌کند (`400 CYCLE_OVERLAP`، [`api.md`](./api.md) §۴).
+- **انتخاب فصل پیش‌فرض (**`pickDefaultCycleId`**):** اولویت ۱: فصل واقعی پوشش‌دهندهٔ امروز ← ۲: جدیدترین فصل تمام‌شدهٔ منتظر مرور (نه مرورشده، نه بایگانی‌شده) ← ۳: نزدیک‌ترین فصل آینده ← ۴: جدیدترین فصل واقعی ← ۵: نمونه.
 
 ### ۲.۳.۱. تعلق روز به فصل و روزهای بین دو فصل (`shared/engine/cycleDayRange.ts`، ADR-039 §۷)
 
-- **تعلق با تاریخ است (`logBelongsToCycle`):** یک `DailyLog` برای فصلی شمرده می‌شود که بازهٔ `startDate..endDate` آن تاریخش را بپوشاند، صرف‌نظر از `cycleId` ثبت‌شده؛ چون سرور هم‌پوشانی فصل‌ها را رد می‌کند، هر تاریخ حداکثر یک فصل دارد. ردیف نمونه هرگز در فصل واقعی و ردیف واقعی هرگز در نمونه شمرده نمی‌شود. در تاریخ مشترک، ردیف خود فصل مقدم است (`compareCycleLogs`). متریک‌ها، سوابق، ماتریس عادت، کالبدشکافی، بازگشت و شمارش هفتگی همه از همین تابع عبور می‌کنند.
-- **پس از پایان، ثبت باز است:** روز بعد از پایان فصل تا بایگانی ثبت‌شدنی است و با همان `cycleId` نوشته می‌شود؛ برای فصل تمام‌شده شمرده نمی‌شود و به محض ساخت فصلی که آن تاریخ را بپوشاند مال آن است، بدون جابه‌جایی ردیف.
+- **تعلق با تاریخ است (`logBelongsToCycle`):** یک `DailyLog` برای فصلی شمرده می‌شود که بازهٔ `startDate..endDate` آن تاریخش را بپوشاند، صرف‌نظر از `cycleId` ثبت‌شده؛ چون سرور هم‌پوشانی فصل‌ها را، با حساب کردن فصل‌های بایگانی‌شده، رد می‌کند، هر تاریخ حداکثر یک فصل دارد (`seasonCoveringDate`). ردیف نمونه هرگز در فصل واقعی و ردیف واقعی هرگز در نمونه شمرده نمی‌شود. در تاریخ مشترک، ردیف خود فصل مقدم است (`compareCycleLogs`). متریک‌ها، سوابق، ماتریس عادت، کالبدشکافی، بازگشت و شمارش هفتگی همه از همین تابع عبور می‌کنند.
+- **پس از پایان، ثبت باز است:** روز بعد از پایان فصل همیشه ثبت‌شدنی است، پیش و پس از مرور پایان یا بایگانی، و با همان `cycleId` نوشته می‌شود؛ برای فصل تمام‌شده شمرده نمی‌شود و به محض ساخت فصلی که آن تاریخ را بپوشاند مال آن است، بدون جابه‌جایی ردیف.
 - **حذف فصل (`adoptionTargetOnCycleDelete`):** ردیف‌های بعد از پایان فصل حذف‌شده که فصل دیگری می‌پوشاند به آن فصل منتقل می‌شوند (اگر آن فصل همان تاریخ را از قبل نداشته باشد)؛ بقیه با فصل حذف می‌شوند. سرور (`server/db/cycles.ts`) و کلاینت (`useAppCycleActions`) همین تابع را صدا می‌زنند.
 
 ### ۲.۴. قوانین اهداف، پیوندها و پیشرفت (`goalsEngine.ts`)
@@ -112,7 +118,9 @@ $$\text{executionPercent} = \begin{cases} \text{null} & \text{if } \text{expecte
 
 ### ۲.۵. قوانین مرورها (`reviewEngine.ts` و `goalsEngine.ts`)
 
-- **مرور هفتگی:** پنجره‌های غلتان ۷ روزه از شروع فصل (`[start + 7k, start + 7k + 6]`). فقط **آخرین** پنجرهٔ تمام‌شده (`logicalToday > periodEnd`) که مرور کامل ندارد سررسید می‌شود (بدون انباشت هفته‌های قدیمی). مهلت «بعداً» = ۲۴ ساعت.
+- **ایستگاه‌ها (**`seasonStations`**):** هفته‌ها در پایان روزهای ۷، ۱۴ و ۲۱ هر ماه فصل، مرور ماه در پایان روز ۳۰ و ۶۰ و مرور پایان فصل در روز ۹۰؛ جمعاً ۱۲ ([ADR-046](../decisions/046-one-season-three-months.md) §۲). فقط **آخرین** ایستگاه تمام‌شده (`logicalToday > periodEnd`) می‌تواند سررسید باشد. مهلت «بعداً» = ۲۴ ساعت.
+- **مرور ماه (**`findDueMonthReview`**):** روز آخرِ باز تا وقتی `nextSeasonMonth` ماه بعدی می‌دهد مرور ماه است، وگرنه مرور پایان فصل. مرور `cycle_end` که آن ماه را پوشانده جای مرور ماه را می‌گیرد.
+- **بستن در پایان ماه:** اگر فصل با `reportRead` درست روی روز آخر ماهی که هنوز دارد بسته شود، سرور `endedEarlyAt` را خالی می‌کند. چیزی زودتر قطع نشده و «ادامهٔ فصل» ممکن می‌ماند.
 - **مرور پایان هدف (**`goalReviewDue`**):** هدف `active` با `endDate < today` و بدون مرور `goal_end` (جز `later`).
 
 ### ۲.۶. روزهای ارزیابی‌شده
@@ -142,11 +150,11 @@ $$\text{executionPercent} = \begin{cases} \text{null} & \text{if } \text{expecte
 | «مأموریت امروز»، سررسید روز باز و بسته، روز پیشرو | `shared/engine/dayFocus.ts` |
 | هدف‌های فصل، شمارش «مأموریت این فصل» | `shared/engine/seasonGoals.ts`، `seasonMission.ts` |
 | پنجرهٔ ثبت با تأخیر | `shared/engine/dayEditWindow.ts` · سرور: `server/utils/logDateWindow.ts` |
-| پایان فصل، پایان زودهنگام و خروج از بایگانی | `shared/engine/cycleEnd.ts`            |
+| پایان، تکمیل، پایان زودهنگام و بازگشت به فصل | `shared/engine/cycleEnd.ts`            |
 | تعلق روز به فصل، روزهای بین دو فصل، انتقال هنگام حذف | `shared/engine/cycleDayRange.ts` |
 | انتخاب فصل پیش‌فرض                         | `shared/engine/cycleSelection.ts`      |
 | قوانین اهداف، پیوندها، شمارش و پیشرفت        | `shared/engine/goalsEngine.ts`         |
-| پنجره‌های مرور هفتگی                         | `shared/engine/reviewEngine.ts`        |
+| ایستگاه‌های مرور و مرور ماه                         | `shared/engine/reviewEngine.ts`        |
 | ورود اول و دروازهٔ حساب                      | `shared/engine/firstRun.ts`            |
 | تشخیص و پاک‌سازی دادهٔ نمونه                 | `shared/engine/sampleData.ts`          |
 | مربی قاعده‌محور محلی                         | `shared/engine/deterministicSensei.ts` |

@@ -6,11 +6,13 @@
  * All fragments are constants: user input only ever travels as a bind parameter.
  */
 import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
-import { PASS_PAUSE_MAX_DAYS } from '../../shared/offer/entitlement.js';
 import { SAMPLE_CYCLE_ID, SAMPLE_CYCLE_ID_PREFIX } from '../../shared/engine/sampleData.js';
 
 /** Days after a free season or a pass ends in which a purchase still counts (offer KPIs). */
 export const PASS_FOLLOWUP_DAYS = 14;
+
+/** The first days of month two in which a reported day counts (month_two_first_log). */
+export const MONTH_TWO_FIRST_DAYS = 7;
 
 /** Bind parameter holding an ISO string (or null) → UTC `timestamp`, the type Prisma stores. */
 export const utcParam = (n: number) => `($${n}::text::timestamptz at time zone 'UTC')`;
@@ -43,13 +45,9 @@ export const factless = (l: string) =>
     .map((c) => `${l}."${c}"`)
     .join(', ')}) !~ '\\S')`;
 
-/** effectivePassEndMs (shared/offer/entitlement.ts); `now` is a UTC timestamp expression. */
-export const effectivePassEnd = (u: string, now: string) =>
-  `(${u}."passExpiresAt" + case when ${u}."passPausedAt" is null then interval '0' else ` +
-  `greatest(interval '0', least(${now}, ${u}."passPausedAt" + interval '${PASS_PAUSE_MAX_DAYS} days') - ${u}."passPausedAt") end)`;
-
-/** A pass the user can use now (active or paused). False, never null, without a pass. */
-export const holdsPass = (u: string, now: string) => `coalesce(${effectivePassEnd(u, now)} > ${now}, false)`;
+/** hasUsablePass(resolveOfferStatus(u)) (shared/offer/entitlement.ts); `now` is a UTC timestamp expression. */
+export const holdsPass = (u: string, now: string) =>
+  `(${u}."passMonthsLeft" > 0 or coalesce(${u}."passExpiresAt" > ${now}, false))`;
 
 /** !isReservedSampleCycleId (shared/engine/sampleData.ts). */
 export const realCycle = (c: string) =>

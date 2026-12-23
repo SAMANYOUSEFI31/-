@@ -13,13 +13,10 @@ import { DayHorizon } from './DayHorizon';
 export function DayStatusHero({
   computed,
   isFuture = false,
-  isClosed = false,
   lastActionAt = 0,
 }: {
   computed: DailyComputed;
   isFuture?: boolean;
-  /** The season is archived: its pillars are locked, so no line asks for one (the banner says why). */
-  isClosed?: boolean;
   /** When the user last tapped something that can change today's tier (drives the one-time halo). */
   lastActionAt?: number;
 }) {
@@ -43,7 +40,7 @@ export function DayStatusHero({
       visual={<DayHorizon pillarsDone={pillarsDoneCount} mastery={isMastery} lastActionAt={lastActionAt} />}
       intent={intent}
       title={title}
-      message={isClosed ? undefined : <span id="battlefield-coach-commentary">{computed.coachStatusLabel}</span>}
+      message={<span id="battlefield-coach-commentary">{computed.coachStatusLabel}</span>}
       footer={
         <Progress
           value={pillarsDoneCount}

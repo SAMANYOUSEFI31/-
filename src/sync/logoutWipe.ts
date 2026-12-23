@@ -29,6 +29,7 @@ import {
 
 const SESSION_PRIVATE_PREFIXES = [
   'bushido_weekly_snooze_',
+  'bushido_cycle_end_snooze_', // month reviews too
   'bushido_next_move_',
   'bushido_custom_habit_prompt_dismissed',
   MISSED_DAY_REVIEW_DISMISSAL_PREFIX,

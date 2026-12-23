@@ -3,7 +3,7 @@
  * - goals need a season first (or a pass): no endless free goals before the free season starts;
  * - a season starts at most SEASON_START_LEAD_DAYS ahead, so the free window cannot be parked years away;
  * - floor and ceiling hold when `clientLogicalToday` is missing;
- * - `lengthDays` matches the range, the inherited streak is computed from the stored days,
+ * - the range is written by the server, the inherited streak is computed from the stored days,
  *   and a planned end can never be raised to lengthen a season.
  */
 import { describe, it, before, after, beforeEach } from 'node:test';
@@ -32,9 +32,8 @@ describe('season start ceiling (shared rule)', () => {
     assert.equal(latestSeasonStartDate('2027-01-01', []), '2027-01-31');
     assert.equal(latestSeasonStartDate('2027-01-01', [s('2026-12-20', '2027-03-19')]), '2027-04-18');
   });
-  it('a planned, archived or sample season never moves it (no endless chain)', () => {
+  it('a planned or sample season never moves it (no endless chain)', () => {
     assert.equal(latestSeasonStartDate('2027-01-01', [s('2027-01-20', '2027-04-19')]), '2027-01-31');
-    assert.equal(latestSeasonStartDate('2027-01-01', [s('2026-12-20', '2027-03-19', { isArchived: true })]), '2027-01-31');
     assert.equal(latestSeasonStartDate('2027-01-01', [s('2026-12-20', '2027-03-19', { id: 'cycle-1' })]), '2027-01-31');
   });
 });
@@ -121,23 +120,20 @@ describe('commercial gate and season rules over HTTP (memory backend)', () => {
     assert.equal((await api('POST', '/api/cycles', season('c-far', 1200, 30))).status, 400);
   });
 
-  it('lengthDays must match the range; a missing one is read from the range', async () => {
-    grantTestPass(A.id);
-    assert.equal((await api('POST', '/api/cycles', season('c-odd', 0, 30, { lengthDays: 90 }))).status, 400);
-    assert.equal((await api('POST', '/api/cycles', season('c-long', 0, 400, { lengthDays: 90 }))).status, 400);
-    const derived = await api('POST', '/api/cycles', season('c-derived', 0, 30, { lengthDays: undefined }));
-    assert.equal(derived.status, 200);
-    assert.equal(derived.json.cycle.lengthDays, 30);
+  it('the server writes the range: a length or an end sent by the client changes nothing', async () => {
+    const res = await api('POST', '/api/cycles', season('c-long', 0, 400, { lengthDays: 30 }));
+    assert.equal(res.status, 200);
+    assert.deepEqual([res.json.cycle.endDate, res.json.cycle.lengthDays], [isoDay(29), 90]);
   });
 
   it('the inherited streak comes from the stored days, never from the request', async () => {
     const forged = await api('POST', '/api/cycles', season('c-forged', 0, 30, { inheritedStreak: 999 }));
     assert.equal(forged.status, 200);
     assert.equal(forged.json.cycle.inheritedStreak, 0);
-    const put = await api('PUT', '/api/cycles/c-forged?expectedRevision=1', { inheritedStreak: 999, lengthDays: 90 });
+    const put = await api('PUT', '/api/cycles/c-forged?expectedRevision=1', { inheritedStreak: 999, lengthDays: 30 });
     assert.equal(put.status, 200);
     assert.equal(put.json.cycle.inheritedStreak, 0);
-    assert.equal(put.json.cycle.lengthDays, 30);
+    assert.equal(put.json.cycle.lengthDays, 90);
   });
 
   it('a real streak is handed over by the server when the next season follows on', async () => {
