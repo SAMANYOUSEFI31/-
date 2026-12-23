@@ -193,7 +193,7 @@ export async function renderSeasonStory(model: SeasonStoryModel): Promise<Blob> 
   ctx.fillStyle = p.page;
   ctx.fillRect(0, 0, STORY_WIDTH, STORY_HEIGHT);
 
-  // Header: the product name at the start (right), the season's dates at the end.
+  // Header: the product name at the start (right), the card's dates at the end.
   ctx.textAlign = 'right';
   ctx.fillStyle = p.text;
   ctx.font = font(700, 44);
@@ -217,7 +217,7 @@ export async function renderSeasonStory(model: SeasonStoryModel): Promise<Blob> 
   ctx.fillText(model.adherencePercent == null ? '—' : `${toPersianDigits(model.adherencePercent)}٪`, cx, 1050);
   ctx.fillStyle = p.subtle;
   ctx.font = font(400, 44);
-  ctx.fillText('پایبندی فصل', cx, 1120);
+  ctx.fillText(model.rateLabelFa, cx, 1120);
 
   // The season's meaning, in the user's words.
   let y = 1230;

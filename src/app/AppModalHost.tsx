@@ -286,6 +286,7 @@ export function AppModalHost({
         open={cycleEndReviewCycle !== null}
         cycle={cycleEndReviewCycle}
         logs={logs}
+        cycles={cycles}
         logicalToday={logicalToday}
         savedReview={cycleEndSavedReview}
         goals={goals}

@@ -1,9 +1,11 @@
 import React, { useEffect, useId, useState } from 'react';
-import { CalendarRange, X } from 'lucide-react';
+import { CalendarRange, ImageIcon, X } from 'lucide-react';
 import type { Cycle } from '../../../shared/types';
 import { FOUNDATION_HABITS } from '../../../shared/engine/bushidoCalculations';
 import type { MonthReport } from '../../../shared/engine/monthReport';
 import type { MonthReviewTarget } from '../../../shared/engine/reviewEngine';
+import { seasonStoryFileName, type SeasonStoryModel } from '../../../shared/engine/seasonStory';
+import { SeasonStoryDialog } from '../story/SeasonStoryDialog';
 import { seasonMonthNameFa } from '../../../shared/engine/seasonMonths';
 import { isReviewNoteTooLong } from '../../../shared/config/reviewConfig';
 import { MONTH_REVIEW_COPY } from '../../../shared/config/reviewStrategicTurnCopy';
@@ -26,6 +28,8 @@ export interface MonthReviewProps {
   /** The month before, for the two numbers side by side. */
   previousReport?: MonthReport | null;
   previousNote?: string | null;
+  /** «کارت ماه»; null for a month with nothing logged. */
+  story?: SeasonStoryModel | null;
   /** What going on opens, a finished sentence from src/app; null when the next month is open. */
   goOn?: { textFa: string; needsPass: boolean } | null;
   /** More than three days since the open end: what those days are; a fresh season is offered too. */
@@ -72,6 +76,7 @@ export const MonthReview: React.FC<MonthReviewProps> = ({
   report,
   previousReport = null,
   previousNote = null,
+  story = null,
   goOn = null,
   gap = null,
   isClosed = false,
@@ -81,10 +86,12 @@ export const MonthReview: React.FC<MonthReviewProps> = ({
   onClose,
 }) => {
   const [note, setNote] = useState('');
+  const [storyOpen, setStoryOpen] = useState(false);
   const cycleId = cycle?.id;
   const periodStart = target?.station.periodStart;
 
   useEffect(() => {
+    setStoryOpen(false);
     if (!open || !cycleId || !periodStart) return;
     setNote(readMonthNote(ownerId, cycleId, periodStart));
     trackProductEvent({ name: 'review_shown', props: { scope: 'monthly', cycle_id_present: true } });
@@ -195,6 +202,13 @@ export const MonthReview: React.FC<MonthReviewProps> = ({
             </Section>
           ) : null}
 
+          {story ? (
+            <Button variant="secondary" type="button" id="month-review-story-btn" className="self-start" onClick={() => setStoryOpen(true)}>
+              <ImageIcon aria-hidden="true" />
+              <span>کارت ماه</span>
+            </Button>
+          ) : null}
+
           {isClosed ? null : (
             <>
               <ReviewNoteField
@@ -226,6 +240,13 @@ export const MonthReview: React.FC<MonthReviewProps> = ({
           </div>
         </DialogBody>
       </div>
+      <SeasonStoryDialog
+        open={open && storyOpen}
+        model={story}
+        titleFa="کارت ماه"
+        fileName={seasonStoryFileName(cycle, station.month)}
+        onClose={() => setStoryOpen(false)}
+      />
     </Dialog>
   );
 };
