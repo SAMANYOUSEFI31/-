@@ -43,8 +43,8 @@ This is the canonical home of this rule for every agent (Claude, Cursor, Codex, 
    - Strictly use "روز جاری میدان" for today, "${n} روز بعد" for future, and "${n} روز قبل" for past.
    - Auxiliary action buttons ("پرش به روز جاری") must sit at the starting (right) edge in RTL layouts, and passive badges ("کات‌آف شبانه") must balance gracefully at the center/left.
 4. **App Shell: Compact Top Bar vs. Nav Rail** (ADR-030 §3, ADR-032; truth: `docs/current/ux-shell.md` §2):
-   - **Compact (< 768px)** only: a sticky top bar (`#top-hub-bar`) holds the status controls (Brand mark, Cycle selector, Streak badge, VIP CTA for non-VIPs, Incomplete-day alert, User/Admin button); primary destinations live in the bottom nav. These controls share one visual height, `h-8` (`sm:h-9`), and get a 44px touch target via `.hit-y-44`.
-   - **Medium (768–1023px) and Expanded (≥ 1024px)**: there is **no top header**. The hub moves into the side rail (`NavbarNavRail`): top = logo + collapse toggle, Cycle selector (menu via portal beside the rail), Streak; middle = tabs; foot = VIP, admin, account. Do not reintroduce a desktop top bar.
+   - **Compact (< 768px)** only: a sticky top bar (`#top-hub-bar`) holds the status controls (Brand mark, Cycle selector, Streak badge, pass CTA without a usable pass); primary destinations live in the bottom nav. The account and admin have one door, the «حساب» tab (ADR-048). These controls share one visual height, `h-8` (`sm:h-9`), and get a 44px touch target via `.hit-y-44`.
+   - **Medium (768–1023px) and Expanded (≥ 1024px)**: there is **no top header**. The hub moves into the side rail (`NavbarNavRail`): top = logo + collapse toggle, Cycle selector (menu via portal beside the rail), Streak; middle = tabs; foot = pass CTA without a usable pass. Do not reintroduce a desktop top bar.
 5. **Affordance Matrix**:
    - Interactive buttons must use `cursor-pointer`, distinct solid or bordered background, and active scale animations.
    - Informative badges and chips must use `cursor-default select-none pointer-events-none` with subtle borders.
