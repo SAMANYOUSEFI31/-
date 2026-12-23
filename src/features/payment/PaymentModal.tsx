@@ -2,6 +2,8 @@ import React, { useLayoutEffect, useState } from 'react';
 import { Badge, Button, DialogActions, DialogBody, DialogHeader, List, ListRow, OptionButton } from '../../design-system';
 import { UserProfile, SubscriptionPlan } from '../../../shared/types';
 import { PLANS, perMonthToman } from '../../../shared/config/plans';
+import { resolveOfferStatus } from '../../../shared/offer/entitlement';
+import { formatPersianDate } from '../../../shared/utils/dateUtils';
 import { formatPersianPrice, toPersianDigits } from '../../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
@@ -19,6 +21,9 @@ interface PaymentModalProps {
   onUpgradeSuccess: (updatedProfile: UserProfile) => void;
   /** The purchase the gateway just sent the payer back from: the dialog opens on its result. */
   returnedAuthority?: string | null;
+  /** What a pass would open for this account now, in finished sentences (src/app/passGateClient.ts). */
+  outcomeOf: (plan: SubscriptionPlan) => { coversFa: string | null; whenFa: string };
+  onOpenReminder: () => void;
 }
 
 export const PaymentModal: React.FC<PaymentModalProps> = ({
@@ -26,7 +31,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   isOpen,
   onClose,
   onUpgradeSuccess,
-  returnedAuthority = null
+  returnedAuthority = null,
+  outcomeOf,
+  onOpenReminder
 }) => {
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
   const [step, setStep] = useState<'plans' | 'simulator' | 'checking' | 'success'>('plans');
@@ -34,6 +41,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const [authority, setAuthority] = useState<string>('');
   const [paymentError, setPaymentError] = useState('');
   const [receiptData, setReceiptData] = useState<AuthoritativePaymentReceipt | null>(null);
+  const [paidProfile, setPaidProfile] = useState<UserProfile | null>(null);
 
   // Every opening is a new purchase: no plan chosen for the user, first step, no old error (offer.md §2).
   useLayoutEffect(() => {
@@ -44,6 +52,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     setAuthority('');
     setPaymentError('');
     setReceiptData(null);
+    setPaidProfile(null);
     // An open purchase comes first: its result, not a second payment for the same thing.
     const open = returnedAuthority ?? readPendingPayment(userProfile.id);
     if (!open) return;
@@ -170,6 +179,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     if (result.status === 'paid') {
       // Validated strictly against server authoritative response
       setReceiptData(result.receipt);
+      setPaidProfile(result.user);
       setStep('success');
       onUpgradeSuccess(result.user);
       soundFX.playMastery();
@@ -183,6 +193,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     haptics.warningAlert();
   };
 
+  // The receipt states what the server stored, not what was expected before paying.
+  const paidOffer = paidProfile ? resolveOfferStatus(paidProfile) : null;
+  const openedThrough = paidOffer && paidOffer.daysLeft !== null ? paidOffer.openThrough : null;
   const receiptPlan = PLANS.find((plan) => plan.id === receiptData?.planId);
 
   // Outside the scrolling body: on a phone the plans fill the dialog and an error at their end is
@@ -232,6 +245,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               >
                 {PLANS.map((plan, index) => {
                   const isSelected = selectedPlan?.id === plan.id;
+                  const { coversFa } = outcomeOf(plan);
                   return (
                     <OptionButton
                       layout="tile"
@@ -261,11 +275,14 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                         <span className="text-xs text-role-secondary font-normal">
                           {toPersianDigits(plan.seasonMonths)} ماهِ ۳۰روزهٔ فصل؛ هر ماه {formatPersianPrice(perMonthToman(plan))}
                         </span>
+                        {coversFa ? <span className="text-sm text-role-primary font-normal">{coversFa}</span> : null}
                       </span>
                     </OptionButton>
                   );
                 })}
               </div>
+
+              <p id="payment-outcome" className="text-sm text-role-primary leading-relaxed">{outcomeOf(PLANS[0]).whenFa}</p>
 
               {/* Both passes open the same things (offer.md §2), so the list is said once. */}
               <div className="space-y-2" id="payment-pass-features">
@@ -392,7 +409,11 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               title="گذرنامهٔ فصل فعال شد"
               icon={<CheckCircle2 aria-hidden="true" />}
               descriptionId="payment-success-desc"
-              description="درس‌های راهنما باز شد. ماه‌های بازنشدهٔ گذرنامه برای بعد می‌مانند."
+              description={
+                openedThrough
+                  ? `فصل تا ${formatPersianDate(openedThrough)} باز است و همهٔ درس‌های راهنما هم باز شد.`
+                  : 'همهٔ درس‌های راهنما باز شد. ماه‌ها تا وقتی باز نشوند در گذرنامه می‌مانند.'
+              }
             />
             <DialogBody className="flex-1 overflow-y-auto overscroll-contain">
               <List aria-label="رسید پرداخت" id="payment-receipt">
@@ -408,6 +429,14 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                   <span className="ds-row-item__meta flex-1 text-start">مبلغ</span>
                   <span className="ds-row-item__title">{formatPersianPrice(receiptData.amount)}</span>
                 </ListRow>
+                {paidOffer ? (
+                  <ListRow className="ds-row-item ds-row-static">
+                    <span className="ds-row-item__meta flex-1 text-start">ماه‌های بازنشده</span>
+                    <span className="ds-row-item__title">
+                      {paidOffer.monthsLeft > 0 ? `${toPersianDigits(paidOffer.monthsLeft)} ماه` : 'ندارد'}
+                    </span>
+                  </ListRow>
+                ) : null}
                 {receiptData.cardPan && (
                   <ListRow className="ds-row-item ds-row-static">
                     <span className="ds-row-item__meta flex-1 text-start">کارت</span>
@@ -419,11 +448,19 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                   <span className="ds-row-item__title">{receiptData.date}</span>
                 </ListRow>
               </List>
+              {openedThrough ? (
+                <p className="ds-list-note">اگر یادآور تقویم گذاشته‌ای، با ماه‌های تازه جلو نمی‌رود؛ یکی تازه بساز.</p>
+              ) : null}
             </DialogBody>
             <DialogActions>
               <Button variant="primary" onClick={onClose}>
                 بستن
               </Button>
+              {openedThrough ? (
+                <Button variant="ghost" id="payment-reminder-btn" onClick={onOpenReminder}>
+                  یادآور تازه
+                </Button>
+              ) : null}
             </DialogActions>
           </div>
         )}

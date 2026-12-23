@@ -26,6 +26,18 @@ export function seasonMonthOf(startDate: string, date: string): number {
   return Math.min(SEASON_MONTHS, Math.max(1, month));
 }
 
+const MONTH_ORDINALS_FA = ['اول', 'دوم', 'سوم'] as const;
+
+/** «ماه اول», «ماه دوم», «ماه سوم». */
+export function seasonMonthNameFa(month: number): string {
+  return `ماه ${MONTH_ORDINALS_FA[month - 1]}`;
+}
+
+/** Months `from`..`to` in one phrase: «ماه دوم», «ماه دوم و سوم». */
+export function seasonMonthRangeFa(from: number, to: number): string {
+  return `ماه ${MONTH_ORDINALS_FA.slice(from - 1, to).join(' و ')}`;
+}
+
 /** A season that can still grow: not one of the old 30-day seasons, and not ended early. */
 export function hasSeasonMonths(cycle: Pick<Cycle, 'lengthDays' | 'endedEarlyAt'>): boolean {
   return cycle.lengthDays === SEASON_DAYS && !cycle.endedEarlyAt;

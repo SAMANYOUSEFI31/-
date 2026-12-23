@@ -27,7 +27,7 @@ import { isFactlessLog } from '../../shared/engine/bushidoCalculations.js';
 import { passMonthsLeft } from '../../shared/offer/entitlement.js';
 import { isReservedSampleCycleId } from '../../shared/engine/sampleData.js';
 import { collectKpiCountersSql } from './analyticsKpisSql.js';
-import { PASS_FOLLOWUP_DAYS } from './sqlFragments.js';
+import { MONTH_TWO_FIRST_DAYS, PASS_FOLLOWUP_DAYS } from './sqlFragments.js';
 
 export const KPI_TIMEZONE = 'Asia/Tehran';
 /** Product default logical-day cutoff (types.ts nightOwlCutoffHour); the hour KPI tests it. */
@@ -63,6 +63,7 @@ export interface DisciplineKpis {
   /** Decided reviews vs shown events, by scope. */
   review_decided_vs_shown: {
     weekly: { shown: number; decided: number; rate: number | null };
+    monthly: { shown: number; decided: number; rate: number | null };
     goal_end: { shown: number; decided: number; rate: number | null };
   };
   /** Mean goals (non-archived) per user with ≥1 non-archived goal; n = those users. */
@@ -109,8 +110,13 @@ export interface DisciplineKpis {
    * such a pass is judged by the end stored at purchase: the rate can only be understated.
    */
   pass_renew_14d: CountedValue & { unit: 'rate' };
-  /** Of accounts that bought a pass in the window: share that has started a second season. */
-  second_season_start: CountedValue & { unit: 'rate' };
+  /**
+   * Of the accounts pass_convert_14d judges (free month over for 14 full days): share whose season
+   * went on past the free month with a month from a pass, bought or granted.
+   */
+  month_two_open: CountedValue & { unit: 'rate' };
+  /** Of those that went on: share with a reported day in the first 7 days after the free month. */
+  month_two_first_log: CountedValue & { unit: 'rate' };
 }
 
 /** What either backend counts; assembleKpis turns it into the published KPIs. */
@@ -118,7 +124,7 @@ export interface KpiCounters {
   firstTick: { n: number; median: number | null };
   firstSevenDays: { n: number; median: number | null };
   misses: { n: number; returned: number };
-  reviews: Record<'weekly' | 'goal_end', { shown: number; decided: number }>;
+  reviews: Record<'weekly' | 'monthly' | 'goal_end', { shown: number; decided: number }>;
   goals: { n: number; owners: number; withParent: number; habitsMedian: number | null };
   habits: { bank: number; custom: number };
   unlogged: { edited: number; absent: number; later: number; other: number };
@@ -129,8 +135,8 @@ export interface KpiCounters {
     converted: number;
     renewN: number;
     renewed: number;
-    holders: number;
-    secondSeason: number;
+    monthTwo: number;
+    monthTwoLogged: number;
   };
 }
 
@@ -171,7 +177,9 @@ export interface KpiSnapshot {
   links: Array<{ goalId: string; goalHabitId: string; unlinkedAt: string | null }>;
   events: Pick<DBProductEvent, 'id' | 'userId' | 'name' | 'props' | 'clientTs' | 'serverTs'>[];
   subscriptions?: Pick<DBSubscription, 'id' | 'userId' | 'status' | 'expiresAt' | 'createdAt'>[];
-  cycles?: Pick<DBCycle, 'id' | 'userId' | 'startDate'>[];
+  cycles?: Pick<DBCycle, 'id' | 'userId' | 'startDate' | 'endDate' | 'passMonths'>[];
+  /** Every reported day, never cut to the window: month two began before an old cohort's window. */
+  reportedDays?: { userId: string; date: string }[];
 }
 
 /** @deprecated alias kept for local readability */
@@ -371,13 +379,21 @@ function firstTickMsFromIndexed(
   return earliest;
 }
 
+/** Days with something reported: a log that says anything, or a goal step marked done or missed. */
+export function reportedDaysOf(rows: Pick<Snapshot, 'logs' | 'checkins'>): { userId: string; date: string }[] {
+  return [
+    ...rows.logs.filter((l) => !isFactlessLog(l)),
+    ...rows.checkins.filter((c) => c.state === 'done' || c.state === 'missed'),
+  ].map(({ userId, date }) => ({ userId, date }));
+}
+
 /** Offer KPIs (definitions: docs/current/analytics-kpi.md). */
 function countPass(snapshot: Snapshot, cutoffMs: number | null, nowMs: number): KpiCounters['pass'] {
   const tehranDate = (iso: string) => localDateAndHour(iso)?.date ?? '';
   const today = tehranDate(new Date(nowMs).toISOString());
   const cutoffDay = cutoffMs === null ? null : tehranDate(new Date(cutoffMs).toISOString());
   const followupMs = PASS_FOLLOWUP_DAYS * MS_DAY;
-  const out = { convertN: 0, converted: 0, renewN: 0, renewed: 0, holders: 0, secondSeason: 0 };
+  const out = { convertN: 0, converted: 0, renewN: 0, renewed: 0, monthTwo: 0, monthTwoLogged: 0 };
 
   const boughtBy = groupByUserId(
     (snapshot.subscriptions ?? [])
@@ -385,8 +401,9 @@ function countPass(snapshot: Snapshot, cutoffMs: number | null, nowMs: number): 
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
   );
   const cyclesBy = groupByUserId(
-    (snapshot.cycles ?? []).filter((c) => !isReservedSampleCycleId(c.id) && c.startDate <= today)
+    (snapshot.cycles ?? []).filter((c) => !isReservedSampleCycleId(c.id) && (c.passMonths ?? 0) > 0)
   );
+  const reportedBy = groupByUserId(snapshot.reportedDays ?? reportedDaysOf(snapshot));
 
   for (const user of snapshot.users) {
     const bought = boughtBy.get(user.id) ?? [];
@@ -396,6 +413,11 @@ function countPass(snapshot: Snapshot, cutoffMs: number | null, nowMs: number): 
       if (due < today && (cutoffDay === null || due >= cutoffDay)) {
         out.convertN += 1;
         if (bought.some((s) => tehranDate(s.createdAt) <= due)) out.converted += 1;
+        if ((cyclesBy.get(user.id) ?? []).some((c) => c.startDate <= freeEnd && c.endDate > freeEnd)) {
+          out.monthTwo += 1;
+          const weekEnd = addDaysToDate(freeEnd, MONTH_TWO_FIRST_DAYS);
+          if ((reportedBy.get(user.id) ?? []).some((d) => d.date > freeEnd && d.date <= weekEnd)) out.monthTwoLogged += 1;
+        }
       }
     }
     bought.forEach((sub, i) => {
@@ -410,11 +432,6 @@ function countPass(snapshot: Snapshot, cutoffMs: number | null, nowMs: number): 
       out.renewN += 1;
       if (next && (parseIso(next.createdAt) ?? Infinity) <= due) out.renewed += 1;
     });
-    if (bought.some((s) => inWindow(s.createdAt, cutoffMs))) {
-      out.holders += 1;
-      const seasons = cyclesBy.get(user.id) ?? [];
-      if (seasons.length >= 2 || (freeEnd && seasons.some((c) => c.startDate > freeEnd))) out.secondSeason += 1;
-    }
   }
   return out;
 }
@@ -526,17 +543,21 @@ function collectKpiCounters(snapshot: Snapshot, range: DisciplineKpiRange, nowMs
 
   // --- review_decided_vs_shown ---
   let shownWeekly = 0;
+  let shownMonthly = 0;
   let shownGoalEnd = 0;
   for (const e of eventsInWindow) {
     if (e.name !== 'review_shown') continue;
     const scope = String(e.props?.scope || '');
     if (scope === 'weekly') shownWeekly += 1;
+    else if (scope === 'monthly') shownMonthly += 1;
     else if (scope === 'goal_end') shownGoalEnd += 1;
   }
   let decidedWeekly = 0;
+  let decidedMonthly = 0;
   let decidedGoalEnd = 0;
   for (const r of reviewsInWindow) {
     if (r.scope === 'weekly') decidedWeekly += 1;
+    else if (r.scope === 'monthly') decidedMonthly += 1;
     else if (r.scope === 'goal_end') decidedGoalEnd += 1;
   }
 
@@ -593,6 +614,7 @@ function collectKpiCounters(snapshot: Snapshot, range: DisciplineKpiRange, nowMs
     misses: { n: misses.length, returned },
     reviews: {
       weekly: { shown: shownWeekly, decided: decidedWeekly },
+      monthly: { shown: shownMonthly, decided: decidedMonthly },
       goal_end: { shown: shownGoalEnd, decided: decidedGoalEnd },
     },
     goals: {
@@ -642,7 +664,11 @@ function assembleKpis(c: KpiCounters, range: DisciplineKpiRange, nowMs: number):
     time_to_first_tick: { n: c.firstTick.n, value: roundNullable(c.firstTick.median), unit: 'hours_median' },
     ticks_in_first_7_days: { n: c.firstSevenDays.n, value: roundNullable(c.firstSevenDays.median, 1), unit: 'median' },
     return_48h_after_miss: rate(c.misses.returned, c.misses.n),
-    review_decided_vs_shown: { weekly: review(c.reviews.weekly), goal_end: review(c.reviews.goal_end) },
+    review_decided_vs_shown: {
+      weekly: review(c.reviews.weekly),
+      monthly: review(c.reviews.monthly),
+      goal_end: review(c.reviews.goal_end),
+    },
     goals_per_active_user: {
       n: c.goals.owners,
       value: c.goals.owners > 0 ? roundNullable(c.goals.n / c.goals.owners, 2) : null,
@@ -659,7 +685,8 @@ function assembleKpis(c: KpiCounters, range: DisciplineKpiRange, nowMs: number):
     offline_live_ticks_excluded: offlineLive,
     pass_convert_14d: rate(c.pass.converted, c.pass.convertN),
     pass_renew_14d: rate(c.pass.renewed, c.pass.renewN),
-    second_season_start: rate(c.pass.secondSeason, c.pass.holders),
+    month_two_open: rate(c.pass.monthTwo, c.pass.convertN),
+    month_two_first_log: rate(c.pass.monthTwoLogged, c.pass.monthTwo),
   };
 }
 
@@ -740,6 +767,7 @@ function loadSnapshotMemory(cutoffMs: number | null = null): Snapshot {
       serverTs: e.serverTs,
     })),
   };
+  full.reportedDays = reportedDaysOf(full);
   if (cutoffMs === null) return full;
   return {
     // Accounts, purchases and seasons stay whole: the offer KPIs judge old accounts too.

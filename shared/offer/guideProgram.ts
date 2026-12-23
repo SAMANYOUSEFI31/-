@@ -103,7 +103,7 @@ export const GUIDE_PROGRAM: GuideProgramContent = {
   id: 'guide-v1',
   slug: 'bushido-monthly-guide',
   title: 'راهنمای انضباط بوشیدو',
-  subtitle: `${toPersianDigits(DAYS.length)} درس کوتاه، هم‌قدم با روزهای فصل`,
+  subtitle: `${toPersianDigits(DAYS.length)} درس کوتاه، با سرعت خودت`,
   durationDays: DAYS.length,
   version: '1.1.0',
   rulesOverview: [
@@ -125,12 +125,15 @@ export function getGuideProgram(): GuideProgramContent {
 }
 
 /**
- * Bridge to the cycle: the lesson that matches today's day in the active cycle.
- * `null` before the cycle starts or after the last lesson (the cycle keeps going without it).
+ * «درس بعدی»: the first lesson not marked read, whatever the season's day is (ADR-047 §5). A pass
+ * is usually bought on day 30, so a lesson tied to the day would leave its buyer with none.
+ * `null` once every lesson is read.
  */
-export function guideDayForCycleDay(cycleDay: number, program: GuideProgramContent = GUIDE_PROGRAM): number | null {
-  if (!Number.isInteger(cycleDay) || cycleDay < 1 || cycleDay > program.durationDays) return null;
-  return cycleDay;
+export function nextUnreadLesson(
+  isRead: (dayIndex: number) => boolean,
+  program: GuideProgramContent = GUIDE_PROGRAM
+): GuideDayOutline | null {
+  return program.days.find((d) => !isRead(d.dayIndex)) ?? null;
 }
 
 /** Longest note on a lesson-read mark (form and server). */

@@ -8,6 +8,7 @@ import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR, formatPersianDate } from '../../../share
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
 import { isSampleCycle } from '../../../shared/engine/sampleData';
+import { hasSeasonMonths, seasonMonthNameFa, seasonMonthOf } from '../../../shared/engine/seasonMonths';
 import { seasonMissionRows } from '../../../shared/engine/seasonMission';
 import { SeasonTrail } from '../../shared/components/scene/SeasonTrail';
 import { buildSeasonStory, seasonStoryFileName } from '../../../shared/engine/seasonStory';
@@ -21,6 +22,8 @@ import { Button, Card, HeroPanel, List, ListRow, PageHeader, Progress, RowButton
 interface CycleDashboardViewProps {
   currentCycle?: Cycle | null;
   metrics?: CycleMetrics | null;
+  /** Ready sentence for the last days of the open month (src/app decides), or null. */
+  monthEndNote?: string | null;
   logs: DailyLog[];
   cycles?: Cycle[];
   goals?: Goal[];
@@ -53,6 +56,7 @@ const SEASON_MISSION_ROWS = 3;
 const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
   currentCycle,
   metrics,
+  monthEndNote = null,
   logs,
   goals = [],
   goalHabits = [],
@@ -103,12 +107,18 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
   const rate = metrics.cycleAdherenceRate;
 
   const heroTitle = rate == null ? 'هنوز روزی بسته نشده' : `${n(Math.round(rate * 100))}٪ پایبندی`;
+  // The denominator is the open part only; the month is named while the season runs (ADR-046 §1).
+  const monthName =
+    hasSeasonMonths(currentCycle) && logicalToday >= currentCycle.startDate && logicalToday <= currentCycle.endDate
+      ? `، ${seasonMonthNameFa(seasonMonthOf(currentCycle.startDate, logicalToday))}`
+      : '';
+  const dayOf = `روز ${n(elapsed)} از ${n(spanDays)}${monthName}`;
   const heroMessage =
     metrics.status === 'upcoming'
       ? `این فصل ${formatPersianDate(currentCycle.startDate, { short: true })} شروع می‌شود.`
       : rate == null
-        ? `روز ${n(elapsed)} از ${n(spanDays)}؛ پایبندی از اولین روز بسته شمرده می‌شود.`
-        : `روز ${n(elapsed)} از ${n(spanDays)}؛ ${n(counts.standard)} روز استاندارد از ${n(closedDays)} روز بسته.`;
+        ? `${dayOf}؛ پایبندی از اولین روز بسته شمرده می‌شود.`
+        : `${dayOf}؛ ${n(counts.standard)} روز استاندارد از ${n(closedDays)} روز بسته.`;
 
   const seasonGoals = summarizeSeasonGoals(goals, currentCycle);
   const goalsLine =
@@ -227,6 +237,9 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
         />
         <Card>
           <SeasonDayMap days={days} counts={counts} id="path-day-map" />
+          {monthEndNote ? (
+            <p id="path-month-end-note" className="text-sm text-role-secondary leading-relaxed mt-3">{monthEndNote}</p>
+          ) : null}
         </Card>
       </section>
 

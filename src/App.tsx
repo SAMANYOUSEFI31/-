@@ -628,6 +628,7 @@ export default function App() {
   });
 
   const guideHints = useGuideHints({
+    authToken,
     profile: authToken ? systemState.userProfile ?? null : null,
     cycle: currentCycle,
     logicalToday,
@@ -1134,6 +1135,10 @@ export default function App() {
           onSaveAutopsyLog={guideHints.saveAutopsyLog}
           onCloseAutopsy={() => setAutopsyTargetLog(null)}
           onClosePayment={closePayment}
+          onOpenReminder={() => {
+            closePayment();
+            navigateTab('settings');
+          }}
           onUpgradeSuccess={handleUpgradeSuccess}
           // AuthModal calls onClose right after onAuthSuccess; the ref is already set then.
           onCloseAuth={() => handleCloseAuth(Boolean(authTokenRef.current))}

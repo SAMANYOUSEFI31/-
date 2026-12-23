@@ -396,6 +396,7 @@ export {
   KPI_TIMEZONE,
   countSnapshotRows,
   loadDisciplineKpiSnapshot,
+  reportedDaysOf,
 } from './analyticsKpis.js';
 export type {
   DisciplineKpis,

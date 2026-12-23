@@ -1,8 +1,8 @@
 # آنالیتیکس، قرارداد رویدادها و KPIهای حلقهٔ انضباط (Analytics & KPI SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۳ (موج F2: ماه‌های فصل، [ADR-047](../decisions/047-pass-opens-season-months.md)؛ [ADR-043](../decisions/043-postgres-aggregates-and-scale.md)؛ N6: یادآور تقویم؛ الف۳ دفتر ۵۹؛ ممیزی Gemini: `offline_live_ticks_excluded`؛ سنجه‌های گذرنامهٔ فصل و Tripwire گیت، ADR-040؛ ردیف فقط‌مأموریت لغزش نیست، `server/db/analyticsKpis.ts`؛ تأییدشده مستقیم از `src/shared/analytics/buffer.ts`، `src/shared/analytics/emitter.ts`، `shared/config/analyticsConfig.ts`، `server/routes/events.routes.ts`، `server/db/analyticsKpis.ts`، `server/db/users.ts` و `server/db/subscriptions.ts`)
+> **آخرین هم‌ترازی با کد:** ۲ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۳ (موج F4: پرداخت، راهنما، یادآور و KPI ماه دوم، [ADR-047](../decisions/047-pass-opens-season-months.md) §۸؛ موج F2: ماه‌های فصل؛ [ADR-043](../decisions/043-postgres-aggregates-and-scale.md)؛ N6: یادآور تقویم؛ الف۳ دفتر ۵۹؛ ممیزی Gemini: `offline_live_ticks_excluded`؛ سنجه‌های گذرنامهٔ فصل و Tripwire گیت، ADR-040؛ ردیف فقط‌مأموریت لغزش نیست، `server/db/analyticsKpis.ts`؛ تأییدشده مستقیم از `src/shared/analytics/buffer.ts`، `src/shared/analytics/emitter.ts`، `shared/config/analyticsConfig.ts`، `server/routes/events.routes.ts`، `server/db/analyticsKpis.ts`، `server/db/users.ts` و `server/db/subscriptions.ts`)
 >
-> **منبع حقیقت برای:** متریک ستارهٔ قطبی (North Star)، جدول Tripwire، قرارداد و کلاینت `ProductEvent` و ۱۵ KPI حلقهٔ انضباط در پنل ادمین.
+> **منبع حقیقت برای:** متریک ستارهٔ قطبی (North Star)، جدول Tripwire، قرارداد و کلاینت `ProductEvent` و ۱۶ KPI حلقهٔ انضباط در پنل ادمین.
 >
 > **آنچه در این سند نیست:** قاعدهٔ وضعیت روز کاربر (`domain-rules.md`) و موجودی حقوقی حذف داده (`data-retention.md`).
 
@@ -48,14 +48,14 @@ flowchart LR
 - **الگوی نام:** `snake_case` انگلیسی (`^[a-z]+(_[a-z0-9]+)+$`) با پیشوندهای مجاز `app_` · `review_` · `unlogged_` · `return_` · `goal_` · `bank_` · `season_`. هر نام رویدادی که کلاینت می‌فرستد باید از همین قاعده بگذرد، وگرنه سرور کل دسته را رد می‌کند (گارد `tests/contracts/product-event-names.test.ts`).
 - **مجموعهٔ حداقلی رویدادهای فعال:** `app_opened`، `review_shown`، `unlogged_prompt_shown`، `unlogged_resolved`، `return_next_move_shown`، `return_next_move_accepted`، `return_next_move_dismissed`، `return_next_move_custom`، `return_next_move_done` (تیک «حرکت بازگشت»؛ بی `props`، متن هرگز نمی‌رود)، `goal_create_started`، `goal_create_abandoned`، `bank_opened` و `season_story_saved` (`props.via`: `download` یا `share`؛ ذخیرهٔ کارت استوری فصل، بی هیچ دادهٔ کارت) و `app_calendar_reminder_opened` (`props.target`: `ics` یا `google`؛ زدن دکمهٔ یادآور تقویم، بی ساعت انتخابی؛ اضافه شدن رویداد به تقویم را نشان نمی‌دهد).
 
-### ۱۵ KPI حلقهٔ انضباط در تب Analytics ادمین (`server/db/analyticsKpis.ts`)
+### ۱۶ KPI حلقهٔ انضباط در تب Analytics ادمین (`server/db/analyticsKpis.ts`)
 
 | نام KPI                                | واحد / خروجی                       | منبع محاسبه                                | تصمیمی که اطلاع می‌دهد                 |
 | -------------------------------------- | ---------------------------------- | ------------------------------------------ | -------------------------------------- |
 | `time_to_first_tick`                   | میانه (ساعت)                       | `User` + `DailyLog`/`GoalCheckin`          | اصطکاک آنبوردینگ و فعال‌سازی واقعی     |
 | `ticks_in_first_7_days`                | میانه (تعداد)                      | همان                                       | آیا هفتهٔ اول عادت می‌سازد؟            |
 | `return_48h_after_miss`                | نرخ (`0..1`)                       | روز `D` با لاگ ۰پایه که روز را گزارش کرده (یادداشت یا کالبدشکافی؛ ردیف بی‌واقعیت `isFactlessLog`، از جمله ردیفی که فقط «حرکت بازگشت» دارد، ثبت‌نشده است) / `missed` ← هر تیک با `date` = `D+1` یا `D+2` (قاعده در §۲.۱) | کارایی مسیر بازگشت پس از لغزش          |
-| `review_decided_vs_shown`              | نرخ به تفکیک `weekly` / `goal_end` | `Review` تقسیم بر `review_shown`           | ساده‌سازی یا نگه داشتن کارت‌های مرور   |
+| `review_decided_vs_shown`              | نرخ به تفکیک `weekly` / `monthly` / `goal_end` | `Review` تقسیم بر `review_shown`           | ساده‌سازی یا نگه داشتن کارت‌های مرور   |
 | `goals_per_active_user`                | میانگین                            | `Goal` (غیربایگانی)                        | آیا قابلیت اهداف ارزش دارد؟            |
 | `habits_per_goal`                      | میانه                              | پیوند زنده به عادت غیربایگانی، حتی اگر عادت پیش از پنجره ساخته شده باشد | آیا عادت‌های هدف خالی یا سنگین‌اند؟    |
 | `bank_vs_custom_ratio`                 | سهم بانک (`bankShare`)             | `GoalHabit.bankItemId`                     | کشف‌پذیری و کارایی بانک عادت           |
@@ -64,7 +64,7 @@ flowchart LR
 | `goal_habit_vs_home_habit_tick_counts` | شمارش دوگانه                       | `GoalCheckin` در برابر `DailyLog`          | رقابت یا هم‌افزایی اهداف با خانه       |
 | `dimension_distribution`               | فراوانی بُعدها                     | `Goal`/`GoalHabit.dimension`               | اولویت محتوای بانک و کپی               |
 | `ticks_by_hour_bucket`                 | ۲۴ سطل ساعتی (`Asia/Tehran`)       | ساعت نخستین نوشتن ردیف، فقط ثبت‌های زنده (§۲.۱) | درستی پیش‌فرض `nightOwlCutoffHour = 4` |
-| `pass_convert_14d` · `pass_renew_14d` · `second_season_start` | نرخ (`0..1`) | `User`، `Subscription`، `Cycle` | قیمت و پیشنهاد گذرنامه (تعریف پایین، §گذرنامهٔ فصل) |
+| `pass_convert_14d` · `pass_renew_14d` · `month_two_open` · `month_two_first_log` | نرخ (`0..1`) | `User`، `Subscription`، `Cycle` | قیمت و پیشنهاد گذرنامه (تعریف پایین، §گذرنامهٔ فصل) |
 
 روی Postgres هر KPI با aggregate حساب می‌شود و هیچ جدولی به حافظهٔ سرور نمی‌آید. قاعده در TypeScript است و تست برابری دو مسیر را قفل می‌کند ([ADR-043](../decisions/043-postgres-aggregates-and-scale.md)).
 
@@ -80,7 +80,7 @@ flowchart LR
 
 ### شاخص‌های کلان پنل ادمین (محاسبهٔ سمت سرور، `adminGetGrowth`)
 
-این شاخص‌ها جدا از ۱۵ KPI بالا، در `GET /api/admin/growth?range=…` (`server/db/adminLists.ts`) روی کل جدول‌ها شمرده می‌شوند و پنل فقط نمایش می‌دهد. پنجره (`7d`/`30d`/`90d`/`1y`/`all`) بر پایهٔ روزهای تهران است.
+این شاخص‌ها جدا از ۱۶ KPI بالا، در `GET /api/admin/growth?range=…` (`server/db/adminLists.ts`) روی کل جدول‌ها شمرده می‌شوند و پنل فقط نمایش می‌دهد. پنجره (`7d`/`30d`/`90d`/`1y`/`all`) بر پایهٔ روزهای تهران است.
 
 - **ثبت‌نام‌ها:** کاربرانی که در پنجره ساخته شده‌اند. **دارندگان گذرنامه:** همان کاربران که گذرنامهٔ فعال (ماه بازنشده یا ماه بازِ در جریان) دارند. **نرخ تبدیل:** $\text{دارنده}/\text{ثبت‌نام} \times 100$ با یک رقم اعشار (۰ اگر ثبت‌نامی نیست).
 - **درآمد:** جمع `amount` تراکنش‌های `SUCCESS` در پنجره. **میانگین هر خرید:** درآمد تقسیم بر تعداد همان تراکنش‌ها.
@@ -91,17 +91,18 @@ flowchart LR
 
 ### گذرنامهٔ فصل: سنجه‌های تبدیل و قاعدهٔ بازنگری قیمت
 
-سه سنجهٔ اول ساخته شده‌اند و فقط به جدول‌ها نیاز دارند، نه درگاه زنده. دو سنجهٔ آخر هنوز طرح‌اند. ورودی: [پژوهش قیمت](../research/pricing-cycle-pass-2026-12-20.md) §ریسک‌ها. مهلت ۱۴ روزه یک ثابت است (`PASS_FOLLOWUP_DAYS`).
+چهار سنجهٔ اول ساخته شده‌اند و فقط به جدول‌ها نیاز دارند، نه درگاه زنده. دو سنجهٔ آخر هنوز طرح‌اند. ورودی: [پژوهش قیمت](../research/pricing-cycle-pass-2026-12-20.md) §ریسک‌ها. مهلت ۱۴ روزه یک ثابت است (`PASS_FOLLOWUP_DAYS`).
 
 | سنجه | وضعیت | تعریف |
 |---|---|---|
 | `pass_convert_14d` | ساخته شد | از حساب‌هایی که ۱۴ روز کامل از پایان ماه رایگانشان (`freeSeasonEndsOn`) گذشته، سهم آن‌هایی که تا پایان همان مهلت دست‌کم یک خرید موفق داشته‌اند. مخرج همهٔ شروع‌کنندگان ماه رایگان است، حتی آن‌هایی که برنگشتند. |
 | `pass_renew_14d` | ساخته شد، حداقل | از گذرنامه‌های خریده‌شده‌ای که ۱۴ روز کامل از پایان آخرین ماه بازشده‌شان گذشته و ماهی در موجودی نمانده، سهم آن‌هایی که تا آن وقت خرید بعدی داشته‌اند (تمدید زودتر هم حساب است). |
-| `second_season_start` | ساخته شد | از حساب‌هایی که در پنجره گذرنامه خریده‌اند، سهم آن‌هایی که فصل دوم را شروع کرده‌اند. ضد‌متریک قیمت است و نباید با تغییر قیمت افت معنادار کند. از موج F2 معنای قدیم را کامل ندارد، چون خرید اول ادامهٔ همان فصل است؛ جانشینش (`month_two_open`، `month_two_first_log`) با موج F4 می‌آید. |
+| `month_two_open` | ساخته شد | از همان حساب‌های `pass_convert_14d`، سهم آن‌هایی که فصلِ ماه رایگانشان با ماهی از گذرنامه (`Cycle.passMonths`، خریده یا هدیه) از آن ماه گذشته است. فرقش با `pass_convert_14d` این است که خرید را نمی‌سنجد، ادامهٔ همان فصل را می‌سنجد. وضعیت امروز خوانده می‌شود، پس باز کردن دیرتر عدد را فقط بالا می‌برد. |
+| `month_two_first_log` | ساخته شد | از حساب‌هایی که ماه دوم را باز کرده‌اند، سهم آن‌هایی که در ۷ روز پس از ماه رایگان دست‌کم یک روز گزارش‌شده یا یک گام هدف (`done` یا `missed`) دارند. `month_two_open` بالا با این عددِ پایین یعنی دعوت از روی تعهد خریده شده، نه نیاز ([ADR-047](../decisions/047-pass-opens-season-months.md)). |
 | `return_28d` | طرح | بازگشت ۲۸روزه، با همان تعریف لغزش و بازگشت در §۲.۱. |
 | `revenue_per_eligible_account` | طرح | درآمد پس از کارمزد و هزینهٔ متغیر، تقسیم بر حساب‌های واجد شرایط `pass_convert_14d`، به تفکیک دو پلن. کارمزد واقعی درگاه لازم دارد. معیار نهایی تصمیم قیمت است. |
 
-**محدودیت‌ها:** پایان هر گذرنامه از آخرین ماهِ بازشده خوانده می‌شود و برای هر خرید جدا ذخیره نمی‌شود، پس `pass_renew_14d` فقط می‌تواند کمتر از واقعیت باشد (پنل کنارش «حداقل» می‌نویسد). گذرنامهٔ هدیهٔ ادمین خرید نیست و شمرده نمی‌شود. حساب حذف‌شده از صورت و مخرج هر سه بیرون می‌رود.
+**محدودیت‌ها:** پایان هر گذرنامه از آخرین ماهِ بازشده خوانده می‌شود و برای هر خرید جدا ذخیره نمی‌شود، پس `pass_renew_14d` فقط می‌تواند کمتر از واقعیت باشد (پنل کنارش «حداقل» می‌نویسد). گذرنامهٔ هدیهٔ ادمین خرید نیست و شمرده نمی‌شود، جز در دو سنجهٔ ماه دوم که ادامهٔ فصل را می‌سنجند. کسی که ماه دوم را چند روز دیرتر باز کرده در `month_two_first_log` باز هم با روزهای ۳۱ تا ۳۷ سنجیده می‌شود. حساب حذف‌شده از صورت و مخرج هر چهار بیرون می‌رود. `second_season_start` در موج F4 حذف شد، چون خرید اول ادامهٔ همان فصل است، نه فصل دوم.
 
 **قاعدهٔ بازنگری:** هر ۹۰ روز بازنگری رسمی. زودتر اگر شاخص کل مرکز آمار ۱۲٪ از مبنای آخرین قیمت (۷۹۷٫۵ ← ۸۹۳٫۲) بالاتر برود یا حاشیهٔ واقعی از ۷۰٪ پایین‌تر بیاید. این‌ها محرک بررسی‌اند، نه افزایش خودکار. با نمونهٔ کم یا نتیجهٔ نامطمئن، قیمت ثابت می‌ماند. هر تغییر حداکثر یک پلهٔ ۱۰٪ است، حداقل ۱۴ روز پیش‌تر اعلام می‌شود و روی ماه‌های خریده‌شده اثری ندارد. دلیل انصراف (عدم نیاز، خطای درگاه، قیمت) جدا ثبت می‌شود.
 
@@ -109,7 +110,7 @@ flowchart LR
 
 بازبینی آستانه‌ها فقط پس از اتمام یک فصل ۳۰ روزه توسط اولین کوهورت یا رسیدن به ۱۰۰ کاربر فعال (هرکدام دیرتر) انجام می‌شود:
 
-- `core_blocked_by_paywall`: باید دقیقاً ۰ باشد (در هر انتشار؛ نقض = رفع فوری). از موج ۵ تعریفش ساختاری است: هر `402` بیرون از `POST /api/cycles` و `POST /api/goals`. همین را `tests/contracts/core-never-gated.test.ts` در CI قفل می‌کند ([ADR-040](../decisions/040-cycle-pass.md)).
+- `core_blocked_by_paywall`: باید دقیقاً ۰ باشد (در هر انتشار؛ نقض = رفع فوری). از موج ۵ تعریفش ساختاری است: هر `402` بیرون از `POST /api/cycles`، `POST /api/cycles/:id/continue` و `POST /api/goals`. همین را `tests/contracts/core-never-gated.test.ts` در CI قفل می‌کند ([ADR-040](../decisions/040-cycle-pass.md)).
 - `return_48h_after_miss`: فرضیهٔ موقت ≥ ۲۵٪.
 - `guide_paywall_view_rate`: فرضیهٔ موقت ≥ ۱۰٪.
 - `pass_convert_14d` (جایگزین `bootcamp_convert_rate`): بدون آستانه تا دادهٔ واقعی برسد. تعریف در §گذرنامهٔ فصل پایین.
@@ -122,7 +123,7 @@ flowchart LR
 | تنظیمات و بافر/ارسال‌کنندهٔ کلاینت | `shared/config/analyticsConfig.ts` · `src/shared/analytics/{buffer,emitter,types}.ts` |
 | مسیر دریافت دسته‌ای رویدادها       | `server/routes/events.routes.ts` · `server/db/events.ts`                           |
 | نگاشت کاربر و حفظ `analyticsOptOut` | `server/db/users.ts` · `server/db/subscriptions.ts`                                |
-| موتور محاسبهٔ ۱۵ KPI و مسیر ادمین  | `server/db/analyticsKpis.ts` (قاعده و حافظه) · `analyticsKpisSql.ts` و `sqlFragments.ts` (شمارش Postgres) · `server/routes/admin.routes.ts`                     |
+| موتور محاسبهٔ ۱۶ KPI و مسیر ادمین  | `server/db/analyticsKpis.ts` (قاعده و حافظه) · `analyticsKpisSql.ts` و `sqlFragments.ts` (شمارش Postgres) · `server/routes/admin.routes.ts`                     |
 | نمای کلی ادمین (امروز تهران و جمع درآمد) | `server/db/subscriptions.ts` (`adminGetOverviewStats`)                         |
 | پنل نمایش KPI در ادمین             | `src/features/admin/components/AdminDisciplineKpisPanel.tsx`                       |
 
