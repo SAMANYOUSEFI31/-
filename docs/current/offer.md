@@ -1,6 +1,6 @@
 # لایهٔ فروش، گذرنامهٔ فصل و دسترسی (Offer SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۳ (موج F4: پرداخت، راهنما، یادآور و KPI ماه دوم، [ADR-047](../decisions/047-pass-opens-season-months.md) §۸؛ موج F2: ماه‌های فصل؛ موج F1، [ADR-046](../decisions/046-one-season-three-months.md) §۴؛ [ADR-049](../decisions/049-payment-return-and-recheck.md)؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ موج N4: پل مکث روی میدان؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ الف۳ دفتر ۵۹؛ بریف ب موج ۵: `shared/config/plans.ts`، `shared/offer/entitlement.ts`، `server/offer/passGate.ts`، `server/db/seasonLedger.ts`، مهاجرت `20261226_season_months`)
+> **آخرین هم‌ترازی با کد:** ۲ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۳ (دفتر ۸۶: لاگ خطای پرداخت؛ موج F4: پرداخت، راهنما، یادآور و KPI ماه دوم، [ADR-047](../decisions/047-pass-opens-season-months.md) §۸؛ موج F2: ماه‌های فصل؛ موج F1، [ADR-046](../decisions/046-one-season-three-months.md) §۴؛ [ADR-049](../decisions/049-payment-return-and-recheck.md)؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ موج N4: پل مکث روی میدان؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ الف۳ دفتر ۵۹؛ بریف ب موج ۵: `shared/config/plans.ts`، `shared/offer/entitlement.ts`، `server/offer/passGate.ts`، `server/db/seasonLedger.ts`، مهاجرت `20261226_season_months`)
 >
 > **منبع حقیقت برای:** مرز رایگان و پولی، کاتالوگ گذرنامه و قیمت، موجودی ماه‌های گذرنامه، دسترسی راهنما و قرارداد تجاری پرداخت. تصمیم و گزینه‌های ردشده: [ADR-040](../decisions/040-cycle-pass.md) و [ADR-047](../decisions/047-pass-opens-season-months.md).
 >
@@ -154,11 +154,12 @@ stateDiagram-v2
 
 ### برگشت از درگاه و خرید بلاتکلیف ([ADR-049](../decisions/049-payment-return-and-recheck.md))
 
-- درگاه مرورگر را به `/api/payment/callback` برمی‌گرداند. سرور بی‌نیاز به نشست از درگاه می‌پرسد، خرید را برای صاحبش نهایی می‌کند و به `/more?payment=<شناسه>` می‌فرستد. وضعیت داخل نشانی خوانده نمی‌شود.
+- درگاه مرورگر را به `/api/payment/callback` برمی‌گرداند. سرور بی‌نیاز به نشست از درگاه می‌پرسد، خرید را برای صاحبش نهایی می‌کند و به `/account?payment=<شناسه>` می‌فرستد. وضعیت داخل نشانی خوانده نمی‌شود.
 - اپ نشانی را می‌خواند (`src/app/usePaymentReturn.ts`)، پاکش می‌کند و دیالوگ پرداخت را روی نتیجه باز می‌کند: رسید، «پرداختی ثبت نشده» روی فهرست گذرنامه‌ها، یا «نتیجهٔ پرداخت هنوز معلوم نیست» با «بررسی دوباره». بی‌نشست، اول ورود می‌آید و نتیجه پس از آن.
 - شناسهٔ خرید پیش از رفتن به درگاه روی دستگاه می‌ماند (`bushido_pending_payment_<کاربر>`، تا یک روز؛ خروج پاکش می‌کند). باز کردن اپ آن را بی‌صدا بررسی می‌کند و فقط پرداخت تأییدشده پیام می‌دهد. باز کردن دیالوگ پرداخت هم اول همین خرید را بررسی می‌کند تا کسی دو بار پول ندهد.
 - جاروی روزانه (`/api/payment/reconcile`) خریدهای باز ۳۰ دقیقه تا ۳۰ روز پیش را دوباره می‌پرسد. شبیه‌ساز جارو نمی‌شود.
 - هر سه راه از `settlePayment` (`server/payment/settle.ts`) می‌گذرند.
+- اگر درگاه تراکنشی را بشناسد و سمت ما خطا بخورد، یک خط لاگ با شناسهٔ درگاه می‌ماند (`server/payment/faultLog.ts`): `payment_record_failed` (ردیف خرید ساخته نشد و نشانی پرداخت هم به کاربر نرسید)، `payment_complete_failed` (پول تأیید شد ولی گذرنامه ثبت نشد؛ ردیف باز می‌ماند و جارو دوباره می‌پرسد)، `payment_return_failed` و `payment_reconcile_row_failed`. شناسهٔ کاربر، شماره، کارت و متن خطا نوشته نمی‌شود.
 
 ### معماری درگاه پرداخت (Provider-Neutral)
 

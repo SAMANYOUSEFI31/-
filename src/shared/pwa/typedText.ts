@@ -9,7 +9,8 @@ type TextElement = HTMLInputElement | HTMLTextAreaElement;
 
 /** The field's text when the user first entered it. */
 const before = new Map<TextElement, string>();
-const NOT_TEXT = new Set(['checkbox', 'radio', 'button', 'submit', 'range', 'file', 'color', 'hidden']);
+/** A search box holds a question, not work: losing it costs nothing, so it never holds an update. */
+const NOT_TEXT = new Set(['search', 'checkbox', 'radio', 'button', 'submit', 'range', 'file', 'color', 'hidden']);
 
 function asTextElement(target: EventTarget | null): TextElement | null {
   const el = target as TextElement | null;
@@ -26,7 +27,8 @@ export function rememberField(target: EventTarget | null): void {
 export function hasTypedText(): boolean {
   for (const [el, value] of before) {
     if (!el.isConnected) before.delete(el);
-    else if (el.value.trim() !== '' && el.value !== value) return true;
+    // Emptying a field that had text is a change too.
+    else if (el.value.trim() !== value.trim()) return true;
   }
   return false;
 }

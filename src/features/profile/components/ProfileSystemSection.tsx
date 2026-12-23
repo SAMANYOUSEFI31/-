@@ -39,7 +39,6 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
                 layout="tile"
                 role="radio"
                 aria-checked={isSelected}
-                aria-pressed={isSelected}
                 key={item.hour}
                 type="button"
                 onClick={() => handleSelectCutoffHour(item.hour)}
@@ -66,7 +65,6 @@ export const ProfileSystemSection: React.FC<ProfileSystemSectionProps> = ({
           type="button"
           role="switch"
           aria-checked={!analyticsOptOut}
-          aria-pressed={!analyticsOptOut}
           id="settings-analytics-switch"
           onClick={() => {
             soundFX.playCheck();

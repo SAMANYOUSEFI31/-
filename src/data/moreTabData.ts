@@ -66,7 +66,7 @@ export interface SupportContactInfo {
   value: string;
   actionLabel: string;
   link?: string;
-  iconName: string;
+  iconName: 'Send' | 'Radio' | 'Mail';
 }
 
 export const SUPPORT_CONTACT_CHANNELS: SupportContactInfo[] = [

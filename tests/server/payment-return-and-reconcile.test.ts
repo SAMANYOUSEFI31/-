@@ -1,5 +1,5 @@
 /** ADR-049: nobody pays without getting the pass, and nobody gets the pass without paying. */
-import { after, afterEach, before, beforeEach, describe, it } from 'node:test';
+import { after, afterEach, before, beforeEach, describe, it, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -108,11 +108,61 @@ describe('payment return and sweep (ADR-049)', () => {
     assert.equal(lastRequest.callbackUrl, 'https://bushido.example/api/payment/callback');
   });
 
+  /** Runs `act` with a store that fails on `method`, and returns the logged payment faults. */
+  async function faults(t: TestContext, broken: object, act: () => Promise<unknown>) {
+    const lines: string[] = [];
+    const mock = t.mock.method(console, 'error', (line: unknown) => lines.push(String(line)));
+    setPrismaState(broken as never, true);
+    try {
+      await act();
+    } finally {
+      setPrismaState(null, false);
+      mock.mock.restore();
+    }
+    return lines.filter((l) => l.startsWith('{"event":"payment_')).map((l) => JSON.parse(l));
+  }
+  const down = async () => { throw new Error('secret detail 09120000000'); };
+
+  it('a paid purchase the store could not record leaves its transaction id in the log', async (t) => {
+    const sub = await createSubscriptionRecord({ userId: OWNER, planId: 'cycle_pass_90d', amount: 189000, authority: 'LOST-1' });
+    const logged = await faults(t, { $transaction: down, subscription: { findUnique: down } }, () =>
+      assert.rejects(settlePayment(sub, gateway)));
+    assert.equal(logged.length, 1);
+    assert.equal(logged[0].event, 'payment_complete_failed');
+    assert.equal(logged[0].authority, 'LOST-1');
+    assert.equal(logged[0].refId, 'REF-1');
+    assert.doesNotMatch(JSON.stringify(logged), /secret|0912|user-return/);
+  });
+
+  it('a gateway transaction we could not write down is logged by its id, and the payer gets no address', async (t) => {
+    const date = new Date();
+    const owner = { ...memoryStore.users[0], createdAt: date, updatedAt: date };
+    let body = '';
+    const logged = await faults(t, { user: { findUnique: async () => owner }, subscription: { create: down } }, async () => {
+      const res = await fetch(`${baseUrl}/api/payment/request`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${generateToken({ userId: OWNER, isAdmin: false, tokenVersion: 0 })}`,
+        },
+        body: JSON.stringify({ planId: 'cycle_pass_90d' }),
+      });
+      assert.equal(res.status, 500);
+      body = await res.text();
+    });
+    assert.doesNotMatch(body, /gateway\.test/);
+    assert.equal(logged.length, 1);
+    assert.equal(logged[0].event, 'payment_record_failed');
+    assert.equal(logged[0].authority, 'AUTH-NEW');
+    assert.ok(logged[0].requestId);
+    assert.doesNotMatch(JSON.stringify(logged), /secret|0912|user-return/);
+  });
+
   it('settles the purchase for its owner without a session, then sends the browser to the app', async () => {
     await open('A1');
     const res = await back('?path=payment/callback&Authority=A1&Status=OK');
     assert.equal(res.status, 303);
-    assert.equal(res.headers.get('location'), '/more?payment=A1');
+    assert.equal(res.headers.get('location'), '/account?payment=A1');
     assert.equal(await status('A1'), 'SUCCESS');
     assert.equal(pass(), 3);
     assert.equal(pass(OTHER), 0);
@@ -144,7 +194,7 @@ describe('payment return and sweep (ADR-049)', () => {
     for (const q of ['', '?Authority=nope', '?Authority=//evil.example']) {
       const res = await back(q);
       assert.equal(res.status, 303);
-      assert.equal(res.headers.get('location'), '/more');
+      assert.equal(res.headers.get('location'), '/account');
     }
     assert.equal(asked.length, 0);
   });
@@ -152,7 +202,7 @@ describe('payment return and sweep (ADR-049)', () => {
   it('a gateway that fails or hangs leaves the purchase open', async () => {
     const row = await open('A4');
     answer = async () => { throw new Error('socket'); };
-    assert.equal((await back('?Authority=A4')).headers.get('location'), '/more?payment=A4');
+    assert.equal((await back('?Authority=A4')).headers.get('location'), '/account?payment=A4');
     assert.equal(await status('A4'), 'PENDING');
     answer = () => new Promise(() => {});
     const result = await settlePayment(row, gateway, { timeoutMs: 20 });

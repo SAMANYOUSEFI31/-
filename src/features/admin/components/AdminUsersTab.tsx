@@ -4,6 +4,7 @@ import { AdminGrowth, AdminUserItem, UserProfile } from '../../../../shared/type
 import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import { useWindowSizeClass } from '../../../shared/hooks/useWindowSizeClass';
 import {
+  Check,
   UserPlus,
   FileSpreadsheet,
   Search,
@@ -314,22 +315,19 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
             </div>
 
             <div className="flex items-end gap-2">
-              <label
-                className={`flex items-center gap-2 surface-z0 border-standard radius-control px-3 py-2 text-xs text-role-secondary min-h-11 flex-1 ${
-                  isCallerSuperAdmin ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'
-                }`}
+              <OptionButton
+                layout="tile"
+                role="checkbox"
+                aria-checked={newUserIsAdmin}
+                disabled={!isCallerSuperAdmin}
+                onClick={() => setNewUserIsAdmin(!newUserIsAdmin)}
+                className="flex-1"
               >
-                <input
-                  type="checkbox"
-                  checked={newUserIsAdmin}
-                  disabled={!isCallerSuperAdmin}
-                  onChange={(e) => setNewUserIsAdmin(e.target.checked)}
-                  className="accent-brand radius-indicator"
-                />
                 <span className="text-xs font-bold">
                   {isCallerSuperAdmin ? 'دسترسی مدیر سامانه' : 'دسترسی مدیر (منحصراً توسط سوپر ادمین)'}
                 </span>
-              </label>
+                {newUserIsAdmin ? <Check className="w-4 h-4 shrink-0" aria-hidden="true" /> : null}
+              </OptionButton>
 
               <Button variant="primary"
                 type="submit"
@@ -347,7 +345,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
       <Card className="flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
           <TextField
-            type="text"
+            type="search"
             placeholder="جستجو با نام، شماره یا ایمیل..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}

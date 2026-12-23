@@ -186,7 +186,7 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
   );
 
   return (
-    <div key={section} className="ds-page-stack animate-in fade-in duration-200 select-none w-full" dir="rtl">
+    <div key={section} className="ds-page-stack animate-in fade-in duration-200 w-full" dir="rtl">
       {section === 'profile' ? (
         <PageHeader id="account-page-header" title="حساب" />
       ) : (
