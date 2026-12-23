@@ -1,5 +1,6 @@
 import type { GoalLinksModel } from '../features/goals/goalLinksModel';
 import { isSampleCycle } from '../../shared/engine/sampleData';
+import { isSeasonSettled } from '../../shared/engine/cycleEnd';
 import { SampleModeBar } from '../features/tour/SampleModeBar';
 import React, { Suspense, useEffect } from 'react';
 import type { EarlyEndRequest } from '../../shared/engine/cycleEnd';
@@ -319,7 +320,7 @@ export function AppTabShell({
                 habits={goalHabits}
                 checkins={goalCheckins}
                 goalLinks={goalLinks}
-                season={currentCycle && !isSampleCycle(currentCycle) && !currentCycle.isArchived ? currentCycle : null}
+                season={currentCycle && !isSampleCycle(currentCycle) && !isSeasonSettled(currentCycle, logicalToday) ? currentCycle : null}
                 reviews={reviews}
                 featureFlags={featureFlags}
                 nightOwlCutoffHour={nightOwlCutoffHour}
@@ -443,7 +444,7 @@ export function AppTabShell({
                 pass={userProfile ?? undefined}
                 initialDay={requestedGuideDay}
                 onInitialDayShown={onGuideDayShown}
-                cycle={currentCycle && !isSampleCycle(currentCycle) && !currentCycle.isArchived ? currentCycle : null}
+                cycle={currentCycle && !isSampleCycle(currentCycle) ? currentCycle : null}
                 logicalToday={logicalToday}
                 onOpenPayment={onOpenPaymentModal}
                 onLogToday={() => {

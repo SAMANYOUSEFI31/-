@@ -160,7 +160,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
         }
         actions={
           <>
-            {onOpenCycleSettings && !isDemo && !currentCycle.isArchived ? (
+            {onOpenCycleSettings && !isDemo ? (
               <Button
                 variant="icon"
                 id="dashboard-cycle-settings-btn"

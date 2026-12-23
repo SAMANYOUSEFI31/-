@@ -31,19 +31,17 @@ describe('Archived-cycle banner does not offer «شروع فصل» while another
     assert.equal(findLiveCycleOtherThan([archived, live], 'old', '2026-12-13')?.id, 'live');
   });
 
-  it('ignores archived, sample, ended and the viewed cycle itself', () => {
+  it('ignores sample, ended, ended-early and the viewed cycle itself', () => {
     const ended = cycle({ id: 'ended', startDate: '2026-10-01', endDate: '2026-10-30' });
     const sample = cycle({ id: 'cycle-1', startDate: '2026-12-01', endDate: '2026-12-30' });
-    const otherArchived = cycle({ id: 'arch2', startDate: '2026-12-01', endDate: '2026-12-30', isArchived: true });
-    assert.equal(findLiveCycleOtherThan([archived, ended, sample, otherArchived], 'old', '2026-12-13'), undefined);
+    const endedEarly = cycle({ id: 'early', startDate: '2026-12-01', endDate: '2026-12-13', endedEarlyAt: '2026-12-13T10:00:00.000Z' });
+    assert.equal(findLiveCycleOtherThan([archived, ended, sample, endedEarly], 'old', '2026-12-13'), undefined);
     assert.equal(findLiveCycleOtherThan([live], 'live', '2026-12-13'), undefined);
   });
 
   it('banner switches to the live cycle instead of starting a new one', () => {
-    const src = read('src/features/battlefield/BattlefieldView.tsx');
-    assert.match(src, /findLiveCycleOtherThan\(cycles, currentCycle\?\.id, logicalToday\)/);
-    assert.match(src, /!liveCycleElsewhere && onOpenCreateCycle/);
-    assert.match(src, /onClick=\{\(\) => onSelectCycle\(liveCycleElsewhere\)\}/);
+    // The banner itself is rendered in season-completion.test.ts; here only its wiring.
+    assert.match(read('src/features/battlefield/BattlefieldView.tsx'), /<SeasonOverNotice[\s\S]*?cycles=\{cycles\}/);
     const shell = read('src/app/AppTabShell.tsx');
     assert.match(shell, /cycles=\{cycles\}\s*\n\s*onSelectCycle=\{onSelectCycle\}\s*\n\s*onNavigateToHabitsGuide/);
   });

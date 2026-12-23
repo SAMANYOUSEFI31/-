@@ -8,11 +8,16 @@ import { addDaysToDate, daysBetween } from '../utils/dateUtils';
 import { REVIEW_CONFIG } from '../config/reviewConfig';
 import { resolveCycleLengthDays, cycleEndDateFromStart } from '../config/cycleConfig';
 import type { Cycle, Review } from '../types';
+import { isSeasonOver } from './cycleEnd';
 
 export interface WeeklyReviewWindow {
   periodStart: string;
   periodEnd: string;
   windowIndex: number;
+}
+
+function cycleEndOf(cycle: Pick<Cycle, 'startDate' | 'endDate' | 'lengthDays'>): string {
+  return cycle.endDate || cycleEndDateFromStart(cycle.startDate, resolveCycleLengthDays(cycle));
 }
 
 /**
@@ -24,8 +29,7 @@ export function listWeeklyWindowsForCycle(
   cycle: Pick<Cycle, 'startDate' | 'endDate' | 'lengthDays'>,
   windowDays: number = REVIEW_CONFIG.weeklyWindowDays
 ): WeeklyReviewWindow[] {
-  const lengthDays = resolveCycleLengthDays(cycle);
-  const cycleEnd = cycle.endDate || cycleEndDateFromStart(cycle.startDate, lengthDays);
+  const cycleEnd = cycleEndOf(cycle);
   const windows: WeeklyReviewWindow[] = [];
   let index = 0;
   let cursor = cycle.startDate;
@@ -44,12 +48,15 @@ export function listWeeklyWindowsForCycle(
 }
 
 export function findDueWeeklyWindow(
-  cycle: Pick<Cycle, 'id' | 'startDate' | 'endDate' | 'lengthDays' | 'isArchived'>,
+  cycle: Pick<Cycle, 'id' | 'startDate' | 'endDate' | 'lengthDays' | 'endedEarlyAt'>,
   reviews: Pick<Review, 'scope' | 'cycleId' | 'periodStart' | 'periodEnd' | 'decision'>[],
   logicalToday: string,
   snoozedUntilIso?: string | null
 ): WeeklyReviewWindow | null {
-  if (!cycle?.startDate || cycle.isArchived) return null;
+  if (!cycle?.startDate) return null;
+  // Once the season is over its own end review covers every day of it, the short last window
+  // (day 85–90, 29–30) included; no weekly card may follow it (ADR-046 §2, §4).
+  if (isSeasonOver({ ...cycle, endDate: cycleEndOf(cycle) }, logicalToday)) return null;
   if (logicalToday < cycle.startDate) return null;
 
   if (snoozedUntilIso) {
@@ -83,7 +90,7 @@ export function findDueWeeklyWindow(
 }
 
 export function weeklyReviewDue(
-  cycle: Pick<Cycle, 'id' | 'startDate' | 'endDate' | 'lengthDays' | 'isArchived'>,
+  cycle: Pick<Cycle, 'id' | 'startDate' | 'endDate' | 'lengthDays' | 'endedEarlyAt'>,
   reviews: Pick<Review, 'scope' | 'cycleId' | 'periodStart' | 'periodEnd' | 'decision'>[],
   logicalToday: string,
   snoozedUntilIso?: string | null

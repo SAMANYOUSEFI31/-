@@ -13,7 +13,6 @@
 
 import { civilDateInTimeZone, MAX_NIGHT_OWL_CUTOFF_HOUR } from '../utils/dateUtils';
 import { isReservedSampleCycleId } from '../engine/sampleData';
-import { isLiveSeasonRange } from '../engine/cycleDayRange';
 
 /** Length cap of the free first season. A longer first season needs a pass. */
 export const FREE_SEASON_DAYS = 30;
@@ -261,7 +260,7 @@ export function passRequiredMessageFa(kind: 'cycle' | 'goal', reason?: PassGateR
 export type PauseRefusal = 'not_active' | 'season_open' | 'no_season_yet' | 'paused_this_gap';
 
 export interface SeasonFacts {
-  /** A live season (not archived) whose last day is today or later (running or upcoming). */
+  /** A season whose last day is today or later (running or upcoming). */
   hasOpenOrUpcomingSeason: boolean;
   /** createdAt of the newest real season, or null when the user never had one. */
   newestSeasonCreatedAt: string | Date | null;
@@ -276,17 +275,17 @@ export const PAUSE_REFUSAL_MESSAGES_FA: Record<PauseRefusal, string> = {
 
 /**
  * Season facts for the pause rule from the user's seasons (one base for the server route and the
- * «گذرنامهٔ فصل» panel). The read-only sample never opens or closes a gap; a season owns its days
- * while live (isLiveSeasonRange) and is open while its last day is `today` or later.
+ * «گذرنامهٔ فصل» panel). The read-only sample never opens or closes a gap; a season is open while
+ * its last day is `today` or later, archived or not (ADR-046 §4).
  */
 export function pauseSeasonFacts(
-  cycles: ReadonlyArray<{ id: string; endDate: string; isArchived?: boolean | null; endedEarlyAt?: unknown; createdAt?: unknown }>,
+  cycles: ReadonlyArray<{ id: string; endDate: string; createdAt?: unknown }>,
   today: string
 ): SeasonFacts {
   const real = cycles.filter((c) => !isReservedSampleCycleId(c.id));
   const created = real.map((c) => new Date(c.createdAt as string | Date).getTime()).filter(Number.isFinite);
   return {
-    hasOpenOrUpcomingSeason: real.filter(isLiveSeasonRange).some((c) => c.endDate >= today),
+    hasOpenOrUpcomingSeason: real.some((c) => c.endDate >= today),
     newestSeasonCreatedAt: created.length ? new Date(Math.max(...created)) : null,
   };
 }

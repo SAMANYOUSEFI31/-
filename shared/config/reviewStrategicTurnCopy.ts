@@ -136,7 +136,11 @@ export const CYCLE_END_REVIEW_COPY = {
   stop: {
     id: 'stop' as const,
     labelFa: 'فعلاً نه',
-    explanationFa: 'فصل بایگانی می‌شود و فعلاً فصل تازه‌ای نمی‌سازی.',
+    explanationFa: 'فعلاً فصل تازه‌ای نمی‌سازی؛ ثبت روز باز می‌ماند.',
+  },
+  later: {
+    dismissAriaFa: 'بعداً مرور پایان فصل را پنهان کن',
+    dismissTitleFa: 'بعداً',
   },
   notePlaceholderFa: 'یادداشت کوتاه (اختیاری)',
   questionHappenedFa: 'چه اتفاقی افتاد؟ (اختیاری)',

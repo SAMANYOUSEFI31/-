@@ -5,9 +5,10 @@
  * - The cycle-end review opens only when the period is over (logicalToday > endDate)
  *   or the user confirmed an early end. Never mid-cycle, never on sample or archived cycles.
  * - Early end: today becomes the last day (today's logs stay inside the range; the user
- *   closes knowingly). The planned end is kept so unarchive can restore it.
- * - Early end alone does not archive; saving the cycle-end review does.
- * - Unarchive restores the planned end only when no active cycle overlaps the restored range.
+ *   closes knowingly). The planned end is kept so «بازگشت به فصل» can restore it.
+ * - Completed ≠ archived (ADR-046 §4): saving the review completes the season (`reportRead`) and
+ *   locks nothing. `isArchived` is a manual choice that only puts a finished season aside in lists.
+ * - «بازگشت به فصل» undoes an early end, while the planned range is not over and still free.
  */
 import type { Cycle, DailyLog, Review } from '../types';
 import { addDaysToDate } from '../utils/dateUtils';
@@ -26,6 +27,19 @@ export function isCyclePeriodOver(cycle: Pick<Cycle, 'endDate'>, logicalToday: s
   return logicalToday > cycle.endDate;
 }
 
+/** The season's days are behind us: its last day passed, or the user ended it early. */
+export function isSeasonOver(cycle: Pick<Cycle, 'endDate' | 'endedEarlyAt'>, logicalToday: string): boolean {
+  return isCyclePeriodOver(cycle, logicalToday) || Boolean(cycle.endedEarlyAt);
+}
+
+/** Over, and nothing is waiting on it: the season-end review is saved, or the user archived it. */
+export function isSeasonSettled(
+  cycle: Pick<Cycle, 'endDate' | 'endedEarlyAt' | 'reportRead' | 'isArchived'>,
+  logicalToday: string
+): boolean {
+  return isSeasonOver(cycle, logicalToday) && Boolean(cycle.reportRead || cycle.isArchived);
+}
+
 export function canEndCycleEarly(cycle: Cycle, logicalToday: string): boolean {
   if (isSampleCycle(cycle) || cycle.isArchived || cycle.endedEarlyAt) return false;
   return cycle.startDate <= logicalToday && logicalToday <= cycle.endDate;
@@ -40,7 +54,7 @@ export function applyEarlyEnd(cycle: Cycle, logicalToday: string, nowIso: string
 
 export function isCycleEndReviewAvailable(cycle: Cycle | null | undefined, logicalToday: string): boolean {
   if (!cycle || isSampleCycle(cycle) || cycle.isArchived) return false;
-  return isCyclePeriodOver(cycle, logicalToday) || Boolean(cycle.endedEarlyAt);
+  return isSeasonOver(cycle, logicalToday);
 }
 
 /** The cycle-end review that covers the cycle's current end date (latest wins). */
@@ -112,21 +126,33 @@ export function summarizeCycleEnd(
   return s;
 }
 
-export type UnarchiveResult = { ok: true; next: Cycle } | { ok: false; conflict: Cycle };
+export type ReturnToSeasonResult = { ok: true; next: Cycle } | { ok: false; conflict: Cycle };
 
-/** Restores the planned end of an early-ended cycle; refuses when an active cycle overlaps. */
-export function resolveUnarchive(cycle: Cycle, allCycles: Cycle[]): UnarchiveResult {
-  const restoredEnd = cycle.endedEarlyAt && cycle.plannedEndDate ? cycle.plannedEndDate : cycle.endDate;
+/**
+ * «بازگشت به فصل»: undoes an early end. Null when there is nothing to return to (not ended early,
+ * or the planned range has passed); refused when another season took part of that range.
+ */
+export function resolveReturnToSeason(
+  cycle: Cycle,
+  allCycles: Cycle[],
+  logicalToday: string
+): ReturnToSeasonResult | null {
+  if (isSampleCycle(cycle) || !cycle.endedEarlyAt || !cycle.plannedEndDate) return null;
+  if (cycle.plannedEndDate < logicalToday) return null;
   const others = allCycles.filter((c) => c.id !== cycle.id);
-  const conflict = findOverlappingCycle(cycle.startDate, restoredEnd, others);
+  const conflict = findOverlappingCycle(cycle.startDate, cycle.plannedEndDate, others);
   if (conflict) return { ok: false, conflict };
-  const next: Cycle = { ...cycle, isArchived: false, reportRead: false };
-  if (cycle.endedEarlyAt && cycle.plannedEndDate) {
-    next.endDate = cycle.plannedEndDate;
-    next.plannedEndDate = null;
-    next.endedEarlyAt = null;
-  }
-  return { ok: true, next };
+  return {
+    ok: true,
+    next: {
+      ...cycle,
+      endDate: cycle.plannedEndDate,
+      plannedEndDate: null,
+      endedEarlyAt: null,
+      isArchived: false,
+      reportRead: false,
+    },
+  };
 }
 
 /** Server guard: an end date may only shorten the cycle or restore its planned end. */
@@ -166,9 +192,9 @@ export interface EarlyEndRequest {
 }
 
 /**
- * The live cycle to offer from an archived cycle's banner: a real (non-sample), non-archived
- * cycle other than `viewedId` whose range has not ended yet. When one exists, the banner offers
- * «go to it», never «start a cycle» (which would silently chain a third cycle after it).
+ * The season to offer from a finished season's banner: a real (non-sample) cycle other than
+ * `viewedId` that is running or upcoming. When one exists, the banner offers «go to it», never
+ * «start a cycle» (which would silently chain a third cycle after it).
  */
 export function findLiveCycleOtherThan(
   cycles: Cycle[],
@@ -176,6 +202,6 @@ export function findLiveCycleOtherThan(
   logicalToday: string
 ): Cycle | undefined {
   return cycles
-    .filter((c) => c.id !== viewedId && !c.isArchived && !isSampleCycle(c) && c.endDate >= logicalToday)
+    .filter((c) => c.id !== viewedId && !isSampleCycle(c) && !isSeasonOver(c, logicalToday))
     .sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
 }

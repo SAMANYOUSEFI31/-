@@ -5,24 +5,21 @@ import { isSampleCycle } from './sampleData';
 
 /**
  * Validates whether a proposed cycle date range overlaps with any existing
- * non-demo, non-archived cycle.
+ * real cycle.
  * Non-negotiable inclusive overlap contract:
  * proposedStart <= existingEnd && proposedEnd >= existingStart
  *
- * Exclusion contracts:
- * - Demo: isSampleCycle (shared/engine/sampleData.ts — One Base)
- * - Archived: isArchived === true (finished battles do not block a new active range),
- *   except a cycle that ended early (endedEarlyAt): its last day is the day it ended,
- *   whose log belongs to it, so a new cycle starts the day after (ADR-023 §4).
+ * The only exclusion is the sample (isSampleCycle, One Base). Archiving never frees a season's
+ * days (ADR-046 §4): a new season may start two days back, so an archived peer that did not count
+ * here had its last days counted in both seasons. An early-ended season's last day is the day it
+ * ended, so a new one starts the day after (ADR-023 §4).
  */
 export function findOverlappingCycle(
   proposedStart: string,
   proposedEnd: string,
   existingCycles: Cycle[]
 ): Cycle | undefined {
-  const competingCycles = existingCycles.filter(
-    c => !isSampleCycle(c) && (!c.isArchived || Boolean(c.endedEarlyAt))
-  );
+  const competingCycles = existingCycles.filter(c => !isSampleCycle(c));
 
   return competingCycles.find(c => {
     const cStart = c.startDate;
@@ -33,7 +30,7 @@ export function findOverlappingCycle(
 
 /**
  * Default start date for a new cycle (ADR-026 §3): logical today, unless that range
- * collides with a non-archived real cycle — then the day after it ends (chained).
+ * collides with a real cycle — then the day after it ends (chained).
  * A pre-fill is an action (gate 3), so it must never produce an overlap error by itself.
  */
 export function defaultCycleStartDate(

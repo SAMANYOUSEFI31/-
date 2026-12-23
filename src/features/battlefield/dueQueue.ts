@@ -1,8 +1,8 @@
 /**
  * Single due-layer queue on the Battlefield (ADR-023 §2, owner ذ۳).
  * At most one action layer at a time, never on sample data.
- * Order: season end once the period is over (PRD 2.3, plan ت۷; an invitation, never a lock) →
- * return (yesterday incomplete, then unlogged) → review (goal end, then weekly).
+ * Order (ADR-046 §5): yesterday (incomplete, then unlogged) → season end → goal end → weekly.
+ * Yesterday leads even on the day after the season: its last day is settled first, then summed up.
  */
 import { addDaysToDate } from '../../../shared/utils/dateUtils';
 
@@ -25,15 +25,15 @@ export interface DueLayerInput {
   hasMissedUnlogged: boolean;
   hasWeeklyDue: boolean;
   hasGoalEndDue: boolean;
-  /** ADR-025: period over (or ended early) and no cycle-end review yet. */
+  /** ADR-025: period over (or ended early), no cycle-end review yet, and not snoozed («بعداً»). */
   hasCycleEndDue?: boolean;
 }
 
 export function resolveDueLayer(input: DueLayerInput): DueLayer | null {
   if (!input.isToday || input.isSample) return null;
-  if (input.hasCycleEndDue) return 'cycle_end';
   if (input.hasMissedIncomplete) return 'missed_incomplete';
   if (input.hasMissedUnlogged) return 'missed_unlogged';
+  if (input.hasCycleEndDue) return 'cycle_end';
   if (input.hasGoalEndDue) return 'goal_end';
   if (input.hasWeeklyDue) return 'weekly';
   return null;

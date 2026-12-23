@@ -11,6 +11,8 @@ on:
       - master
       # Integration branch of the «mode-one» wave: its PRs merge only when green.
       - mode-one
+      # Integration branch of waves F1 to F6 (docs/plans/season-90-execution.md).
+      - season-90
 
 permissions:
   contents: read

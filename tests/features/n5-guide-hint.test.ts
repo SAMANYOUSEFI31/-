@@ -24,12 +24,11 @@ describe('guideHint', () => {
     assert.equal(guideHint(free, cycle(), '2027-01-10', 'hardDay', now), null);
     assert.equal(guideHint(null, cycle(), '2027-01-10', 'today', now), null);
   });
-  it('is silent after day 21, before the season, in the sample and in an archived season', () => {
+  it('is silent after day 21, before the season, and in the sample', () => {
     for (const kind of ['today', 'hardDay'] as const) {
       assert.equal(guideHint(paid, cycle(), '2027-01-24', kind, now), null);
       assert.equal(guideHint(paid, cycle(), '2027-01-02', kind, now), null);
       assert.equal(guideHint(paid, cycle({ id: 'cycle-1' }), '2027-01-10', kind, now), null);
-      assert.equal(guideHint(paid, cycle({ isArchived: true }), '2027-01-10', kind, now), null);
       assert.equal(guideHint(paid, null, '2027-01-10', kind, now), null);
     }
   });

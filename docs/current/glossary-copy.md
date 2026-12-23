@@ -1,6 +1,6 @@
 # واژه‌نامهٔ معیار و راهنمای لحن و کپی (Glossary & Copy SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (N5: خط راهنما؛ «مأموریت این فصل»، ADR-041؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): چهار پایه، «مأموریت امروز»، «روز پیشرو»، جملهٔ وعدهٔ تازه؛ تأییدشده از `shared/engine/deterministicSensei.ts`، `shared/config/reviewStrategicTurnCopy.ts`، `shared/config/goalSoftChecksCopy.ts`، `shared/engine/firstRun.ts` و بنر ثبت دیرهنگام میدان)
+> **آخرین هم‌ترازی با کد:** ۲ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۳ (موج F1: تکمیل جدا از بایگانی، [ADR-046](../decisions/046-one-season-three-months.md))؛ پیش از آن ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (N5: خط راهنما؛ «مأموریت این فصل»، ADR-041؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): چهار پایه، «مأموریت امروز»، «روز پیشرو»، جملهٔ وعدهٔ تازه؛ تأییدشده از `shared/engine/deterministicSensei.ts`، `shared/config/reviewStrategicTurnCopy.ts`، `shared/config/goalSoftChecksCopy.ts`، `shared/engine/firstRun.ts` و بنر ثبت دیرهنگام میدان)
 >
 > **منبع حقیقت برای:** نام‌گذاری رسمی مفاهیم در رابط کاربری، واژگان ممنوع، لحن برند و الگوهای کپی فارسی.
 >
@@ -55,6 +55,8 @@
 | **دوربرگردان راهبردی**       | Strategic turn           | `reviewStrategicTurnCopy.ts`    | سه تصمیم آرام مسیر: **ادامه** · **تنظیم مسیر** · **پایان**    |
 | **میدان**                    | Battlefield              | تب `battlefield`                | صفحهٔ اجرای امروز                                             |
 | **مسیر**                     | Path (season status)     | تب `dashboard`                  | صفحهٔ فهم فصل و ورود به تنظیمات فصل                         |
+| **تکمیل‌شده**               | Completed season         | `Cycle.reportRead`              | فصل تمام‌شده‌ای که مرور پایانش ثبت شده؛ چیزی قفل نمی‌شود     |
+| **بایگانی (فصل)**           | Archived season          | `Cycle.isArchived`              | کنار گذاشتن دستی فصل تمام‌شده از فهرست                       |
 | **سوابق / بایگانی**          | Archives                 | مسیر `/archives`                | تاریخچهٔ فصل‌ها و روزهای گذشته                               |
 | **حساب**                     | Account                  | تب `profile` (`/account`)       | هویت، گذرنامه، داده‌ها و فهرست صفحه‌ها؛ «بیشتر» دیگر به کار نمی‌رود (ADR-048) |
 | **آشنایی با اپ**             | Help                     | `/help`                         | چهار پایه، مأموریت امروز، قوانین، تور و نصب؛ نامش «راهنما» نیست |

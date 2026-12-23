@@ -11,14 +11,6 @@ import { isReservedSampleCycleId } from './sampleData';
 
 export const LOG_BEFORE_CYCLE_START = 'LOG_BEFORE_CYCLE_START' as const;
 
-/**
- * A season still owns its date range: not archived, or ended early (an early end archives the
- * season but its days stay its own). One base for the server overlap check and the pause rule.
- */
-export function isLiveSeasonRange(c: { isArchived?: boolean | null; endedEarlyAt?: unknown }): boolean {
-  return !c.isArchived || Boolean(c.endedEarlyAt);
-}
-
 export function isDateBeforeCycleStart(
   cycle: Pick<Cycle, 'startDate'> | null | undefined,
   date: string
@@ -51,6 +43,14 @@ export function logBelongsToCycle(
   if (!isDateInCycleRange(cycle, log.date)) return false;
   if (!log.cycleId || log.cycleId === cycle.id) return true;
   return !isReservedSampleCycleId(log.cycleId) && !isReservedSampleCycleId(cycle.id);
+}
+
+/**
+ * The real season a date belongs to. Archiving only puts a season aside in the list (ADR-046 §4),
+ * so an archived season still owns its days; at most one season covers a date (overlap is refused).
+ */
+export function seasonCoveringDate<T extends CycleRange>(cycles: readonly T[], date: string): T | undefined {
+  return cycles.find((c) => !isReservedSampleCycleId(c.id) && isDateInCycleRange(c, date));
 }
 
 /** Orders a cycle's logs by date, its own row first when two rows share a date. */

@@ -1179,10 +1179,6 @@ export default function App() {
           logs={systemState.logs}
           logicalToday={logicalToday}
           onCloseCycleEndReview={() => setCycleEndReviewCycleId(null)}
-          onLogSeasonDay={(date) => {
-            setCycleEndReviewCycleId(null);
-            handleDashboardSelectDate(date);
-          }}
           onCycleEndDecide={(cycle, decision, note) => {
             rememberContinuedSeason(decision === 'continue' ? cycle.endDate : null);
             handleCycleEndDecide(cycle, decision, note);

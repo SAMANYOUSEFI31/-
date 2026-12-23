@@ -8,6 +8,8 @@ export const REVIEW_CONFIG = {
   weeklyWindowDays: 7,
   /** Snooze duration for «بعداً» on weekly review (hours). */
   weeklySnoozeHours: 24,
+  /** Snooze duration for «بعداً» on the season-end card (hours, ADR-046 §5). */
+  cycleEndSnoozeHours: 24,
   /** Ceiling of each review text field; never sent in analytics events. */
   noteMaxChars: 280,
   /** Ceiling of the stored season-end note: four fields, each under its question (cycleEndNote.ts). */

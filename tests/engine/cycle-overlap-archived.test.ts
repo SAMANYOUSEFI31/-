@@ -16,8 +16,8 @@ function cycle(partial: Partial<Cycle> & Pick<Cycle, 'id' | 'title' | 'startDate
   };
 }
 
-describe('Create-cycle overlap validation vs archived peers', () => {
-  it('ignores archived cycles when proposing a new range', () => {
+describe('Create-cycle overlap validation: archiving never frees days (ADR-046 §4)', () => {
+  it('an archived season still owns its range; the day after it is free', () => {
     const existing = [
       cycle({
         id: 'archived-old',
@@ -30,11 +30,11 @@ describe('Create-cycle overlap validation vs archived peers', () => {
     ];
 
     assert.equal(
-      findOverlappingCycle('2026-09-15', '2026-12-13', existing),
-      undefined
+      findOverlappingCycle('2026-11-28', '2027-02-25', existing)?.id,
+      'archived-old'
     );
-    const validation = validateCycleDates('2026-09-15', '2026-12-13', existing);
-    assert.equal(validation.isValid, true);
+    assert.equal(validateCycleDates('2026-11-28', '2027-02-25', existing).isValid, false);
+    assert.equal(validateCycleDates('2026-11-30', '2027-02-27', existing).isValid, true);
   });
 
   it('still blocks overlap with a live non-archived cycle', () => {
@@ -56,25 +56,17 @@ describe('Create-cycle overlap validation vs archived peers', () => {
   });
 
   // P1 (ADR-026 §3): Archives no longer has its own create form; it opens the shared
-  // CreateCycleModal, whose overlap check is findOverlappingCycle (archived peers excluded).
-  it('the one create-cycle overlap check skips archived peers', () => {
+  // CreateCycleModal, whose overlap check is findOverlappingCycle.
+  it('one overlap check, and it never reads the archive flag', () => {
     const src = fs.readFileSync(
       path.join(process.cwd(), 'shared/engine/cycleValidation.ts'),
       'utf8'
     );
-    assert.match(src, /!c\.isArchived/);
+    assert.doesNotMatch(src, /isArchived/);
     const archives = fs.readFileSync(
       path.join(process.cwd(), 'src/features/archives/ArchivesView.tsx'),
       'utf8'
     );
     assert.doesNotMatch(archives, /findOverlappingCycle|proposedStart <= cEnd/);
-  });
-
-  it('engine overlap filter excludes isArchived peers', () => {
-    const engine = fs.readFileSync(
-      path.join(process.cwd(), 'shared/engine/bushidoCalculations.ts'),
-      'utf8'
-    );
-    assert.match(engine, /c\.id !== cycle\.id && !c\.isArchived/);
   });
 });

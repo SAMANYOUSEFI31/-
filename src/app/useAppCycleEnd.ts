@@ -23,7 +23,7 @@ type CreateReviewInput = {
 /**
  * Cycle end (ADR-025) and early end (ADR-023 §4) orchestration.
  * Early end: confirm → today is the last day → cycle-end review.
- * Review: save Review scope cycle_end → archive the cycle → route by decision.
+ * Review: save Review scope cycle_end → the season is completed → route by decision.
  */
 export function useAppCycleEnd(options: {
   cycles: Cycle[];
@@ -112,8 +112,8 @@ export function useAppCycleEnd(options: {
         decision,
         note,
       });
-      // Saving the cycle-end review archives the cycle (ADR-025).
-      void onUpdateCycle({ ...cycle, isArchived: true, reportRead: true });
+      // The review completes the season; it never archives it or locks its days (ADR-046 §4).
+      void onUpdateCycle({ ...cycle, reportRead: true });
       setCycleEndReviewCycleId(null);
       const destination = cycleEndDestination(decision);
       if (destination === 'create_prefilled') {

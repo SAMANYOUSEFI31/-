@@ -81,7 +81,7 @@ export function buildMissionGoal(input: {
 /** Last day of the real season running today, or null when none runs or today is its last day. */
 export function activeSeasonEnd(cycles: Cycle[], today: string): string | null {
   const season = cycles.find(
-    (c) => !isSampleCycle(c) && !c.isArchived && c.startDate <= today && today < c.endDate
+    (c) => !isSampleCycle(c) && c.startDate <= today && today < c.endDate
   );
   return season?.endDate ?? null;
 }

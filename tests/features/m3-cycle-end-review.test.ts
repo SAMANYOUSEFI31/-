@@ -14,7 +14,7 @@ import {
   isCycleEndReviewDue,
   findCycleEndReview,
   summarizeCycleEnd,
-  resolveUnarchive,
+  resolveReturnToSeason,
   isAllowedCycleEndDate,
   cycleEndDestination,
   continuePrefillFromCycle,
@@ -77,14 +77,12 @@ const baseInput: DueLayerInput = {
   hasCycleEndDue: false,
 };
 
-describe('M3-1 due queue → PRD 2.3: cycle_end leads once the period is over', () => {
-  it('cycle_end outranks every other due card', () => {
+describe('M3-1 due queue: cycle_end follows yesterday and leads the other reviews (ADR-046 §5)', () => {
+  it('cycle_end outranks goal end and weekly', () => {
     assert.equal(
       resolveDueLayer({
         ...baseInput,
         hasCycleEndDue: true,
-        hasMissedIncomplete: true,
-        hasMissedUnlogged: true,
         hasGoalEndDue: true,
         hasWeeklyDue: true,
       }),
@@ -92,7 +90,8 @@ describe('M3-1 due queue → PRD 2.3: cycle_end leads once the period is over', 
     );
     assert.equal(resolveDueLayer({ ...baseInput, hasCycleEndDue: true }), 'cycle_end');
   });
-  it('without a season end, a missed day still comes first', () => {
+  it('a missed day comes first, with or without a season end', () => {
+    assert.equal(resolveDueLayer({ ...baseInput, hasCycleEndDue: true, hasMissedUnlogged: true }), 'missed_unlogged');
     assert.equal(resolveDueLayer({ ...baseInput, hasMissedUnlogged: true, hasWeeklyDue: true }), 'missed_unlogged');
   });
   it('never on sample data', () => {
@@ -126,7 +125,7 @@ describe('M3-2 review availability', () => {
     assert.equal(isCycleEndReviewDue(c, [], '2027-03-01'), true);
     assert.equal(isCycleEndReviewDue(c, [review], '2027-03-01'), false);
     assert.equal(findCycleEndReview(c, [review])?.id, 'r1');
-    // After unarchive restores a later end, the old review no longer covers it.
+    // After «بازگشت به فصل» restores a later end, the old review no longer covers it.
     const restored = { ...c, endDate: '2027-03-30' };
     assert.equal(findCycleEndReview(restored, [review]), undefined);
   });
@@ -167,14 +166,14 @@ describe('M3-3 honest summary', () => {
   });
 });
 
-describe('M3-4 early end and unarchive', () => {
+describe('M3-4 early end and return', () => {
   it('early end: today becomes the last day; planned end and the moment are kept', () => {
     const c = cycle();
     const ended = applyEarlyEnd(c, '2026-12-20', '2026-12-20T10:00:00.000Z');
     assert.equal(ended.endDate, '2026-12-20');
     assert.equal(ended.plannedEndDate, '2027-02-28');
     assert.equal(ended.endedEarlyAt, '2026-12-20T10:00:00.000Z');
-    assert.equal(ended.isArchived, c.isArchived, 'early end alone does not archive; the review does');
+    assert.equal(ended.isArchived, c.isArchived, 'an early end does not archive');
     assert.equal(c.endDate, '2027-02-28', 'input is not mutated (cancel changes nothing)');
   });
   it('a second early end keeps the first planned end', () => {
@@ -198,11 +197,11 @@ describe('M3-4 early end and unarchive', () => {
     const today = computeCycleMetrics(ended, [], [ended], '2026-12-20', NO_GOAL_FOCUS);
     assert.equal(today.remainingDays, 0);
   });
-  it('unarchive restores the planned end when nothing overlaps', () => {
+  it('return restores the planned end when nothing overlaps', () => {
     const ended = { ...applyEarlyEnd(cycle(), '2026-12-20', 't'), isArchived: true, reportRead: true };
-    const r = resolveUnarchive(ended, [ended]);
-    assert.equal(r.ok, true);
-    if (r.ok) {
+    const r = resolveReturnToSeason(ended, [ended], '2026-12-25');
+    assert.equal(r?.ok, true);
+    if (r?.ok) {
       assert.equal(r.next.endDate, '2027-02-28');
       assert.equal(r.next.plannedEndDate, null);
       assert.equal(r.next.endedEarlyAt, null);
@@ -210,12 +209,12 @@ describe('M3-4 early end and unarchive', () => {
       assert.equal(r.next.reportRead, false);
     }
   });
-  it('unarchive is refused when the restored range overlaps an active cycle', () => {
+  it('return is refused when the restored range overlaps another cycle', () => {
     const ended = { ...applyEarlyEnd(cycle(), '2026-12-20', 't'), isArchived: true };
     const next = cycle({ id: 'c-next', startDate: '2026-12-21', endDate: '2027-03-20' });
-    const r = resolveUnarchive(ended, [ended, next]);
-    assert.equal(r.ok, false);
-    if (!r.ok) assert.equal(r.conflict.id, 'c-next');
+    const r = resolveReturnToSeason(ended, [ended, next], '2026-12-25');
+    assert.equal(r?.ok, false);
+    if (r && !r.ok) assert.equal(r.conflict.id, 'c-next');
   });
   it('an early-ended cycle keeps blocking its own days even when archived (today holds its log)', () => {
     const ended = { ...applyEarlyEnd(cycle(), '2026-12-20', 't'), isArchived: true };
@@ -275,12 +274,12 @@ describe('M3-5 review decision → destination', () => {
     assert.equal(CYCLE_END_REVIEW_COPY.adjust.labelFa, 'تنظیم مسیر');
     assert.equal(CYCLE_END_REVIEW_COPY.stop.labelFa, 'فعلاً نه');
   });
-  it('App saves Review scope cycle_end, archives the cycle and routes by decision', () => {
+  it('App saves Review scope cycle_end, completes the cycle and routes by decision', () => {
     assert.match(readAppShellSource(), /useAppCycleEnd\(/);
     const app = read('src/app/useAppCycleEnd.ts');
     assert.match(app, /scope: 'cycle_end'/);
     assert.match(app, /cycleEndDestination\(/);
-    assert.match(app, /isArchived: true/);
+    assert.match(app, /reportRead: true/);
   });
   it('CreateCycleModal accepts a prefill', () => {
     const src = read('src/features/cycles/CreateCycleModal.tsx');
@@ -341,9 +340,10 @@ describe('M3-7 weekly «پایان» is back and opens the early-end confirmatio
   it('early-end confirmation names the effect and both buttons', () => {
     const src = read('src/features/reviews/EarlyEndConfirmDialog.tsx');
     // Owner wave 2026-12-15 item 4: one promise = one truth. Today stays in this cycle, so a
-    // new cycle made now starts tomorrow; archive happens when the review is saved.
+    // new cycle made now starts tomorrow; the early end can be undone from «سوابق» (ADR-046 §4).
     assert.match(src, /روزهای باقی‌مانده ثبت‌نشده حساب نمی‌شوند/);
-    assert.match(src, /با ذخیرهٔ مرور پایان، فصل بایگانی می‌شود/);
+    assert.match(src, /از «سوابق» می‌توانی به فصل برگردی/);
+    assert.doesNotMatch(src, /بایگانی/);
     assert.match(src, /از فردا شروع می‌شود/);
     assert.doesNotMatch(src, /بلافاصله فصل تازه/);
     assert.match(src, /امروز آخرین روز این فصل حساب می‌شود/);
@@ -380,16 +380,11 @@ describe('M3-8 entries', () => {
   it('→ ADR-039 (ت۷): a day after the cycle end stays writable and is never orphaned', () => {
     const bf = read('src/features/battlefield/BattlefieldView.tsx');
     // The period lock no longer includes the after-end days; the banner says where they count.
-    assert.match(bf, /const isPeriodLocked = isCycleArchived \|\| isFuture \|\| isBeforeCycleStart;/);
-    assert.match(bf, /isAfterCycleEnd\s*\?\s*'این روز بعد از پایان فصل است/);
+    assert.match(bf, /const isPeriodLocked = isFuture \|\| isBeforeCycleStart;/);
+    assert.match(bf, /isAfterCycleEnd\s*\?[\s\S]{0,160}'این روز بعد از پایان فصل است/);
     // Membership is by date range (logBelongsToCycle), and a cycle delete adopts covered rows.
     assert.match(read('server/db/cycles.ts'), /adoptionTargetOnCycleDelete/);
     assert.match(read('src/app/useAppCycleActions.ts'), /adoptionTargetOnCycleDelete/);
-  });
-  it('archived banner offers a next step («شروع فصل»), not a dead end', () => {
-    const src = read('src/features/battlefield/BattlefieldView.tsx');
-    const banner = src.slice(src.indexOf('battlefield-archived-banner'), src.indexOf('showMissedDayReview ?'));
-    assert.match(banner, /شروع فصل/);
   });
 });
 

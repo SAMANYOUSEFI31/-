@@ -248,13 +248,16 @@ describe('2A-4 server rejects overlapping cycles', () => {
     );
   });
 
-  it('back-to-back ranges, archived peers and an idempotent retry are allowed', async () => {
+  it('back-to-back ranges and an idempotent retry are allowed; an archived peer keeps its days', async () => {
     await createCycle(user, { ...base, id: 'c-a', startDate: '2026-01-01', endDate: '2026-03-31' });
     await createCycle(user, { ...base, id: 'c-b', startDate: '2026-04-01', endDate: '2026-06-29' });
     const again = await createCycle(user, { ...base, id: 'c-b', startDate: '2026-04-01', endDate: '2026-06-29' });
     assert.equal(again.id, 'c-b');
     memoryStore.cycles.find((c) => c.id === 'c-b')!.isArchived = true;
-    await createCycle(user, { ...base, id: 'c-c', startDate: '2026-05-01', endDate: '2026-07-29' });
+    await assert.rejects(
+      () => createCycle(user, { ...base, id: 'c-c', startDate: '2026-06-28', endDate: '2026-09-25' }),
+      (e: any) => e.code === 'CYCLE_OVERLAP'
+    );
   });
 
   it('end before start is a validation error', async () => {
@@ -295,5 +298,31 @@ describe('2A-4 future log dates are refused server-side', () => {
       upsertGoalCheckinSchema.safeParse({ goalHabitId: 'h', date: '2026-01-01', state: 'done', clientLogicalToday: '2026-01-04' }).success,
       false
     );
+  });
+});
+
+describe('admin «فصل فعال» counts seasons running today, not unarchived ones (ADR-046 §4)', () => {
+  const user = 'u-f1-active';
+  const base = { title: 'فصل', targetTheme: 'معنا', lengthDays: 90 };
+  const clear = () => {
+    memoryStore.cycles = memoryStore.cycles.filter((c) => c.userId !== user);
+  };
+  it('a finished, planned or ended-early season is never active; an archive flag changes nothing', async () => {
+    setPrismaState(null, false);
+    clear();
+    const { adminGetOverviewStats } = await import('../../server/db/subscriptions.js');
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(new Date());
+    const shift = (n: number) => new Date(Date.parse(`${today}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+    const before = (await adminGetOverviewStats()).activeCycles;
+    await createCycle(user, { ...base, id: 'f1-past', startDate: shift(-60), endDate: shift(-31) });
+    await createCycle(user, { ...base, id: 'f1-now', startDate: shift(-30), endDate: shift(59) });
+    await createCycle(user, { ...base, id: 'f1-next', startDate: shift(60), endDate: shift(149) });
+    assert.equal((await adminGetOverviewStats()).activeCycles, before + 1);
+    const now = memoryStore.cycles.find((c) => c.id === 'f1-now')!;
+    now.isArchived = true;
+    assert.equal((await adminGetOverviewStats()).activeCycles, before + 1);
+    Object.assign(now, { endDate: today, endedEarlyAt: new Date().toISOString() });
+    assert.equal((await adminGetOverviewStats()).activeCycles, before);
+    clear();
   });
 });

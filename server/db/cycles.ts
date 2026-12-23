@@ -13,7 +13,7 @@ import { ValidationError } from './errors.js';
 import { isAllowedCycleEndDate } from '../../shared/engine/cycleEnd.js';
 import { findOverlappingCycle } from '../../shared/engine/cycleValidation.js';
 import { isReservedSampleCycleId } from '../../shared/engine/sampleData.js';
-import { adoptionTargetOnCycleDelete, isLiveSeasonRange } from '../../shared/engine/cycleDayRange.js';
+import { adoptionTargetOnCycleDelete } from '../../shared/engine/cycleDayRange.js';
 import type { Cycle, DailyLog } from '../../shared/types.js';
 import { earliestSeasonStart, lateWindowLogicalToday, seasonStartCeilingDay } from '../utils/logDateWindow.js';
 import {
@@ -36,9 +36,9 @@ function mapPrismaCycle(row: PrismaCycle): DBCycle {
 }
 
 /**
- * Product rule (domain-rules.md, ADR-026 §3): two live cycles may not share a calendar day.
- * Same predicate as the client form (findOverlappingCycle — One Base): sample, archived and
- * early-ended rules are identical on both sides. The server no longer trusts the client here.
+ * Product rule (domain-rules.md, ADR-026 §3, ADR-046 §4): two seasons may not share a calendar
+ * day, archived or not. Same predicate as the client form (findOverlappingCycle — One Base); the
+ * server never trusts the client here.
  */
 export function assertNewCycleRangeAllowed(
   startDate: string,
@@ -51,7 +51,7 @@ export function assertNewCycleRangeAllowed(
   const conflict = findOverlappingCycle(startDate, endDate, existing as unknown as Cycle[]);
   if (conflict) {
     throw new ValidationError(
-      `این بازه با فصل «${conflict.title}» هم‌پوشانی دارد؛ دو فصل فعال نمی‌توانند روز مشترک داشته باشند.`,
+      `این بازه با فصل «${conflict.title}» هم‌پوشانی دارد؛ هر روز فقط به یک فصل تعلق دارد.`,
       { code: 'CYCLE_OVERLAP' }
     );
   }
@@ -83,22 +83,15 @@ function assertCycleEndDateAllowed(existing: DBCycle, safeData: any): void {
   }
 }
 
-/** A cycle competes for calendar days unless it is archived (an early-ended cycle still owns its days). */
-/** Same rule as the pause between seasons (shared/engine/cycleDayRange.ts). */
-export const isLiveRange = isLiveSeasonRange;
-
 /**
- * ADR-026 §3 on every update (unarchive, extended end, earlier start): the same overlap
- * predicate as createCycle and the Archives button (findOverlappingCycle — One Base).
- * Only a range that grows, or a cycle that becomes live again, is checked: shrinking a range
- * or archiving can never create an overlap, so a legacy overlap never blocks ending a cycle.
+ * ADR-026 §3 on every update («بازگشت به فصل», earlier start): the same overlap predicate as
+ * createCycle and the Archives button (findOverlappingCycle — One Base). Only a range that grows
+ * is checked: shrinking it, archiving or unarchiving can never create an overlap, so a legacy
+ * overlap never blocks them.
  */
 export function cycleUpdateNeedsRangeCheck(existing: DBCycle, safeData: any): boolean {
   const next = { ...existing, ...safeData };
-  if (!isLiveRange(next)) return false;
-  const becameLive = !isLiveRange(existing);
-  const grew = next.startDate < existing.startDate || next.endDate > existing.endDate;
-  return becameLive || grew;
+  return next.startDate < existing.startDate || next.endDate > existing.endDate;
 }
 
 export function assertCycleUpdateRangeAllowed(existing: DBCycle, safeData: any, allCycles: DBCycle[]): void {

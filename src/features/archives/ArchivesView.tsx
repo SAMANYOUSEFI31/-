@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { DailyLog, Cycle, CycleMetrics, Review } from '../../../shared/types';
 import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR, formatPersianDate } from '../../../shared/utils/dateUtils';
 import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
+import { isSampleCycle } from '../../../shared/engine/sampleData';
 import { useGoalFocus } from '../goals/GoalFocusContext';
 import { soundFX } from '../../utils/audioEffects';
 import { Button, PageHeader } from '../../design-system';
@@ -10,7 +11,7 @@ import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
 import { ArchivesCycleEndPanel } from './components/ArchivesCycleEndPanel';
 import { ArchivesLogsPanel } from './components/ArchivesLogsPanel';
 import { ArchivesCycleModals } from './components/ArchivesCycleModals';
-import { findCycleEndReview, isCycleEndReviewAvailable, resolveUnarchive } from '../../../shared/engine/cycleEnd';
+import { findCycleEndReview, isCycleEndReviewAvailable, isSeasonOver, resolveReturnToSeason } from '../../../shared/engine/cycleEnd';
 import {
   buildArchiveLedger,
   countArchiveLedger,
@@ -58,7 +59,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   const [showAllLogs, setShowAllLogs] = useState(false);
 
   const [showDeleteConfirmModal, setShowDeleteConfirmModal] = useState(false);
-  const [showUnarchiveConfirmModal, setShowUnarchiveConfirmModal] = useState(false);
+  const [showReturnConfirmModal, setShowReturnConfirmModal] = useState(false);
   const [archiveNotice, setArchiveNotice] = useState<string | null>(null);
 
   const ledger = useMemo(
@@ -92,11 +93,13 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   const isReviewDue = isCycleEndReviewAvailable(currentCycle, logicalToday) && !savedReview;
   const canViewReview = Boolean(savedReview) || Boolean(currentCycle.isArchived);
 
-  const unarchive = currentCycle.isArchived ? resolveUnarchive(currentCycle, cycles) : null;
-  const unarchiveConflict = unarchive && 'conflict' in unarchive ? unarchive.conflict : null;
-  const restoredCycle = unarchive && 'next' in unarchive ? unarchive.next : null;
-  const unarchiveBlockedReason = unarchiveConflict
-    ? `خروج ممکن نیست: بازهٔ این فصل با «${unarchiveConflict.title}» (${formatPersianDate(unarchiveConflict.startDate, { short: true })} تا ${formatPersianDate(unarchiveConflict.endDate, { short: true })}) تداخل پیدا می‌کند.`
+  // ADR-046 §4: archiving only puts a finished season aside; undoing an early end is its own action.
+  const canArchive = !isSampleCycle(currentCycle) && isSeasonOver(currentCycle, logicalToday);
+  const returnToSeason = resolveReturnToSeason(currentCycle, cycles, logicalToday);
+  const returnConflict = returnToSeason && 'conflict' in returnToSeason ? returnToSeason.conflict : null;
+  const restoredCycle = returnToSeason && 'next' in returnToSeason ? returnToSeason.next : null;
+  const returnBlockedReason = returnConflict
+    ? `بازگشت ممکن نیست: بازهٔ این فصل با «${returnConflict.title}» (${formatPersianDate(returnConflict.startDate, { short: true })} تا ${formatPersianDate(returnConflict.endDate, { short: true })}) تداخل پیدا می‌کند.`
     : null;
 
   const showNotice = (msg: string) => {
@@ -104,12 +107,18 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
     setTimeout(() => setArchiveNotice(null), 5000);
   };
 
-  const handleConfirmUnarchive = () => {
+  // Reversible in place (the same button turns back), so no confirmation.
+  const handleSetArchived = (isArchived: boolean) => {
+    onUpdateCycle({ ...currentCycle, isArchived });
+    showNotice(isArchived ? 'فصل بایگانی شد.' : 'فصل از بایگانی خارج شد.');
+  };
+
+  const handleConfirmReturn = () => {
     if (!restoredCycle) return;
     onUpdateCycle(restoredCycle);
     soundFX.playCheck();
-    setShowUnarchiveConfirmModal(false);
-    showNotice('فصل از بایگانی خارج شد.');
+    setShowReturnConfirmModal(false);
+    showNotice('به فصل برگشتی.');
   };
 
   const handleConfirmDelete = () => {
@@ -134,10 +143,14 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
         pastDayCount={ledger.length}
         isReviewDue={isReviewDue && Boolean(onOpenCycleEndReview)}
         canViewReview={canViewReview && Boolean(onOpenCycleEndReview)}
-        unarchiveBlockedReason={unarchiveBlockedReason}
+        isCompleted={Boolean(savedReview)}
+        canArchive={canArchive}
+        canReturn={returnToSeason !== null}
+        returnBlockedReason={returnBlockedReason}
         notice={archiveNotice}
         onOpenReview={() => onOpenCycleEndReview?.(currentCycle.id)}
-        onOpenUnarchive={() => setShowUnarchiveConfirmModal(true)}
+        onSetArchived={handleSetArchived}
+        onOpenReturn={() => setShowReturnConfirmModal(true)}
         onDelete={onDeleteCycle ? () => setShowDeleteConfirmModal(true) : undefined}
       />
 
@@ -177,11 +190,11 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
         currentCycle={currentCycle}
         restoredEndDate={restoredCycle ? restoredCycle.endDate : null}
         handleConfirmDelete={handleConfirmDelete}
-        handleConfirmUnarchive={handleConfirmUnarchive}
+        handleConfirmReturn={handleConfirmReturn}
         setShowDeleteConfirmModal={setShowDeleteConfirmModal}
-        setShowUnarchiveConfirmModal={setShowUnarchiveConfirmModal}
+        setShowReturnConfirmModal={setShowReturnConfirmModal}
         showDeleteConfirmModal={showDeleteConfirmModal}
-        showUnarchiveConfirmModal={showUnarchiveConfirmModal}
+        showReturnConfirmModal={showReturnConfirmModal}
       />
     </div>
   );
