@@ -25,6 +25,22 @@ Ideas removed from the live product surface but intentionally documented so we c
 3. Either keep the same phantom formula with better education, or redesign the value (e.g. trailing 14-day execution rate without phantom penalties).
 4. Copy pass so ranks do not feel melodramatic or AI-ceremonial.
 
+### Re-weighed 2026-12-23: «قوام ۳۰روزه» (exponential score, Loop style)
+Rejected again ([ADR-052](../decisions/052-daily-loop-and-season-start.md) §5): Loop's own score reads about 80% after a perfect month, so it would contradict «۱۰۰٪ پایبندی» beside it. The form still worth trying is a plain count, «روز استاندارد در ۳۰ روز اخیر: n از ۳۰», shown only from the second month. Build it if real users say the season rate hides their recent progress.
+
+---
+
+## Day-closing ritual / آیین بستن روز
+- Idea: an optional «بستن روز» control and a «امروز بسته شد» state. Not built (ADR-052 §2): the hero, day note, journal pillar and evening reminder already do this, and a closed day that stays editable is not closed.
+- Would bring it back: most ticks happen at night (`ticks_by_hour_bucket`) and yet many days stay unlogged.
+
+## Press-and-hold tick / نگه داشتن دکمه
+- Not built (ADR-052 §4): it slows a reversible tick, iOS Safari has no vibration, and it collides with the day swipe.
+- Would bring it back: an irreversible action that has no undo. Today those use `ConfirmDialog`.
+
+## Day-one pledge card / کارت عهد روز اول
+- Not built (ADR-052 §6): the season card already exists on day one for whoever completes the four pillars; a card of a promise shares intent, not a deed.
+
 ---
 
 ## Related notes
