@@ -1,5 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { canReloadAfterCrash, reloadAfterCrash } from '../../pwa/chunkRecovery';
+import { reportCrash } from '../../analytics/crashReport';
 import { ViewLoadingSkeleton } from './ViewLoadingSkeleton';
 import { ViewUnavailable } from './lazyView';
 
@@ -28,6 +29,7 @@ export class SectionBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('Section crashed:', this.props.section, error, errorInfo);
+    reportCrash('section', this.props.section, error);
     this.setState({ failedSection: this.props.section });
     if (this.state.reloading) {
       void reloadAfterCrash().then((ok) => {

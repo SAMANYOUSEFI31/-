@@ -2,6 +2,7 @@ import React, { Component, ErrorInfo, ReactNode, useEffect } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { getActiveAccountId, setAsideStoredState } from '../../../sync/storageUtils';
 import { canReloadAfterCrash, reloadAfterCrash, reopenOnNewBuild } from '../../pwa/chunkRecovery';
+import { reportCrash } from '../../analytics/crashReport';
 
 import { Button, Card, Spinner } from '../../../design-system';
 
@@ -31,6 +32,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('Uncaught runtime error caught by Bushido ErrorBoundary:', error, errorInfo);
+    reportCrash('frame', null, error);
     this.setState({ componentStack: errorInfo.componentStack ?? null });
     if (this.state.reloading) {
       void reloadAfterCrash().then((ok) => {

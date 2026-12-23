@@ -69,35 +69,12 @@ export interface SupportContactInfo {
   iconName: 'Send' | 'Radio' | 'Mail';
 }
 
-export const SUPPORT_CONTACT_CHANNELS: SupportContactInfo[] = [
-  {
-    title: 'پشتیبانی آنلاین تلگرام',
-    description: 'ارتباط مستقیم با تیم پشتیبانی و دریافت پاسخ سریع',
-    channel: 'Telegram',
-    value: '@BushidoSupport',
-    actionLabel: 'ارسال پیام در تلگرام',
-    link: 'https://t.me/BushidoSupport',
-    iconName: 'Send'
-  },
-  {
-    title: 'کانال رسمی جامعه بوشیدو',
-    description: 'دریافت آپدیت‌ها و نکات انضباطی',
-    channel: 'Telegram Channel',
-    value: '@BushidoDiscipline',
-    actionLabel: 'عضویت در کانال',
-    link: 'https://t.me/BushidoDiscipline',
-    iconName: 'Radio'
-  },
-  {
-    title: 'پشتیبانی ایمیلی',
-    description: 'ارسال پیشنهادات، گزارش باگ یا مسائل مربوط به حساب کاربری',
-    channel: 'Email',
-    value: 'support@bushido.app',
-    actionLabel: 'ارسال ایمیل',
-    link: 'mailto:support@bushido.app',
-    iconName: 'Mail'
-  }
-];
+/**
+ * Only a channel the owner actually holds goes here (ADR-053). A made-up handle sends a user, and
+ * whatever they write, to whoever owns that name. While the list is empty, the support page says
+ * so in one calm line instead of showing contacts.
+ */
+export const SUPPORT_CONTACT_CHANNELS: SupportContactInfo[] = [];
 
 export interface SystemDisciplineRule {
   id: string;

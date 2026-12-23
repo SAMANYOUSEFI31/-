@@ -65,6 +65,7 @@ import type { PassRequiredNotice } from './features/payment/PassRequiredDialog';
 import { useGuideHints } from './app/useGuideHints';
 import { usePaymentReturn } from './app/usePaymentReturn';
 import { useSharedStart } from './app/sharedStart';
+import { APP_BUILD_ID } from './shared/pwa/appBuildInfo';
 
 
 export default function App() {
@@ -275,7 +276,8 @@ export default function App() {
       authToken,
       analyticsOptOut: Boolean(systemState.userProfile?.analyticsOptOut),
       featureFlags,
-      appVersion: '1.0.1',
+      // The deploy's build id, so a crash or an event points at the code that ran (ADR-053).
+      appVersion: APP_BUILD_ID,
     });
     if (signedIn && !systemState.userProfile?.analyticsOptOut) {
       emitAppOpenedIfNeeded();

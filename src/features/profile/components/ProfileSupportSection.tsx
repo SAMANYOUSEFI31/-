@@ -22,6 +22,13 @@ export const ProfileSupportSection: React.FC = () => (
                   </div>
                 </div>
 
+                {SUPPORT_CONTACT_CHANNELS.length === 0 && (
+                  <p className="text-sm text-role-secondary leading-relaxed" data-testid="support-not-ready">
+                    راه‌های ارتباط با پشتیبانی پیش از عرضهٔ عمومی همین‌جا می‌آید.
+                  </p>
+                )}
+
+                {SUPPORT_CONTACT_CHANNELS.length > 0 && (
                 <div className="grid grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-3 gap-3">
                   {SUPPORT_CONTACT_CHANNELS.map(ch => {
                     const Icon = CHANNEL_ICONS[ch.iconName];
@@ -72,6 +79,7 @@ export const ProfileSupportSection: React.FC = () => (
                     );
                   })}
                 </div>
+                )}
               </Card>
             </div>
 );

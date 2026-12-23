@@ -10,7 +10,7 @@ export const INTENTION_EXAMPLE_FA =
   'مثال: اگر پشت میز نشستی آنگاه تایمر را بزن؛ و اگر حواس‌پرت شدی آنگاه یک دقیقه فقط فایل کار را باز کن.';
 
 /** «If X, don't» plans can backfire; a replacement does not (ADR-052 §1). */
-export const INTENTION_QUIT_HINT_FA = 'برای ترک، بنویس به‌جایش چه می‌کنی؛ «نکنم» کافی نیست.';
+export const INTENTION_QUIT_HINT_FA = 'برای ترک، نشانه‌اش را از دم دست بردار و بنویس به‌جایش چه می‌کنی؛ «نکنم» کافی نیست.';
 
 export const INTENTION_SECTION_LABEL_FA = 'قصد اجرا (اختیاری)';
 
