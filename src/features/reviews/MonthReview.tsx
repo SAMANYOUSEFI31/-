@@ -28,7 +28,7 @@ export interface MonthReviewProps {
   previousNote?: string | null;
   /** What going on opens, a finished sentence from src/app; null when the next month is open. */
   goOn?: { textFa: string; needsPass: boolean } | null;
-  /** More than three days since the open end: what those days are, and a fresh season is the default. */
+  /** More than three days since the open end: what those days are; a fresh season is offered too. */
   gap?: { fromDay: number; toDay: number; logged: number; unlogged: number } | null;
   /** The season was closed here before; only going on is left to decide. */
   isClosed?: boolean;
@@ -104,9 +104,12 @@ export const MonthReview: React.FC<MonthReviewProps> = ({
   const gapText = gap
     ? ` روزهای ${n(gap.fromDay)} تا ${n(gap.toDay)} هم در این فصل می‌آیند: ${n(gap.logged)} ثبت‌شده، ${n(gap.unlogged)} ثبت‌نشده.`
     : '';
+  const goOnChoice = { id: 'continue' as const, label: goOnLabel, text: goOnText + gapText };
+  const freshChoice = { id: 'fresh' as const, label: copy.fresh.labelFa, text: copy.fresh.explanationFa };
+  // Away for days: a fresh season comes first. Whoever kept logging sees their own season first.
+  const forward = !gap || isClosed ? [goOnChoice] : gap.logged > gap.unlogged ? [goOnChoice, freshChoice] : [freshChoice, goOnChoice];
   const decisions: { id: MonthReviewDecision; label: string; text: string }[] = [
-    ...(gap ? [{ id: 'fresh' as const, label: copy.fresh.labelFa, text: copy.fresh.explanationFa }] : []),
-    { id: 'continue', label: goOnLabel, text: goOnText + gapText },
+    ...forward,
     // Adjusting needs a season that goes on; with a purchase in between it would be a second errand.
     ...(!gap && !isClosed && !goOn?.needsPass ? [{ id: 'adjust' as const, label: copy.adjust.labelFa, text: copy.adjust.explanationFa }] : []),
     ...(isClosed ? [] : [{ id: 'close' as const, label: copy.close.labelFa, text: copy.close.explanationFa }]),
@@ -117,7 +120,7 @@ export const MonthReview: React.FC<MonthReviewProps> = ({
       <div className="flex flex-col min-h-0 flex-1" dir="rtl">
         <DialogHeader
           titleId="month-review-title"
-          title={`${copy.titleFa}، ${seasonMonthNameFa(station.month)}`}
+          title={`مرور ${seasonMonthNameFa(station.month)}`}
           icon={<CalendarRange aria-hidden="true" />}
           descriptionId="month-review-period"
           description={
@@ -138,7 +141,10 @@ export const MonthReview: React.FC<MonthReviewProps> = ({
               <Section id="month-review-days" title={`روزها، از ${n(report.totalDays)} روز`}>
                 <List aria-label="روزهای ماه">
                   <Row label="روز استاندارد" value={n(counts.standard)} before={before(previousReport?.counts.standard)} />
-                  <Row child label="روز پیشرو" value={n(counts.mastery)} before={before(previousReport?.counts.mastery)} />
+                  {/* Without a mission no day could be one, so a zero would say nothing true. */}
+                  {counts.mastery > 0 || mission.length > 0 ? (
+                    <Row child label="روز پیشرو" value={n(counts.mastery)} before={before(previousReport?.counts.mastery)} />
+                  ) : null}
                   <Row label="روز ناقص" value={n(counts.incomplete)} before={before(previousReport?.counts.incomplete)} />
                   <Row label="ثبت‌نشده" value={n(counts.unlogged)} before={before(previousReport?.counts.unlogged)} />
                 </List>

@@ -13,6 +13,7 @@ import { buildMonthReport } from '../../shared/engine/monthReport.js';
 import {
   findDueMonthReview, findDueWeeklyWindow, monthReviewTarget, previousMonthNote, seasonStations,
 } from '../../shared/engine/reviewEngine.js';
+import { seasonReturnNoticeFa } from '../../shared/engine/returnAbsence.js';
 import { nextSeasonMonth, seasonDayLabelFa } from '../../shared/engine/seasonMonths.js';
 import { decideSeasonContinue, monthsToReturn } from '../../shared/offer/entitlement.js';
 import { addDaysToDate } from '../../shared/utils/dateUtils.js';
@@ -244,4 +245,10 @@ describe('the card and what is kept', () => {
     assert.deepEqual(readGoOnRequest('u1'), request);
     assert.equal(readMonthNote('u1', 's1', day(1)), 'خواب');
   });
+});
+
+it('whoever kept logging after the last open day is not called away', () => {
+  const kept = [30, 31, 32, 33, 34].map((n) => log(n, PILLARS));
+  assert.equal(seasonReturnNoticeFa(season(30), kept, day(35)), null);
+  assert.ok(seasonReturnNoticeFa(season(30), kept.slice(0, 1), day(35)));
 });

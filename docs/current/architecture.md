@@ -80,7 +80,7 @@ flowchart TD
 | `goals`           | `FEATURE_FLAG_GOALS`            | مخفی شدن تب `/goals`، بلوک «اهداف امروز» و کارت پایان هدف (`403` در API) |
 | `goalHierarchy`   | `FEATURE_FLAG_GOAL_HIERARCHY`   | غیرفعال شدن ساخت هدف فرزند (`parentId`)                                  |
 | `habitBank`       | `FEATURE_FLAG_HABIT_BANK`       | غیرفعال شدن انتخاب از بانک عادت (فقط عادت سفارشی)                        |
-| `weeklyReview`    | `FEATURE_FLAG_WEEKLY_REVIEW`    | مخفی شدن کارت مرور هفتگی و مسدود شدن ثبت مرورهای فصل                    |
+| `weeklyReview`    | `FEATURE_FLAG_WEEKLY_REVIEW`    | مخفی شدن کارت مرور هفتگی و مرور ماهِ وسط فصل و مسدود شدن ثبت مرورهای فصل                    |
 | `analyticsEvents` | `FEATURE_FLAG_ANALYTICS_EVENTS` | رد ارسال رویدادها در `/api/events/batch`                                 |
 
 ## ۳. نقشه کد (Code Map)

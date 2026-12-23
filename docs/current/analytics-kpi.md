@@ -55,7 +55,7 @@ flowchart LR
 | `time_to_first_tick`                   | میانه (ساعت)                       | `User` + `DailyLog`/`GoalCheckin`          | اصطکاک آنبوردینگ و فعال‌سازی واقعی     |
 | `ticks_in_first_7_days`                | میانه (تعداد)                      | همان                                       | آیا هفتهٔ اول عادت می‌سازد؟            |
 | `return_48h_after_miss`                | نرخ (`0..1`)                       | روز `D` با لاگ ۰پایه که روز را گزارش کرده (یادداشت یا کالبدشکافی؛ ردیف بی‌واقعیت `isFactlessLog`، از جمله ردیفی که فقط «حرکت بازگشت» دارد، ثبت‌نشده است) / `missed` ← هر تیک با `date` = `D+1` یا `D+2` (قاعده در §۲.۱) | کارایی مسیر بازگشت پس از لغزش          |
-| `review_decided_vs_shown`              | نرخ به تفکیک `weekly` / `goal_end` | `Review` تقسیم بر `review_shown`           | ساده‌سازی یا نگه داشتن کارت‌های مرور   |
+| `review_decided_vs_shown`              | نرخ به تفکیک `weekly` / `goal_end` (رویداد `review_shown` با `scope = monthly` هم ثبت می‌شود؛ KPI ماه دوم در موج F4) | `Review` تقسیم بر `review_shown`           | ساده‌سازی یا نگه داشتن کارت‌های مرور   |
 | `goals_per_active_user`                | میانگین                            | `Goal` (غیربایگانی)                        | آیا قابلیت اهداف ارزش دارد؟            |
 | `habits_per_goal`                      | میانه                              | پیوند زنده به عادت غیربایگانی، حتی اگر عادت پیش از پنجره ساخته شده باشد | آیا عادت‌های هدف خالی یا سنگین‌اند؟    |
 | `bank_vs_custom_ratio`                 | سهم بانک (`bankShare`)             | `GoalHabit.bankItemId`                     | کشف‌پذیری و کارایی بانک عادت           |

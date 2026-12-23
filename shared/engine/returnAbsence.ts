@@ -18,7 +18,10 @@ export function absenceBandFromGapDays(gapDays: number): AbsenceBand {
   return 'none';
 }
 
-/** Days from the latest real log (or cycle start) to logical today. */
+/**
+ * Days from the latest real log (or cycle start) to logical today. Days logged after the last open day
+ * count too: whoever kept logging while the season waited for its next month was not away.
+ */
 export function daysSinceLastHomeLog(
   cycle: Cycle | null | undefined,
   logs: DailyLog[],
@@ -26,7 +29,7 @@ export function daysSinceLastHomeLog(
 ): number {
   if (!cycle || isSampleCycle(cycle) || logicalToday <= cycle.startDate) return 0;
   const realDates = logs
-    .filter((log) => logBelongsToCycle(log, cycle) && !isUnloggedDayLog(log) && log.date < logicalToday)
+    .filter((log) => (logBelongsToCycle(log, cycle) || log.date > cycle.endDate) && !isUnloggedDayLog(log) && log.date < logicalToday)
     .map((log) => log.date)
     .sort();
   const last = realDates[realDates.length - 1] ?? cycle.startDate;
