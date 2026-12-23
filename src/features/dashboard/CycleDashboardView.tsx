@@ -23,6 +23,8 @@ import { Button, Card, HeroPanel, List, ListRow, PageHeader, Progress, RowButton
 interface CycleDashboardViewProps {
   currentCycle?: Cycle | null;
   metrics?: CycleMetrics | null;
+  /** Ready sentence for the last days of the open month (src/app decides), or null. */
+  monthEndNote?: string | null;
   logs: DailyLog[];
   cycles?: Cycle[];
   goals?: Goal[];
@@ -55,6 +57,7 @@ const SEASON_MISSION_ROWS = 3;
 const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
   currentCycle,
   metrics,
+  monthEndNote = null,
   logs,
   goals = [],
   goalHabits = [],
@@ -231,6 +234,9 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
         />
         <Card>
           <SeasonDayMap days={days} counts={counts} id="path-day-map" />
+          {monthEndNote ? (
+            <p id="path-month-end-note" className="text-sm text-role-secondary leading-relaxed mt-3">{monthEndNote}</p>
+          ) : null}
         </Card>
       </section>
 

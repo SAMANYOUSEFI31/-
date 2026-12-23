@@ -424,6 +424,7 @@ export interface DisciplineKpis {
   return_48h_after_miss: { n: number; value: number | null; unit: string };
   review_decided_vs_shown: {
     weekly: { shown: number; decided: number; rate: number | null };
+    monthly: { shown: number; decided: number; rate: number | null };
     goal_end: { shown: number; decided: number; rate: number | null };
   };
   goals_per_active_user: { n: number; value: number | null; unit: string };
@@ -451,7 +452,8 @@ export interface DisciplineKpis {
   ticks_by_hour_bucket: { hour: number; home: number; goal: number; n: number }[];
   pass_convert_14d: { n: number; value: number | null; unit: string };
   pass_renew_14d: { n: number; value: number | null; unit: string };
-  second_season_start: { n: number; value: number | null; unit: string };
+  month_two_open: { n: number; value: number | null; unit: string };
+  month_two_first_log: { n: number; value: number | null; unit: string };
 }
 
 /** One list page: `total` counts every match, not only the rows sent. */

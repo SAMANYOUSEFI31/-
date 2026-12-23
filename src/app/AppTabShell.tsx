@@ -1,4 +1,5 @@
 import type { GoalLinksModel } from '../features/goals/goalLinksModel';
+import { goalSeasonOffer, monthEndNoteFa } from './passGateClient';
 import { isSampleCycle } from '../../shared/engine/sampleData';
 import { isSeasonSettled } from '../../shared/engine/cycleEnd';
 import { SampleModeBar } from '../features/tour/SampleModeBar';
@@ -28,7 +29,6 @@ import type { FeatureFlags } from '../../shared/config/featureFlags';
 import { isFeatureEnabled } from '../../shared/config/featureFlags';
 import { isAccountSection } from '../features/profile/accountSections';
 import type { CreateGoalFlowResult } from '../features/goals';
-import { goalSeasonOffer } from './passGateClient';
 import type { MissionDraft } from '../features/goals/missionGoal';
 
 const CycleDashboardView = lazyView(() =>
@@ -359,6 +359,7 @@ export function AppTabShell({
               <CycleDashboardView
                 currentCycle={currentCycle}
                 metrics={cycleMetrics}
+                monthEndNote={monthEndNoteFa(userProfile, cycles, currentCycle, logicalToday)}
                 logs={logs}
                 cycles={cycles}
                 goals={goalsEnabled ? goals : []}

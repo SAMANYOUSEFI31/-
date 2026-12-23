@@ -58,6 +58,15 @@ export function readCachedProgressList(): CachedGuideProgress[] {
   }
 }
 
+/** Lessons of one program marked read, as this device knows them. */
+export function readCachedReadDays(programId: string): Set<number> {
+  return new Set(
+    readCachedProgressList()
+      .filter((p) => p.programId === programId && p.completed)
+      .map((p) => p.dayIndex)
+  );
+}
+
 function writeProgressList(list: CachedGuideProgress[]): void {
   safeSetLocalStorage(PROGRESS_KEY, JSON.stringify(list));
 }

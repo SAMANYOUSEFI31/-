@@ -74,6 +74,7 @@ export function useAppMonthReview(options: {
   onRequestEarlyEnd: (request: EarlyEndRequest) => void;
   onOpenCycleSettings: () => void;
   onOpenPayment: () => void;
+  onOpenReminder: () => void;
   onAuthRequired: () => void;
   refreshPass: () => void;
   requestSync: (trigger: SyncTrigger, ownerId?: string | null, token?: string | null, force?: boolean) => unknown;
@@ -82,7 +83,7 @@ export function useAppMonthReview(options: {
   const {
     ownerId, authToken, userProfile, cycles, logs, reviews, goalHabits, goalFocus, logicalToday, cycleId, setCycleId,
     setCycleEndReviewCycleId, setSystemState, activeAccountRef, onCreateReview, onCycleEndDecide, onRequestEarlyEnd, onOpenCycleSettings,
-    onOpenPayment, onAuthRequired, refreshPass, requestSync, showAppToast,
+    onOpenPayment, onOpenReminder, onAuthRequired, refreshPass, requestSync, showAppToast,
   } = options;
   const [busy, setBusy] = useState(false);
   const inFlightRef = useRef(false);
@@ -165,7 +166,10 @@ export function useAppMonthReview(options: {
         setCycleId(null);
         showAppToast(
           `${openedMonthsFa(season, result.cycle.endDate)} باز شد، تا ${formatPersianDate(result.cycle.endDate, { short: true })}.`,
-          'success'
+          'success',
+          undefined,
+          // A calendar reminder ends with the old open days; the settings sheet of «تنظیم مسیر» comes first.
+          decision === 'adjust' ? undefined : { label: 'یادآور تازه', onClick: onOpenReminder }
         );
         if (decision === 'adjust') onOpenCycleSettings();
         return;
@@ -184,7 +188,7 @@ export function useAppMonthReview(options: {
     },
     [
       authToken, ownerId, userProfile, cycles, logicalToday, activeAccountRef, setCycleId, setSystemState, saveMonthReview,
-      refreshPass, showAppToast, onOpenCycleSettings, onOpenPayment, onAuthRequired, requestSync,
+      refreshPass, showAppToast, onOpenCycleSettings, onOpenPayment, onOpenReminder, onAuthRequired, requestSync,
     ]
   );
 

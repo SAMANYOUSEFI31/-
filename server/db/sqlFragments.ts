@@ -11,6 +11,9 @@ import { SAMPLE_CYCLE_ID, SAMPLE_CYCLE_ID_PREFIX } from '../../shared/engine/sam
 /** Days after a free season or a pass ends in which a purchase still counts (offer KPIs). */
 export const PASS_FOLLOWUP_DAYS = 14;
 
+/** The first days of month two in which a reported day counts (month_two_first_log). */
+export const MONTH_TWO_FIRST_DAYS = 7;
+
 /** Bind parameter holding an ISO string (or null) → UTC `timestamp`, the type Prisma stores. */
 export const utcParam = (n: number) => `($${n}::text::timestamptz at time zone 'UTC')`;
 

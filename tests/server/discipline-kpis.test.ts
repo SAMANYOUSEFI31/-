@@ -446,10 +446,12 @@ describe('S5 discipline KPIs (pure + admin API + memory)', () => {
     // The D3 oracle is the pre-2026-12-15 nested loop. Two KPIs changed meaning on purpose that
     // day (return_48h_after_miss by log date; ticks_by_hour_bucket live writes only — see
     // tests/server/stabilization-server-kpis.test.ts), so only the untouched KPIs are compared.
-    // The three offer KPIs did not exist then.
-    const changedOnPurpose = ['pass_convert_14d', 'pass_renew_14d', 'second_season_start', 'return_48h_after_miss', 'ticks_by_hour_bucket', 'backfilled_ticks_excluded', 'offline_live_ticks_excluded'];
+    // The offer KPIs and the month review did not exist then.
+    const changedOnPurpose = ['pass_convert_14d', 'pass_renew_14d', 'month_two_open', 'month_two_first_log', 'return_48h_after_miss', 'ticks_by_hour_bucket', 'backfilled_ticks_excluded', 'offline_live_ticks_excluded'];
     const strip = (k: Record<string, unknown>) =>
       Object.fromEntries(Object.entries(k).filter(([key]) => !changedOnPurpose.includes(key)));
+    assert.deepEqual(next.review_decided_vs_shown.monthly, { shown: 0, decided: 0, rate: null });
+    delete (next.review_decided_vs_shown as any).monthly;
     assert.deepEqual(strip(next as any), strip(legacy as any));
     assert.ok(countSnapshotRows(snapshot) > 400);
     // Soft timing signal for the report (not a hard gate — CI machines vary).

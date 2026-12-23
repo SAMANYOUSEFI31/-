@@ -12,7 +12,7 @@ import {
   resolveOfferStatus,
   spendPassMonths,
 } from '../../shared/offer/entitlement.js';
-import { GUIDE_PROGRAM, getGuideProgram, guideDayForCycleDay } from '../../shared/offer/guideProgram.js';
+import { GUIDE_PROGRAM, getGuideProgram, nextUnreadLesson } from '../../shared/offer/guideProgram.js';
 import { guideProgramFor } from '../../server/bootcamp/guideLessons.js';
 import { getNextMoveByContext, NEXT_MOVE_PLAYBOOK } from '../../src/features/return-path/nextMovePlaybook.js';
 import { CYCLE_PASS_PLAN_IDS, getPlanById, isValidPlanId, perMonthToman, PLANS, tomanToRial } from '../../shared/config/plans.js';
@@ -99,12 +99,12 @@ describe('Cycle Pass offer: status, landing, content, plans', () => {
     assert.equal(never.openThrough, null);
   });
 
-  it('bridge: cycle day maps to the guide day only inside the guide length', () => {
+  it('next lesson: the first unread one, gaps included, and none once all are read', () => {
     const program = getGuideProgram();
-    assert.equal(guideDayForCycleDay(1, program), 1);
-    assert.equal(guideDayForCycleDay(program.durationDays, program), program.durationDays);
-    assert.equal(guideDayForCycleDay(program.durationDays + 1, program), null);
-    assert.equal(guideDayForCycleDay(0, program), null);
+    const after = (...read: number[]) => nextUnreadLesson((d) => read.includes(d), program)?.dayIndex ?? null;
+    assert.equal(after(), 1);
+    assert.equal(after(1, 2, 4), 3);
+    assert.equal(after(...program.days.map((d) => d.dayIndex)), null);
   });
 
   it('catalog: exactly the two Cycle Pass plans at the decided prices (owner-decisions ت۹)', () => {
@@ -148,18 +148,11 @@ describe('Return-path differentiator (detachable)', () => {
 });
 
 describe('Guide path simulation: a pass bought on day 1 of the free month', () => {
-  const program = getGuideProgram();
   const start = new Date('2027-01-01T14:00:00.000Z');
   const at = (cycleDay: number) => new Date(start.getTime() + cycleDay * DAY);
   // Two of the three months open at once (the season's second and third), one waits.
   const opened = spendPassMonths(addPassMonths({}, 'cycle_pass_90d', 3), 2, '2027-03-31');
   const spent = { ...opened, passMonthsLeft: 0 };
-
-  it('suggests the lesson for cycle days inside the program, then reports it finished', () => {
-    for (let d = 1; d <= 90; d++) {
-      assert.equal(guideDayForCycleDay(d, program), d <= program.durationDays ? d : null, `cycle day ${d}`);
-    }
-  });
 
   it('a month still waiting keeps the guide open with no reminder, however long the gap', () => {
     for (const d of [1, 45, 90, 91, 300]) {
