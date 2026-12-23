@@ -3,7 +3,7 @@ import { downloadBlob } from '../shared/utils/downloadBlob';
 
 /**
  * «نسخهٔ پشتیبان داده‌ها» (PRD 4.2, الف۳): one JSON file of everything the user wrote, built on this
- * device (works offline), offered only in «بیشتر» › حساب › «حریم خصوصی و داده‌ها». There is no
+ * device (works offline), offered only in «حساب» › «حریم خصوصی و داده‌ها». There is no
  * import path anywhere (client or server); the file is the user's copy, not a restore format.
  * CSV was dropped: it held only daily rows, so it was a partial copy presented as an export.
  */

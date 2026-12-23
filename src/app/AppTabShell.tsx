@@ -23,6 +23,7 @@ import { PageContainer } from '../shared/components/layout/PageContainer';
 import type { MotionTransition } from '../shared/motion/presets';
 import type { FeatureFlags } from '../../shared/config/featureFlags';
 import { isFeatureEnabled } from '../../shared/config/featureFlags';
+import { isAccountSection } from '../features/profile/accountSections';
 import type { CreateGoalFlowResult } from '../features/goals';
 import type { MissionDraft } from '../features/goals/missionGoal';
 
@@ -389,14 +390,16 @@ export function AppTabShell({
           </motion.div>
         )}
 
-        {(activeTab === 'profile' || activeTab === 'settings') && (
+        {isAccountSection(activeTab) && (
           <motion.div key="profile" {...pageMotion} className="w-full">
             <Suspense
               fallback={
-                <ViewLoadingSkeleton title="در حال بارگذاری تنظیمات سامانه و نمایه کاربری..." />
+                <ViewLoadingSkeleton title="در حال بارگذاری حساب…" />
               }
             >
               <ProfileSettingsView
+                section={activeTab}
+                onNavigateSection={onDashboardNavigateTab}
                 userProfile={userProfile}
                 settings={settings}
                 onUpdateCycle={onUpdateCycle}
@@ -409,9 +412,7 @@ export function AppTabShell({
                 onResetData={onResetData}
                 onNavigateToAdmin={onNavigateToAdmin}
                 onNavigateToBootcamp={onNavigateToBootcamp}
-                onNavigateToGoals={onNavigateToGoals}
                 onNavigateToArchives={onNavigateToArchives}
-                featureFlags={featureFlags}
                 onReplayTour={onReplayTour}
                 onShowToast={onShowToast}
                 cycles={cycles}
@@ -432,7 +433,7 @@ export function AppTabShell({
 
         {activeTab === 'bootcamp' && (
           <motion.div key="bootcamp" {...pageMotion} className="w-full">
-            <Suspense fallback={<ViewLoadingSkeleton title="در حال بارگذاری راهنمای ماهانه..." />}>
+            <Suspense fallback={<ViewLoadingSkeleton title="در حال بارگذاری راهنمای انضباط…" />}>
               <BootcampView
                 authToken={authToken}
                 pass={userProfile ?? undefined}

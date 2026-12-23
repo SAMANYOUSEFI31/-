@@ -78,7 +78,8 @@ describe('S4 Goals UI + reviews + bank pickers', () => {
     assert.match(battlefield, /GoalsTodayBlock/);
     assert.match(battlefield, /GoalEndReviewCard/);
     assert.match(shell, /activeTab === 'goals' && goalsEnabled/);
-    assert.match(profile, /more-tab-goals-entry|onNavigateToGoals/);
+    // «اهداف» is a main tab: no second door to it in «حساب».
+    assert.doesNotMatch(profile, /onNavigateToGoals/);
   });
 
   it('uses Dialog + Escape-capable overlays for create/edit flows', () => {

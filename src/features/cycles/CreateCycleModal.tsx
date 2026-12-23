@@ -504,7 +504,7 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   className="shrink-0"
                 >
                   <BookOpen className="w-3.5 h-3.5 text-role-secondary shrink-0" />
-                  <span>راهنمای کوتاه قوانین</span>
+                  <span>قوانین روز در یک نگاه</span>
                 </Button>
               </Card>
             </div>

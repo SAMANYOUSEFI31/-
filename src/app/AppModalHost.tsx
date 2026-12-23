@@ -58,7 +58,6 @@ export interface AppModalHostProps {
   onUpgradeSuccess: (profile: UserProfile) => void;
   onCloseAuth: () => void;
   onAuthSuccess: (token: string, user: UserProfile) => void;
-  onLogout: () => void;
   /** Writes the last send before logout could not deliver (null = no question open). */
   unsentAtLogout?: UnsentWrites | null;
   onCancelLogout?: () => void;
@@ -130,7 +129,6 @@ export function AppModalHost({
   onUpgradeSuccess,
   onCloseAuth,
   onAuthSuccess,
-  onLogout,
   unsentAtLogout = null,
   onCancelLogout,
   onConfirmLogout,
@@ -214,9 +212,7 @@ export function AppModalHost({
           key="auth"
           isOpen={isAuthModalOpen}
           onClose={onCloseAuth}
-          currentUser={userProfile?.id ? userProfile : null}
           onAuthSuccess={onAuthSuccess}
-          onLogout={onLogout}
         />
       )}
       </AnimatePresence>

@@ -67,7 +67,7 @@ function Fact({ label, value, id }: { label: string; value: React.ReactNode; id?
 }
 
 /**
- * «گذرنامهٔ فصل» in «بیشتر» › حساب (ADR-040, الف۳). Settings page type (ADR-039 §1): section
+ * «گذرنامهٔ فصل» in «حساب» (ADR-040, الف۳). Settings page type (ADR-039 §1): section
  * header outside the card, facts as rows, one notice when the pass ends soon, the pause between
  * two seasons as a plain control, and what stays free behind one disclosure. Passes are prepaid
  * with manual renewal, so there is nothing to cancel. Amber never appears here: a pass is not a reward.

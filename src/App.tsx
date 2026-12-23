@@ -993,7 +993,6 @@ export default function App() {
           userProfile={systemState.userProfile}
           featureFlags={featureFlags}
           onOpenPaymentModal={() => setIsPaymentModalOpen(true)}
-          onOpenAuthModal={() => setIsAuthModalOpen(true)}
           onOpenNewCycleModal={() => setIsCreateCycleModalOpen(true)}
           // No header delete: one path, «سوابق» + named confirm (docs/reference/09 D9).
           onOpenIncompleteAutopsy={() => {
@@ -1046,7 +1045,7 @@ export default function App() {
           onOpenAutopsy={log => setAutopsyTargetLog(log)}
           onNavigateToArchives={() => navigateTab('archives')}
           onOpenCreateCycle={() => setIsCreateCycleModalOpen(true)}
-          onNavigateToHabitsGuide={() => navigateTab('profile')}
+          onNavigateToHabitsGuide={() => navigateTab('help')}
           onUpdateCycle={handleUpdateCycle}
           onCreateReview={handleCreateReview}
           onOpenCycleSettings={() => setIsCycleSettingsOpen(true)}
@@ -1135,7 +1134,6 @@ export default function App() {
           // AuthModal calls onClose right after onAuthSuccess; the ref is already set then.
           onCloseAuth={() => handleCloseAuth(Boolean(authTokenRef.current))}
           onAuthSuccess={handleAuthSuccess}
-          onLogout={handleLogout}
           unsentAtLogout={unsentAtLogout}
           onCancelLogout={cancelLogout}
           onConfirmLogout={confirmLogout}

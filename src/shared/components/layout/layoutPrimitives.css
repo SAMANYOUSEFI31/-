@@ -97,7 +97,7 @@
 
 /*
  * ADR-030 §3 — medium+: no top bar. The rail is a floating inset panel that carries
- * the hub (brand, cycle, streak, account). Main clears rail width + two insets.
+ * the hub (brand, cycle, streak, pass). Main clears rail width + two insets.
  * Supersedes ADR-018 (docked/flat hub + full-height rail).
  */
 /*
@@ -162,17 +162,11 @@ html[data-rail-expanded='true'] {
   .layout-tab-long { display: inline; }
 }
 
-/* Fit the hub by its actual content box, including the case of an admin
- * with six controls. Keep accessible names and hit areas when hiding detail. */
+/* Fit the hub by its actual content box. Keep accessible names and hit areas when hiding detail. */
 .layout-hub-short { display: none; }
-@container (inline-size < 27rem) {
-  .layout-hub-row:has(.layout-admin-action) .layout-hub-detail { display: none; }
-}
 @container (inline-size < 23rem) {
   .layout-hub-detail { display: none; }
   .layout-hub-control { padding-inline: var(--inset-xs); gap: var(--inline-xs); }
-  .layout-hub-row:has(.layout-admin-action) .layout-hub-long { display: none; }
-  .layout-hub-row:has(.layout-admin-action) .layout-hub-short { display: inline; }
 }
 @container (inline-size < 20rem) {
   .layout-hub-long { display: none; }

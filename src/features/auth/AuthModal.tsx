@@ -12,14 +12,11 @@ import {
   ShieldCheck, 
   Mail, 
   KeyRound, 
-  User, 
-  LogOut, 
   Crown, 
   X, 
   CheckCircle2, 
   AlertCircle,
   ArrowRight,
-  Database,
   Lock,
   Eye,
   EyeOff,
@@ -33,14 +30,12 @@ import { AuthRegisterPanel } from './components/AuthRegisterPanel';
 import { AuthForgotPanel } from './components/AuthForgotPanel';
 import { AuthSecretDevPanel } from './components/AuthSecretDevPanel';
 
-import { Button, OptionButton, Card } from '../../design-system';
-import { hasUsablePass, passFieldsFromServer, resolveOfferStatus } from '../../../shared/offer/entitlement';
+import { Button, OptionButton } from '../../design-system';
+import { passFieldsFromServer } from '../../../shared/offer/entitlement';
 interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
-  currentUser: UserProfile | null;
   onAuthSuccess: (token: string, user: UserProfile) => void;
-  onLogout: () => void;
 }
 
 type AuthErrorField = 'phone' | 'password' | 'otp' | 'newPassword' | null;
@@ -56,9 +51,7 @@ const getReadableAuthErrorMessage = (err: any, fallbackMessage: string): string 
 export const AuthModal: React.FC<AuthModalProps> = ({
   isOpen,
   onClose,
-  currentUser,
-  onAuthSuccess,
-  onLogout
+  onAuthSuccess
 }) => {
   useBodyScrollLock(isOpen);
 
@@ -482,7 +475,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </span>
             <div className="min-w-0">
               <h2 id="auth-title" className="ds-section-title">
-                {currentUser?.id ? 'پروفایل و حساب کاربری' : 'مرام‌نامه رزمندگان بوشیدو'}
+                ورود یا ساخت حساب
               </h2>
               <p id="auth-description" className="text-xs text-role-secondary leading-relaxed text-start">
                 احراز هویت پیامکی امن، ورود با شماره موبایل و رمز عبور
@@ -500,194 +493,140 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </Button>
         </div>
 
-        {/* Navigation Tabs (Only when not logged in) */}
-        {!currentUser?.id && (
-          <div role="tablist" aria-label="شیوه‌های احراز هویت" className="ds-panel-tabs">
-            <OptionButton layout="tab"
-              id="auth-tab-login"
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'login'}
-              aria-controls="auth-panel-login"
-              tabIndex={activeTab === 'login' ? 0 : -1}
-              onKeyDown={handleTabKeyDown}
-              onClick={() => switchTab('login')}
-              className="flex-1"
-            >
-              <LogIn className="w-3.5 h-3.5" />
-              <span>ورود با شماره</span>
-            </OptionButton>
+        {/* Navigation Tabs */}
+        <div role="tablist" aria-label="شیوه‌های احراز هویت" className="ds-panel-tabs">
+          <OptionButton layout="tab"
+            id="auth-tab-login"
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'login'}
+            aria-controls="auth-panel-login"
+            tabIndex={activeTab === 'login' ? 0 : -1}
+            onKeyDown={handleTabKeyDown}
+            onClick={() => switchTab('login')}
+            className="flex-1"
+          >
+            <LogIn className="w-3.5 h-3.5" />
+            <span>ورود با شماره</span>
+          </OptionButton>
 
-            <OptionButton layout="tab"
-              id="auth-tab-register"
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'register'}
-              aria-controls="auth-panel-register"
-              tabIndex={activeTab === 'register' ? 0 : -1}
-              onKeyDown={handleTabKeyDown}
-              onClick={() => switchTab('register')}
-              className="flex-1"
-            >
-              <UserPlus className="w-3.5 h-3.5" />
-              <span>ثبت‌نام پیامکی</span>
-            </OptionButton>
+          <OptionButton layout="tab"
+            id="auth-tab-register"
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'register'}
+            aria-controls="auth-panel-register"
+            tabIndex={activeTab === 'register' ? 0 : -1}
+            onKeyDown={handleTabKeyDown}
+            onClick={() => switchTab('register')}
+            className="flex-1"
+          >
+            <UserPlus className="w-3.5 h-3.5" />
+            <span>ثبت‌نام پیامکی</span>
+          </OptionButton>
 
-            <OptionButton layout="tab"
-              id="auth-tab-forgot"
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'forgot'}
-              aria-controls="auth-panel-forgot"
-              tabIndex={activeTab === 'forgot' ? 0 : -1}
-              onKeyDown={handleTabKeyDown}
-              onClick={() => switchTab('forgot')}
-              className="flex-1"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>بازیابی رمز</span>
-            </OptionButton>
-          </div>
-        )}
+          <OptionButton layout="tab"
+            id="auth-tab-forgot"
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'forgot'}
+            aria-controls="auth-panel-forgot"
+            tabIndex={activeTab === 'forgot' ? 0 : -1}
+            onKeyDown={handleTabKeyDown}
+            onClick={() => switchTab('forgot')}
+            className="flex-1"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>بازیابی رمز</span>
+          </OptionButton>
+        </div>
 
         {/* Scrollable Content Body */}
         <div className="ds-panel-body flex-1">
-          {currentUser?.id ? (
-            /* Logged in state */
-            <div className="space-y-5">
-              <Card nested className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-10 h-10 radius-control surface-z3 flex items-center justify-center text-reward font-bold">
-                      <User className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <div className="font-bold text-sm text-role-primary">{currentUser.name}</div>
-                      <div className="text-xs text-role-secondary font-mono" dir="ltr">
-                        {currentUser.phoneNumber ? toPersianDigits(currentUser.phoneNumber) : (currentUser.email || `شناسه: ${toPersianDigits(currentUser.id.slice(0, 8))}`)}
-                      </div>
-                    </div>
-                  </div>
+          {/* Auth forms by tab. The signed-in account lives only in «حساب» (ADR-048). */}
+          <div className="space-y-4">
+            {/* TAB 1: PHONE-FIRST LOGIN */}
+            {activeTab === 'login' && (
+              <AuthLoginPanel
+                phoneNumber={phoneNumber}
+                setPhoneNumber={setPhoneNumber}
+                password={password}
+                setPassword={setPassword}
+                showPassword={showPassword}
+                setShowPassword={setShowPassword}
+                errorField={errorField}
+                errorMessage={errorMessage}
+                isLoading={isLoading}
+                handleLogin={handleLogin}
+                switchTab={switchTab}
+                setForgotStep={setForgotStep}
+                setRegisterStep={setRegisterStep}
+              />
+            )}
 
-                  <span className="surface-z3 text-role-secondary text-xs px-2 py-1 radius-control-sm">
-                    {hasUsablePass(resolveOfferStatus(currentUser)) ? 'گذرنامهٔ فعال' : 'بدون گذرنامه'}
-                  </span>
-                </div>
+            {/* TAB 2: PHONE-FIRST REGISTER (TWO-STEP: REQUEST OTP -> VERIFY & SET PASSWORD) */}
+            {activeTab === 'register' && (
+              <AuthRegisterPanel
+                registerStep={registerStep}
+                setRegisterStep={setRegisterStep}
+                phoneNumber={phoneNumber}
+                setPhoneNumber={setPhoneNumber}
+                name={name}
+                setName={setName}
+                otpCode={otpCode}
+                setOtpCode={setOtpCode}
+                password={password}
+                setPassword={setPassword}
+                showPassword={showPassword}
+                setShowPassword={setShowPassword}
+                errorField={errorField}
+                errorMessage={errorMessage}
+                setErrorField={setErrorField}
+                setErrorMessage={setErrorMessage}
+                isLoading={isLoading}
+                resendCooldown={resendCooldown}
+                debugOtp={debugOtp}
+                handleRegisterRequestOtp={handleRegisterRequestOtp}
+                handleRegisterVerifyOtp={handleRegisterVerifyOtp}
+                switchTab={switchTab}
+              />
+            )}
 
-                <div className="pt-2 border-t border-subtle grid grid-cols-2 gap-2 text-xs">
-                  <div className="surface-z3 radius-control p-2 text-center">
-                    <span className="text-xs text-role-muted block mb-0.5">وضعیت پایگاه داده</span>
-                    <span className="text-success font-bold flex items-center justify-center gap-1">
-                      <Database className="w-3.5 h-3.5 text-success" />
-                      دیتابیس ابری
-                    </span>
-                  </div>
-                  <div className="surface-z3 radius-control p-2 text-center">
-                    <span className="text-xs text-role-muted block mb-0.5">سطح دسترسی</span>
-                    <span className="text-reward font-bold">
-                      {currentUser.isAdmin ? 'فرمانده ارشد (مدیر)' : 'کاربر عادی'}
-                    </span>
-                  </div>
-                </div>
-              </Card>
+            {/* TAB 3: FORGOT PASSWORD (OTP-BASED RECOVERY) */}
+            {activeTab === 'forgot' && (
+              <AuthForgotPanel
+                forgotStep={forgotStep}
+                setForgotStep={setForgotStep}
+                phoneNumber={phoneNumber}
+                setPhoneNumber={setPhoneNumber}
+                otpCode={otpCode}
+                setOtpCode={setOtpCode}
+                newPassword={newPassword}
+                setNewPassword={setNewPassword}
+                showNewPassword={showNewPassword}
+                setShowNewPassword={setShowNewPassword}
+                errorField={errorField}
+                errorMessage={errorMessage}
+                setErrorField={setErrorField}
+                setErrorMessage={setErrorMessage}
+                isLoading={isLoading}
+                resendCooldown={resendCooldown}
+                debugOtp={debugOtp}
+                handleForgotRequestOtp={handleForgotRequestOtp}
+                handleResetPassword={handleResetPassword}
+                switchTab={switchTab}
+              />
+            )}
 
-              <div className="flex gap-3">
-                <Button variant="secondary"
-                  type="button"
-                  onClick={onLogout}
-                  className="w-full"
-                >
-                  <LogOut className="w-4 h-4 text-role-muted" />
-                  <span>خروج از حساب</span>
-                </Button>
-              </div>
-            </div>
-          ) : (
-            /* Auth Forms by Tab */
-            <div className="space-y-4">
-              {/* TAB 1: PHONE-FIRST LOGIN */}
-              {activeTab === 'login' && (
-                <AuthLoginPanel
-                  phoneNumber={phoneNumber}
-                  setPhoneNumber={setPhoneNumber}
-                  password={password}
-                  setPassword={setPassword}
-                  showPassword={showPassword}
-                  setShowPassword={setShowPassword}
-                  errorField={errorField}
-                  errorMessage={errorMessage}
-                  isLoading={isLoading}
-                  handleLogin={handleLogin}
-                  switchTab={switchTab}
-                  setForgotStep={setForgotStep}
-                  setRegisterStep={setRegisterStep}
-                />
-              )}
-
-              {/* TAB 2: PHONE-FIRST REGISTER (TWO-STEP: REQUEST OTP -> VERIFY & SET PASSWORD) */}
-              {activeTab === 'register' && (
-                <AuthRegisterPanel
-                  registerStep={registerStep}
-                  setRegisterStep={setRegisterStep}
-                  phoneNumber={phoneNumber}
-                  setPhoneNumber={setPhoneNumber}
-                  name={name}
-                  setName={setName}
-                  otpCode={otpCode}
-                  setOtpCode={setOtpCode}
-                  password={password}
-                  setPassword={setPassword}
-                  showPassword={showPassword}
-                  setShowPassword={setShowPassword}
-                  errorField={errorField}
-                  errorMessage={errorMessage}
-                  setErrorField={setErrorField}
-                  setErrorMessage={setErrorMessage}
-                  isLoading={isLoading}
-                  resendCooldown={resendCooldown}
-                  debugOtp={debugOtp}
-                  handleRegisterRequestOtp={handleRegisterRequestOtp}
-                  handleRegisterVerifyOtp={handleRegisterVerifyOtp}
-                  switchTab={switchTab}
-                />
-              )}
-
-              {/* TAB 3: FORGOT PASSWORD (OTP-BASED RECOVERY) */}
-              {activeTab === 'forgot' && (
-                <AuthForgotPanel
-                  forgotStep={forgotStep}
-                  setForgotStep={setForgotStep}
-                  phoneNumber={phoneNumber}
-                  setPhoneNumber={setPhoneNumber}
-                  otpCode={otpCode}
-                  setOtpCode={setOtpCode}
-                  newPassword={newPassword}
-                  setNewPassword={setNewPassword}
-                  showNewPassword={showNewPassword}
-                  setShowNewPassword={setShowNewPassword}
-                  errorField={errorField}
-                  errorMessage={errorMessage}
-                  setErrorField={setErrorField}
-                  setErrorMessage={setErrorMessage}
-                  isLoading={isLoading}
-                  resendCooldown={resendCooldown}
-                  debugOtp={debugOtp}
-                  handleForgotRequestOtp={handleForgotRequestOtp}
-                  handleResetPassword={handleResetPassword}
-                  switchTab={switchTab}
-                />
-              )}
-
-              {/* Secret Admin/Dev Mode: Only visible if unlocked via 5-click easter egg & passcode */}
-              {showSecretDev && (
-                <AuthSecretDevPanel
-                  isLoading={isLoading}
-                  handleQuickLogin={handleQuickLogin}
-                  setShowSecretDev={setShowSecretDev}
-                />
-              )}
-            </div>
-          )}
+            {/* Secret Admin/Dev Mode: Only visible if unlocked via 5-click easter egg & passcode */}
+            {showSecretDev && (
+              <AuthSecretDevPanel
+                isLoading={isLoading}
+                handleQuickLogin={handleQuickLogin}
+                setShowSecretDev={setShowSecretDev}
+              />
+            )}
+          </div>
         </div>
       </motion.div>
     </motion.div>

@@ -21,11 +21,11 @@ describe('Keyboard shortcuts + Admin dual-pane (BA-24 PR5)', () => {
     );
     assert.equal(
       resolveAltDigitTabShortcut({ altKey: true, ctrlKey: false, metaKey: false, code: 'Digit3', key: '3' }),
-      'profile'
+      'goals'
     );
     assert.equal(
       resolveAltDigitTabShortcut({ altKey: true, ctrlKey: false, metaKey: false, code: 'Digit4', key: '4' }),
-      'archives'
+      'profile'
     );
     assert.equal(
       resolveAltDigitTabShortcut(
