@@ -19,6 +19,7 @@ import { clearRateLimitStore } from '../../server/middleware/security.js';
 import { app } from '../../server.js';
 import { createGoalSchema } from '../../server/utils/validation.js';
 import { PRODUCT_LIMITS } from '../../shared/config/limits.js';
+import { HABIT_BANK_VERSION } from '../../shared/data/habitBank.js';
 
 describe('S3 Goals API + memory db + flag gating', () => {
   const originalEnv = { ...process.env };
@@ -141,7 +142,7 @@ describe('S3 Goals API + memory db + flag gating', () => {
       bankItemId: 'walk_30',
     });
     assert.equal(habit.title, 'پیاده‌روی ۳۰ دقیقه');
-    assert.equal(habit.bankVersion, 1);
+    assert.equal(habit.bankVersion, HABIT_BANK_VERSION);
     assert.deepEqual(habit.daysOfWeek, [0, 1, 2, 3, 4, 5, 6]);
 
     const checkin = await upsertGoalCheckin(userId, {

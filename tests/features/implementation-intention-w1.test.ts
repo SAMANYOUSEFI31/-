@@ -57,14 +57,20 @@ describe('PR-W1 implementation intention', () => {
     assert.equal(normalized.intentionFallback, 'جایگزین');
   });
 
-  it('habit bank ships exactly one intention template item', () => {
+  it('habit bank ships one full if-then template, and a replacement on every «leave it out» step', () => {
     const template = getHabitBankItem(INTENTION_TEMPLATE_BANK_ID);
     assert.ok(template);
     assert.equal(template?.dimension, 'work');
     assert.ok(hasAnyIntention(template!));
     const withIntention = HABIT_BANK.filter((i) => hasAnyIntention(i));
-    assert.equal(withIntention.length, 1);
-    assert.equal(withIntention[0].id, INTENTION_TEMPLATE_BANK_ID);
+    // ADR-052 §1: «if X, don't» plans can backfire, so these say what to do instead.
+    const replacements = ['no_sugary_drinks', 'wait_24h', 'screen_off_hour', 'phone_free_morning'];
+    assert.deepEqual(withIntention.map((i) => i.id).sort(), [INTENTION_TEMPLATE_BANK_ID, ...replacements].sort());
+    for (const id of replacements) {
+      const item = getHabitBankItem(id)!;
+      assert.ok(item.intentionCue && item.intentionAction, id);
+      assert.doesNotMatch(item.intentionAction, /(^|\s)ن(کن|خور|خر|زن|گیر)/, id);
+    }
   });
 
   it('memory createGoalHabit persists optional intention; omitted slots stay null', async () => {
