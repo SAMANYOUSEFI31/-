@@ -2,6 +2,7 @@ import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   AUTH_COOKIE_NAME,
+  DEVICE_SESSION_PREFIX,
   parseCookieHeader,
   extractAuthToken,
   buildAuthCookieHeader,
@@ -156,5 +157,35 @@ describe('Security: session hardening phase 1 — client token store', () => {
     assert.equal(locations.memory, null);
     assert.equal(locations.sessionStorage, null);
     assert.equal(locations.localStorage, null);
+  });
+
+  // ADR-051 §3: closing the app ends the tab, not the account.
+  it('a new tab of a signed-in account reads the device marker, and it is stored nowhere', async () => {
+    const session = await import('../../src/shared/auth/sessionTokenStore.ts');
+    const { ACTIVE_ACCOUNT_KEY } = await import('../../src/sync/storageCore.ts');
+    store[ACTIVE_ACCOUNT_KEY] = 'user-1';
+    assert.equal(session.readSessionToken(), 'device:user-1');
+    assert.equal(sessionStore['bushido_auth_token'], undefined);
+    assert.equal(store['bushido_auth_token'], undefined);
+    assert.equal(session.DEVICE_SESSION_PREFIX, DEVICE_SESSION_PREFIX);
+  });
+
+  it('a logged-out tab stays logged out, and so does the next one', async () => {
+    const session = await import('../../src/shared/auth/sessionTokenStore.ts');
+    const { ACTIVE_ACCOUNT_KEY } = await import('../../src/sync/storageCore.ts');
+    store[ACTIVE_ACCOUNT_KEY] = 'user-1';
+    session.clearSessionToken();
+    assert.equal(session.readSessionToken(), null);
+    delete store[ACTIVE_ACCOUNT_KEY];
+    session.resetSessionTokenMemoryForTests();
+    assert.equal(session.readSessionToken(), null);
+  });
+
+  it('a sent code is remembered until it expires', async () => {
+    const pending = await import('../../src/features/auth/pendingCode.ts');
+    pending.writePendingCode({ phone: '09120000001', expiresAt: 2000, resendAt: 1000, forSeason: true });
+    assert.deepEqual(pending.readPendingCode(1999), { phone: '09120000001', expiresAt: 2000, resendAt: 1000, forSeason: true });
+    assert.equal(pending.readPendingCode(2000), null);
+    assert.deepEqual(store, {});
   });
 });

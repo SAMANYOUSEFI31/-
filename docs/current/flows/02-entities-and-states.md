@@ -282,7 +282,7 @@ stateDiagram-v2
   state "ادمین در نقش کاربر (impersonation)" as Imp
   state "نشست منقضی" as Expired
   [*] --> Guest
-  Guest --> Signed: ورود یا ثبت‌نام با کد
+  Guest --> Signed: ورود با کد یا رمز
   Signed --> Guest: خروج (bushido_explicit_logout در sessionStorage)
   Signed --> Expired: پاسخ 401 از سرور
   Expired --> Signed: ورود دوباره؛ صف آفلاین همان حساب تکرار می‌شود

@@ -357,7 +357,7 @@ describe('Phase 2A: Production Safety Boundaries & Security Matrix', () => {
           to: '09123456789',
           message: 'کد ۱۲۳۴۵',
           otpCode: '12345',
-          purpose: 'PHONE_REGISTRATION'
+          purpose: 'SIGN_IN'
         });
 
         assert.equal(result.success, false);
@@ -512,7 +512,7 @@ describe('Phase 2A: Production Safety Boundaries & Security Matrix', () => {
 
         const res = await createOtpChallenge({
           phoneNumber: '09123456789',
-          purpose: 'PHONE_REGISTRATION'
+          purpose: 'SIGN_IN'
         });
 
         assert.equal(res.success, true);
@@ -529,7 +529,7 @@ describe('Phase 2A: Production Safety Boundaries & Security Matrix', () => {
           const verifyRes = await verifyOtpChallenge({
             phoneNumber: '09123456789',
             code: res.debugCode,
-            purpose: 'PHONE_REGISTRATION'
+            purpose: 'SIGN_IN'
           });
           assert.equal(verifyRes.success, true);
         }
@@ -551,7 +551,7 @@ describe('Phase 2A: Production Safety Boundaries & Security Matrix', () => {
         // Under production, SMS dispatch to MockSmsProvider fails-closed
         const res = await createOtpChallenge({
           phoneNumber: '09123456789',
-          purpose: 'PHONE_REGISTRATION'
+          purpose: 'SIGN_IN'
         });
 
         // Whether success or failure due to unconfigured SMS, debugCode MUST NOT be present
@@ -573,7 +573,7 @@ describe('Phase 2A: Production Safety Boundaries & Security Matrix', () => {
 
         const res = await createOtpChallenge({
           phoneNumber: '09123456789',
-          purpose: 'PHONE_REGISTRATION'
+          purpose: 'SIGN_IN'
         });
 
         assert.equal(res.success, true);
@@ -597,7 +597,7 @@ describe('Phase 2A: Production Safety Boundaries & Security Matrix', () => {
 
         const res = await createOtpChallenge({
           phoneNumber: '09123456789',
-          purpose: 'PHONE_REGISTRATION'
+          purpose: 'SIGN_IN'
         });
 
         assert.equal('debugCode' in res && (res as any).debugCode, false, 'debugCode must be absent when ALLOW_TEST_SHORTCUTS is not enabled');
@@ -618,7 +618,7 @@ describe('Phase 2A: Production Safety Boundaries & Security Matrix', () => {
 
         const res = await createOtpChallenge({
           phoneNumber: '09123456789',
-          purpose: 'PHONE_REGISTRATION'
+          purpose: 'SIGN_IN'
         });
 
         assert.equal('debugCode' in res && (res as any).debugCode, false, 'debugCode must be absent when APP_ENV is invalid');

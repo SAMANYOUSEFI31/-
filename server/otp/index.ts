@@ -22,7 +22,7 @@ import {
 export { OTP_PURPOSES };
 export type { OtpPurposeType };
 
-export const OTP_EXPIRATION_SECONDS = 180; // 3 minutes validity
+export const OTP_EXPIRATION_SECONDS = 300; // 5 minutes: SMS can arrive late (ADR-051 §2)
 export const OTP_COOLDOWN_SECONDS = 60;    // 60 seconds resend cooldown
 export const OTP_MAX_ATTEMPTS = 5;         // Maximum 5 incorrect attempts
 

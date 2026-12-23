@@ -31,7 +31,7 @@
 | هیچ مدل Reminder / PushSubscription در Prisma | `[verified in code]` | `prisma/schema.prisma` — User بدون `timezone`؛ بدون جداول یادآور |
 | هیچ dependency وب‌پوش / صف / cron | `[verified in code]` | `package.json` بدون `web-push`، `@capacitor/*`، `node-cron`، صف |
 | Capacitor فقط stub کانفیگ | `[verified in code]` | `capacitor.config.json` موجود؛ بدون پکیج/پروژهٔ `android`/`ios`؛ mvp-scope: polish استور بومی خارج از محدوده |
-| SMS فقط OTP | `[verified in code]` | `server/sms/index.ts` — `PHONE_REGISTRATION` / `PASSWORD_RESET`؛ mock/fail-closed |
+| SMS فقط OTP | `[verified in code]` | `server/sms/index.ts` — `SIGN_IN` / `PASSWORD_RESET`؛ mock/fail-closed |
 | ایمیل تراکنشی یادآور نیست | `[verified in code]` | `User.email` فیلد هویت/ادمین است؛ فرستنده‌ای برای reminder وجود ندارد |
 | زمان‌بندی سرور/cron نیست | `[verified in code]` | `vercel.json` بدون کلید `crons`؛ هیچ route زمان‌بندی‌شده |
 | هاستینگ = Vercel serverless | `[verified in code]` | `api/index.js` + `vercel.json` rewrites؛ `docs/deployment-pwa.md` |

@@ -17,6 +17,8 @@ import {
   safeGetLocalStorage,
   safeSetLocalStorage,
 } from '../sync/storageUtils';
+import type { AuthEntry } from '../features/auth/AuthModal';
+import { readPendingCode } from '../features/auth/pendingCode';
 import { readSessionToken } from '../shared/auth/sessionTokenStore';
 
 /**
@@ -34,8 +36,12 @@ export function useAppModalWiring(options: {
 
   const [autopsyTargetLog, setAutopsyTargetLog] = useState<DailyLog | null>(null);
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [isCreateCycleModalOpen, setIsCreateCycleModalOpen] = useState(false);
+  /** Back from reading the SMS and the page was dropped: go on from the code step (ADR-051 §2). */
+  const [pendingSignIn] = useState(() => (readSessionToken() ? null : readPendingCode()));
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(Boolean(pendingSignIn && !pendingSignIn.forSeason));
+  /** Where sign-in opens: the usual door, or «حساب ← رمز ورود» (ADR-051). */
+  const [authEntry, setAuthEntry] = useState<AuthEntry>('phone');
+  const [isCreateCycleModalOpen, setIsCreateCycleModalOpen] = useState(Boolean(pendingSignIn?.forSeason));
   const [isDisciplineRulesOpen, setIsDisciplineRulesOpen] = useState(false);
   const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
   const [isCycleSettingsOpen, setIsCycleSettingsOpen] = useState(false);
@@ -102,6 +108,10 @@ export function useAppModalWiring(options: {
     },
     [createCycleGate.showAuth]
   );
+
+  useEffect(() => {
+    if (!isAuthModalOpen) setAuthEntry('phone');
+  }, [isAuthModalOpen]);
 
   // A request that began signed out: if the account turns out to have a real cycle
   // (it may arrive by sync after sign-in), the form is not what the person wanted.
@@ -172,6 +182,8 @@ export function useAppModalWiring(options: {
     setIsPaymentModalOpen,
     isAuthModalOpen,
     setIsAuthModalOpen,
+    authEntry,
+    setAuthEntry,
     isCreateCycleModalOpen,
     setIsCreateCycleModalOpen,
     isDisciplineRulesOpen,

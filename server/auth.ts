@@ -134,7 +134,7 @@ export async function authMiddleware(
     if (tokenVersion < userVersion) {
       return res.status(401).json({
         code: 'SESSION_REVOKED',
-        messageFa: 'نشست کاربری شما به دلیل تغییر رمز عبور منقضی شده است. لطفاً مجدداً وارد شوید.'
+        messageFa: 'نشست این دستگاه بسته شده است؛ دوباره وارد شو.'
       });
     }
 

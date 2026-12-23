@@ -106,16 +106,19 @@ describe('Security: auth hygiene — no PII logs + anti-enumeration', () => {
     assert.ok(!String(knownBody.phoneNumber).includes(knownPhone.slice(4, 7)));
   });
 
-  it('send-otp PASSWORD_RESET does not expose USER_NOT_FOUND for unknown phones', async () => {
-    const res = await fetch(`${baseUrl}/api/auth/send-otp`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phoneNumber: unknownPhone, purpose: 'PASSWORD_RESET' })
-    });
-    assert.equal(res.status, 200);
-    const body = await res.json();
-    assert.equal(body.success, true);
-    assert.notEqual(body.code, 'USER_NOT_FOUND');
-    assert.equal(body.phoneNumber, maskPhoneNumber(unknownPhone));
+  it('asking for a sign-in code answers a known and an unknown number alike', async () => {
+    const answers = [];
+    for (const phoneNumber of [unknownPhone, knownPhone]) {
+      const res = await fetch(`${baseUrl}/api/auth/code/request`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phoneNumber })
+      });
+      const body = await res.json();
+      assert.equal(body.phoneNumber, maskPhoneNumber(phoneNumber));
+      answers.push({ status: res.status, ...body, phoneNumber: null });
+    }
+    assert.equal(answers[0].status, 200);
+    assert.deepEqual(answers[0], answers[1]);
   });
 });

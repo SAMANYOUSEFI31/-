@@ -6,11 +6,9 @@ import {
   findUserByPhoneNumber,
   createUser,
   updateUser,
-  deleteUser,
   ensureDefaultAdminAndUsers
 } from '../db/index.js';
 import {
-  generateToken,
   authMiddleware,
   AuthenticatedRequest
 } from '../auth.js';
@@ -28,195 +26,114 @@ import {
 } from '../config/security.js';
 import {
   validateBody,
-  registerRequestOtpSchema,
-  registerVerifyOtpSchema,
+  requestCodeSchema,
+  verifyCodeSchema,
   forgotPasswordRequestOtpSchema,
   resetPasswordWithOtpSchema,
   loginSchema,
-  updateProfileSchema,
-  sendOtpSchema
+  updateProfileSchema
 } from '../utils/validation.js';
 import { normalizePhoneNumber, maskPhoneNumber } from '../utils/phone.js';
 import { toPublicUser } from '../utils/publicUser.js';
-import { setAuthCookie, clearAuthCookie } from '../utils/authCookie.js';
+import { clearAuthCookie } from '../utils/authCookie.js';
+import { isAdminAccount, isOwnerPhone, renewDeviceSession, startSession } from '../utils/session.js';
 import {
   createOtpChallenge,
   verifyOtpChallenge,
   consumeOtpChallenge,
   OTP_COOLDOWN_SECONDS,
   OTP_EXPIRATION_SECONDS,
+  type CreateOtpChallengeResult,
 } from '../otp/index.js';
 import { resolveFeatureFlags } from '../../shared/config/featureFlags.js';
 import { MAX_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
+
+type RefusedChallenge = Extract<CreateOtpChallengeResult, { success: false }>;
+
+function refuseChallenge(res: express.Response, refused: RefusedChallenge) {
+  const wait = refused.code === 'COOLDOWN_ACTIVE' || refused.code === 'SMS_DAILY_LIMIT';
+  return res.status(wait ? 429 : 400).json({
+    code: refused.code,
+    messageFa: refused.messageFa,
+    ...(wait ? { retryAfterSeconds: refused.retryAfterSeconds } : {})
+  });
+}
+
+/**
+ * A text message alone never opens an admin account or sets its password (ADR-051 §4): a number
+ * can be hijacked, and in staging the code is shown on screen to anyone who types the number.
+ */
+function refuseAdminByCode(res: express.Response) {
+  return res.status(403).json({
+    code: 'ADMIN_PASSWORD_REQUIRED',
+    messageFa: 'این حساب فقط با رمز باز می‌شود؛ «ورود با رمز» را بزن.'
+  });
+}
+
+/** Never an admin, never with a pass (ADR-040). Two verifies at once end in one account. */
+async function createPlainAccount(phoneNumber: string) {
+  try {
+    return await createUser({ phoneNumber, name: `کاربر ${phoneNumber.slice(-4)}`, isAdmin: false });
+  } catch (error: any) {
+    const existing = await findUserByPhoneNumber(phoneNumber);
+    if (existing && (error?.code === 'P2002' || /already exists/i.test(String(error?.message)))) return existing;
+    throw error;
+  }
+}
 
 export function registerAuthRoutes(app: express.Express): void {
   /* =========================================================================
    * AUTHENTICATION ENDPOINTS (Phone-First Architecture)
    * ========================================================================= */
 
-  // 1. Phone-First Registration: Step 1 - Request OTP
-  const handleRegisterRequestOtp = async (req: express.Request, res: express.Response, next: express.NextFunction) => {
+  // 1. One door (ADR-051): the same request for a new and a known number, and the same answer.
+  app.post('/api/auth/code/request', validateBody(requestCodeSchema), async (req, res, next) => {
     try {
-      const rawPhone = req.body.phoneNumber || req.body.identifier;
-      const canonicalPhone = normalizePhoneNumber(rawPhone);
-
-      if (!canonicalPhone) {
-        return res.status(400).json({
-          code: 'INVALID_PHONE_NUMBER',
-          messageFa: 'شماره موبایل وارد شده نامعتبر است. فرمت صحیح: ۰۹۱۲۳۴۵۶۷۸۹'
-        });
-      }
-
-      const existing = await findUserByPhoneNumber(canonicalPhone);
-      if (existing) {
-        return res.status(400).json({
-          code: 'USER_EXISTS',
-          messageFa: 'کاربری با این شماره موبایل قبلاً ثبت‌نام نموده است. لطفاً وارد شوید.'
-        });
-      }
-
-      const challengeRes = await createOtpChallenge({
-        phoneNumber: canonicalPhone,
-        purpose: 'PHONE_REGISTRATION'
-      });
-
-      if (!challengeRes.success) {
-        if (challengeRes.code === 'COOLDOWN_ACTIVE' || challengeRes.code === 'SMS_DAILY_LIMIT') {
-          return res.status(429).json({
-            code: challengeRes.code,
-            messageFa: challengeRes.messageFa,
-            retryAfterSeconds: challengeRes.retryAfterSeconds
-          });
-        }
-        return res.status(400).json({
-          code: challengeRes.code,
-          messageFa: challengeRes.messageFa
-        });
-      }
-
-      const maskedPhone = maskPhoneNumber(canonicalPhone);
-      const payload: Record<string, any> = {
-        success: true,
-        phoneNumber: maskedPhone,
-        messageFa: `کد تایید ۵ رقمی برای شماره ${maskedPhone} ارسال شد.`,
-        expiresInSeconds: challengeRes.expiresInSeconds,
-        cooldownSeconds: challengeRes.cooldownSeconds
-      };
-
-      if (challengeRes.debugCode) {
-        payload.debugCode = challengeRes.debugCode;
-      }
-
-      res.json(payload);
-    } catch (error) {
-      next(error);
-    }
-  };
-
-  app.post('/api/auth/register/request-otp', validateBody(registerRequestOtpSchema), handleRegisterRequestOtp);
-  app.post('/api/auth/register/send-otp', validateBody(registerRequestOtpSchema), handleRegisterRequestOtp);
-
-  // 2. Phone-First Registration: Step 2 - Verify OTP & Set Password
-  const handleRegisterVerifyOtp = async (req: express.Request, res: express.Response, next: express.NextFunction) => {
-    try {
-      const rawPhone = req.body.phoneNumber || req.body.identifier;
-      const { code, password, name } = req.body;
-
-      const canonicalPhone = normalizePhoneNumber(rawPhone);
-      if (!canonicalPhone) {
-        return res.status(400).json({
-          code: 'INVALID_PHONE_NUMBER',
-          messageFa: 'شماره موبایل وارد شده نامعتبر است. فرمت صحیح: ۰۹۱۲۳۴۵۶۷۸۹'
-        });
-      }
-
-      // Duplicate check before consuming challenge
-      const existing = await findUserByPhoneNumber(canonicalPhone);
-      if (existing) {
-        return res.status(400).json({
-          code: 'USER_EXISTS',
-          messageFa: 'کاربری با این شماره موبایل قبلاً ثبت‌نام نموده است.'
-        });
-      }
-
-      // GAP 4: Verify purpose-bound OTP without consuming yet (atomic account creation)
-      const verifyRes = await verifyOtpChallenge({
-        phoneNumber: canonicalPhone,
-        code: String(code),
-        purpose: 'PHONE_REGISTRATION',
-        consume: false
-      });
-
-      if (!verifyRes.success) {
-        return res.status(400).json({
-          code: verifyRes.code,
-          messageFa: verifyRes.messageFa,
-          remainingAttempts: verifyRes.remainingAttempts
-        });
-      }
-
-      const hashedPassword = await hashPassword(password);
-
-      // GAP 4: Public registration ALWAYS creates free unprivileged user:
-      // isAdmin = false, no pass (ADR-040)
-      // Super Admin must never be created through ordinary public registration privilege logic.
-      let user;
-      try {
-        user = await createUser({
-          phoneNumber: canonicalPhone,
-          email: undefined, // Public email registration is not supported
-          name: name?.trim() || `کاربر ${canonicalPhone.slice(-4)}`,
-          passwordHash: hashedPassword,
-          isAdmin: false
-        });
-      } catch (createErr: any) {
-        if (createErr.message?.includes('already exists') || createErr.code === 'P2002') {
-          return res.status(400).json({
-            code: 'USER_EXISTS',
-            messageFa: 'کاربری با این شماره موبایل قبلاً ثبت‌نام نموده است.'
-          });
-        }
-        throw createErr;
-      }
-
-      // Account creation succeeded: NOW consume the OTP challenge
-      let challengeConsumed = false;
-      if (verifyRes.challengeId) {
-        challengeConsumed = await consumeOtpChallenge(verifyRes.challengeId);
-      }
-
-      // Registration Completion Consistency Invariant:
-      // If post-account OTP finalization fails, safely compensate by removing the unfinalized user.
-      if (!challengeConsumed && verifyRes.challengeId) {
-        await deleteUser(user.id);
-        return res.status(500).json({
-          code: 'OTP_FINALIZATION_FAILED',
-          messageFa: 'خطا در نهایی‌سازی تایید شماره. لطفاً مجدداً درخواست کد فرمایید.'
-        });
-      }
-
-      const token = generateToken({
-        userId: user.id,
-        email: user.email,
-        phoneNumber: user.phoneNumber,
-        isAdmin: Boolean(user.isAdmin),
-        tokenVersion: user.tokenVersion ?? 0
-      });
-
-      setAuthCookie(res, token);
+      const phoneNumber: string = req.body.phoneNumber;
+      const challenge = await createOtpChallenge({ phoneNumber, purpose: 'SIGN_IN' });
+      if (!challenge.success) return refuseChallenge(res, challenge);
       res.json({
         success: true,
-        message: 'ثبت‌نام شما در مرام‌نامه بوشیدو با موفقیت انجام شد.',
-        token,
-        user: toPublicUser(user)
+        phoneNumber: maskPhoneNumber(phoneNumber),
+        messageFa: 'کد ورود فرستاده شد.',
+        expiresInSeconds: challenge.expiresInSeconds,
+        cooldownSeconds: challenge.cooldownSeconds,
+        ...(challenge.debugCode ? { debugCode: challenge.debugCode } : {})
       });
     } catch (error) {
       next(error);
     }
-  };
+  });
 
-  app.post('/api/auth/register/verify-otp', validateBody(registerVerifyOtpSchema), handleRegisterVerifyOtp);
-  app.post('/api/auth/register', validateBody(registerVerifyOtpSchema), handleRegisterVerifyOtp);
+  // 2. The code opens the number's account, or makes a plain one if there is none.
+  app.post('/api/auth/code/verify', validateBody(verifyCodeSchema), async (req, res, next) => {
+    try {
+      const { phoneNumber, code } = req.body as { phoneNumber: string; code: string };
+      const verified = await verifyOtpChallenge({ phoneNumber, code, purpose: 'SIGN_IN', consume: false });
+      if (!verified.success) {
+        return res.status(400).json({
+          code: verified.code,
+          messageFa: verified.messageFa,
+          remainingAttempts: verified.remainingAttempts
+        });
+      }
+
+      const known = await findUserByPhoneNumber(phoneNumber);
+      if (known ? isAdminAccount(known) : isOwnerPhone(phoneNumber)) {
+        await consumeOtpChallenge(verified.challengeId);
+        return refuseAdminByCode(res);
+      }
+
+      const user = known ?? (await createPlainAccount(phoneNumber));
+      // Last, so a failed write above leaves the code usable for another try.
+      await consumeOtpChallenge(verified.challengeId);
+
+      const token = startSession(res, user);
+      res.json({ success: true, isNewAccount: !known, token, user: toPublicUser(user) });
+    } catch (error) {
+      next(error);
+    }
+  });
 
   // 3. Login (Phone + Password for normal users, Super Admin bypass preserved)
   app.post('/api/auth/login', validateBody(loginSchema), async (req, res, next) => {
@@ -254,15 +171,7 @@ export function registerAuthRoutes(app: express.Express): void {
           masterAdmin.isAdmin = true;
         }
 
-        const token = generateToken({
-          userId: masterAdmin.id,
-          email: masterAdmin.email,
-          phoneNumber: masterAdmin.phoneNumber,
-          isAdmin: true,
-          tokenVersion: masterAdmin.tokenVersion ?? 0
-        });
-
-        setAuthCookie(res, token);
+        const token = startSession(res, masterAdmin);
         return res.json({
           success: true,
           message: 'ورود مدیر تأیید شد.',
@@ -299,15 +208,7 @@ export function registerAuthRoutes(app: express.Express): void {
         });
       }
 
-      const token = generateToken({
-        userId: user.id,
-        email: user.email,
-        phoneNumber: user.phoneNumber,
-        isAdmin: Boolean(user.isAdmin),
-        tokenVersion: user.tokenVersion ?? 0
-      });
-
-      setAuthCookie(res, token);
+      const token = startSession(res, user);
       res.json({ success: true, token, user: toPublicUser(user) });
     } catch (error) {
       next(error);
@@ -349,19 +250,7 @@ export function registerAuthRoutes(app: express.Express): void {
         userId: user.id
       });
 
-      if (!challengeRes.success) {
-        if (challengeRes.code === 'COOLDOWN_ACTIVE' || challengeRes.code === 'SMS_DAILY_LIMIT') {
-          return res.status(429).json({
-            code: challengeRes.code,
-            messageFa: challengeRes.messageFa,
-            retryAfterSeconds: challengeRes.retryAfterSeconds
-          });
-        }
-        return res.status(400).json({
-          code: challengeRes.code,
-          messageFa: challengeRes.messageFa
-        });
-      }
+      if (!challengeRes.success) return refuseChallenge(res, challengeRes);
 
       const payload: Record<string, any> = {
         success: true,
@@ -419,6 +308,11 @@ export function registerAuthRoutes(app: express.Express): void {
         });
       }
 
+      if (isAdminAccount(user)) {
+        if (verifyRes.challengeId) await consumeOtpChallenge(verifyRes.challengeId);
+        return refuseAdminByCode(res);
+      }
+
       const hashed = await hashPassword(newPassword);
 
       // GAP 6: Invalidate all existing sessions by incrementing tokenVersion
@@ -433,115 +327,16 @@ export function registerAuthRoutes(app: express.Express): void {
       }
 
       // Issue new session token bearing the incremented tokenVersion
-      const token = generateToken({
-        userId: user.id,
-        email: user.email,
-        phoneNumber: user.phoneNumber,
-        isAdmin: Boolean(user.isAdmin),
-        tokenVersion: nextTokenVersion
-      });
-
-      setAuthCookie(res, token);
+      const token = startSession(res, updated || { ...user, tokenVersion: nextTokenVersion });
       res.json({
         success: true,
-        messageFa: 'رمز عبور با موفقیت به‌روزرسانی شد و تمام نشست‌های قبلی باطل گردیدند.',
+        messageFa: 'رمز تازه ثبت شد؛ دستگاه‌های دیگر از حساب خارج شدند.',
         token,
         user: toPublicUser(updated || user)
       });
     } catch (error) {
       next(error);
     }
-  });
-
-  // 6. Send OTP (Restricted Purpose-Specific Adapter - No generic auto-auth)
-  app.post('/api/auth/send-otp', validateBody(sendOtpSchema), async (req, res, next) => {
-    try {
-      const rawId = req.body.phoneNumber || req.body.identifier || '';
-      const purpose = req.body.purpose;
-
-      if (purpose !== 'PHONE_REGISTRATION' && purpose !== 'PASSWORD_RESET') {
-        return res.status(400).json({
-          code: 'INVALID_PURPOSE',
-          messageFa: 'ارسال کد تایید فقط برای مقاصد PHONE_REGISTRATION یا PASSWORD_RESET مجاز است.'
-        });
-      }
-
-      const canonicalPhone = normalizePhoneNumber(rawId);
-      if (!canonicalPhone) {
-        return res.status(400).json({
-          code: 'INVALID_PHONE_NUMBER',
-          messageFa: 'شماره موبایل وارد شده نامعتبر است. فرمت صحیح: ۰۹۱۲۳۴۵۶۷۸۹'
-        });
-      }
-
-      const existing = await findUserByPhoneNumber(canonicalPhone);
-      const maskedPhone = maskPhoneNumber(canonicalPhone);
-      if (purpose === 'PHONE_REGISTRATION' && existing) {
-        return res.status(400).json({
-          code: 'USER_EXISTS',
-          messageFa: 'حساب کاربری با این شماره موبایل قبلاً ثبت شده است. لطفاً وارد شوید.'
-        });
-      }
-      // Anti-enumeration for password reset: unknown phones get a success-shaped ack.
-      if (purpose === 'PASSWORD_RESET' && !existing) {
-        return res.json({
-          success: true,
-          phoneNumber: maskedPhone,
-          purpose,
-          messageFa: 'اگر این شماره در سیستم ثبت شده باشد، کد بازیابی ارسال شد.',
-          expiresInSeconds: OTP_EXPIRATION_SECONDS,
-          cooldownSeconds: OTP_COOLDOWN_SECONDS
-        });
-      }
-
-      const challengeRes = await createOtpChallenge({
-        phoneNumber: canonicalPhone,
-        purpose,
-        userId: existing?.id
-      });
-
-      if (!challengeRes.success) {
-        if (challengeRes.code === 'COOLDOWN_ACTIVE' || challengeRes.code === 'SMS_DAILY_LIMIT') {
-          return res.status(429).json({
-            code: challengeRes.code,
-            messageFa: challengeRes.messageFa,
-            retryAfterSeconds: challengeRes.retryAfterSeconds
-          });
-        }
-        return res.status(400).json({
-          code: challengeRes.code,
-          messageFa: challengeRes.messageFa
-        });
-      }
-
-      const responsePayload: Record<string, any> = {
-        success: true,
-        phoneNumber: maskedPhone,
-        purpose,
-        messageFa:
-          purpose === 'PASSWORD_RESET'
-            ? 'اگر این شماره در سیستم ثبت شده باشد، کد بازیابی ارسال شد.'
-            : `کد تایید ۵ رقمی برای شماره ${maskedPhone} ارسال شد.`,
-        expiresInSeconds: challengeRes.expiresInSeconds,
-        cooldownSeconds: challengeRes.cooldownSeconds
-      };
-
-      if (challengeRes.debugCode) {
-        responsePayload.debugCode = challengeRes.debugCode;
-      }
-
-      res.json(responsePayload);
-    } catch (error) {
-      next(error);
-    }
-  });
-
-  // 7. Verify OTP (Deprecated Generic Route - Rejected to prevent invalid challenge consumption)
-  app.post('/api/auth/verify-otp', (req, res) => {
-    return res.status(400).json({
-      code: 'DEPRECATED_ROUTE',
-      messageFa: 'این مسیر اعتبارسنجی عمومی منسوخ شده است. لطفاً از مسیر اختصاصی ثبت‌نام (/api/auth/register/verify-otp) یا بازیابی رمز عبور (/api/auth/reset-password) استفاده فرمایید.'
-    });
   });
 
   // 7. Quick Direct Login (Locked in Production)
@@ -570,15 +365,7 @@ export function registerAuthRoutes(app: express.Express): void {
         return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'کاربر تست یافت نشد.' });
       }
 
-      const token = generateToken({
-        userId: user.id,
-        email: user.email,
-        phoneNumber: user.phoneNumber,
-        isAdmin: Boolean(user.isAdmin),
-        tokenVersion: user.tokenVersion ?? 0
-      });
-
-      setAuthCookie(res, token);
+      const token = startSession(res, user);
       res.json({ success: true, token, user: toPublicUser(user) });
     } catch (error) {
       next(error);
@@ -594,6 +381,23 @@ export function registerAuthRoutes(app: express.Express): void {
     });
   });
 
+  // A lost phone or a borrowed computer: every other session of this account ends now.
+  app.post('/api/auth/logout-others', authMiddleware, async (req: AuthenticatedRequest, res, next) => {
+    try {
+      if (req.user!.isImpersonated) {
+        return res.status(403).json({ code: 'FORBIDDEN', messageFa: 'این کار در حالت شبیه‌سازی مجاز نیست.' });
+      }
+      const user = await findUserById(req.user!.userId);
+      if (!user) return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'کاربر یافت نشد.' });
+      const tokenVersion = (user.tokenVersion ?? 0) + 1;
+      const updated = await updateUser(user.id, { tokenVersion });
+      const token = startSession(res, { ...(updated || user), tokenVersion });
+      res.json({ success: true, token });
+    } catch (error) {
+      next(error);
+    }
+  });
+
   // Get profile (+ feature flags for client pivot gates)
   const handleMe = async (req: AuthenticatedRequest, res: express.Response, next: express.NextFunction) => {
     try {
@@ -602,6 +406,7 @@ export function registerAuthRoutes(app: express.Express): void {
         return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'کاربر یافت نشد.' });
       }
       const isMaster = isSuperAdminIdentifier(user.phoneNumber) || isSuperAdminIdentifier(user.email);
+      if (!req.user!.isImpersonated) renewDeviceSession(req, res, user);
       res.json({
         user: toPublicUser({
           ...user,

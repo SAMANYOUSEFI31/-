@@ -59,7 +59,7 @@ export function useAppAccountActions(options: {
     return safeGetSessionStorage('bushido_impersonator_token');
   });
 
-  const handleAuthSuccess = (token: string, user: UserProfile) => {
+  const handleAuthSuccess = (token: string, user: UserProfile, messageFa = 'وارد حسابت شدی.') => {
     safeRemoveSessionStorage('bushido_explicit_logout');
     writeSessionToken(token);
     setAuthToken(token);
@@ -73,11 +73,29 @@ export function useAppAccountActions(options: {
     if (transition.nextState.cycles.length > 0) {
       setActiveCycleId(transition.nextActiveCycleId);
     }
-    showAppToast(`با موفقیت وارد حساب «${user.name || 'کاربر'}» شدید.`);
+    showAppToast(messageFa);
     // Explicit binding: Replay verified target user queue through single orchestrator gateway
     activeAccountRef.current = user.id;
     authTokenRef.current = token;
     requestSync('AUTH_SUCCESS', user.id, token);
+  };
+
+  /** Lost phone, borrowed computer: every other device leaves the account, this one stays. */
+  const handleLogoutOthers = async () => {
+    const res = await fetch('/api/auth/logout-others', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${authTokenRef.current || readSessionToken() || ''}` },
+      credentials: 'same-origin',
+    }).catch(() => null);
+    const data = await res?.json().catch(() => null);
+    if (!res?.ok || !data?.token) {
+      showAppToast(data?.messageFa || 'انجام نشد؛ اینترنت را بررسی کن و دوباره بزن.', 'error');
+      return;
+    }
+    writeSessionToken(data.token);
+    authTokenRef.current = data.token;
+    setAuthToken(data.token);
+    showAppToast('دستگاه‌های دیگر از حسابت خارج شدند.', 'success');
   };
 
   const handleImpersonateUser = async (targetUser: AdminUserItem) => {
@@ -96,9 +114,11 @@ export function useAppAccountActions(options: {
 
       const data = await res.json();
       if (res.ok && data.token && data.user) {
-        setImpersonatorAdminToken(currentToken);
+        // Signed in by the cookie: the server ended it and handed its token to this tab instead.
+        const adminToken: string = data.adminToken || currentToken;
+        setImpersonatorAdminToken(adminToken);
         setImpersonatingUser(targetUser);
-        safeSetSessionStorage('bushido_impersonator_token', currentToken);
+        safeSetSessionStorage('bushido_impersonator_token', adminToken);
         safeSetSessionStorage('bushido_impersonating_user', JSON.stringify(targetUser));
         writeSessionToken(data.token);
         setAuthToken(data.token);
@@ -238,6 +258,7 @@ export function useAppAccountActions(options: {
   return {
     impersonatingUser,
     handleAuthSuccess,
+    handleLogoutOthers,
     handleImpersonateUser,
     handleExitImpersonation,
     leaveAccount,
