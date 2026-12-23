@@ -246,6 +246,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     ownerId,
     logicalToday,
     todayHasReturnMove: isToday && Boolean(currentActiveLog.returnMove),
+    todayMissionHabitId: isToday ? computed.effectiveFocusHabitId ?? null : null,
     canReviewMonth: Boolean(onOpenMonthReview),
   });
   const { pendingLogDates, dueGoalEnd, dueGoalEndCounts, dueGoalEndChildren, snoozeGoalEnd } = due;

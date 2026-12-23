@@ -3,6 +3,8 @@ import type { Cycle, DailyLog, Goal, GoalCheckin, GoalHabit, Review } from '../.
 import { computeDailyProperties } from '../../../shared/engine/bushidoCalculations';
 import { deriveIncompleteUnresolvedLogs } from '../../../shared/engine/incompleteAutopsy';
 import { compareCycleLogs, logBelongsToCycle } from '../../../shared/engine/cycleDayRange';
+import { hardDayStep } from '../../../shared/engine/hardDay';
+import { isLoneSlip } from '../../../shared/engine/returnAbsence';
 import { goalLinkedSummary, goalReviewDue } from '../../../shared/engine/goalsEngine';
 import { findDueMonthReview, findDueWeeklyWindow } from '../../../shared/engine/reviewEngine';
 import { isFeatureEnabled, type FeatureFlags } from '../../../shared/config/featureFlags';
@@ -38,11 +40,13 @@ export function useBattlefieldDue(options: {
   logicalToday: string;
   /** Accepted on another device: the move is already on today's row. */
   todayHasReturnMove: boolean;
+  /** «مأموریت امروز» when today is on screen (the due cards show only then). */
+  todayMissionHabitId: string | null;
   canReviewMonth: boolean;
 }) {
   const {
     currentCycle, cycles, logs, reviews, goals, goalHabits, goalCheckins, goalLinks,
-    featureFlags, ownerId, logicalToday, todayHasReturnMove, canReviewMonth,
+    featureFlags, ownerId, logicalToday, todayHasReturnMove, todayMissionHabitId, canReviewMonth,
   } = options;
   const goalFocus = useGoalFocus();
 
@@ -69,6 +73,13 @@ export function useBattlefieldDue(options: {
   const unloggedPastLogs: DailyLog[] = useMemo(() => {
     return onlyYesterday(deriveUnloggedDays(currentCycle, logs, logicalToday, pendingLogDates), logicalToday);
   }, [currentCycle, logs, logicalToday, pendingLogDates]);
+
+  const loneSlip = useMemo(() => isLoneSlip(currentCycle, logs, logicalToday), [currentCycle, logs, logicalToday]);
+
+  const hardDay = useMemo(
+    () => hardDayStep(goalHabits, goalFocus(logicalToday), todayMissionHabitId),
+    [goalHabits, goalFocus, logicalToday, todayMissionHabitId]
+  );
 
   const incompleteUnresolvedDates = useMemo(
     () => unresolvedPastLogs.map((log) => log.date),
@@ -198,6 +209,8 @@ export function useBattlefieldDue(options: {
 
   return {
     pendingLogDates,
+    loneSlip,
+    hardDay,
     unresolvedPastLogs,
     isMissedDayReviewHidden,
     dismissMissedDayReview,

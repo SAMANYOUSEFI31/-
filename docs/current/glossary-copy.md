@@ -1,6 +1,6 @@
 # واژه‌نامهٔ معیار و راهنمای لحن و کپی (Glossary & Copy SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۳ (موج F1: تکمیل جدا از بایگانی، [ADR-046](../decisions/046-one-season-three-months.md))؛ پیش از آن ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (N5: خط راهنما؛ «مأموریت این فصل»، ADR-041؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): چهار پایه، «مأموریت امروز»، «روز پیشرو»، جملهٔ وعدهٔ تازه؛ تأییدشده از `shared/engine/deterministicSensei.ts`، `shared/config/reviewStrategicTurnCopy.ts`، `shared/config/goalSoftChecksCopy.ts`، `shared/engine/firstRun.ts` و بنر ثبت دیرهنگام میدان)
+> **آخرین هم‌ترازی با کد:** ۲ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۳ (G1: «روز سخت»، ADR-052؛ موج F1: تکمیل جدا از بایگانی، [ADR-046](../decisions/046-one-season-three-months.md))؛ پیش از آن ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (N5: خط راهنما؛ «مأموریت این فصل»، ADR-041؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل، [ADR-038](../decisions/038-four-pillars-daily-mission-day-window.md): چهار پایه، «مأموریت امروز»، «روز پیشرو»، جملهٔ وعدهٔ تازه؛ تأییدشده از `shared/engine/deterministicSensei.ts`، `shared/config/reviewStrategicTurnCopy.ts`، `shared/config/goalSoftChecksCopy.ts`، `shared/engine/firstRun.ts` و بنر ثبت دیرهنگام میدان)
 >
 > **منبع حقیقت برای:** نام‌گذاری رسمی مفاهیم در رابط کاربری، واژگان ممنوع، لحن برند و الگوهای کپی فارسی.
 >
@@ -32,6 +32,7 @@
 | **ثبت‌نشده**                 | Unlogged                 | ردیف مجازی `virtual-*`          | نبود ردیف در `DailyLog` یا `GoalCheckin`، یا ردیف روزی که فقط انتخاب «مأموریت امروز» دارد |
 | **کالبدشکافی**               | Autopsy                  | `AutopsyModal`                  | مرور اختیاری روز ناقص (تمام فیلدها اختیاری)                   |
 | **حرکت بعدی**                | Next move                | `NextMoveCard`                  | پیشنهاد کوتاه و اختیاری پس از روز ناقص/ثبت‌نشده               |
+| **روز سخت**                  | Hard day                 | `GoalHabit.minimumVersion` · `hardDay.ts` | کمترین شکل یک گام هدف برای روزی که کامل نمی‌شود؛ پیشنهاد حرکت بازگشت است، نه تیک گام و نه «نسخهٔ حداقلی» |
 | **حرکت بازگشت**              | Return move              | `ReturnMoveTile` · `DailyLog.returnMove` | حرکت بعدیِ پذیرفته‌شده، کاشی تیک‌خوردنی فقط برای همان روز؛ پایه یا مأموریت نیست |
 | **افت ظرفیت**                | Capacity drop            | `isCapacityDropReason`          | دلیل کالبدشکافی برای بیماری، سفر، بحران (جایگزین «دلایل شخصی»). نگو «موجه»، «لغزش عادی» یا «روز بخشیده»: هیچ عددی را عوض نمی‌کند |
 | **نرخ پایبندی فصل**         | Cycle adherence          | `cycleAdherenceRate`            | روز استاندارد تقسیم بر روز واجد شرایط بسته؛ شاخص اصلی مسیر |
