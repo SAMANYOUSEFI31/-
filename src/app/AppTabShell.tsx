@@ -139,7 +139,6 @@ export interface AppTabShellProps {
     note?: string
   ) => void;
   /** Ready content under «شروع فصل» between two seasons (ADR-042 §5). */
-  seasonGapNotice?: React.ReactNode;
   guideLesson?: { title: string; onOpen: () => void } | null;
   /** A lesson a guide line asked for; the guide opens on it once. */
   requestedGuideDay?: number | null;
@@ -152,7 +151,6 @@ export interface AppTabShellProps {
   onUpdateSettings: (settings: SystemSettings) => void;
   onOpenPaymentModal: () => void;
   /** The server's user after a pass pause/resume (same merge as a purchase). */
-  onPassUpdated?: (user: UserProfile) => void;
   onOpenAuthModal: () => void;
   /** Signed in (account before real data, owner-decisions row 17). */
   isSignedIn?: boolean;
@@ -221,7 +219,6 @@ export function AppTabShell({
   onQuickAddMission,
   seasonEnd = null,
   onGoalEndDecide,
-  seasonGapNotice,
   guideLesson,
   requestedGuideDay,
   onGuideDayShown,
@@ -232,7 +229,6 @@ export function AppTabShell({
   onUpdateUserProfile,
   onUpdateSettings,
   onOpenPaymentModal,
-  onPassUpdated,
   onOpenAuthModal,
   isSignedIn = true,
   onQuickLogin,
@@ -306,7 +302,6 @@ export function AppTabShell({
               onMarkGoalHabitMissed={onMarkGoalHabitMissed}
               onClearGoalHabitMissed={onClearGoalHabitMissed}
               onGoalEndDecide={onGoalEndDecide}
-              seasonGapNotice={seasonGapNotice}
               guideLesson={guideLesson}
             />
           </motion.div>
@@ -429,7 +424,6 @@ export function AppTabShell({
                 goalHabitLinks={goalLinks?.links ?? []}
                 goalPillarLinks={goalLinks?.pillarLinks ?? []}
                 logicalToday={logicalToday}
-                onPassUpdated={onPassUpdated}
                 authToken={authToken}
               />
             </Suspense>

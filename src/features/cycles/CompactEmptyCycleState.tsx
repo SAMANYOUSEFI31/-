@@ -14,7 +14,6 @@ export interface CompactEmptyCycleStateProps {
     onClick: () => void;
   };
   /** Ready content under the actions (ADR-042 §5); this screen does not know what it says. */
-  seasonGapNotice?: React.ReactNode;
 }
 
 /** «No active cycle» — never a dead end (brief M4 §5): always one «شروع فصل» action. */
@@ -24,7 +23,6 @@ export const CompactEmptyCycleState: React.FC<CompactEmptyCycleStateProps> = ({
   buttonText = 'شروع فصل',
   onOpenCreateCycle,
   secondaryAction,
-  seasonGapNotice,
 }) => {
   return (
     <div
@@ -60,7 +58,6 @@ export const CompactEmptyCycleState: React.FC<CompactEmptyCycleStateProps> = ({
                 </Button>
               )}
             </div>
-            {seasonGapNotice ? <div className="pt-4">{seasonGapNotice}</div> : null}
           </>
         }
       />

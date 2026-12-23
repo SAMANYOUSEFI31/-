@@ -8,7 +8,6 @@ import type { KpiCounters } from './analyticsKpis.js';
 import {
   PASS_FOLLOWUP_DAYS,
   addDays,
-  effectivePassEnd,
   factless,
   logicalDay,
   pillarTicks,
@@ -133,8 +132,10 @@ const PASS = `
   ),
   ends as (
     select b.next_at, interval '${PASS_FOLLOWUP_DAYS} days' +
-      case when b.next_at is null then greatest(b."expiresAt", ${effectivePassEnd('u', utcParam(2))}) else b."expiresAt" end as due
-    from bought b join "User" u on u."id" = b."userId" where b."expiresAt" is not null
+      case when b.next_at is null then greatest(b."expiresAt", u."passExpiresAt") else b."expiresAt" end as due
+    from bought b join "User" u on u."id" = b."userId" 
+    where (b.next_at is not null and b."expiresAt" is not null)
+      or (b.next_at is null and u."passMonthsLeft" = 0 and coalesce(b."expiresAt", u."passExpiresAt") is not null)
   ),
   renew_cohort as (select next_at is not null and next_at <= due as renewed from ends where due < ${utcParam(2)} and ${inWindow('due')}),
   holders as (select distinct "userId" from bought where ${inWindow('"createdAt"')}),

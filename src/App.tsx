@@ -84,11 +84,8 @@ import { useAppProfileActions } from './app/useAppProfileActions';
 import { useReplayQuarantineNotices } from './app/replayQuarantine';
 import { goalCreateRefusal } from './app/passGateClient';
 import type { PassRequiredNotice } from './features/payment/PassRequiredDialog';
-import { passPauseOffer } from './app/passPauseOffer';
 import { useGuideHints } from './app/useGuideHints';
-import { SeasonGapNotice } from './app/SeasonGapNotice';
 import { usePaymentReturn } from './app/usePaymentReturn';
-import { usePassPause } from './app/usePassPause';
 
 
 export default function App() {
@@ -568,6 +565,23 @@ export default function App() {
     return deriveIncompleteUnresolvedLogs(currentCycle, systemState.logs, logicalToday);
   }, [currentCycle, systemState.logs, logicalToday]);
 
+  // A purchase opens months of the running season on the server (ADR-047 §3).
+  const refreshSeasons = useCallback(() => void remoteRefetchRef.current(true), [remoteRefetchRef]);
+  const {
+    handleUpdateUserProfile,
+    handleUpgradeSuccess,
+    handleRefreshUserProfile,
+  } = useAppProfileActions({
+    authToken,
+    userProfile: systemState.userProfile,
+    setSystemState,
+    activeAccountRef,
+    showAppToast,
+    requestSync,
+    surfaceSessionExpired,
+    refreshSeasons,
+  });
+
   const { handleUpdateCycle, handleDeleteCycle, handleCreateNewCycle } = useAppCycleActions({
     systemState,
     setSystemState,
@@ -587,6 +601,7 @@ export default function App() {
     requestSync,
     surfaceSessionExpired,
     onPassRequired: showPassRequired,
+    refreshPass: handleRefreshUserProfile,
   });
 
   const {
@@ -612,22 +627,6 @@ export default function App() {
     showAppToast,
   });
 
-  const {
-    handleUpdateUserProfile,
-    handleUpgradeSuccess,
-    handleRefreshUserProfile,
-  } = useAppProfileActions({
-    authToken,
-    userProfile: systemState.userProfile,
-    setSystemState,
-    activeAccountRef,
-    showAppToast,
-    requestSync,
-    surfaceSessionExpired,
-  });
-
-  // ADR-042 §5: src/app decides the pause bridge; the Battlefield gets ready content only.
-  const passOffer = authToken ? passPauseOffer(systemState.userProfile, systemState.cycles, logicalToday) : 'none';
   const guideHints = useGuideHints({
     profile: authToken ? systemState.userProfile ?? null : null,
     cycle: currentCycle,
@@ -644,8 +643,6 @@ export default function App() {
     onUpgradeSuccess: handleUpgradeSuccess,
     showToast: showAppToast,
   });
-
-  const passPause = usePassPause({ authToken, logicalToday, onPassUpdated: handleUpgradeSuccess, onShowToast: showAppToast });
 
   // ADR-031: live updates from other tabs and devices.
   useLiveSync({
@@ -1026,7 +1023,6 @@ export default function App() {
           goals={goals}
           goalHabits={goalHabits}
           goalCheckins={goalCheckins}
-          onPassUpdated={handleUpgradeSuccess}
           goalLinks={{
             links: goalHabitLinks,
             pillarLinks: goalPillarLinks,
@@ -1076,9 +1072,6 @@ export default function App() {
           guideLesson={guideHints.guideLesson}
           requestedGuideDay={guideHints.requestedGuideDay}
           onGuideDayShown={guideHints.onGuideDayShown}
-          seasonGapNotice={
-            passOffer === 'none' ? null : <SeasonGapNotice offer={passOffer} busy={passPause.busy} onPause={passPause.pausePass} />
-          }
           onDashboardSelectDate={handleDashboardSelectDate}
           onDashboardNavigateTab={handleDashboardNavigateTab}
           onSelectCycle={c => setActiveCycleId(c.id)}
@@ -1180,7 +1173,7 @@ export default function App() {
           logicalToday={logicalToday}
           onCloseCycleEndReview={() => setCycleEndReviewCycleId(null)}
           onCycleEndDecide={(cycle, decision, note) => {
-            rememberContinuedSeason(decision === 'continue' ? cycle.endDate : null);
+            rememberContinuedSeason(decision === 'continue' ? cycle : null);
             handleCycleEndDecide(cycle, decision, note);
           }}
         />

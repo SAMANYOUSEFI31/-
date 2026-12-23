@@ -73,13 +73,14 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
     assert.equal(completed.status, 'SUCCESS');
     assert.equal(completed.refId, 'ORIGINAL_REF');
     assert.equal(completed.cardPan, 'ORIGINAL_CARD');
-    assert.ok(completed.expiresAt);
+    // No season yet, so its months wait: nothing has an end to store (ADR-047).
+    assert.equal(completed.expiresAt, null);
 
-    // Assert: user holds the pass, ending at the transaction's expiry
+    // Assert: user holds the plan's season months
     const user = await findUserById(testUserId);
     assert.ok(user);
     assert.equal(user.passPlanId, 'cycle_pass_90d');
-    assert.equal(user.passExpiresAt, completed.expiresAt);
+    assert.equal(user.passMonthsLeft, 3);
     assert.equal(user.paymentRefId, 'ORIGINAL_REF');
   });
 
@@ -107,7 +108,8 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
     const originalRefId = subAfterFirst.refId;
     const originalCardPan = subAfterFirst.cardPan;
     const originalExpiresAt = subAfterFirst.expiresAt;
-    const originalPassExpiresAt = userAfterFirst.passExpiresAt;
+    const originalMonths = userAfterFirst.passMonthsLeft;
+    assert.equal(originalMonths, 3);
     const originalSubCount = (await getUserSubscriptions(testUserId)).length;
     const originalRevenue = statsAfterFirst.totalRevenueToman;
 
@@ -133,7 +135,7 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
     assert.equal(subAfterSecond.refId, originalRefId);
     assert.equal(subAfterSecond.cardPan, originalCardPan);
     assert.equal(subAfterSecond.expiresAt, originalExpiresAt);
-    assert.equal(userAfterSecond.passExpiresAt, originalPassExpiresAt);
+    assert.equal(userAfterSecond.passMonthsLeft, originalMonths);
     assert.equal(allSubsAfterSecond.length, originalSubCount);
     assert.equal(statsAfterSecond.totalRevenueToman, originalRevenue);
   });
@@ -334,12 +336,12 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
       const plan90 = getPlanById('cycle_pass_90d');
       assert.ok(plan90, 'cycle_pass_90d must exist in authoritative catalog');
       assert.equal(plan90.priceToman, 189000);
-      assert.equal(plan90.durationDays, 90);
+      assert.equal(plan90.seasonMonths, 3);
 
       const planAnnual = getPlanById('cycle_pass_annual');
       assert.ok(planAnnual, 'cycle_pass_annual must exist in authoritative catalog');
       assert.equal(planAnnual.priceToman, 590000);
-      assert.equal(planAnnual.durationDays, 365);
+      assert.equal(planAnnual.seasonMonths, 12);
 
       assert.equal(isValidPlanId('cycle_pass_90d'), true);
       assert.equal(isValidPlanId('cycle_pass_annual'), true);
@@ -349,57 +351,15 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
       assert.equal(getPlanById('non_existent'), null);
     });
 
-    it('I. Fulfillment duration accuracy: cycle_pass_90d yields a 90-day pass and cycle_pass_annual a 365-day pass', async () => {
-      // 1. Test 90-day fulfillment
-      const nowBefore = Date.now();
-      await createSubscriptionRecord({
-        userId: testUserId,
-        planId: 'cycle_pass_90d',
-        amount: 189000,
-        authority: 'AUTH_TEST_90DAYS'
-      });
-
-      const completed90 = await completeSubscription('AUTH_TEST_90DAYS', 'REF_90', 'CARD_90');
-      assert.ok(completed90);
-      assert.equal(completed90.status, 'SUCCESS');
-      assert.ok(completed90.expiresAt);
-
-      const expDate90 = new Date(completed90.expiresAt).getTime();
-      const diffDays90 = Math.round((expDate90 - nowBefore) / (86400000));
-      assert.equal(diffDays90, 90, 'Fulfillment duration for 90-day plan must be exactly 90 days');
-
-      const user90 = await findUserById(testUserId);
-      assert.ok(user90);
-      assert.equal(user90.passPlanId, 'cycle_pass_90d');
-      assert.equal(user90.passExpiresAt, completed90.expiresAt);
-
-      // 2. Test Annual fulfillment (reset user to no pass to test standalone fulfillment)
-      const u = memoryStore.users.find(u => u.id === testUserId);
-      if (u) {
-        u.passExpiresAt = null;
-        u.passPlanId = null;
+    it('I. Fulfillment accuracy: each plan adds its own season months, on top of what is left', async () => {
+      for (const [planId, amount, total] of [['cycle_pass_90d', 189000, 3], ['cycle_pass_annual', 590000, 15]] as const) {
+        await createSubscriptionRecord({ userId: testUserId, planId, amount, authority: `AUTH_TEST_${planId}` });
+        const completed = await completeSubscription(`AUTH_TEST_${planId}`, `REF_${planId}`, 'CARD');
+        assert.equal(completed?.status, 'SUCCESS');
+        const user = await findUserById(testUserId);
+        assert.equal(user?.passPlanId, planId);
+        assert.equal(user?.passMonthsLeft, total, planId);
       }
-      const nowBeforeAnnual = Date.now();
-      await createSubscriptionRecord({
-        userId: testUserId,
-        planId: 'cycle_pass_annual',
-        amount: 590000,
-        authority: 'AUTH_TEST_ANNUAL'
-      });
-
-      const completedAnnual = await completeSubscription('AUTH_TEST_ANNUAL', 'REF_ANNUAL', 'CARD_ANNUAL');
-      assert.ok(completedAnnual);
-      assert.equal(completedAnnual.status, 'SUCCESS');
-      assert.ok(completedAnnual.expiresAt);
-
-      const expDateAnnual = new Date(completedAnnual.expiresAt).getTime();
-      const diffDaysAnnual = Math.round((expDateAnnual - nowBeforeAnnual) / (86400000));
-      assert.equal(diffDaysAnnual, 365, 'Fulfillment duration for annual plan must be exactly 365 days');
-
-      const userAnnual = await findUserById(testUserId);
-      assert.ok(userAnnual);
-      assert.equal(userAnnual.passExpiresAt, completedAnnual.expiresAt);
-      assert.equal(userAnnual.passPlanId, 'cycle_pass_annual');
     });
 
     it('J. Schema validation & input protection: accepts valid planId, optional amount, rejects malformed payloads', () => {
@@ -566,14 +526,14 @@ describe('Payment & Subscription Verification Idempotency Suite (Phase 2A.1 Unit
       const aliceProfile = await findUserById(userAId);
       assert.ok(aliceProfile);
       assert.equal(aliceProfile.passPlanId, 'cycle_pass_annual');
-      assert.ok(aliceProfile.passExpiresAt);
+      assert.equal(aliceProfile.passMonthsLeft, 12);
       assert.equal(aliceProfile.paymentRefId, 'REF_ALICE_100');
 
       // Verify User B profile remains unchanged (no pass)
       const bobProfile = await findUserById(userBId);
       assert.ok(bobProfile);
       assert.equal(bobProfile.passPlanId, null);
-      assert.equal(bobProfile.passExpiresAt, null);
+      assert.equal(bobProfile.passMonthsLeft ?? 0, 0);
       assert.equal(bobProfile.paymentRefId, null);
     });
   });

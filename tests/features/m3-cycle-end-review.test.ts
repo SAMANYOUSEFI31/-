@@ -261,11 +261,10 @@ describe('M3-5 review decision → destination', () => {
     assert.equal(cycleEndDestination('adjust'), 'create_with_reference');
     assert.equal(cycleEndDestination('stop'), 'battlefield');
   });
-  it('continue pre-fills meaning and length, never dates or title', () => {
+  it('continue pre-fills the meaning, never dates or title', () => {
     const p = continuePrefillFromCycle(cycle());
     assert.deepEqual(p, {
       targetTheme: 'معنای آزمون',
-      lengthDays: 90,
     });
   });
   it('copy is one source with the shared triad labels', () => {

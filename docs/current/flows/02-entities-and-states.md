@@ -35,7 +35,7 @@ erDiagram
   Cycle {
     string startDate
     string endDate
-    int lengthDays "30 یا 90"
+    int lengthDays "90 (قدیمی: 30)"
     string targetTheme "معنا"
     int inheritedStreak "زنجیرهٔ ارثی"
     string plannedEndDate "پایان برنامه‌ریزی‌شده (پس از پایان زودهنگام)"

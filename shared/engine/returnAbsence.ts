@@ -53,7 +53,7 @@ export function returnNoticeFa(band: AbsenceBand, cycleEnded: boolean): string |
 
 /**
  * The line for today's screen. A completed or archived season has no review waiting and no day of
- * its own left, so the gap until the next season (a paused pass included) is not an absence.
+ * its own left, so the gap until the next season is not an absence.
  */
 export function seasonReturnNoticeFa(cycle: Cycle, logs: DailyLog[], logicalToday: string): string | null {
   if (isSeasonSettled(cycle, logicalToday)) return null;

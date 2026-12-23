@@ -4,7 +4,7 @@ import type { CreateCycleInput, Cycle, DailyLog, Review, SystemState } from '../
 import { resolveInheritedStreakForStart } from '../../shared/engine/bushidoCalculations';
 import { isSampleCycle, clearSampleRecords } from '../../shared/engine/sampleData';
 import { pickDefaultCycleId } from '../../shared/engine/cycleSelection';
-import { cycleEndDateFromStart, DEFAULT_CYCLE_LENGTH_DAYS } from '../../shared/config/cycleConfig';
+import { SEASON_DAYS } from '../../shared/engine/seasonMonths';
 import { resolveNightOwlCutoffHour } from '../../shared/utils/dateUtils';
 import { makeClientCycleId } from '../../shared/utils/clientCycleId';
 import { openLogicalTodayDate } from '../shared/utils/logicalDayLock';
@@ -30,7 +30,7 @@ import { isAuthRequiredMutationStatus } from '../sync/authFailureSurfacing';
 import type { SyncRunOutcome, SyncTrigger } from '../sync/syncOrchestrator';
 import { REPLAY_QUARANTINE_COPY } from './replayQuarantine';
 import type { ShowAppToast } from './useAppToasts';
-import { cycleCreateRefusal } from './passGateClient';
+import { seasonOpening } from './passGateClient';
 import { requeuePassHeldItems } from '../sync/offlineQueue/queueState';
 
 /**
@@ -63,6 +63,8 @@ export function useAppCycleActions(options: {
   surfaceSessionExpired: () => void;
   /** ADR-040: the pass gate refused (client preflight or 402); shown as a calm dialog, input kept. */
   onPassRequired?: (messageFa: string) => void;
+  /** Re-reads the account after the server changed the pass months (start, early end, delete). */
+  refreshPass?: () => void;
 }) {
   const {
     systemState,
@@ -83,6 +85,7 @@ export function useAppCycleActions(options: {
     requestSync,
     surfaceSessionExpired,
     onPassRequired,
+    refreshPass,
   } = options;
 
   const handleUpdateCycle = useCallback(async (updatedCycle: Cycle) => {
@@ -154,6 +157,7 @@ export function useAppCycleActions(options: {
       if (result.hasNewerIntent) {
         requestSync('NETWORK_ONLINE', ownerId, authToken);
       }
+      if (updatedCycle.endDate !== existingCycle?.endDate) refreshPass?.();
       return;
     }
 
@@ -185,7 +189,7 @@ export function useAppCycleActions(options: {
       console.warn('[Cycle Mutation] Preserved in durable write-ahead queue for retry:', result);
       return;
     }
-  }, [authToken, systemState.cycles, systemState.userProfile?.id, setSystemState, activeAccountRef, showAppToast, requestSync, surfaceSessionExpired]);
+  }, [authToken, systemState.cycles, systemState.userProfile?.id, setSystemState, activeAccountRef, showAppToast, requestSync, surfaceSessionExpired, refreshPass]);
 
   const handleDeleteCycle = useCallback(async (cycleId: string) => {
     // Explicit deletion permanently marks starter demo as consumed to prevent re-seeding
@@ -295,6 +299,7 @@ export function useAppCycleActions(options: {
     }
 
     if (result.status === 'SUCCESS') {
+      refreshPass?.();
       showAppToast(remainingCycles.length === 0 ? 'فصل با موفقیت حذف شد. می‌توانید فصل جدیدی تعریف کنید.' : 'فصل مورد نظر با موفقیت حذف شد.', 'success');
       return;
     }
@@ -322,25 +327,21 @@ export function useAppCycleActions(options: {
       showAppToast('ارسال به سرور انجام نشد؛ حذف فصل روی دستگاه ذخیره مانده است.', 'info');
       return;
     }
-  }, [authToken, currentOwnerId, activeCycleId, setActiveCycleId, setSelectedDate, systemState.cycles, systemState.logs, systemState.settings, systemState.userProfile, reviews, setReviews, setSystemState, activeAccountRef, showAppToast, requestSync, surfaceSessionExpired]);
+  }, [authToken, currentOwnerId, activeCycleId, setActiveCycleId, setSelectedDate, systemState.cycles, systemState.logs, systemState.settings, systemState.userProfile, reviews, setReviews, setSystemState, activeAccountRef, showAppToast, requestSync, surfaceSessionExpired, refreshPass]);
 
   const handleCreateNewCycle = useCallback(async (input: CreateCycleInput): Promise<CycleCreateOutcome> => {
     const { title, startDate, targetTheme } = input;
-    const lengthDays = input.lengthDays === 30 ? 30 : DEFAULT_CYCLE_LENGTH_DAYS;
     const meaningSource = 'user';
     const ownerId = systemState.userProfile?.id;
     const initialOwner = ownerId;
 
-    // ADR-040: a season after the free one needs a pass. Asked before anything optimistic;
+    // ADR-047: a season after the free month needs pass months. Asked before anything optimistic;
     // the form input stays as the draft so nothing the user typed is lost.
-    const passRefusal = cycleCreateRefusal(systemState.userProfile, {
-      startDate,
-      endDate: cycleEndDateFromStart(startDate, lengthDays),
-    });
-    if (passRefusal) {
+    const opening = seasonOpening(systemState.userProfile, systemState.cycles, startDate);
+    if (!opening.allowed) {
       writeCreateCycleDraft(currentOwnerId, { ...input, title, startDate });
-      if (onPassRequired) onPassRequired(passRefusal);
-      else showAppToast(passRefusal, 'error');
+      if (onPassRequired) onPassRequired(opening.termsFa);
+      else showAppToast(opening.termsFa, 'error');
       return 'refused';
     }
     const scopedDemoKey = getScopedDemoConsumedKey(initialOwner);
@@ -362,9 +363,10 @@ export function useAppCycleActions(options: {
       id: makeClientCycleId(),
       title,
       startDate,
-      endDate: cycleEndDateFromStart(startDate, lengthDays),
+      // The open part as this device knows it; the server's answer replaces it.
+      endDate: opening.endDate,
       targetTheme,
-      lengthDays,
+      lengthDays: SEASON_DAYS,
       meaningSource,
       inheritedStreak: resolveInheritedStreakForStart(systemState.cycles, systemState.logs, startDate, logicalToday),
       isArchived: false,
@@ -465,6 +467,7 @@ export function useAppCycleActions(options: {
           cycles: prev.cycles.map(c => c.id === newCycle.id ? { ...c, ...result.serverCycle, isSynced: true } : c)
         };
       });
+      refreshPass?.();
       showAppToast('فصل جدید با موفقیت ایجاد شد.', 'success');
       // Goals the gate held for want of a season (`season_first`) go out now that one exists.
       if (ownerId && requeuePassHeldItems(ownerId) > 0) {
@@ -512,7 +515,7 @@ export function useAppCycleActions(options: {
     }
     // Every known status returned above; an unknown one left the season in place.
     return 'created';
-  }, [authToken, currentOwnerId, logicalToday, systemState.userProfile?.id, systemState.cycles, systemState.logs, activeCycleId, setActiveCycleId, selectedDate, setSelectedDate, activeTab, navigateTab, setSystemState, activeAccountRef, showAppToast, requestSync, surfaceSessionExpired, onPassRequired]);
+  }, [authToken, currentOwnerId, logicalToday, systemState.userProfile, systemState.cycles, systemState.logs, activeCycleId, setActiveCycleId, selectedDate, setSelectedDate, activeTab, navigateTab, setSystemState, activeAccountRef, showAppToast, requestSync, surfaceSessionExpired, onPassRequired, refreshPass]);
 
   return { handleUpdateCycle, handleDeleteCycle, handleCreateNewCycle };
 }

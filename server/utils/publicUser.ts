@@ -49,9 +49,8 @@ export function toPublicUsers<T extends Record<string, unknown> | DBUser>(
 export function publicPassFields(user: Partial<DBUser> | null | undefined) {
   return {
     passPlanId: user?.passPlanId ?? null,
+    passMonthsLeft: user?.passMonthsLeft ?? 0,
     passExpiresAt: user?.passExpiresAt ?? null,
-    passPausedAt: user?.passPausedAt ?? null,
-    passLastPauseAt: user?.passLastPauseAt ?? null,
     freeSeasonEndsOn: user?.freeSeasonEndsOn ?? null,
   };
 }

@@ -28,7 +28,6 @@ export interface SeasonOverNoticeProps {
   onSelectCycle?: (cycle: Cycle) => void;
   onOpenCreateCycle?: () => void;
   /** Ready content under «شروع فصل» between two seasons (src/app decides; ADR-042 §5). */
-  seasonGapNotice?: React.ReactNode;
 }
 
 export const SeasonOverNotice: React.FC<SeasonOverNoticeProps> = ({
@@ -37,7 +36,6 @@ export const SeasonOverNotice: React.FC<SeasonOverNoticeProps> = ({
   today,
   onSelectCycle,
   onOpenCreateCycle,
-  seasonGapNotice,
 }) => {
   const other = findLiveCycleOtherThan(cycles, cycle.id, today);
   return (
@@ -55,7 +53,6 @@ export const SeasonOverNotice: React.FC<SeasonOverNoticeProps> = ({
             <Button variant="primary" id="battlefield-season-over-start-btn" fullWidth onClick={onOpenCreateCycle}>
               شروع فصل
             </Button>
-            {seasonGapNotice}
           </div>
         ) : null
       }

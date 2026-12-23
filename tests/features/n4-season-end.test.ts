@@ -1,5 +1,5 @@
 /**
- * N4 (ADR-042 §4–§5): a season ends without losing a sentence or paid pass time. The last days are
+ * N4 (ADR-042 §4–§5): a season ends without losing a sentence. The last days are
  * covered by season-completion.test.ts (ADR-046 §4).
  * Behaviour is tested on the pure base; screens are rendered to markup where they are pure.
  */
@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import type { Cycle, DailyLog, UserProfile } from '../../shared/types.js';
+import type { Cycle, DailyLog } from '../../shared/types.js';
 import { composeCycleEndNote } from '../../shared/engine/cycleEndNote.js';
 import { REVIEW_CONFIG, isReviewNoteTooLong, reviewNoteCeiling } from '../../shared/config/reviewConfig.js';
 import { CYCLE_END_REVIEW_COPY } from '../../shared/config/reviewStrategicTurnCopy.js';
@@ -21,7 +21,6 @@ import {
   readCycleEndDraft,
   writeCycleEndDraft,
 } from '../../src/features/reviews/cycleEndDraft.js';
-import { passPauseOffer } from '../../src/app/passPauseOffer.js';
 
 const read = (rel: string) => fs.readFileSync(rel, 'utf8');
 
@@ -148,37 +147,5 @@ describe('cycle-end draft', () => {
   });
   it('deleting the season removes its draft too', () => {
     assert.match(read('src/app/useAppCycleActions.ts'), /clearCycleEndDraft\(/);
-  });
-});
-
-describe('pass pause bridge', () => {
-  const NOW = new Date('2027-01-05T10:00:00.000Z');
-  const TODAY = '2027-01-05';
-  const active = { passPlanId: 'cycle_pass_90d', passExpiresAt: '2027-03-01T00:00:00.000Z' } as unknown as UserProfile;
-  const season = (over: Partial<Cycle> = {}) => cycle({ createdAt: '2026-12-01T00:00:00.000Z', isArchived: true, ...over } as Partial<Cycle>);
-
-  it('active pass after the season: available', () => {
-    assert.equal(passPauseOffer(active, [season()], TODAY, NOW), 'available');
-  });
-  it('no pass, an open season, or no season yet: none', () => {
-    assert.equal(passPauseOffer({} as UserProfile, [season()], TODAY, NOW), 'none');
-    assert.equal(passPauseOffer(active, [season({ isArchived: false, endDate: '2027-01-20' })], TODAY, NOW), 'none');
-    assert.equal(passPauseOffer(active, [], TODAY, NOW), 'none');
-    assert.equal(passPauseOffer(null, [season()], TODAY, NOW), 'none');
-  });
-  it('pause already used in this gap: none', () => {
-    const used = { ...active, passLastPauseAt: '2027-01-02T00:00:00.000Z' } as UserProfile;
-    assert.equal(passPauseOffer(used, [season()], TODAY, NOW), 'none');
-  });
-  it('paused now: paused', () => {
-    const paused = { ...active, passPausedAt: '2027-01-04T00:00:00.000Z', passLastPauseAt: '2027-01-04T00:00:00.000Z' } as UserProfile;
-    assert.equal(passPauseOffer(paused, [season()], TODAY, NOW), 'paused');
-  });
-  it('the Battlefield gets ready content only; one pause handler serves both places', () => {
-    assert.match(read('src/features/battlefield/BattlefieldView.tsx'), /seasonGapNotice\?: React\.ReactNode/);
-    for (const f of ['src/App.tsx', 'src/features/profile/components/SubscriptionPanel.tsx']) {
-      assert.match(read(f), /usePassPause\(/, f);
-      assert.doesNotMatch(read(f), /fetch\('\/api\/pass/, f);
-    }
   });
 });

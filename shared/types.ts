@@ -95,11 +95,14 @@ export interface Cycle {
   id: string;
   title: string;          // مثلا: فصل ۱ - احیای اراده و دیسیپلین آهنین
   startDate: string;      // YYYY-MM-DD
-  endDate: string;        // YYYY-MM-DD (startDate + lengthDays - 1)
+  /** YYYY-MM-DD, last day of the open part: end of month 1, 2 or 3 (ADR-046 §1), or of a free restart. */
+  endDate: string;
   /** معنا یا چرایی فصل (Home). واژه «هدف» برای Goals رزرو است. */
   targetTheme: string;
-  /** 30 | 90; omit/legacy treated as 90 via resolveCycleLengthDays. */
+  /** Always 90; 30 only on seasons made before ADR-046, which never grow. */
   lengthDays?: number;
+  /** Months of this season taken from the pass (ADR-047 §3). Server-owned. */
+  passMonths?: number;
   /** Always authored (`user`); no migrated-default fingerprint path. */
   meaningSource?: string;
   rules?: string[];       // میثاق‌نامه اختصاصی
@@ -120,7 +123,6 @@ export interface CreateCycleInput {
   title: string;
   startDate: string;
   targetTheme: string;
-  lengthDays?: number;
   meaningSource?: string;
   /** «مأموریت این فصل» (ADR-041 §3): becomes a goal after the season; never sent to /api/cycles. */
   mission?: { text: string; daysOfWeek: number[] };
@@ -326,7 +328,7 @@ export interface DailyComputed {
   coachStatusLabel: string;
 }
 
-// User and Cycle Pass types (ADR-040). Pass state is derived by resolveOfferStatus (shared/offer/entitlement.ts).
+// User and Cycle Pass types (ADR-047). Pass state is derived by resolveOfferStatus (shared/offer/entitlement.ts).
 
 export type AccentTheme = 'amber' | 'emerald' | 'crimson' | 'cyan';
 
@@ -339,13 +341,11 @@ export interface UserProfile {
   isSuperAdmin?: boolean;
   /** Cycle Pass plan of the latest purchase (`cycle_pass_90d` | `cycle_pass_annual`). */
   passPlanId?: string | null;
-  /** Pass end (ISO), not counting the pause that is open now. Server-owned. */
+  /** Season months bought and not opened yet. Server-owned. */
+  passMonthsLeft?: number;
+  /** The instant (ISO) the last month opened from a pass ends. Server-owned. */
   passExpiresAt?: string | null;
-  /** Start of the open pause (ISO); null while the pass runs. Server-owned. */
-  passPausedAt?: string | null;
-  /** Start of the latest pause (ISO), for the one-pause-per-gap rule. Server-owned. */
-  passLastPauseAt?: string | null;
-  /** Last day (YYYY-MM-DD) of the free first season; null while unused. Server-owned. */
+  /** Last day (YYYY-MM-DD) of the free window; null until the first season starts. Server-owned. */
   freeSeasonEndsOn?: string | null;
   paymentRefId?: string;
   nightOwlCutoffHour?: number;
@@ -372,9 +372,8 @@ export interface AdminUserItem {
   isAdmin?: boolean;
   isSuperAdmin?: boolean;
   passPlanId?: string | null;
+  passMonthsLeft?: number;
   passExpiresAt?: string | null;
-  passPausedAt?: string | null;
-  passLastPauseAt?: string | null;
   freeSeasonEndsOn?: string | null;
   paymentRefId?: string | null;
   cyclesCount: number;
@@ -405,7 +404,7 @@ export interface AdminSubscriptionItem {
 /** GET /api/admin/stats → `stats` (server/db/subscriptions.ts adminGetOverviewStats). */
 export interface AdminOverviewStats {
   totalUsers: number;
-  /** Users whose Cycle Pass is active or paused now. */
+  /** Users whose Cycle Pass is active now. */
   passHolders: number;
   activeToday: number;
   totalRevenueToman: number;
@@ -489,8 +488,8 @@ export interface SubscriptionPlan {
   titleFa: string;
   priceToman: number;
   formattedPrice: string;
-  durationMonths: number;
-  durationDays?: number;
+  /** Season months the pass opens (ADR-047 §3). */
+  seasonMonths: number;
   badgeFa: string;
   features: string[];
   isPopular?: boolean;

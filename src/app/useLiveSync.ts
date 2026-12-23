@@ -19,7 +19,7 @@ export function useLiveSync(options: {
   remoteRefetchRef: MutableRefObject<(force?: boolean) => Promise<VisibilityRefetchOutcome>>;
   setReviews: (reviews: Review[]) => void;
   goalsSetters: GoalsBundleSetters;
-  /** Re-reads the account: a pass bought or paused, a name or day cutoff changed elsewhere. */
+  /** Re-reads the account: a pass bought, a name or day cutoff changed elsewhere. */
   refreshProfile: () => void;
 }): void {
   const { authToken, featureFlags, activeAccountRef, authTokenRef, remoteRefetchRef, setReviews, goalsSetters } = options;

@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useState } from 'react';
 import { Badge, Button, DialogActions, DialogBody, DialogHeader, List, ListRow, OptionButton } from '../../design-system';
 import { UserProfile, SubscriptionPlan } from '../../../shared/types';
-import { PLANS, per30DaysToman } from '../../../shared/config/plans';
+import { PLANS, perMonthToman } from '../../../shared/config/plans';
 import { formatPersianPrice, toPersianDigits } from '../../../shared/utils/numberUtils';
 import { soundFX } from '../../utils/audioEffects';
 import { haptics } from '../../utils/haptics';
@@ -215,7 +215,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               title="گذرنامهٔ فصل"
               icon={<Ticket aria-hidden="true" />}
               descriptionId="payment-modal-desc"
-              description="ثبت، مرور و سوابق همیشه رایگان است. گذرنامه پس از فصل اول، فصل و هدف تازه و درس‌های راهنما را باز می‌کند."
+              description="ثبت، مرور و سوابق همیشه رایگان است. گذرنامه ماه‌های پس از ماه رایگان و درس‌های راهنما را باز می‌کند."
               trailing={
                 <Button variant="icon" onClick={onClose} disabled={isLoading} title="بستن" aria-label="بستن">
                   <X aria-hidden="true" />
@@ -259,7 +259,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                           </span>
                         </span>
                         <span className="text-xs text-role-secondary font-normal">
-                          {toPersianDigits(plan.durationDays ?? 30)} روز؛ معادل هر ۳۰ روز {formatPersianPrice(per30DaysToman(plan))}
+                          {toPersianDigits(plan.seasonMonths)} ماهِ ۳۰روزهٔ فصل؛ هر ماه {formatPersianPrice(perMonthToman(plan))}
                         </span>
                       </span>
                     </OptionButton>
@@ -392,7 +392,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               title="گذرنامهٔ فصل فعال شد"
               icon={<CheckCircle2 aria-hidden="true" />}
               descriptionId="payment-success-desc"
-              description="ساخت فصل و هدف تازه و درس‌های راهنما تا پایان اعتبار گذرنامه باز است."
+              description="درس‌های راهنما باز شد. ماه‌های بازنشدهٔ گذرنامه برای بعد می‌مانند."
             />
             <DialogBody className="flex-1 overflow-y-auto overscroll-contain">
               <List aria-label="رسید پرداخت" id="payment-receipt">

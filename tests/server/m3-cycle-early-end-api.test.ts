@@ -73,12 +73,14 @@ describe('M3 server: early end, restore, delete', () => {
     assert.ok(cycle.endedEarlyAt);
   });
 
-  it('restore to the planned end is allowed; going past it is refused', async () => {
+  it('restore to the planned end is allowed; a later end is brought back to it', async () => {
     const c = await createCycle(userA, { title: 't', startDate: '2026-12-01', endDate: '2027-02-28' });
     await put(tokenA, c.id, { endDate: '2026-12-20', plannedEndDate: '2027-02-28', endedEarlyAt: '2026-12-20T10:00:00.000Z', expectedRevision: 1 });
     const tooFar = await put(tokenA, c.id, { endDate: '2027-03-15', expectedRevision: 2 });
-    assert.equal(tooFar.status, 400);
-    const ok = await put(tokenA, c.id, { endDate: '2027-02-28', plannedEndDate: null, endedEarlyAt: null, expectedRevision: 2 });
+    // A device may still hold an end from before unused months went back (ADR-047 §3): it gets the held one.
+    assert.equal(tooFar.status, 200);
+    assert.equal((await tooFar.json()).cycle.endDate, '2027-02-28');
+    const ok = await put(tokenA, c.id, { endDate: '2027-02-28', plannedEndDate: null, endedEarlyAt: null, expectedRevision: 3 });
     assert.equal(ok.status, 200);
     const { cycle } = await ok.json();
     assert.equal(cycle.endDate, '2027-02-28');

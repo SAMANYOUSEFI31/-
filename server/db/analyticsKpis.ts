@@ -24,7 +24,7 @@ import {
 import { requiresDurableDatabase } from '../config/security.js';
 import { addDaysToDate, DEFAULT_NIGHT_OWL_CUTOFF_HOUR } from '../../shared/utils/dateUtils.js';
 import { isFactlessLog } from '../../shared/engine/bushidoCalculations.js';
-import { effectivePassEndMs } from '../../shared/offer/entitlement.js';
+import { passMonthsLeft } from '../../shared/offer/entitlement.js';
 import { isReservedSampleCycleId } from '../../shared/engine/sampleData.js';
 import { collectKpiCountersSql } from './analyticsKpisSql.js';
 import { PASS_FOLLOWUP_DAYS } from './sqlFragments.js';
@@ -136,7 +136,7 @@ export interface KpiCounters {
 
 export interface KpiSnapshot {
   users: (Pick<DBUser, 'id' | 'createdAt'> &
-    Partial<Pick<DBUser, 'passExpiresAt' | 'passPausedAt' | 'freeSeasonEndsOn'>>)[];
+    Partial<Pick<DBUser, 'passMonthsLeft' | 'passExpiresAt' | 'freeSeasonEndsOn'>>)[];
   logs: Pick<
     DBDailyLog,
     | 'id'
@@ -399,10 +399,12 @@ function countPass(snapshot: Snapshot, cutoffMs: number | null, nowMs: number): 
       }
     }
     bought.forEach((sub, i) => {
-      const planned = parseIso(sub.expiresAt);
-      if (planned === null) return;
       const next = bought[i + 1];
-      const end = next ? planned : Math.max(planned, effectivePassEndMs(user, nowMs) ?? 0);
+      // A pass with months left has not ended; the latest purchase ends with the last opened month.
+      if (!next && passMonthsLeft(user) > 0) return;
+      const planned = parseIso(sub.expiresAt);
+      const end = next ? planned : Math.max(planned ?? 0, parseIso(user.passExpiresAt) ?? 0) || null;
+      if (end === null) return;
       const due = end + followupMs;
       if (due >= nowMs || (cutoffMs !== null && due < cutoffMs)) return;
       out.renewN += 1;
@@ -667,7 +669,7 @@ function loadSnapshotMemory(cutoffMs: number | null = null): Snapshot {
       id: u.id,
       createdAt: u.createdAt,
       passExpiresAt: u.passExpiresAt,
-      passPausedAt: u.passPausedAt,
+      passMonthsLeft: u.passMonthsLeft,
       freeSeasonEndsOn: u.freeSeasonEndsOn,
     })),
     subscriptions: memoryStore.subscriptions || [],

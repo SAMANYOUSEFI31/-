@@ -1,58 +1,39 @@
 import React from 'react';
-import { CalendarClock, Pause, Play, Ticket } from 'lucide-react';
-import type { Cycle, UserProfile } from '../../../../shared/types';
+import { CalendarClock, Ticket } from 'lucide-react';
+import type { UserProfile } from '../../../../shared/types';
 import { toPersianDigits } from '../../../../shared/utils/numberUtils';
-import { civilDateInTimeZone, formatPersianDate, getDeviceTimeZone } from '../../../../shared/utils/dateUtils';
+import { formatPersianDate } from '../../../../shared/utils/dateUtils';
 import {
-  decidePause,
-  pauseSeasonFacts,
   FREE_SEASON_DAYS,
   GUIDE_LANDING_DAYS,
   hasUsablePass,
-  PASS_PAUSE_MAX_DAYS,
-  PAUSE_REFUSAL_MESSAGES_FA,
   resolveOfferStatus,
   type OfferStatus,
 } from '../../../../shared/offer/entitlement';
 import { getPlanById } from '../../../../shared/config/plans';
 import { Button, Card, List, ListRow, SectionHeader } from '../../../design-system';
 import { InlineNotice } from '../../../shared/components/feedback/InlineNotice';
-import { usePassPause } from '../../../app/usePassPause';
 import { Disclosure } from '../../../shared/components/layout/Disclosure';
 
 export interface SubscriptionPanelProps {
   userProfile: UserProfile;
   onOpenPaymentModal: () => void;
-  /** The user's seasons: the pause is only offered between two seasons (ADR-040). */
-  cycles?: Cycle[];
-  /** Logical today (cutoff applied), sent with a pause so the server judges the same day. */
-  logicalToday?: string;
-  authToken?: string | null;
-  /** The server's updated user after a pause or resume. */
-  onPassUpdated?: (user: UserProfile) => void;
-  onShowToast?: (message: string, type?: 'success' | 'error' | 'info') => void;
   /** Injectable clock for tests and screenshots. */
   now?: Date;
 }
 
-/** ADR-040: what never needs a pass. Season and goal creation after the first season are not here. */
+/** ADR-047: what never needs a pass. Opening months after the free one is not here. */
 export const ALWAYS_FREE = [
-  `فصل اول تا ${toPersianDigits(FREE_SEASON_DAYS)} روز، با اهدافش`,
-  'ثبت روزهای فصل باز و تیک اهداف موجود',
+  `ماه اول فصل اول، ${toPersianDigits(FREE_SEASON_DAYS)} روز، با اهدافش`,
+  'ثبت همهٔ روزها و تیک اهداف موجود',
   'مرورها، مسیر، کارت فصل و کل سوابق',
   'همگام‌سازی بین دستگاه‌ها و کار آفلاین',
   'نسخهٔ پشتیبان داده‌ها و حذف حساب',
 ];
 
-function persianDate(iso: string | null): string {
-  if (!iso) return '';
-  return formatPersianDate(civilDateInTimeZone(new Date(iso), getDeviceTimeZone()));
-}
-
 function planName(offer: OfferStatus): string {
   if (offer.pass === 'none') return 'بدون گذرنامه';
   const title = (offer.planId && getPlanById(offer.planId)?.title) || 'گذرنامهٔ فصل';
-  if (offer.pass === 'paused') return `${title} (در مکث)`;
   if (offer.pass === 'ended') return `${title} (تمام شده)`;
   return title;
 }
@@ -67,28 +48,14 @@ function Fact({ label, value, id }: { label: string; value: React.ReactNode; id?
 }
 
 /**
- * «گذرنامهٔ فصل» in «حساب» (ADR-040, الف۳). Settings page type (ADR-039 §1): section
- * header outside the card, facts as rows, one notice when the pass ends soon, the pause between
- * two seasons as a plain control, and what stays free behind one disclosure. Passes are prepaid
- * with manual renewal, so there is nothing to cancel. Amber never appears here: a pass is not a reward.
+ * «گذرنامهٔ فصل» in «حساب» (ADR-047). Settings page type (ADR-039 §1): section header outside the
+ * card, facts as rows, one notice when the last opened month ends soon, and what stays free behind
+ * one disclosure. A pass is counted in season months, prepaid with manual renewal, so there is
+ * nothing to cancel or pause. Amber never appears here: a pass is not a reward.
  */
-export const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({
-  userProfile,
-  onOpenPaymentModal,
-  cycles = [],
-  logicalToday,
-  authToken = null,
-  onPassUpdated,
-  onShowToast,
-  now,
-}) => {
-  const { busy, pausePass, resumePass } = usePassPause({ authToken, logicalToday, onPassUpdated, onShowToast });
+export const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ userProfile, onOpenPaymentModal, now }) => {
   const offer = resolveOfferStatus(userProfile, now);
   const active = hasUsablePass(offer);
-
-  const pause = decidePause(userProfile, pauseSeasonFacts(cycles, logicalToday ?? ''), now);
-  const canPause = Boolean(authToken) && pause.allowed;
-  const paused = offer.pass === 'paused';
 
   return (
     <section id="subscription-panel" aria-labelledby="subscription-panel-title" className="space-y-2">
@@ -96,54 +63,30 @@ export const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({
       <Card className="space-y-4">
         <List aria-label="وضعیت گذرنامه">
           <Fact id="pass-plan-row" label="وضعیت" value={planName(offer)} />
-          {/* While paused the end date moves one day every day, so only the kept days are a fact. */}
-          {active && !paused && offer.endsAt ? <Fact label="تاریخ پایان" value={persianDate(offer.endsAt)} /> : null}
-          {active && offer.daysLeft !== null ? (
-            <Fact
-              id="pass-days-row"
-              label={paused ? 'روزهای محفوظ' : 'باقی‌مانده'}
-              value={`${toPersianDigits(offer.daysLeft)} روز`}
-            />
+          {active ? (
+            <Fact id="pass-months-row" label="ماه‌های بازنشده" value={offer.monthsLeft > 0 ? `${toPersianDigits(offer.monthsLeft)} ماه` : 'ندارد'} />
           ) : null}
-          {paused && offer.pauseEndsAt ? <Fact label="پایان خودکار مکث" value={persianDate(offer.pauseEndsAt)} /> : null}
-          {offer.guide === 'landing' ? (
+          {active && offer.daysLeft !== null && offer.openThrough ? (
+            <Fact id="pass-open-row" label="ماه‌های بازشده تا" value={formatPersianDate(offer.openThrough)} />
+          ) : null}
+          {offer.landingEndsOn ? (
             <Fact
               label="خواندن درس‌ها تا"
-              value={`${persianDate(offer.landingEndsAt)} (${toPersianDigits(offer.landingDaysLeft)} روز)`}
+              value={`${formatPersianDate(offer.landingEndsOn)} (${toPersianDigits(offer.landingDaysLeft)} روز)`}
             />
           ) : null}
         </List>
 
-        {active && offer.endingSoon && !paused ? (
-          <InlineNotice id="pass-ending-notice" icon={CalendarClock} title={`${toPersianDigits(offer.daysLeft)} روز تا پایان گذرنامه مانده`}>
-            اگر می‌خواهی ادامه بدهی، تمدید دستی کن. اگر نه، کاری لازم نیست.
-          </InlineNotice>
+        {offer.monthsLeft > 0 ? (
+          <p className="ds-list-note" id="pass-months-note">
+            هر ماه وقتی باز شود از گذرنامه کم می‌شود. بین دو فصل چیزی نمی‌سوزد.
+          </p>
         ) : null}
 
-        {paused ? (
-          <div className="space-y-2" id="pass-pause-block">
-            <p className="ds-list-note">
-              تا پایان مکث از این روزها کم نمی‌شود. با شروع فصل تازه، مکث خودش تمام می‌شود.
-            </p>
-            <Button variant="secondary" fullWidth type="button" id="pass-resume-btn" disabled={busy} onClick={resumePass}>
-              <Play aria-hidden="true" />
-              <span>پایان مکث</span>
-            </Button>
-          </div>
-        ) : canPause ? (
-          <div className="space-y-2" id="pass-pause-block">
-            <p className="ds-list-note">
-              بین دو فصل می‌توانی گذرنامه را تا {toPersianDigits(PASS_PAUSE_MAX_DAYS)} روز نگه داری تا روزهایش نسوزد؛ در هر فاصله یک بار.
-            </p>
-            <Button variant="secondary" fullWidth type="button" id="pass-pause-btn" disabled={busy} onClick={pausePass}>
-              <Pause aria-hidden="true" />
-              <span>مکث گذرنامه</span>
-            </Button>
-          </div>
-        ) : active && 'reason' in pause && pause.reason === 'paused_this_gap' ? (
-          <p className="ds-list-note" id="pass-pause-used">
-            {PAUSE_REFUSAL_MESSAGES_FA.paused_this_gap}
-          </p>
+        {offer.endingSoon ? (
+          <InlineNotice id="pass-ending-notice" icon={CalendarClock} title={`${toPersianDigits(offer.daysLeft)} روز تا پایان آخرین ماه باز مانده`}>
+            اگر می‌خواهی ادامه بدهی، تمدید دستی کن. اگر نه، کاری لازم نیست.
+          </InlineNotice>
         ) : null}
 
         <Button variant={offer.pass === 'none' || offer.pass === 'ended' ? 'primary' : 'secondary'} fullWidth type="button" id="pass-open-plans-btn" onClick={onOpenPaymentModal}>
@@ -158,9 +101,9 @@ export const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({
               ))}
             </ul>
             <p className="text-sm text-role-secondary leading-relaxed text-start">
-              فقط ساخت فصل تازه و هدف تازه پس از فصل اول گذرنامه می‌خواهد. پرداخت پیش از دوره است و برداشت
-              خودکار ندارد، پس چیزی برای لغو نیست. درس‌های راهنما {toPersianDigits(GUIDE_LANDING_DAYS)} روز پس از
-              پایان گذرنامه هنوز خواندنی‌اند.
+              فقط ماه‌های پس از ماه اول رایگان، و هدف تازه وقتی فصلی باز نیست، گذرنامه می‌خواهد. پرداخت پیش از
+              دوره است و برداشت خودکار ندارد، پس چیزی برای لغو نیست. درس‌های راهنما{' '}
+              {toPersianDigits(GUIDE_LANDING_DAYS)} روز پس از پایان آخرین ماه باز هنوز خواندنی‌اند.
             </p>
           </div>
         </Disclosure>

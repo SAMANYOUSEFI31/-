@@ -5,7 +5,6 @@
 import { safeGetLocalStorage, safeRemoveLocalStorage, safeSetLocalStorage } from '../../sync/storageUtils';
 
 export interface CreateCycleDraft {
-  lengthDays?: number;
   /** Set only when the user typed their own title (otherwise the default is recomputed). */
   title?: string | null;
   /** Set only when the user picked a date (otherwise the default is recomputed). */
@@ -48,7 +47,6 @@ export function readCreateCycleDraft(ownerId: string | null | undefined): Create
     if (!parsed || typeof parsed !== 'object') return null;
     const str = (v: unknown) => (typeof v === 'string' ? v : '');
     return {
-      lengthDays: typeof parsed.lengthDays === 'number' ? parsed.lengthDays : undefined,
       title: typeof parsed.title === 'string' ? parsed.title : null,
       startDate: typeof parsed.startDate === 'string' ? parsed.startDate : null,
       targetTheme: str(parsed.targetTheme),

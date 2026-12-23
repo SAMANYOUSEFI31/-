@@ -1,6 +1,6 @@
 # معماری سیستم، توپولوژی ریپو و Feature Flags (Architecture SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ ([ADR-043](../decisions/043-postgres-aggregates-and-scale.md)) · پیش از آن ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (موتور: حقیقت L1، نرخ پایبندی، بازگشت آرام؛ موج ۵: لایهٔ ریشهٔ `shared/` و حذف شیم‌های ریشهٔ `server/`؛ تأییدشده از `shared/*`، `server.ts`، `api/index.js`، `server/db/*`، `server/auth.ts`، `server/routes/*`، `src/App.tsx` و `shared/config/featureFlags.ts`)
+> **آخرین هم‌ترازی با کد:** ۲ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۳ (حذف پرچم `cycleLength30`، [ADR-047](../decisions/047-pass-opens-season-months.md)؛ [ADR-043](../decisions/043-postgres-aggregates-and-scale.md)) · پیش از آن ۲۹ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۲۰ (موتور: حقیقت L1، نرخ پایبندی، بازگشت آرام؛ موج ۵: لایهٔ ریشهٔ `shared/` و حذف شیم‌های ریشهٔ `server/`؛ تأییدشده از `shared/*`، `server.ts`، `api/index.js`، `server/db/*`، `server/auth.ts`، `server/routes/*`، `src/App.tsx` و `shared/config/featureFlags.ts`)
 >
 > **منبع حقیقت برای:** ساختار پوشه‌ها، لایه‌های معماری فرانت‌اند و بک‌اند، الگوی Dual-Backend، مرز کد مشترک و پرچم‌های ویژگی (`Feature Flags`).
 >
@@ -81,7 +81,6 @@ flowchart TD
 | `goalHierarchy`   | `FEATURE_FLAG_GOAL_HIERARCHY`   | غیرفعال شدن ساخت هدف فرزند (`parentId`)                                  |
 | `habitBank`       | `FEATURE_FLAG_HABIT_BANK`       | غیرفعال شدن انتخاب از بانک عادت (فقط عادت سفارشی)                        |
 | `weeklyReview`    | `FEATURE_FLAG_WEEKLY_REVIEW`    | مخفی شدن کارت مرور هفتگی و مسدود شدن ثبت مرورهای فصل                    |
-| `cycleLength30`   | `FEATURE_FLAG_CYCLE_LENGTH_30`  | محدود شدن ساخت فصل به ۹۰ روز                                            |
 | `analyticsEvents` | `FEATURE_FLAG_ANALYTICS_EVENTS` | رد ارسال رویدادها در `/api/events/batch`                                 |
 
 ## ۳. نقشه کد (Code Map)

@@ -304,6 +304,7 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       name: "Arash Samurai",
       role: "FREE",
       passPlanId: "cycle_pass_90d",
+      passMonthsLeft: 2,
       passExpiresAt: new Date("2026-11-01T10:00:00Z"),
       passLastPauseAt: new Date("2026-10-01T10:00:00Z"),
       passPausedAt: new Date("2026-10-05T10:00:00Z"),
@@ -354,6 +355,7 @@ export async function seedRealisticProductionData(prisma: PrismaClient): Promise
       startDate: "2026-09-01",
       endDate: "2026-09-21",
       inheritedStreak: 14,
+      passMonths: 1,
       rules: ["حذف کامل شکر", "تمرین فشرده", "ژورنال شبانه"],
       verdict: {
         standardDays: 18,

@@ -88,7 +88,7 @@ describe('payment return and sweep (ADR-049)', () => {
     row.createdAt = new Date(Date.now() - ageMs).toISOString();
     return row;
   };
-  const pass = (id = OWNER) => memoryStore.users.find((u) => u.id === id)!.passExpiresAt;
+  const pass = (id = OWNER) => memoryStore.users.find((u) => u.id === id)!.passMonthsLeft ?? 0;
   const status = async (a: string) => (await findSubscriptionByAuthority(a))?.status;
   const back = (query: string, init: RequestInit = {}) =>
     fetch(`${baseUrl}/api/payment/callback${query}`, { redirect: 'manual', ...init });
@@ -114,11 +114,11 @@ describe('payment return and sweep (ADR-049)', () => {
     assert.equal(res.status, 303);
     assert.equal(res.headers.get('location'), '/more?payment=A1');
     assert.equal(await status('A1'), 'SUCCESS');
-    assert.ok(pass());
-    assert.equal(pass(OTHER), null);
-    const end = pass();
+    assert.equal(pass(), 3);
+    assert.equal(pass(OTHER), 0);
+    const months = pass();
     await back('?Authority=A1&Status=OK');
-    assert.equal(pass(), end, 'coming back twice extends nothing');
+    assert.equal(pass(), months, 'coming back twice adds nothing');
     assert.equal(asked.length, 1);
   });
 
@@ -134,7 +134,7 @@ describe('payment return and sweep (ADR-049)', () => {
     answer = async () => NOT_PAID;
     await back('?Authority=A3&Status=OK');
     assert.equal(await status('A3'), 'PENDING');
-    assert.equal(pass(), null);
+    assert.equal(pass(), 0);
     answer = async () => PAID;
     await back('?Authority=A3&Status=NOK');
     assert.equal(await status('A3'), 'SUCCESS', 'the gateway is asked even when the address says cancelled');
@@ -176,7 +176,7 @@ describe('payment return and sweep (ADR-049)', () => {
     await open('ANCIENT', RECONCILE_MAX_AGE_MS + 60_000);
     assert.deepEqual(await reconcilePendingPayments(), { checked: 1, paid: 1, closed: 0, stillPending: 0 });
     assert.deepEqual(asked, ['PAID']);
-    assert.ok(pass());
+    assert.equal(pass(), 3);
   });
 
   it('one failing purchase does not stop the sweep', async () => {

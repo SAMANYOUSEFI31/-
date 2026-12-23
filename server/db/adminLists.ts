@@ -8,7 +8,7 @@ import { mapPrismaUser } from './users.js';
 import { mapPrismaSubscription } from './subscriptions.js';
 import { logicalDateOfWrite, rangeToDays, type DisciplineKpiRange } from './analyticsKpis.js';
 import { factless, holdsPass, realCycle, tehranDay, utcParam } from './sqlFragments.js';
-import { effectivePassEndMs } from '../../shared/offer/entitlement.js';
+import { hasUsablePass, resolveOfferStatus } from '../../shared/offer/entitlement.js';
 import { isFactlessLog } from '../../shared/engine/bushidoCalculations.js';
 import { isReservedSampleCycleId } from '../../shared/engine/sampleData.js';
 import { addDaysToDate, daysBetween } from '../../shared/utils/dateUtils.js';
@@ -53,7 +53,7 @@ function countBy<T>(rows: T[], key: (row: T) => string | null | undefined): Map<
 /** Explicit columns: the password hash never leaves the database for a list. */
 const USER_COLUMNS = [
   'id', 'email', 'phoneNumber', 'name', 'isAdmin', 'tokenVersion', 'nightOwlCutoffHour', 'accentTheme',
-  'analyticsOptOut', 'datasetGeneration', 'passPlanId', 'passExpiresAt', 'passPausedAt', 'passLastPauseAt',
+  'analyticsOptOut', 'datasetGeneration', 'passPlanId', 'passMonthsLeft', 'passExpiresAt',
   'freeSeasonEndsOn', 'paymentRefId', 'createdAt', 'updatedAt',
 ].map((c) => `u."${c}"`).join(', ');
 
@@ -88,7 +88,7 @@ export async function adminListUsers(query: AdminUserQuery = {}): Promise<AdminP
   const now = Date.now();
   const matches = memoryStore.users
     .filter((u) => [u.name, u.email, u.phoneNumber, u.id].filter(Boolean).join(' ').toLowerCase().includes(search))
-    .filter((u) => pass === 'all' || (pass === 'pass') === ((effectivePassEndMs(u, now) ?? 0) > now))
+    .filter((u) => pass === 'all' || (pass === 'pass') === hasUsablePass(resolveOfferStatus(u, new Date(now))))
     .sort(newestFirst);
   const cycles = countBy(memoryStore.cycles.filter((c) => !isReservedSampleCycleId(c.id)), (c) => c.userId);
   const logs = countBy(memoryStore.dailyLogs.filter((l) => !isFactlessLog(l)), (l) => l.userId);
@@ -257,7 +257,7 @@ export async function adminGetGrowth(range: DisciplineKpiRange = '30d', nowMs: n
       users: 1,
       active: n > 0 ? 1 : 0,
       steady: n >= 3 ? 1 : 0,
-      holders: (effectivePassEndMs(u, nowMs) ?? 0) > nowMs ? 1 : 0,
+      holders: hasUsablePass(resolveOfferStatus(u, new Date(nowMs))) ? 1 : 0,
     };
   });
   const money = memoryStore.subscriptions.map((s): MoneyRow => ({

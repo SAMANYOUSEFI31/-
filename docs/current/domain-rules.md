@@ -67,7 +67,7 @@ stateDiagram-v2
 
 ### ۲.۳. فصل عمر فصل، پایان زودهنگام و انتخاب پیش‌فرض
 
-طول فصل (`lengthDays`) برابر $30$ یا $90$ روز است و `endDate = startDate + (lengthDays - 1)`؛ سرور جز این را رد می‌کند. شروع حداکثر ۳۰ روز پس از امروز یا پس از پایان فصلِ در جریان است (`latestSeasonStartDate`). وضعیت فصل ذخیره نمی‌شود و به این ترتیب محاسبه می‌شود: `overlap_error` ← `upcoming` ← فصل تمام‌شده (`isSeasonOver`: `logicalToday > endDate` یا `endedEarlyAt` پر) که با `isArchived` می‌شود `archived`، با `reportRead` می‌شود `completed` و وگرنه `ready_for_court` ← `active`. تاریخ تصمیم می‌گیرد؛ پرچم بایگانی هیچ‌جا به معنای «زنده نیست» خوانده نمی‌شود ([ADR-046](../decisions/046-one-season-three-months.md) §۴).
+فصل تازه همیشه $90$ روز (`lengthDays`) در سه ماه ۳۰روزه است و `endDate` آخرین روزِ باز آن؛ هر دو را سرور می‌نویسد و باز شدن ماه بعد فقط `endDate` را جلو می‌برد ([ADR-047](../decisions/047-pass-opens-season-months.md)، شبکهٔ ماه‌ها در `shared/engine/seasonMonths.ts`). فصل ۳۰روزهٔ قدیمی همان می‌ماند. مأموریت فصل تا روز ۹۰ برنامه می‌شود، حتی وقتی فقط ماه اول باز است. شروع حداکثر ۳۰ روز پس از امروز یا پس از پایان فصلِ در جریان است (`latestSeasonStartDate`). وضعیت فصل ذخیره نمی‌شود و به این ترتیب محاسبه می‌شود: `overlap_error` ← `upcoming` ← فصل تمام‌شده (`isSeasonOver`: `logicalToday > endDate` یا `endedEarlyAt` پر) که با `isArchived` می‌شود `archived`، با `reportRead` می‌شود `completed` و وگرنه `ready_for_court` ← `active`. تاریخ تصمیم می‌گیرد؛ پرچم بایگانی هیچ‌جا به معنای «زنده نیست» خوانده نمی‌شود ([ADR-046](../decisions/046-one-season-three-months.md) §۴).
 
 ```mermaid
 stateDiagram-v2
