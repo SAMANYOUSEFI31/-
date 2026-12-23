@@ -43,6 +43,8 @@ export function useAppModalWiring(options: {
   const [earlyEndRequest, setEarlyEndRequest] = useState<EarlyEndRequest | null>(null);
   /** ADR-025 cycle-end review target (null = closed). */
   const [cycleEndReviewCycleId, setCycleEndReviewCycleId] = useState<string | null>(null);
+  /** ADR-046 §3 month review target (null = closed). */
+  const [monthReviewCycleId, setMonthReviewCycleId] = useState<string | null>(null);
   /** Create-cycle prefill from the cycle-end review «ادامه»; cleared when the form closes. */
   const [createCyclePrefill, setCreateCyclePrefill] = useState<CreateCyclePrefill | null>(null);
 
@@ -144,6 +146,7 @@ export function useAppModalWiring(options: {
     setIsCycleSettingsOpen(false);
     setEarlyEndRequest(null);
     setCycleEndReviewCycleId(null);
+    setMonthReviewCycleId(null);
     setAutopsyTargetLog(null);
   }, []);
 
@@ -157,6 +160,7 @@ export function useAppModalWiring(options: {
     isCycleSettingsOpen ||
     earlyEndRequest !== null ||
     cycleEndReviewCycleId !== null ||
+    monthReviewCycleId !== null ||
     autopsyTargetLog !== null;
 
   return {
@@ -180,6 +184,8 @@ export function useAppModalWiring(options: {
     setEarlyEndRequest,
     cycleEndReviewCycleId,
     setCycleEndReviewCycleId,
+    monthReviewCycleId,
+    setMonthReviewCycleId,
     createCyclePrefill,
     setCreateCyclePrefill,
     isTourOpen,

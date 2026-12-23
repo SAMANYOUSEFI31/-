@@ -13,7 +13,7 @@ import { isSampleCycle } from './sampleData';
 import type { GoalFocusLookup } from './dayFocus';
 import { compareCycleLogs, logBelongsToCycle } from './cycleDayRange';
 import { isVirtualIncompletePlaceholder } from './incompleteAutopsy';
-import { isCapacityDropReason } from './capacityDrop';
+import { isCapacityDropReason, normalizeFailureReason } from './capacityDrop';
 
 /**
  * - `standard` / `mastery`: all four pillars (mastery = plus today's mission). Mastery is a
@@ -35,6 +35,8 @@ export interface SeasonDay {
   pillars: HabitKey[];
   /** A reviewed day whose reason is «افت ظرفیت» (ADR-042 §2). A label; the state never changes. */
   capacityDrop: boolean;
+  /** The reason written in a reviewed day's autopsy; null when none was (it is optional). */
+  reason: string | null;
 }
 
 export interface SeasonDayCounts {
@@ -83,7 +85,9 @@ export function seasonDays(
     else state = computed.statusType === 'reviewed' ? 'reviewed' : 'incomplete';
     const pillars = computed && log ? PILLAR_KEYS.filter((k) => Boolean(log[k])) : [];
     const capacityDrop = state === 'reviewed' && isCapacityDropReason(log?.failureReason);
-    out.push({ day, date, state, isToday, pillarsDone, pillars, capacityDrop });
+    const written = state === 'reviewed' ? log?.failureReason?.trim() : '';
+    const reason = written ? normalizeFailureReason(written) : null;
+    out.push({ day, date, state, isToday, pillarsDone, pillars, capacityDrop, reason });
   }
   return out;
 }

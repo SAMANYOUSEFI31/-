@@ -114,7 +114,7 @@ flowchart TD
 
 | متد            | مسیر                                    | دسترسی | کاربرد                                                                           |
 | -------------- | --------------------------------------- | ------ | -------------------------------------------------------------------------------- |
-| `GET` / `POST` | `/api/reviews` · `GET /api/reviews/:id` | کاربر  | دریافت و ثبت مرور (`weekly` / `goal_end` / `cycle_end`). `cycleId` برای `weekly` و `cycle_end` الزامی است و فصل یا هدفی که مال کاربر نیست `404` می‌گیرد. سقف `note`: ۲۸۰ نویسه، برای `cycle_end` ۱۵۰۰ (`reviewNoteCeiling` در `shared/config/reviewConfig.ts`)؛ بلندتر ← `400`                          |
+| `GET` / `POST` | `/api/reviews` · `GET /api/reviews/:id` | کاربر  | دریافت و ثبت مرور (`weekly` / `monthly` / `goal_end` / `cycle_end`). `cycleId` برای `weekly` و `cycle_end` الزامی است و فصل یا هدفی که مال کاربر نیست `404` می‌گیرد. سقف `note`: ۲۸۰ نویسه، برای `cycle_end` ۱۵۰۰ (`reviewNoteCeiling` در `shared/config/reviewConfig.ts`)؛ بلندتر ← `400`                          |
 | `POST`         | `/api/events/batch`                     | کاربر  | ارسال دسته‌ای `ProductEvent` (حداکثر ۵۰ رویداد؛ با `analyticsOptOut` پاسخ `204`) |
 | `GET`          | `/api/sync/cursor`                      | کاربر  | اثر انگشت داده‌های کاربر برای Live Sync (`Cache-Control: no-store`)              |
 | `POST`         | `/api/me/reset-data`                    | کاربر  | پاک‌سازی دائمی داده‌های تمرین؛ `datasetGeneration` یکی زیاد می‌شود                |

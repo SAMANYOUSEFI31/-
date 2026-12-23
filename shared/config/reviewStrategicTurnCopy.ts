@@ -148,6 +148,39 @@ export const CYCLE_END_REVIEW_COPY = {
   questionChangeFa: 'یک تغییر مشخص برای فصل بعد چیست؟ (اختیاری)',
 } as const;
 
+/**
+ * Month review (scope=monthly, ADR-046 §3). «بستن فصل» here is the season-end review itself, so no
+ * second review follows. What going on opens, and with what, is said by src/app (`termsFa`).
+ */
+export const MONTH_REVIEW_COPY = {
+  titleFa: 'مرور ماه',
+  questionFa: 'ماه بعد چه یک چیزی را نگه می‌داری یا سبک‌تر می‌کنی؟ (اختیاری)',
+  previousAnswerFa: 'ماه پیش نوشتی:',
+  /** The next month is already open. */
+  continue: {
+    labelFa: STRATEGIC_TURN_OPTIONS.continue.labelFa,
+    explanationFa: 'ماه بعد همین حالا باز است؛ با همین مسیر جلو می‌روی.',
+  },
+  /** The next month has to be opened. */
+  goOnFa: 'ادامهٔ فصل',
+  adjust: {
+    labelFa: STRATEGIC_TURN_OPTIONS.adjust.labelFa,
+    explanationFa: 'فصل ادامه پیدا می‌کند و معنا یا عنوانش را اصلاح می‌کنی.',
+  },
+  fresh: {
+    labelFa: 'فصل تازه',
+    explanationFa: 'این فصل بسته می‌شود و فصل بعد را با همین معنا از نو شروع می‌کنی.',
+  },
+  close: {
+    labelFa: 'بستن فصل',
+    explanationFa: 'فصل همین‌جا کامل می‌شود. سوابقش می‌ماند و ثبت روز باز است.',
+  },
+  later: {
+    dismissAriaFa: 'بعداً مرور ماه را پنهان کن',
+    dismissTitleFa: 'بعداً',
+  },
+} as const;
+
 /** Guilt / shame fragments that must not appear in strategic-turn copy. */
 export const STRATEGIC_TURN_BANNED_FRAGMENTS = [
   'شکست',

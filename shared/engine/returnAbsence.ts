@@ -18,7 +18,10 @@ export function absenceBandFromGapDays(gapDays: number): AbsenceBand {
   return 'none';
 }
 
-/** Days from the latest real log (or cycle start) to logical today. */
+/**
+ * Days from the latest real log (or cycle start) to logical today. Days logged after the last open day
+ * count too: whoever kept logging while the season waited for its next month was not away.
+ */
 export function daysSinceLastHomeLog(
   cycle: Cycle | null | undefined,
   logs: DailyLog[],
@@ -26,7 +29,7 @@ export function daysSinceLastHomeLog(
 ): number {
   if (!cycle || isSampleCycle(cycle) || logicalToday <= cycle.startDate) return 0;
   const realDates = logs
-    .filter((log) => logBelongsToCycle(log, cycle) && !isUnloggedDayLog(log) && log.date < logicalToday)
+    .filter((log) => (logBelongsToCycle(log, cycle) || log.date > cycle.endDate) && !isUnloggedDayLog(log) && log.date < logicalToday)
     .map((log) => log.date)
     .sort();
   const last = realDates[realDates.length - 1] ?? cycle.startDate;
@@ -38,7 +41,7 @@ export function returnNoticeFa(band: AbsenceBand, cycleEnded: boolean): string |
   // Nobody was away: an ended season is already said by its due card, once.
   if (band === 'none') return null;
   if (cycleEnded && band !== 'month') {
-    return 'چند روز ثبت نشده. تاریخچه سر جایش است. مرور پایان فصل می‌ماند.';
+    return 'چند روز ثبت نشده. تاریخچه سر جایش است. مرورش می‌ماند.';
   }
   if (band === 'short') {
     return 'چند روز ثبت نشده. تاریخچه پاک نشده. کارت دیروز می‌ماند و امروز از اجرا ادامه پیدا می‌کند.';
@@ -47,7 +50,7 @@ export function returnNoticeFa(band: AbsenceBand, cycleEnded: boolean): string |
     return 'چند روز ثبت نشده. تاریخچه پاک نشده. اگر بار امروز سنگین است، تنظیم معنای فصل اختیاری است.';
   }
   return cycleEnded
-    ? 'غیبت طولانی بوده. آرشیو می‌ماند و مرور پایان فصل حذف نمی‌شود. فصل تازه گذشته را پاک نمی‌کند.'
+    ? 'غیبت طولانی بوده. آرشیو و مرور این فصل می‌ماند. فصل تازه گذشته را پاک نمی‌کند.'
     : 'غیبت طولانی بوده. تاریخچه سر جایش است. می‌توانی از امروز ادامه بدهی؛ گذشته پاک نمی‌شود.';
 }
 

@@ -2,8 +2,8 @@ import React from 'react';
 import { Archive, ArchiveRestore, CheckCircle2, Flag, Trash2, Undo2 } from 'lucide-react';
 import type { Cycle } from '../../../../shared/types';
 import { toPersianDigits } from '../../../../shared/utils/numberUtils';
-import { formatPersianDate } from '../../../../shared/utils/dateUtils';
-import { resolveCycleLengthDays } from '../../../../shared/config/cycleConfig';
+import { daysBetween, formatPersianDate } from '../../../../shared/utils/dateUtils';
+import { CYCLE_END_REVIEW_COPY, MONTH_REVIEW_COPY } from '../../../../shared/config/reviewStrategicTurnCopy';
 import type { ArchiveLedgerCounts } from '../archiveLedger';
 import { Button, Card, Badge, SectionHeader } from '../../../design-system';
 import { InlineNotice } from '../../../shared/components/feedback/InlineNotice';
@@ -14,6 +14,8 @@ export interface ArchivesCycleEndPanelProps {
   pastDayCount: number;
   /** Period over (or ended early) and not archived: the review can be written. */
   isReviewDue: boolean;
+  /** The season can still go on, so what is due is the month's review (ADR-046 §3). */
+  isMonthDue?: boolean;
   /** A cycle-end review exists or the cycle is archived: show it read-only. */
   canViewReview: boolean;
   /** The season-end review is saved. */
@@ -41,6 +43,7 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
   counts,
   pastDayCount,
   isReviewDue,
+  isMonthDue = false,
   canViewReview,
   isCompleted,
   canArchive,
@@ -52,7 +55,8 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
   onOpenReturn,
   onDelete,
 }) => {
-  const length = resolveCycleLengthDays(currentCycle);
+  // The open days: a season closed after its first month is a whole 30-day record, not 30 of 90.
+  const length = daysBetween(currentCycle.startDate, currentCycle.endDate) + 1;
   const waiting = !isReviewDue && !canViewReview;
 
   // Detail page type (ADR-039): the season record is one card with a title row, one neutral facts
@@ -112,7 +116,7 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
             className="w-full"
           >
             <Flag className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>مرور پایان فصل</span>
+            <span>{isMonthDue ? MONTH_REVIEW_COPY.titleFa : CYCLE_END_REVIEW_COPY.titleFa}</span>
           </Button>
         ) : canViewReview ? (
           <Button

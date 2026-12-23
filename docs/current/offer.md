@@ -85,7 +85,7 @@ flowchart TD
 - **هدف تازه** (`decideGoalCreate`): با گذرنامهٔ `active`، یا وقتی فصلی باز یا در راه است، آزاد است. بی‌هیچ فصل `402` با `season_first` و پس از پایان فصل `402` با `free_season_used` ([ADR-044](../decisions/044-server-decides-gate-and-limits.md) §۱). تب اهداف این رد را از پیش می‌گوید و فرم هدف را باز نمی‌کند (`goalSeasonOffer`؛ [flows/05 §۳](./flows/05-goals.md)).
 - پاسخ `402`: `{ code: 'PASS_REQUIRED', reason, messageFa }`. متن‌ها در `PASS_REQUIRED_MESSAGES_FA` هستند و می‌گویند چه چیزی باز می‌ماند.
 - فرم فصل انتخاب طول ندارد و پیش از ساخت می‌گوید چه ماه‌هایی باز می‌شود (`seasonOpening` در `src/app/passGateClient.ts`).
-- **هنوز نیست (موج F3):** دکمهٔ «ادامهٔ فصل» و کارت پایان ماه در اپ. مسیر سرور آماده است.
+- **دکمهٔ «ادامهٔ فصل»** در مرور ماه است ([`flows/06`](./flows/06-reviews-and-return.md) §۷). شرطش (`seasonGoOnTerms`) و ماه‌های برگشتی (`monthsBackFa`) را `src/app/passGateClient.ts` جمله می‌کند تا هستهٔ محصول فیلد گذرنامه نخواند.
 
 ### خرید، اعطا و لغو
 

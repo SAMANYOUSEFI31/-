@@ -128,11 +128,11 @@ export interface CreateCycleInput {
   mission?: { text: string; daysOfWeek: number[] };
 }
 
-/** Decision-bearing review row (weekly Home in S2; goal_end/cycle_end later). */
+/** Decision-bearing review row (scopes: shared/config/reviewConfig.ts). */
 export interface Review {
   id: string;
   userId?: string;
-  scope: 'weekly' | 'goal_end' | 'cycle_end' | string;
+  scope: 'weekly' | 'monthly' | 'goal_end' | 'cycle_end' | string;
   cycleId?: string | null;
   goalId?: string | null;
   periodStart: string;

@@ -165,9 +165,9 @@ describe('F5: the write path', () => {
 
   it('links, unlinks, archives; Undo reverses all three with the fresh revision', async () => {
     const app = goalActions();
-    await app.handleLinkGoalHabit(goal('small'), 'step');
+    await app.goalLinkActions.onLinkHabit(goal('small'), 'step');
     calls = [];
-    const undo = app.handleMoveStep(goal('small'), 'step', goal('big'));
+    const undo = app.goalLinkActions.onMoveStep(goal('small'), 'step', goal('big'));
     await settle();
     assert.deepEqual(wire(), [
       'PUT /api/goal-habit-links big',
@@ -188,20 +188,20 @@ describe('F5: the write path', () => {
 
   it('a step the target already had stays there after Undo', async () => {
     const app = goalActions();
-    await app.handleLinkGoalHabit(goal('small'), 'step');
-    await app.handleLinkGoalHabit(goal('big'), 'step');
+    await app.goalLinkActions.onLinkHabit(goal('small'), 'step');
+    await app.goalLinkActions.onLinkHabit(goal('big'), 'step');
     calls = [];
-    app.handleMoveStep(goal('small'), 'step', goal('big'))();
+    app.goalLinkActions.onMoveStep(goal('small'), 'step', goal('big'))();
     await settle();
     assert.ok(wire().every((w) => !w.includes(' big')), wire().join('\n'));
   });
 
   it('Undo of a plain link reaches the server (it ran on a stale list before)', async () => {
     const app = goalActions();
-    await app.handleLinkGoalHabit(goal('big'), 'step');
-    await app.handleUnlinkGoalHabit(goal('big'), 'step');
-    await app.handleLinkGoalPillar(goal('big'), 'workout' as any);
-    await app.handleUnlinkGoalPillar(goal('big'), 'workout' as any);
+    await app.goalLinkActions.onLinkHabit(goal('big'), 'step');
+    await app.goalLinkActions.onUnlinkHabit(goal('big'), 'step');
+    await app.goalLinkActions.onLinkPillar(goal('big'), 'workout' as any);
+    await app.goalLinkActions.onUnlinkPillar(goal('big'), 'workout' as any);
     assert.deepEqual(calls.map((c) => c.path), [
       '/api/goal-habit-links', '/api/goal-habit-links/unlink', '/api/goal-pillar-links', '/api/goal-pillar-links/unlink',
     ]);
@@ -213,7 +213,7 @@ describe('F5: the write path', () => {
     enqueueOfflineMutation(OWNER, { type: 'CREATE_GOAL', payload: { id: 'small', title: 'small', startDate: TODAY, endDate: day(50) } });
     enqueueOfflineMutation(OWNER, { type: 'CREATE_GOAL_HABIT', payload: { id: 'step', goalId: 'small', title: 'step', countFrom: TODAY } });
     enqueueOfflineMutation(OWNER, { type: 'UPSERT_GOAL_CHECKIN', payload: { goalHabitId: 'step', date: TODAY, state: 'done' } });
-    app.handleMoveStep(goal('small'), 'step', goal('big'));
+    app.goalLinkActions.onMoveStep(goal('small'), 'step', goal('big'));
     await settle();
     const queued = getOfflineQueue(OWNER).map((i) => i.type);
     for (const type of ['CREATE_GOAL', 'CREATE_GOAL_HABIT', 'UPSERT_GOAL_CHECKIN', 'LINK_GOAL_HABIT', 'UPDATE_GOAL']) {

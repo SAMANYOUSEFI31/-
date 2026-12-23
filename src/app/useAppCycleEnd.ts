@@ -61,6 +61,9 @@ export function useAppCycleEnd(options: {
     () => (earlyEndRequest ? cycles.find((c) => c.id === earlyEndRequest.cycleId) || null : null),
     [earlyEndRequest, cycles]
   );
+  // Closing on today itself is an ordinary early end, and the confirmation says so.
+  const closeDate = earlyEndRequest?.month?.endDate;
+  const earlyEndMonthEnd = closeDate && closeDate < logicalToday ? closeDate : null;
   const cycleEndReviewCycle = useMemo(
     () => (cycleEndReviewCycleId ? cycles.find((c) => c.id === cycleEndReviewCycleId) || null : null),
     [cycleEndReviewCycleId, cycles]
@@ -87,6 +90,22 @@ export function useAppCycleEnd(options: {
     const target = cycles.find((c) => c.id === earlyEndRequest.cycleId);
     setEarlyEndRequest(null);
     if (!target || !canEndCycleEarly(target, logicalToday)) return;
+    const { month } = earlyEndRequest;
+    if (month) {
+      // «بستن فصل» of a month review is the season-end review itself; no second one opens.
+      const closed = applyEarlyEnd(target, month.endDate, new Date().toISOString());
+      void onUpdateCycle({ ...closed, reportRead: true });
+      void onCreateReview({
+        scope: 'cycle_end',
+        cycleId: target.id,
+        periodStart: target.startDate,
+        periodEnd: closed.endDate,
+        decision: 'stop',
+        note: month.note,
+      });
+      onStop();
+      return;
+    }
     void onUpdateCycle(applyEarlyEnd(target, logicalToday, new Date().toISOString()));
     // Weekly «پایان»: the weekly stop is stored only now that the end is real.
     if (earlyEndRequest.weekly) {
@@ -100,7 +119,7 @@ export function useAppCycleEnd(options: {
       });
     }
     setCycleEndReviewCycleId(target.id);
-  }, [earlyEndRequest, cycles, logicalToday, onUpdateCycle, onCreateReview, setEarlyEndRequest, setCycleEndReviewCycleId]);
+  }, [earlyEndRequest, cycles, logicalToday, onUpdateCycle, onCreateReview, setEarlyEndRequest, setCycleEndReviewCycleId, onStop]);
 
   const handleCycleEndDecide = useCallback(
     (cycle: Cycle, decision: CycleEndDecision, note?: string) => {
@@ -132,6 +151,7 @@ export function useAppCycleEnd(options: {
 
   return {
     earlyEndCycle,
+    earlyEndMonthEnd,
     cycleEndReviewCycle,
     cycleEndSavedReview,
     handleRequestEarlyEnd,

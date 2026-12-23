@@ -13,12 +13,8 @@ function reviewsAccessAllowed(scope?: string): { ok: boolean; messageFa: string 
     }
     return { ok: true, messageFa: '' };
   }
-  // weekly (and unspecified list) gated by weeklyReview; cycle_end uses same surface for now
-  if (!flags.weeklyReview && scope !== 'cycle_end') {
-    return { ok: false, messageFa: 'مرور هفتگی در این محیط غیرفعال است.' };
-  }
-  if (scope === 'cycle_end' && !flags.weeklyReview) {
-    // cycle_end review API still behind weeklyReview flag until a dedicated flag exists
+  // The season's own reviews (weekly, monthly, cycle_end) share one flag.
+  if (!flags.weeklyReview && scope) {
     return { ok: false, messageFa: 'مرور در این محیط غیرفعال است.' };
   }
   if (!flags.weeklyReview && !scope) {

@@ -604,10 +604,13 @@ export function useAppGoalsOrchestration(options: {
     handleMarkGoalHabitMissed,
     handleClearGoalHabitMissed,
     handleGoalEndDecide,
-    handleLinkGoalHabit,
-    handleUnlinkGoalHabit,
-    handleLinkGoalPillar,
-    handleUnlinkGoalPillar,
-    handleMoveStep,
+    /** The write half of GoalLinksModel; App passes it on whole. */
+    goalLinkActions: {
+      onLinkHabit: handleLinkGoalHabit,
+      onUnlinkHabit: handleUnlinkGoalHabit,
+      onLinkPillar: handleLinkGoalPillar,
+      onUnlinkPillar: handleUnlinkGoalPillar,
+      onMoveStep: handleMoveStep,
+    },
   };
 }

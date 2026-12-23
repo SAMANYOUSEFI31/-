@@ -8,7 +8,7 @@ import {
 } from '../../shared/config/cycleConfig.js';
 import {
   findDueWeeklyWindow,
-  listWeeklyWindowsForCycle,
+  seasonStations,
   weeklyReviewDue,
 } from '../../shared/engine/reviewEngine.js';
 import { deriveIncompleteUnresolvedLogs } from '../../shared/engine/incompleteAutopsy.js';
@@ -170,7 +170,7 @@ describe('S2 weekly review rolling windows', () => {
   };
 
   it('builds rolling 7-day windows from cycle start (not Persian week)', () => {
-    const windows = listWeeklyWindowsForCycle(cycle);
+    const windows = seasonStations(cycle);
     assert.equal(windows[0].periodStart, '2026-09-01');
     assert.equal(windows[0].periodEnd, '2026-09-07');
     assert.equal(windows[1].periodStart, '2026-09-08');
@@ -200,10 +200,11 @@ describe('S2 weekly review rolling windows', () => {
   it('never queues a backlog: after weeks away only the latest finished week is due', () => {
     const due = findDueWeeklyWindow(cycle, [], '2026-09-30');
     assert.ok(due);
-    assert.equal(due!.periodStart, '2026-09-22');
-    assert.equal(due!.periodEnd, '2026-09-28');
+    // ADR-046 §2: the third week is a month's last; its other days belong to the month review.
+    assert.equal(due!.periodStart, '2026-09-15');
+    assert.equal(due!.periodEnd, '2026-09-21');
     const reviewed: Review[] = [
-      { id: 'r9', scope: 'weekly', cycleId: cycle.id, periodStart: '2026-09-22', periodEnd: '2026-09-28', decision: 'continue' },
+      { id: 'r9', scope: 'weekly', cycleId: cycle.id, periodStart: '2026-09-15', periodEnd: '2026-09-21', decision: 'continue' },
     ];
     assert.equal(findDueWeeklyWindow(cycle, reviewed, '2026-09-30'), null, 'older unreviewed weeks do not resurface');
   });
