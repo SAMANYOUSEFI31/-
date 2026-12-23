@@ -32,9 +32,8 @@ describe('season start ceiling (shared rule)', () => {
     assert.equal(latestSeasonStartDate('2027-01-01', []), '2027-01-31');
     assert.equal(latestSeasonStartDate('2027-01-01', [s('2026-12-20', '2027-03-19')]), '2027-04-18');
   });
-  it('a planned, archived or sample season never moves it (no endless chain)', () => {
+  it('a planned or sample season never moves it (no endless chain)', () => {
     assert.equal(latestSeasonStartDate('2027-01-01', [s('2027-01-20', '2027-04-19')]), '2027-01-31');
-    assert.equal(latestSeasonStartDate('2027-01-01', [s('2026-12-20', '2027-03-19', { isArchived: true })]), '2027-01-31');
     assert.equal(latestSeasonStartDate('2027-01-01', [s('2026-12-20', '2027-03-19', { id: 'cycle-1' })]), '2027-01-31');
   });
 });

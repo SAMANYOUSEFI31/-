@@ -397,7 +397,9 @@ export async function adminGetOverviewStats(): Promise<{
       prisma.dailyLog.count({ where: { date: todayIso } }),
       prisma.subscription.aggregate({ where: { status: 'SUCCESS' }, _sum: { amount: true } }),
       prisma.dailyLog.count(),
-      prisma.cycle.count({ where: { isArchived: false } })
+      prisma.cycle.count({
+        where: { startDate: { lte: todayIso }, endDate: { gte: todayIso }, endedEarlyAt: null }
+      })
     ]);
 
     return {
@@ -426,6 +428,8 @@ export async function adminGetOverviewStats(): Promise<{
     activeToday: activeUserIds.size,
     totalRevenueToman,
     totalLogs: memoryStore.dailyLogs.length,
-    activeCycles: memoryStore.cycles.filter(c => !c.isArchived).length
+    activeCycles: memoryStore.cycles.filter(
+      c => c.startDate <= todayIso && todayIso <= c.endDate && !c.endedEarlyAt
+    ).length
   };
 }

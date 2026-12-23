@@ -2,14 +2,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import type { Cycle, DailyLog } from '../../shared/types';
 import { seasonReturnNoticeFa } from '../../shared/engine/returnAbsence';
-import { computeDailyProperties } from '../../shared/engine/bushidoCalculations';
-import { NO_GOAL_FOCUS } from '../../shared/engine/dayFocus';
-import { createVirtualIncompletePlaceholder } from '../../shared/engine/incompleteAutopsy';
-import { DayStatusHero } from '../../src/features/battlefield/components/DayStatusHero';
 
 const read = (p: string) => fs.readFileSync(path.resolve(p), 'utf8');
 
@@ -45,17 +39,6 @@ describe('the quiet return line says only what is still true (ADR-023 §2, ADR-0
   it('keeps the calm line for a running season', () => {
     assert.match(seasonReturnNoticeFa(season(), [log('2026-12-01')], '2026-12-05') || '', /تاریخچه پاک نشده/);
     assert.equal(seasonReturnNoticeFa(season(), [log('2026-12-04')], '2026-12-05'), null);
-  });
-});
-
-describe('the day hero of an archived season', () => {
-  const today = '2026-12-22';
-  const computed = computeDailyProperties(createVirtualIncompletePlaceholder('c1', today), today, NO_GOAL_FOCUS(today));
-  const html = (isClosed: boolean) => renderToStaticMarkup(createElement(DayStatusHero, { computed, isClosed }));
-
-  it('does not tell the user to start a pillar that is locked', () => {
-    assert.match(html(false), /از ساده‌ترین پایه شروع کن/);
-    assert.doesNotMatch(html(true), /از ساده‌ترین پایه شروع کن/);
   });
 });
 

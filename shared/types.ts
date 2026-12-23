@@ -38,7 +38,8 @@ export type CycleStatusType =
   | 'active'            // ⚡ فصل فعال
   | 'upcoming'          // ⏳ فصل آینده
   | 'ready_for_court'   // period over, cycle-end review pending (ADR-025)
-  | 'archived'          // 📦 بایگانی شده
+  | 'completed'         // season-end review saved (ADR-046 §4)
+  | 'archived'          // finished and put aside by the user
   | 'overlap_error';    // ⚠️ تداخل تقویمی
 
 export interface DailyLog {

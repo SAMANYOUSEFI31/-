@@ -44,7 +44,7 @@ function listFiles(dir: string): string[] {
 // ---------------------------------------------------------------------------
 // Item 7 — cycle overlap on every update (domain-rules.md, api.md, ADR-026 §3)
 // ---------------------------------------------------------------------------
-describe('7. server refuses overlaps on unarchive and longer ranges (CYCLE_OVERLAP)', () => {
+describe('7. server refuses overlaps on create and longer ranges, archived or not (CYCLE_OVERLAP)', () => {
   const user = 'u-stab-overlap';
   const base = { title: 'فصل', targetTheme: 'معنا', lengthDays: 90 };
 
@@ -53,17 +53,15 @@ describe('7. server refuses overlaps on unarchive and longer ranges (CYCLE_OVERL
     memoryStore.cycles = memoryStore.cycles.filter((c) => c.userId !== user);
   });
 
-  it('unarchiving a cycle whose range is now taken is refused, and nothing changes', async () => {
+  it('an archived cycle keeps its range: a new one over it is refused, and unarchiving never conflicts', async () => {
     const old = await createCycle(user, { ...base, id: 'c-old', startDate: '2026-01-01', endDate: '2026-03-31' });
     await updateCycle(user, old.id, { isArchived: true }, 1);
-    await createCycle(user, { ...base, id: 'c-new', startDate: '2026-02-01', endDate: '2026-05-01' });
     await assert.rejects(
-      () => updateCycle(user, old.id, { isArchived: false }, 2),
+      () => createCycle(user, { ...base, id: 'c-new', startDate: '2026-03-30', endDate: '2026-06-27' }),
       (e: any) => e.code === 'CYCLE_OVERLAP' && e.status === 400
     );
-    const stored = memoryStore.cycles.find((c) => c.id === 'c-old')!;
-    assert.equal(stored.isArchived, true);
-    assert.equal(stored.revision, 2);
+    await createCycle(user, { ...base, id: 'c-new', startDate: '2026-04-01', endDate: '2026-06-29' });
+    assert.equal((await updateCycle(user, old.id, { isArchived: false }, 2))?.isArchived, false);
   });
 
   it('restoring the planned end of an early-ended cycle into a newer cycle is refused', async () => {
@@ -92,7 +90,7 @@ describe('7. server refuses overlaps on unarchive and longer ranges (CYCLE_OVERL
     assert.equal(archived?.isArchived, true);
   });
 
-  it('the pure guard checks only ranges that grow or become live', () => {
+  it('the pure guard checks only ranges that grow', () => {
     const existing: any = { id: 'x', startDate: '2026-01-10', endDate: '2026-01-20', isArchived: false };
     const peer: any = { id: 'y', startDate: '2026-01-21', endDate: '2026-02-20', isArchived: false };
     assert.doesNotThrow(() => assertCycleUpdateRangeAllowed(existing, { title: 'renamed' }, [existing, peer]));
@@ -100,7 +98,7 @@ describe('7. server refuses overlaps on unarchive and longer ranges (CYCLE_OVERL
     assert.throws(() => assertCycleUpdateRangeAllowed({ ...peer }, { startDate: '2026-01-15' }, [existing, peer]));
   });
 
-  describe('HTTP: PUT /api/cycles/:id and /restore answer 400 CYCLE_OVERLAP', () => {
+  describe('HTTP: PUT /api/cycles/:id answers 400 CYCLE_OVERLAP; /restore only unarchives', () => {
     let server: http.Server;
     let baseUrl = '';
     const userId = 'u-stab-http';
@@ -119,7 +117,7 @@ describe('7. server refuses overlaps on unarchive and longer ranges (CYCLE_OVERL
       await new Promise<void>((resolve) => server.close(() => resolve()));
     });
 
-    it('both routes map the overlap to 400 with its code', async () => {
+    it('a taken planned end is refused with its code; unarchiving the same season succeeds', async () => {
       setPrismaState(null, false);
       const now = new Date().toISOString();
       memoryStore.users.push({
@@ -127,20 +125,22 @@ describe('7. server refuses overlaps on unarchive and longer ranges (CYCLE_OVERL
         paymentRefId: null, createdAt: now, updatedAt: now,
       } as any);
       const old = await createCycle(userId, { ...base, id: 'h-old', startDate: '2026-01-01', endDate: '2026-03-31' });
-      await updateCycle(userId, old.id, { isArchived: true }, 1);
+      await updateCycle(userId, old.id, {
+        isArchived: true, endDate: '2026-01-31', plannedEndDate: '2026-03-31', endedEarlyAt: '2026-01-31T10:00:00.000Z',
+      } as any, 1);
       await createCycle(userId, { ...base, id: 'h-new', startDate: '2026-02-01', endDate: '2026-05-01' });
 
-      for (const [url, body] of [
-        [`/api/cycles/${old.id}`, { isArchived: false, expectedRevision: 2 }],
-        [`/api/cycles/${old.id}/restore`, { expectedRevision: 2 }],
+      for (const [url, body, status, code] of [
+        [`/api/cycles/${old.id}`, { endDate: '2026-03-31', plannedEndDate: null, endedEarlyAt: null, expectedRevision: 2 }, 400, 'CYCLE_OVERLAP'],
+        [`/api/cycles/${old.id}/restore`, { expectedRevision: 2 }, 200, undefined],
       ] as const) {
         const res = await fetch(`${baseUrl}${url}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, 'If-Match': '2' },
           body: JSON.stringify(body),
         });
-        assert.equal(res.status, 400, url);
-        assert.equal((await res.json()).code, 'CYCLE_OVERLAP', url);
+        assert.equal(res.status, status, url);
+        assert.equal((await res.json()).code, code, url);
       }
       memoryStore.cycles = memoryStore.cycles.filter((c) => c.userId !== userId);
       memoryStore.users = memoryStore.users.filter((u) => u.id !== userId);

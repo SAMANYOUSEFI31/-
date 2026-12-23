@@ -77,9 +77,9 @@ describe('pauseSeasonFacts (one base for server and panel)', () => {
     createdAt: '2026-11-01T00:00:00.000Z',
     ...extra,
   });
-  it('ignores the sample and archived seasons, keeps an early-ended season live', () => {
+  it('ignores the sample; a season is open by its dates, archived or not', () => {
     const facts = pauseSeasonFacts(
-      [day('cycle-1', '2027-01-30'), day('a', '2027-01-30', { isArchived: true }), day('b', '2026-12-10')],
+      [day('cycle-1', '2027-01-30'), day('a', '2026-12-19', { isArchived: true }), day('b', '2026-12-10')],
       '2026-12-20'
     );
     assert.equal(facts.hasOpenOrUpcomingSeason, false);

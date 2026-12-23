@@ -9,6 +9,7 @@ import type { Cycle, DailyLog } from '../types';
 import { toPersianDigits } from '../utils/numberUtils';
 import { formatPersianDate } from '../utils/dateUtils';
 import { computeCycleMetrics } from './bushidoCalculations';
+import { isSeasonOver } from './cycleEnd';
 import { isSampleCycle } from './sampleData';
 import type { GoalFocusLookup } from './dayFocus';
 import { countSeasonDays, seasonDays, type SeasonDayState } from './seasonDays';
@@ -62,7 +63,7 @@ export function buildSeasonStory(
   if (metrics.cycleAdherenceRate == null || metrics.eligibleDaysCount === 0) return null;
   const days = seasonDays(cycle, logs, logicalToday, goalFocus);
   const counts = countSeasonDays(days);
-  const ended = cycle.endDate < logicalToday || Boolean(cycle.isArchived);
+  const ended = isSeasonOver(cycle, logicalToday);
   const n = toPersianDigits;
   const elapsed = days.filter((d) => d.state !== 'future').length;
   return {

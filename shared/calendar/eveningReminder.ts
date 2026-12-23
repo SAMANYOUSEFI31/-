@@ -28,7 +28,7 @@ export function reminderRange(
   logicalToday: string
 ): { from: string; until: string } | null {
   for (const cycle of cycles) {
-    if (isSampleCycle(cycle) || cycle.isArchived) continue;
+    if (isSampleCycle(cycle)) continue;
     const end = cycle.endDate || cycleEndDateFromStart(cycle.startDate, resolveCycleLengthDays(cycle));
     if (cycle.startDate <= logicalToday && logicalToday <= end) return { from: logicalToday, until: end };
   }

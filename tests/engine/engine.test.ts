@@ -337,7 +337,7 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
     });
   });
 
-  describe('Cycle overlap status ignores archived peers', () => {
+  describe('Cycle overlap status', () => {
     const active: Cycle = {
       id: 'cycle-active',
       title: 'فصل فعال',
@@ -349,7 +349,7 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       reportRead: false
     };
 
-    it('does not mark overlap_error when the only overlapping peer is archived', () => {
+    it('marks overlap_error for an archived peer too: it still owns its days (ADR-046 §4)', () => {
       const archivedPeer: Cycle = {
         id: 'cycle-archived',
         title: 'فصل بایگانی‌شده',
@@ -362,9 +362,7 @@ describe('Bushido Discipline Engine - Pure Functions', () => {
       };
 
       const metrics = computeCycleMetrics(active, [], [active, archivedPeer], '2026-09-10', NO_GOAL_FOCUS);
-      assert.equal(metrics.status, 'active');
-      assert.notEqual(metrics.status, 'overlap_error');
-      assert.notEqual(metrics.statusLabelFa, 'تداخل تقویمی فصل');
+      assert.equal(metrics.status, 'overlap_error');
     });
 
     it('still marks overlap_error when overlapping another non-archived cycle', () => {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, Flag, Lock as LockIcon, Trash2, Unlock } from 'lucide-react';
+import { Archive, ArchiveRestore, CheckCircle2, Flag, Trash2, Undo2 } from 'lucide-react';
 import type { Cycle } from '../../../../shared/types';
 import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import { formatPersianDate } from '../../../../shared/utils/dateUtils';
@@ -16,11 +16,18 @@ export interface ArchivesCycleEndPanelProps {
   isReviewDue: boolean;
   /** A cycle-end review exists or the cycle is archived: show it read-only. */
   canViewReview: boolean;
-  /** Unarchive is refused while the restored range overlaps an active cycle. */
-  unarchiveBlockedReason: string | null;
+  /** The season-end review is saved. */
+  isCompleted: boolean;
+  /** Only a finished season can be put aside (ADR-046 §4). */
+  canArchive: boolean;
+  /** The season ended early and its planned range is not over yet. */
+  canReturn: boolean;
+  /** Why the return is refused: another season took part of the planned range. */
+  returnBlockedReason: string | null;
   notice: string | null;
   onOpenReview: () => void;
-  onOpenUnarchive: () => void;
+  onSetArchived: (isArchived: boolean) => void;
+  onOpenReturn: () => void;
   onDelete?: () => void;
 }
 
@@ -35,10 +42,14 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
   pastDayCount,
   isReviewDue,
   canViewReview,
-  unarchiveBlockedReason,
+  isCompleted,
+  canArchive,
+  canReturn,
+  returnBlockedReason,
   notice,
   onOpenReview,
-  onOpenUnarchive,
+  onSetArchived,
+  onOpenReturn,
   onDelete,
 }) => {
   const length = resolveCycleLengthDays(currentCycle);
@@ -63,8 +74,12 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
         title={<span style={{ unicodeBidi: 'plaintext' }}>{currentCycle.title}</span>}
         trailing={currentCycle.isArchived ? (
           <Badge>
-            <LockIcon className="w-3.5 h-3.5" aria-hidden="true" />
+            <Archive className="w-3.5 h-3.5" aria-hidden="true" />
             <span className="whitespace-nowrap leading-none">بایگانی‌شده</span>
+          </Badge>
+        ) : isCompleted ? (
+          <Badge>
+            <span className="whitespace-nowrap leading-none">تکمیل‌شده</span>
           </Badge>
         ) : undefined}
       />
@@ -112,20 +127,31 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
           </Button>
         ) : null}
 
-        {(currentCycle.isArchived || onDelete) && (
+        {(canArchive || currentCycle.isArchived || canReturn || onDelete) && (
           <div className="flex flex-col gap-2 border-t border-standard pt-4">
             <div className="flex items-center gap-2 flex-wrap">
-              {currentCycle.isArchived ? (
+              {canReturn ? (
                 <Button
                   variant="secondary"
-                  id="archives-unarchive-btn"
+                  id="archives-return-btn"
                   type="button"
-                  onClick={onOpenUnarchive}
-                  disabled={Boolean(unarchiveBlockedReason)}
-                  aria-describedby={unarchiveBlockedReason ? 'archives-unarchive-blocked' : undefined}
+                  onClick={onOpenReturn}
+                  disabled={Boolean(returnBlockedReason)}
+                  aria-describedby={returnBlockedReason ? 'archives-return-blocked' : undefined}
                 >
-                  <Unlock className="w-4 h-4" aria-hidden="true" />
+                  <Undo2 className="w-4 h-4" aria-hidden="true" />
+                  <span>بازگشت به فصل</span>
+                </Button>
+              ) : null}
+              {currentCycle.isArchived ? (
+                <Button variant="secondary" id="archives-unarchive-btn" type="button" onClick={() => onSetArchived(false)}>
+                  <ArchiveRestore className="w-4 h-4" aria-hidden="true" />
                   <span>خروج از بایگانی</span>
+                </Button>
+              ) : canArchive ? (
+                <Button variant="secondary" id="archives-archive-btn" type="button" onClick={() => onSetArchived(true)}>
+                  <Archive className="w-4 h-4" aria-hidden="true" />
+                  <span>بایگانی</span>
                 </Button>
               ) : null}
               {onDelete ? (
@@ -135,9 +161,9 @@ export const ArchivesCycleEndPanel: React.FC<ArchivesCycleEndPanelProps> = ({
                 </Button>
               ) : null}
             </div>
-            {unarchiveBlockedReason ? (
-              <p id="archives-unarchive-blocked" className="text-xs text-role-secondary leading-relaxed">
-                {unarchiveBlockedReason}
+            {returnBlockedReason ? (
+              <p id="archives-return-blocked" className="text-xs text-role-secondary leading-relaxed">
+                {returnBlockedReason}
               </p>
             ) : null}
           </div>

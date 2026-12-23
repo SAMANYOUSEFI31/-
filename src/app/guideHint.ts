@@ -23,7 +23,7 @@ export function guideHint(
   kind: 'today' | 'hardDay',
   now?: Date
 ): GuideHint | null {
-  if (!profile || !cycle || cycle.isArchived || isSampleCycle(cycle)) return null;
+  if (!profile || !cycle || isSampleCycle(cycle)) return null;
   if (logicalToday < cycle.startDate || logicalToday > cycle.endDate) return null;
   // Past the last lesson the guide is over, for both places.
   const seasonDay = guideDayForCycleDay(daysBetween(cycle.startDate, logicalToday) + 1);

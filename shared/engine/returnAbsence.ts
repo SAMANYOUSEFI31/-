@@ -3,6 +3,7 @@
  * Cycle-end review is never skipped. Archive is never cleared.
  */
 import { logBelongsToCycle } from './cycleDayRange';
+import { isSeasonOver, isSeasonSettled } from './cycleEnd';
 import type { Cycle, DailyLog } from '../types';
 import { daysBetween } from '../utils/dateUtils';
 import { isUnloggedDayLog } from './bushidoCalculations';
@@ -51,13 +52,13 @@ export function returnNoticeFa(band: AbsenceBand, cycleEnded: boolean): string |
 }
 
 /**
- * The line for today's screen. An archived season has no review waiting and no day to log, so the
- * gap until the next season (a paused pass included) is not an absence and gets no line.
+ * The line for today's screen. A completed or archived season has no review waiting and no day of
+ * its own left, so the gap until the next season (a paused pass included) is not an absence.
  */
 export function seasonReturnNoticeFa(cycle: Cycle, logs: DailyLog[], logicalToday: string): string | null {
-  if (cycle.isArchived) return null;
+  if (isSeasonSettled(cycle, logicalToday)) return null;
   return returnNoticeFa(
     absenceBandFromGapDays(daysSinceLastHomeLog(cycle, logs, logicalToday)),
-    Boolean(cycle.endedEarlyAt) || logicalToday > cycle.endDate
+    isSeasonOver(cycle, logicalToday)
   );
 }

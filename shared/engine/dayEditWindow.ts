@@ -1,5 +1,4 @@
 import { addDaysToDate } from '../utils/dateUtils';
-import { isLiveSeasonRange } from './cycleDayRange';
 import { isReservedSampleCycleId } from './sampleData';
 
 /**
@@ -50,10 +49,10 @@ export const SEASON_START_LEAD_DAYS = 30;
  */
 export function latestSeasonStartDate(
   logicalToday: string,
-  seasons: ReadonlyArray<{ id: string; startDate: string; endDate: string; isArchived?: boolean | null; endedEarlyAt?: unknown }>
+  seasons: ReadonlyArray<{ id: string; startDate: string; endDate: string }>
 ): string {
   const base = seasons
-    .filter((c) => !isReservedSampleCycleId(c.id) && isLiveSeasonRange(c) && c.startDate <= logicalToday)
+    .filter((c) => !isReservedSampleCycleId(c.id) && c.startDate <= logicalToday)
     .reduce((latest, c) => (c.endDate > latest ? c.endDate : latest), logicalToday);
   return addDaysToDate(base, SEASON_START_LEAD_DAYS);
 }

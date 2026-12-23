@@ -100,15 +100,15 @@ describe('between seasons: deleting a cycle never erases a day another cycle cov
   });
 });
 
-describe('PRD 2.3 due queue: the season end leads, without locking today', () => {
-  it('cycle_end comes before every other due card', () => {
+describe('due queue: yesterday, then the season end, without locking today', () => {
+  it('cycle_end comes right after yesterday (ADR-046 §5)', () => {
     assert.equal(
       resolveDueLayer({
         isToday: true,
         isSample: false,
         hasCycleEndDue: true,
-        hasMissedIncomplete: true,
-        hasMissedUnlogged: true,
+        hasMissedIncomplete: false,
+        hasMissedUnlogged: false,
         hasGoalEndDue: true,
         hasWeeklyDue: true,
       }),
@@ -117,6 +117,6 @@ describe('PRD 2.3 due queue: the season end leads, without locking today', () =>
   });
   it('the Battlefield period lock leaves after-end days open', () => {
     const bf = fs.readFileSync('src/features/battlefield/BattlefieldView.tsx', 'utf8');
-    assert.match(bf, /const isPeriodLocked = isCycleArchived \|\| isFuture \|\| isBeforeCycleStart;/);
+    assert.match(bf, /const isPeriodLocked = isFuture \|\| isBeforeCycleStart;/);
   });
 });
