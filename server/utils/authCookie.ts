@@ -1,10 +1,26 @@
 import type { Request, Response } from 'express';
-import { isProduction, isStaging } from '../config/security.js';
+import jwt from 'jsonwebtoken';
+import { ADMIN_SESSION_SECONDS, isProduction, isStaging } from '../config/security.js';
 
-/** HttpOnly session cookie — Phase 1 dual-issue alongside JSON Bearer token. */
+/** HttpOnly session cookie: keeps the account open after the app is closed (ADR-051 §3). */
 export const AUTH_COOKIE_NAME = 'bushido_session';
 
-const SEVEN_DAYS_SECONDS = 7 * 24 * 60 * 60;
+/**
+ * What an app opened without a tab token sends as its Bearer: «use the session cookie, if it is
+ * still this account's». The id stops a tab of one account from writing into another account that
+ * signed in later on the same browser.
+ */
+export const DEVICE_SESSION_PREFIX = 'device:';
+
+/** Unverified read, only to compare the owner; the token itself is verified by the middleware. */
+function tokenOwner(token: string): string | null {
+  try {
+    const payload = JSON.parse(Buffer.from(token.split('.')[1] ?? '', 'base64url').toString('utf8'));
+    return typeof payload?.userId === 'string' ? payload.userId : null;
+  } catch {
+    return null;
+  }
+}
 
 export type AuthTokenSource = 'bearer' | 'cookie';
 
@@ -37,8 +53,13 @@ export function parseCookieHeader(header: unknown): Record<string, string> {
   return out;
 }
 
+export function readSessionCookie(req: Request): string | null {
+  return parseCookieHeader(req.headers.cookie)[AUTH_COOKIE_NAME]?.trim() || null;
+}
+
 /**
- * Prefer Authorization Bearer (offline replay / impersonation). Fall back to session cookie.
+ * Prefer Authorization Bearer (offline replay / impersonation). Fall back to session cookie, also
+ * when the Bearer is a device marker (`device:<userId>`); then the cookie must be that account's.
  * Never mix sources: if Bearer is present (even empty/invalid), cookie is ignored by callers
  * that only use the returned token when Bearer header exists — see extractAuthToken.
  */
@@ -46,11 +67,14 @@ export function extractAuthToken(req: Request): ExtractedAuthToken {
   const authHeader = req.headers.authorization;
   if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
     const token = authHeader.slice('Bearer '.length).trim();
-    return { token: token || null, source: 'bearer' };
+    if (!token.startsWith(DEVICE_SESSION_PREFIX)) return { token: token || null, source: 'bearer' };
+    const owner = token.slice(DEVICE_SESSION_PREFIX.length);
+    const deviceToken = readSessionCookie(req);
+    const matches = Boolean(owner && deviceToken && tokenOwner(deviceToken) === owner);
+    return { token: matches ? deviceToken : null, source: 'cookie' };
   }
 
-  const cookies = parseCookieHeader(req.headers.cookie);
-  const cookieToken = cookies[AUTH_COOKIE_NAME]?.trim() || '';
+  const cookieToken = readSessionCookie(req);
   if (cookieToken) {
     return { token: cookieToken, source: 'cookie' };
   }
@@ -63,11 +87,17 @@ function cookieSecureFlag(): boolean {
   return isProduction() || isStaging();
 }
 
+/** The cookie lives exactly as long as the token in it. */
+function secondsLeft(token: string): number {
+  const exp = Number((jwt.decode(token) as { exp?: number } | null)?.exp);
+  return Number.isFinite(exp) ? Math.max(0, exp - Math.floor(Date.now() / 1000)) : ADMIN_SESSION_SECONDS;
+}
+
 export function buildAuthCookieHeader(token: string): string {
   const parts = [
     `${AUTH_COOKIE_NAME}=${encodeURIComponent(token)}`,
     'Path=/',
-    `Max-Age=${SEVEN_DAYS_SECONDS}`,
+    `Max-Age=${secondsLeft(token)}`,
     'HttpOnly',
     'SameSite=Strict'
   ];
@@ -116,6 +146,9 @@ export function isCookieMutationOriginAllowed(req: Request): boolean {
   const allowed = new Set<string>();
   allowed.add(`https://${host}`);
   allowed.add(`http://${host}`);
+  // Behind a proxy `host` can be internal. A cross-site page cannot set this header (no CORS here).
+  const forwardedHost = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim().toLowerCase();
+  if (forwardedHost) allowed.add(`https://${forwardedHost}`);
 
   const configured = process.env.APP_ORIGIN || process.env.ALLOWED_ORIGINS || '';
   for (const part of configured.split(',')) {

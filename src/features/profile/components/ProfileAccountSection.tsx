@@ -1,7 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { UserProfile } from '../../../../shared/types';
 import { soundFX } from '../../../utils/audioEffects';
-import { AlertTriangle, Download, LogIn, LogOut, ShieldCheck, User } from 'lucide-react';
+import { AlertTriangle, Download, KeyRound, LogIn, LogOut, ShieldCheck, User } from 'lucide-react';
 
 import { Button, Card, List, ListRow, SectionHeader } from '../../../design-system';
 import { DeleteAccountPanel } from '../DeleteAccountPanel';
@@ -15,6 +15,8 @@ export interface ProfileAccountSectionProps {
   userProfile: UserProfile;
   onOpenPaymentModal: () => void;
   onOpenAuthModal: () => void;
+  onSetPassword: () => void;
+  onLogoutOthers: () => Promise<void>;
   onLogout: () => void;
   isLoggedIn: boolean;
   authToken?: string | null;
@@ -34,6 +36,8 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
   userProfile,
   onOpenPaymentModal,
   onOpenAuthModal,
+  onSetPassword,
+  onLogoutOthers,
   onLogout,
   isLoggedIn,
   authToken = null,
@@ -47,11 +51,14 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
     if (authToken) void refreshGuideProgressCache(authToken).catch(() => {});
   }, [authToken]);
 
+  const [leavingOthers, setLeavingOthers] = useState(false);
+
   return (
   <div className="ds-page-stack">
     <section aria-label="مشخصات حساب">
       <Card>
-        {isLoggedIn ? (
+        {/* Signed in and offline: the number is not kept on the device, the name is. */}
+        {isLoggedIn || authToken ? (
           <div className="flex items-center gap-2" id="account-identity">
             <div className="ds-row-item flex">
               <span className="ds-row-item__chip"><User aria-hidden="true" /></span>
@@ -76,7 +83,7 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
           </div>
         ) : null}
         {/* An expired session keeps the identity but needs a new sign-in. */}
-        {!isLoggedIn || !authToken ? (
+        {!authToken ? (
           <Button variant="primary" type="button" onClick={onOpenAuthModal} className="w-full">
             <LogIn className="w-4 h-4" aria-hidden="true" />
             <span>{isLoggedIn ? 'ورود دوباره' : 'ورود یا ساخت حساب'}</span>
@@ -92,6 +99,42 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
         userProfile={userProfile}
         onOpenPaymentModal={onOpenPaymentModal}
       />
+    ) : null}
+
+    {/* An admin's password is never set by a text message (ADR-051 §4). */}
+    {isLoggedIn && authToken ? (
+      <section aria-labelledby="settings-signin-title" className="space-y-2" id="settings-signin-section">
+        <SectionHeader id="settings-signin-title" icon={<KeyRound aria-hidden="true" />} title="ورود و دستگاه‌ها" />
+        <Card className="space-y-4">
+          {userProfile.isAdmin ? null : (
+            <div className="space-y-2">
+              <p className="text-sm text-role-secondary leading-relaxed text-start">
+                با کد پیامکی وارد می‌شوی. رمز اختیاری است، برای وقتی که پیامک نمی‌رسد.
+              </p>
+              <Button variant="ghost" type="button" id="account-set-password-btn" onClick={onSetPassword}>
+                گذاشتن رمز تازه
+              </Button>
+            </div>
+          )}
+          <div className={userProfile.isAdmin ? 'space-y-2' : 'space-y-2 border-t border-standard pt-4'}>
+            <p className="text-sm text-role-secondary leading-relaxed text-start">
+              گوشی‌ات گم شده یا روی دستگاه دیگری وارد مانده‌ای؟ همهٔ دستگاه‌ها جز همین یکی از حساب خارج می‌شوند.
+            </p>
+            <Button
+              variant="ghost"
+              type="button"
+              id="account-logout-others-btn"
+              loading={leavingOthers}
+              onClick={() => {
+                setLeavingOthers(true);
+                void onLogoutOthers().finally(() => setLeavingOthers(false));
+              }}
+            >
+              خروج از دستگاه‌های دیگر
+            </Button>
+          </div>
+        </Card>
+      </section>
     ) : null}
 
     <section aria-labelledby="settings-privacy-title" className="space-y-2" id="settings-privacy-section">

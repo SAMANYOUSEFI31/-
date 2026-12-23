@@ -122,7 +122,7 @@
 ## ۷. بدهی امنیتی موکول‌شده به فازهای آتی (Deferred Security & Release Hardening Debt)
 
 - **نشست دوگانه کوکی و Bearer:**
-  - **وضعیت فعلی:** سرور کوکی `bushido_session` را با `HttpOnly` و `SameSite=Strict` می‌فرستد و در production/staging پرچم `Secure` هم دارد (`server/utils/authCookie.ts`). کلاینت توکن را در حافظه و `sessionStorage` نگه می‌دارد، نه `localStorage` (`src/shared/auth/sessionTokenStore.ts`). جهش با کوکی بدون Origin/Referer مجاز رد می‌شود.
+  - **وضعیت فعلی:** سرور کوکی `bushido_session` را با `HttpOnly` و `SameSite=Strict` می‌فرستد و در production/staging پرچم `Secure` هم دارد (`server/utils/authCookie.ts`). کلاینت توکن را در حافظه و `sessionStorage` نگه می‌دارد، نه `localStorage` (`src/shared/auth/sessionTokenStore.ts`). جهش با کوکی بدون Origin/Referer مجاز رد می‌شود. کوکی نشست را پس از بستن اپ نگه می‌دارد (کاربر ۳۰ روز با تمدید، مدیر ۷ روز)؛ زبانهٔ بی‌توکن `device:<شناسه>` می‌فرستد و کوکی فقط برای همان حساب پذیرفته می‌شود ([ADR-051](./docs/decisions/051-one-door-sign-in.md)).
   - **ریسک باقی:** توکن Bearer هنوز برای پخش آفلاین و شبیه‌سازی در دسترس جاوااسکریپت است.
 
 ---

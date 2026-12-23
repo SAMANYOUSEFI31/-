@@ -49,8 +49,6 @@ import {
   SUPER_ADMIN_PASS
 } from '../../server/config/security.js';
 import {
-  registerRequestOtpSchema,
-  registerVerifyOtpSchema,
   forgotPasswordRequestOtpSchema,
   resetPasswordWithOtpSchema
 } from '../../server/utils/validation.js';
@@ -144,7 +142,7 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
     it('proves persisted OTP records store codeHash only and never raw code', async () => {
       const result = await createOtpChallenge({
         phoneNumber: '09121234567',
-        purpose: OTP_PURPOSES.PHONE_REGISTRATION
+        purpose: OTP_PURPOSES.SIGN_IN
       });
       assert.equal(result.success, true);
 
@@ -155,7 +153,7 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
       assert.equal((record as any).code, undefined, 'Persisted record MUST NOT have a raw code property');
 
       // Test retrieves raw OTP solely through Mock SMS Provider
-      const dispatchedOtp = getLastDispatchedOtp('09121234567', OTP_PURPOSES.PHONE_REGISTRATION);
+      const dispatchedOtp = getLastDispatchedOtp('09121234567', OTP_PURPOSES.SIGN_IN);
       assert.ok(dispatchedOtp && dispatchedOtp.length === 5, 'Mock SMS provider captured 5-digit OTP for test');
     });
   });
@@ -167,7 +165,7 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
     it('creates OTP challenge and stores purpose, phone, and expiry', async () => {
       const result = await createOtpChallenge({
         phoneNumber: '09121234567',
-        purpose: OTP_PURPOSES.PHONE_REGISTRATION
+        purpose: OTP_PURPOSES.SIGN_IN
       });
       
       assert.equal(result.success, true);
@@ -179,7 +177,7 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
 
       const record = memoryStore.otpCodes.find(c => c.identifier === '09121234567');
       assert.ok(record);
-      assert.equal(record.purpose, OTP_PURPOSES.PHONE_REGISTRATION);
+      assert.equal(record.purpose, OTP_PURPOSES.SIGN_IN);
       assert.equal(record.attempts, 0);
       assert.equal(record.verified, false);
     });
@@ -187,14 +185,14 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
     it('enforces cooldown throttling between requests for the same phone & purpose', async () => {
       const first = await createOtpChallenge({
         phoneNumber: '09129998877',
-        purpose: OTP_PURPOSES.PHONE_REGISTRATION
+        purpose: OTP_PURPOSES.SIGN_IN
       });
       assert.equal(first.success, true);
 
       // Immediate second request must be blocked by cooldown
       const second = await createOtpChallenge({
         phoneNumber: '09129998877',
-        purpose: OTP_PURPOSES.PHONE_REGISTRATION
+        purpose: OTP_PURPOSES.SIGN_IN
       });
 
       assert.equal(second.success, false);
@@ -207,16 +205,16 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
     it('verifies valid code successfully on first attempt retrieved from mock provider', async () => {
       await createOtpChallenge({
         phoneNumber: '09123334455',
-        purpose: OTP_PURPOSES.PHONE_REGISTRATION
+        purpose: OTP_PURPOSES.SIGN_IN
       });
 
-      const otp = getLastDispatchedOtp('09123334455', OTP_PURPOSES.PHONE_REGISTRATION)!;
+      const otp = getLastDispatchedOtp('09123334455', OTP_PURPOSES.SIGN_IN)!;
       assert.ok(otp);
 
       const verified = await verifyOtpChallenge({
         phoneNumber: '09123334455',
         code: otp,
-        purpose: OTP_PURPOSES.PHONE_REGISTRATION
+        purpose: OTP_PURPOSES.SIGN_IN
       });
       
       assert.equal(verified.success, true);
@@ -227,15 +225,15 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
     it('prevents replay attacks (challenge cannot be verified twice with consumption)', async () => {
       await createOtpChallenge({
         phoneNumber: '09124445566',
-        purpose: OTP_PURPOSES.PHONE_REGISTRATION
+        purpose: OTP_PURPOSES.SIGN_IN
       });
 
-      const otp = getLastDispatchedOtp('09124445566', OTP_PURPOSES.PHONE_REGISTRATION)!;
+      const otp = getLastDispatchedOtp('09124445566', OTP_PURPOSES.SIGN_IN)!;
       
       const firstVerify = await verifyOtpChallenge({
         phoneNumber: '09124445566',
         code: otp,
-        purpose: OTP_PURPOSES.PHONE_REGISTRATION
+        purpose: OTP_PURPOSES.SIGN_IN
       });
       assert.equal(firstVerify.success, true);
 
@@ -243,7 +241,7 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
       const secondVerify = await verifyOtpChallenge({
         phoneNumber: '09124445566',
         code: otp,
-        purpose: OTP_PURPOSES.PHONE_REGISTRATION
+        purpose: OTP_PURPOSES.SIGN_IN
       });
       assert.equal(secondVerify.success, false);
       if (!secondVerify.success) {
@@ -251,13 +249,13 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
       }
     });
 
-    it('enforces strict purpose isolation (cannot use REGISTRATION OTP for PASSWORD_RESET)', async () => {
+    it('enforces strict purpose isolation (cannot use SIGN_IN code for PASSWORD_RESET)', async () => {
       await createOtpChallenge({
         phoneNumber: '09125556677',
-        purpose: OTP_PURPOSES.PHONE_REGISTRATION
+        purpose: OTP_PURPOSES.SIGN_IN
       });
 
-      const regOtp = getLastDispatchedOtp('09125556677', OTP_PURPOSES.PHONE_REGISTRATION)!;
+      const regOtp = getLastDispatchedOtp('09125556677', OTP_PURPOSES.SIGN_IN)!;
 
       // Attempt verification with PASSWORD_RESET purpose
       const verifyWithWrongPurpose = await verifyOtpChallenge({
@@ -274,7 +272,7 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
       const verifyWithCorrectPurpose = await verifyOtpChallenge({
         phoneNumber: '09125556677',
         code: regOtp,
-        purpose: OTP_PURPOSES.PHONE_REGISTRATION
+        purpose: OTP_PURPOSES.SIGN_IN
       });
       assert.equal(verifyWithCorrectPurpose.success, true);
     });
@@ -335,48 +333,16 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
    * 4. Legacy Generic OTP Routes Resolution
    * ========================================================================= */
   describe('Legacy Generic OTP Routes Resolution', () => {
-    it('rejects generic POST /api/auth/verify-otp without consuming the challenge or issuing a token', async () => {
-      // 1. Send legitimate registration OTP
-      const sendRes = await fetch(`${baseUrl}/api/auth/register/request-otp`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phoneNumber: '09121112233' })
-      });
-      assert.equal(sendRes.status, 200);
-      const otp = getLastDispatchedOtp('09121112233', 'PHONE_REGISTRATION')!;
-      assert.ok(otp);
-
-      // 2. Call legacy generic verify route
-      const legacyRes = await fetch(`${baseUrl}/api/auth/verify-otp`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          phoneNumber: '09121112233',
-          code: otp,
-          purpose: 'PHONE_REGISTRATION'
-        })
-      });
-      assert.equal(legacyRes.status, 400);
-      const legacyBody = await legacyRes.json();
-      assert.equal(legacyBody.code, 'DEPRECATED_ROUTE');
-      assert.equal(legacyBody.token, undefined, 'Must not issue a token');
-      assert.equal(legacyBody.user, undefined, 'Must not create or return a user');
-
-      // 3. Confirm challenge was NOT consumed and can still complete dedicated registration flow
-      const regRes = await fetch(`${baseUrl}/api/auth/register/verify-otp`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          phoneNumber: '09121112233',
-          code: otp,
-          password: 'ValidPassword123!'
-        })
-      });
-      assert.equal(regRes.status, 200, 'Dedicated registration MUST succeed using the unconsumed OTP');
-      const regBody = await regRes.json();
-      assert.equal(regBody.success, true);
-      assert.ok(regBody.token);
-      assert.equal(regBody.user.phoneNumber, '09121112233');
+    it('the old registration and generic code routes are gone', async () => {
+      for (const route of ['register', 'register/request-otp', 'register/verify-otp', 'send-otp', 'verify-otp']) {
+        const res = await fetch(`${baseUrl}/api/auth/${route}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phoneNumber: '09121112233' })
+        });
+        assert.equal(res.status, 404, route);
+      }
+      assert.equal(memoryStore.otpCodes.length, 0);
     });
   });
 
@@ -404,78 +370,58 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
     });
 
     it('ensures successful registration leaves no active reusable challenge', async () => {
-      await fetch(`${baseUrl}/api/auth/register/request-otp`, {
+      await fetch(`${baseUrl}/api/auth/code/request`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ phoneNumber: '09127776655' })
       });
-      const otp = getLastDispatchedOtp('09127776655', 'PHONE_REGISTRATION')!;
+      const otp = getLastDispatchedOtp('09127776655', 'SIGN_IN')!;
 
       // Complete registration
-      const regRes = await fetch(`${baseUrl}/api/auth/register/verify-otp`, {
+      const regRes = await fetch(`${baseUrl}/api/auth/code/verify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           phoneNumber: '09127776655',
-          code: otp,
-          password: 'PassWord123!'
+          code: otp
         })
       });
       assert.equal(regRes.status, 200);
 
       // Verify no active challenge remains
-      const active = await findActiveOtpChallenge('09127776655', 'PHONE_REGISTRATION');
+      const active = await findActiveOtpChallenge('09127776655', 'SIGN_IN');
       assert.equal(active, null, 'Active challenge must be consumed');
 
       // Attempting to reuse the OTP must fail
-      const reuseRes = await fetch(`${baseUrl}/api/auth/register/verify-otp`, {
+      const reuseRes = await fetch(`${baseUrl}/api/auth/code/verify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           phoneNumber: '09127776655',
-          code: otp,
-          password: 'AnotherPassword123!'
+          code: otp
         })
       });
       assert.equal(reuseRes.status, 400);
     });
 
-    it('compensates and rolls back user creation if OTP finalization fails', async () => {
-      // Setup challenge
-      await createOtpChallenge({
-        phoneNumber: '09128881122',
-        purpose: 'PHONE_REGISTRATION'
+    it('a failed account creation leaves the code usable for another try', async () => {
+      await createOtpChallenge({ phoneNumber: '09128881122', purpose: 'SIGN_IN' });
+      const code = getLastDispatchedOtp('09128881122', 'SIGN_IN')!;
+      const verify = () => fetch(`${baseUrl}/api/auth/code/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phoneNumber: '09128881122', code })
       });
-      const otp = getLastDispatchedOtp('09128881122', 'PHONE_REGISTRATION')!;
 
-      // Hook users.push to purge otpCodes immediately after user creation to simulate finalization failure
-      const origPush = memoryStore.users.push.bind(memoryStore.users);
+      const origPush = memoryStore.users.push;
+      memoryStore.users.push = () => { throw new Error('database down'); };
       try {
-        memoryStore.users.push = function (...args: any[]) {
-          memoryStore.otpCodes = []; // Simulate database failure / race where challenge vanished before consumption
-          return origPush(...args);
-        };
-
-        const regRes = await fetch(`${baseUrl}/api/auth/register/verify-otp`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            phoneNumber: '09128881122',
-            code: otp,
-            password: 'PassWord123!'
-          })
-        });
-        assert.equal(regRes.status, 500);
-        const regBody = await regRes.json();
-        assert.equal(regBody.code, 'OTP_FINALIZATION_FAILED');
-
-        // Verify that user record was cleaned up via compensation
-        const user = await findUserByPhoneNumber('09128881122');
-        assert.equal(user, null, 'Unfinalized user MUST be removed via compensation');
+        assert.equal((await verify()).status, 500);
       } finally {
-        // Guarantee restoration of monkey patch to prevent test pollution
         memoryStore.users.push = origPush;
       }
+      assert.equal(await findUserByPhoneNumber('09128881122'), null);
+      assert.equal((await verify()).status, 200);
     });
   });
 
@@ -542,14 +488,13 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
    * 7. Critical Auth HTTP Integration Tests Matrix
    * ========================================================================= */
   describe('Critical Auth HTTP Integration Tests Matrix', () => {
-    it('registration cannot complete without OTP', async () => {
-      const res = await fetch(`${baseUrl}/api/auth/register/verify-otp`, {
+    it('an account cannot be made without a code', async () => {
+      const res = await fetch(`${baseUrl}/api/auth/code/verify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           phoneNumber: '09121239999',
-          code: '11111',
-          password: 'ValidPassword123!'
+          code: '11111'
         })
       });
       assert.equal(res.status, 400);
@@ -557,21 +502,20 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
       assert.equal(body.code, 'INVALID_OR_EXPIRED_OTP');
     });
 
-    it('PHONE_REGISTRATION OTP completes registration and creates non-Admin user without a pass', async () => {
-      await fetch(`${baseUrl}/api/auth/register/request-otp`, {
+    it('SIGN_IN code creates a non-Admin user without a pass', async () => {
+      await fetch(`${baseUrl}/api/auth/code/request`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ phoneNumber: '09129991122' })
       });
-      const otp = getLastDispatchedOtp('09129991122', 'PHONE_REGISTRATION')!;
+      const otp = getLastDispatchedOtp('09129991122', 'SIGN_IN')!;
 
-      const res = await fetch(`${baseUrl}/api/auth/register/verify-otp`, {
+      const res = await fetch(`${baseUrl}/api/auth/code/verify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           phoneNumber: '09129991122',
-          code: otp,
-          password: 'StrongPassword123!'
+          code: otp
         })
       });
       assert.equal(res.status, 200);
@@ -582,7 +526,7 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
       assert.equal(body.user.freeSeasonEndsOn ?? null, null);
     });
 
-    it('PASSWORD_RESET OTP cannot complete registration', async () => {
+    it('PASSWORD_RESET code cannot sign in', async () => {
       // First create user for password reset request
       await createUser({
         phoneNumber: '09128883344',
@@ -598,26 +542,24 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
       const resetOtp = getLastDispatchedOtp('09128883344', 'PASSWORD_RESET')!;
 
       // Try to use reset OTP for registration
-      const regRes = await fetch(`${baseUrl}/api/auth/register/verify-otp`, {
+      const regRes = await fetch(`${baseUrl}/api/auth/code/verify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           phoneNumber: '09128883344',
-          code: resetOtp,
-          password: 'NewPassword123!'
+          code: resetOtp
         })
       });
       assert.equal(regRes.status, 400);
     });
 
-    it('privilege fields in public registration payload are strictly rejected', async () => {
-      const res = await fetch(`${baseUrl}/api/auth/register/verify-otp`, {
+    it('privilege fields in the public sign-in payload are strictly rejected', async () => {
+      const res = await fetch(`${baseUrl}/api/auth/code/verify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           phoneNumber: '09124449988',
           code: '12345',
-          password: 'ValidPassword123!',
           isAdmin: true
         })
       });
@@ -711,9 +653,9 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
       // Request registration OTP (not reset OTP)
       await createOtpChallenge({
         phoneNumber: '09129994455',
-        purpose: 'PHONE_REGISTRATION'
+        purpose: 'SIGN_IN'
       });
-      const regOtp = getLastDispatchedOtp('09129994455', 'PHONE_REGISTRATION')!;
+      const regOtp = getLastDispatchedOtp('09129994455', 'SIGN_IN')!;
 
       // Attempt password reset with registration OTP
       const resetRes = await fetch(`${baseUrl}/api/auth/reset-password`, {
@@ -734,7 +676,8 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
       // 1. Create user
       const user = await createUser({
         phoneNumber: '09121118899',
-        passwordHash: hashPassword('OriginalPass123!')
+        passwordHash: hashPassword('OriginalPass123!'),
+        isAdmin: false
       });
 
       // 2. Login to obtain Session 1 Token
@@ -800,7 +743,7 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
     it('unconfigured production SMS returns controlled failure and leaves no active challenge', async () => {
       setSmsProvider(new FailClosedSmsProvider('SMS provider unconfigured'));
 
-      const res = await fetch(`${baseUrl}/api/auth/register/request-otp`, {
+      const res = await fetch(`${baseUrl}/api/auth/code/request`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ phoneNumber: '09120001122' })
@@ -810,7 +753,7 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
       assert.equal(body.code, 'SMS_DISPATCH_FAILED');
 
       // Verify no challenge left in database
-      const active = await findActiveOtpChallenge('09120001122', 'PHONE_REGISTRATION');
+      const active = await findActiveOtpChallenge('09120001122', 'SIGN_IN');
       assert.equal(active, null, 'Must purge failed challenge');
 
       setSmsProvider(new MockSmsProvider());
@@ -872,7 +815,7 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
       const created = await createOtpRecord({
         id: challengeId,
         identifier: phone,
-        purpose: 'PHONE_REGISTRATION',
+        purpose: 'SIGN_IN',
         codeHash,
         expiresAt,
         verified: false,
@@ -891,7 +834,7 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
       assert.equal((created as any).code, undefined, 'Created record must not have plaintext code property');
 
       // Verify stored record in persistence
-      const active = await findActiveOtpChallenge(phone, 'PHONE_REGISTRATION');
+      const active = await findActiveOtpChallenge(phone, 'SIGN_IN');
       assert.ok(active);
       assert.equal(active.codeHash, codeHash);
       assert.equal((active as any).code, undefined, 'Persisted record must have code undefined');
@@ -905,7 +848,7 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
       memoryStore.otpCodes.push({
         id: legacyId,
         identifier: phone,
-        purpose: 'PHONE_REGISTRATION',
+        purpose: 'SIGN_IN',
         codeHash: '', // Blank hash from legacy migration default
         expiresAt: new Date(Date.now() + 180000).toISOString(),
         verified: false,
@@ -922,7 +865,7 @@ describe('Phase 2B: Phone-First Authentication Final Closure Suite', () => {
       const result = await verifyOtpChallenge({
         phoneNumber: phone,
         code: '12345',
-        purpose: 'PHONE_REGISTRATION'
+        purpose: 'SIGN_IN'
       });
 
       assert.equal(result.success, false, 'Legacy blank-hash OTP must fail verification');

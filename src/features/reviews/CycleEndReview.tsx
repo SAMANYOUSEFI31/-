@@ -29,6 +29,8 @@ export interface CycleEndReviewProps {
   open: boolean;
   cycle: Cycle | null;
   logs: DailyLog[];
+  /** Every season: whether a next month can still open decides the card's dusk. */
+  cycles?: Cycle[];
   logicalToday: string;
   /** Saved review for this cycle: the dialog is read-only. */
   savedReview?: Review | null;
@@ -56,6 +58,7 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
   open,
   cycle,
   logs,
+  cycles = [],
   logicalToday,
   savedReview = null,
   onClose,
@@ -87,8 +90,8 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
   );
 
   const story = useMemo(
-    () => (cycle ? buildSeasonStory(cycle, logs, [cycle], logicalToday, goalFocus) : null),
-    [cycle, logs, logicalToday, goalFocus]
+    () => (cycle ? buildSeasonStory(cycle, logs, cycles.length ? cycles : [cycle], logicalToday, goalFocus) : null),
+    [cycle, logs, cycles, logicalToday, goalFocus]
   );
   const [storyOpen, setStoryOpen] = useState(false);
 

@@ -1,24 +1,27 @@
 /**
- * Session token store — Phase 1 of the HttpOnly migration plan.
+ * Session token store (ADR-051 §3).
  *
- * Goals for this phase (offline sync preserved):
- * 1. Stop persisting JWTs in localStorage (survives browser restart / shared devices).
- * 2. Keep tokens in sessionStorage + in-memory for the active tab (Bearer still used
- *    by offline replay and impersonation until Phase 2 cookie cutover).
- * 3. Purge any residual localStorage token without adopting it (no active users / no legacy compat).
- *
- * Phase 2 (later PR): HttpOnly Secure SameSite cookie becomes primary; client stops
- * reading tokens from JS storage; offline fetch uses credentials: 'include'.
+ * - The JWT of a fresh sign-in or an impersonation lives in this tab only (memory + sessionStorage),
+ *   never in localStorage.
+ * - After the app is closed and opened again there is no tab token. The HttpOnly cookie still holds
+ *   the session, so the tab sends a marker, `device:<account id>`, in place of the token. The server
+ *   (server/utils/authCookie.ts) then uses the cookie, and only if it is that account's. The marker
+ *   is no secret. Offline it lets the account's own data open and its writes wait in the queue.
  */
 
 import {
+  ACTIVE_ACCOUNT_KEY,
   TOKEN_KEY,
+  normalizeUserId,
   safeGetLocalStorage,
   safeRemoveLocalStorage,
   safeGetSessionStorage,
   safeSetSessionStorage,
   safeRemoveSessionStorage
 } from '../../sync/storageCore';
+
+/** Same prefix as DEVICE_SESSION_PREFIX on the server. */
+export const DEVICE_SESSION_PREFIX = 'device:';
 
 let memoryToken: string | null | undefined;
 
@@ -39,7 +42,7 @@ export function migrateLegacyAuthTokenFromLocalStorage(): string | null {
 }
 
 /**
- * Read the active session token (memory → sessionStorage). Residual localStorage is purged.
+ * Read the active session token (memory → sessionStorage → device marker). Residual localStorage is purged.
  */
 export function readSessionToken(): string | null {
   if (memoryToken !== undefined) {
@@ -57,8 +60,11 @@ export function readSessionToken(): string | null {
 
   // No adopt: drop any leftover durable token.
   migrateLegacyAuthTokenFromLocalStorage();
-  memoryToken = null;
-  return null;
+  // An account that never logged out here is still signed in by its cookie. Logging out removes
+  // the account id, so a cookie that could not be cleared offline is not used again either.
+  const owner = normalizeUserId(safeGetLocalStorage(ACTIVE_ACCOUNT_KEY));
+  memoryToken = owner ? `${DEVICE_SESSION_PREFIX}${owner}` : null;
+  return memoryToken;
 }
 
 /**

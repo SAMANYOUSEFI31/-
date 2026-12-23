@@ -6,11 +6,14 @@ import { Button, DialogActions, DialogBody, DialogHeader, Spinner } from '../../
 import { importWithRetry } from '../../shared/pwa/chunkRecovery';
 import { downloadBlob } from '../../shared/utils/downloadBlob';
 import { trackProductEvent } from '../../shared/analytics';
+import { toPersianDigits } from '../../../shared/utils/numberUtils';
 
 export interface SeasonStoryDialogProps {
   open: boolean;
   model: SeasonStoryModel | null;
   fileName: string;
+  /** «کارت فصل», or «کارت ماه» from the month review. */
+  titleFa?: string;
   onClose: () => void;
 }
 
@@ -29,7 +32,7 @@ function canShareFile(file: File): boolean {
  * drawn on this device. Saving and sharing are the user's own acts; nothing is uploaded.
  * The picture never holds notes, autopsies, goals or who the user is (seasonStory.ts).
  */
-export const SeasonStoryDialog: React.FC<SeasonStoryDialogProps> = ({ open, model, fileName, onClose }) => {
+export const SeasonStoryDialog: React.FC<SeasonStoryDialogProps> = ({ open, model, fileName, titleFa = 'کارت فصل', onClose }) => {
   const [state, setState] = useState<State>({ kind: 'idle' });
 
   useEffect(() => {
@@ -78,7 +81,7 @@ export const SeasonStoryDialog: React.FC<SeasonStoryDialogProps> = ({ open, mode
       <div className="flex flex-col min-h-0 flex-1" dir="rtl">
         <DialogHeader
           titleId="season-story-title"
-          title="کارت فصل"
+          title={titleFa}
           icon={<ImageIcon aria-hidden="true" />}
           descriptionId="season-story-desc"
           description="روی همین دستگاه ساخته می‌شود؛ یادداشت‌ها و اهداف در آن نیستند."
@@ -87,7 +90,7 @@ export const SeasonStoryDialog: React.FC<SeasonStoryDialogProps> = ({ open, mode
           {state.kind === 'ready' ? (
             <img
               src={state.url}
-              alt={model ? `کارت ${model.title}: ${model.adherencePercent ?? 0}٪ پایبندی` : 'کارت فصل'}
+              alt={model ? `${titleFa} «${model.title}»: ${toPersianDigits(model.adherencePercent ?? 0)}٪ ${model.rateLabelFa}` : titleFa}
               className="ds-story-preview"
               id="season-story-preview"
             />

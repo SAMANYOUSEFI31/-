@@ -7,6 +7,7 @@ import { STREAK_BREATHER_DAYS } from '../../shared/engine/bushidoCalculations';
 import { buildMonthReport } from '../../shared/engine/monthReport';
 import { isMonthReviewed, monthReviewTarget, previousMonthNote, type MonthStation } from '../../shared/engine/reviewEngine';
 import { countSeasonDays, seasonDays } from '../../shared/engine/seasonDays';
+import { buildSeasonStory } from '../../shared/engine/seasonStory';
 import { nextSeasonMonth, seasonMonthEnd, seasonMonthStart } from '../../shared/engine/seasonMonths';
 import { MONTH_REVIEW_COPY } from '../../shared/config/reviewStrategicTurnCopy';
 import { MONTH_RETURN_DAYS } from '../../shared/offer/entitlement';
@@ -108,6 +109,7 @@ export function useAppMonthReview(options: {
           ? reportOf({ periodStart: seasonMonthStart(cycle.startDate, before), periodEnd: seasonMonthEnd(cycle.startDate, before) })
           : null,
       previousNote: previousMonthNote(cycle, station.periodStart, reviews),
+      story: buildSeasonStory(cycle, logs, cycles, logicalToday, goalFocus, station),
       goOn: atOpenEnd ? seasonGoOnTerms(userProfile, cycles, cycle) : null,
       gap: atOpenEnd ? monthGap(cycle, logs, logicalToday, goalFocus) : null,
       isClosed: atOpenEnd && Boolean(findCycleEndReview(cycle, reviews)),
@@ -268,6 +270,7 @@ export function useAppMonthReview(options: {
     report: content?.report ?? null,
     previousReport: content?.previousReport,
     previousNote: content?.previousNote,
+    story: content?.story,
     goOn: content?.goOn,
     gap: content?.gap,
     isClosed: content?.isClosed,

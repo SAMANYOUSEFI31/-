@@ -48,7 +48,7 @@ describe('Wave 4 UX craft and WCAG floors', () => {
       'design-system/components/Roles',
       'shared/components/pwa/PwaInstallBanner',
       'shared/components/pwa/IosInstallTip',
-      'features/auth/components/AuthLoginPanel',
+      'features/auth/AuthModal',
     ]) assert.match(read(`src/${file}.tsx`), /<Button variant="icon"/);
     assert.match(css, /\.ds-action\.btn-contract-icon\s*\{[^}]*inline-size: var\(--touch-target-min\);[^}]*min-block-size: var\(--touch-target-min\)/);
     assert.match(read('src/features/dashboard/CycleDashboardView.tsx'), /<Button variant="primary"\s+id="dashboard-cycle-end-review-btn"/);

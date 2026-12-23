@@ -13,7 +13,7 @@ import { PaymentModal } from '../features/payment/PaymentModal';
 import { PassRequiredDialog, type PassRequiredNotice } from '../features/payment/PassRequiredDialog';
 import { LogoutUnsentDialog } from '../features/auth/LogoutUnsentDialog';
 import type { UnsentWrites } from '../sync/unsentWrites';
-import { AuthModal } from '../features/auth/AuthModal';
+import { AuthModal, type AuthEntry } from '../features/auth/AuthModal';
 import { CreateCycleModal } from '../features/cycles/CreateCycleModal';
 import { DisciplineRulesModal } from '../features/court/DisciplineRulesModal';
 import { ResetConfirmationModal } from '../features/cycles/ResetConfirmationModal';
@@ -33,6 +33,8 @@ export interface AppModalHostProps {
   isPaymentModalOpen: boolean;
   returnedPaymentAuthority?: string | null;
   isAuthModalOpen: boolean;
+  authEntry?: AuthEntry;
+  authForSeason?: boolean;
   isCreateCycleModalOpen: boolean;
   isDisciplineRulesOpen: boolean;
   isResetConfirmOpen: boolean;
@@ -62,7 +64,7 @@ export interface AppModalHostProps {
   onStartSeasonFromPassRequired?: () => void;
   onUpgradeSuccess: (profile: UserProfile) => void;
   onCloseAuth: () => void;
-  onAuthSuccess: (token: string, user: UserProfile) => void;
+  onAuthSuccess: (token: string, user: UserProfile, messageFa?: string) => void;
   /** Writes the last send before logout could not deliver (null = no question open). */
   unsentAtLogout?: UnsentWrites | null;
   onCancelLogout?: () => void;
@@ -116,6 +118,8 @@ export function AppModalHost({
   isPaymentModalOpen,
   returnedPaymentAuthority = null,
   isAuthModalOpen,
+  authEntry = 'phone',
+  authForSeason,
   isCreateCycleModalOpen,
   isDisciplineRulesOpen,
   isResetConfirmOpen,
@@ -227,16 +231,14 @@ export function AppModalHost({
         onStartSeason={() => onStartSeasonFromPassRequired?.()}
       />
 
-      <AnimatePresence>
-      {isAuthModalOpen && (
-        <AuthModal
-          key="auth"
-          isOpen={isAuthModalOpen}
-          onClose={onCloseAuth}
-          onAuthSuccess={onAuthSuccess}
-        />
-      )}
-      </AnimatePresence>
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        entry={authEntry}
+        forSeason={authForSeason}
+        initialPhone={userProfile.phoneNumber}
+        onClose={onCloseAuth}
+        onAuthSuccess={onAuthSuccess}
+      />
 
       <LogoutUnsentDialog
         unsent={unsentAtLogout}
@@ -286,6 +288,7 @@ export function AppModalHost({
         open={cycleEndReviewCycle !== null}
         cycle={cycleEndReviewCycle}
         logs={logs}
+        cycles={cycles}
         logicalToday={logicalToday}
         savedReview={cycleEndSavedReview}
         goals={goals}

@@ -216,16 +216,35 @@ export const authRateLimiter = composeRateLimiters(
 );
 
 /**
- * Credential attempts only (ADR-030 §1). Session reads (GET /api/auth/me) and logout are
+ * Sign-in by code (ADR-051 §5): many people share one carrier IP (CGNAT), and each needs two
+ * requests. Guessing is held by 5 tries per code, cost by the SMS budget, so the ceiling per IP is
+ * higher here; the ceiling per number is the same.
+ */
+export const AUTH_CODE_IP_MAX = 120;
+const authCodeRateLimiter = composeRateLimiters(
+  createRateLimiter({
+    windowMs: AUTH_WINDOW_MS,
+    max: AUTH_CODE_IP_MAX,
+    scope: 'ip',
+    bucket: 'auth-code-ip',
+    shared: true,
+    messageFa: AUTH_RATE_LIMIT_MESSAGE_FA,
+  }),
+  authIdentifierRateLimiter
+);
+
+/**
+ * Credential attempts only (ADR-030 §1). Session reads (GET /api/auth/me) and logouts are
  * not guesses: counting them made a few reloads on one network lock everyone out of /me.
  */
 export function isCredentialAttempt(req: Pick<Request, 'method' | 'path'>): boolean {
   if (req.method !== 'POST') return false;
-  return !/\/logout\/?$/.test(req.path || '');
+  return !/\/logout(-others)?\/?$/.test(req.path || '');
 }
 
 export const credentialAttemptRateLimiter = (req: Request, res: Response, next: NextFunction): void => {
   if (!isCredentialAttempt(req)) return next();
+  if (/^\/code\//.test(req.path || '')) return authCodeRateLimiter(req, res, next);
   authRateLimiter(req, res, next);
 };
 
