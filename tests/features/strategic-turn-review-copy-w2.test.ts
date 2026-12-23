@@ -1,4 +1,5 @@
 import { describe, it } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -62,7 +63,7 @@ describe('PR-W2 strategic turn review copy', () => {
   // and the weekly stop is stored only after the early end is confirmed (useAppCycleEnd).
   it('WeeklyReviewCard consumes centralized copy and wires پایان to the early end', () => {
     const card = readSrc('src/features/reviews/WeeklyReviewCard.tsx');
-    const battlefield = readSrc('src/features/battlefield/BattlefieldView.tsx');
+    const battlefield = readBattlefieldSource();
     const app = readSrc('src/app/useAppCycleEnd.ts');
     assert.match(card, /WEEKLY_REVIEW_COPY/);
     assert.match(card, /reviewStrategicTurnCopy/);

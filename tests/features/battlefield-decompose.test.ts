@@ -6,11 +6,18 @@ import path from 'node:path';
 /**
  * PR12 split the Battlefield shell into feature components; ADR-039 replaced the score header,
  * coach banner and habit cards with the day status panel and the pillar check tiles built on
- * design-system roles.
+ * design-system roles. F7 moved the due slot, the note, the day review and the swipe out of the view.
  */
 describe('Battlefield decompose (PR12 → ADR-039)', () => {
   const root = process.cwd();
-  const components = ['BattlefieldDayNavigator', 'DayStatusHero', 'PillarTiles'];
+  const components = [
+    'BattlefieldDayNavigator',
+    'BattlefieldDueSlot',
+    'DayNote',
+    'DayReviewCard',
+    'DayStatusHero',
+    'PillarTiles',
+  ];
 
   it('BattlefieldView composes day navigator, day status panel and pillar tiles', () => {
     const shell = fs.readFileSync(
@@ -33,6 +40,15 @@ describe('Battlefield decompose (PR12 → ADR-039)', () => {
     }
     assert.doesNotMatch(shell, /id="battlefield-date-navigator"/);
     assert.doesNotMatch(shell, /id="battlefield-score-gauge"/);
+  });
+
+  it('due data, note state and swipe live in their hooks, so the view stays readable', () => {
+    const view = fs.readFileSync(path.join(root, 'src/features/battlefield/BattlefieldView.tsx'), 'utf8');
+    for (const hook of ['useBattlefieldDue', 'useDayNote', 'useDaySwipe']) {
+      assert.match(view, new RegExp(`from '\\./${hook}'`));
+    }
+    const lines = view.split('\n').length;
+    assert.ok(lines < 900, `BattlefieldView.tsx has ${lines} lines; move the new part beside it`);
   });
 
   it('keeps tour landmark ids across the composed shell, with no special-mission card', () => {

@@ -3,6 +3,7 @@
  * state machines, data honesty and UX friction. Pure rules + source contracts.
  */
 import { describe, it } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -155,7 +156,7 @@ describe('item 5 — home pillars locked before the cycle start; goals stay logg
   });
 
   it('battlefield: honest lock banner; goals block locks only the future and closed days; no-cycle view has a day navigator', () => {
-    const bf = read('src/features/battlefield/BattlefieldView.tsx');
+    const bf = readBattlefieldSource();
     assert.match(bf, /id="battlefield-before-start-banner"/);
     assert.match(bf, /isLocked=\{isFuture \|\| isFactsClosed\}/);
     const noCycle = bf.slice(bf.indexOf('if (!currentCycle || !metrics)'), bf.indexOf('const isAfterCycleEnd'));
@@ -170,7 +171,7 @@ describe('item 5 — home pillars locked before the cycle start; goals stay logg
 
 describe('item 6 — at most one return card on the battlefield', () => {
   it('«حرکت بعدی» is folded inside the missed-day card, not a second card', () => {
-    const bf = read('src/features/battlefield/BattlefieldView.tsx');
+    const bf = readBattlefieldSource();
     assert.equal((bf.match(/<NextMoveCard/g) || []).length, 1);
     assert.equal((bf.match(/nextMove=\{nextMoveSlot\}/g) || []).length, 2);
     const card = read('src/features/autopsy/MissedDayReviewCard.tsx');

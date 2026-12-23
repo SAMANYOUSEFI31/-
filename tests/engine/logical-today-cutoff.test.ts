@@ -1,4 +1,5 @@
 import { describe, it } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -62,10 +63,7 @@ describe('Night-owl logical today cutoff wiring', () => {
     it('App and key views pass resolved cutoff into getLogicalTodayDate', () => {
       const root = process.cwd();
       const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
-      const battlefield = fs.readFileSync(
-        path.join(root, 'src/features/battlefield/BattlefieldView.tsx'),
-        'utf8'
-      );
+      const battlefield = readBattlefieldSource();
       const dashboard = fs.readFileSync(
         path.join(root, 'src/features/dashboard/CycleDashboardView.tsx'),
         'utf8'

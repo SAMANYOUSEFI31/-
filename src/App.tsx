@@ -7,36 +7,20 @@ import React, {
 } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { pageMotion } from './shared/motion/presets';
-import {
-  Cycle,
-  DailyLog,
-  SystemSettings,
-  UserProfile,
-  AdminUserItem,
-  OfflineQueueItem,
-  SystemState
-} from '../shared/types';
+import { Cycle, DailyLog, SystemSettings, UserProfile, OfflineQueueItem, SystemState } from '../shared/types';
 import { computeCycleMetrics, createEmptyCycleMetrics } from '../shared/engine/bushidoCalculations';
 import { buildGoalFocusLookup, NO_GOAL_FOCUS } from '../shared/engine/dayFocus';
 import { GoalFocusProvider } from './features/goals/GoalFocusContext';
 import { isSampleCycle } from '../shared/engine/sampleData';
 import { pickDefaultCycleId } from '../shared/engine/cycleSelection';
 import { useAppReset } from './app/useAppReset';
+import { useAppAccountActions } from './app/useAppAccountActions';
 import { useLogout } from './app/useLogout';
 import { hydrateQueueFromIndexedDb } from './sync/offlineQueue/queueIdb';
 import { resolveNightOwlCutoffHour } from '../shared/utils/dateUtils';
 import { openLogicalTodayDate } from './shared/utils/logicalDayLock';
 import { cycleEndDateFromStart, resolveCycleLengthDays } from '../shared/config/cycleConfig';
-import {
-  loadStoredSystemState,
-  saveSystemStateDebounced,
-  getActiveAccountId,
-  normalizeUserId,
-  transitionAccountState,
-  safeGetSessionStorage,
-  safeSetSessionStorage,
-  safeRemoveSessionStorage
-} from './sync/storageUtils';
+import { loadStoredSystemState, saveSystemStateDebounced, getActiveAccountId, normalizeUserId } from './sync/storageUtils';
 import { getUnreplayableQueueItems, retryFailedQueueItems } from './sync/offlineQueueUtils';
 import { verifyActiveAccount, applyReplayItemToActiveState } from './sync/directMutationUtils';
 import { deriveIncompleteUnresolvedLogs } from '../shared/engine/incompleteAutopsy';
@@ -48,14 +32,7 @@ import {
 } from './sync/syncOrchestrator';
 import { AUTH_SESSION_EXPIRED_MESSAGE_FA, shouldSurfaceAuthFailure } from './sync/authFailureSurfacing';
 import { useLiveSync } from './app/useLiveSync';
-import {
-  IMPERSONATOR_TOKEN_KEY,
-  validateAdminTokenForExit,
-  processExitImpersonationOutcome,
-  executeLogoutDuringImpersonation
-} from './sync/impersonationUtils';
 import { Navbar } from './shared/components/layout/Navbar';
-import { wipeAccountScopedLocalData } from './sync/logoutWipe';
 import { ErrorBoundary } from './shared/components/feedback/ErrorBoundary';
 import { useBodyScrollLock } from './shared/hooks/useBodyScrollLock';
 import { useWindowSizeClass } from './shared/hooks/useWindowSizeClass';
@@ -72,8 +49,8 @@ import { AppImpersonationBanner } from './app/AppImpersonationBanner';
 import { AppTabShell } from './app/AppTabShell';
 import { AppModalHost } from './app/AppModalHost';
 import { useAppKeyboardShortcuts } from './shared/hooks/useAppKeyboardShortcuts';
-import { readSessionToken, writeSessionToken, clearSessionToken } from './shared/auth/sessionTokenStore';
-import { configureAnalytics, emitAppOpenedIfNeeded, flushAnalytics } from './shared/analytics';
+import { readSessionToken, clearSessionToken } from './shared/auth/sessionTokenStore';
+import { configureAnalytics, emitAppOpenedIfNeeded } from './shared/analytics';
 import { getClientBootFeatureFlags, isFeatureEnabled, type FeatureFlags } from '../shared/config/featureFlags';
 import { useAppGoalsOrchestration } from './app/useAppGoalsOrchestration';
 import { useAppModalWiring } from './app/useAppModalWiring';
@@ -94,18 +71,6 @@ export default function App() {
     return readSessionToken();
   });
   const [featureFlags, setFeatureFlags] = useState<FeatureFlags>(() => getClientBootFeatureFlags());
-
-  const [impersonatingUser, setImpersonatingUser] = useState<AdminUserItem | null>(() => {
-    try {
-      const stored = safeGetSessionStorage('bushido_impersonating_user');
-      return stored ? JSON.parse(stored) : null;
-    } catch {
-      return null;
-    }
-  });
-  const [impersonatorAdminToken, setImpersonatorAdminToken] = useState<string | null>(() => {
-    return safeGetSessionStorage('bushido_impersonator_token');
-  });
 
   const [systemState, setSystemState] = useState<{
     cycles: Cycle[];
@@ -718,219 +683,14 @@ export default function App() {
     showToast: showAppToast,
   });
 
-  const handleAuthSuccess = (token: string, user: UserProfile) => {
-    safeRemoveSessionStorage('bushido_explicit_logout');
-    writeSessionToken(token);
-    setAuthToken(token);
-
-    const transition = transitionAccountState({
-      currentSystemState: systemState,
-      targetUserId: user.id,
-      targetUserProfile: user
-    });
-    setSystemState(transition.nextState);
-    if (transition.nextState.cycles.length > 0) {
-      setActiveCycleId(transition.nextActiveCycleId);
-    }
-    showAppToast(`با موفقیت وارد حساب «${user.name || 'کاربر'}» شدید.`);
-    // Explicit binding: Replay verified target user queue through single orchestrator gateway
-    activeAccountRef.current = user.id;
-    authTokenRef.current = token;
-    requestSync('AUTH_SUCCESS', user.id, token);
-  };
-
-  const handleQuickLogin = async (role: 'admin' | 'test_user') => {
-    try {
-      safeRemoveSessionStorage('bushido_explicit_logout');
-      const res = await fetch('/api/auth/quick-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role })
-      });
-      const data = await res.json();
-      if (res.ok && data.token && data.user) {
-        writeSessionToken(data.token);
-        setAuthToken(data.token);
-        const transition = transitionAccountState({
-          currentSystemState: systemState,
-          targetUserId: data.user.id,
-          targetUserProfile: {
-            ...data.user,
-            isAdmin: Boolean(data.user.isAdmin)
-          }
-        });
-        setSystemState(transition.nextState);
-        if (transition.nextState.cycles.length > 0) {
-          setActiveCycleId(transition.nextActiveCycleId);
-        }
-        showAppToast(role === 'admin' ? 'به‌عنوان مدیر وارد شدی.' : 'به عنوان کاربر تستی وارد شدید.');
-        // Explicit binding: Replay verified target user queue through single orchestrator gateway
-        activeAccountRef.current = data.user.id;
-        authTokenRef.current = data.token;
-        requestSync('QUICK_LOGIN_SUCCESS', data.user.id, data.token);
-      } else {
-        showAppToast(data.messageFa || data.error || 'ورود سریع در این محیط غیرفعال است.', 'error');
-      }
-    } catch (e) {
-      console.error('Quick login error:', e);
-      showAppToast('ارتباط با سرور برقرار نشد؛ لطفاً اتصال اینترنت را بررسی کنید.', 'error');
-    }
-  };
-
-  const handleImpersonateUser = async (targetUser: AdminUserItem) => {
-    try {
-      const currentToken = authToken || readSessionToken();
-      if (!currentToken) return;
-
-      const res = await fetch('/api/admin/impersonate', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${currentToken}`
-        },
-        body: JSON.stringify({ targetUserId: targetUser.id })
-      });
-
-      const data = await res.json();
-      if (res.ok && data.token && data.user) {
-        setImpersonatorAdminToken(currentToken);
-        setImpersonatingUser(targetUser);
-        safeSetSessionStorage('bushido_impersonator_token', currentToken);
-        safeSetSessionStorage('bushido_impersonating_user', JSON.stringify(targetUser));
-        writeSessionToken(data.token);
-        setAuthToken(data.token);
-        const transition = transitionAccountState({
-          currentSystemState: systemState,
-          targetUserId: data.user.id,
-          targetUserProfile: {
-            ...data.user,
-            isAdmin: Boolean(data.user.isAdmin)
-          }
-        });
-        setSystemState(transition.nextState);
-        if (transition.nextState.cycles.length > 0) {
-          setActiveCycleId(transition.nextActiveCycleId);
-        }
-        navigateTab('battlefield');
-        showAppToast(`در حال شبیه‌سازی و مشاهده سامانه از دید: «${data.user.name}»`);
-        // Explicit binding: Replay target user's queue through single orchestrator gateway
-        activeAccountRef.current = data.user.id;
-        authTokenRef.current = data.token;
-        requestSync('IMPERSONATION_START', data.user.id, data.token);
-      } else {
-        showAppToast(data.messageFa || data.error || 'خطا در سوییچ به کاربر');
-      }
-    } catch (e) {
-      console.error('Impersonate user error:', e);
-      showAppToast('دریافت اطلاعات از سرور انجام نشد؛ لطفاً اتصال اینترنت را بررسی کنید.', 'error');
-    }
-  };
-
-  const handleExitImpersonation = async () => {
-    const adminToken = impersonatorAdminToken || safeGetSessionStorage(IMPERSONATOR_TOKEN_KEY);
-    if (!adminToken) return;
-
-    // 1. Read saved Admin token & validate through /api/auth/me BEFORE modifying local state
-    const outcome = await validateAdminTokenForExit(adminToken);
-    const result = processExitImpersonationOutcome(outcome, systemState);
-
-    if (result.action === 'SUCCESS_TRANSITION') {
-      // 2. Validation succeeds:
-      // - Transition back to verified Admin account
-      // - Replace active token
-      // - Clear impersonation metadata
-      // - Replay only Admin queue
-      // - Display success
-      setAuthToken(result.newAuthToken!);
-      setImpersonatingUser(null);
-      setImpersonatorAdminToken(null);
-      if (result.nextSystemState) {
-        setSystemState(result.nextSystemState);
-      }
-      if (result.nextActiveCycleId) {
-        setActiveCycleId(result.nextActiveCycleId);
-      }
-
-      if (outcome.status === 'SUCCESS') {
-        // Replay only the Admin's own queue through single orchestrator gateway
-        activeAccountRef.current = outcome.adminUser.id;
-        authTokenRef.current = outcome.adminToken;
-        requestSync('IMPERSONATION_EXIT', outcome.adminUser.id, outcome.adminToken);
-
-        // Notify server of exit for audit trail (non-authoritative metadata)
-        fetch('/api/admin/impersonate/exit', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${outcome.adminToken}`
-          },
-          body: JSON.stringify({ targetUserId: impersonatingUser?.id || null })
-        }).catch(() => {});
-      }
-
-      navigateTab('admin');
-      showAppToast(result.messageFa);
-      return;
-    }
-
-    if (result.action === 'REVOKED_SIGN_OUT') {
-      // Validation fails due to confirmed auth rejection or invalid Admin identity:
-      // - Do NOT display a success message
-      // - Clear unsafe authentication and impersonation state
-      // - Return to a signed-out state
-      // - Require authentication again
-      activeAccountRef.current = null;
-      authTokenRef.current = null;
-      syncOrchestrator.cancelPendingSync();
-      setAuthToken(null);
-      setImpersonatingUser(null);
-      setImpersonatorAdminToken(null);
-      if (result.nextSystemState) {
-        setSystemState(result.nextSystemState);
-      }
-      if (result.nextActiveCycleId) {
-        setActiveCycleId(result.nextActiveCycleId);
-      }
-
-      setIsAuthModalOpen(true);
-      showAppToast(result.messageFa);
-      return;
-    }
-
-    // For PRESERVE_RETRYABLE (TEMPORARY_SERVER_ERROR and NETWORK_ERROR) or NO_OP:
-    // - Do NOT destroy the only recoverable Admin token prematurely
-    // - Do NOT clear impersonation metadata
-    // - Do NOT change active account
-    // - Do NOT claim that exit succeeded
-    // - Show a retryable Persian error message
-    showAppToast(result.messageFa);
-  };
-
-  const leaveAccount = () => {
-    const outgoingOwnerId = normalizeUserId(systemState.userProfile?.id);
-    void flushAnalytics();
-    configureAnalytics({
-      isAuthenticated: false,
-      authToken: null,
-      analyticsOptOut: false,
-      featureFlags,
-    });
-    activeAccountRef.current = null;
-    authTokenRef.current = null;
-    lastRemotePullTimestampRef.current = 0;
-    syncOrchestrator.cancelPendingSync();
-    clearSessionToken();
-    void fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
-    const transition = executeLogoutDuringImpersonation(systemState);
-    wipeAccountScopedLocalData(outgoingOwnerId);
-    setAuthToken(null);
-    setImpersonatingUser(null);
-    setImpersonatorAdminToken(null);
-    setSystemState(transition.nextState);
-    setActiveCycleId(transition.nextActiveCycleId);
-    setIsAuthModalOpen(false);
-    showAppToast('از حساب خارج شدی.');
-  };
+  const {
+    impersonatingUser, handleAuthSuccess, handleImpersonateUser,
+    handleExitImpersonation, leaveAccount,
+  } = useAppAccountActions({
+    authToken, setAuthToken, authTokenRef, activeAccountRef, lastRemotePullTimestampRef,
+    systemState, setSystemState, setActiveCycleId, featureFlags, syncOrchestrator, requestSync,
+    navigateTab, setIsAuthModalOpen, showAppToast,
+  });
 
   const { handleLogout, unsentAtLogout, cancelLogout, confirmLogout } = useLogout({
     getOwnerId: () => normalizeUserId(systemStateRef.current.userProfile?.id),
@@ -1088,7 +848,6 @@ export default function App() {
           onOpenPaymentModal={() => setIsPaymentModalOpen(true)}
           onOpenAuthModal={() => setIsAuthModalOpen(true)}
           isSignedIn={Boolean(authToken)}
-          onQuickLogin={handleQuickLogin}
           onLogout={handleLogout}
           onResetData={handleResetData}
           onNavigateToAdmin={() => navigateTab('admin')}

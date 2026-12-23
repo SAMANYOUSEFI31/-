@@ -3,6 +3,7 @@
  * Owner-delegated decisions (owner-decisions.md, row 20).
  */
 import { describe, it } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -67,7 +68,7 @@ describe('D1 default cycle = the live one, not the oldest', () => {
 });
 
 describe('D2 goal habits do not depend on a live cycle', () => {
-  const bf = read('src/features/battlefield/BattlefieldView.tsx');
+  const bf = readBattlefieldSource();
   it('no-cycle state still shows today\'s goal habits and a due goal-end review', () => {
     const empty = bf.slice(bf.indexOf('if (!currentCycle || !metrics) {'), bf.indexOf('const isAfterCycleEnd'));
     assert.match(empty, /<CompactEmptyCycleState/);
@@ -118,7 +119,7 @@ describe('D5–D6 archiving a goal or a habit gets Undo', () => {
 });
 
 describe('D7 unlogged-day card', () => {
-  const bf = read('src/features/battlefield/BattlefieldView.tsx');
+  const bf = readBattlefieldSource();
   const block = bf.slice(bf.indexOf('variant="unlogged"'), bf.indexOf('<WeeklyReviewCard'));
   it('«انجام دادم، ثبت نکردم» only goes to that day (no autopsy)', () => {
     assert.doesNotMatch(block, /onOpenAutopsy/);
@@ -191,7 +192,7 @@ describe('D12 archived goals stay reachable and restorable', () => {
 });
 
 describe('D13 next-move card closes on accept or dismiss, keeps no text copy', () => {
-  const src = read('src/features/battlefield/BattlefieldView.tsx');
+  const src = readBattlefieldSource();
   it('both buttons close it for the day', () => {
     // Owner wave 2026-12-15 item 6: embedded inside the missed-day card.
     assert.match(src, /!isNextMoveClosed \? \(\s*<NextMoveCard\s*embedded\s*onDismiss=/);

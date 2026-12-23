@@ -1,14 +1,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 
 describe('Battlefield standard microcopy clarity', () => {
-  const battlefieldPath = path.resolve(
-    process.cwd(),
-    'src/features/battlefield/BattlefieldView.tsx'
-  );
-  const source = fs.readFileSync(battlefieldPath, 'utf8');
+  const source = readBattlefieldSource();
 
   // ADR-030 §8: the explanation lives in an info tip beside the heading, not a permanent paragraph.
   it('explains that four pillars equal a standard day near the habit list', () => {

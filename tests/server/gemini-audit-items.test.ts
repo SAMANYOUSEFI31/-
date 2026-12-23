@@ -3,6 +3,7 @@
  * These pin the verdicts: what was already true stays true, what was fixed stays fixed.
  */
 import { describe, it, beforeEach } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -156,7 +157,7 @@ describe('Gemini item 6: an on-time offline tick is not a backfill', () => {
 
 describe('Gemini item 8: today\'s pillar tiles have no header Undo; yesterday\'s card keeps one', () => {
   it('a second tap is the undo on today\'s tiles', () => {
-    const view = read('src/features/battlefield/BattlefieldView.tsx');
+    const view = readBattlefieldSource();
     assert.doesNotMatch(view, /battlefield-pillar-undo-btn/);
     assert.match(view, /yesterdayUndo\.show/);
   });

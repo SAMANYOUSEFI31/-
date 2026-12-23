@@ -1,4 +1,5 @@
 import { describe, it } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,7 +10,7 @@ const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 describe('Wave 4 UX craft and WCAG floors', () => {
   it('yesterday ticks offer a 10s in-place Undo without a confirm modal', () => {
-    const view = read('src/features/battlefield/BattlefieldView.tsx');
+    const view = readBattlefieldSource();
     const undo = read('src/features/goals/UndoNotice.tsx');
     assert.match(view, /useUndoNotice/);
     // Gemini audit item 8: today's tiles undo by a second tap; yesterday's card keeps the in-place Undo.
@@ -72,7 +73,7 @@ describe('Wave 4 UX craft and WCAG floors', () => {
   it('loading skeleton is busy, notes distinguish local save from sync, PWA copy stays honest', () => {
     const skeleton = read('src/shared/components/feedback/ViewLoadingSkeleton.tsx');
     assert.match(skeleton, /aria-busy="true"/);
-    const view = read('src/features/battlefield/BattlefieldView.tsx');
+    const view = readBattlefieldSource();
     assert.match(view, /روی این دستگاه ذخیره شد/);
     assert.match(view, /همگام شد/);
     assert.match(view, /battlefield-offline-status/);
@@ -86,7 +87,7 @@ describe('Wave 4 UX craft and WCAG floors', () => {
   });
 
   it('Today stays the tick path: one day status panel, no goal tree, no purchase CTA on the view', () => {
-    const view = read('src/features/battlefield/BattlefieldView.tsx');
+    const view = readBattlefieldSource();
     assert.match(view, /<DayStatusHero /);
     assert.doesNotMatch(view, /CreateGoal|GoalTree|PaymentModal/);
   });

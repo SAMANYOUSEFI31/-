@@ -1,4 +1,5 @@
 import { describe, it } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,10 +7,7 @@ import path from 'node:path';
 const root = process.cwd();
 
 describe('Adaptive per-view layouts (BA-24 PR3)', () => {
-  const battlefield = fs.readFileSync(
-    path.join(root, 'src/features/battlefield/BattlefieldView.tsx'),
-    'utf8'
-  );
+  const battlefield = readBattlefieldSource();
   const dashboard = fs.readFileSync(
     path.join(root, 'src/features/dashboard/CycleDashboardView.tsx'),
     'utf8'

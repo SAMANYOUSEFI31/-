@@ -1,4 +1,5 @@
 import { describe, it, beforeEach } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -129,7 +130,7 @@ describe('Wave 2.1 locked civil day', () => {
     );
     const logsSrc = read('server/db/logs.ts');
     assert.match(logsSrc, /assertDayFactsEditable/);
-    const battlefield = read('src/features/battlefield/BattlefieldView.tsx');
+    const battlefield = readBattlefieldSource();
     assert.match(battlefield, /LATE_LOG_LABEL_FA/);
     assert.match(battlefield, /dayEditState\(selectedDate, logicalToday\)/);
     const flow = read('docs/current/flows/03-battlefield-and-day.md');

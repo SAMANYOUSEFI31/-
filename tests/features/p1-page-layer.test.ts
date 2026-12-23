@@ -3,6 +3,7 @@
  * Each block pins one class of defect so it cannot silently return.
  */
 import { describe, it } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -79,7 +80,7 @@ describe('P1-3 habit matrix: no percentage without a closed day (ADR-023 §5)', 
 
 describe('P1-4 battlefield density: one statement per state', () => {
   it('the standard-day rule is stated once and there is no separate mission heading', () => {
-    const src = stripComments(read('src/features/battlefield/BattlefieldView.tsx'));
+    const src = stripComments(readBattlefieldSource());
     const count = (re: RegExp) => (src.match(re) || []).length;
     assert.equal(count(/روز استاندارد \(/g), 0, 'helper must not repeat «روز استاندارد (…)»');
     assert.equal(count(/= روز استاندارد/g), 1, 'standard-day rule once');
@@ -89,7 +90,7 @@ describe('P1-4 battlefield density: one statement per state', () => {
 
 describe('P1-5 → ADR-030 §8 swipe hint removed', () => {
   it('the day swipe stays a silent shortcut; no on-screen hint row', () => {
-    const src = read('src/features/battlefield/BattlefieldView.tsx');
+    const src = readBattlefieldSource();
     assert.doesNotMatch(src, /battlefield-swipe-hint/);
     assert.doesNotMatch(src, /صفحه را به چپ یا راست بکشید/);
   });

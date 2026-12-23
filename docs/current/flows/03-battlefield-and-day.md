@@ -2,7 +2,7 @@
 
 [← فهرست](./README.md)
 
-منبع اصلی: `src/features/battlefield/BattlefieldView.tsx`، `src/features/battlefield/dueQueue.ts`، `shared/engine/bushidoCalculations.ts`.
+منبع اصلی: `src/features/battlefield/BattlefieldView.tsx` (روز، پایه‌ها، چینش) و کنارش `useBattlefieldDue.ts` (چه چیزی موعد دارد)، `dueQueue.ts` (کدام یکی نشان داده شود)، `components/BattlefieldDueSlot.tsx` (کارت‌ها)، `useDayNote.ts` (یادداشت، پیش‌نویس و ذخیره)؛ و `shared/engine/bushidoCalculations.ts`.
 
 ## ۰) خلاصه
 

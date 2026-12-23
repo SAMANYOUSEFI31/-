@@ -2,6 +2,7 @@
  * ADR-033 — shared UI patterns that replaced hand-built copies (ds-gaps §7).
  */
 import { describe, it } from 'node:test';
+import { readBattlefieldSource } from './battlefieldSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
@@ -20,7 +21,7 @@ describe('ADR-033 shared patterns', () => {
   });
 
   it('battlefield view-state banners are one InlineNotice (no hand-built copies)', () => {
-    const bf = read('src/features/battlefield/BattlefieldView.tsx');
+    const bf = readBattlefieldSource();
     // A future day has no banner: the day status panel says it (ADR-039).
     assert.doesNotMatch(bf, /battlefield-future-banner/);
     const over = read('src/features/battlefield/components/SeasonOverNotice.tsx');

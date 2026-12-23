@@ -1,4 +1,5 @@
 import { describe, it } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -72,7 +73,7 @@ describe('PR-W3 goal soft checks', () => {
   });
 
   it('stays off Battlefield and GoalsTodayBlock', () => {
-    const battlefield = readSrc('src/features/battlefield/BattlefieldView.tsx');
+    const battlefield = readBattlefieldSource();
     const today = readSrc('src/features/goals/GoalsTodayBlock.tsx');
     assert.doesNotMatch(battlefield, /GoalSoftChecks|goalSoftChecksCopy/);
     assert.doesNotMatch(today, /GoalSoftChecks|goalSoftChecksCopy/);

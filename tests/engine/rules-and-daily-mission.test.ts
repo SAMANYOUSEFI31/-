@@ -1,4 +1,5 @@
 import { describe, it } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -64,7 +65,7 @@ describe('Discipline rules and «مأموریت امروز» (ADR-038)', () => {
   });
 
   it('5. Battlefield keeps the cycle meaning line and has no separate special-mission tick', () => {
-    const content = read('src/features/battlefield/BattlefieldView.tsx');
+    const content = readBattlefieldSource();
     assert.ok(content.includes('currentCycle.targetTheme'));
     assert.doesNotMatch(content, /special-mission|specialMission|toggleSpecialMission/);
   });

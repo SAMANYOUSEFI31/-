@@ -1,4 +1,5 @@
 import { describe, it } from 'node:test';
+import { readBattlefieldSource } from '../contracts/battlefieldSource';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'path';
@@ -20,7 +21,7 @@ describe('Battlefield IA content (owner ذ)', () => {
   });
 
   it('does not mount a telemetry side panel or a notification banner on Battlefield', () => {
-    const view = read('src/features/battlefield/BattlefieldView.tsx');
+    const view = readBattlefieldSource();
     const shell = read('src/app/AppTabShell.tsx');
     assert.doesNotMatch(view, /sidePanel/);
     assert.doesNotMatch(shell, /sidePanel/);
