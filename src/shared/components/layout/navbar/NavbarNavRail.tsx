@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, LayoutGroup, useReducedMotion } from 'motion/react';
 import { PanelRightClose, PanelRightOpen } from 'lucide-react';
+import { primaryDestinationOf } from '../../../layout/primaryDestinations';
 import type { WindowSizeClass } from '../../../layout/windowSizeClass';
 import {
   NAV_ITEM_ICON_BOX_CLASS,
@@ -28,34 +29,13 @@ export interface NavbarNavRailProps {
   brand?: React.ReactNode;
   /** ADR-030 §3: cycle switcher and streak under the header. */
   hub?: React.ReactNode;
-  /** ADR-030 §3: account / pass / admin at the foot of the rail. */
-  account?: React.ReactNode;
-}
-
-function isCanonicalActive(activeTab: string, tabId: string): boolean {
-  if (tabId === 'dashboard') {
-    return activeTab === 'dashboard' || activeTab === 'cycle';
-  }
-  if (tabId === 'profile') {
-    return (
-      activeTab === 'profile' ||
-      activeTab === 'settings' ||
-      activeTab === 'habits' ||
-      activeTab === 'support' ||
-      activeTab === 'archives' ||
-      activeTab === 'court' ||
-      activeTab === 'database'
-    );
-  }
-  if (tabId === 'goals') {
-    return activeTab === 'goals';
-  }
-  return activeTab === tabId;
+  /** ADR-048: the pass offer at the foot of the rail (only without a usable pass). */
+  foot?: React.ReactNode;
 }
 
 /**
  * Medium/Expanded Navigation Rail — floating inset panel that also carries the hub
- * (brand, cycle, streak, account); there is no top bar on medium+ (ADR-030 §3).
+ * (brand, cycle, streak, pass); there is no top bar on medium+ (ADR-030 §3).
  * Collapsed = centred icons; expanded = icon at the start + label. Active: soft fill + accent
  * icon/label (one signal; the start-edge bar was dropped, ADR-032).
  */
@@ -68,7 +48,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
   onToggleRailExpanded,
   brand,
   hub,
-  account,
+  foot,
 }) => {
   const shouldReduceMotion = useReducedMotion();
   const showFullLabel = railExpanded;
@@ -109,7 +89,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
         <nav className="flex flex-col gap-1 w-full shrink-0" aria-label="ناوبری اصلی">
           {mainTabs.map((tab) => {
             const Icon = tab.icon;
-            const isActive = isCanonicalActive(activeTab, tab.id);
+            const isActive = primaryDestinationOf(activeTab) === tab.id;
             const label = showFullLabel ? tab.label : tab.shortLabel;
 
             return (
@@ -164,7 +144,7 @@ export const NavbarNavRail: React.FC<NavbarNavRailProps> = ({
           })}
         </nav>
 
-        {account ? <div className="mt-auto pt-3 w-full shrink-0">{account}</div> : null}
+        {foot ? <div className="mt-auto pt-3 w-full shrink-0">{foot}</div> : null}
       </aside>
     </LayoutGroup>
   );

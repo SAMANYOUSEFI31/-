@@ -17,6 +17,8 @@ import {
   queryAsksForToday,
 } from '../../src/features/archives/archiveLedger.js';
 
+import { primaryDestinationOf } from '../../src/shared/layout/primaryDestinations.js';
+
 const root = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
 
@@ -97,26 +99,16 @@ describe('Archive ledger (IA §۴.۵)', () => {
 });
 
 describe('Archive page IA content (owner ذ)', () => {
-  it('is not a fifth primary tab, and More stays lit while it is open', () => {
+  it('is not a fifth primary tab, and «حساب» stays lit while it is open', () => {
     const nav = read('src/shared/components/layout/Navbar.tsx');
-    assert.match(nav, /id: 'profile', label: 'بیشتر'/);
+    assert.match(nav, /id: 'profile', label: 'حساب'/);
     assert.doesNotMatch(nav, /id: 'archives'/);
     assert.match(nav, /سوابق فصل‌ها/);
 
-    for (const rel of [
-      'src/shared/components/layout/navbar/NavbarMobileNav.tsx',
-      'src/shared/components/layout/navbar/NavbarNavRail.tsx',
-    ]) {
-      const src = read(rel);
-      const dashboard = src.slice(src.indexOf("tabId === 'dashboard'"), src.indexOf("tabId === 'profile'"));
-      const profile = src.slice(src.indexOf("tabId === 'profile'"), src.indexOf("tabId === 'goals'"));
-      assert.doesNotMatch(dashboard, /archives|court|database/);
-      assert.match(profile, /activeTab === 'archives'/);
-      assert.match(profile, /activeTab === 'court'/);
-    }
+    for (const tab of ['archives', 'court', 'database']) assert.equal(primaryDestinationOf(tab), 'profile');
   });
 
-  it('keeps the More entry and the command shortcut', () => {
+  it('keeps the account entry and the command shortcut', () => {
     assert.match(read('src/features/profile/ProfileSettingsView.tsx'), /سوابق فصل‌ها/);
     assert.match(read('src/features/dashboard/CycleDashboardView.tsx'), /همهٔ فصل‌ها/);
   });

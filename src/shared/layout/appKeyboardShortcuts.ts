@@ -1,28 +1,28 @@
 /**
  * Canonical Alt+digit main-nav shortcuts (BA-24 PR5 / Adaptive Shell §4.3).
- * Alt+1 میدان · Alt+2 مسیر · Alt+3 بیشتر · Alt+4 سوابق · Alt+0 ادمین
+ * Alt+1 میدان · Alt+2 مسیر · Alt+3 اهداف · Alt+4 حساب · Alt+0 ادمین
  */
 
 export type AppShortcutTab =
   | 'battlefield'
   | 'dashboard'
+  | 'goals'
   | 'profile'
-  | 'archives'
   | 'admin';
 
 const CODE_TO_TAB: Record<string, AppShortcutTab> = {
   Digit1: 'battlefield',
   Digit2: 'dashboard',
-  Digit3: 'profile',
-  Digit4: 'archives',
+  Digit3: 'goals',
+  Digit4: 'profile',
   Digit0: 'admin',
 };
 
 const KEY_TO_TAB: Record<string, AppShortcutTab> = {
   '1': 'battlefield',
   '2': 'dashboard',
-  '3': 'profile',
-  '4': 'archives',
+  '3': 'goals',
+  '4': 'profile',
   '0': 'admin',
 };
 

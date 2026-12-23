@@ -283,7 +283,7 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
       id="first-run-tour-container"
       className="fixed inset-0 layer-dialog pointer-events-none select-none"
       dir="rtl"
-      aria-label="راهنمای شروع بوشیدو"
+      aria-label="آشنایی با میدان"
       role="region"
     >
       {/* 
@@ -378,8 +378,8 @@ export const FirstRunTour: React.FC<FirstRunTourProps> = ({
                 id="first-run-tour-close-btn"
                 type="button"
                 onClick={onSkip}
-                title="بستن راهنما"
-                aria-label="بستن راهنما"
+                title="بستن"
+                aria-label="بستن"
               >
                 <X className="w-3.5 h-3.5" />
               </Button>

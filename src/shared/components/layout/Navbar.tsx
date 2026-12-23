@@ -10,7 +10,6 @@ import {
   Sunrise, 
   Mountain, 
   Archive, 
-  Menu, 
   Flame, 
   AlertTriangle, 
   ChevronDown,
@@ -21,7 +20,7 @@ import {
   X,
   Target
 } from 'lucide-react';
-import { NavbarStatusControls, NavbarRailStreak, NavbarRailAccount } from './navbar/NavbarStatusControls';
+import { NavbarStatusControls, NavbarRailStreak, NavbarRailPass } from './navbar/NavbarStatusControls';
 import { NavbarStreakInfoModal } from './navbar/NavbarStreakInfoModal';
 import { NavbarMobileNav } from './navbar/NavbarMobileNav';
 import { NavbarNavRail } from './navbar/NavbarNavRail';
@@ -46,7 +45,6 @@ interface NavbarProps {
   userProfile: UserProfile;
   featureFlags?: FeatureFlags | null;
   onOpenPaymentModal: () => void;
-  onOpenAuthModal: () => void;
   onOpenIncompleteAutopsy?: () => void;
   onOpenNewCycleModal?: () => void;
   onDeleteCycle?: (cycleId: string) => void;
@@ -64,12 +62,11 @@ const NavbarComponent: React.FC<NavbarProps> = ({
   userProfile,
   featureFlags = null,
   onOpenPaymentModal,
-  onOpenAuthModal,
   onOpenIncompleteAutopsy,
   onOpenNewCycleModal,
   onDeleteCycle
 }) => {
-  const navProfile = { hasPass: hasUsablePass(resolveOfferStatus(userProfile)), isAdmin: userProfile.isAdmin };
+  const hasPass = hasUsablePass(resolveOfferStatus(userProfile));
   const displayedIncompleteCount = incompleteUnresolvedCount !== undefined ? incompleteUnresolvedCount : metrics.incompleteUnresolvedCount;
   const shouldReduceMotion = useReducedMotion();
   const sizeClass = useWindowSizeClass();
@@ -230,21 +227,15 @@ const NavbarComponent: React.FC<NavbarProps> = ({
     };
   }, [isCycleDropdownOpen]);
 
-  // Compact bottom nav: Goals is a 4th tab when flag is on (Saman D2 decision خ.۲).
-  // «بیشتر» still hosts secondary shortcuts (including a Goals shortcut for coexistence).
+  // ADR-048: three jobs and one labelled door to the account. Goals is a main tab when its flag
+  // is on (Saman D2 decision خ.۲). «حساب» is the only way in: no second account or admin button.
   const goalsTab = { id: 'goals', label: 'اهداف', shortLabel: 'اهداف', icon: Target };
-  const mainTabs = goalsEnabled
-    ? [
-        { id: 'battlefield', label: 'میدان', shortLabel: 'میدان', icon: Sunrise },
-        { id: 'dashboard', label: 'مسیر', shortLabel: 'مسیر', icon: Mountain },
-        goalsTab,
-        { id: 'profile', label: 'بیشتر', shortLabel: 'بیشتر', icon: Menu },
-      ]
-    : [
-        { id: 'battlefield', label: 'میدان', shortLabel: 'میدان', icon: Sunrise },
-        { id: 'dashboard', label: 'مسیر', shortLabel: 'مسیر', icon: Mountain },
-        { id: 'profile', label: 'بیشتر', shortLabel: 'بیشتر', icon: Menu },
-      ];
+  const mainTabs = [
+    { id: 'battlefield', label: 'میدان', shortLabel: 'میدان', icon: Sunrise },
+    { id: 'dashboard', label: 'مسیر', shortLabel: 'مسیر', icon: Mountain },
+    ...(goalsEnabled ? [goalsTab] : []),
+    { id: 'profile', label: 'حساب', shortLabel: 'حساب', icon: User },
+  ];
 
   // Medium/expanded rail uses the same destinations (Goals when flag is on).
   const railTabs = mainTabs;
@@ -493,15 +484,10 @@ const NavbarComponent: React.FC<NavbarProps> = ({
 
             {/* Primary destinations live in Bottom Nav (compact) or Nav Rail (medium+) — hub stays status-only */}
             <NavbarStatusControls
-              activeTab={activeTab}
-              displayedIncompleteCount={displayedIncompleteCount}
+              hasPass={hasPass}
               metrics={metrics}
-              onOpenAuthModal={onOpenAuthModal}
-              onOpenIncompleteAutopsy={onOpenIncompleteAutopsy}
               onOpenPaymentModal={onOpenPaymentModal}
-              onSelectTab={onSelectTab}
               setShowStreakInfo={setShowStreakInfo}
-              userProfile={navProfile}
             />
           </div>
         </PageContainer>
@@ -555,16 +541,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
               />
             </div>
           }
-          account={
-            <NavbarRailAccount
-              expanded={railExpanded}
-              activeTab={activeTab}
-              userProfile={navProfile}
-              onOpenAuthModal={onOpenAuthModal}
-              onOpenPaymentModal={onOpenPaymentModal}
-              onSelectTab={onSelectTab}
-            />
-          }
+          foot={hasPass ? null : <NavbarRailPass expanded={railExpanded} onOpenPaymentModal={onOpenPaymentModal} />}
         />
       )}
 

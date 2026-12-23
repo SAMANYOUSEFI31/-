@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion, LayoutGroup } from 'motion/react';
+import { primaryDestinationOf } from '../../../layout/primaryDestinations';
 
 export interface MobileNavTab {
   id: string;
@@ -14,27 +15,6 @@ export interface NavbarMobileNavProps {
   handleTabClick: (tabId: string) => void;
   mainTabs: MobileNavTab[];
   shouldReduceMotion: boolean | null;
-}
-
-function isCanonicalActive(activeTab: string, tabId: string): boolean {
-  if (tabId === 'dashboard') {
-    return activeTab === 'dashboard' || activeTab === 'cycle';
-  }
-  if (tabId === 'profile') {
-    return (
-      activeTab === 'profile' ||
-      activeTab === 'settings' ||
-      activeTab === 'habits' ||
-      activeTab === 'support' ||
-      activeTab === 'archives' ||
-      activeTab === 'court' ||
-      activeTab === 'database'
-    );
-  }
-  if (tabId === 'goals') {
-    return activeTab === 'goals';
-  }
-  return activeTab === tabId;
 }
 
 /** Compact-only floating bottom capsule. Hidden for medium/expanded (Navigation Rail). */
@@ -66,7 +46,7 @@ export const NavbarMobileNav: React.FC<NavbarMobileNavProps> = ({
           <div className={`grid ${colsClass} relative items-center gap-1`}>
             {mainTabs.map((tab) => {
               const Icon = tab.icon;
-              const isActive = isCanonicalActive(activeTab, tab.id);
+              const isActive = primaryDestinationOf(activeTab) === tab.id;
               const label = tab.shortLabel || tab.label;
 
               return (

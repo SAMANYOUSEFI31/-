@@ -29,7 +29,7 @@
     {
       "id": "old-tab-names",
       "pattern": "نبرد|اتاق فرماندهی",
-      "message": "The four tabs are میدان · مسیر · اهداف · بیشتر (PRD 3.1); a season is «فصل», a day is «روز», never «نبرد» (الف۲)",
+      "message": "The four tabs are میدان · مسیر · اهداف · حساب (ADR-048); a season is «فصل», a day is «روز», never «نبرد» (الف۲)",
       "allow": []
     },
     {

@@ -27,8 +27,8 @@ describe('Battlefield IA content (owner ذ)', () => {
     assert.doesNotMatch(view, /reminder|NotificationBanner|AppUpdateBanner/i);
   });
 
-  it('keeps the fourth tab label «بیشتر»', () => {
+  it('keeps the last tab label «حساب» (ADR-048)', () => {
     const nav = read('src/shared/components/layout/Navbar.tsx');
-    assert.match(nav, /id: 'profile', label: 'بیشتر'/);
+    assert.match(nav, /id: 'profile', label: 'حساب'/);
   });
 });

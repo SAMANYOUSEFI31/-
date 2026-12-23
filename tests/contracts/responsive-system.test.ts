@@ -50,8 +50,8 @@ describe('ADR-032 responsive system', () => {
   it('compact header controls keep a 44px touch target', () => {
     assert.match(read('src/shared/components/layout/layoutPrimitives.css'), /\.hit-y-44::before\s*\{[^}]*top:\s*calc\(50% - 22px\)/s);
     const status = read('src/shared/components/layout/navbar/NavbarStatusControls.tsx');
-    // ADR-039 hub control: every compact status/account control is one quiet form with the 44px hit area.
-    assert.equal(status.match(/className="ds-hub-control (?:layout-admin-action )?hit-y-44/g)?.length, 4);
+    // ADR-039 hub control: every compact status control is one quiet form with the 44px hit area.
+    assert.equal(status.match(/className="ds-hub-control hit-y-44/g)?.length, 2);
     assert.match(read('src/design-system/patterns.css'), /\.ds-hub-control\s*\{[^}]*position:\s*relative/s);
   });
 

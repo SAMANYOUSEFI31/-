@@ -79,7 +79,7 @@ export const IosInstallTip: React.FC<IosInstallTipProps> = ({
         <motion.aside
           id="ios-install-tip"
           role="region"
-          aria-label="راهنمای افزودن به صفحه اصلی در آیفون"
+          aria-label="افزودن به صفحه اصلی در آیفون"
           initial={{ opacity: 0, y: 20, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.98 }}
@@ -102,7 +102,7 @@ export const IosInstallTip: React.FC<IosInstallTipProps> = ({
                 <Button variant="icon"
                   type="button"
                   onClick={handleDismiss}
-                  aria-label="بستن راهنما"
+                  aria-label="بستن"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </Button>
