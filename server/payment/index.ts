@@ -6,3 +6,4 @@
 export * from './types.js';
 export * from './transitions.js';
 export * from './adapter.js';
+export * from './settle.js';

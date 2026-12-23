@@ -87,6 +87,7 @@ import type { PassRequiredNotice } from './features/payment/PassRequiredDialog';
 import { passPauseOffer } from './app/passPauseOffer';
 import { useGuideHints } from './app/useGuideHints';
 import { SeasonGapNotice } from './app/SeasonGapNotice';
+import { usePaymentReturn } from './app/usePaymentReturn';
 import { usePassPause } from './app/usePassPause';
 
 
@@ -635,6 +636,15 @@ export default function App() {
     showAppToast,
     saveLog: handleUpdateLog,
   });
+  const { returnedAuthority, closePayment } = usePaymentReturn({
+    isSignedIn: Boolean(authToken),
+    userProfile: systemState.userProfile,
+    setPaymentOpen: setIsPaymentModalOpen,
+    setAuthOpen: setIsAuthModalOpen,
+    onUpgradeSuccess: handleUpgradeSuccess,
+    showToast: showAppToast,
+  });
+
   const passPause = usePassPause({ authToken, logicalToday, onPassUpdated: handleUpgradeSuccess, onShowToast: showAppToast });
 
   // ADR-031: live updates from other tabs and devices.
@@ -1099,6 +1109,7 @@ export default function App() {
           currentCycle={currentCycle}
           cycles={systemState.cycles}
           isPaymentModalOpen={isPaymentModalOpen}
+          returnedPaymentAuthority={returnedAuthority}
           passRequired={passRequired}
           onClosePassRequired={() => setPassRequired(null)}
           onSeePassesFromPassRequired={() => {
@@ -1130,7 +1141,7 @@ export default function App() {
           onSelectAutopsyLog={nextLog => setAutopsyTargetLog(nextLog)}
           onSaveAutopsyLog={guideHints.saveAutopsyLog}
           onCloseAutopsy={() => setAutopsyTargetLog(null)}
-          onClosePayment={() => setIsPaymentModalOpen(false)}
+          onClosePayment={closePayment}
           onUpgradeSuccess={handleUpgradeSuccess}
           // AuthModal calls onClose right after onAuthSuccess; the ref is already set then.
           onCloseAuth={() => handleCloseAuth(Boolean(authTokenRef.current))}

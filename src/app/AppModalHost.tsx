@@ -28,6 +28,7 @@ export interface AppModalHostProps {
   currentCycle: Cycle | null;
   cycles: Cycle[];
   isPaymentModalOpen: boolean;
+  returnedPaymentAuthority?: string | null;
   isAuthModalOpen: boolean;
   isCreateCycleModalOpen: boolean;
   isDisciplineRulesOpen: boolean;
@@ -105,6 +106,7 @@ export function AppModalHost({
   currentCycle,
   cycles,
   isPaymentModalOpen,
+  returnedPaymentAuthority = null,
   isAuthModalOpen,
   isCreateCycleModalOpen,
   isDisciplineRulesOpen,
@@ -198,6 +200,7 @@ export function AppModalHost({
         isOpen={isPaymentModalOpen}
         onClose={onClosePayment}
         onUpgradeSuccess={onUpgradeSuccess}
+        returnedAuthority={returnedPaymentAuthority}
       />
 
       <PassRequiredDialog

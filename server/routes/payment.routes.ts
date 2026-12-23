@@ -2,15 +2,21 @@ import express from 'express';
 import {
   findUserById,
   createSubscriptionRecord,
-  completeSubscription,
-  markSubscriptionFailed,
   findSubscriptionByAuthority,
   getUserSubscriptions,
   getPlanById,
   isValidPlanId,
   getAllPlans
 } from '../db/index.js';
-import { getPaymentAdapter } from '../payment/index.js';
+import {
+  getPaymentAdapter,
+  PAYMENT_CALLBACK_PATH,
+  paymentCallbackUrl,
+  reconcilePendingPayments,
+  settlePayment
+} from '../payment/index.js';
+import { isCronRequest } from '../utils/cronAuth.js';
+import { PAYMENT_RETURN_PATH, PAYMENT_RETURN_PARAM } from '../../shared/config/paymentReturn.js';
 import {
   authMiddleware,
   AuthenticatedRequest
@@ -79,7 +85,8 @@ export function registerPaymentRoutes(app: express.Express): void {
           userId,
           planId: plan.id,
           amount: trustedAmount,
-          description: trustedDescription
+          description: trustedDescription,
+          callbackUrl: paymentCallbackUrl()
         });
       } catch (error) {
         const normalized = adapter.normalizeProviderError(error);
@@ -167,82 +174,12 @@ export function registerPaymentRoutes(app: express.Express): void {
         });
       }
 
-      let verifyResult;
-      try {
-        verifyResult = await adapter.verifyPayment({
-          authority,
-          expectedAmount: existingSub.amount
-        });
-      } catch (error) {
-        const normalized = adapter.normalizeProviderError(error);
-        // Thrown exception (timeout, transport drop, generic error) during verify:
-        // Subscription MUST REMAIN PENDING! Do NOT mark failed. Do NOT grant the pass.
-        const statusCode = normalized.retryable ? 503 : 400;
-        return res.status(statusCode).json({
-          code: normalized.code,
-          messageFa: normalized.messageFa,
-          retryable: normalized.retryable
-        });
+      const settled = await settlePayment(existingSub, adapter, { expectedUserId: userId });
+      if (settled.status !== 'paid') {
+        const { httpStatus, status: _status, ...body } = settled;
+        return res.status(httpStatus).json(body);
       }
-
-      if (!verifyResult || !verifyResult.success || verifyResult.status === 'FAILED') {
-        const isRetryable = Boolean(
-          verifyResult?.retryable ||
-          verifyResult?.failureClassification === 'RETRYABLE_ERROR' ||
-          verifyResult?.failureClassification === 'AMBIGUOUS_RESULT'
-        );
-        const isDefinitive = !isRetryable && (
-          verifyResult?.failureClassification === 'DEFINITIVE_REJECTION' ||
-          verifyResult?.retryable === false
-        );
-
-        if (isDefinitive) {
-          // Only a definitive normalized non-retryable rejection may call markSubscriptionFailed
-          await markSubscriptionFailed(authority, verifyResult?.errorMessageFa || 'تراکنش توسط درگاه تایید نشد.');
-          return res.status(400).json({
-            code: verifyResult?.errorCode || 'PAYMENT_FAILED',
-            messageFa: verifyResult?.errorMessageFa || 'تراکنش توسط درگاه تایید نشد.',
-            retryable: false
-          });
-        } else {
-          // Retryable timeout, transport failure, temporary unavailability, or ambiguous result:
-          // Subscription MUST REMAIN PENDING! Do NOT mark failed. Do NOT grant the pass.
-          return res.status(503).json({
-            code: verifyResult?.errorCode || 'PAYMENT_TEMPORARY_ERROR',
-            messageFa: verifyResult?.errorMessageFa || 'پاسخ قطعی از درگاه دریافت نشد. وضعیت تراکنش در انتظار تایید باقی ماند.',
-            retryable: true
-          });
-        }
-      }
-
-      // Provider claimed success (verifyResult.success === true && verifyResult.status === 'SUCCESS')
-      // Validate Provider-confirmed refId evidence (Task 1)
-      const confirmedRefId = typeof verifyResult.refId === 'string' ? verifyResult.refId.trim() : '';
-      if (!confirmedRefId) {
-        return res.status(503).json({
-          code: 'INVALID_PROVIDER_SUCCESS_RESPONSE',
-          messageFa: 'پاسخ تایید درگاه فاقد شناسه پیگیری معتبر است. وضعیت تراکنش در انتظار بررسی باقی ماند.',
-          retryable: true,
-          failureClassification: 'AMBIGUOUS_RESULT'
-        });
-      }
-
-      // cardPan may be absent if provider does not supply it; do not invent fake cardPan
-      const confirmedCardPan = typeof verifyResult.cardPan === 'string' && verifyResult.cardPan.trim()
-        ? verifyResult.cardPan.trim()
-        : null;
-
-      // 5. Atomic Completion & Entitlement Activation
-      const completed = await completeSubscription(
-        authority,
-        confirmedRefId,
-        confirmedCardPan,
-        { expectedUserId: userId }
-      );
-
-      if (!completed) {
-        return res.status(404).json({ code: 'NOT_FOUND', messageFa: 'رکورد تراکنش یافت نشد.' });
-      }
+      const { completed } = settled;
 
       res.json({
         status: 100,
@@ -258,6 +195,43 @@ export function registerPaymentRoutes(app: express.Express): void {
         },
         user: completed.user ? toPublicUser(completed.user) : completed.user
       });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  /**
+   * The gateway sends the payer's browser here (GET, or a form POST at some gateways). There may be
+   * no session: bank apps often come back in another browser. The purchase is settled for the
+   * account that started it, as the gateway confirms it, and the app then shows that account the
+   * result. The response carries nothing about the purchase.
+   */
+  const handleGatewayReturn = async (req: express.Request, res: express.Response) => {
+    let authority: string | null = null;
+    try {
+      const adapter = getPaymentAdapter();
+      authority = adapter?.readReturnAuthority({ ...req.query, ...(req.body ?? {}) }) ?? null;
+      const sub = authority ? await findSubscriptionByAuthority(authority) : null;
+      if (!sub) authority = null;
+      else if (adapter && sub.status === 'PENDING') await settlePayment(sub, adapter);
+    } catch (error) {
+      // The row is still PENDING: the app asks again on arrival, and the daily sweep after that.
+      console.error(JSON.stringify({ event: 'payment_return_failed', errorName: error instanceof Error ? error.name : 'unknown' }));
+    }
+    const query = authority ? `?${PAYMENT_RETURN_PARAM}=${encodeURIComponent(authority)}` : '';
+    res.setHeader('Cache-Control', 'no-store');
+    res.redirect(303, `${PAYMENT_RETURN_PATH}${query}`);
+  };
+  app.get(PAYMENT_CALLBACK_PATH, handleGatewayReturn);
+  app.post(PAYMENT_CALLBACK_PATH, express.urlencoded({ extended: false, limit: '10kb' }), handleGatewayReturn);
+
+  /** Daily sweep (vercel.json `crons`) for payers who paid and never came back. */
+  app.get('/api/payment/reconcile', async (req, res, next) => {
+    if (!isCronRequest(req)) {
+      return res.status(401).json({ code: 'UNAUTHORIZED', messageFa: 'این مسیر فقط برای زمان‌بند سرور است.' });
+    }
+    try {
+      res.json({ success: true, ...(await reconcilePendingPayments()) });
     } catch (error) {
       next(error);
     }
