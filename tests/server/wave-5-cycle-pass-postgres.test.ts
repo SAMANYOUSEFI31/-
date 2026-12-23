@@ -104,12 +104,22 @@ describe('Cycle Pass — real PostgreSQL', () => {
 
   it('ADR-049 sweep: the gateway return and the sweep at once still give one pass; a deleted payer is skipped', async (t) => {
     if (!available) return t.skip('no local PostgreSQL reachable');
+    // Hold the gateway's answer until both paths have asked, so they always overlap: otherwise the
+    // return can finish before the sweep lists its rows, and there is no race left to test.
+    let asked = 0;
+    let release = () => {};
+    const bothAsked = new Promise<void>((resolve) => { release = resolve; });
     setPaymentAdapterOverride({
       name: 'test', mode: 'provider-test',
       requestPayment: async () => { throw new Error('unused'); },
       buildRedirectUrl: (a) => a,
       readReturnAuthority: () => null,
-      verifyPayment: async () => ({ success: true, status: 'SUCCESS', refId: 'REF-SWEEP' }),
+      verifyPayment: async () => {
+        asked += 1;
+        if (asked === 2) release();
+        await bothAsked;
+        return { success: true, status: 'SUCCESS', refId: 'REF-SWEEP' };
+      },
       normalizeProviderError: () => ({ code: 'X', messageFa: 'x', retryable: true }),
     });
     try {
