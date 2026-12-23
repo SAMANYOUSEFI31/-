@@ -14,6 +14,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { getPaymentAdapter, reconcilePendingPayments, setPaymentAdapterOverride, settlePayment } from '../../server/payment/index.js';
 import { PrismaClient } from '@prisma/client';
 import {
   setPrismaState,
@@ -99,6 +100,31 @@ describe('Cycle Pass — real PostgreSQL', () => {
     const b = (await db.user.findUnique({ where: { id: 'pB' } }))!;
     assert.equal(b.passPlanId, null);
     assert.equal(b.passExpiresAt, null);
+  });
+
+  it('ADR-049 sweep: the gateway return and the sweep at once still give one pass; a deleted payer is skipped', async (t) => {
+    if (!available) return t.skip('no local PostgreSQL reachable');
+    setPaymentAdapterOverride({
+      name: 'test', mode: 'provider-test',
+      requestPayment: async () => { throw new Error('unused'); },
+      buildRedirectUrl: (a) => a,
+      readReturnAuthority: () => null,
+      verifyPayment: async () => ({ success: true, status: 'SUCCESS', refId: 'REF-SWEEP' }),
+      normalizeProviderError: () => ({ code: 'X', messageFa: 'x', retryable: true }),
+    });
+    try {
+      const sub = await createSubscriptionRecord({ userId: 'pB', planId: 'cycle_pass_90d', amount: 189000, authority: 'W5-SWEEP' });
+      const hourAgo = new Date(Date.now() - 3_600_000);
+      await db.subscription.update({ where: { authority: 'W5-SWEEP' }, data: { createdAt: hourAgo } });
+      await db.subscription.create({ data: { planId: 'cycle_pass_90d', amount: 189000, authority: 'W5-GONE', createdAt: hourAgo } });
+      const [summary] = await Promise.all([reconcilePendingPayments(), settlePayment(sub, getPaymentAdapter()!)]);
+      assert.equal(summary.checked, 1);
+      const b = (await db.user.findUnique({ where: { id: 'pB' } }))!;
+      assert.equal(Math.round((b.passExpiresAt!.getTime() - Date.now()) / 86_400_000), 90);
+      assert.equal((await db.subscription.findUnique({ where: { authority: 'W5-GONE' } }))!.status, 'PENDING');
+    } finally {
+      setPaymentAdapterOverride(null);
+    }
   });
 
   it('reset keeps the free-season marker and the pass (account level)', async (t) => {

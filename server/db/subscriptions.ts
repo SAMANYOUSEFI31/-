@@ -330,6 +330,25 @@ export async function findSubscriptionByAuthority(authority: string): Promise<DB
   return found || null;
 }
 
+/** Open purchases of existing accounts started in [from, to), oldest first (payment sweep). */
+export async function listPendingSubscriptions(from: Date, to: Date, limit: number): Promise<DBSubscription[]> {
+  if (isPrismaAvailable && prisma) {
+    const rows = await prisma.subscription.findMany({
+      where: { status: 'PENDING', userId: { not: null }, createdAt: { gte: from, lt: to } },
+      orderBy: { createdAt: 'asc' },
+      take: limit
+    });
+    return rows.map(mapPrismaSubscription);
+  }
+  return memoryStore.subscriptions
+    .filter(s => {
+      const at = Date.parse(s.createdAt);
+      return s.status === 'PENDING' && Boolean(s.userId) && at >= from.getTime() && at < to.getTime();
+    })
+    .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))
+    .slice(0, limit);
+}
+
 /**
  * Gets subscriptions belonging to a user.
  * When Prisma is active, queries Prisma directly. Failures propagate.

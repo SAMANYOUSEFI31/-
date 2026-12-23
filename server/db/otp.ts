@@ -90,11 +90,16 @@ export async function findLatestOtpChallenge(
   return found || null;
 }
 
+/** A code lives for minutes; the row (it holds a phone number) is dropped after a day. */
+export const OTP_RECORD_TTL_MS = 24 * 60 * 60 * 1000;
+
 /**
  * Creates persistent OTP record (supersedes previous unverified challenges for same phone + purpose)
  */
 export async function createOtpRecord(data: DBOtpCode): Promise<DBOtpCode> {
+  const staleBefore = new Date(Date.now() - OTP_RECORD_TTL_MS);
   if (isPrismaAvailable && prisma) {
+    await prisma.otpCode.deleteMany({ where: { expiresAt: { lt: staleBefore } } });
     // Invalidate existing unverified challenges in Prisma
     await prisma.otpCode.updateMany({
       where: {
@@ -130,7 +135,9 @@ export async function createOtpRecord(data: DBOtpCode): Promise<DBOtpCode> {
 
   // Fallback local memory & file store
   memoryStore.otpCodes = memoryStore.otpCodes.filter(
-    o => !(o.identifier === data.identifier && o.purpose === data.purpose && !o.verified)
+    o =>
+      new Date(o.expiresAt) >= staleBefore &&
+      !(o.identifier === data.identifier && o.purpose === data.purpose && !o.verified)
   );
   memoryStore.otpCodes.push(data);
   return data;
