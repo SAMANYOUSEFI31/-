@@ -5,7 +5,9 @@
 import { logBelongsToCycle } from './cycleDayRange';
 import { isSeasonOver, isSeasonSettled } from './cycleEnd';
 import type { Cycle, DailyLog } from '../types';
-import { daysBetween } from '../utils/dateUtils';
+import { NO_GOAL_FOCUS } from './dayFocus';
+import { seasonDays } from './seasonDays';
+import { addDaysToDate, daysBetween } from '../utils/dateUtils';
 import { isUnloggedDayLog } from './bushidoCalculations';
 import { isSampleCycle } from './sampleData';
 
@@ -35,6 +37,22 @@ export function daysSinceLastHomeLog(
   const last = realDates[realDates.length - 1] ?? cycle.startDate;
   if (last >= logicalToday) return 0;
   return Math.max(0, daysBetween(last, logicalToday));
+}
+
+const LONE_SLIP_LOOKBACK_DAYS = 3;
+
+/**
+ * Yesterday is the only slip of late (ADR-052 §3): it is a day of this season that fell short, and
+ * every season day before it (up to three, at least one) was standard. Only then is «one missed day
+ * does not undo the habit» true; after an irregular week it would be false comfort.
+ */
+export function isLoneSlip(cycle: Cycle | null | undefined, logs: DailyLog[], logicalToday: string): boolean {
+  if (!cycle || isSampleCycle(cycle)) return false;
+  // Whether a day is standard does not depend on its mission, so no goal data is needed.
+  const days = seasonDays(cycle, logs, logicalToday, NO_GOAL_FOCUS);
+  const at = days.findIndex((d) => d.date === addDaysToDate(logicalToday, -1));
+  if (at < 1 || days[at].state === 'standard') return false;
+  return days.slice(Math.max(0, at - LONE_SLIP_LOOKBACK_DAYS), at).every((d) => d.state === 'standard');
 }
 
 export function returnNoticeFa(band: AbsenceBand, cycleEnded: boolean): string | null {
