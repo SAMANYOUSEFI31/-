@@ -14,6 +14,8 @@ import {
   findDueMonthReview, findDueWeeklyWindow, monthReviewTarget, previousMonthNote, seasonStations,
 } from '../../shared/engine/reviewEngine.js';
 import { seasonReturnNoticeFa } from '../../shared/engine/returnAbsence.js';
+import { buildSeasonStory } from '../../shared/engine/seasonStory.js';
+import { MonthReview, type MonthReviewProps } from '../../src/features/reviews/MonthReview.js';
 import { nextSeasonMonth, seasonDayLabelFa } from '../../shared/engine/seasonMonths.js';
 import { decideSeasonContinue, monthsToReturn } from '../../shared/offer/entitlement.js';
 import { addDaysToDate } from '../../shared/utils/dateUtils.js';
@@ -273,4 +275,22 @@ it('a month has one review, also when the purchase and this device both end in s
   decide!('continue', 'سبک‌تر');
   decide!('continue', 'سبک‌تر');
   assert.equal(saved.length, 1);
+});
+
+it('«مرور ماه» offers the month card before the question, and only when there is one', () => {
+  const c = season(60);
+  const target = monthReviewTarget(c, [c], day(31))!;
+  const period = { periodStart: day(1), periodEnd: day(30) };
+  const logs = [log(1, PILLARS)];
+  const report = buildMonthReport({ cycle: c, period, logs, logicalToday: day(31), goalFocus: NO_GOAL_FOCUS, habits: [] });
+  const story = buildSeasonStory(c, logs, [c], day(31), NO_GOAL_FOCUS, target.station);
+  const render = (over: Partial<MonthReviewProps>) =>
+    renderToStaticMarkup(
+      React.createElement(MonthReview, { open: true, cycle: c, target, report, onDecide: () => {}, onClose: () => {}, ...over })
+    );
+  const html = render({ story });
+  const at = html.indexOf('month-review-story-btn');
+  assert.ok(at > html.indexOf('month-review-days'), 'after the report');
+  assert.ok(at < html.indexOf('month-review-note'), 'before the question');
+  assert.doesNotMatch(render({ story: null }), /month-review-story-btn/);
 });
