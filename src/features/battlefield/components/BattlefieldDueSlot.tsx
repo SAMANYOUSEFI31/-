@@ -84,7 +84,7 @@ export function BattlefieldDueSlot({
   const {
     unresolvedPastLogs, isMissedDayReviewHidden, dismissMissedDayReview,
     unloggedPastLogs, isUnloggedHidden, dismissUnloggedReview,
-    nextMoveKey, isNextMoveClosed, setNextMoveClosedOn,
+    nextMoveKey, isNextMoveClosed, setNextMoveClosedOn, loneSlip, hardDay,
     snoozeWeekly, cycleEndSnoozeUntil, snoozeCycleEnd, dueWeeklyWindow, weeklyCounts, dueMonth,
     dueGoalEnd, dueGoalEndCounts, dueGoalEndChildren, snoozeGoalEnd,
   } = due;
@@ -134,6 +134,7 @@ export function BattlefieldDueSlot({
           setNextMoveClosedOn(logicalToday);
           writeReturnMove({ returnMove: move, returnMoveDone: false });
         }}
+        hardDay={hardDay}
       />
     ) : null;
 
@@ -184,6 +185,7 @@ export function BattlefieldDueSlot({
       variant="incomplete"
       nextMove={nextMoveSlot}
       pillars={yesterdayPillars}
+      loneSlip={loneSlip}
     />
   ) : showUnloggedReview ? (
     <MissedDayReviewCard
@@ -196,6 +198,7 @@ export function BattlefieldDueSlot({
       onDismiss={dismissUnloggedReview}
       nextMove={nextMoveSlot}
       pillars={yesterdayPillars}
+      loneSlip={loneSlip}
     />
   ) : showWeeklyReview && dueWeeklyWindow ? (
     <WeeklyReviewCard

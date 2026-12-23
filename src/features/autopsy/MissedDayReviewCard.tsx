@@ -28,6 +28,8 @@ export interface MissedDayReviewCardProps {
    * place (late label, ADR-038 window) instead of sending the user to yesterday.
    */
   pillars?: React.ReactNode;
+  /** `isLoneSlip`: the days before yesterday were all standard, so the calm line about one day is true. */
+  loneSlip?: boolean;
 }
 
 /**
@@ -43,6 +45,7 @@ export const MissedDayReviewCard: React.FC<MissedDayReviewCardProps> = ({
   onMarkAbsent,
   nextMove,
   pillars,
+  loneSlip = false,
 }) => {
   const primaryLog = unresolvedLogs[0];
   const dayCount = unresolvedLogs.length;
@@ -94,8 +97,12 @@ export const MissedDayReviewCard: React.FC<MissedDayReviewCardProps> = ({
       description={
         pillars
           ? isUnlogged
-            ? 'اگر انجامش دادی همین‌جا تیک بزن. ثبت‌نشدن یعنی شکست نیست.'
-            : 'پایه‌ای که انجام دادی و جا ماند را همین‌جا تیک بزن؛ مرور اختیاری است.'
+            ? loneSlip
+              ? 'اگر انجامش دادی همین‌جا تیک بزن. یک روز جاافتاده عادت را از بین نمی‌برد؛ مهم امروز است.'
+              : 'اگر انجامش دادی همین‌جا تیک بزن. ثبت‌نشدن یعنی شکست نیست.'
+            : loneSlip
+              ? 'پایه‌ای که انجام دادی و جا ماند را همین‌جا تیک بزن. یک روز ناقص عادت را از بین نمی‌برد؛ مهم امروز است.'
+              : 'پایه‌ای که انجام دادی و جا ماند را همین‌جا تیک بزن؛ مرور اختیاری است.'
           : isUnlogged
             ? 'برای این روز هنوز ثبتی نیست. ثبت‌نشدن یعنی شکست نیست — فقط هنوز مشخص نکرده‌ای.'
             : 'ثبت امروز باز است. اگر می‌خواهی، یک روز ناقص را کوتاه مرور کن — دلیل اختیاری است.'
