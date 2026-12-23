@@ -38,7 +38,7 @@ export function returnNoticeFa(band: AbsenceBand, cycleEnded: boolean): string |
   // Nobody was away: an ended season is already said by its due card, once.
   if (band === 'none') return null;
   if (cycleEnded && band !== 'month') {
-    return 'چند روز ثبت نشده. تاریخچه سر جایش است. مرور پایان فصل می‌ماند.';
+    return 'چند روز ثبت نشده. تاریخچه سر جایش است. مرورش می‌ماند.';
   }
   if (band === 'short') {
     return 'چند روز ثبت نشده. تاریخچه پاک نشده. کارت دیروز می‌ماند و امروز از اجرا ادامه پیدا می‌کند.';
@@ -47,7 +47,7 @@ export function returnNoticeFa(band: AbsenceBand, cycleEnded: boolean): string |
     return 'چند روز ثبت نشده. تاریخچه پاک نشده. اگر بار امروز سنگین است، تنظیم معنای فصل اختیاری است.';
   }
   return cycleEnded
-    ? 'غیبت طولانی بوده. آرشیو می‌ماند و مرور پایان فصل حذف نمی‌شود. فصل تازه گذشته را پاک نمی‌کند.'
+    ? 'غیبت طولانی بوده. آرشیو و مرور این فصل می‌ماند. فصل تازه گذشته را پاک نمی‌کند.'
     : 'غیبت طولانی بوده. تاریخچه سر جایش است. می‌توانی از امروز ادامه بدهی؛ گذشته پاک نمی‌شود.';
 }
 

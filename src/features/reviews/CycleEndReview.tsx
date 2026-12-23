@@ -15,6 +15,7 @@ import { buildSeasonStory, seasonStoryFileName } from '../../../shared/engine/se
 import { SeasonStoryDialog } from '../story/SeasonStoryDialog';
 import { trackProductEvent } from '../../shared/analytics';
 import { ReviewNoteField, TooLongNotice } from './ReviewNoteField';
+import { PreviousMonthNote } from './PreviousMonthNote';
 import {
   EMPTY_CYCLE_END_ANSWERS,
   clearCycleEndDraft,
@@ -37,6 +38,8 @@ export interface CycleEndReviewProps {
   goals?: ReadonlyArray<{ startDate: string; endDate: string; status: string }>;
   /** Owner of the unsent answers (cycleEndDraft.ts). */
   ownerId?: string | null;
+  /** The answer of the last month review, shown back (ADR-046 §3). */
+  previousNote?: string | null;
 }
 
 const DECISION_LABEL: Record<string, string> = {
@@ -59,6 +62,7 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
   onDecide,
   goals = [],
   ownerId = null,
+  previousNote = null,
 }) => {
   const [answers, setAnswers] = useState<CycleEndAnswers>(EMPTY_CYCLE_END_ANSWERS);
   const readOnly = Boolean(savedReview) || Boolean(cycle?.isArchived);
@@ -138,6 +142,7 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
         />
 
         <DialogBody className="overflow-y-auto overscroll-contain">
+          <PreviousMonthNote note={previousNote} />
           {summary.loggedDays === 0 ? (
             <p className="text-sm text-role-secondary leading-relaxed">
               در این {n(summary.totalDays)} روز، روزی ثبت نشد.

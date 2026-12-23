@@ -430,6 +430,12 @@ function settleRangeChange(
     safeData.passMonths = (existing.passMonths ?? 0) - returned;
     // «بازگشت به فصل» may only reach the months the season still holds.
     safeData.plannedEndDate = keptThrough > safeData.endDate ? keptThrough : safeData.endDate;
+    // «بستن فصل» in a month review ends on the last day of a month the season still holds: nothing
+    // was cut short, so «ادامهٔ فصل» stays possible, the same as when no further month was open.
+    if (safeData.reportRead === true && keptThrough === safeData.endDate) {
+      safeData.endedEarlyAt = null;
+      safeData.plannedEndDate = null;
+    }
     return returnPassMonths(ledger.user, returned, keptThrough);
   }
   if (existing.endedEarlyAt && safeData.endedEarlyAt === null) {

@@ -34,11 +34,13 @@ import { createVirtualIncompletePlaceholder, deriveIncompleteUnresolvedLogs } fr
 import { deriveUnloggedDays } from '../autopsy/unloggedDayUtils';
 import { WeeklyReviewCard } from '../reviews/WeeklyReviewCard';
 import { CycleEndDueCard } from '../reviews/CycleEndDueCard';
+import { MonthDueCard } from '../reviews/MonthDueCard';
 import { isCycleEndReviewDue, isSeasonOver } from '../../../shared/engine/cycleEnd';
 import { GoalsTodayBlock } from '../goals/GoalsTodayBlock';
 import { GoalEndReviewCard, type GoalEndDecision } from '../goals/GoalEndReviewCard';
 import { useGoalEndSnooze } from '../goals/useGoalEndSnooze';
-import { findDueWeeklyWindow } from '../../../shared/engine/reviewEngine';
+import { findDueMonthReview, findDueWeeklyWindow } from '../../../shared/engine/reviewEngine';
+import { nextSeasonMonth } from '../../../shared/engine/seasonMonths';
 import { seasonReturnNoticeFa } from '../../../shared/engine/returnAbsence';
 import { goalReviewDue, goalLinkedSummary } from '../../../shared/engine/goalsEngine';
 import { goalLinkContext, type GoalLinksModel } from '../goals/goalLinksModel';
@@ -117,6 +119,8 @@ interface BattlefieldViewProps {
   onOpenCycleSettings?: () => void;
   /** Opens the cycle-end review (ADR-025). */
   onOpenCycleEndReview?: () => void;
+  /** Opens «مرور ماه» (ADR-046 §3), also to go on with a season closed at the end of a month. */
+  onOpenMonthReview?: () => void;
   /** Weekly «پایان»: opens the early-end confirmation; the weekly stop is stored on confirm. */
   onRequestEarlyEnd?: (weekly?: { periodStart: string; periodEnd: string; note?: string }) => void;
   onNavigateToGoals?: () => void;
@@ -155,6 +159,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   onCreateReview,
   onOpenCycleSettings,
   onOpenCycleEndReview,
+  onOpenMonthReview,
   onRequestEarlyEnd,
   onNavigateToGoals,
   onToggleGoalHabitDone,
@@ -458,6 +463,12 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     return findDueWeeklyWindow(currentCycle, reviews, logicalToday, weeklySnoozeUntil);
   }, [currentCycle, featureFlags, reviews, logicalToday, weeklySnoozeUntil]);
 
+  // ADR-046 §3: the month that just ended, whether the season already goes on or stops there.
+  const dueMonth = useMemo(
+    () => (currentCycle && onOpenMonthReview ? findDueMonthReview(currentCycle, cycles, reviews, logicalToday) : null),
+    [currentCycle, cycles, reviews, logicalToday, onOpenMonthReview]
+  );
+
   // «بعداً» hides the card for 24 hours on this device, including the Goals tab (09 D3).
   const { snoozes: goalEndSnoozes, snooze: snoozeGoalEnd } = useGoalEndSnooze();
 
@@ -620,6 +631,10 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     hasMissedUnlogged:
       unloggedPastLogs.length > 0 && unresolvedPastLogs.length === 0 && !isUnloggedHidden,
     hasGoalEndDue: Boolean(dueGoalEnd),
+    hasMonthDue:
+      Boolean(dueMonth && !dueMonth.atOpenEnd) &&
+      isFeatureEnabled(featureFlags, 'weeklyReview') &&
+      !isSnoozed(cycleEndSnoozeUntil, Date.now()),
     hasWeeklyDue: Boolean(dueWeeklyWindow),
     hasCycleEndDue:
       Boolean(onOpenCycleEndReview) &&
@@ -631,6 +646,8 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
   const showWeeklyReview = dueLayer === 'weekly';
   const showGoalEndReview = dueLayer === 'goal_end';
   const showCycleEndReview = dueLayer === 'cycle_end';
+  // The end of the last open month is a month review while the season can still go on.
+  const showMonthReview = dueLayer === 'monthly' || (showCycleEndReview && dueMonth?.atOpenEnd);
 
   const goalsEnabled = isFeatureEnabled(featureFlags, 'goals');
 
@@ -939,6 +956,14 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
                     : 'این روز بعد از پایان فصل است؛ اگر فصل بعد از همین روز یا پیش از آن شروع شود، در آن حساب می‌شود.'
                   : 'این روز هنوز قابل ثبت است.'}
             </InlineNotice>
+          ) : showMonthReview && dueMonth && onOpenMonthReview ? (
+            <MonthDueCard
+              cycle={currentCycle}
+              station={dueMonth.station}
+              atOpenEnd={dueMonth.atOpenEnd}
+              onOpen={onOpenMonthReview}
+              onLater={() => snoozeCycleEnd(REVIEW_CONFIG.cycleEndSnoozeHours)}
+            />
           ) : showCycleEndReview && onOpenCycleEndReview ? (
             <CycleEndDueCard
               cycle={currentCycle}
@@ -1027,6 +1052,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
               today={logicalToday}
               onSelectCycle={onSelectCycle}
               onOpenCreateCycle={onOpenCreateCycle}
+              onOpenMonthReview={nextSeasonMonth(currentCycle, cycles, logicalToday) ? onOpenMonthReview : undefined}
             />
           ) : null}
 
