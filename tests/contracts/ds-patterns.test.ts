@@ -155,7 +155,7 @@ describe('ADR-034 every button uses a DS contract', () => {
     assert.doesNotMatch(modal, /(?:bg|text|border)-reward|variant="mastery"|<button\b/);
     assert.doesNotMatch(modal.slice(modal.indexOf('role="radiogroup"'), modal.indexOf('Secure Payment Note')), /text-success/);
     assert.match(modal, /<Button variant="primary" onClick=\{handleStartPayment\}/);
-    assert.match(modal, /<Button variant="primary" onClick=\{handleVerifyPayment\}/);
+    assert.match(modal, /<Button variant="primary" onClick=\{\(\) => handleVerifyPayment\(authority\)\}/);
   });
 
   it('radio/checkbox OptionButtons use aria-checked only (no aria-pressed)', () => {

@@ -8,6 +8,7 @@ import { PLANS } from '../../shared/config/plans';
 describe('Phase 6.5C: Payment Modal Accessibility Verification', () => {
   const paymentModalPath = path.join(process.cwd(), 'src/features/payment/PaymentModal.tsx');
   const paymentModalContent = fs.readFileSync(paymentModalPath, 'utf8');
+  const confirmPaymentContent = fs.readFileSync(path.join(process.cwd(), 'src/features/payment/confirmPayment.ts'), 'utf8');
 
   describe('1. Dialog Semantics & Modal Accessibility Hook Contract', () => {
     it('uses shared Dialog with isBusy (isLoading) and focusKey (step)', () => {
@@ -204,7 +205,7 @@ describe('Phase 6.5C: Payment Modal Accessibility Verification', () => {
         dialogPrimitive.includes('dialogMotion(reduced)'),
         'Dialog must use restrained dialogMotion preset'
       );
-      assert.equal(paymentModalContent.match(/loading=\{isLoading\}/g)?.length, 2);
+      assert.equal(paymentModalContent.match(/loading=\{isLoading\}/g)?.length, 3);
       const bridge = fs.readFileSync(path.join(process.cwd(), 'src/design-system/components/Button.tsx'), 'utf8');
       const css = fs.readFileSync(path.join(process.cwd(), 'src/design-system/patterns.css'), 'utf8');
       assert.match(bridge, /loading \? [^\n]*<Spinner/);
@@ -238,15 +239,16 @@ describe('Phase 6.5C: Payment Modal Accessibility Verification', () => {
 
     it('preserves payment verification endpoint and validateAuthoritativePaymentResponse call', () => {
       assert.ok(
-        paymentModalContent.includes("fetch('/api/payment/verify'"),
+        confirmPaymentContent.includes("fetch('/api/payment/verify'"),
         'Payment verification endpoint must remain /api/payment/verify'
       );
       assert.ok(
-        paymentModalContent.includes('validateAuthoritativePaymentResponse'),
+        confirmPaymentContent.includes('validateAuthoritativePaymentResponse'),
         'Must invoke validateAuthoritativePaymentResponse'
       );
       assert.ok(
-        paymentModalContent.includes('onUpgradeSuccess(validation.validatedUser)'),
+        confirmPaymentContent.includes('user: validation.validatedUser') &&
+          paymentModalContent.includes('onUpgradeSuccess(result.user)'),
         'Must pass validatedUser to onUpgradeSuccess'
       );
     });

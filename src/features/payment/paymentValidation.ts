@@ -13,6 +13,7 @@ export interface AuthoritativePaymentReceipt {
   cardPan?: string;
   date: string;
   amount: number;
+  planId?: string;
 }
 
 export interface AuthoritativePaymentValidationResult {
@@ -183,7 +184,8 @@ export function validateAuthoritativePaymentResponse(
     refId: confirmedRefId,
     cardPan: serverSub.cardPan || data.cardPan || undefined,
     date: new Intl.DateTimeFormat('fa-IR', { dateStyle: 'long', timeStyle: 'short' }).format(new Date(paidAt)),
-    amount
+    amount,
+    planId: typeof serverSub.planId === 'string' ? serverSub.planId : undefined
   };
 
   return {

@@ -6,6 +6,9 @@ import {
   isOtpDebugEnabled,
   isMockOtpEnabled
 } from '../config/security.js';
+import { TimeoutError, withTimeout } from '../utils/withTimeout.js';
+
+export const SMS_SEND_TIMEOUT_MS = 8_000;
 
 export const OTP_PURPOSES = {
   PHONE_REGISTRATION: 'PHONE_REGISTRATION',
@@ -28,6 +31,8 @@ export interface SmsSendResult {
   messageId?: string;
   provider: string;
   error?: string;
+  /** The provider never answered: the message may have gone out (and been charged). */
+  maybeSent?: boolean;
 }
 
 export interface SmsProvider {
@@ -164,10 +169,17 @@ export async function sendOtpSms(
     message = `کد تایید بوشیدو: ${otpCode}\nمدت اعتبار: ۳ دقیقه`;
   }
 
-  return await provider.sendSms({
-    to,
-    message,
-    otpCode,
-    purpose
-  });
+  // A provider that hangs or throws is a failed send, never a hung or broken sign-up.
+  try {
+    return await withTimeout(provider.sendSms({ to, message, otpCode, purpose }), SMS_SEND_TIMEOUT_MS);
+  } catch (error) {
+    const timedOut = error instanceof TimeoutError;
+    console.error(JSON.stringify({ event: 'sms_send_failed', provider: provider.name, purpose, timedOut }));
+    return {
+      success: false,
+      provider: provider.name,
+      error: timedOut ? 'SMS_TIMEOUT' : 'SMS_PROVIDER_ERROR',
+      maybeSent: timedOut
+    };
+  }
 }

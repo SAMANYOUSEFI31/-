@@ -132,6 +132,12 @@
       "destination": "/index.html"
     }
   ],
+  "crons": [
+    {
+      "path": "/api/payment/reconcile",
+      "schedule": "30 1 * * *"
+    }
+  ],
   "functions": {
     "api/index.js": {
       "includeFiles": "dist/**"

@@ -80,6 +80,8 @@ export async function deleteUserAccount(input: DeleteAccountInput): Promise<Dele
           anonymizedAt: new Date(),
         },
       });
+      // Sign-up and reset codes carry the phone number without a userId, so the cascade misses them.
+      if (user.phoneNumber) await tx.otpCode.deleteMany({ where: { identifier: user.phoneNumber } });
       await tx.user.delete({ where: { id: input.userId } });
     });
     return { ok: true };
@@ -99,7 +101,9 @@ export async function deleteUserAccount(input: DeleteAccountInput): Promise<Dele
     rows.filter((row) => row.userId !== input.userId);
   memoryStore.cycles = wipe(memoryStore.cycles);
   memoryStore.dailyLogs = wipe(memoryStore.dailyLogs);
-  memoryStore.otpCodes = wipe(memoryStore.otpCodes as Array<{ userId?: string | null }>) as typeof memoryStore.otpCodes;
+  memoryStore.otpCodes = memoryStore.otpCodes.filter(
+    (o) => o.userId !== input.userId && (!user.phoneNumber || o.identifier !== user.phoneNumber)
+  );
   memoryStore.bootcampProgress = wipe(memoryStore.bootcampProgress as Array<{ userId?: string | null }>) as typeof memoryStore.bootcampProgress;
   memoryStore.productEvents = memoryStore.productEvents.filter((e) => e.userId !== input.userId);
   memoryStore.reviews = wipe(memoryStore.reviews as Array<{ userId?: string | null }>) as typeof memoryStore.reviews;

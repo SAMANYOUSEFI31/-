@@ -185,7 +185,7 @@
 ## Product analytics & Goals data (S1–S5)
 
 - `ProductEvent` rows cascade with user delete; clients honor `analyticsOptOut`. Events are never sent for signed-out visitors; the batch route requires auth and is rate-limited.
-- **HUMAN LEGAL / PRIVACY REVIEW REQUIRED:** the inventory below is technical only; the privacy policy / terms text has not been approved by a human yet.
+- **HUMAN LEGAL / PRIVACY REVIEW REQUIRED:** the inventory below is technical only; the privacy policy / terms text has not been approved by a human yet. Draft and open questions: [`docs/plans/legal-texts-draft.md`](docs/plans/legal-texts-draft.md); the app shows no legal text until it is approved.
 
 | Item | Where | Content | Removed with account |
 |---|---|---|---|
