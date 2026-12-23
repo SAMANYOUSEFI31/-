@@ -21,7 +21,6 @@ import { OnboardingWelcomeView } from '../features/tour/OnboardingWelcomeView';
 import { PwaInstallBanner } from '../shared/components/pwa/PwaInstallBanner';
 import { IosInstallTip } from '../shared/components/pwa/IosInstallTip';
 import { seasonFormDefaultLength } from './passGateClient';
-import { AppUpdateBanner } from '../shared/components/pwa/AppUpdateBanner';
 
 export interface AppModalHostProps {
   autopsyTargetLog: DailyLog | null;
@@ -286,7 +285,6 @@ export function AppModalHost({
 
       <FirstRunTour isOpen={tourVisible} onComplete={onTourComplete} onSkip={onTourSkip} />
 
-      <AppUpdateBanner />
 
       <PwaInstallBanner
         ownerId={currentOwnerId}

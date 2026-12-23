@@ -51,7 +51,7 @@ const rules = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')
 /** One origin per scenario: its own port, so storage, worker and HTTP cache never leak. */
 let nextPort = 4301;
 async function host() {
-  const net = { cur: 'v1', down: false, missing: null, assetDelay: 0, hangHtml: false, replace: null, apiDelay: 0 };
+  const net = { cur: 'v1', down: false, missing: null, assetDelay: 0, hangHtml: false, replace: null, apiDelay: 0, hits: [] };
   const server = http.createServer(async (req, res) => {
     if (net.down) return void req.socket.destroy();
     const u = new URL(req.url, 'http://x');
@@ -62,6 +62,7 @@ async function host() {
       return void res.end('{}');
     }
     const isAsset = u.pathname.startsWith('/assets/');
+    if (isAsset) net.hits.push(u.pathname);
     if (isAsset && net.assetDelay) await new Promise((r) => setTimeout(r, net.assetDelay));
     if (net.down) return void req.socket.destroy();
     if (isAsset && net.replace?.re.test(u.pathname)) {
@@ -279,18 +280,34 @@ scenario(12, 'a real crash in a section: nothing unsent is ever deleted', { sw: 
   const keys = () => page.evaluate(() => Object.keys(localStorage).filter((k) => /queue_user_u1$|bushido_draft:u1/.test(k)).sort());
   net.replace = { re: /CycleDashboardView/, body: 'export const CycleDashboardView=()=>{throw new Error("boom")};' };
   await tab(page, 'مسیر');
-  const seen = await page.waitForFunction(() => /صفحه درست باز نشد|مهار خطای/.test(document.body.innerText), null, { timeout: 15000 }).then(() => true, () => false);
-  check('a crash page appears only after one silent retry', seen && page.loads === 2, page.loads);
+  const seen = await page.waitForFunction(() => !!document.querySelector('[data-testid=view-unavailable]'), null, { timeout: 15000 }).then(() => true, () => false);
+  check('the notice appears, inside the section, only after one silent retry', seen && page.loads === 2, page.loads);
   await page.waitForTimeout(1500);
   check('no reload loop', page.loads <= 2, page.loads);
   await shot(page, '12-crash');
+  check('navigation still works', (await page.locator('nav button:visible').count()) >= 4);
   const before = await keys();
-  const n = await page.locator('button:visible').count();
-  for (let i = 0; i < n; i++) {
-    await page.locator('button:visible').nth(i).click({ timeout: 3000 }).catch(() => {});
-    await page.waitForTimeout(3500);
-  }
+  await page.locator('[data-testid=view-unavailable] button').click();
+  await page.waitForTimeout(3500);
   check('unsent queue and drafts survive every button', JSON.stringify(await keys()) === JSON.stringify(before) && before.length === 2, { before, after: await keys() });
+  net.replace = null; net.cur = 'v2';
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  check('the fixed version opens by itself, no tap', await dashboardOpen(page));
+  check('on the new build', (await build(page)) === 'build-v2', await build(page));
+  await clean(page);
+});
+
+scenario(15, 'weak network drops a file while the app is being saved: next open finishes the job', {}, async ({ net, open, check, clean }) => {
+  net.missing = /BootcampView/;
+  const page = await open(); await mounted(page); await page.waitForTimeout(4000);
+  check('app works, nothing half-saved', await page.evaluate(async () => !(await navigator.serviceWorker.getRegistration())?.active && !(await caches.keys()).some((k) => k.includes('static'))));
+  net.missing = null; net.hits.length = 0;
+  await page.reload(); await controlled(page);
+  const again = net.hits.filter((p) => /\/(index|vendor)[-.].*\.js/.test(p) || /vendor-/.test(p));
+  check('big files are not downloaded twice', again.length === 0, again);
+  check('the admin section is not on every phone', !(await page.evaluate(async () => (await (await caches.open((await caches.keys()).find((k) => k.includes('static')))).keys()).map((r) => r.url).join())).includes('AdminView'));
+  net.down = true; await tab(page, 'مسیر');
+  check('sections open offline', await dashboardOpen(page));
   await clean(page);
 });
 

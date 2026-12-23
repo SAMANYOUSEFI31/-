@@ -5,11 +5,16 @@ import path from 'node:path';
 import {
   decideUpdateAction,
   resolveTargetBuild,
-  NOTICE_AFTER_MS,
+  resolveUpdateMoment,
+  IDLE_AFTER_MS,
+  RETURN_WINDOW_MS,
+  SECTION_AFTER_MS,
+  type MomentInput,
   type UpdateDecisionInput
 } from '../../src/shared/pwa/swUpdateManager.js';
 import { getUpdateSafetySnapshot, hasActiveFormInput } from '../../src/shared/pwa/updateSafety.js';
 import { markFormDirty, setExportInProgress, resetUpdateSafetyRuntimeForTests } from '../../src/shared/pwa/formDrafts.js';
+import { hasTypedText, rememberField } from '../../src/shared/pwa/typedText.js';
 import { isAnyOverlayOpen } from '../../src/shared/hooks/useBodyScrollLock.js';
 import { resetRuntimeInFlightState } from '../../src/sync/offlineQueueUtils.js';
 
@@ -20,11 +25,10 @@ function input(overrides: Partial<UpdateDecisionInput> = {}): UpdateDecisionInpu
     pageBuild: 'v1',
     waitingBuild: null,
     controllerBuild: 'v1',
-    visibility: 'visible',
+    moment: 'active',
     safe: true,
     pendingMs: 0,
     alreadyReloadedForTarget: false,
-    noticeDismissedForTarget: false,
     ...overrides
   };
 }
@@ -35,10 +39,10 @@ function fakeDoc(active: Partial<HTMLElement> | null): Document {
 
 test('Bushido OS — PWA silent update at a safe moment (ADR-028)', async (t) => {
   await t.test('1. Page already runs the new build (fresh launch): activate the worker, never reload', () => {
-    for (const visibility of ['visible', 'hidden'] as const) {
+    for (const moment of ['visible', 'hidden'] as const) {
       for (const safe of [true, false]) {
         assert.equal(
-          decideUpdateAction(input({ pageBuild: 'v2', waitingBuild: 'v2', controllerBuild: 'v1', visibility, safe })),
+          decideUpdateAction(input({ pageBuild: 'v2', waitingBuild: 'v2', controllerBuild: 'v1', moment, safe })),
           'activate-silently'
         );
       }
@@ -53,44 +57,48 @@ test('Bushido OS — PWA silent update at a safe moment (ADR-028)', async (t) =>
 
   await t.test('3. Stale page while visible: no reload under the user, no notice before the long wait', () => {
     assert.equal(decideUpdateAction(input({ waitingBuild: 'v2' })), 'none');
-    assert.equal(decideUpdateAction(input({ waitingBuild: 'v2', pendingMs: NOTICE_AFTER_MS - 1 })), 'none');
+    assert.equal(decideUpdateAction(input({ waitingBuild: 'v2', pendingMs: SECTION_AFTER_MS * 5 })), 'none');
   });
 
   await t.test('4. Stale page + app hidden + safe → switch and reload in the background', () => {
-    assert.equal(decideUpdateAction(input({ waitingBuild: 'v2', visibility: 'hidden' })), 'activate-and-reload');
+    assert.equal(decideUpdateAction(input({ waitingBuild: 'v2', moment: 'hidden' })), 'activate-and-reload');
     // Another tab already switched the worker: only a reload is needed.
-    assert.equal(decideUpdateAction(input({ controllerBuild: 'v2', visibility: 'hidden' })), 'reload');
+    assert.equal(decideUpdateAction(input({ controllerBuild: 'v2', moment: 'hidden' })), 'reload');
   });
 
   await t.test('5. Never reload while unsafe (typing, saving, open modal) — even when hidden', () => {
-    assert.equal(decideUpdateAction(input({ waitingBuild: 'v2', visibility: 'hidden', safe: false })), 'none');
-    assert.equal(
-      decideUpdateAction(input({ waitingBuild: 'v2', safe: false, pendingMs: NOTICE_AFTER_MS * 2 })),
-      'none',
-      'notice hides while the user is in a form; no disabled button'
-    );
+    assert.equal(decideUpdateAction(input({ waitingBuild: 'v2', moment: 'hidden', safe: false })), 'none');
+    for (const moment of ['return', 'idle', 'section'] as const) {
+      assert.equal(decideUpdateAction(input({ waitingBuild: 'v2', moment, safe: false, pendingMs: SECTION_AFTER_MS })), 'none');
+    }
   });
 
-  await t.test('6. Fallback notice only after a long visible session, and «بعداً» hides it for that build', () => {
-    assert.equal(decideUpdateAction(input({ waitingBuild: 'v2', pendingMs: NOTICE_AFTER_MS })), 'notice');
-    assert.equal(
-      decideUpdateAction(input({ waitingBuild: 'v2', pendingMs: NOTICE_AFTER_MS, noticeDismissedForTarget: true })),
-      'none'
-    );
-    // Dismissed notice never blocks the silent background path.
-    assert.equal(
-      decideUpdateAction(input({ waitingBuild: 'v2', visibility: 'hidden', noticeDismissedForTarget: true })),
-      'activate-and-reload'
-    );
+  await t.test('6. Moments (ADR-050): return and idle apply at once, a section change only after long constant use', () => {
+    for (const moment of ['return', 'idle'] as const) {
+      assert.equal(decideUpdateAction(input({ waitingBuild: 'v2', moment })), 'activate-and-reload');
+    }
+    assert.equal(decideUpdateAction(input({ waitingBuild: 'v2', moment: 'section', pendingMs: SECTION_AFTER_MS - 1 })), 'none');
+    assert.equal(decideUpdateAction(input({ waitingBuild: 'v2', moment: 'section', pendingMs: SECTION_AFTER_MS })), 'activate-and-reload');
+
+    const now = 100 * 60 * 1000;
+    const at = (o: Partial<MomentInput>) => resolveUpdateMoment({ visible: true, returnedAt: 0, lastInputAt: now, sectionChanged: false, now, ...o });
+    assert.equal(at({}), 'active');
+    assert.equal(at({ visible: false }), 'hidden');
+    assert.equal(at({ returnedAt: now - 1000, lastInputAt: now - 60_000 }), 'return');
+    assert.equal(at({ returnedAt: now - 1000, lastInputAt: now - 500 }), 'active', 'a touch starts the visit');
+    assert.equal(at({ returnedAt: now - RETURN_WINDOW_MS, lastInputAt: now - 60_000 }), 'active');
+    assert.equal(at({ lastInputAt: now - IDLE_AFTER_MS }), 'idle');
+    assert.equal(at({ lastInputAt: now - IDLE_AFTER_MS + 1 }), 'active');
+    assert.equal(at({ sectionChanged: true }), 'section');
   });
 
   await t.test('7. Loop guard: one reload per target build per session', () => {
     assert.equal(
-      decideUpdateAction(input({ waitingBuild: 'v2', visibility: 'hidden', alreadyReloadedForTarget: true })),
+      decideUpdateAction(input({ waitingBuild: 'v2', moment: 'hidden', alreadyReloadedForTarget: true })),
       'none'
     );
     assert.equal(
-      decideUpdateAction(input({ waitingBuild: 'v2', pendingMs: NOTICE_AFTER_MS, alreadyReloadedForTarget: true })),
+      decideUpdateAction(input({ waitingBuild: 'v2', moment: 'idle', alreadyReloadedForTarget: true })),
       'none'
     );
   });
@@ -152,12 +160,30 @@ test('Bushido OS — PWA silent update at a safe moment (ADR-028)', async (t) =>
     assert.ok(server.includes("filePath.endsWith('sw.js') || filePath.endsWith('index.html')"));
   });
 
-  await t.test('12. Notice is a neutral fallback with «بارگذاری دوباره» and «بعداً», never a disabled button', () => {
-    const b = read('src', 'shared', 'components', 'pwa', 'AppUpdateBanner.tsx');
-    assert.ok(b.includes('بارگذاری دوباره'));
-    assert.ok(b.includes('بعداً'));
-    assert.ok(!b.includes('disabled='), 'no dead button');
-    assert.ok(!/(text|bg|border)-amber/.test(b), 'amber is reserved for mastery / VIP');
-    assert.ok(read('src', 'app', 'AppModalHost.tsx').includes('<AppUpdateBanner />'));
+  await t.test('12. An update never asks the user anything', () => {
+    assert.ok(!fs.existsSync(path.join(process.cwd(), 'src/shared/components/pwa/AppUpdateBanner.tsx')));
+    assert.doesNotMatch(read('src', 'shared', 'pwa', 'swUpdateManager.ts'), /[\u0600-\u06FF]{3,}/);
+  });
+
+  await t.test('13. Typed text blocks every automatic reload, focused or not; a kept draft does not', () => {
+    const field = (value: string, dataset = {}) => ({ tagName: 'TEXTAREA', type: 'textarea', value, dataset, isConnected: true });
+    const typed = field('');
+    rememberField(typed as unknown as EventTarget);
+    assert.equal(hasTypedText(), false);
+    typed.value = 'نیمه‌کاره';
+    assert.ok(getUpdateSafetySnapshot(fakeDoc(null)).blockers.includes('typed-text'));
+    rememberField(typed as unknown as EventTarget);
+    assert.equal(hasTypedText(), true, 'coming back to the field does not make it saved');
+    typed.value = '';
+    assert.equal(hasTypedText(), false, 'saved and cleared');
+    typed.value = 'دوباره';
+    typed.isConnected = false;
+    assert.equal(hasTypedText(), false, 'the form is gone');
+
+    const kept = field('', { draftKept: '' });
+    rememberField(kept as unknown as EventTarget);
+    kept.value = 'یادداشت';
+    assert.equal(hasTypedText(), false);
+    assert.match(read('src', 'main.tsx'), /installTypedTextTracking\(\)/);
   });
 });

@@ -2,6 +2,7 @@
 
 - **وضعیت:** پذیرفته (تصمیم Claude به سپارش سامان، ۲۲ آذر ۱۴۰۵ / ۲۰۲۶-۱۲-۱۳)
 - **جایگزین:** [ADR-010](./010-pwa-update-self-heal.md) و [ADR-016](./016-pwa-update-persist-safe-queue.md)
+- **اصلاح:** §تصمیم ۴ (کارت) و رد idle/ناوبری در §تصمیم ۶ با [ADR-050](./050-update-moments-no-question.md) جایگزین شد.
 - **اجرا:** `public/sw.js`، `src/shared/pwa/swUpdateManager.ts` (جدول تصمیم خالص `decideUpdateAction`)، `src/shared/pwa/updateSafety.ts`، `AppUpdateBanner`
 - **آزمون:** `tests/features/pwa-auto-update.test.ts` (جدول تصمیم) + `scripts/pwa-two-build-repro.mjs` (۱۳ سناریو با اپ کامل در Chromium واقعی)
 

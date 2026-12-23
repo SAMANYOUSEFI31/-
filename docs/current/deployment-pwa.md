@@ -1,6 +1,6 @@
 # استقرار، پیکربندی محیط‌ها و به‌روزرسانی PWA (Deployment & PWA SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۳ ([ADR-045](../decisions/045-app-recovers-by-itself.md)؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ تأییدشده مستقیم از `public/sw.js`، بنر نصب، `src/shared/pwa/{swUpdateManager,updateSafety,formDrafts}.ts` و `ADR-028`)
+> **آخرین هم‌ترازی با کد:** ۲ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۳ ([ADR-045](../decisions/045-app-recovers-by-itself.md)، [ADR-050](../decisions/050-update-moments-no-question.md)؛ اصلاح‌های کلاینت `mode-one`، دفتر ۶۳؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ تأییدشده مستقیم از `public/sw.js`، بنر نصب، `src/shared/pwa/{swUpdateManager,updateSafety,formDrafts}.ts` و `ADR-028`)
 >
 > **منبع حقیقت برای:** فرآیند بیلد و استقرار روی Vercel، پیکربندی Staging برای تسترها، چک‌لیست پروداکشن و مدل به‌روزرسانی خاموش PWA.
 >
@@ -47,7 +47,7 @@
 | `/sw.js`                           | `no-store` (هرگز کش نمی‌شود)         | —                                              |
 | `/api/*`                           | فقط شبکه (Network Only)              | پاسخ JSON با وضعیت `503` و `{ offline: true }` |
 | صفحات HTML (`mode === 'navigate'`) | شبکه-اول (Network-First، `no-store`) | پوستهٔ ذخیره‌شده؛ همین‌طور با ۵xx یا ۵ ثانیه بی‌جوابی |
-| باندل‌های هش‌شده (`/assets/*`)     | کش-اول؛ همهٔ JS و CSS بیلد هنگام نصب ذخیره می‌شود | همهٔ بخش‌ها باز می‌شوند |
+| باندل‌های هش‌شده (`/assets/*`)     | کش-اول؛ همهٔ JS و CSS بیلد (جز بخش مدیریت) هنگام نصب ذخیره می‌شود | همهٔ بخش‌ها باز می‌شوند |
 | `manifest.json`                    | شبکه-اول (`no-cache`)                | بازگشت به کش یا `{}`                           |
 | مدیا و آیکون‌ها (فونت‌ها محلی‌اند) | Stale-While-Revalidate               | پاسخ از کش + به‌روزرسانی پس‌زمینه              |
 
@@ -65,8 +65,7 @@ flowchart TD
     Q3{"Safe? (!in-flight & !form-input & !overlay-open)"}
     Q4{"App Hidden?"}
     SILENT["SKIP_WAITING + Background Reload"]
-    Q5{"Pending >= 30m & Not Dismissed?"}
-    CARD["Show Neutral AppUpdateBanner ('Reload' / 'Later')"]
+    Q5{"Just returned untouched / idle 10m / section change after 30m?"}
 
     DEP --> CHK --> WAIT --> Q1
     Q1 -- "Yes" --> ACT
@@ -77,12 +76,12 @@ flowchart TD
     Q3 -- "Yes" --> Q4
     Q4 -- "Yes" --> SILENT
     Q4 -- "No" --> Q5
-    Q5 -- "Yes" --> CARD
+    Q5 -- "Yes" --> SILENT
     Q5 -- "No" --> NONE
 
 ```
 
-- **گیت ایمنی (**`updateSafety.ts`**):** دقیقاً ۳ بلاکر دارد: جهش در پرواز (`getRuntimeInFlightCount() > 0`)، فوکوس داخل فیلد متنی (`INPUT`/`TEXTAREA`/`SELECT`/`contenteditable`)، و باز بودن مودال/شیت (`isAnyOverlayOpen()`). صف آفلاین در `localStorage` ذخیره است و بلاکر نیست.
+- **گیت ایمنی (**`updateSafety.ts`**):** بلاکرها: متن نوشته‌شده‌ای که هنوز در فیلدی روی صفحه است (`typedText.ts`)، فرم dirty، خروجی در حال انجام، جهش در پرواز (`getRuntimeInFlightCount() > 0`)، فوکوس داخل فیلد متنی (`INPUT`/`TEXTAREA`/`SELECT`/`contenteditable`)، و باز بودن مودال/شیت (`isAnyOverlayOpen()`). صف آفلاین در `localStorage` ذخیره است و بلاکر نیست.
 - **حالت توسعه (**`!import.meta.env.PROD`**):** تمام Service Workerها و کش‌های `bushido-*` خودکار پاک می‌شوند تا Vite HMR تمیز بماند.
 
 ## ۳. نقشه کد (Code Map)
@@ -92,8 +91,8 @@ flowchart TD
 | تنظیمات استقرار Vercel و بیلد    | `vercel.json` · `scripts/vercel-build.mjs` · `server.ts`                         |
 | Service Worker و مانیفست PWA     | `public/sw.js` · `public/manifest.json`                                          |
 | مدیر به‌روزرسانی و گیت ایمنی PWA | `src/shared/pwa/{swUpdateManager,updateSafety,formDrafts,appBuildInfo}.ts`       |
-| جبران فایل گمشده و خرابی (ADR-045) | `src/shared/pwa/chunkRecovery.ts` · `src/shared/components/feedback/{lazyView,ErrorBoundary}.tsx` · `public/boot-shell.js` |
-| بنرهای نصب و به‌روزرسانی         | `src/shared/components/pwa/{AppUpdateBanner,PwaInstallBanner,IosInstallTip}.tsx` |
+| جبران فایل گمشده و خرابی (ADR-045) | `src/shared/pwa/chunkRecovery.ts` · `src/shared/components/feedback/{lazyView,SectionBoundary,ErrorBoundary}.tsx` · `public/boot-shell.js` |
+| بنرهای نصب         | `src/shared/components/pwa/{PwaInstallBanner,IosInstallTip}.tsx` |
 | پیکربندی Capacitor (خارج از MVP) | `capacitor.config.json`                                                          |
 
 ## ۴. موارد باز و فرض‌ها (Open Questions & Assumptions)
