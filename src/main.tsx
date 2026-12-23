@@ -5,6 +5,7 @@ import { DeleteAccountPage } from './features/profile/DeleteAccountPage';
 import { ErrorBoundary } from './shared/components/feedback/ErrorBoundary';
 import { applyBuildStampToDocument, APP_BUILD_ID } from './shared/pwa/appBuildInfo';
 import { initServiceWorkerUpdates } from './shared/pwa/swUpdateManager';
+import { installTypedTextTracking } from './shared/pwa/typedText';
 import { installTriggerOriginTracking } from './shared/motion/triggerOrigin';
 import { installDataWriteObserver } from './sync/liveSync';
 import '@fontsource-variable/vazirmatn/wght.css';
@@ -16,6 +17,7 @@ export const APP_SW_VERSION = APP_BUILD_ID;
 
 if (typeof window !== 'undefined') {
   applyBuildStampToDocument();
+  installTypedTextTracking();
   initServiceWorkerUpdates();
   installTriggerOriginTracking();
   installDataWriteObserver();

@@ -58,6 +58,8 @@ function bushidoSwBuildPlugin(buildId: string): Plugin {
       }
       const files = Object.keys(bundle)
         .filter((file) => /^assets\/.*\.(js|css)$/.test(file))
+        // Only the owner opens it, and it is online-only: not worth every user's data (ADR-050).
+        .filter((file) => !/\/AdminView-/.test(file))
         .sort()
         .map((file) => JSON.stringify(`/${file}`));
       const stamped = raw

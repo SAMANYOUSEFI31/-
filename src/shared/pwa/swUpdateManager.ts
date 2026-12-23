@@ -9,29 +9,40 @@ import { isSafeToApplyAppUpdate } from './updateSafety';
  * 2. A new service worker installs and WAITS. The page decides when to switch:
  *    - waiting worker == the build this page already runs → activate it now,
  *      no reload (nothing on screen changes);
- *    - page is older than the new worker → switch + reload only while the app
- *      is hidden (user left the app / tab) and nothing would be lost
- *      (no in-flight save, no focused field, no open modal);
- *    - only if that safe hidden moment has not come for a long time while the
- *      app stays open does a small notice offer a one-tap reload.
- * 3. One reload per target build per session (no loops), no dead buttons.
+ *    - page is older than the new worker → switch + reload at the first moment
+ *      the user is not in the middle of something (UpdateMoment, ADR-050), and
+ *      only if nothing would be lost (updateSafety.ts).
+ * 3. Never a question to the user: no notice, no button. If no such moment comes,
+ *    this page keeps working on its own saved files (ADR-045) until the next open.
+ * 4. One reload per target build per session (no loops).
  */
 
 export const UPDATE_CHECK_INTERVAL_MS = 15 * 60 * 1000;
 const RESUME_CHECK_THROTTLE_MS = 60 * 1000;
-/** Visible-only sessions: offer the manual notice after this long. */
-export const NOTICE_AFTER_MS = 30 * 60 * 1000;
+/** On screen but untouched for this long: nobody is using it right now. */
+export const IDLE_AFTER_MS = 10 * 60 * 1000;
+/** Back in the app this recently, and nothing touched yet: the visit has not started. */
+export const RETURN_WINDOW_MS = 5 * 1000;
+/** In constant use for this long: a section change is good enough. */
+export const SECTION_AFTER_MS = 30 * 60 * 1000;
 const PENDING_TICK_MS = 10 * 1000;
 const VERSION_QUERY_TIMEOUT_MS = 3000;
 const RELOADED_FOR_KEY = 'bushido_update_reloaded_for';
-const DISMISSED_FOR_KEY = 'bushido_update_notice_dismissed_for';
 
 export type UpdateAction =
   | 'none'
   | 'activate-silently'
   | 'activate-and-reload'
-  | 'reload'
-  | 'notice';
+  | 'reload';
+
+/**
+ * - hidden: the user left the app or the tab
+ * - return: the user just came back and has not touched anything
+ * - idle: on screen, untouched for IDLE_AFTER_MS
+ * - section: the user just moved to another section, which redraws the page anyway
+ * - active: everything else
+ */
+export type UpdateMoment = 'hidden' | 'return' | 'idle' | 'section' | 'active';
 
 export interface UpdateDecisionInput {
   pageBuild: string;
@@ -39,13 +50,12 @@ export interface UpdateDecisionInput {
   waitingBuild: string | null;
   /** Build id of the worker controlling this page, if any. */
   controllerBuild: string | null;
-  visibility: 'visible' | 'hidden';
+  moment: UpdateMoment;
   safe: boolean;
   /** How long a newer build has been known while this page stayed old. */
   pendingMs: number;
   /** This session already reloaded once for the target build. */
   alreadyReloadedForTarget: boolean;
-  noticeDismissedForTarget: boolean;
 }
 
 /** The newer build this page should move to, or null when the page is current. */
@@ -67,23 +77,39 @@ export function decideUpdateAction(input: UpdateDecisionInput): UpdateAction {
   if (input.alreadyReloadedForTarget) return 'none';
   if (!input.safe) return 'none';
 
-  if (input.visibility === 'hidden') {
-    return input.waitingBuild ? 'activate-and-reload' : 'reload';
+  if (input.moment === 'active') return 'none';
+  if (input.moment === 'section' && input.pendingMs < SECTION_AFTER_MS) return 'none';
+  return input.waitingBuild ? 'activate-and-reload' : 'reload';
+}
+
+export interface MomentInput {
+  visible: boolean;
+  /** When the app last came back on screen; 0 when it never left. */
+  returnedAt: number;
+  /** Last touch, key, scroll or pointer move. */
+  lastInputAt: number;
+  sectionChanged: boolean;
+  now: number;
+}
+
+export function resolveUpdateMoment(input: MomentInput): UpdateMoment {
+  if (!input.visible) return 'hidden';
+  if (
+    input.returnedAt > 0 &&
+    input.lastInputAt < input.returnedAt &&
+    input.now - input.returnedAt < RETURN_WINDOW_MS
+  ) {
+    return 'return';
   }
-  if (input.pendingMs >= NOTICE_AFTER_MS && !input.noticeDismissedForTarget) return 'notice';
-  return 'none';
+  if (input.now - Math.max(input.lastInputAt, input.returnedAt) >= IDLE_AFTER_MS) return 'idle';
+  return input.sectionChanged ? 'section' : 'active';
 }
-
-export interface SwUpdateState {
-  /** Show the small fallback notice. */
-  noticeVisible: boolean;
-  applying: boolean;
-}
-
-type Listener = (state: SwUpdateState) => void;
 
 let registration: ServiceWorkerRegistration | null = null;
-let state: SwUpdateState = { noticeVisible: false, applying: false };
+let applying = false;
+let returnedAt = 0;
+let lastInputAt = Date.now();
+let sectionChanged = false;
 let pendingSince = 0;
 let pendingTarget: string | null = null;
 let reloadRequested = false;
@@ -91,19 +117,6 @@ let lastCheckAt = 0;
 let evaluating = false;
 let reevaluate = false;
 let pendingTimer: ReturnType<typeof setInterval> | null = null;
-const listeners = new Set<Listener>();
-
-function setState(next: SwUpdateState): void {
-  if (next.noticeVisible === state.noticeVisible && next.applying === state.applying) return;
-  state = next;
-  listeners.forEach((l) => {
-    try {
-      l(state);
-    } catch (err) {
-      console.warn('[PWA] update listener failed:', err);
-    }
-  });
-}
 
 function readSession(key: string): string | null {
   try {
@@ -141,7 +154,7 @@ function queryWorkerBuild(worker: ServiceWorker | null | undefined): Promise<str
 }
 
 function syncPendingTimer(): void {
-  const needs = Boolean(pendingTarget) && !state.applying;
+  const needs = Boolean(pendingTarget) && !applying;
   if (needs && !pendingTimer) {
     pendingTimer = setInterval(() => void evaluate(), PENDING_TICK_MS);
   } else if (!needs && pendingTimer) {
@@ -161,18 +174,21 @@ function activateWaiting(withReload: boolean, target: string | null): void {
   if (withReload && target) {
     reloadRequested = true;
     pendingTarget = target;
-    setState({ noticeVisible: false, applying: true });
+    applying = true;
   }
   waiting.postMessage({ type: 'SKIP_WAITING' });
 }
 
 async function evaluate(): Promise<void> {
-  if (!registration || state.applying) return;
+  if (!registration || applying) return;
   if (evaluating) {
     reevaluate = true;
     return;
   }
   evaluating = true;
+  // Consumed here: it describes this one moment, not a later one.
+  const movedSection = sectionChanged;
+  sectionChanged = false;
   try {
     const [waitingBuild, controllerBuild] = await Promise.all([
       queryWorkerBuild(registration.waiting),
@@ -191,11 +207,16 @@ async function evaluate(): Promise<void> {
     }
     const action = decideUpdateAction({
       ...input,
-      visibility: document.visibilityState === 'hidden' ? 'hidden' : 'visible',
+      moment: resolveUpdateMoment({
+        visible: document.visibilityState !== 'hidden',
+        returnedAt,
+        lastInputAt,
+        sectionChanged: movedSection,
+        now: Date.now()
+      }),
       safe: isSafeToApplyAppUpdate(),
       pendingMs: pendingSince ? Date.now() - pendingSince : 0,
-      alreadyReloadedForTarget: Boolean(target) && readSession(RELOADED_FOR_KEY) === target,
-      noticeDismissedForTarget: Boolean(target) && readSession(DISMISSED_FOR_KEY) === target
+      alreadyReloadedForTarget: Boolean(target) && readSession(RELOADED_FOR_KEY) === target
     });
 
     if (target && readSession(RELOADED_FOR_KEY) === target) {
@@ -210,11 +231,11 @@ async function evaluate(): Promise<void> {
         activateWaiting(true, target);
         break;
       case 'reload':
-        setState({ noticeVisible: false, applying: true });
+        applying = true;
         reloadFor(target as string);
         break;
       default:
-        setState({ noticeVisible: action === 'notice', applying: false });
+        break;
     }
   } finally {
     evaluating = false;
@@ -242,34 +263,11 @@ async function checkForUpdate(force: boolean): Promise<void> {
   void evaluate();
 }
 
-/** User tapped the fallback notice. Same gate as the automatic path. */
-export function applyUpdateNow(): boolean {
-  if (!registration || !pendingTarget || !isSafeToApplyAppUpdate()) return false;
-  if (registration.waiting) {
-    activateWaiting(true, pendingTarget);
-  } else {
-    setState({ noticeVisible: false, applying: true });
-    reloadFor(pendingTarget);
-  }
-  return true;
-}
-
-/** User chose «بعداً»: hide the notice for this build; silent update still happens. */
-export function dismissUpdateNotice(): void {
-  if (pendingTarget) writeSession(DISMISSED_FOR_KEY, pendingTarget);
-  setState({ noticeVisible: false, applying: state.applying });
-}
-
-export function subscribeSwUpdate(listener: Listener): () => void {
-  listeners.add(listener);
-  listener(state);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-export function getSwUpdateState(): SwUpdateState {
-  return state;
+/** The user moved to another section (AppTabShell). */
+export function notifySectionChange(): void {
+  if (!pendingTarget) return;
+  sectionChanged = true;
+  void evaluate();
 }
 
 /**
@@ -295,8 +293,13 @@ export function initServiceWorkerUpdates(): void {
 
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (reloadRequested && pendingTarget) {
-      reloadFor(pendingTarget);
-      return;
+      reloadRequested = false;
+      if (isSafeToApplyAppUpdate()) {
+        reloadFor(pendingTarget);
+        return;
+      }
+      // The user started something while the workers were switching: wait for the next moment.
+      applying = false;
     }
     // Silent swap (page already current), first install, or another tab
     // switched the worker: re-check whether this page is now behind.
@@ -317,12 +320,20 @@ export function initServiceWorkerUpdates(): void {
         void checkForUpdate(true);
         setInterval(() => void checkForUpdate(true), UPDATE_CHECK_INTERVAL_MS);
 
+        const touched = () => {
+          lastInputAt = Date.now();
+        };
+        for (const type of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll']) {
+          window.addEventListener(type, touched, { capture: true, passive: true });
+        }
+
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'hidden') {
             // The safe moment: user left the app. Decide now — mobile OSes may
             // freeze the page within seconds.
             void evaluate();
           } else {
+            returnedAt = Date.now();
             void checkForUpdate(false);
           }
         });
