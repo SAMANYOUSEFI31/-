@@ -28,6 +28,7 @@ import type { FeatureFlags } from '../../shared/config/featureFlags';
 import { isFeatureEnabled } from '../../shared/config/featureFlags';
 import { isAccountSection } from '../features/profile/accountSections';
 import type { CreateGoalFlowResult } from '../features/goals';
+import { goalSeasonOffer } from './passGateClient';
 import type { MissionDraft } from '../features/goals/missionGoal';
 
 const CycleDashboardView = lazyView(() =>
@@ -324,6 +325,9 @@ export function AppTabShell({
                 onCreateGoal={onCreateGoal || (() => {})}
                 isSignedIn={isSignedIn}
                 onRequireAccount={onOpenAuthModal}
+                seasonOffer={isSignedIn ? goalSeasonOffer(userProfile, cycles, logicalToday) : null}
+                onStartSeason={onOpenCreateCycle}
+                onSeePasses={onOpenPaymentModal}
                 onUpdateGoal={onUpdateGoal || (() => {})}
                 onArchiveGoal={onArchiveGoal || (() => {})}
                 onAddHabit={onAddGoalHabit || (() => {})}

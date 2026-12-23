@@ -51,10 +51,10 @@ flowchart LR
 | موج | محتوا | فایل‌های اصلی | وابسته به | وضعیت |
 |---|---|---|---|---|
 | F1 | تکمیل ≠ بایگانی، مالکیت روز با تاریخ، ترتیب صف، حذف `seasonLastDays`، شمار فصل فعال | `cycleEnd.ts`، `cycleDayRange.ts`، `cycleValidation.ts`، `cycleSelection.ts`، `dueQueue.ts`، `useAppCycleEnd.ts`، سوابق | — | مرج شد در `season-90` (PR #170) |
-| F2 | فصل ۹۰ با ماه‌های باز، `POST /api/cycles/:id/continue`، موجودی گذرنامه، شروع دوبارهٔ رایگان، فرم فصل بی‌انتخاب طول، مأموریت تا روز ۹۰ | `entitlement.ts`، `passGate.ts`، `server/db/cycles.ts`، `cycleConfig.ts`، `CreateCycleModal.tsx`، `missionGoal.ts` | F1 | ساخته شد، PR #171 به `season-90` |
+| F2 | فصل ۹۰ با ماه‌های باز، `POST /api/cycles/:id/continue`، موجودی گذرنامه، شروع دوبارهٔ رایگان، فرم فصل بی‌انتخاب طول، مأموریت تا روز ۹۰ | `entitlement.ts`، `passGate.ts`، `server/db/cycles.ts`، `cycleConfig.ts`، `CreateCycleModal.tsx`، `missionGoal.ts` | F1 | مرج شد در `season-90` (PR #171) |
 | F3 | ایستگاه‌ها به‌جای پنجره‌های غلتان، `scope = monthly`، صفحهٔ مرور ماه، کارت پایان ماه و «ادامه/بستن» | `reviewEngine.ts`، `reviewConfig.ts`، `src/features/reviews/*`، `BattlefieldView.tsx` | F1، F2 | — |
 | F4 | یادآوری ماه اول از روز ۲۴ در «مسیر»، «اولین درس نخوانده»، یادآور گوشی پس از باز شدن ماه، KPIهای `month_two_*`، سناریوی پنجرهٔ پرداخت (پنل ماه‌ها، حذف مکث و باز شدن پس از پرداخت در F2 انجام شد) | `SubscriptionPanel.tsx`، `PaymentModal.tsx`، `BootcampView.tsx`، `guideHint.ts`، `analyticsKpis*.ts` | F2 | — |
-| F5 | «بردن زیر هدف دیگر»، تب اهداف بی‌فصل، رویداد `goal_season_first_shown` | `GoalDetailView.tsx`، `GoalsView.tsx` | F2 | — |
+| F5 | «بردن زیر هدف دیگر»، تب اهداف بی‌فصل، رویداد `goal_season_first_shown` | `GoalDetailView.tsx`، `GoalsView.tsx` | F2 | ساخته شد، PR #PRNUM به `season-90` |
 | F6 | پیمایش ۱۸۰ روز با ساعت ساختگی در ۳۹۰ و ۱۲۸۰، همهٔ مسیرهای خرید، اسناد `docs/current` | تست و اسناد | همه | — |
 | F7 | §۵ | — | F6 | — |
 
@@ -82,6 +82,15 @@ flowchart LR
 - **F4:** `second_season_start` هنوز با تعریف قدیم حساب می‌شود.
 - **F5:** `decideGoalCreate` فصل آینده را هم می‌پذیرد، پس تب اهدافِ بی‌فصل فقط وقتی است که هیچ فصل باز یا در راهی نیست.
 - **هم‌زمانی:** F3، F4 و F5 هم‌زمان ساخته می‌شوند. F3 صاحب `BattlefieldView.tsx`، `reviewEngine.ts` و `src/features/reviews/*` است؛ F4 صاحب `PaymentModal.tsx`، راهنما، یادآور، «مسیر» و KPI؛ F5 صاحب `src/features/goals/*`. فایل مشترک هر سه `App.tsx` و `useAppCycleActions.ts` است؛ فقط سیم‌کشی کوچک در آن‌ها برود.
+
+### ۳.۳ چه چیزی در F5 با نقشه فرق کرد
+
+| تغییر | دلیل |
+|---|---|
+| عنوان نوشته‌شده به فیلد «مأموریت این فصل» نمی‌رود | بی‌فصل فرم هدف باز نمی‌شود، پس عنوانی نوشته نمی‌شود (ADR-047 §۶) |
+| جابه‌جایی سه عمل است: وصل، جدا کردن، بایگانی | بی جدا کردن، پیوند مبدأ باز می‌ماند (ADR-046 §۶) |
+| هدف فرزند جابه‌جا نمی‌شود | شمارش والد روزهای گذشته‌اش را از دست می‌داد |
+| سه خطای «بازگردانی» و گام دیروز هم رفع شد | بی آن‌ها جابه‌جایی برگشت‌پذیر نبود یا دیروز را پنهان می‌کرد |
 
 ## ۴. تست‌هایی که باید پیش از کد قرمز باشند
 

@@ -87,3 +87,37 @@ export function goalCreateRefusal(
     ? { reason: decision.reason, messageFa: passRequiredMessageFa('goal', decision.reason) }
     : null;
 }
+
+/** What «اهداف» offers in place of the goal form while a new goal would be refused. */
+export interface GoalSeasonOffer {
+  /** `pass` when a new season would be refused too. */
+  action: 'season' | 'pass';
+  reason: PassGateReason;
+  messageFa: string;
+}
+
+/** null when a goal may be created; asked before the form opens, never after it is filled. */
+export function goalSeasonOffer(
+  profile: UserProfile | null | undefined,
+  cycles: ReadonlyArray<Cycle>,
+  logicalToday: string,
+  now: Date = new Date()
+): GoalSeasonOffer | null {
+  const refusal = goalCreateRefusal(profile, cycles, now);
+  if (!refusal) return null;
+  const opening = seasonOpening(profile, cycles, logicalToday);
+  if (!opening.allowed) {
+    // Also when the only season was deleted: the free month is over, so it must not be promised.
+    const reason = 'free_season_used' as const;
+    return { action: 'pass', reason, messageFa: passRequiredMessageFa('goal', reason) };
+  }
+  return {
+    action: 'season',
+    reason: refusal.reason,
+    // A restart inside the free month: the refusal's own sentence would ask for a pass.
+    messageFa:
+      refusal.reason === 'season_first'
+        ? refusal.messageFa
+        : `هدف تازه کنار یک فصل باز ساخته می‌شود. ${opening.termsFa}`,
+  };
+}

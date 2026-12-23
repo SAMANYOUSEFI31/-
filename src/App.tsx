@@ -186,6 +186,7 @@ export default function App() {
     handleUnlinkGoalHabit,
     handleLinkGoalPillar,
     handleUnlinkGoalPillar,
+    handleMoveStep,
   } = useAppGoalsOrchestration({
     ownerId: systemState.userProfile?.id,
     authToken,
@@ -1031,6 +1032,7 @@ export default function App() {
             onUnlinkHabit: handleUnlinkGoalHabit,
             onLinkPillar: handleLinkGoalPillar,
             onUnlinkPillar: handleUnlinkGoalPillar,
+            onMoveStep: handleMoveStep,
           }}
           goalsLoadState={goalsLoadState}
           selectedDate={selectedDate}

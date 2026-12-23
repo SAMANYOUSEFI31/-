@@ -14,7 +14,6 @@ export {
 export {
   createGoalRemote,
   updateGoalRemote,
-  archiveGoalRemote,
   createGoalHabitRemote,
   updateGoalHabitRemote,
   upsertGoalCheckinRemote,
