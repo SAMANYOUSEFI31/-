@@ -64,7 +64,7 @@ export const ArchivesLogsPanel: React.FC<ArchivesLogsPanelProps> = ({
         <div className="relative w-full">
           <Search className="w-4 h-4 text-role-secondary absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <TextField
-            type="text"
+            type="search"
             value={search}
             onChange={(event) => onSearch(event.target.value)}
             placeholder="جستجو در تاریخ، وضعیت یا یادداشت"

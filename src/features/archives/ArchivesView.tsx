@@ -136,7 +136,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
   };
 
   return (
-    <div id="archives-adaptive-layout" className="ds-page-stack animate-in fade-in duration-200 touch-pan-y w-full select-none" dir="rtl">
+    <div id="archives-adaptive-layout" className="ds-page-stack animate-in fade-in duration-200 touch-pan-y w-full" dir="rtl">
       <PageHeader id="archives-page-header" title="سوابق" subtitle="روزهای گذشتهٔ این فصل. ثبت امروز در میدان است." />
 
       <ArchivesCycleEndPanel

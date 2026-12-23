@@ -82,7 +82,7 @@ flowchart TD
 
 ```
 
-- **گیت ایمنی (**`updateSafety.ts`**):** بلاکرها: متن نوشته‌شده‌ای که هنوز در فیلدی روی صفحه است (`typedText.ts`)، فرم dirty، خروجی در حال انجام، جهش در پرواز (`getRuntimeInFlightCount() > 0`)، فوکوس داخل فیلد متنی (`INPUT`/`TEXTAREA`/`SELECT`/`contenteditable`)، و باز بودن مودال/شیت (`isAnyOverlayOpen()`). صف آفلاین در `localStorage` ذخیره است و بلاکر نیست.
+- **گیت ایمنی (**`updateSafety.ts`**):** بلاکرها: متن نوشته‌شده‌ای که هنوز در فیلدی روی صفحه است یا فیلد پری که خالی شده (`typedText.ts`؛ جعبهٔ جستجو حساب نیست)، فرم dirty (فقط یادداشت روز، تا لحظهٔ ذخیره‌اش)، خروجی در حال انجام، جهش در پرواز (`getRuntimeInFlightCount() > 0`)، فوکوس داخل فیلد متنی (`INPUT`/`TEXTAREA`/`SELECT`/`contenteditable`)، و باز بودن مودال/شیت (`isAnyOverlayOpen()`). صف آفلاین در `localStorage` ذخیره است و بلاکر نیست.
 - **حالت توسعه (**`!import.meta.env.PROD`**):** تمام Service Workerها و کش‌های `bushido-*` خودکار پاک می‌شوند تا Vite HMR تمیز بماند.
 
 ## ۳. نقشه کد (Code Map)

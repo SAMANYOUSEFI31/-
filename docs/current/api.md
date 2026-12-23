@@ -1,6 +1,6 @@
 # قرارداد API و روتینگ سرور (API SSOT)
 
-> **آخرین هم‌ترازی با کد:** ۲ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۳ (موج F2: ماه‌های فصل، [ADR-047](../decisions/047-pass-opens-season-months.md)؛ موج F1: تکمیل جدا از بایگانی، [ADR-046](../decisions/046-one-season-three-months.md))؛ پیش از آن ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (N5: محافظ روز بسته؛ [ADR-043](../decisions/043-postgres-aggregates-and-scale.md)؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ N4: سقف یادداشت مرور؛ N6: یادآور تقویم؛ ممیزی Gemini: `loggedOnDay`؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل: `focusGoalHabitId`، پنجرهٔ ثبت با تأخیر و `clientLogicalToday`، کات‌آف ۰..۴؛ تأییدشده مستقیم از فایل‌های `server/routes/*.routes.ts`، `server.ts`، `api/index.js`، `server/middleware/security.ts`، `server/utils/validation.ts`، `server/utils/logDateWindow.ts` و `server/db/goals.ts`)
+> **آخرین هم‌ترازی با کد:** ۲ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۳ (دفتر ۸۶: شمارش پیامک، بازگشت پرداخت؛ موج F2: ماه‌های فصل، [ADR-047](../decisions/047-pass-opens-season-months.md)؛ موج F1: تکمیل جدا از بایگانی، [ADR-046](../decisions/046-one-season-three-months.md))؛ پیش از آن ۱ دی ۱۴۰۵ / ۲۰۲۶-۱۲-۲۲ (N5: محافظ روز بسته؛ [ADR-043](../decisions/043-postgres-aggregates-and-scale.md)؛ [ADR-044](../decisions/044-server-decides-gate-and-limits.md)؛ N4: سقف یادداشت مرور؛ N6: یادآور تقویم؛ ممیزی Gemini: `loggedOnDay`؛ الف۲: «فصل»، تب‌ها، کف شروع فصل ت۶؛ پیش از آن موج ۱ PRD مستقل: `focusGoalHabitId`، پنجرهٔ ثبت با تأخیر و `clientLogicalToday`، کات‌آف ۰..۴؛ تأییدشده مستقیم از فایل‌های `server/routes/*.routes.ts`، `server.ts`، `api/index.js`، `server/middleware/security.ts`، `server/utils/validation.ts`، `server/utils/logDateWindow.ts` و `server/db/goals.ts`)
 >
 > **منبع حقیقت برای:** فهرست کامل مسیرهای `/api/*`، سطح دسترسی، کدهای خطای استاندارد، محدودیت نرخ (Rate Limit) و قرارداد روتینگ Vercel (`?path=`).
 >
@@ -39,6 +39,8 @@ flowchart TD
 | **تلاش اعتبارنامه** | `POST /api/auth/*` (به‌جز `logout`) و دو مسیر حذف حساب | ۴۰ در ۱۵ دقیقه (IP) + ۱۰ در ۱۵ دقیقه (IP + شناسه) | ترکیبی (`credentialAttemptRateLimiter`)؛ شماره موبایل پیش از ساخت باکت با `normalizePhoneNumber` یکسان می‌شود |
 | **پیامک**           | هر مسیری که OTP می‌فرستد            | ۱۰ در روز برای هر شماره · ۵۰۰ در روز کل (`SMS_DAILY_MAX`) | `server/sms/budget.ts` ← `429 SMS_DAILY_LIMIT` |
 | **دستهٔ رویدادها**  | `POST /api/events/batch`            | ۳۰ درخواست در دقیقه                               | ترکیبی (`eventsBatchRateLimiter`)       |
+
+سقف پیامک فقط پیام‌های رزروشده را می‌شمارد، نه درخواست‌های ردشده؛ پس بالا بردن `SMS_DAILY_MAX` وسط روز فوری اثر دارد و رسیدن به سقف کل در هر پنجره یک بار لاگ می‌شود (`sms_daily_cap_reached`).
 
 شمارندهٔ «تلاش اعتبارنامه» و «پیامک» در جدول `RateLimitBucket` است و بین همهٔ نمونه‌های سرور مشترک؛ اگر دیتابیس پاسخ ندهد به حافظهٔ همان نمونه برمی‌گردد. دو سقف دیگر عمداً در حافظه‌اند (`server/db/rateLimit.ts`، [ADR-044](../decisions/044-server-decides-gate-and-limits.md) §۵).
 
@@ -128,7 +130,7 @@ flowchart TD
 | `GET` / `POST` | `/api/bootcamp/me` · `/api/bootcamp/progress`                                   | کاربر           | `me`: `offer` (خروجی `resolveOfferStatus`)، پیشرفت و متن درس‌ها به اندازهٔ دسترسی (متن کامل در هیچ مسیر عمومی نیست) · `progress`: علامت خواندن درس، فقط با دسترسی `full`؛ وگرنه `403 GUIDE_LOCKED`، برنامهٔ ناشناخته `400 INVALID_PROGRAM` |
 | `GET`          | `/api/plans` · `/api/payment/plans`                                             | عمومی           | کاتالوگ مرجع دو گذرنامه (`cycle_pass_90d`، `cycle_pass_annual`) |
 | `POST`         | `/api/payment/request` · `/api/payment/verify`                                  | کاربر           | شروع و راستی‌آزمایی تراکنش پرداخت؛ خریدی که درگاه برایش پرداختی ندارد ← `400 PAYMENT_NOT_PAID`؛ فیلد ناشناخته در `request` ← `400`؛ `user` پاسخ (با فیلدهای گذرنامه) فقط از کاربر سرور می‌آید و مقدار ساختگی ندارد |
-| `GET` / `POST` | `/api/payment/callback` | عمومی | بازگشت از درگاه (`POST` فرم هم پذیرفته می‌شود). فقط شناسه خوانده و از خود درگاه پرسیده می‌شود. پاسخ همیشه `303` به `/more?payment=<شناسه>` یا `/more` است و چیزی از خرید فاش نمی‌کند ([ADR-049](../decisions/049-payment-return-and-recheck.md)) |
+| `GET` / `POST` | `/api/payment/callback` | عمومی | بازگشت از درگاه (`POST` فرم هم پذیرفته می‌شود). فقط شناسه خوانده و از خود درگاه پرسیده می‌شود. پاسخ همیشه `303` به `/account?payment=<شناسه>` یا `/account` است و چیزی از خرید فاش نمی‌کند ([ADR-049](../decisions/049-payment-return-and-recheck.md)) |
 | `GET` | `/api/payment/reconcile` | زمان‌بند (`Bearer CRON_SECRET`) | جاروی روزانهٔ خریدهای `PENDING`؛ خروجی فقط شمارش: `checked`، `paid`، `closed`، `stillPending`. بی‌رمز یا رمز کوتاه‌تر از ۱۶ نویسه ← `401` |
 | `GET`          | `/api/user/subscriptions` · `/api/subscriptions/my`                             | کاربر           | تاریخچهٔ خریدهای گذرنامهٔ کاربر                          |
 | `GET`          | `/api/admin/stats` · `/role` · `/discipline-kpis?range=` · `/growth?range=`      | ادمین           | آمار (`activeCycles` = فصلی که امروز را می‌پوشاند و زودبسته نیست)، نقش، KPIهای حلقهٔ انضباط و شاخص‌های رشد (`7d`، `30d`، `90d`، `1y`، `all`) |

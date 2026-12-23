@@ -102,8 +102,6 @@
 .icon-role-subtle { color: var(--icon-subtle); }
 /* Dark ink on a light fill (bold reward / streak / info buttons, neutral-bold chips). */
 .text-canvas-root { color: var(--text-on-neutral); }
-/* Native checkbox / radio / range fill = brand (fill role, DS 03). */
-.accent-brand { accent-color: var(--bg-brand-bold); }
 /* Neutral fills: bold = inverted chip/selected day (pairs with .text-canvas-root); subtle = quiet chip. */
 .bg-neutral-bold { background-color: var(--bg-neutral-bold); }
 .bg-neutral-subtle { background-color: var(--bg-neutral-subtle); }
@@ -564,6 +562,7 @@
   }
   textarea.field-contract { min-block-size: calc(var(--control-md) * 2); resize: vertical; }
   select.field-contract { cursor: pointer; }
+  .field-contract::-webkit-search-cancel-button { appearance: none; }
   .field-contract::placeholder { color: var(--text-subtlest); opacity: 1; }
   @media (hover: hover) and (pointer: fine) {
     .field-contract:hover:not(:disabled) { border-color: var(--border-input-hover); }

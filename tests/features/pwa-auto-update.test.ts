@@ -180,10 +180,33 @@ test('Bushido OS — PWA silent update at a safe moment (ADR-028)', async (t) =>
     typed.isConnected = false;
     assert.equal(hasTypedText(), false, 'the form is gone');
 
+    const prefilled = field('متن قبلی');
+    rememberField(prefilled as unknown as EventTarget);
+    prefilled.value = '';
+    assert.equal(hasTypedText(), true, 'emptying a filled field is a change');
+    prefilled.value = 'متن قبلی ';
+    assert.equal(hasTypedText(), false, 'nothing really changed');
+    prefilled.isConnected = false;
+
+    const search = { ...field(''), tagName: 'INPUT', type: 'search' };
+    rememberField(search as unknown as EventTarget);
+    search.value = 'آذر';
+    assert.equal(hasTypedText(), false, 'a search query is not work');
+
     const kept = field('', { draftKept: '' });
     rememberField(kept as unknown as EventTarget);
     kept.value = 'یادداشت';
     assert.equal(hasTypedText(), false);
     assert.match(read('src', 'main.tsx'), /installTypedTextTracking\(\)/);
+  });
+
+  await t.test('14. No way of saving the day note leaves its unsaved flag or its draft behind', () => {
+    const hook = read('src', 'features', 'battlefield', 'useDayNote.ts');
+    // One door: the write, the flag and the draft go together (a blur-save used to skip the last two).
+    assert.equal(hook.match(/onUpdateLogRef\.current\(/g)?.length, 1);
+    assert.doesNotMatch(hook, /[^.\w]onUpdateLog\(/);
+    assert.match(hook, /const saveNote = [\s\S]*?onUpdateLogRef\.current\(updated\);\s+settleNote\(updated\.date\);/);
+    // The weekly note's draft is durable and its card can leave the screen: no flag that outlives it.
+    assert.doesNotMatch(read('src', 'features', 'reviews', 'WeeklyReviewCard.tsx'), /markFormDirty/);
   });
 });

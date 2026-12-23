@@ -54,6 +54,8 @@ export function useDayNote(options: {
 
   const onUpdateLogRef = useRef(onUpdateLog);
   onUpdateLogRef.current = onUpdateLog;
+  const ownerIdRef = useRef(ownerId);
+  ownerIdRef.current = ownerId;
 
   // Date the in-memory notes belong to. Declared before flush so a day change
   // writes the pending text onto that day, not the destination day.
@@ -66,6 +68,19 @@ export function useDayNote(options: {
   logicalTodayRef.current = logicalToday;
   const isDemoCyclePreviewRef = useRef(isDemoCyclePreview);
   isDemoCyclePreviewRef.current = isDemoCyclePreview;
+
+  // The note of `date` is decided: its draft and its «unsaved» flag go together, whichever way it was
+  // saved. A flag left behind would hold every app update until the session ends, and a draft left
+  // behind would come back over a newer text from another device.
+  const settleNote = useCallback((date: string) => {
+    markFormDirty(`battlefield-notes:${date}`, false);
+    writeNamespacedDraft(ownerIdRef.current, `daily-notes:${date}`, '');
+  }, []);
+  const saveNote = useCallback((updated: DailyLog) => {
+    latestActiveLogRef.current = updated;
+    onUpdateLogRef.current(updated);
+    settleNote(updated.date);
+  }, [settleNote]);
 
   // Flush any pending note changes immediately onto the day they were typed.
   const flushPendingNotes = useCallback(() => {
@@ -86,11 +101,10 @@ export function useDayNote(options: {
         ...currentActiveLog,
         notes: currentVal
       };
-      latestActiveLogRef.current = updated;
-      onUpdateLogRef.current(updated);
+      saveNote(updated);
       setIsSaved(true);
     }
-  }, []);
+  }, [saveNote]);
   useEffect(() => {
     if (lastSyncDateRef.current !== selectedDate) {
       flushPendingNotes();
@@ -150,11 +164,8 @@ export function useDayNote(options: {
           ...currentActiveLog,
           notes: notesValue
         };
-        latestActiveLogRef.current = updated;
-        onUpdateLogRef.current(updated);
+        saveNote(updated);
         setIsSaved(true);
-        markFormDirty(`battlefield-notes:${selectedDate}`, false);
-        writeNamespacedDraft(ownerId, `daily-notes:${selectedDate}`, '');
       }
     }, 450);
 
@@ -164,8 +175,9 @@ export function useDayNote(options: {
   const changeNote = (val: string) => {
     setNoteOpenChoice(true);
     setNotesValue(val);
-    writeNamespacedDraft(ownerId, `daily-notes:${selectedDate}`, val);
-    markFormDirty(`battlefield-notes:${selectedDate}`, val !== (activeLog?.notes || ''));
+    const changed = val !== (activeLog?.notes || '');
+    writeNamespacedDraft(ownerId, `daily-notes:${selectedDate}`, changed ? val : '');
+    markFormDirty(`battlefield-notes:${selectedDate}`, changed);
     if (isSaved) {
       setIsSaved(false);
     }
@@ -176,9 +188,8 @@ export function useDayNote(options: {
     const currentActiveLog = latestActiveLogRef.current || activeLog;
     if (currentActiveLog) {
       const updated = { ...currentActiveLog, notes: noteConflict.localText };
-      latestActiveLogRef.current = updated;
       setNotesValue(noteConflict.localText);
-      onUpdateLog(updated);
+      saveNote(updated);
     }
     clearNoteConflict(ownerId, 'daily-notes', selectedDate);
     setNoteConflict(null);
@@ -189,7 +200,7 @@ export function useDayNote(options: {
     setNotesValue(noteConflict.serverText);
     clearNoteConflict(ownerId, 'daily-notes', selectedDate);
     setNoteConflict(null);
-    markFormDirty(`battlefield-notes:${selectedDate}`, false);
+    settleNote(selectedDate);
   };
 
   return {

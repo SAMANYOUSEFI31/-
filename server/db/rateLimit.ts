@@ -61,6 +61,18 @@ function storedKey(key: string): string {
 /** Expired rows are swept by a small share of the hits, so no scheduler is needed. */
 const SWEEP_SHARE = 0.01;
 
+/** Housekeeping only: a failed sweep must not discard the hit that was just counted. */
+export async function sweepExpiredBuckets(now: number = Date.now()): Promise<void> {
+  if (!prisma || !hasSharedBuckets()) return;
+  try {
+    await prisma.rateLimitBucket.deleteMany({ where: { resetAt: { lt: new Date(now) } } });
+  } catch (error) {
+    console.warn(
+      JSON.stringify({ event: 'rate_limit_sweep_failed', errorName: (error as Error)?.name || 'Error', timestamp: new Date(now).toISOString() })
+    );
+  }
+}
+
 let lastFallbackLogAt = 0;
 function logFallback(error: unknown): void {
   const now = Date.now();
@@ -85,9 +97,7 @@ export async function hitBucket(key: string, windowMs: number, now: number = Dat
         "count" = CASE WHEN "RateLimitBucket"."resetAt" < ${nowUtc}::timestamp THEN 1 ELSE "RateLimitBucket"."count" + 1 END,
         "resetAt" = CASE WHEN "RateLimitBucket"."resetAt" < ${nowUtc}::timestamp THEN EXCLUDED."resetAt" ELSE "RateLimitBucket"."resetAt" END
       RETURNING "count", "resetAt"`;
-    if (Math.random() < SWEEP_SHARE) {
-      await prisma.rateLimitBucket.deleteMany({ where: { resetAt: { lt: new Date(now) } } });
-    }
+    if (Math.random() < SWEEP_SHARE) await sweepExpiredBuckets(now);
     return { count: Number(rows[0].count), resetTime: new Date(rows[0].resetAt).getTime() };
   } catch (error) {
     logFallback(error);

@@ -55,6 +55,32 @@ describe('SMS budget and OTP attempts', () => {
     assert.equal(memoryStore.otpCodes.length, 1);
   });
 
+  it('refused requests are not counted: a raised cap works at once, and the alert is logged once', async (t) => {
+    const lines: string[] = [];
+    t.mock.method(console, 'error', (line: string) => lines.push(String(line)));
+    const now = Date.now();
+    process.env.SMS_DAILY_MAX = '1';
+    const first = await reserveSms('09121117740', now);
+    assert.equal(first.allowed, true);
+    for (let i = 0; i < 20; i += 1) assert.equal((await reserveSms('09121117741', now)).allowed, false);
+    assert.equal(lines.filter((l) => l.includes('sms_daily_cap_reached')).length, 1);
+    process.env.SMS_DAILY_MAX = '2';
+    assert.equal((await reserveSms('09121117741', now)).allowed, true, 'neither the product nor the phone paid for refusals');
+    assert.equal((await reserveSms('09121117742', now)).allowed, false);
+    if (first.allowed) await first.release();
+    assert.equal((await reserveSms('09121117742', now)).allowed, true, 'a failed send frees its place even after refusals');
+  });
+
+  it('refusals of one phone do not outlive a message given back', async () => {
+    const now = Date.now();
+    const all = [];
+    for (let i = 0; i < SMS_PER_PHONE_DAILY_MAX; i += 1) all.push(await reserveSms(PHONE, now));
+    for (let i = 0; i < 5; i += 1) assert.equal((await reserveSms(PHONE, now)).allowed, false);
+    const last = all[all.length - 1];
+    if (last.allowed) await last.release();
+    assert.equal((await reserveSms(PHONE, now)).allowed, true);
+  });
+
   it('a failed send costs nothing from the budget', async () => {
     process.env.SMS_DAILY_MAX = '1';
     setSmsProvider({ name: 'down', sendSms: async () => ({ success: false, provider: 'down', error: 'x' }) });

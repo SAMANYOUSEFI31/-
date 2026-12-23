@@ -11,7 +11,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { PrismaClient } from '@prisma/client';
 import { setPrismaState } from '../../server/db/index.js';
-import { hitBucket, releaseBucketHit, clearMemoryBuckets, memoryBucketCount } from '../../server/db/rateLimit.js';
+import { hitBucket, releaseBucketHit, sweepExpiredBuckets, clearMemoryBuckets, memoryBucketCount } from '../../server/db/rateLimit.js';
 import { createOtpRecord, takeOtpAttempt } from '../../server/db/otp.js';
 import { deleteUserAccount } from '../../server/db/deleteAccount.js';
 import type { DBOtpCode } from '../../server/db/base.js';
@@ -93,9 +93,34 @@ describe('shared rate-limit store on PostgreSQL', () => {
       assert.equal((await hitBucket('window', WINDOW, now + WINDOW - 1)).count, 2);
       const next = await hitBucket('window', WINDOW, now + WINDOW + 1);
       assert.deepEqual(next, { count: 1, resetTime: now + 2 * WINDOW + 1 });
+      // The sweep compares in UTC too: a live window stays, an ended one goes.
+      const end = next.resetTime;
+      await sweepExpiredBuckets(end - 1);
+      assert.equal((await hitBucket('window', WINDOW, end - 1)).count, 2);
+      const before = await db.rateLimitBucket.count();
+      await sweepExpiredBuckets(end + 1);
+      assert.ok((await db.rateLimitBucket.count()) < before);
     } finally {
       setPrismaState(db, true);
       await zoned.$disconnect();
+    }
+  });
+
+  it('a failed sweep keeps the shared count', async (t) => {
+    if (!available) return t.skip('no local PostgreSQL reachable');
+    t.mock.method(Math, 'random', () => 0);
+    const warn = t.mock.method(console, 'warn', () => undefined);
+    await hitBucket('sweep-fails', WINDOW);
+    const broken = new Proxy(db, {
+      get: (target, prop) =>
+        prop === 'rateLimitBucket' ? { deleteMany: async () => { throw new Error('down'); } } : Reflect.get(target, prop),
+    });
+    setPrismaState(broken, true);
+    try {
+      assert.equal((await hitBucket('sweep-fails', WINDOW)).count, 2);
+      assert.equal(warn.mock.callCount(), 1);
+    } finally {
+      setPrismaState(db, true);
     }
   });
 
