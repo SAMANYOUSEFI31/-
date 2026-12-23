@@ -49,7 +49,9 @@
 | **بانک عادت**                | Habit bank               | `habitBank.ts`                  | کتابخانهٔ ثابت و نسخه‌دار عادت‌ها                             |
 | **قصد اجرا**                 | Implementation intention | `intentionCue`…`Fallback`       | قالب اختیاری «اگر محرک آنگاه اقدام؛ و اگر مانع آنگاه جایگزین» |
 | **سه پرسش کوتاه هدف**        | Goal soft checks         | `GoalSoftChecks`                | سه پرسش اختیاری در «جزئیات پیشرفته»ی فرم هدف (غیرمسدودکننده)             |
-| **مرور هفتگی**               | Weekly review            | `Review` (`weekly`)             | مرور پنجرهٔ غلتان ۷ روزهٔ فصل                                |
+| **مرور هفتگی**               | Weekly review            | `Review` (`weekly`)             | مرور هفت روز؛ سه بار در هر ماه فصل                            |
+| **مرور ماه**                 | Month review             | `Review` (`monthly`)            | گزارش و تصمیم پایان ماه اول و دوم فصل. «ایستگاه» در رابط نمی‌آید |
+| **ادامهٔ فصل** / **بستن فصل** | Go on / close            | `POST /api/cycles/:id/continue` | باز کردن ماه بعدِ همین فصل / کامل کردن فصل در پایان ماه       |
 | **مرور پایان هدف**           | Goal-end review          | `Review` (`goal_end`)           | تصمیم پایان بازهٔ یک هدف                                      |
 | **مرور پایان فصل**          | Cycle-end review         | `Review` (`cycle_end`)          | جمع‌بندی و تصمیم پایان فصل (جایگزین «دیوان/حکم»)             |
 | **دوربرگردان راهبردی**       | Strategic turn           | `reviewStrategicTurnCopy.ts`    | سه تصمیم آرام مسیر: **ادامه** · **تنظیم مسیر** · **پایان**    |

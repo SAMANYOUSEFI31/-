@@ -13,6 +13,8 @@ describe('Wave 2 generation, deletion, KPI, telemetry', () => {
   let server: http.Server;
   let baseUrl = '';
   const password = 'SecretPass123!';
+  // Relative dates: a season may start at most two days back, so fixed ones expire.
+  const dayFromNow = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 
   before(async () => {
     process.env.APP_ENV = 'test';
@@ -72,8 +74,8 @@ describe('Wave 2 generation, deletion, KPI, telemetry', () => {
       body: JSON.stringify({
         id: 'cycle-stale-gen',
         title: 'فصل کهنه',
-        startDate: '2026-12-20',
-        endDate: '2027-03-19',
+        startDate: dayFromNow(0),
+        endDate: dayFromNow(89),
         targetTheme: 'معنای کافی برای ساخت',
         lengthDays: 90,
       }),
@@ -93,8 +95,8 @@ describe('Wave 2 generation, deletion, KPI, telemetry', () => {
       body: JSON.stringify({
         id: 'cycle-fresh-gen',
         title: 'فصل تازه',
-        startDate: '2026-12-20',
-        endDate: '2027-01-18',
+        startDate: dayFromNow(0),
+        endDate: dayFromNow(29),
         targetTheme: 'معنای کافی برای ساخت',
         lengthDays: 30,
       }),

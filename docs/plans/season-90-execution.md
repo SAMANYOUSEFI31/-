@@ -52,8 +52,8 @@ flowchart LR
 |---|---|---|---|---|
 | F1 | تکمیل ≠ بایگانی، مالکیت روز با تاریخ، ترتیب صف، حذف `seasonLastDays`، شمار فصل فعال | `cycleEnd.ts`، `cycleDayRange.ts`، `cycleValidation.ts`، `cycleSelection.ts`، `dueQueue.ts`، `useAppCycleEnd.ts`، سوابق | — | مرج شد در `season-90` (PR #170) |
 | F2 | فصل ۹۰ با ماه‌های باز، `POST /api/cycles/:id/continue`، موجودی گذرنامه، شروع دوبارهٔ رایگان، فرم فصل بی‌انتخاب طول، مأموریت تا روز ۹۰ | `entitlement.ts`، `passGate.ts`، `server/db/cycles.ts`، `cycleConfig.ts`، `CreateCycleModal.tsx`، `missionGoal.ts` | F1 | مرج شد در `season-90` (PR #171) |
-| F3 | ایستگاه‌ها به‌جای پنجره‌های غلتان، `scope = monthly`، صفحهٔ مرور ماه، کارت پایان ماه و «ادامه/بستن» | `reviewEngine.ts`، `reviewConfig.ts`، `src/features/reviews/*`، `BattlefieldView.tsx` | F1، F2 | — |
-| F4 | یادآوری ماه اول از روز ۲۴ در «مسیر»، «اولین درس نخوانده»، یادآور گوشی پس از باز شدن ماه، KPIهای `month_two_*`، سناریوی پنجرهٔ پرداخت (پنل ماه‌ها، حذف مکث و باز شدن پس از پرداخت در F2 انجام شد) | `PaymentModal.tsx`، `passGateClient.ts`، `BootcampView.tsx`، `guideHint.ts`، `CycleDashboardView.tsx`، `analyticsKpis*.ts` | F2 | ساخته شد، PR #172 به `season-90` |
+| F3 | ایستگاه‌ها به‌جای پنجره‌های غلتان، `scope = monthly`، صفحهٔ مرور ماه، کارت پایان ماه و «ادامه/بستن» | `reviewEngine.ts`، `reviewConfig.ts`، `src/features/reviews/*`، `BattlefieldView.tsx`، `useAppMonthReview.ts` | F1، F2 | مرج شد در `season-90` (PR #174) |
+| F4 | یادآوری ماه اول از روز ۲۴ در «مسیر»، «اولین درس نخوانده»، یادآور گوشی پس از باز شدن ماه، KPIهای `month_two_*`، سناریوی پنجرهٔ پرداخت (پنل ماه‌ها، حذف مکث و باز شدن پس از پرداخت در F2 انجام شد) | `PaymentModal.tsx`، `passGateClient.ts`، `BootcampView.tsx`، `guideHint.ts`، `CycleDashboardView.tsx`، `analyticsKpis*.ts` | F2 | مرج شد در `season-90` (PR #172) |
 | F5 | «بردن زیر هدف دیگر»، تب اهداف بی‌فصل، رویداد `goal_season_first_shown` | `GoalDetailView.tsx`، `GoalsView.tsx` | F2 | — |
 | F6 | پیمایش ۱۸۰ روز با ساعت ساختگی در ۳۹۰ و ۱۲۸۰، همهٔ مسیرهای خرید، اسناد `docs/current` | تست و اسناد | همه | — |
 | F7 | §۵ | — | F6 | — |
@@ -76,10 +76,18 @@ flowchart LR
 | خرید، فصلی را که بیش از سه روز از پایان ماه بازش گذشته خودکار باز نمی‌کند | آن‌جا «فصل تازه» پیش‌فرض است (ADR-047 §۲) و انتخاب با کاربر است |
 | پرچم `cycleLength30` حذف شد | انتخابی برای خاموش کردن نمانده |
 
-### ۳.۲ برای موج‌های بعد
+### ۳.۲ چه چیزی در F3 با نقشه فرق کرد
 
-- **F3:** کلاینت هنوز `POST /api/cycles/:id/continue` را صدا نمی‌زند؛ `knownEndDate` همیشه فرستاده شود. تا F3، روز ۳۱ کارت پایان فصل را نشان می‌دهد. عنوان «روز n از ۳۰» هم با مرور ماه عوض می‌شود. `seasonMonthOf` و `seasonPlannedEnd` در `shared/engine/seasonMonths.ts` آماده‌اند.
-- **F4:** انجام شد؛ جزئیات در [ADR-047](../decisions/047-pass-opens-season-months.md) §۸. برای F3: پس از «ادامهٔ فصل» هم یادآور تقویم جلو نمی‌رود، پس پیام موفقیتش باید مثل رسید خرید به «یادآور تازه» راه بدهد؛ نام ماه از `seasonMonthNameFa` بیاید؛ `review_shown` مرور ماه با `scope = monthly` فرستاده شود تا KPI آن را بشمارد.
+| تغییر | دلیل |
+|---|---|
+| ترتیب «فصل تازه» و «ادامهٔ فصل» پس از سه روز به ثبت روزهای بین بستگی دارد | کسی که هر روز ثبت کرده غایب نبوده و پیشنهاد اولش نباید شروع از صفر باشد |
+| خط آرام بازگشت، ثبت‌های پس از پایان ماه را هم می‌شمارد | وگرنه به کسی که دیروز ثبت کرده می‌گفت «چند روز ثبت نشده» |
+| سرور فصلِ بسته‌شده روی پایان ماه را زودبسته حساب نمی‌کند | تا «ادامهٔ فصل» پس از پشیمانی ممکن بماند |
+| جدا کردن بیشتر `BattlefieldView.tsx` به F7 رفت | کارت تازه فایل خودش را دارد؛ جابه‌جایی بقیه با دو موج هم‌زمان برخورد می‌کرد |
+
+### ۳.۳ برای موج‌های بعد
+
+- **F4:** انجام شد؛ جزئیات در [ADR-047](../decisions/047-pass-opens-season-months.md) §۸.
 - **F5:** `decideGoalCreate` فصل آینده را هم می‌پذیرد، پس تب اهدافِ بی‌فصل فقط وقتی است که هیچ فصل باز یا در راهی نیست.
 - **هم‌زمانی:** F3، F4 و F5 هم‌زمان ساخته می‌شوند. F3 صاحب `BattlefieldView.tsx`، `reviewEngine.ts` و `src/features/reviews/*` است؛ F4 صاحب `PaymentModal.tsx`، راهنما، یادآور، «مسیر» و KPI؛ F5 صاحب `src/features/goals/*`. فایل مشترک هر سه `App.tsx` و `useAppCycleActions.ts` است؛ فقط سیم‌کشی کوچک در آن‌ها برود.
 
@@ -100,7 +108,7 @@ flowchart LR
 
 | کار | کی | نکته |
 |---|---|---|
-| کوچک کردن `BattlefieldView.tsx` (۱۲۶۴ خط) | بخشی در F3 | کارت‌های سررسید همان‌جا به فایل جدا می‌روند؛ بقیه پس از F6 تا موج‌ها با هم تداخل نکنند |
+| کوچک کردن `BattlefieldView.tsx` (۱۲۶۴ خط) | پس از F6 | تا موج‌ها با هم تداخل نکنند (§۳.۲)؛ چند تست متن همین فایل را می‌خوانند |
 | کوچک کردن `App.tsx` (۱۱۸۶ خط) | پس از F6 | زیر سقف ۲۲۰۰ خط است؛ فوری نیست |
 | `clientLogicalToday` در `PATCH /api/goals/:id` | کاری لازم نیست | مرز پذیرفته‌شده است ([دفتر ردیف ۶۸](../decisions/owner-decisions.md)): فقط دادهٔ خود کاربر را می‌شود دست‌کاری کرد. گیت‌های تازه از ساعت سرور می‌خوانند |
 | حذف `Cycle.verdict` و ایندکس‌های تکراری | پس از کنار رفتن `five-wave` | [`after-branch-choice.md`](./after-branch-choice.md)؛ برگشت‌ناپذیر، تأیید سامان |

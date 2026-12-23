@@ -2,13 +2,14 @@ import React, { useMemo, useState } from 'react';
 import { Archive, CalendarDays, Flag, ImageIcon, Layers, Settings2, Target, Trophy } from 'lucide-react';
 import type { Cycle, CycleMetrics, DailyLog, Goal, GoalHabit, Review } from '../../../shared/types';
 import { isCycleEndReviewDue } from '../../../shared/engine/cycleEnd';
+import { nextSeasonMonth, seasonDayLabelFa } from '../../../shared/engine/seasonMonths';
+import { CYCLE_END_REVIEW_COPY, MONTH_REVIEW_COPY } from '../../../shared/config/reviewStrategicTurnCopy';
 import { FOUNDATION_HABITS } from '../../../shared/engine/bushidoCalculations';
 import { countSeasonDays, seasonDays, summarizeSeasonGoals, seasonGoalsSentenceFa, seasonRecords } from '../../../shared/engine/seasonDays';
 import { DEFAULT_NIGHT_OWL_CUTOFF_HOUR, formatPersianDate } from '../../../shared/utils/dateUtils';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import { openLogicalTodayDate } from '../../shared/utils/logicalDayLock';
 import { isSampleCycle } from '../../../shared/engine/sampleData';
-import { hasSeasonMonths, seasonMonthNameFa, seasonMonthOf } from '../../../shared/engine/seasonMonths';
 import { seasonMissionRows } from '../../../shared/engine/seasonMission';
 import { SeasonTrail } from '../../shared/components/scene/SeasonTrail';
 import { buildSeasonStory, seasonStoryFileName } from '../../../shared/engine/seasonStory';
@@ -37,7 +38,7 @@ interface CycleDashboardViewProps {
   /** Opens the current-season settings sheet (ADR-026 §2). */
   onOpenCycleSettings?: () => void;
   reviews?: Review[];
-  /** ADR-025: opens the season-end review. */
+  /** Opens «مرور پایان فصل» (ADR-025), or «مرور ماه» while the season can go on (ADR-046 §3). */
   onOpenCycleEndReview?: (cycleId: string) => void;
 }
 
@@ -101,24 +102,20 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
 
   const isDemo = isSampleCycle(currentCycle);
   const cycleEndDue = Boolean(onOpenCycleEndReview) && isCycleEndReviewDue(currentCycle, reviews, logicalToday);
+  const endReviewLabel = nextSeasonMonth(currentCycle, cycles, logicalToday) ? MONTH_REVIEW_COPY.titleFa : CYCLE_END_REVIEW_COPY.titleFa;
   const spanDays = days.length || metrics.elapsedDays + metrics.remainingDays;
   const elapsed = Math.min(metrics.elapsedDays, spanDays);
   const closedDays = metrics.eligibleDaysCount;
   const rate = metrics.cycleAdherenceRate;
 
+  const dayLabel = seasonDayLabelFa(currentCycle, elapsed, spanDays);
   const heroTitle = rate == null ? 'هنوز روزی بسته نشده' : `${n(Math.round(rate * 100))}٪ پایبندی`;
-  // The denominator is the open part only; the month is named while the season runs (ADR-046 §1).
-  const monthName =
-    hasSeasonMonths(currentCycle) && logicalToday >= currentCycle.startDate && logicalToday <= currentCycle.endDate
-      ? `، ${seasonMonthNameFa(seasonMonthOf(currentCycle.startDate, logicalToday))}`
-      : '';
-  const dayOf = `روز ${n(elapsed)} از ${n(spanDays)}${monthName}`;
   const heroMessage =
     metrics.status === 'upcoming'
       ? `این فصل ${formatPersianDate(currentCycle.startDate, { short: true })} شروع می‌شود.`
       : rate == null
-        ? `${dayOf}؛ پایبندی از اولین روز بسته شمرده می‌شود.`
-        : `${dayOf}؛ ${n(counts.standard)} روز استاندارد از ${n(closedDays)} روز بسته.`;
+        ? `${dayLabel}؛ پایبندی از اولین روز بسته شمرده می‌شود.`
+        : `${dayLabel}؛ ${n(counts.standard)} روز استاندارد از ${n(closedDays)} روز بسته.`;
 
   const seasonGoals = summarizeSeasonGoals(goals, currentCycle);
   const goalsLine =
@@ -221,7 +218,7 @@ const CycleDashboardViewComponent: React.FC<CycleDashboardViewProps> = ({
                 className="self-start"
               >
                 <Flag aria-hidden="true" />
-                <span>مرور پایان فصل</span>
+                <span>{endReviewLabel}</span>
               </Button>
             ) : null}
           </div>

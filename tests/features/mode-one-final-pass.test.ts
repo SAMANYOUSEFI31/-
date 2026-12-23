@@ -32,7 +32,8 @@ describe('the quiet return line says only what is still true (ADR-023 §2, ADR-0
 
   it('never suggests tuning the meaning of a season that is over', () => {
     const line = seasonReturnNoticeFa(season(), [log('2026-12-15')], '2026-12-23') || '';
-    assert.match(line, /مرور پایان فصل/);
+    // ADR-046 §3: the open part may end in a month review, so the line names neither review.
+    assert.match(line, /مرورش می‌ماند/);
     assert.doesNotMatch(line, /تنظیم معنای فصل/);
   });
 

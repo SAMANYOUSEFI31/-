@@ -11,7 +11,8 @@ import {
   decideGoalCreate,
   decideSeasonContinue,
   decideSeasonStart,
-  monthsHeld,
+  monthsToReturn,
+  MONTH_REFUSAL_MESSAGES_FA,
   passGateToday,
   passMonthsLeft,
   passRequiredMessageFa,
@@ -20,7 +21,7 @@ import {
   type PassGateReason,
 } from '../../shared/offer/entitlement';
 import { isSampleCycle } from '../../shared/engine/sampleData';
-import { hasSeasonMonths, SEASON_MONTHS, seasonMonthEnd, seasonMonthNameFa, seasonMonthRangeFa } from '../../shared/engine/seasonMonths';
+import { hasSeasonMonths, SEASON_MONTHS, seasonMonthEnd, seasonMonthNameFa, seasonMonthOf } from '../../shared/engine/seasonMonths';
 import { daysBetween, formatPersianDate } from '../../shared/utils/dateUtils';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 
@@ -48,6 +49,15 @@ function openingTermsFa(free: boolean, passMonths: number, endDate: string, part
     : `${opened} بقیه‌اش گذرنامهٔ تازه می‌خواهد.`;
 }
 
+/** The account's pass fields; a first season made here (perhaps still queued) already started the window. */
+function passFieldsOf(profile: UserProfile | null | undefined, real: readonly Cycle[]) {
+  const firstStart = real.map((c) => c.startDate).sort()[0];
+  return {
+    ...(profile ?? {}),
+    freeSeasonEndsOn: profile?.freeSeasonEndsOn ?? (firstStart ? seasonMonthEnd(firstStart, 1) : null),
+  };
+}
+
 /** What a season starting on `startDate` opens for this account, said before it is created. */
 export function seasonOpening(
   profile: UserProfile | null | undefined,
@@ -55,12 +65,7 @@ export function seasonOpening(
   startDate: string
 ): SeasonOpening {
   const real = cycles.filter((c) => !isSampleCycle(c));
-  // A first season made here (perhaps still in the offline queue) has already started the window.
-  const firstStart = real.map((c) => c.startDate).sort()[0];
-  const fields = {
-    ...(profile ?? {}),
-    freeSeasonEndsOn: profile?.freeSeasonEndsOn ?? (firstStart ? seasonMonthEnd(firstStart, 1) : null),
-  };
+  const fields = passFieldsOf(profile, real);
   const decision = decideSeasonStart({ fields, seasons: real, startDate });
   if ('reason' in decision) {
     return { allowed: false, endDate: seasonMonthEnd(startDate, 1), termsFa: passRequiredMessageFa('cycle', decision.reason) };
@@ -69,6 +74,53 @@ export function seasonOpening(
   const free = passMonths === 0 || endDate > seasonMonthEnd(startDate, passMonths);
   const partial = endDate < seasonMonthEnd(startDate, 1);
   return { allowed: true, endDate, passMonths, termsFa: openingTermsFa(free, passMonths, endDate, partial, passMonthsLeft(fields)) };
+}
+
+/** «ماه دوم» or «ماه دوم و سوم»; a cut-short free month names its rest first. */
+export function openedMonthsFa(cycle: Pick<Cycle, 'startDate' | 'endDate'>, newEnd: string): string {
+  const from = seasonMonthOf(cycle.startDate, cycle.endDate);
+  const to = seasonMonthOf(cycle.startDate, newEnd);
+  const rest = cycle.endDate < seasonMonthEnd(cycle.startDate, from) ? `بقیهٔ ${seasonMonthNameFa(from)} و ` : '';
+  const months = to > from + 1 ? `${seasonMonthNameFa(from + 1)} و ${seasonMonthNameFa(to).replace('ماه ', '')}` : seasonMonthNameFa(from + 1);
+  return rest + months;
+}
+
+export interface SeasonGoOnTerms {
+  /** The balance is empty: going on starts with a pass. */
+  needsPass: boolean;
+  textFa: string;
+}
+
+/** What «ادامهٔ فصل» opens for this account, said beside the button. The server decides (402/409). */
+export function seasonGoOnTerms(
+  profile: UserProfile | null | undefined,
+  cycles: ReadonlyArray<Cycle>,
+  season: Cycle,
+  now: Date = new Date()
+): SeasonGoOnTerms {
+  const real = cycles.filter((c) => !isSampleCycle(c));
+  const decision = decideSeasonContinue({
+    season,
+    seasons: real,
+    fields: passFieldsOf(profile, real),
+    today: passGateToday(now.getTime()),
+  });
+  if (!('reason' in decision)) {
+    return {
+      needsPass: false,
+      textFa: `گذرنامه‌ات ${openedMonthsFa(season, decision.endDate)} را باز می‌کند، تا ${formatPersianDate(decision.endDate, { short: true })}.`,
+    };
+  }
+  if (decision.reason !== 'months_needed') return { needsPass: false, textFa: MONTH_REFUSAL_MESSAGES_FA[decision.reason] };
+  const rest = openedMonthsFa(season, seasonMonthEnd(season.startDate, SEASON_MONTHS));
+  return { needsPass: true, textFa: `${rest} با گذرنامهٔ فصل باز می‌شود.` };
+}
+
+/** Months an early end gives back to the pass, as a sentence; null when none. */
+export function monthsBackFa(profile: UserProfile | null | undefined, cycles: ReadonlyArray<Cycle>, season: Cycle, endDate: string): string | null {
+  const { freeSeasonEndsOn } = passFieldsOf(profile, cycles.filter((c) => !isSampleCycle(c)));
+  const { returned } = monthsToReturn(season, freeSeasonEndsOn, endDate, passGateToday());
+  return returned > 0 ? `${toPersianDigits(returned)} ماه استفاده‌نشده به گذرنامه‌ات برمی‌گردد.` : null;
 }
 
 /** «مسیر» says when the open part ends from this many days before it (day 24 of 30, ADR-047 §2). */
@@ -87,13 +139,17 @@ export function monthEndNoteFa(
   if (!profile || !season || isSampleCycle(season) || season.reportRead || !hasSeasonMonths(season)) return null;
   const daysLeft = daysBetween(logicalToday, season.endDate);
   if (logicalToday < season.startDate || daysLeft < 0 || daysLeft > MONTH_END_NOTICE_DAYS) return null;
-  const decision = decideSeasonContinue({ season, seasons: cycles, fields: profile, today: passGateToday() });
+  const real = cycles.filter((c) => !isSampleCycle(c));
+  const decision = decideSeasonContinue({ season, seasons: real, fields: passFieldsOf(profile, real), today: passGateToday() });
   const needsPass = 'reason' in decision;
   if (needsPass && decision.reason !== 'months_needed') return null;
-  const month = monthsHeld(season, profile.freeSeasonEndsOn);
+  const month = seasonMonthOf(season.startDate, season.endDate);
+  const nextEnd = seasonMonthEnd(season.startDate, month + 1);
+  // A free month cut short by its window does not end here; the open days do.
+  const ending = season.endDate < seasonMonthEnd(season.startDate, month) ? 'بخش بازِ این فصل' : seasonMonthNameFa(month);
   return (
-    `${seasonMonthNameFa(month)} ${formatPersianDate(season.endDate, { short: true })} تمام می‌شود. ` +
-    `بعدش خودت انتخاب می‌کنی: ادامه یا بستن فصل. ${seasonMonthNameFa(month + 1)} ` +
+    `${ending} ${formatPersianDate(season.endDate, { short: true })} تمام می‌شود. ` +
+    `بعدش خودت انتخاب می‌کنی: ادامه یا بستن فصل. ${openedMonthsFa(season, nextEnd)} ` +
     (needsPass ? 'با گذرنامهٔ فصل باز می‌شود.' : 'از گذرنامه‌ات باز می‌شود.')
   );
 }
@@ -114,19 +170,18 @@ export function purchaseOutcome(
 ): PurchaseOutcome {
   const today = passGateToday(now.getTime());
   const seasons = cycles.filter((c) => !isSampleCycle(c));
-  const freeSeasonEndsOn = profile?.freeSeasonEndsOn ?? null;
+  const { freeSeasonEndsOn } = passFieldsOf(profile, seasons);
   const fields = { ...addPassMonths(profile ?? {}, plan.id, plan.seasonMonths), freeSeasonEndsOn };
   const opened = seasonToOpenOnPurchase(seasons, fields, today);
 
   if (opened) {
     const { season, endDate, passMonths } = opened;
-    const first = monthsHeld(season, freeSeasonEndsOn) + 1;
     const left = passMonthsLeft(fields) - passMonths;
     const which = season.startDate > today ? 'فصل بعدی‌ات' : 'این فصل';
     const rest = left > 0 ? `، و ${toPersianDigits(left)} ماه برای ${left > SEASON_MONTHS ? 'فصل‌های' : 'فصل'} بعد` : '';
     const freeDays = freeSeasonEndsOn !== null && today <= freeSeasonEndsOn && season.startDate <= freeSeasonEndsOn;
     return {
-      coversFa: `${seasonMonthRangeFa(first, first + passMonths - 1)} ${which}${rest}`,
+      coversFa: `${openedMonthsFa(season, endDate)} ${which}${rest}`,
       whenFa:
         `ماه‌های ${which} همان لحظه باز می‌شوند، تا ${formatPersianDate(endDate)}.` +
         (freeDays ? ' خرید زودتر چیزی از ماه رایگان کم نمی‌کند.' : ''),

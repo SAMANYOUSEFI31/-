@@ -68,6 +68,11 @@ describe('«مسیر»: the quiet line before the open month ends', () => {
     assert.equal(note(28, {}, 1, { reportRead: true }), null);
     assert.equal(note(28, {}, 1, { lengthDays: 30 }), null);
   });
+  it('a free month cut short by its window: the open days end, not the month', () => {
+    const s = season(10);
+    s.endDate = addDaysToDate(today, 2);
+    assert.match(monthEndNoteFa(profile(s, { freeSeasonEndsOn: s.endDate }), [s], s, today)!, /^بخش بازِ این فصل .*بقیهٔ ماه اول و ماه دوم با گذرنامه/);
+  });
   it('never presses: no countdown, loss or purchase verb', () => {
     assert.doesNotMatch(note(29)!, /فقط|از دست|مانده|بخر|فرصت/);
   });

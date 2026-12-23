@@ -9,6 +9,7 @@ import { resolveNightOwlCutoffHour } from '../../shared/utils/dateUtils';
 import { makeClientCycleId } from '../../shared/utils/clientCycleId';
 import { openLogicalTodayDate } from '../shared/utils/logicalDayLock';
 import { clearCreateCycleDraft, writeCreateCycleDraft } from '../features/cycles/createCycleDraft';
+import { takeMonthReviewDrafts } from '../features/reviews/monthReviewDraft';
 import { clearCycleEndDraft, readCycleEndDraft, writeCycleEndDraft } from '../features/reviews/cycleEndDraft';
 import {
   applyOptimisticCycleUpdate,
@@ -212,6 +213,7 @@ export function useAppCycleActions(options: {
     setReviews((prev) => prev.filter((r) => r.cycleId !== cycleId));
     const targetReviewDraft = readCycleEndDraft(currentOwnerId, cycleId);
     clearCycleEndDraft(currentOwnerId, cycleId);
+    const restoreMonthDrafts = takeMonthReviewDrafts(currentOwnerId, cycleId);
     const previousActiveCycleId = activeCycleId;
 
     const ownerId = systemState.userProfile?.id;
@@ -233,6 +235,7 @@ export function useAppCycleActions(options: {
       }
       setReviews((prev) => [...prev, ...targetReviews.filter((t) => !prev.some((p) => p.id === t.id))]);
       writeCycleEndDraft(currentOwnerId, cycleId, targetReviewDraft);
+      restoreMonthDrafts();
     };
 
     // 1. Calculate remaining cycles first

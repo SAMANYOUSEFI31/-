@@ -4,6 +4,8 @@ import { CreateCycleInput, Cycle, DailyLog, Review, UserProfile } from '../../sh
 import type { CreateCyclePrefill, CycleEndDecision } from '../../shared/engine/cycleEnd';
 import { EarlyEndConfirmDialog } from '../features/reviews/EarlyEndConfirmDialog';
 import { CycleEndReview } from '../features/reviews/CycleEndReview';
+import { MonthReview, type MonthReviewProps } from '../features/reviews/MonthReview';
+import { previousMonthNote } from '../../shared/engine/reviewEngine';
 import type { MissionDraft } from '../features/goals/missionGoal';
 import type { FeatureFlags } from '../../shared/config/featureFlags';
 import { AutopsyModal } from '../features/autopsy/AutopsyModal';
@@ -20,7 +22,7 @@ import { FirstRunTour } from '../features/tour/FirstRunTour';
 import { OnboardingWelcomeView } from '../features/tour/OnboardingWelcomeView';
 import { PwaInstallBanner } from '../shared/components/pwa/PwaInstallBanner';
 import { IosInstallTip } from '../shared/components/pwa/IosInstallTip';
-import { purchaseOutcome, seasonOpening } from './passGateClient';
+import { monthsBackFa, purchaseOutcome, seasonOpening } from './passGateClient';
 
 export interface AppModalHostProps {
   autopsyTargetLog: DailyLog | null;
@@ -94,6 +96,11 @@ export interface AppModalHostProps {
   onCloseCycleEndReview?: () => void;
   /** From the season-end review to a day of that season that can still be logged. */
   onCycleEndDecide?: (cycle: Cycle, decision: CycleEndDecision, note?: string) => void;
+  reviews?: Review[];
+  /** «بستن فصل» of a month review: the last day it closes on. */
+  earlyEndMonthEnd?: string | null;
+  /** ADR-046 §3: built whole by useAppMonthReview. */
+  monthReview?: MonthReviewProps;
 }
 
 /**
@@ -163,7 +170,10 @@ export function AppModalHost({
   logs = [],
   logicalToday = '',
   onCloseCycleEndReview,
-  onCycleEndDecide
+  onCycleEndDecide,
+  reviews = [],
+  earlyEndMonthEnd = null,
+  monthReview,
 }: AppModalHostProps) {
   const tourVisible =
     isTourOpen && activeTab === 'battlefield' && !isAnyModalOpen && cycles.length > 0;
@@ -260,6 +270,8 @@ export function AppModalHost({
       <EarlyEndConfirmDialog
         open={earlyEndCycle !== null}
         cycle={earlyEndCycle}
+        monthEnd={earlyEndMonthEnd}
+        monthsBackFa={earlyEndCycle ? monthsBackFa(userProfile, cycles, earlyEndCycle, earlyEndMonthEnd ?? logicalToday) : null}
         onCancel={onCancelEarlyEnd || (() => {})}
         onConfirm={onConfirmEarlyEnd || (() => {})}
       />
@@ -274,7 +286,10 @@ export function AppModalHost({
         ownerId={currentOwnerId}
         onClose={onCloseCycleEndReview || (() => {})}
         onDecide={onCycleEndDecide || (() => {})}
+        previousNote={cycleEndReviewCycle ? previousMonthNote(cycleEndReviewCycle, cycleEndReviewCycle.endDate, reviews) : null}
       />
+
+      {monthReview ? <MonthReview {...monthReview} /> : null}
 
       <ResetConfirmationModal
         isOpen={isResetConfirmOpen}

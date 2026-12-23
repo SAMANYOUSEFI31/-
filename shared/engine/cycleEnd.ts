@@ -186,6 +186,8 @@ export function continuePrefillFromCycle(cycle: Cycle): CreateCyclePrefill {
 export interface EarlyEndRequest {
   cycleId: string;
   weekly?: { periodStart: string; periodEnd: string; note?: string };
+  /** «بستن فصل» of a month review: `endDate` is the season's last day; the answer is its end review. */
+  month?: { endDate: string; note?: string };
 }
 
 /**

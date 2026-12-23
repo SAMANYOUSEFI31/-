@@ -11,6 +11,7 @@ import { CompactEmptyCycleState } from '../cycles/CompactEmptyCycleState';
 import { ArchivesCycleEndPanel } from './components/ArchivesCycleEndPanel';
 import { ArchivesLogsPanel } from './components/ArchivesLogsPanel';
 import { ArchivesCycleModals } from './components/ArchivesCycleModals';
+import { nextSeasonMonth } from '../../../shared/engine/seasonMonths';
 import { findCycleEndReview, isCycleEndReviewAvailable, isSeasonOver, resolveReturnToSeason } from '../../../shared/engine/cycleEnd';
 import {
   buildArchiveLedger,
@@ -91,6 +92,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
 
   const savedReview = findCycleEndReview(currentCycle, reviews);
   const isReviewDue = isCycleEndReviewAvailable(currentCycle, logicalToday) && !savedReview;
+  const isMonthDue = nextSeasonMonth(currentCycle, cycles, logicalToday) !== null;
   const canViewReview = Boolean(savedReview) || Boolean(currentCycle.isArchived);
 
   // ADR-046 §4: archiving only puts a finished season aside; undoing an early end is its own action.
@@ -142,6 +144,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({
         counts={counts}
         pastDayCount={ledger.length}
         isReviewDue={isReviewDue && Boolean(onOpenCycleEndReview)}
+        isMonthDue={isMonthDue}
         canViewReview={canViewReview && Boolean(onOpenCycleEndReview)}
         isCompleted={Boolean(savedReview)}
         canArchive={canArchive}
