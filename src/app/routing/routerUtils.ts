@@ -4,7 +4,7 @@
  * Provides minimal, zero-dependency History API routing for primary shells:
  * - / or /battlefield → Battlefield (default)
  * - /dashboard → Command / Cycle dashboard
- * - /more or /profile → More / Profile settings shell
+ * - /account → «حساب» (aliases: /more, /profile); its pages: /settings, /help, /support (ADR-048)
  * - /archives → Archives and cycle history
  * - /admin → System administration panel
  *
@@ -61,11 +61,20 @@ export function resolveTabFromPath(pathname: string): ResolvedRoute {
     };
   }
 
-  // Profile / More / Settings Shell
-  if (path === '/more' || path === '/profile' || path === '/settings') {
+  // «حساب» (ADR-048). The tab was «بیشتر» at /more; old links keep working.
+  if (path === '/account' || path === '/more' || path === '/profile') {
     return {
       tab: 'profile',
-      canonicalPath: '/more',
+      canonicalPath: '/account',
+      isKnown: true
+    };
+  }
+
+  // Pages of «حساب»: each has its own address, so Back returns to the list.
+  if (path === '/settings' || path === '/help' || path === '/support') {
+    return {
+      tab: path.slice(1),
+      canonicalPath: path,
       isKnown: true
     };
   }
@@ -132,9 +141,12 @@ export function getPathForTab(tab: string): string {
     case 'cycle':
       return '/dashboard';
     case 'profile':
-    case 'settings':
     case 'more':
-      return '/more';
+      return '/account';
+    case 'settings':
+    case 'help':
+    case 'support':
+      return `/${tab}`;
     case 'archives':
     case 'database':
     case 'court':

@@ -1,25 +1,28 @@
 import React from 'react';
 import { toPersianDigits } from '../../../../../shared/utils/numberUtils';
-import {
-  Flame, Ticket, ShieldCheck, User
-} from 'lucide-react';
+import { Flame, Ticket } from 'lucide-react';
 
 
 /** A running streak keeps its status colour on icon and number; zero is quiet like any other control. */
 const streakTone = (days: number) => (days > 0 ? 'streak' : undefined);
 
 export interface NavbarStatusControlsProps {
-  [key: string]: any;
+  hasPass: boolean;
+  metrics: { pureStreak: number };
+  onOpenPaymentModal: () => void;
+  setShowStreakInfo: (open: boolean) => void;
 }
 
+/**
+ * Compact hub: status only (streak, and the pass while there is none). The account and admin have
+ * one door, the «حساب» tab (ADR-048).
+ */
+
 export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
-  activeTab,
+  hasPass,
   metrics,
-  onOpenAuthModal,
   onOpenPaymentModal,
-  onSelectTab,
   setShowStreakInfo,
-  userProfile
 }) => (
             <div className="layout-hub-group flex items-center flex-wrap ms-auto">
               {/* S2b D9: open-debt hub counter removed; optional autopsy lives on Battlefield. */}
@@ -38,7 +41,7 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
               </button>
 
               {/* Cycle Pass entry (only without a usable pass; ADR-040) */}
-              {!userProfile.hasPass && (
+              {!hasPass && (
                 <button
                   type="button"
                   onClick={onOpenPaymentModal}
@@ -48,33 +51,6 @@ export const NavbarStatusControls: React.FC<NavbarStatusControlsProps> = ({
                 >
                   <Ticket aria-hidden="true" />
                   <span className="layout-hub-detail">گذرنامه</span>
-                </button>
-              )}
-
-              {/* User Profile / Auth Action */}
-              <button
-                type="button"
-                onClick={onOpenAuthModal}
-                className="ds-hub-control hit-y-44 focus-ring-tactical"
-                title="ورود به حساب کاربری یا ویرایش اطلاعات"
-                aria-label="پروفایل و ورود به حساب کاربری"
-              >
-                <User />
-              </button>
-
-              {/* Admin Panel Quick Access Button */}
-              {userProfile.isAdmin && (
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('admin')}
-                  aria-current={activeTab === 'admin' ? 'page' : undefined}
-                  className="ds-hub-control layout-admin-action hit-y-44 focus-ring-tactical"
-                  title="ورود به پنل مدیریت"
-                  aria-label="پنل مدیریت"
-                >
-                  {/* Admin is a role, not a danger: neutral like every other nav item (ADR-033). */}
-                  <ShieldCheck />
-                  <span className="layout-hub-detail">مدیر</span>
                 </button>
               )}
             </div>
@@ -104,49 +80,21 @@ export const NavbarRailStreak: React.FC<{ pureStreak: number; expanded: boolean;
   </button>
 );
 
-/** Rail placement (ADR-030 §3): account, pass and admin sit at the foot of the rail. */
-export const NavbarRailAccount: React.FC<{
-  expanded: boolean;
-  activeTab: string;
-  userProfile: { hasPass: boolean; isAdmin?: boolean };
-  onOpenAuthModal: () => void;
-  onOpenPaymentModal: () => void;
-  onSelectTab: (tab: string) => void;
-}> = ({ expanded, activeTab, userProfile, onOpenAuthModal, onOpenPaymentModal, onSelectTab }) => {
-  const row = `w-full layout-nav-row px-3 radius-control inline-flex items-center gap-3 cursor-pointer active:scale-95 touch-manipulation focus-ring-tactical transition-colors text-sm font-semibold ${
-    expanded ? 'justify-start' : 'justify-center'
-  }`;
-  return (
-    <div className="flex flex-col gap-1 w-full">
-      {!userProfile.hasPass && (
-        <button type="button" onClick={onOpenPaymentModal} className={`${row} text-role-secondary hover:text-role-primary hover:surface-z2`} title="گذرنامهٔ فصل" aria-label="گذرنامهٔ فصل">
-          <Ticket className="layout-nav-icon shrink-0" />
-          {expanded ? <span className="whitespace-nowrap">گذرنامه</span> : null}
-        </button>
-      )}
-      {userProfile.isAdmin && (
-        <button
-          type="button"
-          onClick={() => onSelectTab('admin')}
-          aria-current={activeTab === 'admin' ? 'page' : undefined}
-          className={`${row} ${activeTab === 'admin' ? 'bg-selected text-role-primary' : 'text-role-secondary hover:text-role-primary hover:surface-z2'}`}
-          title="پنل مدیریت"
-          aria-label="پنل مدیریت"
-        >
-          <ShieldCheck className="layout-nav-icon shrink-0" />
-          {expanded ? <span className="whitespace-nowrap">مدیریت</span> : null}
-        </button>
-      )}
-      <button
-        type="button"
-        onClick={onOpenAuthModal}
-        className={`${row} text-role-secondary hover:text-role-primary hover:surface-z2`}
-        title="حساب"
-        aria-label="حساب کاربری"
-      >
-        <User className="layout-nav-icon shrink-0" />
-        {expanded ? <span className="whitespace-nowrap">حساب</span> : null}
-      </button>
-    </div>
-  );
-};
+/** Rail placement: the pass offer sits at the foot of the rail, shown only without a usable pass. */
+export const NavbarRailPass: React.FC<{ expanded: boolean; onOpenPaymentModal: () => void }> = ({
+  expanded,
+  onOpenPaymentModal,
+}) => (
+  <button
+    type="button"
+    onClick={onOpenPaymentModal}
+    className={`w-full layout-nav-row px-3 radius-control inline-flex items-center gap-3 cursor-pointer active:scale-95 touch-manipulation focus-ring-tactical transition-colors text-sm font-semibold text-role-secondary hover:text-role-primary hover:surface-z2 ${
+      expanded ? 'justify-start' : 'justify-center'
+    }`}
+    title="گذرنامهٔ فصل"
+    aria-label="گذرنامهٔ فصل"
+  >
+    <Ticket className="layout-nav-icon shrink-0" />
+    {expanded ? <span className="whitespace-nowrap">گذرنامه</span> : null}
+  </button>
+);

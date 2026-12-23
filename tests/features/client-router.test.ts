@@ -56,20 +56,20 @@ describe('Client Router: Phase R1A Route Resolution & History Invariants', () =>
       assert.equal(cycleRes.isKnown, true);
     });
 
-    it('resolves /more, /profile, and /settings to profile shell', () => {
+    it('resolves /account and its old addresses to «حساب»; settings is its own page (ADR-048)', () => {
       const moreRes = resolveTabFromPath('/more');
       assert.equal(moreRes.tab, 'profile');
-      assert.equal(moreRes.canonicalPath, '/more');
+      assert.equal(moreRes.canonicalPath, '/account');
       assert.equal(moreRes.isKnown, true);
 
       const profileRes = resolveTabFromPath('/profile');
       assert.equal(profileRes.tab, 'profile');
-      assert.equal(profileRes.canonicalPath, '/more');
+      assert.equal(profileRes.canonicalPath, '/account');
       assert.equal(profileRes.isKnown, true);
 
       const settingsRes = resolveTabFromPath('/settings');
-      assert.equal(settingsRes.tab, 'profile');
-      assert.equal(settingsRes.canonicalPath, '/more');
+      assert.equal(settingsRes.tab, 'settings');
+      assert.equal(settingsRes.canonicalPath, '/settings');
       assert.equal(settingsRes.isKnown, true);
     });
 
@@ -144,9 +144,9 @@ describe('Client Router: Phase R1A Route Resolution & History Invariants', () =>
       assert.equal(getPathForTab('battlefield'), '/battlefield');
       assert.equal(getPathForTab('dashboard'), '/dashboard');
       assert.equal(getPathForTab('cycle'), '/dashboard');
-      assert.equal(getPathForTab('profile'), '/more');
-      assert.equal(getPathForTab('settings'), '/more');
-      assert.equal(getPathForTab('more'), '/more');
+      assert.equal(getPathForTab('profile'), '/account');
+      assert.equal(getPathForTab('settings'), '/settings');
+      assert.equal(getPathForTab('more'), '/account');
       assert.equal(getPathForTab('archives'), '/archives');
       assert.equal(getPathForTab('database'), '/archives');
       assert.equal(getPathForTab('court'), '/archives');
@@ -178,7 +178,7 @@ describe('Client Router: Phase R1A Route Resolution & History Invariants', () =>
       // More / Profile variations
       assert.equal(shouldPushTab('/more', 'profile'), false);
       assert.equal(shouldPushTab('/profile', 'more'), false);
-      assert.equal(shouldPushTab('/settings', 'profile'), false);
+      assert.equal(shouldPushTab('/settings', 'profile'), true);
 
       // Archives variations
       assert.equal(shouldPushTab('/archives', 'archives'), false);
@@ -232,7 +232,7 @@ describe('Client Router: Phase R1A Route Resolution & History Invariants', () =>
       push('profile');
       assert.equal(historyStack.length, 3);
       assert.equal(currentIndex, 2);
-      assert.equal(historyStack[currentIndex].path, '/more');
+      assert.equal(historyStack[currentIndex].path, '/account');
       assert.equal(historyStack[currentIndex].state.tab, 'profile');
 
       // 4. User presses browser Back: pops to Dashboard
@@ -367,12 +367,12 @@ describe('Client Router: Phase R1A Route Resolution & History Invariants', () =>
       // Direct tab to canonical path
       assert.equal(getPathForTab('battlefield'), '/battlefield');
       assert.equal(getPathForTab('dashboard'), '/dashboard');
-      assert.equal(getPathForTab('more'), '/more');
+      assert.equal(getPathForTab('more'), '/account');
 
       // Canonical aliases
       assert.equal(getPathForTab('cycle'), '/dashboard');
-      assert.equal(getPathForTab('profile'), '/more');
-      assert.equal(getPathForTab('settings'), '/more');
+      assert.equal(getPathForTab('profile'), '/account');
+      assert.equal(getPathForTab('settings'), '/settings');
 
       // Direct path to tab resolution
       const bRes = resolveTabFromPath('/battlefield');
@@ -387,7 +387,7 @@ describe('Client Router: Phase R1A Route Resolution & History Invariants', () =>
 
       const mRes = resolveTabFromPath('/more');
       assert.equal(mRes.tab, 'profile');
-      assert.equal(mRes.canonicalPath, '/more');
+      assert.equal(mRes.canonicalPath, '/account');
       assert.equal(mRes.isKnown, true);
     });
 
@@ -404,7 +404,7 @@ describe('Client Router: Phase R1A Route Resolution & History Invariants', () =>
 
       const mDirty = resolveTabFromPath('/MORE/?theme=dark#settings');
       assert.equal(mDirty.tab, 'profile');
-      assert.equal(mDirty.canonicalPath, '/more');
+      assert.equal(mDirty.canonicalPath, '/account');
       assert.equal(mDirty.isKnown, true);
     });
 
@@ -423,7 +423,7 @@ describe('Client Router: Phase R1A Route Resolution & History Invariants', () =>
       assert.equal(shouldPushTab('/dashboard', 'cycle'), false);
       assert.equal(shouldPushTab('/more', 'more'), false);
       assert.equal(shouldPushTab('/more', 'profile'), false);
-      assert.equal(shouldPushTab('/more', 'settings'), false);
+      assert.equal(shouldPushTab('/more', 'settings'), true);
     });
 
     it('simulates full bi-directional browser history traversal across battlefield -> dashboard -> more', () => {
@@ -453,7 +453,7 @@ describe('Client Router: Phase R1A Route Resolution & History Invariants', () =>
       // Step 3: navigate to more
       navigate('profile');
       assert.equal(pointer, 2);
-      assert.equal(stack[pointer].path, '/more');
+      assert.equal(stack[pointer].path, '/account');
       assert.equal(resolveTabFromPath(stack[pointer].path).tab, 'profile');
 
       // Step 4: press Back button in browser (popstate to dashboard)

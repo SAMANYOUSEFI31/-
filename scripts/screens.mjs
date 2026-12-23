@@ -41,9 +41,9 @@ const ROUTES = [
   { id: 'battlefield', path: '/' },
   { id: 'command', path: '/dashboard' },
   { id: 'goals', path: '/goals' },
-  { id: 'more', path: '/more' },
+  { id: 'account', path: '/account' },
+  { id: 'settings', path: '/settings' },
   { id: 'archives', path: '/archives' },
-  { id: 'profile', path: '/profile' },
 ];
 
 async function loadPlaywright() {

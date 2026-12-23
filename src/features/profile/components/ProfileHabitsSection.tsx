@@ -60,7 +60,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="text-base font-bold text-role-primary">
-                      راهنمای پایه‌های روزانه
+                      چهار پایهٔ روزانه
                     </h3>
                     <p className="text-xs text-role-secondary mt-0.5 leading-relaxed">
                       معنی هر عادت، حداقل معتبر اجرا، و چند نکتهٔ کاربردی
@@ -241,7 +241,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                 <Card id="guide-replay-tour-card" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-0.5">
                     <h4 className="text-sm font-bold text-role-primary">
-                      راهنمای تصویری میدان (Coach Marks)
+                      تور میدان
                     </h4>
                     <p className="text-xs text-role-secondary">
                       مرور ۴ بخش کلیدی میدان: پایه‌ها، روز استاندارد، مأموریت امروز و ناوبری
@@ -254,7 +254,7 @@ export const ProfileHabitsSection: React.FC<ProfileHabitsSectionProps> = ({
                     className="shrink-0"
                   >
                     <Compass className="w-4 h-4 text-role-secondary" />
-                    <span>مشاهده مجدد راهنمای میدانی</span>
+                    <span>دیدن دوبارهٔ تور</span>
                   </Button>
                 </Card>
               )}

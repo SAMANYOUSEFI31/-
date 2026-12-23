@@ -10,6 +10,8 @@ import { readCachedProgressList, refreshGuideProgressCache } from '../../bootcam
 import { buildExportPayload, downloadJsonExport, type ExportSource } from '../../../sync/dataExport';
 
 export interface ProfileAccountSectionProps {
+  /** The list of the account's pages, right under the identity so it needs no scroll. */
+  links?: React.ReactNode;
   userProfile: UserProfile;
   onOpenPaymentModal: () => void;
   onOpenAuthModal: () => void;
@@ -26,11 +28,12 @@ export interface ProfileAccountSectionProps {
 }
 
 /**
- * «بیشتر» › حساب (settings page type, ADR-039): who you are, the season pass, then
+ * «حساب» (settings page type, ADR-039, ADR-048): who you are, the pages list, the season pass, then
  * «حریم خصوصی و داده‌ها» with the account backup, reset and account deletion together (PRD 4.2):
  * the user's rights over their data in one quiet place, never in a showcase and never gated.
  */
 export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
+  links,
   userProfile,
   onOpenPaymentModal,
   onOpenAuthModal,
@@ -52,42 +55,43 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
 
   return (
   <div className="ds-page-stack">
-    <section aria-labelledby="settings-account-title" className="space-y-2">
-      <SectionHeader id="settings-account-title" icon={<User aria-hidden="true" />} title="حساب" />
-      <Card className="space-y-4">
-        <List aria-label="مشخصات حساب">
-          <ListRow className="ds-row-item ds-row-static">
-            <span className="ds-row-item__meta flex-1 text-start">نام</span>
-            <span className="ds-row-item__title">{userProfile.name || 'کاربر'}</span>
-          </ListRow>
-          <ListRow className="ds-row-item ds-row-static">
-            <span className="ds-row-item__meta flex-1 text-start">شماره یا ایمیل</span>
-            <span className="ds-row-item__title font-mono" dir="ltr">
-              {userProfile.phoneNumber || userProfile.email || 'بدون حساب'}
-            </span>
-          </ListRow>
-        </List>
+    <section aria-label="مشخصات حساب">
+      <Card>
         {isLoggedIn ? (
-          <Button
-            variant="secondary"
-            type="button"
-            onClick={() => {
-              soundFX.playSlash();
-              onLogout();
-            }}
-            className="w-full"
-          >
-            <LogOut className="w-4 h-4" aria-hidden="true" />
-            <span>خروج از حساب</span>
-          </Button>
-        ) : (
+          <div className="flex items-center gap-2" id="account-identity">
+            <div className="ds-row-item flex">
+              <span className="ds-row-item__chip"><User aria-hidden="true" /></span>
+              <span className="ds-row-item__text">
+                <span className="ds-row-item__title">{userProfile.name || 'کاربر'}</span>
+                <span className="ds-row-item__meta font-mono" dir="ltr">{userProfile.phoneNumber || userProfile.email}</span>
+              </span>
+            </div>
+            <Button
+              variant="ghost"
+              type="button"
+              id="account-logout-btn"
+              aria-label="خروج از حساب"
+              onClick={() => {
+                soundFX.playSlash();
+                onLogout();
+              }}
+            >
+              <LogOut className="w-4 h-4" aria-hidden="true" />
+              <span>خروج</span>
+            </Button>
+          </div>
+        ) : null}
+        {/* An expired session keeps the identity but needs a new sign-in. */}
+        {!isLoggedIn || !authToken ? (
           <Button variant="primary" type="button" onClick={onOpenAuthModal} className="w-full">
             <LogIn className="w-4 h-4" aria-hidden="true" />
-            <span>ورود یا ساخت حساب</span>
+            <span>{isLoggedIn ? 'ورود دوباره' : 'ورود یا ساخت حساب'}</span>
           </Button>
-        )}
+        ) : null}
       </Card>
     </section>
+
+    {links}
 
     {isLoggedIn ? (
       <SubscriptionPanel
