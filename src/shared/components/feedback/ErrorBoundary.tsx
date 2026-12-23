@@ -1,7 +1,7 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react';
+import React, { Component, ErrorInfo, ReactNode, useEffect } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { getActiveAccountId, setAsideStoredState } from '../../../sync/storageUtils';
-import { canReloadAfterCrash, reloadAfterCrash } from '../../pwa/chunkRecovery';
+import { canReloadAfterCrash, reloadAfterCrash, reopenOnNewBuild } from '../../pwa/chunkRecovery';
 
 import { Button, Card, Spinner } from '../../../design-system';
 
@@ -17,7 +17,8 @@ interface State {
 }
 
 /**
- * Last resort for a crash while drawing (ADR-045). The first crash reloads the app silently; only
+ * Last resort for a crash in the app frame itself (ADR-045); a crash inside a section stays in
+ * that section (SectionBoundary). The first crash reloads the app silently; only
  * if it crashes again does this screen appear. No button here deletes anything the user wrote.
  */
 export class ErrorBoundary extends Component<Props, State> {
@@ -72,6 +73,7 @@ export interface CrashScreenProps {
 }
 
 export function CrashScreen({ error, componentStack, atHome, signedIn, online }: CrashScreenProps) {
+  useEffect(() => reopenOnNewBuild(), []);
   return (
     <div className="min-h-dvh surface-z0 text-role-primary flex items-center justify-center p-4 font-sans" dir="rtl">
       <Card className="w-full max-w-lg space-y-6" role="alert">

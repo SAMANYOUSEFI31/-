@@ -1227,6 +1227,7 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
             ) : null}
             <TextArea
               id="battlefield-daily-notes"
+              data-draft-kept=""
               aria-label="یادداشت روز"
               ref={textareaRef}
               value={notesValue}
