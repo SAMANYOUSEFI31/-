@@ -271,6 +271,9 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onSelectDate, selectedDate]);
 
+  // The day hero's halo answers «your tap just completed the day», so it needs the tap's time.
+  const [lastTierActionAt, setLastTierActionAt] = useState(0);
+
   // 1. Guard against No Active Cycle / Compact Empty State (Phase 1A)
   // (Placed AFTER all hooks to strictly adhere to React Rules of Hooks)
   if (!currentCycle || !metrics) {
@@ -352,8 +355,6 @@ const BattlefieldViewComponent: React.FC<BattlefieldViewProps> = ({
     onUpdateLog(updated);
   };
 
-  // The day hero's halo answers «your tap just completed the day», so it needs the tap's time.
-  const [lastTierActionAt, setLastTierActionAt] = useState(0);
   const markTierAction = () => setLastTierActionAt(Date.now());
 
   const toggleHabit = (key: HabitKey) => {
