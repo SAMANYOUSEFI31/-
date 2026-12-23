@@ -1,18 +1,19 @@
 #!/usr/bin/env node
 /**
- * Real-browser check of the app update model (ADR-028), full app, three builds.
+ * Real-browser check of the app update model (ADR-028, ADR-050), full app.
  *
- * Builds build-v1..v4 into a temp folder, serves one at a time like
+ * Builds build-v1..v5 into a temp folder, serves one at a time like
  * production (no-cache shell + sw.js, immutable /assets, old assets gone after
- * a deploy) and drives headless Chromium through 12 scenarios: first install,
- * deploy while visible, typing / open modal while hidden, long-session notice,
- * «بعداً», background apply, tap apply, cold launch after a deploy.
+ * a deploy) and drives headless Chromium: first install, deploy while in use,
+ * typed text, open modal, idle, section change, coming back, cold launch.
+ * An update must never show a message.
  *
  * Usage: node scripts/pwa-two-build-repro.mjs   (needs Playwright + Chromium)
  * Exit 0 when every scenario passes.
  */
 import { createRequire } from 'node:module';
-import { execSync } from 'node:child_process';
+import { exec, execSync } from 'node:child_process';
+import { promisify } from 'node:util';
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -21,14 +22,11 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bushido-pwa-'));
-for (const v of ['v1', 'v2', 'v3', 'v4']) {
-  process.stdout.write(`[pwa] building build-${v}…\n`);
-  execSync(`npx vite build --outDir ${path.join(tmp, v)}`, {
-    cwd: root,
-    env: { ...process.env, BUSHIDO_BUILD_ID: `build-${v}` },
-    stdio: 'pipe'
-  });
-}
+console.log('[pwa] building five versions…');
+await Promise.all(['v1', 'v2', 'v3', 'v4', 'v5'].map((v) => promisify(exec)(`npx vite build --outDir ${path.join(tmp, v)}`, {
+  cwd: root,
+  env: { ...process.env, BUSHIDO_BUILD_ID: `build-${v}` }
+})));
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -62,7 +60,7 @@ const t0=Date.now(); const ts=()=>((Date.now()-t0)/1000).toFixed(1);
 await ctx.addInitScript(()=>{ localStorage.setItem('bushido_onboarding_create_cycle_seen:guest','true'); });
 let navs=0; let fails=0;
 const hook = p => { p.on('console', m=>{ const t=m.text(); if(/\[PWA\]/.test(t)) console.log(ts(),'console:',t.slice(0,160)); }); p.on('load', ()=>{ navs++; console.log(ts(),'LOAD #'+navs); }); };
-const st = (p) => p.evaluate(async()=>{ const ask=w=>w?new Promise(r=>{const ch=new MessageChannel(); ch.port1.onmessage=e=>r(e.data.version); w.postMessage({type:'CHECK_VERSION'},[ch.port2]); setTimeout(()=>r('?'),1000);}):null; const reg=await navigator.serviceWorker.getRegistration(); return {page:document.documentElement.dataset.bushidoBuild, ctrl:await ask(navigator.serviceWorker.controller), waiting:await ask(reg?.waiting), banner: document.querySelector('#app-update-banner')?.innerText?.replace(/\s+/g,' ')||null}; });
+const st = (p) => p.evaluate(async()=>{ const ask=w=>w?new Promise(r=>{const ch=new MessageChannel(); ch.port1.onmessage=e=>r(e.data.version); w.postMessage({type:'CHECK_VERSION'},[ch.port2]); setTimeout(()=>r('?'),1000);}):null; const reg=await navigator.serviceWorker.getRegistration(); return {page:document.documentElement.dataset.bushidoBuild, ctrl:await ask(navigator.serviceWorker.controller), waiting:await ask(reg?.waiting), banner: /نسخهٔ تازه|بارگذاری دوباره|دوباره باز کن/.test(document.body.innerText)}; });
 const expect = (label, cond, s) => { console.log(ts(), cond?'PASS':'FAIL', label, JSON.stringify(s)); if(!cond) fails++; };
 const setHidden = (p, hidden) => p.evaluate(h=>{ Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>h?'hidden':'visible'}); document.dispatchEvent(new Event('visibilitychange')); }, hidden);
 const update = p => p.evaluate(async()=>{ const r=await navigator.serviceWorker.getRegistration(); await r.update(); });
@@ -81,38 +79,42 @@ await setHidden(page,true); await page.waitForTimeout(4000);
 s = await st(page); expect('3 hidden while typing: no reload', s.page==='build-v1' && navs===1, {...s,navs});
 await setHidden(page,false);
 
-await page.evaluate(()=>document.getElementById('probe').blur());
-await page.evaluate(()=>{ const real=Date.now.bind(Date); Date.now=()=>real()+31*60*1000; });
-await page.waitForTimeout(12000);
-s = await st(page); expect('4 long visible session: fallback notice appears', !!s.banner, s);
-await page.click('[data-testid=app-update-later]'); await page.waitForTimeout(12000);
-s = await st(page); expect('5 «بعداً» hides it and it does not come back', !s.banner && navs===1, {...s,navs});
+const clock = (p, ms) => p.evaluate(ms=>{ const real=Date.now.bind(Date); Date.now=()=>real()+ms; }, ms);
+const visit = async (p) => { await p.mouse.move(100+Math.random()*50, 300); };
+await page.fill('#probe', 'نیمه‌کاره'); await page.evaluate(()=>document.getElementById('probe').blur());
+await setHidden(page,true); await page.waitForTimeout(2500); await setHidden(page,false);
+await clock(page, 31*60*1000); await page.waitForTimeout(11000);
+s = await st(page); expect('4 typed text left in a field: neither hidden nor idle reloads', s.page==='build-v1' && navs===1 && !s.banner, {...s,navs});
 
-await setHidden(page,true); await page.waitForTimeout(5000);
-s = await st(page); expect('6 app backgrounded + safe: silently on v2', s.page==='build-v2' && s.ctrl==='build-v2' && navs===2, {...s,navs});
-await page.waitForTimeout(12000);
-s = await st(page); expect('7 no further reloads or banner', navs===2 && !s.banner, {...s,navs});
+await page.evaluate(()=>document.getElementById('probe').remove()); await page.waitForTimeout(13000);
+s = await st(page); expect('5 idle on screen: silently on v2', s.page==='build-v2' && s.ctrl==='build-v2' && navs===2 && !s.banner, {...s,navs});
+await page.waitForTimeout(11000);
+s = await st(page); expect('6 no further reloads', navs===2 && !s.banner, {...s,navs});
 
-
-// v3: modal open + hidden must not reload; then manual tap path
-await sw('v3'); await update(page); await page.waitForTimeout(4000);
+await sw('v3'); await update(page); await page.waitForTimeout(3000);
 const opened = await page.evaluate(()=>{ const b=[...document.querySelectorAll('header button, button')].find(x=>/حساب|ورود|کاربر/.test(x.getAttribute('aria-label')||'')); b?.click(); return b?.getAttribute('aria-label')||null; });
 await page.waitForTimeout(1500);
 const locked = await page.evaluate(()=>document.body.style.overflow);
-await setHidden(page,true); await page.waitForTimeout(4000);
-s = await st(page); expect('9 modal open ('+opened+', body overflow='+locked+') + hidden: no reload', s.page==='build-v2' && navs===2 && locked==='hidden', {...s,navs});
+await setHidden(page,true); await page.waitForTimeout(3000);
+s = await st(page); expect('7 modal open ('+opened+') + hidden: no reload', s.page==='build-v2' && navs===2 && locked==='hidden', {...s,navs});
 await setHidden(page,false); await page.keyboard.press('Escape'); await page.waitForTimeout(800);
-await page.evaluate(()=>{ const real=Date.now.bind(Date); Date.now=()=>real()+62*60*1000; });
-await page.waitForTimeout(12000);
-s = await st(page); expect('10 notice for v3', !!s.banner, s);
-await page.click('[data-testid=app-update-apply]'); await page.waitForTimeout(5000);
-s = await st(page); expect('11 tap «بارگذاری دوباره»: on v3, notice gone', s.page==='build-v3' && s.ctrl==='build-v3' && !s.banner && navs===3, {...s,navs});
-await page.waitForTimeout(12000);
-s = await st(page); expect('12 notice does not come back', !s.banner && navs===3, {...s,navs});
+await visit(page); await page.locator('nav button', { hasText: 'اهداف' }).first().click(); await page.waitForTimeout(2500);
+s = await st(page); expect('8 section change right after a deploy: no reload', s.page==='build-v2' && navs===2, {...s,navs});
+await clock(page, 31*60*1000); await visit(page); await page.waitForTimeout(8000); await visit(page); await page.waitForTimeout(4000);
+s = await st(page); expect('9 in constant use for 31 minutes: no reload, no message', s.page==='build-v2' && navs===2 && !s.banner, {...s,navs});
+await page.locator('nav button', { hasText: 'مسیر' }).first().click(); await page.waitForTimeout(5000);
+s = await st(page); const where = new URL(page.url()).pathname;
+expect('10 next section change: opens that section on v3', s.page==='build-v3' && navs===3 && where==='/dashboard' && !s.banner, {...s,navs,where});
+
+await setHidden(page,true); await page.waitForTimeout(500); await sw('v4'); await clock(page, 5*60*1000);
+await setHidden(page,false); await page.waitForTimeout(6000);
+s = await st(page); expect('11 back after a deploy, nothing touched: on v4 at once', s.page==='build-v4' && navs===4 && !s.banner, {...s,navs});
+await page.waitForTimeout(11000);
+s = await st(page); expect('12 and stays there', navs===4, {...s,navs});
 // cold launch of the installed app after another deploy
 await page.close(); navs = 0;
-await sw('v4');
+await sw('v5');
 page = await ctx.newPage(); hook(page);
 await page.goto('http://localhost:4188/'); await page.waitForTimeout(8000);
-s = await st(page); expect('13 cold launch after deploy v4: new version at once, worker swapped, zero reloads', s.page==='build-v4' && s.ctrl==='build-v4' && !s.waiting && navs===1 && !s.banner, {...s,navs});
+s = await st(page); expect('13 cold launch after deploy v5: new version at once, worker swapped, zero reloads', s.page==='build-v5' && s.ctrl==='build-v5' && !s.waiting && navs===1 && !s.banner, {...s,navs});
 console.log('FAILS', fails); await browser.close(); server.close(); fs.rmSync(tmp, { recursive: true, force: true }); process.exit(fails ? 1 : 0);
