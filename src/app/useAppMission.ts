@@ -7,7 +7,7 @@ import type {
   GoalHabitLink,
   GoalPillarLink,
 } from '../../shared/types';
-import { cycleEndDateFromStart, DEFAULT_CYCLE_LENGTH_DAYS } from '../../shared/config/cycleConfig';
+import { SEASON_MONTHS, seasonMonthEnd } from '../../shared/engine/seasonMonths';
 import type { CreateGoalFlowResult } from '../features/goals';
 import {
   activeSeasonEnd,
@@ -44,11 +44,11 @@ export async function createSeasonWithMission(
 ): Promise<CycleCreateOutcome> {
   const outcome = await deps.createCycle(input);
   if (outcome !== 'created' || !input.mission?.text.trim()) return outcome;
-  const lengthDays = input.lengthDays === 30 ? 30 : DEFAULT_CYCLE_LENGTH_DAYS;
   const result = buildMissionGoal({
     ...input.mission,
     startDate: input.startDate,
-    endDate: cycleEndDateFromStart(input.startDate, lengthDays),
+    // The whole season, also while only its first month is open (ADR-046 §6).
+    endDate: seasonMonthEnd(input.startDate, SEASON_MONTHS),
     continues: deps.continued,
   });
   try {
@@ -138,7 +138,7 @@ export function useAppMission(options: {
     ownerId, logicalToday, cycles, goals, goalHabits, goalHabitLinks, goalPillarLinks, isContinuing,
     createCycle, createGoal, addHabit, setContinueGoalDraft, showAppToast,
   } = options;
-  const [continuedSeasonEnd, setContinuedSeasonEnd] = useState<string | null>(null);
+  const [continuedSeason, setContinuedSeason] = useState<Cycle | null>(null);
   /** While a season's own mission is being saved, the Battlefield must not ask for one. */
   const [isSeasonMissionPending, setIsSeasonMissionPending] = useState(false);
 
@@ -146,14 +146,14 @@ export function useAppMission(options: {
 
   const continuedMission = useMemo(
     () =>
-      isContinuing && continuedSeasonEnd
-        ? continuedMissionOf(continuedSeasonEnd, goals, {
+      isContinuing && continuedSeason
+        ? continuedMissionOf(continuedSeason, goals, {
             habits: goalHabits,
             links: goalHabitLinks,
             pillarLinks: goalPillarLinks,
           })
         : null,
-    [isContinuing, continuedSeasonEnd, goals, goalHabits, goalHabitLinks, goalPillarLinks]
+    [isContinuing, continuedSeason, goals, goalHabits, goalHabitLinks, goalPillarLinks]
   );
 
   const handleCreateSeason = useCallback(
@@ -197,7 +197,7 @@ export function useAppMission(options: {
     seasonEnd,
     continuedMission,
     isSeasonMissionPending,
-    rememberContinuedSeason: setContinuedSeasonEnd,
+    rememberContinuedSeason: setContinuedSeason,
     handleCreateSeason,
     handleQuickAddMission,
   };

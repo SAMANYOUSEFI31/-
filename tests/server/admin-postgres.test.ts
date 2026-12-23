@@ -18,7 +18,6 @@ import {
   getUserSyncCursor,
   type KpiSnapshot,
 } from '../../server/db/index.js';
-import { applyPause } from '../../shared/offer/entitlement.js';
 import { openScratchDb, type ScratchDb } from './pg-test-helper.js';
 
 const NOW = Date.now();
@@ -41,12 +40,11 @@ async function seed(db: ScratchDb['db']) {
   for (let i = 0; i < 40; i += 1) {
     const id = `u${i}`;
     const joined = 1 + rnd(200);
-    const paused = i % 10 === 3;
     d.user.push({
       id, name: `کاربر ${i}`, phoneNumber: `0912000${String(i).padStart(4, '0')}`, createdAt: at(joined), updatedAt: at(joined),
       freeSeasonEndsOn: i % 4 ? day(rnd(90) - 10) : null,
-      passExpiresAt: i % 3 === 0 ? at(rnd(80) - 20) : paused ? at(-5) : null,
-      passPausedAt: paused ? at(rnd(40)) : null,
+      passExpiresAt: i % 3 === 0 ? at(rnd(80) - 20) : null,
+      passMonthsLeft: i % 10 === 3 ? 2 : 0,
     });
     for (let k = 0; k < 1 + rnd(2); k += 1)
       d.cycle.push({ id: `c${i}-${k}`, userId: id, title: 'فصل', startDate: day(joined - k * 31), endDate: day(joined - k * 31 - 29), createdAt: at(joined) });
@@ -171,7 +169,7 @@ describe('admin and sync on a real PostgreSQL', () => {
     assert.equal(c0.split('-').length, 10);
     await db.user.update({ where: { id: 'u2' }, data: { name: 'دیگری' } });
     assert.equal(await getUserSyncCursor('u1'), c0);
-    await db.user.update({ where: { id: 'u1' }, data: { passPausedAt: applyPause({ passExpiresAt: at(-9) }).passPausedAt } });
+    await db.user.update({ where: { id: 'u1' }, data: { passMonthsLeft: 3 } });
     const c1 = await getUserSyncCursor('u1');
     assert.notEqual(c1, c0);
     await db.bootcampProgress.create({ data: { userId: 'u1', programId: 'p', dayIndex: 1, completed: true } });

@@ -180,7 +180,7 @@ describe('Phase 1 Core Compliance & Acceptance Criteria Verification', () => {
         isAdmin: false
       });
 
-      await adminUpdateUser(admin.id, { grantPassDays: 30 });
+      await adminUpdateUser(admin.id, { grantPassMonths: 3 });
       void user1;
 
       const allUsers = await adminListUsers();
@@ -191,7 +191,7 @@ describe('Phase 1 Core Compliance & Acceptance Criteria Verification', () => {
       assert.equal(stats.passHolders, 1);
     });
 
-    it('allows super admin to grant a Cycle Pass by days', async () => {
+    it('allows super admin to grant a Cycle Pass by season months', async () => {
       const warrior = await createUser({
         email: 'warrior2@bushido.app',
         name: 'مبارز دوم',
@@ -199,16 +199,16 @@ describe('Phase 1 Core Compliance & Acceptance Criteria Verification', () => {
         isAdmin: false
       });
 
-      const updated = await adminUpdateUser(warrior.id, { grantPassDays: 30 });
+      const updated = await adminUpdateUser(warrior.id, { grantPassMonths: 3 });
 
       assert.ok(updated);
       assert.equal(updated?.passPlanId, 'cycle_pass_90d');
-      assert.ok(updated?.passExpiresAt);
-      assert.ok(new Date(updated!.passExpiresAt!).getTime() > Date.now() + 29 * 86_400_000);
+      assert.equal(updated?.passMonthsLeft, 3);
 
       const revoked = await adminUpdateUser(warrior.id, { revokePass: true });
-      // Revoking ends the pass now (it reads as ended, never as "never had one").
-      assert.ok(new Date(revoked!.passExpiresAt!).getTime() <= Date.now());
+      // Revoking takes the unopened months; the plan stays, so it reads as ended, never as "never had one".
+      assert.equal(revoked!.passMonthsLeft, 0);
+      assert.equal(revoked!.passPlanId, 'cycle_pass_90d');
     });
 
     it('prevents demotion of root super admin account', async () => {
@@ -384,12 +384,12 @@ describe('Phase 1 Core Compliance & Acceptance Criteria Verification', () => {
       // Verify User A now holds the pass
       const updatedUserA = await findUserById(userAId);
       assert.equal(updatedUserA?.passPlanId, 'cycle_pass_90d');
-      assert.ok(updatedUserA?.passExpiresAt);
+      assert.equal(updatedUserA?.passMonthsLeft, 3);
 
       // Verify User B has no pass (not touched by User A transaction)
       const userBCheck = await findUserById(userBId);
       assert.equal(userBCheck?.passPlanId ?? null, null);
-      assert.equal(userBCheck?.passExpiresAt ?? null, null);
+      assert.equal(userBCheck?.passMonthsLeft ?? 0, 0);
     });
   });
 });

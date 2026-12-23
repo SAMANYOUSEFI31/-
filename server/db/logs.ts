@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import {
   prisma,
   isPrismaAvailable,
@@ -63,11 +64,17 @@ export interface DailyLogWriteOptions {
   loggedOnDay?: string | null;
 }
 
-export async function getUserDailyLogs(userId: string, cycleId?: string): Promise<DBDailyLog[]> {
+export async function getUserDailyLogs(
+  userId: string,
+  cycleId?: string,
+  /** An open transaction to read through. */
+  tx: Prisma.TransactionClient | null = null
+): Promise<DBDailyLog[]> {
   if (isPrismaAvailable && prisma) {
+    const db = tx ?? prisma;
     if (cycleId) {
       // Enforce parent cycle ownership before returning logs
-      const parentCycle = await prisma.cycle.findFirst({
+      const parentCycle = await db.cycle.findFirst({
         where: { id: cycleId, userId }
       });
       if (!parentCycle) {
@@ -75,7 +82,7 @@ export async function getUserDailyLogs(userId: string, cycleId?: string): Promis
       }
     }
 
-    const logs = await prisma.dailyLog.findMany({
+    const logs = await db.dailyLog.findMany({
       where: {
         userId,
         ...(cycleId ? { cycleId } : {})

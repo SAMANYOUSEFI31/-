@@ -73,20 +73,13 @@ export function validateAuthoritativePaymentResponse(
     };
   }
 
-  // 4. The server granted a usable Cycle Pass of a known plan (ADR-040).
+  // 4. The server granted a usable Cycle Pass of a known plan (ADR-047).
   const pass = passFieldsFromServer(serverUser);
   if (!pass.passPlanId || !isValidPlanId(pass.passPlanId)) {
     return {
       valid: false,
       errorCode: 'INVALID_PASS_PLAN',
       errorMessageFa: 'گذرنامهٔ ثبت‌شده توسط سرور ناشناخته است.'
-    };
-  }
-  if (!pass.passExpiresAt || isNaN(Date.parse(pass.passExpiresAt))) {
-    return {
-      valid: false,
-      errorCode: 'INVALID_PASS_EXPIRES_AT',
-      errorMessageFa: 'تاریخ پایان گذرنامه نامعتبر است.'
     };
   }
   if (!hasUsablePass(resolveOfferStatus(pass))) {

@@ -51,6 +51,7 @@ describe('7. server refuses overlaps on create and longer ranges, archived or no
   beforeEach(() => {
     setPrismaState(null, false);
     memoryStore.cycles = memoryStore.cycles.filter((c) => c.userId !== user);
+    memoryStore.users = [{ id: user } as any];
   });
 
   it('an archived cycle keeps its range: a new one over it is refused, and unarchiving never conflicts', async () => {
@@ -84,7 +85,7 @@ describe('7. server refuses overlaps on create and longer ranges, archived or no
 
     // A legacy overlap written before the guard existed must never block ending a cycle.
     memoryStore.cycles.push({ ...memoryStore.cycles.find((c) => c.id === 'c-a')!, id: 'c-legacy', revision: 1 });
-    const shorter = await updateCycle(user, 'c-legacy', { endDate: '2026-02-01' }, 1);
+    const shorter = await updateCycle(user, 'c-legacy', { endDate: '2026-02-01', endedEarlyAt: '2026-02-01T10:00:00.000Z' } as any, 1);
     assert.equal(shorter?.endDate, '2026-02-01');
     const archived = await updateCycle(user, 'c-legacy', { isArchived: true }, 2);
     assert.equal(archived?.isArchived, true);

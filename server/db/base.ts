@@ -101,6 +101,9 @@ export function harmonizeDatabaseEnv(): string | null {
 harmonizeDatabaseEnv();
 
 // In-Memory / File Persistent Store Fallback (Ensures 100% operational guarantee)
+/** Season months of the seeded Super Admin (one annual pass). */
+export const ADMIN_SEED_PASS_MONTHS = 12;
+
 export interface DBUser {
   id: string;
   email?: string | null;
@@ -113,11 +116,10 @@ export interface DBUser {
   accentTheme?: string;
   analyticsOptOut?: boolean;
   datasetGeneration?: number;
-  /** Cycle Pass (ADR-040, shared/offer/entitlement.ts). */
+  /** Cycle Pass (ADR-047, shared/offer/entitlement.ts). */
   passPlanId?: string | null;
+  passMonthsLeft?: number;
   passExpiresAt?: string | null;
-  passPausedAt?: string | null;
-  passLastPauseAt?: string | null;
   freeSeasonEndsOn?: string | null;
   paymentRefId?: string | null;
   createdAt: string;
@@ -157,6 +159,7 @@ export interface DBCycle {
   endDate: string;
   targetTheme?: string | null;
   lengthDays?: number;
+  passMonths?: number;
   meaningSource?: string;
   inheritedStreak: number;
   rules: string[];
@@ -556,7 +559,6 @@ export function ensureDefaultAdminAndUsers() {
   }
 
   const nowStr = new Date().toISOString();
-  const nextYearStr = new Date(Date.now() + 365 * 86400000).toISOString();
 
   // بدون رمز ادمین معتبر در env، seed ادمین انجام نشود
   if (!SUPER_ADMIN_PASS || String(SUPER_ADMIN_PASS).trim().length < 8) {
@@ -587,7 +589,7 @@ export function ensureDefaultAdminAndUsers() {
       nightOwlCutoffHour: DEFAULT_NIGHT_OWL_CUTOFF_HOUR,
       accentTheme: 'amber',
       passPlanId: 'cycle_pass_annual',
-      passExpiresAt: nextYearStr,
+      passMonthsLeft: ADMIN_SEED_PASS_MONTHS,
       paymentRefId: 'REF-ADMIN-MASTER-001',
       createdAt: nowStr,
       updatedAt: nowStr
@@ -600,9 +602,9 @@ export function ensureDefaultAdminAndUsers() {
     existingAdmin.name = SUPER_ADMIN_NAME;
     existingAdmin.passwordHash = adminHashedPass;
     existingAdmin.isAdmin = true;
-    if (!existingAdmin.passExpiresAt) {
+    if (!existingAdmin.passPlanId) {
       existingAdmin.passPlanId = 'cycle_pass_annual';
-      existingAdmin.passExpiresAt = nextYearStr;
+      existingAdmin.passMonthsLeft = ADMIN_SEED_PASS_MONTHS;
     }
   }
 

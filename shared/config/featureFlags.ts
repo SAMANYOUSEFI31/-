@@ -2,7 +2,7 @@
  * Product feature flags for pivot-ready rollout (S1+).
  *
  * Server resolves flags from env in production/staging; defaults ON in development/test.
- * Later-stage surfaces (goals, hierarchy, bank, weekly review, 30-day cycles) default OFF
+ * Later-stage surfaces (goals, hierarchy, bank, weekly review) default OFF
  * in production until their stage ships — override with FEATURE_FLAG_* = true.
  *
  * Client should prefer flags from GET /api/auth/me (or /api/me); local defaults are only
@@ -16,7 +16,6 @@ export const FEATURE_FLAG_KEYS = [
   'goalHierarchy',
   'habitBank',
   'weeklyReview',
-  'cycleLength30',
   'analyticsEvents',
 ] as const;
 
@@ -30,14 +29,13 @@ export const FEATURE_FLAG_ENV_KEYS: Record<FeatureFlagKey, string> = {
   goalHierarchy: 'FEATURE_FLAG_GOAL_HIERARCHY',
   habitBank: 'FEATURE_FLAG_HABIT_BANK',
   weeklyReview: 'FEATURE_FLAG_WEEKLY_REVIEW',
-  cycleLength30: 'FEATURE_FLAG_CYCLE_LENGTH_30',
   analyticsEvents: 'FEATURE_FLAG_ANALYTICS_EVENTS',
 };
 
 /**
  * Flags that must stay OFF in production until a later stage lands,
  * unless explicitly enabled via env.
- * S2 ships weeklyReview + cycleLength30 ON by default.
+ * S2 ships weeklyReview ON by default.
  * S4 ships goals + goalHierarchy + habitBank ON by default.
  */
 export const PRODUCTION_DEFAULT_OFF_FLAGS: readonly FeatureFlagKey[] = [] as const;

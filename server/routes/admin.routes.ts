@@ -25,7 +25,7 @@ import {
 } from '../config/security.js';
 import { toPublicUser, toPublicUsers, publicPassFields } from '../utils/publicUser.js';
 import { clearAuthCookie, setAuthCookie } from '../utils/authCookie.js';
-import { validateBody, adminUpdateUserSchema } from '../utils/validation.js';
+import { validateBody, adminUpdateUserSchema, MAX_GRANT_PASS_MONTHS } from '../utils/validation.js';
 /**
  * Admin telemetry, RBAC mutations, and impersonation controls.
  */
@@ -108,7 +108,7 @@ export function registerAdminRoutes(app: express.Express): void {
   app.put('/api/admin/users/:id', adminMiddleware, validateBody(adminUpdateUserSchema), async (req: AuthenticatedRequest, res, next) => {
     try {
       const userId = req.params.id;
-      const { isAdmin, name, grantPassDays, revokePass } = req.body;
+      const { isAdmin, name, grantPassMonths, revokePass } = req.body;
 
       const callerUser = await findUserById(req.user!.userId);
       const isCallerSuperAdmin = checkIsSuperAdminUser(callerUser);
@@ -159,7 +159,7 @@ export function registerAdminRoutes(app: express.Express): void {
       const updated = await adminUpdateUser(userId, {
         isAdmin: typeof isAdmin === 'boolean' ? isAdmin : undefined,
         name,
-        grantPassDays: typeof grantPassDays === 'number' ? grantPassDays : undefined,
+        grantPassMonths: typeof grantPassMonths === 'number' ? grantPassMonths : undefined,
         revokePass: revokePass === true,
       });
 
@@ -203,9 +203,9 @@ export function registerAdminRoutes(app: express.Express): void {
         phoneNumber: phoneNumber?.trim() || undefined,
         isAdmin: Boolean(isAdmin && isCallerSuperAdmin)
       });
-      const grantDays = Number(req.body?.grantPassDays);
-      const created = Number.isInteger(grantDays) && grantDays > 0 && grantDays <= 3650
-        ? (await adminUpdateUser(user.id, { grantPassDays: grantDays })) ?? user
+      const grantMonths = Number(req.body?.grantPassMonths);
+      const created = Number.isInteger(grantMonths) && grantMonths > 0 && grantMonths <= MAX_GRANT_PASS_MONTHS
+        ? (await adminUpdateUser(user.id, { grantPassMonths: grantMonths })) ?? user
         : user;
 
       const token = generateToken({

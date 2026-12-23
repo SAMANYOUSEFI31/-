@@ -7,6 +7,7 @@ import type { Cycle, Goal, GoalHabit } from '../../../shared/types';
 import type { GoalHabitLinkLike, GoalPillarLinkLike } from '../../../shared/engine/goalsEngine';
 import { isGoalOpen } from '../../../shared/engine/goalsEngine';
 import { isSampleCycle } from '../../../shared/engine/sampleData';
+import { SEASON_MONTHS, seasonMonthEnd, seasonPlannedEnd } from '../../../shared/engine/seasonMonths';
 import { addDaysToDate } from '../../../shared/utils/dateUtils';
 import { toPersianDigits } from '../../../shared/utils/numberUtils';
 import type { CreateGoalFlowResult } from './CreateGoalFlow';
@@ -78,12 +79,14 @@ export function buildMissionGoal(input: {
   };
 }
 
-/** Last day of the real season running today, or null when none runs or today is its last day. */
+/**
+ * Last planned day (day 90) of the real season running today, also while fewer months are open
+ * (ADR-046 §6); null when none runs or today is that day.
+ */
 export function activeSeasonEnd(cycles: Cycle[], today: string): string | null {
-  const season = cycles.find(
-    (c) => !isSampleCycle(c) && c.startDate <= today && today < c.endDate
-  );
-  return season?.endDate ?? null;
+  const season = cycles.find((c) => !isSampleCycle(c) && c.startDate <= today && today <= c.endDate);
+  const end = season ? seasonPlannedEnd(season) : null;
+  return end && end > today ? end : null;
 }
 
 /** Default end of a goal that starts today: the season's last day, else 30 days. */
@@ -120,15 +123,17 @@ export function quickMissionTarget(goals: Goal[], ctx: LinksOfGoals, today: stri
 }
 
 /**
- * «ادامه» of a season: exactly one running root goal ended with it and that goal is exactly one
+ * «ادامه» into a new season: exactly one running root goal ends with the season (on its last open
+ * day, or on day 90 of a season closed before it) and that goal is exactly one
  * step. Anything richer (two goals, two steps, a linked pillar) is left to its own goal-end review.
  */
 export function continuedMissionOf(
-  seasonEnd: string,
+  season: Pick<Cycle, 'startDate' | 'endDate'>,
   goals: Goal[],
   ctx: Omit<LinksOfGoals, 'habits'> & { habits: GoalHabit[] }
 ): ContinuedMission | null {
-  const ended = goals.filter((g) => !g.parentId && isGoalOpen(g) && g.endDate === seasonEnd);
+  const ends = [season.endDate, seasonMonthEnd(season.startDate, SEASON_MONTHS)];
+  const ended = goals.filter((g) => !g.parentId && isGoalOpen(g) && ends.includes(g.endDate));
   if (ended.length !== 1) return null;
   const [goal] = ended;
   const ids = attachedHabitIds(goal.id, ctx);

@@ -83,7 +83,8 @@ describe('S3 Goals API + memory db + flag gating', () => {
     const user = memoryStore.users.find((u) => u.phoneNumber === '09125556677');
     assert.ok(user);
     user.id = userId;
-    user.freeSeasonEndsOn = '2099-01-01'; // goals open with a season (ADR-044)
+    // Goals open beside a season (ADR-044, 047).
+    memoryStore.cycles.push({ id: 'cyc-open', userId, startDate: '2026-01-01', endDate: '2099-01-01', revision: 1 } as any);
     return user;
   }
 

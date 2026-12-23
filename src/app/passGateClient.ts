@@ -1,62 +1,74 @@
 /**
- * Client side of the Cycle Pass gate (ADR-040). The same shared decisions as the server
+ * Client side of the Cycle Pass gate (ADR-047). The same shared decisions as the server
  * (shared/offer/entitlement.ts), asked before an optimistic create so the user's input is never
- * built into a season or goal the server will refuse. The server stays the authority (402).
- * Lives in src/app on purpose: core feature folders never read pass fields.
+ * built into a season or goal the server will refuse. The server stays the authority (402) and
+ * writes the open range itself. Lives in src/app on purpose: core feature folders never read pass
+ * fields; the season form only gets finished sentences.
  */
 import type { Cycle, UserProfile } from '../../shared/types';
 import {
-  decideCycleCreate,
   decideGoalCreate,
-  FREE_SEASON_DAYS,
-  inclusiveDaySpan,
-  defaultSeasonLengthDays,
+  decideSeasonStart,
   passGateToday,
+  passMonthsLeft,
   passRequiredMessageFa,
   resolveOfferStatus,
   type PassGateReason,
 } from '../../shared/offer/entitlement';
-import { isReservedSampleCycleId } from '../../shared/engine/sampleData';
+import { isSampleCycle } from '../../shared/engine/sampleData';
+import { SEASON_MONTHS, seasonMonthEnd } from '../../shared/engine/seasonMonths';
+import { formatPersianDate } from '../../shared/utils/dateUtils';
 
-/** null when the season may be created; else the sentence to show. */
-export function cycleCreateRefusal(
-  profile: UserProfile | null | undefined,
-  range: { startDate: string; endDate: string },
-  now: Date = new Date()
-): string | null {
-  if (!profile?.id) return null;
-  const decision = decideCycleCreate({
-    status: resolveOfferStatus(profile, now),
-    freeSeasonEndsOn: profile.freeSeasonEndsOn,
-    startDate: range.startDate,
-    endDate: range.endDate,
-  });
-  return 'reason' in decision ? passRequiredMessageFa('cycle', decision.reason) : null;
+export type SeasonOpening =
+  | { allowed: true; endDate: string; passMonths: number; termsFa: string }
+  | { allowed: false; endDate: string; termsFa: string };
+
+/** Month names by how many are open: «ماه اول», «ماه اول و دوم», … */
+const FROM_PASS_FA = ['', 'ماه اول', 'ماه اول و دوم', 'هر سه ماه'] as const;
+
+function openingTermsFa(free: boolean, passMonths: number, endDate: string, partial: boolean, monthsLeft: number): string {
+  if (free && passMonths === 0) {
+    return partial
+      ? `ماه رایگانت تا ${formatPersianDate(endDate)} است و این فصل تا همان روز باز می‌شود. ادامه‌اش با گذرنامهٔ فصل است.`
+      : 'ماه اول رایگان است. ماه دوم و سوم با گذرنامهٔ فصل باز می‌شوند.';
+  }
+  const held = passMonths + (free ? 1 : 0);
+  const opened = free
+    ? `ماه اول رایگان است و گذرنامه‌ات ${passMonths === 1 ? 'ماه دوم' : 'ماه دوم و سوم'} را باز می‌کند.`
+    : `گذرنامه‌ات ${FROM_PASS_FA[passMonths]} این فصل را باز می‌کند.`;
+  if (held >= SEASON_MONTHS) return opened;
+  // Months stay unopened for one of two reasons: the pass has no more, or another season is in the way.
+  return monthsLeft > passMonths
+    ? `${opened} بقیه جا ندارد، چون فصل دیگری در آن روزهاست.`
+    : `${opened} بقیه‌اش گذرنامهٔ تازه می‌خواهد.`;
 }
 
-/** Length the season form opens with (30 while the free first season is unused), else null. */
-export function seasonFormDefaultLength(profile: UserProfile | null | undefined, now: Date = new Date()): 30 | null {
-  if (!profile?.id) return null;
-  return defaultSeasonLengthDays({ status: resolveOfferStatus(profile, now), freeSeasonEndsOn: profile.freeSeasonEndsOn });
+/** What a season starting on `startDate` opens for this account, said before it is created. */
+export function seasonOpening(
+  profile: UserProfile | null | undefined,
+  cycles: ReadonlyArray<Cycle>,
+  startDate: string
+): SeasonOpening {
+  const real = cycles.filter((c) => !isSampleCycle(c));
+  // A first season made here (perhaps still in the offline queue) has already started the window.
+  const firstStart = real.map((c) => c.startDate).sort()[0];
+  const fields = {
+    ...(profile ?? {}),
+    freeSeasonEndsOn: profile?.freeSeasonEndsOn ?? (firstStart ? seasonMonthEnd(firstStart, 1) : null),
+  };
+  const decision = decideSeasonStart({ fields, seasons: real, startDate });
+  if ('reason' in decision) {
+    return { allowed: false, endDate: seasonMonthEnd(startDate, 1), termsFa: passRequiredMessageFa('cycle', decision.reason) };
+  }
+  const { endDate, passMonths } = decision;
+  const free = passMonths === 0 || endDate > seasonMonthEnd(startDate, passMonths);
+  const partial = endDate < seasonMonthEnd(startDate, 1);
+  return { allowed: true, endDate, passMonths, termsFa: openingTermsFa(free, passMonths, endDate, partial, passMonthsLeft(fields)) };
 }
 
 export interface GoalRefusal {
   messageFa: string;
   reason: PassGateReason;
-}
-
-/**
- * Last day of the free season as this device knows it. The server sets it when the season is
- * created; a season just made here (or still in the offline queue) already opens its goals, so the
- * season form's own first goal never meets a refusal. The server stays the authority.
- */
-function knownFreeSeasonEnd(profile: UserProfile, cycles: ReadonlyArray<Cycle>): string | null {
-  if (profile.freeSeasonEndsOn) return profile.freeSeasonEndsOn;
-  const ends = cycles
-    .filter((c) => !isReservedSampleCycleId(c.id) && inclusiveDaySpan(c.startDate, c.endDate) <= FREE_SEASON_DAYS)
-    .map((c) => c.endDate)
-    .sort();
-  return ends[ends.length - 1] ?? null;
 }
 
 /** null when a goal may be created now; else why not (same day rule as the server). */
@@ -68,7 +80,7 @@ export function goalCreateRefusal(
   if (!profile?.id) return null;
   const decision = decideGoalCreate({
     status: resolveOfferStatus(profile, now),
-    freeSeasonEndsOn: knownFreeSeasonEnd(profile, cycles),
+    seasons: cycles,
     today: passGateToday(now.getTime()),
   });
   return 'reason' in decision

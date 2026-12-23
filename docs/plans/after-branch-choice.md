@@ -2,9 +2,11 @@
 
 > **جایگاه:** طرح اجرانشده. شرط شروع: سامان بین `mode-one` و `five-wave` یکی را انتخاب کرده باشد (انجام شد: `mode-one`، [دفتر ردیف ۷۰](../decisions/owner-decisions.md)) و شاخهٔ دیگر دیگر روی همان پایگاه داده build نشود (هنوز نه). دلیل در [ADR-043](../decisions/043-postgres-aggregates-and-scale.md).
 
-## ۱. حذف ستون مرده
+## ۱. حذف ستون‌های مرده
 
 `Cycle.verdict` هیچ خواننده و نویسنده‌ای در محصول ندارد. حذفش افزایشی نیست و کد شاخهٔ دیگر را می‌شکند، چون Prisma همهٔ ستون‌های اسکیما را می‌خواند. همراه آن: سید `scripts/restore-verify.ts` و `data-model.md`.
+
+`User.passPausedAt` و `User.passLastPauseAt` هم از موج F2 ([ADR-047](../decisions/047-pass-opens-season-months.md)) خوانده نمی‌شوند. شرط حذفشان همان است و `mode-one` هم باید پیش از آن موج F2 را گرفته باشد.
 
 ## ۲. حذف ایندکس‌های تکراری
 

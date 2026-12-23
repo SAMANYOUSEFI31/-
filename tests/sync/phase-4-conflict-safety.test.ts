@@ -69,6 +69,7 @@ test('Phase 4: Multi-device Conflict Safety & Optimistic Concurrency', async (t)
     setPrismaState(null, false);
     memoryStore.cycles = [];
     memoryStore.dailyLogs = [];
+    memoryStore.users = [{ id: userId } as any];
   });
 
   await t.test('1. Monotonic Revision Initialization & Conditional Updates on Cycles', async () => {

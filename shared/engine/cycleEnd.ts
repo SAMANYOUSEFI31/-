@@ -19,7 +19,6 @@ import { isVirtualIncompletePlaceholder } from './incompleteAutopsy';
 import { isCapacityDropReason } from './capacityDrop';
 import { findOverlappingCycle } from './cycleValidation';
 import { compareCycleLogs, logBelongsToCycle } from './cycleDayRange';
-import { resolveCycleLengthDays } from '../config/cycleConfig';
 
 type CycleRange = Pick<Cycle, 'startDate' | 'endDate'> & { plannedEndDate?: string | null };
 
@@ -174,14 +173,12 @@ export function cycleEndDestination(decision: CycleEndDecision): CycleEndDestina
 
 export interface CreateCyclePrefill {
   targetTheme: string;
-  lengthDays: number;
 }
 
-/** «ادامه»: same meaning and length. Dates and title stay the form's own defaults. */
+/** «ادامه»: same meaning. Dates and title stay the form's own defaults. */
 export function continuePrefillFromCycle(cycle: Cycle): CreateCyclePrefill {
   return {
     targetTheme: cycle.targetTheme || '',
-    lengthDays: resolveCycleLengthDays(cycle),
   };
 }
 

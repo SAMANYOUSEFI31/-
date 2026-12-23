@@ -44,15 +44,14 @@ export interface BootcampViewProps {
 }
 
 
-function persianDate(iso: string | null): string {
-  if (!iso) return '';
-  return formatPersianDate(civilDateInTimeZone(new Date(iso), getDeviceTimeZone()));
+function persianDate(day: string | null): string {
+  return day ? formatPersianDate(day) : '';
 }
 
 function statusBadge(offer: OfferStatus): string {
   if (offer.guide === 'landing') return 'دورهٔ فرود';
   if (offer.guide === 'preview') return 'پیش‌نمایش رایگان';
-  return offer.pass === 'paused' ? 'گذرنامه در مکث' : 'گذرنامهٔ فصل فعال';
+  return 'گذرنامهٔ فصل فعال';
 }
 
 export const BootcampView: React.FC<BootcampViewProps> = ({
@@ -256,8 +255,8 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
 
       {offer.guide === 'preview' ? (
         <Alert intent="info" title="گذرنامهٔ فصل">
-          ثبت روزانه، مرور، سوابق و همگام‌سازی همیشه رایگان است. گذرنامهٔ فصل همهٔ درس‌ها را باز می‌کند و پس از
-          فصل اول رایگان، ساخت فصل و هدف تازه را؛ پیش‌پرداخت با تمدید دستی و بدون برداشت خودکار.
+          ثبت روزانه، مرور، سوابق و همگام‌سازی همیشه رایگان است. گذرنامهٔ فصل همهٔ درس‌ها و ماه‌های پس از ماه
+          اول رایگان را باز می‌کند؛ پیش‌پرداخت با تمدید دستی و بدون برداشت خودکار.
           {onOpenPayment ? (
             <div className="pt-3">
               <Button variant="secondary" onClick={onOpenPayment}>
@@ -270,7 +269,7 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
 
       {offer.guide === 'landing' ? (
         <Alert intent="info" title="گذرنامهٔ فصل تمام شده">
-          درس‌ها تا {persianDate(offer.landingEndsAt)} ({toPersianDigits(offer.landingDaysLeft)} روز دیگر) خواندنی
+          درس‌ها تا {persianDate(offer.landingEndsOn)} ({toPersianDigits(offer.landingDaysLeft)} روز دیگر) خواندنی
           می‌مانند؛ علامت خواندن بسته است. ثبت روزانه و همهٔ داده‌هایت دست‌نخورده می‌ماند.
           {onOpenPayment ? (
             <div className="pt-3">
@@ -283,8 +282,8 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
       ) : null}
 
       {offer.guide === 'full' && offer.endingSoon ? (
-        <Alert intent="info" title={`${toPersianDigits(offer.daysLeft)} روز تا پایان گذرنامه مانده`}>
-          پایان: {persianDate(offer.endsAt)}. تمدید دستی است و خودکار برداشت نمی‌شود. پس از پایان،
+        <Alert intent="info" title={`${toPersianDigits(offer.daysLeft)} روز تا پایان آخرین ماه گذرنامه مانده`}>
+          پایان: {persianDate(offer.openThrough)}. تمدید دستی است و خودکار برداشت نمی‌شود. پس از پایان،
           درس‌ها {toPersianDigits(GUIDE_LANDING_DAYS)} روز دیگر خواندنی می‌مانند.
         </Alert>
       ) : null}

@@ -20,7 +20,7 @@ import { FirstRunTour } from '../features/tour/FirstRunTour';
 import { OnboardingWelcomeView } from '../features/tour/OnboardingWelcomeView';
 import { PwaInstallBanner } from '../shared/components/pwa/PwaInstallBanner';
 import { IosInstallTip } from '../shared/components/pwa/IosInstallTip';
-import { seasonFormDefaultLength } from './passGateClient';
+import { seasonOpening } from './passGateClient';
 
 export interface AppModalHostProps {
   autopsyTargetLog: DailyLog | null;
@@ -229,6 +229,7 @@ export function AppModalHost({
         existingCycles={cycles}
         nightOwlCutoffHour={nightOwlCutoffHour}
         featureFlags={featureFlags}
+        describeOpening={(startDate) => seasonOpening(userProfile, cycles, startDate)}
         previousMeaning={previousMeaning}
         prefill={createCyclePrefill}
         missionPrefill={missionPrefill}
@@ -237,7 +238,6 @@ export function AppModalHost({
         onCreateCycle={onCreateCycle}
         onOpenDisciplineRules={onOpenDisciplineRules}
         draftOwnerId={currentOwnerId}
-        defaultLengthDays={seasonFormDefaultLength(userProfile)}
       />
 
       <DisciplineRulesModal isOpen={isDisciplineRulesOpen} onClose={onCloseDisciplineRules} />

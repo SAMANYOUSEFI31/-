@@ -1,5 +1,5 @@
 import { getPlanById } from '../../../shared/config/plans';
-import { holdsPass, passEndsAt } from './adminPass';
+import { ADMIN_GRANT_MONTHS, holdsPass, passMonths, passOpenThroughFa } from './adminPass';
 import React, { useState, useEffect, useRef } from 'react';
 import { 
   AdminUserItem, 
@@ -264,7 +264,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
           name: newUserName.trim(),
           email: isEmail ? newUserContact.trim() : undefined,
           phoneNumber: !isEmail && newUserContact.trim() ? newUserContact.trim() : undefined,
-          grantPassDays: newUserPass === 'pass' ? 90 : undefined,
+          grantPassMonths: newUserPass === 'pass' ? ADMIN_GRANT_MONTHS : undefined,
           isAdmin: newUserIsAdmin
         })
       });
@@ -290,22 +290,22 @@ export const AdminView: React.FC<AdminViewProps> = ({
     }
   };
 
-  const handleUpdateUserPass = async (userId: string, grants: boolean, grantDays = 90) => {
+  const handleUpdateUserPass = async (userId: string, grants: boolean) => {
     setIsUpdatingUser(userId);
     setActionMessage(null);
     try {
-      // ADR-040: grant adds days by the purchase rule; revoke ends the pass now (records stay).
+      // ADR-047: a grant adds months by the purchase rule; a revoke takes back the months not opened yet.
       const res = await fetch(`/api/admin/users/${userId}`, {
         method: 'PUT',
         headers: getHeaders(),
-        body: JSON.stringify(grants ? { grantPassDays: grantDays } : { revokePass: true })
+        body: JSON.stringify(grants ? { grantPassMonths: ADMIN_GRANT_MONTHS } : { revokePass: true })
       });
 
       const data = await res.json().catch(() => null);
       if (res.ok) {
         soundFX.playCheck();
         setActionTone('success');
-        setActionMessage(grants ? 'گذرنامهٔ فصل کاربر تمدید شد.' : 'گذرنامهٔ فصل کاربر پایان یافت؛ سوابقش دست‌نخورده است.');
+        setActionMessage(grants ? 'گذرنامهٔ فصل کاربر تمدید شد.' : 'ماه‌های بازنشدهٔ گذرنامه برداشته شد؛ ماه باز و سوابق کاربر دست‌نخورده است.');
         await fetchAdminData();
         if (onRefreshUserProfile) {
           onRefreshUserProfile();
@@ -482,8 +482,8 @@ export const AdminView: React.FC<AdminViewProps> = ({
           'طرح',
           'تاریخ ثبت‌نام (شمسی)',
           'تاریخ ثبت‌نام (میلادی)',
-          'تاریخ پایان گذرنامه (شمسی)',
-          'روزهای باقیماندهٔ گذرنامه',
+          'پایان آخرین ماه باز گذرنامه (شمسی)',
+          'ماه‌های بازنشدهٔ گذرنامه',
           'تعداد روزهای ثبت‌شده (Logs)',
           'تعداد فصل‌ها',
           'تعداد تراکنش‌های پرداخت'
@@ -494,14 +494,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
           const passLabel = holdsPass(u) ? 'دارای گذرنامه' : 'بدون گذرنامه';
           const jalaliCreated = u.createdAt ? formatPersianDate(u.createdAt.split('T')[0]) : '---';
           const isoCreated = u.createdAt || '---';
-          const passEnd = passEndsAt(u);
-          const jalaliExpires = passEnd ? formatPersianDate(passEnd.split('T')[0]) : 'ندارد';
-
-          let remainingDays = '0';
-          if (passEnd) {
-            const diff = Math.ceil((new Date(passEnd).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
-            remainingDays = diff > 0 ? String(diff) : 'منقضی‌شده';
-          }
+          const jalaliExpires = passOpenThroughFa(u) ?? 'ندارد';
 
           return [
             `"${u.id}"`,
@@ -514,7 +507,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
             `"${jalaliCreated}"`,
             `"${isoCreated}"`,
             `"${jalaliExpires}"`,
-            `"${remainingDays}"`,
+            `"${passMonths(u)}"`,
             `"${u.logsCount || 0}"`,
             `"${u.cyclesCount || 0}"`,
             `"${u.subscriptionsCount || 0}"`
@@ -713,7 +706,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
         {/* Pass holders */}
         <Card className="flex flex-col justify-between">
           <div className="flex items-center justify-between text-role-secondary text-xs font-semibold">
-            <span>گذرنامه‌های فعال یا در مکث</span>
+            <span>گذرنامه‌های فعال</span>
             <Crown className="w-4 h-4 text-reward" aria-hidden="true" />
           </div>
           <div className="mt-3">

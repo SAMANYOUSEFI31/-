@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import type { Cycle, UserProfile } from '../../../../shared/types';
+import type { UserProfile } from '../../../../shared/types';
 import { soundFX } from '../../../utils/audioEffects';
 import { AlertTriangle, Download, LogIn, LogOut, ShieldCheck, User } from 'lucide-react';
 
@@ -20,9 +20,6 @@ export interface ProfileAccountSectionProps {
   authToken?: string | null;
   onShowToast?: (message: string, type?: 'success' | 'error' | 'info') => void;
   onResetData?: () => void;
-  cycles?: Cycle[];
-  logicalToday?: string;
-  onPassUpdated?: (user: UserProfile) => void;
   /** Everything the user wrote on this device, for the JSON backup (PRD 4.2). */
   backup?: ExportSource;
 }
@@ -42,9 +39,6 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
   authToken = null,
   onShowToast,
   onResetData,
-  cycles = [],
-  logicalToday,
-  onPassUpdated,
   backup,
 }) => {
   // Lesson marks live in the guide's own cache, filled only when the guide is opened. Fetch them
@@ -97,11 +91,6 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
       <SubscriptionPanel
         userProfile={userProfile}
         onOpenPaymentModal={onOpenPaymentModal}
-        cycles={cycles}
-        logicalToday={logicalToday}
-        authToken={authToken}
-        onPassUpdated={onPassUpdated}
-        onShowToast={onShowToast}
       />
     ) : null}
 

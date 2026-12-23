@@ -34,6 +34,8 @@ export function useAppProfileActions(options: {
   showAppToast: ShowToast;
   requestSync: RequestSync;
   surfaceSessionExpired: () => void;
+  /** Pull seasons again: a purchase opens months of the running one on the server. */
+  refreshSeasons?: () => void;
 }) {
   const {
     authToken,
@@ -43,6 +45,7 @@ export function useAppProfileActions(options: {
     showAppToast,
     requestSync,
     surfaceSessionExpired,
+    refreshSeasons,
   } = options;
 
   const rollbackProfile = useCallback((
@@ -134,11 +137,12 @@ export function useAppProfileActions(options: {
           : Boolean(prev.userProfile?.analyticsOptOut),
       }
     }));
+    refreshSeasons?.();
     // ADR-040: seasons or goals the pass gate held on this device go out now that a pass exists.
     if (initialOwner && requeuePassHeldItems(initialOwner) > 0) {
       requestSync('MANUAL_FORCE', initialOwner, authToken, true);
     }
-  }, [userProfile?.id, activeAccountRef, setSystemState, requestSync, authToken]);
+  }, [userProfile?.id, activeAccountRef, setSystemState, requestSync, authToken, refreshSeasons]);
 
   const handleRefreshUserProfile = useCallback(() => {
     if (!authToken) return;
