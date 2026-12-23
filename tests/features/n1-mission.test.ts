@@ -398,6 +398,7 @@ describe('N1: mission in one step', () => {
       { habits: [step, { ...step, key: 'b' }] },
       { habits: [{ ...step, source: 'bank' as const }] },
       { habits: [{ ...step, doneDefinition: 'ده صفحه' }] },
+      { habits: [{ ...step, minimumVersion: 'یک صفحه' }] },
       { habits: [{ ...step, intentionCue: 'صبح', intentionAction: 'بخوانم' }] },
       { endDate: addDaysToDate(TODAY, 9) },
     ]) {
@@ -410,6 +411,26 @@ describe('N1: mission in one step', () => {
     assert.equal(missionTextIssue('دو'), null);
     assert.ok(missionTextIssue('م'));
     assert.ok(missionTextIssue('م'.repeat(121)));
+  });
+
+  it('7c. «روز سخت» is stored with the step, waits offline and replays unchanged (ADR-052 §1)', async () => {
+    const withHardDay = () => {
+      const result = buildMissionGoal({ text: 'مطالعه', daysOfWeek: EVERY_DAY, startDate: TODAY, endDate: END_30 });
+      return { ...result, habits: result.habits.map((h) => ({ ...h, minimumVersion: 'یک صفحه' })) };
+    };
+    const stepBody = () => calls.find((c) => c.path === '/api/goals/:id/habits')?.body;
+    await app().goals.handleCreateGoal(withHardDay());
+    assert.equal(stepBody().minimumVersion, 'یک صفحه');
+
+    calls = [];
+    setOnline(false);
+    await app().goals.handleCreateGoal(withHardDay());
+    await app().goals.handleUpdateGoalHabit(habit('h-old'), { minimumVersion: 'دو صفحه' });
+    assert.deepEqual(posts(), []);
+    setOnline(true);
+    await replayInto();
+    assert.equal(stepBody().minimumVersion, 'یک صفحه');
+    assert.equal(calls.find((c) => c.url.endsWith('/h-old'))?.body.minimumVersion, 'دو صفحه');
   });
 
   it('8. a refused goal reopens after the pass dialog, never under it (Escape would drop the text)', () => {

@@ -2,6 +2,7 @@ import React, { useId } from 'react';
 import {
   INTENTION_EXAMPLE_FA,
   INTENTION_FIELD_MAX,
+  INTENTION_QUIT_HINT_FA,
   INTENTION_SECTION_HINT_FA,
   INTENTION_SECTION_LABEL_FA,
   type ImplementationIntentionSlots,
@@ -45,7 +46,7 @@ export const ImplementationIntentionFields: React.FC<ImplementationIntentionFiel
           </p>
         ) : null}
         <p className="text-xs text-role-muted leading-relaxed text-start">
-          {INTENTION_EXAMPLE_FA}
+          {INTENTION_EXAMPLE_FA} {INTENTION_QUIT_HINT_FA}
         </p>
       </div>
 
