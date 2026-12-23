@@ -151,26 +151,21 @@ export const passwordSchema = z
  * ========================================================================= */
 
 /**
- * Phone-First Registration: Step 1 (Request OTP)
+ * Sign in or sign up, one door (ADR-051): step 1 asks for a code, step 2 brings it back.
+ * .strict() rejects privilege fields (isAdmin, pass fields, role).
  */
-export const registerRequestOtpSchema = z
+export const requestCodeSchema = z
   .object({
     phoneNumber: iranianPhoneSchema,
   })
   .strict({ message: 'فیلدهای اضافی در بدنه درخواست مجاز نیست.' });
 
-/**
- * Phone-First Registration: Step 2 (Verify OTP & Set Password)
- * Rejects unexpected privilege fields (isAdmin, pass fields, role) via .strict()
- */
-export const registerVerifyOtpSchema = z
+export const verifyCodeSchema = z
   .object({
     phoneNumber: iranianPhoneSchema,
     code: fiveDigitOtpSchema,
-    password: passwordSchema,
-    name: z.string().max(80, { message: 'نام کاربری حداکثر می‌تواند ۸۰ کاراکتر باشد.' }).optional(),
   })
-  .strict({ message: 'فیلدهای اضافی یا ارتقای دسترسی در ثبت‌نام عمومی مجاز نیست.' });
+  .strict({ message: 'فیلدهای اضافی یا ارتقای دسترسی در ورود مجاز نیست.' });
 
 /**
  * Phone-First Password Recovery: Step 1 (Request OTP)
@@ -191,32 +186,6 @@ export const resetPasswordWithOtpSchema = z
     newPassword: passwordSchema,
   })
   .strict({ message: 'فیلدهای اضافی در بدنه درخواست مجاز نیست.' });
-
-/**
- * POST /api/auth/send-otp — purpose-bound OTP dispatch.
- */
-export const sendOtpSchema = z
-  .object({
-    phoneNumber: z.string().optional(),
-    identifier: z.string().optional(),
-    purpose: z.enum(['PHONE_REGISTRATION', 'PASSWORD_RESET'], {
-      errorMap: () => ({
-        message: 'ارسال کد تایید فقط برای مقاصد PHONE_REGISTRATION یا PASSWORD_RESET مجاز است.',
-      }),
-    }),
-  })
-  .strict({ message: 'فیلدهای اضافی در بدنه درخواست مجاز نیست.' })
-  .transform((val, ctx) => {
-    const normalized = normalizePhoneNumber(val.phoneNumber || val.identifier || '');
-    if (!normalized) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: 'فرمت شماره موبایل نامعتبر است. نمونه صحیح: ۰۹۱۲۳۴۵۶۷۸۹',
-      });
-      return z.NEVER;
-    }
-    return { phoneNumber: normalized, purpose: val.purpose };
-  });
 
 /** Ten annual passes: a typing slip never grants a lifetime. */
 export const MAX_GRANT_PASS_MONTHS = 120;

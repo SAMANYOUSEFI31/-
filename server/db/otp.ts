@@ -10,7 +10,7 @@ function mapPrismaOtpCode(record: any): DBOtpCode {
   return {
     id: record.id,
     identifier: record.identifier,
-    purpose: record.purpose || 'PHONE_REGISTRATION',
+    purpose: record.purpose || 'SIGN_IN',
     codeHash: record.codeHash || '',
     expiresAt: record.expiresAt instanceof Date ? record.expiresAt.toISOString() : record.expiresAt,
     verified: Boolean(record.verified),

@@ -77,6 +77,7 @@ describe('ADR-030 §1 — auth limiter counts credential attempts only', () => {
   it('ignores session reads and logout', () => {
     assert.equal(isCredentialAttempt({ method: 'GET', path: '/me' }), false);
     assert.equal(isCredentialAttempt({ method: 'POST', path: '/logout' }), false);
+    assert.equal(isCredentialAttempt({ method: 'POST', path: '/logout-others' }), false);
     assert.equal(isCredentialAttempt({ method: 'PUT', path: '/profile' }), false);
     assert.equal(isCredentialAttempt({ method: 'POST', path: '/login' }), true);
     assert.equal(isCredentialAttempt({ method: 'POST', path: '/send-otp' }), true);

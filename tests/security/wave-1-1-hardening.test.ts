@@ -18,7 +18,8 @@ import {
 import {
   dateStringSchema,
   updateCycleSchema,
-  sendOtpSchema,
+  requestCodeSchema,
+  verifyCodeSchema,
   adminUpdateUserSchema,
   createCycleSchema,
 } from '../../server/utils/validation.js';
@@ -144,10 +145,12 @@ describe('Wave 1.1 security hardening', () => {
       }
     });
 
-    it('sendOtpSchema and adminUpdateUserSchema reject extra or unbounded input', () => {
-      assert.equal(sendOtpSchema.safeParse({ phoneNumber: '09121234567', purpose: 'PHONE_REGISTRATION' }).success, true);
-      assert.equal(sendOtpSchema.safeParse({ phoneNumber: '09121234567', purpose: 'LOGIN' }).success, false);
-      assert.equal(sendOtpSchema.safeParse({ phoneNumber: '09121234567', purpose: 'PHONE_REGISTRATION', extra: 1 }).success, false);
+    it('sign-in code schemas and adminUpdateUserSchema reject extra or unbounded input', () => {
+      assert.equal(requestCodeSchema.safeParse({ phoneNumber: '09121234567' }).success, true);
+      assert.equal(requestCodeSchema.safeParse({ phoneNumber: '02188776655' }).success, false);
+      assert.equal(requestCodeSchema.safeParse({ phoneNumber: '09121234567', extra: 1 }).success, false);
+      assert.equal(verifyCodeSchema.safeParse({ phoneNumber: '09121234567', code: '12345' }).success, true);
+      assert.equal(verifyCodeSchema.safeParse({ phoneNumber: '09121234567', code: '12345', isAdmin: true }).success, false);
 
       assert.equal(adminUpdateUserSchema.safeParse({ grantPassMonths: 3 }).success, true);
       assert.equal(adminUpdateUserSchema.safeParse({ revokePass: true }).success, true);
@@ -278,6 +281,7 @@ describe('Wave 1.1 HTTP auth hardening', () => {
     const user = await createUser({
       phoneNumber: phone,
       passwordHash: hashPassword('OriginalPass123!'),
+      isAdmin: false,
     });
 
     await fetch(`${baseUrl}/api/auth/forgot-password`, {

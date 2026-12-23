@@ -333,14 +333,13 @@ describe('Bushido API Routing & Health Invariants Suite (Pre-Launch Lock)', () =
       assert.strictEqual(typeof body.user.id, 'string');
     });
 
-    it('POST /api?path=auth/send-otp handles validation and returns JSON', async () => {
+    it('POST /api?path=auth/code/request handles validation and returns JSON', async () => {
       const freshPhone = `0919${Math.floor(1000000 + Math.random() * 9000000)}`;
-      const res = await fetch(`${baseUrl}/api?path=auth/send-otp`, {
+      const res = await fetch(`${baseUrl}/api?path=auth/code/request`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          phoneNumber: freshPhone,
-          purpose: 'PHONE_REGISTRATION'
+          phoneNumber: freshPhone
         })
       });
       assert.strictEqual(res.status, 200);

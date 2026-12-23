@@ -154,6 +154,8 @@ export interface AppTabShellProps {
   onOpenPaymentModal: () => void;
   /** The server's user after a pass pause/resume (same merge as a purchase). */
   onOpenAuthModal: () => void;
+  onSetPassword: () => void;
+  onLogoutOthers: () => Promise<void>;
   /** Signed in (account before real data, owner-decisions row 17). */
   isSignedIn?: boolean;
   onLogout: () => void;
@@ -232,6 +234,8 @@ export function AppTabShell({
   onUpdateSettings,
   onOpenPaymentModal,
   onOpenAuthModal,
+  onSetPassword,
+  onLogoutOthers,
   isSignedIn = true,
   onLogout,
   onResetData,
@@ -415,6 +419,8 @@ export function AppTabShell({
                 onUpdateSettings={onUpdateSettings}
                 onOpenPaymentModal={onOpenPaymentModal}
                 onOpenAuthModal={onOpenAuthModal}
+                onSetPassword={onSetPassword}
+                onLogoutOthers={onLogoutOthers}
                 onLogout={onLogout}
                 onResetData={onResetData}
                 onNavigateToAdmin={onNavigateToAdmin}

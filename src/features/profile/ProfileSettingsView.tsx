@@ -50,6 +50,8 @@ interface ProfileSettingsViewProps {
   onUpdateSettings: (updated: SystemSettings) => void;
   onOpenPaymentModal: () => void;
   onOpenAuthModal: () => void;
+  onSetPassword: () => void;
+  onLogoutOthers: () => Promise<void>;
   onLogout: () => void;
   onResetData: () => void;
   onNavigateToAdmin: () => void;
@@ -88,6 +90,8 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
   onUpdateSettings,
   onOpenPaymentModal,
   onOpenAuthModal,
+  onSetPassword,
+  onLogoutOthers,
   onLogout,
   onResetData,
   onNavigateToAdmin,
@@ -204,6 +208,8 @@ export const ProfileSettingsView: React.FC<ProfileSettingsViewProps> = ({
           isLoggedIn={isLoggedIn}
           onOpenPaymentModal={onOpenPaymentModal}
           onOpenAuthModal={onOpenAuthModal}
+          onSetPassword={onSetPassword}
+          onLogoutOthers={onLogoutOthers}
           onLogout={onLogout}
           authToken={authToken}
           onShowToast={onShowToast}

@@ -265,7 +265,7 @@ describe('payment return and sweep (ADR-049)', () => {
 
   it('an SMS provider that throws is a failed send, not a broken sign-up', async () => {
     setSmsProvider({ name: 'broken', sendSms: async () => { throw new Error('down'); } });
-    const res = await sendOtpSms('09120000000', '12345', 'PHONE_REGISTRATION');
+    const res = await sendOtpSms('09120000000', '12345', 'SIGN_IN');
     assert.equal(res.success, false);
     assert.equal(res.maybeSent, false);
   });

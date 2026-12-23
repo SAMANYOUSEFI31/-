@@ -37,6 +37,9 @@ export function DeleteAccountPanel({
       onShowToast?.(await refusalMessage(res, 'ارسال کد تأیید انجام نشد.'), 'error');
       return;
     }
+    const body = await res.json().catch(() => null);
+    // Test environment only: there is no SMS, so the code comes back with the answer.
+    if (typeof body?.debugCode === 'string') setOtpCode(body.debugCode);
     onShowToast?.('کد تأیید حذف حساب فرستاده شد.', 'info');
   };
 
@@ -87,27 +90,31 @@ export function DeleteAccountPanel({
       <p className="text-sm font-bold text-role-primary">حذف حساب</p>
       <p className="text-sm text-role-secondary leading-relaxed text-start">
         حساب و داده‌های تمرین برای همیشه پاک می‌شوند. سوابق مالی بدون هویت تو نگه داشته می‌شوند. این کار برگشت ندارد.
-        برای تأیید، رمز عبور یا کد تأیید را بنویس.
+        برای تأیید، کد پیامکی را بنویس، یا رمزت را اگر گذاشته‌ای.
       </p>
-      <TextField
-        id="delete-account-password"
-        type="password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        placeholder="رمز عبور"
-        autoComplete="current-password"
-      />
       <div className="flex flex-wrap gap-2">
         <TextField
           id="delete-account-otp"
           value={otpCode}
           onChange={(e) => setOtpCode(e.target.value)}
           placeholder="کد تأیید"
+          aria-label="کد تأیید"
+          inputMode="numeric"
+          autoComplete="one-time-code"
         />
         <Button variant="secondary" type="button" onClick={() => void sendOtp()}>
           ارسال کد
         </Button>
       </div>
+      <TextField
+        id="delete-account-password"
+        type="password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        placeholder="یا رمز، اگر گذاشته‌ای"
+        aria-label="رمز"
+        autoComplete="current-password"
+      />
       <div className="flex flex-wrap gap-2">
         <Button
           variant="danger"

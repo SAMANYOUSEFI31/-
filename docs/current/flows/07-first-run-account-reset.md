@@ -2,12 +2,12 @@
 
 [← فهرست](./README.md)
 
-منبع: `shared/engine/firstRun.ts`، `shared/engine/sampleData.ts`، `src/app/useAppModalWiring.ts`، `src/features/auth/AuthModal.tsx`، `server/routes/auth.routes.ts`، `server/otp/index.ts`، `server/config/security.ts`، `src/app/useAppReset.ts`، `src/app/useAppProfileActions.ts`، `server/db/resetData.ts`، `src/sync/impersonationUtils.ts`، `shared/config/plans.ts`، `shared/offer/entitlement.ts`، `server/offer/passGate.ts`، `src/App.tsx`، `src/sync/logoutWipe.ts`، ADR-027، ADR-040.
+منبع: `shared/engine/firstRun.ts`، `shared/engine/sampleData.ts`، `src/app/useAppModalWiring.ts`، `src/features/auth/AuthModal.tsx`، `server/routes/auth.routes.ts`، `server/otp/index.ts`، `server/config/security.ts`، `src/app/useAppReset.ts`، `src/app/useAppProfileActions.ts`، `server/db/resetData.ts`، `src/sync/impersonationUtils.ts`، `shared/config/plans.ts`، `shared/offer/entitlement.ts`، `server/offer/passGate.ts`، `src/App.tsx`، `src/sync/logoutWipe.ts`، `server/utils/session.ts`، `src/features/auth/pendingCode.ts`، ADR-027، ADR-040، [ADR-051](../../decisions/051-one-door-sign-in.md).
 
 ## ۰) خلاصه
 
 1. کاربر بی‌حساب فقط **صفحهٔ وعده** و **نمونهٔ فقط‌خواندنی** دارد. هر دادهٔ واقعی (فصل، هدف، ثبت روز) حساب می‌خواهد.
-2. حساب = شمارهٔ موبایل + رمز (≥ ۸ نویسه). ثبت‌نام و فراموشی رمز با کد پیامکی ۵ رقمی (اعتبار ۱۸۰ ثانیه، ارسال دوباره پس از ۶۰ ثانیه، ۵ تلاش).
+2. حساب = شمارهٔ موبایل. ورود و ساخت حساب یک در دارد: کد پیامکی ۵ رقمی (اعتبار ۵ دقیقه، ارسال دوباره پس از ۶۰ ثانیه، ۵ تلاش). رمز (≥ ۸ نویسه) اختیاری است. حساب پس از بستن اپ باز می‌ماند.
 3. **بازنشانی** همهٔ داده‌های فصل‌ها، روزها، مرورها و اهداف را روی سرور و دستگاه **برای همیشه** پاک می‌کند؛ حساب، گذرنامه (با برگشت ماه‌های استفاده‌نشده) و پنجرهٔ ماه رایگان می‌مانند. اول سرور، بعد دستگاه.
 4. **ماه اولِ فصل اول رایگان است** (یک پنجرهٔ ۳۰روزه برای هر حساب؛ شروع دوباره داخلش رایگان است). پس از آن فقط باز کردن ماه بعد، ساخت فصل تازه و هدف تازه گذرنامهٔ فصل می‌خواهد (`402 PASS_REQUIRED`). ثبت همهٔ روزها، اهداف موجود، مرورها، سوابق، خروجی و حذف حساب همیشه باز است ([ADR-047](../../decisions/047-pass-opens-season-months.md)).
 
@@ -23,7 +23,7 @@ flowchart TD
   PROMISE -->|"«شروع فصل»"| GATE{"وارد شده؟"}
   PROMISE -->|"«اول نمونه را ببین»"| SAMPLE["فصل نمونه (فقط‌خواندنی)"]
   SAMPLE -->|"نوار «این نمونه است» ← «شروع واقعی»"| GATE
-  GATE -- "نه" --> AUTH["ورود / ثبت‌نام"] -->|"موفق"| FORM
+  GATE -- "نه" --> AUTH["ورود یا ساخت حساب"] -->|"موفق"| FORM
   GATE -- "بله" --> FORM["فرم ساخت فصل (۰۴ §۲)"]
   FORM -->|"ذخیره (فصل اول: حداکثر ۳۰ روز، رایگان)"| FIRST["اولین فصل واقعی"] --> TICK["اولین تیک؛ تور خودکار باز نمی‌شود"]
 ```
@@ -35,7 +35,7 @@ flowchart TD
 - **درخواست حفظ می‌شود**: اگر بی‌حساب «شروع فصل» یا «افزودن هدف» زد، بعد از ورود موفق همان فرم باز می‌شود (`resolveAccountGate`).
 - **پیش‌نویس فرم فصل** per-حساب در localStorage می‌ماند تا بستن تصادفی، ۴۰۱ یا خطای شبکه چیزی را پاک نکند.
 
-## ۲) ثبت‌نام، ورود، فراموشی رمز
+## ۲) ورود و ساخت حساب
 
 ```mermaid
 sequenceDiagram
@@ -44,30 +44,32 @@ sequenceDiagram
   participant S as سرور
   participant SMS as پیامک
   U->>C: شماره موبایل
-  C->>S: POST /api/auth/register/request-otp
-  alt شماره قبلاً حساب دارد
-    S-->>C: 400 USER_EXISTS
-  else کمتر از ۶۰ ثانیه از کد قبلی
-    S-->>C: 429 COOLDOWN_ACTIVE (+ ثانیه‌های باقی)
+  C->>S: POST /api/auth/code/request
+  alt کمتر از ۶۰ ثانیه از کد قبلی
+    S-->>C: 429 COOLDOWN_ACTIVE؛ اپ به مرحلهٔ کد می‌رود، کد قبلی معتبر است
   else
-    S->>SMS: کد ۵ رقمی (اعتبار ۱۸۰ ثانیه)
+    S->>SMS: کد ۵ رقمی (اعتبار ۵ دقیقه)
     S-->>C: موفق (در staging با ENABLE_OTP_DEBUG کد هم برمی‌گردد)
   end
-  U->>C: کد + نام + رمز (≥ ۸)
-  C->>S: POST /api/auth/register/verify-otp
+  U->>C: کد (رقم پنجم خودش ارسال می‌کند)
+  C->>S: POST /api/auth/code/verify
   alt کد غلط
     S-->>C: خطا؛ پس از ۵ تلاش MAX_ATTEMPTS_EXCEEDED
   else کد منقضی
     S-->>C: OTP_EXPIRED
+  else حساب مدیر
+    S-->>C: 403 ADMIN_PASSWORD_REQUIRED
   else درست
-    S-->>C: توکن (۷ روز) + کوکی + کاربر
+    S-->>C: توکن (۳۰ روز) + کوکی + کاربر (اگر نبود ساخته می‌شود)
   end
 ```
 
 | جریان | مسیر | نکته |
 |---|---|---|
-| ورود | `POST /api/auth/login` | شماره + رمز. ورود با ایمیل پشتیبانی نمی‌شود (`EMAIL_LOGIN_NOT_SUPPORTED`). خطا: `INVALID_CREDENTIALS` |
-| فراموشی رمز | `POST /api/auth/forgot-password` ← `POST /api/auth/reset-password` | همان قاعدهٔ کد؛ رمز تازه ≥ ۸ |
+| برگشت از پیامک | — | اگر صفحه یا زبانه از دست رفته باشد، تا پایان اعتبار کد اپ خودش روی مرحلهٔ کد باز می‌شود؛ اگر ورود از «شروع فصل» بود، فرم فصل پس از آن می‌آید |
+| ورود با رمز | `POST /api/auth/login` | تنها راه مدیر؛ راه دوم کاربری که رمز گذاشته. ورود با ایمیل پشتیبانی نمی‌شود (`EMAIL_LOGIN_NOT_SUPPORTED`). خطا: `INVALID_CREDENTIALS` |
+| رمز تازه | `POST /api/auth/forgot-password` ← `POST /api/auth/reset-password` | از «حساب ← ورود و دستگاه‌ها» یا مرحلهٔ «ورود با رمز»؛ همان قاعدهٔ کد؛ دستگاه‌های دیگر خارج می‌شوند |
+| خروج از دستگاه‌های دیگر | `POST /api/auth/logout-others` | همهٔ نشست‌های دیگر باطل می‌شوند، همین یکی می‌ماند |
 | خروج | `POST /api/auth/logout` | توکن و کوکی پاک، پرچم «خروج صریح» در sessionStorage تا ورود خودکار آزمایشی دوباره رخ ندهد؛ پارتیشن محلی همان حساب (وضعیت، صف، قرنطینه و کش خصوصی) از دستگاه پاک می‌شود. اگر تغییری هنوز ارسال نشده، اول فرستاده می‌شود و اگر نشد دیالوگ «هنوز همه‌چیز ارسال نشده» با «خروج و حذف»/«ماندن» می‌آید |
 | پروفایل | `GET /api/auth/me`، `PUT /api/auth/profile` | تازه‌سازی نمایه فقط با `res.ok` اعمال می‌شود و اگر حساب عوض شده باشد (`verifyActiveAccount`) دور ریخته می‌شود. `401` نشست را تمام می‌کند |
 
@@ -90,8 +92,8 @@ stateDiagram-v2
   state "نشست منقضی" as Expired
   state "ادمین در نقش کاربر" as Imp
   [*] --> Anon
-  Anon --> In: ورود / ثبت‌نام
-  In --> Expired: پاسخ ۴۰۱ از سرور (توکن ۷ روزه گذشت یا باطل شد)
+  Anon --> In: ورود
+  In --> Expired: پاسخ ۴۰۱ از سرور (مدت گذشت یا باطل شد)
   Expired --> In: ورود دوباره (صف آفلاین حفظ است و پخش می‌شود)
   In --> Anon: «خروج»
   In --> Imp: ادمین وارد حساب کاربری دیگر می‌شود
@@ -99,6 +101,8 @@ stateDiagram-v2
   Imp --> Anon: توکن ادمین باطل یا خروج در حین نقش
 ```
 
+- **مدت:** ۳۰ روز از آخرین استفاده؛ `GET /api/auth/me` کوکی کهنه‌تر از یک روز را تازه می‌کند. مدیر ۷ روز، بی‌تمدید.
+- **باز کردن دوبارهٔ اپ:** زبانهٔ تازه توکن ندارد و `Bearer device:<شناسه>` می‌فرستد؛ سرور کوکی `HttpOnly` را فقط اگر مال همان حساب باشد می‌پذیرد، وگرنه ۴۰۱. آفلاین، دادهٔ همان حساب باز می‌شود و نوشته‌ها در صف می‌مانند. پس از «خروج» این نشان ساخته نمی‌شود.
 - **۴۰۱**: پخش صف آفلاین متوقف می‌شود **ولی صف نگه داشته می‌شود**؛ پیام «نشست منقضی شده؛ لطفاً دوباره وارد شوید.» پس از ورود دوباره، صف ادامه پیدا می‌کند (۰۸).
 - **جداسازی حساب‌ها**: وضعیت محلی، صف آفلاین، پیش‌نویس‌ها و «وعده دیده شد» همه با شناسهٔ حساب کلید خورده‌اند. عوض‌کردن حساب روی یک دستگاه دادهٔ دیگری را نشان نمی‌دهد.
 
@@ -128,7 +132,7 @@ sequenceDiagram
 - هرگز در صف آفلاین نمی‌رود؛ آفلاین = هیچ چیز هیچ‌جا پاک نمی‌شود.
 - نسخهٔ پشتیبان JSON در همان بخش «حریم خصوصی و داده‌ها» (بالای بازنشانی) رایگان است و پیش از بازنشانی در دیالوگ پیشنهاد اجباری نیست. CSV و Import نیست.
 - بازنشانی `datasetGeneration` را زیاد می‌کند تا `CREATE_*` صف دستگاه دیگر داده را زنده نکند ([`offline-sync.md`](../offline-sync.md)).
-- **بازنشانی** و **حذف حساب** هر دو در «حساب ← حریم خصوصی و داده‌ها»اند؛ حذف حساب بسته می‌ماند تا «حذف حساب…» زده شود، و صفحهٔ `/delete-account` با رمز یا OTP انجام می‌شود ([`data-retention.md`](../data-retention.md)).
+- **بازنشانی** و **حذف حساب** هر دو در «حساب ← حریم خصوصی و داده‌ها»اند؛ حذف حساب بسته می‌ماند تا «حذف حساب…» زده شود، و صفحهٔ `/delete-account` با کد یا رمز انجام می‌شود ([`data-retention.md`](../data-retention.md)).
 
 ## ۵) گذرنامهٔ فصل و «راهنمای انضباط»
 
