@@ -587,6 +587,9 @@ export function computeCycleMetrics(
     if (c > maxRCount) {
       maxRCount = c;
       dominantFailureReason = r;
+    } else if (c === maxRCount) {
+      // Two reasons written equally often: neither is «بیشترین».
+      dominantFailureReason = 'بدون شکست';
     }
   });
 

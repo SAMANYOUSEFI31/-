@@ -74,6 +74,7 @@ flowchart TD
 - **فهرست یکپارچهٔ ADRها:** [`decisions/README.md`](./decisions/README.md) (شامل `001` تا `034`)
 - **طرح جاری اجرا (برنچ `mode-one`):** [`plans/mode-one-execution.md`](./plans/mode-one-execution.md) — ماتریس ادعا، موج‌ها و بریف‌ها
 - **طرح بعدی، فصل ۹۰روزه و مرور ماه:** [`plans/season-90-execution.md`](./plans/season-90-execution.md) — حکم هر مورد، ایرادهای پیداشده، موج‌ها و ترتیب مرج
+- **فهرست آزمون گوشی واقعی:** [`plans/real-phone-test.md`](./plans/real-phone-test.md) — پیش از انتشار، روی iOS و Android
 - **آمادگی پیامک و درگاه زنده:** [`plans/live-sms-and-payment.md`](./plans/live-sms-and-payment.md) — چه چیزی آماده است و سامان چه بدهد
 - **طرح‌های آینده و قفسه‌شده:** [`plans/`](./plans/)
 - **پژوهش‌ها:** [`research/`](./research/)

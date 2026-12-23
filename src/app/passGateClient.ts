@@ -166,20 +166,22 @@ export function purchaseOutcome(
   profile: UserProfile | null | undefined,
   cycles: ReadonlyArray<Cycle>,
   plan: Pick<SubscriptionPlan, 'id' | 'seasonMonths'>,
-  now: Date = new Date()
+  now: Date = new Date(),
+  /** `logicalToday`: the user's own day. `goingOnId`: the season whose «ادامهٔ فصل» waits for this purchase. */
+  device: { logicalToday?: string; goingOnId?: string | null } = {}
 ): PurchaseOutcome {
   const today = passGateToday(now.getTime());
   const seasons = cycles.filter((c) => !isSampleCycle(c));
   const { freeSeasonEndsOn } = passFieldsOf(profile, seasons);
   const fields = { ...addPassMonths(profile ?? {}, plan.id, plan.seasonMonths), freeSeasonEndsOn };
-  const opened = seasonToOpenOnPurchase(seasons, fields, today);
+  const opened = seasonToOpenOnPurchase(seasons, fields, today) ?? goingOnNow();
 
   if (opened) {
     const { season, endDate, passMonths } = opened;
     const left = passMonthsLeft(fields) - passMonths;
     const which = season.startDate > today ? 'فصل بعدی‌ات' : 'این فصل';
     const rest = left > 0 ? `، و ${toPersianDigits(left)} ماه برای ${left > SEASON_MONTHS ? 'فصل‌های' : 'فصل'} بعد` : '';
-    const freeDays = freeSeasonEndsOn !== null && today <= freeSeasonEndsOn && season.startDate <= freeSeasonEndsOn;
+    const freeDays = freeSeasonEndsOn !== null && (device.logicalToday ?? today) <= freeSeasonEndsOn && season.startDate <= freeSeasonEndsOn;
     return {
       coversFa: `${openedMonthsFa(season, endDate)} ${which}${rest}`,
       whenFa:
@@ -187,6 +189,13 @@ export function purchaseOutcome(
         (freeDays ? ' خرید زودتر چیزی از ماه رایگان کم نمی‌کند.' : ''),
     };
   }
+  /** Past the days a purchase opens by itself, the app carries out the «ادامهٔ فصل» that was asked. */
+  function goingOnNow() {
+    const season = seasons.find((c) => c.id === device.goingOnId);
+    const decision = season && decideSeasonContinue({ season, seasons, fields, today });
+    return decision?.allowed ? { season: season!, endDate: decision.endDate, passMonths: decision.passMonths } : null;
+  }
+
   const waiting = seasons.some(
     (season) => !season.reportRead && !season.isArchived && season.startDate <= today &&
       decideSeasonContinue({ season, seasons, fields, today }).allowed

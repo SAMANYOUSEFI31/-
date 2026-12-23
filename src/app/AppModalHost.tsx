@@ -22,6 +22,7 @@ import { FirstRunTour } from '../features/tour/FirstRunTour';
 import { OnboardingWelcomeView } from '../features/tour/OnboardingWelcomeView';
 import { PwaInstallBanner } from '../shared/components/pwa/PwaInstallBanner';
 import { IosInstallTip } from '../shared/components/pwa/IosInstallTip';
+import { readGoOnRequest } from '../features/reviews/monthReviewDraft';
 import { monthsBackFa, purchaseOutcome, seasonOpening } from './passGateClient';
 
 export interface AppModalHostProps {
@@ -210,7 +211,12 @@ export function AppModalHost({
         onClose={onClosePayment}
         onUpgradeSuccess={onUpgradeSuccess}
         returnedAuthority={returnedPaymentAuthority}
-        outcomeOf={(plan) => purchaseOutcome(userProfile, cycles, plan)}
+        outcomeOf={(plan) =>
+          purchaseOutcome(userProfile, cycles, plan, new Date(), {
+            logicalToday: logicalToday || undefined,
+            goingOnId: readGoOnRequest(currentOwnerId)?.cycleId,
+          })
+        }
         onOpenReminder={onOpenReminder}
       />
 

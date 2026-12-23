@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Flag, ImageIcon } from 'lucide-react';
+import { Flag, ImageIcon, X } from 'lucide-react';
 import type { Cycle, DailyLog, Review } from '../../../shared/types';
 import { Dialog } from '../../shared/components/overlay/Dialog';
 import { formatPersianDate } from '../../../shared/utils/dateUtils';
@@ -139,6 +139,11 @@ export const CycleEndReview: React.FC<CycleEndReviewProps> = ({
             </>
           }
           visual={<SeasonTrail days={trailDays} moment="dusk" surface="nested" fadeStart={false} fit="band" />}
+          trailing={
+            <Button variant="icon" id="cycle-end-review-close" onClick={onClose} title="بستن" aria-label="بستن">
+              <X aria-hidden="true" />
+            </Button>
+          }
         />
 
         <DialogBody className="overflow-y-auto overscroll-contain">

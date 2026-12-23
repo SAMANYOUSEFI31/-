@@ -265,7 +265,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
     </Button>
   );
   const listReady = loadState === 'ready' || loadState === 'offline';
-  const offerTitle = seasonOffer?.reason === 'season_first' ? 'اول یک فصل شروع کن' : 'فصل بازی نداری';
+  const offerTitle = seasonOffer?.reason === 'season_first' ? 'اول یک فصل شروع کن' : 'فصلی باز نیست';
   // «ادامه» on an ended goal while no season is open: the form waits for the season, and says so.
   const waitingDraft =
     seasonOffer && continueDraft

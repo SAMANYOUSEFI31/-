@@ -8,12 +8,12 @@ export interface ReviewNoteFieldProps {
   id: string;
   value: string;
   onChange: (value: string) => void;
-  /** The question; it is both the placeholder and the accessible name. */
+  /** The question. It stays above the field, so it can still be read while answering. */
   label: string;
 }
 
 /**
- * The one text field of the three reviews (ADR-042 §4). Text over the ceiling is kept and counted,
+ * The one text field of every review (ADR-042 §4). Text over the ceiling is kept and counted,
  * never cut: the counter turns to danger and the card blocks its decisions until it is shortened.
  */
 export const ReviewNoteField: React.FC<ReviewNoteFieldProps> = ({ id, value, onChange, label }) => {
@@ -21,13 +21,14 @@ export const ReviewNoteField: React.FC<ReviewNoteFieldProps> = ({ id, value, onC
   const isTooLong = isReviewNoteTooLong(value);
   return (
     <div className="flex flex-col gap-2">
+      <label htmlFor={id} className="text-xs font-bold text-role-primary leading-relaxed text-start">
+        {label}
+      </label>
       <TextArea
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         rows={2}
-        placeholder={label}
-        aria-label={label}
         aria-invalid={isTooLong || undefined}
         aria-describedby={length > 0 ? `${id}-count` : undefined}
         style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}

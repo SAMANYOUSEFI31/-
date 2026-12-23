@@ -22,6 +22,7 @@ import {
   defaultGoalEnd,
   missionTextIssue,
   quickMissionTarget,
+  renewedMissionOf,
 } from '../../src/features/goals/missionGoal.js';
 import { GoalsTodayBlock } from '../../src/features/goals/GoalsTodayBlock.js';
 import { prefillNeedsAdvanced } from '../../src/features/goals/CreateGoalFlow.js';
@@ -292,6 +293,17 @@ describe('N1: mission in one step', () => {
     assert.deepEqual(same.continues, { goalId: 'g1', decision: 'continue' });
     const changed = buildMissionGoal({ text: 'مطالعه', daysOfWeek: [1], ...period });
     assert.deepEqual([changed.linkHabitIds, changed.habits.length], [[], 1]);
+  });
+
+  it('5c. after a reload the same line still renews the ended goal; another line does not', () => {
+    const ctx = { habits: [habit('h1', { title: 'مطالعه' })], links: [link('g1', 'h1')], pillarLinks: [] };
+    const ended = { id: 'c1', isArchived: false, ...OPEN_MONTH } as Cycle;
+    const next = addDaysToDate(END_30, 1);
+    assert.equal(renewedMissionOf(' مطالعه ', next, [ended], [goal('g1')], ctx)?.goalId, 'g1');
+    assert.equal(renewedMissionOf('ورزش', next, [ended], [goal('g1')], ctx), null);
+    assert.equal(renewedMissionOf('', next, [ended], [goal('g1')], ctx), null);
+    assert.equal(renewedMissionOf('مطالعه', next, [], [goal('g1')], ctx), null, 'no season before it');
+    assert.equal(renewedMissionOf('مطالعه', next, [ended], [goal('g1', { status: 'completed' })], ctx), null);
   });
 
   it('6. quick add: a lone goal with no step gets it, otherwise a new goal to the season’s end', async () => {

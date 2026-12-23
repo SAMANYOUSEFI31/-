@@ -19,7 +19,7 @@ import { decideSeasonContinue, monthsToReturn } from '../../shared/offer/entitle
 import { addDaysToDate } from '../../shared/utils/dateUtils.js';
 import { continueSeason, CONTINUE_UNREACHABLE_FA } from '../../src/app/continueSeason.js';
 import { monthsBackFa, openedMonthsFa, seasonGoOnTerms } from '../../src/app/passGateClient.js';
-import { monthCloseDate, monthGap } from '../../src/app/useAppMonthReview.js';
+import { monthCloseDate, monthGap, useAppMonthReview } from '../../src/app/useAppMonthReview.js';
 import { resolveDueLayer } from '../../src/features/battlefield/dueQueue.js';
 import { MonthDueCard, monthEndedTitleFa } from '../../src/features/reviews/MonthDueCard.js';
 import {
@@ -251,4 +251,26 @@ it('whoever kept logging after the last open day is not called away', () => {
   const kept = [30, 31, 32, 33, 34].map((n) => log(n, PILLARS));
   assert.equal(seasonReturnNoticeFa(season(30), kept, day(35)), null);
   assert.ok(seasonReturnNoticeFa(season(30), kept.slice(0, 1), day(35)));
+});
+
+it('a month has one review, also when the purchase and this device both end in saving it', () => {
+  const saved: unknown[] = [];
+  let decide: ((decision: 'continue', note: string) => void) | undefined;
+  const nothing = () => undefined;
+  function Probe() {
+    const { monthReview } = useAppMonthReview({
+      ownerId: null, authToken: null, userProfile: null, cycles: [season(90)], logs: [], reviews: [], goalHabits: [],
+      goalFocus: NO_GOAL_FOCUS, logicalToday: day(31), cycleId: 's1', setCycleId: nothing,
+      setCycleEndReviewCycleId: nothing, setSystemState: nothing, activeAccountRef: { current: null },
+      onCreateReview: (input) => saved.push(input), onCycleEndDecide: nothing, onRequestEarlyEnd: nothing,
+      onOpenCycleSettings: nothing, onOpenPayment: nothing, onOpenReminder: nothing, onAuthRequired: nothing,
+      refreshPass: nothing, requestSync: nothing, showAppToast: nothing, isPaymentOpen: false,
+    });
+    decide = monthReview.onDecide;
+    return null;
+  }
+  renderToStaticMarkup(React.createElement(Probe));
+  decide!('continue', 'سبک‌تر');
+  decide!('continue', 'سبک‌تر');
+  assert.equal(saved.length, 1);
 });

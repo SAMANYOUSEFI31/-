@@ -353,10 +353,10 @@ export const CreateCycleModal: React.FC<CreateCycleModalProps> = ({
                   معنا چرایی این فصل است؛ مأموریت، کار هر روزش.
                 </span>
 
-                {referenceMeaning && (
+                {referenceMeaning && referenceMeaning !== targetTheme.trim() && (
                   <Card nested className="mt-2 space-y-2">
                     <p className="text-xs text-role-secondary leading-relaxed text-start">
-                      معنای فصل قبل (فقط مرجع؛ خودکار کپی نمی‌شود):
+                      معنای فصل قبل (فقط مرجع):
                     </p>
                     <p className="text-xs text-role-secondary leading-relaxed text-start">{referenceMeaning}</p>
                     <Button variant="ghost"
