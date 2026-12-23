@@ -22,7 +22,7 @@ import { FirstRunTour } from '../features/tour/FirstRunTour';
 import { OnboardingWelcomeView } from '../features/tour/OnboardingWelcomeView';
 import { PwaInstallBanner } from '../shared/components/pwa/PwaInstallBanner';
 import { IosInstallTip } from '../shared/components/pwa/IosInstallTip';
-import { monthsBackFa, seasonOpening } from './passGateClient';
+import { monthsBackFa, purchaseOutcome, seasonOpening } from './passGateClient';
 
 export interface AppModalHostProps {
   autopsyTargetLog: DailyLog | null;
@@ -52,6 +52,8 @@ export interface AppModalHostProps {
   onSaveAutopsyLog: (log: DailyLog) => void;
   onCloseAutopsy: () => void;
   onClosePayment: () => void;
+  /** «یادآور شبانه» in settings: a calendar reminder ends with the part that was open when it was made. */
+  onOpenReminder: () => void;
   /** ADR-040: the pass gate's answer (null = closed). */
   passRequired?: PassRequiredNotice | null;
   onClosePassRequired?: () => void;
@@ -129,6 +131,7 @@ export function AppModalHost({
   onSaveAutopsyLog,
   onCloseAutopsy,
   onClosePayment,
+  onOpenReminder,
   passRequired = null,
   onClosePassRequired,
   onSeePassesFromPassRequired,
@@ -207,6 +210,8 @@ export function AppModalHost({
         onClose={onClosePayment}
         onUpgradeSuccess={onUpgradeSuccess}
         returnedAuthority={returnedPaymentAuthority}
+        outcomeOf={(plan) => purchaseOutcome(userProfile, cycles, plan)}
+        onOpenReminder={onOpenReminder}
       />
 
       <PassRequiredDialog

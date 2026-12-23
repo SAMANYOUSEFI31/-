@@ -5,8 +5,9 @@
  * writes the open range itself. Lives in src/app on purpose: core feature folders never read pass
  * fields; the season form only gets finished sentences.
  */
-import type { Cycle, UserProfile } from '../../shared/types';
+import type { Cycle, SubscriptionPlan, UserProfile } from '../../shared/types';
 import {
+  addPassMonths,
   decideGoalCreate,
   decideSeasonContinue,
   decideSeasonStart,
@@ -16,11 +17,12 @@ import {
   passMonthsLeft,
   passRequiredMessageFa,
   resolveOfferStatus,
+  seasonToOpenOnPurchase,
   type PassGateReason,
 } from '../../shared/offer/entitlement';
 import { isSampleCycle } from '../../shared/engine/sampleData';
-import { SEASON_MONTHS, seasonMonthEnd, seasonMonthNameFa, seasonMonthOf } from '../../shared/engine/seasonMonths';
-import { formatPersianDate } from '../../shared/utils/dateUtils';
+import { hasSeasonMonths, SEASON_MONTHS, seasonMonthEnd, seasonMonthNameFa, seasonMonthOf } from '../../shared/engine/seasonMonths';
+import { daysBetween, formatPersianDate } from '../../shared/utils/dateUtils';
 import { toPersianDigits } from '../../shared/utils/numberUtils';
 
 export type SeasonOpening =
@@ -119,6 +121,84 @@ export function monthsBackFa(profile: UserProfile | null | undefined, cycles: Re
   const { freeSeasonEndsOn } = passFieldsOf(profile, cycles.filter((c) => !isSampleCycle(c)));
   const { returned } = monthsToReturn(season, freeSeasonEndsOn, endDate, passGateToday());
   return returned > 0 ? `${toPersianDigits(returned)} ماه استفاده‌نشده به گذرنامه‌ات برمی‌گردد.` : null;
+}
+
+/** «مسیر» says when the open part ends from this many days before it (day 24 of 30, ADR-047 §2). */
+const MONTH_END_NOTICE_DAYS = 6;
+
+/**
+ * One quiet line on «مسیر» in the last days of the open part, while the season can still go on. No
+ * countdown and nothing about loss: the day, what comes after it, and whether a pass is needed.
+ */
+export function monthEndNoteFa(
+  profile: UserProfile | null | undefined,
+  cycles: ReadonlyArray<Cycle>,
+  season: Cycle | null | undefined,
+  logicalToday: string
+): string | null {
+  if (!profile || !season || isSampleCycle(season) || season.reportRead || !hasSeasonMonths(season)) return null;
+  const daysLeft = daysBetween(logicalToday, season.endDate);
+  if (logicalToday < season.startDate || daysLeft < 0 || daysLeft > MONTH_END_NOTICE_DAYS) return null;
+  const real = cycles.filter((c) => !isSampleCycle(c));
+  const decision = decideSeasonContinue({ season, seasons: real, fields: passFieldsOf(profile, real), today: passGateToday() });
+  const needsPass = 'reason' in decision;
+  if (needsPass && decision.reason !== 'months_needed') return null;
+  const month = seasonMonthOf(season.startDate, season.endDate);
+  const nextEnd = seasonMonthEnd(season.startDate, month + 1);
+  // A free month cut short by its window does not end here; the open days do.
+  const ending = season.endDate < seasonMonthEnd(season.startDate, month) ? 'بخش بازِ این فصل' : seasonMonthNameFa(month);
+  return (
+    `${ending} ${formatPersianDate(season.endDate, { short: true })} تمام می‌شود. ` +
+    `بعدش خودت انتخاب می‌کنی: ادامه یا بستن فصل. ${openedMonthsFa(season, nextEnd)} ` +
+    (needsPass ? 'با گذرنامهٔ فصل باز می‌شود.' : 'از گذرنامه‌ات باز می‌شود.')
+  );
+}
+
+export interface PurchaseOutcome {
+  /** What this pass covers for this account, or null when nothing opens at once. */
+  coversFa: string | null;
+  /** The same for every pass: when its months open. */
+  whenFa: string;
+}
+
+/** What buying `plan` now does to this account's seasons: the server's own rule, asked beforehand. */
+export function purchaseOutcome(
+  profile: UserProfile | null | undefined,
+  cycles: ReadonlyArray<Cycle>,
+  plan: Pick<SubscriptionPlan, 'id' | 'seasonMonths'>,
+  now: Date = new Date()
+): PurchaseOutcome {
+  const today = passGateToday(now.getTime());
+  const seasons = cycles.filter((c) => !isSampleCycle(c));
+  const { freeSeasonEndsOn } = passFieldsOf(profile, seasons);
+  const fields = { ...addPassMonths(profile ?? {}, plan.id, plan.seasonMonths), freeSeasonEndsOn };
+  const opened = seasonToOpenOnPurchase(seasons, fields, today);
+
+  if (opened) {
+    const { season, endDate, passMonths } = opened;
+    const left = passMonthsLeft(fields) - passMonths;
+    const which = season.startDate > today ? 'فصل بعدی‌ات' : 'این فصل';
+    const rest = left > 0 ? `، و ${toPersianDigits(left)} ماه برای ${left > SEASON_MONTHS ? 'فصل‌های' : 'فصل'} بعد` : '';
+    const freeDays = freeSeasonEndsOn !== null && today <= freeSeasonEndsOn && season.startDate <= freeSeasonEndsOn;
+    return {
+      coversFa: `${openedMonthsFa(season, endDate)} ${which}${rest}`,
+      whenFa:
+        `ماه‌های ${which} همان لحظه باز می‌شوند، تا ${formatPersianDate(endDate)}.` +
+        (freeDays ? ' خرید زودتر چیزی از ماه رایگان کم نمی‌کند.' : ''),
+    };
+  }
+  const waiting = seasons.some(
+    (season) => !season.reportRead && !season.isArchived && season.startDate <= today &&
+      decideSeasonContinue({ season, seasons, fields, today }).allowed
+  );
+  if (waiting) return { coversFa: null, whenFa: 'پس از خرید خودت انتخاب می‌کنی: ادامهٔ همین فصل یا فصل تازه.' };
+  return {
+    coversFa: null,
+    whenFa:
+      seasons.length === 0 && freeSeasonEndsOn === null
+        ? 'ماه اولِ فصل اول رایگان است و از گذرنامه کم نمی‌شود. ماه‌های گذرنامه پس از آن می‌آیند.'
+        : 'ماه‌ها در گذرنامه می‌مانند و با شروع فصل بعدی باز می‌شوند.',
+  };
 }
 
 export interface GoalRefusal {

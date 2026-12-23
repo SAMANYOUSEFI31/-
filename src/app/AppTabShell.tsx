@@ -1,4 +1,5 @@
 import type { GoalLinksModel } from '../features/goals/goalLinksModel';
+import { monthEndNoteFa } from './passGateClient';
 import { isSampleCycle } from '../../shared/engine/sampleData';
 import { isSeasonSettled } from '../../shared/engine/cycleEnd';
 import { SampleModeBar } from '../features/tour/SampleModeBar';
@@ -355,6 +356,7 @@ export function AppTabShell({
               <CycleDashboardView
                 currentCycle={currentCycle}
                 metrics={cycleMetrics}
+                monthEndNote={monthEndNoteFa(userProfile, cycles, currentCycle, logicalToday)}
                 logs={logs}
                 cycles={cycles}
                 goals={goalsEnabled ? goals : []}

@@ -631,9 +631,8 @@ export default function App() {
   });
 
   const guideHints = useGuideHints({
-    profile: authToken ? systemState.userProfile ?? null : null,
-    cycle: currentCycle,
-    logicalToday,
+    authToken, profile: authToken ? systemState.userProfile ?? null : null,
+    cycle: currentCycle, logicalToday,
     openGuide: () => navigateTab('bootcamp'),
     showAppToast,
     saveLog: handleUpdateLog,
@@ -684,7 +683,7 @@ export default function App() {
     cycleId: monthReviewCycleId, setCycleId: setMonthReviewCycleId, setCycleEndReviewCycleId, setSystemState, activeAccountRef,
     onCreateReview: handleCreateReview, onCycleEndDecide: decideCycleEnd, onRequestEarlyEnd: handleRequestEarlyEnd,
     onOpenCycleSettings: () => setIsCycleSettingsOpen(true),
-    onOpenPayment: () => setIsPaymentModalOpen(true),
+    onOpenPayment: () => setIsPaymentModalOpen(true), onOpenReminder: () => navigateTab('settings'),
     onAuthRequired: () => setIsAuthModalOpen(true),
     refreshPass: handleRefreshUserProfile, requestSync, showAppToast,
   });
@@ -1148,6 +1147,7 @@ export default function App() {
           onSaveAutopsyLog={guideHints.saveAutopsyLog}
           onCloseAutopsy={() => setAutopsyTargetLog(null)}
           onClosePayment={closePayment}
+          onOpenReminder={() => { closePayment(); navigateTab('settings'); }}
           onUpgradeSuccess={handleUpgradeSuccess}
           // AuthModal calls onClose right after onAuthSuccess; the ref is already set then.
           onCloseAuth={() => handleCloseAuth(Boolean(authTokenRef.current))}

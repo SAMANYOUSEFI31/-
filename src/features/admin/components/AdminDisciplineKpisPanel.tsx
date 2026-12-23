@@ -147,14 +147,21 @@ export const AdminDisciplineKpisPanel: React.FC<AdminDisciplineKpisPanelProps> =
               hint="خانه / هدف"
             />
             <KpiRow
-              label="خرید تا ۱۴ روز پس از فصل رایگان"
+              label="خرید تا ۱۴ روز پس از ماه رایگان"
               primary={formatRate(kpis.pass_convert_14d.value)}
               n={kpis.pass_convert_14d.n}
             />
             <KpiRow
-              label="شروع فصل دوم خریداران گذرنامه"
-              primary={formatRate(kpis.second_season_start.value)}
-              n={kpis.second_season_start.n}
+              label="باز کردن ماه دوم"
+              primary={formatRate(kpis.month_two_open.value)}
+              n={kpis.month_two_open.n}
+              hint="از ماه رایگان تمام‌شده"
+            />
+            <KpiRow
+              label="ثبت در هفتهٔ اول ماه دوم"
+              primary={formatRate(kpis.month_two_first_log.value)}
+              n={kpis.month_two_first_log.n}
+              hint="از ماه دوم بازشده"
             />
             <KpiRow
               label="تمدید تا ۱۴ روز پس از پایان گذرنامه"
@@ -173,6 +180,14 @@ export const AdminDisciplineKpisPanel: React.FC<AdminDisciplineKpisPanelProps> =
                   {toPersianDigits(kpis.review_decided_vs_shown.weekly.decided)}/
                   {toPersianDigits(kpis.review_decided_vs_shown.weekly.shown)} (
                   {formatRate(kpis.review_decided_vs_shown.weekly.rate)})
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-role-secondary">ماهانه</span>
+                <span className="font-mono text-role-primary whitespace-nowrap">
+                  {toPersianDigits(kpis.review_decided_vs_shown.monthly.decided)}/
+                  {toPersianDigits(kpis.review_decided_vs_shown.monthly.shown)} (
+                  {formatRate(kpis.review_decided_vs_shown.monthly.rate)})
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2">

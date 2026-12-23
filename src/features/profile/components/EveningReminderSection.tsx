@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BellRing } from 'lucide-react';
 import { ButtonLink, Card, SectionHeader, SelectField } from '../../../design-system';
+import { formatPersianDate } from '../../../../shared/utils/dateUtils';
 import { toPersianDigits } from '../../../../shared/utils/numberUtils';
 import {
   buildGoogleCalendarUrl,
@@ -80,7 +81,8 @@ export const EveningReminderSection: React.FC<{ range: { from: string; until: st
               </ButtonLink>
             </div>
             <p className="text-sm text-role-muted leading-relaxed text-start">
-              برای خاموش کردن، آن را از تقویم پاک کن.
+              هر شب تا {formatPersianDate(range.until)}، آخرین روز باز فصل. ماه تازه که باز شد، یادآور قبلی را از
+              تقویم پاک کن و دوباره اضافه کن. برای خاموش کردن هم فقط پاکش کن.
             </p>
           </>
         ) : (
