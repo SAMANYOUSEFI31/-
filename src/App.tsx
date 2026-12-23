@@ -64,6 +64,7 @@ import { goalCreateRefusal } from './app/passGateClient';
 import type { PassRequiredNotice } from './features/payment/PassRequiredDialog';
 import { useGuideHints } from './app/useGuideHints';
 import { usePaymentReturn } from './app/usePaymentReturn';
+import { useSharedStart } from './app/sharedStart';
 
 
 export default function App() {
@@ -601,6 +602,7 @@ export default function App() {
     showAppToast,
     saveLog: handleUpdateLog,
   });
+  const sharedStartDate = useSharedStart({ isSignedIn: Boolean(authToken), cycles: systemState.cycles, logicalToday });
   const { returnedAuthority, closePayment } = usePaymentReturn({
     isSignedIn: Boolean(authToken),
     userProfile: systemState.userProfile,
@@ -934,6 +936,7 @@ export default function App() {
           promise={{ visible: isPromiseVisible, canViewSample, onStart: handlePromiseStart, onViewSample: handlePromiseViewSample }}
           createCyclePrefill={createCyclePrefill}
           missionPrefill={continuedMission}
+          sharedStartDate={sharedStartDate}
           canEndCurrentCycleEarly={Boolean(currentCycle && canEndCycleEarly(currentCycle, logicalToday))}
           onRequestEarlyEnd={(cycleId) => handleRequestEarlyEnd({ cycleId })}
           earlyEndCycle={earlyEndCycle}
