@@ -14,9 +14,7 @@
  */
 import {
   dueGoalsForHabitOn,
-  isHabitArchivedOn,
-  isHabitScheduledOn,
-  linkCoversDate,
+  goalsCountingHabitOn,
   type GoalCheckinLike,
   type GoalHabitLike,
   type GoalHabitLinkLike,
@@ -48,21 +46,6 @@ export interface GoalFocusSource {
   checkins: Pick<GoalCheckinLike, 'goalHabitId' | 'date' | 'state'>[];
 }
 
-function countedOnClosedDay(
-  habit: GoalHabitLike & { id: string },
-  links: GoalHabitLinkLike[],
-  goalById: Map<string, GoalLike>,
-  date: string
-): boolean {
-  if (isHabitArchivedOn(habit, date) || !isHabitScheduledOn(habit, date)) return false;
-  return links.some((l) => {
-    if (l.goalHabitId !== habit.id) return false;
-    const goal = goalById.get(l.goalId);
-    if (!goal || date < goal.startDate || date > goal.endDate) return false;
-    return linkCoversDate(l, date);
-  });
-}
-
 /** Goal habits due on `date` (see the module note for open vs closed days). */
 export function dueGoalHabitIdsOn(
   source: GoalFocusSource,
@@ -76,9 +59,8 @@ export function dueGoalHabitIdsOn(
     }
     return out;
   }
-  const goalById = new Map(source.goals.map((g) => [g.id, g]));
   for (const habit of source.habits) {
-    if (countedOnClosedDay(habit, source.links, goalById, date)) out.push(habit.id);
+    if (goalsCountingHabitOn(habit, source.links, source.goals, date).length > 0) out.push(habit.id);
   }
   return out;
 }

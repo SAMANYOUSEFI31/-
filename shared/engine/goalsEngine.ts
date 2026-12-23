@@ -435,6 +435,26 @@ export function dueGoalsForHabitOn<G extends GoalLike>(
   return out;
 }
 
+/**
+ * Goals that counted this habit on a day already behind us: goal range, link period, schedule and
+ * archive only. The goal's and the link's state today do not matter, so archiving a goal or moving
+ * its step later never takes the step out of an earlier day.
+ */
+export function goalsCountingHabitOn<G extends GoalLike>(
+  habit: Pick<GoalHabitLike, 'id' | 'daysOfWeek' | 'archivedAt' | 'archivedPeriods'>,
+  links: GoalHabitLinkLike[],
+  goals: G[],
+  date: string
+): G[] {
+  if (isHabitArchivedOn(habit, date) || !isHabitScheduledOn(habit, date)) return [];
+  return goals.filter(
+    (g) =>
+      date >= g.startDate &&
+      date <= g.endDate &&
+      links.some((l) => l.goalHabitId === habit.id && l.goalId === g.id && linkCoversDate(l, date))
+  );
+}
+
 /** ADR-024 rule 3 — the single due rule for goal habits. */
 export function isHabitDueOn(
   habit: Pick<GoalHabitLike, 'id' | 'daysOfWeek' | 'archivedAt' | 'archivedPeriods'>,

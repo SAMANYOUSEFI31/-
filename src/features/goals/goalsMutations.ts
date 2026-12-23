@@ -209,30 +209,6 @@ export async function updateGoalRemote(
   }
 }
 
-export async function archiveGoalRemote(ctx: GoalsAuthContext, goal: Goal): Promise<Goal> {
-  const expectedRevision = goal.revision ?? 1;
-  const apiBody = {
-    id: goal.id,
-    clientOperationId: makeClientId('op'),
-    expectedRevision,
-  };
-  const next: Goal = {
-    ...goal,
-    status: 'archived',
-    revision: expectedRevision + 1,
-    isSynced: false,
-  };
-  const result = await postOrQueue<Goal>(
-    ctx,
-    'ARCHIVE_GOAL',
-    apiBody,
-    `/api/goals/${goal.id}/archive`,
-    'POST'
-  );
-  if (result.data) return { ...next, ...result.data, isSynced: true };
-  return next;
-}
-
 export interface CreateGoalHabitInput {
   goalId: string;
   title: string;

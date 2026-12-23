@@ -183,10 +183,7 @@ export default function App() {
     handleMarkGoalHabitMissed,
     handleClearGoalHabitMissed,
     handleGoalEndDecide,
-    handleLinkGoalHabit,
-    handleUnlinkGoalHabit,
-    handleLinkGoalPillar,
-    handleUnlinkGoalPillar,
+    goalLinkActions,
   } = useAppGoalsOrchestration({
     ownerId: systemState.userProfile?.id,
     authToken,
@@ -1039,10 +1036,7 @@ export default function App() {
             links: goalHabitLinks,
             pillarLinks: goalPillarLinks,
             pillarLogs: systemState.logs,
-            onLinkHabit: handleLinkGoalHabit,
-            onUnlinkHabit: handleUnlinkGoalHabit,
-            onLinkPillar: handleLinkGoalPillar,
-            onUnlinkPillar: handleUnlinkGoalPillar,
+            ...goalLinkActions,
           }}
           goalsLoadState={goalsLoadState}
           selectedDate={selectedDate}

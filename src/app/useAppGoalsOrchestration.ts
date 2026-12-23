@@ -18,7 +18,6 @@ import {
   type LinkStateFields,
 } from '../../shared/engine/goalsEngine';
 import {
-  archiveGoalRemote,
   createGoalHabitRemote,
   createGoalRemote,
   updateGoalHabitRemote,
@@ -104,24 +103,35 @@ export function useAppGoalsOrchestration(options: {
     []
   );
 
+  // Latest links: an «بازگردانی» runs from the render before its action, so a closure copy would
+  // not hold the row it has to reverse.
+  const habitLinksRef = useRef(goalHabitLinks);
+  habitLinksRef.current = goalHabitLinks;
+  const pillarLinksRef = useRef(goalPillarLinks);
+  pillarLinksRef.current = goalPillarLinks;
+
   const putLocalHabitLink = useCallback(
     (goalId: string, goalHabitId: string, next: LinkStateFields, server?: GoalHabitLink) => {
-      setGoalHabitLinks((prev) => {
+      const put = (prev: GoalHabitLink[]): GoalHabitLink[] => {
         const without = prev.filter((l) => !(l.goalId === goalId && l.goalHabitId === goalHabitId));
         const base = prev.find((l) => l.goalId === goalId && l.goalHabitId === goalHabitId);
         return [...without, { ...base, goalId, goalHabitId, ...next, ...(server || {}), isSynced: !!server }];
-      });
+      };
+      habitLinksRef.current = put(habitLinksRef.current);
+      setGoalHabitLinks(put);
     },
     []
   );
 
   const putLocalPillarLink = useCallback(
     (goalId: string, pillarKey: HabitKey, next: LinkStateFields, server?: GoalPillarLink) => {
-      setGoalPillarLinks((prev) => {
+      const put = (prev: GoalPillarLink[]): GoalPillarLink[] => {
         const without = prev.filter((l) => !(l.goalId === goalId && l.pillarKey === pillarKey));
         const base = prev.find((l) => l.goalId === goalId && l.pillarKey === pillarKey);
         return [...without, { ...base, goalId, pillarKey, ...next, ...(server || {}), isSynced: !!server }];
-      });
+      };
+      pillarLinksRef.current = put(pillarLinksRef.current);
+      setGoalPillarLinks(put);
     },
     []
   );
@@ -130,19 +140,19 @@ export function useAppGoalsOrchestration(options: {
     async (goal: Goal, goalHabitId: string, opts?: { withGoalCreation?: boolean }) => {
       const countFrom = linkCountFromFor(goal, getToday(), opts);
       const existing =
-        goalHabitLinks.find((l) => l.goalId === goal.id && l.goalHabitId === goalHabitId) || null;
+        habitLinksRef.current.find((l) => l.goalId === goal.id && l.goalHabitId === goalHabitId) || null;
       const next = nextLinkStateOnLink(existing as LinkStateFields | null, countFrom);
       if (!next) return;
       putLocalHabitLink(goal.id, goalHabitId, next);
       const r = await linkGoalHabitRemote(goalsAuth, { goalId: goal.id, goalHabitId, countFrom });
       if (r.data) putLocalHabitLink(goal.id, goalHabitId, next, r.data);
     },
-    [getToday, goalHabitLinks, goalsAuth, putLocalHabitLink]
+    [getToday, goalsAuth, putLocalHabitLink]
   );
 
   const handleUnlinkGoalHabit = useCallback(
     async (goal: Goal, goalHabitId: string) => {
-      const existing = goalHabitLinks.find((l) => l.goalId === goal.id && l.goalHabitId === goalHabitId);
+      const existing = habitLinksRef.current.find((l) => l.goalId === goal.id && l.goalHabitId === goalHabitId);
       if (!existing) return;
       const unlinkedOn = getToday();
       const next = nextLinkStateOnUnlink(existing as LinkStateFields, unlinkedOn, new Date().toISOString());
@@ -151,25 +161,25 @@ export function useAppGoalsOrchestration(options: {
       const r = await unlinkGoalHabitRemote(goalsAuth, { goalId: goal.id, goalHabitId, unlinkedOn });
       if (r.data) putLocalHabitLink(goal.id, goalHabitId, next, r.data);
     },
-    [getToday, goalHabitLinks, goalsAuth, putLocalHabitLink]
+    [getToday, goalsAuth, putLocalHabitLink]
   );
 
   const handleLinkGoalPillar = useCallback(
     async (goal: Goal, pillarKey: HabitKey, opts?: { withGoalCreation?: boolean }) => {
       const countFrom = linkCountFromFor(goal, getToday(), opts);
-      const existing = goalPillarLinks.find((l) => l.goalId === goal.id && l.pillarKey === pillarKey) || null;
+      const existing = pillarLinksRef.current.find((l) => l.goalId === goal.id && l.pillarKey === pillarKey) || null;
       const next = nextLinkStateOnLink(existing as LinkStateFields | null, countFrom);
       if (!next) return;
       putLocalPillarLink(goal.id, pillarKey, next);
       const r = await linkGoalPillarRemote(goalsAuth, { goalId: goal.id, pillarKey, countFrom });
       if (r.data) putLocalPillarLink(goal.id, pillarKey, next, r.data);
     },
-    [getToday, goalPillarLinks, goalsAuth, putLocalPillarLink]
+    [getToday, goalsAuth, putLocalPillarLink]
   );
 
   const handleUnlinkGoalPillar = useCallback(
     async (goal: Goal, pillarKey: HabitKey) => {
-      const existing = goalPillarLinks.find((l) => l.goalId === goal.id && l.pillarKey === pillarKey);
+      const existing = pillarLinksRef.current.find((l) => l.goalId === goal.id && l.pillarKey === pillarKey);
       if (!existing) return;
       const unlinkedOn = getToday();
       const next = nextLinkStateOnUnlink(existing as LinkStateFields, unlinkedOn, new Date().toISOString());
@@ -178,7 +188,7 @@ export function useAppGoalsOrchestration(options: {
       const r = await unlinkGoalPillarRemote(goalsAuth, { goalId: goal.id, pillarKey, unlinkedOn });
       if (r.data) putLocalPillarLink(goal.id, pillarKey, next, r.data);
     },
-    [getToday, goalPillarLinks, goalsAuth, putLocalPillarLink]
+    [getToday, goalsAuth, putLocalPillarLink]
   );
 
   const retryGoalsLoad = useCallback(async () => {
@@ -351,12 +361,50 @@ export function useAppGoalsOrchestration(options: {
     [goalsAuth, getToday]
   );
 
+  /**
+   * A status change like any other, not the queue's ARCHIVE_GOAL: that one drops a pending create of
+   * the goal and any later update, so an offline archive could not be undone.
+   */
   const handleArchiveGoal = useCallback(
-    async (goal: Goal) => {
-      const updated = await archiveGoalRemote(goalsAuth, goal);
-      setGoals((prev) => prev.map((g) => (g.id === goal.id ? updated : g)));
+    (goal: Goal) => handleUpdateGoal(goal, { status: 'archived' }),
+    [handleUpdateGoal]
+  );
+
+  /**
+   * «بردن زیر هدف دیگر» (ADR-046 §6). The step's row and ticks are not touched: `target` counts it
+   * from today, `source` keeps every day before today and is archived. Returns the Undo.
+   */
+  const handleMoveStep = useCallback(
+    (source: Goal, goalHabitId: string, target: Goal): (() => void) => {
+      const status = source.status || 'active';
+      const showStatus = (next: string) =>
+        setGoals((prev) => prev.map((g) => (g.id === source.id ? { ...g, status: next } : g)));
+      const store = (saved: Goal) => setGoals((prev) => prev.map((g) => (g.id === saved.id ? saved : g)));
+      const wasShared = habitLinksRef.current.some(
+        (l) => l.goalId === target.id && l.goalHabitId === goalHabitId && !l.unlinkedAt
+      );
+      let isUndone = false;
+      showStatus('archived');
+      const moved = (async () => {
+        // The new link first: at no point is the step without a goal.
+        if (!wasShared) await handleLinkGoalHabit(target, goalHabitId);
+        await handleUnlinkGoalHabit(source, goalHabitId);
+        const archived = await updateGoalRemote(goalsAuth, source, { status: 'archived' });
+        if (!isUndone) store(archived);
+        return archived;
+      })();
+      return () => {
+        if (isUndone) return;
+        isUndone = true;
+        showStatus(status);
+        void moved.then(async (archived) => {
+          await handleLinkGoalHabit(source, goalHabitId);
+          if (!wasShared) await handleUnlinkGoalHabit(target, goalHabitId);
+          store(await updateGoalRemote(goalsAuth, archived, { status }));
+        });
+      };
     },
-    [goalsAuth]
+    [goalsAuth, handleLinkGoalHabit, handleUnlinkGoalHabit]
   );
 
   const handleAddGoalHabit = useCallback(
@@ -556,9 +604,13 @@ export function useAppGoalsOrchestration(options: {
     handleMarkGoalHabitMissed,
     handleClearGoalHabitMissed,
     handleGoalEndDecide,
-    handleLinkGoalHabit,
-    handleUnlinkGoalHabit,
-    handleLinkGoalPillar,
-    handleUnlinkGoalPillar,
+    /** The write half of GoalLinksModel; App passes it on whole. */
+    goalLinkActions: {
+      onLinkHabit: handleLinkGoalHabit,
+      onUnlinkHabit: handleUnlinkGoalHabit,
+      onLinkPillar: handleLinkGoalPillar,
+      onUnlinkPillar: handleUnlinkGoalPillar,
+      onMoveStep: handleMoveStep,
+    },
   };
 }

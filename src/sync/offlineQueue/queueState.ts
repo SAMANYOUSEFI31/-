@@ -1063,8 +1063,9 @@ export function enqueueOfflineMutation(
   }
 
   // Rule 5h (M2): link / unlink of one (goal, habit|pillar) pair.
-  // Opposite pending ops cancel (Undo before sync): link→unlink always; unlink→link only when
-  // the link is on/before the unlink day (a later re-link must reach the server to record the gap).
+  // Opposite pending ops cancel (Undo before sync) only when no counted day lies between them:
+  // link→unlink on the link's first day; unlink→link on/before the unlink day. Otherwise both reach
+  // the server, which keeps the counted days or the gap.
   // Same-type repeats compact to the latest. A link waits for a pending goal/habit create.
   if (
     mutation.type === 'LINK_GOAL_HABIT' ||
@@ -1086,7 +1087,9 @@ export function enqueueOfflineMutation(
       const lastIsLink = last.type === 'LINK_GOAL_HABIT' || last.type === 'LINK_GOAL_PILLAR';
       const cancels =
         lastIsLink !== isLink &&
-        (lastIsLink || String(mutation.payload?.countFrom || '') <= String(last.payload?.unlinkedOn || ''));
+        (lastIsLink
+          ? String(mutation.payload?.unlinkedOn || '') <= String(last.payload?.countFrom || '')
+          : String(mutation.payload?.countFrom || '') <= String(last.payload?.unlinkedOn || ''));
       if (cancels) {
         const pruned = currentQueue.filter((item) => item.id !== last.id);
         const persisted = saveOfflineQueue(normOwner, pruned);

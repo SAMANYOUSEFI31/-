@@ -112,6 +112,26 @@ function hasPillarLink(goalId: string, ctx: LinksOfGoals): boolean {
 }
 
 /**
+ * «بردن زیر هدف دیگر» (ADR-046 §6): the step of a one-step goal and the goals it can move under.
+ * Offered only for a goal running today that stands alone (no parent, no child) and is exactly one
+ * live step without a linked pillar. null = not such a goal, or nowhere to go.
+ */
+export function stepMoveOf<H extends Pick<GoalHabit, 'id' | 'archivedAt'>>(
+  goal: Goal,
+  goals: Goal[],
+  ctx: Omit<LinksOfGoals, 'habits'> & { habits: H[] },
+  today: string
+): { habit: H; targets: Goal[] } | null {
+  const isRunning = (g: Goal) => isGoalOpen(g) && g.startDate <= today && today <= g.endDate;
+  if (!isRunning(goal) || goal.parentId || goals.some((g) => g.parentId === goal.id)) return null;
+  const ids = attachedHabitIds(goal.id, ctx);
+  if (ids.length !== 1 || hasPillarLink(goal.id, ctx)) return null;
+  const habit = ctx.habits.find((h) => h.id === ids[0]);
+  const targets = goals.filter((g) => g.id !== goal.id && isRunning(g));
+  return habit && targets.length > 0 ? { habit, targets } : null;
+}
+
+/**
  * Where a step written on the Battlefield goes: the one goal running today when it still has no
  * step at all, else null (= a new goal).
  */

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Archive, ChevronDown, ChevronLeft, CloudOff, Layers, Plus, Target, Unlink, WifiOff } from 'lucide-react';
+import { Archive, ChevronDown, ChevronLeft, CloudOff, Flag, Layers, Plus, Target, Unlink, WifiOff } from 'lucide-react';
 import { GOAL_OVERLOAD_THRESHOLD } from '../../../shared/config/limits';
+import { trackProductEvent } from '../../shared/analytics';
 import { InlineNotice, InlineNoticeAction } from '../../shared/components/feedback/InlineNotice';
 import type { Goal, GoalCheckin, GoalHabit, Review } from '../../../shared/types';
 import { goalLinkedSummary, goalProgress, goalReviewDue, rootLinkedSummary } from '../../../shared/engine/goalsEngine';
@@ -29,6 +30,8 @@ import { Button, RowButton, Card, Badge, EmptyState, List, ListRow, PageHeader, 
 
 /** A list longer than about one phone screen keeps its section header in view (ADR-039 ت۴). */
 const GOALS_STICKY_AFTER = 6;
+/** Shown this long before it counts: right after sign-in the seasons may still be on their way. */
+const SEASON_OFFER_COUNTED_AFTER_MS = 2_000;
 export type GoalsLoadState = 'loading' | 'ready' | 'error' | 'offline';
 
 export interface GoalsViewProps {
@@ -58,6 +61,10 @@ export interface GoalsViewProps {
   /** Account before real data (owner-decisions row 17): signed out, «افزودن هدف» opens sign-in. */
   isSignedIn?: boolean;
   onRequireAccount?: () => void;
+  /** A new goal would be refused now (src/app decides): this is offered instead of the form. */
+  seasonOffer?: { action: 'season' | 'pass'; reason: string; messageFa: string } | null;
+  onStartSeason?: () => void;
+  onSeePasses?: () => void;
   /** Goal-end decision on this tab when a goal is due (same handler as the battlefield queue). */
   onGoalEndDecide?: (goal: Goal, decision: GoalEndDecision, note?: string) => void;
   /** PRD 3.2: today's tick in goal detail, the same optimistic path as the Battlefield. */
@@ -88,6 +95,9 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   onContinueDraftConsumed,
   isSignedIn = true,
   onRequireAccount,
+  seasonOffer = null,
+  onStartSeason,
+  onSeePasses,
   onGoalEndDecide,
   onToggleHabitDone,
   onMarkHabitMissed,
@@ -105,6 +115,15 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
     setDetailId(null);
     setCreateOpen(true);
   }, [continueDraft]);
+  const offeredReason = loadState === 'ready' ? seasonOffer?.reason ?? null : null;
+  useEffect(() => {
+    if (!offeredReason) return;
+    const timer = setTimeout(
+      () => trackProductEvent({ name: 'goal_season_first_shown', props: { reason: offeredReason } }),
+      SEASON_OFFER_COUNTED_AFTER_MS
+    );
+    return () => clearTimeout(timer);
+  }, [offeredReason]);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   const activeOrRecent = useMemo(
@@ -205,6 +224,11 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             onUpdateGoal(latest, { status: previousStatus });
           });
         }}
+        onMoveStep={(habit, target) => {
+          const undoMove = goalLinks.onMoveStep(detailGoal, habit.id, target);
+          setDetailId(null);
+          undo.show(`«${habit.title}» زیر «${target.title}» رفت.`, undoMove);
+        }}
         onAddHabit={onAddHabit}
         onUpdateHabit={onUpdateHabit}
         onGoalEndDecide={onGoalEndDecide}
@@ -226,13 +250,27 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   };
 
   const isEmpty = (loadState === 'ready' || loadState === 'offline') && roots.length === 0;
-  const addGoal = (
+  const addGoal = seasonOffer ? (
+    <Button
+      variant="primary"
+      id="goals-season-offer-btn"
+      onClick={seasonOffer.action === 'season' ? onStartSeason : onSeePasses}
+    >
+      {seasonOffer.action === 'season' ? 'شروع فصل' : 'دیدن گذرنامه‌ها'}
+    </Button>
+  ) : (
     <Button variant="primary" onClick={openCreate} disabled={loadState === 'loading'}>
       <Plus aria-hidden="true" />
       افزودن هدف
     </Button>
   );
   const listReady = loadState === 'ready' || loadState === 'offline';
+  const offerTitle = seasonOffer?.reason === 'season_first' ? 'اول یک فصل شروع کن' : 'فصل بازی نداری';
+  // «ادامه» on an ended goal while no season is open: the form waits for the season, and says so.
+  const waitingDraft =
+    seasonOffer && continueDraft
+      ? `${continueDraft.title ? `«${continueDraft.title}»` : 'هدف بعدی‌ات'} منتظر است؛ وقتی فصل باز شد، فرمش همین‌جا باز می‌شود.`
+      : null;
   // PRD 3.2: a calm, non-blocking note when more than three goals run at once (no gate).
   const overloaded = runningGoals.length > GOAL_OVERLOAD_THRESHOLD;
 
@@ -339,6 +377,13 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
         />
       ) : null}
 
+      {listReady && seasonOffer && !isEmpty ? (
+        <InlineNotice id="goals-season-offer" icon={Flag} title={offerTitle}>
+          <p>{seasonOffer.messageFa}</p>
+          {waitingDraft ? <p>{waitingDraft}</p> : null}
+        </InlineNotice>
+      ) : null}
+
       {dueGoal && listReady ? (
         <GoalEndReviewSlot
           goal={dueGoal}
@@ -364,16 +409,15 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
         roots.length === 0 ? (
           <EmptyState
             id="goals-state-empty"
-            title="هنوز هدفی نداری"
+            title={seasonOffer ? offerTitle : 'هنوز هدفی نداری'}
             action={addGoal}
           >
             {/* page-architecture §4.3: the concept is new, so say it once — only here, not on every visit. */}
             <p id="goals-empty-concept">
               هدف، مقصد این فصل است و گامش مأموریت امروز می‌شود.
             </p>
-            <p>
-              یک عنوان و یک گام کوتاه کافی است.
-            </p>
+            <p>{seasonOffer ? seasonOffer.messageFa : 'یک عنوان و یک گام کوتاه کافی است.'}</p>
+            {waitingDraft ? <p>{waitingDraft}</p> : null}
           </EmptyState>
         ) : (
           goalList()
@@ -491,7 +535,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
       <UndoNotice notice={undo.notice} onDone={undo.clear} />
 
       <CreateGoalFlow
-        open={createOpen}
+        open={createOpen && !seasonOffer}
         onClose={() => {
           setCreateOpen(false);
           onContinueDraftConsumed?.();

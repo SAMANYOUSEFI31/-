@@ -1,5 +1,5 @@
 import type { GoalLinksModel } from '../features/goals/goalLinksModel';
-import { monthEndNoteFa } from './passGateClient';
+import { goalSeasonOffer, monthEndNoteFa } from './passGateClient';
 import { isSampleCycle } from '../../shared/engine/sampleData';
 import { isSeasonSettled } from '../../shared/engine/cycleEnd';
 import { SampleModeBar } from '../features/tour/SampleModeBar';
@@ -330,6 +330,9 @@ export function AppTabShell({
                 onCreateGoal={onCreateGoal || (() => {})}
                 isSignedIn={isSignedIn}
                 onRequireAccount={onOpenAuthModal}
+                seasonOffer={isSignedIn ? goalSeasonOffer(userProfile, cycles, logicalToday) : null}
+                onStartSeason={onOpenCreateCycle}
+                onSeePasses={onOpenPaymentModal}
                 onUpdateGoal={onUpdateGoal || (() => {})}
                 onArchiveGoal={onArchiveGoal || (() => {})}
                 onAddHabit={onAddGoalHabit || (() => {})}
