@@ -50,7 +50,7 @@ flowchart LR
 
 | موج | محتوا | فایل‌های اصلی | وابسته به | وضعیت |
 |---|---|---|---|---|
-| F1 | تکمیل ≠ بایگانی، مالکیت روز با تاریخ، ترتیب صف، حذف `seasonLastDays`، شمار فصل فعال | `cycleEnd.ts`، `cycleDayRange.ts`، `cycleValidation.ts`، `cycleSelection.ts`، `dueQueue.ts`، `useAppCycleEnd.ts`، سوابق | — | آماده |
+| F1 | تکمیل ≠ بایگانی، مالکیت روز با تاریخ، ترتیب صف، حذف `seasonLastDays`، شمار فصل فعال | `cycleEnd.ts`، `cycleDayRange.ts`، `cycleValidation.ts`، `cycleSelection.ts`، `dueQueue.ts`، `useAppCycleEnd.ts`، سوابق | — | ساخته شد، PR به `season-90` |
 | F2 | فصل ۹۰ با ماه‌های باز، `POST /api/cycles/:id/continue`، موجودی گذرنامه، شروع دوبارهٔ رایگان، فرم فصل بی‌انتخاب طول، مأموریت تا روز ۹۰ | `entitlement.ts`، `passGate.ts`، `server/db/cycles.ts`، `cycleConfig.ts`، `CreateCycleModal.tsx`، `missionGoal.ts` | F1 | آماده پس از F1 |
 | F3 | ایستگاه‌ها به‌جای پنجره‌های غلتان، `scope = monthly`، صفحهٔ مرور ماه، کارت پایان ماه و «ادامه/بستن» | `reviewEngine.ts`، `reviewConfig.ts`، `src/features/reviews/*`، `BattlefieldView.tsx` | F1، F2 | — |
 | F4 | پنل و پنجرهٔ گذرنامه با ماه، حذف مکث، باز شدن ماه پس از پرداخت، درسِ نخوانده، یادآور، KPI | `SubscriptionPanel.tsx`، `PaymentModal.tsx`، `BootcampView.tsx`، `guideHint.ts`، `analyticsKpis*.ts` | F2 | — |
